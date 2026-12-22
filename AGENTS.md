@@ -162,3 +162,17 @@ Briefly describe the nature of your fix.
 Were alternate fixes considered? Describe them briefly if so
 -->
 ```
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are local markdown files under `.scratch/`; never publish them to `microsoft/TypeScript`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default roles, recorded on each issue's `Status:` line. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
