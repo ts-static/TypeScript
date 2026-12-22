@@ -1,10 +1,12 @@
 package jstest
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 
@@ -48,6 +50,30 @@ func EvalNodeScriptWithTS[T any](t testing.TB, script string, dir string, args .
 import * as ts from "%s";
 process.stdout.write(JSON.stringify(await script(ts, ...process.argv.slice(2))));`, tsSrc)
 	return evalNodeScript[T](t, script, tsLoaderScript, dir, args...)
+}
+
+// ProgramResult is what a program printed and how it ended.
+type ProgramResult struct {
+	Stdout   string
+	Stderr   string
+	ExitCode int
+}
+
+// RunNodeProgram runs a JavaScript file in Node.js, using its directory as the working directory.
+// A program that ends with a non-zero exit code is not an error.
+func RunNodeProgram(t testing.TB, fileName string, args ...string) (ProgramResult, error) {
+	t.Helper()
+	var stdout, stderr strings.Builder
+	cmd := exec.Command(getNodeExe(t), append([]string{fileName}, args...)...)
+	cmd.Dir = filepath.Dir(fileName)
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	if err := cmd.Run(); err != nil {
+		if _, ok := errors.AsType[*exec.ExitError](err); !ok {
+			return ProgramResult{}, fmt.Errorf("failed to run node: %w", err)
+		}
+	}
+	return ProgramResult{Stdout: stdout.String(), Stderr: stderr.String(), ExitCode: cmd.ProcessState.ExitCode()}, nil
 }
 
 func SkipIfNoNodeJS(t testing.TB) {

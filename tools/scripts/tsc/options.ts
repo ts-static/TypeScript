@@ -1092,6 +1092,20 @@ export const options: OptionsModel = {
             },
         },
         {
+            name: "static",
+            type: "Tristate",
+            declaration: {
+                group: "optionsForCompiler",
+                affectsSourceFile: true,
+                affectsSemanticDiagnostics: true,
+                affectsEmit: true,
+                affectsBuildInfo: true,
+                category: diagnostic("Language and Environment"),
+                description: diagnostic("Compile the project as ts-static, a sound and fully static language based on TypeScript."),
+                defaultValueDescription: false,
+            },
+        },
+        {
             name: "strict",
             type: "Tristate",
             declaration: {
@@ -1761,6 +1775,7 @@ export const options: OptionsModel = {
             "isolatedDeclarations",
             "erasableSyntaxOnly",
             "libReplacement",
+            "static",
             "strict",
             "noImplicitAny",
             "strictNullChecks",

@@ -190,6 +190,8 @@ func parseCompilerOptions(key string, value any, allOptions *core.CompilerOption
 		allOptions.SkipLibCheck = ParseTristate(value)
 	case "stableTypeOrdering":
 		allOptions.StableTypeOrdering = ParseTristate(value)
+	case "static":
+		allOptions.Static = ParseTristate(value)
 	case "strict":
 		allOptions.Strict = ParseTristate(value)
 	case "strictBindCallApply":
@@ -513,6 +515,9 @@ func CompilerOptionsAffectSemanticDiagnostics(oldOptions *core.CompilerOptions, 
 	if oldOptions.StableTypeOrdering != newOptions.StableTypeOrdering {
 		return true
 	}
+	if oldOptions.Static != newOptions.Static {
+		return true
+	}
 	if oldOptions.GetStrictOptionValue(oldOptions.StrictBindCallApply) != newOptions.GetStrictOptionValue(newOptions.StrictBindCallApply) {
 		return true
 	}
@@ -707,6 +712,9 @@ func CompilerOptionsAffectEmit(oldOptions *core.CompilerOptions, newOptions *cor
 		return true
 	}
 	if (oldOptions.RootDirs == nil) != (newOptions.RootDirs == nil) || !slices.Equal(oldOptions.RootDirs, newOptions.RootDirs) {
+		return true
+	}
+	if oldOptions.Static != newOptions.Static {
 		return true
 	}
 	if oldOptions.GetStrictOptionValue(oldOptions.StrictBindCallApply) != newOptions.GetStrictOptionValue(newOptions.StrictBindCallApply) {
@@ -947,6 +955,9 @@ func ForEachCompilerOptionAffectingBuildInfo(options *core.CompilerOptions, fn f
 	}
 	if options.StableTypeOrdering != core.TSUnknown {
 		fn(CommandLineCompilerOptionsMap.Get("stableTypeOrdering"), options.StableTypeOrdering)
+	}
+	if options.Static != core.TSUnknown {
+		fn(CommandLineCompilerOptionsMap.Get("static"), options.Static)
 	}
 	if options.Strict != core.TSUnknown {
 		fn(CommandLineCompilerOptionsMap.Get("strict"), options.Strict)
@@ -1426,6 +1437,11 @@ func mergeCompilerOptionFields(targetOptions, sourceOptions *core.CompilerOption
 		targetOptions.StableTypeOrdering = core.TSUnknown
 	} else if sourceOptions.StableTypeOrdering != core.TSUnknown {
 		targetOptions.StableTypeOrdering = sourceOptions.StableTypeOrdering
+	}
+	if explicitNullFields.Has("static") {
+		targetOptions.Static = core.TSUnknown
+	} else if sourceOptions.Static != core.TSUnknown {
+		targetOptions.Static = sourceOptions.Static
 	}
 	if explicitNullFields.Has("strict") {
 		targetOptions.Strict = core.TSUnknown
@@ -1958,6 +1974,9 @@ func serializeCompilerOptions(options *core.CompilerOptions, configFilePath tspa
 	}
 	if options.StableTypeOrdering == core.TSTrue || options.StableTypeOrdering == core.TSFalse {
 		result.Set("stableTypeOrdering", options.StableTypeOrdering == core.TSTrue)
+	}
+	if options.Static == core.TSTrue || options.Static == core.TSFalse {
+		result.Set("static", options.Static == core.TSTrue)
 	}
 	if options.Strict == core.TSTrue || options.Strict == core.TSFalse {
 		result.Set("strict", options.Strict == core.TSTrue)

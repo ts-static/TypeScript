@@ -1073,6 +1073,38 @@ func (p *Program) getSourceFilesToEmit(targetSourceFiles []*ast.SourceFile, forc
 	return getSourceFilesToEmit(p, targetSourceFiles, forceDtsEmit, forceJsEmit)
 }
 
+// verifyStaticSourceFiles reports every file whose types ts-static can't vouch for: declaration files and
+// libraries only claim types, and other projects and packages aren't checked under its rules.
+func (p *Program) verifyStaticSourceFiles() {
+	for _, file := range p.files {
+		var message *diagnostics.Message
+		var name string
+		if libFile := p.GetDefaultLibFile(file.PathKey()); libFile != nil {
+			// Libraries requested through the "lib" option are already reported on the option itself.
+			if libFile.Name == tsoptions.StaticLibFileName || p.Options().Lib != nil {
+				continue
+			}
+			message = diagnostics.Library_0_cannot_be_used_when_option_static_is_enabled
+			name = libFile.Name
+		} else {
+			if !file.IsDeclarationFile && !ast.IsSourceFileJS(file) && !ast.IsJsonSourceFile(file) &&
+				!p.IsSourceFileFromExternalLibrary(file) && p.GetRedirectForResolution(file) == nil {
+				continue
+			}
+			message = diagnostics.File_0_cannot_be_used_when_option_static_is_enabled_The_project_can_contain_only_its_own_TypeScript_source_files
+			name = file.FileName().AsString()
+		}
+		p.addProcessingDiagnostic(&processingDiagnostic{
+			kind: processingDiagnosticKindExplainingFileInclude,
+			explanation: &includeExplainingDiagnostic{
+				file:    file.PathKey(),
+				message: message,
+				args:    []string{name},
+			},
+		})
+	}
+}
+
 func (p *Program) verifyCompilerOptions() {
 	options := p.Options()
 
@@ -1227,6 +1259,45 @@ func (p *Program) verifyCompilerOptions() {
 	}
 	if options.ExactOptionalPropertyTypes.IsTrue() && !options.GetStrictOptionValue(options.StrictNullChecks) {
 		createDiagnosticForOptionName(diagnostics.Option_0_cannot_be_specified_without_specifying_option_1, "exactOptionalPropertyTypes", "strictNullChecks")
+	}
+
+	if options.Static.IsTrue() {
+		for _, option := range []struct {
+			name  string
+			value core.Tristate
+		}{
+			{"strict", options.Strict},
+			{"noImplicitAny", options.NoImplicitAny},
+			{"strictNullChecks", options.StrictNullChecks},
+			{"strictFunctionTypes", options.StrictFunctionTypes},
+			{"strictBindCallApply", options.StrictBindCallApply},
+			{"strictPropertyInitialization", options.StrictPropertyInitialization},
+			{"strictBuiltinIteratorReturn", options.StrictBuiltinIteratorReturn},
+			{"noImplicitThis", options.NoImplicitThis},
+			{"useUnknownInCatchVariables", options.UseUnknownInCatchVariables},
+			{"noUncheckedIndexedAccess", options.NoUncheckedIndexedAccess},
+			{"exactOptionalPropertyTypes", options.ExactOptionalPropertyTypes},
+		} {
+			if option.value.IsFalse() {
+				createDiagnosticForOption(true /*onKey*/, option.name, "", diagnostics.Option_0_cannot_be_disabled_when_option_static_is_enabled, option.name)
+			}
+		}
+		for _, option := range []struct {
+			name string
+			used bool
+		}{
+			{"allowJs", options.AllowJs.IsTrue()},
+			{"checkJs", options.CheckJs.IsTrue()},
+			{"lib", options.Lib != nil},
+			{"libReplacement", options.LibReplacement.IsTrue()},
+			{"noCheck", options.NoCheck.IsTrue()},
+			{"noLib", options.NoLib.IsTrue()},
+		} {
+			if option.used {
+				createDiagnosticForOption(true /*onKey*/, option.name, "", diagnostics.Option_0_cannot_be_used_when_option_static_is_enabled, option.name)
+			}
+		}
+		p.verifyStaticSourceFiles()
 	}
 
 	if options.IsolatedDeclarations.IsTrue() {

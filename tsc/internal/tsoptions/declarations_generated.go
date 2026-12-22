@@ -457,6 +457,13 @@ var optionsForCompiler = []*CommandLineOption{
 		DefaultValueDescription: false,
 	},
 	{
+		Name:                    "static",
+		Kind:                    CommandLineOptionTypeBoolean,
+		Category:                diagnostics.Language_and_Environment,
+		Description:             diagnostics.Compile_the_project_as_ts_static_a_sound_and_fully_static_language_based_on_TypeScript,
+		DefaultValueDescription: false,
+	},
+	{
 		Name:                     "strict",
 		Kind:                     CommandLineOptionTypeBoolean,
 		ShowInSimplifiedHelpView: true,

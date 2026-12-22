@@ -40,16 +40,23 @@ type CompilerTestType int
 const (
 	TestTypeConformance CompilerTestType = iota
 	TestTypeRegression
+	// TestTypeStatic tests compile with the "static" option, and programs without errors are run.
+	TestTypeStatic
 )
 
 func (t *CompilerTestType) String() string {
-	if *t == TestTypeRegression {
+	switch *t {
+	case TestTypeRegression:
 		return "compiler"
+	case TestTypeStatic:
+		return "static"
+	default:
+		return "conformance"
 	}
-	return "conformance"
 }
 
 type CompilerBaselineRunner struct {
+	testType     CompilerTestType
 	testFiles    []string
 	basePath     string
 	testSuitName string
@@ -60,6 +67,7 @@ var _ Runner = (*CompilerBaselineRunner)(nil)
 func NewCompilerBaselineRunner(testType CompilerTestType) *CompilerBaselineRunner {
 	testSuitName := testType.String()
 	return &CompilerBaselineRunner{
+		testType:     testType,
 		basePath:     "tests/cases/" + testSuitName,
 		testSuitName: testSuitName,
 	}
@@ -153,6 +161,9 @@ func (r *CompilerBaselineRunner) cleanUpLocal(t *testing.T) {
 
 func (r *CompilerBaselineRunner) runTest(t *testing.T, filename string) {
 	test := getCompilerFileBasedTest(t, filename)
+	if r.testType == TestTypeStatic {
+		test.enableStatic()
+	}
 	basename := tspath.GetBaseFileName(filename)
 	if len(test.configurations) > 0 {
 		for _, config := range test.configurations {
@@ -200,6 +211,9 @@ func (r *CompilerBaselineRunner) runSingleConfigTest(t *testing.T, testName stri
 	compilerTest.verifySourceMapRecord(t, r.testSuitName)
 	compilerTest.verifyTypesAndSymbols(t, r.testSuitName)
 	compilerTest.verifyModuleResolution(t, r.testSuitName)
+	if r.testType == TestTypeStatic {
+		compilerTest.verifyProgramOutput(t, r.testSuitName)
+	}
 	compilerTest.verifyUnionOrdering(t)
 	compilerTest.verifyParentPointers(t)
 }

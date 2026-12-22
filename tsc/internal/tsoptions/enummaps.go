@@ -30,7 +30,13 @@ func TargetToLibMap() map[core.ScriptTarget]string {
 	return targetToLibMap
 }
 
+// StaticLibFileName is the only library available to projects that enable the "static" option.
+const StaticLibFileName = "lib.static.d.ts"
+
 func GetDefaultLibFileName(options *core.CompilerOptions) string {
+	if options.Static.IsTrue() {
+		return StaticLibFileName
+	}
 	name, ok := targetToLibMap[options.GetEmitScriptTarget()]
 	if !ok {
 		return "lib.d.ts"

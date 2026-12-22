@@ -104,6 +104,7 @@ export interface CompilerOptions {
     rootDirs?: RootedDirectoryPath[] | undefined;
     skipLibCheck?: boolean | undefined;
     stableTypeOrdering?: boolean | undefined;
+    static?: boolean | undefined;
     strict?: boolean | undefined;
     strictBindCallApply?: boolean | undefined;
     strictBuiltinIteratorReturn?: boolean | undefined;

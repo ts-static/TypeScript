@@ -120,10 +120,21 @@ func (options *CompilerOptions) GetJSXTransformEnabled() bool {
 }
 
 func (options *CompilerOptions) GetStrictOptionValue(value Tristate) bool {
+	if options.Static.IsTrue() {
+		return true
+	}
 	if value != TSUnknown {
 		return value == TSTrue
 	}
 	return options.Strict != TSFalse
+}
+
+func (options *CompilerOptions) GetNoUncheckedIndexedAccess() bool {
+	return options.Static.IsTrue() || options.NoUncheckedIndexedAccess.IsTrue()
+}
+
+func (options *CompilerOptions) GetExactOptionalPropertyTypes() bool {
+	return options.Static.IsTrue() || options.ExactOptionalPropertyTypes.IsTrue()
 }
 
 func (options *CompilerOptions) GetEffectiveTypeRoots(currentDirectory tspath.RootedDirectoryPath) (result []tspath.RootedDirectoryPath, fromConfig bool) {

@@ -15,6 +15,7 @@ With `static` on, each of these is an error with a clear message:
 - `while`, `do`, `for (;;)`, `for...in`
 - `any`, `as` (except `as const`), angle-bracket assertions, `!`, `x is T` and `asserts` predicates, `@ts-ignore` and `@ts-expect-error`
 - `==`, `!=`, `in`, `instanceof`
+- `declare`, which claims a type or value without proof
 - `try`, `catch`, `async`, `await`, generators
 - intersections with primitives
 

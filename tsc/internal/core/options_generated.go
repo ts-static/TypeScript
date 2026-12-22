@@ -101,6 +101,7 @@ type CompilerOptions struct {
 	RootDirs                               []tspath.RootedDirectoryPath `json:"rootDirs,omitzero"`
 	SkipLibCheck                           Tristate                     `json:"skipLibCheck,omitzero"`
 	StableTypeOrdering                     Tristate                     `json:"stableTypeOrdering,omitzero"`
+	Static                                 Tristate                     `json:"static,omitzero"`
 	Strict                                 Tristate                     `json:"strict,omitzero"`
 	StrictBindCallApply                    Tristate                     `json:"strictBindCallApply,omitzero"`
 	StrictBuiltinIteratorReturn            Tristate                     `json:"strictBuiltinIteratorReturn,omitzero"`
@@ -248,6 +249,7 @@ func (options *CompilerOptions) Clone() *CompilerOptions {
 		RootDirs:                                options.RootDirs,
 		SkipLibCheck:                            options.SkipLibCheck,
 		StableTypeOrdering:                      options.StableTypeOrdering,
+		Static:                                  options.Static,
 		Strict:                                  options.Strict,
 		StrictBindCallApply:                     options.StrictBindCallApply,
 		StrictBuiltinIteratorReturn:             options.StrictBuiltinIteratorReturn,
@@ -557,6 +559,9 @@ func (options *CompilerOptions) Equals(other *CompilerOptions) bool {
 		return false
 	}
 	if options.StableTypeOrdering != other.StableTypeOrdering {
+		return false
+	}
+	if options.Static != other.Static {
 		return false
 	}
 	if options.Strict != other.Strict {

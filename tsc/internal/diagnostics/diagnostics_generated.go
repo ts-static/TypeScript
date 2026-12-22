@@ -3956,6 +3956,16 @@ var File_0_has_a_registered_content_mapper_extension_but_does_not_match_any_cont
 
 var Content_mapper_0_must_specify_extensions_in_tsconfig_or_its_package_manifest = &Message{code: 18141, category: CategoryError, key: "Content_mapper_0_must_specify_extensions_in_tsconfig_or_its_package_manifest_18141", text: "Content mapper '{0}' must specify 'extensions' in tsconfig or its package manifest."}
 
+var Option_0_cannot_be_disabled_when_option_static_is_enabled = &Message{code: 18190, category: CategoryError, key: "Option_0_cannot_be_disabled_when_option_static_is_enabled_18190", text: "Option '{0}' cannot be disabled when option 'static' is enabled."}
+
+var Option_0_cannot_be_used_when_option_static_is_enabled = &Message{code: 18191, category: CategoryError, key: "Option_0_cannot_be_used_when_option_static_is_enabled_18191", text: "Option '{0}' cannot be used when option 'static' is enabled."}
+
+var File_0_cannot_be_used_when_option_static_is_enabled_The_project_can_contain_only_its_own_TypeScript_source_files = &Message{code: 18192, category: CategoryError, key: "File_0_cannot_be_used_when_option_static_is_enabled_The_project_can_contain_only_its_own_TypeScript__18192", text: "File '{0}' cannot be used when option 'static' is enabled. The project can contain only its own TypeScript source files."}
+
+var Library_0_cannot_be_used_when_option_static_is_enabled = &Message{code: 18193, category: CategoryError, key: "Library_0_cannot_be_used_when_option_static_is_enabled_18193", text: "Library '{0}' cannot be used when option 'static' is enabled."}
+
+var Compile_the_project_as_ts_static_a_sound_and_fully_static_language_based_on_TypeScript = &Message{code: 18194, category: CategoryMessage, key: "Compile_the_project_as_ts_static_a_sound_and_fully_static_language_based_on_TypeScript_18194", text: "Compile the project as ts-static, a sound and fully static language based on TypeScript."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6474,6 +6484,11 @@ var allMessages = [...]**Message{
 	&This_relative_import_path_is_unsafe_to_rewrite_because_it_appears_not_to_match_the_content_mapper_s_include_but_does_after_resolution_with_rootDirs_and_moduleSuffixes,
 	&File_0_has_a_registered_content_mapper_extension_but_does_not_match_any_content_mapper_s_include,
 	&Content_mapper_0_must_specify_extensions_in_tsconfig_or_its_package_manifest,
+	&Option_0_cannot_be_disabled_when_option_static_is_enabled,
+	&Option_0_cannot_be_used_when_option_static_is_enabled,
+	&File_0_cannot_be_used_when_option_static_is_enabled_The_project_can_contain_only_its_own_TypeScript_source_files,
+	&Library_0_cannot_be_used_when_option_static_is_enabled,
+	&Compile_the_project_as_ts_static_a_sound_and_fully_static_language_based_on_TypeScript,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

@@ -84,6 +84,7 @@ var compilerVaryBy = collections.NewSetFromItems(
 	"skiplibcheck",
 	"sourcemap",
 	"stabletypeordering",
+	"static",
 	"strict",
 	"strictbindcallapply",
 	"strictbuiltiniteratorreturn",

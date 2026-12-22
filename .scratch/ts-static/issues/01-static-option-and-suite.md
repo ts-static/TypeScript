@@ -1,6 +1,6 @@
 # Static option, minimal library and test suite
 
-Status: ready-for-agent
+Status: resolved
 Milestone: 1
 Blocked by: none
 
@@ -18,7 +18,14 @@ A project with `"static": true` compiles `console.log("hello")` against its own 
 
 ## Done when
 
-- [ ] The hello program has baselines for all three outputs
-- [ ] A failing program records its errors and is not run
-- [ ] Turning off a strict flag together with `static` reports an error
-- [ ] Existing compiler baselines are unchanged
+- [x] The hello program has baselines for all three outputs
+- [x] A failing program records its errors and is not run
+- [x] Turning off a strict flag together with `static` reports an error
+- [x] Existing compiler baselines are unchanged
+
+## Comments
+
+- `static` also rejects `lib`, `noLib`, `libReplacement`, `noCheck`, `allowJs` and `checkJs`, because each would bypass its rules.
+- Declaration files, JSON files, packages and referenced projects are all rejected, including through `/// <reference>`.
+- `tsc --help --all` lists the new option, so its baseline changed. No compiler baseline did.
+- Missing names such as `document` still suggest changing the `lib` option, which `static` does not allow. Worth fixing when the library grows (ticket 10).

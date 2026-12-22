@@ -19,6 +19,7 @@ func runCompilerTests(t *testing.T) {
 	runners := []*CompilerBaselineRunner{
 		NewCompilerBaselineRunner(TestTypeRegression),
 		NewCompilerBaselineRunner(TestTypeConformance),
+		NewCompilerBaselineRunner(TestTypeStatic),
 	}
 	var seenTests collections.Set[string]
 	for _, runner := range runners {
