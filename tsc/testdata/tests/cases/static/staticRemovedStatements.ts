@@ -2,7 +2,7 @@
 
 let a = 1;
 var b = 2;
-let c: number, d: number;
+let c: double, d: double;
 a = 2;
 a += 1;
 a++;
@@ -10,9 +10,9 @@ a++;
 const e = 1;
 e = 2;
 
-function parameters(p: number, xs: number[], o: { x: number }) {
-    p = 1;
-    p += 1;
+function parameters(p: double, xs: double[], o: { x: double }) {
+    p = 1.0;
+    p += 1.0;
     p++;
     -p;
     [p] = xs;

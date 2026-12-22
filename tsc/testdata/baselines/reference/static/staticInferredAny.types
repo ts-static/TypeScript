@@ -37,9 +37,9 @@ j();
 
 ({ x: 1 })();
 >({ x: 1 })() : any
->({ x: 1 }) : { x: number; }
->{ x: 1 } : { x: number; }
->x : number
+>({ x: 1 }) : { x: double; }
+>{ x: 1 } : { x: double; }
+>x : double
 >1 : 1
 
 new j();
@@ -59,9 +59,9 @@ const list = <T>(): T[] => [];
 ><T>(): T[] => [] : <T>() => T[]
 >[] : never[]
 
-const callback = <T>(f: (x: T) => void): number => 1;
->callback : <T>(f: (x: T) => void) => number
-><T>(f: (x: T) => void): number => 1 : <T>(f: (x: T) => void) => number
+const callback = <T>(f: (x: T) => void): double => 1;
+>callback : <T>(f: (x: T) => void) => double
+><T>(f: (x: T) => void): double => 1 : <T>(f: (x: T) => void) => double
 >f : (x: T) => void
 >x : T
 >1 : 1
@@ -75,9 +75,9 @@ const pair = <A, B>(a: A, b?: B): [A, B | undefined] => [a, b];
 >a : A
 >b : B | undefined
 
-const unused = <T>(): number => 1;
->unused : <T>() => number
-><T>(): number => 1 : <T>() => number
+const unused = <T>(): double => 1;
+>unused : <T>() => double
+><T>(): double => 1 : <T>() => double
 >1 : 1
 
 none();
@@ -90,15 +90,15 @@ const a = list();
 >list : <T>() => T[]
 
 callback(x => { const y = x; });
->callback(x => { const y = x; }) : number
->callback : <T>(f: (x: T) => void) => number
+>callback(x => { const y = x; }) : double
+>callback : <T>(f: (x: T) => void) => double
 >x => { const y = x; } : (x: unknown) => void
 >x : unknown
 >y : unknown
 >x : unknown
 
 pair(1);
->pair(1) : [number, unknown]
+>pair(1) : [double, unknown]
 >pair : <A, B>(a: A, b?: B) => [A, B | undefined]
 >1 : 1
 
@@ -107,18 +107,18 @@ console.log(unused());
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->unused() : number
->unused : <T>() => number
+>unused() : double
+>unused : <T>() => double
 
 const text: string[] = list();
 >text : string[]
 >list() : string[]
 >list : <T>() => T[]
 
-const constrained = <T extends { x: number }>(v?: T): T | undefined => v;
->constrained : <T extends { x: number; }>(v?: T) => T | undefined
-><T extends { x: number }>(v?: T): T | undefined => v : <T extends { x: number; }>(v?: T) => T | undefined
->x : number
+const constrained = <T extends { x: double }>(v?: T): T | undefined => v;
+>constrained : <T extends { x: double; }>(v?: T) => T | undefined
+><T extends { x: double }>(v?: T): T | undefined => v : <T extends { x: double; }>(v?: T) => T | undefined
+>x : double
 >v : T | undefined
 >v : T | undefined
 
@@ -128,8 +128,8 @@ const withDefault = <T = string>(v?: T): T | undefined => v;
 >v : T | undefined
 >v : T | undefined
 
-console.log(none(1), none<string>(), list<number>(), callback((x: number) => {}), pair(1, "s"), text);
->console.log(none(1), none<string>(), list<number>(), callback((x: number) => {}), pair(1, "s"), text) : void
+console.log(none(1), none<string>(), list<double>(), callback((x: double) => {}), pair(1, "s"), text);
+>console.log(none(1), none<string>(), list<double>(), callback((x: double) => {}), pair(1, "s"), text) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
@@ -138,13 +138,13 @@ console.log(none(1), none<string>(), list<number>(), callback((x: number) => {})
 >1 : 1
 >none<string>() : string | undefined
 >none : <T>(v?: T) => T | undefined
->list<number>() : number[]
+>list<double>() : double[]
 >list : <T>() => T[]
->callback((x: number) => {}) : number
->callback : <T>(f: (x: T) => void) => number
->(x: number) => {} : (x: number) => void
->x : number
->pair(1, "s") : [number, string | undefined]
+>callback((x: double) => {}) : double
+>callback : <T>(f: (x: T) => void) => double
+>(x: double) => {} : (x: double) => void
+>x : double
+>pair(1, "s") : [double, string | undefined]
 >pair : <A, B>(a: A, b?: B) => [A, B | undefined]
 >1 : 1
 >"s" : "s"
@@ -155,8 +155,8 @@ console.log(constrained(), withDefault());
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->constrained() : { x: number; } | undefined
->constrained : <T extends { x: number; }>(v?: T) => T | undefined
+>constrained() : { x: double; } | undefined
+>constrained : <T extends { x: double; }>(v?: T) => T | undefined
 >withDefault() : string | undefined
 >withDefault : <T = string>(v?: T) => T | undefined
 
@@ -210,7 +210,7 @@ const values: Parameters<typeof console.log> = [1];
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->[1] : number[]
+>[1] : double[]
 >1 : 1
 
 const first = values[0];

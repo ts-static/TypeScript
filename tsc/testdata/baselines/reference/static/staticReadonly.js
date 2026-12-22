@@ -5,21 +5,21 @@
 
 type Equals<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
 
-const arrays: Equals<readonly number[], number[]> = true;
-const arrayNames: Equals<ReadonlyArray<number>, Array<number>> = true;
-const tuples: Equals<readonly [number, string], [number, string]> = true;
-const properties: Equals<{ readonly x: number }, { x: number }> = true;
-const indexes: Equals<{ readonly [key: string]: number }, { [key: string]: number }> = true;
-const mapped: Equals<{ readonly [K in "x"]: number }, { -readonly [K in "x"]: number }> = true;
+const arrays: Equals<readonly double[], double[]> = true;
+const arrayNames: Equals<ReadonlyArray<double>, Array<double>> = true;
+const tuples: Equals<readonly [double, string], [double, string]> = true;
+const properties: Equals<{ readonly x: double }, { x: double }> = true;
+const indexes: Equals<{ readonly [key: string]: double }, { [key: string]: double }> = true;
+const mapped: Equals<{ readonly [K in "x"]: double }, { -readonly [K in "x"]: double }> = true;
 
-function sum(xs: number[]): string {
+function sum(xs: double[]): string {
     return `${xs[0]} ${xs[1]}`;
 }
 
-const fixed = [1, 2] as const;
-const frozen: readonly number[] = fixed;
-const plain: number[] = frozen;
-const pair: [number, number] = fixed;
+const fixed = [1.0, 2.0] as const;
+const frozen: readonly double[] = fixed;
+const plain: double[] = frozen;
+const pair: [double, double] = fixed;
 console.log(arrays, arrayNames, tuples, properties, indexes, mapped, sum(plain), sum(pair));
 
 // Properties never change, so a condition can be tested later, as with `readonly`.
@@ -48,7 +48,7 @@ const mapped = true;
 function sum(xs) {
     return `${xs[0]} ${xs[1]}`;
 }
-const fixed = [1, 2];
+const fixed = [1.0, 2.0];
 const frozen = fixed;
 const plain = frozen;
 const pair = fixed;

@@ -896,6 +896,23 @@ func WalkUpParenthesizedExpressions(node *Expression) *Node {
 	return node
 }
 
+// GetLiteralOfTypeofComparison returns the string literal of a comparison such as `typeof x === "string"`, or nil
+// if the node isn't one. The operands can be in either order and in parentheses.
+func GetLiteralOfTypeofComparison(node *Node) *Node {
+	if node == nil || !IsBinaryExpression(node) || !IsEqualityOperator(node.AsBinaryExpression().OperatorToken.Kind) {
+		return nil
+	}
+	left := SkipParentheses(node.AsBinaryExpression().Left)
+	right := SkipParentheses(node.AsBinaryExpression().Right)
+	switch {
+	case IsTypeOfExpression(left) && IsStringLiteralLike(right):
+		return right
+	case IsTypeOfExpression(right) && IsStringLiteralLike(left):
+		return left
+	}
+	return nil
+}
+
 // Walks up the parents of a parenthesized type to find the containing node
 func WalkUpParenthesizedTypes(node *TypeNode) *Node {
 	for node != nil && node.Kind == KindParenthesizedType {

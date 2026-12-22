@@ -1,35 +1,35 @@
 // Nothing is emitted when no property would be dropped.
 
 interface Point {
-    x: number;
-    y?: number;
+    x: double;
+    y?: double;
 }
 
 interface List {
-    value: number;
+    value: double;
     next: List | undefined;
 }
 
 interface SameList {
-    value: number;
+    value: double;
     next: SameList | undefined;
 }
 
-type Shape = { kind: "circle"; radius: number } | { kind: "square"; side: number };
+type Shape = { kind: "circle"; radius: double } | { kind: "square"; side: double };
 
-const point: Point = { x: 1 };
-const again: { x: number; y?: number; z?: string } = point;
-const list: List = { value: 1, next: { value: 2, next: undefined } };
+const point: Point = { x: 1.0 };
+const again: { x: double; y?: double; z?: string } = point;
+const list: List = { value: 1.0, next: { value: 2.0, next: undefined } };
 const same: SameList = list;
-const shapes: Shape[] = [{ kind: "circle", radius: 1 }, { kind: "square", side: 2 }];
+const shapes: Shape[] = [{ kind: "circle", radius: 1.0 }, { kind: "square", side: 2.0 }];
 const maybe: Shape | undefined = shapes[0];
 const animal: { name: string } | { name: string; bark: string } = { name: "Rex", bark: "woof" };
-const none: string[] | number[] = [];
+const none: string[] | double[] = [];
 
 const identity = <T>(v: T): T => v;
 const orElse = <T>(v: T | undefined, other: T): T => v ?? other;
-const callback: (x: number, y: number) => void = (x: number) => undefined;
-const total = (xs: number[], add: (a: number, b: number) => number): number => add(xs[0] ?? 0, xs[1] ?? 0);
+const callback: (x: double, y: double) => void = (x: double) => undefined;
+const total = (xs: double[], add: (a: double, b: double) => double): double => add(xs[0] ?? 0.0, xs[1] ?? 0.0);
 
-callback(1, 2);
-console.log(again, same, maybe, animal, none, identity(point), orElse(undefined, point), total([1, 2], (a, b) => a + b));
+callback(1.0, 2.0);
+console.log(again, same, maybe, animal, none, identity(point), orElse(undefined, point), total([1.0, 2.0], (a, b) => a + b));

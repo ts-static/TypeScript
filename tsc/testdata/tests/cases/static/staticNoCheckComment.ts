@@ -1,3 +1,3 @@
 // @ts-nocheck
-const a: number = "s";
+const a: double = "s";
 console.log(a);

@@ -3,57 +3,57 @@
 === staticConversionUnsupported.ts ===
 // Conversions that need several views of a value, or depend on a type parameter, are errors for now.
 
-interface X { x: number; }
->x : number
+interface X { x: double; }
+>x : double
 
-const o = { x: 1, y: "s" };
->o : { x: number; y: string; }
->{ x: 1, y: "s" } : { x: number; y: string; }
->x : number
->1 : 1
+const o = { x: 1.0, y: "s" };
+>o : { x: double; y: string; }
+>{ x: 1.0, y: "s" } : { x: double; y: string; }
+>x : double
+>1.0 : 1
 >y : string
 >"s" : "s"
 
 // Views.
-const a: { x: number } | { y: string } = o;
->a : { x: number; } | { y: string; }
->x : number
+const a: { x: double } | { y: string } = o;
+>a : { x: double; } | { y: string; }
+>x : double
 >y : string
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 
-const b = (v: { x: number; y: string; z: number }): X | { x: number; z: number } => v;
->b : (v: { x: number; y: string; z: number; }) => X | { x: number; z: number; }
->(v: { x: number; y: string; z: number }): X | { x: number; z: number } => v : (v: { x: number; y: string; z: number; }) => X | { x: number; z: number; }
->v : { x: number; y: string; z: number; }
->x : number
+const b = (v: { x: double; y: string; z: double }): X | { x: double; z: double } => v;
+>b : (v: { x: double; y: string; z: double; }) => X | { x: double; z: double; }
+>(v: { x: double; y: string; z: double }): X | { x: double; z: double } => v : (v: { x: double; y: string; z: double; }) => X | { x: double; z: double; }
+>v : { x: double; y: string; z: double; }
+>x : double
 >y : string
->z : number
->x : number
->z : number
->v : { x: number; y: string; z: number; }
+>z : double
+>x : double
+>z : double
+>v : { x: double; y: string; z: double; }
 
-const c = (v: { x: number; a: string } | { y: number; b: string }): X | { y: number } => v;
->c : (v: { x: number; a: string; } | { y: number; b: string; }) => X | { y: number; }
->(v: { x: number; a: string } | { y: number; b: string }): X | { y: number } => v : (v: { x: number; a: string; } | { y: number; b: string; }) => X | { y: number; }
->v : { x: number; a: string; } | { y: number; b: string; }
->x : number
+const c = (v: { x: double; a: string } | { y: double; b: string }): X | { y: double } => v;
+>c : (v: { x: double; a: string; } | { y: double; b: string; }) => X | { y: double; }
+>(v: { x: double; a: string } | { y: double; b: string }): X | { y: double } => v : (v: { x: double; a: string; } | { y: double; b: string; }) => X | { y: double; }
+>v : { x: double; a: string; } | { y: double; b: string; }
+>x : double
 >a : string
->y : number
+>y : double
 >b : string
->y : number
->v : { x: number; a: string; } | { y: number; b: string; }
+>y : double
+>v : { x: double; a: string; } | { y: double; b: string; }
 
-const d = (f: ((v: X) => number) | ((v: { x: number; y: string }) => number)): number => f(o);
->d : (f: ((v: X) => number) | ((v: { x: number; y: string; }) => number)) => number
->(f: ((v: X) => number) | ((v: { x: number; y: string }) => number)): number => f(o) : (f: ((v: X) => number) | ((v: { x: number; y: string; }) => number)) => number
->f : ((v: X) => number) | ((v: { x: number; y: string; }) => number)
+const d = (f: ((v: X) => double) | ((v: { x: double; y: string }) => double)): double => f(o);
+>d : (f: ((v: X) => double) | ((v: { x: double; y: string; }) => double)) => double
+>(f: ((v: X) => double) | ((v: { x: double; y: string }) => double)): double => f(o) : (f: ((v: X) => double) | ((v: { x: double; y: string; }) => double)) => double
+>f : ((v: X) => double) | ((v: { x: double; y: string; }) => double)
 >v : X
->v : { x: number; y: string; }
->x : number
+>v : { x: double; y: string; }
+>x : double
 >y : string
->f(o) : number
->f : ((v: X) => number) | ((v: { x: number; y: string; }) => number)
->o : { x: number; y: string; }
+>f(o) : double
+>f : ((v: X) => double) | ((v: { x: double; y: string; }) => double)
+>o : { x: double; y: string; }
 
 // Type parameters.
 const e = <T>(v: T | { x: 1; y: 2 }): T | { x: 1 } => v;
@@ -65,35 +65,35 @@ const e = <T>(v: T | { x: 1; y: 2 }): T | { x: 1 } => v;
 >x : 1
 >v : T | { x: 1; y: 2; }
 
-const f = <T extends { f: (v: { x: number; y: string }) => number }>(v: T): number => v.f(o);
->f : <T extends { f: (v: { x: number; y: string; }) => number; }>(v: T) => number
-><T extends { f: (v: { x: number; y: string }) => number }>(v: T): number => v.f(o) : <T extends { f: (v: { x: number; y: string; }) => number; }>(v: T) => number
->f : (v: { x: number; y: string; }) => number
->v : { x: number; y: string; }
->x : number
+const f = <T extends { f: (v: { x: double; y: string }) => double }>(v: T): double => v.f(o);
+>f : <T extends { f: (v: { x: double; y: string; }) => double; }>(v: T) => double
+><T extends { f: (v: { x: double; y: string }) => double }>(v: T): double => v.f(o) : <T extends { f: (v: { x: double; y: string; }) => double; }>(v: T) => double
+>f : (v: { x: double; y: string; }) => double
+>v : { x: double; y: string; }
+>x : double
 >y : string
 >v : T
->v.f(o) : number
->v.f : (v: { x: number; y: string; }) => number
+>v.f(o) : double
+>v.f : (v: { x: double; y: string; }) => double
 >v : T
->f : (v: { x: number; y: string; }) => number
->o : { x: number; y: string; }
+>f : (v: { x: double; y: string; }) => double
+>o : { x: double; y: string; }
 
-const g = <T extends X>(v: T): { x: number; y?: number } => v;
->g : <T extends X>(v: T) => { x: number; y?: number; }
-><T extends X>(v: T): { x: number; y?: number } => v : <T extends X>(v: T) => { x: number; y?: number; }
+const g = <T extends X>(v: T): { x: double; y?: double } => v;
+>g : <T extends X>(v: T) => { x: double; y?: double; }
+><T extends X>(v: T): { x: double; y?: double } => v : <T extends X>(v: T) => { x: double; y?: double; }
 >v : T
->x : number
->y : number | undefined
+>x : double
+>y : double | undefined
 >v : T
 
-const h = <T extends { f: (v: X) => number }>(v: T): { f: (v: X) => number } => v;
->h : <T extends { f: (v: X) => number; }>(v: T) => { f: (v: X) => number; }
-><T extends { f: (v: X) => number }>(v: T): { f: (v: X) => number } => v : <T extends { f: (v: X) => number; }>(v: T) => { f: (v: X) => number; }
->f : (v: X) => number
+const h = <T extends { f: (v: X) => double }>(v: T): { f: (v: X) => double } => v;
+>h : <T extends { f: (v: X) => double; }>(v: T) => { f: (v: X) => double; }
+><T extends { f: (v: X) => double }>(v: T): { f: (v: X) => double } => v : <T extends { f: (v: X) => double; }>(v: T) => { f: (v: X) => double; }
+>f : (v: X) => double
 >v : X
 >v : T
->f : (v: X) => number
+>f : (v: X) => double
 >v : X
 >v : T
 
@@ -104,21 +104,21 @@ const i = <T extends X>(v: T): { [K in keyof T]?: T[K] } => v;
 >v : T
 
 // Different kinds of values.
-const j: { length: number } = "text";
->j : { length: number; }
->length : number
+const j: { length: double } = "text";
+>j : { length: double; }
+>length : double
 >"text" : "text"
 
-const k: { length: number } = [1];
->k : { length: number; }
->length : number
->[1] : number[]
->1 : 1
+const k: { length: double } = [1.0];
+>k : { length: double; }
+>length : double
+>[1.0] : double[]
+>1.0 : 1
 
-const l: {} = () => 1;
+const l: {} = () => 1.0;
 >l : {}
->() => 1 : () => number
->1 : 1
+>() => 1.0 : () => double
+>1.0 : 1
 
 // Types that grow without end.
 interface Grow<T> { value: T; next?: Grow<{ inner: T }>; }

@@ -629,6 +629,8 @@ type Checker struct {
 	useUnknownInCatchVariables                  bool
 	exactOptionalPropertyTypes                  bool
 	static                                      bool
+	numberTypeName                              string
+	typeofNEFacts                               map[string]TypeFacts
 	conversionsOfFile                           map[*ast.SourceFile]fileConversions
 	conversionPlans                             map[conversionPlanKey]*conversionPlan
 	canCollectSymbolAliasAccessibilityData      bool
@@ -975,6 +977,15 @@ func NewChecker(program Program, tracer *Tracer) (*Checker, *sync.Mutex) {
 	c.useUnknownInCatchVariables = c.compilerOptions.GetStrictOptionValue(c.compilerOptions.UseUnknownInCatchVariables)
 	c.exactOptionalPropertyTypes = c.compilerOptions.GetExactOptionalPropertyTypes()
 	c.static = c.compilerOptions.Static.IsTrue()
+	c.numberTypeName = "number"
+	c.typeofNEFacts = typeofNEFacts
+	if c.static {
+		// ts-static calls the type `double`, also in `typeof x === "double"`, which is emitted as `"number"`.
+		c.numberTypeName = "double"
+		c.typeofNEFacts = maps.Clone(typeofNEFacts)
+		c.typeofNEFacts["double"] = typeofNEFacts["number"]
+		delete(c.typeofNEFacts, "number")
+	}
 	c.canCollectSymbolAliasAccessibilityData = c.compilerOptions.VerbatimModuleSyntax.IsFalseOrUnknown()
 	c.arrayVariances = []VarianceFlags{VarianceFlagsCovariant}
 	c.globals = ast.NewSymbolTableWithCapacity(countGlobalSymbols(c.files))
@@ -1038,7 +1049,7 @@ func NewChecker(program Program, tracer *Tracer) (*Checker, *sync.Mutex) {
 	c.nullType = c.newIntrinsicType(TypeFlagsNull, "null")
 	c.nullWideningType = c.createWideningType(c.nullType)
 	c.stringType = c.newIntrinsicType(TypeFlagsString, "string")
-	c.numberType = c.newIntrinsicType(TypeFlagsNumber, "number")
+	c.numberType = c.newIntrinsicType(TypeFlagsNumber, c.numberTypeName)
 	c.bigintType = c.newIntrinsicType(TypeFlagsBigInt, "bigint")
 	c.regularFalseType = c.newLiteralType(TypeFlagsBooleanLiteral, false, nil)
 	c.falseType = c.newLiteralType(TypeFlagsBooleanLiteral, false, c.regularFalseType)
@@ -1094,7 +1105,7 @@ func NewChecker(program Program, tracer *Tracer) (*Checker, *sync.Mutex) {
 	c.emptyStringType = c.getStringLiteralType("")
 	c.zeroType = c.getNumberLiteralType(0)
 	c.zeroBigIntType = c.getBigIntLiteralType(jsnum.PseudoBigInt{})
-	c.typeofType = c.getUnionType(core.Map(slices.Sorted(maps.Keys(typeofNEFacts)), c.getStringLiteralType))
+	c.typeofType = c.getUnionType(core.Map(slices.Sorted(maps.Keys(c.typeofNEFacts)), c.getStringLiteralType))
 	c.flowLoopCache = make(map[FlowLoopKey]*Type)
 	c.flowNodeReachable = make(map[*ast.FlowNode]bool)
 	c.flowNodePostSuper = make(map[*ast.FlowNode]bool)
@@ -1714,15 +1725,15 @@ func (c *Checker) checkAndReportErrorForUsingTypeAsNamespace(errorLocation *ast.
 }
 
 func (c *Checker) checkAndReportErrorForExportingPrimitiveType(errorLocation *ast.Node, name string) bool {
-	if isPrimitiveTypeName(name) && errorLocation.Parent.Kind == ast.KindExportSpecifier {
+	if c.isPrimitiveTypeName(name) && errorLocation.Parent.Kind == ast.KindExportSpecifier {
 		c.error(errorLocation, diagnostics.Cannot_export_0_Only_local_declarations_can_be_exported_from_a_module, name)
 		return true
 	}
 	return false
 }
 
-func isPrimitiveTypeName(s string) bool {
-	return s == "any" || s == "string" || s == "number" || s == "boolean" || s == "never" || s == "unknown"
+func (c *Checker) isPrimitiveTypeName(s string) bool {
+	return s == "any" || s == "string" || s == "number" && !c.static || s == "boolean" || s == "never" || s == "unknown"
 }
 
 func (c *Checker) checkAndReportErrorForUsingNamespaceAsTypeOrValue(errorLocation *ast.Node, name string, meaning ast.SymbolFlags) bool {
@@ -1748,7 +1759,7 @@ func (c *Checker) checkAndReportErrorForUsingNamespaceAsTypeOrValue(errorLocatio
 
 func (c *Checker) checkAndReportErrorForUsingTypeAsValue(errorLocation *ast.Node, name string, meaning ast.SymbolFlags) bool {
 	if meaning&ast.SymbolFlagsValue != 0 {
-		if isPrimitiveTypeName(name) {
+		if c.isPrimitiveTypeName(name) {
 			grandparent := errorLocation.Parent.Parent
 			if grandparent != nil && grandparent.Parent != nil && ast.IsHeritageClause(grandparent) {
 				heritageKind := grandparent.AsHeritageClause().Token
@@ -1847,9 +1858,13 @@ var primitiveTypeAliasSuggestions = sync.OnceValue(func() map[string]*ast.Symbol
 	return result
 })
 
-func getPrimitiveTypeAliasSuggestions(symbols ast.SymbolTable) iter.Seq[*ast.Symbol] {
+func (c *Checker) getPrimitiveTypeAliasSuggestions(symbols ast.SymbolTable) iter.Seq[*ast.Symbol] {
 	return func(yield func(*ast.Symbol) bool) {
 		for builtinName, suggestion := range primitiveTypeAliasSuggestions() {
+			if c.static && builtinName == "Number" {
+				// ts-static has no `number`. Its `double` is an ordinary symbol of the library.
+				continue
+			}
 			if _, ok := symbols.Lookup(builtinName); ok {
 				if !yield(suggestion) {
 					return
@@ -1866,7 +1881,7 @@ func (c *Checker) getSuggestionForSymbolNameLookup(symbols ast.SymbolTable, name
 	}
 	var extras iter.Seq[*ast.Symbol]
 	if meaning&ast.SymbolFlagsGlobalLookup != 0 {
-		extras = getPrimitiveTypeAliasSuggestions(symbols)
+		extras = c.getPrimitiveTypeAliasSuggestions(symbols)
 	}
 	return c.getSpellingSuggestionForName(name, core.ConcatenateSeq(symbols.Values(), extras), meaning)
 }
@@ -5557,6 +5572,12 @@ func (c *Checker) checkExternalImportOrExportDeclaration(node *ast.Node) bool {
 func (c *Checker) checkImportBinding(node *ast.Node) {
 	c.checkCollisionsForDeclarationName(node, node.Name())
 	c.checkAliasSymbol(node)
+	if c.static && node.Name() != nil && !ast.IsImportEqualsDeclaration(node) {
+		// An import could otherwise hide `double`, which isn't a keyword.
+		if target := c.resolveAlias(c.getSymbolOfDeclaration(node)); target != c.unknownSymbol && c.getSymbolFlags(target)&ast.SymbolFlagsType != 0 {
+			c.checkTypeNameIsReserved(node.Name(), diagnostics.Import_name_cannot_be_0)
+		}
+	}
 	if ast.IsImportSpecifier(node) {
 		c.checkModuleExportName(node.PropertyName(), true /*allowStringLiteral*/)
 		if ast.ModuleExportNameIsDefault(node.PropertyNameOrName()) &&
@@ -7140,6 +7161,11 @@ func (c *Checker) checkTypeNameIsReserved(name *ast.Node, message *diagnostics.M
 	switch name.Text() {
 	case "any", "unknown", "never", "number", "bigint", "boolean", "string", "symbol", "void", "object", "undefined":
 		c.error(name, message, name.Text())
+	case "double":
+		// The library declares it.
+		if c.static && !c.program.IsSourceFileDefaultLibrary(ast.GetSourceFileOfNode(name).PathKey()) {
+			c.error(name, message, name.Text())
+		}
 	}
 }
 
@@ -12792,6 +12818,12 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 				c.error(errorNode, diagnostics.This_condition_will_always_return_0_since_JavaScript_compares_objects_by_reference_not_value, core.IfElse(eqType, "false", "true"))
 			}
 			c.checkNaNEquality(errorNode, operator, left, right)
+			if c.static {
+				if literal := ast.GetLiteralOfTypeofComparison(errorNode); literal != nil && literal.Text() == "number" {
+					c.error(literal, diagnostics.X_0_cannot_be_used_when_option_static_is_enabled_Use_1_instead, `"number"`, `"double"`)
+					return c.booleanType
+				}
+			}
 			c.reportOperatorErrorUnless(leftType, operator, rightType, errorNode, func(left *Type, right *Type) bool {
 				return c.isTypeEqualityComparableTo(left, right) || c.isTypeEqualityComparableTo(right, left)
 			})
@@ -13111,6 +13143,10 @@ func (c *Checker) getSuggestedBooleanOperator(operator ast.Kind) ast.Kind {
 
 func (c *Checker) checkArithmeticOperandType(operand *ast.Node, t *Type, diagnostic *diagnostics.Message, isAwaitValid bool) bool {
 	if !c.isTypeAssignableTo(t, c.numberOrBigIntType) {
+		if c.static {
+			c.error(operand, diagnostics.An_arithmetic_operand_must_be_of_type_double_or_bigint)
+			return false
+		}
 		var awaitedType *Type
 		if isAwaitValid {
 			awaitedType = c.getAwaitedTypeOfPromise(t)
@@ -27941,7 +27977,9 @@ func (c *Checker) checkComputedPropertyName(node *ast.Node) *Type {
 		if links.resolvedType.flags&TypeFlagsNullable != 0 ||
 			!c.isTypeAssignableToKind(links.resolvedType, TypeFlagsStringLike|TypeFlagsNumberLike|TypeFlagsESSymbolLike) &&
 				!c.isTypeAssignableTo(links.resolvedType, c.stringNumberSymbolType) {
-			c.error(node, diagnostics.A_computed_property_name_must_be_of_type_string_number_symbol_or_any)
+			c.error(node, core.IfElse(c.static,
+				diagnostics.A_computed_property_name_must_be_of_type_string_double_or_symbol,
+				diagnostics.A_computed_property_name_must_be_of_type_string_number_symbol_or_any))
 		}
 	}
 	return links.resolvedType
@@ -28277,7 +28315,9 @@ func (c *Checker) getPropertyTypeForIndexType(originalObjectType *Type, objectTy
 					typeName := c.TypeToString(objectType)
 					c.error(accessExpression, diagnostics.Property_0_does_not_exist_on_type_1_Did_you_mean_to_access_the_static_member_2_instead, propName /* as string */, typeName, typeName+"["+scanner.GetTextOfNode(accessExpression.AsElementAccessExpression().ArgumentExpression)+"]")
 				} else if c.getIndexTypeOfType(objectType, c.numberType) != nil {
-					c.error(accessExpression.AsElementAccessExpression().ArgumentExpression, diagnostics.Element_implicitly_has_an_any_type_because_index_expression_is_not_of_type_number)
+					c.error(accessExpression.AsElementAccessExpression().ArgumentExpression, core.IfElse(c.static,
+						diagnostics.The_index_of_an_array_or_string_must_be_of_type_double,
+						diagnostics.Element_implicitly_has_an_any_type_because_index_expression_is_not_of_type_number))
 				} else {
 					var suggestion string
 					if hasPropName {

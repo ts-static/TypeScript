@@ -3,44 +3,44 @@
 === staticConversionUnions.ts ===
 // Members that exclude each other are told apart by a difference that JavaScript can observe.
 
-interface X { x: number; }
->x : number
+interface X { x: double; }
+>x : double
 
-type Shape = { kind: "circle"; radius: number; id: number } | { kind: "square"; side: number; id: number } | { kind: "point" };
+type Shape = { kind: "circle"; radius: double; id: double } | { kind: "square"; side: double; id: double } | { kind: "point" };
 >Shape : Shape
 >kind : "circle"
->radius : number
->id : number
+>radius : double
+>id : double
 >kind : "square"
->side : number
->id : number
+>side : double
+>id : double
 >kind : "point"
 
-type Plain = { kind: "circle"; radius: number } | { kind: "square"; side: number } | { kind: "point" };
+type Plain = { kind: "circle"; radius: double } | { kind: "square"; side: double } | { kind: "point" };
 >Plain : Plain
 >kind : "circle"
->radius : number
+>radius : double
 >kind : "square"
->side : number
+>side : double
 >kind : "point"
 
-const shapes: Shape[] = [{ kind: "circle", radius: 1, id: 1 }, { kind: "square", side: 2, id: 2 }, { kind: "point" }];
+const shapes: Shape[] = [{ kind: "circle", radius: 1.0, id: 1.0 }, { kind: "square", side: 2.0, id: 2.0 }, { kind: "point" }];
 >shapes : Shape[]
->[{ kind: "circle", radius: 1, id: 1 }, { kind: "square", side: 2, id: 2 }, { kind: "point" }] : ({ kind: "circle"; radius: number; id: number; } | { kind: "square"; side: number; id: number; } | { kind: "point"; })[]
->{ kind: "circle", radius: 1, id: 1 } : { kind: "circle"; radius: number; id: number; }
+>[{ kind: "circle", radius: 1.0, id: 1.0 }, { kind: "square", side: 2.0, id: 2.0 }, { kind: "point" }] : ({ kind: "circle"; radius: double; id: double; } | { kind: "square"; side: double; id: double; } | { kind: "point"; })[]
+>{ kind: "circle", radius: 1.0, id: 1.0 } : { kind: "circle"; radius: double; id: double; }
 >kind : "circle"
 >"circle" : "circle"
->radius : number
->1 : 1
->id : number
->1 : 1
->{ kind: "square", side: 2, id: 2 } : { kind: "square"; side: number; id: number; }
+>radius : double
+>1.0 : 1
+>id : double
+>1.0 : 1
+>{ kind: "square", side: 2.0, id: 2.0 } : { kind: "square"; side: double; id: double; }
 >kind : "square"
 >"square" : "square"
->side : number
->2 : 2
->id : number
->2 : 2
+>side : double
+>2.0 : 2
+>id : double
+>2.0 : 2
 >{ kind: "point" } : { kind: "point"; }
 >kind : "point"
 >"point" : "point"
@@ -56,23 +56,23 @@ console.log(plain);
 >log : (...values: readonly unknown[]) => void
 >plain : Plain[]
 
-type Value = { x: number; y: string } | { x: number; y: string }[] | (() => { x: number; y: string }) | string | null | undefined;
+type Value = { x: double; y: string } | { x: double; y: string }[] | (() => { x: double; y: string }) | string | null | undefined;
 >Value : Value
->x : number
+>x : double
 >y : string
->x : number
+>x : double
 >y : string
->x : number
+>x : double
 >y : string
 
 type Less = X | X[] | (() => X) | string | null | undefined;
 >Less : Less
 
-const o = { x: 1, y: "s" };
->o : { x: number; y: string; }
->{ x: 1, y: "s" } : { x: number; y: string; }
->x : number
->1 : 1
+const o = { x: 1.0, y: "s" };
+>o : { x: double; y: string; }
+>{ x: 1.0, y: "s" } : { x: double; y: string; }
+>x : double
+>1.0 : 1
 >y : string
 >"s" : "s"
 
@@ -86,8 +86,8 @@ const f = convert(() => o);
 >f : Less
 >convert(() => o) : Less
 >convert : (v: Value) => Less
->() => o : () => { x: number; y: string; }
->o : { x: number; y: string; }
+>() => o : () => { x: double; y: string; }
+>o : { x: double; y: string; }
 
 console.log(convert(o), convert([o]), typeof f === "function" ? f() : f, convert("text"), convert(null), convert(undefined));
 >console.log(convert(o), convert([o]), typeof f === "function" ? f() : f, convert("text"), convert(null), convert(undefined)) : void
@@ -96,14 +96,14 @@ console.log(convert(o), convert([o]), typeof f === "function" ? f() : f, convert
 >log : (...values: readonly unknown[]) => void
 >convert(o) : Less
 >convert : (v: Value) => Less
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 >convert([o]) : Less
 >convert : (v: Value) => Less
->[o] : { x: number; y: string; }[]
->o : { x: number; y: string; }
+>[o] : { x: double; y: string; }[]
+>o : { x: double; y: string; }
 >typeof f === "function" ? f() : f : string | X[] | X | null | undefined
 >typeof f === "function" : boolean
->typeof f : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>typeof f : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
 >f : Less
 >"function" : "function"
 >f() : X
@@ -119,17 +119,17 @@ console.log(convert(o), convert([o]), typeof f === "function" ? f() : f, convert
 >undefined : undefined
 
 // Discriminated by the kind of a property, and by nested properties.
-type Result = { ok: true; value: { x: number; y: string } } | { ok: false; error: string; code: number };
+type Result = { ok: true; value: { x: double; y: string } } | { ok: false; error: string; code: double };
 >Result : Result
 >ok : true
 >true : true
->value : { x: number; y: string; }
->x : number
+>value : { x: double; y: string; }
+>x : double
 >y : string
 >ok : false
 >false : false
 >error : string
->code : number
+>code : double
 
 type Short = { ok: true; value: X } | { ok: false; error: string };
 >Short : Short
@@ -146,27 +146,27 @@ const shorten = (v: Result): Short => v;
 >v : Result
 >v : Result
 
-console.log(shorten({ ok: true, value: o }), shorten({ ok: false, error: "e", code: 1 }));
->console.log(shorten({ ok: true, value: o }), shorten({ ok: false, error: "e", code: 1 })) : void
+console.log(shorten({ ok: true, value: o }), shorten({ ok: false, error: "e", code: 1.0 }));
+>console.log(shorten({ ok: true, value: o }), shorten({ ok: false, error: "e", code: 1.0 })) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
 >shorten({ ok: true, value: o }) : Short
 >shorten : (v: Result) => Short
->{ ok: true, value: o } : { ok: true; value: { x: number; y: string; }; }
+>{ ok: true, value: o } : { ok: true; value: { x: double; y: string; }; }
 >ok : true
 >true : true
->value : { x: number; y: string; }
->o : { x: number; y: string; }
->shorten({ ok: false, error: "e", code: 1 }) : Short
+>value : { x: double; y: string; }
+>o : { x: double; y: string; }
+>shorten({ ok: false, error: "e", code: 1.0 }) : Short
 >shorten : (v: Result) => Short
->{ ok: false, error: "e", code: 1 } : { ok: false; error: string; code: number; }
+>{ ok: false, error: "e", code: 1.0 } : { ok: false; error: string; code: double; }
 >ok : false
 >false : false
 >error : string
 >"e" : "e"
->code : number
->1 : 1
+>code : double
+>1.0 : 1
 
 const shortenSome = (v: Result | undefined | null): Short | undefined | null => v;
 >shortenSome : (v: Result | undefined | null) => Short | undefined | null
@@ -186,24 +186,24 @@ console.log(shortenSome(undefined), shortenSome(null), shortenSome({ ok: true, v
 >shortenSome : (v: Result | undefined | null) => Short | undefined | null
 >shortenSome({ ok: true, value: o }) : Short | null | undefined
 >shortenSome : (v: Result | undefined | null) => Short | undefined | null
->{ ok: true, value: o } : { ok: true; value: { x: number; y: string; }; }
+>{ ok: true, value: o } : { ok: true; value: { x: double; y: string; }; }
 >ok : true
 >true : true
->value : { x: number; y: string; }
->o : { x: number; y: string; }
+>value : { x: double; y: string; }
+>o : { x: double; y: string; }
 
-type Deep = { at: { k: 1 }; a: X; z: number } | { at: { k: -1 }; b: X; z: number };
+type Deep = { at: { k: 1 }; a: X; z: double } | { at: { k: -1 }; b: X; z: double };
 >Deep : Deep
 >at : { k: 1; }
 >k : 1
 >a : X
->z : number
+>z : double
 >at : { k: -1; }
 >k : -1
 >-1 : -1
 >1 : 1
 >b : X
->z : number
+>z : double
 
 const deep = (v: Deep): { at: { k: 1 }; a: X } | { at: { k: -1 }; b: X } => v;
 >deep : (v: Deep) => { at: { k: 1; }; a: X; } | { at: { k: -1; }; b: X; }
@@ -219,14 +219,14 @@ const deep = (v: Deep): { at: { k: 1 }; a: X } | { at: { k: -1 }; b: X } => v;
 >b : X
 >v : Deep
 
-console.log(deep({ at: { k: 1 }, a: p(), z: 1 }), deep({ at: { k: -1 }, b: p(), z: 1 }));
->console.log(deep({ at: { k: 1 }, a: p(), z: 1 }), deep({ at: { k: -1 }, b: p(), z: 1 })) : void
+console.log(deep({ at: { k: 1 }, a: p(), z: 1.0 }), deep({ at: { k: -1 }, b: p(), z: 1.0 }));
+>console.log(deep({ at: { k: 1 }, a: p(), z: 1.0 }), deep({ at: { k: -1 }, b: p(), z: 1.0 })) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->deep({ at: { k: 1 }, a: p(), z: 1 }) : { at: { k: 1; }; a: X; } | { at: { k: -1; }; b: X; }
+>deep({ at: { k: 1 }, a: p(), z: 1.0 }) : { at: { k: 1; }; a: X; } | { at: { k: -1; }; b: X; }
 >deep : (v: Deep) => { at: { k: 1; }; a: X; } | { at: { k: -1; }; b: X; }
->{ at: { k: 1 }, a: p(), z: 1 } : { at: { k: 1; }; a: X; z: number; }
+>{ at: { k: 1 }, a: p(), z: 1.0 } : { at: { k: 1; }; a: X; z: double; }
 >at : { k: 1; }
 >{ k: 1 } : { k: 1; }
 >k : 1
@@ -234,11 +234,11 @@ console.log(deep({ at: { k: 1 }, a: p(), z: 1 }), deep({ at: { k: -1 }, b: p(), 
 >a : X
 >p() : X
 >p : () => X
->z : number
->1 : 1
->deep({ at: { k: -1 }, b: p(), z: 1 }) : { at: { k: 1; }; a: X; } | { at: { k: -1; }; b: X; }
+>z : double
+>1.0 : 1
+>deep({ at: { k: -1 }, b: p(), z: 1.0 }) : { at: { k: 1; }; a: X; } | { at: { k: -1; }; b: X; }
 >deep : (v: Deep) => { at: { k: 1; }; a: X; } | { at: { k: -1; }; b: X; }
->{ at: { k: -1 }, b: p(), z: 1 } : { at: { k: -1; }; b: X; z: number; }
+>{ at: { k: -1 }, b: p(), z: 1.0 } : { at: { k: -1; }; b: X; z: double; }
 >at : { k: -1; }
 >{ k: -1 } : { k: -1; }
 >k : -1
@@ -247,42 +247,42 @@ console.log(deep({ at: { k: 1 }, a: p(), z: 1 }), deep({ at: { k: -1 }, b: p(), 
 >b : X
 >p() : X
 >p : () => X
->z : number
->1 : 1
+>z : double
+>1.0 : 1
 
 function p(): X { return o; }
 >p : () => X
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 
 // A union of literals decides which member the value matches.
 const either = (kind: "a" | "b") => {
 >either : (kind: "a" | "b") => void
->(kind: "a" | "b") => {    const source = { kind, x: 1, y: "s" };    const target: { kind: "a"; x: number } | { kind: "b"; y: string } = source;    console.log(target);} : (kind: "a" | "b") => void
+>(kind: "a" | "b") => {    const source = { kind, x: 1.0, y: "s" };    const target: { kind: "a"; x: double } | { kind: "b"; y: string } = source;    console.log(target);} : (kind: "a" | "b") => void
 >kind : "a" | "b"
 
-    const source = { kind, x: 1, y: "s" };
->source : { kind: "a" | "b"; x: number; y: string; }
->{ kind, x: 1, y: "s" } : { kind: "a" | "b"; x: number; y: string; }
+    const source = { kind, x: 1.0, y: "s" };
+>source : { kind: "a" | "b"; x: double; y: string; }
+>{ kind, x: 1.0, y: "s" } : { kind: "a" | "b"; x: double; y: string; }
 >kind : "a" | "b"
->x : number
->1 : 1
+>x : double
+>1.0 : 1
 >y : string
 >"s" : "s"
 
-    const target: { kind: "a"; x: number } | { kind: "b"; y: string } = source;
->target : { kind: "a"; x: number; } | { kind: "b"; y: string; }
+    const target: { kind: "a"; x: double } | { kind: "b"; y: string } = source;
+>target : { kind: "a"; x: double; } | { kind: "b"; y: string; }
 >kind : "a"
->x : number
+>x : double
 >kind : "b"
 >y : string
->source : { kind: "a" | "b"; x: number; y: string; }
+>source : { kind: "a" | "b"; x: double; y: string; }
 
     console.log(target);
 >console.log(target) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->target : { kind: "a"; x: number; } | { kind: "b"; y: string; }
+>target : { kind: "a"; x: double; } | { kind: "b"; y: string; }
 
 };
 either("a");
@@ -342,27 +342,27 @@ const widen = (v: Dog | Animal): Animal => v;
 >v : Animal | Dog
 >v : Animal | Dog
 
-const nested = (v: { pet: Dog | undefined; age: number } | { pet: Animal | undefined }): { pet: Animal | undefined } => v;
->nested : (v: { pet: Dog | undefined; age: number; } | { pet: Animal | undefined; }) => { pet: Animal | undefined; }
->(v: { pet: Dog | undefined; age: number } | { pet: Animal | undefined }): { pet: Animal | undefined } => v : (v: { pet: Dog | undefined; age: number; } | { pet: Animal | undefined; }) => { pet: Animal | undefined; }
->v : { pet: Dog | undefined; age: number; } | { pet: Animal | undefined; }
+const nested = (v: { pet: Dog | undefined; age: double } | { pet: Animal | undefined }): { pet: Animal | undefined } => v;
+>nested : (v: { pet: Dog | undefined; age: double; } | { pet: Animal | undefined; }) => { pet: Animal | undefined; }
+>(v: { pet: Dog | undefined; age: double } | { pet: Animal | undefined }): { pet: Animal | undefined } => v : (v: { pet: Dog | undefined; age: double; } | { pet: Animal | undefined; }) => { pet: Animal | undefined; }
+>v : { pet: Dog | undefined; age: double; } | { pet: Animal | undefined; }
 >pet : Dog | undefined
->age : number
+>age : double
 >pet : Animal | undefined
 >pet : Animal | undefined
->v : { pet: Dog | undefined; age: number; } | { pet: Animal | undefined; }
+>v : { pet: Dog | undefined; age: double; } | { pet: Animal | undefined; }
 
-const optional = (v: { name?: string; id: number } | Dog): { name?: string } => v;
->optional : (v: { name?: string; id: number; } | Dog) => { name?: string; }
->(v: { name?: string; id: number } | Dog): { name?: string } => v : (v: { name?: string; id: number; } | Dog) => { name?: string; }
->v : Dog | { name?: string; id: number; }
+const optional = (v: { name?: string; id: double } | Dog): { name?: string } => v;
+>optional : (v: { name?: string; id: double; } | Dog) => { name?: string; }
+>(v: { name?: string; id: double } | Dog): { name?: string } => v : (v: { name?: string; id: double; } | Dog) => { name?: string; }
+>v : Dog | { name?: string; id: double; }
 >name : string | undefined
->id : number
+>id : double
 >name : string | undefined
->v : Dog | { name?: string; id: number; }
+>v : Dog | { name?: string; id: double; }
 
-console.log(widen(rex), widen({ name: "a" }), nested({ pet: rex, age: 1 }), nested({ pet: { name: "a" } }), optional({ id: 1 }), optional(rex));
->console.log(widen(rex), widen({ name: "a" }), nested({ pet: rex, age: 1 }), nested({ pet: { name: "a" } }), optional({ id: 1 }), optional(rex)) : void
+console.log(widen(rex), widen({ name: "a" }), nested({ pet: rex, age: 1.0 }), nested({ pet: { name: "a" } }), optional({ id: 1.0 }), optional(rex));
+>console.log(widen(rex), widen({ name: "a" }), nested({ pet: rex, age: 1.0 }), nested({ pet: { name: "a" } }), optional({ id: 1.0 }), optional(rex)) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
@@ -374,27 +374,27 @@ console.log(widen(rex), widen({ name: "a" }), nested({ pet: rex, age: 1 }), nest
 >{ name: "a" } : { name: string; }
 >name : string
 >"a" : "a"
->nested({ pet: rex, age: 1 }) : { pet: Animal | undefined; }
->nested : (v: { pet: Dog | undefined; age: number; } | { pet: Animal | undefined; }) => { pet: Animal | undefined; }
->{ pet: rex, age: 1 } : { pet: Dog; age: number; }
+>nested({ pet: rex, age: 1.0 }) : { pet: Animal | undefined; }
+>nested : (v: { pet: Dog | undefined; age: double; } | { pet: Animal | undefined; }) => { pet: Animal | undefined; }
+>{ pet: rex, age: 1.0 } : { pet: Dog; age: double; }
 >pet : Dog
 >rex : Dog
->age : number
->1 : 1
+>age : double
+>1.0 : 1
 >nested({ pet: { name: "a" } }) : { pet: Animal | undefined; }
->nested : (v: { pet: Dog | undefined; age: number; } | { pet: Animal | undefined; }) => { pet: Animal | undefined; }
+>nested : (v: { pet: Dog | undefined; age: double; } | { pet: Animal | undefined; }) => { pet: Animal | undefined; }
 >{ pet: { name: "a" } } : { pet: { name: string; }; }
 >pet : { name: string; }
 >{ name: "a" } : { name: string; }
 >name : string
 >"a" : "a"
->optional({ id: 1 }) : { name?: string; }
->optional : (v: { name?: string; id: number; } | Dog) => { name?: string; }
->{ id: 1 } : { id: number; }
->id : number
->1 : 1
+>optional({ id: 1.0 }) : { name?: string; }
+>optional : (v: { name?: string; id: double; } | Dog) => { name?: string; }
+>{ id: 1.0 } : { id: double; }
+>id : double
+>1.0 : 1
 >optional(rex) : { name?: string; }
->optional : (v: { name?: string; id: number; } | Dog) => { name?: string; }
+>optional : (v: { name?: string; id: double; } | Dog) => { name?: string; }
 >rex : Dog
 
 export {};

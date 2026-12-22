@@ -20,6 +20,9 @@ and limitations under the License.
 // Each declaration must be true for every input: nothing here may use `any`, and a function that can
 // fail must say so in its result type.
 
+/** A 64-bit floating-point number. */
+type double = number;
+
 // Types that the compiler looks up by name.
 
 interface Object {}
@@ -49,14 +52,14 @@ interface SymbolConstructor {
 declare const Symbol: SymbolConstructor;
 
 interface String {
-    readonly length: number;
-    readonly [index: number]: string;
+    readonly length: double;
+    readonly [index: double]: string;
     [Symbol.iterator](): Iterator<string, undefined, unknown>;
 }
 
 interface Array<T> {
-    readonly length: number;
-    readonly [index: number]: T;
+    readonly length: double;
+    readonly [index: double]: T;
     [Symbol.iterator](): Iterator<T, undefined, unknown>;
 }
 

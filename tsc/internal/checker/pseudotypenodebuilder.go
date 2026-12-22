@@ -165,7 +165,7 @@ func (b *NodeBuilderImpl) pseudoTypeToNode(t *pseudochecker.PseudoType) *ast.Nod
 	case pseudochecker.PseudoTypeKindString:
 		return b.f.NewKeywordTypeNode(ast.KindStringKeyword)
 	case pseudochecker.PseudoTypeKindNumber:
-		return b.f.NewKeywordTypeNode(ast.KindNumberKeyword)
+		return b.newNumberTypeNode()
 	case pseudochecker.PseudoTypeKindBigInt:
 		return b.f.NewKeywordTypeNode(ast.KindBigIntKeyword)
 	case pseudochecker.PseudoTypeKindBoolean:

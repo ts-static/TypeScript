@@ -25,6 +25,11 @@ func (c *Checker) GetNumberType() *Type {
 	return c.numberType
 }
 
+// IsDoubleAlias returns whether a symbol is the library's name for the number type of ts-static.
+func (c *Checker) IsDoubleAlias(symbol *ast.Symbol) bool {
+	return c.static && symbol.Name() == c.numberTypeName && symbol.Flags()&ast.SymbolFlagsTypeAlias != 0 && c.isDeclaredInLibrary(symbol)
+}
+
 func (c *Checker) GetBooleanType() *Type {
 	return c.booleanType
 }

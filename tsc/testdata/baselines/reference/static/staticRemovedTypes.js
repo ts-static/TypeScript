@@ -11,15 +11,15 @@ type Nested = { list: any[]; f: (x: unknown) => object };
 const e = <T extends (...values: any[]) => unknown>(f: T): T => f;
 interface Callable extends Function {}
 
-const isString = (v: string | number): v is string => true;
-function assertString(v: string | number): asserts v is string {}
+const isString = (v: string | double): v is string => true;
+function assertString(v: string | double): asserts v is string {}
 function assertTrue(v: boolean): asserts v {}
 
-type Text = string & { length: number };
+type Text = string & { length: double };
 type Brand<T> = T & { brand: "x" };
 type BrandedString = Brand<string>;
-type BrandedOrNot = Brand<{ x: number } | 1>;
-type BrandedObject = Brand<{ x: number }>;
+type BrandedOrNot = Brand<{ x: double } | 1>;
+type BrandedObject = Brand<{ x: double }>;
 const join = <T, U>(v: T, w: U) => ({ ...v, ...w });
 join("abc", { a: 1 });
 type Key<T> = keyof T & string;

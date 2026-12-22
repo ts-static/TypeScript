@@ -3,14 +3,14 @@
 === staticConversionGenerics.ts ===
 // Values reached through the constraint of a type parameter can have undeclared properties.
 
-interface X { x: number; }
->x : number
+interface X { x: double; }
+>x : double
 
-const o = { x: 1, y: "s" };
->o : { x: number; y: string; }
->{ x: 1, y: "s" } : { x: number; y: string; }
->x : number
->1 : 1
+const o = { x: 1.0, y: "s" };
+>o : { x: double; y: string; }
+>{ x: 1.0, y: "s" } : { x: double; y: string; }
+>x : double
+>1.0 : 1
 >y : string
 >"s" : "s"
 
@@ -20,32 +20,32 @@ const toX = <T extends X>(v: T): X => v;
 >v : T
 >v : T
 
-const property = <T extends { a: X }>(v: T) => ({ y: 5, ...v.a });
->property : <T extends { a: X; }>(v: T) => { x: number; y: number; }
-><T extends { a: X }>(v: T) => ({ y: 5, ...v.a }) : <T extends { a: X; }>(v: T) => { x: number; y: number; }
+const property = <T extends { a: X }>(v: T) => ({ y: 5.0, ...v.a });
+>property : <T extends { a: X; }>(v: T) => { x: double; y: double; }
+><T extends { a: X }>(v: T) => ({ y: 5.0, ...v.a }) : <T extends { a: X; }>(v: T) => { x: double; y: double; }
 >a : X
 >v : T
->({ y: 5, ...v.a }) : { x: number; y: number; }
->{ y: 5, ...v.a } : { x: number; y: number; }
->y : number
->5 : 5
+>({ y: 5.0, ...v.a }) : { x: double; y: double; }
+>{ y: 5.0, ...v.a } : { x: double; y: double; }
+>y : double
+>5.0 : 5
 >v.a : X
 >v : T
 >a : X
 
 const variable = <T extends { a: X }>(v: T) => { const a = v.a; return { a, b: { ...a } }; };
->variable : <T extends { a: X; }>(v: T) => { a: X; b: { x: number; }; }
-><T extends { a: X }>(v: T) => { const a = v.a; return { a, b: { ...a } }; } : <T extends { a: X; }>(v: T) => { a: X; b: { x: number; }; }
+>variable : <T extends { a: X; }>(v: T) => { a: X; b: { x: double; }; }
+><T extends { a: X }>(v: T) => { const a = v.a; return { a, b: { ...a } }; } : <T extends { a: X; }>(v: T) => { a: X; b: { x: double; }; }
 >a : X
 >v : T
 >a : X
 >v.a : X
 >v : T
 >a : X
->{ a, b: { ...a } } : { a: X; b: { x: number; }; }
+>{ a, b: { ...a } } : { a: X; b: { x: double; }; }
 >a : X
->b : { x: number; }
->{ ...a } : { x: number; }
+>b : { x: double; }
+>{ ...a } : { x: double; }
 >a : X
 
 const shorthand = <T extends { a: X }>({ a }: T): X => a;
@@ -56,8 +56,8 @@ const shorthand = <T extends { a: X }>({ a }: T): X => a;
 >a : X
 
 const renamed = <T extends { a: { b: X }; list: X[] }>(v: T) => {
->renamed : <T extends { a: { b: X; }; list: X[]; }>(v: T) => { b: { x: number; y: number; }; first: X | undefined; }
-><T extends { a: { b: X }; list: X[] }>(v: T) => {    const { a: { b }, list: [first] } = v;    return { b: { y: 5, ...b }, first };} : <T extends { a: { b: X; }; list: X[]; }>(v: T) => { b: { x: number; y: number; }; first: X | undefined; }
+>renamed : <T extends { a: { b: X; }; list: X[]; }>(v: T) => { b: { x: double; y: double; }; first: X | undefined; }
+><T extends { a: { b: X }; list: X[] }>(v: T) => {    const { a: { b }, list: [first] } = v;    return { b: { y: 5.0, ...b }, first };} : <T extends { a: { b: X; }; list: X[]; }>(v: T) => { b: { x: double; y: double; }; first: X | undefined; }
 >a : { b: X; }
 >b : X
 >list : X[]
@@ -70,49 +70,49 @@ const renamed = <T extends { a: { b: X }; list: X[] }>(v: T) => {
 >first : X | undefined
 >v : T
 
-    return { b: { y: 5, ...b }, first };
->{ b: { y: 5, ...b }, first } : { b: { x: number; y: number; }; first: X | undefined; }
->b : { x: number; y: number; }
->{ y: 5, ...b } : { x: number; y: number; }
->y : number
->5 : 5
+    return { b: { y: 5.0, ...b }, first };
+>{ b: { y: 5.0, ...b }, first } : { b: { x: double; y: double; }; first: X | undefined; }
+>b : { x: double; y: double; }
+>{ y: 5.0, ...b } : { x: double; y: double; }
+>y : double
+>5.0 : 5
 >b : X
 >first : X | undefined
 
 };
-const chain = <T extends { a: { b: X } }>(v: T) => v.a.b.x + (v.a?.b.x ?? 0);
->chain : <T extends { a: { b: X; }; }>(v: T) => number
-><T extends { a: { b: X } }>(v: T) => v.a.b.x + (v.a?.b.x ?? 0) : <T extends { a: { b: X; }; }>(v: T) => number
+const chain = <T extends { a: { b: X } }>(v: T) => v.a.b.x + (v.a?.b.x ?? 0.0);
+>chain : <T extends { a: { b: X; }; }>(v: T) => double
+><T extends { a: { b: X } }>(v: T) => v.a.b.x + (v.a?.b.x ?? 0.0) : <T extends { a: { b: X; }; }>(v: T) => double
 >a : { b: X; }
 >b : X
 >v : T
->v.a.b.x + (v.a?.b.x ?? 0) : number
->v.a.b.x : number
+>v.a.b.x + (v.a?.b.x ?? 0.0) : double
+>v.a.b.x : double
 >v.a.b : X
 >v.a : { b: X; }
 >v : T
 >a : { b: X; }
 >b : X
->x : number
->(v.a?.b.x ?? 0) : number
->v.a?.b.x ?? 0 : number
->v.a?.b.x : number
+>x : double
+>(v.a?.b.x ?? 0.0) : double
+>v.a?.b.x ?? 0.0 : double
+>v.a?.b.x : double
 >v.a?.b : X
 >v.a : { b: X; }
 >v : T
 >a : { b: X; }
 >b : X
->x : number
->0 : 0
+>x : double
+>0.0 : 0
 
-const result = <T extends () => X>(f: T) => ({ y: 5, ...f() });
->result : <T extends () => X>(f: T) => { x: number; y: number; }
-><T extends () => X>(f: T) => ({ y: 5, ...f() }) : <T extends () => X>(f: T) => { x: number; y: number; }
+const result = <T extends () => X>(f: T) => ({ y: 5.0, ...f() });
+>result : <T extends () => X>(f: T) => { x: double; y: double; }
+><T extends () => X>(f: T) => ({ y: 5.0, ...f() }) : <T extends () => X>(f: T) => { x: double; y: double; }
 >f : T
->({ y: 5, ...f() }) : { x: number; y: number; }
->{ y: 5, ...f() } : { x: number; y: number; }
->y : number
->5 : 5
+>({ y: 5.0, ...f() }) : { x: double; y: double; }
+>{ y: 5.0, ...f() } : { x: double; y: double; }
+>y : double
+>5.0 : 5
 >f() : X
 >f : T
 
@@ -123,19 +123,19 @@ const nothing = <T extends () => void>(f: T) => f();
 >f() : void
 >f : T
 
-const elements = <T extends X[]>(xs: T): void => { for (const v of xs) console.log({ y: 5, ...v }); };
+const elements = <T extends X[]>(xs: T): void => { for (const v of xs) console.log({ y: 5.0, ...v }); };
 >elements : <T extends X[]>(xs: T) => void
-><T extends X[]>(xs: T): void => { for (const v of xs) console.log({ y: 5, ...v }); } : <T extends X[]>(xs: T) => void
+><T extends X[]>(xs: T): void => { for (const v of xs) console.log({ y: 5.0, ...v }); } : <T extends X[]>(xs: T) => void
 >xs : T
 >v : X
 >xs : T
->console.log({ y: 5, ...v }) : void
+>console.log({ y: 5.0, ...v }) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->{ y: 5, ...v } : { x: number; y: number; }
->y : number
->5 : 5
+>{ y: 5.0, ...v } : { x: double; y: double; }
+>y : double
+>5.0 : 5
 >v : X
 
 const narrowed = <T extends { k: "a"; a: X } | { k: "b" }>(v: T): X | undefined => v.k === "a" ? v.a : undefined;
@@ -182,73 +182,73 @@ console.log(toX(o), property({ a: o }), variable({ a: o }), shorthand({ a: o }),
 >log : (...values: readonly unknown[]) => void
 >toX(o) : X
 >toX : <T extends X>(v: T) => X
->o : { x: number; y: string; }
->property({ a: o }) : { x: number; y: number; }
->property : <T extends { a: X; }>(v: T) => { x: number; y: number; }
->{ a: o } : { a: { x: number; y: string; }; }
->a : { x: number; y: string; }
->o : { x: number; y: string; }
->variable({ a: o }) : { a: X; b: { x: number; }; }
->variable : <T extends { a: X; }>(v: T) => { a: X; b: { x: number; }; }
->{ a: o } : { a: { x: number; y: string; }; }
->a : { x: number; y: string; }
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
+>property({ a: o }) : { x: double; y: double; }
+>property : <T extends { a: X; }>(v: T) => { x: double; y: double; }
+>{ a: o } : { a: { x: double; y: string; }; }
+>a : { x: double; y: string; }
+>o : { x: double; y: string; }
+>variable({ a: o }) : { a: X; b: { x: double; }; }
+>variable : <T extends { a: X; }>(v: T) => { a: X; b: { x: double; }; }
+>{ a: o } : { a: { x: double; y: string; }; }
+>a : { x: double; y: string; }
+>o : { x: double; y: string; }
 >shorthand({ a: o }) : X
 >shorthand : <T extends { a: X; }>({ a }: T) => X
->{ a: o } : { a: { x: number; y: string; }; }
->a : { x: number; y: string; }
->o : { x: number; y: string; }
->chain({ a: { b: o } }) : number
->chain : <T extends { a: { b: X; }; }>(v: T) => number
->{ a: { b: o } } : { a: { b: { x: number; y: string; }; }; }
->a : { b: { x: number; y: string; }; }
->{ b: o } : { b: { x: number; y: string; }; }
->b : { x: number; y: string; }
->o : { x: number; y: string; }
->renamed({ a: { b: o }, list: [o] }) : { b: { x: number; y: number; }; first: X | undefined; }
->renamed : <T extends { a: { b: X; }; list: X[]; }>(v: T) => { b: { x: number; y: number; }; first: X | undefined; }
->{ a: { b: o }, list: [o] } : { a: { b: { x: number; y: string; }; }; list: { x: number; y: string; }[]; }
->a : { b: { x: number; y: string; }; }
->{ b: o } : { b: { x: number; y: string; }; }
->b : { x: number; y: string; }
->o : { x: number; y: string; }
->list : { x: number; y: string; }[]
->[o] : { x: number; y: string; }[]
->o : { x: number; y: string; }
+>{ a: o } : { a: { x: double; y: string; }; }
+>a : { x: double; y: string; }
+>o : { x: double; y: string; }
+>chain({ a: { b: o } }) : double
+>chain : <T extends { a: { b: X; }; }>(v: T) => double
+>{ a: { b: o } } : { a: { b: { x: double; y: string; }; }; }
+>a : { b: { x: double; y: string; }; }
+>{ b: o } : { b: { x: double; y: string; }; }
+>b : { x: double; y: string; }
+>o : { x: double; y: string; }
+>renamed({ a: { b: o }, list: [o] }) : { b: { x: double; y: double; }; first: X | undefined; }
+>renamed : <T extends { a: { b: X; }; list: X[]; }>(v: T) => { b: { x: double; y: double; }; first: X | undefined; }
+>{ a: { b: o }, list: [o] } : { a: { b: { x: double; y: string; }; }; list: { x: double; y: string; }[]; }
+>a : { b: { x: double; y: string; }; }
+>{ b: o } : { b: { x: double; y: string; }; }
+>b : { x: double; y: string; }
+>o : { x: double; y: string; }
+>list : { x: double; y: string; }[]
+>[o] : { x: double; y: string; }[]
+>o : { x: double; y: string; }
 
 console.log(result(() => o), nothing(() => "s"), narrowed({ k: "a", a: o }), kept(o), maybe(o, undefined));
 >console.log(result(() => o), nothing(() => "s"), narrowed({ k: "a", a: o }), kept(o), maybe(o, undefined)) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->result(() => o) : { x: number; y: number; }
->result : <T extends () => X>(f: T) => { x: number; y: number; }
->() => o : () => { x: number; y: string; }
->o : { x: number; y: string; }
+>result(() => o) : { x: double; y: double; }
+>result : <T extends () => X>(f: T) => { x: double; y: double; }
+>() => o : () => { x: double; y: string; }
+>o : { x: double; y: string; }
 >nothing(() => "s") : void
 >nothing : <T extends () => void>(f: T) => void
 >() => "s" : () => string
 >"s" : "s"
 >narrowed({ k: "a", a: o }) : X | undefined
 >narrowed : <T extends { k: "a"; a: X; } | { k: "b"; }>(v: T) => X | undefined
->{ k: "a", a: o } : { k: "a"; a: { x: number; y: string; }; }
+>{ k: "a", a: o } : { k: "a"; a: { x: double; y: string; }; }
 >k : "a"
 >"a" : "a"
->a : { x: number; y: string; }
->o : { x: number; y: string; }
->kept(o) : { inner: { x: number; y: string; }; }
+>a : { x: double; y: string; }
+>o : { x: double; y: string; }
+>kept(o) : { inner: { x: double; y: string; }; }
 >kept : <T extends X>(v: T) => { inner: T; }
->o : { x: number; y: string; }
->maybe(o, undefined) : { x: number; y: string; }
+>o : { x: double; y: string; }
+>maybe(o, undefined) : { x: double; y: string; }
 >maybe : <T>(v: T, other: T | undefined) => T
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 >undefined : undefined
 
 elements([o]);
 >elements([o]) : void
 >elements : <T extends X[]>(xs: T) => void
->[o] : { x: number; y: string; }[]
->o : { x: number; y: string; }
+>[o] : { x: double; y: string; }[]
+>o : { x: double; y: string; }
 
 export {};
 

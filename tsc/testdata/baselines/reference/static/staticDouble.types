@@ -1,0 +1,515 @@
+//// [tests/cases/static/staticDouble.ts] ////
+
+=== staticDouble.ts ===
+// `double` is the 64-bit float type. A kind test names it `"double"`, which is emitted as `"number"`.
+
+
+const x: double = 1.5;
+>x : double
+>1.5 : 1.5
+
+const xs: double[] = [1.5, -2.0, 1e3];
+>xs : double[]
+>[1.5, -2.0, 1e3] : double[]
+>1.5 : 1.5
+>-2.0 : -2
+>2.0 : 2
+>1e3 : 1000
+
+const byKey: { [key: double]: string } = { 1.5: "a" };
+>byKey : { [key: double]: string; }
+>key : double
+>{ 1.5: "a" } : { 1.5: string; }
+>1.5 : string
+>"a" : "a"
+
+const half = (v: double): double => v / 2.0;
+>half : (v: double) => double
+>(v: double): double => v / 2.0 : (v: double) => double
+>v : double
+>v / 2.0 : double
+>v : double
+>2.0 : 2
+
+// A value can have the same name as the type.
+const double = (v: double) => v * 2.0;
+>double : (v: double) => double
+>(v: double) => v * 2.0 : (v: double) => double
+>v : double
+>v * 2.0 : double
+>v : double
+>2.0 : 2
+
+console.log(x, xs, byKey[1.5], half(x), double(x));
+>console.log(x, xs, byKey[1.5], half(x), double(x)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>x : double
+>xs : double[]
+>byKey[1.5] : string | undefined
+>byKey : { [key: double]: string; }
+>1.5 : 1.5
+>half(x) : double
+>half : (v: double) => double
+>x : double
+>double(x) : double
+>double : (v: double) => double
+>x : double
+
+// In conditional expressions, on either side, negated, with parentheses and with other quotes.
+type Mixed = double | string | boolean | undefined;
+>Mixed : Mixed
+
+const conditional = (v: Mixed): double => typeof v === "double" ? v : -1.0;
+>conditional : (v: Mixed) => double
+>(v: Mixed): double => typeof v === "double" ? v : -1.0 : (v: Mixed) => double
+>v : Mixed
+>typeof v === "double" ? v : -1.0 : double
+>typeof v === "double" : boolean
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : Mixed
+>"double" : "double"
+>v : double
+>-1.0 : -1
+>1.0 : 1
+
+const reversed = (v: Mixed): double => "double" === typeof v ? v : -1.0;
+>reversed : (v: Mixed) => double
+>(v: Mixed): double => "double" === typeof v ? v : -1.0 : (v: Mixed) => double
+>v : Mixed
+>"double" === typeof v ? v : -1.0 : double
+>"double" === typeof v : boolean
+>"double" : "double"
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : Mixed
+>v : double
+>-1.0 : -1
+>1.0 : 1
+
+const negated = (v: Mixed): double => typeof v !== "double" ? -1.0 : v;
+>negated : (v: Mixed) => double
+>(v: Mixed): double => typeof v !== "double" ? -1.0 : v : (v: Mixed) => double
+>v : Mixed
+>typeof v !== "double" ? -1.0 : v : double
+>typeof v !== "double" : boolean
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : Mixed
+>"double" : "double"
+>-1.0 : -1
+>1.0 : 1
+>v : double
+
+const parentheses = (v: Mixed): double => (typeof (v)) === ("double") ? v : -1.0;
+>parentheses : (v: Mixed) => double
+>(v: Mixed): double => (typeof (v)) === ("double") ? v : -1.0 : (v: Mixed) => double
+>v : Mixed
+>(typeof (v)) === ("double") ? v : -1.0 : double
+>(typeof (v)) === ("double") : boolean
+>(typeof (v)) : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>typeof (v) : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>(v) : Mixed
+>v : Mixed
+>("double") : "double"
+>"double" : "double"
+>v : double
+>-1.0 : -1
+>1.0 : 1
+
+const singleQuotes = (v: Mixed): double => typeof v === 'double' ? v : -1.0;
+>singleQuotes : (v: Mixed) => double
+>(v: Mixed): double => typeof v === 'double' ? v : -1.0 : (v: Mixed) => double
+>v : Mixed
+>typeof v === 'double' ? v : -1.0 : double
+>typeof v === 'double' : boolean
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : Mixed
+>'double' : "double"
+>v : double
+>-1.0 : -1
+>1.0 : 1
+
+const template = (v: Mixed): double => typeof v === `double` ? v : -1.0;
+>template : (v: Mixed) => double
+>(v: Mixed): double => typeof v === `double` ? v : -1.0 : (v: Mixed) => double
+>v : Mixed
+>typeof v === `double` ? v : -1.0 : double
+>typeof v === `double` : boolean
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : Mixed
+>`double` : "double"
+>v : double
+>-1.0 : -1
+>1.0 : 1
+
+const comments = (v: Mixed): double => typeof v === /* before */ "double" /* after */ ? v : -1.0;
+>comments : (v: Mixed) => double
+>(v: Mixed): double => typeof v === /* before */ "double" /* after */ ? v : -1.0 : (v: Mixed) => double
+>v : Mixed
+>typeof v === /* before */ "double" /* after */ ? v : -1.0 : double
+>typeof v === /* before */ "double" : boolean
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : Mixed
+>"double" : "double"
+>v : double
+>-1.0 : -1
+>1.0 : 1
+
+const combined = (v: Mixed, w: Mixed): double => typeof v === "double" && typeof w === "double" ? v + w : -1.0;
+>combined : (v: Mixed, w: Mixed) => double
+>(v: Mixed, w: Mixed): double => typeof v === "double" && typeof w === "double" ? v + w : -1.0 : (v: Mixed, w: Mixed) => double
+>v : Mixed
+>w : Mixed
+>typeof v === "double" && typeof w === "double" ? v + w : -1.0 : double
+>typeof v === "double" && typeof w === "double" : boolean
+>typeof v === "double" : boolean
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : Mixed
+>"double" : "double"
+>typeof w === "double" : boolean
+>typeof w : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>w : Mixed
+>"double" : "double"
+>v + w : double
+>v : double
+>w : double
+>-1.0 : -1
+>1.0 : 1
+
+for (const test of [conditional, reversed, negated, parentheses, singleQuotes, template, comments]) {
+>test : (v: Mixed) => double
+>[conditional, reversed, negated, parentheses, singleQuotes, template, comments] : ((v: Mixed) => double)[]
+>conditional : (v: Mixed) => double
+>reversed : (v: Mixed) => double
+>negated : (v: Mixed) => double
+>parentheses : (v: Mixed) => double
+>singleQuotes : (v: Mixed) => double
+>template : (v: Mixed) => double
+>comments : (v: Mixed) => double
+
+    console.log(test(x), test("s"), test(true), test(undefined));
+>console.log(test(x), test("s"), test(true), test(undefined)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>test(x) : double
+>test : (v: Mixed) => double
+>x : double
+>test("s") : double
+>test : (v: Mixed) => double
+>"s" : "s"
+>test(true) : double
+>test : (v: Mixed) => double
+>true : true
+>test(undefined) : double
+>test : (v: Mixed) => double
+>undefined : undefined
+}
+console.log(combined(1.5, 2.5), combined(1.5, "s"));
+>console.log(combined(1.5, 2.5), combined(1.5, "s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>combined(1.5, 2.5) : double
+>combined : (v: Mixed, w: Mixed) => double
+>1.5 : 1.5
+>2.5 : 2.5
+>combined(1.5, "s") : double
+>combined : (v: Mixed, w: Mixed) => double
+>1.5 : 1.5
+>"s" : "s"
+
+// In `if`, where the other branch has the remaining members.
+function statement(v: Mixed): string {
+>statement : (v: Mixed) => string
+>v : Mixed
+
+    if (typeof v === "double") {
+>typeof v === "double" : boolean
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : Mixed
+>"double" : "double"
+
+        const inner: double = v;
+>inner : double
+>v : double
+
+        return `double ${inner}`;
+>`double ${inner}` : string
+>inner : double
+
+    } else if (typeof v === "string") {
+>typeof v === "string" : boolean
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : string | boolean | undefined
+>"string" : "string"
+
+        return v;
+>v : string
+    }
+    const rest: boolean | undefined = v;
+>rest : boolean | undefined
+>v : boolean | undefined
+
+    return `rest ${rest}`;
+>`rest ${rest}` : string
+>rest : boolean | undefined
+}
+console.log(statement(x), statement("text"), statement(false), statement(undefined));
+>console.log(statement(x), statement("text"), statement(false), statement(undefined)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>statement(x) : string
+>statement : (v: Mixed) => string
+>x : double
+>statement("text") : string
+>statement : (v: Mixed) => string
+>"text" : "text"
+>statement(false) : string
+>statement : (v: Mixed) => string
+>false : false
+>statement(undefined) : string
+>statement : (v: Mixed) => string
+>undefined : undefined
+
+// On properties, also of a discriminated union, and inside a value that is converted.
+interface Box { value: double | string; }
+>value : string | double
+
+const property = (box: Box): double => typeof box.value === "double" ? box.value : -1.0;
+>property : (box: Box) => double
+>(box: Box): double => typeof box.value === "double" ? box.value : -1.0 : (box: Box) => double
+>box : Box
+>typeof box.value === "double" ? box.value : -1.0 : double
+>typeof box.value === "double" : boolean
+>typeof box.value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>box.value : string | double
+>box : Box
+>value : string | double
+>"double" : "double"
+>box.value : double
+>box : Box
+>value : double
+>-1.0 : -1
+>1.0 : 1
+
+const discriminated = (v: { kind: 1.5; a: string } | { kind: "k"; b: string }): string =>
+>discriminated : (v: { kind: 1.5; a: string; } | { kind: "k"; b: string; }) => string
+>(v: { kind: 1.5; a: string } | { kind: "k"; b: string }): string =>    typeof v.kind === "double" ? v.a : v.b : (v: { kind: 1.5; a: string; } | { kind: "k"; b: string; }) => string
+>v : { kind: 1.5; a: string; } | { kind: "k"; b: string; }
+>kind : 1.5
+>a : string
+>kind : "k"
+>b : string
+
+    typeof v.kind === "double" ? v.a : v.b;
+>typeof v.kind === "double" ? v.a : v.b : string
+>typeof v.kind === "double" : boolean
+>typeof v.kind : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v.kind : "k" | 1.5
+>v : { kind: 1.5; a: string; } | { kind: "k"; b: string; }
+>kind : "k" | 1.5
+>"double" : "double"
+>v.a : string
+>v : { kind: 1.5; a: string; }
+>a : string
+>v.b : string
+>v : { kind: "k"; b: string; }
+>b : string
+
+const converted: { found: boolean } = { found: typeof property({ value: 1.5 }) === "double", ...{ other: x } };
+>converted : { found: boolean; }
+>found : boolean
+>{ found: typeof property({ value: 1.5 }) === "double", ...{ other: x } } : { found: boolean; other: double; }
+>found : boolean
+>typeof property({ value: 1.5 }) === "double" : boolean
+>typeof property({ value: 1.5 }) : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>property({ value: 1.5 }) : double
+>property : (box: Box) => double
+>{ value: 1.5 } : { value: double; }
+>value : double
+>1.5 : 1.5
+>"double" : "double"
+>{ other: x } : { other: double; }
+>other : double
+>x : double
+
+const nested = (o?: Box): string => `${typeof o?.value === "double" ? `double ${o.value}` : "other"}`;
+>nested : (o?: Box) => string
+>(o?: Box): string => `${typeof o?.value === "double" ? `double ${o.value}` : "other"}` : (o?: Box) => string
+>o : Box | undefined
+>`${typeof o?.value === "double" ? `double ${o.value}` : "other"}` : string
+>typeof o?.value === "double" ? `double ${o.value}` : "other" : string
+>typeof o?.value === "double" : boolean
+>typeof o?.value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>o?.value : string | double | undefined
+>o : Box | undefined
+>value : string | double | undefined
+>"double" : "double"
+>`double ${o.value}` : string
+>o.value : double
+>o : Box
+>value : double
+>"other" : "other"
+
+const isDouble = <T extends Mixed>(v: T, result: boolean = !(typeof v !== "double")): boolean => result;
+>isDouble : <T extends Mixed>(v: T, result?: boolean) => boolean
+><T extends Mixed>(v: T, result: boolean = !(typeof v !== "double")): boolean => result : <T extends Mixed>(v: T, result?: boolean) => boolean
+>v : T
+>result : boolean
+>!(typeof v !== "double") : boolean
+>(typeof v !== "double") : boolean
+>typeof v !== "double" : boolean
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : T
+>"double" : "double"
+>result : boolean
+
+console.log(nested({ value: x }), nested({ value: "s" }), nested(), isDouble(x), isDouble("s"));
+>console.log(nested({ value: x }), nested({ value: "s" }), nested(), isDouble(x), isDouble("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>nested({ value: x }) : string
+>nested : (o?: Box) => string
+>{ value: x } : { value: double; }
+>value : double
+>x : double
+>nested({ value: "s" }) : string
+>nested : (o?: Box) => string
+>{ value: "s" } : { value: string; }
+>value : string
+>"s" : "s"
+>nested() : string
+>nested : (o?: Box) => string
+>isDouble(x) : boolean
+>isDouble : <T extends Mixed>(v: T, result?: boolean) => boolean
+>x : double
+>isDouble("s") : boolean
+>isDouble : <T extends Mixed>(v: T, result?: boolean) => boolean
+>"s" : "s"
+
+const inside = (v: Mixed, w: Mixed): boolean => typeof (typeof v === "double" ? w : "double") === "double";
+>inside : (v: Mixed, w: Mixed) => boolean
+>(v: Mixed, w: Mixed): boolean => typeof (typeof v === "double" ? w : "double") === "double" : (v: Mixed, w: Mixed) => boolean
+>v : Mixed
+>w : Mixed
+>typeof (typeof v === "double" ? w : "double") === "double" : boolean
+>typeof (typeof v === "double" ? w : "double") : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>(typeof v === "double" ? w : "double") : Mixed
+>typeof v === "double" ? w : "double" : Mixed
+>typeof v === "double" : boolean
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : Mixed
+>"double" : "double"
+>w : Mixed
+>"double" : "double"
+>"double" : "double"
+
+console.log(inside(x, x), inside(x, "s"), inside("s", x));
+>console.log(inside(x, x), inside(x, "s"), inside("s", x)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>inside(x, x) : boolean
+>inside : (v: Mixed, w: Mixed) => boolean
+>x : double
+>x : double
+>inside(x, "s") : boolean
+>inside : (v: Mixed, w: Mixed) => boolean
+>x : double
+>"s" : "s"
+>inside("s", x) : boolean
+>inside : (v: Mixed, w: Mixed) => boolean
+>"s" : "s"
+>x : double
+
+console.log(property({ value: x }), property({ value: "s" }), discriminated({ kind: 1.5, a: "a" }), discriminated({ kind: "k", b: "b" }), converted);
+>console.log(property({ value: x }), property({ value: "s" }), discriminated({ kind: 1.5, a: "a" }), discriminated({ kind: "k", b: "b" }), converted) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>property({ value: x }) : double
+>property : (box: Box) => double
+>{ value: x } : { value: double; }
+>value : double
+>x : double
+>property({ value: "s" }) : double
+>property : (box: Box) => double
+>{ value: "s" } : { value: string; }
+>value : string
+>"s" : "s"
+>discriminated({ kind: 1.5, a: "a" }) : string
+>discriminated : (v: { kind: 1.5; a: string; } | { kind: "k"; b: string; }) => string
+>{ kind: 1.5, a: "a" } : { kind: 1.5; a: string; }
+>kind : 1.5
+>1.5 : 1.5
+>a : string
+>"a" : "a"
+>discriminated({ kind: "k", b: "b" }) : string
+>discriminated : (v: { kind: 1.5; a: string; } | { kind: "k"; b: string; }) => string
+>{ kind: "k", b: "b" } : { kind: "k"; b: string; }
+>kind : "k"
+>"k" : "k"
+>b : string
+>"b" : "b"
+>converted : { found: boolean; }
+
+// Only a kind test is rewritten.
+const word: string = "double";
+>word : string
+>"double" : "double"
+
+const words = { double: "double", isDouble: word === "double" };
+>words : { double: string; isDouble: boolean; }
+>{ double: "double", isDouble: word === "double" } : { double: string; isDouble: boolean; }
+>double : string
+>"double" : "double"
+>isDouble : boolean
+>word === "double" : boolean
+>word : string
+>"double" : "double"
+
+console.log(word, words, typeof word === "string" && word === "double");
+>console.log(word, words, typeof word === "string" && word === "double") : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>word : string
+>words : { double: string; isDouble: boolean; }
+>typeof word === "string" && word === "double" : boolean
+>typeof word === "string" : boolean
+>typeof word : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>word : string
+>"string" : "string"
+>word === "double" : boolean
+>word : string
+>"double" : "double"
+
+// Inferred types are printed with the same name.
+export const inferred = (v: double | undefined, ...rest: double[]) => ({ v, rest, pair: [x, "s"] as const, text: `${x}` });
+>inferred : (v: double | undefined, ...rest: double[]) => { v: double | undefined; rest: double[]; pair: readonly [double, "s"]; text: string; }
+>(v: double | undefined, ...rest: double[]) => ({ v, rest, pair: [x, "s"] as const, text: `${x}` }) : (v: double | undefined, ...rest: double[]) => { v: double | undefined; rest: double[]; pair: readonly [double, "s"]; text: string; }
+>v : double | undefined
+>rest : double[]
+>({ v, rest, pair: [x, "s"] as const, text: `${x}` }) : { v: double | undefined; rest: double[]; pair: [double, "s"]; text: string; }
+>{ v, rest, pair: [x, "s"] as const, text: `${x}` } : { v: double | undefined; rest: double[]; pair: [double, "s"]; text: string; }
+>v : double | undefined
+>rest : double[]
+>pair : [double, "s"]
+>[x, "s"] as const : [double, "s"]
+>[x, "s"] : [double, "s"]
+>x : double
+>"s" : "s"
+>text : string
+>`${x}` : string
+>x : double
+
+export type Key = `${double}px`;
+>Key : `${double}px`
+
+export const size: Key = "1.5px";
+>size : `${double}px`
+>"1.5px" : "1.5px"
+

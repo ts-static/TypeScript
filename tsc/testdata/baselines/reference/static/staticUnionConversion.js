@@ -20,8 +20,8 @@ const d: { x: 1 } | { x: 1; y: 2 } = { x: 1, y: 2 } satisfies { x: 1; y: 2 };
 const e: { x: 1 } | { x: 1; y: 2 } | undefined = d;
 
 // Several members give the same value.
-const empty: string[] | number[] = [];
-const optional: { x: number; y?: string } | { x: number; z?: string } = { x: 1 };
+const empty: string[] | double[] = [];
+const optional: { x: double; y?: string } | { x: double; z?: string } = { x: 1.0 };
 
 // Every alternative must match a member.
 const f: { x: 1 } | { z: 3 } = b;
@@ -43,6 +43,6 @@ const d = { x: 1, y: 2 };
 const e = d;
 // Several members give the same value.
 const empty = [];
-const optional = { x: 1 };
+const optional = { x: 1.0 };
 // Every alternative must match a member.
 const f = b;

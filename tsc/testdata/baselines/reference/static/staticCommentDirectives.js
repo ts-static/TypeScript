@@ -4,10 +4,10 @@
 // Comments can't hide errors.
 
 // @ts-ignore
-const a: number = "s";
+const a: double = "s";
 
 // @ts-expect-error
-const b: number = "s";
+const b: double = "s";
 
 /* @ts-ignore */
 const c = 1;

@@ -15,9 +15,9 @@ new j();
 //// [parameters.ts]
 const none = <T>(v?: T): T | undefined => v;
 const list = <T>(): T[] => [];
-const callback = <T>(f: (x: T) => void): number => 1;
+const callback = <T>(f: (x: T) => void): double => 1;
 const pair = <A, B>(a: A, b?: B): [A, B | undefined] => [a, b];
-const unused = <T>(): number => 1;
+const unused = <T>(): double => 1;
 none();
 const a = list();
 callback(x => { const y = x; });
@@ -25,9 +25,9 @@ pair(1);
 console.log(unused());
 
 const text: string[] = list();
-const constrained = <T extends { x: number }>(v?: T): T | undefined => v;
+const constrained = <T extends { x: double }>(v?: T): T | undefined => v;
 const withDefault = <T = string>(v?: T): T | undefined => v;
-console.log(none(1), none<string>(), list<number>(), callback((x: number) => {}), pair(1, "s"), text);
+console.log(none(1), none<string>(), list<double>(), callback((x: double) => {}), pair(1, "s"), text);
 console.log(constrained(), withDefault());
 
 // Inside another type. Nothing else reports this one.

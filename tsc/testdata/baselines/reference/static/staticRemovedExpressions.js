@@ -3,15 +3,15 @@
 //// [staticRemovedExpressions.ts]
 // Expressions that claim a type without proof, or need features that ts-static doesn't have.
 
-interface X { x: number; }
-const text: string | number = "s";
+interface X { x: double; }
+const text: string | double = "s";
 
 const a = text as string;
 const b = <string>text;
 const c = [1][0]!;
 const c2 = <const>[1];
-const d = text == 1;
-const e = text != 1;
+const d = text == 1.0;
+const e = text != 1.0;
 const f = "x" in { x: 1 };
 const g = {} instanceof isDefined;
 
@@ -41,8 +41,8 @@ const a = text;
 const b = text;
 const c = [1][0];
 const c2 = [1];
-const d = text == 1;
-const e = text != 1;
+const d = text == 1.0;
+const e = text != 1.0;
 const f = "x" in { x: 1 };
 const g = {} instanceof isDefined;
 function rest() {

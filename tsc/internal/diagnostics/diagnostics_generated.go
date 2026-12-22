@@ -4004,6 +4004,16 @@ var Type_parameter_0_cannot_be_inferred_Write_its_type_argument_explicitly = &Me
 
 var This_expression_has_type_0_which_cannot_be_used_when_option_static_is_enabled = &Message{code: 18213, category: CategoryError, key: "This_expression_has_type_0_which_cannot_be_used_when_option_static_is_enabled_18213", text: "This expression has type '{0}', which cannot be used when option 'static' is enabled."}
 
+var X_typeof_can_only_be_compared_with_a_string_literal_when_option_static_is_enabled_as_in_typeof_x_double = &Message{code: 18214, category: CategoryError, key: "typeof_can_only_be_compared_with_a_string_literal_when_option_static_is_enabled_as_in_typeof_x_doubl_18214", text: "'typeof' can only be compared with a string literal when option 'static' is enabled, as in 'typeof x === \"double\"'."}
+
+var An_arithmetic_operand_must_be_of_type_double_or_bigint = &Message{code: 18215, category: CategoryError, key: "An_arithmetic_operand_must_be_of_type_double_or_bigint_18215", text: "An arithmetic operand must be of type 'double' or 'bigint'."}
+
+var A_computed_property_name_must_be_of_type_string_double_or_symbol = &Message{code: 18216, category: CategoryError, key: "A_computed_property_name_must_be_of_type_string_double_or_symbol_18216", text: "A computed property name must be of type 'string', 'double' or 'symbol'."}
+
+var An_index_signature_parameter_type_must_be_string_double_symbol_or_a_template_literal_type = &Message{code: 18217, category: CategoryError, key: "An_index_signature_parameter_type_must_be_string_double_symbol_or_a_template_literal_type_18217", text: "An index signature parameter type must be 'string', 'double', 'symbol', or a template literal type."}
+
+var The_index_of_an_array_or_string_must_be_of_type_double = &Message{code: 18218, category: CategoryError, key: "The_index_of_an_array_or_string_must_be_of_type_double_18218", text: "The index of an array or string must be of type 'double'."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6546,6 +6556,11 @@ var allMessages = [...]**Message{
 	&Interface_0_cannot_add_to_a_type_of_the_ts_static_library_whose_values_have_only_the_library_s_properties,
 	&Type_parameter_0_cannot_be_inferred_Write_its_type_argument_explicitly,
 	&This_expression_has_type_0_which_cannot_be_used_when_option_static_is_enabled,
+	&X_typeof_can_only_be_compared_with_a_string_literal_when_option_static_is_enabled_as_in_typeof_x_double,
+	&An_arithmetic_operand_must_be_of_type_double_or_bigint,
+	&A_computed_property_name_must_be_of_type_string_double_or_symbol,
+	&An_index_signature_parameter_type_must_be_string_double_symbol_or_a_template_literal_type,
+	&The_index_of_an_array_or_string_must_be_of_type_double,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

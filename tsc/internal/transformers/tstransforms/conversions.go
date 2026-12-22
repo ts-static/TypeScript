@@ -13,8 +13,8 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/transformers"
 )
 
-// ConversionTransformer emits the conversions of ts-static. The checker decides which expressions need one.
-// Each conversion becomes a function at the end of the file, where it is hoisted, so it can be used before
+// ConversionTransformer emits the conversions of ts-static, and its kind tests for `double`. The checker decides
+// which expressions need a conversion. Each conversion becomes a function at the end of the file, where it is hoisted, so it can be used before
 // the file has run and can call itself for a recursive type.
 type ConversionTransformer struct {
 	transformers.Transformer
@@ -22,6 +22,8 @@ type ConversionTransformer struct {
 	baseName  string
 	names     map[*printer.Conversion]*ast.IdentifierNode
 	functions []*ast.Statement
+	// The literal of the innermost `typeof x === "..."` that is being visited.
+	typeofLiteral *ast.Node
 }
 
 func NewConversionTransformer(opt *transformers.TransformOptions) *transformers.Transformer {
@@ -33,6 +35,16 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 	switch node.Kind {
 	case ast.KindSourceFile:
 		return tx.visitSourceFile(node.AsSourceFile())
+	case ast.KindBinaryExpression:
+		if literal := ast.GetLiteralOfTypeofComparison(node); literal != nil {
+			outer := tx.typeofLiteral
+			tx.typeofLiteral = literal
+			defer func() { tx.typeofLiteral = outer }()
+		}
+	case ast.KindStringLiteral, ast.KindNoSubstitutionTemplateLiteral:
+		if node == tx.typeofLiteral && node.Text() == "double" {
+			return tx.convertTypeofLiteral(node)
+		}
 	case ast.KindShorthandPropertyAssignment:
 		if conversion := tx.resolver.GetConversion(node.Name()); conversion != nil {
 			f := tx.Factory()
@@ -51,6 +63,19 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 		return tx.convert(conversion, visited)
 	}
 	return visited
+}
+
+// convertTypeofLiteral emits `typeof x === "double"` as `typeof x === "number"`. The checker allows `typeof` only in
+// a comparison with a literal, so no other string can be compared with its result.
+func (tx *ConversionTransformer) convertTypeofLiteral(node *ast.Node) *ast.Node {
+	flags := ast.TokenFlagsNone
+	if ast.IsStringLiteral(node) {
+		flags = node.AsStringLiteral().TokenFlags & ast.TokenFlagsSingleQuote
+	}
+	literal := tx.Factory().NewStringLiteral("number", flags)
+	tx.EmitContext().SetOriginal(literal, node)
+	literal.Loc = node.Loc
+	return literal
 }
 
 func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node {

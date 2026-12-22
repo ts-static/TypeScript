@@ -951,14 +951,17 @@ func getQuickInfoAndDeclarationAtLocation(c *checker.Checker, symbol *ast.Symbol
 			dpw.WriteKeyword("type ")
 			writeSymbolClassified(symbol, container, ast.SymbolFlagsNone, symbolFormatFlags)
 			writeTypeParams(c.GetTypeAliasTypeParameters(symbol))
-			dpw.WriteOperator(" = ")
-			var typeAliasType *checker.Type
-			if node.Parent != nil && ast.IsConstTypeReference(node.Parent) {
-				typeAliasType = c.GetTypeAtLocation(node.Parent)
-			} else {
-				typeAliasType = c.GetDeclaredTypeOfSymbol(symbol)
+			// The type of `double` is printed as `double`, which would say nothing.
+			if !c.IsDoubleAlias(symbol) {
+				dpw.WriteOperator(" = ")
+				var typeAliasType *checker.Type
+				if node.Parent != nil && ast.IsConstTypeReference(node.Parent) {
+					typeAliasType = c.GetTypeAtLocation(node.Parent)
+				} else {
+					typeAliasType = c.GetDeclaredTypeOfSymbol(symbol)
+				}
+				writeTypeClassified(typeAliasType, container, typeFormatFlags|checker.TypeFormatFlagsInTypeAlias)
 			}
-			writeTypeClassified(typeAliasType, container, typeFormatFlags|checker.TypeFormatFlagsInTypeAlias)
 			setDeclaration(core.Find(symbol.Declarations(), ast.IsTypeOrJSTypeAliasDeclaration))
 		}
 		if flags&ast.SymbolFlagsSignature != 0 {

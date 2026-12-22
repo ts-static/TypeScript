@@ -838,7 +838,9 @@ func (c *Checker) checkGrammarIndexSignatureParameters(node *ast.IndexSignatureD
 		return c.grammarErrorOnNode(parameter.Name(), diagnostics.An_index_signature_parameter_type_cannot_be_a_literal_type_or_generic_type_Consider_using_a_mapped_object_type_instead)
 	}
 	if !everyType(t, c.isValidIndexKeyType) {
-		return c.grammarErrorOnNode(parameter.Name(), diagnostics.An_index_signature_parameter_type_must_be_string_number_symbol_or_a_template_literal_type)
+		return c.grammarErrorOnNode(parameter.Name(), core.IfElse(c.static,
+			diagnostics.An_index_signature_parameter_type_must_be_string_double_symbol_or_a_template_literal_type,
+			diagnostics.An_index_signature_parameter_type_must_be_string_number_symbol_or_a_template_literal_type))
 	}
 	return false
 }

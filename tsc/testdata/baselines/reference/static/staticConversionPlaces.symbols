@@ -4,14 +4,15 @@
 // Every place where a value meets an expected type converts it, and so do the places where TypeScript only
 // forgets properties.
 
-interface X { x: number; }
+interface X { x: double; }
 >X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
 >x : Symbol(X.x, Decl(staticConversionPlaces.ts, 3, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
 
-const o = { x: 1, y: "s" };
+const o = { x: 1.0, y: "s" };
 >o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
 >x : Symbol(x, Decl(staticConversionPlaces.ts, 5, 11))
->y : Symbol(y, Decl(staticConversionPlaces.ts, 5, 17))
+>y : Symbol(y, Decl(staticConversionPlaces.ts, 5, 19))
 
 const p: X = o;
 >p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
@@ -157,12 +158,12 @@ const computed: { [key: string]: X } = { ["k"]: o, z: o };
 >z : Symbol(z, Decl(staticConversionPlaces.ts, 34, 50))
 >o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
 
-const spread = { y: 5, ...p };
+const spread = { y: 5.0, ...p };
 >spread : Symbol(spread, Decl(staticConversionPlaces.ts, 35, 5))
 >y : Symbol(y, Decl(staticConversionPlaces.ts, 35, 16))
 >p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
 
-const viaResult = { y: 5, ...declared() };
+const viaResult = { y: 5.0, ...declared() };
 >viaResult : Symbol(viaResult, Decl(staticConversionPlaces.ts, 36, 5))
 >y : Symbol(y, Decl(staticConversionPlaces.ts, 36, 19))
 >declared : Symbol(declared, Decl(staticConversionPlaces.ts, 20, 5))
@@ -197,9 +198,10 @@ const nested: X[][] = [many];
 >X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
 >many : Symbol(many, Decl(staticConversionPlaces.ts, 11, 5))
 
-const tuple: [X, number, ...X[]] = [o, 1, o];
+const tuple: [X, double, ...X[]] = [o, 1.0, o];
 >tuple : Symbol(tuple, Decl(staticConversionPlaces.ts, 44, 5))
 >X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
 >X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
 >o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
 >o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
@@ -237,14 +239,16 @@ for (const v of [o, p]) console.log(v);
 >v : Symbol(v, Decl(staticConversionPlaces.ts, 48, 10))
 
 // Conditional expressions and logical operators.
-const choose = (flag: boolean, maybe: { x: number; y: string } | undefined, other: { x: number; y: string } | "") => {
+const choose = (flag: boolean, maybe: { x: double; y: string } | undefined, other: { x: double; y: string } | "") => {
 >choose : Symbol(choose, Decl(staticConversionPlaces.ts, 51, 5))
 >flag : Symbol(flag, Decl(staticConversionPlaces.ts, 51, 16))
 >maybe : Symbol(maybe, Decl(staticConversionPlaces.ts, 51, 30))
 >x : Symbol(x, Decl(staticConversionPlaces.ts, 51, 39))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
 >y : Symbol(y, Decl(staticConversionPlaces.ts, 51, 50))
 >other : Symbol(other, Decl(staticConversionPlaces.ts, 51, 75))
 >x : Symbol(x, Decl(staticConversionPlaces.ts, 51, 84))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
 >y : Symbol(y, Decl(staticConversionPlaces.ts, 51, 95))
 
     const conditional = flag ? o : p;
@@ -297,11 +301,12 @@ const { a = p }: { a?: X } = { a: o };
 >a : Symbol(a, Decl(staticConversionPlaces.ts, 62, 30))
 >o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
 
-const partial = (v: { b?: { x: number; y: string } }) => {
+const partial = (v: { b?: { x: double; y: string } }) => {
 >partial : Symbol(partial, Decl(staticConversionPlaces.ts, 63, 5))
 >v : Symbol(v, Decl(staticConversionPlaces.ts, 63, 17))
 >b : Symbol(b, Decl(staticConversionPlaces.ts, 63, 21))
 >x : Symbol(x, Decl(staticConversionPlaces.ts, 63, 27))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
 >y : Symbol(y, Decl(staticConversionPlaces.ts, 63, 38))
 
     const { b = p } = v;
@@ -314,32 +319,34 @@ const partial = (v: { b?: { x: number; y: string } }) => {
 >X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
 >b : Symbol(b, Decl(staticConversionPlaces.ts, 64, 11))
 
-    return { y: 5, ...converted };
+    return { y: 5.0, ...converted };
 >y : Symbol(y, Decl(staticConversionPlaces.ts, 66, 12))
 >converted : Symbol(converted, Decl(staticConversionPlaces.ts, 65, 9))
 
 };
-const longer = { x: 2, y: "d", z: true };
+const longer = { x: 2.0, y: "d", z: true };
 >longer : Symbol(longer, Decl(staticConversionPlaces.ts, 68, 5))
 >x : Symbol(x, Decl(staticConversionPlaces.ts, 68, 16))
->y : Symbol(y, Decl(staticConversionPlaces.ts, 68, 22))
->z : Symbol(z, Decl(staticConversionPlaces.ts, 68, 30))
+>y : Symbol(y, Decl(staticConversionPlaces.ts, 68, 24))
+>z : Symbol(z, Decl(staticConversionPlaces.ts, 68, 32))
 
-const inner = ({ c = longer }: { c?: { x: number; y: string } }) => c;
+const inner = ({ c = longer }: { c?: { x: double; y: string } }) => c;
 >inner : Symbol(inner, Decl(staticConversionPlaces.ts, 69, 5))
 >c : Symbol(c, Decl(staticConversionPlaces.ts, 69, 16))
 >longer : Symbol(longer, Decl(staticConversionPlaces.ts, 68, 5))
 >c : Symbol(c, Decl(staticConversionPlaces.ts, 69, 32))
 >x : Symbol(x, Decl(staticConversionPlaces.ts, 69, 38))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
 >y : Symbol(y, Decl(staticConversionPlaces.ts, 69, 49))
 >c : Symbol(c, Decl(staticConversionPlaces.ts, 69, 16))
 
-const pick = ({ c = longer }: { c?: { x: number; y: string } }): X => c;
+const pick = ({ c = longer }: { c?: { x: double; y: string } }): X => c;
 >pick : Symbol(pick, Decl(staticConversionPlaces.ts, 70, 5))
 >c : Symbol(c, Decl(staticConversionPlaces.ts, 70, 15))
 >longer : Symbol(longer, Decl(staticConversionPlaces.ts, 68, 5))
 >c : Symbol(c, Decl(staticConversionPlaces.ts, 70, 31))
 >x : Symbol(x, Decl(staticConversionPlaces.ts, 70, 37))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
 >y : Symbol(y, Decl(staticConversionPlaces.ts, 70, 48))
 >X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
 >c : Symbol(c, Decl(staticConversionPlaces.ts, 70, 15))
@@ -359,12 +366,13 @@ console.log(a, partial({ b: o }), partial({}), pick({ c: o }), inner({}));
 >inner : Symbol(inner, Decl(staticConversionPlaces.ts, 69, 5))
 
 // Dictionaries. Reading by a computed name can reach a declared property.
-interface Named { [key: string]: X; special: { x: number; y: string }; }
+interface Named { [key: string]: X; special: { x: double; y: string }; }
 >Named : Symbol(Named, Decl(staticConversionPlaces.ts, 71, 74))
 >key : Symbol(key, Decl(staticConversionPlaces.ts, 74, 19))
 >X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
 >special : Symbol(Named.special, Decl(staticConversionPlaces.ts, 74, 35))
 >x : Symbol(x, Decl(staticConversionPlaces.ts, 74, 46))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
 >y : Symbol(y, Decl(staticConversionPlaces.ts, 74, 57))
 
 const named: Named = { special: o, other: p };

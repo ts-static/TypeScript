@@ -60,38 +60,38 @@ declarations.ts(51,1): error TS18202: 'declare' cannot be used when option 'stat
     
     // An overload can promise a result that the implementation doesn't return.
     function wrong(x: string): string;
-    function wrong(x: number): number;
+    function wrong(x: double): double;
              ~~~~~
 !!! error TS18209: Overloads are not supported yet when option 'static' is enabled.
-    function wrong(x: string | number): string | number { return typeof x === "string" ? 1 : "s"; }
+    function wrong(x: string | double): string | double { return typeof x === "string" ? 1 : "s"; }
              ~~~~~
 !!! error TS18209: Overloads are not supported yet when option 'static' is enabled.
     
     interface Methods {
         f(x: string): string;
-        f(x: number): number;
+        f(x: double): double;
         ~~~~~~~~~~~~~~~~~~~~~
 !!! error TS18209: Overloads are not supported yet when option 'static' is enabled.
     }
     interface Calls {
         (x: string): string;
-        (x: number): number;
+        (x: double): double;
         ~~~~~~~~~~~~~~~~~~~~
 !!! error TS18209: Overloads are not supported yet when option 'static' is enabled.
     }
-    type Literal = { (x: string): string; (x: number): number };
+    type Literal = { (x: string): string; (x: double): double };
                                           ~~~~~~~~~~~~~~~~~~~
 !!! error TS18209: Overloads are not supported yet when option 'static' is enabled.
     interface One { (x: string): string; }
     interface Merged { f(x: string): string; }
-    interface Merged { f(x: number): number; }
+    interface Merged { f(x: double): double; }
                        ~~~~~~~~~~~~~~~~~~~~~
 !!! error TS18209: Overloads are not supported yet when option 'static' is enabled.
-    interface Inherited extends One { (x: number): number; }
+    interface Inherited extends One { (x: double): double; }
               ~~~~~~~~~
 !!! error TS18209: Overloads are not supported yet when option 'static' is enabled.
     type ToString = (x: string) => string;
-    type ToNumber = (x: number) => number;
+    type ToNumber = (x: double) => double;
     type Both = ToString & ToNumber;
                 ~~~~~~~~~~~~~~~~~~~
 !!! error TS18209: Overloads are not supported yet when option 'static' is enabled.
@@ -102,24 +102,24 @@ declarations.ts(51,1): error TS18202: 'declare' cannot be used when option 'stat
     
     // A getter can return a different value on each read.
     const counter = {
-        get value() { return 1; },
+        get value() { return 1.0; },
         ~~~
 !!! error TS18202: 'get' cannot be used when option 'static' is enabled.
-        set value(v: number) {},
+        set value(v: double) {},
         ~~~
 !!! error TS18202: 'set' cannot be used when option 'static' is enabled.
     };
     interface Getter {
-        get value(): number;
+        get value(): double;
         ~~~
 !!! error TS18202: 'get' cannot be used when option 'static' is enabled.
-        set value(v: number);
+        set value(v: double);
         ~~~
 !!! error TS18202: 'set' cannot be used when option 'static' is enabled.
     }
     
     // `declare` claims a type or value without proof.
-    declare const claimed: number;
+    declare const claimed: double;
     ~~~~~~~
 !!! error TS18202: 'declare' cannot be used when option 'static' is enabled.
     declare function claimedFunction(): string;
@@ -137,18 +137,18 @@ declarations.ts(51,1): error TS18202: 'declare' cannot be used when option 'stat
     declare class ClaimedClass {}
     ~~~~~~~
 !!! error TS18202: 'declare' cannot be used when option 'static' is enabled.
-    declare module "other" { export const a: number; }
+    declare module "other" { export const a: double; }
     ~~~~~~~
 !!! error TS18202: 'declare' cannot be used when option 'static' is enabled.
                    ~~~~~~~
 !!! error TS2664: Invalid module name in augmentation, module 'other' cannot be found.
-    declare global { interface String { foo: number; } }
+    declare global { interface String { foo: double; } }
     ~~~~~~~
 !!! error TS18202: 'declare' cannot be used when option 'static' is enabled.
     
     // These are not overloads, and merging interfaces is fine.
-    interface Whole { a: number; }
+    interface Whole { a: double; }
     interface Whole { b: string; f: (x: string) => string; }
-    interface Part extends Whole { c: number; }
-    type Objects = { a: number } & { b: string };
+    interface Part extends Whole { c: double; }
+    type Objects = { a: double } & { b: string };
     

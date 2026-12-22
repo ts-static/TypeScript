@@ -1,0 +1,313 @@
+//// [tests/cases/static/staticDoubleErrors.ts] ////
+
+=== types.ts ===
+const a: number = 1.5;
+>a : double
+>1.5 : 1.5
+
+const b: number[] = [1.5];
+>b : double[]
+>[1.5] : double[]
+>1.5 : 1.5
+
+type Record = { x: number; f: (v: number) => string | number };
+>Record : Record
+>x : double
+>f : (v: number) => string | number
+>v : double
+
+type Text = `${number}px`;
+>Text : `${double}px`
+
+const c: { [key: number]: string } = {};
+>c : { [key: double]: string; }
+>key : double
+>{} : {}
+
+const d = <T extends number>(v: T) => v;
+>d : <T extends number>(v: T) => T
+><T extends number>(v: T) => v : <T extends number>(v: T) => T
+>v : T
+>v : T
+
+d<number>(1.5);
+>d<number>(1.5) : double
+>d : <T extends number>(v: T) => T
+>1.5 : 1.5
+
+// The name in messages.
+const e: double = "s";
+>e : double
+>"s" : "s"
+
+const f: string = [1.5, 2.5];
+>f : string
+>[1.5, 2.5] : double[]
+>1.5 : 1.5
+>2.5 : 2.5
+
+const g: Number = 1.5;
+>g : Number
+>1.5 : 1.5
+
+const h: { x: double } = { x: "s" };
+>h : { x: double; }
+>x : double
+>{ x: "s" } : { x: string; }
+>x : string
+>"s" : "s"
+
+const i = 1.5 === "s";
+>i : boolean
+>1.5 === "s" : boolean
+>1.5 : 1.5
+>"s" : "s"
+
+// These messages list types by name.
+const j = "a" * 2.0;
+>j : double
+>"a" * 2.0 : double
+>"a" : "a"
+>2.0 : 2
+
+const k = 2.0 - "a";
+>k : double
+>2.0 - "a" : double
+>2.0 : 2
+>"a" : "a"
+
+const l = [1.5]["a"];
+>l : any
+>[1.5]["a"] : any
+>[1.5] : double[]
+>1.5 : 1.5
+>"a" : "a"
+
+const m = { [true]: 1.5 };
+>m : {}
+>{ [true]: 1.5 } : {}
+>[true] : double
+>true : true
+>1.5 : 1.5
+
+const n: { [key: boolean]: string } = {};
+>n : {}
+>key : boolean
+>{} : {}
+
+// Neither name is a value.
+const o = number;
+>o : any
+>number : any
+
+const p = double;
+>p : any
+>double : any
+
+const q: nunber = 1.5;
+>q : nunber
+>1.5 : 1.5
+
+const r: duble = 1.5;
+>r : duble
+>1.5 : 1.5
+
+interface S extends number {}
+export {};
+
+=== names.ts ===
+export interface Point { x: double; }
+>x : string
+
+export type double = string;
+>double : string
+
+export interface Generic<double> { x: double; }
+>x : double
+
+export const generic = <double>(v: double) => v;
+>generic : <double>(v: double) => double
+><double>(v: double) => v : <double>(v: double) => double
+>v : double
+>v : double
+
+export type Infer<T> = T extends (infer double)[] ? double : never;
+>Infer : Infer<T>
+
+export function local() {
+>local : () => string
+
+    interface double { x: string; }
+>x : string
+
+    return "s";
+>"s" : "s"
+}
+
+export default interface Default { x: string; }
+>x : string
+
+export const one = 1.5;
+>one : 1.5
+>1.5 : 1.5
+
+=== imports.ts ===
+import { type Point as double } from "./names.js";
+>Point : any
+>double : any
+
+import type { Point as number } from "./names.js";
+>Point : any
+>number : double
+
+export const v: double = 1.5;
+>v : double
+>1.5 : 1.5
+
+=== defaultImport.ts ===
+import double from "./names.js";
+>double : any
+
+export const w: double = { x: "s" };
+>w : double
+>{ x: "s" } : { x: string; }
+>x : string
+>"s" : "s"
+
+// A value or a namespace doesn't hide the type.
+=== values.ts ===
+import { one as double } from "./names.js";
+>one : 1.5
+>double : 1.5
+
+export const x: double = double;
+>x : double
+>double : 1.5
+
+=== namespace.ts ===
+import * as double from "./names.js";
+>double : typeof double
+
+export const y: double = double.one;
+>y : double
+>double.one : 1.5
+>double : typeof double
+>one : 1.5
+
+=== typeof.ts ===
+const value: double | string = 1.5;
+>value : string | double
+>1.5 : 1.5
+
+const kind = "double";
+>kind : "double"
+>"double" : "double"
+
+const other = typeof value;
+>other : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>typeof value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>value : double
+
+typeof value === kind;
+>typeof value === kind : boolean
+>typeof value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>value : double
+>kind : "double"
+
+typeof value === typeof kind;
+>typeof value === typeof kind : boolean
+>typeof value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>value : double
+>typeof kind : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>kind : "double"
+
+typeof value === "double" as const;
+>typeof value === "double" as const : boolean
+>typeof value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>value : double
+>"double" as const : "double"
+>"double" : "double"
+
+typeof value === `${kind}`;
+>typeof value === `${kind}` : boolean
+>typeof value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>value : double
+>`${kind}` : "double"
+>kind : "double"
+
+(0.5, typeof value) === "double";
+>(0.5, typeof value) === "double" : boolean
+>(0.5, typeof value) : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>0.5, typeof value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>0.5 : 0.5
+>typeof value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>value : double
+>"double" : "double"
+
+typeof typeof value === "string";
+>typeof typeof value === "string" : boolean
+>typeof typeof value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>typeof value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>value : double
+>"string" : "string"
+
+typeof value + "double";
+>typeof value + "double" : string
+>typeof value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>value : double
+>"double" : "double"
+
+typeof value < "double";
+>typeof value < "double" : boolean
+>typeof value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>value : double
+>"double" : "double"
+
+const show = (v: string) => v;
+>show : (v: string) => string
+>(v: string) => v : (v: string) => string
+>v : string
+>v : string
+
+show(typeof value);
+>show(typeof value) : string
+>show : (v: string) => string
+>typeof value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>value : double
+
+switch (typeof value) {
+>typeof value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>value : double
+
+    case "double": break;
+>"double" : "double"
+}
+const old = (v: double | string) => typeof v === "number" ? v : "number" !== typeof v;
+>old : (v: double | string) => boolean
+>(v: double | string) => typeof v === "number" ? v : "number" !== typeof v : (v: double | string) => boolean
+>v : string | double
+>typeof v === "number" ? v : "number" !== typeof v : boolean
+>typeof v === "number" : boolean
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : string | double
+>"number" : "number"
+>v : never
+>"number" !== typeof v : boolean
+>"number" : "number"
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : string | double
+
+typeof value === "float";
+>typeof value === "float" : boolean
+>typeof value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>value : double
+>"float" : "float"
+
+typeof value == "double";
+>typeof value == "double" : boolean
+>typeof value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>value : double
+>"double" : "double"
+
+export {};
+

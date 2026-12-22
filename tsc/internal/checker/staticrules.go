@@ -129,6 +129,11 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 		r.checkAssignment(node.AsPostfixUnaryExpression().Operand, node)
 	case ast.KindDeleteExpression:
 		r.removed(node, "delete")
+	case ast.KindTypeOfExpression:
+		// The emitted JavaScript must not see the name "double", so its literal has to be known.
+		if ast.GetLiteralOfTypeofComparison(ast.WalkUpParenthesizedExpressions(node.Parent)) == nil {
+			c.error(node, diagnostics.X_typeof_can_only_be_compared_with_a_string_literal_when_option_static_is_enabled_as_in_typeof_x_double)
+		}
 	case ast.KindAsExpression:
 		if !ast.IsConstAssertion(node) {
 			r.checkAssertion(node)
@@ -149,6 +154,8 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 		r.removed(node, "any")
 	case ast.KindUnknownKeyword:
 		r.removed(node, "unknown")
+	case ast.KindNumberKeyword:
+		r.replaced(node, "number", "double")
 	case ast.KindObjectKeyword:
 		r.removed(node, "object")
 	case ast.KindTypePredicate:

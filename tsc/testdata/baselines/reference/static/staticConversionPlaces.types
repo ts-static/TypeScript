@@ -4,20 +4,20 @@
 // Every place where a value meets an expected type converts it, and so do the places where TypeScript only
 // forgets properties.
 
-interface X { x: number; }
->x : number
+interface X { x: double; }
+>x : double
 
-const o = { x: 1, y: "s" };
->o : { x: number; y: string; }
->{ x: 1, y: "s" } : { x: number; y: string; }
->x : number
->1 : 1
+const o = { x: 1.0, y: "s" };
+>o : { x: double; y: string; }
+>{ x: 1.0, y: "s" } : { x: double; y: string; }
+>x : double
+>1.0 : 1
 >y : string
 >"s" : "s"
 
 const p: X = o;
 >p : X
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 
 // Arguments, also after a spread, in a rest parameter, and with an explicit type argument.
 const show = (v: X, ...rest: X[]): void => console.log(v, rest);
@@ -33,37 +33,37 @@ const show = (v: X, ...rest: X[]): void => console.log(v, rest);
 >rest : X[]
 
 const pair = [o, o] as const;
->pair : [{ x: number; y: string; }, { x: number; y: string; }]
->[o, o] as const : [{ x: number; y: string; }, { x: number; y: string; }]
->[o, o] : [{ x: number; y: string; }, { x: number; y: string; }]
->o : { x: number; y: string; }
->o : { x: number; y: string; }
+>pair : [{ x: double; y: string; }, { x: double; y: string; }]
+>[o, o] as const : [{ x: double; y: string; }, { x: double; y: string; }]
+>[o, o] : [{ x: double; y: string; }, { x: double; y: string; }]
+>o : { x: double; y: string; }
+>o : { x: double; y: string; }
 
 const many = [o, o];
->many : { x: number; y: string; }[]
->[o, o] : { x: number; y: string; }[]
->o : { x: number; y: string; }
->o : { x: number; y: string; }
+>many : { x: double; y: string; }[]
+>[o, o] : { x: double; y: string; }[]
+>o : { x: double; y: string; }
+>o : { x: double; y: string; }
 
 show(o);
 >show(o) : void
 >show : (v: X, ...rest: X[]) => void
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 
 show(o, o, ...many, o);
 >show(o, o, ...many, o) : void
 >show : (v: X, ...rest: X[]) => void
->o : { x: number; y: string; }
->o : { x: number; y: string; }
->...many : { x: number; y: string; }
->many : { x: number; y: string; }[]
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
+>o : { x: double; y: string; }
+>...many : { x: double; y: string; }
+>many : { x: double; y: string; }[]
+>o : { x: double; y: string; }
 
 show(...pair);
 >show(...pair) : void
 >show : (v: X, ...rest: X[]) => void
->...pair : { x: number; y: string; }
->pair : [{ x: number; y: string; }, { x: number; y: string; }]
+>...pair : { x: double; y: string; }
+>pair : [{ x: double; y: string; }, { x: double; y: string; }]
 
 const identity = <T>(v: T): T => v;
 >identity : <T>(v: T) => T
@@ -85,20 +85,20 @@ console.log(identity<X>(o), identity(o), first(o, p));
 >log : (...values: readonly unknown[]) => void
 >identity<X>(o) : X
 >identity : <T>(v: T) => T
->o : { x: number; y: string; }
->identity(o) : { x: number; y: string; }
+>o : { x: double; y: string; }
+>identity(o) : { x: double; y: string; }
 >identity : <T>(v: T) => T
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 >first(o, p) : X
 >first : <T>(a: T, b: T) => T
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 >p : X
 
 // Results, declared or inferred, and default values.
 const declared = (): X => o;
 >declared : () => X
 >(): X => o : () => X
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 
 function statement(flag: boolean): X {
 >statement : (flag: boolean) => X
@@ -106,7 +106,7 @@ function statement(flag: boolean): X {
 
     if (flag) return o;
 >flag : boolean
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 
     return p;
 >p : X
@@ -118,7 +118,7 @@ const inferred = (flag: boolean) => {
 
     if (flag) return o;
 >flag : boolean
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 
     return p;
 >p : X
@@ -128,7 +128,7 @@ const withDefault = (v: X = o): X => v;
 >withDefault : (v?: X) => X
 >(v: X = o): X => v : (v?: X) => X
 >v : X
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 >v : X
 
 console.log(declared(), statement(true), inferred(true), withDefault());
@@ -152,35 +152,35 @@ const holder: { a: X; b: X } = { a: o, b: { ...o } };
 >holder : { a: X; b: X; }
 >a : X
 >b : X
->{ a: o, b: { ...o } } : { a: { x: number; y: string; }; b: { x: number; y: string; }; }
->a : { x: number; y: string; }
->o : { x: number; y: string; }
->b : { x: number; y: string; }
->{ ...o } : { x: number; y: string; }
->o : { x: number; y: string; }
+>{ a: o, b: { ...o } } : { a: { x: double; y: string; }; b: { x: double; y: string; }; }
+>a : { x: double; y: string; }
+>o : { x: double; y: string; }
+>b : { x: double; y: string; }
+>{ ...o } : { x: double; y: string; }
+>o : { x: double; y: string; }
 
 const computed: { [key: string]: X } = { ["k"]: o, z: o };
 >computed : { [key: string]: X; }
 >key : string
->{ ["k"]: o, z: o } : { k: { x: number; y: string; }; z: { x: number; y: string; }; }
->["k"] : { x: number; y: string; }
+>{ ["k"]: o, z: o } : { k: { x: double; y: string; }; z: { x: double; y: string; }; }
+>["k"] : { x: double; y: string; }
 >"k" : "k"
->o : { x: number; y: string; }
->z : { x: number; y: string; }
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
+>z : { x: double; y: string; }
+>o : { x: double; y: string; }
 
-const spread = { y: 5, ...p };
->spread : { x: number; y: number; }
->{ y: 5, ...p } : { x: number; y: number; }
->y : number
->5 : 5
+const spread = { y: 5.0, ...p };
+>spread : { x: double; y: double; }
+>{ y: 5.0, ...p } : { x: double; y: double; }
+>y : double
+>5.0 : 5
 >p : X
 
-const viaResult = { y: 5, ...declared() };
->viaResult : { x: number; y: number; }
->{ y: 5, ...declared() } : { x: number; y: number; }
->y : number
->5 : 5
+const viaResult = { y: 5.0, ...declared() };
+>viaResult : { x: double; y: double; }
+>{ y: 5.0, ...declared() } : { x: double; y: double; }
+>y : double
+>5.0 : 5
 >declared() : X
 >declared : () => X
 
@@ -191,47 +191,47 @@ console.log(holder, computed, spread, viaResult);
 >log : (...values: readonly unknown[]) => void
 >holder : { a: X; b: X; }
 >computed : { [key: string]: X; }
->spread : { x: number; y: number; }
->viaResult : { x: number; y: number; }
+>spread : { x: double; y: double; }
+>viaResult : { x: double; y: double; }
 
 // Array elements, including spread arrays and tuples.
 const mixed = [o, p];
 >mixed : X[]
 >[o, p] : X[]
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 >p : X
 
 const spreadArray = [p, ...many];
 >spreadArray : X[]
 >[p, ...many] : X[]
 >p : X
->...many : { x: number; y: string; }
->many : { x: number; y: string; }[]
+>...many : { x: double; y: string; }
+>many : { x: double; y: string; }[]
 
 const xs: X[] = many;
 >xs : X[]
->many : { x: number; y: string; }[]
+>many : { x: double; y: string; }[]
 
 const nested: X[][] = [many];
 >nested : X[][]
->[many] : { x: number; y: string; }[][]
->many : { x: number; y: string; }[]
+>[many] : { x: double; y: string; }[][]
+>many : { x: double; y: string; }[]
 
-const tuple: [X, number, ...X[]] = [o, 1, o];
->tuple : [X, number, ...X[]]
->[o, 1, o] : [{ x: number; y: string; }, number, { x: number; y: string; }]
->o : { x: number; y: string; }
->1 : 1
->o : { x: number; y: string; }
+const tuple: [X, double, ...X[]] = [o, 1.0, o];
+>tuple : [X, double, ...X[]]
+>[o, 1.0, o] : [{ x: double; y: string; }, double, { x: double; y: string; }]
+>o : { x: double; y: string; }
+>1.0 : 1
+>o : { x: double; y: string; }
 
 const fromTuple: X[] = pair;
 >fromTuple : X[]
->pair : [{ x: number; y: string; }, { x: number; y: string; }]
+>pair : [{ x: double; y: string; }, { x: double; y: string; }]
 
 const partTuple: [{ y: string }, X] = pair;
 >partTuple : [{ y: string; }, X]
 >y : string
->pair : [{ x: number; y: string; }, { x: number; y: string; }]
+>pair : [{ x: double; y: string; }, { x: double; y: string; }]
 
 console.log(mixed, spreadArray, xs, nested, tuple, fromTuple, partTuple);
 >console.log(mixed, spreadArray, xs, nested, tuple, fromTuple, partTuple) : void
@@ -242,14 +242,14 @@ console.log(mixed, spreadArray, xs, nested, tuple, fromTuple, partTuple);
 >spreadArray : X[]
 >xs : X[]
 >nested : X[][]
->tuple : [X, number, ...X[]]
+>tuple : [X, double, ...X[]]
 >fromTuple : X[]
 >partTuple : [{ y: string; }, X]
 
 for (const v of [o, p]) console.log(v);
 >v : X
 >[o, p] : X[]
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 >p : X
 >console.log(v) : void
 >console.log : (...values: readonly unknown[]) => void
@@ -258,42 +258,42 @@ for (const v of [o, p]) console.log(v);
 >v : X
 
 // Conditional expressions and logical operators.
-const choose = (flag: boolean, maybe: { x: number; y: string } | undefined, other: { x: number; y: string } | "") => {
->choose : (flag: boolean, maybe: { x: number; y: string; } | undefined, other: { x: number; y: string; } | "") => void
->(flag: boolean, maybe: { x: number; y: string } | undefined, other: { x: number; y: string } | "") => {    const conditional = flag ? o : p;    const nullish = maybe ?? p;    const or = other || p;    const and: X | false = flag && o;    console.log(conditional, nullish, or, and);} : (flag: boolean, maybe: { x: number; y: string; } | undefined, other: { x: number; y: string; } | "") => void
+const choose = (flag: boolean, maybe: { x: double; y: string } | undefined, other: { x: double; y: string } | "") => {
+>choose : (flag: boolean, maybe: { x: double; y: string; } | undefined, other: { x: double; y: string; } | "") => void
+>(flag: boolean, maybe: { x: double; y: string } | undefined, other: { x: double; y: string } | "") => {    const conditional = flag ? o : p;    const nullish = maybe ?? p;    const or = other || p;    const and: X | false = flag && o;    console.log(conditional, nullish, or, and);} : (flag: boolean, maybe: { x: double; y: string; } | undefined, other: { x: double; y: string; } | "") => void
 >flag : boolean
->maybe : { x: number; y: string; } | undefined
->x : number
+>maybe : { x: double; y: string; } | undefined
+>x : double
 >y : string
->other : "" | { x: number; y: string; }
->x : number
+>other : "" | { x: double; y: string; }
+>x : double
 >y : string
 
     const conditional = flag ? o : p;
 >conditional : X
 >flag ? o : p : X
 >flag : boolean
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 >p : X
 
     const nullish = maybe ?? p;
 >nullish : X
 >maybe ?? p : X
->maybe : { x: number; y: string; } | undefined
+>maybe : { x: double; y: string; } | undefined
 >p : X
 
     const or = other || p;
 >or : X
 >other || p : X
->other : "" | { x: number; y: string; }
+>other : "" | { x: double; y: string; }
 >p : X
 
     const and: X | false = flag && o;
 >and : false | X
 >false : false
->flag && o : false | { x: number; y: string; }
+>flag && o : false | { x: double; y: string; }
 >flag : boolean
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
 
     console.log(conditional, nullish, or, and);
 >console.log(conditional, nullish, or, and) : void
@@ -308,14 +308,14 @@ const choose = (flag: boolean, maybe: { x: number; y: string } | undefined, othe
 };
 choose(true, o, o);
 >choose(true, o, o) : void
->choose : (flag: boolean, maybe: { x: number; y: string; } | undefined, other: { x: number; y: string; } | "") => void
+>choose : (flag: boolean, maybe: { x: double; y: string; } | undefined, other: { x: double; y: string; } | "") => void
 >true : true
->o : { x: number; y: string; }
->o : { x: number; y: string; }
+>o : { x: double; y: string; }
+>o : { x: double; y: string; }
 
 choose(true, undefined, "");
 >choose(true, undefined, "") : void
->choose : (flag: boolean, maybe: { x: number; y: string; } | undefined, other: { x: number; y: string; } | "") => void
+>choose : (flag: boolean, maybe: { x: double; y: string; } | undefined, other: { x: double; y: string; } | "") => void
 >true : true
 >undefined : undefined
 >"" : ""
@@ -325,63 +325,63 @@ const { a = p }: { a?: X } = { a: o };
 >a : X
 >p : X
 >a : X | undefined
->{ a: o } : { a: { x: number; y: string; }; }
->a : { x: number; y: string; }
->o : { x: number; y: string; }
+>{ a: o } : { a: { x: double; y: string; }; }
+>a : { x: double; y: string; }
+>o : { x: double; y: string; }
 
-const partial = (v: { b?: { x: number; y: string } }) => {
->partial : (v: { b?: { x: number; y: string; }; }) => { x: number; y: number; }
->(v: { b?: { x: number; y: string } }) => {    const { b = p } = v;    const converted: X = b;    return { y: 5, ...converted };} : (v: { b?: { x: number; y: string; }; }) => { x: number; y: number; }
->v : { b?: { x: number; y: string; }; }
->b : { x: number; y: string; } | undefined
->x : number
+const partial = (v: { b?: { x: double; y: string } }) => {
+>partial : (v: { b?: { x: double; y: string; }; }) => { x: double; y: double; }
+>(v: { b?: { x: double; y: string } }) => {    const { b = p } = v;    const converted: X = b;    return { y: 5.0, ...converted };} : (v: { b?: { x: double; y: string; }; }) => { x: double; y: double; }
+>v : { b?: { x: double; y: string; }; }
+>b : { x: double; y: string; } | undefined
+>x : double
 >y : string
 
     const { b = p } = v;
->b : X | { x: number; y: string; }
+>b : X | { x: double; y: string; }
 >p : X
->v : { b?: { x: number; y: string; }; }
+>v : { b?: { x: double; y: string; }; }
 
     const converted: X = b;
 >converted : X
->b : X | { x: number; y: string; }
+>b : X | { x: double; y: string; }
 
-    return { y: 5, ...converted };
->{ y: 5, ...converted } : { x: number; y: number; }
->y : number
->5 : 5
+    return { y: 5.0, ...converted };
+>{ y: 5.0, ...converted } : { x: double; y: double; }
+>y : double
+>5.0 : 5
 >converted : X
 
 };
-const longer = { x: 2, y: "d", z: true };
->longer : { x: number; y: string; z: boolean; }
->{ x: 2, y: "d", z: true } : { x: number; y: string; z: boolean; }
->x : number
->2 : 2
+const longer = { x: 2.0, y: "d", z: true };
+>longer : { x: double; y: string; z: boolean; }
+>{ x: 2.0, y: "d", z: true } : { x: double; y: string; z: boolean; }
+>x : double
+>2.0 : 2
 >y : string
 >"d" : "d"
 >z : boolean
 >true : true
 
-const inner = ({ c = longer }: { c?: { x: number; y: string } }) => c;
->inner : ({ c }: { c?: { x: number; y: string; }; }) => { x: number; y: string; }
->({ c = longer }: { c?: { x: number; y: string } }) => c : ({ c }: { c?: { x: number; y: string; }; }) => { x: number; y: string; }
->c : { x: number; y: string; }
->longer : { x: number; y: string; z: boolean; }
->c : { x: number; y: string; } | undefined
->x : number
+const inner = ({ c = longer }: { c?: { x: double; y: string } }) => c;
+>inner : ({ c }: { c?: { x: double; y: string; }; }) => { x: double; y: string; }
+>({ c = longer }: { c?: { x: double; y: string } }) => c : ({ c }: { c?: { x: double; y: string; }; }) => { x: double; y: string; }
+>c : { x: double; y: string; }
+>longer : { x: double; y: string; z: boolean; }
+>c : { x: double; y: string; } | undefined
+>x : double
 >y : string
->c : { x: number; y: string; }
+>c : { x: double; y: string; }
 
-const pick = ({ c = longer }: { c?: { x: number; y: string } }): X => c;
->pick : ({ c }: { c?: { x: number; y: string; }; }) => X
->({ c = longer }: { c?: { x: number; y: string } }): X => c : ({ c }: { c?: { x: number; y: string; }; }) => X
->c : { x: number; y: string; }
->longer : { x: number; y: string; z: boolean; }
->c : { x: number; y: string; } | undefined
->x : number
+const pick = ({ c = longer }: { c?: { x: double; y: string } }): X => c;
+>pick : ({ c }: { c?: { x: double; y: string; }; }) => X
+>({ c = longer }: { c?: { x: double; y: string } }): X => c : ({ c }: { c?: { x: double; y: string; }; }) => X
+>c : { x: double; y: string; }
+>longer : { x: double; y: string; z: boolean; }
+>c : { x: double; y: string; } | undefined
+>x : double
 >y : string
->c : { x: number; y: string; }
+>c : { x: double; y: string; }
 
 console.log(a, partial({ b: o }), partial({}), pick({ c: o }), inner({}));
 >console.log(a, partial({ b: o }), partial({}), pick({ c: o }), inner({})) : void
@@ -389,35 +389,35 @@ console.log(a, partial({ b: o }), partial({}), pick({ c: o }), inner({}));
 >console : Console
 >log : (...values: readonly unknown[]) => void
 >a : X
->partial({ b: o }) : { x: number; y: number; }
->partial : (v: { b?: { x: number; y: string; }; }) => { x: number; y: number; }
->{ b: o } : { b: { x: number; y: string; }; }
->b : { x: number; y: string; }
->o : { x: number; y: string; }
->partial({}) : { x: number; y: number; }
->partial : (v: { b?: { x: number; y: string; }; }) => { x: number; y: number; }
+>partial({ b: o }) : { x: double; y: double; }
+>partial : (v: { b?: { x: double; y: string; }; }) => { x: double; y: double; }
+>{ b: o } : { b: { x: double; y: string; }; }
+>b : { x: double; y: string; }
+>o : { x: double; y: string; }
+>partial({}) : { x: double; y: double; }
+>partial : (v: { b?: { x: double; y: string; }; }) => { x: double; y: double; }
 >{} : {}
 >pick({ c: o }) : X
->pick : ({ c }: { c?: { x: number; y: string; }; }) => X
->{ c: o } : { c: { x: number; y: string; }; }
->c : { x: number; y: string; }
->o : { x: number; y: string; }
->inner({}) : { x: number; y: string; }
->inner : ({ c }: { c?: { x: number; y: string; }; }) => { x: number; y: string; }
+>pick : ({ c }: { c?: { x: double; y: string; }; }) => X
+>{ c: o } : { c: { x: double; y: string; }; }
+>c : { x: double; y: string; }
+>o : { x: double; y: string; }
+>inner({}) : { x: double; y: string; }
+>inner : ({ c }: { c?: { x: double; y: string; }; }) => { x: double; y: string; }
 >{} : {}
 
 // Dictionaries. Reading by a computed name can reach a declared property.
-interface Named { [key: string]: X; special: { x: number; y: string }; }
+interface Named { [key: string]: X; special: { x: double; y: string }; }
 >key : string
->special : { x: number; y: string; }
->x : number
+>special : { x: double; y: string; }
+>x : double
 >y : string
 
 const named: Named = { special: o, other: p };
 >named : Named
->{ special: o, other: p } : { special: { x: number; y: string; }; other: X; }
->special : { x: number; y: string; }
->o : { x: number; y: string; }
+>{ special: o, other: p } : { special: { x: double; y: string; }; other: X; }
+>special : { x: double; y: string; }
+>o : { x: double; y: string; }
 >other : X
 >p : X
 
@@ -447,9 +447,9 @@ console.log(read("special"), named.special, plain, empty);
 >read("special") : X | undefined
 >read : (key: string) => X | undefined
 >"special" : "special"
->named.special : { x: number; y: string; }
+>named.special : { x: double; y: string; }
 >named : Named
->special : { x: number; y: string; }
+>special : { x: double; y: string; }
 >plain : { [key: string]: X; }
 >empty : { x?: X; }
 

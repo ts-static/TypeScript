@@ -1,0 +1,251 @@
+//// [tests/cases/static/staticDoubleErrors.ts] ////
+
+=== types.ts ===
+const a: number = 1.5;
+>a : Symbol(a, Decl(types.ts, 0, 5))
+
+const b: number[] = [1.5];
+>b : Symbol(b, Decl(types.ts, 1, 5))
+
+type Record = { x: number; f: (v: number) => string | number };
+>Record : Symbol(Record, Decl(types.ts, 1, 26))
+>x : Symbol(x, Decl(types.ts, 2, 15))
+>f : Symbol(f, Decl(types.ts, 2, 26))
+>v : Symbol(v, Decl(types.ts, 2, 31))
+
+type Text = `${number}px`;
+>Text : Symbol(Text, Decl(types.ts, 2, 63))
+
+const c: { [key: number]: string } = {};
+>c : Symbol(c, Decl(types.ts, 4, 5))
+>key : Symbol(key, Decl(types.ts, 4, 12))
+
+const d = <T extends number>(v: T) => v;
+>d : Symbol(d, Decl(types.ts, 5, 5))
+>T : Symbol(T, Decl(types.ts, 5, 11))
+>v : Symbol(v, Decl(types.ts, 5, 29))
+>T : Symbol(T, Decl(types.ts, 5, 11))
+>v : Symbol(v, Decl(types.ts, 5, 29))
+
+d<number>(1.5);
+>d : Symbol(d, Decl(types.ts, 5, 5))
+
+// The name in messages.
+const e: double = "s";
+>e : Symbol(e, Decl(types.ts, 9, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const f: string = [1.5, 2.5];
+>f : Symbol(f, Decl(types.ts, 10, 5))
+
+const g: Number = 1.5;
+>g : Symbol(g, Decl(types.ts, 11, 5))
+>Number : Symbol(Number, Decl(lib.static.d.ts, --, --))
+
+const h: { x: double } = { x: "s" };
+>h : Symbol(h, Decl(types.ts, 12, 5))
+>x : Symbol(x, Decl(types.ts, 12, 10))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(types.ts, 12, 26))
+
+const i = 1.5 === "s";
+>i : Symbol(i, Decl(types.ts, 13, 5))
+
+// These messages list types by name.
+const j = "a" * 2.0;
+>j : Symbol(j, Decl(types.ts, 16, 5))
+
+const k = 2.0 - "a";
+>k : Symbol(k, Decl(types.ts, 17, 5))
+
+const l = [1.5]["a"];
+>l : Symbol(l, Decl(types.ts, 18, 5))
+
+const m = { [true]: 1.5 };
+>m : Symbol(m, Decl(types.ts, 19, 5))
+>[true] : Symbol([true], Decl(types.ts, 19, 11))
+
+const n: { [key: boolean]: string } = {};
+>n : Symbol(n, Decl(types.ts, 20, 5))
+>key : Symbol(key, Decl(types.ts, 20, 12))
+
+// Neither name is a value.
+const o = number;
+>o : Symbol(o, Decl(types.ts, 23, 5))
+
+const p = double;
+>p : Symbol(p, Decl(types.ts, 24, 5))
+
+const q: nunber = 1.5;
+>q : Symbol(q, Decl(types.ts, 25, 5))
+>nunber : Symbol(nunber)
+
+const r: duble = 1.5;
+>r : Symbol(r, Decl(types.ts, 26, 5))
+>duble : Symbol(duble)
+
+interface S extends number {}
+>S : Symbol(S, Decl(types.ts, 26, 21))
+
+export {};
+
+=== names.ts ===
+export interface Point { x: double; }
+>Point : Symbol(Point, Decl(names.ts, 0, 0))
+>x : Symbol(Point.x, Decl(names.ts, 0, 24))
+>double : Symbol(double, Decl(names.ts, 0, 37))
+
+export type double = string;
+>double : Symbol(double, Decl(names.ts, 0, 37))
+
+export interface Generic<double> { x: double; }
+>Generic : Symbol(Generic, Decl(names.ts, 1, 28))
+>double : Symbol(double, Decl(names.ts, 2, 25))
+>x : Symbol(Generic.x, Decl(names.ts, 2, 34))
+>double : Symbol(double, Decl(names.ts, 2, 25))
+
+export const generic = <double>(v: double) => v;
+>generic : Symbol(generic, Decl(names.ts, 3, 12))
+>double : Symbol(double, Decl(names.ts, 3, 24))
+>v : Symbol(v, Decl(names.ts, 3, 32))
+>double : Symbol(double, Decl(names.ts, 3, 24))
+>v : Symbol(v, Decl(names.ts, 3, 32))
+
+export type Infer<T> = T extends (infer double)[] ? double : never;
+>Infer : Symbol(Infer, Decl(names.ts, 3, 48))
+>T : Symbol(T, Decl(names.ts, 4, 18))
+>T : Symbol(T, Decl(names.ts, 4, 18))
+>double : Symbol(double, Decl(names.ts, 4, 39))
+>double : Symbol(double, Decl(names.ts, 4, 39))
+
+export function local() {
+>local : Symbol(local, Decl(names.ts, 4, 67))
+
+    interface double { x: string; }
+>double : Symbol(double, Decl(names.ts, 5, 25))
+>x : Symbol(double.x, Decl(names.ts, 6, 22))
+
+    return "s";
+}
+
+export default interface Default { x: string; }
+>Default : Symbol(Default, Decl(names.ts, 8, 1))
+>x : Symbol(Default.x, Decl(names.ts, 10, 34))
+
+export const one = 1.5;
+>one : Symbol(one, Decl(names.ts, 11, 12))
+
+=== imports.ts ===
+import { type Point as double } from "./names.js";
+>Point : Symbol(double, Decl(names.ts, 0, 0))
+>double : Symbol(double, Decl(imports.ts, 0, 8))
+
+import type { Point as number } from "./names.js";
+>Point : Symbol(double, Decl(names.ts, 0, 0))
+>number : Symbol(number, Decl(imports.ts, 1, 13))
+
+export const v: double = 1.5;
+>v : Symbol(v, Decl(imports.ts, 2, 12))
+>double : Symbol(double, Decl(imports.ts, 0, 8))
+
+=== defaultImport.ts ===
+import double from "./names.js";
+>double : Symbol(double, Decl(defaultImport.ts, 0, 6))
+
+export const w: double = { x: "s" };
+>w : Symbol(w, Decl(defaultImport.ts, 1, 12))
+>double : Symbol(double, Decl(defaultImport.ts, 0, 6))
+>x : Symbol(x, Decl(defaultImport.ts, 1, 26))
+
+// A value or a namespace doesn't hide the type.
+=== values.ts ===
+import { one as double } from "./names.js";
+>one : Symbol(double, Decl(names.ts, 11, 12))
+>double : Symbol(double, Decl(values.ts, 0, 8))
+
+export const x: double = double;
+>x : Symbol(x, Decl(values.ts, 1, 12))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(values.ts, 0, 8))
+
+=== namespace.ts ===
+import * as double from "./names.js";
+>double : Symbol(double, Decl(namespace.ts, 0, 6))
+
+export const y: double = double.one;
+>y : Symbol(y, Decl(namespace.ts, 1, 12))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double.one : Symbol(double.one, Decl(names.ts, 11, 12))
+>double : Symbol(double, Decl(namespace.ts, 0, 6))
+>one : Symbol(double.one, Decl(names.ts, 11, 12))
+
+=== typeof.ts ===
+const value: double | string = 1.5;
+>value : Symbol(value, Decl(typeof.ts, 0, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const kind = "double";
+>kind : Symbol(kind, Decl(typeof.ts, 1, 5))
+
+const other = typeof value;
+>other : Symbol(other, Decl(typeof.ts, 2, 5))
+>value : Symbol(value, Decl(typeof.ts, 0, 5))
+
+typeof value === kind;
+>value : Symbol(value, Decl(typeof.ts, 0, 5))
+>kind : Symbol(kind, Decl(typeof.ts, 1, 5))
+
+typeof value === typeof kind;
+>value : Symbol(value, Decl(typeof.ts, 0, 5))
+>kind : Symbol(kind, Decl(typeof.ts, 1, 5))
+
+typeof value === "double" as const;
+>value : Symbol(value, Decl(typeof.ts, 0, 5))
+>const : Symbol(const)
+
+typeof value === `${kind}`;
+>value : Symbol(value, Decl(typeof.ts, 0, 5))
+>kind : Symbol(kind, Decl(typeof.ts, 1, 5))
+
+(0.5, typeof value) === "double";
+>value : Symbol(value, Decl(typeof.ts, 0, 5))
+
+typeof typeof value === "string";
+>value : Symbol(value, Decl(typeof.ts, 0, 5))
+
+typeof value + "double";
+>value : Symbol(value, Decl(typeof.ts, 0, 5))
+
+typeof value < "double";
+>value : Symbol(value, Decl(typeof.ts, 0, 5))
+
+const show = (v: string) => v;
+>show : Symbol(show, Decl(typeof.ts, 11, 5))
+>v : Symbol(v, Decl(typeof.ts, 11, 14))
+>v : Symbol(v, Decl(typeof.ts, 11, 14))
+
+show(typeof value);
+>show : Symbol(show, Decl(typeof.ts, 11, 5))
+>value : Symbol(value, Decl(typeof.ts, 0, 5))
+
+switch (typeof value) {
+>value : Symbol(value, Decl(typeof.ts, 0, 5))
+
+    case "double": break;
+}
+const old = (v: double | string) => typeof v === "number" ? v : "number" !== typeof v;
+>old : Symbol(old, Decl(typeof.ts, 16, 5))
+>v : Symbol(v, Decl(typeof.ts, 16, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(typeof.ts, 16, 13))
+>v : Symbol(v, Decl(typeof.ts, 16, 13))
+>v : Symbol(v, Decl(typeof.ts, 16, 13))
+
+typeof value === "float";
+>value : Symbol(value, Decl(typeof.ts, 0, 5))
+
+typeof value == "double";
+>value : Symbol(value, Decl(typeof.ts, 0, 5))
+
+export {};
+

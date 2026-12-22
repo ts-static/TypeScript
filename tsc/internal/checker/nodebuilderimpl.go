@@ -3391,6 +3391,14 @@ func (b *NodeBuilderImpl) visitAndTransformType(t *Type, transform func(b *NodeB
 	// }
 }
 
+func (b *NodeBuilderImpl) newNumberTypeNode() *ast.TypeNode {
+	if b.ch.static {
+		// `double` is not a keyword.
+		return b.f.NewTypeReferenceNode(b.f.NewIdentifier(b.ch.numberTypeName), nil)
+	}
+	return b.f.NewKeywordTypeNode(ast.KindNumberKeyword)
+}
+
 func (b *NodeBuilderImpl) typeToTypeNode(t *Type) *ast.TypeNode {
 	inTypeAlias := b.ctx.flags & nodebuilder.FlagsInTypeAlias
 	b.ctx.flags &^= nodebuilder.FlagsInTypeAlias
@@ -3438,7 +3446,7 @@ func (b *NodeBuilderImpl) typeToTypeNode(t *Type) *ast.TypeNode {
 	}
 	if t.flags&TypeFlagsNumber != 0 {
 		b.ctx.approximateLength += 6
-		return b.f.NewKeywordTypeNode(ast.KindNumberKeyword)
+		return b.newNumberTypeNode()
 	}
 	if t.flags&TypeFlagsBigInt != 0 {
 		b.ctx.approximateLength += 6
