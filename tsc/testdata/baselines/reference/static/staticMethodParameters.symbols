@@ -1,0 +1,191 @@
+//// [tests/cases/static/staticMethodParameters.ts] ////
+
+=== staticMethodParameters.ts ===
+// Method parameters are compared contravariantly, like those of other functions.
+
+interface Animal {
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+
+    name: string;
+>name : Symbol(Animal.name, Decl(staticMethodParameters.ts, 2, 18))
+}
+
+interface Dog extends Animal {
+>Dog : Symbol(Dog, Decl(staticMethodParameters.ts, 4, 1))
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+
+    bark: string;
+>bark : Symbol(Dog.bark, Decl(staticMethodParameters.ts, 6, 30))
+}
+
+interface MethodHandler<T> {
+>MethodHandler : Symbol(MethodHandler, Decl(staticMethodParameters.ts, 8, 1))
+>T : Symbol(T, Decl(staticMethodParameters.ts, 10, 24))
+
+    handle(value: T): void;
+>handle : Symbol(MethodHandler.handle, Decl(staticMethodParameters.ts, 10, 28))
+>value : Symbol(value, Decl(staticMethodParameters.ts, 11, 11))
+>T : Symbol(T, Decl(staticMethodParameters.ts, 10, 24))
+}
+
+interface PropertyHandler<T> {
+>PropertyHandler : Symbol(PropertyHandler, Decl(staticMethodParameters.ts, 12, 1))
+>T : Symbol(T, Decl(staticMethodParameters.ts, 14, 26))
+
+    handle: (value: T) => void;
+>handle : Symbol(PropertyHandler.handle, Decl(staticMethodParameters.ts, 14, 30))
+>value : Symbol(value, Decl(staticMethodParameters.ts, 15, 13))
+>T : Symbol(T, Decl(staticMethodParameters.ts, 14, 26))
+}
+
+interface CallbackHandler<T> {
+>CallbackHandler : Symbol(CallbackHandler, Decl(staticMethodParameters.ts, 16, 1))
+>T : Symbol(T, Decl(staticMethodParameters.ts, 18, 26))
+
+    handle(callback: (value: T) => void): void;
+>handle : Symbol(CallbackHandler.handle, Decl(staticMethodParameters.ts, 18, 30))
+>callback : Symbol(callback, Decl(staticMethodParameters.ts, 19, 11))
+>value : Symbol(value, Decl(staticMethodParameters.ts, 19, 22))
+>T : Symbol(T, Decl(staticMethodParameters.ts, 18, 26))
+}
+
+interface GenericHandler<T> {
+>GenericHandler : Symbol(GenericHandler, Decl(staticMethodParameters.ts, 20, 1))
+>T : Symbol(T, Decl(staticMethodParameters.ts, 22, 25))
+
+    handle<U extends T>(value: U): void;
+>handle : Symbol(GenericHandler.handle, Decl(staticMethodParameters.ts, 22, 29))
+>U : Symbol(U, Decl(staticMethodParameters.ts, 23, 11))
+>T : Symbol(T, Decl(staticMethodParameters.ts, 22, 25))
+>value : Symbol(value, Decl(staticMethodParameters.ts, 23, 24))
+>U : Symbol(U, Decl(staticMethodParameters.ts, 23, 11))
+}
+
+declare const dogGeneric: GenericHandler<Dog>;
+>dogGeneric : Symbol(dogGeneric, Decl(staticMethodParameters.ts, 26, 13))
+>GenericHandler : Symbol(GenericHandler, Decl(staticMethodParameters.ts, 20, 1))
+>Dog : Symbol(Dog, Decl(staticMethodParameters.ts, 4, 1))
+
+declare const animalGeneric: GenericHandler<Animal>;
+>animalGeneric : Symbol(animalGeneric, Decl(staticMethodParameters.ts, 27, 13))
+>GenericHandler : Symbol(GenericHandler, Decl(staticMethodParameters.ts, 20, 1))
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+
+declare const dogMethod: MethodHandler<Dog>;
+>dogMethod : Symbol(dogMethod, Decl(staticMethodParameters.ts, 28, 13))
+>MethodHandler : Symbol(MethodHandler, Decl(staticMethodParameters.ts, 8, 1))
+>Dog : Symbol(Dog, Decl(staticMethodParameters.ts, 4, 1))
+
+declare const animalMethod: MethodHandler<Animal>;
+>animalMethod : Symbol(animalMethod, Decl(staticMethodParameters.ts, 29, 13))
+>MethodHandler : Symbol(MethodHandler, Decl(staticMethodParameters.ts, 8, 1))
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+
+declare const dogProperty: PropertyHandler<Dog>;
+>dogProperty : Symbol(dogProperty, Decl(staticMethodParameters.ts, 30, 13))
+>PropertyHandler : Symbol(PropertyHandler, Decl(staticMethodParameters.ts, 12, 1))
+>Dog : Symbol(Dog, Decl(staticMethodParameters.ts, 4, 1))
+
+declare const dogCallback: CallbackHandler<Dog>;
+>dogCallback : Symbol(dogCallback, Decl(staticMethodParameters.ts, 31, 13))
+>CallbackHandler : Symbol(CallbackHandler, Decl(staticMethodParameters.ts, 16, 1))
+>Dog : Symbol(Dog, Decl(staticMethodParameters.ts, 4, 1))
+
+declare const animalCallback: CallbackHandler<Animal>;
+>animalCallback : Symbol(animalCallback, Decl(staticMethodParameters.ts, 32, 13))
+>CallbackHandler : Symbol(CallbackHandler, Decl(staticMethodParameters.ts, 16, 1))
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+
+const badMethod: MethodHandler<Animal> = dogMethod;
+>badMethod : Symbol(badMethod, Decl(staticMethodParameters.ts, 34, 5))
+>MethodHandler : Symbol(MethodHandler, Decl(staticMethodParameters.ts, 8, 1))
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+>dogMethod : Symbol(dogMethod, Decl(staticMethodParameters.ts, 28, 13))
+
+const badLiteral: MethodHandler<Animal> = { handle(value: Dog) { console.log(value.bark); } };
+>badLiteral : Symbol(badLiteral, Decl(staticMethodParameters.ts, 35, 5))
+>MethodHandler : Symbol(MethodHandler, Decl(staticMethodParameters.ts, 8, 1))
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+>handle : Symbol(handle, Decl(staticMethodParameters.ts, 35, 43))
+>value : Symbol(value, Decl(staticMethodParameters.ts, 35, 51))
+>Dog : Symbol(Dog, Decl(staticMethodParameters.ts, 4, 1))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>value.bark : Symbol(Dog.bark, Decl(staticMethodParameters.ts, 6, 30))
+>value : Symbol(value, Decl(staticMethodParameters.ts, 35, 51))
+>bark : Symbol(Dog.bark, Decl(staticMethodParameters.ts, 6, 30))
+
+const badProperty: PropertyHandler<Animal> = dogProperty;
+>badProperty : Symbol(badProperty, Decl(staticMethodParameters.ts, 36, 5))
+>PropertyHandler : Symbol(PropertyHandler, Decl(staticMethodParameters.ts, 12, 1))
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+>dogProperty : Symbol(dogProperty, Decl(staticMethodParameters.ts, 30, 13))
+
+const badMixed: MethodHandler<Animal> = dogProperty;
+>badMixed : Symbol(badMixed, Decl(staticMethodParameters.ts, 37, 5))
+>MethodHandler : Symbol(MethodHandler, Decl(staticMethodParameters.ts, 8, 1))
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+>dogProperty : Symbol(dogProperty, Decl(staticMethodParameters.ts, 30, 13))
+
+const badCallback: CallbackHandler<Dog> = { handle(callback: (value: Animal) => void) { callback({ name: "x" }); } } satisfies CallbackHandler<Animal>;
+>badCallback : Symbol(badCallback, Decl(staticMethodParameters.ts, 38, 5))
+>CallbackHandler : Symbol(CallbackHandler, Decl(staticMethodParameters.ts, 16, 1))
+>Dog : Symbol(Dog, Decl(staticMethodParameters.ts, 4, 1))
+>handle : Symbol(handle, Decl(staticMethodParameters.ts, 38, 43))
+>callback : Symbol(callback, Decl(staticMethodParameters.ts, 38, 51))
+>value : Symbol(value, Decl(staticMethodParameters.ts, 38, 62))
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+>callback : Symbol(callback, Decl(staticMethodParameters.ts, 38, 51))
+>name : Symbol(name, Decl(staticMethodParameters.ts, 38, 98))
+>CallbackHandler : Symbol(CallbackHandler, Decl(staticMethodParameters.ts, 16, 1))
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+
+const badGeneric: GenericHandler<Animal> = dogGeneric;
+>badGeneric : Symbol(badGeneric, Decl(staticMethodParameters.ts, 39, 5))
+>GenericHandler : Symbol(GenericHandler, Decl(staticMethodParameters.ts, 20, 1))
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+>dogGeneric : Symbol(dogGeneric, Decl(staticMethodParameters.ts, 26, 13))
+
+const badDogs: Dog[] = [{ name: "a" }] satisfies Animal[];
+>badDogs : Symbol(badDogs, Decl(staticMethodParameters.ts, 40, 5))
+>Dog : Symbol(Dog, Decl(staticMethodParameters.ts, 4, 1))
+>name : Symbol(name, Decl(staticMethodParameters.ts, 40, 25))
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+
+interface BadDogHandler extends MethodHandler<Animal> {
+>BadDogHandler : Symbol(BadDogHandler, Decl(staticMethodParameters.ts, 40, 58))
+>MethodHandler : Symbol(MethodHandler, Decl(staticMethodParameters.ts, 8, 1))
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+
+    handle(value: Dog): void;
+>handle : Symbol(BadDogHandler.handle, Decl(staticMethodParameters.ts, 42, 55))
+>value : Symbol(value, Decl(staticMethodParameters.ts, 43, 11))
+>Dog : Symbol(Dog, Decl(staticMethodParameters.ts, 4, 1))
+}
+
+// These directions are sound.
+const goodMethod: MethodHandler<Dog> = animalMethod;
+>goodMethod : Symbol(goodMethod, Decl(staticMethodParameters.ts, 47, 5))
+>MethodHandler : Symbol(MethodHandler, Decl(staticMethodParameters.ts, 8, 1))
+>Dog : Symbol(Dog, Decl(staticMethodParameters.ts, 4, 1))
+>animalMethod : Symbol(animalMethod, Decl(staticMethodParameters.ts, 29, 13))
+
+const goodCallback: CallbackHandler<Animal> = dogCallback;
+>goodCallback : Symbol(goodCallback, Decl(staticMethodParameters.ts, 48, 5))
+>CallbackHandler : Symbol(CallbackHandler, Decl(staticMethodParameters.ts, 16, 1))
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+>dogCallback : Symbol(dogCallback, Decl(staticMethodParameters.ts, 31, 13))
+
+const goodGeneric: GenericHandler<Dog> = animalGeneric;
+>goodGeneric : Symbol(goodGeneric, Decl(staticMethodParameters.ts, 49, 5))
+>GenericHandler : Symbol(GenericHandler, Decl(staticMethodParameters.ts, 20, 1))
+>Dog : Symbol(Dog, Decl(staticMethodParameters.ts, 4, 1))
+>animalGeneric : Symbol(animalGeneric, Decl(staticMethodParameters.ts, 27, 13))
+
+const fewerParameters: MethodHandler<Animal> = { handle() {} };
+>fewerParameters : Symbol(fewerParameters, Decl(staticMethodParameters.ts, 50, 5))
+>MethodHandler : Symbol(MethodHandler, Decl(staticMethodParameters.ts, 8, 1))
+>Animal : Symbol(Animal, Decl(staticMethodParameters.ts, 0, 0))
+>handle : Symbol(handle, Decl(staticMethodParameters.ts, 50, 48))
+

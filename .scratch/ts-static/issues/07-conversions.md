@@ -15,6 +15,8 @@ Using a value at a type with fewer properties yields a new value with exactly th
 - Convert inside arrays, and wrap functions so arguments and results are converted
 - Emit nothing extra when no property would be dropped
 - Handle recursive types without endless expansion
+- Implement the views of union values as defined in `docs/ts-static/type-theory.md`. Unions with exclusive members stay ordinary JavaScript values. The representation of other unions in generic code is open and needs a decision first.
+- Destructured variables and parameters must not narrow each other unless the union's members are exclusive
 
 This is the riskiest ticket. Start with objects and declarations to prove the approach.
 
@@ -23,4 +25,6 @@ This is the riskiest ticket. Start with objects and declarations to prove the ap
 - [ ] With `o = { x: 1, y: "s" }`, `p: { x }` is `{ x: 1 }`, `q` is `{ x: 1 }` and `{ y: 5, ...p }` is `{ y: 5, x: 1 }`
 - [ ] A function result does not leak undeclared properties
 - [ ] The optional-parameter hole through two function conversions no longer gives a false type
+- [ ] With `b: { x: 1 } | { y: 2 }` made from `{ x: 1, y: 2 }` and `c: { x: 1; y?: "s" } | { y: 2; x?: "t" } = b`, testing `c.y === 2` makes `c.x` `undefined`, and testing `c.x === 1` makes `c.y` `undefined`
+- [ ] After `const { x, y } = c`, testing `y === 2` doesn't narrow `x`
 - [ ] Programs without dropped properties emit no conversion code

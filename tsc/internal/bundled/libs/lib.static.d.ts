@@ -60,11 +60,8 @@ interface Array<T> {
     [Symbol.iterator](): Iterator<T, undefined, unknown>;
 }
 
-interface ReadonlyArray<T> {
-    readonly length: number;
-    readonly [index: number]: T;
-    [Symbol.iterator](): Iterator<T, undefined, unknown>;
-}
+// Arrays are always immutable, so this is only another name for the same type.
+type ReadonlyArray<T> = Array<T>;
 
 // Iteration, as used by `for...of`.
 

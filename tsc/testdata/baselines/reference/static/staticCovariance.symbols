@@ -1,0 +1,117 @@
+//// [tests/cases/static/staticCovariance.ts] ////
+
+=== staticCovariance.ts ===
+// Data that can't change is covariant.
+
+interface Animal {
+>Animal : Symbol(Animal, Decl(staticCovariance.ts, 0, 0))
+
+    name: string;
+>name : Symbol(Animal.name, Decl(staticCovariance.ts, 2, 18))
+}
+
+interface Dog extends Animal {
+>Dog : Symbol(Dog, Decl(staticCovariance.ts, 4, 1))
+>Animal : Symbol(Animal, Decl(staticCovariance.ts, 0, 0))
+
+    bark: string;
+>bark : Symbol(Dog.bark, Decl(staticCovariance.ts, 6, 30))
+}
+
+interface Kennel<T> {
+>Kennel : Symbol(Kennel, Decl(staticCovariance.ts, 8, 1))
+>T : Symbol(T, Decl(staticCovariance.ts, 10, 17))
+
+    main: T;
+>main : Symbol(Kennel.main, Decl(staticCovariance.ts, 10, 21))
+>T : Symbol(T, Decl(staticCovariance.ts, 10, 17))
+
+    others: T[];
+>others : Symbol(Kennel.others, Decl(staticCovariance.ts, 11, 12))
+>T : Symbol(T, Decl(staticCovariance.ts, 10, 17))
+
+    find: (name: string) => T | undefined;
+>find : Symbol(Kennel.find, Decl(staticCovariance.ts, 12, 16))
+>name : Symbol(name, Decl(staticCovariance.ts, 13, 11))
+>T : Symbol(T, Decl(staticCovariance.ts, 10, 17))
+}
+
+const dogs: Dog[] = [{ name: "Rex", bark: "woof" }, { name: "Fido", bark: "arf" }];
+>dogs : Symbol(dogs, Decl(staticCovariance.ts, 16, 5))
+>Dog : Symbol(Dog, Decl(staticCovariance.ts, 4, 1))
+>name : Symbol(name, Decl(staticCovariance.ts, 16, 22))
+>bark : Symbol(bark, Decl(staticCovariance.ts, 16, 35))
+>name : Symbol(name, Decl(staticCovariance.ts, 16, 53))
+>bark : Symbol(bark, Decl(staticCovariance.ts, 16, 67))
+
+const animals: Animal[] = dogs;
+>animals : Symbol(animals, Decl(staticCovariance.ts, 17, 5))
+>Animal : Symbol(Animal, Decl(staticCovariance.ts, 0, 0))
+>dogs : Symbol(dogs, Decl(staticCovariance.ts, 16, 5))
+
+const nested: { group: Animal[] }[] = [{ group: dogs }];
+>nested : Symbol(nested, Decl(staticCovariance.ts, 18, 5))
+>group : Symbol(group, Decl(staticCovariance.ts, 18, 15))
+>Animal : Symbol(Animal, Decl(staticCovariance.ts, 0, 0))
+>group : Symbol(group, Decl(staticCovariance.ts, 18, 40))
+>dogs : Symbol(dogs, Decl(staticCovariance.ts, 16, 5))
+
+const tuple: [Animal, Animal[]] = [dogs[0] ?? { name: "nobody", bark: "" }, dogs];
+>tuple : Symbol(tuple, Decl(staticCovariance.ts, 19, 5))
+>Animal : Symbol(Animal, Decl(staticCovariance.ts, 0, 0))
+>Animal : Symbol(Animal, Decl(staticCovariance.ts, 0, 0))
+>dogs : Symbol(dogs, Decl(staticCovariance.ts, 16, 5))
+>name : Symbol(name, Decl(staticCovariance.ts, 19, 47))
+>bark : Symbol(bark, Decl(staticCovariance.ts, 19, 63))
+>dogs : Symbol(dogs, Decl(staticCovariance.ts, 16, 5))
+
+const kennel: Kennel<Dog> = { main: { name: "c", bark: "d" }, others: dogs, find: () => undefined };
+>kennel : Symbol(kennel, Decl(staticCovariance.ts, 21, 5))
+>Kennel : Symbol(Kennel, Decl(staticCovariance.ts, 8, 1))
+>Dog : Symbol(Dog, Decl(staticCovariance.ts, 4, 1))
+>main : Symbol(main, Decl(staticCovariance.ts, 21, 29))
+>name : Symbol(name, Decl(staticCovariance.ts, 21, 37))
+>bark : Symbol(bark, Decl(staticCovariance.ts, 21, 48))
+>others : Symbol(others, Decl(staticCovariance.ts, 21, 61))
+>dogs : Symbol(dogs, Decl(staticCovariance.ts, 16, 5))
+>find : Symbol(find, Decl(staticCovariance.ts, 21, 75))
+>undefined : Symbol(undefined)
+
+const shelter: Kennel<Animal> = kennel;
+>shelter : Symbol(shelter, Decl(staticCovariance.ts, 22, 5))
+>Kennel : Symbol(Kennel, Decl(staticCovariance.ts, 8, 1))
+>Animal : Symbol(Animal, Decl(staticCovariance.ts, 0, 0))
+>kennel : Symbol(kennel, Decl(staticCovariance.ts, 21, 5))
+
+for (const animal of animals) {
+>animal : Symbol(animal, Decl(staticCovariance.ts, 24, 10))
+>animals : Symbol(animals, Decl(staticCovariance.ts, 17, 5))
+
+    console.log(animal.name);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>animal.name : Symbol(Animal.name, Decl(staticCovariance.ts, 2, 18))
+>animal : Symbol(animal, Decl(staticCovariance.ts, 24, 10))
+>name : Symbol(Animal.name, Decl(staticCovariance.ts, 2, 18))
+}
+console.log(nested[0]?.group[1]?.name, tuple[0].name, shelter.others[0]?.name);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>nested[0]?.group[1]?.name : Symbol(Animal.name, Decl(staticCovariance.ts, 2, 18))
+>nested[0]?.group : Symbol(group, Decl(staticCovariance.ts, 18, 15))
+>nested : Symbol(nested, Decl(staticCovariance.ts, 18, 5))
+>group : Symbol(group, Decl(staticCovariance.ts, 18, 15))
+>name : Symbol(Animal.name, Decl(staticCovariance.ts, 2, 18))
+>tuple[0].name : Symbol(Animal.name, Decl(staticCovariance.ts, 2, 18))
+>tuple : Symbol(tuple, Decl(staticCovariance.ts, 19, 5))
+>0 : Symbol(0)
+>name : Symbol(Animal.name, Decl(staticCovariance.ts, 2, 18))
+>shelter.others[0]?.name : Symbol(Animal.name, Decl(staticCovariance.ts, 2, 18))
+>shelter.others : Symbol(Kennel.others, Decl(staticCovariance.ts, 11, 12))
+>shelter : Symbol(shelter, Decl(staticCovariance.ts, 22, 5))
+>others : Symbol(Kennel.others, Decl(staticCovariance.ts, 11, 12))
+>name : Symbol(Animal.name, Decl(staticCovariance.ts, 2, 18))
+
+

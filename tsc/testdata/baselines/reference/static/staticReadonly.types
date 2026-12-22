@@ -1,0 +1,139 @@
+//// [tests/cases/static/staticReadonly.ts] ////
+
+=== staticReadonly.ts ===
+// `readonly` is accepted, but a type with it is the same type as without it.
+
+type Equals<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+>Equals : Equals<A, B>
+>true : true
+>false : false
+
+const arrays: Equals<readonly number[], number[]> = true;
+>arrays : true
+>true : true
+
+const arrayNames: Equals<ReadonlyArray<number>, Array<number>> = true;
+>arrayNames : true
+>true : true
+
+const tuples: Equals<readonly [number, string], [number, string]> = true;
+>tuples : true
+>true : true
+
+const properties: Equals<{ readonly x: number }, { x: number }> = true;
+>properties : true
+>x : number
+>x : number
+>true : true
+
+const indexes: Equals<{ readonly [key: string]: number }, { [key: string]: number }> = true;
+>indexes : true
+>key : string
+>key : string
+>true : true
+
+const mapped: Equals<{ readonly [K in "x"]: number }, { -readonly [K in "x"]: number }> = true;
+>mapped : true
+>true : true
+
+function sum(xs: number[]): string {
+>sum : (xs: number[]) => string
+>xs : number[]
+
+    return `${xs[0]} ${xs[1]}`;
+>`${xs[0]} ${xs[1]}` : string
+>xs[0] : number | undefined
+>xs : number[]
+>0 : 0
+>xs[1] : number | undefined
+>xs : number[]
+>1 : 1
+}
+
+const fixed = [1, 2] as const;
+>fixed : [1, 2]
+>[1, 2] as const : [1, 2]
+>[1, 2] : [1, 2]
+>1 : 1
+>2 : 2
+
+const frozen: readonly number[] = fixed;
+>frozen : number[]
+>fixed : [1, 2]
+
+const plain: number[] = frozen;
+>plain : number[]
+>frozen : number[]
+
+const pair: [number, number] = fixed;
+>pair : [number, number]
+>fixed : [1, 2]
+
+console.log(arrays, arrayNames, tuples, properties, indexes, mapped, sum(plain), sum(pair));
+>console.log(arrays, arrayNames, tuples, properties, indexes, mapped, sum(plain), sum(pair)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>arrays : true
+>arrayNames : true
+>tuples : true
+>properties : true
+>indexes : true
+>mapped : true
+>sum(plain) : string
+>sum : (xs: number[]) => string
+>plain : number[]
+>sum(pair) : string
+>sum : (xs: number[]) => string
+>pair : [number, number]
+
+// Properties never change, so a condition can be tested later, as with `readonly`.
+interface Box {
+    value: string | undefined;
+>value : string | undefined
+}
+
+function describe(box: Box): string {
+>describe : (box: Box) => string
+>box : Box
+
+    const isEmpty = box.value === undefined;
+>isEmpty : boolean
+>box.value === undefined : boolean
+>box.value : string | undefined
+>box : Box
+>value : string | undefined
+>undefined : undefined
+
+    console.log("checked");
+>console.log("checked") : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>"checked" : "checked"
+
+    return isEmpty ? "empty" : box.value;
+>isEmpty ? "empty" : box.value : string
+>isEmpty : boolean
+>"empty" : "empty"
+>box.value : string
+>box : Box
+>value : string
+}
+
+console.log(describe({ value: "full" }), describe({ value: undefined }));
+>console.log(describe({ value: "full" }), describe({ value: undefined })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>describe({ value: "full" }) : string
+>describe : (box: Box) => string
+>{ value: "full" } : { value: string; }
+>value : string
+>"full" : "full"
+>describe({ value: undefined }) : string
+>describe : (box: Box) => string
+>{ value: undefined } : { value: undefined; }
+>value : undefined
+>undefined : undefined
+

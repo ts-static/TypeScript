@@ -1580,7 +1580,8 @@ func (c *Checker) compareSignaturesRelated(source *Signature, target *Signature,
 	if target.declaration != nil {
 		kind = target.declaration.Kind
 	}
-	strictVariance := checkMode&SignatureCheckModeCallback == 0 && c.strictFunctionTypes && kind != ast.KindMethodDeclaration && kind != ast.KindMethodSignature && kind != ast.KindConstructor
+	strictVariance := checkMode&SignatureCheckModeCallback == 0 && c.strictFunctionTypes &&
+		(c.static || kind != ast.KindMethodDeclaration && kind != ast.KindMethodSignature && kind != ast.KindConstructor)
 	result := TernaryTrue
 	sourceThisType := c.getThisTypeOfSignature(source)
 	if sourceThisType != nil && sourceThisType != c.voidType {
@@ -4646,6 +4647,9 @@ func (r *Relater) signaturesRelatedTo(source *Type, target *Type, kind Signature
 			return TernaryFalse
 		}
 	}
+	// Erased type parameters become 'any', which hides differences in their constraints, so ts-static compares
+	// generic signatures without erasing them.
+	eraseInLists := !r.c.static || r.relation == r.c.comparableRelation
 	result := TernaryTrue
 	switch {
 	case source.objectFlags&ObjectFlagsInstantiated != 0 && target.objectFlags&ObjectFlagsInstantiated != 0 && source.symbol == target.symbol ||
@@ -4653,9 +4657,9 @@ func (r *Relater) signaturesRelatedTo(source *Type, target *Type, kind Signature
 		// We have instantiations of the same anonymous type (which typically will be the type of a
 		// method). Simply do a pairwise comparison of the signatures in the two signature lists instead
 		// of the much more expensive N * M comparison matrix we explore below. We erase type parameters
-		// as they are known to always be the same.
+		// as they are known to always be the same (though their constraints may not be).
 		for i := range targetSignatures {
-			related := r.signatureRelatedTo(sourceSignatures[i], targetSignatures[i], true /*erase*/, reportErrors, intersectionState)
+			related := r.signatureRelatedTo(sourceSignatures[i], targetSignatures[i], eraseInLists, reportErrors, intersectionState)
 			if related == TernaryFalse {
 				return TernaryFalse
 			}
@@ -4676,7 +4680,7 @@ func (r *Relater) signaturesRelatedTo(source *Type, target *Type, kind Signature
 			// Only elaborate errors from the first failure
 			shouldElaborateErrors := reportErrors
 			for _, s := range sourceSignatures {
-				related := r.signatureRelatedTo(s, t, true /*erase*/, shouldElaborateErrors, intersectionState)
+				related := r.signatureRelatedTo(s, t, eraseInLists, shouldElaborateErrors, intersectionState)
 				if related != TernaryFalse {
 					result &= related
 					r.restoreErrorState(saveErrorState)

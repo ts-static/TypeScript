@@ -17,12 +17,16 @@ A test in source code that separates the members of a union by a difference Java
 _Avoid_: Type test, type guard, type predicate
 
 **Value**:
-Immutable data without identity. Two values with equal contents are the same value, and a value has exactly the properties its type declares.
+Immutable data without identity. Two values with equal contents are the same value, and a value has exactly the properties its type declares. A value of a union type has one or more views.
 _Avoid_: Reference, instance
 
 **Conversion**:
 Using a value where a different type is expected, which yields a new value with exactly the properties of that type.
 _Avoid_: Cast, coercion, upcast
+
+**View**:
+A value of a union type as seen by one of the members it matches, with exactly the properties of that member. A kind test drops the views that don't pass it.
+_Avoid_: Alternative, variant, branch
 
 **Double**:
 A finite 64-bit floating-point number, written `double`. `NaN` and `Infinity` are not doubles, but separate members of a union type wherever they can occur.

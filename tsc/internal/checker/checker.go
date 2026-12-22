@@ -628,6 +628,7 @@ type Checker struct {
 	noImplicitThis                              bool
 	useUnknownInCatchVariables                  bool
 	exactOptionalPropertyTypes                  bool
+	static                                      bool
 	canCollectSymbolAliasAccessibilityData      bool
 	wasCanceled                                 bool
 	arrayVariances                              []VarianceFlags
@@ -971,6 +972,7 @@ func NewChecker(program Program, tracer *Tracer) (*Checker, *sync.Mutex) {
 	c.noImplicitThis = c.compilerOptions.GetStrictOptionValue(c.compilerOptions.NoImplicitThis)
 	c.useUnknownInCatchVariables = c.compilerOptions.GetStrictOptionValue(c.compilerOptions.UseUnknownInCatchVariables)
 	c.exactOptionalPropertyTypes = c.compilerOptions.GetExactOptionalPropertyTypes()
+	c.static = c.compilerOptions.Static.IsTrue()
 	c.canCollectSymbolAliasAccessibilityData = c.compilerOptions.VerbatimModuleSyntax.IsFalseOrUnknown()
 	c.arrayVariances = []VarianceFlags{VarianceFlagsCovariant}
 	c.globals = ast.NewSymbolTableWithCapacity(countGlobalSymbols(c.files))
@@ -8447,7 +8449,8 @@ func (c *Checker) checkIndexedAccessIndexType(t *Type, accessNode *ast.Node) *Ty
 	if everyType(indexType, func(t *Type) bool {
 		return c.isTypeAssignableTo(t, c.getIndexTypeEx(objectType, IndexFlagsNone)) || hasNumberIndexInfo && c.isApplicableIndexType(t, c.numberType)
 	}) {
-		if accessNode.Kind == ast.KindElementAccessExpression && ast.IsAssignmentTarget(accessNode) && objectType.objectFlags&ObjectFlagsMapped != 0 && getMappedTypeModifiers(objectType)&MappedTypeModifiersIncludeReadonly != 0 {
+		if accessNode.Kind == ast.KindElementAccessExpression && (ast.IsAssignmentTarget(accessNode) && objectType.objectFlags&ObjectFlagsMapped != 0 && getMappedTypeModifiers(objectType)&MappedTypeModifiersIncludeReadonly != 0 ||
+			c.static && (ast.IsAssignmentTarget(accessNode) || isDeleteTarget(accessNode))) {
 			c.error(accessNode, diagnostics.Index_signature_in_type_0_only_permits_reading, c.TypeToString(objectType))
 		}
 		return t
@@ -11619,7 +11622,7 @@ func (c *Checker) checkPropertyAccessExpressionOrQualifiedName(node *ast.Node, l
 			}
 			return c.errorType
 		}
-		if indexInfo.isReadonly && (ast.IsAssignmentTarget(node) || isDeleteTarget(node)) {
+		if (indexInfo.isReadonly || c.static) && (ast.IsAssignmentTarget(node) || isDeleteTarget(node)) {
 			c.error(node, diagnostics.Index_signature_in_type_0_only_permits_reading, c.TypeToString(apparentType))
 		}
 		propType = indexInfo.valueType
@@ -14162,7 +14165,9 @@ func (c *Checker) isReadonlySymbol(symbol *ast.Symbol) bool {
 	// Enum members
 	// Object.defineProperty assignments with writable false or no setter
 	// Unions and intersections of the above (unions and intersections eagerly set isReadonly on creation)
+	// Every property in ts-static, where the 'readonly' modifier changes nothing
 	return symbol.CheckFlags()&ast.CheckFlagsReadonly != 0 ||
+		c.static && symbol.Flags()&(ast.SymbolFlagsProperty|ast.SymbolFlagsMethod|ast.SymbolFlagsAccessor) != 0 ||
 		symbol.Flags()&ast.SymbolFlagsProperty != 0 && getDeclarationModifierFlagsFromSymbol(symbol)&ast.ModifierFlagsReadonly != 0 ||
 		symbol.Flags()&ast.SymbolFlagsVariable != 0 && c.getDeclarationNodeFlagsFromSymbol(symbol)&ast.NodeFlagsConstant != 0 ||
 		symbol.Flags()&ast.SymbolFlagsAccessor != 0 && symbol.Flags()&ast.SymbolFlagsSetAccessor == 0 ||
@@ -24431,7 +24436,8 @@ func (c *Checker) isArrayType(t *Type) bool {
 }
 
 func (c *Checker) isReadonlyArrayType(t *Type) bool {
-	return t.objectFlags&ObjectFlagsReference != 0 && t.Target() == c.globalReadonlyArrayType
+	// In ts-static the two array types are the same, and it is treated as the ordinary one.
+	return !c.static && t.objectFlags&ObjectFlagsReference != 0 && t.Target() == c.globalReadonlyArrayType
 }
 
 func isTupleType(t *Type) bool {
@@ -25719,6 +25725,8 @@ func (c *Checker) getTupleTargetType(elementInfos []TupleElementInfo, readonly b
 		}
 		return c.globalArrayType
 	}
+	// Tuples are always immutable in ts-static, so a readonly tuple is not a separate type.
+	readonly = readonly && !c.static
 	key := getTupleKey(elementInfos, readonly)
 	t := c.tupleTypes[key]
 	if t == nil {
@@ -26250,7 +26258,8 @@ func (c *Checker) newIndexInfo(keyType *Type, valueType *Type, isReadonly bool, 
 	info := c.indexInfoArena.New()
 	info.keyType = keyType
 	info.valueType = valueType
-	info.isReadonly = isReadonly
+	// Index signatures are never writable in ts-static, so a readonly one is not different.
+	info.isReadonly = isReadonly && !c.static
 	info.declaration = declaration
 	info.components = components
 	return info
@@ -28346,7 +28355,7 @@ func getIndexNodeForAccessExpression(accessNode *ast.Node) *ast.Node {
 }
 
 func (c *Checker) errorIfWritingToReadonlyIndex(indexInfo *IndexInfo, objectType *Type, accessExpression *ast.Node) {
-	if indexInfo != nil && indexInfo.isReadonly && accessExpression != nil && (ast.IsAssignmentTarget(accessExpression) || isDeleteTarget(accessExpression)) {
+	if indexInfo != nil && (indexInfo.isReadonly || c.static) && accessExpression != nil && (ast.IsAssignmentTarget(accessExpression) || isDeleteTarget(accessExpression)) {
 		c.error(accessExpression, diagnostics.Index_signature_in_type_0_only_permits_reading, c.TypeToString(objectType))
 	}
 }

@@ -1,0 +1,135 @@
+//// [tests/cases/static/staticMethodParameters.ts] ////
+
+=== staticMethodParameters.ts ===
+// Method parameters are compared contravariantly, like those of other functions.
+
+interface Animal {
+    name: string;
+>name : string
+}
+
+interface Dog extends Animal {
+    bark: string;
+>bark : string
+}
+
+interface MethodHandler<T> {
+    handle(value: T): void;
+>handle : (value: T) => void
+>value : T
+}
+
+interface PropertyHandler<T> {
+    handle: (value: T) => void;
+>handle : (value: T) => void
+>value : T
+}
+
+interface CallbackHandler<T> {
+    handle(callback: (value: T) => void): void;
+>handle : (callback: (value: T) => void) => void
+>callback : (value: T) => void
+>value : T
+}
+
+interface GenericHandler<T> {
+    handle<U extends T>(value: U): void;
+>handle : <U extends T>(value: U) => void
+>value : U
+}
+
+declare const dogGeneric: GenericHandler<Dog>;
+>dogGeneric : GenericHandler<Dog>
+
+declare const animalGeneric: GenericHandler<Animal>;
+>animalGeneric : GenericHandler<Animal>
+
+declare const dogMethod: MethodHandler<Dog>;
+>dogMethod : MethodHandler<Dog>
+
+declare const animalMethod: MethodHandler<Animal>;
+>animalMethod : MethodHandler<Animal>
+
+declare const dogProperty: PropertyHandler<Dog>;
+>dogProperty : PropertyHandler<Dog>
+
+declare const dogCallback: CallbackHandler<Dog>;
+>dogCallback : CallbackHandler<Dog>
+
+declare const animalCallback: CallbackHandler<Animal>;
+>animalCallback : CallbackHandler<Animal>
+
+const badMethod: MethodHandler<Animal> = dogMethod;
+>badMethod : MethodHandler<Animal>
+>dogMethod : MethodHandler<Dog>
+
+const badLiteral: MethodHandler<Animal> = { handle(value: Dog) { console.log(value.bark); } };
+>badLiteral : MethodHandler<Animal>
+>{ handle(value: Dog) { console.log(value.bark); } } : { handle(value: Dog): void; }
+>handle : (value: Dog) => void
+>value : Dog
+>console.log(value.bark) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>value.bark : string
+>value : Dog
+>bark : string
+
+const badProperty: PropertyHandler<Animal> = dogProperty;
+>badProperty : PropertyHandler<Animal>
+>dogProperty : PropertyHandler<Dog>
+
+const badMixed: MethodHandler<Animal> = dogProperty;
+>badMixed : MethodHandler<Animal>
+>dogProperty : PropertyHandler<Dog>
+
+const badCallback: CallbackHandler<Dog> = { handle(callback: (value: Animal) => void) { callback({ name: "x" }); } } satisfies CallbackHandler<Animal>;
+>badCallback : CallbackHandler<Dog>
+>{ handle(callback: (value: Animal) => void) { callback({ name: "x" }); } } satisfies CallbackHandler<Animal> : { handle(callback: (value: Animal) => void): void; }
+>{ handle(callback: (value: Animal) => void) { callback({ name: "x" }); } } : { handle(callback: (value: Animal) => void): void; }
+>handle : (callback: (value: Animal) => void) => void
+>callback : (value: Animal) => void
+>value : Animal
+>callback({ name: "x" }) : void
+>callback : (value: Animal) => void
+>{ name: "x" } : { name: string; }
+>name : string
+>"x" : "x"
+
+const badGeneric: GenericHandler<Animal> = dogGeneric;
+>badGeneric : GenericHandler<Animal>
+>dogGeneric : GenericHandler<Dog>
+
+const badDogs: Dog[] = [{ name: "a" }] satisfies Animal[];
+>badDogs : Dog[]
+>[{ name: "a" }] satisfies Animal[] : { name: string; }[]
+>[{ name: "a" }] : { name: string; }[]
+>{ name: "a" } : { name: string; }
+>name : string
+>"a" : "a"
+
+interface BadDogHandler extends MethodHandler<Animal> {
+    handle(value: Dog): void;
+>handle : (value: Dog) => void
+>value : Dog
+}
+
+// These directions are sound.
+const goodMethod: MethodHandler<Dog> = animalMethod;
+>goodMethod : MethodHandler<Dog>
+>animalMethod : MethodHandler<Animal>
+
+const goodCallback: CallbackHandler<Animal> = dogCallback;
+>goodCallback : CallbackHandler<Animal>
+>dogCallback : CallbackHandler<Dog>
+
+const goodGeneric: GenericHandler<Dog> = animalGeneric;
+>goodGeneric : GenericHandler<Dog>
+>animalGeneric : GenericHandler<Animal>
+
+const fewerParameters: MethodHandler<Animal> = { handle() {} };
+>fewerParameters : MethodHandler<Animal>
+>{ handle() {} } : { handle(): void; }
+>handle : () => void
+

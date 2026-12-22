@@ -1,0 +1,88 @@
+//// [tests/cases/static/staticUnionConversion.ts] ////
+
+=== staticUnionConversion.ts ===
+// A value converted to a union can match several members at once, and none of these is ambiguous:
+// see docs/ts-static/type-theory.md.
+
+const a: { x: 1; y: 2; z: 3 } = { x: 1, y: 2, z: 3 };
+>a : { x: 1; y: 2; z: 3; }
+>x : 1
+>y : 2
+>z : 3
+>{ x: 1, y: 2, z: 3 } : { x: 1; y: 2; z: 3; }
+>x : 1
+>1 : 1
+>y : 2
+>2 : 2
+>z : 3
+>3 : 3
+
+// Matches both members.
+const b: { x: 1 } | { y: 2 } = a;
+>b : { x: 1; } | { y: 2; }
+>x : 1
+>y : 2
+>a : { x: 1; y: 2; z: 3; }
+
+// Each alternative converts on its own: `{ x: 1 }` to the first member and `{ y: 2 }` to the second.
+const c: { x: 1; y?: "s" } | { y: 2; x?: "t" } = b;
+>c : { x: 1; y?: "s"; } | { y: 2; x?: "t"; }
+>x : 1
+>y : "s" | undefined
+>y : 2
+>x : "t" | undefined
+>b : { x: 1; } | { y: 2; }
+
+// `a` itself matches neither member.
+const direct: { x: 1; y?: "s" } | { y: 2; x?: "t" } = a;
+>direct : { x: 1; y?: "s"; } | { y: 2; x?: "t"; }
+>x : 1
+>y : "s" | undefined
+>y : 2
+>x : "t" | undefined
+>a : { x: 1; y: 2; z: 3; }
+
+// The source is itself a member.
+const d: { x: 1 } | { x: 1; y: 2 } = { x: 1, y: 2 } satisfies { x: 1; y: 2 };
+>d : { x: 1; } | { x: 1; y: 2; }
+>x : 1
+>x : 1
+>y : 2
+>{ x: 1, y: 2 } satisfies { x: 1; y: 2 } : { x: 1; y: 2; }
+>{ x: 1, y: 2 } : { x: 1; y: 2; }
+>x : 1
+>1 : 1
+>y : 2
+>2 : 2
+>x : 1
+>y : 2
+
+const e: { x: 1 } | { x: 1; y: 2 } | undefined = d;
+>e : { x: 1; } | { x: 1; y: 2; } | undefined
+>x : 1
+>x : 1
+>y : 2
+>d : { x: 1; y: 2; }
+
+// Several members give the same value.
+const empty: string[] | number[] = [];
+>empty : string[] | number[]
+>[] : never[]
+
+const optional: { x: number; y?: string } | { x: number; z?: string } = { x: 1 };
+>optional : { x: number; y?: string; } | { x: number; z?: string; }
+>x : number
+>y : string | undefined
+>x : number
+>z : string | undefined
+>{ x: 1 } : { x: number; }
+>x : number
+>1 : 1
+
+// Every alternative must match a member.
+const f: { x: 1 } | { z: 3 } = b;
+>f : { x: 1; } | { z: 3; }
+>x : 1
+>z : 3
+>b : { x: 1; } | { y: 2; }
+

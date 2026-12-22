@@ -13,6 +13,7 @@ Spec: `.scratch/ts-static/spec.md`
 - Comparing values that contain functions, or types with different properties, is an error
 - Provide the built-in "anything comparable" constraint; `===` on a `T` without it is an error
 - `switch` uses the same rules
+- Union values are equal when they have equal views of the same members, see `docs/ts-static/type-theory.md`
 
 ## Done when
 

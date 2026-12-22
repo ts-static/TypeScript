@@ -1,0 +1,130 @@
+//// [tests/cases/static/staticReadonly.ts] ////
+
+=== staticReadonly.ts ===
+// `readonly` is accepted, but a type with it is the same type as without it.
+
+type Equals<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+>Equals : Symbol(Equals, Decl(staticReadonly.ts, 0, 0))
+>A : Symbol(A, Decl(staticReadonly.ts, 2, 12))
+>B : Symbol(B, Decl(staticReadonly.ts, 2, 14))
+>T : Symbol(T, Decl(staticReadonly.ts, 2, 22))
+>T : Symbol(T, Decl(staticReadonly.ts, 2, 22))
+>A : Symbol(A, Decl(staticReadonly.ts, 2, 12))
+>T : Symbol(T, Decl(staticReadonly.ts, 2, 61))
+>T : Symbol(T, Decl(staticReadonly.ts, 2, 61))
+>B : Symbol(B, Decl(staticReadonly.ts, 2, 14))
+
+const arrays: Equals<readonly number[], number[]> = true;
+>arrays : Symbol(arrays, Decl(staticReadonly.ts, 4, 5))
+>Equals : Symbol(Equals, Decl(staticReadonly.ts, 0, 0))
+
+const arrayNames: Equals<ReadonlyArray<number>, Array<number>> = true;
+>arrayNames : Symbol(arrayNames, Decl(staticReadonly.ts, 5, 5))
+>Equals : Symbol(Equals, Decl(staticReadonly.ts, 0, 0))
+>ReadonlyArray : Symbol(ReadonlyArray, Decl(lib.static.d.ts, --, --))
+>Array : Symbol(Array, Decl(lib.static.d.ts, --, --))
+
+const tuples: Equals<readonly [number, string], [number, string]> = true;
+>tuples : Symbol(tuples, Decl(staticReadonly.ts, 6, 5))
+>Equals : Symbol(Equals, Decl(staticReadonly.ts, 0, 0))
+
+const properties: Equals<{ readonly x: number }, { x: number }> = true;
+>properties : Symbol(properties, Decl(staticReadonly.ts, 7, 5))
+>Equals : Symbol(Equals, Decl(staticReadonly.ts, 0, 0))
+>x : Symbol(x, Decl(staticReadonly.ts, 7, 26))
+>x : Symbol(x, Decl(staticReadonly.ts, 7, 50))
+
+const indexes: Equals<{ readonly [key: string]: number }, { [key: string]: number }> = true;
+>indexes : Symbol(indexes, Decl(staticReadonly.ts, 8, 5))
+>Equals : Symbol(Equals, Decl(staticReadonly.ts, 0, 0))
+>key : Symbol(key, Decl(staticReadonly.ts, 8, 34))
+>key : Symbol(key, Decl(staticReadonly.ts, 8, 61))
+
+const mapped: Equals<{ readonly [K in "x"]: number }, { -readonly [K in "x"]: number }> = true;
+>mapped : Symbol(mapped, Decl(staticReadonly.ts, 9, 5))
+>Equals : Symbol(Equals, Decl(staticReadonly.ts, 0, 0))
+>K : Symbol(K, Decl(staticReadonly.ts, 9, 33))
+>K : Symbol(K, Decl(staticReadonly.ts, 9, 67))
+
+function sum(xs: number[]): string {
+>sum : Symbol(sum, Decl(staticReadonly.ts, 9, 95))
+>xs : Symbol(xs, Decl(staticReadonly.ts, 11, 13))
+
+    return `${xs[0]} ${xs[1]}`;
+>xs : Symbol(xs, Decl(staticReadonly.ts, 11, 13))
+>xs : Symbol(xs, Decl(staticReadonly.ts, 11, 13))
+}
+
+const fixed = [1, 2] as const;
+>fixed : Symbol(fixed, Decl(staticReadonly.ts, 15, 5))
+>const : Symbol(const)
+
+const frozen: readonly number[] = fixed;
+>frozen : Symbol(frozen, Decl(staticReadonly.ts, 16, 5))
+>fixed : Symbol(fixed, Decl(staticReadonly.ts, 15, 5))
+
+const plain: number[] = frozen;
+>plain : Symbol(plain, Decl(staticReadonly.ts, 17, 5))
+>frozen : Symbol(frozen, Decl(staticReadonly.ts, 16, 5))
+
+const pair: [number, number] = fixed;
+>pair : Symbol(pair, Decl(staticReadonly.ts, 18, 5))
+>fixed : Symbol(fixed, Decl(staticReadonly.ts, 15, 5))
+
+console.log(arrays, arrayNames, tuples, properties, indexes, mapped, sum(plain), sum(pair));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>arrays : Symbol(arrays, Decl(staticReadonly.ts, 4, 5))
+>arrayNames : Symbol(arrayNames, Decl(staticReadonly.ts, 5, 5))
+>tuples : Symbol(tuples, Decl(staticReadonly.ts, 6, 5))
+>properties : Symbol(properties, Decl(staticReadonly.ts, 7, 5))
+>indexes : Symbol(indexes, Decl(staticReadonly.ts, 8, 5))
+>mapped : Symbol(mapped, Decl(staticReadonly.ts, 9, 5))
+>sum : Symbol(sum, Decl(staticReadonly.ts, 9, 95))
+>plain : Symbol(plain, Decl(staticReadonly.ts, 17, 5))
+>sum : Symbol(sum, Decl(staticReadonly.ts, 9, 95))
+>pair : Symbol(pair, Decl(staticReadonly.ts, 18, 5))
+
+// Properties never change, so a condition can be tested later, as with `readonly`.
+interface Box {
+>Box : Symbol(Box, Decl(staticReadonly.ts, 19, 92))
+
+    value: string | undefined;
+>value : Symbol(Box.value, Decl(staticReadonly.ts, 22, 15))
+}
+
+function describe(box: Box): string {
+>describe : Symbol(describe, Decl(staticReadonly.ts, 24, 1))
+>box : Symbol(box, Decl(staticReadonly.ts, 26, 18))
+>Box : Symbol(Box, Decl(staticReadonly.ts, 19, 92))
+
+    const isEmpty = box.value === undefined;
+>isEmpty : Symbol(isEmpty, Decl(staticReadonly.ts, 27, 9))
+>box.value : Symbol(Box.value, Decl(staticReadonly.ts, 22, 15))
+>box : Symbol(box, Decl(staticReadonly.ts, 26, 18))
+>value : Symbol(Box.value, Decl(staticReadonly.ts, 22, 15))
+>undefined : Symbol(undefined)
+
+    console.log("checked");
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+
+    return isEmpty ? "empty" : box.value;
+>isEmpty : Symbol(isEmpty, Decl(staticReadonly.ts, 27, 9))
+>box.value : Symbol(Box.value, Decl(staticReadonly.ts, 22, 15))
+>box : Symbol(box, Decl(staticReadonly.ts, 26, 18))
+>value : Symbol(Box.value, Decl(staticReadonly.ts, 22, 15))
+}
+
+console.log(describe({ value: "full" }), describe({ value: undefined }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>describe : Symbol(describe, Decl(staticReadonly.ts, 24, 1))
+>value : Symbol(value, Decl(staticReadonly.ts, 32, 22))
+>describe : Symbol(describe, Decl(staticReadonly.ts, 24, 1))
+>value : Symbol(value, Decl(staticReadonly.ts, 32, 51))
+>undefined : Symbol(undefined)
+

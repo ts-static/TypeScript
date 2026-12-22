@@ -12,6 +12,7 @@ With `static` on, each of these is an error with a clear message:
 
 - `class`, `enum`, `namespace`, overloads
 - `let`, `var`, assignment, `++`, `--`, `delete`
+- getters and setters, also in object literals and interfaces: a getter can return a different value on each read, which makes narrowing its property false
 - `while`, `do`, `for (;;)`, `for...in`
 - `any`, `as` (except `as const`), angle-bracket assertions, `!`, `x is T` and `asserts` predicates, `@ts-ignore` and `@ts-expect-error`
 - `==`, `!=`, `in`, `instanceof`

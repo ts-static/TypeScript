@@ -1,0 +1,274 @@
+//// [tests/cases/static/staticImmutable.ts] ////
+
+=== staticImmutable.ts ===
+// Objects and arrays can't be modified, whether or not their types say `readonly`.
+
+interface Point {
+    x: number;
+>x : number
+
+    y?: number;
+>y : number | undefined
+}
+
+interface Dictionary {
+    [key: string]: number;
+>key : string
+}
+
+function modify(p: Point, q: { readonly x: number }, xs: number[], ys: readonly number[], pair: [number, string], d: Dictionary) {
+>modify : (p: Point, q: { readonly x: number; }, xs: number[], ys: readonly number[], pair: [number, string], d: Dictionary) => void
+>p : Point
+>q : { x: number; }
+>x : number
+>xs : number[]
+>ys : number[]
+>pair : [number, string]
+>d : Dictionary
+
+    p.x = 2;
+>p.x = 2 : 2
+>p.x : any
+>p : Point
+>x : any
+>2 : 2
+
+    p["x"] = 2;
+>p["x"] = 2 : 2
+>p["x"] : any
+>p : Point
+>"x" : "x"
+>2 : 2
+
+    p.x += 1;
+>p.x += 1 : any
+>p.x : any
+>p : Point
+>x : any
+>1 : 1
+
+    p.x++;
+>p.x++ : number
+>p.x : any
+>p : Point
+>x : any
+
+    --p.x;
+>--p.x : number
+>p.x : any
+>p : Point
+>x : any
+
+    delete p.y;
+>delete p.y : boolean
+>p.y : number | undefined
+>p : Point
+>y : number | undefined
+
+    q.x = 2;
+>q.x = 2 : 2
+>q.x : any
+>q : { x: number; }
+>x : any
+>2 : 2
+
+    xs.push(1);
+>xs.push(1) : any
+>xs.push : any
+>xs : number[]
+>push : any
+>1 : 1
+
+    ys.push(1);
+>ys.push(1) : any
+>ys.push : any
+>ys : number[]
+>push : any
+>1 : 1
+
+    xs[0] = 1;
+>xs[0] = 1 : 1
+>xs[0] : number
+>xs : number[]
+>0 : 0
+>1 : 1
+
+    ys[0] = 1;
+>ys[0] = 1 : 1
+>ys[0] : number
+>ys : number[]
+>0 : 0
+>1 : 1
+
+    xs.length = 0;
+>xs.length = 0 : 0
+>xs.length : any
+>xs : number[]
+>length : any
+>0 : 0
+
+    delete xs[0];
+>delete xs[0] : boolean
+>xs[0] : number
+>xs : number[]
+>0 : 0
+
+    pair[0] = 1;
+>pair[0] = 1 : 1
+>pair[0] : any
+>pair : [number, string]
+>0 : 0
+>1 : 1
+
+    d.a = 1;
+>d.a = 1 : 1
+>d.a : number
+>d : Dictionary
+>a : number
+>1 : 1
+
+    d["a"] = 1;
+>d["a"] = 1 : 1
+>d["a"] : number
+>d : Dictionary
+>"a" : "a"
+>1 : 1
+
+    delete d.a;
+>delete d.a : boolean
+>d.a : number
+>d : Dictionary
+>a : number
+
+    [p.x, xs[0]] = [1, 2];
+>[p.x, xs[0]] = [1, 2] : [number, number]
+>[p.x, xs[0]] : [any, number]
+>p.x : any
+>p : Point
+>x : any
+>xs[0] : number
+>xs : number[]
+>0 : 0
+>[1, 2] : [number, number]
+>1 : 1
+>2 : 2
+
+    ({ x: p.x } = q);
+>({ x: p.x } = q) : { x: number; }
+>{ x: p.x } = q : { x: number; }
+>{ x: p.x } : { x: any; }
+>x : any
+>p.x : any
+>p : Point
+>x : any
+>q : { x: number; }
+
+    for (p.x of xs) {}
+>p.x : any
+>p : Point
+>x : any
+>xs : number[]
+}
+
+function modifyGeneric<T extends Point, K extends keyof T>(value: T, key: K, replacement: T[K], xs: T[]) {
+>modifyGeneric : <T extends Point, K extends keyof T>(value: T, key: K, replacement: T[K], xs: T[]) => void
+>value : T
+>key : K
+>replacement : T[K]
+>xs : T[]
+
+    value.x = 1;
+>value.x = 1 : 1
+>value.x : any
+>value : T
+>x : any
+>1 : 1
+
+    value[key] = replacement;
+>value[key] = replacement : T[K]
+>value[key] : T[K]
+>value : T
+>key : K
+>replacement : T[K]
+
+    delete value[key];
+>delete value[key] : boolean
+>value[key] : T[K]
+>value : T
+>key : K
+
+    xs[0] = value;
+>xs[0] = value : T
+>xs[0] : T
+>xs : T[]
+>0 : 0
+>value : T
+}
+
+type Writable<T> = { -readonly [K in keyof T]: T[K] };
+>Writable : Writable<T>
+
+function modifyMapped<T>(p: Writable<Readonly<Point>>, t: Writable<T>, key: keyof T, replacement: T[keyof T]) {
+>modifyMapped : <T>(p: Writable<Readonly<Point>>, t: Writable<T>, key: keyof T, replacement: T[keyof T]) => void
+>p : Writable<Readonly<Point>>
+>t : Writable<T>
+>key : keyof T
+>replacement : T[keyof T]
+
+    p.x = 2;
+>p.x = 2 : 2
+>p.x : any
+>p : Writable<Readonly<Point>>
+>x : any
+>2 : 2
+
+    t[key] = replacement;
+>t[key] = replacement : T[keyof T]
+>t[key] : Writable<T>[keyof T]
+>t : Writable<T>
+>key : keyof T
+>replacement : T[keyof T]
+}
+
+type Readonly<T> = { readonly [K in keyof T]: T[K] };
+>Readonly : Readonly<T>
+
+const literal = { x: 1, nested: { xs: [1, 2] } };
+>literal : { x: number; nested: { xs: number[]; }; }
+>{ x: 1, nested: { xs: [1, 2] } } : { x: number; nested: { xs: number[]; }; }
+>x : number
+>1 : 1
+>nested : { xs: number[]; }
+>{ xs: [1, 2] } : { xs: number[]; }
+>xs : number[]
+>[1, 2] : number[]
+>1 : 1
+>2 : 2
+
+literal.x = 2;
+>literal.x = 2 : 2
+>literal.x : any
+>literal : { x: number; nested: { xs: number[]; }; }
+>x : any
+>2 : 2
+
+literal.nested.xs = [];
+>literal.nested.xs = [] : never[]
+>literal.nested.xs : any
+>literal.nested : { xs: number[]; }
+>literal : { x: number; nested: { xs: number[]; }; }
+>nested : { xs: number[]; }
+>xs : any
+>[] : never[]
+
+literal.nested.xs[0] = 2;
+>literal.nested.xs[0] = 2 : 2
+>literal.nested.xs[0] : number
+>literal.nested.xs : number[]
+>literal.nested : { xs: number[]; }
+>literal : { x: number; nested: { xs: number[]; }; }
+>nested : { xs: number[]; }
+>xs : number[]
+>0 : 0
+>2 : 2
+

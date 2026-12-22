@@ -1,0 +1,126 @@
+staticMethodParameters.ts(35,7): error TS2322: Type 'MethodHandler<Dog>' is not assignable to type 'MethodHandler<Animal>'.
+  Property 'bark' is missing in type 'Animal' but required in type 'Dog'.
+staticMethodParameters.ts(36,45): error TS2322: Type '(value: Dog) => void' is not assignable to type '(value: Animal) => void'.
+  Types of parameters 'value' and 'value' are incompatible.
+    Property 'bark' is missing in type 'Animal' but required in type 'Dog'.
+staticMethodParameters.ts(37,7): error TS2322: Type 'PropertyHandler<Dog>' is not assignable to type 'PropertyHandler<Animal>'.
+  Property 'bark' is missing in type 'Animal' but required in type 'Dog'.
+staticMethodParameters.ts(38,7): error TS2322: Type 'PropertyHandler<Dog>' is not assignable to type 'MethodHandler<Animal>'.
+  Types of property 'handle' are incompatible.
+    Type '(value: Dog) => void' is not assignable to type '(value: Animal) => void'.
+      Types of parameters 'value' and 'value' are incompatible.
+        Property 'bark' is missing in type 'Animal' but required in type 'Dog'.
+staticMethodParameters.ts(39,7): error TS2322: Type '{ handle(callback: (value: Animal) => void): void; }' is not assignable to type 'CallbackHandler<Dog>'.
+  Types of property 'handle' are incompatible.
+    Type '(callback: (value: Animal) => void) => void' is not assignable to type '(callback: (value: Dog) => void) => void'.
+      Types of parameters 'callback' and 'callback' are incompatible.
+        Types of parameters 'value' and 'value' are incompatible.
+          Property 'bark' is missing in type 'Animal' but required in type 'Dog'.
+staticMethodParameters.ts(40,7): error TS2322: Type 'GenericHandler<Dog>' is not assignable to type 'GenericHandler<Animal>'.
+  Property 'bark' is missing in type 'Animal' but required in type 'Dog'.
+staticMethodParameters.ts(41,7): error TS2322: Type '{ name: string; }[]' is not assignable to type 'Dog[]'.
+  Property 'bark' is missing in type '{ name: string; }' but required in type 'Dog'.
+staticMethodParameters.ts(43,11): error TS2430: Interface 'BadDogHandler' incorrectly extends interface 'MethodHandler<Animal>'.
+  Types of property 'handle' are incompatible.
+    Type '(value: Dog) => void' is not assignable to type '(value: Animal) => void'.
+      Types of parameters 'value' and 'value' are incompatible.
+        Property 'bark' is missing in type 'Animal' but required in type 'Dog'.
+
+
+==== staticMethodParameters.ts (8 errors) ====
+    // Method parameters are compared contravariantly, like those of other functions.
+    
+    interface Animal {
+        name: string;
+    }
+    
+    interface Dog extends Animal {
+        bark: string;
+    }
+    
+    interface MethodHandler<T> {
+        handle(value: T): void;
+    }
+    
+    interface PropertyHandler<T> {
+        handle: (value: T) => void;
+    }
+    
+    interface CallbackHandler<T> {
+        handle(callback: (value: T) => void): void;
+    }
+    
+    interface GenericHandler<T> {
+        handle<U extends T>(value: U): void;
+    }
+    
+    declare const dogGeneric: GenericHandler<Dog>;
+    declare const animalGeneric: GenericHandler<Animal>;
+    declare const dogMethod: MethodHandler<Dog>;
+    declare const animalMethod: MethodHandler<Animal>;
+    declare const dogProperty: PropertyHandler<Dog>;
+    declare const dogCallback: CallbackHandler<Dog>;
+    declare const animalCallback: CallbackHandler<Animal>;
+    
+    const badMethod: MethodHandler<Animal> = dogMethod;
+          ~~~~~~~~~
+!!! error TS2322: Type 'MethodHandler<Dog>' is not assignable to type 'MethodHandler<Animal>'.
+!!! error TS2322:   Property 'bark' is missing in type 'Animal' but required in type 'Dog'.
+!!! related TS2728 staticMethodParameters.ts:8:5: 'bark' is declared here.
+    const badLiteral: MethodHandler<Animal> = { handle(value: Dog) { console.log(value.bark); } };
+                                                ~~~~~~
+!!! error TS2322: Type '(value: Dog) => void' is not assignable to type '(value: Animal) => void'.
+!!! error TS2322:   Types of parameters 'value' and 'value' are incompatible.
+!!! error TS2322:     Property 'bark' is missing in type 'Animal' but required in type 'Dog'.
+!!! related TS2728 staticMethodParameters.ts:8:5: 'bark' is declared here.
+!!! related TS6500 staticMethodParameters.ts:12:5: The expected type comes from property 'handle' which is declared here on type 'MethodHandler<Animal>'
+    const badProperty: PropertyHandler<Animal> = dogProperty;
+          ~~~~~~~~~~~
+!!! error TS2322: Type 'PropertyHandler<Dog>' is not assignable to type 'PropertyHandler<Animal>'.
+!!! error TS2322:   Property 'bark' is missing in type 'Animal' but required in type 'Dog'.
+!!! related TS2728 staticMethodParameters.ts:8:5: 'bark' is declared here.
+    const badMixed: MethodHandler<Animal> = dogProperty;
+          ~~~~~~~~
+!!! error TS2322: Type 'PropertyHandler<Dog>' is not assignable to type 'MethodHandler<Animal>'.
+!!! error TS2322:   Types of property 'handle' are incompatible.
+!!! error TS2322:     Type '(value: Dog) => void' is not assignable to type '(value: Animal) => void'.
+!!! error TS2322:       Types of parameters 'value' and 'value' are incompatible.
+!!! error TS2322:         Property 'bark' is missing in type 'Animal' but required in type 'Dog'.
+!!! related TS2728 staticMethodParameters.ts:8:5: 'bark' is declared here.
+    const badCallback: CallbackHandler<Dog> = { handle(callback: (value: Animal) => void) { callback({ name: "x" }); } } satisfies CallbackHandler<Animal>;
+          ~~~~~~~~~~~
+!!! error TS2322: Type '{ handle(callback: (value: Animal) => void): void; }' is not assignable to type 'CallbackHandler<Dog>'.
+!!! error TS2322:   Types of property 'handle' are incompatible.
+!!! error TS2322:     Type '(callback: (value: Animal) => void) => void' is not assignable to type '(callback: (value: Dog) => void) => void'.
+!!! error TS2322:       Types of parameters 'callback' and 'callback' are incompatible.
+!!! error TS2322:         Types of parameters 'value' and 'value' are incompatible.
+!!! error TS2322:           Property 'bark' is missing in type 'Animal' but required in type 'Dog'.
+!!! related TS2728 staticMethodParameters.ts:8:5: 'bark' is declared here.
+    const badGeneric: GenericHandler<Animal> = dogGeneric;
+          ~~~~~~~~~~
+!!! error TS2322: Type 'GenericHandler<Dog>' is not assignable to type 'GenericHandler<Animal>'.
+!!! error TS2322:   Property 'bark' is missing in type 'Animal' but required in type 'Dog'.
+!!! related TS2728 staticMethodParameters.ts:8:5: 'bark' is declared here.
+    const badDogs: Dog[] = [{ name: "a" }] satisfies Animal[];
+          ~~~~~~~
+!!! error TS2322: Type '{ name: string; }[]' is not assignable to type 'Dog[]'.
+!!! error TS2322:   Property 'bark' is missing in type '{ name: string; }' but required in type 'Dog'.
+!!! related TS2728 staticMethodParameters.ts:8:5: 'bark' is declared here.
+    
+    interface BadDogHandler extends MethodHandler<Animal> {
+              ~~~~~~~~~~~~~
+!!! error TS2430: Interface 'BadDogHandler' incorrectly extends interface 'MethodHandler<Animal>'.
+!!! error TS2430:   Types of property 'handle' are incompatible.
+!!! error TS2430:     Type '(value: Dog) => void' is not assignable to type '(value: Animal) => void'.
+!!! error TS2430:       Types of parameters 'value' and 'value' are incompatible.
+!!! error TS2430:         Property 'bark' is missing in type 'Animal' but required in type 'Dog'.
+!!! related TS2728 staticMethodParameters.ts:8:5: 'bark' is declared here.
+        handle(value: Dog): void;
+    }
+    
+    // These directions are sound.
+    const goodMethod: MethodHandler<Dog> = animalMethod;
+    const goodCallback: CallbackHandler<Animal> = dogCallback;
+    const goodGeneric: GenericHandler<Dog> = animalGeneric;
+    const fewerParameters: MethodHandler<Animal> = { handle() {} };
+    

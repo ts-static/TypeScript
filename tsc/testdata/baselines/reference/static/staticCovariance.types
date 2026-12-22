@@ -1,0 +1,127 @@
+//// [tests/cases/static/staticCovariance.ts] ////
+
+=== staticCovariance.ts ===
+// Data that can't change is covariant.
+
+interface Animal {
+    name: string;
+>name : string
+}
+
+interface Dog extends Animal {
+    bark: string;
+>bark : string
+}
+
+interface Kennel<T> {
+    main: T;
+>main : T
+
+    others: T[];
+>others : T[]
+
+    find: (name: string) => T | undefined;
+>find : (name: string) => T | undefined
+>name : string
+}
+
+const dogs: Dog[] = [{ name: "Rex", bark: "woof" }, { name: "Fido", bark: "arf" }];
+>dogs : Dog[]
+>[{ name: "Rex", bark: "woof" }, { name: "Fido", bark: "arf" }] : { name: string; bark: string; }[]
+>{ name: "Rex", bark: "woof" } : { name: string; bark: string; }
+>name : string
+>"Rex" : "Rex"
+>bark : string
+>"woof" : "woof"
+>{ name: "Fido", bark: "arf" } : { name: string; bark: string; }
+>name : string
+>"Fido" : "Fido"
+>bark : string
+>"arf" : "arf"
+
+const animals: Animal[] = dogs;
+>animals : Animal[]
+>dogs : Dog[]
+
+const nested: { group: Animal[] }[] = [{ group: dogs }];
+>nested : { group: Animal[]; }[]
+>group : Animal[]
+>[{ group: dogs }] : { group: Dog[]; }[]
+>{ group: dogs } : { group: Dog[]; }
+>group : Dog[]
+>dogs : Dog[]
+
+const tuple: [Animal, Animal[]] = [dogs[0] ?? { name: "nobody", bark: "" }, dogs];
+>tuple : [Animal, Animal[]]
+>[dogs[0] ?? { name: "nobody", bark: "" }, dogs] : [Dog, Dog[]]
+>dogs[0] ?? { name: "nobody", bark: "" } : Dog
+>dogs[0] : Dog | undefined
+>dogs : Dog[]
+>0 : 0
+>{ name: "nobody", bark: "" } : { name: string; bark: string; }
+>name : string
+>"nobody" : "nobody"
+>bark : string
+>"" : ""
+>dogs : Dog[]
+
+const kennel: Kennel<Dog> = { main: { name: "c", bark: "d" }, others: dogs, find: () => undefined };
+>kennel : Kennel<Dog>
+>{ main: { name: "c", bark: "d" }, others: dogs, find: () => undefined } : { main: { name: string; bark: string; }; others: Dog[]; find: () => undefined; }
+>main : { name: string; bark: string; }
+>{ name: "c", bark: "d" } : { name: string; bark: string; }
+>name : string
+>"c" : "c"
+>bark : string
+>"d" : "d"
+>others : Dog[]
+>dogs : Dog[]
+>find : () => undefined
+>() => undefined : () => undefined
+>undefined : undefined
+
+const shelter: Kennel<Animal> = kennel;
+>shelter : Kennel<Animal>
+>kennel : Kennel<Dog>
+
+for (const animal of animals) {
+>animal : Animal
+>animals : Animal[]
+
+    console.log(animal.name);
+>console.log(animal.name) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>animal.name : string
+>animal : Animal
+>name : string
+}
+console.log(nested[0]?.group[1]?.name, tuple[0].name, shelter.others[0]?.name);
+>console.log(nested[0]?.group[1]?.name, tuple[0].name, shelter.others[0]?.name) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>nested[0]?.group[1]?.name : string | undefined
+>nested[0]?.group[1] : Animal | undefined
+>nested[0]?.group : Animal[] | undefined
+>nested[0] : { group: Animal[]; } | undefined
+>nested : { group: Animal[]; }[]
+>0 : 0
+>group : Animal[] | undefined
+>1 : 1
+>name : string | undefined
+>tuple[0].name : string
+>tuple[0] : Animal
+>tuple : [Animal, Animal[]]
+>0 : 0
+>name : string
+>shelter.others[0]?.name : string | undefined
+>shelter.others[0] : Animal | undefined
+>shelter.others : Animal[]
+>shelter : Kennel<Animal>
+>others : Animal[]
+>0 : 0
+>name : string | undefined
+
+
