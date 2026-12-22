@@ -2,7 +2,7 @@
 
 Status: ready-for-agent
 Milestone: 1
-Blocked by: 05, 06, 07
+Blocked by: 05, 06, 13
 
 Spec: `.scratch/ts-static/spec.md`
 
@@ -12,8 +12,7 @@ Spec: `.scratch/ts-static/spec.md`
 - `NaN` equals itself and `Infinity` equals either sign, also inside objects. A missing optional property equals `undefined`.
 - Comparing values that contain functions, or types with different properties, is an error
 - Provide the built-in "anything comparable" constraint; `===` on a `T` without it is an error
-- `switch` uses the same rules
-- Union values are equal when they have equal views of the same members, see `docs/ts-static/type-theory.md`
+- Union values are equal when they have equal views, see `docs/ts-static/type-theory.md`
 
 ## Done when
 

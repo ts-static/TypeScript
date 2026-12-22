@@ -2,7 +2,7 @@
 
 Status: ready-for-agent
 Milestone: 1
-Blocked by: 07, 09
+Blocked by: 09, 13, 14, 15
 
 Spec: `.scratch/ts-static/spec.md`
 

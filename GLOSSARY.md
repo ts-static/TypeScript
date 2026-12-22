@@ -9,12 +9,24 @@ The property that an expression of type `T` only ever holds a value of type `T` 
 _Avoid_: Strict, type-safe
 
 **Fully static**:
-The property that every type is proven at compile time: the programmer cannot assert an unproven type, and the compiler inserts no type checks.
+The property that every type is either proven at compile time or tested by the source code: the programmer cannot assert an unproven type, and the compiler inserts no check that can fail.
 _Avoid_: Statically typed, statically checked
 
 **Kind test**:
 A test in source code that separates the members of a union by a difference JavaScript itself can observe: primitive type, `null`, `undefined`, `NaN`, `Infinity`, being an array, being an error, or a discriminant property.
 _Avoid_: Type test, type guard, type predicate
+
+**Fit**:
+A value fits a type when it could be converted to it. Data is judged by its contents, and a function by its current type, which is the type it was last converted to.
+_Avoid_: Instance of, conform, satisfy
+
+**Match**:
+Choosing the first of several handlers whose parameter type a value fits, written `match(...)`. Unlike a kind test, it can tell any types apart, including function types.
+_Avoid_: Switch, type switch, case
+
+**Label**:
+A record of a function's current type, kept with the function in a union where contents can't show which member it belongs to.
+_Avoid_: Tag, type description, runtime type
 
 **Value**:
 Immutable data without identity. Two values with equal contents are the same value, and a value has exactly the properties its type declares. A value of a union type has one or more views.
@@ -27,6 +39,10 @@ _Avoid_: Cast, coercion, upcast
 **View**:
 A value of a union type as seen by one of the members it matches, with exactly the properties of that member. A kind test drops the views that don't pass it.
 _Avoid_: Alternative, variant, branch
+
+**Version**:
+One of several emitted copies of a generic function, created only where its behaviour depends on the type argument.
+_Avoid_: Instantiation, monomorphisation
 
 **Double**:
 A finite 64-bit floating-point number, written `double`. `NaN` and `Infinity` are not doubles, but separate members of a union type wherever they can occur.

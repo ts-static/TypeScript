@@ -2,7 +2,7 @@
 
 Status: confirmed 2026-12-22
 
-A sound, fully static language that parses as TypeScript and compiles to JavaScript, designed so that a native backend stays possible. Terms are defined in `GLOSSARY.md`; ADRs 0001 to 0004 hold the reasons for the main decisions. `docs/ts-static/type-theory.md` defines values, conversions and unions precisely.
+A sound, fully static language that parses as TypeScript and compiles to JavaScript, designed so that a native backend stays possible. Terms are defined in `GLOSSARY.md`; ADRs 0001 to 0006 hold the reasons for the main decisions. `docs/ts-static/type-theory.md` defines values, conversions and unions precisely.
 
 ## Goal
 
@@ -39,9 +39,27 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 
 ## Telling union members apart
 
-Kind tests: `typeof` (with `"double"`), comparison with `null`, `undefined`, `NaN` or `Infinity`, `Number.isFinite`, `Array.isArray`, `Error.isError`, and discriminant properties. `Array.isArray` must also rule out immutable arrays, which TypeScript's version does not.
+### Kind tests
+
+`if` and conditional expressions narrow with: `typeof` (with `"double"`), comparison with `null`, `undefined`, `NaN` or `Infinity`, `Number.isFinite`, `Array.isArray`, `Error.isError`, and discriminant properties. `Array.isArray` must also rule out immutable arrays, which TypeScript's version does not.
 
 `in`, `instanceof` and `x is T` predicates are removed.
+
+### `match`
+
+```ts
+const text = match(value,
+    ({ radius }: { radius: double }) => "circle",
+    (h: (e: Click) => string) => h(click),
+    rest => "other");
+```
+
+- The first handler whose parameter type the value fits receives the value converted to that type, and `match` returns its result. The matched variable doesn't change.
+- Data fits by its contents: `{ x: 1 }` fits `{ x: bigint }` and `{ x: 1; y?: string }`, but `{ x: 1, y: 2 }` doesn't fit the latter. Missing and `undefined` properties are the same.
+- A function fits by its current type, the type it was last converted to
+- The type doesn't have to be a member of the union, so `match` can decode `Json`
+- Every member must be covered, and a handler that can never be reached is an error. A last handler without a type annotation takes whatever is left.
+- `({ radius }) => …` without a type selects the members that declare `radius`. `[]` and `[T, ...T[]]` together cover `T[]`.
 
 ## Failures
 
@@ -58,19 +76,21 @@ Kind tests: `typeof` (with `"double"`), comparison with `null`, `undefined`, `Na
 
 ## Control flow
 
-- `for...of`, library functions and recursion. No `while` or `for (;;)`.
-- A function's tail calls to itself compile to loops
+- `for...of`, library functions and recursion. No `while`, `for (;;)` or `switch`.
+- A function's tail calls to itself compile to loops, including those in `match` handlers
 - Side effects are allowed and not tracked
 - No `async` or `Promise`
 
 ## Type system
 
 - **Kept:** generics, unions, literal types, `keyof`, conditional types, `infer`, mapped types, template literal types, recursive types, object intersections, `satisfies`, `as const`
-- **Removed:** getters and setters, `any`, other uses of `as`, `!`, overloads, `enum`, `namespace`, intersections with primitives
+- **Generics** behave as if specialised for each concrete type, but are checked once for every possible `T`. The compiler emits several versions only where behaviour differs. A function that needs several can't be stored while still generic, or call itself with types that need ever more versions (ADR 0006). A type parameter that can't be inferred is an error.
+- **`{}`** accepts only records and drops all their properties. **`void`** is always `undefined`; converting a function to return `void` drops its result.
+- **Removed:** getters and setters, `any`, `unknown`, `object`, `Function`, other uses of `as`, `!`, overloads, `enum`, `namespace`, intersections with primitives
 
 ## Standard library
 
-- Strings, `double` and `bigint` maths, array functions, `console.log`
+- Strings, `double` and `bigint` maths, array functions, `console.log`. Its parameter types will later follow from its first string.
 - `Json`: `null`, booleans, `double`, strings, arrays and string-keyed objects
 - `JSON.parse` returns `Json | Error`, including for numbers too large for a `double`
 - `divide(a, b)` and `%` on `bigint` return `bigint | undefined`, or `bigint` when the divisor is proven not to be zero
@@ -81,10 +101,10 @@ Kind tests: `typeof` (with `"double"`), comparison with `null`, `undefined`, `Na
 
 ## Milestones
 
-1. **End to end:** decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, the removals, kind tests, conversions, structural `===`, and the test suite.
+1. **End to end:** decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, the removals, kind tests, `match`, conversions, structural `===`, and the test suite.
 2. **Range proofs**
 3. **Tail calls**
-4. **Generic functions that return conditional and mapped types.** A kind test on a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first.
+4. **Generic functions that return conditional and mapped types.** A kind test on a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.
 
 Until milestone 2, `xs[i]` is always `T | undefined`, and only `bigint` literal types convert to `double`.
 

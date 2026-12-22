@@ -12,4 +12,4 @@ This replaces the first version of the spec, which made ambiguous conversions an
 
 ## Consequences
 
-Unions whose members exclude each other, including the usual discriminated unions, stay ordinary JavaScript values. Other unions may need more than one object at runtime, and code that narrows them. How to represent them in generic code is still open.
+Unions whose members exclude each other, including the usual discriminated unions, stay ordinary JavaScript values. Other unions may need more than one object at runtime, and code that narrows them. Such a value is one ordinary object with the properties of all its views, plus a hidden list of the views, so reading a property needs no extra code. Only the largest views of data are stored, because a smaller copy adds nothing. Functions keep every view, with labels as described in ADR 0005, and ADR 0006 covers generic code.
