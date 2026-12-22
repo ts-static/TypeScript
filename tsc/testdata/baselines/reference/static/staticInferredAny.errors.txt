@@ -1,0 +1,107 @@
+implicit.ts(1,12): error TS7006: Parameter 'x' implicitly has an 'any' type.
+implicit.ts(2,7): error TS7034: Variable 'g' implicitly has type 'any[]' in some locations where its type cannot be determined.
+implicit.ts(3,11): error TS7005: Variable 'g' implicitly has an 'any[]' type.
+implicit.ts(4,7): error TS7023: 'i' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
+implicit.ts(5,9): error TS2339: Property 'missing' does not exist on type '{}'.
+implicit.ts(7,1): error TS2349: This expression is not callable.
+  Type 'Number' has no call signatures.
+implicit.ts(8,1): error TS2349: This expression is not callable.
+  Type '{ x: number; }' has no call signatures.
+implicit.ts(9,5): error TS2351: This expression is not constructable.
+  Type 'Number' has no construct signatures.
+imported.ts(1,28): error TS2552: Cannot find name 'notDefined'. Did you mean 'undefined'?
+library.ts(3,15): error TS18213: This expression has type 'unknown', which cannot be used when option 'static' is enabled.
+nested.ts(1,10): error TS18213: This expression has type '({ prop, ...others }: { [x: string]: any; prop?: {} | undefined; }) => {}', which cannot be used when option 'static' is enabled.
+parameters.ts(6,1): error TS18212: Type parameter 'T' cannot be inferred. Write its type argument explicitly.
+parameters.ts(7,11): error TS18212: Type parameter 'T' cannot be inferred. Write its type argument explicitly.
+parameters.ts(8,1): error TS18212: Type parameter 'T' cannot be inferred. Write its type argument explicitly.
+parameters.ts(9,1): error TS18212: Type parameter 'B' cannot be inferred. Write its type argument explicitly.
+parameters.ts(10,13): error TS18212: Type parameter 'T' cannot be inferred. Write its type argument explicitly.
+
+
+==== implicit.ts (8 errors) ====
+    const f = (x) => x;
+               ~
+!!! error TS7006: Parameter 'x' implicitly has an 'any' type.
+    const g = [];
+          ~
+!!! error TS7034: Variable 'g' implicitly has type 'any[]' in some locations where its type cannot be determined.
+    const h = g[0];
+              ~
+!!! error TS7005: Variable 'g' implicitly has an 'any[]' type.
+    const i = () => i();
+          ~
+!!! error TS7023: 'i' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
+    const { missing } = {};
+            ~~~~~~~
+!!! error TS2339: Property 'missing' does not exist on type '{}'.
+    const j = 1;
+    j();
+    ~
+!!! error TS2349: This expression is not callable.
+!!! error TS2349:   Type 'Number' has no call signatures.
+    ({ x: 1 })();
+    ~~~~~~~~~~
+!!! error TS2349: This expression is not callable.
+!!! error TS2349:   Type '{ x: number; }' has no call signatures.
+    new j();
+        ~
+!!! error TS2351: This expression is not constructable.
+!!! error TS2351:   Type 'Number' has no construct signatures.
+    
+    // A type parameter that can't be inferred.
+==== parameters.ts (5 errors) ====
+    const none = <T>(v?: T): T | undefined => v;
+    const list = <T>(): T[] => [];
+    const callback = <T>(f: (x: T) => void): number => 1;
+    const pair = <A, B>(a: A, b?: B): [A, B | undefined] => [a, b];
+    const unused = <T>(): number => 1;
+    none();
+    ~~~~
+!!! error TS18212: Type parameter 'T' cannot be inferred. Write its type argument explicitly.
+    const a = list();
+              ~~~~
+!!! error TS18212: Type parameter 'T' cannot be inferred. Write its type argument explicitly.
+    callback(x => { const y = x; });
+    ~~~~~~~~
+!!! error TS18212: Type parameter 'T' cannot be inferred. Write its type argument explicitly.
+    pair(1);
+    ~~~~
+!!! error TS18212: Type parameter 'B' cannot be inferred. Write its type argument explicitly.
+    console.log(unused());
+                ~~~~~~
+!!! error TS18212: Type parameter 'T' cannot be inferred. Write its type argument explicitly.
+    
+    const text: string[] = list();
+    const constrained = <T extends { x: number }>(v?: T): T | undefined => v;
+    const withDefault = <T = string>(v?: T): T | undefined => v;
+    console.log(none(1), none<string>(), list<number>(), callback((x: number) => {}), pair(1, "s"), text);
+    console.log(constrained(), withDefault());
+    
+    // Inside another type. Nothing else reports this one.
+==== nested.ts (1 errors) ====
+    function rest({ prop = {}, ...others }) { return prop; }
+             ~~~~
+!!! error TS18213: This expression has type '({ prop, ...others }: { [x: string]: any; prop?: {} | undefined; }) => {}', which cannot be used when option 'static' is enabled.
+    export const viaRest = rest({ prop: {} });
+    
+    // `any` in another file is reported only there.
+==== imported.ts (1 errors) ====
+    export const missingName = notDefined;
+                               ~~~~~~~~~~
+!!! error TS2552: Cannot find name 'notDefined'. Did you mean 'undefined'?
+==== importing.ts (0 errors) ====
+    import { missingName } from "./imported.js";
+    console.log(missingName, missingName.x, [missingName]);
+    
+    // `unknown` from the library.
+==== library.ts (1 errors) ====
+    type Parameters<F> = F extends (...values: infer A) => infer R ? A : never;
+    const values: Parameters<typeof console.log> = [1];
+    const first = values[0];
+                  ~~~~~~~~~
+!!! error TS18213: This expression has type 'unknown', which cannot be used when option 'static' is enabled.
+    const print = console.log;
+    print(1);
+    export {};
+    

@@ -20,6 +20,8 @@ Ticket 07 reports "depends on a type parameter" where the result differs between
 
 Also open, found in ticket 07: `{ y: 5, ...v }` with `v: T` has type `{ y: … } & T`, which is false when `T` has its own `y`.
 
+Found in ticket 02: `{ ...v }` with `v: T` has type `T`, which is false when `T` is a primitive or an array. `<T>(v: T): T => ({ ...v })` turns `"abc"` into `{ 0: "a", 1: "b", 2: "c" }`, still typed as a `string`.
+
 Most of "Done when" needs `match`, which is ticket 15 and blocked by this one.
 
 Open: how to detect the last case. A limit on the number of versions is the simplest way.

@@ -3980,6 +3980,30 @@ var Converting_type_0_to_type_1_needs_ever_larger_types = &Message{code: 18200, 
 
 var A_function_that_is_known_only_by_a_constraint_or_as_a_member_of_a_union_may_expect_a_type_with_fewer_properties_than_0_Calling_it_with_such_an_argument_is_not_supported_yet = &Message{code: 18201, category: CategoryError, key: "A_function_that_is_known_only_by_a_constraint_or_as_a_member_of_a_union_may_expect_a_type_with_fewer_18201", text: "A function that is known only by a constraint or as a member of a union may expect a type with fewer properties than '{0}'. Calling it with such an argument is not supported yet."}
 
+var X_0_cannot_be_used_when_option_static_is_enabled = &Message{code: 18202, category: CategoryError, key: "_0_cannot_be_used_when_option_static_is_enabled_18202", text: "'{0}' cannot be used when option 'static' is enabled."}
+
+var X_0_cannot_be_used_when_option_static_is_enabled_Use_1_instead = &Message{code: 18203, category: CategoryError, key: "_0_cannot_be_used_when_option_static_is_enabled_Use_1_instead_18203", text: "'{0}' cannot be used when option 'static' is enabled. Use '{1}' instead."}
+
+var Assignments_cannot_be_used_when_option_static_is_enabled_Variables_and_values_never_change = &Message{code: 18204, category: CategoryError, key: "Assignments_cannot_be_used_when_option_static_is_enabled_Variables_and_values_never_change_18204", text: "Assignments cannot be used when option 'static' is enabled. Variables and values never change."}
+
+var Type_assertions_cannot_be_used_when_option_static_is_enabled_because_they_are_not_proven_Test_the_value_or_use_satisfies = &Message{code: 18205, category: CategoryError, key: "Type_assertions_cannot_be_used_when_option_static_is_enabled_because_they_are_not_proven_Test_the_va_18205", text: "Type assertions cannot be used when option 'static' is enabled, because they are not proven. Test the value, or use 'satisfies'."}
+
+var Type_predicates_cannot_be_used_when_option_static_is_enabled_because_they_are_not_proven = &Message{code: 18206, category: CategoryError, key: "Type_predicates_cannot_be_used_when_option_static_is_enabled_because_they_are_not_proven_18206", text: "Type predicates cannot be used when option 'static' is enabled, because they are not proven."}
+
+var X_arguments_cannot_be_used_when_option_static_is_enabled_Use_a_rest_parameter_instead = &Message{code: 18207, category: CategoryError, key: "arguments_cannot_be_used_when_option_static_is_enabled_Use_a_rest_parameter_instead_18207", text: "'arguments' cannot be used when option 'static' is enabled. Use a rest parameter instead."}
+
+var Generators_cannot_be_used_when_option_static_is_enabled = &Message{code: 18208, category: CategoryError, key: "Generators_cannot_be_used_when_option_static_is_enabled_18208", text: "Generators cannot be used when option 'static' is enabled."}
+
+var Overloads_are_not_supported_yet_when_option_static_is_enabled = &Message{code: 18209, category: CategoryError, key: "Overloads_are_not_supported_yet_when_option_static_is_enabled_18209", text: "Overloads are not supported yet when option 'static' is enabled."}
+
+var Type_0_cannot_be_used_when_option_static_is_enabled_No_value_is_both_a_primitive_and_an_object = &Message{code: 18210, category: CategoryError, key: "Type_0_cannot_be_used_when_option_static_is_enabled_No_value_is_both_a_primitive_and_an_object_18210", text: "Type '{0}' cannot be used when option 'static' is enabled. No value is both a primitive and an object."}
+
+var Interface_0_cannot_add_to_a_type_of_the_ts_static_library_whose_values_have_only_the_library_s_properties = &Message{code: 18211, category: CategoryError, key: "Interface_0_cannot_add_to_a_type_of_the_ts_static_library_whose_values_have_only_the_library_s_prope_18211", text: "Interface '{0}' cannot add to a type of the ts-static library, whose values have only the library's properties."}
+
+var Type_parameter_0_cannot_be_inferred_Write_its_type_argument_explicitly = &Message{code: 18212, category: CategoryError, key: "Type_parameter_0_cannot_be_inferred_Write_its_type_argument_explicitly_18212", text: "Type parameter '{0}' cannot be inferred. Write its type argument explicitly."}
+
+var This_expression_has_type_0_which_cannot_be_used_when_option_static_is_enabled = &Message{code: 18213, category: CategoryError, key: "This_expression_has_type_0_which_cannot_be_used_when_option_static_is_enabled_18213", text: "This expression has type '{0}', which cannot be used when option 'static' is enabled."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6510,6 +6534,18 @@ var allMessages = [...]**Message{
 	&Converting_type_0_to_type_1_is_not_supported_yet,
 	&Converting_type_0_to_type_1_needs_ever_larger_types,
 	&A_function_that_is_known_only_by_a_constraint_or_as_a_member_of_a_union_may_expect_a_type_with_fewer_properties_than_0_Calling_it_with_such_an_argument_is_not_supported_yet,
+	&X_0_cannot_be_used_when_option_static_is_enabled,
+	&X_0_cannot_be_used_when_option_static_is_enabled_Use_1_instead,
+	&Assignments_cannot_be_used_when_option_static_is_enabled_Variables_and_values_never_change,
+	&Type_assertions_cannot_be_used_when_option_static_is_enabled_because_they_are_not_proven_Test_the_value_or_use_satisfies,
+	&Type_predicates_cannot_be_used_when_option_static_is_enabled_because_they_are_not_proven,
+	&X_arguments_cannot_be_used_when_option_static_is_enabled_Use_a_rest_parameter_instead,
+	&Generators_cannot_be_used_when_option_static_is_enabled,
+	&Overloads_are_not_supported_yet_when_option_static_is_enabled,
+	&Type_0_cannot_be_used_when_option_static_is_enabled_No_value_is_both_a_primitive_and_an_object,
+	&Interface_0_cannot_add_to_a_type_of_the_ts_static_library_whose_values_have_only_the_library_s_properties,
+	&Type_parameter_0_cannot_be_inferred_Write_its_type_argument_explicitly,
+	&This_expression_has_type_0_which_cannot_be_used_when_option_static_is_enabled,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

@@ -1,0 +1,127 @@
+//// [tests/cases/static/staticRemovedTypes.ts] ////
+
+=== staticRemovedTypes.ts ===
+// Types that ts-static doesn't have, and values that can't be used as `{}`.
+
+const a: any = 1;
+>a : any
+>1 : 1
+
+const b: unknown = 1;
+>b : unknown
+>1 : 1
+
+const c: object = {};
+>c : object
+>{} : {}
+
+const d: Function = () => 1;
+>d : Function
+>() => 1 : () => number
+>1 : 1
+
+type Nested = { list: any[]; f: (x: unknown) => object };
+>Nested : Nested
+>list : any[]
+>f : (x: unknown) => object
+>x : unknown
+
+const e = <T extends (...values: any[]) => unknown>(f: T): T => f;
+>e : <T extends (...values: any[]) => unknown>(f: T) => T
+><T extends (...values: any[]) => unknown>(f: T): T => f : <T extends (...values: any[]) => unknown>(f: T) => T
+>values : any[]
+>f : T
+>f : T
+
+interface Callable extends Function {}
+
+const isString = (v: string | number): v is string => true;
+>isString : (v: string | number) => v is string
+>(v: string | number): v is string => true : (v: string | number) => v is string
+>v : string | number
+>true : true
+
+function assertString(v: string | number): asserts v is string {}
+>assertString : (v: string | number) => asserts v is string
+>v : string | number
+
+function assertTrue(v: boolean): asserts v {}
+>assertTrue : (v: boolean) => asserts v
+>v : boolean
+
+type Text = string & { length: number };
+>Text : Text
+>length : number
+
+type Brand<T> = T & { brand: "x" };
+>Brand : Brand<T>
+>brand : "x"
+
+type BrandedString = Brand<string>;
+>BrandedString : BrandedString
+
+type BrandedOrNot = Brand<{ x: number } | 1>;
+>BrandedOrNot : BrandedOrNot
+>x : number
+
+type BrandedObject = Brand<{ x: number }>;
+>BrandedObject : BrandedObject
+>x : number
+
+const join = <T, U>(v: T, w: U) => ({ ...v, ...w });
+>join : <T, U>(v: T, w: U) => T & U
+><T, U>(v: T, w: U) => ({ ...v, ...w }) : <T, U>(v: T, w: U) => T & U
+>v : T
+>w : U
+>({ ...v, ...w }) : T & U
+>{ ...v, ...w } : T & U
+>v : T
+>w : U
+
+join("abc", { a: 1 });
+>join("abc", { a: 1 }) : "abc" & { a: number; }
+>join : <T, U>(v: T, w: U) => T & U
+>"abc" : "abc"
+>{ a: 1 } : { a: number; }
+>a : number
+>1 : 1
+
+type Key<T> = keyof T & string;
+>Key : Key<T>
+
+type Same = "a" & string;
+>Same : "a"
+
+const f: {} = "s";
+>f : {}
+>"s" : "s"
+
+const g: {} = 1;
+>g : {}
+>1 : 1
+
+const h: {} = [1];
+>h : {}
+>[1] : number[]
+>1 : 1
+
+const i: {} = () => 1;
+>i : {}
+>() => 1 : () => number
+>1 : 1
+
+const j: {} = null;
+>j : {}
+
+const k: {} = { x: 1 };
+>k : {}
+>{ x: 1 } : { x: number; }
+>x : number
+>1 : 1
+
+const l: Object = "s";
+>l : Object
+>"s" : "s"
+
+export {};
+

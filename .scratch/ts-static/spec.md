@@ -43,7 +43,7 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 
 `if` and conditional expressions narrow with: `typeof` (with `"double"`), comparison with `null`, `undefined`, `NaN` or `Infinity`, `Number.isFinite`, `Array.isArray`, `Error.isError`, and discriminant properties. `Array.isArray` must also rule out immutable arrays, which TypeScript's version does not.
 
-`in`, `instanceof` and `x is T` predicates are removed.
+`in`, `instanceof` and `x is T` predicates are removed. Calling an overloaded function that returns a `boolean` also narrows, see Type system.
 
 ### `match`
 
@@ -84,9 +84,10 @@ const text = match(value,
 ## Type system
 
 - **Kept:** generics, unions, literal types, `keyof`, conditional types, `infer`, mapped types, template literal types, recursive types, object intersections, `satisfies`, `as const`
-- **Generics** behave as if specialised for each concrete type, but are checked once for every possible `T`. The compiler emits several versions only where behaviour differs. A function that needs several can't be stored while still generic, or call itself with types that need ever more versions (ADR 0006). A type parameter that can't be inferred is an error.
+- **Generics** behave as if specialised for each concrete type, but are checked once for every possible `T`. The compiler emits several versions only where behaviour differs. A function that needs several can't be stored while still generic, or call itself with types that need ever more versions (ADR 0006). A type parameter that can't be inferred, and has no constraint or default, is an error.
 - **`{}`** accepts only records and drops all their properties. **`void`** is always `undefined`; converting a function to return `void` drops its result.
-- **Removed:** getters and setters, `this`, `any`, `unknown`, `object`, `Function`, other uses of `as`, `!`, overloads, `enum`, `namespace`, intersections with primitives
+- **Overloads** are intersections of function types. Their parameter types must be exclusive, and the implementation is checked against every signature. A function that returns a `boolean` for a union gets an inferred overload, such as `((x: undefined) => false) & ((x: string) => true)`, so testing its result narrows the argument. This replaces type predicates.
+- **Removed:** getters and setters, `this`, `any`, `unknown`, `object`, `Function`, other uses of `as`, `!`, `enum`, `namespace`, intersections with primitives
 
 ## Standard library
 

@@ -109,6 +109,25 @@ No conversion to a union is ambiguous: a value that matches several members gets
 - `===` is true when both sides have equal views. Equal values therefore behave the same.
 - Printing shows the join of all views: `c` prints as `{ x: 1, y: 2 }`.
 
+## Overloaded functions
+
+An overloaded function has several types at once. A union value has at least one view, while a value of type `F₁ & … & Fₙ` has all of the types `F₁, …, Fₙ`.
+
+```ts
+const isDefined: ((x: undefined) => false) & ((x: string) => true) = x => x !== undefined;
+```
+
+The parameter types must be pairwise exclusive, as defined below. So an argument of a plain type fits at most one signature, their order doesn't matter, and one JavaScript function is enough. For several parameters, one position has to be exclusive.
+
+- **Creating:** a function has type `F₁ & … & Fₙ` when its body is right for each `Fᵢ`. At every `return`, the result must convert to the result type of every signature whose parameters are still possible there.
+- **Calling** with an argument of type `P₁ | … | Pₘ`: each `Pⱼ` must convert to the parameter of some signature. The type of the call is the union of the results of those signatures.
+- **Converting:** `S ≤ F₁ & F₂` when `S ≤ F₁` and `S ≤ F₂`. `F₁ & F₂ ≤ T` when `F₁ ≤ T` or `F₂ ≤ T`, and also when `T` accepts a union whose members the signatures accept one by one.
+- **Narrowing:** after a test on the result of `f(v)`, a member `Pⱼ` of `v` is removed when the result of its signature can't give that outcome.
+
+**Narrowing is sound.** The value that was passed belongs to a member whose signature produced the result, so that member is never removed. Unlike a predicate `x is T`, the type says separately what each outcome proves: `((x: undefined) => false) & ((x: string) => boolean)` proves `string` when true and nothing when false.
+
+`(x: string) => x === "a"` can't have the type `((x: "a") => true) & ((x: string) => false)`: `"a"` is also a `string`, so the two aren't exclusive, and the second signature is false.
+
 ## Matching
 
 `match(v, h₁, …, hₙ)` tries the parameter types `Q₁, …, Qₙ` in order. The first one that any view of `v` fits is chosen, and its handler receives the views that fit, converted to `Qᵢ` and joined if `Qᵢ` is a plain type.

@@ -1,0 +1,109 @@
+staticRemovedTypes.ts(3,10): error TS18202: 'any' cannot be used when option 'static' is enabled.
+staticRemovedTypes.ts(4,10): error TS18202: 'unknown' cannot be used when option 'static' is enabled.
+staticRemovedTypes.ts(5,10): error TS18202: 'object' cannot be used when option 'static' is enabled.
+staticRemovedTypes.ts(6,10): error TS18202: 'Function' cannot be used when option 'static' is enabled.
+staticRemovedTypes.ts(6,21): error TS18196: Type '() => number' cannot be converted to type 'Function' because they are different kinds of values.
+staticRemovedTypes.ts(7,23): error TS18202: 'any' cannot be used when option 'static' is enabled.
+staticRemovedTypes.ts(7,37): error TS18202: 'unknown' cannot be used when option 'static' is enabled.
+staticRemovedTypes.ts(7,49): error TS18202: 'object' cannot be used when option 'static' is enabled.
+staticRemovedTypes.ts(8,34): error TS18202: 'any' cannot be used when option 'static' is enabled.
+staticRemovedTypes.ts(8,44): error TS18202: 'unknown' cannot be used when option 'static' is enabled.
+staticRemovedTypes.ts(9,28): error TS18202: 'Function' cannot be used when option 'static' is enabled.
+staticRemovedTypes.ts(11,40): error TS18206: Type predicates cannot be used when option 'static' is enabled, because they are not proven.
+staticRemovedTypes.ts(12,44): error TS18206: Type predicates cannot be used when option 'static' is enabled, because they are not proven.
+staticRemovedTypes.ts(13,34): error TS18206: Type predicates cannot be used when option 'static' is enabled, because they are not proven.
+staticRemovedTypes.ts(15,13): error TS18210: Type 'Text' cannot be used when option 'static' is enabled. No value is both a primitive and an object.
+staticRemovedTypes.ts(17,22): error TS18210: Type 'BrandedString' cannot be used when option 'static' is enabled. No value is both a primitive and an object.
+staticRemovedTypes.ts(18,21): error TS18210: Type '1 & { brand: "x"; }' cannot be used when option 'static' is enabled. No value is both a primitive and an object.
+staticRemovedTypes.ts(21,1): error TS18210: Type '"abc" & { a: number; }' cannot be used when option 'static' is enabled. No value is both a primitive and an object.
+staticRemovedTypes.ts(25,15): error TS18196: Type '"s"' cannot be converted to type '{}' because they are different kinds of values.
+staticRemovedTypes.ts(26,15): error TS18196: Type '1' cannot be converted to type '{}' because they are different kinds of values.
+staticRemovedTypes.ts(27,15): error TS18196: Type 'number[]' cannot be converted to type '{}' because they are different kinds of values.
+staticRemovedTypes.ts(28,15): error TS18196: Type '() => number' cannot be converted to type '{}' because they are different kinds of values.
+staticRemovedTypes.ts(29,7): error TS2322: Type 'null' is not assignable to type '{}'.
+staticRemovedTypes.ts(31,19): error TS18196: Type '"s"' cannot be converted to type 'Object' because they are different kinds of values.
+
+
+==== staticRemovedTypes.ts (24 errors) ====
+    // Types that ts-static doesn't have, and values that can't be used as `{}`.
+    
+    const a: any = 1;
+             ~~~
+!!! error TS18202: 'any' cannot be used when option 'static' is enabled.
+    const b: unknown = 1;
+             ~~~~~~~
+!!! error TS18202: 'unknown' cannot be used when option 'static' is enabled.
+    const c: object = {};
+             ~~~~~~
+!!! error TS18202: 'object' cannot be used when option 'static' is enabled.
+    const d: Function = () => 1;
+             ~~~~~~~~
+!!! error TS18202: 'Function' cannot be used when option 'static' is enabled.
+                        ~~~~~~~
+!!! error TS18196: Type '() => number' cannot be converted to type 'Function' because they are different kinds of values.
+    type Nested = { list: any[]; f: (x: unknown) => object };
+                          ~~~
+!!! error TS18202: 'any' cannot be used when option 'static' is enabled.
+                                        ~~~~~~~
+!!! error TS18202: 'unknown' cannot be used when option 'static' is enabled.
+                                                    ~~~~~~
+!!! error TS18202: 'object' cannot be used when option 'static' is enabled.
+    const e = <T extends (...values: any[]) => unknown>(f: T): T => f;
+                                     ~~~
+!!! error TS18202: 'any' cannot be used when option 'static' is enabled.
+                                               ~~~~~~~
+!!! error TS18202: 'unknown' cannot be used when option 'static' is enabled.
+    interface Callable extends Function {}
+                               ~~~~~~~~
+!!! error TS18202: 'Function' cannot be used when option 'static' is enabled.
+    
+    const isString = (v: string | number): v is string => true;
+                                           ~~~~~~~~~~~
+!!! error TS18206: Type predicates cannot be used when option 'static' is enabled, because they are not proven.
+    function assertString(v: string | number): asserts v is string {}
+                                               ~~~~~~~~~~~~~~~~~~~
+!!! error TS18206: Type predicates cannot be used when option 'static' is enabled, because they are not proven.
+    function assertTrue(v: boolean): asserts v {}
+                                     ~~~~~~~~~
+!!! error TS18206: Type predicates cannot be used when option 'static' is enabled, because they are not proven.
+    
+    type Text = string & { length: number };
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18210: Type 'Text' cannot be used when option 'static' is enabled. No value is both a primitive and an object.
+    type Brand<T> = T & { brand: "x" };
+    type BrandedString = Brand<string>;
+                         ~~~~~~~~~~~~~
+!!! error TS18210: Type 'BrandedString' cannot be used when option 'static' is enabled. No value is both a primitive and an object.
+    type BrandedOrNot = Brand<{ x: number } | 1>;
+                        ~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18210: Type '1 & { brand: "x"; }' cannot be used when option 'static' is enabled. No value is both a primitive and an object.
+    type BrandedObject = Brand<{ x: number }>;
+    const join = <T, U>(v: T, w: U) => ({ ...v, ...w });
+    join("abc", { a: 1 });
+    ~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18210: Type '"abc" & { a: number; }' cannot be used when option 'static' is enabled. No value is both a primitive and an object.
+    type Key<T> = keyof T & string;
+    type Same = "a" & string;
+    
+    const f: {} = "s";
+                  ~~~
+!!! error TS18196: Type '"s"' cannot be converted to type '{}' because they are different kinds of values.
+    const g: {} = 1;
+                  ~
+!!! error TS18196: Type '1' cannot be converted to type '{}' because they are different kinds of values.
+    const h: {} = [1];
+                  ~~~
+!!! error TS18196: Type 'number[]' cannot be converted to type '{}' because they are different kinds of values.
+    const i: {} = () => 1;
+                  ~~~~~~~
+!!! error TS18196: Type '() => number' cannot be converted to type '{}' because they are different kinds of values.
+    const j: {} = null;
+          ~
+!!! error TS2322: Type 'null' is not assignable to type '{}'.
+    const k: {} = { x: 1 };
+    const l: Object = "s";
+                      ~~~
+!!! error TS18196: Type '"s"' cannot be converted to type 'Object' because they are different kinds of values.
+    
+    export {};
+    

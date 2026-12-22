@@ -1,0 +1,411 @@
+package checker
+
+import (
+	"github.com/microsoft/TypeScript/tsc/internal/ast"
+	"github.com/microsoft/TypeScript/tsc/internal/core"
+	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
+	"github.com/microsoft/TypeScript/tsc/internal/scanner"
+)
+
+// A staticRules walker reports the features of TypeScript that ts-static doesn't have. The library is exempt.
+//
+// Some rules are elsewhere: `this` and `arguments` are reported where the checker resolves them, comments such
+// as `@ts-ignore` in compiler/program.go, and values that can't be used as `{}` in conversions.go.
+type staticRules struct {
+	c    *Checker
+	file *ast.SourceFile
+	// The types that containsAny has already looked at.
+	searchedTypes map[*Type]bool
+	// The number of times that `any` or `unknown` was reported, or left to another file.
+	explained int
+}
+
+// checkStaticRules runs after everything else in the file was checked, because some rules only apply where
+// there is no other error.
+func (c *Checker) checkStaticRules(file *ast.SourceFile) {
+	r := &staticRules{c: c, file: file, searchedTypes: make(map[*Type]bool)}
+	file.AsNode().ForEachChild(r.checkNode)
+	if !r.hasErrorIn(file.AsNode()) {
+		// An error can cause further expressions to have type `any`, so this only looks for an `any` or
+		// `unknown` that nothing else has explained.
+		file.AsNode().ForEachChild(r.checkForAny)
+	}
+}
+
+func (r *staticRules) reportToken(pos int, message *diagnostics.Message, args ...any) {
+	r.c.addDiagnostic(ast.NewDiagnostic(r.file, scanner.GetRangeOfTokenAtPosition(r.file, pos), message, args...))
+}
+
+// removed reports a feature at the first token of a node.
+func (r *staticRules) removed(node *ast.Node, name string) {
+	r.reportToken(node.Pos(), diagnostics.X_0_cannot_be_used_when_option_static_is_enabled, name)
+}
+
+// replaced reports a feature at the first token of a node, and suggests another one.
+func (r *staticRules) replaced(node *ast.Node, name string, replacement string) {
+	r.reportToken(node.Pos(), diagnostics.X_0_cannot_be_used_when_option_static_is_enabled_Use_1_instead, name, replacement)
+}
+
+func (r *staticRules) hasErrorIn(node *ast.Node) bool {
+	return core.Some(r.c.diagnostics.GetDiagnosticsForFile(r.file), func(d *ast.Diagnostic) bool {
+		return d.Category() == diagnostics.CategoryError && d.Pos() >= node.Pos() && d.Pos() < max(node.End(), node.Pos()+1)
+	})
+}
+
+// checkNode reports removed features in a node and its children.
+func (r *staticRules) checkNode(node *ast.Node) bool {
+	c := r.c
+	if modifiers := node.Modifiers(); modifiers != nil {
+		for _, modifier := range modifiers.Nodes {
+			switch modifier.Kind {
+			case ast.KindDeclareKeyword:
+				r.removed(modifier, "declare")
+				return false
+			case ast.KindAsyncKeyword:
+				r.removed(modifier, "async")
+			}
+		}
+	}
+	if data := node.BodyData(); data != nil && data.AsteriskToken != nil {
+		c.error(data.AsteriskToken, diagnostics.Generators_cannot_be_used_when_option_static_is_enabled)
+	}
+
+	switch node.Kind {
+	// One error is enough for these, whatever they contain.
+	case ast.KindClassDeclaration, ast.KindClassExpression:
+		r.reportKeyword(node, "class")
+		return false
+	case ast.KindEnumDeclaration:
+		r.reportKeyword(node, "enum")
+		return false
+	case ast.KindModuleDeclaration:
+		r.reportKeyword(node, "namespace")
+		return false
+
+	case ast.KindGetAccessor:
+		r.reportKeyword(node, "get")
+	case ast.KindSetAccessor:
+		r.reportKeyword(node, "set")
+	case ast.KindFunctionDeclaration, ast.KindMethodSignature, ast.KindCallSignature:
+		r.checkOverloads(node)
+	case ast.KindInterfaceDeclaration:
+		r.checkInterface(node)
+
+	case ast.KindVariableDeclarationList:
+		if flags := node.Flags & ast.NodeFlagsBlockScoped; flags != ast.NodeFlagsConst {
+			name := "using"
+			switch flags {
+			case ast.NodeFlagsLet:
+				name = "let"
+			case ast.NodeFlagsNone:
+				name = "var"
+			}
+			r.replaced(node, name, "const")
+		}
+	case ast.KindWhileStatement:
+		r.removed(node, "while")
+	case ast.KindDoStatement:
+		r.removed(node, "do")
+	case ast.KindForStatement:
+		r.replaced(node, "for (;;)", "for...of")
+	case ast.KindForInStatement:
+		r.replaced(node, "for...in", "for...of")
+	case ast.KindForOfStatement:
+		if initializer := node.Initializer(); !ast.IsVariableDeclarationList(initializer) {
+			r.checkAssignment(initializer, initializer)
+		}
+	case ast.KindSwitchStatement:
+		r.removed(node, "switch")
+	case ast.KindTryStatement:
+		r.removed(node, "try")
+
+	case ast.KindBinaryExpression:
+		r.checkOperator(node)
+	case ast.KindPrefixUnaryExpression:
+		if expression := node.AsPrefixUnaryExpression(); expression.Operator == ast.KindPlusPlusToken || expression.Operator == ast.KindMinusMinusToken {
+			r.checkAssignment(expression.Operand, node)
+		}
+	case ast.KindPostfixUnaryExpression:
+		r.checkAssignment(node.AsPostfixUnaryExpression().Operand, node)
+	case ast.KindDeleteExpression:
+		r.removed(node, "delete")
+	case ast.KindAsExpression:
+		if !ast.IsConstAssertion(node) {
+			r.checkAssertion(node)
+		}
+	case ast.KindTypeAssertionExpression, ast.KindNonNullExpression:
+		r.checkAssertion(node)
+	case ast.KindAwaitExpression:
+		r.removed(node, "await")
+	case ast.KindMetaProperty:
+		if node.AsMetaProperty().KeywordToken == ast.KindNewKeyword {
+			// It has the type of the function, but is undefined in a call.
+			r.removed(node, "new.target")
+		}
+	case ast.KindCallExpression, ast.KindNewExpression, ast.KindTaggedTemplateExpression, ast.KindJsxOpeningElement, ast.KindJsxSelfClosingElement:
+		r.checkCall(node)
+
+	case ast.KindAnyKeyword:
+		r.removed(node, "any")
+	case ast.KindUnknownKeyword:
+		r.removed(node, "unknown")
+	case ast.KindObjectKeyword:
+		r.removed(node, "object")
+	case ast.KindTypePredicate:
+		c.error(node, diagnostics.Type_predicates_cannot_be_used_when_option_static_is_enabled_because_they_are_not_proven)
+	case ast.KindTypeReference, ast.KindExpressionWithTypeArguments, ast.KindIntersectionType:
+		r.checkTypeNode(node)
+	}
+	return node.ForEachChild(r.checkNode)
+}
+
+// reportKeyword reports a declaration at its keyword, which follows the modifiers.
+func (r *staticRules) reportKeyword(node *ast.Node, name string) {
+	pos := node.Pos()
+	if modifiers := node.Modifiers(); modifiers != nil {
+		pos = modifiers.End()
+	}
+	r.reportToken(pos, diagnostics.X_0_cannot_be_used_when_option_static_is_enabled, name)
+}
+
+func (r *staticRules) checkOperator(node *ast.Node) {
+	binary := node.AsBinaryExpression()
+	operator := binary.OperatorToken
+	switch operator.Kind {
+	case ast.KindEqualsEqualsToken:
+		r.replaced(operator, "==", "===")
+	case ast.KindExclamationEqualsToken:
+		r.replaced(operator, "!=", "!==")
+	case ast.KindInKeyword:
+		r.removed(operator, "in")
+	case ast.KindInstanceOfKeyword:
+		r.removed(operator, "instanceof")
+	default:
+		// A default value in `({ x = 1 } = o)` is part of the outer assignment.
+		if ast.IsAssignmentOperator(operator.Kind) && !(operator.Kind == ast.KindEqualsToken && ast.IsAssignmentTarget(node)) {
+			r.checkAssignment(binary.Left, operator)
+		}
+	}
+}
+
+// checkAssignment reports an assignment, unless the checker has already rejected its target. Its messages for
+// constants and properties are more specific.
+func (r *staticRules) checkAssignment(target *ast.Node, errorNode *ast.Node) {
+	if !r.hasErrorIn(target) {
+		r.c.error(errorNode, diagnostics.Assignments_cannot_be_used_when_option_static_is_enabled_Variables_and_values_never_change)
+	}
+}
+
+func (r *staticRules) checkAssertion(node *ast.Node) {
+	r.c.error(node, diagnostics.Type_assertions_cannot_be_used_when_option_static_is_enabled_because_they_are_not_proven_Test_the_value_or_use_satisfies)
+}
+
+// checkOverloads reports every signature of a function or type except the first one.
+func (r *staticRules) checkOverloads(node *ast.Node) {
+	symbol := r.c.getSymbolOfDeclaration(node)
+	if symbol == nil {
+		return
+	}
+	hasOverloads := !ast.IsFunctionDeclaration(node)
+	var first *ast.Node
+	for _, declaration := range symbol.Declarations() {
+		if declaration.Kind == node.Kind {
+			if first == nil {
+				first = declaration
+			}
+			hasOverloads = hasOverloads || declaration.Body() == nil
+		}
+	}
+	// Several functions that all have a body are duplicates, which the checker reports.
+	if hasOverloads && first != node {
+		r.c.error(node, diagnostics.Overloads_are_not_supported_yet_when_option_static_is_enabled)
+	}
+}
+
+func (c *Checker) isDeclaredInLibrary(symbol *ast.Symbol) bool {
+	return core.Some(symbol.Declarations(), func(declaration *ast.Node) bool {
+		file := ast.GetSourceFileOfNode(declaration)
+		return file != nil && c.program.IsSourceFileDefaultLibrary(file.PathKey())
+	})
+}
+
+func (r *staticRules) checkInterface(node *ast.Node) {
+	c := r.c
+	symbol := c.getSymbolOfDeclaration(node)
+	if c.isDeclaredInLibrary(symbol) {
+		c.error(node.Name(), diagnostics.Interface_0_cannot_add_to_a_type_of_the_ts_static_library_whose_values_have_only_the_library_s_properties, symbol.Name())
+		return
+	}
+	// Inherited signatures are overloads too.
+	own := 0
+	for _, declaration := range symbol.Declarations() {
+		if ast.IsInterfaceDeclaration(declaration) {
+			own += core.CountWhere(declaration.Members(), ast.IsCallSignatureDeclaration)
+		}
+	}
+	if own <= 1 && r.isOverloaded(c.getDeclaredTypeOfSymbol(symbol)) {
+		c.error(node.Name(), diagnostics.Overloads_are_not_supported_yet_when_option_static_is_enabled)
+	}
+}
+
+func (r *staticRules) isOverloaded(t *Type) bool {
+	return len(r.c.getSignaturesOfType(t, SignatureKindCall)) > 1
+}
+
+func (r *staticRules) checkTypeNode(node *ast.Node) {
+	c := r.c
+	t := c.getTypeFromTypeNode(node)
+	if t == c.globalFunctionType || t == c.globalCallableFunctionType || t == c.globalNewableFunctionType {
+		r.removed(node, "Function")
+		return
+	}
+	for _, member := range t.Distributed() {
+		if r.checkIntersection(node, member) {
+			return
+		}
+		if member.flags&TypeFlagsIntersection != 0 && r.isOverloaded(member) {
+			c.error(node, diagnostics.Overloads_are_not_supported_yet_when_option_static_is_enabled)
+			return
+		}
+	}
+}
+
+// checkIntersection reports an intersection of a primitive and an object, and returns whether it did. Such an
+// intersection with a type parameter depends on the type argument, so it is reported where that is known.
+func (r *staticRules) checkIntersection(node *ast.Node, t *Type) bool {
+	if t.flags&TypeFlagsIntersection == 0 {
+		return false
+	}
+	var flags TypeFlags
+	for _, member := range t.Types() {
+		flags |= member.flags
+	}
+	if flags&TypeFlagsPrimitive == 0 || flags&(TypeFlagsObject|TypeFlagsNonPrimitive) == 0 || flags&TypeFlagsInstantiable != 0 {
+		return false
+	}
+	r.c.error(node, diagnostics.Type_0_cannot_be_used_when_option_static_is_enabled_No_value_is_both_a_primitive_and_an_object, r.c.TypeToString(t))
+	return true
+}
+
+// checkCall reports type parameters that can't be inferred, which the checker replaces by `unknown`. Their
+// constraint or default is used if they have one.
+func (r *staticRules) checkCall(node *ast.Node) {
+	c := r.c
+	if ast.IsImportCall(node) {
+		return
+	}
+	signature := c.getResolvedSignature(node, nil, CheckModeNormal)
+	if signature == nil {
+		return
+	}
+	hasError := core.Some(signature.parameters, func(parameter *ast.Symbol) bool { return c.isErrorType(c.getTypeOfSymbol(parameter)) }) ||
+		(ast.IsCallExpression(node) || ast.IsNewExpression(node)) && core.Some(node.Arguments(), func(argument *ast.Node) bool { return c.isErrorType(c.getTypeOfExpression(argument)) })
+	if signature.target != nil && signature.mapper != nil && len(node.TypeArguments()) == 0 && !hasError {
+		for _, parameter := range signature.target.TypeParameters() {
+			if c.instantiateType(parameter, signature.mapper) == c.unknownType {
+				c.error(ast.GetInvokedExpression(node), diagnostics.Type_parameter_0_cannot_be_inferred_Write_its_type_argument_explicitly, c.TypeToString(parameter))
+			}
+		}
+	}
+	for _, member := range c.getReturnTypeOfSignature(signature).Distributed() {
+		if r.checkIntersection(node, member) {
+			return
+		}
+	}
+}
+
+// checkForAny reports the innermost expressions whose type is `any` or `unknown`, or contains `any`, although
+// nobody wrote it.
+func (r *staticRules) checkForAny(node *ast.Node) bool {
+	c := r.c
+	explained := r.explained
+	node.ForEachChild(r.checkForAny)
+	if r.explained != explained {
+		// The type follows from a part of the node.
+		return false
+	}
+	var t *Type
+	switch {
+	case ast.IsTemplateLiteralTypeSpan(node):
+		return false
+	case ast.IsTypeNode(node):
+		t = c.getTypeFromTypeNode(node)
+		if t.flags&TypeFlagsAnyOrUnknown == 0 {
+			return false
+		}
+	case ast.IsFunctionDeclaration(node):
+		t = c.getTypeOfSymbol(c.getSymbolOfDeclaration(node))
+	case ast.IsExpressionNode(node) && !ast.IsRightSideOfQualifiedNameOrPropertyAccess(node):
+		t = c.getTypeOfExpression(node)
+	default:
+		return false
+	}
+	// The parameters of `console.log` are `unknown`, so only an expression that is itself `unknown` matters.
+	if t.flags&TypeFlagsUnknown == 0 && !r.containsAny(t, 0) {
+		return false
+	}
+	r.explained++
+	if t.flags&TypeFlagsUnknown != 0 || !r.isFromOtherFile(node) {
+		c.error(node, diagnostics.This_expression_has_type_0_which_cannot_be_used_when_option_static_is_enabled, c.TypeToString(t))
+	}
+	return false
+}
+
+// isFromOtherFile returns whether the type of an expression was declared in another file. If it contains `any`,
+// that file has an error, or is a library that ts-static doesn't allow.
+func (r *staticRules) isFromOtherFile(node *ast.Node) bool {
+	c := r.c
+	var declaration *ast.Node
+	switch {
+	case ast.IsIdentifier(node):
+		if symbol := c.getResolvedSymbol(node); symbol != nil {
+			if symbol.Flags()&ast.SymbolFlagsAlias != 0 {
+				symbol = c.resolveAlias(symbol)
+			}
+			declaration = symbol.ValueDeclaration()
+		}
+	case ast.IsAccessExpression(node):
+		if symbol := c.symbolNodeLinks.Get(node).resolvedSymbol; symbol != nil {
+			declaration = symbol.ValueDeclaration()
+		}
+	case ast.IsCallExpression(node):
+		if signature := c.getResolvedSignature(node, nil, CheckModeNormal); signature != nil {
+			declaration = signature.declaration
+		}
+	}
+	return declaration != nil && ast.GetSourceFileOfNode(declaration) != r.file
+}
+
+// The parts of a type that containsAny looks at. Some types have no end, because their properties have ever
+// larger types.
+const maxAnySearchDepth = 5
+
+// containsAny returns whether a type is `any` or has a part that is. It returns true only once for each type,
+// because one error is enough.
+func (r *staticRules) containsAny(t *Type, depth int) bool {
+	c := r.c
+	if t.flags&TypeFlagsAny != 0 {
+		return true
+	}
+	if depth == maxAnySearchDepth || r.searchedTypes[t] {
+		return false
+	}
+	r.searchedTypes[t] = true
+	contains := func(t *Type) bool { return t != nil && r.containsAny(t, depth+1) }
+	switch {
+	case t.flags&TypeFlagsUnionOrIntersection != 0:
+		return core.Some(t.Types(), contains)
+	case t.flags&TypeFlagsObject == 0:
+		return false
+	case c.isArrayOrTupleType(t):
+		return core.Some(c.getTypeArguments(t), contains)
+	}
+	for _, signature := range c.getSignaturesOfType(t, SignatureKindCall) {
+		if contains(c.getReturnTypeOfSignature(signature)) ||
+			core.Some(signature.parameters, func(parameter *ast.Symbol) bool { return contains(c.getTypeOfSymbol(parameter)) }) {
+			return true
+		}
+	}
+	return core.Some(c.getIndexInfosOfType(t), func(info *IndexInfo) bool { return contains(info.valueType) }) ||
+		core.Some(c.getPropertiesOfType(t), func(property *ast.Symbol) bool { return contains(c.getTypeOfSymbol(property)) })
+}

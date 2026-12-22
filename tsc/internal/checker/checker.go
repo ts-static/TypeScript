@@ -1287,7 +1287,15 @@ func getGlobalTypeDeclaration(symbol *ast.Symbol) *ast.Declaration {
 
 func (c *Checker) getGlobalSymbol(name string, meaning ast.SymbolFlags, diagnostic *diagnostics.Message) *ast.Symbol {
 	// Don't track references for global symbols anyway, so value if `isReference` is arbitrary
-	return c.resolveName(nil, name, meaning, diagnostic, false /*isUse*/, false /*excludeGlobals*/)
+	symbol := c.resolveName(nil, name, meaning, diagnostic, false /*isUse*/, false /*excludeGlobals*/)
+	if c.static && symbol != nil && !c.isDeclaredInLibrary(symbol) {
+		// The program can't define the types of values that JavaScript provides, such as `import.meta`.
+		if diagnostic != nil {
+			c.error(nil, diagnostic, name)
+		}
+		return nil
+	}
+	return symbol
 }
 
 func (c *Checker) initializeClosures() {
@@ -2294,6 +2302,7 @@ func (c *Checker) checkSourceFile(ctx context.Context, sourceFile *ast.SourceFil
 		c.produceDeferredDiagnostics()
 		if c.static && !sourceFile.IsDeclarationFile && !c.isCanceled() {
 			c.getConversionsOfFile(sourceFile)
+			c.checkStaticRules(sourceFile)
 		}
 		c.reportedUnreachableNodes.Clear()
 		links.typeChecked = true
@@ -9663,6 +9672,10 @@ func (c *Checker) inferTypeArguments(node *ast.Node, signature *Signature, args 
 	if !ast.IsDecorator(node) && !ast.IsBinaryExpression(node) {
 		skipBindingPatterns := core.Every(signature.TypeParameters(), func(p *Type) bool { return c.getDefaultFromTypeParameter(p) != nil })
 		contextualType := c.getContextualType(node, core.IfElse(skipBindingPatterns, ContextFlagsSkipBindingPatterns, ContextFlagsNone))
+		if c.static && contextualType == c.unknownType {
+			// Only `console.log` expects `unknown`, which says nothing about a type argument.
+			contextualType = nil
+		}
 		if contextualType != nil {
 			inferenceTargetType := c.getReturnTypeOfSignature(signature)
 			if c.couldContainTypeVariables(inferenceTargetType) {
@@ -10196,6 +10209,10 @@ func (c *Checker) resolveErrorCall(node *ast.Node) *Signature {
  * but is a subtype of the Function interface, the call is an untyped function call.
  */
 func (c *Checker) isUntypedFunctionCall(funcType *Type, apparentFuncType *Type, numCallSignatures int, numConstructSignatures int) bool {
+	if c.static {
+		// ts-static has no untyped functions. Its `Function` type is empty, so every value would be one.
+		return false
+	}
 	// We exclude union types because we may have a union of function types that happen to have no common signatures.
 	return IsTypeAny(funcType) || IsTypeAny(apparentFuncType) && funcType.flags&TypeFlagsTypeParameter != 0 ||
 		numCallSignatures == 0 && numConstructSignatures == 0 && apparentFuncType.flags&TypeFlagsUnion == 0 &&
@@ -11327,6 +11344,9 @@ func (c *Checker) checkIdentifier(node *ast.Node, checkMode CheckMode) *Type {
 		if c.isInPropertyInitializerOrClassStaticBlock(node, true /*ignoreArrowFunctions*/) {
 			c.error(node, diagnostics.X_arguments_cannot_be_referenced_in_property_initializers_or_class_static_initialization_blocks)
 			return c.errorType
+		}
+		if c.static {
+			c.error(node, diagnostics.X_arguments_cannot_be_used_when_option_static_is_enabled_Use_a_rest_parameter_instead)
 		}
 		return c.getTypeOfSymbol(symbol)
 	}
@@ -21286,6 +21306,10 @@ func (c *Checker) reportWideningErrorsInType(t *Type) bool {
 }
 
 func (c *Checker) getTypePredicateFromBody(fn *ast.Node) *TypePredicate {
+	if c.static {
+		// ts-static has no type predicates, whether written or inferred.
+		return nil
+	}
 	switch fn.Kind {
 	case ast.KindConstructor, ast.KindGetAccessor, ast.KindSetAccessor:
 		return nil

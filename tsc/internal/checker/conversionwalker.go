@@ -138,7 +138,7 @@ func (w *conversionWalker) isOpen(node *ast.Node) bool {
 		symbol := c.symbolNodeLinks.Get(node).resolvedSymbol
 		return symbol != nil && symbol != c.unknownSymbol && w.isGeneric(c.getTypeOfSymbol(symbol))
 	case ast.KindCallExpression:
-		return w.isOpenReceiver(node.Expression())
+		return !ast.IsImportCall(node) && w.isOpenReceiver(node.Expression())
 	}
 	return false
 }
@@ -305,6 +305,10 @@ func (w *conversionWalker) visitBinary(node *ast.Node) {
 }
 
 func (w *conversionWalker) visitCall(node *ast.Node) {
+	if ast.IsImportCall(node) {
+		// `import` and `import.defer` have no type.
+		return
+	}
 	c := w.c
 	callee := node.Expression()
 	w.skip(callee)

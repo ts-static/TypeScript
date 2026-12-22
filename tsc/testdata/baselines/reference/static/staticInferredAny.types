@@ -1,0 +1,234 @@
+//// [tests/cases/static/staticInferredAny.ts] ////
+
+=== implicit.ts ===
+const f = (x) => x;
+>f : (x: any) => any
+>(x) => x : (x: any) => any
+>x : any
+>x : any
+
+const g = [];
+>g : any[]
+>[] : never[]
+
+const h = g[0];
+>h : any
+>g[0] : any
+>g : any[]
+>0 : 0
+
+const i = () => i();
+>i : () => any
+>() => i() : () => any
+>i() : any
+>i : () => any
+
+const { missing } = {};
+>missing : any
+>{} : {}
+
+const j = 1;
+>j : 1
+>1 : 1
+
+j();
+>j() : any
+>j : 1
+
+({ x: 1 })();
+>({ x: 1 })() : any
+>({ x: 1 }) : { x: number; }
+>{ x: 1 } : { x: number; }
+>x : number
+>1 : 1
+
+new j();
+>new j() : any
+>j : 1
+
+// A type parameter that can't be inferred.
+=== parameters.ts ===
+const none = <T>(v?: T): T | undefined => v;
+>none : <T>(v?: T) => T | undefined
+><T>(v?: T): T | undefined => v : <T>(v?: T) => T | undefined
+>v : T | undefined
+>v : T | undefined
+
+const list = <T>(): T[] => [];
+>list : <T>() => T[]
+><T>(): T[] => [] : <T>() => T[]
+>[] : never[]
+
+const callback = <T>(f: (x: T) => void): number => 1;
+>callback : <T>(f: (x: T) => void) => number
+><T>(f: (x: T) => void): number => 1 : <T>(f: (x: T) => void) => number
+>f : (x: T) => void
+>x : T
+>1 : 1
+
+const pair = <A, B>(a: A, b?: B): [A, B | undefined] => [a, b];
+>pair : <A, B>(a: A, b?: B) => [A, B | undefined]
+><A, B>(a: A, b?: B): [A, B | undefined] => [a, b] : <A, B>(a: A, b?: B) => [A, B | undefined]
+>a : A
+>b : B | undefined
+>[a, b] : [A, B | undefined]
+>a : A
+>b : B | undefined
+
+const unused = <T>(): number => 1;
+>unused : <T>() => number
+><T>(): number => 1 : <T>() => number
+>1 : 1
+
+none();
+>none() : unknown
+>none : <T>(v?: T) => T | undefined
+
+const a = list();
+>a : unknown[]
+>list() : unknown[]
+>list : <T>() => T[]
+
+callback(x => { const y = x; });
+>callback(x => { const y = x; }) : number
+>callback : <T>(f: (x: T) => void) => number
+>x => { const y = x; } : (x: unknown) => void
+>x : unknown
+>y : unknown
+>x : unknown
+
+pair(1);
+>pair(1) : [number, unknown]
+>pair : <A, B>(a: A, b?: B) => [A, B | undefined]
+>1 : 1
+
+console.log(unused());
+>console.log(unused()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>unused() : number
+>unused : <T>() => number
+
+const text: string[] = list();
+>text : string[]
+>list() : string[]
+>list : <T>() => T[]
+
+const constrained = <T extends { x: number }>(v?: T): T | undefined => v;
+>constrained : <T extends { x: number; }>(v?: T) => T | undefined
+><T extends { x: number }>(v?: T): T | undefined => v : <T extends { x: number; }>(v?: T) => T | undefined
+>x : number
+>v : T | undefined
+>v : T | undefined
+
+const withDefault = <T = string>(v?: T): T | undefined => v;
+>withDefault : <T = string>(v?: T) => T | undefined
+><T = string>(v?: T): T | undefined => v : <T = string>(v?: T) => T | undefined
+>v : T | undefined
+>v : T | undefined
+
+console.log(none(1), none<string>(), list<number>(), callback((x: number) => {}), pair(1, "s"), text);
+>console.log(none(1), none<string>(), list<number>(), callback((x: number) => {}), pair(1, "s"), text) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>none(1) : 1 | undefined
+>none : <T>(v?: T) => T | undefined
+>1 : 1
+>none<string>() : string | undefined
+>none : <T>(v?: T) => T | undefined
+>list<number>() : number[]
+>list : <T>() => T[]
+>callback((x: number) => {}) : number
+>callback : <T>(f: (x: T) => void) => number
+>(x: number) => {} : (x: number) => void
+>x : number
+>pair(1, "s") : [number, string | undefined]
+>pair : <A, B>(a: A, b?: B) => [A, B | undefined]
+>1 : 1
+>"s" : "s"
+>text : string[]
+
+console.log(constrained(), withDefault());
+>console.log(constrained(), withDefault()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>constrained() : { x: number; } | undefined
+>constrained : <T extends { x: number; }>(v?: T) => T | undefined
+>withDefault() : string | undefined
+>withDefault : <T = string>(v?: T) => T | undefined
+
+// Inside another type. Nothing else reports this one.
+=== nested.ts ===
+function rest({ prop = {}, ...others }) { return prop; }
+>rest : ({ prop, ...others }: { [x: string]: any; prop?: {} | undefined; }) => {}
+>prop : {}
+>{} : {}
+>others : { [x: string]: any; }
+>prop : {}
+
+export const viaRest = rest({ prop: {} });
+>viaRest : {}
+>rest({ prop: {} }) : {}
+>rest : ({ prop, ...others }: { [x: string]: any; prop?: {} | undefined; }) => {}
+>{ prop: {} } : { prop: {}; }
+>prop : {}
+>{} : {}
+
+// `any` in another file is reported only there.
+=== imported.ts ===
+export const missingName = notDefined;
+>missingName : any
+>notDefined : any
+
+=== importing.ts ===
+import { missingName } from "./imported.js";
+>missingName : any
+
+console.log(missingName, missingName.x, [missingName]);
+>console.log(missingName, missingName.x, [missingName]) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>missingName : any
+>missingName.x : any
+>missingName : any
+>x : any
+>[missingName] : any[]
+>missingName : any
+
+// `unknown` from the library.
+=== library.ts ===
+type Parameters<F> = F extends (...values: infer A) => infer R ? A : never;
+>Parameters : Parameters<F>
+>values : A
+
+const values: Parameters<typeof console.log> = [1];
+>values : unknown[]
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>[1] : number[]
+>1 : 1
+
+const first = values[0];
+>first : unknown
+>values[0] : unknown
+>values : unknown[]
+>0 : 0
+
+const print = console.log;
+>print : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+
+print(1);
+>print(1) : void
+>print : (...values: readonly unknown[]) => void
+>1 : 1
+
+export {};
+

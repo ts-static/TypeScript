@@ -1,0 +1,93 @@
+//// [tests/cases/static/staticRemovedExpressions.ts] ////
+
+=== staticRemovedExpressions.ts ===
+// Expressions that claim a type without proof, or need features that ts-static doesn't have.
+
+interface X { x: number; }
+>X : Symbol(X, Decl(staticRemovedExpressions.ts, 0, 0))
+>x : Symbol(X.x, Decl(staticRemovedExpressions.ts, 2, 13))
+
+const text: string | number = "s";
+>text : Symbol(text, Decl(staticRemovedExpressions.ts, 3, 5))
+
+const a = text as string;
+>a : Symbol(a, Decl(staticRemovedExpressions.ts, 5, 5))
+>text : Symbol(text, Decl(staticRemovedExpressions.ts, 3, 5))
+
+const b = <string>text;
+>b : Symbol(b, Decl(staticRemovedExpressions.ts, 6, 5))
+>text : Symbol(text, Decl(staticRemovedExpressions.ts, 3, 5))
+
+const c = [1][0]!;
+>c : Symbol(c, Decl(staticRemovedExpressions.ts, 7, 5))
+
+const c2 = <const>[1];
+>c2 : Symbol(c2, Decl(staticRemovedExpressions.ts, 8, 5))
+>const : Symbol(const)
+
+const d = text == 1;
+>d : Symbol(d, Decl(staticRemovedExpressions.ts, 9, 5))
+>text : Symbol(text, Decl(staticRemovedExpressions.ts, 3, 5))
+
+const e = text != 1;
+>e : Symbol(e, Decl(staticRemovedExpressions.ts, 10, 5))
+>text : Symbol(text, Decl(staticRemovedExpressions.ts, 3, 5))
+
+const f = "x" in { x: 1 };
+>f : Symbol(f, Decl(staticRemovedExpressions.ts, 11, 5))
+>x : Symbol(x, Decl(staticRemovedExpressions.ts, 11, 18))
+
+const g = {} instanceof isDefined;
+>g : Symbol(g, Decl(staticRemovedExpressions.ts, 12, 5))
+>isDefined : Symbol(isDefined, Decl(staticRemovedExpressions.ts, 24, 10))
+
+function rest() {
+>rest : Symbol(rest, Decl(staticRemovedExpressions.ts, 12, 34))
+
+    const inner = () => arguments;
+>inner : Symbol(inner, Decl(staticRemovedExpressions.ts, 15, 9))
+>arguments : Symbol(arguments)
+
+    return { y: 5, ...arguments };
+>y : Symbol(y, Decl(staticRemovedExpressions.ts, 16, 12))
+>arguments : Symbol(arguments)
+}
+function target() { return new.target; }
+>target : Symbol(target, Decl(staticRemovedExpressions.ts, 17, 1))
+>new.target : Symbol(target, Decl(staticRemovedExpressions.ts, 17, 1))
+>target : Symbol(target, Decl(staticRemovedExpressions.ts, 17, 1))
+
+const h = async () => 1;
+>h : Symbol(h, Decl(staticRemovedExpressions.ts, 20, 5))
+
+async function i() { await h(); }
+>i : Symbol(i, Decl(staticRemovedExpressions.ts, 20, 24))
+>h : Symbol(h, Decl(staticRemovedExpressions.ts, 20, 5))
+
+const j = { async f() {}, *g() {} };
+>j : Symbol(j, Decl(staticRemovedExpressions.ts, 22, 5))
+>f : Symbol(f, Decl(staticRemovedExpressions.ts, 22, 11))
+>g : Symbol(g, Decl(staticRemovedExpressions.ts, 22, 25))
+
+function* k() { yield 1; }
+>k : Symbol(k, Decl(staticRemovedExpressions.ts, 22, 36))
+
+await h();
+>h : Symbol(h, Decl(staticRemovedExpressions.ts, 20, 5))
+
+// TypeScript infers that this proves `v` to be a string, but ts-static has no type predicates.
+function isDefined(v: string | undefined) { return v !== undefined; }
+>isDefined : Symbol(isDefined, Decl(staticRemovedExpressions.ts, 24, 10))
+>v : Symbol(v, Decl(staticRemovedExpressions.ts, 27, 19))
+>v : Symbol(v, Decl(staticRemovedExpressions.ts, 27, 19))
+>undefined : Symbol(undefined)
+
+const l = (v: string | undefined): string => isDefined(v) ? v : "none";
+>l : Symbol(l, Decl(staticRemovedExpressions.ts, 28, 5))
+>v : Symbol(v, Decl(staticRemovedExpressions.ts, 28, 11))
+>isDefined : Symbol(isDefined, Decl(staticRemovedExpressions.ts, 24, 10))
+>v : Symbol(v, Decl(staticRemovedExpressions.ts, 28, 11))
+>v : Symbol(v, Decl(staticRemovedExpressions.ts, 28, 11))
+
+export {};
+

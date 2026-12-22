@@ -1,0 +1,188 @@
+//// [tests/cases/static/staticRemovedDeclarations.ts] ////
+
+=== declarations.ts ===
+export class Point { x = 1; }
+>Point : Symbol(Point, Decl(declarations.ts, 0, 0))
+>x : Symbol(Point.x, Decl(declarations.ts, 0, 20))
+
+const anonymous = class {};
+>anonymous : Symbol(anonymous, Decl(declarations.ts, 1, 5))
+
+abstract class Shape {}
+>Shape : Symbol(Shape, Decl(declarations.ts, 1, 27))
+
+enum Color { Red }
+>Color : Symbol(Color, Decl(declarations.ts, 2, 23))
+>Red : Symbol(Color.Red, Decl(declarations.ts, 3, 12))
+
+const enum Size { Small }
+>Size : Symbol(Size, Decl(declarations.ts, 3, 18))
+>Small : Symbol(Size.Small, Decl(declarations.ts, 4, 17))
+
+namespace Tools { export const a = 1; }
+>Tools : Symbol(Tools, Decl(declarations.ts, 4, 25))
+>a : Symbol(a, Decl(declarations.ts, 5, 30))
+
+module Old.Nested { export const a = 1; }
+>Old : Symbol(Old, Decl(declarations.ts, 5, 39))
+>Nested : Symbol(Nested, Decl(declarations.ts, 6, 11))
+>a : Symbol(a, Decl(declarations.ts, 6, 32))
+
+// An overload can promise a result that the implementation doesn't return.
+function wrong(x: string): string;
+>wrong : Symbol(wrong, Decl(declarations.ts, 6, 41), Decl(declarations.ts, 9, 34), Decl(declarations.ts, 10, 34))
+>x : Symbol(x, Decl(declarations.ts, 9, 15))
+
+function wrong(x: number): number;
+>wrong : Symbol(wrong, Decl(declarations.ts, 6, 41), Decl(declarations.ts, 9, 34), Decl(declarations.ts, 10, 34))
+>x : Symbol(x, Decl(declarations.ts, 10, 15))
+
+function wrong(x: string | number): string | number { return typeof x === "string" ? 1 : "s"; }
+>wrong : Symbol(wrong, Decl(declarations.ts, 6, 41), Decl(declarations.ts, 9, 34), Decl(declarations.ts, 10, 34))
+>x : Symbol(x, Decl(declarations.ts, 11, 15))
+>x : Symbol(x, Decl(declarations.ts, 11, 15))
+
+interface Methods {
+>Methods : Symbol(Methods, Decl(declarations.ts, 11, 95))
+
+    f(x: string): string;
+>f : Symbol(Methods.f, Decl(declarations.ts, 13, 19), Decl(declarations.ts, 14, 25))
+>x : Symbol(x, Decl(declarations.ts, 14, 6))
+
+    f(x: number): number;
+>f : Symbol(Methods.f, Decl(declarations.ts, 13, 19), Decl(declarations.ts, 14, 25))
+>x : Symbol(x, Decl(declarations.ts, 15, 6))
+}
+interface Calls {
+>Calls : Symbol(Calls, Decl(declarations.ts, 16, 1))
+
+    (x: string): string;
+>x : Symbol(x, Decl(declarations.ts, 18, 5))
+
+    (x: number): number;
+>x : Symbol(x, Decl(declarations.ts, 19, 5))
+}
+type Literal = { (x: string): string; (x: number): number };
+>Literal : Symbol(Literal, Decl(declarations.ts, 20, 1))
+>x : Symbol(x, Decl(declarations.ts, 21, 18))
+>x : Symbol(x, Decl(declarations.ts, 21, 39))
+
+interface One { (x: string): string; }
+>One : Symbol(One, Decl(declarations.ts, 21, 60))
+>x : Symbol(x, Decl(declarations.ts, 22, 17))
+
+interface Merged { f(x: string): string; }
+>Merged : Symbol(Merged, Decl(declarations.ts, 22, 38), Decl(declarations.ts, 23, 42))
+>f : Symbol(Merged.f, Decl(declarations.ts, 23, 18), Decl(declarations.ts, 24, 18))
+>x : Symbol(x, Decl(declarations.ts, 23, 21))
+
+interface Merged { f(x: number): number; }
+>Merged : Symbol(Merged, Decl(declarations.ts, 22, 38), Decl(declarations.ts, 23, 42))
+>f : Symbol(Merged.f, Decl(declarations.ts, 23, 18), Decl(declarations.ts, 24, 18))
+>x : Symbol(x, Decl(declarations.ts, 24, 21))
+
+interface Inherited extends One { (x: number): number; }
+>Inherited : Symbol(Inherited, Decl(declarations.ts, 24, 42))
+>One : Symbol(One, Decl(declarations.ts, 21, 60))
+>x : Symbol(x, Decl(declarations.ts, 25, 35))
+
+type ToString = (x: string) => string;
+>ToString : Symbol(ToString, Decl(declarations.ts, 25, 56))
+>x : Symbol(x, Decl(declarations.ts, 26, 17))
+
+type ToNumber = (x: number) => number;
+>ToNumber : Symbol(ToNumber, Decl(declarations.ts, 26, 38))
+>x : Symbol(x, Decl(declarations.ts, 27, 17))
+
+type Both = ToString & ToNumber;
+>Both : Symbol(Both, Decl(declarations.ts, 27, 38))
+>ToString : Symbol(ToString, Decl(declarations.ts, 25, 56))
+>ToNumber : Symbol(ToNumber, Decl(declarations.ts, 26, 38))
+
+type Combine<A, B> = A & B;
+>Combine : Symbol(Combine, Decl(declarations.ts, 28, 32))
+>A : Symbol(A, Decl(declarations.ts, 29, 13))
+>B : Symbol(B, Decl(declarations.ts, 29, 15))
+>A : Symbol(A, Decl(declarations.ts, 29, 13))
+>B : Symbol(B, Decl(declarations.ts, 29, 15))
+
+const both = (f: Combine<ToString, ToNumber>) => f("s");
+>both : Symbol(both, Decl(declarations.ts, 30, 5))
+>f : Symbol(f, Decl(declarations.ts, 30, 14))
+>Combine : Symbol(Combine, Decl(declarations.ts, 28, 32))
+>ToString : Symbol(ToString, Decl(declarations.ts, 25, 56))
+>ToNumber : Symbol(ToNumber, Decl(declarations.ts, 26, 38))
+>f : Symbol(f, Decl(declarations.ts, 30, 14))
+
+// A getter can return a different value on each read.
+const counter = {
+>counter : Symbol(counter, Decl(declarations.ts, 33, 5))
+
+    get value() { return 1; },
+>value : Symbol(value, Decl(declarations.ts, 33, 17), Decl(declarations.ts, 34, 30))
+
+    set value(v: number) {},
+>value : Symbol(value, Decl(declarations.ts, 33, 17), Decl(declarations.ts, 34, 30))
+>v : Symbol(v, Decl(declarations.ts, 35, 14))
+
+};
+interface Getter {
+>Getter : Symbol(Getter, Decl(declarations.ts, 36, 2))
+
+    get value(): number;
+>value : Symbol(Getter.value, Decl(declarations.ts, 37, 18), Decl(declarations.ts, 38, 24))
+
+    set value(v: number);
+>value : Symbol(Getter.value, Decl(declarations.ts, 37, 18), Decl(declarations.ts, 38, 24))
+>v : Symbol(v, Decl(declarations.ts, 39, 14))
+}
+
+// `declare` claims a type or value without proof.
+declare const claimed: number;
+>claimed : Symbol(claimed, Decl(declarations.ts, 43, 13))
+
+declare function claimedFunction(): string;
+>claimedFunction : Symbol(claimedFunction, Decl(declarations.ts, 43, 30))
+
+export declare const exported: string;
+>exported : Symbol(exported, Decl(declarations.ts, 45, 20))
+
+declare type Alias = string;
+>Alias : Symbol(Alias, Decl(declarations.ts, 45, 38))
+
+declare interface Claimed {}
+>Claimed : Symbol(Claimed, Decl(declarations.ts, 46, 28))
+
+declare class ClaimedClass {}
+>ClaimedClass : Symbol(ClaimedClass, Decl(declarations.ts, 47, 28))
+
+declare module "other" { export const a: number; }
+>"other" : Symbol("other", Decl(declarations.ts, 48, 29))
+>a : Symbol(a, Decl(declarations.ts, 49, 37))
+
+declare global { interface String { foo: number; } }
+>global : Symbol(global, Decl(declarations.ts, 49, 50))
+>String : Symbol(String, Decl(lib.static.d.ts, --, --), Decl(declarations.ts, 50, 16))
+>foo : Symbol(String.foo, Decl(declarations.ts, 50, 35))
+
+// These are not overloads, and merging interfaces is fine.
+interface Whole { a: number; }
+>Whole : Symbol(Whole, Decl(declarations.ts, 50, 52), Decl(declarations.ts, 53, 30))
+>a : Symbol(Whole.a, Decl(declarations.ts, 53, 17))
+
+interface Whole { b: string; f: (x: string) => string; }
+>Whole : Symbol(Whole, Decl(declarations.ts, 50, 52), Decl(declarations.ts, 53, 30))
+>b : Symbol(Whole.b, Decl(declarations.ts, 54, 17))
+>f : Symbol(Whole.f, Decl(declarations.ts, 54, 28))
+>x : Symbol(x, Decl(declarations.ts, 54, 33))
+
+interface Part extends Whole { c: number; }
+>Part : Symbol(Part, Decl(declarations.ts, 54, 56))
+>Whole : Symbol(Whole, Decl(declarations.ts, 50, 52), Decl(declarations.ts, 53, 30))
+>c : Symbol(Part.c, Decl(declarations.ts, 55, 30))
+
+type Objects = { a: number } & { b: string };
+>Objects : Symbol(Objects, Decl(declarations.ts, 55, 43))
+>a : Symbol(a, Decl(declarations.ts, 56, 16))
+>b : Symbol(b, Decl(declarations.ts, 56, 32))
+

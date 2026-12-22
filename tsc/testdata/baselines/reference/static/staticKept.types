@@ -1,0 +1,133 @@
+//// [tests/cases/static/staticKept.ts] ////
+
+=== staticKept.ts ===
+// Features that look like removed ones, but are sound.
+
+const point = { x: 1, tags: ["a", "b"] } as const;
+>point : { x: 1; tags: readonly ["a", "b"]; }
+>{ x: 1, tags: ["a", "b"] } as const : { x: 1; tags: ["a", "b"]; }
+>{ x: 1, tags: ["a", "b"] } : { x: 1; tags: ["a", "b"]; }
+>x : 1
+>1 : 1
+>tags : ["a", "b"]
+>["a", "b"] : ["a", "b"]
+>"a" : "a"
+>"b" : "b"
+
+const checked = { x: 1 } satisfies { x: number };
+>checked : { x: number; }
+>{ x: 1 } satisfies { x: number } : { x: number; }
+>{ x: 1 } : { x: number; }
+>x : number
+>1 : 1
+>x : number
+
+const both = ["a", 1] as const satisfies readonly [string, number];
+>both : ["a", 1]
+>["a", 1] as const satisfies readonly [string, number] : ["a", 1]
+>["a", 1] as const : ["a", 1]
+>["a", 1] : ["a", 1]
+>"a" : "a"
+>1 : 1
+
+for (const tag of point.tags) {
+>tag : "a" | "b"
+>point.tags : ["a", "b"]
+>point : { x: 1; tags: readonly ["a", "b"]; }
+>tags : ["a", "b"]
+
+    if (tag === "b") break;
+>tag === "b" : boolean
+>tag : "a" | "b"
+>"b" : "b"
+
+    console.log(tag);
+>console.log(tag) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>tag : "a"
+}
+
+interface Named { name: string; }
+>name : string
+
+interface Named { age?: number; }
+>age : number | undefined
+
+type Person = Named & { id: number };
+>Person : Person
+>id : number
+
+const person: Person = { name: "Ada", id: 1 };
+>person : Person
+>{ name: "Ada", id: 1 } : { name: string; id: number; }
+>name : string
+>"Ada" : "Ada"
+>id : number
+>1 : 1
+
+const keys = <T extends { [key: string]: number }, K extends keyof T & string>(v: T, k: K): T[K] => v[k];
+>keys : <T extends { [key: string]: number; }, K extends keyof T & string>(v: T, k: K) => T[K]
+><T extends { [key: string]: number }, K extends keyof T & string>(v: T, k: K): T[K] => v[k] : <T extends { [key: string]: number; }, K extends keyof T & string>(v: T, k: K) => T[K]
+>key : string
+>v : T
+>k : K
+>v[k] : T[K]
+>v : T
+>k : K
+
+const describe = (v: string | number | undefined): string =>
+>describe : (v: string | number | undefined) => string
+>(v: string | number | undefined): string =>    typeof v === "string" ? v : v === undefined || v !== 1 ? "other" : "one" : (v: string | number | undefined) => string
+>v : string | number | undefined
+
+    typeof v === "string" ? v : v === undefined || v !== 1 ? "other" : "one";
+>typeof v === "string" ? v : v === undefined || v !== 1 ? "other" : "one" : string
+>typeof v === "string" : boolean
+>typeof v : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>v : string | number | undefined
+>"string" : "string"
+>v : string
+>v === undefined || v !== 1 ? "other" : "one" : "one" | "other"
+>v === undefined || v !== 1 : boolean
+>v === undefined : boolean
+>v : number | undefined
+>undefined : undefined
+>v !== 1 : boolean
+>v : number
+>1 : 1
+>"other" : "other"
+>"one" : "one"
+
+console.log(point, checked, both, person, keys({ a: 1 }, "a"), describe("s"), describe(1), !true, -1);
+>console.log(point, checked, both, person, keys({ a: 1 }, "a"), describe("s"), describe(1), !true, -1) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>point : { x: 1; tags: readonly ["a", "b"]; }
+>checked : { x: number; }
+>both : ["a", 1]
+>person : Person
+>keys({ a: 1 }, "a") : number
+>keys : <T extends { [key: string]: number; }, K extends keyof T & string>(v: T, k: K) => T[K]
+>{ a: 1 } : { a: number; }
+>a : number
+>1 : 1
+>"a" : "a"
+>describe("s") : string
+>describe : (v: string | number | undefined) => string
+>"s" : "s"
+>describe(1) : string
+>describe : (v: string | number | undefined) => string
+>1 : 1
+>!true : false
+>true : true
+>-1 : -1
+>1 : 1
+
+throw "stopped";
+>"stopped" : "stopped"
+
+export {};
+

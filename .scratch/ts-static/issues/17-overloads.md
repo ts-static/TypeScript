@@ -1,0 +1,31 @@
+# Overloaded functions
+
+Status: ready-for-agent
+Milestone: 1
+Blocked by: 13, 14
+
+Spec: `.scratch/ts-static/spec.md`
+
+## What to build
+
+A function can have several types at once, written as overloads or as an intersection of function types. The rules are under "Overloaded functions" in `docs/ts-static/type-theory.md`.
+
+- The parameter types of the signatures must be exclusive, otherwise it is an error. One ordinary JavaScript function is then enough, and the order of the signatures doesn't matter.
+- Check the implementation against every signature: at each `return`, the result must convert to the result type of every signature that can still reach it
+- A call picks a signature for each member of the argument's type, and its type is the union of their results. TypeScript rejects such a call when the argument is a union.
+- Converting to an intersection of functions, and from one
+- Infer overloads for functions that return a `boolean`, such as `(x: string | undefined) => x !== undefined`, which gets the type `((x: undefined) => false) & ((x: string) => true)`. Testing the result of a call narrows its argument.
+
+Ticket 02 reports "Overloads are not supported yet" (`checkOverloads`, `checkInterface` and `checkTypeNode` in `checker/staticrules.go`) and switches off the predicates that TypeScript infers (`getTypePredicateFromBody`). This ticket replaces both. Written `x is T` predicates stay errors.
+
+Open: whether inference should be limited to functions with a single `return`, as TypeScript limits its predicates.
+
+Not part of this ticket: `xs.filter(isDefined)` returning an array of the narrowed type. Its result type has to be computed from the callback's type, which belongs in milestone 4.
+
+## Done when
+
+- [ ] `f(x: string): string; f(x: double): double` rejects an implementation that returns a `double` for a `string`
+- [ ] `f(v)` with `v: string | double` has type `string | double`
+- [ ] Overloads whose parameter types aren't exclusive are an error
+- [ ] `isDefined(v) ? v : "none"` narrows `v`, and so does `x !== undefined && x !== ""` in the true branch only
+- [ ] `(x: string) => x === "a"` compiles and doesn't narrow

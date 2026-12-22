@@ -1045,7 +1045,7 @@ func (p *Program) SkipTypeChecking(sourceFile *ast.SourceFile, ignoreNoCheck boo
 }
 
 func (p *Program) canIncludeBindAndCheckDiagnostics(sourceFile *ast.SourceFile) bool {
-	if sourceFile.CheckJsDirective != nil && !sourceFile.CheckJsDirective.Enabled {
+	if sourceFile.CheckJsDirective != nil && !sourceFile.CheckJsDirective.Enabled && !p.Options().Static.IsTrue() {
 		return false
 	}
 
@@ -1802,6 +1802,10 @@ func (p *Program) getBindAndCheckDiagnosticsWithChecker(ctx context.Context, fil
 		diags = append(diags, sourceFile.JSDocDiagnostics()...)
 	}
 
+	if compilerOptions.Static.IsTrue() {
+		diags = append(diags, getStaticCommentDiagnostics(sourceFile)...)
+	}
+
 	filtered, directivesByLine := p.getDiagnosticsWithPrecedingDirectives(sourceFile, diags)
 	for _, directive := range directivesByLine {
 		// Above we changed all used directive kinds to @ts-ignore, so any @ts-expect-error directives that
@@ -1812,6 +1816,21 @@ func (p *Program) getBindAndCheckDiagnosticsWithChecker(ctx context.Context, fil
 	}
 	filtered = applyContentMapperDiagnosticDirectives(sourceFile, filtered)
 	return filtered
+}
+
+// getStaticCommentDiagnostics reports the comments that would hide errors. In ts-static they have no effect.
+func getStaticCommentDiagnostics(sourceFile *ast.SourceFile) []*ast.Diagnostic {
+	var diags []*ast.Diagnostic
+	report := func(loc core.TextRange, name string) {
+		diags = append(diags, ast.NewDiagnostic(sourceFile, loc, diagnostics.X_0_cannot_be_used_when_option_static_is_enabled, name))
+	}
+	if directive := sourceFile.CheckJsDirective; directive != nil && !directive.Enabled {
+		report(directive.Range.TextRange, "@ts-nocheck")
+	}
+	for _, directive := range sourceFile.CommentDirectives {
+		report(directive.Loc, core.IfElse(directive.Kind == ast.CommentDirectiveKindExpectError, "@ts-expect-error", "@ts-ignore"))
+	}
+	return diags
 }
 
 func applyContentMapperDiagnosticDirectives(sourceFile *ast.SourceFile, diags []*ast.Diagnostic) []*ast.Diagnostic {
@@ -1851,7 +1870,7 @@ func applyContentMapperDiagnosticDirectives(sourceFile *ast.SourceFile, diags []
 }
 
 func (p *Program) getDiagnosticsWithPrecedingDirectives(sourceFile *ast.SourceFile, diags []*ast.Diagnostic) ([]*ast.Diagnostic, map[int]ast.CommentDirective) {
-	if len(sourceFile.CommentDirectives) == 0 {
+	if len(sourceFile.CommentDirectives) == 0 || p.Options().Static.IsTrue() {
 		return diags, nil
 	}
 	// Build map of directives by line number

@@ -1,0 +1,198 @@
+//// [tests/cases/static/staticInferredAny.ts] ////
+
+=== implicit.ts ===
+const f = (x) => x;
+>f : Symbol(f, Decl(implicit.ts, 0, 5))
+>x : Symbol(x, Decl(implicit.ts, 0, 11))
+>x : Symbol(x, Decl(implicit.ts, 0, 11))
+
+const g = [];
+>g : Symbol(g, Decl(implicit.ts, 1, 5))
+
+const h = g[0];
+>h : Symbol(h, Decl(implicit.ts, 2, 5))
+>g : Symbol(g, Decl(implicit.ts, 1, 5))
+
+const i = () => i();
+>i : Symbol(i, Decl(implicit.ts, 3, 5))
+>i : Symbol(i, Decl(implicit.ts, 3, 5))
+
+const { missing } = {};
+>missing : Symbol(missing, Decl(implicit.ts, 4, 7))
+
+const j = 1;
+>j : Symbol(j, Decl(implicit.ts, 5, 5))
+
+j();
+>j : Symbol(j, Decl(implicit.ts, 5, 5))
+
+({ x: 1 })();
+>x : Symbol(x, Decl(implicit.ts, 7, 2))
+
+new j();
+>j : Symbol(j, Decl(implicit.ts, 5, 5))
+
+// A type parameter that can't be inferred.
+=== parameters.ts ===
+const none = <T>(v?: T): T | undefined => v;
+>none : Symbol(none, Decl(parameters.ts, 0, 5))
+>T : Symbol(T, Decl(parameters.ts, 0, 14))
+>v : Symbol(v, Decl(parameters.ts, 0, 17))
+>T : Symbol(T, Decl(parameters.ts, 0, 14))
+>T : Symbol(T, Decl(parameters.ts, 0, 14))
+>v : Symbol(v, Decl(parameters.ts, 0, 17))
+
+const list = <T>(): T[] => [];
+>list : Symbol(list, Decl(parameters.ts, 1, 5))
+>T : Symbol(T, Decl(parameters.ts, 1, 14))
+>T : Symbol(T, Decl(parameters.ts, 1, 14))
+
+const callback = <T>(f: (x: T) => void): number => 1;
+>callback : Symbol(callback, Decl(parameters.ts, 2, 5))
+>T : Symbol(T, Decl(parameters.ts, 2, 18))
+>f : Symbol(f, Decl(parameters.ts, 2, 21))
+>x : Symbol(x, Decl(parameters.ts, 2, 25))
+>T : Symbol(T, Decl(parameters.ts, 2, 18))
+
+const pair = <A, B>(a: A, b?: B): [A, B | undefined] => [a, b];
+>pair : Symbol(pair, Decl(parameters.ts, 3, 5))
+>A : Symbol(A, Decl(parameters.ts, 3, 14))
+>B : Symbol(B, Decl(parameters.ts, 3, 16))
+>a : Symbol(a, Decl(parameters.ts, 3, 20))
+>A : Symbol(A, Decl(parameters.ts, 3, 14))
+>b : Symbol(b, Decl(parameters.ts, 3, 25))
+>B : Symbol(B, Decl(parameters.ts, 3, 16))
+>A : Symbol(A, Decl(parameters.ts, 3, 14))
+>B : Symbol(B, Decl(parameters.ts, 3, 16))
+>a : Symbol(a, Decl(parameters.ts, 3, 20))
+>b : Symbol(b, Decl(parameters.ts, 3, 25))
+
+const unused = <T>(): number => 1;
+>unused : Symbol(unused, Decl(parameters.ts, 4, 5))
+>T : Symbol(T, Decl(parameters.ts, 4, 16))
+
+none();
+>none : Symbol(none, Decl(parameters.ts, 0, 5))
+
+const a = list();
+>a : Symbol(a, Decl(parameters.ts, 6, 5))
+>list : Symbol(list, Decl(parameters.ts, 1, 5))
+
+callback(x => { const y = x; });
+>callback : Symbol(callback, Decl(parameters.ts, 2, 5))
+>x : Symbol(x, Decl(parameters.ts, 7, 9))
+>y : Symbol(y, Decl(parameters.ts, 7, 21))
+>x : Symbol(x, Decl(parameters.ts, 7, 9))
+
+pair(1);
+>pair : Symbol(pair, Decl(parameters.ts, 3, 5))
+
+console.log(unused());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>unused : Symbol(unused, Decl(parameters.ts, 4, 5))
+
+const text: string[] = list();
+>text : Symbol(text, Decl(parameters.ts, 11, 5))
+>list : Symbol(list, Decl(parameters.ts, 1, 5))
+
+const constrained = <T extends { x: number }>(v?: T): T | undefined => v;
+>constrained : Symbol(constrained, Decl(parameters.ts, 12, 5))
+>T : Symbol(T, Decl(parameters.ts, 12, 21))
+>x : Symbol(x, Decl(parameters.ts, 12, 32))
+>v : Symbol(v, Decl(parameters.ts, 12, 46))
+>T : Symbol(T, Decl(parameters.ts, 12, 21))
+>T : Symbol(T, Decl(parameters.ts, 12, 21))
+>v : Symbol(v, Decl(parameters.ts, 12, 46))
+
+const withDefault = <T = string>(v?: T): T | undefined => v;
+>withDefault : Symbol(withDefault, Decl(parameters.ts, 13, 5))
+>T : Symbol(T, Decl(parameters.ts, 13, 21))
+>v : Symbol(v, Decl(parameters.ts, 13, 33))
+>T : Symbol(T, Decl(parameters.ts, 13, 21))
+>T : Symbol(T, Decl(parameters.ts, 13, 21))
+>v : Symbol(v, Decl(parameters.ts, 13, 33))
+
+console.log(none(1), none<string>(), list<number>(), callback((x: number) => {}), pair(1, "s"), text);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>none : Symbol(none, Decl(parameters.ts, 0, 5))
+>none : Symbol(none, Decl(parameters.ts, 0, 5))
+>list : Symbol(list, Decl(parameters.ts, 1, 5))
+>callback : Symbol(callback, Decl(parameters.ts, 2, 5))
+>x : Symbol(x, Decl(parameters.ts, 14, 63))
+>pair : Symbol(pair, Decl(parameters.ts, 3, 5))
+>text : Symbol(text, Decl(parameters.ts, 11, 5))
+
+console.log(constrained(), withDefault());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>constrained : Symbol(constrained, Decl(parameters.ts, 12, 5))
+>withDefault : Symbol(withDefault, Decl(parameters.ts, 13, 5))
+
+// Inside another type. Nothing else reports this one.
+=== nested.ts ===
+function rest({ prop = {}, ...others }) { return prop; }
+>rest : Symbol(rest, Decl(nested.ts, 0, 0))
+>prop : Symbol(prop, Decl(nested.ts, 0, 15))
+>others : Symbol(others, Decl(nested.ts, 0, 26))
+>prop : Symbol(prop, Decl(nested.ts, 0, 15))
+
+export const viaRest = rest({ prop: {} });
+>viaRest : Symbol(viaRest, Decl(nested.ts, 1, 12))
+>rest : Symbol(rest, Decl(nested.ts, 0, 0))
+>prop : Symbol(prop, Decl(nested.ts, 1, 29))
+
+// `any` in another file is reported only there.
+=== imported.ts ===
+export const missingName = notDefined;
+>missingName : Symbol(missingName, Decl(imported.ts, 0, 12))
+
+=== importing.ts ===
+import { missingName } from "./imported.js";
+>missingName : Symbol(missingName, Decl(importing.ts, 0, 8))
+
+console.log(missingName, missingName.x, [missingName]);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>missingName : Symbol(missingName, Decl(importing.ts, 0, 8))
+>missingName : Symbol(missingName, Decl(importing.ts, 0, 8))
+>missingName : Symbol(missingName, Decl(importing.ts, 0, 8))
+
+// `unknown` from the library.
+=== library.ts ===
+type Parameters<F> = F extends (...values: infer A) => infer R ? A : never;
+>Parameters : Symbol(Parameters, Decl(library.ts, 0, 0))
+>F : Symbol(F, Decl(library.ts, 0, 16))
+>F : Symbol(F, Decl(library.ts, 0, 16))
+>values : Symbol(values, Decl(library.ts, 0, 32))
+>A : Symbol(A, Decl(library.ts, 0, 48))
+>R : Symbol(R, Decl(library.ts, 0, 60))
+>A : Symbol(A, Decl(library.ts, 0, 48))
+
+const values: Parameters<typeof console.log> = [1];
+>values : Symbol(values, Decl(library.ts, 1, 5))
+>Parameters : Symbol(Parameters, Decl(library.ts, 0, 0))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+
+const first = values[0];
+>first : Symbol(first, Decl(library.ts, 2, 5))
+>values : Symbol(values, Decl(library.ts, 1, 5))
+
+const print = console.log;
+>print : Symbol(print, Decl(library.ts, 3, 5))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+
+print(1);
+>print : Symbol(print, Decl(library.ts, 3, 5))
+
+export {};
+

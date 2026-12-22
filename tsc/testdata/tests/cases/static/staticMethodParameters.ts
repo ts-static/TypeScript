@@ -24,13 +24,13 @@ interface GenericHandler<T> {
     handle<U extends T>(value: U): void;
 }
 
-declare const dogGeneric: GenericHandler<Dog>;
-declare const animalGeneric: GenericHandler<Animal>;
-declare const dogMethod: MethodHandler<Dog>;
-declare const animalMethod: MethodHandler<Animal>;
-declare const dogProperty: PropertyHandler<Dog>;
-declare const dogCallback: CallbackHandler<Dog>;
-declare const animalCallback: CallbackHandler<Animal>;
+const dogGeneric: GenericHandler<Dog> = { handle: value => console.log(value.bark) };
+const animalGeneric: GenericHandler<Animal> = { handle: value => console.log(value.name) };
+const dogMethod: MethodHandler<Dog> = { handle(value) { console.log(value.bark); } };
+const animalMethod: MethodHandler<Animal> = { handle(value) { console.log(value.name); } };
+const dogProperty: PropertyHandler<Dog> = { handle: value => console.log(value.bark) };
+const dogCallback: CallbackHandler<Dog> = { handle(callback) { callback({ name: "Rex", bark: "woof" }); } };
+const animalCallback: CallbackHandler<Animal> = { handle(callback) { callback({ name: "cat" }); } };
 
 const badMethod: MethodHandler<Animal> = dogMethod;
 const badLiteral: MethodHandler<Animal> = { handle(value: Dog) { console.log(value.bark); } };

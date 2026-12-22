@@ -1,0 +1,176 @@
+//// [tests/cases/static/staticRemovedDeclarations.ts] ////
+
+=== declarations.ts ===
+export class Point { x = 1; }
+>Point : Point
+>x : number
+>1 : 1
+
+const anonymous = class {};
+>anonymous : typeof anonymous
+>class {} : typeof anonymous
+
+abstract class Shape {}
+>Shape : Shape
+
+enum Color { Red }
+>Color : Color
+>Red : Color.Red
+
+const enum Size { Small }
+>Size : Size
+>Small : Size.Small
+
+namespace Tools { export const a = 1; }
+>Tools : typeof Tools
+>a : 1
+>1 : 1
+
+module Old.Nested { export const a = 1; }
+>Old : typeof Old
+>Nested : typeof Nested
+>a : 1
+>1 : 1
+
+// An overload can promise a result that the implementation doesn't return.
+function wrong(x: string): string;
+>wrong : { (x: string): string; (x: number): number; }
+>x : string
+
+function wrong(x: number): number;
+>wrong : { (x: string): string; (x: number): number; }
+>x : number
+
+function wrong(x: string | number): string | number { return typeof x === "string" ? 1 : "s"; }
+>wrong : { (x: string): string; (x: number): number; }
+>x : string | number
+>typeof x === "string" ? 1 : "s" : "s" | 1
+>typeof x === "string" : boolean
+>typeof x : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>x : string | number
+>"string" : "string"
+>1 : 1
+>"s" : "s"
+
+interface Methods {
+    f(x: string): string;
+>f : { (x: string): string; (x: number): number; }
+>x : string
+
+    f(x: number): number;
+>f : { (x: string): string; (x: number): number; }
+>x : number
+}
+interface Calls {
+    (x: string): string;
+>x : string
+
+    (x: number): number;
+>x : number
+}
+type Literal = { (x: string): string; (x: number): number };
+>Literal : Literal
+>x : string
+>x : number
+
+interface One { (x: string): string; }
+>x : string
+
+interface Merged { f(x: string): string; }
+>f : { (x: string): string; (x: number): number; }
+>x : string
+
+interface Merged { f(x: number): number; }
+>f : { (x: string): string; (x: number): number; }
+>x : number
+
+interface Inherited extends One { (x: number): number; }
+>x : number
+
+type ToString = (x: string) => string;
+>ToString : ToString
+>x : string
+
+type ToNumber = (x: number) => number;
+>ToNumber : ToNumber
+>x : number
+
+type Both = ToString & ToNumber;
+>Both : Both
+
+type Combine<A, B> = A & B;
+>Combine : Combine<A, B>
+
+const both = (f: Combine<ToString, ToNumber>) => f("s");
+>both : (f: Combine<ToString, ToNumber>) => string
+>(f: Combine<ToString, ToNumber>) => f("s") : (f: Combine<ToString, ToNumber>) => string
+>f : Combine<ToString, ToNumber>
+>f("s") : string
+>f : Combine<ToString, ToNumber>
+>"s" : "s"
+
+// A getter can return a different value on each read.
+const counter = {
+>counter : { value: number; }
+>{    get value() { return 1; },    set value(v: number) {},} : { value: number; }
+
+    get value() { return 1; },
+>value : number
+>1 : 1
+
+    set value(v: number) {},
+>value : number
+>v : number
+
+};
+interface Getter {
+    get value(): number;
+>value : number
+
+    set value(v: number);
+>value : number
+>v : number
+}
+
+// `declare` claims a type or value without proof.
+declare const claimed: number;
+>claimed : number
+
+declare function claimedFunction(): string;
+>claimedFunction : () => string
+
+export declare const exported: string;
+>exported : string
+
+declare type Alias = string;
+>Alias : string
+
+declare interface Claimed {}
+declare class ClaimedClass {}
+>ClaimedClass : ClaimedClass
+
+declare module "other" { export const a: number; }
+>"other" : typeof import("other")
+>a : number
+
+declare global { interface String { foo: number; } }
+>global : any
+>foo : number
+
+// These are not overloads, and merging interfaces is fine.
+interface Whole { a: number; }
+>a : number
+
+interface Whole { b: string; f: (x: string) => string; }
+>b : string
+>f : (x: string) => string
+>x : string
+
+interface Part extends Whole { c: number; }
+>c : number
+
+type Objects = { a: number } & { b: string };
+>Objects : Objects
+>a : number
+>b : string
+
