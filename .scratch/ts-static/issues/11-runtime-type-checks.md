@@ -1,0 +1,17 @@
+# Runtime type checks for tests
+
+Status: ready-for-agent
+Milestone: 1
+Blocked by: 07, 09
+
+Spec: `.scratch/ts-static/spec.md`
+
+## What to build
+
+A test-only mode of the suite emits checks that each value matches its static type, and fails the test if one doesn't. It must also catch undeclared properties. The mode is not available as a compiler option.
+
+## Done when
+
+- [ ] It runs on every program in the suite
+- [ ] A deliberately false library declaration makes it fail
+- [ ] Normal output contains no checks

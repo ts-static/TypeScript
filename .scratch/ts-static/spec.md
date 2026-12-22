@@ -1,0 +1,108 @@
+# ts-static v1
+
+Status: confirmed 2026-12-22
+
+A sound, fully static language that parses as TypeScript and compiles to JavaScript, designed so that a native backend stays possible. Terms are defined in `GLOSSARY.md`; ADRs 0001 to 0003 hold the reasons for the main decisions.
+
+## Goal
+
+If a program compiles, its types are true at runtime. Every feature is judged by one question: can it make a type false?
+
+This is a local fork. Nothing is published to `microsoft/TypeScript`.
+
+## Switching it on
+
+- `"static": true` under `compilerOptions`, for a whole project of ordinary `.ts` files
+- Turns on all strict checks; switching one off is a configuration error
+- Replaces the default library with the ts-static library
+- Files may import only other ts-static files and that library. No npm packages or outside `.d.ts` files.
+
+## Values
+
+- Objects and arrays are immutable without writing `readonly`
+- No reassignment: `const` only. No `let`, `var`, `++` or compound assignment.
+- Types are structural. No classes.
+- A conversion yields exactly the target type's properties. It reaches inside arrays, and wraps functions so that arguments and results are converted. The compiler skips the work when nothing would be dropped.
+- Converting to a union is an error when more than one member could be the result and no kind test tells them apart, such as `{ x, y }` to `{ x } | { y }`
+- `===` compares contents. Both sides must have the same properties. A missing optional property equals one set to `undefined`. Comparing values that contain functions is an error. `==` is removed.
+- In generic code, `===` on a `T` needs a constraint that rules functions out. The library provides a built-in type for "anything comparable".
+
+## Numbers
+
+- `number` is an error that suggests `double`
+- Literals without a decimal point or exponent are `bigint`; others are `double`
+- A `bigint` converts to `double` implicitly only if every value it can have is proven to be exactly representable
+- `/` is always `double` division, so `1 / 2` is `0.5`
+- Array indexes and `length` are `bigint`
+- `double` is finite. Operations that can fail return `double | NaN | Infinity`. Arithmetic accepts and propagates these members; `<` and similar comparisons need a plain `double`.
+- `Infinity` covers both signs. `NaN === NaN` is true. `0 === -0` is true, although `1 / 0` and `1 / -0` differ; this is the one accepted case where equal values behave differently.
+
+## Telling union members apart
+
+Kind tests: `typeof` (with `"double"`), comparison with `null`, `undefined`, `NaN` or `Infinity`, `Number.isFinite`, `Array.isArray`, `Error.isError`, and discriminant properties. `Array.isArray` must also rule out immutable arrays, which TypeScript's version does not.
+
+`in`, `instanceof` and `x is T` predicates are removed.
+
+## Failures
+
+- Expected failures are returned as `T | Error`, or `T | undefined` when there is only one obvious cause
+- `Error` is a built-in immutable value with a `message` and an optional typed `cause`, created with `Error(...)`. It compares by contents and has no stack trace.
+- If `T` already includes `undefined` or `Error`, a returned `T | undefined` or `T | Error` does not say which one occurred. This is accepted; wrap the value in an object when it matters.
+- `throw` is a panic. There is no `try`/`catch`.
+
+`Error` has its own kind because `Json | { kind: "error" }` would be ambiguous: parsed JSON can have that shape.
+
+## Range proofs
+
+`xs[i]` is `T` when the index is proven to be in range, otherwise `T | undefined`. Facts come from literals, fixed-length tuples, comparisons, and indexes supplied by the library. They hold within one function. v1 does not reason about arithmetic such as `i + 1`. The same facts decide `bigint` to `double` conversion and whether a divisor can be zero.
+
+## Control flow
+
+- `for...of`, library functions and recursion. No `while` or `for (;;)`.
+- A function's tail calls to itself compile to loops
+- Side effects are allowed and not tracked
+- No `async` or `Promise`
+
+## Type system
+
+- **Kept:** generics, unions, literal types, `keyof`, conditional types, `infer`, mapped types, template literal types, recursive types, object intersections, `satisfies`, `as const`
+- **Removed:** `any`, other uses of `as`, `!`, overloads, `enum`, `namespace`, intersections with primitives
+
+## Standard library
+
+- Strings, `double` and `bigint` maths, array functions, `console.log`
+- `Json`: `null`, booleans, `double`, strings, arrays and string-keyed objects
+- `JSON.parse` returns `Json | Error`, including for numbers too large for a `double`
+- `divide(a, b)` and `%` on `bigint` return `bigint | undefined`, or `bigint` when the divisor is proven not to be zero
+- `parseDouble`, `parseBigint`, `toDouble`; `round`, `floor` and `ceil` to `bigint`
+- `range(a, b)`, `indices(xs)`
+- `keys`, `values`, `entries` for string-keyed objects
+- `readTextFile(path)`, returning `string | Error`, and the command-line arguments
+
+## Milestones
+
+1. **End to end:** decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, the removals, kind tests, conversions, structural `===`, and the test suite.
+2. **Range proofs**
+3. **Tail calls**
+4. **Generic functions that return conditional and mapped types.** A kind test on a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first.
+
+Until milestone 2, `xs[i]` is always `T | undefined`, and only `bigint` literal types convert to `double`.
+
+## Testing
+
+- A `static` suite in the existing runner, under `tsc/testdata/tests/cases/static/`, to which programs are added over time
+- Each program records its errors, emitted JavaScript and printed output from Node. Recording printed output is new to the compiler suites.
+- A test-only mode checks at runtime that values match their types, first on this suite and later on generated programs
+- The first cases are the config program and these holes, all accepted by TypeScript today:
+  - writing through a wider array, object or `readonly` type
+  - regaining a forgotten property with another type, by conversion or by spread
+  - narrowing invalidated by a function call
+  - a false `x is T` predicate
+  - method parameter bivariance
+  - an overload whose implementation returns the wrong type
+  - changing an optional parameter's type through two function conversions
+  - undeclared properties leaking from a function result
+
+## Later
+
+Local marked mutability that closures cannot capture, a replacement for branded types, npm access through an explicit unsafe boundary, nominal classes, async, `Map` and `Set`, a native backend, and a final name.

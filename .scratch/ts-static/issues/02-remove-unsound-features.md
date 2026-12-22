@@ -1,0 +1,27 @@
+# Remove features that ts-static doesn't have
+
+Status: ready-for-agent
+Milestone: 1
+Blocked by: 01
+
+Spec: `.scratch/ts-static/spec.md`
+
+## What to build
+
+With `static` on, each of these is an error with a clear message:
+
+- `class`, `enum`, `namespace`, overloads
+- `let`, `var`, assignment, `++`, `--`, `delete`
+- `while`, `do`, `for (;;)`, `for...in`
+- `any`, `as` (except `as const`), angle-bracket assertions, `!`, `x is T` and `asserts` predicates, `@ts-ignore` and `@ts-expect-error`
+- `==`, `!=`, `in`, `instanceof`
+- `try`, `catch`, `async`, `await`, generators
+- intersections with primitives
+
+`any` can also arise without being written, for example from inference. Those cases must be errors too.
+
+## Done when
+
+- [ ] Every item has a test in the suite
+- [ ] `as const`, `satisfies`, `for...of` and `throw` still work
+- [ ] No expression in a program without errors has type `any`
