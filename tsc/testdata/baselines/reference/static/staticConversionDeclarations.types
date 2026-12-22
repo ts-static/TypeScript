@@ -1,0 +1,178 @@
+//// [tests/cases/static/staticConversionDeclarations.ts] ////
+
+=== staticConversionDeclarations.ts ===
+// A value used at a type with fewer properties becomes a new value with exactly that type's properties.
+
+const o = { x: 1, y: "s" };
+>o : { x: number; y: string; }
+>{ x: 1, y: "s" } : { x: number; y: string; }
+>x : number
+>1 : 1
+>y : string
+>"s" : "s"
+
+const p: { x: number } = o;
+>p : { x: number; }
+>x : number
+>o : { x: number; y: string; }
+
+// `y` was dropped, so it can't come back with another type.
+const q: { x: number; y?: number } = p;
+>q : { x: number; y?: number; }
+>x : number
+>y : number | undefined
+>p : { x: number; }
+
+const spread: { x: number; y: number } = { y: 5, ...p };
+>spread : { x: number; y: number; }
+>x : number
+>y : number
+>{ y: 5, ...p } : { x: number; y: number; }
+>y : number
+>5 : 5
+>p : { x: number; }
+
+console.log(o, p, q, spread);
+>console.log(o, p, q, spread) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>o : { x: number; y: string; }
+>p : { x: number; }
+>q : { x: number; y?: number; }
+>spread : { x: number; y: number; }
+
+// Properties are converted in turn, and optional ones only when they are present.
+interface Inner {
+    a: number;
+>a : number
+
+    b?: string;
+>b : string | undefined
+}
+const nested = { inner: { a: 1, b: "b", c: true }, other: { a: 2, c: false }, extra: 1 };
+>nested : { inner: { a: number; b: string; c: boolean; }; other: { a: number; c: boolean; }; extra: number; }
+>{ inner: { a: 1, b: "b", c: true }, other: { a: 2, c: false }, extra: 1 } : { inner: { a: number; b: string; c: boolean; }; other: { a: number; c: boolean; }; extra: number; }
+>inner : { a: number; b: string; c: boolean; }
+>{ a: 1, b: "b", c: true } : { a: number; b: string; c: boolean; }
+>a : number
+>1 : 1
+>b : string
+>"b" : "b"
+>c : boolean
+>true : true
+>other : { a: number; c: boolean; }
+>{ a: 2, c: false } : { a: number; c: boolean; }
+>a : number
+>2 : 2
+>c : boolean
+>false : false
+>extra : number
+>1 : 1
+
+const outer: { inner: Inner; other: Inner; missing?: string } = nested;
+>outer : { inner: Inner; other: Inner; missing?: string; }
+>inner : Inner
+>other : Inner
+>missing : string | undefined
+>nested : { inner: { a: number; b: string; c: boolean; }; other: { a: number; c: boolean; }; extra: number; }
+
+console.log(outer);
+>console.log(outer) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>outer : { inner: Inner; other: Inner; missing?: string; }
+
+// Recursive types end where the value does.
+interface Tree {
+    value: number;
+>value : number
+
+    left?: Tree;
+>left : Tree | undefined
+
+    right: Tree | undefined;
+>right : Tree | undefined
+}
+interface NamedTree {
+    value: number;
+>value : number
+
+    name: string;
+>name : string
+
+    left?: NamedTree;
+>left : NamedTree | undefined
+
+    right: NamedTree | undefined;
+>right : NamedTree | undefined
+}
+const named: NamedTree = { value: 1, name: "root", right: { value: 2, name: "leaf", right: undefined } };
+>named : NamedTree
+>{ value: 1, name: "root", right: { value: 2, name: "leaf", right: undefined } } : { value: number; name: string; right: { value: number; name: string; right: undefined; }; }
+>value : number
+>1 : 1
+>name : string
+>"root" : "root"
+>right : { value: number; name: string; right: undefined; }
+>{ value: 2, name: "leaf", right: undefined } : { value: number; name: string; right: undefined; }
+>value : number
+>2 : 2
+>name : string
+>"leaf" : "leaf"
+>right : undefined
+>undefined : undefined
+
+const tree: Tree = named;
+>tree : Tree
+>named : NamedTree
+
+console.log(tree);
+>console.log(tree) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>tree : Tree
+
+// Names that need care in JavaScript.
+const oddSource = { "a-b": 1, ["__proto__"]: 2, dropped: 3 };
+>oddSource : { "a-b": number; __proto__: number; dropped: number; }
+>{ "a-b": 1, ["__proto__"]: 2, dropped: 3 } : { "a-b": number; __proto__: number; dropped: number; }
+>"a-b" : number
+>1 : 1
+>["__proto__"] : number
+>"__proto__" : "__proto__"
+>2 : 2
+>dropped : number
+>3 : 3
+
+const odd: { "a-b": number; "__proto__": number; toString?: string } = oddSource;
+>odd : { "a-b": number; __proto__: number; toString?: string; }
+>"a-b" : number
+>"__proto__" : number
+>toString : string | undefined
+>oddSource : { "a-b": number; __proto__: number; dropped: number; }
+
+console.log(odd["a-b"], { ...odd });
+>console.log(odd["a-b"], { ...odd }) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>odd["a-b"] : number
+>odd : { "a-b": number; __proto__: number; toString?: string; }
+>"a-b" : "a-b"
+>{ ...odd } : { "a-b": number; __proto__: number; toString?: string; }
+>odd : { "a-b": number; __proto__: number; toString?: string; }
+
+const empty: {} = o;
+>empty : {}
+>o : { x: number; y: string; }
+
+console.log(empty);
+>console.log(empty) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>empty : {}
+

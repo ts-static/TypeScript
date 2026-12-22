@@ -1,0 +1,83 @@
+//// [tests/cases/static/staticConversionModules.ts] ////
+
+=== shapes.ts ===
+import { origin } from "./main.js";
+>origin : Symbol(origin, Decl(shapes.ts, 0, 8))
+
+export interface Point { x: number; y: number; }
+>Point : Symbol(Point, Decl(shapes.ts, 0, 35))
+>x : Symbol(Point.x, Decl(shapes.ts, 1, 24))
+>y : Symbol(Point.y, Decl(shapes.ts, 1, 35))
+
+export interface Named extends Point { name: string; }
+>Named : Symbol(Named, Decl(shapes.ts, 1, 48))
+>Point : Symbol(Point, Decl(shapes.ts, 0, 35))
+>name : Symbol(Named.name, Decl(shapes.ts, 2, 38))
+
+export const start: Named = { x: 1, y: 2, name: "start" };
+>start : Symbol(start, Decl(shapes.ts, 3, 12))
+>Named : Symbol(Named, Decl(shapes.ts, 1, 48))
+>x : Symbol(x, Decl(shapes.ts, 3, 29))
+>y : Symbol(y, Decl(shapes.ts, 3, 35))
+>name : Symbol(name, Decl(shapes.ts, 3, 41))
+
+export const toPoint = (): Point => start;
+>toPoint : Symbol(toPoint, Decl(shapes.ts, 4, 12))
+>Point : Symbol(Point, Decl(shapes.ts, 0, 35))
+>start : Symbol(start, Decl(shapes.ts, 3, 12))
+
+export const later = (): Point => origin();
+>later : Symbol(later, Decl(shapes.ts, 5, 12))
+>Point : Symbol(Point, Decl(shapes.ts, 0, 35))
+>origin : Symbol(origin, Decl(shapes.ts, 0, 8))
+
+=== main.ts ===
+import { start, toPoint, later, type Named, type Point } from "./shapes.js";
+>start : Symbol(start, Decl(main.ts, 0, 8))
+>toPoint : Symbol(toPoint, Decl(main.ts, 0, 15))
+>later : Symbol(later, Decl(main.ts, 0, 24))
+>Named : Symbol(Named, Decl(main.ts, 0, 31))
+>Point : Symbol(Point, Decl(main.ts, 0, 43))
+
+import * as shapes from "./shapes.js";
+>shapes : Symbol(shapes, Decl(main.ts, 1, 6))
+
+const local: Point = start;
+>local : Symbol(local, Decl(main.ts, 2, 5))
+>Point : Symbol(Point, Decl(main.ts, 0, 43))
+>start : Symbol(start, Decl(main.ts, 0, 8))
+
+export function origin(): Named { return { x: 0, y: 0, name: "origin" }; }
+>origin : Symbol(origin, Decl(main.ts, 2, 27))
+>Named : Symbol(Named, Decl(main.ts, 0, 31))
+>x : Symbol(x, Decl(main.ts, 3, 42))
+>y : Symbol(y, Decl(main.ts, 3, 48))
+>name : Symbol(name, Decl(main.ts, 3, 54))
+
+const list: Point[] = [start, shapes.start];
+>list : Symbol(list, Decl(main.ts, 4, 5))
+>Point : Symbol(Point, Decl(main.ts, 0, 43))
+>start : Symbol(start, Decl(main.ts, 0, 8))
+>shapes.start : Symbol(start, Decl(shapes.ts, 3, 12))
+>shapes : Symbol(shapes, Decl(main.ts, 1, 6))
+>start : Symbol(start, Decl(shapes.ts, 3, 12))
+
+const holder: { start: Point } = { start };
+>holder : Symbol(holder, Decl(main.ts, 5, 5))
+>start : Symbol(start, Decl(main.ts, 5, 15))
+>Point : Symbol(Point, Decl(main.ts, 0, 43))
+>start : Symbol(start, Decl(main.ts, 5, 34))
+
+export default local;
+>local : Symbol(local, Decl(main.ts, 2, 5))
+
+console.log(local, toPoint(), later(), list, holder);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>local : Symbol(local, Decl(main.ts, 2, 5))
+>toPoint : Symbol(toPoint, Decl(main.ts, 0, 15))
+>later : Symbol(later, Decl(main.ts, 0, 24))
+>list : Symbol(list, Decl(main.ts, 4, 5))
+>holder : Symbol(holder, Decl(main.ts, 5, 5))
+

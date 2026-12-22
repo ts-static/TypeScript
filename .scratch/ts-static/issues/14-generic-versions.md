@@ -16,6 +16,12 @@ Generic functions behave as if specialised, see ADR 0006.
 - Report an error when a function that needs several versions is stored or passed while still generic
 - Report an error when recursion with growing types needs ever more versions
 
+Ticket 07 reports "depends on a type parameter" where the result differs between type arguments. It records where conversions happen (`checker/conversionwalker.go`) separately from how to convert (`checker/conversions.go`), so a version can plan the same places again with `T` filled in. This ticket replaces those errors, including the one for calling `v.f(o)` when only a constraint describes `f`.
+
+Also open, found in ticket 07: `{ y: 5, ...v }` with `v: T` has type `{ y: … } & T`, which is false when `T` has its own `y`.
+
+Most of "Done when" needs `match`, which is ticket 15 and blocked by this one.
+
 Open: how to detect the last case. A limit on the number of versions is the simplest way.
 
 ## Done when

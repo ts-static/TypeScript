@@ -1,0 +1,343 @@
+package tstransforms
+
+import (
+	"fmt"
+	"hash/fnv"
+	"slices"
+
+	"github.com/microsoft/TypeScript/tsc/internal/ast"
+	"github.com/microsoft/TypeScript/tsc/internal/core"
+	"github.com/microsoft/TypeScript/tsc/internal/jsnum"
+	"github.com/microsoft/TypeScript/tsc/internal/printer"
+	"github.com/microsoft/TypeScript/tsc/internal/scanner"
+	"github.com/microsoft/TypeScript/tsc/internal/transformers"
+)
+
+// ConversionTransformer emits the conversions of ts-static. The checker decides which expressions need one.
+// Each conversion becomes a function at the end of the file, where it is hoisted, so it can be used before
+// the file has run and can call itself for a recursive type.
+type ConversionTransformer struct {
+	transformers.Transformer
+	resolver  printer.EmitResolver
+	baseName  string
+	names     map[*printer.Conversion]*ast.IdentifierNode
+	functions []*ast.Statement
+}
+
+func NewConversionTransformer(opt *transformers.TransformOptions) *transformers.Transformer {
+	tx := &ConversionTransformer{resolver: opt.EmitResolver}
+	return tx.NewTransformer(tx.visit, opt.Context)
+}
+
+func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
+	switch node.Kind {
+	case ast.KindSourceFile:
+		return tx.visitSourceFile(node.AsSourceFile())
+	case ast.KindShorthandPropertyAssignment:
+		if conversion := tx.resolver.GetConversion(node.Name()); conversion != nil {
+			f := tx.Factory()
+			value := f.NewIdentifier(node.Name().Text())
+			tx.EmitContext().SetOriginal(value, node.Name())
+			return f.NewPropertyAssignment(nil, node.Name(), nil, nil, tx.convert(conversion, value))
+		}
+		return tx.Visitor().VisitEachChild(node)
+	}
+	if ast.IsTypeNode(node) {
+		return node
+	}
+	conversion := tx.resolver.GetConversion(node)
+	visited := tx.Visitor().VisitEachChild(node)
+	if conversion != nil {
+		return tx.convert(conversion, visited)
+	}
+	return visited
+}
+
+func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node {
+	if file.IsDeclarationFile {
+		return file.AsNode()
+	}
+	tx.baseName = "__convert"
+	if !ast.IsExternalOrCommonJSModule(file) {
+		// The functions of a script are global, so those of different scripts need different names.
+		hash := fnv.New32a()
+		_, _ = hash.Write([]byte(file.Text()))
+		tx.baseName = fmt.Sprintf("__convert_%08x", hash.Sum32())
+	}
+	tx.names = make(map[*printer.Conversion]*ast.IdentifierNode)
+	tx.functions = nil
+
+	node := tx.Visitor().VisitEachChild(file.AsNode())
+	if len(tx.functions) == 0 {
+		return node
+	}
+	updated := node.AsSourceFile()
+	statements := tx.Factory().NewNodeList(append(slices.Clip(updated.Statements.Nodes), tx.functions...))
+	statements.Loc = updated.Statements.Loc
+	return tx.Factory().UpdateSourceFile(updated, statements, updated.EndOfFileToken)
+}
+
+// convert applies a conversion to a value. The value may be evaluated only once.
+func (tx *ConversionTransformer) convert(conversion *printer.Conversion, value *ast.Expression) *ast.Expression {
+	if conversion == nil {
+		return value
+	}
+	return tx.call(tx.getFunction(conversion), value)
+}
+
+// getFunction returns the name of the function that carries out a conversion.
+func (tx *ConversionTransformer) getFunction(conversion *printer.Conversion) *ast.IdentifierNode {
+	for conversion.Kind == printer.ConversionKindUnion && len(conversion.Cases) == 1 {
+		conversion = conversion.Cases[0].Conversion
+	}
+	if name := tx.names[conversion]; name != nil {
+		return name
+	}
+	f := tx.Factory()
+	name := f.NewUniqueName(tx.baseName)
+	tx.names[conversion] = name
+
+	// Reserve the position, so that the functions are in the order of their names.
+	index := len(tx.functions)
+	tx.functions = append(tx.functions, nil)
+	parameter := "v"
+	if conversion.Kind == printer.ConversionKindFunction {
+		parameter = "f"
+	}
+	body := f.NewBlock(f.NewNodeList(tx.getBody(conversion, f.NewIdentifier(parameter))), true /*multiLine*/)
+	tx.functions[index] = f.NewFunctionDeclaration(nil, nil, name, nil, tx.parameters(parameter), nil, nil, body)
+	return name
+}
+
+func (tx *ConversionTransformer) getBody(conversion *printer.Conversion, value *ast.Expression) []*ast.Statement {
+	f := tx.Factory()
+	var result *ast.Expression
+	switch conversion.Kind {
+	case printer.ConversionKindRecord:
+		result = tx.convertRecord(conversion, value)
+	case printer.ConversionKindDictionary:
+		result = tx.convertDictionary(conversion, value)
+	case printer.ConversionKindArray:
+		result = tx.convertArray(conversion, value)
+	case printer.ConversionKindFunction:
+		result = tx.convertFunction(conversion, value)
+	case printer.ConversionKindUnion:
+		for _, unionCase := range slices.Backward(conversion.Cases) {
+			converted := tx.convert(unionCase.Conversion, value)
+			if unionCase.Test == nil {
+				result = converted
+			} else {
+				result = tx.conditional(tx.test(unionCase.Test, value), converted, result)
+			}
+		}
+	case printer.ConversionKindVoid:
+		// The value has been evaluated, and its result is dropped.
+		return nil
+	default:
+		panic("Unhandled conversion")
+	}
+	return []*ast.Statement{f.NewReturnStatement(result)}
+}
+
+// convertRecord emits `{ a: v.a, ...(Object.hasOwn(v, "b") && { b: v.b }) }`.
+func (tx *ConversionTransformer) convertRecord(conversion *printer.Conversion, value *ast.Expression) *ast.Expression {
+	f := tx.Factory()
+	var properties []*ast.Node
+	for _, property := range conversion.Properties {
+		assignment := f.NewPropertyAssignment(nil, tx.propertyName(property.Name), nil, nil, tx.convert(property.Conversion, tx.access(value, property.Name)))
+		if !property.Optional {
+			properties = append(properties, assignment)
+			continue
+		}
+		isPresent := f.NewGlobalMethodCall("Object", "hasOwn", []*ast.Node{value, f.NewStringLiteral(property.Name, ast.TokenFlagsNone)})
+		object := f.NewObjectLiteralExpression(f.NewNodeList([]*ast.Node{assignment}), false)
+		properties = append(properties, f.NewSpreadAssignment(f.NewParenthesizedExpression(f.NewLogicalANDExpression(isPresent, object))))
+	}
+	return f.NewObjectLiteralExpression(f.NewNodeList(properties), false)
+}
+
+// convertDictionary emits `Object.fromEntries(Object.entries(v).map(([k, e]) => [k, convert(e)]))`.
+func (tx *ConversionTransformer) convertDictionary(conversion *printer.Conversion, value *ast.Expression) *ast.Expression {
+	f := tx.Factory()
+	key, element := f.NewIdentifier("k"), f.NewIdentifier("e")
+	result := tx.convert(conversion.Rest, element)
+	for _, property := range slices.Backward(conversion.Properties) {
+		if property.Conversion == conversion.Rest {
+			continue
+		}
+		result = tx.conditional(
+			f.NewStrictEqualityExpression(key, f.NewStringLiteral(property.Name, ast.TokenFlagsNone)),
+			tx.convert(property.Conversion, element),
+			result)
+	}
+	pattern := f.NewBindingPattern(ast.KindArrayBindingPattern, f.NewNodeList([]*ast.Node{
+		f.NewBindingElement(nil, nil, key, nil),
+		f.NewBindingElement(nil, nil, element, nil),
+	}))
+	parameter := f.NewParameterDeclaration(nil, nil, pattern, nil, nil, nil)
+	pair := f.NewArrayLiteralExpression(f.NewNodeList([]*ast.Node{key, result}), false)
+	entries := f.NewGlobalMethodCall("Object", "entries", []*ast.Node{value})
+	mapped := f.NewMethodCall(entries, f.NewIdentifier("map"), []*ast.Node{tx.arrow([]*ast.Node{parameter}, pair)})
+	return f.NewGlobalMethodCall("Object", "fromEntries", []*ast.Node{mapped})
+}
+
+// convertArray emits `v.map(convert)`, or `v.map((e, i) => i === 0 ? convert(e) : e)` for tuples.
+func (tx *ConversionTransformer) convertArray(conversion *printer.Conversion, value *ast.Expression) *ast.Expression {
+	f := tx.Factory()
+	element, index := f.NewIdentifier("e"), f.NewIdentifier("i")
+	result := tx.convert(conversion.Rest, element)
+	isUniform := true
+	for i, elementConversion := range slices.Backward(conversion.Elements) {
+		if elementConversion == conversion.Rest {
+			continue
+		}
+		isUniform = false
+		result = tx.conditional(
+			f.NewStrictEqualityExpression(index, f.NewNumericLiteral(jsnum.Number(i).String(), ast.TokenFlagsNone)),
+			tx.convert(elementConversion, element),
+			result)
+	}
+	var callback *ast.Expression
+	if isUniform {
+		callback = tx.getFunction(conversion.Rest)
+	} else {
+		callback = tx.arrow(tx.parameters("e", "i").Nodes, result)
+	}
+	return f.NewMethodCall(value, f.NewIdentifier("map"), []*ast.Node{callback})
+}
+
+// convertFunction emits `(a, b, ...r) => convert(f(convert(a), b, ...r.map(convert)))`. Only the declared
+// arguments are passed on.
+func (tx *ConversionTransformer) convertFunction(conversion *printer.Conversion, value *ast.Expression) *ast.Expression {
+	f := tx.Factory()
+	var parameters, arguments []*ast.Node
+	for i, element := range conversion.Elements {
+		name := fmt.Sprintf("a%d", i+1)
+		parameters = append(parameters, tx.parameters(name).Nodes...)
+		arguments = append(arguments, tx.convert(element, f.NewIdentifier(name)))
+	}
+	if conversion.HasRest {
+		rest := f.NewIdentifier("r")
+		parameters = append(parameters, f.NewParameterDeclaration(nil, f.NewToken(ast.KindDotDotDotToken), rest, nil, nil, nil))
+		var converted *ast.Expression = rest
+		if conversion.Rest != nil {
+			converted = f.NewMethodCall(rest, f.NewIdentifier("map"), []*ast.Node{tx.getFunction(conversion.Rest)})
+		}
+		arguments = append(arguments, f.NewSpreadElement(converted))
+	}
+	call := tx.call(value, arguments...)
+	if conversion.DropResult {
+		return tx.arrow(parameters, f.NewBlock(f.NewNodeList([]*ast.Node{f.NewExpressionStatement(call)}), false))
+	}
+	return tx.arrow(parameters, tx.convert(conversion.Result, call))
+}
+
+func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.Expression) *ast.Expression {
+	f := tx.Factory()
+	isArray := func() *ast.Expression { return f.NewGlobalMethodCall("Array", "isArray", []*ast.Node{value}) }
+	switch test.Kind {
+	case printer.ConversionTestKindAll, printer.ConversionTestKindAny:
+		var result *ast.Expression
+		for _, operand := range test.Operands {
+			expression := tx.test(operand, value)
+			if len(operand.Operands) > 1 {
+				expression = f.NewParenthesizedExpression(expression)
+			}
+			switch {
+			case result == nil:
+				result = expression
+			case test.Kind == printer.ConversionTestKindAll:
+				result = f.NewLogicalANDExpression(result, expression)
+			default:
+				result = f.NewLogicalORExpression(result, expression)
+			}
+		}
+		return result
+	case printer.ConversionTestKindProperty:
+		return tx.test(test.Operands[0], tx.access(value, test.Text))
+	case printer.ConversionTestKindTypeof:
+		return f.NewStrictEqualityExpression(f.NewTypeOfExpression(value), f.NewStringLiteral(test.Text, ast.TokenFlagsNone))
+	case printer.ConversionTestKindEquals:
+		return f.NewStrictEqualityExpression(value, tx.literal(test.Value))
+	case printer.ConversionTestKindNull:
+		return f.NewStrictEqualityExpression(value, f.NewKeywordExpression(ast.KindNullKeyword))
+	case printer.ConversionTestKindNotNull:
+		return f.NewStrictInequalityExpression(value, f.NewKeywordExpression(ast.KindNullKeyword))
+	case printer.ConversionTestKindUndefined:
+		return f.NewStrictEqualityExpression(value, f.NewVoidZeroExpression())
+	case printer.ConversionTestKindArray:
+		return isArray()
+	case printer.ConversionTestKindNotArray:
+		return f.NewPrefixUnaryExpression(ast.KindExclamationToken, isArray())
+	}
+	panic("Unhandled conversion test")
+}
+
+func (tx *ConversionTransformer) literal(value any) *ast.Expression {
+	f := tx.Factory()
+	negate := func(literal *ast.Expression, negative bool) *ast.Expression {
+		if negative {
+			return f.NewPrefixUnaryExpression(ast.KindMinusToken, literal)
+		}
+		return literal
+	}
+	switch value := value.(type) {
+	case string:
+		return f.NewStringLiteral(value, ast.TokenFlagsNone)
+	case bool:
+		if value {
+			return f.NewTrueExpression()
+		}
+		return f.NewFalseExpression()
+	case jsnum.Number:
+		return negate(f.NewNumericLiteral(value.Abs().String(), ast.TokenFlagsNone), value < 0)
+	case jsnum.PseudoBigInt:
+		return negate(f.NewBigIntLiteral(value.Base10Value+"n", ast.TokenFlagsNone), value.Negative)
+	}
+	panic("Unhandled literal value")
+}
+
+func (tx *ConversionTransformer) access(value *ast.Expression, name string) *ast.Expression {
+	f := tx.Factory()
+	if scanner.IsIdentifierText(name, core.LanguageVariantStandard) {
+		return f.NewPropertyAccessExpression(value, nil, f.NewIdentifier(name), ast.NodeFlagsNone)
+	}
+	return f.NewElementAccessExpression(value, nil, f.NewStringLiteral(name, ast.TokenFlagsNone), ast.NodeFlagsNone)
+}
+
+func (tx *ConversionTransformer) propertyName(name string) *ast.Node {
+	f := tx.Factory()
+	literal := f.NewStringLiteral(name, ast.TokenFlagsNone)
+	switch {
+	case name == "__proto__":
+		// `{ __proto__: … }` would set the prototype.
+		return f.NewComputedPropertyName(literal)
+	case scanner.IsIdentifierText(name, core.LanguageVariantStandard):
+		return f.NewIdentifier(name)
+	}
+	return literal
+}
+
+func (tx *ConversionTransformer) call(function *ast.Expression, arguments ...*ast.Node) *ast.Expression {
+	f := tx.Factory()
+	return f.NewCallExpression(function, nil, nil, f.NewNodeList(arguments), ast.NodeFlagsNone)
+}
+
+func (tx *ConversionTransformer) conditional(condition *ast.Expression, whenTrue *ast.Expression, whenFalse *ast.Expression) *ast.Expression {
+	f := tx.Factory()
+	return f.NewConditionalExpression(condition, f.NewToken(ast.KindQuestionToken), whenTrue, f.NewToken(ast.KindColonToken), whenFalse)
+}
+
+func (tx *ConversionTransformer) arrow(parameters []*ast.Node, body *ast.Node) *ast.Expression {
+	f := tx.Factory()
+	return f.NewArrowFunction(nil, nil, f.NewNodeList(parameters), nil, nil, f.NewToken(ast.KindEqualsGreaterThanToken), body)
+}
+
+func (tx *ConversionTransformer) parameters(names ...string) *ast.NodeList {
+	f := tx.Factory()
+	parameters := make([]*ast.Node, 0, len(names))
+	for _, name := range names {
+		parameters = append(parameters, f.NewParameterDeclaration(nil, nil, f.NewIdentifier(name), nil, nil, nil))
+	}
+	return f.NewNodeList(parameters)
+}

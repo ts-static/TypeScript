@@ -1,0 +1,401 @@
+//// [tests/cases/static/staticConversionUnions.ts] ////
+
+=== staticConversionUnions.ts ===
+// Members that exclude each other are told apart by a difference that JavaScript can observe.
+
+interface X { x: number; }
+>x : number
+
+type Shape = { kind: "circle"; radius: number; id: number } | { kind: "square"; side: number; id: number } | { kind: "point" };
+>Shape : Shape
+>kind : "circle"
+>radius : number
+>id : number
+>kind : "square"
+>side : number
+>id : number
+>kind : "point"
+
+type Plain = { kind: "circle"; radius: number } | { kind: "square"; side: number } | { kind: "point" };
+>Plain : Plain
+>kind : "circle"
+>radius : number
+>kind : "square"
+>side : number
+>kind : "point"
+
+const shapes: Shape[] = [{ kind: "circle", radius: 1, id: 1 }, { kind: "square", side: 2, id: 2 }, { kind: "point" }];
+>shapes : Shape[]
+>[{ kind: "circle", radius: 1, id: 1 }, { kind: "square", side: 2, id: 2 }, { kind: "point" }] : ({ kind: "circle"; radius: number; id: number; } | { kind: "square"; side: number; id: number; } | { kind: "point"; })[]
+>{ kind: "circle", radius: 1, id: 1 } : { kind: "circle"; radius: number; id: number; }
+>kind : "circle"
+>"circle" : "circle"
+>radius : number
+>1 : 1
+>id : number
+>1 : 1
+>{ kind: "square", side: 2, id: 2 } : { kind: "square"; side: number; id: number; }
+>kind : "square"
+>"square" : "square"
+>side : number
+>2 : 2
+>id : number
+>2 : 2
+>{ kind: "point" } : { kind: "point"; }
+>kind : "point"
+>"point" : "point"
+
+const plain: Plain[] = shapes;
+>plain : Plain[]
+>shapes : Shape[]
+
+console.log(plain);
+>console.log(plain) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>plain : Plain[]
+
+type Value = { x: number; y: string } | { x: number; y: string }[] | (() => { x: number; y: string }) | string | null | undefined;
+>Value : Value
+>x : number
+>y : string
+>x : number
+>y : string
+>x : number
+>y : string
+
+type Less = X | X[] | (() => X) | string | null | undefined;
+>Less : Less
+
+const o = { x: 1, y: "s" };
+>o : { x: number; y: string; }
+>{ x: 1, y: "s" } : { x: number; y: string; }
+>x : number
+>1 : 1
+>y : string
+>"s" : "s"
+
+const convert = (v: Value): Less => v;
+>convert : (v: Value) => Less
+>(v: Value): Less => v : (v: Value) => Less
+>v : Value
+>v : Value
+
+const f = convert(() => o);
+>f : Less
+>convert(() => o) : Less
+>convert : (v: Value) => Less
+>() => o : () => { x: number; y: string; }
+>o : { x: number; y: string; }
+
+console.log(convert(o), convert([o]), typeof f === "function" ? f() : f, convert("text"), convert(null), convert(undefined));
+>console.log(convert(o), convert([o]), typeof f === "function" ? f() : f, convert("text"), convert(null), convert(undefined)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>convert(o) : Less
+>convert : (v: Value) => Less
+>o : { x: number; y: string; }
+>convert([o]) : Less
+>convert : (v: Value) => Less
+>[o] : { x: number; y: string; }[]
+>o : { x: number; y: string; }
+>typeof f === "function" ? f() : f : string | X[] | X | null | undefined
+>typeof f === "function" : boolean
+>typeof f : "bigint" | "boolean" | "function" | "number" | "object" | "string" | "symbol" | "undefined"
+>f : Less
+>"function" : "function"
+>f() : X
+>f : () => X
+>f : string | X[] | X | null | undefined
+>convert("text") : Less
+>convert : (v: Value) => Less
+>"text" : "text"
+>convert(null) : Less
+>convert : (v: Value) => Less
+>convert(undefined) : Less
+>convert : (v: Value) => Less
+>undefined : undefined
+
+// Discriminated by the kind of a property, and by nested properties.
+type Result = { ok: true; value: { x: number; y: string } } | { ok: false; error: string; code: number };
+>Result : Result
+>ok : true
+>true : true
+>value : { x: number; y: string; }
+>x : number
+>y : string
+>ok : false
+>false : false
+>error : string
+>code : number
+
+type Short = { ok: true; value: X } | { ok: false; error: string };
+>Short : Short
+>ok : true
+>true : true
+>value : X
+>ok : false
+>false : false
+>error : string
+
+const shorten = (v: Result): Short => v;
+>shorten : (v: Result) => Short
+>(v: Result): Short => v : (v: Result) => Short
+>v : Result
+>v : Result
+
+console.log(shorten({ ok: true, value: o }), shorten({ ok: false, error: "e", code: 1 }));
+>console.log(shorten({ ok: true, value: o }), shorten({ ok: false, error: "e", code: 1 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>shorten({ ok: true, value: o }) : Short
+>shorten : (v: Result) => Short
+>{ ok: true, value: o } : { ok: true; value: { x: number; y: string; }; }
+>ok : true
+>true : true
+>value : { x: number; y: string; }
+>o : { x: number; y: string; }
+>shorten({ ok: false, error: "e", code: 1 }) : Short
+>shorten : (v: Result) => Short
+>{ ok: false, error: "e", code: 1 } : { ok: false; error: string; code: number; }
+>ok : false
+>false : false
+>error : string
+>"e" : "e"
+>code : number
+>1 : 1
+
+const shortenSome = (v: Result | undefined | null): Short | undefined | null => v;
+>shortenSome : (v: Result | undefined | null) => Short | undefined | null
+>(v: Result | undefined | null): Short | undefined | null => v : (v: Result | undefined | null) => Short | undefined | null
+>v : Result | null | undefined
+>v : Result | null | undefined
+
+console.log(shortenSome(undefined), shortenSome(null), shortenSome({ ok: true, value: o }));
+>console.log(shortenSome(undefined), shortenSome(null), shortenSome({ ok: true, value: o })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>shortenSome(undefined) : Short | null | undefined
+>shortenSome : (v: Result | undefined | null) => Short | undefined | null
+>undefined : undefined
+>shortenSome(null) : Short | null | undefined
+>shortenSome : (v: Result | undefined | null) => Short | undefined | null
+>shortenSome({ ok: true, value: o }) : Short | null | undefined
+>shortenSome : (v: Result | undefined | null) => Short | undefined | null
+>{ ok: true, value: o } : { ok: true; value: { x: number; y: string; }; }
+>ok : true
+>true : true
+>value : { x: number; y: string; }
+>o : { x: number; y: string; }
+
+type Deep = { at: { k: 1 }; a: X; z: number } | { at: { k: -1 }; b: X; z: number };
+>Deep : Deep
+>at : { k: 1; }
+>k : 1
+>a : X
+>z : number
+>at : { k: -1; }
+>k : -1
+>-1 : -1
+>1 : 1
+>b : X
+>z : number
+
+const deep = (v: Deep): { at: { k: 1 }; a: X } | { at: { k: -1 }; b: X } => v;
+>deep : (v: Deep) => { at: { k: 1; }; a: X; } | { at: { k: -1; }; b: X; }
+>(v: Deep): { at: { k: 1 }; a: X } | { at: { k: -1 }; b: X } => v : (v: Deep) => { at: { k: 1; }; a: X; } | { at: { k: -1; }; b: X; }
+>v : Deep
+>at : { k: 1; }
+>k : 1
+>a : X
+>at : { k: -1; }
+>k : -1
+>-1 : -1
+>1 : 1
+>b : X
+>v : Deep
+
+console.log(deep({ at: { k: 1 }, a: p(), z: 1 }), deep({ at: { k: -1 }, b: p(), z: 1 }));
+>console.log(deep({ at: { k: 1 }, a: p(), z: 1 }), deep({ at: { k: -1 }, b: p(), z: 1 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>deep({ at: { k: 1 }, a: p(), z: 1 }) : { at: { k: 1; }; a: X; } | { at: { k: -1; }; b: X; }
+>deep : (v: Deep) => { at: { k: 1; }; a: X; } | { at: { k: -1; }; b: X; }
+>{ at: { k: 1 }, a: p(), z: 1 } : { at: { k: 1; }; a: X; z: number; }
+>at : { k: 1; }
+>{ k: 1 } : { k: 1; }
+>k : 1
+>1 : 1
+>a : X
+>p() : X
+>p : () => X
+>z : number
+>1 : 1
+>deep({ at: { k: -1 }, b: p(), z: 1 }) : { at: { k: 1; }; a: X; } | { at: { k: -1; }; b: X; }
+>deep : (v: Deep) => { at: { k: 1; }; a: X; } | { at: { k: -1; }; b: X; }
+>{ at: { k: -1 }, b: p(), z: 1 } : { at: { k: -1; }; b: X; z: number; }
+>at : { k: -1; }
+>{ k: -1 } : { k: -1; }
+>k : -1
+>-1 : -1
+>1 : 1
+>b : X
+>p() : X
+>p : () => X
+>z : number
+>1 : 1
+
+function p(): X { return o; }
+>p : () => X
+>o : { x: number; y: string; }
+
+// A union of literals decides which member the value matches.
+const either = (kind: "a" | "b") => {
+>either : (kind: "a" | "b") => void
+>(kind: "a" | "b") => {    const source = { kind, x: 1, y: "s" };    const target: { kind: "a"; x: number } | { kind: "b"; y: string } = source;    console.log(target);} : (kind: "a" | "b") => void
+>kind : "a" | "b"
+
+    const source = { kind, x: 1, y: "s" };
+>source : { kind: "a" | "b"; x: number; y: string; }
+>{ kind, x: 1, y: "s" } : { kind: "a" | "b"; x: number; y: string; }
+>kind : "a" | "b"
+>x : number
+>1 : 1
+>y : string
+>"s" : "s"
+
+    const target: { kind: "a"; x: number } | { kind: "b"; y: string } = source;
+>target : { kind: "a"; x: number; } | { kind: "b"; y: string; }
+>kind : "a"
+>x : number
+>kind : "b"
+>y : string
+>source : { kind: "a" | "b"; x: number; y: string; }
+
+    console.log(target);
+>console.log(target) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>target : { kind: "a"; x: number; } | { kind: "b"; y: string; }
+
+};
+either("a");
+>either("a") : void
+>either : (kind: "a" | "b") => void
+>"a" : "a"
+
+either("b");
+>either("b") : void
+>either : (kind: "a" | "b") => void
+>"b" : "b"
+
+// All members convert in the same way, or one member keeps everything.
+interface Dog { name: string; bark: string; }
+>name : string
+>bark : string
+
+interface Cat { name: string; purr: string; }
+>name : string
+>purr : string
+
+interface Animal { name: string; }
+>name : string
+
+const toAnimal = (v: Dog | Cat): Animal => v;
+>toAnimal : (v: Dog | Cat) => Animal
+>(v: Dog | Cat): Animal => v : (v: Dog | Cat) => Animal
+>v : Cat | Dog
+>v : Cat | Dog
+
+const rex: Dog = { name: "Rex", bark: "woof" };
+>rex : Dog
+>{ name: "Rex", bark: "woof" } : { name: string; bark: string; }
+>name : string
+>"Rex" : "Rex"
+>bark : string
+>"woof" : "woof"
+
+const kept: Dog | Animal = rex;
+>kept : Animal | Dog
+>rex : Dog
+
+console.log(toAnimal(rex), kept);
+>console.log(toAnimal(rex), kept) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toAnimal(rex) : Animal
+>toAnimal : (v: Dog | Cat) => Animal
+>rex : Dog
+>kept : Animal | Dog
+
+// A copy that is right for one member leaves the other as it is.
+const widen = (v: Dog | Animal): Animal => v;
+>widen : (v: Dog | Animal) => Animal
+>(v: Dog | Animal): Animal => v : (v: Dog | Animal) => Animal
+>v : Animal | Dog
+>v : Animal | Dog
+
+const nested = (v: { pet: Dog | undefined; age: number } | { pet: Animal | undefined }): { pet: Animal | undefined } => v;
+>nested : (v: { pet: Dog | undefined; age: number; } | { pet: Animal | undefined; }) => { pet: Animal | undefined; }
+>(v: { pet: Dog | undefined; age: number } | { pet: Animal | undefined }): { pet: Animal | undefined } => v : (v: { pet: Dog | undefined; age: number; } | { pet: Animal | undefined; }) => { pet: Animal | undefined; }
+>v : { pet: Dog | undefined; age: number; } | { pet: Animal | undefined; }
+>pet : Dog | undefined
+>age : number
+>pet : Animal | undefined
+>pet : Animal | undefined
+>v : { pet: Dog | undefined; age: number; } | { pet: Animal | undefined; }
+
+const optional = (v: { name?: string; id: number } | Dog): { name?: string } => v;
+>optional : (v: { name?: string; id: number; } | Dog) => { name?: string; }
+>(v: { name?: string; id: number } | Dog): { name?: string } => v : (v: { name?: string; id: number; } | Dog) => { name?: string; }
+>v : Dog | { name?: string; id: number; }
+>name : string | undefined
+>id : number
+>name : string | undefined
+>v : Dog | { name?: string; id: number; }
+
+console.log(widen(rex), widen({ name: "a" }), nested({ pet: rex, age: 1 }), nested({ pet: { name: "a" } }), optional({ id: 1 }), optional(rex));
+>console.log(widen(rex), widen({ name: "a" }), nested({ pet: rex, age: 1 }), nested({ pet: { name: "a" } }), optional({ id: 1 }), optional(rex)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>widen(rex) : Animal
+>widen : (v: Dog | Animal) => Animal
+>rex : Dog
+>widen({ name: "a" }) : Animal
+>widen : (v: Dog | Animal) => Animal
+>{ name: "a" } : { name: string; }
+>name : string
+>"a" : "a"
+>nested({ pet: rex, age: 1 }) : { pet: Animal | undefined; }
+>nested : (v: { pet: Dog | undefined; age: number; } | { pet: Animal | undefined; }) => { pet: Animal | undefined; }
+>{ pet: rex, age: 1 } : { pet: Dog; age: number; }
+>pet : Dog
+>rex : Dog
+>age : number
+>1 : 1
+>nested({ pet: { name: "a" } }) : { pet: Animal | undefined; }
+>nested : (v: { pet: Dog | undefined; age: number; } | { pet: Animal | undefined; }) => { pet: Animal | undefined; }
+>{ pet: { name: "a" } } : { pet: { name: string; }; }
+>pet : { name: string; }
+>{ name: "a" } : { name: string; }
+>name : string
+>"a" : "a"
+>optional({ id: 1 }) : { name?: string; }
+>optional : (v: { name?: string; id: number; } | Dog) => { name?: string; }
+>{ id: 1 } : { id: number; }
+>id : number
+>1 : 1
+>optional(rex) : { name?: string; }
+>optional : (v: { name?: string; id: number; } | Dog) => { name?: string; }
+>rex : Dog
+
+export {};
+

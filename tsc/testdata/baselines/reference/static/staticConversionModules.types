@@ -1,0 +1,89 @@
+//// [tests/cases/static/staticConversionModules.ts] ////
+
+=== shapes.ts ===
+import { origin } from "./main.js";
+>origin : () => Named
+
+export interface Point { x: number; y: number; }
+>x : number
+>y : number
+
+export interface Named extends Point { name: string; }
+>name : string
+
+export const start: Named = { x: 1, y: 2, name: "start" };
+>start : Named
+>{ x: 1, y: 2, name: "start" } : { x: number; y: number; name: string; }
+>x : number
+>1 : 1
+>y : number
+>2 : 2
+>name : string
+>"start" : "start"
+
+export const toPoint = (): Point => start;
+>toPoint : () => Point
+>(): Point => start : () => Point
+>start : Named
+
+export const later = (): Point => origin();
+>later : () => Point
+>(): Point => origin() : () => Point
+>origin() : Named
+>origin : () => Named
+
+=== main.ts ===
+import { start, toPoint, later, type Named, type Point } from "./shapes.js";
+>start : Named
+>toPoint : () => Point
+>later : () => Point
+>Named : any
+>Point : any
+
+import * as shapes from "./shapes.js";
+>shapes : typeof shapes
+
+const local: Point = start;
+>local : Point
+>start : Named
+
+export function origin(): Named { return { x: 0, y: 0, name: "origin" }; }
+>origin : () => Named
+>{ x: 0, y: 0, name: "origin" } : { x: number; y: number; name: string; }
+>x : number
+>0 : 0
+>y : number
+>0 : 0
+>name : string
+>"origin" : "origin"
+
+const list: Point[] = [start, shapes.start];
+>list : Point[]
+>[start, shapes.start] : Named[]
+>start : Named
+>shapes.start : Named
+>shapes : typeof shapes
+>start : Named
+
+const holder: { start: Point } = { start };
+>holder : { start: Point; }
+>start : Point
+>{ start } : { start: Named; }
+>start : Named
+
+export default local;
+>local : Point
+
+console.log(local, toPoint(), later(), list, holder);
+>console.log(local, toPoint(), later(), list, holder) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>local : Point
+>toPoint() : Point
+>toPoint : () => Point
+>later() : Point
+>later : () => Point
+>list : Point[]
+>holder : { start: Point; }
+

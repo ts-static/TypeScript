@@ -1,0 +1,44 @@
+//// [tests/cases/static/staticThis.ts] ////
+
+=== staticThis.ts ===
+// A conversion can remove the properties that `this` refers to, so ts-static has no `this`.
+
+const counter = {
+>counter : { n: number; get(): number; byName(): number; }
+>{    n: 1,    get() { return this.n; },    byName() { return counter.n; },} : { n: number; get(): number; byName(): number; }
+
+    n: 1,
+>n : number
+>1 : 1
+
+    get() { return this.n; },
+>get : () => number
+>this.n : number
+>this : { n: number; get(): number; byName(): number; }
+>n : number
+
+    byName() { return counter.n; },
+>byName : () => number
+>counter.n : number
+>counter : { n: number; get(): number; byName(): number; }
+>n : number
+
+};
+const g: { get: () => number } = counter;
+>g : { get: () => number; }
+>get : () => number
+>counter : { n: number; get(): number; byName(): number; }
+
+function f(this: { n: number }) { return this.n; }
+>f : (this: { n: number; }) => number
+>this : { n: number; }
+>n : number
+>this.n : number
+>this : { n: number; }
+>n : number
+
+const arrow = () => this;
+>arrow : () => typeof globalThis
+>() => this : () => typeof globalThis
+>this : typeof globalThis
+

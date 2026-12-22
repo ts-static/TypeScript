@@ -1,0 +1,74 @@
+package printer
+
+// A Conversion says how to turn a value of one ts-static type into a value of another that has exactly the
+// properties of that type. A nil *Conversion leaves the value as it is. Conversions of recursive types refer
+// to themselves.
+type Conversion struct {
+	Kind ConversionKind
+
+	// ConversionKindRecord: the properties of the result.
+	// ConversionKindDictionary: the properties that are converted differently from Rest.
+	Properties []ConversionProperty
+
+	// ConversionKindArray: the elements that are converted differently from Rest, from the first one.
+	// ConversionKindFunction: the parameters of the result.
+	Elements []*Conversion
+
+	// ConversionKindArray: the remaining elements.
+	// ConversionKindDictionary: the remaining properties.
+	// ConversionKindFunction: the rest parameter, if HasRest is set.
+	Rest    *Conversion
+	HasRest bool
+
+	// ConversionKindFunction
+	Result     *Conversion
+	DropResult bool // The result has type void
+
+	// ConversionKindUnion: the first case whose test passes applies. The last case has no test.
+	Cases []ConversionCase
+}
+
+type ConversionKind int32
+
+const (
+	ConversionKindRecord     ConversionKind = iota // Copies the listed properties
+	ConversionKindDictionary                       // Copies all properties
+	ConversionKindArray
+	ConversionKindFunction
+	ConversionKindUnion
+	ConversionKindVoid // Replaces the value by undefined
+)
+
+type ConversionProperty struct {
+	Name       string
+	Optional   bool // The property may be missing
+	Conversion *Conversion
+}
+
+type ConversionCase struct {
+	Test       *ConversionTest
+	Conversion *Conversion
+}
+
+// A ConversionTest tells the members of a union apart by a difference that JavaScript can observe.
+type ConversionTest struct {
+	Kind     ConversionTestKind
+	Operands []*ConversionTest // ConversionTestKindAll, ConversionTestKindAny, ConversionTestKindProperty
+	Text     string            // The name of the property, or the expected result of typeof
+	Value    any               // ConversionTestKindEquals: string | jsnum.Number | bool | jsnum.PseudoBigInt
+}
+
+type ConversionTestKind int32
+
+const (
+	ConversionTestKindAll ConversionTestKind = iota
+	ConversionTestKindAny
+	ConversionTestKindProperty // Applies the only operand to a property
+	ConversionTestKindTypeof
+	ConversionTestKindEquals
+	ConversionTestKindNull
+	ConversionTestKindNotNull
+	ConversionTestKindUndefined
+	ConversionTestKindArray
+	ConversionTestKindNotArray
+)

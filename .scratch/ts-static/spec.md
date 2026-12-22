@@ -86,7 +86,7 @@ const text = match(value,
 - **Kept:** generics, unions, literal types, `keyof`, conditional types, `infer`, mapped types, template literal types, recursive types, object intersections, `satisfies`, `as const`
 - **Generics** behave as if specialised for each concrete type, but are checked once for every possible `T`. The compiler emits several versions only where behaviour differs. A function that needs several can't be stored while still generic, or call itself with types that need ever more versions (ADR 0006). A type parameter that can't be inferred is an error.
 - **`{}`** accepts only records and drops all their properties. **`void`** is always `undefined`; converting a function to return `void` drops its result.
-- **Removed:** getters and setters, `any`, `unknown`, `object`, `Function`, other uses of `as`, `!`, overloads, `enum`, `namespace`, intersections with primitives
+- **Removed:** getters and setters, `this`, `any`, `unknown`, `object`, `Function`, other uses of `as`, `!`, overloads, `enum`, `namespace`, intersections with primitives
 
 ## Standard library
 

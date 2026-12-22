@@ -1,0 +1,73 @@
+staticConversionUnsupported.ts(8,42): error TS18197: Converting type '{ x: number; y: string; }' to type '{ x: number; } | { y: string; }' can match several members of a union, which is not supported yet.
+staticConversionUnsupported.ts(9,85): error TS18197: Converting type '{ x: number; y: string; z: number; }' to type 'X | { x: number; z: number; }' can match several members of a union, which is not supported yet.
+staticConversionUnsupported.ts(10,90): error TS18197: Converting type '{ x: number; a: string; } | { y: number; b: string; }' to type 'X | { y: number; }' can match several members of a union, which is not supported yet.
+staticConversionUnsupported.ts(11,92): error TS18201: A function that is known only by a constraint or as a member of a union may expect a type with fewer properties than '{ x: number; y: string; }'. Calling it with such an argument is not supported yet.
+staticConversionUnsupported.ts(14,55): error TS18198: Converting type 'T | { x: 1; y: 2; }' to type 'T | { x: 1; }' depends on a type parameter, which is not supported yet.
+staticConversionUnsupported.ts(15,91): error TS18201: A function that is known only by a constraint or as a member of a union may expect a type with fewer properties than '{ x: number; y: string; }'. Calling it with such an argument is not supported yet.
+staticConversionUnsupported.ts(16,61): error TS18198: Converting type 'T' to type '{ x: number; y?: number; }' depends on a type parameter, which is not supported yet.
+staticConversionUnsupported.ts(17,81): error TS18198: Converting type 'T' to type '{ f: (v: X) => number; }' depends on a type parameter, which is not supported yet.
+staticConversionUnsupported.ts(18,61): error TS18198: Converting type 'T' to type '{ [K in keyof T]?: T[K]; }' depends on a type parameter, which is not supported yet.
+staticConversionUnsupported.ts(21,31): error TS18196: Type '"text"' cannot be converted to type '{ length: number; }' because they are different kinds of values.
+staticConversionUnsupported.ts(22,31): error TS18196: Type 'number[]' cannot be converted to type '{ length: number; }' because they are different kinds of values.
+staticConversionUnsupported.ts(23,15): error TS18196: Type '() => number' cannot be converted to type '{}' because they are different kinds of values.
+staticConversionUnsupported.ts(28,48): error TS18200: Converting type 'Longer<string>' to type 'Grow<string>' needs ever larger types.
+
+
+==== staticConversionUnsupported.ts (13 errors) ====
+    // Conversions that need several views of a value, or depend on a type parameter, are errors for now.
+    
+    interface X { x: number; }
+    
+    const o = { x: 1, y: "s" };
+    
+    // Views.
+    const a: { x: number } | { y: string } = o;
+                                             ~
+!!! error TS18197: Converting type '{ x: number; y: string; }' to type '{ x: number; } | { y: string; }' can match several members of a union, which is not supported yet.
+    const b = (v: { x: number; y: string; z: number }): X | { x: number; z: number } => v;
+                                                                                        ~
+!!! error TS18197: Converting type '{ x: number; y: string; z: number; }' to type 'X | { x: number; z: number; }' can match several members of a union, which is not supported yet.
+    const c = (v: { x: number; a: string } | { y: number; b: string }): X | { y: number } => v;
+                                                                                             ~
+!!! error TS18197: Converting type '{ x: number; a: string; } | { y: number; b: string; }' to type 'X | { y: number; }' can match several members of a union, which is not supported yet.
+    const d = (f: ((v: X) => number) | ((v: { x: number; y: string }) => number)): number => f(o);
+                                                                                               ~
+!!! error TS18201: A function that is known only by a constraint or as a member of a union may expect a type with fewer properties than '{ x: number; y: string; }'. Calling it with such an argument is not supported yet.
+    
+    // Type parameters.
+    const e = <T>(v: T | { x: 1; y: 2 }): T | { x: 1 } => v;
+                                                          ~
+!!! error TS18198: Converting type 'T | { x: 1; y: 2; }' to type 'T | { x: 1; }' depends on a type parameter, which is not supported yet.
+    const f = <T extends { f: (v: { x: number; y: string }) => number }>(v: T): number => v.f(o);
+                                                                                              ~
+!!! error TS18201: A function that is known only by a constraint or as a member of a union may expect a type with fewer properties than '{ x: number; y: string; }'. Calling it with such an argument is not supported yet.
+    const g = <T extends X>(v: T): { x: number; y?: number } => v;
+                                                                ~
+!!! error TS18198: Converting type 'T' to type '{ x: number; y?: number; }' depends on a type parameter, which is not supported yet.
+    const h = <T extends { f: (v: X) => number }>(v: T): { f: (v: X) => number } => v;
+                                                                                    ~
+!!! error TS18198: Converting type 'T' to type '{ f: (v: X) => number; }' depends on a type parameter, which is not supported yet.
+    const i = <T extends X>(v: T): { [K in keyof T]?: T[K] } => v;
+                                                                ~
+!!! error TS18198: Converting type 'T' to type '{ [K in keyof T]?: T[K]; }' depends on a type parameter, which is not supported yet.
+    
+    // Different kinds of values.
+    const j: { length: number } = "text";
+                                  ~~~~~~
+!!! error TS18196: Type '"text"' cannot be converted to type '{ length: number; }' because they are different kinds of values.
+    const k: { length: number } = [1];
+                                  ~~~
+!!! error TS18196: Type 'number[]' cannot be converted to type '{ length: number; }' because they are different kinds of values.
+    const l: {} = () => 1;
+                  ~~~~~~~
+!!! error TS18196: Type '() => number' cannot be converted to type '{}' because they are different kinds of values.
+    
+    // Types that grow without end.
+    interface Grow<T> { value: T; next?: Grow<{ inner: T }>; }
+    interface Longer<T> { value: T; more: string; next?: Longer<{ inner: T }>; }
+    const m = (v: Longer<string>): Grow<string> => v;
+                                                   ~
+!!! error TS18200: Converting type 'Longer<string>' to type 'Grow<string>' needs ever larger types.
+    
+    export {};
+    

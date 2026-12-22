@@ -18,6 +18,7 @@ With `static` on, each of these is an error with a clear message:
 - anything but a record used as `{}`, such as `const a: {} = "s"`
 - `any`, `as` (except `as const`), angle-bracket assertions, `!`, `x is T` and `asserts` predicates, `@ts-ignore` and `@ts-expect-error`
 - `==`, `!=`, `in`, `instanceof`
+- `arguments`: its type is `{}`, so `{ y: 5, ...arguments }` has undeclared properties. (`this` is already an error since ticket 07.)
 - `declare`, which claims a type or value without proof
 - `try`, `catch`, `async`, `await`, generators
 - intersections with primitives

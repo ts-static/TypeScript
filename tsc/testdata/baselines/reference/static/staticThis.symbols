@@ -1,0 +1,41 @@
+//// [tests/cases/static/staticThis.ts] ////
+
+=== staticThis.ts ===
+// A conversion can remove the properties that `this` refers to, so ts-static has no `this`.
+
+const counter = {
+>counter : Symbol(counter, Decl(staticThis.ts, 2, 5))
+
+    n: 1,
+>n : Symbol(n, Decl(staticThis.ts, 2, 17))
+
+    get() { return this.n; },
+>get : Symbol(get, Decl(staticThis.ts, 3, 9))
+>this.n : Symbol(n, Decl(staticThis.ts, 2, 17))
+>this : Symbol(counter, Decl(staticThis.ts, 2, 15))
+>n : Symbol(n, Decl(staticThis.ts, 2, 17))
+
+    byName() { return counter.n; },
+>byName : Symbol(byName, Decl(staticThis.ts, 4, 29))
+>counter.n : Symbol(n, Decl(staticThis.ts, 2, 17))
+>counter : Symbol(counter, Decl(staticThis.ts, 2, 5))
+>n : Symbol(n, Decl(staticThis.ts, 2, 17))
+
+};
+const g: { get: () => number } = counter;
+>g : Symbol(g, Decl(staticThis.ts, 7, 5))
+>get : Symbol(get, Decl(staticThis.ts, 7, 10))
+>counter : Symbol(counter, Decl(staticThis.ts, 2, 5))
+
+function f(this: { n: number }) { return this.n; }
+>f : Symbol(f, Decl(staticThis.ts, 7, 41))
+>this : Symbol(this, Decl(staticThis.ts, 8, 11))
+>n : Symbol(n, Decl(staticThis.ts, 8, 18))
+>this.n : Symbol(n, Decl(staticThis.ts, 8, 18))
+>this : Symbol(this, Decl(staticThis.ts, 8, 11))
+>n : Symbol(n, Decl(staticThis.ts, 8, 18))
+
+const arrow = () => this;
+>arrow : Symbol(arrow, Decl(staticThis.ts, 9, 5))
+>this : Symbol(globalThis)
+

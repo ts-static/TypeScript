@@ -1,0 +1,409 @@
+//// [tests/cases/static/staticConversionPlaces.ts] ////
+
+=== staticConversionPlaces.ts ===
+// Every place where a value meets an expected type converts it, and so do the places where TypeScript only
+// forgets properties.
+
+interface X { x: number; }
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>x : Symbol(X.x, Decl(staticConversionPlaces.ts, 3, 13))
+
+const o = { x: 1, y: "s" };
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>x : Symbol(x, Decl(staticConversionPlaces.ts, 5, 11))
+>y : Symbol(y, Decl(staticConversionPlaces.ts, 5, 17))
+
+const p: X = o;
+>p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+
+// Arguments, also after a spread, in a rest parameter, and with an explicit type argument.
+const show = (v: X, ...rest: X[]): void => console.log(v, rest);
+>show : Symbol(show, Decl(staticConversionPlaces.ts, 9, 5))
+>v : Symbol(v, Decl(staticConversionPlaces.ts, 9, 14))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>rest : Symbol(rest, Decl(staticConversionPlaces.ts, 9, 19))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticConversionPlaces.ts, 9, 14))
+>rest : Symbol(rest, Decl(staticConversionPlaces.ts, 9, 19))
+
+const pair = [o, o] as const;
+>pair : Symbol(pair, Decl(staticConversionPlaces.ts, 10, 5))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>const : Symbol(const)
+
+const many = [o, o];
+>many : Symbol(many, Decl(staticConversionPlaces.ts, 11, 5))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+
+show(o);
+>show : Symbol(show, Decl(staticConversionPlaces.ts, 9, 5))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+
+show(o, o, ...many, o);
+>show : Symbol(show, Decl(staticConversionPlaces.ts, 9, 5))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>many : Symbol(many, Decl(staticConversionPlaces.ts, 11, 5))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+
+show(...pair);
+>show : Symbol(show, Decl(staticConversionPlaces.ts, 9, 5))
+>pair : Symbol(pair, Decl(staticConversionPlaces.ts, 10, 5))
+
+const identity = <T>(v: T): T => v;
+>identity : Symbol(identity, Decl(staticConversionPlaces.ts, 15, 5))
+>T : Symbol(T, Decl(staticConversionPlaces.ts, 15, 18))
+>v : Symbol(v, Decl(staticConversionPlaces.ts, 15, 21))
+>T : Symbol(T, Decl(staticConversionPlaces.ts, 15, 18))
+>T : Symbol(T, Decl(staticConversionPlaces.ts, 15, 18))
+>v : Symbol(v, Decl(staticConversionPlaces.ts, 15, 21))
+
+const first = <T>(a: T, b: T): T => a;
+>first : Symbol(first, Decl(staticConversionPlaces.ts, 16, 5))
+>T : Symbol(T, Decl(staticConversionPlaces.ts, 16, 15))
+>a : Symbol(a, Decl(staticConversionPlaces.ts, 16, 18))
+>T : Symbol(T, Decl(staticConversionPlaces.ts, 16, 15))
+>b : Symbol(b, Decl(staticConversionPlaces.ts, 16, 23))
+>T : Symbol(T, Decl(staticConversionPlaces.ts, 16, 15))
+>T : Symbol(T, Decl(staticConversionPlaces.ts, 16, 15))
+>a : Symbol(a, Decl(staticConversionPlaces.ts, 16, 18))
+
+console.log(identity<X>(o), identity(o), first(o, p));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>identity : Symbol(identity, Decl(staticConversionPlaces.ts, 15, 5))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>identity : Symbol(identity, Decl(staticConversionPlaces.ts, 15, 5))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>first : Symbol(first, Decl(staticConversionPlaces.ts, 16, 5))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
+
+// Results, declared or inferred, and default values.
+const declared = (): X => o;
+>declared : Symbol(declared, Decl(staticConversionPlaces.ts, 20, 5))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+
+function statement(flag: boolean): X {
+>statement : Symbol(statement, Decl(staticConversionPlaces.ts, 20, 28))
+>flag : Symbol(flag, Decl(staticConversionPlaces.ts, 21, 19))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+
+    if (flag) return o;
+>flag : Symbol(flag, Decl(staticConversionPlaces.ts, 21, 19))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+
+    return p;
+>p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
+}
+const inferred = (flag: boolean) => {
+>inferred : Symbol(inferred, Decl(staticConversionPlaces.ts, 25, 5))
+>flag : Symbol(flag, Decl(staticConversionPlaces.ts, 25, 18))
+
+    if (flag) return o;
+>flag : Symbol(flag, Decl(staticConversionPlaces.ts, 25, 18))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+
+    return p;
+>p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
+
+};
+const withDefault = (v: X = o): X => v;
+>withDefault : Symbol(withDefault, Decl(staticConversionPlaces.ts, 29, 5))
+>v : Symbol(v, Decl(staticConversionPlaces.ts, 29, 21))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>v : Symbol(v, Decl(staticConversionPlaces.ts, 29, 21))
+
+console.log(declared(), statement(true), inferred(true), withDefault());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>declared : Symbol(declared, Decl(staticConversionPlaces.ts, 20, 5))
+>statement : Symbol(statement, Decl(staticConversionPlaces.ts, 20, 28))
+>inferred : Symbol(inferred, Decl(staticConversionPlaces.ts, 25, 5))
+>withDefault : Symbol(withDefault, Decl(staticConversionPlaces.ts, 29, 5))
+
+// Properties and spreads.
+const holder: { a: X; b: X } = { a: o, b: { ...o } };
+>holder : Symbol(holder, Decl(staticConversionPlaces.ts, 33, 5))
+>a : Symbol(a, Decl(staticConversionPlaces.ts, 33, 15))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>b : Symbol(b, Decl(staticConversionPlaces.ts, 33, 21))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>a : Symbol(a, Decl(staticConversionPlaces.ts, 33, 32))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>b : Symbol(b, Decl(staticConversionPlaces.ts, 33, 38))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+
+const computed: { [key: string]: X } = { ["k"]: o, z: o };
+>computed : Symbol(computed, Decl(staticConversionPlaces.ts, 34, 5))
+>key : Symbol(key, Decl(staticConversionPlaces.ts, 34, 19))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>["k"] : Symbol(["k"], Decl(staticConversionPlaces.ts, 34, 40))
+>"k" : Symbol(["k"], Decl(staticConversionPlaces.ts, 34, 40))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>z : Symbol(z, Decl(staticConversionPlaces.ts, 34, 50))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+
+const spread = { y: 5, ...p };
+>spread : Symbol(spread, Decl(staticConversionPlaces.ts, 35, 5))
+>y : Symbol(y, Decl(staticConversionPlaces.ts, 35, 16))
+>p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
+
+const viaResult = { y: 5, ...declared() };
+>viaResult : Symbol(viaResult, Decl(staticConversionPlaces.ts, 36, 5))
+>y : Symbol(y, Decl(staticConversionPlaces.ts, 36, 19))
+>declared : Symbol(declared, Decl(staticConversionPlaces.ts, 20, 5))
+
+console.log(holder, computed, spread, viaResult);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>holder : Symbol(holder, Decl(staticConversionPlaces.ts, 33, 5))
+>computed : Symbol(computed, Decl(staticConversionPlaces.ts, 34, 5))
+>spread : Symbol(spread, Decl(staticConversionPlaces.ts, 35, 5))
+>viaResult : Symbol(viaResult, Decl(staticConversionPlaces.ts, 36, 5))
+
+// Array elements, including spread arrays and tuples.
+const mixed = [o, p];
+>mixed : Symbol(mixed, Decl(staticConversionPlaces.ts, 40, 5))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
+
+const spreadArray = [p, ...many];
+>spreadArray : Symbol(spreadArray, Decl(staticConversionPlaces.ts, 41, 5))
+>p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
+>many : Symbol(many, Decl(staticConversionPlaces.ts, 11, 5))
+
+const xs: X[] = many;
+>xs : Symbol(xs, Decl(staticConversionPlaces.ts, 42, 5))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>many : Symbol(many, Decl(staticConversionPlaces.ts, 11, 5))
+
+const nested: X[][] = [many];
+>nested : Symbol(nested, Decl(staticConversionPlaces.ts, 43, 5))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>many : Symbol(many, Decl(staticConversionPlaces.ts, 11, 5))
+
+const tuple: [X, number, ...X[]] = [o, 1, o];
+>tuple : Symbol(tuple, Decl(staticConversionPlaces.ts, 44, 5))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+
+const fromTuple: X[] = pair;
+>fromTuple : Symbol(fromTuple, Decl(staticConversionPlaces.ts, 45, 5))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>pair : Symbol(pair, Decl(staticConversionPlaces.ts, 10, 5))
+
+const partTuple: [{ y: string }, X] = pair;
+>partTuple : Symbol(partTuple, Decl(staticConversionPlaces.ts, 46, 5))
+>y : Symbol(y, Decl(staticConversionPlaces.ts, 46, 19))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>pair : Symbol(pair, Decl(staticConversionPlaces.ts, 10, 5))
+
+console.log(mixed, spreadArray, xs, nested, tuple, fromTuple, partTuple);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>mixed : Symbol(mixed, Decl(staticConversionPlaces.ts, 40, 5))
+>spreadArray : Symbol(spreadArray, Decl(staticConversionPlaces.ts, 41, 5))
+>xs : Symbol(xs, Decl(staticConversionPlaces.ts, 42, 5))
+>nested : Symbol(nested, Decl(staticConversionPlaces.ts, 43, 5))
+>tuple : Symbol(tuple, Decl(staticConversionPlaces.ts, 44, 5))
+>fromTuple : Symbol(fromTuple, Decl(staticConversionPlaces.ts, 45, 5))
+>partTuple : Symbol(partTuple, Decl(staticConversionPlaces.ts, 46, 5))
+
+for (const v of [o, p]) console.log(v);
+>v : Symbol(v, Decl(staticConversionPlaces.ts, 48, 10))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticConversionPlaces.ts, 48, 10))
+
+// Conditional expressions and logical operators.
+const choose = (flag: boolean, maybe: { x: number; y: string } | undefined, other: { x: number; y: string } | "") => {
+>choose : Symbol(choose, Decl(staticConversionPlaces.ts, 51, 5))
+>flag : Symbol(flag, Decl(staticConversionPlaces.ts, 51, 16))
+>maybe : Symbol(maybe, Decl(staticConversionPlaces.ts, 51, 30))
+>x : Symbol(x, Decl(staticConversionPlaces.ts, 51, 39))
+>y : Symbol(y, Decl(staticConversionPlaces.ts, 51, 50))
+>other : Symbol(other, Decl(staticConversionPlaces.ts, 51, 75))
+>x : Symbol(x, Decl(staticConversionPlaces.ts, 51, 84))
+>y : Symbol(y, Decl(staticConversionPlaces.ts, 51, 95))
+
+    const conditional = flag ? o : p;
+>conditional : Symbol(conditional, Decl(staticConversionPlaces.ts, 52, 9))
+>flag : Symbol(flag, Decl(staticConversionPlaces.ts, 51, 16))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
+
+    const nullish = maybe ?? p;
+>nullish : Symbol(nullish, Decl(staticConversionPlaces.ts, 53, 9))
+>maybe : Symbol(maybe, Decl(staticConversionPlaces.ts, 51, 30))
+>p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
+
+    const or = other || p;
+>or : Symbol(or, Decl(staticConversionPlaces.ts, 54, 9))
+>other : Symbol(other, Decl(staticConversionPlaces.ts, 51, 75))
+>p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
+
+    const and: X | false = flag && o;
+>and : Symbol(and, Decl(staticConversionPlaces.ts, 55, 9))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>flag : Symbol(flag, Decl(staticConversionPlaces.ts, 51, 16))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+
+    console.log(conditional, nullish, or, and);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>conditional : Symbol(conditional, Decl(staticConversionPlaces.ts, 52, 9))
+>nullish : Symbol(nullish, Decl(staticConversionPlaces.ts, 53, 9))
+>or : Symbol(or, Decl(staticConversionPlaces.ts, 54, 9))
+>and : Symbol(and, Decl(staticConversionPlaces.ts, 55, 9))
+
+};
+choose(true, o, o);
+>choose : Symbol(choose, Decl(staticConversionPlaces.ts, 51, 5))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+
+choose(true, undefined, "");
+>choose : Symbol(choose, Decl(staticConversionPlaces.ts, 51, 5))
+>undefined : Symbol(undefined)
+
+// Destructuring, with a default that has fewer properties.
+const { a = p }: { a?: X } = { a: o };
+>a : Symbol(a, Decl(staticConversionPlaces.ts, 62, 7))
+>p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
+>a : Symbol(a, Decl(staticConversionPlaces.ts, 62, 18))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>a : Symbol(a, Decl(staticConversionPlaces.ts, 62, 30))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+
+const partial = (v: { b?: { x: number; y: string } }) => {
+>partial : Symbol(partial, Decl(staticConversionPlaces.ts, 63, 5))
+>v : Symbol(v, Decl(staticConversionPlaces.ts, 63, 17))
+>b : Symbol(b, Decl(staticConversionPlaces.ts, 63, 21))
+>x : Symbol(x, Decl(staticConversionPlaces.ts, 63, 27))
+>y : Symbol(y, Decl(staticConversionPlaces.ts, 63, 38))
+
+    const { b = p } = v;
+>b : Symbol(b, Decl(staticConversionPlaces.ts, 64, 11))
+>p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
+>v : Symbol(v, Decl(staticConversionPlaces.ts, 63, 17))
+
+    const converted: X = b;
+>converted : Symbol(converted, Decl(staticConversionPlaces.ts, 65, 9))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>b : Symbol(b, Decl(staticConversionPlaces.ts, 64, 11))
+
+    return { y: 5, ...converted };
+>y : Symbol(y, Decl(staticConversionPlaces.ts, 66, 12))
+>converted : Symbol(converted, Decl(staticConversionPlaces.ts, 65, 9))
+
+};
+const longer = { x: 2, y: "d", z: true };
+>longer : Symbol(longer, Decl(staticConversionPlaces.ts, 68, 5))
+>x : Symbol(x, Decl(staticConversionPlaces.ts, 68, 16))
+>y : Symbol(y, Decl(staticConversionPlaces.ts, 68, 22))
+>z : Symbol(z, Decl(staticConversionPlaces.ts, 68, 30))
+
+const inner = ({ c = longer }: { c?: { x: number; y: string } }) => c;
+>inner : Symbol(inner, Decl(staticConversionPlaces.ts, 69, 5))
+>c : Symbol(c, Decl(staticConversionPlaces.ts, 69, 16))
+>longer : Symbol(longer, Decl(staticConversionPlaces.ts, 68, 5))
+>c : Symbol(c, Decl(staticConversionPlaces.ts, 69, 32))
+>x : Symbol(x, Decl(staticConversionPlaces.ts, 69, 38))
+>y : Symbol(y, Decl(staticConversionPlaces.ts, 69, 49))
+>c : Symbol(c, Decl(staticConversionPlaces.ts, 69, 16))
+
+const pick = ({ c = longer }: { c?: { x: number; y: string } }): X => c;
+>pick : Symbol(pick, Decl(staticConversionPlaces.ts, 70, 5))
+>c : Symbol(c, Decl(staticConversionPlaces.ts, 70, 15))
+>longer : Symbol(longer, Decl(staticConversionPlaces.ts, 68, 5))
+>c : Symbol(c, Decl(staticConversionPlaces.ts, 70, 31))
+>x : Symbol(x, Decl(staticConversionPlaces.ts, 70, 37))
+>y : Symbol(y, Decl(staticConversionPlaces.ts, 70, 48))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>c : Symbol(c, Decl(staticConversionPlaces.ts, 70, 15))
+
+console.log(a, partial({ b: o }), partial({}), pick({ c: o }), inner({}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticConversionPlaces.ts, 62, 7))
+>partial : Symbol(partial, Decl(staticConversionPlaces.ts, 63, 5))
+>b : Symbol(b, Decl(staticConversionPlaces.ts, 71, 24))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>partial : Symbol(partial, Decl(staticConversionPlaces.ts, 63, 5))
+>pick : Symbol(pick, Decl(staticConversionPlaces.ts, 70, 5))
+>c : Symbol(c, Decl(staticConversionPlaces.ts, 71, 53))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>inner : Symbol(inner, Decl(staticConversionPlaces.ts, 69, 5))
+
+// Dictionaries. Reading by a computed name can reach a declared property.
+interface Named { [key: string]: X; special: { x: number; y: string }; }
+>Named : Symbol(Named, Decl(staticConversionPlaces.ts, 71, 74))
+>key : Symbol(key, Decl(staticConversionPlaces.ts, 74, 19))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>special : Symbol(Named.special, Decl(staticConversionPlaces.ts, 74, 35))
+>x : Symbol(x, Decl(staticConversionPlaces.ts, 74, 46))
+>y : Symbol(y, Decl(staticConversionPlaces.ts, 74, 57))
+
+const named: Named = { special: o, other: p };
+>named : Symbol(named, Decl(staticConversionPlaces.ts, 75, 5))
+>Named : Symbol(Named, Decl(staticConversionPlaces.ts, 71, 74))
+>special : Symbol(special, Decl(staticConversionPlaces.ts, 75, 22))
+>o : Symbol(o, Decl(staticConversionPlaces.ts, 5, 5))
+>other : Symbol(other, Decl(staticConversionPlaces.ts, 75, 34))
+>p : Symbol(p, Decl(staticConversionPlaces.ts, 6, 5))
+
+const read = (key: string): X | undefined => named[key];
+>read : Symbol(read, Decl(staticConversionPlaces.ts, 76, 5))
+>key : Symbol(key, Decl(staticConversionPlaces.ts, 76, 14))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>named : Symbol(named, Decl(staticConversionPlaces.ts, 75, 5))
+>key : Symbol(key, Decl(staticConversionPlaces.ts, 76, 14))
+
+const plain: { [key: string]: X } = named;
+>plain : Symbol(plain, Decl(staticConversionPlaces.ts, 77, 5))
+>key : Symbol(key, Decl(staticConversionPlaces.ts, 77, 16))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>named : Symbol(named, Decl(staticConversionPlaces.ts, 75, 5))
+
+const empty: { x?: X } = computed;
+>empty : Symbol(empty, Decl(staticConversionPlaces.ts, 78, 5))
+>x : Symbol(x, Decl(staticConversionPlaces.ts, 78, 14))
+>X : Symbol(X, Decl(staticConversionPlaces.ts, 0, 0))
+>computed : Symbol(computed, Decl(staticConversionPlaces.ts, 34, 5))
+
+console.log(read("special"), named.special, plain, empty);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>read : Symbol(read, Decl(staticConversionPlaces.ts, 76, 5))
+>named.special : Symbol(Named.special, Decl(staticConversionPlaces.ts, 74, 35))
+>named : Symbol(named, Decl(staticConversionPlaces.ts, 75, 5))
+>special : Symbol(Named.special, Decl(staticConversionPlaces.ts, 74, 35))
+>plain : Symbol(plain, Decl(staticConversionPlaces.ts, 77, 5))
+>empty : Symbol(empty, Decl(staticConversionPlaces.ts, 78, 5))
+
+export {};
+

@@ -1,0 +1,161 @@
+//// [tests/cases/static/staticConversionDeclarations.ts] ////
+
+=== staticConversionDeclarations.ts ===
+// A value used at a type with fewer properties becomes a new value with exactly that type's properties.
+
+const o = { x: 1, y: "s" };
+>o : Symbol(o, Decl(staticConversionDeclarations.ts, 2, 5))
+>x : Symbol(x, Decl(staticConversionDeclarations.ts, 2, 11))
+>y : Symbol(y, Decl(staticConversionDeclarations.ts, 2, 17))
+
+const p: { x: number } = o;
+>p : Symbol(p, Decl(staticConversionDeclarations.ts, 3, 5))
+>x : Symbol(x, Decl(staticConversionDeclarations.ts, 3, 10))
+>o : Symbol(o, Decl(staticConversionDeclarations.ts, 2, 5))
+
+// `y` was dropped, so it can't come back with another type.
+const q: { x: number; y?: number } = p;
+>q : Symbol(q, Decl(staticConversionDeclarations.ts, 6, 5))
+>x : Symbol(x, Decl(staticConversionDeclarations.ts, 6, 10))
+>y : Symbol(y, Decl(staticConversionDeclarations.ts, 6, 21))
+>p : Symbol(p, Decl(staticConversionDeclarations.ts, 3, 5))
+
+const spread: { x: number; y: number } = { y: 5, ...p };
+>spread : Symbol(spread, Decl(staticConversionDeclarations.ts, 7, 5))
+>x : Symbol(x, Decl(staticConversionDeclarations.ts, 7, 15))
+>y : Symbol(y, Decl(staticConversionDeclarations.ts, 7, 26))
+>y : Symbol(y, Decl(staticConversionDeclarations.ts, 7, 42))
+>p : Symbol(p, Decl(staticConversionDeclarations.ts, 3, 5))
+
+console.log(o, p, q, spread);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>o : Symbol(o, Decl(staticConversionDeclarations.ts, 2, 5))
+>p : Symbol(p, Decl(staticConversionDeclarations.ts, 3, 5))
+>q : Symbol(q, Decl(staticConversionDeclarations.ts, 6, 5))
+>spread : Symbol(spread, Decl(staticConversionDeclarations.ts, 7, 5))
+
+// Properties are converted in turn, and optional ones only when they are present.
+interface Inner {
+>Inner : Symbol(Inner, Decl(staticConversionDeclarations.ts, 8, 29))
+
+    a: number;
+>a : Symbol(Inner.a, Decl(staticConversionDeclarations.ts, 11, 17))
+
+    b?: string;
+>b : Symbol(Inner.b, Decl(staticConversionDeclarations.ts, 12, 14))
+}
+const nested = { inner: { a: 1, b: "b", c: true }, other: { a: 2, c: false }, extra: 1 };
+>nested : Symbol(nested, Decl(staticConversionDeclarations.ts, 15, 5))
+>inner : Symbol(inner, Decl(staticConversionDeclarations.ts, 15, 16))
+>a : Symbol(a, Decl(staticConversionDeclarations.ts, 15, 25))
+>b : Symbol(b, Decl(staticConversionDeclarations.ts, 15, 31))
+>c : Symbol(c, Decl(staticConversionDeclarations.ts, 15, 39))
+>other : Symbol(other, Decl(staticConversionDeclarations.ts, 15, 50))
+>a : Symbol(a, Decl(staticConversionDeclarations.ts, 15, 59))
+>c : Symbol(c, Decl(staticConversionDeclarations.ts, 15, 65))
+>extra : Symbol(extra, Decl(staticConversionDeclarations.ts, 15, 77))
+
+const outer: { inner: Inner; other: Inner; missing?: string } = nested;
+>outer : Symbol(outer, Decl(staticConversionDeclarations.ts, 16, 5))
+>inner : Symbol(inner, Decl(staticConversionDeclarations.ts, 16, 14))
+>Inner : Symbol(Inner, Decl(staticConversionDeclarations.ts, 8, 29))
+>other : Symbol(other, Decl(staticConversionDeclarations.ts, 16, 28))
+>Inner : Symbol(Inner, Decl(staticConversionDeclarations.ts, 8, 29))
+>missing : Symbol(missing, Decl(staticConversionDeclarations.ts, 16, 42))
+>nested : Symbol(nested, Decl(staticConversionDeclarations.ts, 15, 5))
+
+console.log(outer);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>outer : Symbol(outer, Decl(staticConversionDeclarations.ts, 16, 5))
+
+// Recursive types end where the value does.
+interface Tree {
+>Tree : Symbol(Tree, Decl(staticConversionDeclarations.ts, 17, 19))
+
+    value: number;
+>value : Symbol(Tree.value, Decl(staticConversionDeclarations.ts, 20, 16))
+
+    left?: Tree;
+>left : Symbol(Tree.left, Decl(staticConversionDeclarations.ts, 21, 18))
+>Tree : Symbol(Tree, Decl(staticConversionDeclarations.ts, 17, 19))
+
+    right: Tree | undefined;
+>right : Symbol(Tree.right, Decl(staticConversionDeclarations.ts, 22, 16))
+>Tree : Symbol(Tree, Decl(staticConversionDeclarations.ts, 17, 19))
+}
+interface NamedTree {
+>NamedTree : Symbol(NamedTree, Decl(staticConversionDeclarations.ts, 24, 1))
+
+    value: number;
+>value : Symbol(NamedTree.value, Decl(staticConversionDeclarations.ts, 25, 21))
+
+    name: string;
+>name : Symbol(NamedTree.name, Decl(staticConversionDeclarations.ts, 26, 18))
+
+    left?: NamedTree;
+>left : Symbol(NamedTree.left, Decl(staticConversionDeclarations.ts, 27, 17))
+>NamedTree : Symbol(NamedTree, Decl(staticConversionDeclarations.ts, 24, 1))
+
+    right: NamedTree | undefined;
+>right : Symbol(NamedTree.right, Decl(staticConversionDeclarations.ts, 28, 21))
+>NamedTree : Symbol(NamedTree, Decl(staticConversionDeclarations.ts, 24, 1))
+}
+const named: NamedTree = { value: 1, name: "root", right: { value: 2, name: "leaf", right: undefined } };
+>named : Symbol(named, Decl(staticConversionDeclarations.ts, 31, 5))
+>NamedTree : Symbol(NamedTree, Decl(staticConversionDeclarations.ts, 24, 1))
+>value : Symbol(value, Decl(staticConversionDeclarations.ts, 31, 26))
+>name : Symbol(name, Decl(staticConversionDeclarations.ts, 31, 36))
+>right : Symbol(right, Decl(staticConversionDeclarations.ts, 31, 50))
+>value : Symbol(value, Decl(staticConversionDeclarations.ts, 31, 59))
+>name : Symbol(name, Decl(staticConversionDeclarations.ts, 31, 69))
+>right : Symbol(right, Decl(staticConversionDeclarations.ts, 31, 83))
+>undefined : Symbol(undefined)
+
+const tree: Tree = named;
+>tree : Symbol(tree, Decl(staticConversionDeclarations.ts, 32, 5))
+>Tree : Symbol(Tree, Decl(staticConversionDeclarations.ts, 17, 19))
+>named : Symbol(named, Decl(staticConversionDeclarations.ts, 31, 5))
+
+console.log(tree);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>tree : Symbol(tree, Decl(staticConversionDeclarations.ts, 32, 5))
+
+// Names that need care in JavaScript.
+const oddSource = { "a-b": 1, ["__proto__"]: 2, dropped: 3 };
+>oddSource : Symbol(oddSource, Decl(staticConversionDeclarations.ts, 36, 5))
+>"a-b" : Symbol("a-b", Decl(staticConversionDeclarations.ts, 36, 19))
+>["__proto__"] : Symbol(["__proto__"], Decl(staticConversionDeclarations.ts, 36, 29))
+>"__proto__" : Symbol(["__proto__"], Decl(staticConversionDeclarations.ts, 36, 29))
+>dropped : Symbol(dropped, Decl(staticConversionDeclarations.ts, 36, 47))
+
+const odd: { "a-b": number; "__proto__": number; toString?: string } = oddSource;
+>odd : Symbol(odd, Decl(staticConversionDeclarations.ts, 37, 5))
+>"a-b" : Symbol("a-b", Decl(staticConversionDeclarations.ts, 37, 12))
+>"__proto__" : Symbol("__proto__", Decl(staticConversionDeclarations.ts, 37, 27))
+>toString : Symbol(toString, Decl(staticConversionDeclarations.ts, 37, 48))
+>oddSource : Symbol(oddSource, Decl(staticConversionDeclarations.ts, 36, 5))
+
+console.log(odd["a-b"], { ...odd });
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>odd : Symbol(odd, Decl(staticConversionDeclarations.ts, 37, 5))
+>"a-b" : Symbol("a-b", Decl(staticConversionDeclarations.ts, 37, 12))
+>odd : Symbol(odd, Decl(staticConversionDeclarations.ts, 37, 5))
+
+const empty: {} = o;
+>empty : Symbol(empty, Decl(staticConversionDeclarations.ts, 40, 5))
+>o : Symbol(o, Decl(staticConversionDeclarations.ts, 2, 5))
+
+console.log(empty);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>empty : Symbol(empty, Decl(staticConversionDeclarations.ts, 40, 5))
+

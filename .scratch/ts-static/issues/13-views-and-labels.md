@@ -18,6 +18,8 @@ Union values whose members aren't exclusive, as defined in `docs/ts-static/type-
 - Destructured variables and parameters must not narrow each other unless the union's members are exclusive
 - Join views of the same member. A joined function calls the original once.
 
+Ticket 07 reports "can match several members of a union" where views are needed. In `checker/conversions.go` these are the plans of kind `Choice` with a problem, and `getCases` when members aren't exclusive. Calling a union of functions with an argument that one of them would convert is an error in `convertArgument` (`checker/conversionwalker.go`). This ticket replaces those errors.
+
 The rules are modelled in `.scratch/ts-static/models/4-match-functions.mjs`.
 
 ## Done when

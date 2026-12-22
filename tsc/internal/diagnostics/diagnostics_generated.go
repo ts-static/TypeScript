@@ -3966,6 +3966,20 @@ var Library_0_cannot_be_used_when_option_static_is_enabled = &Message{code: 1819
 
 var Compile_the_project_as_ts_static_a_sound_and_fully_static_language_based_on_TypeScript = &Message{code: 18194, category: CategoryMessage, key: "Compile_the_project_as_ts_static_a_sound_and_fully_static_language_based_on_TypeScript_18194", text: "Compile the project as ts-static, a sound and fully static language based on TypeScript."}
 
+var X_this_cannot_be_used_when_option_static_is_enabled_Use_the_name_of_the_object_instead = &Message{code: 18195, category: CategoryError, key: "this_cannot_be_used_when_option_static_is_enabled_Use_the_name_of_the_object_instead_18195", text: "'this' cannot be used when option 'static' is enabled. Use the name of the object instead."}
+
+var Type_0_cannot_be_converted_to_type_1_because_they_are_different_kinds_of_values = &Message{code: 18196, category: CategoryError, key: "Type_0_cannot_be_converted_to_type_1_because_they_are_different_kinds_of_values_18196", text: "Type '{0}' cannot be converted to type '{1}' because they are different kinds of values."}
+
+var Converting_type_0_to_type_1_can_match_several_members_of_a_union_which_is_not_supported_yet = &Message{code: 18197, category: CategoryError, key: "Converting_type_0_to_type_1_can_match_several_members_of_a_union_which_is_not_supported_yet_18197", text: "Converting type '{0}' to type '{1}' can match several members of a union, which is not supported yet."}
+
+var Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet = &Message{code: 18198, category: CategoryError, key: "Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet_18198", text: "Converting type '{0}' to type '{1}' depends on a type parameter, which is not supported yet."}
+
+var Converting_type_0_to_type_1_is_not_supported_yet = &Message{code: 18199, category: CategoryError, key: "Converting_type_0_to_type_1_is_not_supported_yet_18199", text: "Converting type '{0}' to type '{1}' is not supported yet."}
+
+var Converting_type_0_to_type_1_needs_ever_larger_types = &Message{code: 18200, category: CategoryError, key: "Converting_type_0_to_type_1_needs_ever_larger_types_18200", text: "Converting type '{0}' to type '{1}' needs ever larger types."}
+
+var A_function_that_is_known_only_by_a_constraint_or_as_a_member_of_a_union_may_expect_a_type_with_fewer_properties_than_0_Calling_it_with_such_an_argument_is_not_supported_yet = &Message{code: 18201, category: CategoryError, key: "A_function_that_is_known_only_by_a_constraint_or_as_a_member_of_a_union_may_expect_a_type_with_fewer_18201", text: "A function that is known only by a constraint or as a member of a union may expect a type with fewer properties than '{0}'. Calling it with such an argument is not supported yet."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6489,6 +6503,13 @@ var allMessages = [...]**Message{
 	&File_0_cannot_be_used_when_option_static_is_enabled_The_project_can_contain_only_its_own_TypeScript_source_files,
 	&Library_0_cannot_be_used_when_option_static_is_enabled,
 	&Compile_the_project_as_ts_static_a_sound_and_fully_static_language_based_on_TypeScript,
+	&X_this_cannot_be_used_when_option_static_is_enabled_Use_the_name_of_the_object_instead,
+	&Type_0_cannot_be_converted_to_type_1_because_they_are_different_kinds_of_values,
+	&Converting_type_0_to_type_1_can_match_several_members_of_a_union_which_is_not_supported_yet,
+	&Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet,
+	&Converting_type_0_to_type_1_is_not_supported_yet,
+	&Converting_type_0_to_type_1_needs_ever_larger_types,
+	&A_function_that_is_known_only_by_a_constraint_or_as_a_member_of_a_union_may_expect_a_type_with_fewer_properties_than_0_Calling_it_with_such_an_argument_is_not_supported_yet,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

@@ -629,6 +629,8 @@ type Checker struct {
 	useUnknownInCatchVariables                  bool
 	exactOptionalPropertyTypes                  bool
 	static                                      bool
+	conversionsOfFile                           map[*ast.SourceFile]fileConversions
+	conversionPlans                             map[conversionPlanKey]*conversionPlan
 	canCollectSymbolAliasAccessibilityData      bool
 	wasCanceled                                 bool
 	arrayVariances                              []VarianceFlags
@@ -2290,6 +2292,9 @@ func (c *Checker) checkSourceFile(ctx context.Context, sourceFile *ast.SourceFil
 			c.checkUnusedRenamedBindingElements()
 		}
 		c.produceDeferredDiagnostics()
+		if c.static && !sourceFile.IsDeclarationFile && !c.isCanceled() {
+			c.getConversionsOfFile(sourceFile)
+		}
 		c.reportedUnreachableNodes.Clear()
 		links.typeChecked = true
 	}
@@ -12354,6 +12359,10 @@ func (c *Checker) getContextualThisParameterType(fn *ast.Node) *Type {
 }
 
 func (c *Checker) checkThisExpression(node *ast.Node) *Type {
+	if c.static {
+		// The object that a method is called on may have lost properties since the method was created.
+		c.error(node, diagnostics.X_this_cannot_be_used_when_option_static_is_enabled_Use_the_name_of_the_object_instead)
+	}
 	// Stop at the first arrow function so that we can
 	// tell whether 'this' needs to be captured.
 	container := ast.GetThisContainer(node, true /*includeArrowFunctions*/, true /*includeClassComputedPropertyName*/)
@@ -18323,7 +18332,7 @@ func (c *Checker) getBindingElementTypeFromParentType(declaration *ast.Node, par
 		}
 		return t
 	}
-	return c.widenTypeInferredFromInitializer(declaration, c.getUnionTypeEx([]*Type{c.getNonUndefinedType(t), c.checkDeclarationInitializer(declaration, CheckModeNormal, nil)}, UnionReductionSubtype, nil, nil))
+	return c.widenTypeInferredFromInitializer(declaration, c.getUnionTypeEx([]*Type{c.getNonUndefinedType(t), c.checkDeclarationInitializer(declaration, CheckModeNormal, nil)}, c.getForgetfulUnionReduction(), nil, nil))
 }
 
 func (c *Checker) getRestType(source *Type, properties []*ast.Node, symbol *ast.Symbol) *Type {
@@ -20468,9 +20477,16 @@ func (c *Checker) getObjectLiteralIndexInfo(isReadonly bool, properties []*ast.S
 	}
 	unionType := c.undefinedType
 	if len(propTypes) != 0 {
-		unionType = c.getUnionTypeEx(propTypes, UnionReductionSubtype, nil, nil)
+		unionType = c.getUnionTypeEx(propTypes, c.getForgetfulUnionReduction(), nil, nil)
 	}
 	return c.newIndexInfo(keyType, unionType, isReadonly, nil /*declaration*/, components)
+}
+
+// getForgetfulUnionReduction returns the reduction for a union whose values can't be converted where it is
+// created. Subtype reduction would remove a type with more properties although values of it remain, which
+// ts-static doesn't allow.
+func (c *Checker) getForgetfulUnionReduction() UnionReduction {
+	return core.IfElse(c.static, UnionReductionLiteral, UnionReductionSubtype)
 }
 
 func (c *Checker) isSymbolWithSymbolName(symbol *ast.Symbol) bool {
@@ -20745,7 +20761,7 @@ func (c *Checker) getReturnTypeOfSignature(sig *Signature) *Type {
 	case sig.target != nil:
 		t = c.instantiateType(c.getReturnTypeOfSignature(sig.target), sig.mapper)
 	case sig.getComposite() != nil:
-		t = c.instantiateType(c.getUnionOrIntersectionType(core.Map(sig.getComposite().signatures, c.getReturnTypeOfSignature), sig.getComposite().isUnion, UnionReductionSubtype), sig.mapper)
+		t = c.instantiateType(c.getUnionOrIntersectionType(core.Map(sig.getComposite().signatures, c.getReturnTypeOfSignature), sig.getComposite().isUnion, c.getForgetfulUnionReduction()), sig.mapper)
 	default:
 		t = c.getReturnTypeFromAnnotation(sig.declaration)
 		if t == nil {

@@ -163,6 +163,11 @@ func getScriptTransformers(emitResolver printer.EmitResolver, host printer.EmitH
 			tx = append(tx, tstransforms.NewMetadataTransformer(&opts))
 		}
 
+		// convert values to the types they are used at, while those types are still known
+		if options.Static.IsTrue() {
+			tx = append(tx, tstransforms.NewConversionTransformer(&opts))
+		}
+
 		// erase types
 		tx = append(tx, tstransforms.NewTypeEraserTransformer(&opts))
 

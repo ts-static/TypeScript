@@ -1,0 +1,335 @@
+//// [tests/cases/static/staticConversionFunctions.ts] ////
+
+=== staticConversionFunctions.ts ===
+// A converted function converts its arguments and its result, and passes on only the declared arguments.
+
+interface X { x: number; }
+>x : number
+
+const o = { x: 1, y: "s" };
+>o : { x: number; y: string; }
+>{ x: 1, y: "s" } : { x: number; y: string; }
+>x : number
+>1 : 1
+>y : string
+>"s" : "s"
+
+const make = () => o;
+>make : () => { x: number; y: string; }
+>() => o : () => { x: number; y: string; }
+>o : { x: number; y: string; }
+
+const makeX: () => X = make;
+>makeX : () => X
+>make : () => { x: number; y: string; }
+
+console.log(makeX(), { y: 5, ...makeX() });
+>console.log(makeX(), { y: 5, ...makeX() }) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>makeX() : X
+>makeX : () => X
+>{ y: 5, ...makeX() } : { x: number; y: number; }
+>y : number
+>5 : 5
+>makeX() : X
+>makeX : () => X
+
+const spreadInside: (v: { x: number; y: string }) => { y: number } = (v: X) => ({ y: 5, ...v });
+>spreadInside : (v: { x: number; y: string; }) => { y: number; }
+>v : { x: number; y: string; }
+>x : number
+>y : string
+>y : number
+>(v: X) => ({ y: 5, ...v }) : (v: X) => { x: number; y: number; }
+>v : X
+>({ y: 5, ...v }) : { x: number; y: number; }
+>{ y: 5, ...v } : { x: number; y: number; }
+>y : number
+>5 : 5
+>v : X
+
+console.log(spreadInside(o));
+>console.log(spreadInside(o)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>spreadInside(o) : { y: number; }
+>spreadInside : (v: { x: number; y: string; }) => { y: number; }
+>o : { x: number; y: string; }
+
+// Inside other values.
+const table: { make: () => X; list: (() => X)[] } = { make, list: [make] };
+>table : { make: () => X; list: (() => X)[]; }
+>make : () => X
+>list : (() => X)[]
+>{ make, list: [make] } : { make: () => { x: number; y: string; }; list: (() => { x: number; y: string; })[]; }
+>make : () => { x: number; y: string; }
+>list : (() => { x: number; y: string; })[]
+>[make] : (() => { x: number; y: string; })[]
+>make : () => { x: number; y: string; }
+
+console.log(table.make(), table.list[0]?.());
+>console.log(table.make(), table.list[0]?.()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>table.make() : X
+>table.make : () => X
+>table : { make: () => X; list: (() => X)[]; }
+>make : () => X
+>table.list[0]?.() : X | undefined
+>table.list[0] : (() => X) | undefined
+>table.list : (() => X)[]
+>table : { make: () => X; list: (() => X)[]; }
+>list : (() => X)[]
+>0 : 0
+
+// Callbacks convert in the other direction.
+const withCallback = (f: (v: X) => void): void => f(o);
+>withCallback : (f: (v: X) => void) => void
+>(f: (v: X) => void): void => f(o) : (f: (v: X) => void) => void
+>f : (v: X) => void
+>v : X
+>f(o) : void
+>f : (v: X) => void
+>o : { x: number; y: string; }
+
+const callsBack: (f: (v: { x: number }) => void) => void = (f: (v: { x: number; y?: string }) => void) => f(o);
+>callsBack : (f: (v: { x: number; }) => void) => void
+>f : (v: { x: number; }) => void
+>v : { x: number; }
+>x : number
+>(f: (v: { x: number; y?: string }) => void) => f(o) : (f: (v: { x: number; y?: string; }) => void) => void
+>f : (v: { x: number; y?: string; }) => void
+>v : { x: number; y?: string; }
+>x : number
+>y : string | undefined
+>f(o) : void
+>f : (v: { x: number; y?: string; }) => void
+>o : { x: number; y: string; }
+
+withCallback(v => console.log(v));
+>withCallback(v => console.log(v)) : void
+>withCallback : (f: (v: X) => void) => void
+>v => console.log(v) : (v: X) => void
+>v : X
+>console.log(v) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>v : X
+
+callsBack(v => console.log(v));
+>callsBack(v => console.log(v)) : void
+>callsBack : (f: (v: { x: number; }) => void) => void
+>v => console.log(v) : (v: { x: number; }) => void
+>v : { x: number; }
+>console.log(v) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>v : { x: number; }
+
+// An optional parameter that was dropped can't come back with another type.
+const optional = (x: number, y?: string): string | undefined => y;
+>optional : (x: number, y?: string) => string | undefined
+>(x: number, y?: string): string | undefined => y : (x: number, y?: string) => string | undefined
+>x : number
+>y : string | undefined
+>y : string | undefined
+
+const without: (x: number) => string | undefined = optional;
+>without : (x: number) => string | undefined
+>x : number
+>optional : (x: number, y?: string) => string | undefined
+
+const wrong: (x: number, y: number) => string | undefined = without;
+>wrong : (x: number, y: number) => string | undefined
+>x : number
+>y : number
+>without : (x: number) => string | undefined
+
+console.log(wrong(1, 2));
+>console.log(wrong(1, 2)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>wrong(1, 2) : string | undefined
+>wrong : (x: number, y: number) => string | undefined
+>1 : 1
+>2 : 2
+
+const variadic = (...values: string[]): number => values.length;
+>variadic : (...values: string[]) => number
+>(...values: string[]): number => values.length : (...values: string[]) => number
+>values : string[]
+>values.length : number
+>values : string[]
+>length : number
+
+const single: (value: string) => number = variadic;
+>single : (value: string) => number
+>value : string
+>variadic : (...values: string[]) => number
+
+const extra: (value: string, other: number) => number = single;
+>extra : (value: string, other: number) => number
+>value : string
+>other : number
+>single : (value: string) => number
+
+console.log(extra("a", 1));
+>console.log(extra("a", 1)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>extra("a", 1) : number
+>extra : (value: string, other: number) => number
+>"a" : "a"
+>1 : 1
+
+// Rest parameters.
+const rest: (...values: { x: number; y: string }[]) => X[] = (...values: X[]) => values;
+>rest : (...values: { x: number; y: string; }[]) => X[]
+>values : { x: number; y: string; }[]
+>x : number
+>y : string
+>(...values: X[]) => values : (...values: X[]) => X[]
+>values : X[]
+>values : X[]
+
+console.log(rest(o, o));
+>console.log(rest(o, o)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>rest(o, o) : X[]
+>rest : (...values: { x: number; y: string; }[]) => X[]
+>o : { x: number; y: string; }
+>o : { x: number; y: string; }
+
+// `void` is always undefined.
+const e: () => void = () => "s";
+>e : () => void
+>() => "s" : () => string
+>"s" : "s"
+
+console.log(e());
+>console.log(e()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>e() : void
+>e : () => void
+
+const discard = (f: () => void): void => f();
+>discard : (f: () => void) => void
+>(f: () => void): void => f() : (f: () => void) => void
+>f : () => void
+>f() : void
+>f : () => void
+
+console.log(discard(() => 1));
+>console.log(discard(() => 1)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>discard(() => 1) : void
+>discard : (f: () => void) => void
+>() => 1 : () => number
+>1 : 1
+
+// Generic functions.
+const identity = <T>(v: T): T => v;
+>identity : <T>(v: T) => T
+><T>(v: T): T => v : <T>(v: T) => T
+>v : T
+>v : T
+
+const onX: (v: { x: number; y: string }) => X = identity;
+>onX : (v: { x: number; y: string; }) => X
+>v : { x: number; y: string; }
+>x : number
+>y : string
+>identity : <T>(v: T) => T
+
+const wrap = <T>(v: T): { value: T; more: string } => ({ value: v, more: "more" });
+>wrap : <T>(v: T) => { value: T; more: string; }
+><T>(v: T): { value: T; more: string } => ({ value: v, more: "more" }) : <T>(v: T) => { value: T; more: string; }
+>v : T
+>value : T
+>more : string
+>({ value: v, more: "more" }) : { value: T; more: string; }
+>{ value: v, more: "more" } : { value: T; more: string; }
+>value : T
+>v : T
+>more : string
+>"more" : "more"
+
+const less: <T>(v: T) => { value: T } = wrap;
+>less : <T>(v: T) => { value: T; }
+>v : T
+>value : T
+>wrap : <T>(v: T) => { value: T; more: string; }
+
+console.log(onX(o), less(o));
+>console.log(onX(o), less(o)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>onX(o) : X
+>onX : (v: { x: number; y: string; }) => X
+>o : { x: number; y: string; }
+>less(o) : { value: { x: number; y: string; }; }
+>less : <T>(v: T) => { value: T; }
+>o : { x: number; y: string; }
+
+// Recursive function types.
+interface Stream { head: X; tail: () => Stream | undefined; }
+>head : X
+>tail : () => Stream | undefined
+
+interface LongStream { head: { x: number; y: string }; tail: () => LongStream | undefined; }
+>head : { x: number; y: string; }
+>x : number
+>y : string
+>tail : () => LongStream | undefined
+
+const long: LongStream = { head: o, tail: () => ({ head: o, tail: () => undefined }) };
+>long : LongStream
+>{ head: o, tail: () => ({ head: o, tail: () => undefined }) } : { head: { x: number; y: string; }; tail: () => { head: { x: number; y: string; }; tail: () => undefined; }; }
+>head : { x: number; y: string; }
+>o : { x: number; y: string; }
+>tail : () => { head: { x: number; y: string; }; tail: () => undefined; }
+>() => ({ head: o, tail: () => undefined }) : () => { head: { x: number; y: string; }; tail: () => undefined; }
+>({ head: o, tail: () => undefined }) : { head: { x: number; y: string; }; tail: () => undefined; }
+>{ head: o, tail: () => undefined } : { head: { x: number; y: string; }; tail: () => undefined; }
+>head : { x: number; y: string; }
+>o : { x: number; y: string; }
+>tail : () => undefined
+>() => undefined : () => undefined
+>undefined : undefined
+
+const stream: Stream = long;
+>stream : Stream
+>long : LongStream
+
+console.log(stream.head, stream.tail()?.head);
+>console.log(stream.head, stream.tail()?.head) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>stream.head : X
+>stream : Stream
+>head : X
+>stream.tail()?.head : X | undefined
+>stream.tail() : Stream | undefined
+>stream.tail : () => Stream | undefined
+>stream : Stream
+>tail : () => Stream | undefined
+>head : X | undefined
+
+export {};
+

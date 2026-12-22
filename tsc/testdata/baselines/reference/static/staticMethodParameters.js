@@ -65,7 +65,25 @@ const badCallback = { handle(callback) { callback({ name: "x" }); } };
 const badGeneric = dogGeneric;
 const badDogs = [{ name: "a" }];
 // These directions are sound.
-const goodMethod = animalMethod;
-const goodCallback = dogCallback;
+const goodMethod = __convert_d7026792_1(animalMethod);
+const goodCallback = __convert_d7026792_4(dogCallback);
 const goodGeneric = animalGeneric;
 const fewerParameters = { handle() { } };
+function __convert_d7026792_1(v) {
+    return { handle: __convert_d7026792_2(v.handle) };
+}
+function __convert_d7026792_2(f) {
+    return a1 => f(__convert_d7026792_3(a1));
+}
+function __convert_d7026792_3(v) {
+    return { name: v.name };
+}
+function __convert_d7026792_4(v) {
+    return { handle: __convert_d7026792_5(v.handle) };
+}
+function __convert_d7026792_5(f) {
+    return a1 => f(__convert_d7026792_6(a1));
+}
+function __convert_d7026792_6(f) {
+    return a1 => f(__convert_d7026792_3(a1));
+}

@@ -1,0 +1,54 @@
+// Members that exclude each other are told apart by a difference that JavaScript can observe.
+
+interface X { x: number; }
+type Shape = { kind: "circle"; radius: number; id: number } | { kind: "square"; side: number; id: number } | { kind: "point" };
+type Plain = { kind: "circle"; radius: number } | { kind: "square"; side: number } | { kind: "point" };
+
+const shapes: Shape[] = [{ kind: "circle", radius: 1, id: 1 }, { kind: "square", side: 2, id: 2 }, { kind: "point" }];
+const plain: Plain[] = shapes;
+console.log(plain);
+
+type Value = { x: number; y: string } | { x: number; y: string }[] | (() => { x: number; y: string }) | string | null | undefined;
+type Less = X | X[] | (() => X) | string | null | undefined;
+const o = { x: 1, y: "s" };
+const convert = (v: Value): Less => v;
+const f = convert(() => o);
+console.log(convert(o), convert([o]), typeof f === "function" ? f() : f, convert("text"), convert(null), convert(undefined));
+
+// Discriminated by the kind of a property, and by nested properties.
+type Result = { ok: true; value: { x: number; y: string } } | { ok: false; error: string; code: number };
+type Short = { ok: true; value: X } | { ok: false; error: string };
+const shorten = (v: Result): Short => v;
+console.log(shorten({ ok: true, value: o }), shorten({ ok: false, error: "e", code: 1 }));
+const shortenSome = (v: Result | undefined | null): Short | undefined | null => v;
+console.log(shortenSome(undefined), shortenSome(null), shortenSome({ ok: true, value: o }));
+type Deep = { at: { k: 1 }; a: X; z: number } | { at: { k: -1 }; b: X; z: number };
+const deep = (v: Deep): { at: { k: 1 }; a: X } | { at: { k: -1 }; b: X } => v;
+console.log(deep({ at: { k: 1 }, a: p(), z: 1 }), deep({ at: { k: -1 }, b: p(), z: 1 }));
+function p(): X { return o; }
+
+// A union of literals decides which member the value matches.
+const either = (kind: "a" | "b") => {
+    const source = { kind, x: 1, y: "s" };
+    const target: { kind: "a"; x: number } | { kind: "b"; y: string } = source;
+    console.log(target);
+};
+either("a");
+either("b");
+
+// All members convert in the same way, or one member keeps everything.
+interface Dog { name: string; bark: string; }
+interface Cat { name: string; purr: string; }
+interface Animal { name: string; }
+const toAnimal = (v: Dog | Cat): Animal => v;
+const rex: Dog = { name: "Rex", bark: "woof" };
+const kept: Dog | Animal = rex;
+console.log(toAnimal(rex), kept);
+
+// A copy that is right for one member leaves the other as it is.
+const widen = (v: Dog | Animal): Animal => v;
+const nested = (v: { pet: Dog | undefined; age: number } | { pet: Animal | undefined }): { pet: Animal | undefined } => v;
+const optional = (v: { name?: string; id: number } | Dog): { name?: string } => v;
+console.log(widen(rex), widen({ name: "a" }), nested({ pet: rex, age: 1 }), nested({ pet: { name: "a" } }), optional({ id: 1 }), optional(rex));
+
+export {};

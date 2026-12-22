@@ -1,0 +1,153 @@
+//// [tests/cases/static/staticConversionUnneeded.ts] ////
+
+=== staticConversionUnneeded.ts ===
+// Nothing is emitted when no property would be dropped.
+
+interface Point {
+>Point : Symbol(Point, Decl(staticConversionUnneeded.ts, 0, 0))
+
+    x: number;
+>x : Symbol(Point.x, Decl(staticConversionUnneeded.ts, 2, 17))
+
+    y?: number;
+>y : Symbol(Point.y, Decl(staticConversionUnneeded.ts, 3, 14))
+}
+
+interface List {
+>List : Symbol(List, Decl(staticConversionUnneeded.ts, 5, 1))
+
+    value: number;
+>value : Symbol(List.value, Decl(staticConversionUnneeded.ts, 7, 16))
+
+    next: List | undefined;
+>next : Symbol(List.next, Decl(staticConversionUnneeded.ts, 8, 18))
+>List : Symbol(List, Decl(staticConversionUnneeded.ts, 5, 1))
+}
+
+interface SameList {
+>SameList : Symbol(SameList, Decl(staticConversionUnneeded.ts, 10, 1))
+
+    value: number;
+>value : Symbol(SameList.value, Decl(staticConversionUnneeded.ts, 12, 20))
+
+    next: SameList | undefined;
+>next : Symbol(SameList.next, Decl(staticConversionUnneeded.ts, 13, 18))
+>SameList : Symbol(SameList, Decl(staticConversionUnneeded.ts, 10, 1))
+}
+
+type Shape = { kind: "circle"; radius: number } | { kind: "square"; side: number };
+>Shape : Symbol(Shape, Decl(staticConversionUnneeded.ts, 15, 1))
+>kind : Symbol(kind, Decl(staticConversionUnneeded.ts, 17, 14))
+>radius : Symbol(radius, Decl(staticConversionUnneeded.ts, 17, 30))
+>kind : Symbol(kind, Decl(staticConversionUnneeded.ts, 17, 51))
+>side : Symbol(side, Decl(staticConversionUnneeded.ts, 17, 67))
+
+const point: Point = { x: 1 };
+>point : Symbol(point, Decl(staticConversionUnneeded.ts, 19, 5))
+>Point : Symbol(Point, Decl(staticConversionUnneeded.ts, 0, 0))
+>x : Symbol(x, Decl(staticConversionUnneeded.ts, 19, 22))
+
+const again: { x: number; y?: number; z?: string } = point;
+>again : Symbol(again, Decl(staticConversionUnneeded.ts, 20, 5))
+>x : Symbol(x, Decl(staticConversionUnneeded.ts, 20, 14))
+>y : Symbol(y, Decl(staticConversionUnneeded.ts, 20, 25))
+>z : Symbol(z, Decl(staticConversionUnneeded.ts, 20, 37))
+>point : Symbol(point, Decl(staticConversionUnneeded.ts, 19, 5))
+
+const list: List = { value: 1, next: { value: 2, next: undefined } };
+>list : Symbol(list, Decl(staticConversionUnneeded.ts, 21, 5))
+>List : Symbol(List, Decl(staticConversionUnneeded.ts, 5, 1))
+>value : Symbol(value, Decl(staticConversionUnneeded.ts, 21, 20))
+>next : Symbol(next, Decl(staticConversionUnneeded.ts, 21, 30))
+>value : Symbol(value, Decl(staticConversionUnneeded.ts, 21, 38))
+>next : Symbol(next, Decl(staticConversionUnneeded.ts, 21, 48))
+>undefined : Symbol(undefined)
+
+const same: SameList = list;
+>same : Symbol(same, Decl(staticConversionUnneeded.ts, 22, 5))
+>SameList : Symbol(SameList, Decl(staticConversionUnneeded.ts, 10, 1))
+>list : Symbol(list, Decl(staticConversionUnneeded.ts, 21, 5))
+
+const shapes: Shape[] = [{ kind: "circle", radius: 1 }, { kind: "square", side: 2 }];
+>shapes : Symbol(shapes, Decl(staticConversionUnneeded.ts, 23, 5))
+>Shape : Symbol(Shape, Decl(staticConversionUnneeded.ts, 15, 1))
+>kind : Symbol(kind, Decl(staticConversionUnneeded.ts, 23, 26))
+>radius : Symbol(radius, Decl(staticConversionUnneeded.ts, 23, 42))
+>kind : Symbol(kind, Decl(staticConversionUnneeded.ts, 23, 57))
+>side : Symbol(side, Decl(staticConversionUnneeded.ts, 23, 73))
+
+const maybe: Shape | undefined = shapes[0];
+>maybe : Symbol(maybe, Decl(staticConversionUnneeded.ts, 24, 5))
+>Shape : Symbol(Shape, Decl(staticConversionUnneeded.ts, 15, 1))
+>shapes : Symbol(shapes, Decl(staticConversionUnneeded.ts, 23, 5))
+
+const animal: { name: string } | { name: string; bark: string } = { name: "Rex", bark: "woof" };
+>animal : Symbol(animal, Decl(staticConversionUnneeded.ts, 25, 5))
+>name : Symbol(name, Decl(staticConversionUnneeded.ts, 25, 15))
+>name : Symbol(name, Decl(staticConversionUnneeded.ts, 25, 34))
+>bark : Symbol(bark, Decl(staticConversionUnneeded.ts, 25, 48))
+>name : Symbol(name, Decl(staticConversionUnneeded.ts, 25, 67))
+>bark : Symbol(bark, Decl(staticConversionUnneeded.ts, 25, 80))
+
+const none: string[] | number[] = [];
+>none : Symbol(none, Decl(staticConversionUnneeded.ts, 26, 5))
+
+const identity = <T>(v: T): T => v;
+>identity : Symbol(identity, Decl(staticConversionUnneeded.ts, 28, 5))
+>T : Symbol(T, Decl(staticConversionUnneeded.ts, 28, 18))
+>v : Symbol(v, Decl(staticConversionUnneeded.ts, 28, 21))
+>T : Symbol(T, Decl(staticConversionUnneeded.ts, 28, 18))
+>T : Symbol(T, Decl(staticConversionUnneeded.ts, 28, 18))
+>v : Symbol(v, Decl(staticConversionUnneeded.ts, 28, 21))
+
+const orElse = <T>(v: T | undefined, other: T): T => v ?? other;
+>orElse : Symbol(orElse, Decl(staticConversionUnneeded.ts, 29, 5))
+>T : Symbol(T, Decl(staticConversionUnneeded.ts, 29, 16))
+>v : Symbol(v, Decl(staticConversionUnneeded.ts, 29, 19))
+>T : Symbol(T, Decl(staticConversionUnneeded.ts, 29, 16))
+>other : Symbol(other, Decl(staticConversionUnneeded.ts, 29, 36))
+>T : Symbol(T, Decl(staticConversionUnneeded.ts, 29, 16))
+>T : Symbol(T, Decl(staticConversionUnneeded.ts, 29, 16))
+>v : Symbol(v, Decl(staticConversionUnneeded.ts, 29, 19))
+>other : Symbol(other, Decl(staticConversionUnneeded.ts, 29, 36))
+
+const callback: (x: number, y: number) => void = (x: number) => undefined;
+>callback : Symbol(callback, Decl(staticConversionUnneeded.ts, 30, 5))
+>x : Symbol(x, Decl(staticConversionUnneeded.ts, 30, 17))
+>y : Symbol(y, Decl(staticConversionUnneeded.ts, 30, 27))
+>x : Symbol(x, Decl(staticConversionUnneeded.ts, 30, 50))
+>undefined : Symbol(undefined)
+
+const total = (xs: number[], add: (a: number, b: number) => number): number => add(xs[0] ?? 0, xs[1] ?? 0);
+>total : Symbol(total, Decl(staticConversionUnneeded.ts, 31, 5))
+>xs : Symbol(xs, Decl(staticConversionUnneeded.ts, 31, 15))
+>add : Symbol(add, Decl(staticConversionUnneeded.ts, 31, 28))
+>a : Symbol(a, Decl(staticConversionUnneeded.ts, 31, 35))
+>b : Symbol(b, Decl(staticConversionUnneeded.ts, 31, 45))
+>add : Symbol(add, Decl(staticConversionUnneeded.ts, 31, 28))
+>xs : Symbol(xs, Decl(staticConversionUnneeded.ts, 31, 15))
+>xs : Symbol(xs, Decl(staticConversionUnneeded.ts, 31, 15))
+
+callback(1, 2);
+>callback : Symbol(callback, Decl(staticConversionUnneeded.ts, 30, 5))
+
+console.log(again, same, maybe, animal, none, identity(point), orElse(undefined, point), total([1, 2], (a, b) => a + b));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>again : Symbol(again, Decl(staticConversionUnneeded.ts, 20, 5))
+>same : Symbol(same, Decl(staticConversionUnneeded.ts, 22, 5))
+>maybe : Symbol(maybe, Decl(staticConversionUnneeded.ts, 24, 5))
+>animal : Symbol(animal, Decl(staticConversionUnneeded.ts, 25, 5))
+>none : Symbol(none, Decl(staticConversionUnneeded.ts, 26, 5))
+>identity : Symbol(identity, Decl(staticConversionUnneeded.ts, 28, 5))
+>point : Symbol(point, Decl(staticConversionUnneeded.ts, 19, 5))
+>orElse : Symbol(orElse, Decl(staticConversionUnneeded.ts, 29, 5))
+>undefined : Symbol(undefined)
+>point : Symbol(point, Decl(staticConversionUnneeded.ts, 19, 5))
+>total : Symbol(total, Decl(staticConversionUnneeded.ts, 31, 5))
+>a : Symbol(a, Decl(staticConversionUnneeded.ts, 34, 104))
+>b : Symbol(b, Decl(staticConversionUnneeded.ts, 34, 106))
+>a : Symbol(a, Decl(staticConversionUnneeded.ts, 34, 104))
+>b : Symbol(b, Decl(staticConversionUnneeded.ts, 34, 106))
+

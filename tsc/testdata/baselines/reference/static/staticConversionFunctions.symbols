@@ -1,0 +1,290 @@
+//// [tests/cases/static/staticConversionFunctions.ts] ////
+
+=== staticConversionFunctions.ts ===
+// A converted function converts its arguments and its result, and passes on only the declared arguments.
+
+interface X { x: number; }
+>X : Symbol(X, Decl(staticConversionFunctions.ts, 0, 0))
+>x : Symbol(X.x, Decl(staticConversionFunctions.ts, 2, 13))
+
+const o = { x: 1, y: "s" };
+>o : Symbol(o, Decl(staticConversionFunctions.ts, 4, 5))
+>x : Symbol(x, Decl(staticConversionFunctions.ts, 4, 11))
+>y : Symbol(y, Decl(staticConversionFunctions.ts, 4, 17))
+
+const make = () => o;
+>make : Symbol(make, Decl(staticConversionFunctions.ts, 6, 5))
+>o : Symbol(o, Decl(staticConversionFunctions.ts, 4, 5))
+
+const makeX: () => X = make;
+>makeX : Symbol(makeX, Decl(staticConversionFunctions.ts, 7, 5))
+>X : Symbol(X, Decl(staticConversionFunctions.ts, 0, 0))
+>make : Symbol(make, Decl(staticConversionFunctions.ts, 6, 5))
+
+console.log(makeX(), { y: 5, ...makeX() });
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>makeX : Symbol(makeX, Decl(staticConversionFunctions.ts, 7, 5))
+>y : Symbol(y, Decl(staticConversionFunctions.ts, 8, 22))
+>makeX : Symbol(makeX, Decl(staticConversionFunctions.ts, 7, 5))
+
+const spreadInside: (v: { x: number; y: string }) => { y: number } = (v: X) => ({ y: 5, ...v });
+>spreadInside : Symbol(spreadInside, Decl(staticConversionFunctions.ts, 10, 5))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 10, 21))
+>x : Symbol(x, Decl(staticConversionFunctions.ts, 10, 25))
+>y : Symbol(y, Decl(staticConversionFunctions.ts, 10, 36))
+>y : Symbol(y, Decl(staticConversionFunctions.ts, 10, 54))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 10, 70))
+>X : Symbol(X, Decl(staticConversionFunctions.ts, 0, 0))
+>y : Symbol(y, Decl(staticConversionFunctions.ts, 10, 81))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 10, 70))
+
+console.log(spreadInside(o));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>spreadInside : Symbol(spreadInside, Decl(staticConversionFunctions.ts, 10, 5))
+>o : Symbol(o, Decl(staticConversionFunctions.ts, 4, 5))
+
+// Inside other values.
+const table: { make: () => X; list: (() => X)[] } = { make, list: [make] };
+>table : Symbol(table, Decl(staticConversionFunctions.ts, 14, 5))
+>make : Symbol(make, Decl(staticConversionFunctions.ts, 14, 14))
+>X : Symbol(X, Decl(staticConversionFunctions.ts, 0, 0))
+>list : Symbol(list, Decl(staticConversionFunctions.ts, 14, 29))
+>X : Symbol(X, Decl(staticConversionFunctions.ts, 0, 0))
+>make : Symbol(make, Decl(staticConversionFunctions.ts, 14, 53))
+>list : Symbol(list, Decl(staticConversionFunctions.ts, 14, 59))
+>make : Symbol(make, Decl(staticConversionFunctions.ts, 6, 5))
+
+console.log(table.make(), table.list[0]?.());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>table.make : Symbol(make, Decl(staticConversionFunctions.ts, 14, 14))
+>table : Symbol(table, Decl(staticConversionFunctions.ts, 14, 5))
+>make : Symbol(make, Decl(staticConversionFunctions.ts, 14, 14))
+>table.list : Symbol(list, Decl(staticConversionFunctions.ts, 14, 29))
+>table : Symbol(table, Decl(staticConversionFunctions.ts, 14, 5))
+>list : Symbol(list, Decl(staticConversionFunctions.ts, 14, 29))
+
+// Callbacks convert in the other direction.
+const withCallback = (f: (v: X) => void): void => f(o);
+>withCallback : Symbol(withCallback, Decl(staticConversionFunctions.ts, 18, 5))
+>f : Symbol(f, Decl(staticConversionFunctions.ts, 18, 22))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 18, 26))
+>X : Symbol(X, Decl(staticConversionFunctions.ts, 0, 0))
+>f : Symbol(f, Decl(staticConversionFunctions.ts, 18, 22))
+>o : Symbol(o, Decl(staticConversionFunctions.ts, 4, 5))
+
+const callsBack: (f: (v: { x: number }) => void) => void = (f: (v: { x: number; y?: string }) => void) => f(o);
+>callsBack : Symbol(callsBack, Decl(staticConversionFunctions.ts, 19, 5))
+>f : Symbol(f, Decl(staticConversionFunctions.ts, 19, 18))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 19, 22))
+>x : Symbol(x, Decl(staticConversionFunctions.ts, 19, 26))
+>f : Symbol(f, Decl(staticConversionFunctions.ts, 19, 60))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 19, 64))
+>x : Symbol(x, Decl(staticConversionFunctions.ts, 19, 68))
+>y : Symbol(y, Decl(staticConversionFunctions.ts, 19, 79))
+>f : Symbol(f, Decl(staticConversionFunctions.ts, 19, 60))
+>o : Symbol(o, Decl(staticConversionFunctions.ts, 4, 5))
+
+withCallback(v => console.log(v));
+>withCallback : Symbol(withCallback, Decl(staticConversionFunctions.ts, 18, 5))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 20, 13))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 20, 13))
+
+callsBack(v => console.log(v));
+>callsBack : Symbol(callsBack, Decl(staticConversionFunctions.ts, 19, 5))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 21, 10))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 21, 10))
+
+// An optional parameter that was dropped can't come back with another type.
+const optional = (x: number, y?: string): string | undefined => y;
+>optional : Symbol(optional, Decl(staticConversionFunctions.ts, 24, 5))
+>x : Symbol(x, Decl(staticConversionFunctions.ts, 24, 18))
+>y : Symbol(y, Decl(staticConversionFunctions.ts, 24, 28))
+>y : Symbol(y, Decl(staticConversionFunctions.ts, 24, 28))
+
+const without: (x: number) => string | undefined = optional;
+>without : Symbol(without, Decl(staticConversionFunctions.ts, 25, 5))
+>x : Symbol(x, Decl(staticConversionFunctions.ts, 25, 16))
+>optional : Symbol(optional, Decl(staticConversionFunctions.ts, 24, 5))
+
+const wrong: (x: number, y: number) => string | undefined = without;
+>wrong : Symbol(wrong, Decl(staticConversionFunctions.ts, 26, 5))
+>x : Symbol(x, Decl(staticConversionFunctions.ts, 26, 14))
+>y : Symbol(y, Decl(staticConversionFunctions.ts, 26, 24))
+>without : Symbol(without, Decl(staticConversionFunctions.ts, 25, 5))
+
+console.log(wrong(1, 2));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>wrong : Symbol(wrong, Decl(staticConversionFunctions.ts, 26, 5))
+
+const variadic = (...values: string[]): number => values.length;
+>variadic : Symbol(variadic, Decl(staticConversionFunctions.ts, 28, 5))
+>values : Symbol(values, Decl(staticConversionFunctions.ts, 28, 18))
+>values.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>values : Symbol(values, Decl(staticConversionFunctions.ts, 28, 18))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+
+const single: (value: string) => number = variadic;
+>single : Symbol(single, Decl(staticConversionFunctions.ts, 29, 5))
+>value : Symbol(value, Decl(staticConversionFunctions.ts, 29, 15))
+>variadic : Symbol(variadic, Decl(staticConversionFunctions.ts, 28, 5))
+
+const extra: (value: string, other: number) => number = single;
+>extra : Symbol(extra, Decl(staticConversionFunctions.ts, 30, 5))
+>value : Symbol(value, Decl(staticConversionFunctions.ts, 30, 14))
+>other : Symbol(other, Decl(staticConversionFunctions.ts, 30, 28))
+>single : Symbol(single, Decl(staticConversionFunctions.ts, 29, 5))
+
+console.log(extra("a", 1));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>extra : Symbol(extra, Decl(staticConversionFunctions.ts, 30, 5))
+
+// Rest parameters.
+const rest: (...values: { x: number; y: string }[]) => X[] = (...values: X[]) => values;
+>rest : Symbol(rest, Decl(staticConversionFunctions.ts, 34, 5))
+>values : Symbol(values, Decl(staticConversionFunctions.ts, 34, 13))
+>x : Symbol(x, Decl(staticConversionFunctions.ts, 34, 25))
+>y : Symbol(y, Decl(staticConversionFunctions.ts, 34, 36))
+>X : Symbol(X, Decl(staticConversionFunctions.ts, 0, 0))
+>values : Symbol(values, Decl(staticConversionFunctions.ts, 34, 62))
+>X : Symbol(X, Decl(staticConversionFunctions.ts, 0, 0))
+>values : Symbol(values, Decl(staticConversionFunctions.ts, 34, 62))
+
+console.log(rest(o, o));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticConversionFunctions.ts, 34, 5))
+>o : Symbol(o, Decl(staticConversionFunctions.ts, 4, 5))
+>o : Symbol(o, Decl(staticConversionFunctions.ts, 4, 5))
+
+// `void` is always undefined.
+const e: () => void = () => "s";
+>e : Symbol(e, Decl(staticConversionFunctions.ts, 38, 5))
+
+console.log(e());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticConversionFunctions.ts, 38, 5))
+
+const discard = (f: () => void): void => f();
+>discard : Symbol(discard, Decl(staticConversionFunctions.ts, 40, 5))
+>f : Symbol(f, Decl(staticConversionFunctions.ts, 40, 17))
+>f : Symbol(f, Decl(staticConversionFunctions.ts, 40, 17))
+
+console.log(discard(() => 1));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>discard : Symbol(discard, Decl(staticConversionFunctions.ts, 40, 5))
+
+// Generic functions.
+const identity = <T>(v: T): T => v;
+>identity : Symbol(identity, Decl(staticConversionFunctions.ts, 44, 5))
+>T : Symbol(T, Decl(staticConversionFunctions.ts, 44, 18))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 44, 21))
+>T : Symbol(T, Decl(staticConversionFunctions.ts, 44, 18))
+>T : Symbol(T, Decl(staticConversionFunctions.ts, 44, 18))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 44, 21))
+
+const onX: (v: { x: number; y: string }) => X = identity;
+>onX : Symbol(onX, Decl(staticConversionFunctions.ts, 45, 5))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 45, 12))
+>x : Symbol(x, Decl(staticConversionFunctions.ts, 45, 16))
+>y : Symbol(y, Decl(staticConversionFunctions.ts, 45, 27))
+>X : Symbol(X, Decl(staticConversionFunctions.ts, 0, 0))
+>identity : Symbol(identity, Decl(staticConversionFunctions.ts, 44, 5))
+
+const wrap = <T>(v: T): { value: T; more: string } => ({ value: v, more: "more" });
+>wrap : Symbol(wrap, Decl(staticConversionFunctions.ts, 46, 5))
+>T : Symbol(T, Decl(staticConversionFunctions.ts, 46, 14))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 46, 17))
+>T : Symbol(T, Decl(staticConversionFunctions.ts, 46, 14))
+>value : Symbol(value, Decl(staticConversionFunctions.ts, 46, 25))
+>T : Symbol(T, Decl(staticConversionFunctions.ts, 46, 14))
+>more : Symbol(more, Decl(staticConversionFunctions.ts, 46, 35))
+>value : Symbol(value, Decl(staticConversionFunctions.ts, 46, 56))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 46, 17))
+>more : Symbol(more, Decl(staticConversionFunctions.ts, 46, 66))
+
+const less: <T>(v: T) => { value: T } = wrap;
+>less : Symbol(less, Decl(staticConversionFunctions.ts, 47, 5))
+>T : Symbol(T, Decl(staticConversionFunctions.ts, 47, 13))
+>v : Symbol(v, Decl(staticConversionFunctions.ts, 47, 16))
+>T : Symbol(T, Decl(staticConversionFunctions.ts, 47, 13))
+>value : Symbol(value, Decl(staticConversionFunctions.ts, 47, 26))
+>T : Symbol(T, Decl(staticConversionFunctions.ts, 47, 13))
+>wrap : Symbol(wrap, Decl(staticConversionFunctions.ts, 46, 5))
+
+console.log(onX(o), less(o));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>onX : Symbol(onX, Decl(staticConversionFunctions.ts, 45, 5))
+>o : Symbol(o, Decl(staticConversionFunctions.ts, 4, 5))
+>less : Symbol(less, Decl(staticConversionFunctions.ts, 47, 5))
+>o : Symbol(o, Decl(staticConversionFunctions.ts, 4, 5))
+
+// Recursive function types.
+interface Stream { head: X; tail: () => Stream | undefined; }
+>Stream : Symbol(Stream, Decl(staticConversionFunctions.ts, 48, 29))
+>head : Symbol(Stream.head, Decl(staticConversionFunctions.ts, 51, 18))
+>X : Symbol(X, Decl(staticConversionFunctions.ts, 0, 0))
+>tail : Symbol(Stream.tail, Decl(staticConversionFunctions.ts, 51, 27))
+>Stream : Symbol(Stream, Decl(staticConversionFunctions.ts, 48, 29))
+
+interface LongStream { head: { x: number; y: string }; tail: () => LongStream | undefined; }
+>LongStream : Symbol(LongStream, Decl(staticConversionFunctions.ts, 51, 61))
+>head : Symbol(LongStream.head, Decl(staticConversionFunctions.ts, 52, 22))
+>x : Symbol(x, Decl(staticConversionFunctions.ts, 52, 30))
+>y : Symbol(y, Decl(staticConversionFunctions.ts, 52, 41))
+>tail : Symbol(LongStream.tail, Decl(staticConversionFunctions.ts, 52, 54))
+>LongStream : Symbol(LongStream, Decl(staticConversionFunctions.ts, 51, 61))
+
+const long: LongStream = { head: o, tail: () => ({ head: o, tail: () => undefined }) };
+>long : Symbol(long, Decl(staticConversionFunctions.ts, 53, 5))
+>LongStream : Symbol(LongStream, Decl(staticConversionFunctions.ts, 51, 61))
+>head : Symbol(head, Decl(staticConversionFunctions.ts, 53, 26))
+>o : Symbol(o, Decl(staticConversionFunctions.ts, 4, 5))
+>tail : Symbol(tail, Decl(staticConversionFunctions.ts, 53, 35))
+>head : Symbol(head, Decl(staticConversionFunctions.ts, 53, 50))
+>o : Symbol(o, Decl(staticConversionFunctions.ts, 4, 5))
+>tail : Symbol(tail, Decl(staticConversionFunctions.ts, 53, 59))
+>undefined : Symbol(undefined)
+
+const stream: Stream = long;
+>stream : Symbol(stream, Decl(staticConversionFunctions.ts, 54, 5))
+>Stream : Symbol(Stream, Decl(staticConversionFunctions.ts, 48, 29))
+>long : Symbol(long, Decl(staticConversionFunctions.ts, 53, 5))
+
+console.log(stream.head, stream.tail()?.head);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>stream.head : Symbol(Stream.head, Decl(staticConversionFunctions.ts, 51, 18))
+>stream : Symbol(stream, Decl(staticConversionFunctions.ts, 54, 5))
+>head : Symbol(Stream.head, Decl(staticConversionFunctions.ts, 51, 18))
+>stream.tail()?.head : Symbol(Stream.head, Decl(staticConversionFunctions.ts, 51, 18))
+>stream.tail : Symbol(Stream.tail, Decl(staticConversionFunctions.ts, 51, 27))
+>stream : Symbol(stream, Decl(staticConversionFunctions.ts, 54, 5))
+>tail : Symbol(Stream.tail, Decl(staticConversionFunctions.ts, 51, 27))
+>head : Symbol(Stream.head, Decl(staticConversionFunctions.ts, 51, 18))
+
+export {};
+

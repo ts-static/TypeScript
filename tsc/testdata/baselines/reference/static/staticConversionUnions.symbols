@@ -1,0 +1,331 @@
+//// [tests/cases/static/staticConversionUnions.ts] ////
+
+=== staticConversionUnions.ts ===
+// Members that exclude each other are told apart by a difference that JavaScript can observe.
+
+interface X { x: number; }
+>X : Symbol(X, Decl(staticConversionUnions.ts, 0, 0))
+>x : Symbol(X.x, Decl(staticConversionUnions.ts, 2, 13))
+
+type Shape = { kind: "circle"; radius: number; id: number } | { kind: "square"; side: number; id: number } | { kind: "point" };
+>Shape : Symbol(Shape, Decl(staticConversionUnions.ts, 2, 26))
+>kind : Symbol(kind, Decl(staticConversionUnions.ts, 3, 14))
+>radius : Symbol(radius, Decl(staticConversionUnions.ts, 3, 30))
+>id : Symbol(id, Decl(staticConversionUnions.ts, 3, 46))
+>kind : Symbol(kind, Decl(staticConversionUnions.ts, 3, 63))
+>side : Symbol(side, Decl(staticConversionUnions.ts, 3, 79))
+>id : Symbol(id, Decl(staticConversionUnions.ts, 3, 93))
+>kind : Symbol(kind, Decl(staticConversionUnions.ts, 3, 110))
+
+type Plain = { kind: "circle"; radius: number } | { kind: "square"; side: number } | { kind: "point" };
+>Plain : Symbol(Plain, Decl(staticConversionUnions.ts, 3, 127))
+>kind : Symbol(kind, Decl(staticConversionUnions.ts, 4, 14))
+>radius : Symbol(radius, Decl(staticConversionUnions.ts, 4, 30))
+>kind : Symbol(kind, Decl(staticConversionUnions.ts, 4, 51))
+>side : Symbol(side, Decl(staticConversionUnions.ts, 4, 67))
+>kind : Symbol(kind, Decl(staticConversionUnions.ts, 4, 86))
+
+const shapes: Shape[] = [{ kind: "circle", radius: 1, id: 1 }, { kind: "square", side: 2, id: 2 }, { kind: "point" }];
+>shapes : Symbol(shapes, Decl(staticConversionUnions.ts, 6, 5))
+>Shape : Symbol(Shape, Decl(staticConversionUnions.ts, 2, 26))
+>kind : Symbol(kind, Decl(staticConversionUnions.ts, 6, 26))
+>radius : Symbol(radius, Decl(staticConversionUnions.ts, 6, 42))
+>id : Symbol(id, Decl(staticConversionUnions.ts, 6, 53))
+>kind : Symbol(kind, Decl(staticConversionUnions.ts, 6, 64))
+>side : Symbol(side, Decl(staticConversionUnions.ts, 6, 80))
+>id : Symbol(id, Decl(staticConversionUnions.ts, 6, 89))
+>kind : Symbol(kind, Decl(staticConversionUnions.ts, 6, 100))
+
+const plain: Plain[] = shapes;
+>plain : Symbol(plain, Decl(staticConversionUnions.ts, 7, 5))
+>Plain : Symbol(Plain, Decl(staticConversionUnions.ts, 3, 127))
+>shapes : Symbol(shapes, Decl(staticConversionUnions.ts, 6, 5))
+
+console.log(plain);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>plain : Symbol(plain, Decl(staticConversionUnions.ts, 7, 5))
+
+type Value = { x: number; y: string } | { x: number; y: string }[] | (() => { x: number; y: string }) | string | null | undefined;
+>Value : Symbol(Value, Decl(staticConversionUnions.ts, 8, 19))
+>x : Symbol(x, Decl(staticConversionUnions.ts, 10, 14))
+>y : Symbol(y, Decl(staticConversionUnions.ts, 10, 25))
+>x : Symbol(x, Decl(staticConversionUnions.ts, 10, 41))
+>y : Symbol(y, Decl(staticConversionUnions.ts, 10, 52))
+>x : Symbol(x, Decl(staticConversionUnions.ts, 10, 77))
+>y : Symbol(y, Decl(staticConversionUnions.ts, 10, 88))
+
+type Less = X | X[] | (() => X) | string | null | undefined;
+>Less : Symbol(Less, Decl(staticConversionUnions.ts, 10, 130))
+>X : Symbol(X, Decl(staticConversionUnions.ts, 0, 0))
+>X : Symbol(X, Decl(staticConversionUnions.ts, 0, 0))
+>X : Symbol(X, Decl(staticConversionUnions.ts, 0, 0))
+
+const o = { x: 1, y: "s" };
+>o : Symbol(o, Decl(staticConversionUnions.ts, 12, 5))
+>x : Symbol(x, Decl(staticConversionUnions.ts, 12, 11))
+>y : Symbol(y, Decl(staticConversionUnions.ts, 12, 17))
+
+const convert = (v: Value): Less => v;
+>convert : Symbol(convert, Decl(staticConversionUnions.ts, 13, 5))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 13, 17))
+>Value : Symbol(Value, Decl(staticConversionUnions.ts, 8, 19))
+>Less : Symbol(Less, Decl(staticConversionUnions.ts, 10, 130))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 13, 17))
+
+const f = convert(() => o);
+>f : Symbol(f, Decl(staticConversionUnions.ts, 14, 5))
+>convert : Symbol(convert, Decl(staticConversionUnions.ts, 13, 5))
+>o : Symbol(o, Decl(staticConversionUnions.ts, 12, 5))
+
+console.log(convert(o), convert([o]), typeof f === "function" ? f() : f, convert("text"), convert(null), convert(undefined));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>convert : Symbol(convert, Decl(staticConversionUnions.ts, 13, 5))
+>o : Symbol(o, Decl(staticConversionUnions.ts, 12, 5))
+>convert : Symbol(convert, Decl(staticConversionUnions.ts, 13, 5))
+>o : Symbol(o, Decl(staticConversionUnions.ts, 12, 5))
+>f : Symbol(f, Decl(staticConversionUnions.ts, 14, 5))
+>f : Symbol(f, Decl(staticConversionUnions.ts, 14, 5))
+>f : Symbol(f, Decl(staticConversionUnions.ts, 14, 5))
+>convert : Symbol(convert, Decl(staticConversionUnions.ts, 13, 5))
+>convert : Symbol(convert, Decl(staticConversionUnions.ts, 13, 5))
+>convert : Symbol(convert, Decl(staticConversionUnions.ts, 13, 5))
+>undefined : Symbol(undefined)
+
+// Discriminated by the kind of a property, and by nested properties.
+type Result = { ok: true; value: { x: number; y: string } } | { ok: false; error: string; code: number };
+>Result : Symbol(Result, Decl(staticConversionUnions.ts, 15, 125))
+>ok : Symbol(ok, Decl(staticConversionUnions.ts, 18, 15))
+>value : Symbol(value, Decl(staticConversionUnions.ts, 18, 25))
+>x : Symbol(x, Decl(staticConversionUnions.ts, 18, 34))
+>y : Symbol(y, Decl(staticConversionUnions.ts, 18, 45))
+>ok : Symbol(ok, Decl(staticConversionUnions.ts, 18, 63))
+>error : Symbol(error, Decl(staticConversionUnions.ts, 18, 74))
+>code : Symbol(code, Decl(staticConversionUnions.ts, 18, 89))
+
+type Short = { ok: true; value: X } | { ok: false; error: string };
+>Short : Symbol(Short, Decl(staticConversionUnions.ts, 18, 105))
+>ok : Symbol(ok, Decl(staticConversionUnions.ts, 19, 14))
+>value : Symbol(value, Decl(staticConversionUnions.ts, 19, 24))
+>X : Symbol(X, Decl(staticConversionUnions.ts, 0, 0))
+>ok : Symbol(ok, Decl(staticConversionUnions.ts, 19, 39))
+>error : Symbol(error, Decl(staticConversionUnions.ts, 19, 50))
+
+const shorten = (v: Result): Short => v;
+>shorten : Symbol(shorten, Decl(staticConversionUnions.ts, 20, 5))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 20, 17))
+>Result : Symbol(Result, Decl(staticConversionUnions.ts, 15, 125))
+>Short : Symbol(Short, Decl(staticConversionUnions.ts, 18, 105))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 20, 17))
+
+console.log(shorten({ ok: true, value: o }), shorten({ ok: false, error: "e", code: 1 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>shorten : Symbol(shorten, Decl(staticConversionUnions.ts, 20, 5))
+>ok : Symbol(ok, Decl(staticConversionUnions.ts, 21, 21))
+>value : Symbol(value, Decl(staticConversionUnions.ts, 21, 31))
+>o : Symbol(o, Decl(staticConversionUnions.ts, 12, 5))
+>shorten : Symbol(shorten, Decl(staticConversionUnions.ts, 20, 5))
+>ok : Symbol(ok, Decl(staticConversionUnions.ts, 21, 54))
+>error : Symbol(error, Decl(staticConversionUnions.ts, 21, 65))
+>code : Symbol(code, Decl(staticConversionUnions.ts, 21, 77))
+
+const shortenSome = (v: Result | undefined | null): Short | undefined | null => v;
+>shortenSome : Symbol(shortenSome, Decl(staticConversionUnions.ts, 22, 5))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 22, 21))
+>Result : Symbol(Result, Decl(staticConversionUnions.ts, 15, 125))
+>Short : Symbol(Short, Decl(staticConversionUnions.ts, 18, 105))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 22, 21))
+
+console.log(shortenSome(undefined), shortenSome(null), shortenSome({ ok: true, value: o }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>shortenSome : Symbol(shortenSome, Decl(staticConversionUnions.ts, 22, 5))
+>undefined : Symbol(undefined)
+>shortenSome : Symbol(shortenSome, Decl(staticConversionUnions.ts, 22, 5))
+>shortenSome : Symbol(shortenSome, Decl(staticConversionUnions.ts, 22, 5))
+>ok : Symbol(ok, Decl(staticConversionUnions.ts, 23, 68))
+>value : Symbol(value, Decl(staticConversionUnions.ts, 23, 78))
+>o : Symbol(o, Decl(staticConversionUnions.ts, 12, 5))
+
+type Deep = { at: { k: 1 }; a: X; z: number } | { at: { k: -1 }; b: X; z: number };
+>Deep : Symbol(Deep, Decl(staticConversionUnions.ts, 23, 92))
+>at : Symbol(at, Decl(staticConversionUnions.ts, 24, 13))
+>k : Symbol(k, Decl(staticConversionUnions.ts, 24, 19))
+>a : Symbol(a, Decl(staticConversionUnions.ts, 24, 27))
+>X : Symbol(X, Decl(staticConversionUnions.ts, 0, 0))
+>z : Symbol(z, Decl(staticConversionUnions.ts, 24, 33))
+>at : Symbol(at, Decl(staticConversionUnions.ts, 24, 49))
+>k : Symbol(k, Decl(staticConversionUnions.ts, 24, 55))
+>b : Symbol(b, Decl(staticConversionUnions.ts, 24, 64))
+>X : Symbol(X, Decl(staticConversionUnions.ts, 0, 0))
+>z : Symbol(z, Decl(staticConversionUnions.ts, 24, 70))
+
+const deep = (v: Deep): { at: { k: 1 }; a: X } | { at: { k: -1 }; b: X } => v;
+>deep : Symbol(deep, Decl(staticConversionUnions.ts, 25, 5))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 25, 14))
+>Deep : Symbol(Deep, Decl(staticConversionUnions.ts, 23, 92))
+>at : Symbol(at, Decl(staticConversionUnions.ts, 25, 25))
+>k : Symbol(k, Decl(staticConversionUnions.ts, 25, 31))
+>a : Symbol(a, Decl(staticConversionUnions.ts, 25, 39))
+>X : Symbol(X, Decl(staticConversionUnions.ts, 0, 0))
+>at : Symbol(at, Decl(staticConversionUnions.ts, 25, 50))
+>k : Symbol(k, Decl(staticConversionUnions.ts, 25, 56))
+>b : Symbol(b, Decl(staticConversionUnions.ts, 25, 65))
+>X : Symbol(X, Decl(staticConversionUnions.ts, 0, 0))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 25, 14))
+
+console.log(deep({ at: { k: 1 }, a: p(), z: 1 }), deep({ at: { k: -1 }, b: p(), z: 1 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>deep : Symbol(deep, Decl(staticConversionUnions.ts, 25, 5))
+>at : Symbol(at, Decl(staticConversionUnions.ts, 26, 18))
+>k : Symbol(k, Decl(staticConversionUnions.ts, 26, 24))
+>a : Symbol(a, Decl(staticConversionUnions.ts, 26, 32))
+>p : Symbol(p, Decl(staticConversionUnions.ts, 26, 89))
+>z : Symbol(z, Decl(staticConversionUnions.ts, 26, 40))
+>deep : Symbol(deep, Decl(staticConversionUnions.ts, 25, 5))
+>at : Symbol(at, Decl(staticConversionUnions.ts, 26, 56))
+>k : Symbol(k, Decl(staticConversionUnions.ts, 26, 62))
+>b : Symbol(b, Decl(staticConversionUnions.ts, 26, 71))
+>p : Symbol(p, Decl(staticConversionUnions.ts, 26, 89))
+>z : Symbol(z, Decl(staticConversionUnions.ts, 26, 79))
+
+function p(): X { return o; }
+>p : Symbol(p, Decl(staticConversionUnions.ts, 26, 89))
+>X : Symbol(X, Decl(staticConversionUnions.ts, 0, 0))
+>o : Symbol(o, Decl(staticConversionUnions.ts, 12, 5))
+
+// A union of literals decides which member the value matches.
+const either = (kind: "a" | "b") => {
+>either : Symbol(either, Decl(staticConversionUnions.ts, 30, 5))
+>kind : Symbol(kind, Decl(staticConversionUnions.ts, 30, 16))
+
+    const source = { kind, x: 1, y: "s" };
+>source : Symbol(source, Decl(staticConversionUnions.ts, 31, 9))
+>kind : Symbol(kind, Decl(staticConversionUnions.ts, 31, 20))
+>x : Symbol(x, Decl(staticConversionUnions.ts, 31, 26))
+>y : Symbol(y, Decl(staticConversionUnions.ts, 31, 32))
+
+    const target: { kind: "a"; x: number } | { kind: "b"; y: string } = source;
+>target : Symbol(target, Decl(staticConversionUnions.ts, 32, 9))
+>kind : Symbol(kind, Decl(staticConversionUnions.ts, 32, 19))
+>x : Symbol(x, Decl(staticConversionUnions.ts, 32, 30))
+>kind : Symbol(kind, Decl(staticConversionUnions.ts, 32, 46))
+>y : Symbol(y, Decl(staticConversionUnions.ts, 32, 57))
+>source : Symbol(source, Decl(staticConversionUnions.ts, 31, 9))
+
+    console.log(target);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>target : Symbol(target, Decl(staticConversionUnions.ts, 32, 9))
+
+};
+either("a");
+>either : Symbol(either, Decl(staticConversionUnions.ts, 30, 5))
+
+either("b");
+>either : Symbol(either, Decl(staticConversionUnions.ts, 30, 5))
+
+// All members convert in the same way, or one member keeps everything.
+interface Dog { name: string; bark: string; }
+>Dog : Symbol(Dog, Decl(staticConversionUnions.ts, 36, 12))
+>name : Symbol(Dog.name, Decl(staticConversionUnions.ts, 39, 15))
+>bark : Symbol(Dog.bark, Decl(staticConversionUnions.ts, 39, 29))
+
+interface Cat { name: string; purr: string; }
+>Cat : Symbol(Cat, Decl(staticConversionUnions.ts, 39, 45))
+>name : Symbol(Cat.name, Decl(staticConversionUnions.ts, 40, 15))
+>purr : Symbol(Cat.purr, Decl(staticConversionUnions.ts, 40, 29))
+
+interface Animal { name: string; }
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
+>name : Symbol(Animal.name, Decl(staticConversionUnions.ts, 41, 18))
+
+const toAnimal = (v: Dog | Cat): Animal => v;
+>toAnimal : Symbol(toAnimal, Decl(staticConversionUnions.ts, 42, 5))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 42, 18))
+>Dog : Symbol(Dog, Decl(staticConversionUnions.ts, 36, 12))
+>Cat : Symbol(Cat, Decl(staticConversionUnions.ts, 39, 45))
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 42, 18))
+
+const rex: Dog = { name: "Rex", bark: "woof" };
+>rex : Symbol(rex, Decl(staticConversionUnions.ts, 43, 5))
+>Dog : Symbol(Dog, Decl(staticConversionUnions.ts, 36, 12))
+>name : Symbol(name, Decl(staticConversionUnions.ts, 43, 18))
+>bark : Symbol(bark, Decl(staticConversionUnions.ts, 43, 31))
+
+const kept: Dog | Animal = rex;
+>kept : Symbol(kept, Decl(staticConversionUnions.ts, 44, 5))
+>Dog : Symbol(Dog, Decl(staticConversionUnions.ts, 36, 12))
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
+>rex : Symbol(rex, Decl(staticConversionUnions.ts, 43, 5))
+
+console.log(toAnimal(rex), kept);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toAnimal : Symbol(toAnimal, Decl(staticConversionUnions.ts, 42, 5))
+>rex : Symbol(rex, Decl(staticConversionUnions.ts, 43, 5))
+>kept : Symbol(kept, Decl(staticConversionUnions.ts, 44, 5))
+
+// A copy that is right for one member leaves the other as it is.
+const widen = (v: Dog | Animal): Animal => v;
+>widen : Symbol(widen, Decl(staticConversionUnions.ts, 48, 5))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 48, 15))
+>Dog : Symbol(Dog, Decl(staticConversionUnions.ts, 36, 12))
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 48, 15))
+
+const nested = (v: { pet: Dog | undefined; age: number } | { pet: Animal | undefined }): { pet: Animal | undefined } => v;
+>nested : Symbol(nested, Decl(staticConversionUnions.ts, 49, 5))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 49, 16))
+>pet : Symbol(pet, Decl(staticConversionUnions.ts, 49, 20))
+>Dog : Symbol(Dog, Decl(staticConversionUnions.ts, 36, 12))
+>age : Symbol(age, Decl(staticConversionUnions.ts, 49, 42))
+>pet : Symbol(pet, Decl(staticConversionUnions.ts, 49, 60))
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
+>pet : Symbol(pet, Decl(staticConversionUnions.ts, 49, 90))
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 49, 16))
+
+const optional = (v: { name?: string; id: number } | Dog): { name?: string } => v;
+>optional : Symbol(optional, Decl(staticConversionUnions.ts, 50, 5))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 50, 18))
+>name : Symbol(name, Decl(staticConversionUnions.ts, 50, 22))
+>id : Symbol(id, Decl(staticConversionUnions.ts, 50, 37))
+>Dog : Symbol(Dog, Decl(staticConversionUnions.ts, 36, 12))
+>name : Symbol(name, Decl(staticConversionUnions.ts, 50, 60))
+>v : Symbol(v, Decl(staticConversionUnions.ts, 50, 18))
+
+console.log(widen(rex), widen({ name: "a" }), nested({ pet: rex, age: 1 }), nested({ pet: { name: "a" } }), optional({ id: 1 }), optional(rex));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>widen : Symbol(widen, Decl(staticConversionUnions.ts, 48, 5))
+>rex : Symbol(rex, Decl(staticConversionUnions.ts, 43, 5))
+>widen : Symbol(widen, Decl(staticConversionUnions.ts, 48, 5))
+>name : Symbol(name, Decl(staticConversionUnions.ts, 51, 31))
+>nested : Symbol(nested, Decl(staticConversionUnions.ts, 49, 5))
+>pet : Symbol(pet, Decl(staticConversionUnions.ts, 51, 54))
+>rex : Symbol(rex, Decl(staticConversionUnions.ts, 43, 5))
+>age : Symbol(age, Decl(staticConversionUnions.ts, 51, 64))
+>nested : Symbol(nested, Decl(staticConversionUnions.ts, 49, 5))
+>pet : Symbol(pet, Decl(staticConversionUnions.ts, 51, 84))
+>name : Symbol(name, Decl(staticConversionUnions.ts, 51, 91))
+>optional : Symbol(optional, Decl(staticConversionUnions.ts, 50, 5))
+>id : Symbol(id, Decl(staticConversionUnions.ts, 51, 118))
+>optional : Symbol(optional, Decl(staticConversionUnions.ts, 50, 5))
+>rex : Symbol(rex, Decl(staticConversionUnions.ts, 43, 5))
+
+export {};
+
