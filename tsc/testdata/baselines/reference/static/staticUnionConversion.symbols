@@ -1,8 +1,8 @@
 //// [tests/cases/static/staticUnionConversion.ts] ////
 
 === staticUnionConversion.ts ===
-// A value converted to a union can match several members at once, and none of these is ambiguous:
-// see docs/ts-static/type-theory.md.
+// A value converted to a union becomes the first member that its type converts to. Where the order matters,
+// this is an error for now: see docs/ts-static/type-theory.md.
 
 const a: { x: 1; y: 2; z: 3 } = { x: 1, y: 2, z: 3 };
 >a : Symbol(a, Decl(staticUnionConversion.ts, 3, 5))
@@ -13,14 +13,14 @@ const a: { x: 1; y: 2; z: 3 } = { x: 1, y: 2, z: 3 };
 >y : Symbol(y, Decl(staticUnionConversion.ts, 3, 39))
 >z : Symbol(z, Decl(staticUnionConversion.ts, 3, 45))
 
-// Matches both members.
+// Converts to both members.
 const b: { x: 1 } | { y: 2 } = a;
 >b : Symbol(b, Decl(staticUnionConversion.ts, 6, 5))
 >x : Symbol(x, Decl(staticUnionConversion.ts, 6, 10))
 >y : Symbol(y, Decl(staticUnionConversion.ts, 6, 21))
 >a : Symbol(a, Decl(staticUnionConversion.ts, 3, 5))
 
-// Each alternative converts on its own: `{ x: 1 }` to the first member and `{ y: 2 }` to the second.
+// Each member converts on its own: `{ x: 1 }` to the first member and `{ y: 2 }` to the second.
 const c: { x: 1; y?: "s" } | { y: 2; x?: "t" } = b;
 >c : Symbol(c, Decl(staticUnionConversion.ts, 9, 5))
 >x : Symbol(x, Decl(staticUnionConversion.ts, 9, 10))
@@ -29,7 +29,7 @@ const c: { x: 1; y?: "s" } | { y: 2; x?: "t" } = b;
 >x : Symbol(x, Decl(staticUnionConversion.ts, 9, 36))
 >b : Symbol(b, Decl(staticUnionConversion.ts, 6, 5))
 
-// `a` itself matches neither member.
+// `a` itself converts to neither member.
 const direct: { x: 1; y?: "s" } | { y: 2; x?: "t" } = a;
 >direct : Symbol(direct, Decl(staticUnionConversion.ts, 12, 5))
 >x : Symbol(x, Decl(staticUnionConversion.ts, 12, 15))
@@ -39,21 +39,21 @@ const direct: { x: 1; y?: "s" } | { y: 2; x?: "t" } = a;
 >a : Symbol(a, Decl(staticUnionConversion.ts, 3, 5))
 
 // The source is itself a member.
-const d: { x: 1 } | { x: 1; y: 2 } = { x: 1, y: 2 } satisfies { x: 1; y: 2 };
+const d: { x: 1; y: 2 } | { x: 1 } = { x: 1, y: 2 } satisfies { x: 1; y: 2 };
 >d : Symbol(d, Decl(staticUnionConversion.ts, 15, 5))
 >x : Symbol(x, Decl(staticUnionConversion.ts, 15, 10))
->x : Symbol(x, Decl(staticUnionConversion.ts, 15, 21))
->y : Symbol(y, Decl(staticUnionConversion.ts, 15, 27))
+>y : Symbol(y, Decl(staticUnionConversion.ts, 15, 16))
+>x : Symbol(x, Decl(staticUnionConversion.ts, 15, 27))
 >x : Symbol(x, Decl(staticUnionConversion.ts, 15, 38))
 >y : Symbol(y, Decl(staticUnionConversion.ts, 15, 44))
 >x : Symbol(x, Decl(staticUnionConversion.ts, 15, 63))
 >y : Symbol(y, Decl(staticUnionConversion.ts, 15, 69))
 
-const e: { x: 1 } | { x: 1; y: 2 } | undefined = d;
+const e: { x: 1; y: 2 } | { x: 1 } | undefined = d;
 >e : Symbol(e, Decl(staticUnionConversion.ts, 16, 5))
 >x : Symbol(x, Decl(staticUnionConversion.ts, 16, 10))
->x : Symbol(x, Decl(staticUnionConversion.ts, 16, 21))
->y : Symbol(y, Decl(staticUnionConversion.ts, 16, 27))
+>y : Symbol(y, Decl(staticUnionConversion.ts, 16, 16))
+>x : Symbol(x, Decl(staticUnionConversion.ts, 16, 27))
 >d : Symbol(d, Decl(staticUnionConversion.ts, 15, 5))
 
 // Several members give the same value.
@@ -61,17 +61,18 @@ const empty: string[] | double[] = [];
 >empty : Symbol(empty, Decl(staticUnionConversion.ts, 19, 5))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
 
-const optional: { x: double; y?: string } | { x: double; z?: string } = { x: 1.0 };
+const optional: { x: double; y?: string } | { x: double; y?: double } = { x: 1.0 };
 >optional : Symbol(optional, Decl(staticUnionConversion.ts, 20, 5))
 >x : Symbol(x, Decl(staticUnionConversion.ts, 20, 17))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
 >y : Symbol(y, Decl(staticUnionConversion.ts, 20, 28))
 >x : Symbol(x, Decl(staticUnionConversion.ts, 20, 45))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
->z : Symbol(z, Decl(staticUnionConversion.ts, 20, 56))
+>y : Symbol(y, Decl(staticUnionConversion.ts, 20, 56))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
 >x : Symbol(x, Decl(staticUnionConversion.ts, 20, 73))
 
-// Every alternative must match a member.
+// Every member of the source must convert to a member.
 const f: { x: 1 } | { z: 3 } = b;
 >f : Symbol(f, Decl(staticUnionConversion.ts, 23, 5))
 >x : Symbol(x, Decl(staticUnionConversion.ts, 23, 10))

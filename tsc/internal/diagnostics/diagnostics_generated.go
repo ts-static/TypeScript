@@ -4014,6 +4014,10 @@ var An_index_signature_parameter_type_must_be_string_double_symbol_or_a_template
 
 var The_index_of_an_array_or_string_must_be_of_type_double = &Message{code: 18218, category: CategoryError, key: "The_index_of_an_array_or_string_must_be_of_type_double_18218", text: "The index of an array or string must be of type 'double'."}
 
+var Every_value_of_type_0_would_become_the_earlier_member_1_of_this_union_Write_0_before_1 = &Message{code: 18219, category: CategoryError, key: "Every_value_of_type_0_would_become_the_earlier_member_1_of_this_union_Write_0_before_1_18219", text: "Every value of type '{0}' would become the earlier member '{1}' of this union. Write '{0}' before '{1}'."}
+
+var Types_0_and_1_convert_to_each_other_so_they_cannot_be_members_of_the_same_union_Write_them_as_one_type_or_add_a_property_that_tells_them_apart = &Message{code: 18220, category: CategoryError, key: "Types_0_and_1_convert_to_each_other_so_they_cannot_be_members_of_the_same_union_Write_them_as_one_ty_18220", text: "Types '{0}' and '{1}' convert to each other, so they cannot be members of the same union. Write them as one type, or add a property that tells them apart."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6561,6 +6565,8 @@ var allMessages = [...]**Message{
 	&A_computed_property_name_must_be_of_type_string_double_or_symbol,
 	&An_index_signature_parameter_type_must_be_string_double_symbol_or_a_template_literal_type,
 	&The_index_of_an_array_or_string_must_be_of_type_double,
+	&Every_value_of_type_0_would_become_the_earlier_member_1_of_this_union_Write_0_before_1,
+	&Types_0_and_1_convert_to_each_other_so_they_cannot_be_members_of_the_same_union_Write_them_as_one_type_or_add_a_property_that_tells_them_apart,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

@@ -1,0 +1,162 @@
+//// [tests/cases/static/staticUnionMembers.ts] ////
+
+=== staticUnionMembers.ts ===
+// A later member of a written union must not convert to an earlier one, because it would lose its own values:
+// see docs/ts-static/type-theory.md.
+
+interface Animal { name: string; }
+>name : string
+
+interface Dog { name: string; bark: string; }
+>name : string
+>bark : string
+
+interface Cat { name: string; purr: string; }
+>name : string
+>purr : string
+
+// Errors.
+type A1 = Animal | Dog;
+>A1 : A1
+
+type A2 = { x: double } | { x: double; z: double };
+>A2 : A2
+>x : double
+>x : double
+>z : double
+
+type A3 = { x: double; y?: string } | { x: double; z?: string };
+>A3 : A3
+>x : double
+>y : string | undefined
+>x : double
+>z : string | undefined
+
+type A4 = Cat | Animal | undefined | Dog;
+>A4 : A4
+
+type A5 = Animal | (Cat | Dog);
+>A5 : A5
+
+type A6 = ((name: string) => string) | (() => string);
+>A6 : A6
+>name : string
+
+type A7 = Animal[] | Dog[];
+>A7 : A7
+
+type A8 = { pet: Animal } | { pet: Dog };
+>A8 : A8
+>pet : Animal
+>pet : Dog
+
+type A9 = { [key: string]: double } | { x: double };
+>A9 : A9
+>key : string
+>x : double
+
+const a10 = (v: Animal | Dog): (Animal | Dog)[] => [v];
+>a10 : (v: Animal | Dog) => (Animal | Dog)[]
+>(v: Animal | Dog): (Animal | Dog)[] => [v] : (v: Animal | Dog) => (Animal | Dog)[]
+>v : Animal | Dog
+>[v] : (Animal | Dog)[]
+>v : Animal | Dog
+
+interface A11 { pet: Animal | Dog; }
+>pet : Animal | Dog
+
+// Aliases, which are reported where they are written.
+type V = Cat | Animal;
+>V : V
+
+type B1 = V | Dog;
+>B1 : B1
+
+type B2 = Animal | V;
+>B2 : B2
+
+type B3 = Dog | V;
+>B3 : B3
+
+type B4 = V | (Dog | Cat);
+>B4 : B4
+
+type B5 = A1 | string;
+>B5 : B5
+
+type Reversed = Dog | Animal;
+>Reversed : Reversed
+
+type B6 = Reversed | V;
+>B6 : B6
+
+// Type parameters. Only the declaration is reported.
+type C1<T extends Dog> = Dog | T;
+>C1 : C1<T>
+
+type C2<T extends Dog> = T | Dog;
+>C2 : C2<T>
+
+type OrDog<T> = T | Dog;
+>OrDog : OrDog<T>
+
+type C3 = OrDog<Animal>;
+>C3 : C3
+
+type C4 = OrDog<Animal> | string;
+>C4 : C4
+
+type C5<T> = T | T[] | undefined;
+>C5 : C5<T>
+
+// Allowed.
+type D1 = Dog | Animal;
+>D1 : D1
+
+type D2 = Dog | Cat | Animal | undefined;
+>D2 : D2
+
+type D3 = { x: double } | { y: double };
+>D3 : D3
+>x : double
+>y : double
+
+type D4 = string | "a" | double | 1.0;
+>D4 : D4
+
+type D5 = { kind: "a"; x: double } | { kind: "b"; x: double; y: double };
+>D5 : D5
+>kind : "a"
+>x : double
+>kind : "b"
+>x : double
+>y : double
+
+type D6 = Animal | { name: string };
+>D6 : D6
+>name : string
+
+type D7 = { length: double } | string | double[] | (() => void);
+>D7 : D7
+>length : double
+
+type D8 = { kind: "a" } | { kind: "a" | "b"; x: double };
+>D8 : D8
+>kind : "a"
+>kind : "a" | "b"
+>x : double
+
+type D9 = { x: double; y?: string } | { x: double; z: double; y: double };
+>D9 : D9
+>x : double
+>y : string | undefined
+>x : double
+>z : double
+>y : double
+
+type D10 = (() => string) | ((name: string) => string);
+>D10 : D10
+>name : string
+
+export {};
+

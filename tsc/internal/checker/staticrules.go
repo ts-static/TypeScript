@@ -162,6 +162,8 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 		c.error(node, diagnostics.Type_predicates_cannot_be_used_when_option_static_is_enabled_because_they_are_not_proven)
 	case ast.KindTypeReference, ast.KindExpressionWithTypeArguments, ast.KindIntersectionType:
 		r.checkTypeNode(node)
+	case ast.KindUnionType:
+		r.checkUnion(node)
 	}
 	return node.ForEachChild(r.checkNode)
 }
@@ -272,6 +274,40 @@ func (r *staticRules) checkTypeNode(node *ast.Node) {
 		}
 		if member.flags&TypeFlagsIntersection != 0 && r.isOverloaded(member) {
 			c.error(node, diagnostics.Overloads_are_not_supported_yet_when_option_static_is_enabled)
+			return
+		}
+	}
+}
+
+// checkUnion reports the parts of a written union that convert to an earlier part, because they would lose their
+// own values. It compares the written parts instead of the members of the type, which the checker sorts. Members
+// that come from the same part, such as a type alias, are reported where that part is written.
+func (r *staticRules) checkUnion(node *ast.Node) {
+	c := r.c
+	var earlier []*Type
+	for _, part := range node.AsUnionTypeNode().Types.Nodes {
+		members := c.getTypeFromTypeNode(part).Distributed()
+		r.checkUnionPart(part, members, earlier)
+		earlier = append(earlier, members...)
+	}
+}
+
+func (r *staticRules) checkUnionPart(part *ast.Node, members []*Type, earlier []*Type) {
+	c := r.c
+	p := &conversionPlanner{c: c}
+	for _, member := range members {
+		if isPrimitiveConversionType(p.constraintOf(member)) || core.Some(earlier, func(t *Type) bool { return c.isTypeIdenticalTo(member, t) }) {
+			continue
+		}
+		for _, other := range earlier {
+			if !p.convertsTo(member, other) {
+				continue
+			}
+			message := diagnostics.Every_value_of_type_0_would_become_the_earlier_member_1_of_this_union_Write_0_before_1
+			if p.convertsTo(other, member) {
+				message = diagnostics.Types_0_and_1_convert_to_each_other_so_they_cannot_be_members_of_the_same_union_Write_them_as_one_type_or_add_a_property_that_tells_them_apart
+			}
+			c.error(part, message, c.TypeToString(member), c.TypeToString(other))
 			return
 		}
 	}

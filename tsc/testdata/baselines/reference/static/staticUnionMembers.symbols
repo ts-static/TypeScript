@@ -1,0 +1,242 @@
+//// [tests/cases/static/staticUnionMembers.ts] ////
+
+=== staticUnionMembers.ts ===
+// A later member of a written union must not convert to an earlier one, because it would lose its own values:
+// see docs/ts-static/type-theory.md.
+
+interface Animal { name: string; }
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>name : Symbol(Animal.name, Decl(staticUnionMembers.ts, 3, 18))
+
+interface Dog { name: string; bark: string; }
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+>name : Symbol(Dog.name, Decl(staticUnionMembers.ts, 4, 15))
+>bark : Symbol(Dog.bark, Decl(staticUnionMembers.ts, 4, 29))
+
+interface Cat { name: string; purr: string; }
+>Cat : Symbol(Cat, Decl(staticUnionMembers.ts, 4, 45))
+>name : Symbol(Cat.name, Decl(staticUnionMembers.ts, 5, 15))
+>purr : Symbol(Cat.purr, Decl(staticUnionMembers.ts, 5, 29))
+
+// Errors.
+type A1 = Animal | Dog;
+>A1 : Symbol(A1, Decl(staticUnionMembers.ts, 5, 45))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+
+type A2 = { x: double } | { x: double; z: double };
+>A2 : Symbol(A2, Decl(staticUnionMembers.ts, 8, 23))
+>x : Symbol(x, Decl(staticUnionMembers.ts, 9, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticUnionMembers.ts, 9, 27))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>z : Symbol(z, Decl(staticUnionMembers.ts, 9, 38))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type A3 = { x: double; y?: string } | { x: double; z?: string };
+>A3 : Symbol(A3, Decl(staticUnionMembers.ts, 9, 51))
+>x : Symbol(x, Decl(staticUnionMembers.ts, 10, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionMembers.ts, 10, 22))
+>x : Symbol(x, Decl(staticUnionMembers.ts, 10, 39))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>z : Symbol(z, Decl(staticUnionMembers.ts, 10, 50))
+
+type A4 = Cat | Animal | undefined | Dog;
+>A4 : Symbol(A4, Decl(staticUnionMembers.ts, 10, 64))
+>Cat : Symbol(Cat, Decl(staticUnionMembers.ts, 4, 45))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+
+type A5 = Animal | (Cat | Dog);
+>A5 : Symbol(A5, Decl(staticUnionMembers.ts, 11, 41))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>Cat : Symbol(Cat, Decl(staticUnionMembers.ts, 4, 45))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+
+type A6 = ((name: string) => string) | (() => string);
+>A6 : Symbol(A6, Decl(staticUnionMembers.ts, 12, 31))
+>name : Symbol(name, Decl(staticUnionMembers.ts, 13, 12))
+
+type A7 = Animal[] | Dog[];
+>A7 : Symbol(A7, Decl(staticUnionMembers.ts, 13, 54))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+
+type A8 = { pet: Animal } | { pet: Dog };
+>A8 : Symbol(A8, Decl(staticUnionMembers.ts, 14, 27))
+>pet : Symbol(pet, Decl(staticUnionMembers.ts, 15, 11))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>pet : Symbol(pet, Decl(staticUnionMembers.ts, 15, 29))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+
+type A9 = { [key: string]: double } | { x: double };
+>A9 : Symbol(A9, Decl(staticUnionMembers.ts, 15, 41))
+>key : Symbol(key, Decl(staticUnionMembers.ts, 16, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticUnionMembers.ts, 16, 39))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const a10 = (v: Animal | Dog): (Animal | Dog)[] => [v];
+>a10 : Symbol(a10, Decl(staticUnionMembers.ts, 17, 5))
+>v : Symbol(v, Decl(staticUnionMembers.ts, 17, 13))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+>v : Symbol(v, Decl(staticUnionMembers.ts, 17, 13))
+
+interface A11 { pet: Animal | Dog; }
+>A11 : Symbol(A11, Decl(staticUnionMembers.ts, 17, 55))
+>pet : Symbol(A11.pet, Decl(staticUnionMembers.ts, 18, 15))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+
+// Aliases, which are reported where they are written.
+type V = Cat | Animal;
+>V : Symbol(V, Decl(staticUnionMembers.ts, 18, 36))
+>Cat : Symbol(Cat, Decl(staticUnionMembers.ts, 4, 45))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+
+type B1 = V | Dog;
+>B1 : Symbol(B1, Decl(staticUnionMembers.ts, 21, 22))
+>V : Symbol(V, Decl(staticUnionMembers.ts, 18, 36))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+
+type B2 = Animal | V;
+>B2 : Symbol(B2, Decl(staticUnionMembers.ts, 22, 18))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>V : Symbol(V, Decl(staticUnionMembers.ts, 18, 36))
+
+type B3 = Dog | V;
+>B3 : Symbol(B3, Decl(staticUnionMembers.ts, 23, 21))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+>V : Symbol(V, Decl(staticUnionMembers.ts, 18, 36))
+
+type B4 = V | (Dog | Cat);
+>B4 : Symbol(B4, Decl(staticUnionMembers.ts, 24, 18))
+>V : Symbol(V, Decl(staticUnionMembers.ts, 18, 36))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+>Cat : Symbol(Cat, Decl(staticUnionMembers.ts, 4, 45))
+
+type B5 = A1 | string;
+>B5 : Symbol(B5, Decl(staticUnionMembers.ts, 25, 26))
+>A1 : Symbol(A1, Decl(staticUnionMembers.ts, 5, 45))
+
+type Reversed = Dog | Animal;
+>Reversed : Symbol(Reversed, Decl(staticUnionMembers.ts, 26, 22))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+
+type B6 = Reversed | V;
+>B6 : Symbol(B6, Decl(staticUnionMembers.ts, 27, 29))
+>Reversed : Symbol(Reversed, Decl(staticUnionMembers.ts, 26, 22))
+>V : Symbol(V, Decl(staticUnionMembers.ts, 18, 36))
+
+// Type parameters. Only the declaration is reported.
+type C1<T extends Dog> = Dog | T;
+>C1 : Symbol(C1, Decl(staticUnionMembers.ts, 28, 23))
+>T : Symbol(T, Decl(staticUnionMembers.ts, 31, 8))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+>T : Symbol(T, Decl(staticUnionMembers.ts, 31, 8))
+
+type C2<T extends Dog> = T | Dog;
+>C2 : Symbol(C2, Decl(staticUnionMembers.ts, 31, 33))
+>T : Symbol(T, Decl(staticUnionMembers.ts, 32, 8))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+>T : Symbol(T, Decl(staticUnionMembers.ts, 32, 8))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+
+type OrDog<T> = T | Dog;
+>OrDog : Symbol(OrDog, Decl(staticUnionMembers.ts, 32, 33))
+>T : Symbol(T, Decl(staticUnionMembers.ts, 33, 11))
+>T : Symbol(T, Decl(staticUnionMembers.ts, 33, 11))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+
+type C3 = OrDog<Animal>;
+>C3 : Symbol(C3, Decl(staticUnionMembers.ts, 33, 24))
+>OrDog : Symbol(OrDog, Decl(staticUnionMembers.ts, 32, 33))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+
+type C4 = OrDog<Animal> | string;
+>C4 : Symbol(C4, Decl(staticUnionMembers.ts, 34, 24))
+>OrDog : Symbol(OrDog, Decl(staticUnionMembers.ts, 32, 33))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+
+type C5<T> = T | T[] | undefined;
+>C5 : Symbol(C5, Decl(staticUnionMembers.ts, 35, 33))
+>T : Symbol(T, Decl(staticUnionMembers.ts, 36, 8))
+>T : Symbol(T, Decl(staticUnionMembers.ts, 36, 8))
+>T : Symbol(T, Decl(staticUnionMembers.ts, 36, 8))
+
+// Allowed.
+type D1 = Dog | Animal;
+>D1 : Symbol(D1, Decl(staticUnionMembers.ts, 36, 33))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+
+type D2 = Dog | Cat | Animal | undefined;
+>D2 : Symbol(D2, Decl(staticUnionMembers.ts, 39, 23))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 34))
+>Cat : Symbol(Cat, Decl(staticUnionMembers.ts, 4, 45))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+
+type D3 = { x: double } | { y: double };
+>D3 : Symbol(D3, Decl(staticUnionMembers.ts, 40, 41))
+>x : Symbol(x, Decl(staticUnionMembers.ts, 41, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionMembers.ts, 41, 27))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type D4 = string | "a" | double | 1.0;
+>D4 : Symbol(D4, Decl(staticUnionMembers.ts, 41, 40))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type D5 = { kind: "a"; x: double } | { kind: "b"; x: double; y: double };
+>D5 : Symbol(D5, Decl(staticUnionMembers.ts, 42, 38))
+>kind : Symbol(kind, Decl(staticUnionMembers.ts, 43, 11))
+>x : Symbol(x, Decl(staticUnionMembers.ts, 43, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticUnionMembers.ts, 43, 38))
+>x : Symbol(x, Decl(staticUnionMembers.ts, 43, 49))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionMembers.ts, 43, 60))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type D6 = Animal | { name: string };
+>D6 : Symbol(D6, Decl(staticUnionMembers.ts, 43, 73))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>name : Symbol(name, Decl(staticUnionMembers.ts, 44, 20))
+
+type D7 = { length: double } | string | double[] | (() => void);
+>D7 : Symbol(D7, Decl(staticUnionMembers.ts, 44, 36))
+>length : Symbol(length, Decl(staticUnionMembers.ts, 45, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type D8 = { kind: "a" } | { kind: "a" | "b"; x: double };
+>D8 : Symbol(D8, Decl(staticUnionMembers.ts, 45, 64))
+>kind : Symbol(kind, Decl(staticUnionMembers.ts, 46, 11))
+>kind : Symbol(kind, Decl(staticUnionMembers.ts, 46, 27))
+>x : Symbol(x, Decl(staticUnionMembers.ts, 46, 44))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type D9 = { x: double; y?: string } | { x: double; z: double; y: double };
+>D9 : Symbol(D9, Decl(staticUnionMembers.ts, 46, 57))
+>x : Symbol(x, Decl(staticUnionMembers.ts, 47, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionMembers.ts, 47, 22))
+>x : Symbol(x, Decl(staticUnionMembers.ts, 47, 39))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>z : Symbol(z, Decl(staticUnionMembers.ts, 47, 50))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionMembers.ts, 47, 61))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type D10 = (() => string) | ((name: string) => string);
+>D10 : Symbol(D10, Decl(staticUnionMembers.ts, 47, 74))
+>name : Symbol(name, Decl(staticUnionMembers.ts, 48, 30))
+
+export {};
+

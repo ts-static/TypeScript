@@ -397,5 +397,292 @@ console.log(widen(rex), widen({ name: "a" }), nested({ pet: rex, age: 1.0 }), ne
 >optional : (v: { name?: string; id: double; } | Dog) => { name?: string; }
 >rex : Dog
 
+// Of several members that a value converts to, one that converts to the others comes before them.
+const older = { name: "Rex", bark: "woof", age: 3.0 };
+>older : { name: string; bark: string; age: double; }
+>{ name: "Rex", bark: "woof", age: 3.0 } : { name: string; bark: string; age: double; }
+>name : string
+>"Rex" : "Rex"
+>bark : string
+>"woof" : "woof"
+>age : double
+>3.0 : 3
+
+const dog: Dog | Animal = older;
+>dog : Animal | Dog
+>older : { name: string; bark: string; age: double; }
+
+const dogs: (Dog | Animal)[] | undefined = [older];
+>dogs : (Animal | Dog)[] | undefined
+>[older] : { name: string; bark: string; age: double; }[]
+>older : { name: string; bark: string; age: double; }
+
+const three: { x: double; y: string; z: double } | { x: double; y: string } | X = { ...o, w: 1.0 };
+>three : X | { x: double; y: string; z: double; } | { x: double; y: string; }
+>x : double
+>y : string
+>z : double
+>x : double
+>y : string
+>{ ...o, w: 1.0 } : { x: double; y: string; w: double; }
+>o : { x: double; y: string; }
+>w : double
+>1.0 : 1
+
+const itself = (v: { x: double; y: string; z: double }): { x: double; z: double } | X => v;
+>itself : (v: { x: double; y: string; z: double; }) => { x: double; z: double; } | X
+>(v: { x: double; y: string; z: double }): { x: double; z: double } | X => v : (v: { x: double; y: string; z: double; }) => { x: double; z: double; } | X
+>v : { x: double; y: string; z: double; }
+>x : double
+>y : string
+>z : double
+>x : double
+>z : double
+>v : { x: double; y: string; z: double; }
+
+const callable: (() => X) | ((v: string) => X) = () => o;
+>callable : (() => X) | ((v: string) => X)
+>v : string
+>() => o : () => { x: double; y: string; }
+>o : { x: double; y: string; }
+
+console.log(dog, dogs, three, itself({ ...o, z: 1.0 }), callable("s"));
+>console.log(dog, dogs, three, itself({ ...o, z: 1.0 }), callable("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>dog : Animal | Dog
+>dogs : (Animal | Dog)[]
+>three : X | { x: double; y: string; }
+>itself({ ...o, z: 1.0 }) : X | { x: double; z: double; }
+>itself : (v: { x: double; y: string; z: double; }) => { x: double; z: double; } | X
+>{ ...o, z: 1.0 } : { x: double; y: string; z: double; }
+>o : { x: double; y: string; }
+>z : double
+>1.0 : 1
+>callable("s") : X
+>callable : (() => X) | ((v: string) => X)
+>"s" : "s"
+
+// Several members give the same result.
+const same: { x: double; z?: string } | { x: double; z?: double } = o;
+>same : { x: double; z?: string; } | { x: double; z?: double; }
+>x : double
+>z : string | undefined
+>x : double
+>z : double | undefined
+>o : { x: double; y: string; }
+
+console.log(same);
+>console.log(same) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>same : { x: double; z?: string; } | { x: double; z?: double; }
+
+// The parts of a record with a union of literals.
+const parts = (kind: "a" | "b"): { kind: "a"; x: double; y: string } | { kind: "a"; x: double } | { kind: "b" } => {
+>parts : (kind: "a" | "b") => { kind: "a"; x: double; y: string; } | { kind: "a"; x: double; } | { kind: "b"; }
+>(kind: "a" | "b"): { kind: "a"; x: double; y: string } | { kind: "a"; x: double } | { kind: "b" } => {    const source = { kind, x: 1.0, y: "s", z: 1.0 };    return source;} : (kind: "a" | "b") => { kind: "a"; x: double; y: string; } | { kind: "a"; x: double; } | { kind: "b"; }
+>kind : "a" | "b"
+>kind : "a"
+>x : double
+>y : string
+>kind : "a"
+>x : double
+>kind : "b"
+
+    const source = { kind, x: 1.0, y: "s", z: 1.0 };
+>source : { kind: "a" | "b"; x: double; y: string; z: double; }
+>{ kind, x: 1.0, y: "s", z: 1.0 } : { kind: "a" | "b"; x: double; y: string; z: double; }
+>kind : "a" | "b"
+>x : double
+>1.0 : 1
+>y : string
+>"s" : "s"
+>z : double
+>1.0 : 1
+
+    return source;
+>source : { kind: "a" | "b"; x: double; y: string; z: double; }
+
+};
+const whole = (v: { kind: "a" | "b"; x: double; y: string }): { kind: "a" } | { kind: "a" | "b"; x: double } => v;
+>whole : (v: { kind: "a" | "b"; x: double; y: string; }) => { kind: "a"; } | { kind: "a" | "b"; x: double; }
+>(v: { kind: "a" | "b"; x: double; y: string }): { kind: "a" } | { kind: "a" | "b"; x: double } => v : (v: { kind: "a" | "b"; x: double; y: string; }) => { kind: "a"; } | { kind: "a" | "b"; x: double; }
+>v : { kind: "a" | "b"; x: double; y: string; }
+>kind : "a" | "b"
+>x : double
+>y : string
+>kind : "a"
+>kind : "a" | "b"
+>x : double
+>v : { kind: "a" | "b"; x: double; y: string; }
+
+console.log(parts("a"), parts("b"), whole({ kind: "a", x: 1.0, y: "s" }));
+>console.log(parts("a"), parts("b"), whole({ kind: "a", x: 1.0, y: "s" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>parts("a") : { kind: "a"; x: double; y: string; } | { kind: "a"; x: double; } | { kind: "b"; }
+>parts : (kind: "a" | "b") => { kind: "a"; x: double; y: string; } | { kind: "a"; x: double; } | { kind: "b"; }
+>"a" : "a"
+>parts("b") : { kind: "a"; x: double; y: string; } | { kind: "a"; x: double; } | { kind: "b"; }
+>parts : (kind: "a" | "b") => { kind: "a"; x: double; y: string; } | { kind: "a"; x: double; } | { kind: "b"; }
+>"b" : "b"
+>whole({ kind: "a", x: 1.0, y: "s" }) : { kind: "a"; } | { kind: "a" | "b"; x: double; }
+>whole : (v: { kind: "a" | "b"; x: double; y: string; }) => { kind: "a"; } | { kind: "a" | "b"; x: double; }
+>{ kind: "a", x: 1.0, y: "s" } : { kind: "a"; x: double; y: string; }
+>kind : "a"
+>"a" : "a"
+>x : double
+>1.0 : 1
+>y : string
+>"s" : "s"
+
+// Members of the source that differ only in the properties they declare.
+type Declared = { x: double; a: string } | { y: string; b: string };
+>Declared : Declared
+>x : double
+>a : string
+>y : string
+>b : string
+
+const declared = (v: Declared): X | { y: string } => v;
+>declared : (v: Declared) => X | { y: string; }
+>(v: Declared): X | { y: string } => v : (v: Declared) => X | { y: string; }
+>v : Declared
+>y : string
+>v : Declared
+
+const declaredOrNot = (v: Declared | string | null | undefined): X | { y: string } | string | null | undefined => v;
+>declaredOrNot : (v: Declared | string | null | undefined) => X | { y: string; } | string | null | undefined
+>(v: Declared | string | null | undefined): X | { y: string } | string | null | undefined => v : (v: Declared | string | null | undefined) => X | { y: string; } | string | null | undefined
+>v : string | Declared | null | undefined
+>y : string
+>v : string | Declared | null | undefined
+
+const optionalOther = (v: { x: double; toString: string } | { y: string; b?: string }): X | { y: string } => v;
+>optionalOther : (v: { x: double; toString: string; } | { y: string; b?: string; }) => X | { y: string; }
+>(v: { x: double; toString: string } | { y: string; b?: string }): X | { y: string } => v : (v: { x: double; toString: string; } | { y: string; b?: string; }) => X | { y: string; }
+>v : { x: double; toString: string; } | { y: string; b?: string; }
+>x : double
+>toString : string
+>y : string
+>b : string | undefined
+>y : string
+>v : { x: double; toString: string; } | { y: string; b?: string; }
+
+const inside = (v: { in: Declared; n: double }): { in: X | { y: string } } => v;
+>inside : (v: { in: Declared; n: double; }) => { in: X | { y: string; }; }
+>(v: { in: Declared; n: double }): { in: X | { y: string } } => v : (v: { in: Declared; n: double; }) => { in: X | { y: string; }; }
+>v : { in: Declared; n: double; }
+>in : Declared
+>n : double
+>in : X | { y: string; }
+>y : string
+>v : { in: Declared; n: double; }
+
+type Without = { f: { x: double; y: string } };
+>Without : Without
+>f : { x: double; y: string; }
+>x : double
+>y : string
+
+type With = { f: { x: double; y: string }; g: string };
+>With : With
+>f : { x: double; y: string; }
+>x : double
+>y : string
+>g : string
+
+const onlyOne = (v: With | Without): With | { f: X } => v;
+>onlyOne : (v: With | Without) => With | { f: X; }
+>(v: With | Without): With | { f: X } => v : (v: With | Without) => With | { f: X; }
+>v : With | Without
+>f : X
+>v : With | Without
+
+console.log(declared({ x: 1.0, a: "a" }), declared({ y: "y", b: "b" }), declaredOrNot(null), declaredOrNot("s"), declaredOrNot({ y: "y", b: "b" }));
+>console.log(declared({ x: 1.0, a: "a" }), declared({ y: "y", b: "b" }), declaredOrNot(null), declaredOrNot("s"), declaredOrNot({ y: "y", b: "b" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>declared({ x: 1.0, a: "a" }) : X | { y: string; }
+>declared : (v: Declared) => X | { y: string; }
+>{ x: 1.0, a: "a" } : { x: double; a: string; }
+>x : double
+>1.0 : 1
+>a : string
+>"a" : "a"
+>declared({ y: "y", b: "b" }) : X | { y: string; }
+>declared : (v: Declared) => X | { y: string; }
+>{ y: "y", b: "b" } : { y: string; b: string; }
+>y : string
+>"y" : "y"
+>b : string
+>"b" : "b"
+>declaredOrNot(null) : string | X | { y: string; } | null | undefined
+>declaredOrNot : (v: Declared | string | null | undefined) => X | { y: string; } | string | null | undefined
+>declaredOrNot("s") : string | X | { y: string; } | null | undefined
+>declaredOrNot : (v: Declared | string | null | undefined) => X | { y: string; } | string | null | undefined
+>"s" : "s"
+>declaredOrNot({ y: "y", b: "b" }) : string | X | { y: string; } | null | undefined
+>declaredOrNot : (v: Declared | string | null | undefined) => X | { y: string; } | string | null | undefined
+>{ y: "y", b: "b" } : { y: string; b: string; }
+>y : string
+>"y" : "y"
+>b : string
+>"b" : "b"
+
+console.log(optionalOther({ x: 1.0, toString: "s" }), optionalOther({ y: "y", b: "b" }), inside({ in: { x: 1.0, a: "a" }, n: 1.0 }));
+>console.log(optionalOther({ x: 1.0, toString: "s" }), optionalOther({ y: "y", b: "b" }), inside({ in: { x: 1.0, a: "a" }, n: 1.0 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>optionalOther({ x: 1.0, toString: "s" }) : X | { y: string; }
+>optionalOther : (v: { x: double; toString: string; } | { y: string; b?: string; }) => X | { y: string; }
+>{ x: 1.0, toString: "s" } : { x: double; toString: string; }
+>x : double
+>1.0 : 1
+>toString : string
+>"s" : "s"
+>optionalOther({ y: "y", b: "b" }) : X | { y: string; }
+>optionalOther : (v: { x: double; toString: string; } | { y: string; b?: string; }) => X | { y: string; }
+>{ y: "y", b: "b" } : { y: string; b: string; }
+>y : string
+>"y" : "y"
+>b : string
+>"b" : "b"
+>inside({ in: { x: 1.0, a: "a" }, n: 1.0 }) : { in: X | { y: string; }; }
+>inside : (v: { in: Declared; n: double; }) => { in: X | { y: string; }; }
+>{ in: { x: 1.0, a: "a" }, n: 1.0 } : { in: { x: double; a: string; }; n: double; }
+>in : { x: double; a: string; }
+>{ x: 1.0, a: "a" } : { x: double; a: string; }
+>x : double
+>1.0 : 1
+>a : string
+>"a" : "a"
+>n : double
+>1.0 : 1
+
+console.log(onlyOne({ f: o }), onlyOne({ f: o, g: "g" }));
+>console.log(onlyOne({ f: o }), onlyOne({ f: o, g: "g" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>onlyOne({ f: o }) : With | { f: X; }
+>onlyOne : (v: With | Without) => With | { f: X; }
+>{ f: o } : { f: { x: double; y: string; }; }
+>f : { x: double; y: string; }
+>o : { x: double; y: string; }
+>onlyOne({ f: o, g: "g" }) : With | { f: X; }
+>onlyOne : (v: With | Without) => With | { f: X; }
+>{ f: o, g: "g" } : { f: { x: double; y: string; }; g: string; }
+>f : { x: double; y: string; }
+>o : { x: double; y: string; }
+>g : string
+>"g" : "g"
+
 export {};
 

@@ -64,6 +64,8 @@ const (
 	ConversionTestKindAll ConversionTestKind = iota
 	ConversionTestKindAny
 	ConversionTestKindProperty // Applies the only operand to a property
+	ConversionTestKindHas      // The property is present
+	ConversionTestKindHasNot
 	ConversionTestKindTypeof
 	ConversionTestKindEquals
 	ConversionTestKindNull

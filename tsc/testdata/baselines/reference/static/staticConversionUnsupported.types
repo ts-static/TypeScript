@@ -1,7 +1,7 @@
 //// [tests/cases/static/staticConversionUnsupported.ts] ////
 
 === staticConversionUnsupported.ts ===
-// Conversions that need several views of a value, or depend on a type parameter, are errors for now.
+// Conversions that depend on the order of a union, or on a type parameter, are errors for now.
 
 interface X { x: double; }
 >x : double
@@ -14,34 +14,63 @@ const o = { x: 1.0, y: "s" };
 >y : string
 >"s" : "s"
 
-// Views.
+// The order of a union.
 const a: { x: double } | { y: string } = o;
 >a : { x: double; } | { y: string; }
 >x : double
 >y : string
 >o : { x: double; y: string; }
 
-const b = (v: { x: double; y: string; z: double }): X | { x: double; z: double } => v;
->b : (v: { x: double; y: string; z: double; }) => X | { x: double; z: double; }
->(v: { x: double; y: string; z: double }): X | { x: double; z: double } => v : (v: { x: double; y: string; z: double; }) => X | { x: double; z: double; }
+const b: { x: double } | { y: string; x?: double } = o;
+>b : { x: double; } | { y: string; x?: double; }
+>x : double
+>y : string
+>x : double | undefined
+>o : { x: double; y: string; }
+
+const c = (v: { x: double; y: string; z: double }): { x: double; z: double } | { x: double; y: string } | X => v;
+>c : (v: { x: double; y: string; z: double; }) => { x: double; z: double; } | { x: double; y: string; } | X
+>(v: { x: double; y: string; z: double }): { x: double; z: double } | { x: double; y: string } | X => v : (v: { x: double; y: string; z: double; }) => { x: double; z: double; } | { x: double; y: string; } | X
 >v : { x: double; y: string; z: double; }
 >x : double
 >y : string
 >z : double
 >x : double
 >z : double
+>x : double
+>y : string
 >v : { x: double; y: string; z: double; }
 
-const c = (v: { x: double; a: string } | { y: double; b: string }): X | { y: double } => v;
->c : (v: { x: double; a: string; } | { y: double; b: string; }) => X | { y: double; }
->(v: { x: double; a: string } | { y: double; b: string }): X | { y: double } => v : (v: { x: double; a: string; } | { y: double; b: string; }) => X | { y: double; }
->v : { x: double; a: string; } | { y: double; b: string; }
+const c2 = (v: { x: double; y: string }[]): X[] | { y: string }[] => v;
+>c2 : (v: { x: double; y: string; }[]) => X[] | { y: string; }[]
+>(v: { x: double; y: string }[]): X[] | { y: string }[] => v : (v: { x: double; y: string; }[]) => X[] | { y: string; }[]
+>v : { x: double; y: string; }[]
 >x : double
->a : string
->y : double
->b : string
->y : double
->v : { x: double; a: string; } | { y: double; b: string; }
+>y : string
+>y : string
+>v : { x: double; y: string; }[]
+
+const c3 = (v: { x: double; y?: string } | { y: string; x?: double }): X | { y: string } => v;
+>c3 : (v: { x: double; y?: string; } | { y: string; x?: double; }) => X | { y: string; }
+>(v: { x: double; y?: string } | { y: string; x?: double }): X | { y: string } => v : (v: { x: double; y?: string; } | { y: string; x?: double; }) => X | { y: string; }
+>v : { x: double; y?: string; } | { y: string; x?: double; }
+>x : double
+>y : string | undefined
+>y : string
+>x : double | undefined
+>y : string
+>v : { x: double; y?: string; } | { y: string; x?: double; }
+
+const c4 = (v: { kind: "a"; x: double }): { kind: "a" } | { kind: "a" | "b"; x: double } => v;
+>c4 : (v: { kind: "a"; x: double; }) => { kind: "a"; } | { kind: "a" | "b"; x: double; }
+>(v: { kind: "a"; x: double }): { kind: "a" } | { kind: "a" | "b"; x: double } => v : (v: { kind: "a"; x: double; }) => { kind: "a"; } | { kind: "a" | "b"; x: double; }
+>v : { kind: "a"; x: double; }
+>kind : "a"
+>x : double
+>kind : "a"
+>kind : "a" | "b"
+>x : double
+>v : { kind: "a"; x: double; }
 
 const d = (f: ((v: X) => double) | ((v: { x: double; y: string }) => double)): double => f(o);
 >d : (f: ((v: X) => double) | ((v: { x: double; y: string; }) => double)) => double

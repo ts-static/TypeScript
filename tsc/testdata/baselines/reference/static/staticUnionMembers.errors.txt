@@ -1,0 +1,106 @@
+staticUnionMembers.ts(9,20): error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
+staticUnionMembers.ts(10,27): error TS18219: Every value of type '{ x: double; z: double; }' would become the earlier member '{ x: double; }' of this union. Write '{ x: double; z: double; }' before '{ x: double; }'.
+staticUnionMembers.ts(11,39): error TS18220: Types '{ x: double; z?: string; }' and '{ x: double; y?: string; }' convert to each other, so they cannot be members of the same union. Write them as one type, or add a property that tells them apart.
+staticUnionMembers.ts(12,38): error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
+staticUnionMembers.ts(13,20): error TS18219: Every value of type 'Cat' would become the earlier member 'Animal' of this union. Write 'Cat' before 'Animal'.
+staticUnionMembers.ts(14,40): error TS18219: Every value of type '() => string' would become the earlier member '(name: string) => string' of this union. Write '() => string' before '(name: string) => string'.
+staticUnionMembers.ts(15,22): error TS18219: Every value of type 'Dog[]' would become the earlier member 'Animal[]' of this union. Write 'Dog[]' before 'Animal[]'.
+staticUnionMembers.ts(16,29): error TS18219: Every value of type '{ pet: Dog; }' would become the earlier member '{ pet: Animal; }' of this union. Write '{ pet: Dog; }' before '{ pet: Animal; }'.
+staticUnionMembers.ts(17,39): error TS18219: Every value of type '{ x: double; }' would become the earlier member '{ [key: string]: double; }' of this union. Write '{ x: double; }' before '{ [key: string]: double; }'.
+staticUnionMembers.ts(18,26): error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
+staticUnionMembers.ts(18,42): error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
+staticUnionMembers.ts(19,31): error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
+staticUnionMembers.ts(23,15): error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
+staticUnionMembers.ts(24,20): error TS18219: Every value of type 'Cat' would become the earlier member 'Animal' of this union. Write 'Cat' before 'Animal'.
+staticUnionMembers.ts(26,15): error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
+staticUnionMembers.ts(29,22): error TS18219: Every value of type 'Cat' would become the earlier member 'Animal' of this union. Write 'Cat' before 'Animal'.
+staticUnionMembers.ts(32,32): error TS18219: Every value of type 'T' would become the earlier member 'Dog' of this union. Write 'T' before 'Dog'.
+
+
+==== staticUnionMembers.ts (17 errors) ====
+    // A later member of a written union must not convert to an earlier one, because it would lose its own values:
+    // see docs/ts-static/type-theory.md.
+    
+    interface Animal { name: string; }
+    interface Dog { name: string; bark: string; }
+    interface Cat { name: string; purr: string; }
+    
+    // Errors.
+    type A1 = Animal | Dog;
+                       ~~~
+!!! error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
+    type A2 = { x: double } | { x: double; z: double };
+                              ~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18219: Every value of type '{ x: double; z: double; }' would become the earlier member '{ x: double; }' of this union. Write '{ x: double; z: double; }' before '{ x: double; }'.
+    type A3 = { x: double; y?: string } | { x: double; z?: string };
+                                          ~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18220: Types '{ x: double; z?: string; }' and '{ x: double; y?: string; }' convert to each other, so they cannot be members of the same union. Write them as one type, or add a property that tells them apart.
+    type A4 = Cat | Animal | undefined | Dog;
+                                         ~~~
+!!! error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
+    type A5 = Animal | (Cat | Dog);
+                       ~~~~~~~~~~~
+!!! error TS18219: Every value of type 'Cat' would become the earlier member 'Animal' of this union. Write 'Cat' before 'Animal'.
+    type A6 = ((name: string) => string) | (() => string);
+                                           ~~~~~~~~~~~~~~
+!!! error TS18219: Every value of type '() => string' would become the earlier member '(name: string) => string' of this union. Write '() => string' before '(name: string) => string'.
+    type A7 = Animal[] | Dog[];
+                         ~~~~~
+!!! error TS18219: Every value of type 'Dog[]' would become the earlier member 'Animal[]' of this union. Write 'Dog[]' before 'Animal[]'.
+    type A8 = { pet: Animal } | { pet: Dog };
+                                ~~~~~~~~~~~~
+!!! error TS18219: Every value of type '{ pet: Dog; }' would become the earlier member '{ pet: Animal; }' of this union. Write '{ pet: Dog; }' before '{ pet: Animal; }'.
+    type A9 = { [key: string]: double } | { x: double };
+                                          ~~~~~~~~~~~~~
+!!! error TS18219: Every value of type '{ x: double; }' would become the earlier member '{ [key: string]: double; }' of this union. Write '{ x: double; }' before '{ [key: string]: double; }'.
+    const a10 = (v: Animal | Dog): (Animal | Dog)[] => [v];
+                             ~~~
+!!! error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
+                                             ~~~
+!!! error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
+    interface A11 { pet: Animal | Dog; }
+                                  ~~~
+!!! error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
+    
+    // Aliases, which are reported where they are written.
+    type V = Cat | Animal;
+    type B1 = V | Dog;
+                  ~~~
+!!! error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
+    type B2 = Animal | V;
+                       ~
+!!! error TS18219: Every value of type 'Cat' would become the earlier member 'Animal' of this union. Write 'Cat' before 'Animal'.
+    type B3 = Dog | V;
+    type B4 = V | (Dog | Cat);
+                  ~~~~~~~~~~~
+!!! error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
+    type B5 = A1 | string;
+    type Reversed = Dog | Animal;
+    type B6 = Reversed | V;
+                         ~
+!!! error TS18219: Every value of type 'Cat' would become the earlier member 'Animal' of this union. Write 'Cat' before 'Animal'.
+    
+    // Type parameters. Only the declaration is reported.
+    type C1<T extends Dog> = Dog | T;
+                                   ~
+!!! error TS18219: Every value of type 'T' would become the earlier member 'Dog' of this union. Write 'T' before 'Dog'.
+    type C2<T extends Dog> = T | Dog;
+    type OrDog<T> = T | Dog;
+    type C3 = OrDog<Animal>;
+    type C4 = OrDog<Animal> | string;
+    type C5<T> = T | T[] | undefined;
+    
+    // Allowed.
+    type D1 = Dog | Animal;
+    type D2 = Dog | Cat | Animal | undefined;
+    type D3 = { x: double } | { y: double };
+    type D4 = string | "a" | double | 1.0;
+    type D5 = { kind: "a"; x: double } | { kind: "b"; x: double; y: double };
+    type D6 = Animal | { name: string };
+    type D7 = { length: double } | string | double[] | (() => void);
+    type D8 = { kind: "a" } | { kind: "a" | "b"; x: double };
+    type D9 = { x: double; y?: string } | { x: double; z: double; y: double };
+    type D10 = (() => string) | ((name: string) => string);
+    
+    export {};
+    

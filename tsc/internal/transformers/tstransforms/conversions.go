@@ -174,11 +174,16 @@ func (tx *ConversionTransformer) convertRecord(conversion *printer.Conversion, v
 			properties = append(properties, assignment)
 			continue
 		}
-		isPresent := f.NewGlobalMethodCall("Object", "hasOwn", []*ast.Node{value, f.NewStringLiteral(property.Name, ast.TokenFlagsNone)})
+		isPresent := tx.hasOwn(value, property.Name)
 		object := f.NewObjectLiteralExpression(f.NewNodeList([]*ast.Node{assignment}), false)
 		properties = append(properties, f.NewSpreadAssignment(f.NewParenthesizedExpression(f.NewLogicalANDExpression(isPresent, object))))
 	}
 	return f.NewObjectLiteralExpression(f.NewNodeList(properties), false)
+}
+
+func (tx *ConversionTransformer) hasOwn(value *ast.Expression, name string) *ast.Expression {
+	f := tx.Factory()
+	return f.NewGlobalMethodCall("Object", "hasOwn", []*ast.Node{value, f.NewStringLiteral(name, ast.TokenFlagsNone)})
 }
 
 // convertDictionary emits `Object.fromEntries(Object.entries(v).map(([k, e]) => [k, convert(e)]))`.
@@ -280,6 +285,10 @@ func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.E
 		return result
 	case printer.ConversionTestKindProperty:
 		return tx.test(test.Operands[0], tx.access(value, test.Text))
+	case printer.ConversionTestKindHas:
+		return tx.hasOwn(value, test.Text)
+	case printer.ConversionTestKindHasNot:
+		return f.NewPrefixUnaryExpression(ast.KindExclamationToken, tx.hasOwn(value, test.Text))
 	case printer.ConversionTestKindTypeof:
 		return f.NewStrictEqualityExpression(f.NewTypeOfExpression(value), f.NewStringLiteral(test.Text, ast.TokenFlagsNone))
 	case printer.ConversionTestKindEquals:

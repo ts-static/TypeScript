@@ -51,4 +51,38 @@ const nested = (v: { pet: Dog | undefined; age: double } | { pet: Animal | undef
 const optional = (v: { name?: string; id: double } | Dog): { name?: string } => v;
 console.log(widen(rex), widen({ name: "a" }), nested({ pet: rex, age: 1.0 }), nested({ pet: { name: "a" } }), optional({ id: 1.0 }), optional(rex));
 
+// Of several members that a value converts to, one that converts to the others comes before them.
+const older = { name: "Rex", bark: "woof", age: 3.0 };
+const dog: Dog | Animal = older;
+const dogs: (Dog | Animal)[] | undefined = [older];
+const three: { x: double; y: string; z: double } | { x: double; y: string } | X = { ...o, w: 1.0 };
+const itself = (v: { x: double; y: string; z: double }): { x: double; z: double } | X => v;
+const callable: (() => X) | ((v: string) => X) = () => o;
+console.log(dog, dogs, three, itself({ ...o, z: 1.0 }), callable("s"));
+
+// Several members give the same result.
+const same: { x: double; z?: string } | { x: double; z?: double } = o;
+console.log(same);
+
+// The parts of a record with a union of literals.
+const parts = (kind: "a" | "b"): { kind: "a"; x: double; y: string } | { kind: "a"; x: double } | { kind: "b" } => {
+    const source = { kind, x: 1.0, y: "s", z: 1.0 };
+    return source;
+};
+const whole = (v: { kind: "a" | "b"; x: double; y: string }): { kind: "a" } | { kind: "a" | "b"; x: double } => v;
+console.log(parts("a"), parts("b"), whole({ kind: "a", x: 1.0, y: "s" }));
+
+// Members of the source that differ only in the properties they declare.
+type Declared = { x: double; a: string } | { y: string; b: string };
+const declared = (v: Declared): X | { y: string } => v;
+const declaredOrNot = (v: Declared | string | null | undefined): X | { y: string } | string | null | undefined => v;
+const optionalOther = (v: { x: double; toString: string } | { y: string; b?: string }): X | { y: string } => v;
+const inside = (v: { in: Declared; n: double }): { in: X | { y: string } } => v;
+type Without = { f: { x: double; y: string } };
+type With = { f: { x: double; y: string }; g: string };
+const onlyOne = (v: With | Without): With | { f: X } => v;
+console.log(declared({ x: 1.0, a: "a" }), declared({ y: "y", b: "b" }), declaredOrNot(null), declaredOrNot("s"), declaredOrNot({ y: "y", b: "b" }));
+console.log(optionalOther({ x: 1.0, toString: "s" }), optionalOther({ y: "y", b: "b" }), inside({ in: { x: 1.0, a: "a" }, n: 1.0 }));
+console.log(onlyOne({ f: o }), onlyOne({ f: o, g: "g" }));
+
 export {};

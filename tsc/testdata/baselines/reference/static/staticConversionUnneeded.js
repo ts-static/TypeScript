@@ -26,7 +26,7 @@ const list: List = { value: 1.0, next: { value: 2.0, next: undefined } };
 const same: SameList = list;
 const shapes: Shape[] = [{ kind: "circle", radius: 1.0 }, { kind: "square", side: 2.0 }];
 const maybe: Shape | undefined = shapes[0];
-const animal: { name: string } | { name: string; bark: string } = { name: "Rex", bark: "woof" };
+const animal: { name: string; bark: string } | { name: string } = { name: "Rex", bark: "woof" };
 const none: string[] | double[] = [];
 
 const identity = <T>(v: T): T => v;

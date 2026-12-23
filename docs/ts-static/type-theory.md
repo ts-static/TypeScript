@@ -63,7 +63,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 Notes:
 
 - An optional property of `B` that `A` doesn't declare is absent from the result. It can't be present in the value, because a value has only declared properties.
-- A record whose property has a union of literals, such as `{ kind: "a" | "b" }`, is first split into one record type per literal. This is what TypeScript does for discriminated unions.
+- A record whose property has a union of literals, such as `{ kind: "a" | "b" }`, is split into one record type per literal if no member takes it whole. This is what TypeScript does for discriminated unions. So `{ kind: "a" } | { kind: "a" | "b"; x: double }` is allowed, and a value of the second type stays whole.
 - The compiler chooses `Qⱼ` for each `Pᵢ` from the types alone. At runtime only the member of the source has to be found, and only if it makes a difference.
 - `≤` is not transitive, and doesn't need to be. `{ x: 1, y: 2 }` converts to `{ x: 1 }`, and that to `{ x: 1; y?: "s" }`, but not the first to the last. Going through `{ x: 1 }` really drops `y`.
 
@@ -87,6 +87,8 @@ So **a value whose type is a member of the union always stays whole**: no earlie
 It isn't enough to report members that no value can reach. In `{ x: 1; y?: string } | { x: 1; z: 2 }` the second can be reached by a value whose `y` isn't a string, but a plain `{ x: 1, z: 2 }` would become the first and lose `z`.
 
 A union that nobody wrote is reduced instead: `[animal, dog]` has the type `Animal[]`.
+
+A union that depends on a type parameter is only checked where it is declared. With `type OrDog<T> = T | Dog`, the type `OrDog<Animal>` is `Animal | Dog`. It is neither an error nor reduced to `Animal`: a generic function can return a whole `Dog` as `T | Dog`, and a reduced type would hide that it has a `bark`.
 
 ## Using a union value
 

@@ -24,3 +24,7 @@ This changes a central part of the checker (`insertType` and `CompareTypes`), wh
 - [ ] Renaming a type doesn't change a result
 - [ ] The order is the same in every file and with several checkers
 - [ ] `A | B` and `B | A` convert to each other without a copy
+
+## Comments
+
+- A type argument can create a union that would be an error if it was written, such as `OrDog<Animal>` with `type OrDog<T> = T | Dog`. It is not reported and not collapsed (ticket 18). Today a `Dog` converted to it stays whole, but the first member that fits would be `Animal`, so this ticket has to decide which applies.

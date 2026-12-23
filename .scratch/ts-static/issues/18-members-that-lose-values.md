@@ -1,6 +1,6 @@
 # Report union members that lose their own values
 
-Status: ready-for-agent
+Status: resolved
 Milestone: 1
 Blocked by: 07
 Parent: 13
@@ -18,6 +18,15 @@ Some unions in the suite become errors, for example `{ name } | { name; bark }` 
 
 ## Done when
 
-- [ ] `Animal | Dog`, `{ x } | { x; z }` and `{ x; y? } | { x; z? }` are errors, and `Dog | Animal` is not
-- [ ] `{ name, bark, age }` to `Dog | Animal` gives a `Dog`
-- [ ] `{ x; a } | { y; b }` converts to `{ x } | { y }`
+- [x] `Animal | Dog`, `{ x } | { x; z }` and `{ x; y? } | { x; z? }` are errors, and `Dog | Animal` is not
+- [x] `{ name, bark, age }` to `Dog | Animal` gives a `Dog`
+- [x] `{ x; a } | { y; b }` converts to `{ x } | { y }`
+
+## Comments
+
+- The error compares the written parts of a union (`checkUnion` in `checker/staticrules.go`), so the order in which the checker sorts the members doesn't matter. Members with the same structure are not reported.
+- A record with a union of literals is compared as a whole, so `{ kind: "a" } | { kind: "a" | "b"; x }` is allowed. A conversion splits such a record only if no member takes it whole.
+- Of several members that a value converts to, one that converts to the others must come before them, so the others are ignored. Error 18197 stays where several remain with different results. This now includes `{ x, y }` to `{ x } | { y; x? }`, which was accepted because the second member keeps everything.
+- `Object.hasOwn` tells members apart by a property, if no other test does. It is not used for properties that the library declares, because they can be inherited from a prototype.
+- Checked with 9,000 random conversions between records. The 3,180 accepted ones gave the first written member for all 38,160 values. The generator is not part of the repo.
+- Only the declaration of a generic union is reported. `OrDog<Animal>` with `type OrDog<T> = T | Dog` stays `Animal | Dog`, and a `Dog` stays whole in it. Collapsing it to `Animal` was considered and dropped, because the value returned by a generic function could then have properties that its type doesn't declare.

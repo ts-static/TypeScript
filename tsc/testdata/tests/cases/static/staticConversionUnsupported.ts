@@ -1,13 +1,16 @@
-// Conversions that need several views of a value, or depend on a type parameter, are errors for now.
+// Conversions that depend on the order of a union, or on a type parameter, are errors for now.
 
 interface X { x: double; }
 
 const o = { x: 1.0, y: "s" };
 
-// Views.
+// The order of a union.
 const a: { x: double } | { y: string } = o;
-const b = (v: { x: double; y: string; z: double }): X | { x: double; z: double } => v;
-const c = (v: { x: double; a: string } | { y: double; b: string }): X | { y: double } => v;
+const b: { x: double } | { y: string; x?: double } = o;
+const c = (v: { x: double; y: string; z: double }): { x: double; z: double } | { x: double; y: string } | X => v;
+const c2 = (v: { x: double; y: string }[]): X[] | { y: string }[] => v;
+const c3 = (v: { x: double; y?: string } | { y: string; x?: double }): X | { y: string } => v;
+const c4 = (v: { kind: "a"; x: double }): { kind: "a" } | { kind: "a" | "b"; x: double } => v;
 const d = (f: ((v: X) => double) | ((v: { x: double; y: string }) => double)): double => f(o);
 
 // Type parameters.
