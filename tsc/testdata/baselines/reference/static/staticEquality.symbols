@@ -1,0 +1,192 @@
+//// [tests/cases/static/staticEquality.ts] ////
+
+=== staticEquality.ts ===
+type Point = { x: double };
+>Point : Symbol(Point, Decl(staticEquality.ts, 0, 0))
+>x : Symbol(x, Decl(staticEquality.ts, 0, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+// An object never equals a primitive.
+const isMissing = (v: Point | undefined): boolean => v === undefined;
+>isMissing : Symbol(isMissing, Decl(staticEquality.ts, 3, 5))
+>v : Symbol(v, Decl(staticEquality.ts, 3, 19))
+>Point : Symbol(Point, Decl(staticEquality.ts, 0, 0))
+>v : Symbol(v, Decl(staticEquality.ts, 3, 19))
+>undefined : Symbol(undefined)
+
+const getX = (v: Point | null | undefined): double => v === undefined || null === v ? 0.0 : v.x;
+>getX : Symbol(getX, Decl(staticEquality.ts, 4, 5))
+>v : Symbol(v, Decl(staticEquality.ts, 4, 14))
+>Point : Symbol(Point, Decl(staticEquality.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticEquality.ts, 4, 14))
+>undefined : Symbol(undefined)
+>v : Symbol(v, Decl(staticEquality.ts, 4, 14))
+>v.x : Symbol(x, Decl(staticEquality.ts, 0, 14))
+>v : Symbol(v, Decl(staticEquality.ts, 4, 14))
+>x : Symbol(x, Decl(staticEquality.ts, 0, 14))
+
+const isText = (v: Point | string, text: string): boolean => v === text;
+>isText : Symbol(isText, Decl(staticEquality.ts, 5, 5))
+>v : Symbol(v, Decl(staticEquality.ts, 5, 16))
+>Point : Symbol(Point, Decl(staticEquality.ts, 0, 0))
+>text : Symbol(text, Decl(staticEquality.ts, 5, 34))
+>v : Symbol(v, Decl(staticEquality.ts, 5, 16))
+>text : Symbol(text, Decl(staticEquality.ts, 5, 34))
+
+const isAbsent = <T>(v: T | undefined): boolean => v === undefined;
+>isAbsent : Symbol(isAbsent, Decl(staticEquality.ts, 6, 5))
+>T : Symbol(T, Decl(staticEquality.ts, 6, 18))
+>v : Symbol(v, Decl(staticEquality.ts, 6, 21))
+>T : Symbol(T, Decl(staticEquality.ts, 6, 18))
+>v : Symbol(v, Decl(staticEquality.ts, 6, 21))
+>undefined : Symbol(undefined)
+
+const call = (f: (() => string) | undefined): string => f === undefined ? "none" : f();
+>call : Symbol(call, Decl(staticEquality.ts, 7, 5))
+>f : Symbol(f, Decl(staticEquality.ts, 7, 14))
+>f : Symbol(f, Decl(staticEquality.ts, 7, 14))
+>undefined : Symbol(undefined)
+>f : Symbol(f, Decl(staticEquality.ts, 7, 14))
+
+console.log(isMissing(undefined), isMissing({ x: 1.0 }), getX(null), getX({ x: 2.0 }), isText("a", "a"), isText({ x: 1.0 }, "a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isMissing : Symbol(isMissing, Decl(staticEquality.ts, 3, 5))
+>undefined : Symbol(undefined)
+>isMissing : Symbol(isMissing, Decl(staticEquality.ts, 3, 5))
+>x : Symbol(x, Decl(staticEquality.ts, 8, 45))
+>getX : Symbol(getX, Decl(staticEquality.ts, 4, 5))
+>getX : Symbol(getX, Decl(staticEquality.ts, 4, 5))
+>x : Symbol(x, Decl(staticEquality.ts, 8, 75))
+>isText : Symbol(isText, Decl(staticEquality.ts, 5, 5))
+>isText : Symbol(isText, Decl(staticEquality.ts, 5, 5))
+>x : Symbol(x, Decl(staticEquality.ts, 8, 113))
+
+console.log(isAbsent<string>(undefined), call(undefined), call(() => "called"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isAbsent : Symbol(isAbsent, Decl(staticEquality.ts, 6, 5))
+>undefined : Symbol(undefined)
+>call : Symbol(call, Decl(staticEquality.ts, 7, 5))
+>undefined : Symbol(undefined)
+>call : Symbol(call, Decl(staticEquality.ts, 7, 5))
+
+// Primitives are compared by value.
+const same = <T extends string>(v: T, w: T): boolean => v === w;
+>same : Symbol(same, Decl(staticEquality.ts, 12, 5))
+>T : Symbol(T, Decl(staticEquality.ts, 12, 14))
+>v : Symbol(v, Decl(staticEquality.ts, 12, 32))
+>T : Symbol(T, Decl(staticEquality.ts, 12, 14))
+>w : Symbol(w, Decl(staticEquality.ts, 12, 37))
+>T : Symbol(T, Decl(staticEquality.ts, 12, 14))
+>v : Symbol(v, Decl(staticEquality.ts, 12, 32))
+>w : Symbol(w, Decl(staticEquality.ts, 12, 37))
+
+const sameKey = <T>(v: keyof T, w: keyof T): boolean => v === w;
+>sameKey : Symbol(sameKey, Decl(staticEquality.ts, 13, 5))
+>T : Symbol(T, Decl(staticEquality.ts, 13, 17))
+>v : Symbol(v, Decl(staticEquality.ts, 13, 20))
+>T : Symbol(T, Decl(staticEquality.ts, 13, 17))
+>w : Symbol(w, Decl(staticEquality.ts, 13, 31))
+>T : Symbol(T, Decl(staticEquality.ts, 13, 17))
+>v : Symbol(v, Decl(staticEquality.ts, 13, 20))
+>w : Symbol(w, Decl(staticEquality.ts, 13, 31))
+
+const sameNumber = <T extends double | bigint>(v: T, w: T): boolean => v === w;
+>sameNumber : Symbol(sameNumber, Decl(staticEquality.ts, 14, 5))
+>T : Symbol(T, Decl(staticEquality.ts, 14, 20))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticEquality.ts, 14, 47))
+>T : Symbol(T, Decl(staticEquality.ts, 14, 20))
+>w : Symbol(w, Decl(staticEquality.ts, 14, 52))
+>T : Symbol(T, Decl(staticEquality.ts, 14, 20))
+>v : Symbol(v, Decl(staticEquality.ts, 14, 47))
+>w : Symbol(w, Decl(staticEquality.ts, 14, 52))
+
+const either = (v: double | bigint, w: double | bigint): boolean => v === w;
+>either : Symbol(either, Decl(staticEquality.ts, 15, 5))
+>v : Symbol(v, Decl(staticEquality.ts, 15, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>w : Symbol(w, Decl(staticEquality.ts, 15, 35))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticEquality.ts, 15, 16))
+>w : Symbol(w, Decl(staticEquality.ts, 15, 35))
+
+const isThree = (v: double | bigint, three: double, whole: bigint): boolean[] => [v === 3.0, v === three, v === whole];
+>isThree : Symbol(isThree, Decl(staticEquality.ts, 16, 5))
+>v : Symbol(v, Decl(staticEquality.ts, 16, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>three : Symbol(three, Decl(staticEquality.ts, 16, 36))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>whole : Symbol(whole, Decl(staticEquality.ts, 16, 51))
+>v : Symbol(v, Decl(staticEquality.ts, 16, 17))
+>v : Symbol(v, Decl(staticEquality.ts, 16, 17))
+>three : Symbol(three, Decl(staticEquality.ts, 16, 36))
+>v : Symbol(v, Decl(staticEquality.ts, 16, 17))
+>whole : Symbol(whole, Decl(staticEquality.ts, 16, 51))
+
+console.log(same("a", "a"), sameKey<Point>("x", "x"), sameNumber(1.5, 1.5), either(3, 3), isThree(3.0, 3, 3));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>same : Symbol(same, Decl(staticEquality.ts, 12, 5))
+>sameKey : Symbol(sameKey, Decl(staticEquality.ts, 13, 5))
+>Point : Symbol(Point, Decl(staticEquality.ts, 0, 0))
+>sameNumber : Symbol(sameNumber, Decl(staticEquality.ts, 14, 5))
+>either : Symbol(either, Decl(staticEquality.ts, 15, 5))
+>isThree : Symbol(isThree, Decl(staticEquality.ts, 16, 5))
+
+// Discriminants still narrow.
+type Shape = { k: 1; a: string } | { k: 2.5; b: string } | { k: "c"; c: string };
+>Shape : Symbol(Shape, Decl(staticEquality.ts, 17, 110))
+>k : Symbol(k, Decl(staticEquality.ts, 20, 14))
+>a : Symbol(a, Decl(staticEquality.ts, 20, 20))
+>k : Symbol(k, Decl(staticEquality.ts, 20, 36))
+>b : Symbol(b, Decl(staticEquality.ts, 20, 44))
+>k : Symbol(k, Decl(staticEquality.ts, 20, 60))
+>c : Symbol(c, Decl(staticEquality.ts, 20, 68))
+
+const read = (v: Shape): string => v.k === 1 ? v.a : v.k === 2.5 ? v.b : v.c;
+>read : Symbol(read, Decl(staticEquality.ts, 21, 5))
+>v : Symbol(v, Decl(staticEquality.ts, 21, 14))
+>Shape : Symbol(Shape, Decl(staticEquality.ts, 17, 110))
+>v.k : Symbol(k, Decl(staticEquality.ts, 20, 14), Decl(staticEquality.ts, 20, 36), Decl(staticEquality.ts, 20, 60))
+>v : Symbol(v, Decl(staticEquality.ts, 21, 14))
+>k : Symbol(k, Decl(staticEquality.ts, 20, 14), Decl(staticEquality.ts, 20, 36), Decl(staticEquality.ts, 20, 60))
+>v.a : Symbol(a, Decl(staticEquality.ts, 20, 20))
+>v : Symbol(v, Decl(staticEquality.ts, 21, 14))
+>a : Symbol(a, Decl(staticEquality.ts, 20, 20))
+>v.k : Symbol(k, Decl(staticEquality.ts, 20, 36), Decl(staticEquality.ts, 20, 60))
+>v : Symbol(v, Decl(staticEquality.ts, 21, 14))
+>k : Symbol(k, Decl(staticEquality.ts, 20, 36), Decl(staticEquality.ts, 20, 60))
+>v.b : Symbol(b, Decl(staticEquality.ts, 20, 44))
+>v : Symbol(v, Decl(staticEquality.ts, 21, 14))
+>b : Symbol(b, Decl(staticEquality.ts, 20, 44))
+>v.c : Symbol(c, Decl(staticEquality.ts, 20, 68))
+>v : Symbol(v, Decl(staticEquality.ts, 21, 14))
+>c : Symbol(c, Decl(staticEquality.ts, 20, 68))
+
+const isOne = (v: 1 | 2.5): boolean => v === 1;
+>isOne : Symbol(isOne, Decl(staticEquality.ts, 22, 5))
+>v : Symbol(v, Decl(staticEquality.ts, 22, 15))
+>v : Symbol(v, Decl(staticEquality.ts, 22, 15))
+
+console.log(read({ k: 1, a: "a" }), read({ k: 2.5, b: "b" }), read({ k: "c", c: "c" }), isOne(1), isOne(2.5));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>read : Symbol(read, Decl(staticEquality.ts, 21, 5))
+>k : Symbol(k, Decl(staticEquality.ts, 23, 18))
+>a : Symbol(a, Decl(staticEquality.ts, 23, 24))
+>read : Symbol(read, Decl(staticEquality.ts, 21, 5))
+>k : Symbol(k, Decl(staticEquality.ts, 23, 42))
+>b : Symbol(b, Decl(staticEquality.ts, 23, 50))
+>read : Symbol(read, Decl(staticEquality.ts, 21, 5))
+>k : Symbol(k, Decl(staticEquality.ts, 23, 68))
+>c : Symbol(c, Decl(staticEquality.ts, 23, 76))
+>isOne : Symbol(isOne, Decl(staticEquality.ts, 22, 5))
+>isOne : Symbol(isOne, Decl(staticEquality.ts, 22, 5))
+

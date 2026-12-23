@@ -1,0 +1,226 @@
+//// [tests/cases/static/staticEqualityErrors.ts] ////
+
+=== staticEqualityErrors.ts ===
+type Point = { x: double };
+>Point : Point
+>x : double
+
+// Objects, arrays and functions would be compared by reference.
+const a = (p: Point, q: Point): boolean => p === q;
+>a : (p: Point, q: Point) => boolean
+>(p: Point, q: Point): boolean => p === q : (p: Point, q: Point) => boolean
+>p : Point
+>q : Point
+>p === q : boolean
+>p : Point
+>q : Point
+
+const b = (p: Point, q: Point): boolean => p !== q;
+>b : (p: Point, q: Point) => boolean
+>(p: Point, q: Point): boolean => p !== q : (p: Point, q: Point) => boolean
+>p : Point
+>q : Point
+>p !== q : boolean
+>p : Point
+>q : Point
+
+const c = (p: string[], q: string[]): boolean => p === q;
+>c : (p: string[], q: string[]) => boolean
+>(p: string[], q: string[]): boolean => p === q : (p: string[], q: string[]) => boolean
+>p : string[]
+>q : string[]
+>p === q : boolean
+>p : string[]
+>q : string[]
+
+const d = (p: () => double, q: () => double): boolean => p === q;
+>d : (p: () => double, q: () => double) => boolean
+>(p: () => double, q: () => double): boolean => p === q : (p: () => double, q: () => double) => boolean
+>p : () => double
+>q : () => double
+>p === q : boolean
+>p : () => double
+>q : () => double
+
+const e = (p: Point | undefined, q: Point | string): boolean => p === q;
+>e : (p: Point | undefined, q: Point | string) => boolean
+>(p: Point | undefined, q: Point | string): boolean => p === q : (p: Point | undefined, q: Point | string) => boolean
+>p : Point | undefined
+>q : string | Point
+>p === q : boolean
+>p : Point | undefined
+>q : string | Point
+
+const f = (p: { point: Point }): boolean => p.point === p.point;
+>f : (p: { point: Point; }) => boolean
+>(p: { point: Point }): boolean => p.point === p.point : (p: { point: Point; }) => boolean
+>p : { point: Point; }
+>point : Point
+>p.point === p.point : boolean
+>p.point : Point
+>p : { point: Point; }
+>point : Point
+>p.point : Point
+>p : { point: Point; }
+>point : Point
+
+const g = (p: Point): boolean => p === { x: 1.0 };
+>g : (p: Point) => boolean
+>(p: Point): boolean => p === { x: 1.0 } : (p: Point) => boolean
+>p : Point
+>p === { x: 1.0 } : boolean
+>p : Point
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+
+// So would the values of these type parameters.
+const h = <T>(p: T, q: T): boolean => p === q;
+>h : <T>(p: T, q: T) => boolean
+><T>(p: T, q: T): boolean => p === q : <T>(p: T, q: T) => boolean
+>p : T
+>q : T
+>p === q : boolean
+>p : T
+>q : T
+
+const i = <T extends Point>(p: T, q: T): boolean => p === q;
+>i : <T extends Point>(p: T, q: T) => boolean
+><T extends Point>(p: T, q: T): boolean => p === q : <T extends Point>(p: T, q: T) => boolean
+>p : T
+>q : T
+>p === q : boolean
+>p : T
+>q : T
+
+const j = <T extends Point | string>(p: T, q: T): boolean => p === q;
+>j : <T extends Point | string>(p: T, q: T) => boolean
+><T extends Point | string>(p: T, q: T): boolean => p === q : <T extends Point | string>(p: T, q: T) => boolean
+>p : T
+>q : T
+>p === q : boolean
+>p : T
+>q : T
+
+const k = <T>(p: T | undefined, q: T): boolean => p === q;
+>k : <T>(p: T | undefined, q: T) => boolean
+><T>(p: T | undefined, q: T): boolean => p === q : <T>(p: T | undefined, q: T) => boolean
+>p : T | undefined
+>q : T
+>p === q : boolean
+>p : T | undefined
+>q : T
+
+const l = <T, K extends keyof T>(p: T, key: K): boolean => p[key] === p[key];
+>l : <T, K extends keyof T>(p: T, key: K) => boolean
+><T, K extends keyof T>(p: T, key: K): boolean => p[key] === p[key] : <T, K extends keyof T>(p: T, key: K) => boolean
+>p : T
+>key : K
+>p[key] === p[key] : boolean
+>p[key] : T[K]
+>p : T
+>key : K
+>p[key] : T[K]
+>p : T
+>key : K
+
+const m = <U, T extends U | string>(p: T, q: T): boolean => p === q;
+>m : <U, T extends U | string>(p: T, q: T) => boolean
+><U, T extends U | string>(p: T, q: T): boolean => p === q : <U, T extends U | string>(p: T, q: T) => boolean
+>p : T
+>q : T
+>p === q : boolean
+>p : T
+>q : T
+
+// A literal can equal a `double` and a `bigint`.
+const n = (v: double | bigint): boolean => v === 3;
+>n : (v: double | bigint) => boolean
+>(v: double | bigint): boolean => v === 3 : (v: double | bigint) => boolean
+>v : double | bigint
+>v === 3 : boolean
+>v : double | bigint
+>3 : 3
+
+const o = (v: double | bigint): boolean => 3 !== v;
+>o : (v: double | bigint) => boolean
+>(v: double | bigint): boolean => 3 !== v : (v: double | bigint) => boolean
+>v : double | bigint
+>3 !== v : boolean
+>3 : 3
+>v : double | bigint
+
+const p = (v: double | bigint | string, w: 1 | 2): boolean => v === w;
+>p : (v: double | bigint | string, w: 1 | 2) => boolean
+>(v: double | bigint | string, w: 1 | 2): boolean => v === w : (v: double | bigint | string, w: 1 | 2) => boolean
+>v : string | double | bigint
+>w : 1 | 2
+>v === w : boolean
+>v : string | double | bigint
+>w : 1 | 2
+
+const q = (v: { k: 3.0; a: string } | { k: bigint }): boolean => v.k === 3;
+>q : (v: { k: 3; a: string; } | { k: bigint; }) => boolean
+>(v: { k: 3.0; a: string } | { k: bigint }): boolean => v.k === 3 : (v: { k: 3; a: string; } | { k: bigint; }) => boolean
+>v : { k: 3; a: string; } | { k: bigint; }
+>k : 3.0
+>a : string
+>k : bigint
+>v.k === 3 : boolean
+>v.k : 3.0 | bigint
+>v : { k: 3; a: string; } | { k: bigint; }
+>k : 3.0 | bigint
+>3 : 3
+
+const r = <T extends double | bigint>(v: T): boolean => v === 3;
+>r : <T extends double | bigint>(v: T) => boolean
+><T extends double | bigint>(v: T): boolean => v === 3 : <T extends double | bigint>(v: T) => boolean
+>v : T
+>v === 3 : boolean
+>v : T
+>3 : 3
+
+const s = <T extends 1 | 2>(v: double | bigint, w: T): boolean => v === w;
+>s : <T extends 1 | 2>(v: double | bigint, w: T) => boolean
+><T extends 1 | 2>(v: double | bigint, w: T): boolean => v === w : <T extends 1 | 2>(v: double | bigint, w: T) => boolean
+>v : double | bigint
+>w : T
+>v === w : boolean
+>v : double | bigint
+>w : T
+
+const t = <T>(v: T): boolean => v === 3;
+>t : <T>(v: T) => boolean
+><T>(v: T): boolean => v === 3 : <T>(v: T) => boolean
+>v : T
+>v === 3 : boolean
+>v : T
+>3 : 3
+
+const u = <T extends double>(v: T): boolean => v === 3;
+>u : <T extends double>(v: T) => boolean
+><T extends double>(v: T): boolean => v === 3 : <T extends double>(v: T) => boolean
+>v : T
+>v === 3 : boolean
+>v : T
+>3 : 3
+
+// Only one error is reported.
+const v = (p: Point, q: string[]): boolean => p === q;
+>v : (p: Point, q: string[]) => boolean
+>(p: Point, q: string[]): boolean => p === q : (p: Point, q: string[]) => boolean
+>p : Point
+>q : string[]
+>p === q : boolean
+>p : Point
+>q : string[]
+
+const w = (p: Point, q: Point): boolean => p == q;
+>w : (p: Point, q: Point) => boolean
+>(p: Point, q: Point): boolean => p == q : (p: Point, q: Point) => boolean
+>p : Point
+>q : Point
+>p == q : boolean
+>p : Point
+>q : Point
+

@@ -1,0 +1,266 @@
+//// [tests/cases/static/staticEquality.ts] ////
+
+=== staticEquality.ts ===
+type Point = { x: double };
+>Point : Point
+>x : double
+
+// An object never equals a primitive.
+const isMissing = (v: Point | undefined): boolean => v === undefined;
+>isMissing : (v: Point | undefined) => boolean
+>(v: Point | undefined): boolean => v === undefined : (v: Point | undefined) => boolean
+>v : Point | undefined
+>v === undefined : boolean
+>v : Point | undefined
+>undefined : undefined
+
+const getX = (v: Point | null | undefined): double => v === undefined || null === v ? 0.0 : v.x;
+>getX : (v: Point | null | undefined) => double
+>(v: Point | null | undefined): double => v === undefined || null === v ? 0.0 : v.x : (v: Point | null | undefined) => double
+>v : Point | null | undefined
+>v === undefined || null === v ? 0.0 : v.x : double
+>v === undefined || null === v : boolean
+>v === undefined : boolean
+>v : Point | null | undefined
+>undefined : undefined
+>null === v : boolean
+>v : Point | null
+>0.0 : 0.0
+>v.x : double
+>v : Point
+>x : double
+
+const isText = (v: Point | string, text: string): boolean => v === text;
+>isText : (v: Point | string, text: string) => boolean
+>(v: Point | string, text: string): boolean => v === text : (v: Point | string, text: string) => boolean
+>v : string | Point
+>text : string
+>v === text : boolean
+>v : string | Point
+>text : string
+
+const isAbsent = <T>(v: T | undefined): boolean => v === undefined;
+>isAbsent : <T>(v: T | undefined) => boolean
+><T>(v: T | undefined): boolean => v === undefined : <T>(v: T | undefined) => boolean
+>v : T | undefined
+>v === undefined : boolean
+>v : T | undefined
+>undefined : undefined
+
+const call = (f: (() => string) | undefined): string => f === undefined ? "none" : f();
+>call : (f: (() => string) | undefined) => string
+>(f: (() => string) | undefined): string => f === undefined ? "none" : f() : (f: (() => string) | undefined) => string
+>f : (() => string) | undefined
+>f === undefined ? "none" : f() : string
+>f === undefined : boolean
+>f : (() => string) | undefined
+>undefined : undefined
+>"none" : "none"
+>f() : string
+>f : () => string
+
+console.log(isMissing(undefined), isMissing({ x: 1.0 }), getX(null), getX({ x: 2.0 }), isText("a", "a"), isText({ x: 1.0 }, "a"));
+>console.log(isMissing(undefined), isMissing({ x: 1.0 }), getX(null), getX({ x: 2.0 }), isText("a", "a"), isText({ x: 1.0 }, "a")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>isMissing(undefined) : boolean
+>isMissing : (v: Point | undefined) => boolean
+>undefined : undefined
+>isMissing({ x: 1.0 }) : boolean
+>isMissing : (v: Point | undefined) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>getX(null) : double
+>getX : (v: Point | null | undefined) => double
+>getX({ x: 2.0 }) : double
+>getX : (v: Point | null | undefined) => double
+>{ x: 2.0 } : { x: double; }
+>x : double
+>2.0 : 2.0
+>isText("a", "a") : boolean
+>isText : (v: Point | string, text: string) => boolean
+>"a" : "a"
+>"a" : "a"
+>isText({ x: 1.0 }, "a") : boolean
+>isText : (v: Point | string, text: string) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>"a" : "a"
+
+console.log(isAbsent<string>(undefined), call(undefined), call(() => "called"));
+>console.log(isAbsent<string>(undefined), call(undefined), call(() => "called")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>isAbsent<string>(undefined) : boolean
+>isAbsent : <T>(v: T | undefined) => boolean
+>undefined : undefined
+>call(undefined) : string
+>call : (f: (() => string) | undefined) => string
+>undefined : undefined
+>call(() => "called") : string
+>call : (f: (() => string) | undefined) => string
+>() => "called" : () => string
+>"called" : "called"
+
+// Primitives are compared by value.
+const same = <T extends string>(v: T, w: T): boolean => v === w;
+>same : <T extends string>(v: T, w: T) => boolean
+><T extends string>(v: T, w: T): boolean => v === w : <T extends string>(v: T, w: T) => boolean
+>v : T
+>w : T
+>v === w : boolean
+>v : T
+>w : T
+
+const sameKey = <T>(v: keyof T, w: keyof T): boolean => v === w;
+>sameKey : <T>(v: keyof T, w: keyof T) => boolean
+><T>(v: keyof T, w: keyof T): boolean => v === w : <T>(v: keyof T, w: keyof T) => boolean
+>v : keyof T
+>w : keyof T
+>v === w : boolean
+>v : keyof T
+>w : keyof T
+
+const sameNumber = <T extends double | bigint>(v: T, w: T): boolean => v === w;
+>sameNumber : <T extends double | bigint>(v: T, w: T) => boolean
+><T extends double | bigint>(v: T, w: T): boolean => v === w : <T extends double | bigint>(v: T, w: T) => boolean
+>v : T
+>w : T
+>v === w : boolean
+>v : T
+>w : T
+
+const either = (v: double | bigint, w: double | bigint): boolean => v === w;
+>either : (v: double | bigint, w: double | bigint) => boolean
+>(v: double | bigint, w: double | bigint): boolean => v === w : (v: double | bigint, w: double | bigint) => boolean
+>v : double | bigint
+>w : double | bigint
+>v === w : boolean
+>v : double | bigint
+>w : double | bigint
+
+const isThree = (v: double | bigint, three: double, whole: bigint): boolean[] => [v === 3.0, v === three, v === whole];
+>isThree : (v: double | bigint, three: double, whole: bigint) => boolean[]
+>(v: double | bigint, three: double, whole: bigint): boolean[] => [v === 3.0, v === three, v === whole] : (v: double | bigint, three: double, whole: bigint) => boolean[]
+>v : double | bigint
+>three : double
+>whole : bigint
+>[v === 3.0, v === three, v === whole] : boolean[]
+>v === 3.0 : boolean
+>v : double | bigint
+>3.0 : 3.0
+>v === three : boolean
+>v : double | bigint
+>three : double
+>v === whole : boolean
+>v : double | bigint
+>whole : bigint
+
+console.log(same("a", "a"), sameKey<Point>("x", "x"), sameNumber(1.5, 1.5), either(3, 3), isThree(3.0, 3, 3));
+>console.log(same("a", "a"), sameKey<Point>("x", "x"), sameNumber(1.5, 1.5), either(3, 3), isThree(3.0, 3, 3)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>same("a", "a") : boolean
+>same : <T extends string>(v: T, w: T) => boolean
+>"a" : "a"
+>"a" : "a"
+>sameKey<Point>("x", "x") : boolean
+>sameKey : <T>(v: keyof T, w: keyof T) => boolean
+>"x" : "x"
+>"x" : "x"
+>sameNumber(1.5, 1.5) : boolean
+>sameNumber : <T extends double | bigint>(v: T, w: T) => boolean
+>1.5 : 1.5
+>1.5 : 1.5
+>either(3, 3) : boolean
+>either : (v: double | bigint, w: double | bigint) => boolean
+>3 : 3
+>3 : 3
+>isThree(3.0, 3, 3) : boolean[]
+>isThree : (v: double | bigint, three: double, whole: bigint) => boolean[]
+>3.0 : 3.0
+>3 : 3
+>3 : 3
+
+// Discriminants still narrow.
+type Shape = { k: 1; a: string } | { k: 2.5; b: string } | { k: "c"; c: string };
+>Shape : Shape
+>k : 1
+>a : string
+>k : 2.5
+>b : string
+>k : "c"
+>c : string
+
+const read = (v: Shape): string => v.k === 1 ? v.a : v.k === 2.5 ? v.b : v.c;
+>read : (v: Shape) => string
+>(v: Shape): string => v.k === 1 ? v.a : v.k === 2.5 ? v.b : v.c : (v: Shape) => string
+>v : Shape
+>v.k === 1 ? v.a : v.k === 2.5 ? v.b : v.c : string
+>v.k === 1 : boolean
+>v.k : 1 | 2.5 | "c"
+>v : Shape
+>k : 1 | 2.5 | "c"
+>1 : 1
+>v.a : string
+>v : { k: 1; a: string; }
+>a : string
+>v.k === 2.5 ? v.b : v.c : string
+>v.k === 2.5 : boolean
+>v.k : 2.5 | "c"
+>v : { k: 2.5; b: string; } | { k: "c"; c: string; }
+>k : 2.5 | "c"
+>2.5 : 2.5
+>v.b : string
+>v : { k: 2.5; b: string; }
+>b : string
+>v.c : string
+>v : { k: "c"; c: string; }
+>c : string
+
+const isOne = (v: 1 | 2.5): boolean => v === 1;
+>isOne : (v: 1 | 2.5) => boolean
+>(v: 1 | 2.5): boolean => v === 1 : (v: 1 | 2.5) => boolean
+>v : 1 | 2.5
+>v === 1 : boolean
+>v : 1 | 2.5
+>1 : 1
+
+console.log(read({ k: 1, a: "a" }), read({ k: 2.5, b: "b" }), read({ k: "c", c: "c" }), isOne(1), isOne(2.5));
+>console.log(read({ k: 1, a: "a" }), read({ k: 2.5, b: "b" }), read({ k: "c", c: "c" }), isOne(1), isOne(2.5)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>read({ k: 1, a: "a" }) : string
+>read : (v: Shape) => string
+>{ k: 1, a: "a" } : { k: 1; a: string; }
+>k : 1
+>1 : 1
+>a : string
+>"a" : "a"
+>read({ k: 2.5, b: "b" }) : string
+>read : (v: Shape) => string
+>{ k: 2.5, b: "b" } : { k: 2.5; b: string; }
+>k : 2.5
+>2.5 : 2.5
+>b : string
+>"b" : "b"
+>read({ k: "c", c: "c" }) : string
+>read : (v: Shape) => string
+>{ k: "c", c: "c" } : { k: "c"; c: string; }
+>k : "c"
+>"c" : "c"
+>c : string
+>"c" : "c"
+>isOne(1) : boolean
+>isOne : (v: 1 | 2.5) => boolean
+>1 : 1
+>isOne(2.5) : boolean
+>isOne : (v: 1 | 2.5) => boolean
+>2.5 : 2.5
+

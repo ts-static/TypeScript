@@ -81,6 +81,21 @@ func (c *Checker) getComparedType(t *Type, other *Type) *Type {
 	})
 }
 
+// isComparedAsOtherNumber reports whether a type has a `bigint` literal that is compared only as a `bigint`, although the
+// other operand can also be the `double` with the same value. A type parameter without a constraint, here `unknown`, can be
+// both.
+func (c *Checker) isComparedAsOtherNumber(t *Type, other *Type) bool {
+	return c.maybeTypeOfKind(other, TypeFlagsBigIntLike|TypeFlagsUnknown) && someType(t, func(t *Type) bool {
+		if t.flags&TypeFlagsBigIntLiteral == 0 {
+			return false
+		}
+		double := c.getDoubleOfBigInt(t)
+		return double != nil && someType(other, func(t *Type) bool {
+			return t.flags&TypeFlagsUnknown != 0 || t.flags&TypeFlagsNumberLike != 0 && c.isTypeComparableTo(double, t)
+		})
+	})
+}
+
 func isArithmeticOperator(operator ast.Kind) bool {
 	switch operator {
 	case ast.KindPlusToken, ast.KindMinusToken, ast.KindAsteriskToken, ast.KindAsteriskAsteriskToken, ast.KindSlashToken, ast.KindPercentToken,

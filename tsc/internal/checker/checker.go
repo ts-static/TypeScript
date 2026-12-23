@@ -12865,9 +12865,13 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 				}
 			}
 			leftType, rightType = c.getComparedType(leftType, rightType), c.getComparedType(rightType, leftType)
-			c.reportOperatorErrorUnless(leftType, operator, rightType, errorNode, func(left *Type, right *Type) bool {
+			isComparable := func(left *Type, right *Type) bool {
 				return c.isTypeEqualityComparableTo(left, right) || c.isTypeEqualityComparableTo(right, left)
-			})
+			}
+			c.reportOperatorErrorUnless(leftType, operator, rightType, errorNode, isComparable)
+			if c.static && isComparable(leftType, rightType) {
+				c.checkStaticEquality(errorNode, operator, left, right, leftType, rightType)
+			}
 		}
 		return c.booleanType
 	case ast.KindInstanceOfKeyword:

@@ -228,6 +228,29 @@ func (r *staticRules) checkOperator(node *ast.Node) {
 	}
 }
 
+// checkStaticEquality reports a comparison for which JavaScript's `===` can give a wrong answer. An object never equals a
+// primitive, so it is only wrong if both operands can be objects.
+func (c *Checker) checkStaticEquality(node *ast.Node, operator ast.Kind, left *ast.Node, right *ast.Node, leftType *Type, rightType *Type) {
+	if operator != ast.KindEqualsEqualsEqualsToken && operator != ast.KindExclamationEqualsEqualsToken ||
+		isLiteralExpressionOfObject(left) || isLiteralExpressionOfObject(right) {
+		// There is already an error.
+		return
+	}
+	p := &conversionPlanner{c: c}
+	leftConstraint, rightConstraint := c.mapType(leftType, p.constraintOf), c.mapType(rightType, p.constraintOf)
+	canBeObject := func(t *Type) bool { return !isPrimitiveConversionType(t) }
+	var message *diagnostics.Message
+	switch {
+	case someType(leftConstraint, canBeObject) && someType(rightConstraint, canBeObject):
+		message = diagnostics.Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_both_can_be_an_object_array_or_function
+	case c.isComparedAsOtherNumber(leftConstraint, rightConstraint) || c.isComparedAsOtherNumber(rightConstraint, leftConstraint):
+		message = diagnostics.Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_a_bigint_literal_would_not_equal_the_same_double
+	default:
+		return
+	}
+	c.error(node, message, c.TypeToString(leftType), c.TypeToString(rightType), scanner.TokenToString(operator))
+}
+
 // checkAssignment reports an assignment, unless the checker has already rejected its target. Its messages for
 // constants and properties are more specific.
 func (r *staticRules) checkAssignment(target *ast.Node, errorNode *ast.Node) {
