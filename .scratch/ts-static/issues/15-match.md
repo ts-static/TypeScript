@@ -12,6 +12,7 @@ Spec: `.scratch/ts-static/spec.md`
 
 - The first handler whose parameter type the value fits is called with the value converted to that type. `match` returns its result.
 - Missing properties and properties set to `undefined` are the same to a match
+- A value fits a nominal type, such as `Error`, when it is of that kind (ADR 0008). A pattern can read its public members, as in `({ message }: Error) => …`. An unannotated `({ message }) => …` also selects nominal types that have this member.
 - A last handler with an unannotated plain name receives whatever is left. An unannotated `({ radius }) => …` selects the members that declare those properties.
 - `[]` and `[T, ...T[]]` together cover `T[]`
 - A `decimal` fits only `decimal`. So with `Json`, a handler for `{ port: bigint }` or `{ port: double }` can never be reached, which is an error. The program matches `{ port: decimal }` and converts `port` with a function.

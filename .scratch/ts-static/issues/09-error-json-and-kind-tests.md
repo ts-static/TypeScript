@@ -13,9 +13,14 @@ Spec: `.scratch/ts-static/spec.md`
 - `JSON.parse` returns `Json | Error`, which is an `Error` only for invalid JSON. All numbers in `Json` are `decimal`.
 - `decimal` is a built-in primitive type that holds every number that JSON can contain, exactly, see below
 
+`Error` and `decimal` are nominal types (ADR 0008). Build what they need so that classes (ticket 27) can use it too: each is its own kind, is a JavaScript class instance at runtime, and never converts to or from a structural type. So an `Error` fits neither `{ message: string }` nor `{}` nor a dictionary, as `string` already doesn't (error 18196).
+
+How to write specific errors is open (ticket 24). `Error` here has only a `message`.
+
 ## Done when
 
 - [ ] The text `{"kind":"error"}` parses to `Json`, not an error
+- [ ] Converting an `Error` to `{ message: string }`, `{}` or `Record<string, Json>` is an error, and so is spreading it
 - [ ] Every member of `Json` can be reached with kind tests alone
 - [ ] `1e999`, `9007199254740993` and `0.10000000000000000001` are parsed and printed without losing a digit
 - [ ] `1`, `1.0` and `10e-1` parse to equal values
@@ -33,6 +38,6 @@ Decided on 2026-12-23: numbers in `Json` are `decimal` instead of `double`, so t
 Proposed, not decided:
 
 - `typeof v === "decimal"` is the kind test
-- `===` on two `decimal` values compares the numbers. If they are objects at runtime, that is an error like 18224 until ticket 08.
+- `===` on two `decimal` values compares the numbers. They are objects at runtime, so it is an error like 18224 until ticket 08.
 - A `bigint` converts to `decimal` implicitly, because no value is lost. A `double` doesn't, because it can be `NaN` or infinite.
 - A very large exponent must not use up the memory: `1e999999999` stays small as a `decimal`, but not as a `bigint`

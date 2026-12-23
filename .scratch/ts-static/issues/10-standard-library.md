@@ -2,7 +2,7 @@
 
 Status: ready-for-agent
 Milestone: 1
-Blocked by: 09
+Blocked by: 09, 26
 
 Spec: `.scratch/ts-static/spec.md`
 
@@ -16,6 +16,8 @@ Only what the program of ticket 12 uses. The rest is ticket 24.
 - Anything else that turns out to be needed while writing the program
 
 Every declaration must be true for all inputs. JavaScript functions that throw or take `number` indexes need wrappers. Callbacks may not see arguments their type doesn't mention.
+
+Reading a method without calling it, as in `const { map } = xs`, binds it (ticket 26). Test this for `map`, which is generic.
 
 Labels are stored with functions (ADR 0007), so built-in JavaScript functions such as `map` keep them and can be used.
 

@@ -2,7 +2,7 @@
 
 Status: confirmed 2026-12-22
 
-A sound, fully static language that parses as TypeScript and compiles to JavaScript, designed so that a native backend stays possible. Terms are defined in `GLOSSARY.md`; ADRs 0001 to 0007 hold the reasons for the main decisions. `docs/ts-static/type-theory.md` defines values, conversions and unions precisely.
+A sound, fully static language that parses as TypeScript and compiles to JavaScript, designed so that a native backend stays possible. Terms are defined in `GLOSSARY.md`; ADRs 0001 to 0008 hold the reasons for the main decisions. `docs/ts-static/type-theory.md` defines values, conversions and unions precisely.
 
 ## Goal
 
@@ -21,11 +21,20 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 
 - Objects and arrays are immutable without writing `readonly`
 - No reassignment: `const` only. No `let`, `var`, `++` or compound assignment.
-- Types are structural. No classes.
+- Records, arrays and functions have structural types. Primitives, `Error` and classes are nominal, see Nominal types.
 - A conversion yields exactly the target type's properties. It reaches inside arrays, and wraps functions so that arguments and results are converted. The compiler skips the work when nothing would be dropped.
 - A union value belongs to exactly one member, the first that its type converts to. So `{ x, y, z }` to `{ x } | { y }` gives `{ x }`. A union in which a later member converts to an earlier one is an error: `Dog | Animal` is allowed, `Animal | Dog` is not.
 - `===` compares contents. Both sides must have the same properties. A missing optional property equals one set to `undefined`. Comparing values that contain functions is an error. `==` is removed.
 - In generic code, `===` on a `T` needs a constraint that rules functions out. The library provides a built-in type for "anything comparable".
+
+## Nominal types
+
+- A nominal type is told apart by its declaration: `string`, `double`, `decimal`, `Error`, and classes of the program. Each is its own kind (ADR 0008).
+- It never converts to or from a structural type, also not to `{}` or a dictionary. Spreading its value into a record is an error.
+- A class has fields, private members, a constructor, methods and static functions. It has no `extends`, and at first no type parameters.
+- Values of a class are immutable and equal when all fields are, including private ones. A class can't define its own equality.
+- `this` is allowed in classes only. While a value is being created, only as `this.field` and not inside a function.
+- Reading a method without calling it, as in `const { map } = xs`, gives a function bound to its value
 
 ## Numbers
 
@@ -46,9 +55,9 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 
 ### Kind tests
 
-`if` and conditional expressions narrow with: `typeof` (with `"double"`), comparison with `null` or `undefined`, `Array.isArray`, `Error.isError`, and discriminant properties. `Array.isArray` must also rule out immutable arrays, which TypeScript's version does not.
+`if` and conditional expressions narrow with: `typeof` (with `"double"`), comparison with `null` or `undefined`, `Array.isArray`, `Error.isError`, `instanceof` with a class, and discriminant properties. `Array.isArray` must also rule out immutable arrays, which TypeScript's version does not.
 
-`in`, `instanceof` and `x is T` predicates are removed. Calling an overloaded function that returns a `boolean` also narrows, see Type system.
+`in`, other uses of `instanceof`, and `x is T` predicates are removed. Calling an overloaded function that returns a `boolean` also narrows, see Type system.
 
 ### `match`
 
@@ -61,6 +70,7 @@ const text = match(value,
 
 - The first handler whose parameter type the value fits receives the value converted to that type, and `match` returns its result. The matched variable doesn't change.
 - Data fits by its contents: `{ x: 1 }` fits `{ x: bigint }` and `{ x: 1; y?: string }`, but `{ x: 1, y: 2 }` doesn't fit the latter. Missing and `undefined` properties are the same.
+- A value fits a nominal type when it is of that kind. A pattern can also read its public members, as in `({ message }: Error) => …`.
 - A function fits by its current type, the type it was last converted to. In a union in which only this type tells two members apart, its index is stored with the function as a label (ADR 0007).
 - The type doesn't have to be a member of the union, so `match` can decode `Json`
 - Every member must be covered, and a handler that can never be reached is an error. A last handler without a type annotation takes whatever is left.
@@ -92,7 +102,7 @@ const text = match(value,
 - **Generics** behave as if specialised for each concrete type, but are checked once for every possible `T`. The compiler emits several versions only where behaviour differs. A function that needs several can't be stored while still generic, or call itself with types that need ever more versions (ADR 0006). A type parameter that can't be inferred, and has no constraint or default, is an error.
 - **`{}`** accepts only records and drops all their properties. **`void`** is always `undefined`; converting a function to return `void` drops its result.
 - **Overloads** are intersections of function types. Their parameter types must be exclusive, and the implementation is checked against every signature. A function that returns a `boolean` for a union gets an inferred overload, such as `((x: undefined) => false) & ((x: string) => true)`, so testing its result narrows the argument. This replaces type predicates.
-- **Removed:** getters and setters, `this`, `any`, `unknown`, `object`, `Function`, other uses of `as`, `!`, `enum`, `namespace`, intersections with primitives
+- **Removed:** getters and setters, `this` outside classes, `any`, `unknown`, `object`, `Function`, other uses of `as`, `!`, `enum`, `namespace`, intersections with primitives
 
 ## Standard library
 
@@ -109,9 +119,9 @@ const text = match(value,
 
 1. **End to end:** decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, kind tests, `match`, versions of generic functions, conversions, and the test suite.
 
-   Order of the remaining tickets: 09, 14, 15, 10, 12. Plan 14 and 15 together, because most of 14 can only be tested through `match`.
+   Order of the remaining tickets: 09, 14, 15, 26, 10, 12. Plan 14 and 15 together, because most of 14 can only be tested through `match`.
 
-   **1b, right after it:** structural `===`, overloads, the rest of the first library, literals in type arguments, and runtime type checks in the tests. Until then, `===` works only on primitives, and overloads are errors.
+   **1b, right after it:** structural `===`, overloads, classes, the rest of the first library, literals in type arguments, and runtime type checks in the tests. Until then, `===` works only on primitives, and overloads are errors.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A kind test on a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.
@@ -136,4 +146,4 @@ Until milestone 2, `xs[i]` is always `T | undefined`, and only `bigint` literal 
 
 ## Later
 
-Local marked mutability that closures cannot capture, a replacement for branded types, npm access through an explicit unsafe boundary, nominal classes, async, `Map` and `Set`, a native backend, and a final name.
+Local marked mutability that closures cannot capture, generic classes, classes that define their own equality, npm access through an explicit unsafe boundary, async, `Map` and `Set`, a native backend, and a final name.

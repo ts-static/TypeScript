@@ -1,8 +1,8 @@
 # Values, conversions and unions in ts-static
 
-This defines what a value of each type is, when properties are dropped, and why types stay true. `GLOSSARY.md` defines the terms, and ADRs 0004 to 0007 give the reasons. The rules describe behaviour: emitted JavaScript may do less work when the difference can't be observed.
+This defines what a value of each type is, when properties are dropped, and why types stay true. `GLOSSARY.md` defines the terms, and ADRs 0004 to 0008 give the reasons. The rules describe behaviour: emitted JavaScript may do less work when the difference can't be observed.
 
-The rules cover literals, records, arrays, functions and unions. Tuples behave like records with numbered properties, and a dictionary type (`{ [key: string]: T }`) like a record that declares every key as optional.
+The rules cover literals, records, arrays, functions, nominal types and unions. Tuples behave like records with numbered properties, and a dictionary type (`{ [key: string]: T }`) like a record that declares every key as optional.
 
 ## The idea
 
@@ -24,10 +24,11 @@ The order of the members only matters for a value that fits several of them. For
 ## Types and values
 
 ```
-P ::= literal | string | double | … | { p: T, q?: T } | T[] | (T) => T     plain types
+P ::= literal | N | { p: T, q?: T } | T[] | (T) => T                       plain types
+N ::= string | double | … | Error | class                                  nominal types
 T ::= P₁ | … | Pₙ                                                          n ≥ 1, in this order
 
-v ::= literal | { p = v, … } | [v, …] | function                           values
+v ::= literal | N { p = v, … } | { p = v, … } | [v, …] | function          values
 ```
 
 A function has a **current type**, which is the type it was last converted to.
@@ -36,6 +37,7 @@ A function has a **current type**, which is the type it was last converted to.
 
 - `v : { … }` when every required property is present, every present property is declared, and each has its declared type. A record has no undeclared properties.
 - `v : T[]` when every element has type `T`.
+- `v : N` when `v` was created as an `N`. Its members don't matter, so two classes with the same members have no value in common.
 - a function has a function type when that is its current type.
 - `v : P₁ | … | Pₙ` when `v : Pᵢ` for some `i`. We say that `v` belongs to `Pᵢ`.
 
@@ -46,6 +48,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 - a literal fits itself and its base type
 - a record fits a record type when each declared property is present and fits, or is optional and missing. Undeclared properties don't matter. A missing property and one set to `undefined` are the same.
 - an array fits `T[]` when each element fits `T`, and a tuple type when the length also agrees
+- a value fits a nominal type `N` when it was created as an `N`. JavaScript can see this.
 - a function fits `Q` when its current type converts to `Q`. The compiler knows both types, so it decides this at compile time.
 
 ## Conversion
@@ -56,6 +59,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 | --- | --- | --- |
 | literal to itself or its base type | always | the same value |
 | `bigint` literal to `double`, or to a `double` literal | `double` has exactly this value | the `double` with this value |
+| nominal type to itself | always | the same value |
 | record `A` to record `B` | each required property of `B` is required in `A`, and each property declared by both satisfies `A.p ≤ B.p` | the properties that `B` declares, each converted |
 | `S[]` to `T[]` | `S ≤ T` | each element converted |
 | `(S₁) => S₂` to `(T₁) => T₂` | `T₁ ≤ S₁` and `S₂ ≤ T₂` | a function that converts its argument, calls the original and converts its result |
@@ -64,6 +68,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 Notes:
 
 - `3` is a `bigint` and `3.0` a `double`. In JavaScript they are different values, `3n` and `3`, so the conversion changes the value. It goes in one direction only, and `===` between a `bigint` literal and a `double` converts the literal.
+- A nominal type converts to no structural type, not even `{}`, and none converts to it.
 - An optional property of `B` that `A` doesn't declare is absent from the result. It can't be present in the value, because a value has only declared properties.
 - A record whose property has a union of literals, such as `{ kind: "a" | "b" }`, is split into one record type per literal if no member takes it whole. This is what TypeScript does for discriminated unions. So `{ kind: "a" } | { kind: "a" | "b"; x: double }` is allowed, and a value of the second type stays whole.
 - The compiler chooses `Qⱼ` for each `Pᵢ` from the types alone. At runtime only the member of the source has to be found, and only if it makes a difference.
@@ -172,7 +177,7 @@ These are proof sketches, not a mechanised proof. A throwaway random model with 
 
 Two plain types are **exclusive** when no value belongs to both:
 
-- they are of different kinds, or are different literals
+- they are of different kinds, such as two nominal types, or are different literals
 - they are records, and one requires a property `p` that the other doesn't declare, or declares with a type whose members are all exclusive with those of its own
 
 Two function types are never exclusive for JavaScript, because it can't see their types.

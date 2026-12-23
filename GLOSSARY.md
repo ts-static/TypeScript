@@ -12,8 +12,20 @@ _Avoid_: Strict, type-safe
 The property that every type is either proven at compile time or tested by the source code: the programmer cannot assert an unproven type, and the compiler inserts no check that can fail.
 _Avoid_: Statically typed, statically checked
 
+**Nominal type**:
+A type told apart by its declaration instead of its members, such as `string`, `decimal`, `Error` or a class. It never converts to or from a structural type.
+_Avoid_: Opaque type, branded type, newtype
+
+**Kind**:
+The group of values that a value belongs to, as JavaScript can observe it. Each nominal type is a kind, and so are `null`, `undefined`, records, arrays and functions. Every value has exactly one.
+_Avoid_: Class, tag, runtime type
+
+**Class**:
+A nominal type that a program declares with `class`. It can hide members, and has no subtypes.
+_Avoid_: Opaque type, object type
+
 **Kind test**:
-A test in source code that separates the members of a union by a difference JavaScript itself can observe: primitive type, `null`, `undefined`, being an array, being an error, or a discriminant property.
+A test in source code that separates the members of a union by their kind or by a discriminant property.
 _Avoid_: Type test, type guard, type predicate
 
 **Fit**:
@@ -53,7 +65,7 @@ An exact decimal number of any size and precision, written `decimal`. It holds e
 _Avoid_: Number, big decimal
 
 **Error**:
-A built-in kind of value describing an expected failure, returned as a member of a union (`T | Error`) and never confusable with an object of the same shape.
+A built-in nominal type describing an expected failure, returned as a member of a union (`T | Error`) and never confusable with an object of the same shape.
 _Avoid_: Exception, Result
 
 **Panic**:

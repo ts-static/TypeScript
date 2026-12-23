@@ -12,7 +12,7 @@ Spec: `.scratch/ts-static/spec.md`
 - A missing optional property equals `undefined`.
 - Comparing values that contain functions, or types with different properties, is an error
 - Provide the built-in "anything comparable" constraint; `===` on a `T` without it is an error
-- `Error` values are equal when their contents are
+- Values of a nominal type are equal when their contents are, including private fields but not methods (ADR 0008). This covers `Error`, `decimal` and classes. A type can't define its own equality.
 - Union values need nothing extra: they are equal when their contents are
 - A `bigint` literal type is compared with each member of the other side as a value of that member's type, see below
 

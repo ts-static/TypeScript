@@ -1,0 +1,55 @@
+# Classes as nominal types
+
+Status: ready-for-agent
+Milestone: 1b
+Blocked by: 09, 15, 26
+
+Spec: `.scratch/ts-static/spec.md`, ADR 0008
+
+## What to build
+
+```ts
+class Email {
+    private constructor(public domain: string, private text: string) {}
+    static parse(text: string): Email | Error { /* … */ }
+    show(): string { return this.text; }
+}
+```
+
+- A class is always nominal. TypeScript compares classes without private members by their structure.
+- **Allowed:** fields, parameter properties, `private`, a constructor, methods and static functions
+- **Errors:** `extends`, `implements`, `abstract`, `protected`, type parameters, getters and setters, static fields and blocks, class expressions, and classes that aren't at the top level of a file
+- Fields are immutable without `readonly`. Only the constructor assigns them, with the conversion that any other assignment has.
+- While a value is being created, in the constructor and in field initializers, `this` can only be used as `this.field`, and not inside a function
+- In methods, `this` has the type of the class, also in arrow functions inside them. Everywhere else it stays an error, including static functions and an ordinary `function` inside a method.
+- `v instanceof Email` narrows both branches. The right side must be the name of a class.
+- `match` tests a class with a handler such as `(e: Email) => …`. A handler without a type, such as `({ domain }) => …`, also selects classes with a public member of that name, and binds methods (ticket 26).
+- A class never converts to or from a structural type, and spreading its value into a record is an error
+- `===` compares all fields, including private ones, but not methods. Until ticket 08 it is error 18224.
+
+### What TypeScript already reports
+
+Checked with `--strict`, for a field `b` that isn't assigned yet:
+
+| | TypeScript | At runtime |
+| --- | --- | --- |
+| `this.b.length` in the constructor | error 2565 | |
+| `a = this.b.length` as initializer | error 2729 | |
+| `this.size()`, in the constructor or as initializer | nothing | crashes |
+| `len(this)` | nothing | crashes |
+| `const self = this; self.b.length` | nothing | crashes |
+| `() => this.b.length`, called early | nothing | crashes |
+
+`{ ...email }` has the type `{ domain: string }` in TypeScript, but contains the private `text` at runtime.
+
+### Open
+
+- Can the constructor assign a field twice? It is harmless, but the language has no reassignment elsewhere.
+- What does `console.log` print for private fields?
+
+## Done when
+
+- [ ] Every allowed and every forbidden feature has a test
+- [ ] Each row of the table is an error
+- [ ] Two classes with the same members don't convert to each other, and `instanceof` and `match` tell them apart in a union
+- [ ] A union of a class and a record or dictionary with the same members works with kind tests, conversions and `match`
