@@ -1,6 +1,6 @@
 # Each nominal type is its own kind
 
-A nominal type is told apart by its declaration, not by its members: `string`, `double`, `decimal`, `Error`, and classes that a program declares. Each one is its own kind, so testing the kind of a value and matching it against a nominal type are the same question. JavaScript can see the answer, so nominal types need neither labels (ADR 0007) nor versions of generic functions (ADR 0006).
+A nominal type is told apart by its declaration, not by its members: `string`, `double`, `decimal`, `Error`, and classes that a program declares. Each one is its own kind, so testing the kind of a value is matching it against a nominal type (ADR 0005). JavaScript can see the answer, so nominal types need neither labels (ADR 0007) nor versions of generic functions (ADR 0006).
 
 A nominal type and a structural type never convert to each other, also not to `{}` or a dictionary: `{ message: e.message }` makes a record from an `Error`. This keeps `Json | Error` unambiguous. The compiler already did this for `string`, which doesn't convert to `{ length: bigint }`.
 
@@ -21,9 +21,7 @@ Programs declare nominal types with `class`, because new syntax is ruled out (AD
 
 ## Consequences
 
-`instanceof` returns as the kind test for classes. TypeScript's problem with it, that another class with the same members has the same type, doesn't exist here.
-
-A class can only be declared at the top level of a file. Inside a function, each call would create another class in JavaScript, but there would be only one type.
+A class can only be declared at the top level of a file. Inside a function, each call would create another class in JavaScript, but there would be only one type, and `match` couldn't recognise its values.
 
 Spreading a nominal value into a record is an error, because JavaScript would also copy private fields, which the type doesn't mention.
 

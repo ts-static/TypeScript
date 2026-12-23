@@ -18,6 +18,17 @@ What ticket 10 leaves out:
 
 The rules for declarations in ticket 10 apply. `NaN` is a `double`, but a function whose failure JavaScript reports as `NaN`, such as `parseDouble`, says so in its result type.
 
+### Open: `is` and chaining
+
+Both replace the early returns that `match` doesn't have (ADR 0005), and are written with `match`, so they need ticket 14.
+
+- `is<string>(v)`, returning a `boolean`. `match(v, (_: T) => true, _ => false)` is enough for that, but two points are open:
+  - `v` needs a type parameter of its own, because there is no `unknown`. TypeScript can't infer it when `T` is written out.
+  - Should it narrow `v`? That is sound if it only removes members, as for the overloads of ticket 17: if false, those that convert to `T`, and if true, those that can't fit it. `v` then loses no properties. But the inferred overload would have to depend on `T`.
+- A function that continues only with a success, so that several steps that can fail don't nest:
+  `const then = <T, R>(v: T | Error, next: (v: T) => R): R | Error => match(v, (e: Error) => e, next);`
+  Ticket 12 shows whether it is needed earlier.
+
 ### Open: specific errors
 
 To explore with the user before building `cause`: how a program declares a specific error, returns it, and matches it by its details.

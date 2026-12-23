@@ -1,15 +1,15 @@
-# `Error`, `Json`, `decimal` and the remaining kind tests
+# `Error`, `Json` and `decimal`
 
 Status: ready-for-agent
 Milestone: 1
-Blocked by: 02, 05, 13
+Blocked by: 02, 05, 13, 15
 
 Spec: `.scratch/ts-static/spec.md`
 
 ## What to build
 
 - `Error(message)` creates an immutable value. The optional typed `cause` is in ticket 24, and comparing errors in ticket 08.
-- `Error.isError` and `Array.isArray` narrow both branches. `Array.isArray` must also rule out immutable arrays.
+- `match` handlers for `Error` and `decimal`. There is no `Error.isError` or `Array.isArray` (ADR 0005).
 - `JSON.parse` returns `Json | Error`, which is an `Error` only for invalid JSON. All numbers in `Json` are `decimal`.
 - `decimal` is a built-in primitive type that holds every number that JSON can contain, exactly, see below
 
@@ -21,7 +21,7 @@ How to write specific errors is open (ticket 24). `Error` here has only a `messa
 
 - [ ] The text `{"kind":"error"}` parses to `Json`, not an error
 - [ ] Converting an `Error` to `{ message: string }`, `{}` or `Record<string, Json>` is an error, and so is spreading it
-- [ ] Every member of `Json` can be reached with kind tests alone
+- [ ] Every member of `Json` can be reached with `match`
 - [ ] `1e999`, `9007199254740993` and `0.10000000000000000001` are parsed and printed without losing a digit
 - [ ] `1`, `1.0` and `10e-1` parse to equal values
 
@@ -37,7 +37,6 @@ Decided on 2026-12-23: numbers in `Json` are `decimal` instead of `double`, so t
 
 Proposed, not decided:
 
-- `typeof v === "decimal"` is the kind test
 - `===` on two `decimal` values compares the numbers. They are objects at runtime, so it is an error like 18224 until ticket 08.
 - A `bigint` converts to `decimal` implicitly, because no value is lost. A `double` doesn't, because it can be `NaN` or infinite.
 - A very large exponent must not use up the memory: `1e999999999` stays small as a `decimal`, but not as a `bigint`

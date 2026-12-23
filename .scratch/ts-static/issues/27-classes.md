@@ -22,8 +22,7 @@ class Email {
 - Fields are immutable without `readonly`. Only the constructor assigns them, with the conversion that any other assignment has.
 - While a value is being created, in the constructor and in field initializers, `this` can only be used as `this.field`, and not inside a function
 - In methods, `this` has the type of the class, also in arrow functions inside them. Everywhere else it stays an error, including static functions and an ordinary `function` inside a method.
-- `v instanceof Email` narrows both branches. The right side must be the name of a class.
-- `match` tests a class with a handler such as `(e: Email) => …`. A handler without a type, such as `({ domain }) => …`, also selects classes with a public member of that name, and binds methods (ticket 26).
+- `match` is the only way to test for a class (ADR 0005), with a handler such as `(e: Email) => …`. A handler without a type, such as `({ domain }) => …`, also selects classes with a public member of that name, and binds methods (ticket 26).
 - A class never converts to or from a structural type, and spreading its value into a record is an error
 - `===` compares all fields, including private ones, but not methods. Until ticket 08 it is error 18224.
 
@@ -51,5 +50,5 @@ Checked with `--strict`, for a field `b` that isn't assigned yet:
 
 - [ ] Every allowed and every forbidden feature has a test
 - [ ] Each row of the table is an error
-- [ ] Two classes with the same members don't convert to each other, and `instanceof` and `match` tell them apart in a union
-- [ ] A union of a class and a record or dictionary with the same members works with kind tests, conversions and `match`
+- [ ] Two classes with the same members don't convert to each other, and `match` tells them apart in a union
+- [ ] A union of a class and a record or dictionary with the same members works with conversions and `match`

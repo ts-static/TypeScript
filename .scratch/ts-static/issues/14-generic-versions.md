@@ -2,7 +2,7 @@
 
 Status: ready-for-agent
 Milestone: 1
-Blocked by: 13
+Blocked by: 13, 15
 
 Spec: `.scratch/ts-static/spec.md`
 
@@ -24,7 +24,7 @@ Found in ticket 02: `{ ...v }` with `v: T` has type `T`, which is false when `T`
 
 The same goes for a constraint that is an array: `{ ...v }` with `v: T` and `T extends double[]` has type `T`, so it has a `length` that doesn't exist at runtime. Error 18226 reports arrays that are spread into an object, but doesn't look at constraints (`containsArray` in `checker/staticrules.go`).
 
-Most of "Done when" needs `match`, which is ticket 15 and blocked by this one.
+Ticket 15 reports handlers whose answer depends on a type parameter as not supported yet. This ticket replaces that error.
 
 Open: for `T | U` with `T = Animal` and `U = Dog`, a later member converts to an earlier one only once the type arguments are known (ADR 0004). An error at the call is the simplest rule.
 
@@ -36,6 +36,7 @@ Decided in ticket 19: the member that a conversion chooses in the target doesn't
 
 - [ ] Spreading a value of type `T` never gives a false type, see the three cases above. An error is enough.
 - [ ] `T | { x: 1; y: 2 }` to `T | { x: 1 }` gives the same result as writing `T` out
+- [ ] A handler can match `T`, also in a function that is used with several types
 - [ ] A generic function that only tests data is emitted once
 - [ ] `xs.map(show)` works when `show` needs several versions, and storing `show` while generic is an error
 - [ ] `nest`, which calls itself with `{ inner: T }` and calls `show`, compiles

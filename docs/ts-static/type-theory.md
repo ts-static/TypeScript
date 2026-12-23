@@ -103,7 +103,7 @@ A union that depends on a type parameter is only checked where it is declared. W
 ## Using a union value
 
 - **Reading** a property gives the property of the value, or `undefined`. Its type is the union of the members' property types.
-- **Kind tests** compare what was read. In each branch, the compiler removes the members that no value with this outcome can belong to.
+- **Comparisons** test what was read. In each branch, the compiler removes the members that no value with this outcome can belong to.
 - **Calling** a union of functions first converts it to the single function type that TypeScript computes for the call. It takes the intersection of the parameters and returns the union of the results.
 - **`===`** compares contents.
 
@@ -185,5 +185,5 @@ Two function types are never exclusive for JavaScript, because it can't see thei
 ## Consequences for the compiler
 
 - **Unions keep their written order.** TypeScript sorts the members, so that `A | B` and `B | A` are the same type. With `static` they are different types that convert to each other without a copy, unless labels of functions have to change. Only keywords such as `undefined`, `string` and `boolean` have no position, because no conversion depends on it. `double` and `bigint` have one. An inferred union has the order in which its parts appear in the source, and narrowing keeps the order of the declared type.
-- **Kind tests need no emitted code**, and neither do reads or spreads, unless a read gives a function that needs a label.
+- **Comparisons need no emitted code**, and neither do reads or spreads, unless a read gives a function that needs a label.
 - **Finding the member of a value** needs a test only if two members of the source convert differently. Data shows it by its contents. A function can't, so the index of its current type is stored with it as a label when it enters a union in which only its type tells two members apart (ADR 0007). The label is then part of the contents.

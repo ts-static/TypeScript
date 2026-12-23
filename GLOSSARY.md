@@ -24,16 +24,16 @@ _Avoid_: Class, tag, runtime type
 A nominal type that a program declares with `class`. It can hide members, and has no subtypes.
 _Avoid_: Opaque type, object type
 
-**Kind test**:
-A test in source code that separates the members of a union by their kind or by a discriminant property.
-_Avoid_: Type test, type guard, type predicate
+**Comparison**:
+A test with `===` or `!==` against `null`, `undefined` or a literal, also of a discriminant property. It narrows a variable in `if` and conditional expressions. Every other question about a type is a match.
+_Avoid_: Kind test, type guard, type predicate
 
 **Fit**:
 A value fits a type when it could be converted to it. Data is judged by its contents, and a function by its current type, which is the type it was last converted to.
 _Avoid_: Instance of, conform, satisfy
 
 **Match**:
-Choosing the first of several handlers whose parameter type a value fits, written `match(...)`. Unlike a kind test, it can tell any types apart, including function types.
+Choosing the first of several handlers whose parameter type a value fits, written `match(...)`. It is the only way to test the kind of a value, and can tell any types apart, including function types.
 _Avoid_: Switch, type switch, case
 
 **Label**:

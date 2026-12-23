@@ -53,11 +53,11 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 
 ## Telling union members apart
 
-### Kind tests
+### Comparisons
 
-`if` and conditional expressions narrow with: `typeof` (with `"double"`), comparison with `null` or `undefined`, `Array.isArray`, `Error.isError`, `instanceof` with a class, and discriminant properties. `Array.isArray` must also rule out immutable arrays, which TypeScript's version does not.
+`if` and conditional expressions narrow with `===` and `!==`: a comparison with `null`, `undefined` or a literal, also of a discriminant property. Everything else, such as whether a value is a `string` or an `Error`, is a question for `match`.
 
-`in`, other uses of `instanceof`, and `x is T` predicates are removed. Calling an overloaded function that returns a `boolean` also narrows, see Type system.
+`typeof v`, `instanceof`, `in` and `x is T` predicates are removed, and the library has no `Array.isArray` or `Error.isError`. `typeof x` as a type stays. Calling an overloaded function that returns a `boolean` also narrows, see Type system.
 
 ### `match`
 
@@ -117,14 +117,14 @@ const text = match(value,
 
 ## Milestones
 
-1. **End to end:** decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, kind tests, `match`, versions of generic functions, conversions, and the test suite.
+1. **End to end:** decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, comparisons, `match`, versions of generic functions, conversions, and the test suite.
 
-   Order of the remaining tickets: 09, 14, 15, 26, 10, 12. Plan 14 and 15 together, because most of 14 can only be tested through `match`.
+   Order of the remaining tickets: 15, 28, 09, 14, 26, 10, 12. `match` comes first, because the others are used and tested through it.
 
    **1b, right after it:** structural `===`, overloads, classes, the rest of the first library, literals in type arguments, and runtime type checks in the tests. Until then, `===` works only on primitives, and overloads are errors.
 2. **Range proofs**
 3. **Tail calls**
-4. **Generic functions that return conditional and mapped types.** A kind test on a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.
+4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.
 5. **Optional: `NaN` and `Infinity` as union members** (ticket 06), so that `double` is finite and the type of an operation shows that it can fail
 
 Until milestone 2, `xs[i]` is always `T | undefined`, and only `bigint` literal types convert to `double`.

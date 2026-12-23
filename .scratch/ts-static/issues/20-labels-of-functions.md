@@ -38,7 +38,7 @@ Below, `F` is `() => string`, `G` is `() => double` and `H` is `() => bigint`. A
 
 **Changing the index:** a conversion between ambiguous unions finds the member of the source as usual, and gives the function the index in the target: `v => v.label === 0 ? label(v, 1) : label(v, 0)` for `F | G` to `G | F`. Adding a member at the end changes no index, unless the new member is ambiguous with members that were counted separately before, such as `{ k: string; f: H }` after `{ k: "a"; f: F } | { k: "b"; f: G }`.
 
-**Narrowing:** if a kind test removes a member, the indices of the others can change. The value is then converted from the declared to the narrowed type where it is used. This is rare, because a kind test can't tell `F` from `G`.
+**Narrowing:** if a test removes a member, the indices of the others can change. The value is then converted from the declared to the narrowed type where it is used. This is rare, because a comparison can't tell `F` from `G`.
 
 **Reading:** a read enters an ambiguous union when the union of the property types is ambiguous, but the members that were read from aren't. The member that contents show gives the label: `label(c.f, c.k === "a" ? 0 : 1)`. If `c.f` already has a label within its member, as in `{ k: "a"; f: F | G } | { k: "b"; f: G | H }`, its index is changed in the same way. After `c.k === "a"`, the type of `c.f` is just `F`, so no label is needed. The same applies to destructuring, `o[k]` and iterating over a tuple.
 

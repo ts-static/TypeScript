@@ -29,7 +29,7 @@ Decided on 2026-12-23:
 Proposals from the analysis, not decided:
 
 - Represent both as number literal types with special values, because all 32 type flags are taken. `-Infinity` has the type `Infinity`.
-- `typeof x === "double"` narrows to the finite `double`, and is emitted as `Number.isFinite(x)` if `x` can be `NaN` or `Infinity`
+- A `match` handler for `double` takes the finite `double`, and its test is emitted as `Number.isFinite(x)` if `x` can be `NaN` or `Infinity`
 - Also return a plain `double` from: division by a literal of -1 or less, multiplication by a literal from -1 to 1, `%` by a non-zero literal, and operations on two literals with a finite result
 - `x === y` needs a helper only if both sides can be `NaN`, or both can be `Infinity`
 - A literal that overflows, such as `1e400`, is an error
