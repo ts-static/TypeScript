@@ -4026,6 +4026,8 @@ var Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_
 
 var Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_a_bigint_literal_would_not_equal_the_same_double = &Message{code: 18225, category: CategoryError, key: "Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_a_bigint_18225", text: "Values of types '{0}' and '{1}' cannot be compared with '{2}' yet when option 'static' is enabled, because a 'bigint' literal would not equal the same 'double'."}
 
+var An_array_cannot_be_spread_into_an_object_when_option_static_is_enabled_because_only_its_elements_would_be_copied_not_its_length = &Message{code: 18226, category: CategoryError, key: "An_array_cannot_be_spread_into_an_object_when_option_static_is_enabled_because_only_its_elements_wou_18226", text: "An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6579,6 +6581,7 @@ var allMessages = [...]**Message{
 	&The_length_of_an_array_or_string_cannot_be_destructured_or_used_as_a_property_of_an_object_when_option_static_is_enabled_Read_it_with_length,
 	&Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_both_can_be_an_object_array_or_function,
 	&Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_a_bigint_literal_would_not_equal_the_same_double,
+	&An_array_cannot_be_spread_into_an_object_when_option_static_is_enabled_because_only_its_elements_would_be_copied_not_its_length,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

@@ -42,4 +42,4 @@ Consequences:
 
 For ticket 15: whether a `bigint` whose value is `3` fits a handler for `double` is open.
 
-Not fixed, and older than this ticket: `{ ...xs }` with an array has a `length` in its type, but not at runtime.
+Fixed later: `{ ...xs }` with an array had a `length` in its type, but not at runtime. It is an error now (18226).

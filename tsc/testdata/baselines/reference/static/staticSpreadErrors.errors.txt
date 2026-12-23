@@ -1,0 +1,90 @@
+staticSpreadErrors.ts(3,13): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(7,48): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(8,39): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(9,49): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(10,20): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(11,47): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(14,43): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(15,47): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(16,54): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(17,30): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(18,30): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(19,38): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(24,35): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(25,39): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(28,13): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(28,25): error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+staticSpreadErrors.ts(31,13): error TS2698: Spread types may only be created from object types.
+staticSpreadErrors.ts(32,46): error TS18204: Assignments cannot be used when option 'static' is enabled. Variables and values never change.
+
+
+==== staticSpreadErrors.ts (18 errors) ====
+    // JavaScript copies the elements, but not the `length` that the type would have.
+    const xs: double[] = [1.5];
+    const e = { ...xs };
+                ~~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+    const n: bigint = e.length;
+    console.log(n);
+    
+    const a = (v: readonly string[]) => ({ x: 1.5, ...v });
+                                                   ~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+    const b = (v: [double, string]) => ({ ...v, x: 1.5 });
+                                          ~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+    const c = (v: readonly [double, string?]) => ({ ...v });
+                                                    ~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+    const d = () => ({ ...[1.5, 2.5] });
+                       ~~~~~~~~~~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+    const f = (v: double[] & { x: string }) => ({ ...v });
+                                                  ~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+    
+    // Unions.
+    const g = (v: double[] | undefined) => ({ ...v });
+                                              ~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+    const h = (v: double[] | { x: double }) => ({ ...v });
+                                                  ~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+    const i = (v: { x: double } | [string] | null) => ({ ...v });
+                                                         ~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+    const j = (v: boolean) => ({ ...(v ? xs : {}) });
+                                 ~~~~~~~~~~~~~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+    const k = (v: boolean) => ({ ...(v && xs) });
+                                 ~~~~~~~~~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+    const l = <T>(v: T | double[]) => ({ ...v });
+                                         ~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+    
+    // Interfaces that extend an array.
+    interface List<T> extends Array<T> {}
+    interface Pair extends List<double> {}
+    const m = (v: List<string>) => ({ ...v });
+                                      ~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+    const s = (v: Pair | undefined) => ({ ...v });
+                                          ~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+    
+    // Each spread is reported.
+    const o = { ...xs, ...{ ...xs } };
+                ~~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+                            ~~~~~
+!!! error TS18226: An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'.
+    
+    // These already have another error.
+    const q = { ..."abc" };
+                ~~~~~~~~
+!!! error TS2698: Spread types may only be created from object types.
+    const r = (v: double[]): void => { ({ ...v } = xs); };
+                                                 ~
+!!! error TS18204: Assignments cannot be used when option 'static' is enabled. Variables and values never change.
+    

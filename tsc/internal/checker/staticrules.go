@@ -177,6 +177,8 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 		}
 	case ast.KindObjectBindingPattern:
 		r.checkObjectPattern(node)
+	case ast.KindSpreadAssignment:
+		r.checkObjectSpread(node)
 	}
 	return node.ForEachChild(r.checkNode)
 }
@@ -197,6 +199,27 @@ func (r *staticRules) checkObjectPattern(node *ast.Node) {
 			c.error(element, diagnostics.The_length_of_an_array_or_string_cannot_be_destructured_or_used_as_a_property_of_an_object_when_option_static_is_enabled_Read_it_with_length)
 		}
 	}
+}
+
+// checkObjectSpread reports an array that is spread into an object. The type of the object would have the `length` of
+// the array, but JavaScript doesn't copy it.
+func (r *staticRules) checkObjectSpread(node *ast.Node) {
+	if ast.IsAssignmentTarget(node.Parent) {
+		// `({ ...rest } = o)` is an assignment, which is an error of its own.
+		return
+	}
+	if r.c.containsArray(r.c.getTypeOfExpression(node.Expression())) {
+		r.c.error(node, diagnostics.An_array_cannot_be_spread_into_an_object_when_option_static_is_enabled_because_only_its_elements_would_be_copied_not_its_length)
+	}
+}
+
+// containsArray returns whether a type is an array, a tuple or an interface that extends one, or a union or
+// intersection with such a member. It doesn't look at the constraints of type parameters.
+func (c *Checker) containsArray(t *Type) bool {
+	if t.flags&TypeFlagsUnionOrIntersection != 0 {
+		return core.Some(t.Types(), c.containsArray)
+	}
+	return c.hasBaseType(t, c.globalArrayType) || c.hasBaseType(t, c.globalReadonlyArrayType)
 }
 
 // reportKeyword reports a declaration at its keyword, which follows the modifiers.

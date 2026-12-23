@@ -1,0 +1,95 @@
+//// [tests/cases/static/staticSpread.ts] ////
+
+=== staticSpread.ts ===
+type Point = { x: double; y?: string };
+>Point : Symbol(Point, Decl(staticSpread.ts, 0, 0))
+>x : Symbol(x, Decl(staticSpread.ts, 0, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticSpread.ts, 0, 25))
+
+// Records.
+const p: Point = { x: 1.5 };
+>p : Symbol(p, Decl(staticSpread.ts, 3, 5))
+>Point : Symbol(Point, Decl(staticSpread.ts, 0, 0))
+>x : Symbol(x, Decl(staticSpread.ts, 3, 18))
+
+const copy: Point = { ...p, y: "a" };
+>copy : Symbol(copy, Decl(staticSpread.ts, 4, 5))
+>Point : Symbol(Point, Decl(staticSpread.ts, 0, 0))
+>p : Symbol(p, Decl(staticSpread.ts, 3, 5))
+>y : Symbol(y, Decl(staticSpread.ts, 4, 27))
+
+const maybe = (v: Point | undefined): Point => ({ x: 0.0, ...v });
+>maybe : Symbol(maybe, Decl(staticSpread.ts, 5, 5))
+>v : Symbol(v, Decl(staticSpread.ts, 5, 15))
+>Point : Symbol(Point, Decl(staticSpread.ts, 0, 0))
+>Point : Symbol(Point, Decl(staticSpread.ts, 0, 0))
+>x : Symbol(x, Decl(staticSpread.ts, 5, 49))
+>v : Symbol(v, Decl(staticSpread.ts, 5, 15))
+
+const either = (v: { a: double } | { b: string }) => ({ ...v, c: true });
+>either : Symbol(either, Decl(staticSpread.ts, 6, 5))
+>v : Symbol(v, Decl(staticSpread.ts, 6, 16))
+>a : Symbol(a, Decl(staticSpread.ts, 6, 20))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticSpread.ts, 6, 36))
+>v : Symbol(v, Decl(staticSpread.ts, 6, 16))
+>c : Symbol(c, Decl(staticSpread.ts, 6, 61))
+
+const nested = { ...{ xs: [1.5, 2.5] } };
+>nested : Symbol(nested, Decl(staticSpread.ts, 7, 5))
+>xs : Symbol(xs, Decl(staticSpread.ts, 7, 21))
+
+const dictionary: { [name: string]: double } = { ...{ a: 1.5 }, b: 2.5 };
+>dictionary : Symbol(dictionary, Decl(staticSpread.ts, 8, 5))
+>name : Symbol(name, Decl(staticSpread.ts, 8, 21))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticSpread.ts, 8, 53))
+>b : Symbol(b, Decl(staticSpread.ts, 8, 63))
+
+console.log(copy, maybe(undefined), maybe(p), either({ a: 1.5 }), either({ b: "b" }), nested.xs.length, dictionary);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>copy : Symbol(copy, Decl(staticSpread.ts, 4, 5))
+>maybe : Symbol(maybe, Decl(staticSpread.ts, 5, 5))
+>undefined : Symbol(undefined)
+>maybe : Symbol(maybe, Decl(staticSpread.ts, 5, 5))
+>p : Symbol(p, Decl(staticSpread.ts, 3, 5))
+>either : Symbol(either, Decl(staticSpread.ts, 6, 5))
+>a : Symbol(a, Decl(staticSpread.ts, 9, 54))
+>either : Symbol(either, Decl(staticSpread.ts, 6, 5))
+>b : Symbol(b, Decl(staticSpread.ts, 9, 74))
+>nested.xs.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>nested.xs : Symbol(xs, Decl(staticSpread.ts, 7, 21))
+>nested : Symbol(nested, Decl(staticSpread.ts, 7, 5))
+>xs : Symbol(xs, Decl(staticSpread.ts, 7, 21))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>dictionary : Symbol(dictionary, Decl(staticSpread.ts, 8, 5))
+
+// Arrays and tuples into an array.
+const xs: double[] = [1.5];
+>xs : Symbol(xs, Decl(staticSpread.ts, 12, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const pair: readonly [double, string] = [2.5, "a"];
+>pair : Symbol(pair, Decl(staticSpread.ts, 13, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const all = [...xs, ...pair, ...[true]];
+>all : Symbol(all, Decl(staticSpread.ts, 14, 5))
+>xs : Symbol(xs, Decl(staticSpread.ts, 12, 5))
+>pair : Symbol(pair, Decl(staticSpread.ts, 13, 5))
+
+console.log(all, all.length, [...xs].length);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>all : Symbol(all, Decl(staticSpread.ts, 14, 5))
+>all.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>all : Symbol(all, Decl(staticSpread.ts, 14, 5))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>[...xs].length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>xs : Symbol(xs, Decl(staticSpread.ts, 12, 5))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+

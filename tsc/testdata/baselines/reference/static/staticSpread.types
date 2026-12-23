@@ -1,0 +1,130 @@
+//// [tests/cases/static/staticSpread.ts] ////
+
+=== staticSpread.ts ===
+type Point = { x: double; y?: string };
+>Point : Point
+>x : double
+>y : string | undefined
+
+// Records.
+const p: Point = { x: 1.5 };
+>p : Point
+>{ x: 1.5 } : { x: double; }
+>x : double
+>1.5 : 1.5
+
+const copy: Point = { ...p, y: "a" };
+>copy : Point
+>{ ...p, y: "a" } : { x: double; y: string; }
+>p : Point
+>y : string
+>"a" : "a"
+
+const maybe = (v: Point | undefined): Point => ({ x: 0.0, ...v });
+>maybe : (v: Point | undefined) => Point
+>(v: Point | undefined): Point => ({ x: 0.0, ...v }) : (v: Point | undefined) => Point
+>v : Point | undefined
+>({ x: 0.0, ...v }) : { y?: string; x: double; }
+>{ x: 0.0, ...v } : { y?: string; x: double; }
+>x : double
+>0.0 : 0.0
+>v : Point | undefined
+
+const either = (v: { a: double } | { b: string }) => ({ ...v, c: true });
+>either : (v: { a: double; } | { b: string; }) => { a: double; c: boolean; } | { b: string; c: boolean; }
+>(v: { a: double } | { b: string }) => ({ ...v, c: true }) : (v: { a: double; } | { b: string; }) => { a: double; c: boolean; } | { b: string; c: boolean; }
+>v : { a: double; } | { b: string; }
+>a : double
+>b : string
+>({ ...v, c: true }) : { a: double; c: boolean; } | { b: string; c: boolean; }
+>{ ...v, c: true } : { a: double; c: boolean; } | { b: string; c: boolean; }
+>v : { a: double; } | { b: string; }
+>c : boolean
+>true : true
+
+const nested = { ...{ xs: [1.5, 2.5] } };
+>nested : { xs: double[]; }
+>{ ...{ xs: [1.5, 2.5] } } : { xs: double[]; }
+>{ xs: [1.5, 2.5] } : { xs: double[]; }
+>xs : double[]
+>[1.5, 2.5] : double[]
+>1.5 : 1.5
+>2.5 : 2.5
+
+const dictionary: { [name: string]: double } = { ...{ a: 1.5 }, b: 2.5 };
+>dictionary : { [name: string]: double; }
+>name : string
+>{ ...{ a: 1.5 }, b: 2.5 } : { a: double; b: double; }
+>{ a: 1.5 } : { a: double; }
+>a : double
+>1.5 : 1.5
+>b : double
+>2.5 : 2.5
+
+console.log(copy, maybe(undefined), maybe(p), either({ a: 1.5 }), either({ b: "b" }), nested.xs.length, dictionary);
+>console.log(copy, maybe(undefined), maybe(p), either({ a: 1.5 }), either({ b: "b" }), nested.xs.length, dictionary) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>copy : Point
+>maybe(undefined) : Point
+>maybe : (v: Point | undefined) => Point
+>undefined : undefined
+>maybe(p) : Point
+>maybe : (v: Point | undefined) => Point
+>p : Point
+>either({ a: 1.5 }) : { a: double; c: boolean; } | { b: string; c: boolean; }
+>either : (v: { a: double; } | { b: string; }) => { a: double; c: boolean; } | { b: string; c: boolean; }
+>{ a: 1.5 } : { a: double; }
+>a : double
+>1.5 : 1.5
+>either({ b: "b" }) : { a: double; c: boolean; } | { b: string; c: boolean; }
+>either : (v: { a: double; } | { b: string; }) => { a: double; c: boolean; } | { b: string; c: boolean; }
+>{ b: "b" } : { b: string; }
+>b : string
+>"b" : "b"
+>nested.xs.length : bigint
+>nested.xs : double[]
+>nested : { xs: double[]; }
+>xs : double[]
+>length : bigint
+>dictionary : { [name: string]: double; }
+
+// Arrays and tuples into an array.
+const xs: double[] = [1.5];
+>xs : double[]
+>[1.5] : double[]
+>1.5 : 1.5
+
+const pair: readonly [double, string] = [2.5, "a"];
+>pair : [double, string]
+>[2.5, "a"] : [double, string]
+>2.5 : 2.5
+>"a" : "a"
+
+const all = [...xs, ...pair, ...[true]];
+>all : (string | boolean | double)[]
+>[...xs, ...pair, ...[true]] : (string | boolean | double)[]
+>...xs : double
+>xs : double[]
+>...pair : string | double
+>pair : [double, string]
+>...[true] : boolean
+>[true] : boolean[]
+>true : true
+
+console.log(all, all.length, [...xs].length);
+>console.log(all, all.length, [...xs].length) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>all : (string | boolean | double)[]
+>all.length : bigint
+>all : (string | boolean | double)[]
+>length : bigint
+>[...xs].length : bigint
+>[...xs] : double[]
+>...xs : double
+>xs : double[]
+>length : bigint
+

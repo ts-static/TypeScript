@@ -1,0 +1,136 @@
+//// [tests/cases/static/staticSpreadErrors.ts] ////
+
+=== staticSpreadErrors.ts ===
+// JavaScript copies the elements, but not the `length` that the type would have.
+const xs: double[] = [1.5];
+>xs : Symbol(xs, Decl(staticSpreadErrors.ts, 1, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const e = { ...xs };
+>e : Symbol(e, Decl(staticSpreadErrors.ts, 2, 5))
+>xs : Symbol(xs, Decl(staticSpreadErrors.ts, 1, 5))
+
+const n: bigint = e.length;
+>n : Symbol(n, Decl(staticSpreadErrors.ts, 3, 5))
+>e.length : Symbol(length, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticSpreadErrors.ts, 2, 5))
+>length : Symbol(length, Decl(lib.static.d.ts, --, --))
+
+console.log(n);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticSpreadErrors.ts, 3, 5))
+
+const a = (v: readonly string[]) => ({ x: 1.5, ...v });
+>a : Symbol(a, Decl(staticSpreadErrors.ts, 6, 5))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 6, 11))
+>x : Symbol(x, Decl(staticSpreadErrors.ts, 6, 38))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 6, 11))
+
+const b = (v: [double, string]) => ({ ...v, x: 1.5 });
+>b : Symbol(b, Decl(staticSpreadErrors.ts, 7, 5))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 7, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 7, 11))
+>x : Symbol(x, Decl(staticSpreadErrors.ts, 7, 43))
+
+const c = (v: readonly [double, string?]) => ({ ...v });
+>c : Symbol(c, Decl(staticSpreadErrors.ts, 8, 5))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 8, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 8, 11))
+
+const d = () => ({ ...[1.5, 2.5] });
+>d : Symbol(d, Decl(staticSpreadErrors.ts, 9, 5))
+
+const f = (v: double[] & { x: string }) => ({ ...v });
+>f : Symbol(f, Decl(staticSpreadErrors.ts, 10, 5))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 10, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticSpreadErrors.ts, 10, 26))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 10, 11))
+
+// Unions.
+const g = (v: double[] | undefined) => ({ ...v });
+>g : Symbol(g, Decl(staticSpreadErrors.ts, 13, 5))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 13, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 13, 11))
+
+const h = (v: double[] | { x: double }) => ({ ...v });
+>h : Symbol(h, Decl(staticSpreadErrors.ts, 14, 5))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 14, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticSpreadErrors.ts, 14, 26))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 14, 11))
+
+const i = (v: { x: double } | [string] | null) => ({ ...v });
+>i : Symbol(i, Decl(staticSpreadErrors.ts, 15, 5))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 15, 11))
+>x : Symbol(x, Decl(staticSpreadErrors.ts, 15, 15))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 15, 11))
+
+const j = (v: boolean) => ({ ...(v ? xs : {}) });
+>j : Symbol(j, Decl(staticSpreadErrors.ts, 16, 5))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 16, 11))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 16, 11))
+>xs : Symbol(xs, Decl(staticSpreadErrors.ts, 1, 5))
+
+const k = (v: boolean) => ({ ...(v && xs) });
+>k : Symbol(k, Decl(staticSpreadErrors.ts, 17, 5))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 17, 11))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 17, 11))
+>xs : Symbol(xs, Decl(staticSpreadErrors.ts, 1, 5))
+
+const l = <T>(v: T | double[]) => ({ ...v });
+>l : Symbol(l, Decl(staticSpreadErrors.ts, 18, 5))
+>T : Symbol(T, Decl(staticSpreadErrors.ts, 18, 11))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 18, 14))
+>T : Symbol(T, Decl(staticSpreadErrors.ts, 18, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 18, 14))
+
+// Interfaces that extend an array.
+interface List<T> extends Array<T> {}
+>List : Symbol(List, Decl(staticSpreadErrors.ts, 18, 45))
+>T : Symbol(T, Decl(staticSpreadErrors.ts, 21, 15))
+>Array : Symbol(Array, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticSpreadErrors.ts, 21, 15))
+
+interface Pair extends List<double> {}
+>Pair : Symbol(Pair, Decl(staticSpreadErrors.ts, 21, 37))
+>List : Symbol(List, Decl(staticSpreadErrors.ts, 18, 45))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const m = (v: List<string>) => ({ ...v });
+>m : Symbol(m, Decl(staticSpreadErrors.ts, 23, 5))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 23, 11))
+>List : Symbol(List, Decl(staticSpreadErrors.ts, 18, 45))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 23, 11))
+
+const s = (v: Pair | undefined) => ({ ...v });
+>s : Symbol(s, Decl(staticSpreadErrors.ts, 24, 5))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 24, 11))
+>Pair : Symbol(Pair, Decl(staticSpreadErrors.ts, 21, 37))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 24, 11))
+
+// Each spread is reported.
+const o = { ...xs, ...{ ...xs } };
+>o : Symbol(o, Decl(staticSpreadErrors.ts, 27, 5))
+>xs : Symbol(xs, Decl(staticSpreadErrors.ts, 1, 5))
+>xs : Symbol(xs, Decl(staticSpreadErrors.ts, 1, 5))
+
+// These already have another error.
+const q = { ..."abc" };
+>q : Symbol(q, Decl(staticSpreadErrors.ts, 30, 5))
+
+const r = (v: double[]): void => { ({ ...v } = xs); };
+>r : Symbol(r, Decl(staticSpreadErrors.ts, 31, 5))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 31, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticSpreadErrors.ts, 31, 11))
+>xs : Symbol(xs, Decl(staticSpreadErrors.ts, 1, 5))
+

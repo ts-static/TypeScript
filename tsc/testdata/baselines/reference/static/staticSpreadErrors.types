@@ -1,0 +1,174 @@
+//// [tests/cases/static/staticSpreadErrors.ts] ////
+
+=== staticSpreadErrors.ts ===
+// JavaScript copies the elements, but not the `length` that the type would have.
+const xs: double[] = [1.5];
+>xs : double[]
+>[1.5] : double[]
+>1.5 : 1.5
+
+const e = { ...xs };
+>e : { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; }
+>{ ...xs } : { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; }
+>xs : double[]
+
+const n: bigint = e.length;
+>n : bigint
+>e.length : bigint
+>e : { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; }
+>length : bigint
+
+console.log(n);
+>console.log(n) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>n : bigint
+
+const a = (v: readonly string[]) => ({ x: 1.5, ...v });
+>a : (v: readonly string[]) => { length: bigint; [Symbol.iterator]: () => Iterator<string, undefined, unknown>; x: double; }
+>(v: readonly string[]) => ({ x: 1.5, ...v }) : (v: readonly string[]) => { length: bigint; [Symbol.iterator]: () => Iterator<string, undefined, unknown>; x: double; }
+>v : string[]
+>({ x: 1.5, ...v }) : { length: bigint; [Symbol.iterator]: () => Iterator<string, undefined, unknown>; x: double; }
+>{ x: 1.5, ...v } : { length: bigint; [Symbol.iterator]: () => Iterator<string, undefined, unknown>; x: double; }
+>x : double
+>1.5 : 1.5
+>v : string[]
+
+const b = (v: [double, string]) => ({ ...v, x: 1.5 });
+>b : (v: [double, string]) => { [Symbol.iterator]: () => Iterator<string | double, undefined, unknown>; x: double; 0: double; 1: string; length: 2; }
+>(v: [double, string]) => ({ ...v, x: 1.5 }) : (v: [double, string]) => { [Symbol.iterator]: () => Iterator<string | double, undefined, unknown>; x: double; 0: double; 1: string; length: 2; }
+>v : [double, string]
+>({ ...v, x: 1.5 }) : { [Symbol.iterator]: () => Iterator<string | double, undefined, unknown>; x: double; 0: double; 1: string; length: 2; }
+>{ ...v, x: 1.5 } : { [Symbol.iterator]: () => Iterator<string | double, undefined, unknown>; x: double; 0: double; 1: string; length: 2; }
+>v : [double, string]
+>x : double
+>1.5 : 1.5
+
+const c = (v: readonly [double, string?]) => ({ ...v });
+>c : (v: readonly [double, string?]) => { [index: double]: string | double | undefined; [Symbol.iterator]: () => Iterator<string | double | undefined, undefined, unknown>; 0: double; 1?: string; length: 1 | 2; }
+>(v: readonly [double, string?]) => ({ ...v }) : (v: readonly [double, string?]) => { [index: double]: string | double | undefined; [Symbol.iterator]: () => Iterator<string | double | undefined, undefined, unknown>; 0: double; 1?: string; length: 1 | 2; }
+>v : [double, string?]
+>({ ...v }) : { [index: double]: string | double | undefined; [Symbol.iterator]: () => Iterator<string | double | undefined, undefined, unknown>; 0: double; 1?: string; length: 1 | 2; }
+>{ ...v } : { [index: double]: string | double | undefined; [Symbol.iterator]: () => Iterator<string | double | undefined, undefined, unknown>; 0: double; 1?: string; length: 1 | 2; }
+>v : [double, string?]
+
+const d = () => ({ ...[1.5, 2.5] });
+>d : () => { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; }
+>() => ({ ...[1.5, 2.5] }) : () => { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; }
+>({ ...[1.5, 2.5] }) : { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; }
+>{ ...[1.5, 2.5] } : { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; }
+>[1.5, 2.5] : double[]
+>1.5 : 1.5
+>2.5 : 2.5
+
+const f = (v: double[] & { x: string }) => ({ ...v });
+>f : (v: double[] & { x: string; }) => { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; x: string; }
+>(v: double[] & { x: string }) => ({ ...v }) : (v: double[] & { x: string; }) => { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; x: string; }
+>v : double[] & { x: string; }
+>x : string
+>({ ...v }) : { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; x: string; }
+>{ ...v } : { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; x: string; }
+>v : double[] & { x: string; }
+
+// Unions.
+const g = (v: double[] | undefined) => ({ ...v });
+>g : (v: double[] | undefined) => { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>(v: double[] | undefined) => ({ ...v }) : (v: double[] | undefined) => { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>v : double[] | undefined
+>({ ...v }) : { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>{ ...v } : { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>v : double[] | undefined
+
+const h = (v: double[] | { x: double }) => ({ ...v });
+>h : (v: double[] | { x: double; }) => { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; } | { x: double; }
+>(v: double[] | { x: double }) => ({ ...v }) : (v: double[] | { x: double; }) => { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; } | { x: double; }
+>v : double[] | { x: double; }
+>x : double
+>({ ...v }) : { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; } | { x: double; }
+>{ ...v } : { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; } | { x: double; }
+>v : double[] | { x: double; }
+
+const i = (v: { x: double } | [string] | null) => ({ ...v });
+>i : (v: { x: double; } | [string] | null) => {}
+>(v: { x: double } | [string] | null) => ({ ...v }) : (v: { x: double; } | [string] | null) => {}
+>v : { x: double; } | [string] | null
+>x : double
+>({ ...v }) : {} | { x: double; } | { [index: double]: string; [Symbol.iterator]: () => Iterator<string, undefined, unknown>; 0: string; length: 1; }
+>{ ...v } : {} | { x: double; } | { [index: double]: string; [Symbol.iterator]: () => Iterator<string, undefined, unknown>; 0: string; length: 1; }
+>v : { x: double; } | [string] | null
+
+const j = (v: boolean) => ({ ...(v ? xs : {}) });
+>j : (v: boolean) => { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>(v: boolean) => ({ ...(v ? xs : {}) }) : (v: boolean) => { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>v : boolean
+>({ ...(v ? xs : {}) }) : { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>{ ...(v ? xs : {}) } : { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>(v ? xs : {}) : double[] | {}
+>v ? xs : {} : double[] | {}
+>v : boolean
+>xs : double[]
+>{} : {}
+
+const k = (v: boolean) => ({ ...(v && xs) });
+>k : (v: boolean) => { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>(v: boolean) => ({ ...(v && xs) }) : (v: boolean) => { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>v : boolean
+>({ ...(v && xs) }) : { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>{ ...(v && xs) } : { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>(v && xs) : false | double[]
+>v && xs : false | double[]
+>v : boolean
+>xs : double[]
+
+const l = <T>(v: T | double[]) => ({ ...v });
+>l : <T>(v: T | double[]) => T | { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; }
+><T>(v: T | double[]) => ({ ...v }) : <T>(v: T | double[]) => T | { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; }
+>v : T | double[]
+>({ ...v }) : T | { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; }
+>{ ...v } : T | { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; }
+>v : T | double[]
+
+// Interfaces that extend an array.
+interface List<T> extends Array<T> {}
+interface Pair extends List<double> {}
+const m = (v: List<string>) => ({ ...v });
+>m : (v: List<string>) => { [index: double]: string; length: bigint; [Symbol.iterator]: () => Iterator<string, undefined, unknown>; }
+>(v: List<string>) => ({ ...v }) : (v: List<string>) => { [index: double]: string; length: bigint; [Symbol.iterator]: () => Iterator<string, undefined, unknown>; }
+>v : List<string>
+>({ ...v }) : { [index: double]: string; length: bigint; [Symbol.iterator]: () => Iterator<string, undefined, unknown>; }
+>{ ...v } : { [index: double]: string; length: bigint; [Symbol.iterator]: () => Iterator<string, undefined, unknown>; }
+>v : List<string>
+
+const s = (v: Pair | undefined) => ({ ...v });
+>s : (v: Pair | undefined) => { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>(v: Pair | undefined) => ({ ...v }) : (v: Pair | undefined) => { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>v : Pair | undefined
+>({ ...v }) : { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>{ ...v } : { [index: double]: double; length?: bigint; [Symbol.iterator]?: () => Iterator<double, undefined, unknown>; }
+>v : Pair | undefined
+
+// Each spread is reported.
+const o = { ...xs, ...{ ...xs } };
+>o : { [x: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; }
+>{ ...xs, ...{ ...xs } } : { [x: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; }
+>xs : double[]
+>{ ...xs } : { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; }
+>xs : double[]
+
+// These already have another error.
+const q = { ..."abc" };
+>q : any
+>{ ..."abc" } : any
+>"abc" : "abc"
+
+const r = (v: double[]): void => { ({ ...v } = xs); };
+>r : (v: double[]) => void
+>(v: double[]): void => { ({ ...v } = xs); } : (v: double[]) => void
+>v : double[]
+>({ ...v } = xs) : double[]
+>{ ...v } = xs : double[]
+>{ ...v } : { [index: double]: double; length: bigint; [Symbol.iterator]: () => Iterator<double, undefined, unknown>; }
+>v : double[]
+>xs : double[]
+
