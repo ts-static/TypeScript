@@ -2,7 +2,7 @@
 
 Status: ready-for-agent
 Milestone: 1
-Blocked by: 13, 15
+Blocked by: 13, 30
 
 Spec: `.scratch/ts-static/spec.md`
 
@@ -24,7 +24,7 @@ Found in ticket 02: `{ ...v }` with `v: T` has type `T`, which is false when `T`
 
 The same goes for a constraint that is an array: `{ ...v }` with `v: T` and `T extends double[]` has type `T`, so it has a `length` that doesn't exist at runtime. Error 18226 reports arrays that are spread into an object, but doesn't look at constraints (`containsArray` in `checker/staticrules.go`).
 
-Ticket 15 reports handlers whose answer depends on a type parameter as not supported yet. This ticket replaces that error.
+Ticket 30 reports handlers whose answer depends on a type parameter as not supported yet. This ticket replaces that error.
 
 Open: for `T | U` with `T = Animal` and `U = Dog`, a later member converts to an earlier one only once the type arguments are known (ADR 0004). An error at the call is the simplest rule.
 

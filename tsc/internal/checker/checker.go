@@ -634,6 +634,8 @@ type Checker struct {
 	conversionsOfFile                           map[*ast.SourceFile]fileConversions
 	conversionPlans                             map[conversionPlanKey]*conversionPlan
 	unionLabels                                 map[*Type]*unionLabels
+	matchCalls                                  map[*ast.Node]*matchCall
+	matches                                     map[*ast.Node]*printer.Match
 	holdsFunction                               map[*Type]bool
 	mayMentionLabels                            map[*Type]bool
 	canCollectSymbolAliasAccessibilityData      bool
@@ -8705,6 +8707,11 @@ func (c *Checker) isSymbolOrSymbolForCall(node *ast.Node) bool {
  * @return a signature of the call-like expression or undefined if one can't be found
  */
 func (c *Checker) getResolvedSignature(node *ast.Node, candidatesOutArray *[]*Signature, checkMode CheckMode) *Signature {
+	if candidatesOutArray != nil && c.isMatchCall(node) {
+		// Signature help shows the declaration in the library.
+		*candidatesOutArray = c.getSignaturesOfType(c.checkExpression(node.Expression()), SignatureKindCall)
+		return core.FirstOrNil(*candidatesOutArray)
+	}
 	links := c.signatureLinks.Get(node)
 	// If getResolvedSignature has already been called, we will have cached the resolvedSignature.
 	// However, it is possible that either candidatesOutArray was not passed in the first time,
@@ -8791,6 +8798,9 @@ func (c *Checker) resolveCallExpression(node *ast.Node, candidatesOutArray *[]*S
 	}
 	if ast.IsImportCall(node) {
 		return c.resolveUntypedCall(node)
+	}
+	if match := c.getMatch(node); match != nil {
+		return c.resolveMatchCall(node, match)
 	}
 	var callChainFlags SignatureFlags
 	funcType := c.checkExpression(node.Expression())
@@ -21056,6 +21066,9 @@ func (c *Checker) getReturnTypeFromBody(fn *ast.Node, checkMode CheckMode) *Type
 			contextualSignature := c.getContextualSignatureForFunctionLikeDeclaration(fn)
 			var contextualType *Type
 			switch {
+			case c.getMatchCallOfHandler(fn) != nil:
+				// The result of `match` keeps its literals, like that of a conditional expression.
+				contextualType = returnType
 			case contextualSignature == nil:
 				// No contextual type
 			case contextualSignature == c.getSignatureFromDeclaration(fn):
@@ -31033,6 +31046,9 @@ func (c *Checker) getContextualReturnType(functionDecl *ast.Node, contextFlags C
 	if returnType != nil {
 		return returnType
 	}
+	if call := c.getMatchCallOfHandler(functionDecl); call != nil {
+		return c.getContextualType(call, contextFlags)
+	}
 	// Otherwise, if the containing function is contextually typed by a function type with exactly one call signature
 	// and that call signature is non-generic, return statements are contextually typed by the return type of the signature
 	signature := c.getContextualSignatureForFunctionLikeDeclaration(functionDecl)
@@ -31143,6 +31159,13 @@ func (c *Checker) getContextualTypeForArgumentAtIndex(callTarget *ast.Node, argI
 		default:
 			return c.anyType
 		}
+	}
+	if c.isMatchCall(callTarget) {
+		// The type of the value decides about the handlers, so it can't depend on them.
+		if argIndex == 0 {
+			return nil
+		}
+		return c.getMatch(callTarget).handlers[argIndex-1].contextualType
 	}
 	// If we're already in the process of resolving the given signature, don't resolve again as
 	// that could cause infinite recursion. Instead, return anySignature.

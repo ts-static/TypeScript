@@ -1,0 +1,44 @@
+staticMatchHandlerErrors.ts(3,7): error TS7023: 'recursive' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
+staticMatchHandlerErrors.ts(3,52): error TS7024: Function implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
+staticMatchHandlerErrors.ts(5,53): error TS2322: Type 'string | double' is not assignable to type 'string'.
+  Type 'double' is not assignable to type 'string'.
+staticMatchHandlerErrors.ts(6,60): error TS2322: Type '{ a: double; } | { b: double; }' is not assignable to type '{ a: double; }'.
+  Property 'a' is missing in type '{ b: double; }' but required in type '{ a: double; }'.
+staticMatchHandlerErrors.ts(7,36): error TS2304: Cannot find name 'Missing'.
+staticMatchHandlerErrors.ts(8,28): error TS2304: Cannot find name 'missing'.
+staticMatchHandlerErrors.ts(9,68): error TS2339: Property 'missing' does not exist on type 'string'.
+staticMatchHandlerErrors.ts(9,84): error TS2339: Property 'missing' does not exist on type 'double'.
+
+
+==== staticMatchHandlerErrors.ts (8 errors) ====
+    // Errors in the value, the types and the results of the handlers.
+    
+    const recursive = (v: string | double) => match(v, (s: string) => recursive(1.0), d => d);
+          ~~~~~~~~~
+!!! error TS7023: 'recursive' implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS7024: Function implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
+    // The variable itself isn't narrowed.
+    const notNarrowed = (v: string | double): string => match(v, (s: string) => v, d => "");
+                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2322: Type 'string | double' is not assignable to type 'string'.
+!!! error TS2322:   Type 'double' is not assignable to type 'string'.
+    const wrongResult = (v: string | double): { a: double } => match(v, (s: string) => ({ a: 1.0 }), d => ({ b: d }));
+                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2322: Type '{ a: double; } | { b: double; }' is not assignable to type '{ a: double; }'.
+!!! error TS2322:   Property 'a' is missing in type '{ b: double; }' but required in type '{ a: double; }'.
+!!! related TS2728 staticMatchHandlerErrors.ts:6:45: 'a' is declared here.
+    const missingType = match(1.0, (a: Missing) => a, b => b);
+                                       ~~~~~~~
+!!! error TS2304: Cannot find name 'Missing'.
+    const missingValue = match(missing, (s: string) => s, rest => rest);
+                               ~~~~~~~
+!!! error TS2304: Cannot find name 'missing'.
+    const wrongUse = (v: string | double) => match(v, (s: string) => s.missing, d => d.missing);
+                                                                       ~~~~~~~
+!!! error TS2339: Property 'missing' does not exist on type 'string'.
+                                                                                       ~~~~~~~
+!!! error TS2339: Property 'missing' does not exist on type 'double'.
+    
+    export {};
+    

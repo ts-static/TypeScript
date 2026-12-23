@@ -1,0 +1,450 @@
+//// [tests/cases/static/staticMatchPlaces.ts] ////
+
+=== a.ts ===
+export const imported: string | double = "imported";
+>imported : Symbol(imported, Decl(a.ts, 0, 12))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+export const get = (v: string | double) => v;
+>get : Symbol(get, Decl(a.ts, 1, 12))
+>v : Symbol(v, Decl(a.ts, 1, 20))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(a.ts, 1, 20))
+
+=== b.ts ===
+import { get, imported } from "./a.js";
+>get : Symbol(get, Decl(b.ts, 0, 8))
+>imported : Symbol(imported, Decl(b.ts, 0, 13))
+
+interface X { x: double; }
+>X : Symbol(X, Decl(b.ts, 0, 39))
+>x : Symbol(X.x, Decl(b.ts, 1, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const v = get("text");
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>get : Symbol(get, Decl(b.ts, 0, 8))
+
+const id = <T>(v: T): T => v;
+>id : Symbol(id, Decl(b.ts, 3, 5))
+>T : Symbol(T, Decl(b.ts, 3, 12))
+>v : Symbol(v, Decl(b.ts, 3, 15))
+>T : Symbol(T, Decl(b.ts, 3, 12))
+>T : Symbol(T, Decl(b.ts, 3, 12))
+>v : Symbol(v, Decl(b.ts, 3, 15))
+
+console.log(match(imported, rest => rest), match(get(1.5), (s: string) => imported, d => d));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>imported : Symbol(imported, Decl(b.ts, 0, 13))
+>rest : Symbol(rest, Decl(b.ts, 5, 27))
+>rest : Symbol(rest, Decl(b.ts, 5, 27))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>get : Symbol(get, Decl(b.ts, 0, 8))
+>s : Symbol(s, Decl(b.ts, 5, 60))
+>imported : Symbol(imported, Decl(b.ts, 0, 13))
+>d : Symbol(d, Decl(b.ts, 5, 83))
+>d : Symbol(d, Decl(b.ts, 5, 83))
+
+// The expected type of the call is that of the results.
+const f: (o: { x: double; y: double }) => X = match(v, (s: string) => o => ({ x: o.x + o.y }), rest => o => ({ x: 0.0 }));
+>f : Symbol(f, Decl(b.ts, 8, 5))
+>o : Symbol(o, Decl(b.ts, 8, 10))
+>x : Symbol(x, Decl(b.ts, 8, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(b.ts, 8, 25))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>X : Symbol(X, Decl(b.ts, 0, 39))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>s : Symbol(s, Decl(b.ts, 8, 56))
+>o : Symbol(o, Decl(b.ts, 8, 69))
+>x : Symbol(x, Decl(b.ts, 8, 77))
+>o.x : Symbol(x, Decl(b.ts, 8, 14))
+>o : Symbol(o, Decl(b.ts, 8, 69))
+>x : Symbol(x, Decl(b.ts, 8, 14))
+>o.y : Symbol(y, Decl(b.ts, 8, 25))
+>o : Symbol(o, Decl(b.ts, 8, 69))
+>y : Symbol(y, Decl(b.ts, 8, 25))
+>rest : Symbol(rest, Decl(b.ts, 8, 94))
+>o : Symbol(o, Decl(b.ts, 8, 102))
+>x : Symbol(x, Decl(b.ts, 8, 110))
+
+console.log(f({ x: 1.0, y: 2.0 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(b.ts, 8, 5))
+>x : Symbol(x, Decl(b.ts, 9, 15))
+>y : Symbol(y, Decl(b.ts, 9, 23))
+
+const tuple: ["a" | "b", double] = match(v, (s: string) => ["a", 1], rest => ["b", 2.0]);
+>tuple : Symbol(tuple, Decl(b.ts, 10, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>s : Symbol(s, Decl(b.ts, 10, 45))
+>rest : Symbol(rest, Decl(b.ts, 10, 68))
+
+const literal: "a" | "b" = match(v, (s: string) => "a", rest => "b");
+>literal : Symbol(literal, Decl(b.ts, 11, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>s : Symbol(s, Decl(b.ts, 11, 37))
+>rest : Symbol(rest, Decl(b.ts, 11, 55))
+
+console.log(tuple, literal);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>tuple : Symbol(tuple, Decl(b.ts, 10, 5))
+>literal : Symbol(literal, Decl(b.ts, 11, 5))
+
+const doubles: double = match(v, (s: string) => 1, rest => 2.5);
+>doubles : Symbol(doubles, Decl(b.ts, 13, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>s : Symbol(s, Decl(b.ts, 13, 34))
+>rest : Symbol(rest, Decl(b.ts, 13, 50))
+
+console.log(doubles);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>doubles : Symbol(doubles, Decl(b.ts, 13, 5))
+
+const mixed = (v: string | double) => match(v, (s: string) => 1, rest => 2.5);
+>mixed : Symbol(mixed, Decl(b.ts, 15, 5))
+>v : Symbol(v, Decl(b.ts, 15, 15))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 15, 15))
+>s : Symbol(s, Decl(b.ts, 15, 48))
+>rest : Symbol(rest, Decl(b.ts, 15, 64))
+
+console.log(mixed("s"), mixed(1.0));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>mixed : Symbol(mixed, Decl(b.ts, 15, 5))
+>mixed : Symbol(mixed, Decl(b.ts, 15, 5))
+
+console.log(id(match(v, (s: string) => ({ s }), rest => ({ s: "rest" }))), id<X>(match(v, (s: string) => ({ x: 1.0, s }), rest => ({ x: rest }))));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>id : Symbol(id, Decl(b.ts, 3, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>s : Symbol(s, Decl(b.ts, 17, 25))
+>s : Symbol(s, Decl(b.ts, 17, 41))
+>rest : Symbol(rest, Decl(b.ts, 17, 47))
+>s : Symbol(s, Decl(b.ts, 17, 58))
+>id : Symbol(id, Decl(b.ts, 3, 5))
+>X : Symbol(X, Decl(b.ts, 0, 39))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>s : Symbol(s, Decl(b.ts, 17, 91))
+>x : Symbol(x, Decl(b.ts, 17, 107))
+>s : Symbol(s, Decl(b.ts, 17, 115))
+>rest : Symbol(rest, Decl(b.ts, 17, 121))
+>x : Symbol(x, Decl(b.ts, 17, 132))
+>rest : Symbol(rest, Decl(b.ts, 17, 121))
+
+const { s } = match(v, (s: string) => ({ s }), rest => ({ s: "rest" }));
+>s : Symbol(s, Decl(b.ts, 18, 7))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>s : Symbol(s, Decl(b.ts, 18, 24))
+>s : Symbol(s, Decl(b.ts, 18, 40))
+>rest : Symbol(rest, Decl(b.ts, 18, 46))
+>s : Symbol(s, Decl(b.ts, 18, 57))
+
+const [first] = match(v, (s: string) => [s, s], rest => []);
+>first : Symbol(first, Decl(b.ts, 19, 7))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>s : Symbol(s, Decl(b.ts, 19, 26))
+>s : Symbol(s, Decl(b.ts, 19, 26))
+>s : Symbol(s, Decl(b.ts, 19, 26))
+>rest : Symbol(rest, Decl(b.ts, 19, 47))
+
+console.log(s, first);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(b.ts, 18, 7))
+>first : Symbol(first, Decl(b.ts, 19, 7))
+
+// Values.
+console.log(match(v === "text", (yes: true) => "yes", no => "no"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>yes : Symbol(yes, Decl(b.ts, 23, 33))
+>no : Symbol(no, Decl(b.ts, 23, 53))
+
+console.log(match((v), (s: string) => s, rest => "rest"), match(v ? { x: 1.0 } : undefined, (o: X) => o.x, rest => 0.0));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>s : Symbol(s, Decl(b.ts, 24, 24))
+>s : Symbol(s, Decl(b.ts, 24, 24))
+>rest : Symbol(rest, Decl(b.ts, 24, 40))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>x : Symbol(x, Decl(b.ts, 24, 69))
+>undefined : Symbol(undefined)
+>o : Symbol(o, Decl(b.ts, 24, 93))
+>X : Symbol(X, Decl(b.ts, 0, 39))
+>o.x : Symbol(X.x, Decl(b.ts, 1, 13))
+>o : Symbol(o, Decl(b.ts, 24, 93))
+>x : Symbol(X.x, Decl(b.ts, 1, 13))
+>rest : Symbol(rest, Decl(b.ts, 24, 106))
+
+console.log(match((a: double) => a + 1.0, (f: (a: double) => double) => f(1.0)), match([1.0, 2.0], ([a, b]: double[]) => b));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(b.ts, 25, 19))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(b.ts, 25, 19))
+>f : Symbol(f, Decl(b.ts, 25, 43))
+>a : Symbol(a, Decl(b.ts, 25, 47))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(b.ts, 25, 43))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(b.ts, 25, 101))
+>b : Symbol(b, Decl(b.ts, 25, 103))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(b.ts, 25, 103))
+
+const optional = (o: { v?: X } | undefined) => match(o?.v, ({ x }: X) => x, rest => rest);
+>optional : Symbol(optional, Decl(b.ts, 26, 5))
+>o : Symbol(o, Decl(b.ts, 26, 18))
+>v : Symbol(v, Decl(b.ts, 26, 22))
+>X : Symbol(X, Decl(b.ts, 0, 39))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>o?.v : Symbol(v, Decl(b.ts, 26, 22))
+>o : Symbol(o, Decl(b.ts, 26, 18))
+>v : Symbol(v, Decl(b.ts, 26, 22))
+>x : Symbol(x, Decl(b.ts, 26, 61))
+>X : Symbol(X, Decl(b.ts, 0, 39))
+>x : Symbol(x, Decl(b.ts, 26, 61))
+>rest : Symbol(rest, Decl(b.ts, 26, 75))
+>rest : Symbol(rest, Decl(b.ts, 26, 75))
+
+console.log(optional({ v: { x: 1.0 } }), optional({}), optional(undefined));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>optional : Symbol(optional, Decl(b.ts, 26, 5))
+>v : Symbol(v, Decl(b.ts, 27, 22))
+>x : Symbol(x, Decl(b.ts, 27, 27))
+>optional : Symbol(optional, Decl(b.ts, 26, 5))
+>optional : Symbol(optional, Decl(b.ts, 26, 5))
+>undefined : Symbol(undefined)
+
+// Results without a value, and handlers that don't return.
+const nothing = match(v, (s: string) => {}, rest => {});
+>nothing : Symbol(nothing, Decl(b.ts, 30, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>s : Symbol(s, Decl(b.ts, 30, 26))
+>rest : Symbol(rest, Decl(b.ts, 30, 43))
+
+console.log(nothing);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>nothing : Symbol(nothing, Decl(b.ts, 30, 5))
+
+const panics = (v: string | undefined): string => match(v, (s: string) => s, rest => { throw "no value"; });
+>panics : Symbol(panics, Decl(b.ts, 32, 5))
+>v : Symbol(v, Decl(b.ts, 32, 16))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 32, 16))
+>s : Symbol(s, Decl(b.ts, 32, 60))
+>s : Symbol(s, Decl(b.ts, 32, 60))
+>rest : Symbol(rest, Decl(b.ts, 32, 76))
+
+console.log(panics("a").length);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>panics("a").length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>panics : Symbol(panics, Decl(b.ts, 32, 5))
+>length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+
+const returned = (v: string | double): void => match(v, (s: string) => { console.log(s); }, rest => console.log("rest"));
+>returned : Symbol(returned, Decl(b.ts, 34, 5))
+>v : Symbol(v, Decl(b.ts, 34, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 34, 18))
+>s : Symbol(s, Decl(b.ts, 34, 57))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(b.ts, 34, 57))
+>rest : Symbol(rest, Decl(b.ts, 34, 91))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+
+returned("returned");
+>returned : Symbol(returned, Decl(b.ts, 34, 5))
+
+// Parentheses, comments and handlers in handlers.
+const nested = (a: string | double, b: string | double) => match(a,
+>nested : Symbol(nested, Decl(b.ts, 38, 5))
+>a : Symbol(a, Decl(b.ts, 38, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(b.ts, 38, 35))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(b.ts, 38, 16))
+
+    // The first one.
+    ((a: string) => match(b, (b: string) => a + b, /* the rest */ b => a)),
+>a : Symbol(a, Decl(b.ts, 40, 6))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(b.ts, 38, 35))
+>b : Symbol(b, Decl(b.ts, 40, 30))
+>a : Symbol(a, Decl(b.ts, 40, 6))
+>b : Symbol(b, Decl(b.ts, 40, 30))
+>b : Symbol(b, Decl(b.ts, 40, 50))
+>a : Symbol(a, Decl(b.ts, 40, 6))
+
+    a => match(b, (b: string) => b, b => "none"));
+>a : Symbol(a, Decl(b.ts, 40, 75))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(b.ts, 38, 35))
+>b : Symbol(b, Decl(b.ts, 41, 19))
+>b : Symbol(b, Decl(b.ts, 41, 19))
+>b : Symbol(b, Decl(b.ts, 41, 35))
+
+console.log(nested("a", "b"), nested("a", 1.0), nested(1.0, "b"), nested(1.0, 1.0));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>nested : Symbol(nested, Decl(b.ts, 38, 5))
+>nested : Symbol(nested, Decl(b.ts, 38, 5))
+>nested : Symbol(nested, Decl(b.ts, 38, 5))
+>nested : Symbol(nested, Decl(b.ts, 38, 5))
+
+if (match(v, (s: string) => true, rest => false)) console.log("if");
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>s : Symbol(s, Decl(b.ts, 43, 14))
+>rest : Symbol(rest, Decl(b.ts, 43, 33))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+
+for (const c of match(v, (s: string) => [s], rest => [])) console.log(c);
+>c : Symbol(c, Decl(b.ts, 44, 10))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>s : Symbol(s, Decl(b.ts, 44, 26))
+>s : Symbol(s, Decl(b.ts, 44, 26))
+>rest : Symbol(rest, Decl(b.ts, 44, 44))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>c : Symbol(c, Decl(b.ts, 44, 10))
+
+for (const item of ["a", 1.0]) {
+>item : Symbol(item, Decl(b.ts, 45, 10))
+
+    const text = match(item, (s: string) => s, d => "number");
+>text : Symbol(text, Decl(b.ts, 46, 9))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>item : Symbol(item, Decl(b.ts, 45, 10))
+>s : Symbol(s, Decl(b.ts, 46, 30))
+>s : Symbol(s, Decl(b.ts, 46, 30))
+>d : Symbol(d, Decl(b.ts, 46, 46))
+
+    if (text === "a") continue;
+>text : Symbol(text, Decl(b.ts, 46, 9))
+
+    match(item, (s: string) => {}, d => console.log(text, d));
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>item : Symbol(item, Decl(b.ts, 45, 10))
+>s : Symbol(s, Decl(b.ts, 48, 17))
+>d : Symbol(d, Decl(b.ts, 48, 34))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>text : Symbol(text, Decl(b.ts, 46, 9))
+>d : Symbol(d, Decl(b.ts, 48, 34))
+}
+const { length } = { length: match(v, (s: string) => s.length, rest => 0) };
+>length : Symbol(length, Decl(b.ts, 50, 7))
+>length : Symbol(length, Decl(b.ts, 50, 20))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>s : Symbol(s, Decl(b.ts, 50, 39))
+>s.length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(b.ts, 50, 39))
+>length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(b.ts, 50, 62))
+
+console.log(length, `${match(v, (s: string) => s, rest => "rest")}`, -match(1.5, d => d));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>length : Symbol(length, Decl(b.ts, 50, 7))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 2, 5))
+>s : Symbol(s, Decl(b.ts, 51, 33))
+>s : Symbol(s, Decl(b.ts, 51, 33))
+>rest : Symbol(rest, Decl(b.ts, 51, 49))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>d : Symbol(d, Decl(b.ts, 51, 80))
+>d : Symbol(d, Decl(b.ts, 51, 80))
+
+// Narrowing outside the call also holds in the handlers, and the call doesn't narrow.
+const narrowed = (a: string | double | undefined, b: X | undefined) => {
+>narrowed : Symbol(narrowed, Decl(b.ts, 54, 5))
+>a : Symbol(a, Decl(b.ts, 54, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(b.ts, 54, 49))
+>X : Symbol(X, Decl(b.ts, 0, 39))
+
+    if (a === undefined || b === undefined) return "none";
+>a : Symbol(a, Decl(b.ts, 54, 18))
+>undefined : Symbol(undefined)
+>b : Symbol(b, Decl(b.ts, 54, 49))
+>undefined : Symbol(undefined)
+
+    return match(a, (s: string) => b.x, d => b.x + d);
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(b.ts, 54, 18))
+>s : Symbol(s, Decl(b.ts, 56, 21))
+>b.x : Symbol(X.x, Decl(b.ts, 1, 13))
+>b : Symbol(b, Decl(b.ts, 54, 49))
+>x : Symbol(X.x, Decl(b.ts, 1, 13))
+>d : Symbol(d, Decl(b.ts, 56, 39))
+>b.x : Symbol(X.x, Decl(b.ts, 1, 13))
+>b : Symbol(b, Decl(b.ts, 54, 49))
+>x : Symbol(X.x, Decl(b.ts, 1, 13))
+>d : Symbol(d, Decl(b.ts, 56, 39))
+
+};
+console.log(narrowed(1.0, { x: 1.0 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>narrowed : Symbol(narrowed, Decl(b.ts, 54, 5))
+>x : Symbol(x, Decl(b.ts, 58, 27))
+

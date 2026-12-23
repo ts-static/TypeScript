@@ -89,6 +89,18 @@ interface Iterable<T, TReturn, TNext> {
     [Symbol.iterator](): Iterator<T, TReturn, TNext>;
 }
 
+// Telling values apart.
+
+/**
+ * Calls the first handler whose parameter type the value fits, and returns its result. The handler receives the value
+ * converted to this type. Every possible value must be covered.
+ *
+ * Every handler is a function with one parameter that is written in the call. The parameter of the last one can do without
+ * a type. It then receives whatever is left.
+ */
+// The checker gives every call its own signature, and doesn't allow any other use.
+declare const match: <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R;
+
 // Output.
 
 interface Console {

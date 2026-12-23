@@ -1,0 +1,95 @@
+script.ts(1,7): error TS2451: Cannot redeclare block-scoped variable 'match'.
+uses.ts(5,16): error TS18227: 'match' can only be called directly when option 'static' is enabled, as in 'match(value, (s: string) => s, rest => "")'.
+uses.ts(6,15): error TS18227: 'match' can only be called directly when option 'static' is enabled, as in 'match(value, (s: string) => s, rest => "")'.
+uses.ts(7,20): error TS18227: 'match' can only be called directly when option 'static' is enabled, as in 'match(value, (s: string) => s, rest => "")'.
+uses.ts(8,25): error TS2345: Argument of type '<T, R>(value: T, ...handlers: ((value: never) => R)[]) => R' is not assignable to parameter of type 'string'.
+uses.ts(8,25): error TS18227: 'match' can only be called directly when option 'static' is enabled, as in 'match(value, (s: string) => s, rest => "")'.
+uses.ts(9,24): error TS18227: 'match' can only be called directly when option 'static' is enabled, as in 'match(value, (s: string) => s, rest => "")'.
+uses.ts(10,18): error TS18227: 'match' can only be called directly when option 'static' is enabled, as in 'match(value, (s: string) => s, rest => "")'.
+uses.ts(11,23): error TS18227: 'match' can only be called directly when option 'static' is enabled, as in 'match(value, (s: string) => s, rest => "")'.
+uses.ts(12,17): error TS2555: Expected at least 1 arguments, but got 0.
+uses.ts(14,23): error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+uses.ts(15,25): error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+uses.ts(16,29): error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+uses.ts(17,30): error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+uses.ts(18,32): error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+uses.ts(19,36): error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+uses.ts(20,31): error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+uses.ts(21,32): error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+uses.ts(22,32): error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+
+
+==== uses.ts (18 errors) ====
+    const v = "s" satisfies string;
+    const showText = (s: string) => s;
+    const handlers = [showText];
+    
+    const stored = match;
+                   ~~~~~
+!!! error TS18227: 'match' can only be called directly when option 'static' is enabled, as in 'match(value, (s: string) => s, rest => "")'.
+    const list = [match];
+                  ~~~~~
+!!! error TS18227: 'match' can only be called directly when option 'static' is enabled, as in 'match(value, (s: string) => s, rest => "")'.
+    const property = { match };
+                       ~~~~~
+!!! error TS18227: 'match' can only be called directly when option 'static' is enabled, as in 'match(value, (s: string) => s, rest => "")'.
+    const passed = showText(match);
+                            ~~~~~
+!!! error TS2345: Argument of type '<T, R>(value: T, ...handlers: ((value: never) => R)[]) => R' is not assignable to parameter of type 'string'.
+                            ~~~~~
+!!! error TS18227: 'match' can only be called directly when option 'static' is enabled, as in 'match(value, (s: string) => s, rest => "")'.
+    const parenthesized = (match)(v, (s: string) => s);
+                           ~~~~~
+!!! error TS18227: 'match' can only be called directly when option 'static' is enabled, as in 'match(value, (s: string) => s, rest => "")'.
+    const optional = match?.(v, (s: string) => s);
+                     ~~~~~
+!!! error TS18227: 'match' can only be called directly when option 'static' is enabled, as in 'match(value, (s: string) => s, rest => "")'.
+    const typeArguments = match<string, string>(v, (s: string) => s);
+                          ~~~~~
+!!! error TS18227: 'match' can only be called directly when option 'static' is enabled, as in 'match(value, (s: string) => s, rest => "")'.
+    const nothing = match();
+                    ~~~~~
+!!! error TS2555: Expected at least 1 arguments, but got 0.
+!!! related TS6210 lib.static.d.ts:--:--: An argument for 'value' was not provided.
+    
+    const name = match(v, showText);
+                          ~~~~~~~~
+!!! error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+    const spread = match(v, ...handlers);
+                            ~~~~~~~~~~~
+!!! error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+    const noFunction = match(v, 1);
+                                ~
+!!! error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+    const noParameter = match(v, () => "a");
+                                 ~~~~~~~~~
+!!! error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+    const twoParameters = match(v, (s: string, t: string) => s);
+                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+    const optionalParameter = match(v, (s?: string) => s);
+                                       ~~~~~~~~~~~~~~~~~
+!!! error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+    const defaultValue = match(v, (s = "a") => s);
+                                  ~~~~~~~~~~~~~~
+!!! error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+    const restParameter = match(v, (...s: string[]) => s);
+                                   ~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+    const typeParameter = match(v, <T>(s: string) => s);
+                                   ~~~~~~~~~~~~~~~~~~~
+!!! error TS18228: A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters.
+    
+    export {};
+==== own.ts (0 errors) ====
+    // A module can have its own function with this name.
+    const match = (a: string, b: string) => a + b;
+    console.log(match("a", "b"));
+    const other = match;
+    export { match, other };
+==== script.ts (1 errors) ====
+    const match = "a script can't, because its variables are global";
+          ~~~~~
+!!! error TS2451: Cannot redeclare block-scoped variable 'match'.
+!!! related TS6203 lib.static.d.ts:--:--: 'match' was also declared here.
+    

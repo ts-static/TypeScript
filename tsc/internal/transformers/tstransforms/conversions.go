@@ -71,6 +71,10 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 			return f.NewPropertyAssignment(nil, node.Name(), nil, nil, tx.convertAll(conversions, node.Name(), value))
 		}
 		return tx.Visitor().VisitEachChild(node)
+	case ast.KindCallExpression:
+		if match := tx.resolver.GetMatch(node); match != nil {
+			return tx.convertAll(tx.resolver.GetConversions(node), node, tx.emitMatch(match, node.Arguments()[0]))
+		}
 	}
 	if ast.IsTypeNode(node) {
 		return node
@@ -125,6 +129,38 @@ func (tx *ConversionTransformer) restartChain(node *ast.Node) *ast.Node {
 		return f.UpdateCallExpression(call, call.Expression, token, call.TypeArguments, call.Arguments, node.Flags)
 	}
 	return node
+}
+
+// emitMatch emits `typeof v === "string" ? (s => s.length)(v) : (rest => 0)(v)`. A value that isn't a variable is evaluated
+// once, as the argument of a function: `(v => …)(read())`.
+func (tx *ConversionTransformer) emitMatch(match *printer.Match, argument *ast.Expression) *ast.Expression {
+	f := tx.Factory()
+	value := tx.Visitor().VisitNode(argument)
+	inner := ast.SkipParentheses(argument)
+	isVariable := ast.IsIdentifier(inner) && value == argument
+	var name *ast.IdentifierNode
+	if isVariable {
+		name = f.NewIdentifier(inner.Text())
+		tx.EmitContext().SetOriginal(name, inner)
+	} else {
+		name = f.NewUniqueName("v")
+	}
+	calls := core.Map(match.Handlers, func(handler printer.MatchHandler) *ast.Expression {
+		return tx.convert(handler.Result, tx.call(tx.Visitor().VisitNode(handler.Function), tx.convert(handler.Argument, name)))
+	})
+	var result *ast.Expression
+	for i, call := range slices.Backward(calls) {
+		if test := match.Handlers[i].Test; test == nil {
+			result = call
+		} else {
+			result = tx.conditional(tx.test(test, name, false /*nested*/), call, result)
+		}
+	}
+	if isVariable {
+		return result
+	}
+	parameter := f.NewParameterDeclaration(nil, nil, name, nil, nil, nil)
+	return tx.call(tx.arrow([]*ast.Node{parameter}, result), value)
 }
 
 // visitFunction emits `(p) => { const { a } = convert(p); … }` for a parameter that is a pattern and has to be converted.
@@ -645,7 +681,7 @@ func (tx *ConversionTransformer) literal(value any) *ast.Expression {
 	case jsnum.Number:
 		return negate(f.NewNumericLiteral(value.Abs().String(), ast.TokenFlagsNone), value < 0)
 	case jsnum.PseudoBigInt:
-		return negate(f.NewBigIntLiteral(value.Base10Value+"n", ast.TokenFlagsNone), value.Negative)
+		return f.NewBigIntLiteral(value.String()+"n", ast.TokenFlagsNone)
 	}
 	panic("Unhandled literal value")
 }

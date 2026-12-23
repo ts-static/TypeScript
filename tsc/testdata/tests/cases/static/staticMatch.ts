@@ -1,0 +1,108 @@
+// `match` calls the first handler whose parameter type the value fits.
+
+// Primitives.
+type Primitive = string | double | bigint | boolean | null | undefined;
+const kind = (v: Primitive): string => match(v,
+    (s: string) => "string " + s,
+    (d: double) => d > 1.0 ? "large double" : "double",
+    (b: bigint) => b > 1 ? "large bigint" : "bigint",
+    (b: boolean) => b ? "yes" : "no",
+    (n: null) => "null",
+    (u: undefined) => "undefined");
+console.log(kind("a"), kind(1.0), kind(2.5), kind(1), kind(2), kind(true), kind(false), kind(null), kind(undefined));
+
+// The last handler receives whatever is left.
+const describe = (v: string | double | undefined) => match(v, (s: string) => s.length, rest => rest);
+const described: bigint | double | undefined = describe("abc");
+console.log(described, describe(1.5), describe(undefined));
+console.log(match(1.5, only => only));
+
+// Literals, also of a type that stays possible.
+const literal = (v: "a" | "b" | "c" | 1.0 | 2) => match(v,
+    (first: "a" | "b") => first,
+    (one: 1.0) => one + 0.5,
+    (two: 2) => two + 1,
+    (c: "c") => "last");
+console.log(literal("a"), literal("b"), literal("c"), literal(1.0), literal(2));
+const some = (v: string | double | bigint | boolean) => match(v,
+    (empty: "" | 0 | 0.0 | false) => "empty",
+    (minus: -1.5 | -1) => "minus",
+    (s: string) => s,
+    (n: double | bigint) => "number",
+    (yes: true) => "yes");
+console.log(some(""), some(0.0), some(0), some(false), some(-1.5), some(-1), some("s"), some(5.0), some(5), some(true));
+
+// Records, arrays and functions that the types tell apart.
+interface Circle { kind: "circle"; radius: double; }
+interface Square { kind: "square"; side: double; name?: string; }
+type Shape = Circle | Square | undefined;
+const area = (shape: Shape) => match(shape,
+    ({ radius }: Circle) => radius * radius * 3.0,
+    (square: Square) => square.side * square.side,
+    nothing => 0.0);
+console.log(area({ kind: "circle", radius: 1.0 }), area({ kind: "square", side: 2.0 }), area(undefined));
+type Mixed = string | null | { x: double } | double[] | (() => double);
+const mixed = (v: Mixed) => match(v,
+    (f: () => double) => f(),
+    (list: double[]) => list.length,
+    (o: { x: double }) => o.x,
+    rest => rest);
+console.log(mixed(() => 1.5), mixed([1.0, 2.0]), mixed({ x: 3.0 }), mixed("text"), mixed(null));
+const noDiscriminant = (v: { x: double } | { y: string }) => match(v, ({ x }: { x: double }) => x, ({ y }: { y: string }) => y);
+console.log(noDiscriminant({ x: 1.0 }), noDiscriminant({ y: "y" }));
+const tuples = (v: [string, double] | [string]) => match(v, ([s]: [string]) => s, ([s, d]: [string, double]) => d);
+console.log(tuples(["a", 1.0]), tuples(["a"]));
+interface Dog { name: string; bark: string; }
+interface Animal { name: string; }
+const pet = (v: Dog | Animal) => match(v, (dog: Dog) => dog.bark, animal => animal);
+console.log(pet({ name: "Rex", bark: "woof" }), pet({ name: "Tom" }));
+const partly = (v: { k: "a" | "b"; x: double } | { k: "c" } | "a" | null) => match(v,
+    (o: { k: "a" | "b" }) => o,
+    (n: null | "a") => n,
+    c => c.k);
+console.log(partly({ k: "a", x: 1.0 }), partly({ k: "c" }), partly("a"), partly(null));
+
+// The value is converted to the type of the handler, and stays as it is for the later ones.
+interface X { x: double; }
+const convert = (v: { x: double; y: string } | double[] | string) => match(v, (s: string) => s, (o: X) => o, list => list);
+console.log(convert({ x: 1.0, y: "s" }), convert([1.0]), convert("s"));
+const toDouble = (v: 3 | "a") => match(v, (d: double) => d / 2, a => a);
+console.log(toDouble(3), toDouble("a"));
+const wider = match({ x: 1.0, y: "s" }, (o: X) => o);
+console.log(wider);
+
+// The results are converted to the type of the whole expression.
+const results = (v: string | double) => match(v, (s: string) => ({ x: 1.0, s }), d => ({ x: d }));
+console.log(results("s"), results(2.0));
+const expected = (v: string | double): X | "none" => match(v, (s: string) => "none", d => ({ x: d }));
+console.log(expected("s"), expected(2.0));
+const annotated = (v: string | double) => match(v, (s: string): X => { const o = { x: 1.0, s }; return o; }, d => undefined);
+console.log(annotated("s"), annotated(2.0));
+
+// The value is evaluated once.
+const read = (v: string | double | bigint) => {
+    console.log("read");
+    return v;
+};
+console.log(match(read(1.0), (s: string) => s, (d: double) => d, b => b));
+console.log(match(read("s"), (s: string) => s + match(read(1), (b: bigint) => "!", rest => "?"), rest => "other"));
+const holder = { v: read(2) };
+console.log(match(holder.v, (b: bigint) => b, rest => "other"));
+
+// The result can be used in every place, and handlers can use the variables around them.
+const v = read("abc");
+const v_1 = "outer";
+console.log(match(read("abc"), (s: string) => s + v_1, rest => v_1) === "abcouter", match(v, (s: string) => s.length, rest => 0) + 1);
+console.log(match(v, (s: string) => ({ s }), rest => ({ s: "" })).s, [...match(v, (s: string) => [s], rest => [])]);
+match(v, (s: string) => console.log(s), rest => console.log("rest"));
+match(v, function (s: string) { console.log("function"); }, (rest) => {
+    console.log("rest");
+});
+const recursive = (n: bigint, v: string | double): string => match(v, (s: string) => n > 2 ? s : recursive(n + 1, s + "."), d => "double");
+console.log(recursive(0, "s"));
+
+// Generic code: a type that the handler takes whole.
+const generic = <T extends { x: double }>(v: T | undefined) => match(v, (u: undefined) => "undefined", rest => rest);
+console.log(generic({ x: 1.0, y: "s" }), generic(undefined));
+
+export {};

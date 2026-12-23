@@ -1,0 +1,208 @@
+//// [tests/cases/static/staticMatchLabels.ts] ////
+
+=== staticMatchLabels.ts ===
+// Functions fit by their current type. Where only this type tells two members apart, the test looks at the label.
+
+type F = () => string;
+>F : Symbol(F, Decl(staticMatchLabels.ts, 0, 0))
+
+type G = () => double;
+>G : Symbol(G, Decl(staticMatchLabels.ts, 2, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type H = () => boolean;
+>H : Symbol(H, Decl(staticMatchLabels.ts, 3, 22))
+
+const f: F = () => "f";
+>f : Symbol(f, Decl(staticMatchLabels.ts, 5, 5))
+>F : Symbol(F, Decl(staticMatchLabels.ts, 0, 0))
+
+const g: G = () => 1.5;
+>g : Symbol(g, Decl(staticMatchLabels.ts, 6, 5))
+>G : Symbol(G, Decl(staticMatchLabels.ts, 2, 22))
+
+const h: H = () => true;
+>h : Symbol(h, Decl(staticMatchLabels.ts, 7, 5))
+>H : Symbol(H, Decl(staticMatchLabels.ts, 3, 22))
+
+const call = (v: F | G) => match(v, (s: F) => s() + "!", d => d() + 1.0);
+>call : Symbol(call, Decl(staticMatchLabels.ts, 9, 5))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 9, 14))
+>F : Symbol(F, Decl(staticMatchLabels.ts, 0, 0))
+>G : Symbol(G, Decl(staticMatchLabels.ts, 2, 22))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 9, 14))
+>s : Symbol(s, Decl(staticMatchLabels.ts, 9, 37))
+>F : Symbol(F, Decl(staticMatchLabels.ts, 0, 0))
+>s : Symbol(s, Decl(staticMatchLabels.ts, 9, 37))
+>d : Symbol(d, Decl(staticMatchLabels.ts, 9, 56))
+>d : Symbol(d, Decl(staticMatchLabels.ts, 9, 56))
+
+console.log(call(f), call(g));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>call : Symbol(call, Decl(staticMatchLabels.ts, 9, 5))
+>f : Symbol(f, Decl(staticMatchLabels.ts, 5, 5))
+>call : Symbol(call, Decl(staticMatchLabels.ts, 9, 5))
+>g : Symbol(g, Decl(staticMatchLabels.ts, 6, 5))
+
+const stored: G = () => 1.0;
+>stored : Symbol(stored, Decl(staticMatchLabels.ts, 11, 5))
+>G : Symbol(G, Decl(staticMatchLabels.ts, 2, 22))
+
+const fits = (v: F | (() => double)) => match(v, (d: () => double) => d(), rest => "other");
+>fits : Symbol(fits, Decl(staticMatchLabels.ts, 12, 5))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 12, 14))
+>F : Symbol(F, Decl(staticMatchLabels.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 12, 14))
+>d : Symbol(d, Decl(staticMatchLabels.ts, 12, 50))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>d : Symbol(d, Decl(staticMatchLabels.ts, 12, 50))
+>rest : Symbol(rest, Decl(staticMatchLabels.ts, 12, 74))
+
+console.log(fits(stored), fits(f));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>fits : Symbol(fits, Decl(staticMatchLabels.ts, 12, 5))
+>stored : Symbol(stored, Decl(staticMatchLabels.ts, 11, 5))
+>fits : Symbol(fits, Decl(staticMatchLabels.ts, 12, 5))
+>f : Symbol(f, Decl(staticMatchLabels.ts, 5, 5))
+
+// The handler for the rest may need other labels.
+const rest = (v: F | G | H) => match(v, (s: F) => s(), others => again(others));
+>rest : Symbol(rest, Decl(staticMatchLabels.ts, 16, 5))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 16, 14))
+>F : Symbol(F, Decl(staticMatchLabels.ts, 0, 0))
+>G : Symbol(G, Decl(staticMatchLabels.ts, 2, 22))
+>H : Symbol(H, Decl(staticMatchLabels.ts, 3, 22))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 16, 14))
+>s : Symbol(s, Decl(staticMatchLabels.ts, 16, 41))
+>F : Symbol(F, Decl(staticMatchLabels.ts, 0, 0))
+>s : Symbol(s, Decl(staticMatchLabels.ts, 16, 41))
+>others : Symbol(others, Decl(staticMatchLabels.ts, 16, 54))
+>again : Symbol(again, Decl(staticMatchLabels.ts, 17, 5))
+>others : Symbol(others, Decl(staticMatchLabels.ts, 16, 54))
+
+const again = (v: G | H) => match(v, (b: H) => b(), d => d());
+>again : Symbol(again, Decl(staticMatchLabels.ts, 17, 5))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 17, 15))
+>G : Symbol(G, Decl(staticMatchLabels.ts, 2, 22))
+>H : Symbol(H, Decl(staticMatchLabels.ts, 3, 22))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 17, 15))
+>b : Symbol(b, Decl(staticMatchLabels.ts, 17, 38))
+>H : Symbol(H, Decl(staticMatchLabels.ts, 3, 22))
+>b : Symbol(b, Decl(staticMatchLabels.ts, 17, 38))
+>d : Symbol(d, Decl(staticMatchLabels.ts, 17, 51))
+>d : Symbol(d, Decl(staticMatchLabels.ts, 17, 51))
+
+console.log(rest(f), rest(g), rest(h));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticMatchLabels.ts, 16, 5))
+>f : Symbol(f, Decl(staticMatchLabels.ts, 5, 5))
+>rest : Symbol(rest, Decl(staticMatchLabels.ts, 16, 5))
+>g : Symbol(g, Decl(staticMatchLabels.ts, 6, 5))
+>rest : Symbol(rest, Decl(staticMatchLabels.ts, 16, 5))
+>h : Symbol(h, Decl(staticMatchLabels.ts, 7, 5))
+
+const two = (v: F | G | H) => match(v, (gh: H | G) => again(gh), s => s());
+>two : Symbol(two, Decl(staticMatchLabels.ts, 19, 5))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 19, 13))
+>F : Symbol(F, Decl(staticMatchLabels.ts, 0, 0))
+>G : Symbol(G, Decl(staticMatchLabels.ts, 2, 22))
+>H : Symbol(H, Decl(staticMatchLabels.ts, 3, 22))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 19, 13))
+>gh : Symbol(gh, Decl(staticMatchLabels.ts, 19, 40))
+>H : Symbol(H, Decl(staticMatchLabels.ts, 3, 22))
+>G : Symbol(G, Decl(staticMatchLabels.ts, 2, 22))
+>again : Symbol(again, Decl(staticMatchLabels.ts, 17, 5))
+>gh : Symbol(gh, Decl(staticMatchLabels.ts, 19, 40))
+>s : Symbol(s, Decl(staticMatchLabels.ts, 19, 64))
+>s : Symbol(s, Decl(staticMatchLabels.ts, 19, 64))
+
+console.log(two(f), two(g), two(h));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>two : Symbol(two, Decl(staticMatchLabels.ts, 19, 5))
+>f : Symbol(f, Decl(staticMatchLabels.ts, 5, 5))
+>two : Symbol(two, Decl(staticMatchLabels.ts, 19, 5))
+>g : Symbol(g, Decl(staticMatchLabels.ts, 6, 5))
+>two : Symbol(two, Decl(staticMatchLabels.ts, 19, 5))
+>h : Symbol(h, Decl(staticMatchLabels.ts, 7, 5))
+
+// The results get labels too.
+const results = (v: string | double) => match(v, (s: string) => f, d => g);
+>results : Symbol(results, Decl(staticMatchLabels.ts, 23, 5))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 23, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 23, 17))
+>s : Symbol(s, Decl(staticMatchLabels.ts, 23, 50))
+>f : Symbol(f, Decl(staticMatchLabels.ts, 5, 5))
+>d : Symbol(d, Decl(staticMatchLabels.ts, 23, 66))
+>g : Symbol(g, Decl(staticMatchLabels.ts, 6, 5))
+
+console.log(call(results("s")), call(results(1.0)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>call : Symbol(call, Decl(staticMatchLabels.ts, 9, 5))
+>results : Symbol(results, Decl(staticMatchLabels.ts, 23, 5))
+>call : Symbol(call, Decl(staticMatchLabels.ts, 9, 5))
+>results : Symbol(results, Decl(staticMatchLabels.ts, 23, 5))
+
+// A function with fewer parameters also has the type of the other one.
+type A = (() => string) | ((name: string) => string);
+>A : Symbol(A, Decl(staticMatchLabels.ts, 24, 52))
+>name : Symbol(name, Decl(staticMatchLabels.ts, 27, 28))
+
+const named = (v: A) => match(v, (none: () => string) => none(), one => one("name"));
+>named : Symbol(named, Decl(staticMatchLabels.ts, 28, 5))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 28, 15))
+>A : Symbol(A, Decl(staticMatchLabels.ts, 24, 52))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 28, 15))
+>none : Symbol(none, Decl(staticMatchLabels.ts, 28, 34))
+>none : Symbol(none, Decl(staticMatchLabels.ts, 28, 34))
+>one : Symbol(one, Decl(staticMatchLabels.ts, 28, 64))
+>one : Symbol(one, Decl(staticMatchLabels.ts, 28, 64))
+
+console.log(named(() => "none"), named(name => name));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>named : Symbol(named, Decl(staticMatchLabels.ts, 28, 5))
+>named : Symbol(named, Decl(staticMatchLabels.ts, 28, 5))
+>name : Symbol(name, Decl(staticMatchLabels.ts, 29, 39))
+>name : Symbol(name, Decl(staticMatchLabels.ts, 29, 39))
+
+const both = (v: A) => match(v, (one: (name: string) => string) => one("name"));
+>both : Symbol(both, Decl(staticMatchLabels.ts, 30, 5))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 30, 14))
+>A : Symbol(A, Decl(staticMatchLabels.ts, 24, 52))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchLabels.ts, 30, 14))
+>one : Symbol(one, Decl(staticMatchLabels.ts, 30, 33))
+>name : Symbol(name, Decl(staticMatchLabels.ts, 30, 39))
+>one : Symbol(one, Decl(staticMatchLabels.ts, 30, 33))
+
+console.log(both(() => "none"), both(name => name));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>both : Symbol(both, Decl(staticMatchLabels.ts, 30, 5))
+>both : Symbol(both, Decl(staticMatchLabels.ts, 30, 5))
+>name : Symbol(name, Decl(staticMatchLabels.ts, 31, 37))
+>name : Symbol(name, Decl(staticMatchLabels.ts, 31, 37))
+
+export {};
+

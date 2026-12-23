@@ -1,0 +1,1029 @@
+//// [tests/cases/static/staticMatch.ts] ////
+
+=== staticMatch.ts ===
+// `match` calls the first handler whose parameter type the value fits.
+
+// Primitives.
+type Primitive = string | double | bigint | boolean | null | undefined;
+>Primitive : Primitive
+
+const kind = (v: Primitive): string => match(v,
+>kind : (v: Primitive) => string
+>(v: Primitive): string => match(v,    (s: string) => "string " + s,    (d: double) => d > 1.0 ? "large double" : "double",    (b: bigint) => b > 1 ? "large bigint" : "bigint",    (b: boolean) => b ? "yes" : "no",    (n: null) => "null",    (u: undefined) => "undefined") : (v: Primitive) => string
+>v : Primitive
+>match(v,    (s: string) => "string " + s,    (d: double) => d > 1.0 ? "large double" : "double",    (b: bigint) => b > 1 ? "large bigint" : "bigint",    (b: boolean) => b ? "yes" : "no",    (n: null) => "null",    (u: undefined) => "undefined") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Primitive
+
+    (s: string) => "string " + s,
+>(s: string) => "string " + s : (s: string) => string
+>s : string
+>"string " + s : string
+>"string " : "string "
+>s : string
+
+    (d: double) => d > 1.0 ? "large double" : "double",
+>(d: double) => d > 1.0 ? "large double" : "double" : (d: double) => "large double" | "double"
+>d : double
+>d > 1.0 ? "large double" : "double" : "large double" | "double"
+>d > 1.0 : boolean
+>d : double
+>1.0 : 1.0
+>"large double" : "large double"
+>"double" : "double"
+
+    (b: bigint) => b > 1 ? "large bigint" : "bigint",
+>(b: bigint) => b > 1 ? "large bigint" : "bigint" : (b: bigint) => "large bigint" | "bigint"
+>b : bigint
+>b > 1 ? "large bigint" : "bigint" : "large bigint" | "bigint"
+>b > 1 : boolean
+>b : bigint
+>1 : 1
+>"large bigint" : "large bigint"
+>"bigint" : "bigint"
+
+    (b: boolean) => b ? "yes" : "no",
+>(b: boolean) => b ? "yes" : "no" : (b: boolean) => "yes" | "no"
+>b : boolean
+>b ? "yes" : "no" : "yes" | "no"
+>b : boolean
+>"yes" : "yes"
+>"no" : "no"
+
+    (n: null) => "null",
+>(n: null) => "null" : (n: null) => "null"
+>n : null
+>"null" : "null"
+
+    (u: undefined) => "undefined");
+>(u: undefined) => "undefined" : (u: undefined) => "undefined"
+>u : undefined
+>"undefined" : "undefined"
+
+console.log(kind("a"), kind(1.0), kind(2.5), kind(1), kind(2), kind(true), kind(false), kind(null), kind(undefined));
+>console.log(kind("a"), kind(1.0), kind(2.5), kind(1), kind(2), kind(true), kind(false), kind(null), kind(undefined)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>kind("a") : string
+>kind : (v: Primitive) => string
+>"a" : "a"
+>kind(1.0) : string
+>kind : (v: Primitive) => string
+>1.0 : 1.0
+>kind(2.5) : string
+>kind : (v: Primitive) => string
+>2.5 : 2.5
+>kind(1) : string
+>kind : (v: Primitive) => string
+>1 : 1
+>kind(2) : string
+>kind : (v: Primitive) => string
+>2 : 2
+>kind(true) : string
+>kind : (v: Primitive) => string
+>true : true
+>kind(false) : string
+>kind : (v: Primitive) => string
+>false : false
+>kind(null) : string
+>kind : (v: Primitive) => string
+>kind(undefined) : string
+>kind : (v: Primitive) => string
+>undefined : undefined
+
+// The last handler receives whatever is left.
+const describe = (v: string | double | undefined) => match(v, (s: string) => s.length, rest => rest);
+>describe : (v: string | double | undefined) => bigint | double | undefined
+>(v: string | double | undefined) => match(v, (s: string) => s.length, rest => rest) : (v: string | double | undefined) => bigint | double | undefined
+>v : string | double | undefined
+>match(v, (s: string) => s.length, rest => rest) : bigint | double | undefined
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double | undefined
+>(s: string) => s.length : (s: string) => bigint
+>s : string
+>s.length : bigint
+>s : string
+>length : bigint
+>rest => rest : (rest: double | undefined) => double | undefined
+>rest : double | undefined
+>rest : double | undefined
+
+const described: bigint | double | undefined = describe("abc");
+>described : bigint | double | undefined
+>describe("abc") : bigint | double | undefined
+>describe : (v: string | double | undefined) => bigint | double | undefined
+>"abc" : "abc"
+
+console.log(described, describe(1.5), describe(undefined));
+>console.log(described, describe(1.5), describe(undefined)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>described : bigint | double | undefined
+>describe(1.5) : bigint | double | undefined
+>describe : (v: string | double | undefined) => bigint | double | undefined
+>1.5 : 1.5
+>describe(undefined) : bigint | double | undefined
+>describe : (v: string | double | undefined) => bigint | double | undefined
+>undefined : undefined
+
+console.log(match(1.5, only => only));
+>console.log(match(1.5, only => only)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(1.5, only => only) : 1.5
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>1.5 : 1.5
+>only => only : (only: 1.5) => 1.5
+>only : 1.5
+>only : 1.5
+
+// Literals, also of a type that stays possible.
+const literal = (v: "a" | "b" | "c" | 1.0 | 2) => match(v,
+>literal : (v: "a" | "b" | "c" | 1 | 2) => "a" | "b" | double | bigint | "last"
+>(v: "a" | "b" | "c" | 1.0 | 2) => match(v,    (first: "a" | "b") => first,    (one: 1.0) => one + 0.5,    (two: 2) => two + 1,    (c: "c") => "last") : (v: "a" | "b" | "c" | 1 | 2) => "a" | "b" | double | bigint | "last"
+>v : "a" | "b" | "c" | 1.0 | 2
+>match(v,    (first: "a" | "b") => first,    (one: 1.0) => one + 0.5,    (two: 2) => two + 1,    (c: "c") => "last") : "a" | "b" | double | bigint | "last"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : "a" | "b" | "c" | 1.0 | 2
+
+    (first: "a" | "b") => first,
+>(first: "a" | "b") => first : (first: "a" | "b") => "a" | "b"
+>first : "a" | "b"
+>first : "a" | "b"
+
+    (one: 1.0) => one + 0.5,
+>(one: 1.0) => one + 0.5 : (one: 1) => double
+>one : 1.0
+>one + 0.5 : double
+>one : 1.0
+>0.5 : 0.5
+
+    (two: 2) => two + 1,
+>(two: 2) => two + 1 : (two: 2) => bigint
+>two : 2
+>two + 1 : bigint
+>two : 2
+>1 : 1
+
+    (c: "c") => "last");
+>(c: "c") => "last" : (c: "c") => "last"
+>c : "c"
+>"last" : "last"
+
+console.log(literal("a"), literal("b"), literal("c"), literal(1.0), literal(2));
+>console.log(literal("a"), literal("b"), literal("c"), literal(1.0), literal(2)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>literal("a") : "a" | "b" | double | bigint | "last"
+>literal : (v: "a" | "b" | "c" | 1 | 2) => "a" | "b" | double | bigint | "last"
+>"a" : "a"
+>literal("b") : "a" | "b" | double | bigint | "last"
+>literal : (v: "a" | "b" | "c" | 1 | 2) => "a" | "b" | double | bigint | "last"
+>"b" : "b"
+>literal("c") : "a" | "b" | double | bigint | "last"
+>literal : (v: "a" | "b" | "c" | 1 | 2) => "a" | "b" | double | bigint | "last"
+>"c" : "c"
+>literal(1.0) : "a" | "b" | double | bigint | "last"
+>literal : (v: "a" | "b" | "c" | 1 | 2) => "a" | "b" | double | bigint | "last"
+>1.0 : 1.0
+>literal(2) : "a" | "b" | double | bigint | "last"
+>literal : (v: "a" | "b" | "c" | 1 | 2) => "a" | "b" | double | bigint | "last"
+>2 : 2
+
+const some = (v: string | double | bigint | boolean) => match(v,
+>some : (v: string | double | bigint | boolean) => string
+>(v: string | double | bigint | boolean) => match(v,    (empty: "" | 0 | 0.0 | false) => "empty",    (minus: -1.5 | -1) => "minus",    (s: string) => s,    (n: double | bigint) => "number",    (yes: true) => "yes") : (v: string | double | bigint | boolean) => string
+>v : string | boolean | double | bigint
+>match(v,    (empty: "" | 0 | 0.0 | false) => "empty",    (minus: -1.5 | -1) => "minus",    (s: string) => s,    (n: double | bigint) => "number",    (yes: true) => "yes") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | boolean | double | bigint
+
+    (empty: "" | 0 | 0.0 | false) => "empty",
+>(empty: "" | 0 | 0.0 | false) => "empty" : (empty: "" | 0 | 0 | false) => "empty"
+>empty : false | "" | 0 | 0.0
+>false : false
+>"empty" : "empty"
+
+    (minus: -1.5 | -1) => "minus",
+>(minus: -1.5 | -1) => "minus" : (minus: -1.5 | -1) => "minus"
+>minus : -1.5 | -1
+>-1.5 : -1.5
+>1.5 : 1.5
+>-1 : -1
+>1 : 1
+>"minus" : "minus"
+
+    (s: string) => s,
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+
+    (n: double | bigint) => "number",
+>(n: double | bigint) => "number" : (n: double | bigint) => "number"
+>n : double | bigint
+>"number" : "number"
+
+    (yes: true) => "yes");
+>(yes: true) => "yes" : (yes: true) => "yes"
+>yes : true
+>true : true
+>"yes" : "yes"
+
+console.log(some(""), some(0.0), some(0), some(false), some(-1.5), some(-1), some("s"), some(5.0), some(5), some(true));
+>console.log(some(""), some(0.0), some(0), some(false), some(-1.5), some(-1), some("s"), some(5.0), some(5), some(true)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>some("") : string
+>some : (v: string | double | bigint | boolean) => string
+>"" : ""
+>some(0.0) : string
+>some : (v: string | double | bigint | boolean) => string
+>0.0 : 0.0
+>some(0) : string
+>some : (v: string | double | bigint | boolean) => string
+>0 : 0
+>some(false) : string
+>some : (v: string | double | bigint | boolean) => string
+>false : false
+>some(-1.5) : string
+>some : (v: string | double | bigint | boolean) => string
+>-1.5 : -1.5
+>1.5 : 1.5
+>some(-1) : string
+>some : (v: string | double | bigint | boolean) => string
+>-1 : -1
+>1 : 1
+>some("s") : string
+>some : (v: string | double | bigint | boolean) => string
+>"s" : "s"
+>some(5.0) : string
+>some : (v: string | double | bigint | boolean) => string
+>5.0 : 5.0
+>some(5) : string
+>some : (v: string | double | bigint | boolean) => string
+>5 : 5
+>some(true) : string
+>some : (v: string | double | bigint | boolean) => string
+>true : true
+
+// Records, arrays and functions that the types tell apart.
+interface Circle { kind: "circle"; radius: double; }
+>kind : "circle"
+>radius : double
+
+interface Square { kind: "square"; side: double; name?: string; }
+>kind : "square"
+>side : double
+>name : string | undefined
+
+type Shape = Circle | Square | undefined;
+>Shape : Shape
+
+const area = (shape: Shape) => match(shape,
+>area : (shape: Shape) => double
+>(shape: Shape) => match(shape,    ({ radius }: Circle) => radius * radius * 3.0,    (square: Square) => square.side * square.side,    nothing => 0.0) : (shape: Shape) => double
+>shape : Shape
+>match(shape,    ({ radius }: Circle) => radius * radius * 3.0,    (square: Square) => square.side * square.side,    nothing => 0.0) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>shape : Shape
+
+    ({ radius }: Circle) => radius * radius * 3.0,
+>({ radius }: Circle) => radius * radius * 3.0 : ({ radius }: Circle) => double
+>radius : double
+>radius * radius * 3.0 : double
+>radius * radius : double
+>radius : double
+>radius : double
+>3.0 : 3.0
+
+    (square: Square) => square.side * square.side,
+>(square: Square) => square.side * square.side : (square: Square) => double
+>square : Square
+>square.side * square.side : double
+>square.side : double
+>square : Square
+>side : double
+>square.side : double
+>square : Square
+>side : double
+
+    nothing => 0.0);
+>nothing => 0.0 : (nothing: undefined) => 0.0
+>nothing : undefined
+>0.0 : 0.0
+
+console.log(area({ kind: "circle", radius: 1.0 }), area({ kind: "square", side: 2.0 }), area(undefined));
+>console.log(area({ kind: "circle", radius: 1.0 }), area({ kind: "square", side: 2.0 }), area(undefined)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>area({ kind: "circle", radius: 1.0 }) : double
+>area : (shape: Shape) => double
+>{ kind: "circle", radius: 1.0 } : { kind: "circle"; radius: double; }
+>kind : "circle"
+>"circle" : "circle"
+>radius : double
+>1.0 : 1.0
+>area({ kind: "square", side: 2.0 }) : double
+>area : (shape: Shape) => double
+>{ kind: "square", side: 2.0 } : { kind: "square"; side: double; }
+>kind : "square"
+>"square" : "square"
+>side : double
+>2.0 : 2.0
+>area(undefined) : double
+>area : (shape: Shape) => double
+>undefined : undefined
+
+type Mixed = string | null | { x: double } | double[] | (() => double);
+>Mixed : Mixed
+>x : double
+
+const mixed = (v: Mixed) => match(v,
+>mixed : (v: Mixed) => string | double | bigint | null
+>(v: Mixed) => match(v,    (f: () => double) => f(),    (list: double[]) => list.length,    (o: { x: double }) => o.x,    rest => rest) : (v: Mixed) => string | double | bigint | null
+>v : Mixed
+>match(v,    (f: () => double) => f(),    (list: double[]) => list.length,    (o: { x: double }) => o.x,    rest => rest) : string | double | bigint | null
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Mixed
+
+    (f: () => double) => f(),
+>(f: () => double) => f() : (f: () => double) => double
+>f : () => double
+>f() : double
+>f : () => double
+
+    (list: double[]) => list.length,
+>(list: double[]) => list.length : (list: double[]) => bigint
+>list : double[]
+>list.length : bigint
+>list : double[]
+>length : bigint
+
+    (o: { x: double }) => o.x,
+>(o: { x: double }) => o.x : (o: { x: double; }) => double
+>o : { x: double; }
+>x : double
+>o.x : double
+>o : { x: double; }
+>x : double
+
+    rest => rest);
+>rest => rest : (rest: string | null) => string | null
+>rest : string | null
+>rest : string | null
+
+console.log(mixed(() => 1.5), mixed([1.0, 2.0]), mixed({ x: 3.0 }), mixed("text"), mixed(null));
+>console.log(mixed(() => 1.5), mixed([1.0, 2.0]), mixed({ x: 3.0 }), mixed("text"), mixed(null)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>mixed(() => 1.5) : string | double | bigint | null
+>mixed : (v: Mixed) => string | double | bigint | null
+>() => 1.5 : () => double
+>1.5 : 1.5
+>mixed([1.0, 2.0]) : string | double | bigint | null
+>mixed : (v: Mixed) => string | double | bigint | null
+>[1.0, 2.0] : double[]
+>1.0 : 1.0
+>2.0 : 2.0
+>mixed({ x: 3.0 }) : string | double | bigint | null
+>mixed : (v: Mixed) => string | double | bigint | null
+>{ x: 3.0 } : { x: double; }
+>x : double
+>3.0 : 3.0
+>mixed("text") : string | double | bigint | null
+>mixed : (v: Mixed) => string | double | bigint | null
+>"text" : "text"
+>mixed(null) : string | double | bigint | null
+>mixed : (v: Mixed) => string | double | bigint | null
+
+const noDiscriminant = (v: { x: double } | { y: string }) => match(v, ({ x }: { x: double }) => x, ({ y }: { y: string }) => y);
+>noDiscriminant : (v: { x: double; } | { y: string; }) => string | double
+>(v: { x: double } | { y: string }) => match(v, ({ x }: { x: double }) => x, ({ y }: { y: string }) => y) : (v: { x: double; } | { y: string; }) => string | double
+>v : { x: double; } | { y: string; }
+>x : double
+>y : string
+>match(v, ({ x }: { x: double }) => x, ({ y }: { y: string }) => y) : string | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: double; } | { y: string; }
+>({ x }: { x: double }) => x : ({ x }: { x: double; }) => double
+>x : double
+>x : double
+>x : double
+>({ y }: { y: string }) => y : ({ y }: { y: string; }) => string
+>y : string
+>y : string
+>y : string
+
+console.log(noDiscriminant({ x: 1.0 }), noDiscriminant({ y: "y" }));
+>console.log(noDiscriminant({ x: 1.0 }), noDiscriminant({ y: "y" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>noDiscriminant({ x: 1.0 }) : string | double
+>noDiscriminant : (v: { x: double; } | { y: string; }) => string | double
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>noDiscriminant({ y: "y" }) : string | double
+>noDiscriminant : (v: { x: double; } | { y: string; }) => string | double
+>{ y: "y" } : { y: string; }
+>y : string
+>"y" : "y"
+
+const tuples = (v: [string, double] | [string]) => match(v, ([s]: [string]) => s, ([s, d]: [string, double]) => d);
+>tuples : (v: [string, double] | [string]) => string | double
+>(v: [string, double] | [string]) => match(v, ([s]: [string]) => s, ([s, d]: [string, double]) => d) : (v: [string, double] | [string]) => string | double
+>v : [string, double] | [string]
+>match(v, ([s]: [string]) => s, ([s, d]: [string, double]) => d) : string | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : [string, double] | [string]
+>([s]: [string]) => s : ([s]: [string]) => string
+>s : string
+>s : string
+>([s, d]: [string, double]) => d : ([s, d]: [string, double]) => double
+>s : string
+>d : double
+>d : double
+
+console.log(tuples(["a", 1.0]), tuples(["a"]));
+>console.log(tuples(["a", 1.0]), tuples(["a"])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>tuples(["a", 1.0]) : string | double
+>tuples : (v: [string, double] | [string]) => string | double
+>["a", 1.0] : [string, double]
+>"a" : "a"
+>1.0 : 1.0
+>tuples(["a"]) : string | double
+>tuples : (v: [string, double] | [string]) => string | double
+>["a"] : [string]
+>"a" : "a"
+
+interface Dog { name: string; bark: string; }
+>name : string
+>bark : string
+
+interface Animal { name: string; }
+>name : string
+
+const pet = (v: Dog | Animal) => match(v, (dog: Dog) => dog.bark, animal => animal);
+>pet : (v: Dog | Animal) => string | Animal
+>(v: Dog | Animal) => match(v, (dog: Dog) => dog.bark, animal => animal) : (v: Dog | Animal) => string | Animal
+>v : Dog | Animal
+>match(v, (dog: Dog) => dog.bark, animal => animal) : string | Animal
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Dog | Animal
+>(dog: Dog) => dog.bark : (dog: Dog) => string
+>dog : Dog
+>dog.bark : string
+>dog : Dog
+>bark : string
+>animal => animal : (animal: Animal) => Animal
+>animal : Animal
+>animal : Animal
+
+console.log(pet({ name: "Rex", bark: "woof" }), pet({ name: "Tom" }));
+>console.log(pet({ name: "Rex", bark: "woof" }), pet({ name: "Tom" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>pet({ name: "Rex", bark: "woof" }) : string | Animal
+>pet : (v: Dog | Animal) => string | Animal
+>{ name: "Rex", bark: "woof" } : { name: string; bark: string; }
+>name : string
+>"Rex" : "Rex"
+>bark : string
+>"woof" : "woof"
+>pet({ name: "Tom" }) : string | Animal
+>pet : (v: Dog | Animal) => string | Animal
+>{ name: "Tom" } : { name: string; }
+>name : string
+>"Tom" : "Tom"
+
+const partly = (v: { k: "a" | "b"; x: double } | { k: "c" } | "a" | null) => match(v,
+>partly : (v: { k: "a" | "b"; x: double; } | { k: "c"; } | "a" | null) => { k: "a" | "b"; } | "a" | "c" | null
+>(v: { k: "a" | "b"; x: double } | { k: "c" } | "a" | null) => match(v,    (o: { k: "a" | "b" }) => o,    (n: null | "a") => n,    c => c.k) : (v: { k: "a" | "b"; x: double; } | { k: "c"; } | "a" | null) => { k: "a" | "b"; } | "a" | "c" | null
+>v : { k: "a" | "b"; x: double; } | { k: "c"; } | "a" | null
+>k : "a" | "b"
+>x : double
+>k : "c"
+>match(v,    (o: { k: "a" | "b" }) => o,    (n: null | "a") => n,    c => c.k) : { k: "a" | "b"; } | "a" | "c" | null
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { k: "a" | "b"; x: double; } | { k: "c"; } | "a" | null
+
+    (o: { k: "a" | "b" }) => o,
+>(o: { k: "a" | "b" }) => o : (o: { k: "a" | "b"; }) => { k: "a" | "b"; }
+>o : { k: "a" | "b"; }
+>k : "a" | "b"
+>o : { k: "a" | "b"; }
+
+    (n: null | "a") => n,
+>(n: null | "a") => n : (n: null | "a") => "a" | null
+>n : "a" | null
+>n : "a" | null
+
+    c => c.k);
+>c => c.k : (c: { k: "c"; }) => "c"
+>c : { k: "c"; }
+>c.k : "c"
+>c : { k: "c"; }
+>k : "c"
+
+console.log(partly({ k: "a", x: 1.0 }), partly({ k: "c" }), partly("a"), partly(null));
+>console.log(partly({ k: "a", x: 1.0 }), partly({ k: "c" }), partly("a"), partly(null)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>partly({ k: "a", x: 1.0 }) : { k: "a" | "b"; } | "a" | "c" | null
+>partly : (v: { k: "a" | "b"; x: double; } | { k: "c"; } | "a" | null) => { k: "a" | "b"; } | "a" | "c" | null
+>{ k: "a", x: 1.0 } : { k: "a"; x: double; }
+>k : "a"
+>"a" : "a"
+>x : double
+>1.0 : 1.0
+>partly({ k: "c" }) : { k: "a" | "b"; } | "a" | "c" | null
+>partly : (v: { k: "a" | "b"; x: double; } | { k: "c"; } | "a" | null) => { k: "a" | "b"; } | "a" | "c" | null
+>{ k: "c" } : { k: "c"; }
+>k : "c"
+>"c" : "c"
+>partly("a") : { k: "a" | "b"; } | "a" | "c" | null
+>partly : (v: { k: "a" | "b"; x: double; } | { k: "c"; } | "a" | null) => { k: "a" | "b"; } | "a" | "c" | null
+>"a" : "a"
+>partly(null) : { k: "a" | "b"; } | "a" | "c" | null
+>partly : (v: { k: "a" | "b"; x: double; } | { k: "c"; } | "a" | null) => { k: "a" | "b"; } | "a" | "c" | null
+
+// The value is converted to the type of the handler, and stays as it is for the later ones.
+interface X { x: double; }
+>x : double
+
+const convert = (v: { x: double; y: string } | double[] | string) => match(v, (s: string) => s, (o: X) => o, list => list);
+>convert : (v: { x: double; y: string; } | double[] | string) => string | X | double[]
+>(v: { x: double; y: string } | double[] | string) => match(v, (s: string) => s, (o: X) => o, list => list) : (v: { x: double; y: string; } | double[] | string) => string | X | double[]
+>v : string | { x: double; y: string; } | double[]
+>x : double
+>y : string
+>match(v, (s: string) => s, (o: X) => o, list => list) : string | X | double[]
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | { x: double; y: string; } | double[]
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>(o: X) => o : (o: X) => X
+>o : X
+>o : X
+>list => list : (list: double[]) => double[]
+>list : double[]
+>list : double[]
+
+console.log(convert({ x: 1.0, y: "s" }), convert([1.0]), convert("s"));
+>console.log(convert({ x: 1.0, y: "s" }), convert([1.0]), convert("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>convert({ x: 1.0, y: "s" }) : string | X | double[]
+>convert : (v: { x: double; y: string; } | double[] | string) => string | X | double[]
+>{ x: 1.0, y: "s" } : { x: double; y: string; }
+>x : double
+>1.0 : 1.0
+>y : string
+>"s" : "s"
+>convert([1.0]) : string | X | double[]
+>convert : (v: { x: double; y: string; } | double[] | string) => string | X | double[]
+>[1.0] : double[]
+>1.0 : 1.0
+>convert("s") : string | X | double[]
+>convert : (v: { x: double; y: string; } | double[] | string) => string | X | double[]
+>"s" : "s"
+
+const toDouble = (v: 3 | "a") => match(v, (d: double) => d / 2, a => a);
+>toDouble : (v: 3 | "a") => double | "a"
+>(v: 3 | "a") => match(v, (d: double) => d / 2, a => a) : (v: 3 | "a") => double | "a"
+>v : 3 | "a"
+>match(v, (d: double) => d / 2, a => a) : double | "a"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : 3 | "a"
+>(d: double) => d / 2 : (d: double) => double
+>d : double
+>d / 2 : double
+>d : double
+>2 : 2
+>a => a : (a: "a") => "a"
+>a : "a"
+>a : "a"
+
+console.log(toDouble(3), toDouble("a"));
+>console.log(toDouble(3), toDouble("a")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toDouble(3) : double | "a"
+>toDouble : (v: 3 | "a") => double | "a"
+>3 : 3
+>toDouble("a") : double | "a"
+>toDouble : (v: 3 | "a") => double | "a"
+>"a" : "a"
+
+const wider = match({ x: 1.0, y: "s" }, (o: X) => o);
+>wider : X
+>match({ x: 1.0, y: "s" }, (o: X) => o) : X
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>{ x: 1.0, y: "s" } : { x: double; y: string; }
+>x : double
+>1.0 : 1.0
+>y : string
+>"s" : "s"
+>(o: X) => o : (o: X) => X
+>o : X
+>o : X
+
+console.log(wider);
+>console.log(wider) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>wider : X
+
+// The results are converted to the type of the whole expression.
+const results = (v: string | double) => match(v, (s: string) => ({ x: 1.0, s }), d => ({ x: d }));
+>results : (v: string | double) => { x: double; }
+>(v: string | double) => match(v, (s: string) => ({ x: 1.0, s }), d => ({ x: d })) : (v: string | double) => { x: double; }
+>v : string | double
+>match(v, (s: string) => ({ x: 1.0, s }), d => ({ x: d })) : { x: double; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double
+>(s: string) => ({ x: 1.0, s }) : (s: string) => { x: double; s: string; }
+>s : string
+>({ x: 1.0, s }) : { x: double; s: string; }
+>{ x: 1.0, s } : { x: double; s: string; }
+>x : double
+>1.0 : 1.0
+>s : string
+>d => ({ x: d }) : (d: double) => { x: double; }
+>d : double
+>({ x: d }) : { x: double; }
+>{ x: d } : { x: double; }
+>x : double
+>d : double
+
+console.log(results("s"), results(2.0));
+>console.log(results("s"), results(2.0)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>results("s") : { x: double; }
+>results : (v: string | double) => { x: double; }
+>"s" : "s"
+>results(2.0) : { x: double; }
+>results : (v: string | double) => { x: double; }
+>2.0 : 2.0
+
+const expected = (v: string | double): X | "none" => match(v, (s: string) => "none", d => ({ x: d }));
+>expected : (v: string | double) => X | "none"
+>(v: string | double): X | "none" => match(v, (s: string) => "none", d => ({ x: d })) : (v: string | double) => X | "none"
+>v : string | double
+>match(v, (s: string) => "none", d => ({ x: d })) : "none" | { x: double; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double
+>(s: string) => "none" : (s: string) => "none"
+>s : string
+>"none" : "none"
+>d => ({ x: d }) : (d: double) => { x: double; }
+>d : double
+>({ x: d }) : { x: double; }
+>{ x: d } : { x: double; }
+>x : double
+>d : double
+
+console.log(expected("s"), expected(2.0));
+>console.log(expected("s"), expected(2.0)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>expected("s") : X | "none"
+>expected : (v: string | double) => X | "none"
+>"s" : "s"
+>expected(2.0) : X | "none"
+>expected : (v: string | double) => X | "none"
+>2.0 : 2.0
+
+const annotated = (v: string | double) => match(v, (s: string): X => { const o = { x: 1.0, s }; return o; }, d => undefined);
+>annotated : (v: string | double) => X | undefined
+>(v: string | double) => match(v, (s: string): X => { const o = { x: 1.0, s }; return o; }, d => undefined) : (v: string | double) => X | undefined
+>v : string | double
+>match(v, (s: string): X => { const o = { x: 1.0, s }; return o; }, d => undefined) : X | undefined
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double
+>(s: string): X => { const o = { x: 1.0, s }; return o; } : (s: string) => X
+>s : string
+>o : { x: double; s: string; }
+>{ x: 1.0, s } : { x: double; s: string; }
+>x : double
+>1.0 : 1.0
+>s : string
+>o : { x: double; s: string; }
+>d => undefined : (d: double) => undefined
+>d : double
+>undefined : undefined
+
+console.log(annotated("s"), annotated(2.0));
+>console.log(annotated("s"), annotated(2.0)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>annotated("s") : X | undefined
+>annotated : (v: string | double) => X | undefined
+>"s" : "s"
+>annotated(2.0) : X | undefined
+>annotated : (v: string | double) => X | undefined
+>2.0 : 2.0
+
+// The value is evaluated once.
+const read = (v: string | double | bigint) => {
+>read : (v: string | double | bigint) => string | double | bigint
+>(v: string | double | bigint) => {    console.log("read");    return v;} : (v: string | double | bigint) => string | double | bigint
+>v : string | double | bigint
+
+    console.log("read");
+>console.log("read") : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>"read" : "read"
+
+    return v;
+>v : string | double | bigint
+
+};
+console.log(match(read(1.0), (s: string) => s, (d: double) => d, b => b));
+>console.log(match(read(1.0), (s: string) => s, (d: double) => d, b => b)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(read(1.0), (s: string) => s, (d: double) => d, b => b) : string | double | bigint
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>read(1.0) : string | double | bigint
+>read : (v: string | double | bigint) => string | double | bigint
+>1.0 : 1.0
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>(d: double) => d : (d: double) => double
+>d : double
+>d : double
+>b => b : (b: bigint) => bigint
+>b : bigint
+>b : bigint
+
+console.log(match(read("s"), (s: string) => s + match(read(1), (b: bigint) => "!", rest => "?"), rest => "other"));
+>console.log(match(read("s"), (s: string) => s + match(read(1), (b: bigint) => "!", rest => "?"), rest => "other")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(read("s"), (s: string) => s + match(read(1), (b: bigint) => "!", rest => "?"), rest => "other") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>read("s") : string | double | bigint
+>read : (v: string | double | bigint) => string | double | bigint
+>"s" : "s"
+>(s: string) => s + match(read(1), (b: bigint) => "!", rest => "?") : (s: string) => string
+>s : string
+>s + match(read(1), (b: bigint) => "!", rest => "?") : string
+>s : string
+>match(read(1), (b: bigint) => "!", rest => "?") : "!" | "?"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>read(1) : string | double | bigint
+>read : (v: string | double | bigint) => string | double | bigint
+>1 : 1
+>(b: bigint) => "!" : (b: bigint) => "!"
+>b : bigint
+>"!" : "!"
+>rest => "?" : (rest: string | double) => "?"
+>rest : string | double
+>"?" : "?"
+>rest => "other" : (rest: double | bigint) => "other"
+>rest : double | bigint
+>"other" : "other"
+
+const holder = { v: read(2) };
+>holder : { v: string | double | bigint; }
+>{ v: read(2) } : { v: string | double | bigint; }
+>v : string | double | bigint
+>read(2) : string | double | bigint
+>read : (v: string | double | bigint) => string | double | bigint
+>2 : 2
+
+console.log(match(holder.v, (b: bigint) => b, rest => "other"));
+>console.log(match(holder.v, (b: bigint) => b, rest => "other")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(holder.v, (b: bigint) => b, rest => "other") : bigint | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>holder.v : string | double | bigint
+>holder : { v: string | double | bigint; }
+>v : string | double | bigint
+>(b: bigint) => b : (b: bigint) => bigint
+>b : bigint
+>b : bigint
+>rest => "other" : (rest: string | double) => "other"
+>rest : string | double
+>"other" : "other"
+
+// The result can be used in every place, and handlers can use the variables around them.
+const v = read("abc");
+>v : string | double | bigint
+>read("abc") : string | double | bigint
+>read : (v: string | double | bigint) => string | double | bigint
+>"abc" : "abc"
+
+const v_1 = "outer";
+>v_1 : "outer"
+>"outer" : "outer"
+
+console.log(match(read("abc"), (s: string) => s + v_1, rest => v_1) === "abcouter", match(v, (s: string) => s.length, rest => 0) + 1);
+>console.log(match(read("abc"), (s: string) => s + v_1, rest => v_1) === "abcouter", match(v, (s: string) => s.length, rest => 0) + 1) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(read("abc"), (s: string) => s + v_1, rest => v_1) === "abcouter" : boolean
+>match(read("abc"), (s: string) => s + v_1, rest => v_1) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>read("abc") : string | double | bigint
+>read : (v: string | double | bigint) => string | double | bigint
+>"abc" : "abc"
+>(s: string) => s + v_1 : (s: string) => string
+>s : string
+>s + v_1 : string
+>s : string
+>v_1 : "outer"
+>rest => v_1 : (rest: double | bigint) => "outer"
+>rest : double | bigint
+>v_1 : "outer"
+>"abcouter" : "abcouter"
+>match(v, (s: string) => s.length, rest => 0) + 1 : bigint
+>match(v, (s: string) => s.length, rest => 0) : bigint
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double | bigint
+>(s: string) => s.length : (s: string) => bigint
+>s : string
+>s.length : bigint
+>s : string
+>length : bigint
+>rest => 0 : (rest: double | bigint) => 0
+>rest : double | bigint
+>0 : 0
+>1 : 1
+
+console.log(match(v, (s: string) => ({ s }), rest => ({ s: "" })).s, [...match(v, (s: string) => [s], rest => [])]);
+>console.log(match(v, (s: string) => ({ s }), rest => ({ s: "" })).s, [...match(v, (s: string) => [s], rest => [])]) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(v, (s: string) => ({ s }), rest => ({ s: "" })).s : string
+>match(v, (s: string) => ({ s }), rest => ({ s: "" })) : { s: string; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double | bigint
+>(s: string) => ({ s }) : (s: string) => { s: string; }
+>s : string
+>({ s }) : { s: string; }
+>{ s } : { s: string; }
+>s : string
+>rest => ({ s: "" }) : (rest: double | bigint) => { s: string; }
+>rest : double | bigint
+>({ s: "" }) : { s: string; }
+>{ s: "" } : { s: string; }
+>s : string
+>"" : ""
+>s : string
+>[...match(v, (s: string) => [s], rest => [])] : string[]
+>...match(v, (s: string) => [s], rest => []) : string
+>match(v, (s: string) => [s], rest => []) : string[]
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double | bigint
+>(s: string) => [s] : (s: string) => string[]
+>s : string
+>[s] : string[]
+>s : string
+>rest => [] : (rest: double | bigint) => never[]
+>rest : double | bigint
+>[] : never[]
+
+match(v, (s: string) => console.log(s), rest => console.log("rest"));
+>match(v, (s: string) => console.log(s), rest => console.log("rest")) : void
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double | bigint
+>(s: string) => console.log(s) : (s: string) => void
+>s : string
+>console.log(s) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>s : string
+>rest => console.log("rest") : (rest: double | bigint) => void
+>rest : double | bigint
+>console.log("rest") : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>"rest" : "rest"
+
+match(v, function (s: string) { console.log("function"); }, (rest) => {
+>match(v, function (s: string) { console.log("function"); }, (rest) => {    console.log("rest");}) : void
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double | bigint
+>function (s: string) { console.log("function"); } : (s: string) => void
+>s : string
+>console.log("function") : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>"function" : "function"
+>(rest) => {    console.log("rest");} : (rest: double | bigint) => void
+>rest : double | bigint
+
+    console.log("rest");
+>console.log("rest") : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>"rest" : "rest"
+
+});
+const recursive = (n: bigint, v: string | double): string => match(v, (s: string) => n > 2 ? s : recursive(n + 1, s + "."), d => "double");
+>recursive : (n: bigint, v: string | double) => string
+>(n: bigint, v: string | double): string => match(v, (s: string) => n > 2 ? s : recursive(n + 1, s + "."), d => "double") : (n: bigint, v: string | double) => string
+>n : bigint
+>v : string | double
+>match(v, (s: string) => n > 2 ? s : recursive(n + 1, s + "."), d => "double") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double
+>(s: string) => n > 2 ? s : recursive(n + 1, s + ".") : (s: string) => string
+>s : string
+>n > 2 ? s : recursive(n + 1, s + ".") : string
+>n > 2 : boolean
+>n : bigint
+>2 : 2
+>s : string
+>recursive(n + 1, s + ".") : string
+>recursive : (n: bigint, v: string | double) => string
+>n + 1 : bigint
+>n : bigint
+>1 : 1
+>s + "." : string
+>s : string
+>"." : "."
+>d => "double" : (d: double) => "double"
+>d : double
+>"double" : "double"
+
+console.log(recursive(0, "s"));
+>console.log(recursive(0, "s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>recursive(0, "s") : string
+>recursive : (n: bigint, v: string | double) => string
+>0 : 0
+>"s" : "s"
+
+// Generic code: a type that the handler takes whole.
+const generic = <T extends { x: double }>(v: T | undefined) => match(v, (u: undefined) => "undefined", rest => rest);
+>generic : <T extends { x: double; }>(v: T | undefined) => "undefined" | T
+><T extends { x: double }>(v: T | undefined) => match(v, (u: undefined) => "undefined", rest => rest) : <T extends { x: double; }>(v: T | undefined) => "undefined" | T
+>x : double
+>v : T | undefined
+>match(v, (u: undefined) => "undefined", rest => rest) : "undefined" | T
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T | undefined
+>(u: undefined) => "undefined" : (u: undefined) => "undefined"
+>u : undefined
+>"undefined" : "undefined"
+>rest => rest : (rest: T) => T
+>rest : T
+>rest : T
+
+console.log(generic({ x: 1.0, y: "s" }), generic(undefined));
+>console.log(generic({ x: 1.0, y: "s" }), generic(undefined)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>generic({ x: 1.0, y: "s" }) : "undefined" | { x: double; y: string; }
+>generic : <T extends { x: double; }>(v: T | undefined) => "undefined" | T
+>{ x: 1.0, y: "s" } : { x: double; y: string; }
+>x : double
+>1.0 : 1.0
+>y : string
+>"s" : "s"
+>generic(undefined) : "undefined" | { x: double; }
+>generic : <T extends { x: double; }>(v: T | undefined) => "undefined" | T
+>undefined : undefined
+
+export {};
+

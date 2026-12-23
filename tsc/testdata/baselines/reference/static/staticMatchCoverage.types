@@ -1,0 +1,261 @@
+//// [tests/cases/static/staticMatchCoverage.ts] ////
+
+=== staticMatchCoverage.ts ===
+// Every member has to be covered, and every handler has to be reachable.
+
+type Shape = { kind: "circle"; radius: double } | { kind: "square"; side: double } | { kind: "point" };
+>Shape : Shape
+>kind : "circle"
+>radius : double
+>kind : "square"
+>side : double
+>kind : "point"
+
+type Circle = { kind: "circle"; radius: double };
+>Circle : Circle
+>kind : "circle"
+>radius : double
+
+const uncovered = (v: string | double | undefined) => match(v, (s: string) => s);
+>uncovered : (v: string | double | undefined) => string
+>(v: string | double | undefined) => match(v, (s: string) => s) : (v: string | double | undefined) => string
+>v : string | double | undefined
+>match(v, (s: string) => s) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double | undefined
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+
+const oneLeft = (v: Shape) => match(v, (c: Circle) => "circle", (s: { kind: "square"; side: double }) => "square");
+>oneLeft : (v: Shape) => "circle" | "square"
+>(v: Shape) => match(v, (c: Circle) => "circle", (s: { kind: "square"; side: double }) => "square") : (v: Shape) => "circle" | "square"
+>v : Shape
+>match(v, (c: Circle) => "circle", (s: { kind: "square"; side: double }) => "square") : "circle" | "square"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Shape
+>(c: Circle) => "circle" : (c: Circle) => "circle"
+>c : Circle
+>"circle" : "circle"
+>(s: { kind: "square"; side: double }) => "square" : (s: { kind: "square"; side: double; }) => "square"
+>s : { kind: "square"; side: double; }
+>kind : "square"
+>side : double
+>"square" : "square"
+
+const literalLeaves = (v: string) => match(v, (a: "a") => "a");
+>literalLeaves : (v: string) => "a"
+>(v: string) => match(v, (a: "a") => "a") : (v: string) => "a"
+>v : string
+>match(v, (a: "a") => "a") : "a"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+>(a: "a") => "a" : (a: "a") => "a"
+>a : "a"
+>"a" : "a"
+
+const literals = (v: "a" | "b" | boolean) => match(v, (a: "a") => "a", (b: true) => "true");
+>literals : (v: "a" | "b" | boolean) => "a" | "true"
+>(v: "a" | "b" | boolean) => match(v, (a: "a") => "a", (b: true) => "true") : (v: "a" | "b" | boolean) => "a" | "true"
+>v : boolean | "a" | "b"
+>match(v, (a: "a") => "a", (b: true) => "true") : "a" | "true"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : boolean | "a" | "b"
+>(a: "a") => "a" : (a: "a") => "a"
+>a : "a"
+>"a" : "a"
+>(b: true) => "true" : (b: true) => "true"
+>b : true
+>true : true
+>"true" : "true"
+
+const noHandlers = (v: string) => match(v);
+>noHandlers : (v: string) => never
+>(v: string) => match(v) : (v: string) => never
+>v : string
+>match(v) : never
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+
+const neverFits = (v: string | double) => match(v, (b: bigint) => "bigint", rest => rest);
+>neverFits : (v: string | double) => string | double
+>(v: string | double) => match(v, (b: bigint) => "bigint", rest => rest) : (v: string | double) => string | double
+>v : string | double
+>match(v, (b: bigint) => "bigint", rest => rest) : string | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double
+>(b: bigint) => "bigint" : (b: bigint) => "bigint"
+>b : bigint
+>"bigint" : "bigint"
+>rest => rest : (rest: string | double) => string | double
+>rest : string | double
+>rest : string | double
+
+const taken = (v: string | double) => match(v, (s: string) => s, (a: "a") => "a", rest => rest);
+>taken : (v: string | double) => string | double
+>(v: string | double) => match(v, (s: string) => s, (a: "a") => "a", rest => rest) : (v: string | double) => string | double
+>v : string | double
+>match(v, (s: string) => s, (a: "a") => "a", rest => rest) : string | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>(a: "a") => "a" : (a: "a") => "a"
+>a : "a"
+>"a" : "a"
+>rest => rest : (rest: double) => double
+>rest : double
+>rest : double
+
+const twice = (v: string | double) => match(v, (s: string) => s, (s: string) => s, rest => rest);
+>twice : (v: string | double) => string | double
+>(v: string | double) => match(v, (s: string) => s, (s: string) => s, rest => rest) : (v: string | double) => string | double
+>v : string | double
+>match(v, (s: string) => s, (s: string) => s, rest => rest) : string | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>rest => rest : (rest: double) => double
+>rest : double
+>rest : double
+
+const nothingLeft = (v: string | double) => match(v, (s: string) => s, (d: double) => d, rest => rest);
+>nothingLeft : (v: string | double) => string | double
+>(v: string | double) => match(v, (s: string) => s, (d: double) => d, rest => rest) : (v: string | double) => string | double
+>v : string | double
+>match(v, (s: string) => s, (d: double) => d, rest => rest) : string | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>(d: double) => d : (d: double) => double
+>d : double
+>d : double
+>rest => rest : (rest: never) => never
+>rest : never
+>rest : never
+
+const afterRest = (v: string | double) => match(v, rest => rest, (d: double) => d);
+>afterRest : (v: string | double) => string | double
+>(v: string | double) => match(v, rest => rest, (d: double) => d) : (v: string | double) => string | double
+>v : string | double
+>match(v, rest => rest, (d: double) => d) : string | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double
+>rest => rest : (rest: string | double) => string | double
+>rest : string | double
+>rest : string | double
+>(d: double) => d : (d: double) => double
+>d : double
+>d : double
+
+const otherKind = (v: Shape) => match(v, (list: double[]) => "list", (f: () => string) => "function", rest => "shape");
+>otherKind : (v: Shape) => "list" | "function" | "shape"
+>(v: Shape) => match(v, (list: double[]) => "list", (f: () => string) => "function", rest => "shape") : (v: Shape) => "list" | "function" | "shape"
+>v : Shape
+>match(v, (list: double[]) => "list", (f: () => string) => "function", rest => "shape") : "list" | "function" | "shape"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Shape
+>(list: double[]) => "list" : (list: double[]) => "list"
+>list : double[]
+>"list" : "list"
+>(f: () => string) => "function" : (f: () => string) => "function"
+>f : () => string
+>"function" : "function"
+>rest => "shape" : (rest: Shape) => "shape"
+>rest : Shape
+>"shape" : "shape"
+
+const otherProperty = (v: { x: 1; y: double } | string) => match(v, (o: { x: 1; y?: string }) => o, rest => rest);
+>otherProperty : (v: { x: 1; y: double; } | string) => string | { x: 1; y?: string; } | { x: 1; y: double; }
+>(v: { x: 1; y: double } | string) => match(v, (o: { x: 1; y?: string }) => o, rest => rest) : (v: { x: 1; y: double; } | string) => string | { x: 1; y?: string; } | { x: 1; y: double; }
+>v : string | { x: 1; y: double; }
+>x : 1
+>y : double
+>match(v, (o: { x: 1; y?: string }) => o, rest => rest) : string | { x: 1; y?: string; } | { x: 1; y: double; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | { x: 1; y: double; }
+>(o: { x: 1; y?: string }) => o : (o: { x: 1; y?: string; }) => { x: 1; y?: string; }
+>o : { x: 1; y?: string; }
+>x : 1
+>y : string | undefined
+>o : { x: 1; y?: string; }
+>rest => rest : (rest: string | { x: 1; y: double; }) => string | { x: 1; y: double; }
+>rest : string | { x: 1; y: double; }
+>rest : string | { x: 1; y: double; }
+
+const otherLiteral = (v: "a" | "b") => match(v, (c: "c") => "c", rest => rest);
+>otherLiteral : (v: "a" | "b") => "c" | "a" | "b"
+>(v: "a" | "b") => match(v, (c: "c") => "c", rest => rest) : (v: "a" | "b") => "c" | "a" | "b"
+>v : "a" | "b"
+>match(v, (c: "c") => "c", rest => rest) : "c" | "a" | "b"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : "a" | "b"
+>(c: "c") => "c" : (c: "c") => "c"
+>c : "c"
+>"c" : "c"
+>rest => rest : (rest: "a" | "b") => "a" | "b"
+>rest : "a" | "b"
+>rest : "a" | "b"
+
+// Neither the other kind of number.
+const doubleForBigint = (v: bigint) => match(v, (d: double) => d, rest => rest);
+>doubleForBigint : (v: bigint) => double | bigint
+>(v: bigint) => match(v, (d: double) => d, rest => rest) : (v: bigint) => double | bigint
+>v : bigint
+>match(v, (d: double) => d, rest => rest) : double | bigint
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : bigint
+>(d: double) => d : (d: double) => double
+>d : double
+>d : double
+>rest => rest : (rest: bigint) => bigint
+>rest : bigint
+>rest : bigint
+
+const bigintForDouble = (v: double) => match(v, (three: 3) => three, rest => rest);
+>bigintForDouble : (v: double) => 3 | double
+>(v: double) => match(v, (three: 3) => three, rest => rest) : (v: double) => 3 | double
+>v : double
+>match(v, (three: 3) => three, rest => rest) : 3 | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : double
+>(three: 3) => three : (three: 3) => 3
+>three : 3
+>three : 3
+>rest => rest : (rest: double) => double
+>rest : double
+>rest : double
+
+// The wrong order of functions. A function without parameters also has the other type.
+type F = (() => string) | ((name: string) => string);
+>F : F
+>name : string
+
+const order = (v: F) => match(v, (f: (name: string) => string) => f("a"), (f: () => string) => f());
+>order : (v: F) => string
+>(v: F) => match(v, (f: (name: string) => string) => f("a"), (f: () => string) => f()) : (v: F) => string
+>v : F
+>match(v, (f: (name: string) => string) => f("a"), (f: () => string) => f()) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : F
+>(f: (name: string) => string) => f("a") : (f: (name: string) => string) => string
+>f : (name: string) => string
+>name : string
+>f("a") : string
+>f : (name: string) => string
+>"a" : "a"
+>(f: () => string) => f() : (f: () => string) => string
+>f : () => string
+>f() : string
+>f : () => string
+
+export {};
+

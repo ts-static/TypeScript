@@ -26,7 +26,7 @@ Both replace the early returns that `match` doesn't have (ADR 0005), and are wri
   - `v` needs a type parameter of its own, because there is no `unknown`. TypeScript can't infer it when `T` is written out.
   - Should it narrow `v`? That is sound if it only removes members, as for the overloads of ticket 17: if false, those that convert to `T`, and if true, those that can't fit it. `v` then loses no properties. But the inferred overload would have to depend on `T`.
 - A function that continues only with a success, so that several steps that can fail don't nest:
-  `const then = <T, R>(v: T | Error, next: (v: T) => R): R | Error => match(v, (e: Error) => e, next);`
+  `const then = <T, R>(v: T | Error, next: (v: T) => R): R | Error => match(v, (e: Error) => e, rest => next(rest));`
   Ticket 12 shows whether it is needed earlier.
 
 ### Open: specific errors

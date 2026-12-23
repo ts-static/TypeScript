@@ -2,7 +2,7 @@
 
 Status: ready-for-agent
 Milestone: 1b
-Blocked by: 09, 15, 26
+Blocked by: 09, 26, 30
 
 Spec: `.scratch/ts-static/spec.md`, ADR 0008
 

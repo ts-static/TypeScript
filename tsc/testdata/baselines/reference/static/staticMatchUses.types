@@ -1,0 +1,184 @@
+//// [tests/cases/static/staticMatchUses.ts] ////
+
+=== uses.ts ===
+const v = "s" satisfies string;
+>v : "s"
+>"s" satisfies string : "s"
+>"s" : "s"
+
+const showText = (s: string) => s;
+>showText : (s: string) => string
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+
+const handlers = [showText];
+>handlers : ((s: string) => string)[]
+>[showText] : ((s: string) => string)[]
+>showText : (s: string) => string
+
+const stored = match;
+>stored : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+
+const list = [match];
+>list : (<T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R)[]
+>[match] : (<T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R)[]
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+
+const property = { match };
+>property : { match: <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R; }
+>{ match } : { match: <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+
+const passed = showText(match);
+>passed : string
+>showText(match) : string
+>showText : (s: string) => string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+
+const parenthesized = (match)(v, (s: string) => s);
+>parenthesized : string
+>(match)(v, (s: string) => s) : string
+>(match) : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : "s"
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+
+const optional = match?.(v, (s: string) => s);
+>optional : string
+>match?.(v, (s: string) => s) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : "s"
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+
+const typeArguments = match<string, string>(v, (s: string) => s);
+>typeArguments : string
+>match<string, string>(v, (s: string) => s) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : "s"
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+
+const nothing = match();
+>nothing : unknown
+>match() : unknown
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+
+const name = match(v, showText);
+>name : any
+>match(v, showText) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : "s"
+>showText : (s: string) => string
+
+const spread = match(v, ...handlers);
+>spread : any
+>match(v, ...handlers) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : "s"
+>...handlers : (s: string) => string
+>handlers : ((s: string) => string)[]
+
+const noFunction = match(v, 1);
+>noFunction : any
+>match(v, 1) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : "s"
+>1 : 1
+
+const noParameter = match(v, () => "a");
+>noParameter : any
+>match(v, () => "a") : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : "s"
+>() => "a" : () => "a"
+>"a" : "a"
+
+const twoParameters = match(v, (s: string, t: string) => s);
+>twoParameters : any
+>match(v, (s: string, t: string) => s) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : "s"
+>(s: string, t: string) => s : (s: string, t: string) => string
+>s : string
+>t : string
+>s : string
+
+const optionalParameter = match(v, (s?: string) => s);
+>optionalParameter : any
+>match(v, (s?: string) => s) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : "s"
+>(s?: string) => s : (s?: string) => string | undefined
+>s : string | undefined
+>s : string | undefined
+
+const defaultValue = match(v, (s = "a") => s);
+>defaultValue : any
+>match(v, (s = "a") => s) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : "s"
+>(s = "a") => s : (s?: string) => string
+>s : string
+>"a" : "a"
+>s : string
+
+const restParameter = match(v, (...s: string[]) => s);
+>restParameter : any
+>match(v, (...s: string[]) => s) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : "s"
+>(...s: string[]) => s : (...s: string[]) => string[]
+>s : string[]
+>s : string[]
+
+const typeParameter = match(v, <T>(s: string) => s);
+>typeParameter : any
+>match(v, <T>(s: string) => s) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : "s"
+><T>(s: string) => s : <T>(s: string) => string
+>s : string
+>s : string
+
+export {};
+=== own.ts ===
+// A module can have its own function with this name.
+const match = (a: string, b: string) => a + b;
+>match : (a: string, b: string) => string
+>(a: string, b: string) => a + b : (a: string, b: string) => string
+>a : string
+>b : string
+>a + b : string
+>a : string
+>b : string
+
+console.log(match("a", "b"));
+>console.log(match("a", "b")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match("a", "b") : string
+>match : (a: string, b: string) => string
+>"a" : "a"
+>"b" : "b"
+
+const other = match;
+>other : (a: string, b: string) => string
+>match : (a: string, b: string) => string
+
+export { match, other };
+>match : (a: string, b: string) => string
+>other : (a: string, b: string) => string
+
+=== script.ts ===
+const match = "a script can't, because its variables are global";
+>match : "a script can't, because its variables are global"
+>"a script can't, because its variables are global" : "a script can't, because its variables are global"
+

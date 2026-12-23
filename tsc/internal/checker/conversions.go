@@ -126,6 +126,8 @@ type conversionPlanner struct {
 	c     *Checker
 	plans []*conversionPlan // Plans that aren't finished
 	depth int
+	// The planner decides for `match`, where mayFit may only be false if really no value fits.
+	matching bool
 }
 
 func (p *conversionPlanner) build(source *Type, target *Type, open bool) *conversionPlan {
@@ -770,7 +772,7 @@ func (p *conversionPlanner) mayFit(source *Type, target *Type, open bool, depth 
 		sourceElement := c.getIndexTypeOfType(source, c.numberType)
 		targetElement := c.getIndexTypeOfType(target, c.numberType)
 		return sourceElement == nil || targetElement == nil || sourceElement.flags&TypeFlagsNever != 0 ||
-			p.mayFit(sourceElement, targetElement, open, depth+1)
+			p.mayFit(sourceElement, targetElement, open, depth+1) || p.matching && p.canBeEmpty(source) && p.canBeEmpty(target)
 	}
 	if kind != valueKindRecord {
 		// Only the type of a function decides.
@@ -780,7 +782,7 @@ func (p *conversionPlanner) mayFit(source *Type, target *Type, open bool, depth 
 		optional := prop.Flags()&ast.SymbolFlagsOptional != 0
 		sourceProp := c.getPropertyOfType(source, prop.Name())
 		if sourceProp == nil {
-			if !optional && !open && c.getApplicableIndexInfoForName(source, prop.Name()) == nil {
+			if !optional && !open && c.getApplicableIndexInfoForName(source, prop.Name()) == nil && !(p.matching && c.maybeTypeOfKind(c.getTypeOfSymbol(prop), TypeFlagsVoidLike)) {
 				return false
 			}
 			continue

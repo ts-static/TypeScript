@@ -40,6 +40,6 @@ Consequences:
 
 `/` returns a plain `double`, also for a zero divisor. `%` by zero and `**` with a negative exponent throw on `bigint`. Both stay that way, see ticket 06.
 
-For ticket 15: whether a `bigint` whose value is `3` fits a handler for `double` is open.
+A `bigint` whose value is `3` doesn't fit a handler for `double` (ticket 15).
 
 Fixed later: `{ ...xs }` with an array had a `length` in its type, but not at runtime. It is an error now (18226).

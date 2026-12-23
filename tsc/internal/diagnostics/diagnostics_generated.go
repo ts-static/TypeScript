@@ -4028,6 +4028,22 @@ var Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_
 
 var An_array_cannot_be_spread_into_an_object_when_option_static_is_enabled_because_only_its_elements_would_be_copied_not_its_length = &Message{code: 18226, category: CategoryError, key: "An_array_cannot_be_spread_into_an_object_when_option_static_is_enabled_because_only_its_elements_wou_18226", text: "An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'."}
 
+var X_match_can_only_be_called_directly_when_option_static_is_enabled_as_in_match_value_s_Colon_string_s_rest = &Message{code: 18227, category: CategoryError, key: "match_can_only_be_called_directly_when_option_static_is_enabled_as_in_match_value_s_Colon_string_s_r_18227", text: "'match' can only be called directly when option 'static' is enabled, as in 'match(value, (s: string) => s, rest => \"\")'."}
+
+var A_handler_of_match_must_be_a_function_that_is_written_in_the_call_and_has_exactly_one_parameter_without_a_default_value_or_type_parameters = &Message{code: 18228, category: CategoryError, key: "A_handler_of_match_must_be_a_function_that_is_written_in_the_call_and_has_exactly_one_parameter_with_18228", text: "A handler of 'match' must be a function that is written in the call and has exactly one parameter, without a default value or type parameters."}
+
+var No_handler_of_this_match_covers_type_0 = &Message{code: 18229, category: CategoryError, key: "No_handler_of_this_match_covers_type_0_18229", text: "No handler of this 'match' covers type '{0}'."}
+
+var This_handler_can_never_be_reached_because_the_value_has_type_0_here_which_never_fits_type_1 = &Message{code: 18230, category: CategoryError, key: "This_handler_can_never_be_reached_because_the_value_has_type_0_here_which_never_fits_type_1_18230", text: "This handler can never be reached, because the value has type '{0}' here, which never fits type '{1}'."}
+
+var This_handler_can_never_be_reached_because_the_earlier_handlers_cover_every_value = &Message{code: 18231, category: CategoryError, key: "This_handler_can_never_be_reached_because_the_earlier_handlers_cover_every_value_18231", text: "This handler can never be reached, because the earlier handlers cover every value."}
+
+var Matching_a_value_of_type_0_against_type_1_is_not_supported_yet = &Message{code: 18232, category: CategoryError, key: "Matching_a_value_of_type_0_against_type_1_is_not_supported_yet_18232", text: "Matching a value of type '{0}' against type '{1}' is not supported yet."}
+
+var Matching_a_value_of_type_0_against_type_1_depends_on_a_type_parameter_which_is_not_supported_yet = &Message{code: 18233, category: CategoryError, key: "Matching_a_value_of_type_0_against_type_1_depends_on_a_type_parameter_which_is_not_supported_yet_18233", text: "Matching a value of type '{0}' against type '{1}' depends on a type parameter, which is not supported yet."}
+
+var A_pattern_without_a_type_annotation_is_not_supported_yet_as_the_parameter_of_a_handler_of_match = &Message{code: 18234, category: CategoryError, key: "A_pattern_without_a_type_annotation_is_not_supported_yet_as_the_parameter_of_a_handler_of_match_18234", text: "A pattern without a type annotation is not supported yet as the parameter of a handler of 'match'."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6582,6 +6598,14 @@ var allMessages = [...]**Message{
 	&Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_both_can_be_an_object_array_or_function,
 	&Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_a_bigint_literal_would_not_equal_the_same_double,
 	&An_array_cannot_be_spread_into_an_object_when_option_static_is_enabled_because_only_its_elements_would_be_copied_not_its_length,
+	&X_match_can_only_be_called_directly_when_option_static_is_enabled_as_in_match_value_s_Colon_string_s_rest,
+	&A_handler_of_match_must_be_a_function_that_is_written_in_the_call_and_has_exactly_one_parameter_without_a_default_value_or_type_parameters,
+	&No_handler_of_this_match_covers_type_0,
+	&This_handler_can_never_be_reached_because_the_value_has_type_0_here_which_never_fits_type_1,
+	&This_handler_can_never_be_reached_because_the_earlier_handlers_cover_every_value,
+	&Matching_a_value_of_type_0_against_type_1_is_not_supported_yet,
+	&Matching_a_value_of_type_0_against_type_1_depends_on_a_type_parameter_which_is_not_supported_yet,
+	&A_pattern_without_a_type_annotation_is_not_supported_yet_as_the_parameter_of_a_handler_of_match,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

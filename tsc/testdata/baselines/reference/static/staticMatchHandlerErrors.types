@@ -1,0 +1,101 @@
+//// [tests/cases/static/staticMatchHandlerErrors.ts] ////
+
+=== staticMatchHandlerErrors.ts ===
+// Errors in the value, the types and the results of the handlers.
+
+const recursive = (v: string | double) => match(v, (s: string) => recursive(1.0), d => d);
+>recursive : (v: string | double) => any
+>(v: string | double) => match(v, (s: string) => recursive(1.0), d => d) : (v: string | double) => any
+>v : string | double
+>match(v, (s: string) => recursive(1.0), d => d) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double
+>(s: string) => recursive(1.0) : (s: string) => any
+>s : string
+>recursive(1.0) : any
+>recursive : (v: string | double) => any
+>1.0 : 1.0
+>d => d : (d: double) => double
+>d : double
+>d : double
+
+// The variable itself isn't narrowed.
+const notNarrowed = (v: string | double): string => match(v, (s: string) => v, d => "");
+>notNarrowed : (v: string | double) => string
+>(v: string | double): string => match(v, (s: string) => v, d => "") : (v: string | double) => string
+>v : string | double
+>match(v, (s: string) => v, d => "") : string | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double
+>(s: string) => v : (s: string) => string | double
+>s : string
+>v : string | double
+>d => "" : (d: double) => ""
+>d : double
+>"" : ""
+
+const wrongResult = (v: string | double): { a: double } => match(v, (s: string) => ({ a: 1.0 }), d => ({ b: d }));
+>wrongResult : (v: string | double) => { a: double; }
+>(v: string | double): { a: double } => match(v, (s: string) => ({ a: 1.0 }), d => ({ b: d })) : (v: string | double) => { a: double; }
+>v : string | double
+>a : double
+>match(v, (s: string) => ({ a: 1.0 }), d => ({ b: d })) : { a: double; } | { b: double; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double
+>(s: string) => ({ a: 1.0 }) : (s: string) => { a: double; }
+>s : string
+>({ a: 1.0 }) : { a: double; }
+>{ a: 1.0 } : { a: double; }
+>a : double
+>1.0 : 1.0
+>d => ({ b: d }) : (d: double) => { b: double; }
+>d : double
+>({ b: d }) : { b: double; }
+>{ b: d } : { b: double; }
+>b : double
+>d : double
+
+const missingType = match(1.0, (a: Missing) => a, b => b);
+>missingType : any
+>match(1.0, (a: Missing) => a, b => b) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>1.0 : 1.0
+>(a: Missing) => a : (a: Missing) => Missing
+>a : Missing
+>a : Missing
+>b => b : (b: 1.0) => 1.0
+>b : 1.0
+>b : 1.0
+
+const missingValue = match(missing, (s: string) => s, rest => rest);
+>missingValue : any
+>match(missing, (s: string) => s, rest => rest) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>missing : any
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>rest => rest : (rest: any) => any
+>rest : any
+>rest : any
+
+const wrongUse = (v: string | double) => match(v, (s: string) => s.missing, d => d.missing);
+>wrongUse : (v: string | double) => any
+>(v: string | double) => match(v, (s: string) => s.missing, d => d.missing) : (v: string | double) => any
+>v : string | double
+>match(v, (s: string) => s.missing, d => d.missing) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double
+>(s: string) => s.missing : (s: string) => any
+>s : string
+>s.missing : any
+>s : string
+>missing : any
+>d => d.missing : (d: double) => any
+>d : double
+>d.missing : any
+>d : double
+>missing : any
+
+export {};
+

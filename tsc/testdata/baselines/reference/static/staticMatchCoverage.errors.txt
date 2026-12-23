@@ -1,0 +1,79 @@
+staticMatchCoverage.ts(6,55): error TS18229: No handler of this 'match' covers type 'double | undefined'.
+staticMatchCoverage.ts(7,31): error TS18229: No handler of this 'match' covers type '{ kind: "point"; }'.
+staticMatchCoverage.ts(8,38): error TS18229: No handler of this 'match' covers type 'string'.
+staticMatchCoverage.ts(9,46): error TS18229: No handler of this 'match' covers type 'false | "b"'.
+staticMatchCoverage.ts(10,35): error TS18229: No handler of this 'match' covers type 'string'.
+staticMatchCoverage.ts(12,56): error TS18230: This handler can never be reached, because the value has type 'string | double' here, which never fits type 'bigint'.
+staticMatchCoverage.ts(13,70): error TS18230: This handler can never be reached, because the value has type 'double' here, which never fits type '"a"'.
+staticMatchCoverage.ts(14,70): error TS18230: This handler can never be reached, because the value has type 'double' here, which never fits type 'string'.
+staticMatchCoverage.ts(15,90): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchCoverage.ts(16,67): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchCoverage.ts(17,49): error TS18230: This handler can never be reached, because the value has type 'Shape' here, which never fits type 'double[]'.
+staticMatchCoverage.ts(18,73): error TS18230: This handler can never be reached, because the value has type 'string | { x: 1; y: double; }' here, which never fits type '{ x: 1; y?: string; }'.
+staticMatchCoverage.ts(19,53): error TS18230: This handler can never be reached, because the value has type '"a" | "b"' here, which never fits type '"c"'.
+staticMatchCoverage.ts(21,53): error TS18230: This handler can never be reached, because the value has type 'bigint' here, which never fits type 'double'.
+staticMatchCoverage.ts(22,57): error TS18230: This handler can never be reached, because the value has type 'double' here, which never fits type '3'.
+staticMatchCoverage.ts(25,76): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+
+
+==== staticMatchCoverage.ts (16 errors) ====
+    // Every member has to be covered, and every handler has to be reachable.
+    
+    type Shape = { kind: "circle"; radius: double } | { kind: "square"; side: double } | { kind: "point" };
+    type Circle = { kind: "circle"; radius: double };
+    
+    const uncovered = (v: string | double | undefined) => match(v, (s: string) => s);
+                                                          ~~~~~
+!!! error TS18229: No handler of this 'match' covers type 'double | undefined'.
+    const oneLeft = (v: Shape) => match(v, (c: Circle) => "circle", (s: { kind: "square"; side: double }) => "square");
+                                  ~~~~~
+!!! error TS18229: No handler of this 'match' covers type '{ kind: "point"; }'.
+    const literalLeaves = (v: string) => match(v, (a: "a") => "a");
+                                         ~~~~~
+!!! error TS18229: No handler of this 'match' covers type 'string'.
+    const literals = (v: "a" | "b" | boolean) => match(v, (a: "a") => "a", (b: true) => "true");
+                                                 ~~~~~
+!!! error TS18229: No handler of this 'match' covers type 'false | "b"'.
+    const noHandlers = (v: string) => match(v);
+                                      ~~~~~
+!!! error TS18229: No handler of this 'match' covers type 'string'.
+    
+    const neverFits = (v: string | double) => match(v, (b: bigint) => "bigint", rest => rest);
+                                                           ~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'string | double' here, which never fits type 'bigint'.
+    const taken = (v: string | double) => match(v, (s: string) => s, (a: "a") => "a", rest => rest);
+                                                                         ~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'double' here, which never fits type '"a"'.
+    const twice = (v: string | double) => match(v, (s: string) => s, (s: string) => s, rest => rest);
+                                                                         ~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'double' here, which never fits type 'string'.
+    const nothingLeft = (v: string | double) => match(v, (s: string) => s, (d: double) => d, rest => rest);
+                                                                                             ~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const afterRest = (v: string | double) => match(v, rest => rest, (d: double) => d);
+                                                                      ~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const otherKind = (v: Shape) => match(v, (list: double[]) => "list", (f: () => string) => "function", rest => "shape");
+                                                    ~~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'Shape' here, which never fits type 'double[]'.
+    const otherProperty = (v: { x: 1; y: double } | string) => match(v, (o: { x: 1; y?: string }) => o, rest => rest);
+                                                                            ~~~~~~~~~~~~~~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'string | { x: 1; y: double; }' here, which never fits type '{ x: 1; y?: string; }'.
+    const otherLiteral = (v: "a" | "b") => match(v, (c: "c") => "c", rest => rest);
+                                                        ~~~
+!!! error TS18230: This handler can never be reached, because the value has type '"a" | "b"' here, which never fits type '"c"'.
+    // Neither the other kind of number.
+    const doubleForBigint = (v: bigint) => match(v, (d: double) => d, rest => rest);
+                                                        ~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'bigint' here, which never fits type 'double'.
+    const bigintForDouble = (v: double) => match(v, (three: 3) => three, rest => rest);
+                                                            ~
+!!! error TS18230: This handler can never be reached, because the value has type 'double' here, which never fits type '3'.
+    // The wrong order of functions. A function without parameters also has the other type.
+    type F = (() => string) | ((name: string) => string);
+    const order = (v: F) => match(v, (f: (name: string) => string) => f("a"), (f: () => string) => f());
+                                                                               ~~~~~~~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    
+    export {};
+    

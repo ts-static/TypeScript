@@ -73,6 +73,7 @@ const text = match(value,
 - A value fits a nominal type when it is of that kind. A pattern can also read its public members, as in `({ message }: Error) => …`.
 - A function fits by its current type, the type it was last converted to. In a union in which only this type tells two members apart, its index is stored with the function as a label (ADR 0007).
 - The type doesn't have to be a member of the union, so `match` can decode `Json`
+- A handler is a function written in the call, with one parameter. `match` itself is no value: it can only be called.
 - Every member must be covered, and a handler that can never be reached is an error. A last handler without a type annotation takes whatever is left.
 - `({ radius }) => …` without a type selects the members that declare `radius`. `[]` and `[T, ...T[]]` together cover `T[]`.
 
@@ -119,7 +120,7 @@ const text = match(value,
 
 1. **End to end:** decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, comparisons, `match`, versions of generic functions, conversions, and the test suite.
 
-   Order of the remaining tickets: 15, 28, 09, 14, 26, 10, 12. `match` comes first, because the others are used and tested through it.
+   Order of the remaining tickets: 15, 28, 29, 30, 09, 14, 26, 10, 12. `match` comes first, because the others are used and tested through it.
 
    **1b, right after it:** structural `===`, overloads, classes, the rest of the first library, literals in type arguments, and runtime type checks in the tests. Until then, `===` works only on primitives, and overloads are errors.
 2. **Range proofs**

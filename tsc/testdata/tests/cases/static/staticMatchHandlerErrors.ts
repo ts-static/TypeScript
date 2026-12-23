@@ -1,0 +1,11 @@
+// Errors in the value, the types and the results of the handlers.
+
+const recursive = (v: string | double) => match(v, (s: string) => recursive(1.0), d => d);
+// The variable itself isn't narrowed.
+const notNarrowed = (v: string | double): string => match(v, (s: string) => v, d => "");
+const wrongResult = (v: string | double): { a: double } => match(v, (s: string) => ({ a: 1.0 }), d => ({ b: d }));
+const missingType = match(1.0, (a: Missing) => a, b => b);
+const missingValue = match(missing, (s: string) => s, rest => rest);
+const wrongUse = (v: string | double) => match(v, (s: string) => s.missing, d => d.missing);
+
+export {};

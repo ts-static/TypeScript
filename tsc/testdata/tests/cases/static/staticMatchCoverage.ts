@@ -1,0 +1,27 @@
+// Every member has to be covered, and every handler has to be reachable.
+
+type Shape = { kind: "circle"; radius: double } | { kind: "square"; side: double } | { kind: "point" };
+type Circle = { kind: "circle"; radius: double };
+
+const uncovered = (v: string | double | undefined) => match(v, (s: string) => s);
+const oneLeft = (v: Shape) => match(v, (c: Circle) => "circle", (s: { kind: "square"; side: double }) => "square");
+const literalLeaves = (v: string) => match(v, (a: "a") => "a");
+const literals = (v: "a" | "b" | boolean) => match(v, (a: "a") => "a", (b: true) => "true");
+const noHandlers = (v: string) => match(v);
+
+const neverFits = (v: string | double) => match(v, (b: bigint) => "bigint", rest => rest);
+const taken = (v: string | double) => match(v, (s: string) => s, (a: "a") => "a", rest => rest);
+const twice = (v: string | double) => match(v, (s: string) => s, (s: string) => s, rest => rest);
+const nothingLeft = (v: string | double) => match(v, (s: string) => s, (d: double) => d, rest => rest);
+const afterRest = (v: string | double) => match(v, rest => rest, (d: double) => d);
+const otherKind = (v: Shape) => match(v, (list: double[]) => "list", (f: () => string) => "function", rest => "shape");
+const otherProperty = (v: { x: 1; y: double } | string) => match(v, (o: { x: 1; y?: string }) => o, rest => rest);
+const otherLiteral = (v: "a" | "b") => match(v, (c: "c") => "c", rest => rest);
+// Neither the other kind of number.
+const doubleForBigint = (v: bigint) => match(v, (d: double) => d, rest => rest);
+const bigintForDouble = (v: double) => match(v, (three: 3) => three, rest => rest);
+// The wrong order of functions. A function without parameters also has the other type.
+type F = (() => string) | ((name: string) => string);
+const order = (v: F) => match(v, (f: (name: string) => string) => f("a"), (f: () => string) => f());
+
+export {};

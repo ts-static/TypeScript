@@ -1,0 +1,693 @@
+//// [tests/cases/static/staticMatch.ts] ////
+
+=== staticMatch.ts ===
+// `match` calls the first handler whose parameter type the value fits.
+
+// Primitives.
+type Primitive = string | double | bigint | boolean | null | undefined;
+>Primitive : Symbol(Primitive, Decl(staticMatch.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const kind = (v: Primitive): string => match(v,
+>kind : Symbol(kind, Decl(staticMatch.ts, 4, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 4, 14))
+>Primitive : Symbol(Primitive, Decl(staticMatch.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 4, 14))
+
+    (s: string) => "string " + s,
+>s : Symbol(s, Decl(staticMatch.ts, 5, 5))
+>s : Symbol(s, Decl(staticMatch.ts, 5, 5))
+
+    (d: double) => d > 1.0 ? "large double" : "double",
+>d : Symbol(d, Decl(staticMatch.ts, 6, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>d : Symbol(d, Decl(staticMatch.ts, 6, 5))
+
+    (b: bigint) => b > 1 ? "large bigint" : "bigint",
+>b : Symbol(b, Decl(staticMatch.ts, 7, 5))
+>b : Symbol(b, Decl(staticMatch.ts, 7, 5))
+
+    (b: boolean) => b ? "yes" : "no",
+>b : Symbol(b, Decl(staticMatch.ts, 8, 5))
+>b : Symbol(b, Decl(staticMatch.ts, 8, 5))
+
+    (n: null) => "null",
+>n : Symbol(n, Decl(staticMatch.ts, 9, 5))
+
+    (u: undefined) => "undefined");
+>u : Symbol(u, Decl(staticMatch.ts, 10, 5))
+
+console.log(kind("a"), kind(1.0), kind(2.5), kind(1), kind(2), kind(true), kind(false), kind(null), kind(undefined));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticMatch.ts, 4, 5))
+>kind : Symbol(kind, Decl(staticMatch.ts, 4, 5))
+>kind : Symbol(kind, Decl(staticMatch.ts, 4, 5))
+>kind : Symbol(kind, Decl(staticMatch.ts, 4, 5))
+>kind : Symbol(kind, Decl(staticMatch.ts, 4, 5))
+>kind : Symbol(kind, Decl(staticMatch.ts, 4, 5))
+>kind : Symbol(kind, Decl(staticMatch.ts, 4, 5))
+>kind : Symbol(kind, Decl(staticMatch.ts, 4, 5))
+>kind : Symbol(kind, Decl(staticMatch.ts, 4, 5))
+>undefined : Symbol(undefined)
+
+// The last handler receives whatever is left.
+const describe = (v: string | double | undefined) => match(v, (s: string) => s.length, rest => rest);
+>describe : Symbol(describe, Decl(staticMatch.ts, 14, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 14, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 14, 18))
+>s : Symbol(s, Decl(staticMatch.ts, 14, 63))
+>s.length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticMatch.ts, 14, 63))
+>length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticMatch.ts, 14, 86))
+>rest : Symbol(rest, Decl(staticMatch.ts, 14, 86))
+
+const described: bigint | double | undefined = describe("abc");
+>described : Symbol(described, Decl(staticMatch.ts, 15, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>describe : Symbol(describe, Decl(staticMatch.ts, 14, 5))
+
+console.log(described, describe(1.5), describe(undefined));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>described : Symbol(described, Decl(staticMatch.ts, 15, 5))
+>describe : Symbol(describe, Decl(staticMatch.ts, 14, 5))
+>describe : Symbol(describe, Decl(staticMatch.ts, 14, 5))
+>undefined : Symbol(undefined)
+
+console.log(match(1.5, only => only));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>only : Symbol(only, Decl(staticMatch.ts, 17, 22))
+>only : Symbol(only, Decl(staticMatch.ts, 17, 22))
+
+// Literals, also of a type that stays possible.
+const literal = (v: "a" | "b" | "c" | 1.0 | 2) => match(v,
+>literal : Symbol(literal, Decl(staticMatch.ts, 20, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 20, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 20, 17))
+
+    (first: "a" | "b") => first,
+>first : Symbol(first, Decl(staticMatch.ts, 21, 5))
+>first : Symbol(first, Decl(staticMatch.ts, 21, 5))
+
+    (one: 1.0) => one + 0.5,
+>one : Symbol(one, Decl(staticMatch.ts, 22, 5))
+>one : Symbol(one, Decl(staticMatch.ts, 22, 5))
+
+    (two: 2) => two + 1,
+>two : Symbol(two, Decl(staticMatch.ts, 23, 5))
+>two : Symbol(two, Decl(staticMatch.ts, 23, 5))
+
+    (c: "c") => "last");
+>c : Symbol(c, Decl(staticMatch.ts, 24, 5))
+
+console.log(literal("a"), literal("b"), literal("c"), literal(1.0), literal(2));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>literal : Symbol(literal, Decl(staticMatch.ts, 20, 5))
+>literal : Symbol(literal, Decl(staticMatch.ts, 20, 5))
+>literal : Symbol(literal, Decl(staticMatch.ts, 20, 5))
+>literal : Symbol(literal, Decl(staticMatch.ts, 20, 5))
+>literal : Symbol(literal, Decl(staticMatch.ts, 20, 5))
+
+const some = (v: string | double | bigint | boolean) => match(v,
+>some : Symbol(some, Decl(staticMatch.ts, 26, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 26, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 26, 14))
+
+    (empty: "" | 0 | 0.0 | false) => "empty",
+>empty : Symbol(empty, Decl(staticMatch.ts, 27, 5))
+
+    (minus: -1.5 | -1) => "minus",
+>minus : Symbol(minus, Decl(staticMatch.ts, 28, 5))
+
+    (s: string) => s,
+>s : Symbol(s, Decl(staticMatch.ts, 29, 5))
+>s : Symbol(s, Decl(staticMatch.ts, 29, 5))
+
+    (n: double | bigint) => "number",
+>n : Symbol(n, Decl(staticMatch.ts, 30, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    (yes: true) => "yes");
+>yes : Symbol(yes, Decl(staticMatch.ts, 31, 5))
+
+console.log(some(""), some(0.0), some(0), some(false), some(-1.5), some(-1), some("s"), some(5.0), some(5), some(true));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>some : Symbol(some, Decl(staticMatch.ts, 26, 5))
+>some : Symbol(some, Decl(staticMatch.ts, 26, 5))
+>some : Symbol(some, Decl(staticMatch.ts, 26, 5))
+>some : Symbol(some, Decl(staticMatch.ts, 26, 5))
+>some : Symbol(some, Decl(staticMatch.ts, 26, 5))
+>some : Symbol(some, Decl(staticMatch.ts, 26, 5))
+>some : Symbol(some, Decl(staticMatch.ts, 26, 5))
+>some : Symbol(some, Decl(staticMatch.ts, 26, 5))
+>some : Symbol(some, Decl(staticMatch.ts, 26, 5))
+>some : Symbol(some, Decl(staticMatch.ts, 26, 5))
+
+// Records, arrays and functions that the types tell apart.
+interface Circle { kind: "circle"; radius: double; }
+>Circle : Symbol(Circle, Decl(staticMatch.ts, 32, 120))
+>kind : Symbol(Circle.kind, Decl(staticMatch.ts, 35, 18))
+>radius : Symbol(Circle.radius, Decl(staticMatch.ts, 35, 34))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+interface Square { kind: "square"; side: double; name?: string; }
+>Square : Symbol(Square, Decl(staticMatch.ts, 35, 52))
+>kind : Symbol(Square.kind, Decl(staticMatch.ts, 36, 18))
+>side : Symbol(Square.side, Decl(staticMatch.ts, 36, 34))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>name : Symbol(Square.name, Decl(staticMatch.ts, 36, 48))
+
+type Shape = Circle | Square | undefined;
+>Shape : Symbol(Shape, Decl(staticMatch.ts, 36, 65))
+>Circle : Symbol(Circle, Decl(staticMatch.ts, 32, 120))
+>Square : Symbol(Square, Decl(staticMatch.ts, 35, 52))
+
+const area = (shape: Shape) => match(shape,
+>area : Symbol(area, Decl(staticMatch.ts, 38, 5))
+>shape : Symbol(shape, Decl(staticMatch.ts, 38, 14))
+>Shape : Symbol(Shape, Decl(staticMatch.ts, 36, 65))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>shape : Symbol(shape, Decl(staticMatch.ts, 38, 14))
+
+    ({ radius }: Circle) => radius * radius * 3.0,
+>radius : Symbol(radius, Decl(staticMatch.ts, 39, 6))
+>Circle : Symbol(Circle, Decl(staticMatch.ts, 32, 120))
+>radius : Symbol(radius, Decl(staticMatch.ts, 39, 6))
+>radius : Symbol(radius, Decl(staticMatch.ts, 39, 6))
+
+    (square: Square) => square.side * square.side,
+>square : Symbol(square, Decl(staticMatch.ts, 40, 5))
+>Square : Symbol(Square, Decl(staticMatch.ts, 35, 52))
+>square.side : Symbol(Square.side, Decl(staticMatch.ts, 36, 34))
+>square : Symbol(square, Decl(staticMatch.ts, 40, 5))
+>side : Symbol(Square.side, Decl(staticMatch.ts, 36, 34))
+>square.side : Symbol(Square.side, Decl(staticMatch.ts, 36, 34))
+>square : Symbol(square, Decl(staticMatch.ts, 40, 5))
+>side : Symbol(Square.side, Decl(staticMatch.ts, 36, 34))
+
+    nothing => 0.0);
+>nothing : Symbol(nothing, Decl(staticMatch.ts, 40, 50))
+
+console.log(area({ kind: "circle", radius: 1.0 }), area({ kind: "square", side: 2.0 }), area(undefined));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>area : Symbol(area, Decl(staticMatch.ts, 38, 5))
+>kind : Symbol(kind, Decl(staticMatch.ts, 42, 18))
+>radius : Symbol(radius, Decl(staticMatch.ts, 42, 34))
+>area : Symbol(area, Decl(staticMatch.ts, 38, 5))
+>kind : Symbol(kind, Decl(staticMatch.ts, 42, 57))
+>side : Symbol(side, Decl(staticMatch.ts, 42, 73))
+>area : Symbol(area, Decl(staticMatch.ts, 38, 5))
+>undefined : Symbol(undefined)
+
+type Mixed = string | null | { x: double } | double[] | (() => double);
+>Mixed : Symbol(Mixed, Decl(staticMatch.ts, 42, 105))
+>x : Symbol(x, Decl(staticMatch.ts, 43, 30))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const mixed = (v: Mixed) => match(v,
+>mixed : Symbol(mixed, Decl(staticMatch.ts, 44, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 44, 15))
+>Mixed : Symbol(Mixed, Decl(staticMatch.ts, 42, 105))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 44, 15))
+
+    (f: () => double) => f(),
+>f : Symbol(f, Decl(staticMatch.ts, 45, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticMatch.ts, 45, 5))
+
+    (list: double[]) => list.length,
+>list : Symbol(list, Decl(staticMatch.ts, 46, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>list.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>list : Symbol(list, Decl(staticMatch.ts, 46, 5))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+
+    (o: { x: double }) => o.x,
+>o : Symbol(o, Decl(staticMatch.ts, 47, 5))
+>x : Symbol(x, Decl(staticMatch.ts, 47, 9))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>o.x : Symbol(x, Decl(staticMatch.ts, 47, 9))
+>o : Symbol(o, Decl(staticMatch.ts, 47, 5))
+>x : Symbol(x, Decl(staticMatch.ts, 47, 9))
+
+    rest => rest);
+>rest : Symbol(rest, Decl(staticMatch.ts, 47, 30))
+>rest : Symbol(rest, Decl(staticMatch.ts, 47, 30))
+
+console.log(mixed(() => 1.5), mixed([1.0, 2.0]), mixed({ x: 3.0 }), mixed("text"), mixed(null));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>mixed : Symbol(mixed, Decl(staticMatch.ts, 44, 5))
+>mixed : Symbol(mixed, Decl(staticMatch.ts, 44, 5))
+>mixed : Symbol(mixed, Decl(staticMatch.ts, 44, 5))
+>x : Symbol(x, Decl(staticMatch.ts, 49, 56))
+>mixed : Symbol(mixed, Decl(staticMatch.ts, 44, 5))
+>mixed : Symbol(mixed, Decl(staticMatch.ts, 44, 5))
+
+const noDiscriminant = (v: { x: double } | { y: string }) => match(v, ({ x }: { x: double }) => x, ({ y }: { y: string }) => y);
+>noDiscriminant : Symbol(noDiscriminant, Decl(staticMatch.ts, 50, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 50, 24))
+>x : Symbol(x, Decl(staticMatch.ts, 50, 28))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticMatch.ts, 50, 44))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 50, 24))
+>x : Symbol(x, Decl(staticMatch.ts, 50, 72))
+>x : Symbol(x, Decl(staticMatch.ts, 50, 79))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticMatch.ts, 50, 72))
+>y : Symbol(y, Decl(staticMatch.ts, 50, 101))
+>y : Symbol(y, Decl(staticMatch.ts, 50, 108))
+>y : Symbol(y, Decl(staticMatch.ts, 50, 101))
+
+console.log(noDiscriminant({ x: 1.0 }), noDiscriminant({ y: "y" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>noDiscriminant : Symbol(noDiscriminant, Decl(staticMatch.ts, 50, 5))
+>x : Symbol(x, Decl(staticMatch.ts, 51, 28))
+>noDiscriminant : Symbol(noDiscriminant, Decl(staticMatch.ts, 50, 5))
+>y : Symbol(y, Decl(staticMatch.ts, 51, 56))
+
+const tuples = (v: [string, double] | [string]) => match(v, ([s]: [string]) => s, ([s, d]: [string, double]) => d);
+>tuples : Symbol(tuples, Decl(staticMatch.ts, 52, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 52, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 52, 16))
+>s : Symbol(s, Decl(staticMatch.ts, 52, 62))
+>s : Symbol(s, Decl(staticMatch.ts, 52, 62))
+>s : Symbol(s, Decl(staticMatch.ts, 52, 84))
+>d : Symbol(d, Decl(staticMatch.ts, 52, 86))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>d : Symbol(d, Decl(staticMatch.ts, 52, 86))
+
+console.log(tuples(["a", 1.0]), tuples(["a"]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>tuples : Symbol(tuples, Decl(staticMatch.ts, 52, 5))
+>tuples : Symbol(tuples, Decl(staticMatch.ts, 52, 5))
+
+interface Dog { name: string; bark: string; }
+>Dog : Symbol(Dog, Decl(staticMatch.ts, 53, 47))
+>name : Symbol(Dog.name, Decl(staticMatch.ts, 54, 15))
+>bark : Symbol(Dog.bark, Decl(staticMatch.ts, 54, 29))
+
+interface Animal { name: string; }
+>Animal : Symbol(Animal, Decl(staticMatch.ts, 54, 45))
+>name : Symbol(Animal.name, Decl(staticMatch.ts, 55, 18))
+
+const pet = (v: Dog | Animal) => match(v, (dog: Dog) => dog.bark, animal => animal);
+>pet : Symbol(pet, Decl(staticMatch.ts, 56, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 56, 13))
+>Dog : Symbol(Dog, Decl(staticMatch.ts, 53, 47))
+>Animal : Symbol(Animal, Decl(staticMatch.ts, 54, 45))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 56, 13))
+>dog : Symbol(dog, Decl(staticMatch.ts, 56, 43))
+>Dog : Symbol(Dog, Decl(staticMatch.ts, 53, 47))
+>dog.bark : Symbol(Dog.bark, Decl(staticMatch.ts, 54, 29))
+>dog : Symbol(dog, Decl(staticMatch.ts, 56, 43))
+>bark : Symbol(Dog.bark, Decl(staticMatch.ts, 54, 29))
+>animal : Symbol(animal, Decl(staticMatch.ts, 56, 65))
+>animal : Symbol(animal, Decl(staticMatch.ts, 56, 65))
+
+console.log(pet({ name: "Rex", bark: "woof" }), pet({ name: "Tom" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>pet : Symbol(pet, Decl(staticMatch.ts, 56, 5))
+>name : Symbol(name, Decl(staticMatch.ts, 57, 17))
+>bark : Symbol(bark, Decl(staticMatch.ts, 57, 30))
+>pet : Symbol(pet, Decl(staticMatch.ts, 56, 5))
+>name : Symbol(name, Decl(staticMatch.ts, 57, 53))
+
+const partly = (v: { k: "a" | "b"; x: double } | { k: "c" } | "a" | null) => match(v,
+>partly : Symbol(partly, Decl(staticMatch.ts, 58, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 58, 16))
+>k : Symbol(k, Decl(staticMatch.ts, 58, 20))
+>x : Symbol(x, Decl(staticMatch.ts, 58, 34))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>k : Symbol(k, Decl(staticMatch.ts, 58, 50))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 58, 16))
+
+    (o: { k: "a" | "b" }) => o,
+>o : Symbol(o, Decl(staticMatch.ts, 59, 5))
+>k : Symbol(k, Decl(staticMatch.ts, 59, 9))
+>o : Symbol(o, Decl(staticMatch.ts, 59, 5))
+
+    (n: null | "a") => n,
+>n : Symbol(n, Decl(staticMatch.ts, 60, 5))
+>n : Symbol(n, Decl(staticMatch.ts, 60, 5))
+
+    c => c.k);
+>c : Symbol(c, Decl(staticMatch.ts, 60, 25))
+>c.k : Symbol(k, Decl(staticMatch.ts, 58, 50))
+>c : Symbol(c, Decl(staticMatch.ts, 60, 25))
+>k : Symbol(k, Decl(staticMatch.ts, 58, 50))
+
+console.log(partly({ k: "a", x: 1.0 }), partly({ k: "c" }), partly("a"), partly(null));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>partly : Symbol(partly, Decl(staticMatch.ts, 58, 5))
+>k : Symbol(k, Decl(staticMatch.ts, 62, 20))
+>x : Symbol(x, Decl(staticMatch.ts, 62, 28))
+>partly : Symbol(partly, Decl(staticMatch.ts, 58, 5))
+>k : Symbol(k, Decl(staticMatch.ts, 62, 48))
+>partly : Symbol(partly, Decl(staticMatch.ts, 58, 5))
+>partly : Symbol(partly, Decl(staticMatch.ts, 58, 5))
+
+// The value is converted to the type of the handler, and stays as it is for the later ones.
+interface X { x: double; }
+>X : Symbol(X, Decl(staticMatch.ts, 62, 87))
+>x : Symbol(X.x, Decl(staticMatch.ts, 65, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const convert = (v: { x: double; y: string } | double[] | string) => match(v, (s: string) => s, (o: X) => o, list => list);
+>convert : Symbol(convert, Decl(staticMatch.ts, 66, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 66, 17))
+>x : Symbol(x, Decl(staticMatch.ts, 66, 21))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticMatch.ts, 66, 32))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 66, 17))
+>s : Symbol(s, Decl(staticMatch.ts, 66, 79))
+>s : Symbol(s, Decl(staticMatch.ts, 66, 79))
+>o : Symbol(o, Decl(staticMatch.ts, 66, 97))
+>X : Symbol(X, Decl(staticMatch.ts, 62, 87))
+>o : Symbol(o, Decl(staticMatch.ts, 66, 97))
+>list : Symbol(list, Decl(staticMatch.ts, 66, 108))
+>list : Symbol(list, Decl(staticMatch.ts, 66, 108))
+
+console.log(convert({ x: 1.0, y: "s" }), convert([1.0]), convert("s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>convert : Symbol(convert, Decl(staticMatch.ts, 66, 5))
+>x : Symbol(x, Decl(staticMatch.ts, 67, 21))
+>y : Symbol(y, Decl(staticMatch.ts, 67, 29))
+>convert : Symbol(convert, Decl(staticMatch.ts, 66, 5))
+>convert : Symbol(convert, Decl(staticMatch.ts, 66, 5))
+
+const toDouble = (v: 3 | "a") => match(v, (d: double) => d / 2, a => a);
+>toDouble : Symbol(toDouble, Decl(staticMatch.ts, 68, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 68, 18))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 68, 18))
+>d : Symbol(d, Decl(staticMatch.ts, 68, 43))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>d : Symbol(d, Decl(staticMatch.ts, 68, 43))
+>a : Symbol(a, Decl(staticMatch.ts, 68, 63))
+>a : Symbol(a, Decl(staticMatch.ts, 68, 63))
+
+console.log(toDouble(3), toDouble("a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(staticMatch.ts, 68, 5))
+>toDouble : Symbol(toDouble, Decl(staticMatch.ts, 68, 5))
+
+const wider = match({ x: 1.0, y: "s" }, (o: X) => o);
+>wider : Symbol(wider, Decl(staticMatch.ts, 70, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticMatch.ts, 70, 21))
+>y : Symbol(y, Decl(staticMatch.ts, 70, 29))
+>o : Symbol(o, Decl(staticMatch.ts, 70, 41))
+>X : Symbol(X, Decl(staticMatch.ts, 62, 87))
+>o : Symbol(o, Decl(staticMatch.ts, 70, 41))
+
+console.log(wider);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>wider : Symbol(wider, Decl(staticMatch.ts, 70, 5))
+
+// The results are converted to the type of the whole expression.
+const results = (v: string | double) => match(v, (s: string) => ({ x: 1.0, s }), d => ({ x: d }));
+>results : Symbol(results, Decl(staticMatch.ts, 74, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 74, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 74, 17))
+>s : Symbol(s, Decl(staticMatch.ts, 74, 50))
+>x : Symbol(x, Decl(staticMatch.ts, 74, 66))
+>s : Symbol(s, Decl(staticMatch.ts, 74, 74))
+>d : Symbol(d, Decl(staticMatch.ts, 74, 80))
+>x : Symbol(x, Decl(staticMatch.ts, 74, 88))
+>d : Symbol(d, Decl(staticMatch.ts, 74, 80))
+
+console.log(results("s"), results(2.0));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>results : Symbol(results, Decl(staticMatch.ts, 74, 5))
+>results : Symbol(results, Decl(staticMatch.ts, 74, 5))
+
+const expected = (v: string | double): X | "none" => match(v, (s: string) => "none", d => ({ x: d }));
+>expected : Symbol(expected, Decl(staticMatch.ts, 76, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 76, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>X : Symbol(X, Decl(staticMatch.ts, 62, 87))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 76, 18))
+>s : Symbol(s, Decl(staticMatch.ts, 76, 63))
+>d : Symbol(d, Decl(staticMatch.ts, 76, 84))
+>x : Symbol(x, Decl(staticMatch.ts, 76, 92))
+>d : Symbol(d, Decl(staticMatch.ts, 76, 84))
+
+console.log(expected("s"), expected(2.0));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>expected : Symbol(expected, Decl(staticMatch.ts, 76, 5))
+>expected : Symbol(expected, Decl(staticMatch.ts, 76, 5))
+
+const annotated = (v: string | double) => match(v, (s: string): X => { const o = { x: 1.0, s }; return o; }, d => undefined);
+>annotated : Symbol(annotated, Decl(staticMatch.ts, 78, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 78, 19))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 78, 19))
+>s : Symbol(s, Decl(staticMatch.ts, 78, 52))
+>X : Symbol(X, Decl(staticMatch.ts, 62, 87))
+>o : Symbol(o, Decl(staticMatch.ts, 78, 76))
+>x : Symbol(x, Decl(staticMatch.ts, 78, 82))
+>s : Symbol(s, Decl(staticMatch.ts, 78, 90))
+>o : Symbol(o, Decl(staticMatch.ts, 78, 76))
+>d : Symbol(d, Decl(staticMatch.ts, 78, 108))
+>undefined : Symbol(undefined)
+
+console.log(annotated("s"), annotated(2.0));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>annotated : Symbol(annotated, Decl(staticMatch.ts, 78, 5))
+>annotated : Symbol(annotated, Decl(staticMatch.ts, 78, 5))
+
+// The value is evaluated once.
+const read = (v: string | double | bigint) => {
+>read : Symbol(read, Decl(staticMatch.ts, 82, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 82, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    console.log("read");
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+
+    return v;
+>v : Symbol(v, Decl(staticMatch.ts, 82, 14))
+
+};
+console.log(match(read(1.0), (s: string) => s, (d: double) => d, b => b));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>read : Symbol(read, Decl(staticMatch.ts, 82, 5))
+>s : Symbol(s, Decl(staticMatch.ts, 86, 30))
+>s : Symbol(s, Decl(staticMatch.ts, 86, 30))
+>d : Symbol(d, Decl(staticMatch.ts, 86, 48))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>d : Symbol(d, Decl(staticMatch.ts, 86, 48))
+>b : Symbol(b, Decl(staticMatch.ts, 86, 64))
+>b : Symbol(b, Decl(staticMatch.ts, 86, 64))
+
+console.log(match(read("s"), (s: string) => s + match(read(1), (b: bigint) => "!", rest => "?"), rest => "other"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>read : Symbol(read, Decl(staticMatch.ts, 82, 5))
+>s : Symbol(s, Decl(staticMatch.ts, 87, 30))
+>s : Symbol(s, Decl(staticMatch.ts, 87, 30))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>read : Symbol(read, Decl(staticMatch.ts, 82, 5))
+>b : Symbol(b, Decl(staticMatch.ts, 87, 64))
+>rest : Symbol(rest, Decl(staticMatch.ts, 87, 82))
+>rest : Symbol(rest, Decl(staticMatch.ts, 87, 96))
+
+const holder = { v: read(2) };
+>holder : Symbol(holder, Decl(staticMatch.ts, 88, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 88, 16))
+>read : Symbol(read, Decl(staticMatch.ts, 82, 5))
+
+console.log(match(holder.v, (b: bigint) => b, rest => "other"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>holder.v : Symbol(v, Decl(staticMatch.ts, 88, 16))
+>holder : Symbol(holder, Decl(staticMatch.ts, 88, 5))
+>v : Symbol(v, Decl(staticMatch.ts, 88, 16))
+>b : Symbol(b, Decl(staticMatch.ts, 89, 29))
+>b : Symbol(b, Decl(staticMatch.ts, 89, 29))
+>rest : Symbol(rest, Decl(staticMatch.ts, 89, 45))
+
+// The result can be used in every place, and handlers can use the variables around them.
+const v = read("abc");
+>v : Symbol(v, Decl(staticMatch.ts, 92, 5))
+>read : Symbol(read, Decl(staticMatch.ts, 82, 5))
+
+const v_1 = "outer";
+>v_1 : Symbol(v_1, Decl(staticMatch.ts, 93, 5))
+
+console.log(match(read("abc"), (s: string) => s + v_1, rest => v_1) === "abcouter", match(v, (s: string) => s.length, rest => 0) + 1);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>read : Symbol(read, Decl(staticMatch.ts, 82, 5))
+>s : Symbol(s, Decl(staticMatch.ts, 94, 32))
+>s : Symbol(s, Decl(staticMatch.ts, 94, 32))
+>v_1 : Symbol(v_1, Decl(staticMatch.ts, 93, 5))
+>rest : Symbol(rest, Decl(staticMatch.ts, 94, 54))
+>v_1 : Symbol(v_1, Decl(staticMatch.ts, 93, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 92, 5))
+>s : Symbol(s, Decl(staticMatch.ts, 94, 94))
+>s.length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticMatch.ts, 94, 94))
+>length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticMatch.ts, 94, 117))
+
+console.log(match(v, (s: string) => ({ s }), rest => ({ s: "" })).s, [...match(v, (s: string) => [s], rest => [])]);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match(v, (s: string) => ({ s }), rest => ({ s: "" })).s : Symbol(s, Decl(staticMatch.ts, 95, 38))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 92, 5))
+>s : Symbol(s, Decl(staticMatch.ts, 95, 22))
+>s : Symbol(s, Decl(staticMatch.ts, 95, 38))
+>rest : Symbol(rest, Decl(staticMatch.ts, 95, 44))
+>s : Symbol(s, Decl(staticMatch.ts, 95, 55))
+>s : Symbol(s, Decl(staticMatch.ts, 95, 38))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 92, 5))
+>s : Symbol(s, Decl(staticMatch.ts, 95, 83))
+>s : Symbol(s, Decl(staticMatch.ts, 95, 83))
+>rest : Symbol(rest, Decl(staticMatch.ts, 95, 101))
+
+match(v, (s: string) => console.log(s), rest => console.log("rest"));
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 92, 5))
+>s : Symbol(s, Decl(staticMatch.ts, 96, 10))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticMatch.ts, 96, 10))
+>rest : Symbol(rest, Decl(staticMatch.ts, 96, 39))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+
+match(v, function (s: string) { console.log("function"); }, (rest) => {
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 92, 5))
+>s : Symbol(s, Decl(staticMatch.ts, 97, 19))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticMatch.ts, 97, 61))
+
+    console.log("rest");
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+
+});
+const recursive = (n: bigint, v: string | double): string => match(v, (s: string) => n > 2 ? s : recursive(n + 1, s + "."), d => "double");
+>recursive : Symbol(recursive, Decl(staticMatch.ts, 100, 5))
+>n : Symbol(n, Decl(staticMatch.ts, 100, 19))
+>v : Symbol(v, Decl(staticMatch.ts, 100, 29))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 100, 29))
+>s : Symbol(s, Decl(staticMatch.ts, 100, 71))
+>n : Symbol(n, Decl(staticMatch.ts, 100, 19))
+>s : Symbol(s, Decl(staticMatch.ts, 100, 71))
+>recursive : Symbol(recursive, Decl(staticMatch.ts, 100, 5))
+>n : Symbol(n, Decl(staticMatch.ts, 100, 19))
+>s : Symbol(s, Decl(staticMatch.ts, 100, 71))
+>d : Symbol(d, Decl(staticMatch.ts, 100, 123))
+
+console.log(recursive(0, "s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>recursive : Symbol(recursive, Decl(staticMatch.ts, 100, 5))
+
+// Generic code: a type that the handler takes whole.
+const generic = <T extends { x: double }>(v: T | undefined) => match(v, (u: undefined) => "undefined", rest => rest);
+>generic : Symbol(generic, Decl(staticMatch.ts, 104, 5))
+>T : Symbol(T, Decl(staticMatch.ts, 104, 17))
+>x : Symbol(x, Decl(staticMatch.ts, 104, 28))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 104, 42))
+>T : Symbol(T, Decl(staticMatch.ts, 104, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatch.ts, 104, 42))
+>u : Symbol(u, Decl(staticMatch.ts, 104, 73))
+>rest : Symbol(rest, Decl(staticMatch.ts, 104, 102))
+>rest : Symbol(rest, Decl(staticMatch.ts, 104, 102))
+
+console.log(generic({ x: 1.0, y: "s" }), generic(undefined));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>generic : Symbol(generic, Decl(staticMatch.ts, 104, 5))
+>x : Symbol(x, Decl(staticMatch.ts, 105, 21))
+>y : Symbol(y, Decl(staticMatch.ts, 105, 29))
+>generic : Symbol(generic, Decl(staticMatch.ts, 104, 5))
+>undefined : Symbol(undefined)
+
+export {};
+

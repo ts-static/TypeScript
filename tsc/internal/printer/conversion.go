@@ -1,5 +1,7 @@
 package printer
 
+import "github.com/microsoft/TypeScript/tsc/internal/ast"
+
 // A Conversion says how to turn a value of one ts-static type into a value of another that has exactly the
 // properties of that type. A nil *Conversion leaves the value as it is. Conversions of recursive types refer
 // to themselves.
@@ -89,3 +91,15 @@ const (
 	ConversionTestKindNotArray
 	ConversionTestKindLabel // The function has this label
 )
+
+// A Match says how to emit a call of `match`. The value is tested by the handlers in their order.
+type Match struct {
+	Handlers []MatchHandler
+}
+
+type MatchHandler struct {
+	Function *ast.Node
+	Test     *ConversionTest // Nil for the last handler
+	Argument *Conversion     // Applies to the value
+	Result   *Conversion
+}

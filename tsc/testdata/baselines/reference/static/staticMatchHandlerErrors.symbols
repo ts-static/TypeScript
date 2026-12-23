@@ -1,0 +1,71 @@
+//// [tests/cases/static/staticMatchHandlerErrors.ts] ////
+
+=== staticMatchHandlerErrors.ts ===
+// Errors in the value, the types and the results of the handlers.
+
+const recursive = (v: string | double) => match(v, (s: string) => recursive(1.0), d => d);
+>recursive : Symbol(recursive, Decl(staticMatchHandlerErrors.ts, 2, 5))
+>v : Symbol(v, Decl(staticMatchHandlerErrors.ts, 2, 19))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchHandlerErrors.ts, 2, 19))
+>s : Symbol(s, Decl(staticMatchHandlerErrors.ts, 2, 52))
+>recursive : Symbol(recursive, Decl(staticMatchHandlerErrors.ts, 2, 5))
+>d : Symbol(d, Decl(staticMatchHandlerErrors.ts, 2, 81))
+>d : Symbol(d, Decl(staticMatchHandlerErrors.ts, 2, 81))
+
+// The variable itself isn't narrowed.
+const notNarrowed = (v: string | double): string => match(v, (s: string) => v, d => "");
+>notNarrowed : Symbol(notNarrowed, Decl(staticMatchHandlerErrors.ts, 4, 5))
+>v : Symbol(v, Decl(staticMatchHandlerErrors.ts, 4, 21))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchHandlerErrors.ts, 4, 21))
+>s : Symbol(s, Decl(staticMatchHandlerErrors.ts, 4, 62))
+>v : Symbol(v, Decl(staticMatchHandlerErrors.ts, 4, 21))
+>d : Symbol(d, Decl(staticMatchHandlerErrors.ts, 4, 78))
+
+const wrongResult = (v: string | double): { a: double } => match(v, (s: string) => ({ a: 1.0 }), d => ({ b: d }));
+>wrongResult : Symbol(wrongResult, Decl(staticMatchHandlerErrors.ts, 5, 5))
+>v : Symbol(v, Decl(staticMatchHandlerErrors.ts, 5, 21))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticMatchHandlerErrors.ts, 5, 43))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchHandlerErrors.ts, 5, 21))
+>s : Symbol(s, Decl(staticMatchHandlerErrors.ts, 5, 69))
+>a : Symbol(a, Decl(staticMatchHandlerErrors.ts, 5, 85))
+>d : Symbol(d, Decl(staticMatchHandlerErrors.ts, 5, 96))
+>b : Symbol(b, Decl(staticMatchHandlerErrors.ts, 5, 104))
+>d : Symbol(d, Decl(staticMatchHandlerErrors.ts, 5, 96))
+
+const missingType = match(1.0, (a: Missing) => a, b => b);
+>missingType : Symbol(missingType, Decl(staticMatchHandlerErrors.ts, 6, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticMatchHandlerErrors.ts, 6, 32))
+>Missing : Symbol(Missing)
+>a : Symbol(a, Decl(staticMatchHandlerErrors.ts, 6, 32))
+>b : Symbol(b, Decl(staticMatchHandlerErrors.ts, 6, 49))
+>b : Symbol(b, Decl(staticMatchHandlerErrors.ts, 6, 49))
+
+const missingValue = match(missing, (s: string) => s, rest => rest);
+>missingValue : Symbol(missingValue, Decl(staticMatchHandlerErrors.ts, 7, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticMatchHandlerErrors.ts, 7, 37))
+>s : Symbol(s, Decl(staticMatchHandlerErrors.ts, 7, 37))
+>rest : Symbol(rest, Decl(staticMatchHandlerErrors.ts, 7, 53))
+>rest : Symbol(rest, Decl(staticMatchHandlerErrors.ts, 7, 53))
+
+const wrongUse = (v: string | double) => match(v, (s: string) => s.missing, d => d.missing);
+>wrongUse : Symbol(wrongUse, Decl(staticMatchHandlerErrors.ts, 8, 5))
+>v : Symbol(v, Decl(staticMatchHandlerErrors.ts, 8, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchHandlerErrors.ts, 8, 18))
+>s : Symbol(s, Decl(staticMatchHandlerErrors.ts, 8, 51))
+>s : Symbol(s, Decl(staticMatchHandlerErrors.ts, 8, 51))
+>d : Symbol(d, Decl(staticMatchHandlerErrors.ts, 8, 75))
+>d : Symbol(d, Decl(staticMatchHandlerErrors.ts, 8, 75))
+
+export {};
+

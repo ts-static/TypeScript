@@ -1,0 +1,273 @@
+//// [tests/cases/static/staticMatchLabels.ts] ////
+
+=== staticMatchLabels.ts ===
+// Functions fit by their current type. Where only this type tells two members apart, the test looks at the label.
+
+type F = () => string;
+>F : F
+
+type G = () => double;
+>G : G
+
+type H = () => boolean;
+>H : H
+
+const f: F = () => "f";
+>f : F
+>() => "f" : () => string
+>"f" : "f"
+
+const g: G = () => 1.5;
+>g : G
+>() => 1.5 : () => double
+>1.5 : 1.5
+
+const h: H = () => true;
+>h : H
+>() => true : () => true
+>true : true
+
+const call = (v: F | G) => match(v, (s: F) => s() + "!", d => d() + 1.0);
+>call : (v: F | G) => string | double
+>(v: F | G) => match(v, (s: F) => s() + "!", d => d() + 1.0) : (v: F | G) => string | double
+>v : F | G
+>match(v, (s: F) => s() + "!", d => d() + 1.0) : string | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : F | G
+>(s: F) => s() + "!" : (s: F) => string
+>s : F
+>s() + "!" : string
+>s() : string
+>s : F
+>"!" : "!"
+>d => d() + 1.0 : (d: G) => double
+>d : G
+>d() + 1.0 : double
+>d() : double
+>d : G
+>1.0 : 1.0
+
+console.log(call(f), call(g));
+>console.log(call(f), call(g)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>call(f) : string | double
+>call : (v: F | G) => string | double
+>f : F
+>call(g) : string | double
+>call : (v: F | G) => string | double
+>g : G
+
+const stored: G = () => 1.0;
+>stored : G
+>() => 1.0 : () => double
+>1.0 : 1.0
+
+const fits = (v: F | (() => double)) => match(v, (d: () => double) => d(), rest => "other");
+>fits : (v: F | (() => double)) => double | "other"
+>(v: F | (() => double)) => match(v, (d: () => double) => d(), rest => "other") : (v: F | (() => double)) => double | "other"
+>v : F | (() => double)
+>match(v, (d: () => double) => d(), rest => "other") : double | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : F | (() => double)
+>(d: () => double) => d() : (d: () => double) => double
+>d : () => double
+>d() : double
+>d : () => double
+>rest => "other" : (rest: F) => "other"
+>rest : F
+>"other" : "other"
+
+console.log(fits(stored), fits(f));
+>console.log(fits(stored), fits(f)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>fits(stored) : double | "other"
+>fits : (v: F | (() => double)) => double | "other"
+>stored : G
+>fits(f) : double | "other"
+>fits : (v: F | (() => double)) => double | "other"
+>f : F
+
+// The handler for the rest may need other labels.
+const rest = (v: F | G | H) => match(v, (s: F) => s(), others => again(others));
+>rest : (v: F | G | H) => string | boolean | double
+>(v: F | G | H) => match(v, (s: F) => s(), others => again(others)) : (v: F | G | H) => string | boolean | double
+>v : F | G | H
+>match(v, (s: F) => s(), others => again(others)) : string | boolean | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : F | G | H
+>(s: F) => s() : (s: F) => string
+>s : F
+>s() : string
+>s : F
+>others => again(others) : (others: G | H) => boolean | double
+>others : G | H
+>again(others) : boolean | double
+>again : (v: G | H) => boolean | double
+>others : G | H
+
+const again = (v: G | H) => match(v, (b: H) => b(), d => d());
+>again : (v: G | H) => boolean | double
+>(v: G | H) => match(v, (b: H) => b(), d => d()) : (v: G | H) => boolean | double
+>v : G | H
+>match(v, (b: H) => b(), d => d()) : boolean | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : G | H
+>(b: H) => b() : (b: H) => boolean
+>b : H
+>b() : boolean
+>b : H
+>d => d() : (d: G) => double
+>d : G
+>d() : double
+>d : G
+
+console.log(rest(f), rest(g), rest(h));
+>console.log(rest(f), rest(g), rest(h)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>rest(f) : string | boolean | double
+>rest : (v: F | G | H) => string | boolean | double
+>f : F
+>rest(g) : string | boolean | double
+>rest : (v: F | G | H) => string | boolean | double
+>g : G
+>rest(h) : string | boolean | double
+>rest : (v: F | G | H) => string | boolean | double
+>h : H
+
+const two = (v: F | G | H) => match(v, (gh: H | G) => again(gh), s => s());
+>two : (v: F | G | H) => string | boolean | double
+>(v: F | G | H) => match(v, (gh: H | G) => again(gh), s => s()) : (v: F | G | H) => string | boolean | double
+>v : F | G | H
+>match(v, (gh: H | G) => again(gh), s => s()) : string | boolean | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : F | G | H
+>(gh: H | G) => again(gh) : (gh: H | G) => boolean | double
+>gh : H | G
+>again(gh) : boolean | double
+>again : (v: G | H) => boolean | double
+>gh : H | G
+>s => s() : (s: F) => string
+>s : F
+>s() : string
+>s : F
+
+console.log(two(f), two(g), two(h));
+>console.log(two(f), two(g), two(h)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>two(f) : string | boolean | double
+>two : (v: F | G | H) => string | boolean | double
+>f : F
+>two(g) : string | boolean | double
+>two : (v: F | G | H) => string | boolean | double
+>g : G
+>two(h) : string | boolean | double
+>two : (v: F | G | H) => string | boolean | double
+>h : H
+
+// The results get labels too.
+const results = (v: string | double) => match(v, (s: string) => f, d => g);
+>results : (v: string | double) => F | G
+>(v: string | double) => match(v, (s: string) => f, d => g) : (v: string | double) => F | G
+>v : string | double
+>match(v, (s: string) => f, d => g) : F | G
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double
+>(s: string) => f : (s: string) => F
+>s : string
+>f : F
+>d => g : (d: double) => G
+>d : double
+>g : G
+
+console.log(call(results("s")), call(results(1.0)));
+>console.log(call(results("s")), call(results(1.0))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>call(results("s")) : string | double
+>call : (v: F | G) => string | double
+>results("s") : F | G
+>results : (v: string | double) => F | G
+>"s" : "s"
+>call(results(1.0)) : string | double
+>call : (v: F | G) => string | double
+>results(1.0) : F | G
+>results : (v: string | double) => F | G
+>1.0 : 1.0
+
+// A function with fewer parameters also has the type of the other one.
+type A = (() => string) | ((name: string) => string);
+>A : A
+>name : string
+
+const named = (v: A) => match(v, (none: () => string) => none(), one => one("name"));
+>named : (v: A) => string
+>(v: A) => match(v, (none: () => string) => none(), one => one("name")) : (v: A) => string
+>v : A
+>match(v, (none: () => string) => none(), one => one("name")) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : A
+>(none: () => string) => none() : (none: () => string) => string
+>none : () => string
+>none() : string
+>none : () => string
+>one => one("name") : (one: (name: string) => string) => string
+>one : (name: string) => string
+>one("name") : string
+>one : (name: string) => string
+>"name" : "name"
+
+console.log(named(() => "none"), named(name => name));
+>console.log(named(() => "none"), named(name => name)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>named(() => "none") : string
+>named : (v: A) => string
+>() => "none" : () => string
+>"none" : "none"
+>named(name => name) : string
+>named : (v: A) => string
+>name => name : (name: string) => string
+>name : string
+>name : string
+
+const both = (v: A) => match(v, (one: (name: string) => string) => one("name"));
+>both : (v: A) => string
+>(v: A) => match(v, (one: (name: string) => string) => one("name")) : (v: A) => string
+>v : A
+>match(v, (one: (name: string) => string) => one("name")) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : A
+>(one: (name: string) => string) => one("name") : (one: (name: string) => string) => string
+>one : (name: string) => string
+>name : string
+>one("name") : string
+>one : (name: string) => string
+>"name" : "name"
+
+console.log(both(() => "none"), both(name => name));
+>console.log(both(() => "none"), both(name => name)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>both(() => "none") : string
+>both : (v: A) => string
+>() => "none" : () => string
+>"none" : "none"
+>both(name => name) : string
+>both : (v: A) => string
+>name => name : (name: string) => string
+>name : string
+>name : string
+
+export {};
+

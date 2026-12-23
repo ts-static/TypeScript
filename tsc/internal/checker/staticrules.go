@@ -150,7 +150,12 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 			r.removed(node, "new.target")
 		}
 	case ast.KindCallExpression, ast.KindNewExpression, ast.KindTaggedTemplateExpression, ast.KindJsxOpeningElement, ast.KindJsxSelfClosingElement:
-		r.checkCall(node)
+		if !ast.IsCallExpression(node) || c.isMatchCall(node) || !c.isLibraryMatch(node.Expression()) {
+			r.checkCall(node)
+		}
+		r.checkMatch(node)
+	case ast.KindIdentifier:
+		r.checkMatch(node)
 
 	case ast.KindAnyKeyword:
 		r.removed(node, "any")

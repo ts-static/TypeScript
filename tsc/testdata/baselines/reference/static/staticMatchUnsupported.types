@@ -1,0 +1,324 @@
+//// [tests/cases/static/staticMatchUnsupported.ts] ////
+
+=== staticMatchUnsupported.ts ===
+// These need the contents of data, labels or versions of generic functions.
+
+const contents = (v: { x: bigint }) => match(v, (o: { x: 1 }) => "one", rest => "other");
+>contents : (v: { x: bigint; }) => "one" | "other"
+>(v: { x: bigint }) => match(v, (o: { x: 1 }) => "one", rest => "other") : (v: { x: bigint; }) => "one" | "other"
+>v : { x: bigint; }
+>x : bigint
+>match(v, (o: { x: 1 }) => "one", rest => "other") : "one" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: bigint; }
+>(o: { x: 1 }) => "one" : (o: { x: 1; }) => "one"
+>o : { x: 1; }
+>x : 1
+>"one" : "one"
+>rest => "other" : (rest: { x: bigint; }) => "other"
+>rest : { x: bigint; }
+>"other" : "other"
+
+const lostProperty = (v: { x: 1; y: string | double } | string) => match(v, (o: { x: 1; y?: string }) => o, rest => rest);
+>lostProperty : (v: { x: 1; y: string | double; } | string) => string | { x: 1; y?: string; } | { x: 1; y: string | double; }
+>(v: { x: 1; y: string | double } | string) => match(v, (o: { x: 1; y?: string }) => o, rest => rest) : (v: { x: 1; y: string | double; } | string) => string | { x: 1; y?: string; } | { x: 1; y: string | double; }
+>v : string | { x: 1; y: string | double; }
+>x : 1
+>y : string | double
+>match(v, (o: { x: 1; y?: string }) => o, rest => rest) : string | { x: 1; y?: string; } | { x: 1; y: string | double; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | { x: 1; y: string | double; }
+>(o: { x: 1; y?: string }) => o : (o: { x: 1; y?: string; }) => { x: 1; y?: string; }
+>o : { x: 1; y?: string; }
+>x : 1
+>y : string | undefined
+>o : { x: 1; y?: string; }
+>rest => rest : (rest: string | { x: 1; y: string | double; }) => string | { x: 1; y: string | double; }
+>rest : string | { x: 1; y: string | double; }
+>rest : string | { x: 1; y: string | double; }
+
+const nothingInCommon = (v: { x: 1 }) => match(v, (o: { y?: string }) => o, rest => rest);
+>nothingInCommon : (v: { x: 1; }) => { y?: string; } | { x: 1; }
+>(v: { x: 1 }) => match(v, (o: { y?: string }) => o, rest => rest) : (v: { x: 1; }) => { y?: string; } | { x: 1; }
+>v : { x: 1; }
+>x : 1
+>match(v, (o: { y?: string }) => o, rest => rest) : { y?: string; } | { x: 1; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: 1; }
+>(o: { y?: string }) => o : (o: { y?: string; }) => { y?: string; }
+>o : { y?: string; }
+>y : string | undefined
+>o : { y?: string; }
+>rest => rest : (rest: { x: 1; }) => { x: 1; }
+>rest : { x: 1; }
+>rest : { x: 1; }
+
+const elements = (v: (string | double)[]) => match(v, (list: string[]) => "strings", rest => "other");
+>elements : (v: (string | double)[]) => "strings" | "other"
+>(v: (string | double)[]) => match(v, (list: string[]) => "strings", rest => "other") : (v: (string | double)[]) => "strings" | "other"
+>v : (string | double)[]
+>match(v, (list: string[]) => "strings", rest => "other") : "strings" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : (string | double)[]
+>(list: string[]) => "strings" : (list: string[]) => "strings"
+>list : string[]
+>"strings" : "strings"
+>rest => "other" : (rest: (string | double)[]) => "other"
+>rest : (string | double)[]
+>"other" : "other"
+
+const empty = (v: string[]) => match(v, (list: []) => "empty", rest => "other");
+>empty : (v: string[]) => "empty" | "other"
+>(v: string[]) => match(v, (list: []) => "empty", rest => "other") : (v: string[]) => "empty" | "other"
+>v : string[]
+>match(v, (list: []) => "empty", rest => "other") : "empty" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string[]
+>(list: []) => "empty" : (list: []) => "empty"
+>list : []
+>"empty" : "empty"
+>rest => "other" : (rest: string[]) => "other"
+>rest : string[]
+>"other" : "other"
+
+const emptyFits = (v: string[] | double[]) => match(v, (list: string[]) => "strings", rest => "other");
+>emptyFits : (v: string[] | double[]) => "strings" | "other"
+>(v: string[] | double[]) => match(v, (list: string[]) => "strings", rest => "other") : (v: string[] | double[]) => "strings" | "other"
+>v : string[] | double[]
+>match(v, (list: string[]) => "strings", rest => "other") : "strings" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string[] | double[]
+>(list: string[]) => "strings" : (list: string[]) => "strings"
+>list : string[]
+>"strings" : "strings"
+>rest => "other" : (rest: double[]) => "other"
+>rest : double[]
+>"other" : "other"
+
+const undefinedIsMissing = (v: { y: 1 } | string) => match(v, (o: { x: string | undefined }) => "x", rest => "other");
+>undefinedIsMissing : (v: { y: 1; } | string) => "x" | "other"
+>(v: { y: 1 } | string) => match(v, (o: { x: string | undefined }) => "x", rest => "other") : (v: { y: 1; } | string) => "x" | "other"
+>v : string | { y: 1; }
+>y : 1
+>match(v, (o: { x: string | undefined }) => "x", rest => "other") : "x" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | { y: 1; }
+>(o: { x: string | undefined }) => "x" : (o: { x: string | undefined; }) => "x"
+>o : { x: string | undefined; }
+>x : string | undefined
+>"x" : "x"
+>rest => "other" : (rest: string | { y: 1; }) => "other"
+>rest : string | { y: 1; }
+>"other" : "other"
+
+const template = (v: string) => match(v, (s: `a${string}`) => "a", rest => "other");
+>template : (v: string) => "a" | "other"
+>(v: string) => match(v, (s: `a${string}`) => "a", rest => "other") : (v: string) => "a" | "other"
+>v : string
+>match(v, (s: `a${string}`) => "a", rest => "other") : "a" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+>(s: `a${string}`) => "a" : (s: `a${string}`) => "a"
+>s : `a${string}`
+>"a" : "a"
+>rest => "other" : (rest: string) => "other"
+>rest : string
+>"other" : "other"
+
+const pattern = (v: { radius: double } | { side: double }) => match(v, ({ radius }) => radius, rest => 0.0);
+>pattern : (v: { radius: double; } | { side: double; }) => any
+>(v: { radius: double } | { side: double }) => match(v, ({ radius }) => radius, rest => 0.0) : (v: { radius: double; } | { side: double; }) => any
+>v : { radius: double; } | { side: double; }
+>radius : double
+>side : double
+>match(v, ({ radius }) => radius, rest => 0.0) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { radius: double; } | { side: double; }
+>({ radius }) => radius : ({ radius }: any) => any
+>radius : any
+>radius : any
+>rest => 0.0 : (rest: { radius: double; } | { side: double; }) => 0.0
+>rest : { radius: double; } | { side: double; }
+>0.0 : 0.0
+
+const primitive = <T>(v: T) => match(v, (s: string) => "string", rest => "other");
+>primitive : <T>(v: T) => "string" | "other"
+><T>(v: T) => match(v, (s: string) => "string", rest => "other") : <T>(v: T) => "string" | "other"
+>v : T
+>match(v, (s: string) => "string", rest => "other") : "string" | "other"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => "string" : (s: string) => "string"
+>s : string
+>"string" : "string"
+>rest => "other" : (rest: T) => "other"
+>rest : T
+>"other" : "other"
+
+const constraint = <T extends string | double>(v: T) => match(v, (s: string) => "string", rest => "other");
+>constraint : <T extends string | double>(v: T) => "string" | "other"
+><T extends string | double>(v: T) => match(v, (s: string) => "string", rest => "other") : <T extends string | double>(v: T) => "string" | "other"
+>v : T
+>match(v, (s: string) => "string", rest => "other") : "string" | "other"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => "string" : (s: string) => "string"
+>s : string
+>"string" : "string"
+>rest => "other" : (rest: T) => "other"
+>rest : T
+>"other" : "other"
+
+const parameter = <T>(v: string | T, w: T) => match(v, (t: T) => "T", rest => "other");
+>parameter : <T>(v: string | T, w: T) => "T" | "other"
+><T>(v: string | T, w: T) => match(v, (t: T) => "T", rest => "other") : <T>(v: string | T, w: T) => "T" | "other"
+>v : string | T
+>w : T
+>match(v, (t: T) => "T", rest => "other") : "T" | "other"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | T
+>(t: T) => "T" : (t: T) => "T"
+>t : T
+>"T" : "T"
+>rest => "other" : (rest: string | T) => "other"
+>rest : string | T
+>"other" : "other"
+
+const inside = <T>(v: { x: T } | { x: string; y: string }) => match(v, (o: { x: string }) => "string", rest => "other");
+>inside : <T>(v: { x: T; } | { x: string; y: string; }) => "string" | "other"
+><T>(v: { x: T } | { x: string; y: string }) => match(v, (o: { x: string }) => "string", rest => "other") : <T>(v: { x: T; } | { x: string; y: string; }) => "string" | "other"
+>v : { x: T; } | { x: string; y: string; }
+>x : T
+>x : string
+>y : string
+>match(v, (o: { x: string }) => "string", rest => "other") : "string" | "other"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: T; } | { x: string; y: string; }
+>(o: { x: string }) => "string" : (o: { x: string; }) => "string"
+>o : { x: string; }
+>x : string
+>"string" : "string"
+>rest => "other" : (rest: { x: T; } | { x: string; y: string; }) => "other"
+>rest : { x: T; } | { x: string; y: string; }
+>"other" : "other"
+
+const inFunction = <T>(v: string | (() => string)) => match(v, (f: () => T) => "T", rest => "other");
+>inFunction : <T>(v: string | (() => string)) => "T" | "other"
+><T>(v: string | (() => string)) => match(v, (f: () => T) => "T", rest => "other") : <T>(v: string | (() => string)) => "T" | "other"
+>v : string | (() => string)
+>match(v, (f: () => T) => "T", rest => "other") : "T" | "other"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | (() => string)
+>(f: () => T) => "T" : (f: () => T) => "T"
+>f : () => T
+>"T" : "T"
+>rest => "other" : (rest: string | (() => string)) => "other"
+>rest : string | (() => string)
+>"other" : "other"
+
+const missing = <T>(v: { y: T } | string) => match(v, (o: { x: string | undefined }) => "x", rest => "other");
+>missing : <T>(v: { y: T; } | string) => "x" | "other"
+><T>(v: { y: T } | string) => match(v, (o: { x: string | undefined }) => "x", rest => "other") : <T>(v: { y: T; } | string) => "x" | "other"
+>v : string | { y: T; }
+>y : T
+>match(v, (o: { x: string | undefined }) => "x", rest => "other") : "x" | "other"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | { y: T; }
+>(o: { x: string | undefined }) => "x" : (o: { x: string | undefined; }) => "x"
+>o : { x: string | undefined; }
+>x : string | undefined
+>"x" : "x"
+>rest => "other" : (rest: string | { y: T; }) => "other"
+>rest : string | { y: T; }
+>"other" : "other"
+
+// `T` can be `undefined`, which is the same as a missing property.
+const noProperty = <T>(v: { x: T } | { y: T }) => match(v, (o: { x: T }) => o.x, (o: { y: T }) => o.y);
+>noProperty : <T>(v: { x: T; } | { y: T; }) => T
+><T>(v: { x: T } | { y: T }) => match(v, (o: { x: T }) => o.x, (o: { y: T }) => o.y) : <T>(v: { x: T; } | { y: T; }) => T
+>v : { x: T; } | { y: T; }
+>x : T
+>y : T
+>match(v, (o: { x: T }) => o.x, (o: { y: T }) => o.y) : T
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: T; } | { y: T; }
+>(o: { x: T }) => o.x : (o: { x: T; }) => T
+>o : { x: T; }
+>x : T
+>o.x : T
+>o : { x: T; }
+>x : T
+>(o: { y: T }) => o.y : (o: { y: T; }) => T
+>o : { y: T; }
+>y : T
+>o.y : T
+>o : { y: T; }
+>y : T
+
+// A type parameter doesn't matter if the types tell the members apart for every T.
+const separate = <T>(v: { k: "a"; x: T } | { k: "b"; y: T } | string) => match(v, (s: string) => "string", (a: { k: "a"; x: T }) => "a", rest => rest.k);
+>separate : <T>(v: { k: "a"; x: T; } | { k: "b"; y: T; } | string) => "string" | "a" | "b"
+><T>(v: { k: "a"; x: T } | { k: "b"; y: T } | string) => match(v, (s: string) => "string", (a: { k: "a"; x: T }) => "a", rest => rest.k) : <T>(v: { k: "a"; x: T; } | { k: "b"; y: T; } | string) => "string" | "a" | "b"
+>v : string | { k: "a"; x: T; } | { k: "b"; y: T; }
+>k : "a"
+>x : T
+>k : "b"
+>y : T
+>match(v, (s: string) => "string", (a: { k: "a"; x: T }) => "a", rest => rest.k) : "string" | "a" | "b"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | { k: "a"; x: T; } | { k: "b"; y: T; }
+>(s: string) => "string" : (s: string) => "string"
+>s : string
+>"string" : "string"
+>(a: { k: "a"; x: T }) => "a" : (a: { k: "a"; x: T; }) => "a"
+>a : { k: "a"; x: T; }
+>k : "a"
+>x : T
+>"a" : "a"
+>rest => rest.k : (rest: { k: "b"; y: T; }) => "b"
+>rest : { k: "b"; y: T; }
+>rest.k : "b"
+>rest : { k: "b"; y: T; }
+>k : "b"
+
+const separateKinds = <T>(v: { x: T } | T[] | string | undefined) => match(v, (list: T[]) => list, (o: { x: T }) => o.x, (s: string) => s, rest => rest);
+>separateKinds : <T>(v: { x: T; } | T[] | string | undefined) => string | T[] | T | undefined
+><T>(v: { x: T } | T[] | string | undefined) => match(v, (list: T[]) => list, (o: { x: T }) => o.x, (s: string) => s, rest => rest) : <T>(v: { x: T; } | T[] | string | undefined) => string | T[] | T | undefined
+>v : string | { x: T; } | T[] | undefined
+>x : T
+>match(v, (list: T[]) => list, (o: { x: T }) => o.x, (s: string) => s, rest => rest) : string | T[] | T | undefined
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | { x: T; } | T[] | undefined
+>(list: T[]) => list : (list: T[]) => T[]
+>list : T[]
+>list : T[]
+>(o: { x: T }) => o.x : (o: { x: T; }) => T
+>o : { x: T; }
+>x : T
+>o.x : T
+>o : { x: T; }
+>x : T
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>rest => rest : (rest: undefined) => undefined
+>rest : undefined
+>rest : undefined
+
+const neverForAnyT = <T>(v: { x: T } | string) => match(v, (list: T[]) => list, rest => rest);
+>neverForAnyT : <T>(v: { x: T; } | string) => string | T[] | { x: T; }
+><T>(v: { x: T } | string) => match(v, (list: T[]) => list, rest => rest) : <T>(v: { x: T; } | string) => string | T[] | { x: T; }
+>v : string | { x: T; }
+>x : T
+>match(v, (list: T[]) => list, rest => rest) : string | T[] | { x: T; }
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | { x: T; }
+>(list: T[]) => list : (list: T[]) => T[]
+>list : T[]
+>list : T[]
+>rest => rest : (rest: string | { x: T; }) => string | { x: T; }
+>rest : string | { x: T; }
+>rest : string | { x: T; }
+
+export {};
+

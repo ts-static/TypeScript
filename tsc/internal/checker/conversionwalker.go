@@ -494,6 +494,10 @@ func (w *conversionWalker) visitCall(node *ast.Node) {
 	c := w.c
 	callee := node.Expression()
 	w.skip(callee)
+	if m := c.getMatch(node); m != nil {
+		w.visitMatch(node, m)
+		return
+	}
 	signature := c.getResolvedSignature(node, nil, CheckModeNormal)
 	if signature == nil || signature == c.unknownSignature || signature == c.resolvingSignature {
 		return

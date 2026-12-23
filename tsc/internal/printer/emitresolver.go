@@ -87,6 +87,9 @@ type EmitResolver interface {
 	// pattern
 	GetConversions(node *ast.Node) []*Conversion
 
+	// ts-static: what to emit for a call of `match`, or nil for any other node
+	GetMatch(node *ast.Node) *Match
+
 	// decorator metadata
 	GetTypeReferenceSerializationKind(name *ast.EntityName, serialScope *ast.Node) TypeReferenceSerializationKind
 
