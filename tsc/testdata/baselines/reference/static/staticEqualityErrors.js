@@ -36,7 +36,6 @@ const w = (p: Point, q: Point): boolean => p == q;
 
 
 //// [staticEqualityErrors.js]
-"use strict";
 // Objects, arrays and functions would be compared by reference.
 const a = (p, q) => p === q;
 const b = (p, q) => p !== q;
@@ -64,3 +63,4 @@ const u = (v) => v === 3n;
 // Only one error is reported.
 const v = (p, q) => p === q;
 const w = (p, q) => p == q;
+export {};

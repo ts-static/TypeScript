@@ -1,0 +1,56 @@
+//// [tests/cases/static/staticModules.ts] ////
+
+=== first.mts ===
+const name = "first";
+>name : Symbol(name, Decl(first.mts, 0, 5))
+
+console.log(name, new Error(name));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>name : Symbol(name, Decl(first.mts, 0, 5))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>name : Symbol(name, Decl(first.mts, 0, 5))
+
+=== values.mts ===
+export const failed = (): string | Error => new Error("from another module");
+>failed : Symbol(failed, Decl(values.mts, 0, 12))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+=== second.cts ===
+import "./first.mjs";
+import { failed } from "./values.mjs";
+>failed : Symbol(failed, Decl(second.cts, 1, 8))
+
+const name = "second";
+>name : Symbol(name, Decl(second.cts, 2, 5))
+
+const text = (v: string | Error) => match(v, (e: Error) => e.message, rest => rest);
+>text : Symbol(text, Decl(second.cts, 3, 5))
+>v : Symbol(v, Decl(second.cts, 3, 14))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(second.cts, 3, 14))
+>e : Symbol(e, Decl(second.cts, 3, 46))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e.message : Symbol(Error.message, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(second.cts, 3, 46))
+>message : Symbol(Error.message, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(second.cts, 3, 69))
+>rest : Symbol(rest, Decl(second.cts, 3, 69))
+
+console.log(name, text(failed()), text(new Error(name)), new ({ Error }.Error)("b"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>name : Symbol(name, Decl(second.cts, 2, 5))
+>text : Symbol(text, Decl(second.cts, 3, 5))
+>failed : Symbol(failed, Decl(second.cts, 1, 8))
+>text : Symbol(text, Decl(second.cts, 3, 5))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>name : Symbol(name, Decl(second.cts, 2, 5))
+>{ Error }.Error : Symbol(Error, Decl(second.cts, 4, 63))
+>Error : Symbol(Error, Decl(second.cts, 4, 63))
+>Error : Symbol(Error, Decl(second.cts, 4, 63))
+

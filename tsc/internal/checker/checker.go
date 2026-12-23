@@ -21542,6 +21542,11 @@ func (c *Checker) resolveAnonymousTypeMembers(t *Type) {
 		members = varsOnly
 	}
 	var baseConstructorIndexInfo *IndexInfo
+	if c.static && symbol.Flags()&ast.SymbolFlagsClass != 0 {
+		// The prototype would have the type of an instance, but it has no fields.
+		members = members.Clone()
+		members.Delete("prototype")
+	}
 	if symbol.Flags()&ast.SymbolFlagsClass != 0 {
 		classType := c.getDeclaredTypeOfClassOrInterface(symbol)
 		baseConstructorType := c.getBaseConstructorTypeOfClass(classType)

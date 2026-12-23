@@ -1290,6 +1290,7 @@ func (p *Program) verifyCompilerOptions() {
 			{"checkJs", options.CheckJs.IsTrue()},
 			{"lib", options.Lib != nil},
 			{"libReplacement", options.LibReplacement.IsTrue()},
+			{"moduleDetection", options.ModuleDetection != core.ModuleDetectionKindNone && options.ModuleDetection != core.ModuleDetectionKindForce},
 			{"noCheck", options.NoCheck.IsTrue()},
 			{"noLib", options.NoLib.IsTrue()},
 		} {
@@ -1649,6 +1650,9 @@ func (p *Program) verifyCompilerOptions() {
 			return false
 		}, p.getSourceFilesToEmit(nil, false, false), externalOutputSourceFiles, false)
 		verifyEmitFilePath(p.opts.Config.GetBuildInfoFileName())
+		if options.Static.IsTrue() {
+			verifyEmitFilePath(getStaticRuntimePath(p))
+		}
 	}
 }
 
@@ -2292,9 +2296,13 @@ func (p *Program) Emit(ctx context.Context, options EmitOptions) *EmitResult {
 	}
 
 	// collect results from emit, preserving input order
-	return CombineEmitResults(core.Map(emitters, func(e *emitter) *EmitResult {
+	results := core.Map(emitters, func(e *emitter) *EmitResult {
 		return &e.emitResult
-	}))
+	})
+	if core.Some(emitters, func(e *emitter) bool { return e.usesStaticRuntime }) {
+		results = append(results, emitters[0].emitStaticRuntime(getStaticRuntimePath(p)))
+	}
+	return CombineEmitResults(results)
 }
 
 func CombineEmitResults(results []*EmitResult) *EmitResult {

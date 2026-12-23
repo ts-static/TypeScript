@@ -28,7 +28,6 @@ console.log(read({ k: 1, a: "a" }), read({ k: 2.5, b: "b" }), read({ k: "c", c: 
 
 
 //// [staticEquality.js]
-"use strict";
 // An object never equals a primitive.
 const isMissing = (v) => v === undefined;
 const getX = (v) => v === undefined || null === v ? 0.0 : v.x;
@@ -47,3 +46,4 @@ console.log(same("a", "a"), sameKey("x", "x"), sameNumber(1.5, 1.5), either(3, 3
 const read = (v) => v.k === 1n ? v.a : v.k === 2.5 ? v.b : v.c;
 const isOne = (v) => v === 1n;
 console.log(read({ k: 1n, a: "a" }), read({ k: 2.5, b: "b" }), read({ k: "c", c: "c" }), isOne(1n), isOne(2.5));
+export {};

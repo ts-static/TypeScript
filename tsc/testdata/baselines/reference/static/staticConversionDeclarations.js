@@ -46,47 +46,47 @@ console.log(empty);
 
 
 //// [staticConversionDeclarations.js]
-"use strict";
 // A value used at a type with fewer properties becomes a new value with exactly that type's properties.
 const o = { x: 1.0, y: "s" };
-const p = __convert_21e3c72e_1(o);
+const p = __convert_1(o);
 // `y` was dropped, so it can't come back with another type.
 const q = p;
 const spread = { y: 5.0, ...p };
 console.log(o, p, q, spread);
 const nested = { inner: { a: 1.0, b: "b", c: true }, other: { a: 2.0, c: false }, extra: 1.0 };
-const outer = __convert_21e3c72e_2(nested);
+const outer = __convert_2(nested);
 console.log(outer);
 const named = { value: 1.0, name: "root", right: { value: 2.0, name: "leaf", right: undefined } };
-const tree = __convert_21e3c72e_5(named);
+const tree = __convert_5(named);
 console.log(tree);
 // Names that need care in JavaScript.
 const oddSource = { "a-b": 1.0, ["__proto__"]: 2.0, dropped: 3.0 };
-const odd = __convert_21e3c72e_7(oddSource);
+const odd = __convert_7(oddSource);
 console.log(odd["a-b"], { ...odd });
-const empty = __convert_21e3c72e_8(o);
+const empty = __convert_8(o);
 console.log(empty);
-function __convert_21e3c72e_1(v) {
+function __convert_1(v) {
     return { x: v.x };
 }
-function __convert_21e3c72e_2(v) {
-    return { inner: __convert_21e3c72e_3(v.inner), other: __convert_21e3c72e_4(v.other) };
+function __convert_2(v) {
+    return { inner: __convert_3(v.inner), other: __convert_4(v.other) };
 }
-function __convert_21e3c72e_3(v) {
+function __convert_3(v) {
     return { a: v.a, b: v.b };
 }
-function __convert_21e3c72e_4(v) {
+function __convert_4(v) {
     return { a: v.a };
 }
-function __convert_21e3c72e_5(v) {
-    return { value: v.value, ...(Object.hasOwn(v, "left") && { left: __convert_21e3c72e_5(v.left) }), right: __convert_21e3c72e_6(v.right) };
+function __convert_5(v) {
+    return { value: v.value, ...(Object.hasOwn(v, "left") && { left: __convert_5(v.left) }), right: __convert_6(v.right) };
 }
-function __convert_21e3c72e_6(v) {
-    return typeof v === "object" ? __convert_21e3c72e_5(v) : v;
+function __convert_6(v) {
+    return typeof v === "object" ? __convert_5(v) : v;
 }
-function __convert_21e3c72e_7(v) {
+function __convert_7(v) {
     return { "a-b": v["a-b"], ["__proto__"]: v.__proto__ };
 }
-function __convert_21e3c72e_8(v) {
+function __convert_8(v) {
     return {};
 }
+export {};

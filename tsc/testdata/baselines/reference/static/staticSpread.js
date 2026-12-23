@@ -20,7 +20,6 @@ console.log(all, all.length, [...xs].length);
 
 
 //// [staticSpread.js]
-"use strict";
 // Records.
 const p = { x: 1.5 };
 const copy = { ...p, y: "a" };
@@ -34,3 +33,4 @@ const xs = [1.5];
 const pair = [2.5, "a"];
 const all = [...xs, ...pair, ...[true]];
 console.log(all, BigInt(all.length), BigInt([...xs].length));
+export {};

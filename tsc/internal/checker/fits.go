@@ -268,6 +268,8 @@ func (p *conversionPlanner) computeFit(pair fitPair, relateOpen func(source *Typ
 		result.never = result.never || relation.never
 	}
 	switch kind {
+	case valueKindNominal:
+		return fitRelation{always: source.symbol == target.symbol, never: source.symbol != target.symbol}
 	case valueKindFunction:
 		converts := p.convertsTo(source, target)
 		// The type argument can be a type that converts, although its constraint doesn't.
@@ -830,7 +832,7 @@ func (p *conversionPlanner) testKind(kind string, sources []fitSource) (*printer
 	var others []string
 	for _, source := range sources {
 		if isUnknownType(source.t) {
-			for _, other := range []string{"undefined", "null", "array", "object"} {
+			for _, other := range append([]string{"undefined", "null", "array", "object"}, nominalKinds...) {
 				if other != kind {
 					others = core.AppendIfUnique(others, other)
 				}
@@ -857,7 +859,9 @@ func (p *conversionPlanner) testKind(kind string, sources []fitSource) (*printer
 		return &printer.ConversionTest{Kind: printer.ConversionTestKindArray}, true
 	case "object":
 		var tests []*printer.ConversionTest
-		if core.Some(others, func(other string) bool { return other != "null" && other != "array" }) {
+		if core.Some(others, func(other string) bool {
+			return other != "null" && other != "array" && !slices.Contains(nominalKinds, other)
+		}) {
 			tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindTypeof, Text: kind})
 		}
 		if slices.Contains(others, "null") {
@@ -866,7 +870,15 @@ func (p *conversionPlanner) testKind(kind string, sources []fitSource) (*printer
 		if slices.Contains(others, "array") {
 			tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindNotArray})
 		}
+		for _, name := range nominalKinds {
+			if slices.Contains(others, name) {
+				tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindNotInstance, Text: name})
+			}
+		}
 		return combineConversionTests(printer.ConversionTestKindAll, tests), true
+	}
+	if slices.Contains(nominalKinds, kind) {
+		return &printer.ConversionTest{Kind: printer.ConversionTestKindInstance, Text: kind}, true
 	}
 	return &printer.ConversionTest{Kind: printer.ConversionTestKindTypeof, Text: kind}, true
 }
@@ -905,7 +917,7 @@ func (p *conversionPlanner) testPrimitiveFit(sources []fitSource, target *Type) 
 	return combineConversionTests(printer.ConversionTestKindAny, tests), fitResultTest
 }
 
-// testDataFit is testFit for a target that is a record, array or function.
+// testDataFit is testFit for a target that is a record, array, function or nominal type.
 func (p *conversionPlanner) testDataFit(sources []fitSource, target *Type) (*printer.ConversionTest, fitResult) {
 	kind := p.typeofKind(target)
 	kindTest, ok := p.testKind(kind, sources)
@@ -914,11 +926,13 @@ func (p *conversionPlanner) testDataFit(sources []fitSource, target *Type) (*pri
 	}
 	sources = core.Filter(sources, func(source fitSource) bool { return isUnknownType(source.t) || p.typeofKind(source.t) == kind })
 	var tests []*printer.ConversionTest
-	var result fitResult
-	switch kind {
-	case "object":
+	result := fitResultAlways
+	switch {
+	case slices.Contains(nominalKinds, kind):
+		// The kind decides.
+	case kind == "object":
 		tests, result = p.testRecordFit(sources, target)
-	case "array":
+	case kind == "array":
 		tests, result = p.testArrayFit(sources, target)
 	default:
 		tests, result = p.testFunctionFit(sources, target)
@@ -1213,7 +1227,7 @@ func (p *conversionPlanner) buildMemberFit(source *Type, tested *Type, target *T
 		return nil
 	case p.kindOf(source) == valueKindFunction && p.convertsTo(source, target):
 		return p.buildIn(source, target, sourceUnion, targetUnion, open)
-	case isUnknownType(source) && isPrimitiveConversionType(target):
+	case p.kindOf(source) == valueKindNominal || isUnknownType(source) && isPrimitiveConversionType(target):
 		return nil
 	}
 	var targets []*Type
@@ -1230,6 +1244,9 @@ func (p *conversionPlanner) buildMemberFit(source *Type, tested *Type, target *T
 	}
 	if len(targets) == 1 && targets[0] != target {
 		return p.buildMemberFit(source, tested, targets[0], key.sourceUnion, key.targetUnion, open)
+	}
+	if p.kindOf(target) == valueKindNominal {
+		return nil
 	}
 	return p.plan(key, func(plan *conversionPlan) {
 		if len(targets) > 1 {

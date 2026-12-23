@@ -39,7 +39,6 @@ console.log(again, same, maybe, animal, none, identity(point), orElse(undefined,
 
 
 //// [staticConversionUnneeded.js]
-"use strict";
 // Nothing is emitted when no property would be dropped.
 const point = { x: 1.0 };
 const again = point;
@@ -55,3 +54,4 @@ const callback = (x) => undefined;
 const total = (xs, add) => add(xs[0] ?? 0.0, xs[1] ?? 0.0);
 callback(1.0, 2.0);
 console.log(again, same, maybe, animal, none, identity(point), orElse(undefined, point), total([1.0, 2.0], (a, b) => a + b));
+export {};

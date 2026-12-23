@@ -37,6 +37,7 @@ export {};
 
 //// [staticMatchGenericErrors.js]
 // A handler can be unreachable for every T, and some answers depend on T.
+import { Error as __Error } from "./ts-static-runtime.mjs";
 const again = (v) => match(v, (s) => 1n, (s) => 2n, rest => 3n);
 const smaller = (v) => match(v, (s) => 1n, (a) => 2n, rest => 3n);
 const smallerRecord = (v) => match(v, (o) => 1n, (o) => 2n, rest => 3n);
@@ -49,7 +50,7 @@ const wrongRest = (v) => typeof v === "string" ? ((s) => s)(v) : (rest => rest)(
 const wrongLiteral = (v) => typeof v === "string" ? ((s) => "x")(v) : (rest => rest)(v);
 const wrongUnmatched = (v) => v;
 const wrongResult = ((v) => v === null ? ((n) => "none")(v) : (rest => rest)(v))(null);
-const cut = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && v.k === "a" ? ((o) => null)(__convert_1(v)) : (rest => rest)(v);
+const cut = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && v.k === "a" ? ((o) => null)(__convert_1(v)) : (rest => rest)(v);
 const wrongLabels = (v) => cut(v);
 // These need versions of the function.
 const parameter = (v, w) => match(v, (t) => 1n, rest => 2n);
@@ -62,4 +63,12 @@ const literalInRecord = (v) => match(v, (o) => 1n, rest => 2n);
 function __convert_1(v) {
     return { k: v.k };
 }
-export {};
+//// [ts-static-runtime.mjs]
+// The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
+
+// An expected failure. Unlike an error of JavaScript, it has no stack trace.
+export class Error {
+    constructor(message) {
+        this.message = message;
+    }
+}

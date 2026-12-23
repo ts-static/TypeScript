@@ -7,7 +7,7 @@ console.log(a);
 
 
 //// [staticNoCheckComment.js]
-"use strict";
 // @ts-nocheck
 const a = "s";
 console.log(a);
+export {};

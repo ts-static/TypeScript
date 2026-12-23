@@ -1,0 +1,381 @@
+//// [tests/cases/static/staticError.ts] ////
+
+=== lib/files.ts ===
+export type Config = { [key: string]: string };
+>Config : Symbol(Config, Decl(files.ts, 0, 0))
+>key : Symbol(key, Decl(files.ts, 0, 24))
+
+export const read = (name: string): string | Error => name === "missing" ? new Error("no such file") : "text of " + name;
+>read : Symbol(read, Decl(files.ts, 1, 12))
+>name : Symbol(name, Decl(files.ts, 1, 21))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>name : Symbol(name, Decl(files.ts, 1, 21))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>name : Symbol(name, Decl(files.ts, 1, 21))
+
+export const load = (name: string): Config | Error => name === "missing" ? new Error("no such file") : { message: "x", name };
+>load : Symbol(load, Decl(files.ts, 2, 12))
+>name : Symbol(name, Decl(files.ts, 2, 21))
+>Config : Symbol(Config, Decl(files.ts, 0, 0))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>name : Symbol(name, Decl(files.ts, 2, 21))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>message : Symbol(message, Decl(files.ts, 2, 104))
+>name : Symbol(name, Decl(files.ts, 2, 118))
+
+export const describe = (v: Config | Error) => match(v, (e: Error) => "error " + e.message, (c: Config) => "config " + c["message"]);
+>describe : Symbol(describe, Decl(files.ts, 3, 12))
+>v : Symbol(v, Decl(files.ts, 3, 25))
+>Config : Symbol(Config, Decl(files.ts, 0, 0))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(files.ts, 3, 25))
+>e : Symbol(e, Decl(files.ts, 3, 57))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e.message : Symbol(Error.message, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(files.ts, 3, 57))
+>message : Symbol(Error.message, Decl(lib.static.d.ts, --, --))
+>c : Symbol(c, Decl(files.ts, 3, 93))
+>Config : Symbol(Config, Decl(files.ts, 0, 0))
+>c : Symbol(c, Decl(files.ts, 3, 93))
+
+=== main.ts ===
+import { read, load, describe, type Config } from "./lib/files.js";
+>read : Symbol(read, Decl(main.ts, 0, 8))
+>load : Symbol(load, Decl(main.ts, 0, 14))
+>describe : Symbol(describe, Decl(main.ts, 0, 20))
+>Config : Symbol(Config, Decl(main.ts, 0, 30))
+
+const show = (v: string | Error) => match(v, (s: string) => s, ({ message }: Error) => "error: " + message);
+>show : Symbol(show, Decl(main.ts, 2, 5))
+>v : Symbol(v, Decl(main.ts, 2, 14))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(main.ts, 2, 14))
+>s : Symbol(s, Decl(main.ts, 2, 46))
+>s : Symbol(s, Decl(main.ts, 2, 46))
+>message : Symbol(message, Decl(main.ts, 2, 65))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>message : Symbol(message, Decl(main.ts, 2, 65))
+
+console.log(show(read("a")), show(read("missing")));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(main.ts, 2, 5))
+>read : Symbol(read, Decl(main.ts, 0, 8))
+>show : Symbol(show, Decl(main.ts, 2, 5))
+>read : Symbol(read, Decl(main.ts, 0, 8))
+
+// Another file created the error, or the test.
+console.log(match(load("missing"), (e: Error) => e.message, (c: Config) => "config"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>load : Symbol(load, Decl(main.ts, 0, 14))
+>e : Symbol(e, Decl(main.ts, 6, 36))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e.message : Symbol(Error.message, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(main.ts, 6, 36))
+>message : Symbol(Error.message, Decl(lib.static.d.ts, --, --))
+>c : Symbol(c, Decl(main.ts, 6, 61))
+>Config : Symbol(Config, Decl(main.ts, 0, 30))
+
+console.log(describe(new Error("local")), describe(load("a")), describe({ message: "y" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>describe : Symbol(describe, Decl(main.ts, 0, 20))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>describe : Symbol(describe, Decl(main.ts, 0, 20))
+>load : Symbol(load, Decl(main.ts, 0, 14))
+>describe : Symbol(describe, Decl(main.ts, 0, 20))
+>message : Symbol(message, Decl(main.ts, 7, 73))
+
+// Next to a record with the same members, whichever comes first.
+type Message = { message: string };
+>Message : Symbol(Message, Decl(main.ts, 7, 91))
+>message : Symbol(message, Decl(main.ts, 10, 16))
+
+const recordFirst = (v: Message | Error) => match(v, (m: Message) => "record " + m.message, rest => "error " + rest.message);
+>recordFirst : Symbol(recordFirst, Decl(main.ts, 11, 5))
+>v : Symbol(v, Decl(main.ts, 11, 21))
+>Message : Symbol(Message, Decl(main.ts, 7, 91))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(main.ts, 11, 21))
+>m : Symbol(m, Decl(main.ts, 11, 54))
+>Message : Symbol(Message, Decl(main.ts, 7, 91))
+>m.message : Symbol(message, Decl(main.ts, 10, 16))
+>m : Symbol(m, Decl(main.ts, 11, 54))
+>message : Symbol(message, Decl(main.ts, 10, 16))
+>rest : Symbol(rest, Decl(main.ts, 11, 91))
+>rest.message : Symbol(Error.message, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(main.ts, 11, 91))
+>message : Symbol(Error.message, Decl(lib.static.d.ts, --, --))
+
+const errorFirst = (v: Error | Message) => match(v, (e: Error) => "error " + e.message, rest => "record " + rest.message);
+>errorFirst : Symbol(errorFirst, Decl(main.ts, 12, 5))
+>v : Symbol(v, Decl(main.ts, 12, 20))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>Message : Symbol(Message, Decl(main.ts, 7, 91))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(main.ts, 12, 20))
+>e : Symbol(e, Decl(main.ts, 12, 53))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e.message : Symbol(Error.message, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(main.ts, 12, 53))
+>message : Symbol(Error.message, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(main.ts, 12, 87))
+>rest.message : Symbol(message, Decl(main.ts, 10, 16))
+>rest : Symbol(rest, Decl(main.ts, 12, 87))
+>message : Symbol(message, Decl(main.ts, 10, 16))
+
+for (const v of [new Error("a"), { message: "b" }]) console.log(recordFirst(v), errorFirst(v));
+>v : Symbol(v, Decl(main.ts, 13, 10))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>message : Symbol(message, Decl(main.ts, 13, 34))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>recordFirst : Symbol(recordFirst, Decl(main.ts, 11, 5))
+>v : Symbol(v, Decl(main.ts, 13, 10))
+>errorFirst : Symbol(errorFirst, Decl(main.ts, 12, 5))
+>v : Symbol(v, Decl(main.ts, 13, 10))
+
+const byPattern = (v: Error | { size: double }) => match(v, ({ message }) => message, ({ size }) => "size");
+>byPattern : Symbol(byPattern, Decl(main.ts, 14, 5))
+>v : Symbol(v, Decl(main.ts, 14, 19))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>size : Symbol(size, Decl(main.ts, 14, 31))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(main.ts, 14, 19))
+>message : Symbol(message, Decl(main.ts, 14, 62))
+>message : Symbol(message, Decl(main.ts, 14, 62))
+>size : Symbol(size, Decl(main.ts, 14, 88))
+
+console.log(byPattern(new Error("c")), byPattern({ size: 1.0 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>byPattern : Symbol(byPattern, Decl(main.ts, 14, 5))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>byPattern : Symbol(byPattern, Decl(main.ts, 14, 5))
+>size : Symbol(size, Decl(main.ts, 15, 50))
+
+// With other kinds.
+type Any = null | undefined | boolean | bigint | double | string | string[] | Error | { message: string };
+>Any : Symbol(Any, Decl(main.ts, 15, 65))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>message : Symbol(message, Decl(main.ts, 18, 87))
+
+const kind = (v: Any) => match(v,
+>kind : Symbol(kind, Decl(main.ts, 19, 5))
+>v : Symbol(v, Decl(main.ts, 19, 14))
+>Any : Symbol(Any, Decl(main.ts, 15, 65))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(main.ts, 19, 14))
+
+    (_: null) => "null", (_: undefined) => "undefined", (_: string[]) => "array", (_: Error) => "error",
+>_ : Symbol(_, Decl(main.ts, 20, 5))
+>_ : Symbol(_, Decl(main.ts, 20, 26))
+>_ : Symbol(_, Decl(main.ts, 20, 57))
+>_ : Symbol(_, Decl(main.ts, 20, 83))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+    (_: { message: string }) => "record", (_: string) => "string", _ => "other");
+>_ : Symbol(_, Decl(main.ts, 21, 5))
+>message : Symbol(message, Decl(main.ts, 21, 9))
+>_ : Symbol(_, Decl(main.ts, 21, 43))
+>_ : Symbol(_, Decl(main.ts, 21, 66))
+
+const values: Any[] = [null, undefined, true, 1, 1.5, "s", ["a"], new Error("e"), { message: "r" }];
+>values : Symbol(values, Decl(main.ts, 22, 5))
+>Any : Symbol(Any, Decl(main.ts, 15, 65))
+>undefined : Symbol(undefined)
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>message : Symbol(message, Decl(main.ts, 22, 83))
+
+console.log(values.length, kind(null), kind(undefined), kind(true), kind(["a"]), kind(new Error("e")), kind({ message: "r" }), kind("s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>values.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>values : Symbol(values, Decl(main.ts, 22, 5))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(main.ts, 19, 5))
+>kind : Symbol(kind, Decl(main.ts, 19, 5))
+>undefined : Symbol(undefined)
+>kind : Symbol(kind, Decl(main.ts, 19, 5))
+>kind : Symbol(kind, Decl(main.ts, 19, 5))
+>kind : Symbol(kind, Decl(main.ts, 19, 5))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(main.ts, 19, 5))
+>message : Symbol(message, Decl(main.ts, 23, 109))
+>kind : Symbol(kind, Decl(main.ts, 19, 5))
+
+// Conversions leave an error as it is, also next to a record that loses a property.
+const inner: { v: { x: double } | Error; list: (Error | { x: double })[] } = (() => {
+>inner : Symbol(inner, Decl(main.ts, 26, 5))
+>v : Symbol(v, Decl(main.ts, 26, 14))
+>x : Symbol(x, Decl(main.ts, 26, 19))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>list : Symbol(list, Decl(main.ts, 26, 40))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(main.ts, 26, 57))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    const point: { x: double; y: double } | Error = { x: 1.0, y: 2.0 };
+>point : Symbol(point, Decl(main.ts, 27, 9))
+>x : Symbol(x, Decl(main.ts, 27, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(main.ts, 27, 29))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(main.ts, 27, 53))
+>y : Symbol(y, Decl(main.ts, 27, 61))
+
+    const items: ({ x: double; y: double } | Error)[] = [point, new Error("in a list")];
+>items : Symbol(items, Decl(main.ts, 28, 9))
+>x : Symbol(x, Decl(main.ts, 28, 19))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(main.ts, 28, 30))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>point : Symbol(point, Decl(main.ts, 27, 9))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+    return { v: new Error("in a record"), list: items };
+>v : Symbol(v, Decl(main.ts, 29, 12))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>list : Symbol(list, Decl(main.ts, 29, 41))
+>items : Symbol(items, Decl(main.ts, 28, 9))
+
+})();
+console.log(inner);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inner : Symbol(inner, Decl(main.ts, 26, 5))
+
+// In generic code, the contents decide.
+const isError = <T,>(v: T) => match(v, (_: Error) => true, _ => false);
+>isError : Symbol(isError, Decl(main.ts, 34, 5))
+>T : Symbol(T, Decl(main.ts, 34, 17))
+>v : Symbol(v, Decl(main.ts, 34, 21))
+>T : Symbol(T, Decl(main.ts, 34, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(main.ts, 34, 21))
+>_ : Symbol(_, Decl(main.ts, 34, 40))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>_ : Symbol(_, Decl(main.ts, 34, 58))
+
+const isRecord = <T,>(v: T) => match(v, (_: Message) => true, _ => false);
+>isRecord : Symbol(isRecord, Decl(main.ts, 35, 5))
+>T : Symbol(T, Decl(main.ts, 35, 18))
+>v : Symbol(v, Decl(main.ts, 35, 22))
+>T : Symbol(T, Decl(main.ts, 35, 18))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(main.ts, 35, 22))
+>_ : Symbol(_, Decl(main.ts, 35, 41))
+>Message : Symbol(Message, Decl(main.ts, 7, 91))
+>_ : Symbol(_, Decl(main.ts, 35, 61))
+
+console.log(isError(new Error("a")), isError({ message: "a" }), isError("a"), isError(null));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isError : Symbol(isError, Decl(main.ts, 34, 5))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>isError : Symbol(isError, Decl(main.ts, 34, 5))
+>message : Symbol(message, Decl(main.ts, 36, 46))
+>isError : Symbol(isError, Decl(main.ts, 34, 5))
+>isError : Symbol(isError, Decl(main.ts, 34, 5))
+
+console.log(isRecord(new Error("a")), isRecord({ message: "a" }), isRecord("a"), isRecord(null));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isRecord : Symbol(isRecord, Decl(main.ts, 35, 5))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>isRecord : Symbol(isRecord, Decl(main.ts, 35, 5))
+>message : Symbol(message, Decl(main.ts, 37, 48))
+>isRecord : Symbol(isRecord, Decl(main.ts, 35, 5))
+>isRecord : Symbol(isRecord, Decl(main.ts, 35, 5))
+
+const orElse = <T,>(v: T | Error, other: T): T => match(v, (_: Error) => other, rest => rest);
+>orElse : Symbol(orElse, Decl(main.ts, 38, 5))
+>T : Symbol(T, Decl(main.ts, 38, 16))
+>v : Symbol(v, Decl(main.ts, 38, 20))
+>T : Symbol(T, Decl(main.ts, 38, 16))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>other : Symbol(other, Decl(main.ts, 38, 33))
+>T : Symbol(T, Decl(main.ts, 38, 16))
+>T : Symbol(T, Decl(main.ts, 38, 16))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(main.ts, 38, 20))
+>_ : Symbol(_, Decl(main.ts, 38, 60))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>other : Symbol(other, Decl(main.ts, 38, 33))
+>rest : Symbol(rest, Decl(main.ts, 38, 79))
+>rest : Symbol(rest, Decl(main.ts, 38, 79))
+
+console.log(orElse<string>(new Error("a"), "other"), orElse<string>("value", "other"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>orElse : Symbol(orElse, Decl(main.ts, 38, 5))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>orElse : Symbol(orElse, Decl(main.ts, 38, 5))
+
+// The class is a value.
+const Failure = Error;
+>Failure : Symbol(Failure, Decl(main.ts, 42, 5))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+const classes = { Error, other: Error };
+>classes : Symbol(classes, Decl(main.ts, 43, 5))
+>Error : Symbol(Error, Decl(main.ts, 43, 17))
+>other : Symbol(other, Decl(main.ts, 43, 24))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+console.log(new Failure("a"), new classes.Error("b"), new classes.other("c"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>Failure : Symbol(Failure, Decl(main.ts, 42, 5))
+>classes.Error : Symbol(Error, Decl(main.ts, 43, 17))
+>classes : Symbol(classes, Decl(main.ts, 43, 5))
+>Error : Symbol(Error, Decl(main.ts, 43, 17))
+>classes.other : Symbol(other, Decl(main.ts, 43, 24))
+>classes : Symbol(classes, Decl(main.ts, 43, 5))
+>other : Symbol(other, Decl(main.ts, 43, 24))
+
+// A name of the program doesn't clash with the runtime.
+const __Error = "mine";
+>__Error : Symbol(__Error, Decl(main.ts, 47, 5))
+
+console.log(__Error);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>__Error : Symbol(__Error, Decl(main.ts, 47, 5))
+
+const shadowed = (Error: (text: string) => string) => Error("text");
+>shadowed : Symbol(shadowed, Decl(main.ts, 49, 5))
+>Error : Symbol(Error, Decl(main.ts, 49, 18))
+>text : Symbol(text, Decl(main.ts, 49, 26))
+>Error : Symbol(Error, Decl(main.ts, 49, 18))
+
+console.log(shadowed(text => text));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>shadowed : Symbol(shadowed, Decl(main.ts, 49, 5))
+>text : Symbol(text, Decl(main.ts, 50, 21))
+>text : Symbol(text, Decl(main.ts, 50, 21))
+

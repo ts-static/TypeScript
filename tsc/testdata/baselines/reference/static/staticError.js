@@ -1,0 +1,131 @@
+//// [tests/cases/static/staticError.ts] ////
+
+//// [files.ts]
+export type Config = { [key: string]: string };
+export const read = (name: string): string | Error => name === "missing" ? new Error("no such file") : "text of " + name;
+export const load = (name: string): Config | Error => name === "missing" ? new Error("no such file") : { message: "x", name };
+export const describe = (v: Config | Error) => match(v, (e: Error) => "error " + e.message, (c: Config) => "config " + c["message"]);
+
+//// [main.ts]
+import { read, load, describe, type Config } from "./lib/files.js";
+
+const show = (v: string | Error) => match(v, (s: string) => s, ({ message }: Error) => "error: " + message);
+console.log(show(read("a")), show(read("missing")));
+
+// Another file created the error, or the test.
+console.log(match(load("missing"), (e: Error) => e.message, (c: Config) => "config"));
+console.log(describe(new Error("local")), describe(load("a")), describe({ message: "y" }));
+
+// Next to a record with the same members, whichever comes first.
+type Message = { message: string };
+const recordFirst = (v: Message | Error) => match(v, (m: Message) => "record " + m.message, rest => "error " + rest.message);
+const errorFirst = (v: Error | Message) => match(v, (e: Error) => "error " + e.message, rest => "record " + rest.message);
+for (const v of [new Error("a"), { message: "b" }]) console.log(recordFirst(v), errorFirst(v));
+const byPattern = (v: Error | { size: double }) => match(v, ({ message }) => message, ({ size }) => "size");
+console.log(byPattern(new Error("c")), byPattern({ size: 1.0 }));
+
+// With other kinds.
+type Any = null | undefined | boolean | bigint | double | string | string[] | Error | { message: string };
+const kind = (v: Any) => match(v,
+    (_: null) => "null", (_: undefined) => "undefined", (_: string[]) => "array", (_: Error) => "error",
+    (_: { message: string }) => "record", (_: string) => "string", _ => "other");
+const values: Any[] = [null, undefined, true, 1, 1.5, "s", ["a"], new Error("e"), { message: "r" }];
+console.log(values.length, kind(null), kind(undefined), kind(true), kind(["a"]), kind(new Error("e")), kind({ message: "r" }), kind("s"));
+
+// Conversions leave an error as it is, also next to a record that loses a property.
+const inner: { v: { x: double } | Error; list: (Error | { x: double })[] } = (() => {
+    const point: { x: double; y: double } | Error = { x: 1.0, y: 2.0 };
+    const items: ({ x: double; y: double } | Error)[] = [point, new Error("in a list")];
+    return { v: new Error("in a record"), list: items };
+})();
+console.log(inner);
+
+// In generic code, the contents decide.
+const isError = <T,>(v: T) => match(v, (_: Error) => true, _ => false);
+const isRecord = <T,>(v: T) => match(v, (_: Message) => true, _ => false);
+console.log(isError(new Error("a")), isError({ message: "a" }), isError("a"), isError(null));
+console.log(isRecord(new Error("a")), isRecord({ message: "a" }), isRecord("a"), isRecord(null));
+const orElse = <T,>(v: T | Error, other: T): T => match(v, (_: Error) => other, rest => rest);
+console.log(orElse<string>(new Error("a"), "other"), orElse<string>("value", "other"));
+
+// The class is a value.
+const Failure = Error;
+const classes = { Error, other: Error };
+console.log(new Failure("a"), new classes.Error("b"), new classes.other("c"));
+
+// A name of the program doesn't clash with the runtime.
+const __Error = "mine";
+console.log(__Error);
+const shadowed = (Error: (text: string) => string) => Error("text");
+console.log(shadowed(text => text));
+
+
+//// [files.js]
+import { Error as __Error } from "../ts-static-runtime.mjs";
+export const read = (name) => name === "missing" ? new __Error("no such file") : "text of " + name;
+export const load = (name) => name === "missing" ? new __Error("no such file") : { message: "x", name };
+export const describe = (v) => v instanceof __Error ? ((e) => "error " + e.message)(v) : ((c) => "config " + c["message"])(v);
+//// [main.js]
+import { Error as __Error_1 } from "./ts-static-runtime.mjs";
+import { read, load, describe } from "./lib/files.js";
+const show = (v) => typeof v === "string" ? ((s) => s)(v) : (({ message }) => "error: " + message)(v);
+console.log(show(read("a")), show(read("missing")));
+// Another file created the error, or the test.
+console.log((v_1 => v_1 instanceof __Error_1 ? ((e) => e.message)(v_1) : ((c) => "config")(v_1))(load("missing")));
+console.log(describe(new __Error_1("local")), describe(load("a")), describe({ message: "y" }));
+const recordFirst = (v) => !(v instanceof __Error_1) ? ((m) => "record " + m.message)(v) : (rest => "error " + rest.message)(v);
+const errorFirst = (v) => v instanceof __Error_1 ? ((e) => "error " + e.message)(v) : (rest => "record " + rest.message)(v);
+for (const v of [new __Error_1("a"), { message: "b" }])
+    console.log(recordFirst(v), errorFirst(v));
+const byPattern = (v) => v instanceof __Error_1 ? (({ message }) => message)(v) : (({ size }) => "size")(v);
+console.log(byPattern(new __Error_1("c")), byPattern({ size: 1.0 }));
+const kind = (v) => v === null ? ((_) => "null")(v) : v === void 0 ? ((_) => "undefined")(v) : Array.isArray(v) ? ((_) => "array")(v) : v instanceof __Error_1 ? ((_) => "error")(v) : typeof v === "object" ? ((_) => "record")(v) : typeof v === "string" ? ((_) => "string")(v) : (_ => "other")(v);
+const values = [null, undefined, true, 1n, 1.5, "s", ["a"], new __Error_1("e"), { message: "r" }];
+console.log(BigInt(values.length), kind(null), kind(undefined), kind(true), kind(["a"]), kind(new __Error_1("e")), kind({ message: "r" }), kind("s"));
+// Conversions leave an error as it is, also next to a record that loses a property.
+const inner = __convert_1((() => {
+    const point = { x: 1.0, y: 2.0 };
+    const items = [point, new __Error_1("in a list")];
+    return { v: new __Error_1("in a record"), list: items };
+})());
+console.log(inner);
+// In generic code, the contents decide.
+const isError = (v) => v instanceof __Error_1 ? ((_) => true)(v) : (_ => false)(v);
+const isRecord = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error_1) && typeof v.message === "string" ? ((_) => true)(__convert_5(v)) : (_ => false)(v);
+console.log(isError(new __Error_1("a")), isError({ message: "a" }), isError("a"), isError(null));
+console.log(isRecord(new __Error_1("a")), isRecord({ message: "a" }), isRecord("a"), isRecord(null));
+const orElse = (v, other) => v instanceof __Error_1 ? ((_) => other)(v) : (rest => rest)(v);
+console.log(orElse(new __Error_1("a"), "other"), orElse("value", "other"));
+// The class is a value.
+const Failure = __Error_1;
+const classes = { Error: __Error_1, other: __Error_1 };
+console.log(new Failure("a"), new classes.Error("b"), new classes.other("c"));
+// A name of the program doesn't clash with the runtime.
+const __Error = "mine";
+console.log(__Error);
+const shadowed = (Error) => Error("text");
+console.log(shadowed(text => text));
+function __convert_1(v) {
+    return { v: v.v, list: __convert_2(v.list) };
+}
+function __convert_2(v) {
+    return v.map(__convert_3);
+}
+function __convert_3(v) {
+    return !(v instanceof __Error_1) ? __convert_4(v) : v;
+}
+function __convert_4(v) {
+    return { x: v.x };
+}
+function __convert_5(v) {
+    return { message: v.message };
+}
+//// [ts-static-runtime.mjs]
+// The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
+
+// An expected failure. Unlike an error of JavaScript, it has no stack trace.
+export class Error {
+    constructor(message) {
+        this.message = message;
+    }
+}

@@ -55,7 +55,6 @@ const fewerParameters: MethodHandler<Animal> = { handle() {} };
 
 
 //// [staticMethodParameters.js]
-"use strict";
 // Method parameters are compared contravariantly, like those of other functions.
 const dogGeneric = { handle: value => console.log(value.bark) };
 const animalGeneric = { handle: value => console.log(value.name) };
@@ -72,25 +71,26 @@ const badCallback = { handle(callback) { callback({ name: "x" }); } };
 const badGeneric = dogGeneric;
 const badDogs = [{ name: "a" }];
 // These directions are sound.
-const goodMethod = __convert_125ebafe_1(animalMethod);
-const goodCallback = __convert_125ebafe_4(dogCallback);
+const goodMethod = __convert_1(animalMethod);
+const goodCallback = __convert_4(dogCallback);
 const goodGeneric = animalGeneric;
 const fewerParameters = { handle() { } };
-function __convert_125ebafe_1(v) {
-    return { handle: __convert_125ebafe_2(v.handle) };
+function __convert_1(v) {
+    return { handle: __convert_2(v.handle) };
 }
-function __convert_125ebafe_2(f) {
-    return a1 => f(__convert_125ebafe_3(a1));
+function __convert_2(f) {
+    return a1 => f(__convert_3(a1));
 }
-function __convert_125ebafe_3(v) {
+function __convert_3(v) {
     return { name: v.name };
 }
-function __convert_125ebafe_4(v) {
-    return { handle: __convert_125ebafe_5(v.handle) };
+function __convert_4(v) {
+    return { handle: __convert_5(v.handle) };
 }
-function __convert_125ebafe_5(f) {
-    return a1 => f(__convert_125ebafe_6(a1));
+function __convert_5(f) {
+    return a1 => f(__convert_6(a1));
 }
-function __convert_125ebafe_6(f) {
-    return a1 => f(__convert_125ebafe_3(a1));
+function __convert_6(f) {
+    return a1 => f(__convert_3(a1));
 }
+export {};

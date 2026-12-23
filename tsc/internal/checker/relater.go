@@ -3502,6 +3502,9 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 	var originalErrorChain *ErrorChain
 	saveErrorState := r.getErrorState()
 	switch {
+	case source.flags&target.flags&TypeFlagsObject != 0 && source != target && (r.c.isNominalType(source) || r.c.isNominalType(target)):
+		// As a constraint, `{}` only rules out null and undefined. Converting to it is an error of its own.
+		return core.IfElse(r.relation != r.c.identityRelation && r.c.IsEmptyAnonymousObjectType(target), TernaryTrue, TernaryFalse)
 	case r.relation == r.c.identityRelation:
 		// We've already checked that source.flags and target.flags are identical
 		switch {

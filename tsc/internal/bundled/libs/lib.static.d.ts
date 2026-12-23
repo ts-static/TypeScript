@@ -89,6 +89,15 @@ interface Iterable<T, TReturn, TNext> {
     [Symbol.iterator](): Iterator<T, TReturn, TNext>;
 }
 
+// Expected failures.
+
+/** An expected failure, which a function returns as in `string | Error`. No object has this type, whatever its properties are. */
+// A class is a kind of its own. Those of the library are in compiler/staticruntime.mjs.
+declare class Error {
+    constructor(message: string);
+    readonly message: string;
+}
+
 // Telling values apart.
 
 /**

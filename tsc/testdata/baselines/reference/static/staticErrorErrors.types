@@ -1,0 +1,299 @@
+//// [tests/cases/static/staticErrorErrors.ts] ////
+
+=== staticErrorErrors.ts ===
+// An `Error` never converts to or from a structural type.
+
+type Message = { message: string };
+>Message : Message
+>message : string
+
+type Dictionary = { [key: string]: string };
+>Dictionary : Dictionary
+>key : string
+
+const e = new Error("a");
+>e : Error
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+
+const toRecord: Message = e;
+>toRecord : Message
+>e : Error
+
+const toEmpty: {} = e;
+>toEmpty : {}
+>e : Error
+
+const toOptional: { message?: string } = e;
+>toOptional : { message?: string; }
+>message : string | undefined
+>e : Error
+
+const toDictionary: Dictionary = e;
+>toDictionary : Dictionary
+>e : Error
+
+const toOther: { x?: double } | string = e;
+>toOther : string | { x?: double; }
+>x : double | undefined
+>e : Error
+
+const inRecord: { v: Message } = { v: e };
+>inRecord : { v: Message; }
+>v : Message
+>{ v: e } : { v: Error; }
+>v : Error
+>e : Error
+
+const inArray: Message[] = [e];
+>inArray : Message[]
+>[e] : Error[]
+>e : Error
+
+const asResult: () => Message = () => e;
+>asResult : () => Message
+>() => e : () => Error
+>e : Error
+
+const fromRecord: Error = { message: "a" };
+>fromRecord : Error
+>{ message: "a" } : { message: string; }
+>message : string
+>"a" : "a"
+
+const fromVariable = (m: Message): Error => m;
+>fromVariable : (m: Message) => Error
+>(m: Message): Error => m : (m: Message) => Error
+>m : Message
+>m : Message
+
+const fromUnion = (v: Message | Error): Error => v;
+>fromUnion : (v: Message | Error) => Error
+>(v: Message | Error): Error => v : (v: Message | Error) => Error
+>v : Message | Error
+>v : Message | Error
+
+const generic = <T extends Message>(v: T): Message => v;
+>generic : <T extends Message>(v: T) => Message
+><T extends Message>(v: T): Message => v : <T extends Message>(v: T) => Message
+>v : T
+>v : T
+
+generic(e);
+>generic(e) : Message
+>generic : <T extends Message>(v: T) => Message
+>e : Error
+
+const empty = <T extends {}>(v: T): {} => v;
+>empty : <T extends {}>(v: T) => {}
+><T extends {}>(v: T): {} => v : <T extends {}>(v: T) => {}
+>v : T
+>v : T
+
+empty(e);
+>empty(e) : {}
+>empty : <T extends {}>(v: T) => {}
+>e : Error
+
+interface Special extends Error { code: string; }
+>code : string
+
+const fromSpecial = (v: Special): Error => v;
+>fromSpecial : (v: Special) => Error
+>(v: Special): Error => v : (v: Special) => Error
+>v : Special
+>v : Special
+
+// The message has to be a string, and can't be left out.
+new Error();
+>new Error() : Error
+>Error : typeof Error
+
+new Error(1);
+>new Error(1) : Error
+>Error : typeof Error
+>1 : 1
+
+new Error("a", { cause: "b" });
+>new Error("a", { cause: "b" }) : Error
+>Error : typeof Error
+>"a" : "a"
+>{ cause: "b" } : { cause: string; }
+>cause : string
+>"b" : "b"
+
+Error("a");
+>Error("a") : any
+>Error : typeof Error
+>"a" : "a"
+
+Error.isError(e);
+>Error.isError(e) : any
+>Error.isError : any
+>Error : typeof Error
+>isError : any
+>e : Error
+
+// The class itself. JavaScript's `prototype` has no message, so it isn't an `Error`.
+Error.prototype;
+>Error.prototype : any
+>Error : typeof Error
+>prototype : any
+
+const { prototype } = Error;
+>prototype : any
+>Error : typeof Error
+
+const hasPrototype: { prototype: Error } = Error;
+>hasPrototype : { prototype: Error; }
+>prototype : Error
+>Error : typeof Error
+
+const asFunction: (message: string) => Error = Error;
+>asFunction : (message: string) => Error
+>message : string
+>Error : typeof Error
+
+const asInstance: Error = Error;
+>asInstance : Error
+>Error : typeof Error
+
+const asClass: Message = Error;
+>asClass : Message
+>Error : typeof Error
+
+class Special2 extends Error {}
+>Special2 : Special2
+>Error : Error
+
+e.stack;
+>e.stack : any
+>e : Error
+>stack : any
+
+e.message = "b";
+>e.message = "b" : "b"
+>e.message : any
+>e : Error
+>message : any
+>"b" : "b"
+
+// Copying the properties.
+const spread = { ...e };
+>spread : { message: string; }
+>{ ...e } : { message: string; }
+>e : Error
+
+const spreadUnion = (v: Error | { x: double }) => ({ ...v });
+>spreadUnion : (v: Error | { x: double; }) => { message: string; } | { x: double; }
+>(v: Error | { x: double }) => ({ ...v }) : (v: Error | { x: double; }) => { message: string; } | { x: double; }
+>v : Error | { x: double; }
+>x : double
+>({ ...v }) : { message: string; } | { x: double; }
+>{ ...v } : { message: string; } | { x: double; }
+>v : Error | { x: double; }
+
+const { ...rest } = e;
+>rest : { message: string; }
+>e : Error
+
+const { message, ...others } = e;
+>message : string
+>others : {}
+>e : Error
+
+const handler = (v: string | Error) => match(v, ({ ...all }: Error) => all, rest => rest);
+>handler : (v: string | Error) => string | { message: string; }
+>(v: string | Error) => match(v, ({ ...all }: Error) => all, rest => rest) : (v: string | Error) => string | { message: string; }
+>v : string | Error
+>match(v, ({ ...all }: Error) => all, rest => rest) : string | { message: string; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | Error
+>({ ...all }: Error) => all : ({ ...all }: Error) => { message: string; }
+>all : { message: string; }
+>all : { message: string; }
+>rest => rest : (rest: string) => string
+>rest : string
+>rest : string
+
+// No value is both.
+type Both = Error & { code: bigint };
+>Both : Both
+>code : bigint
+
+// Comparing errors.
+const same = e === new Error("a");
+>same : boolean
+>e === new Error("a") : boolean
+>e : Error
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+
+const sameUnion = (a: string | Error, b: string | Error) => a !== b;
+>sameUnion : (a: string | Error, b: string | Error) => boolean
+>(a: string | Error, b: string | Error) => a !== b : (a: string | Error, b: string | Error) => boolean
+>a : string | Error
+>b : string | Error
+>a !== b : boolean
+>a : string | Error
+>b : string | Error
+
+const sameKind = (a: Error, b: Message) => a === b;
+>sameKind : (a: Error, b: Message) => boolean
+>(a: Error, b: Message) => a === b : (a: Error, b: Message) => boolean
+>a : Error
+>b : Message
+>a === b : boolean
+>a : Error
+>b : Message
+
+const allowed = (a: string | Error) => a === "a";
+>allowed : (a: string | Error) => boolean
+>(a: string | Error) => a === "a" : (a: string | Error) => boolean
+>a : string | Error
+>a === "a" : boolean
+>a : string | Error
+>"a" : "a"
+
+// Handlers that never fit, and one that is missing.
+const never = (v: Error) => match(v, (m: Message) => 1, rest => 2);
+>never : (v: Error) => 1 | 2
+>(v: Error) => match(v, (m: Message) => 1, rest => 2) : (v: Error) => 1 | 2
+>v : Error
+>match(v, (m: Message) => 1, rest => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Error
+>(m: Message) => 1 : (m: Message) => 1
+>m : Message
+>1 : 1
+>rest => 2 : (rest: Error) => 2
+>rest : Error
+>2 : 2
+
+const neverError = (v: Message) => match(v, (e: Error) => 1, rest => 2);
+>neverError : (v: Message) => 1 | 2
+>(v: Message) => match(v, (e: Error) => 1, rest => 2) : (v: Message) => 1 | 2
+>v : Message
+>match(v, (e: Error) => 1, rest => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Message
+>(e: Error) => 1 : (e: Error) => 1
+>e : Error
+>1 : 1
+>rest => 2 : (rest: Message) => 2
+>rest : Message
+>2 : 2
+
+const missing = (v: Dictionary | Error) => match(v, (d: Dictionary) => 1);
+>missing : (v: Dictionary | Error) => 1
+>(v: Dictionary | Error) => match(v, (d: Dictionary) => 1) : (v: Dictionary | Error) => 1
+>v : Dictionary | Error
+>match(v, (d: Dictionary) => 1) : 1
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Dictionary | Error
+>(d: Dictionary) => 1 : (d: Dictionary) => 1
+>d : Dictionary
+>1 : 1
+

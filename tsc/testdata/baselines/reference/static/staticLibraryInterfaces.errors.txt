@@ -1,26 +1,38 @@
 error TS2318: Cannot find global type 'ImportMeta'.
-main.ts(4,45): error TS2339: Property 'foo' does not exist on type '{}'.
-script.ts(1,11): error TS18211: Interface 'String' cannot add to a type of the ts-static library, whose values have only the library's properties.
-script.ts(2,11): error TS18211: Interface 'Array' cannot add to a type of the ts-static library, whose values have only the library's properties.
+global.ts(1,1): error TS18202: 'declare' cannot be used when option 'static' is enabled.
+main.ts(5,12): error TS2304: Cannot find name 'Own'.
+main.ts(6,17): error TS2339: Property 'foo' does not exist on type '"a"'.
+main.ts(6,26): error TS2339: Property 'first' does not exist on type 'bigint[]'.
+main.ts(6,45): error TS2339: Property 'foo' does not exist on type '{}'.
 
 
 !!! error TS2318: Cannot find global type 'ImportMeta'.
-==== script.ts (2 errors) ====
+==== other.ts (0 errors) ====
     interface String { foo: double; }
-              ~~~~~~
-!!! error TS18211: Interface 'String' cannot add to a type of the ts-static library, whose values have only the library's properties.
     interface Array<T> { first: T; }
-              ~~~~~
-!!! error TS18211: Interface 'Array' cannot add to a type of the ts-static library, whose values have only the library's properties.
-    interface ImportMeta { foo: double; }
+    interface Error { code: string; }
     interface Own { a: double; }
     
-==== main.ts (1 errors) ====
+==== global.ts (1 errors) ====
+    declare global {
+    ~~~~~~~
+!!! error TS18202: 'declare' cannot be used when option 'static' is enabled.
+        interface ImportMeta { foo: double; }
+    }
+    
+==== main.ts (4 errors) ====
     interface Number { ownNumber: double; }
+    interface Error { message: string; }
     const n: Number = { ownNumber: 1.0 };
+    const e: Error = { message: "a record" };
     const own: Own = { a: 1.0 };
-    console.log("a".foo, [1].first, import.meta.foo, n, own);
+               ~~~
+!!! error TS2304: Cannot find name 'Own'.
+    console.log("a".foo, [1].first, import.meta.foo, n, e, own);
+                    ~~~
+!!! error TS2339: Property 'foo' does not exist on type '"a"'.
+                             ~~~~~
+!!! error TS2339: Property 'first' does not exist on type 'bigint[]'.
                                                 ~~~
 !!! error TS2339: Property 'foo' does not exist on type '{}'.
-    export {};
     

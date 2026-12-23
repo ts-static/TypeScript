@@ -1,0 +1,193 @@
+staticErrorErrors.ts(7,7): error TS2322: Type 'Error' is not assignable to type 'Message'.
+staticErrorErrors.ts(8,21): error TS18196: Type 'Error' cannot be converted to type '{}' because they are different kinds of values.
+staticErrorErrors.ts(9,7): error TS2322: Type 'Error' is not assignable to type '{ message?: string; }'.
+staticErrorErrors.ts(10,7): error TS2322: Type 'Error' is not assignable to type 'Dictionary'.
+staticErrorErrors.ts(11,7): error TS2322: Type 'Error' is not assignable to type 'string | { x?: double; }'.
+staticErrorErrors.ts(12,36): error TS2322: Type 'Error' is not assignable to type 'Message'.
+staticErrorErrors.ts(13,29): error TS2322: Type 'Error' is not assignable to type 'Message'.
+staticErrorErrors.ts(14,39): error TS2322: Type 'Error' is not assignable to type 'Message'.
+staticErrorErrors.ts(15,7): error TS2322: Type '{ message: string; }' is not assignable to type 'Error'.
+staticErrorErrors.ts(16,45): error TS2322: Type 'Message' is not assignable to type 'Error'.
+staticErrorErrors.ts(17,50): error TS2322: Type 'Message | Error' is not assignable to type 'Error'.
+  Type 'Message' is not assignable to type 'Error'.
+staticErrorErrors.ts(19,9): error TS2345: Argument of type 'Error' is not assignable to parameter of type 'Message'.
+staticErrorErrors.ts(24,44): error TS2322: Type 'Special' is not assignable to type 'Error'.
+staticErrorErrors.ts(27,1): error TS2554: Expected 1 arguments, but got 0.
+staticErrorErrors.ts(28,11): error TS2345: Argument of type 'bigint' is not assignable to parameter of type 'string'.
+staticErrorErrors.ts(29,16): error TS2554: Expected 1 arguments, but got 2.
+staticErrorErrors.ts(30,1): error TS2348: Value of type 'typeof Error' is not callable. Did you mean to include 'new'?
+staticErrorErrors.ts(31,7): error TS2339: Property 'isError' does not exist on type 'typeof Error'.
+staticErrorErrors.ts(34,7): error TS2339: Property 'prototype' does not exist on type 'typeof Error'.
+staticErrorErrors.ts(35,9): error TS2339: Property 'prototype' does not exist on type 'typeof Error'.
+staticErrorErrors.ts(36,7): error TS2322: Type 'typeof Error' is not assignable to type '{ prototype: Error; }'.
+staticErrorErrors.ts(37,7): error TS2322: Type 'typeof Error' is not assignable to type '(message: string) => Error'.
+  Type 'typeof Error' provides no match for the signature '(message: string): Error'.
+staticErrorErrors.ts(38,27): error TS2322: Type 'typeof Error' is not assignable to type 'Error'.
+staticErrorErrors.ts(39,7): error TS2322: Type 'typeof Error' is not assignable to type 'Message'.
+staticErrorErrors.ts(40,1): error TS18202: 'class' cannot be used when option 'static' is enabled.
+staticErrorErrors.ts(42,3): error TS2339: Property 'stack' does not exist on type 'Error'.
+staticErrorErrors.ts(43,3): error TS2540: Cannot assign to 'message' because it is a read-only property.
+staticErrorErrors.ts(46,18): error TS18236: A value of type 'Error' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+staticErrorErrors.ts(47,54): error TS18236: A value of type 'Error' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+staticErrorErrors.ts(48,12): error TS18236: A value of type 'Error' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+staticErrorErrors.ts(49,21): error TS18236: A value of type 'Error' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+staticErrorErrors.ts(50,55): error TS18236: A value of type 'Error' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+staticErrorErrors.ts(53,13): error TS18237: Type 'Both' cannot be used when option 'static' is enabled. No value belongs to all of its parts.
+staticErrorErrors.ts(56,14): error TS18224: Values of types 'Error' and 'Error' cannot be compared with '===' yet when option 'static' is enabled, because both can be an object, array or function.
+staticErrorErrors.ts(57,61): error TS18224: Values of types 'string | Error' and 'string | Error' cannot be compared with '!==' yet when option 'static' is enabled, because both can be an object, array or function.
+staticErrorErrors.ts(58,44): error TS2367: This comparison appears to be unintentional because the types 'Error' and 'Message' have no overlap.
+staticErrorErrors.ts(62,42): error TS18230: This handler can never be reached, because the value has type 'Error' here, which never fits type 'Message'.
+staticErrorErrors.ts(63,49): error TS18230: This handler can never be reached, because the value has type 'Message' here, which never fits type 'Error'.
+staticErrorErrors.ts(64,44): error TS18229: No handler of this 'match' covers type 'Error'.
+
+
+==== staticErrorErrors.ts (39 errors) ====
+    // An `Error` never converts to or from a structural type.
+    
+    type Message = { message: string };
+    type Dictionary = { [key: string]: string };
+    const e = new Error("a");
+    
+    const toRecord: Message = e;
+          ~~~~~~~~
+!!! error TS2322: Type 'Error' is not assignable to type 'Message'.
+    const toEmpty: {} = e;
+                        ~
+!!! error TS18196: Type 'Error' cannot be converted to type '{}' because they are different kinds of values.
+    const toOptional: { message?: string } = e;
+          ~~~~~~~~~~
+!!! error TS2322: Type 'Error' is not assignable to type '{ message?: string; }'.
+    const toDictionary: Dictionary = e;
+          ~~~~~~~~~~~~
+!!! error TS2322: Type 'Error' is not assignable to type 'Dictionary'.
+    const toOther: { x?: double } | string = e;
+          ~~~~~~~
+!!! error TS2322: Type 'Error' is not assignable to type 'string | { x?: double; }'.
+    const inRecord: { v: Message } = { v: e };
+                                       ~
+!!! error TS2322: Type 'Error' is not assignable to type 'Message'.
+!!! related TS6500 staticErrorErrors.ts:12:19: The expected type comes from property 'v' which is declared here on type '{ v: Message; }'
+    const inArray: Message[] = [e];
+                                ~
+!!! error TS2322: Type 'Error' is not assignable to type 'Message'.
+    const asResult: () => Message = () => e;
+                                          ~
+!!! error TS2322: Type 'Error' is not assignable to type 'Message'.
+!!! related TS6502 staticErrorErrors.ts:14:17: The expected type comes from the return type of this signature.
+    const fromRecord: Error = { message: "a" };
+          ~~~~~~~~~~
+!!! error TS2322: Type '{ message: string; }' is not assignable to type 'Error'.
+    const fromVariable = (m: Message): Error => m;
+                                                ~
+!!! error TS2322: Type 'Message' is not assignable to type 'Error'.
+    const fromUnion = (v: Message | Error): Error => v;
+                                                     ~
+!!! error TS2322: Type 'Message | Error' is not assignable to type 'Error'.
+!!! error TS2322:   Type 'Message' is not assignable to type 'Error'.
+    const generic = <T extends Message>(v: T): Message => v;
+    generic(e);
+            ~
+!!! error TS2345: Argument of type 'Error' is not assignable to parameter of type 'Message'.
+    const empty = <T extends {}>(v: T): {} => v;
+    empty(e);
+    
+    interface Special extends Error { code: string; }
+    const fromSpecial = (v: Special): Error => v;
+                                               ~
+!!! error TS2322: Type 'Special' is not assignable to type 'Error'.
+    
+    // The message has to be a string, and can't be left out.
+    new Error();
+    ~~~~~~~~~~~
+!!! error TS2554: Expected 1 arguments, but got 0.
+!!! related TS6210 lib.static.d.ts:--:--: An argument for 'message' was not provided.
+    new Error(1);
+              ~
+!!! error TS2345: Argument of type 'bigint' is not assignable to parameter of type 'string'.
+    new Error("a", { cause: "b" });
+                   ~~~~~~~~~~~~~~
+!!! error TS2554: Expected 1 arguments, but got 2.
+    Error("a");
+    ~~~~~~~~~~
+!!! error TS2348: Value of type 'typeof Error' is not callable. Did you mean to include 'new'?
+    Error.isError(e);
+          ~~~~~~~
+!!! error TS2339: Property 'isError' does not exist on type 'typeof Error'.
+    
+    // The class itself. JavaScript's `prototype` has no message, so it isn't an `Error`.
+    Error.prototype;
+          ~~~~~~~~~
+!!! error TS2339: Property 'prototype' does not exist on type 'typeof Error'.
+    const { prototype } = Error;
+            ~~~~~~~~~
+!!! error TS2339: Property 'prototype' does not exist on type 'typeof Error'.
+    const hasPrototype: { prototype: Error } = Error;
+          ~~~~~~~~~~~~
+!!! error TS2322: Type 'typeof Error' is not assignable to type '{ prototype: Error; }'.
+    const asFunction: (message: string) => Error = Error;
+          ~~~~~~~~~~
+!!! error TS2322: Type 'typeof Error' is not assignable to type '(message: string) => Error'.
+!!! error TS2322:   Type 'typeof Error' provides no match for the signature '(message: string): Error'.
+    const asInstance: Error = Error;
+                              ~~~~~
+!!! error TS2322: Type 'typeof Error' is not assignable to type 'Error'.
+!!! related TS6213 staticErrorErrors.ts:38:27: Did you mean to use 'new' with this expression?
+    const asClass: Message = Error;
+          ~~~~~~~
+!!! error TS2322: Type 'typeof Error' is not assignable to type 'Message'.
+    class Special2 extends Error {}
+    ~~~~~
+!!! error TS18202: 'class' cannot be used when option 'static' is enabled.
+    
+    e.stack;
+      ~~~~~
+!!! error TS2339: Property 'stack' does not exist on type 'Error'.
+    e.message = "b";
+      ~~~~~~~
+!!! error TS2540: Cannot assign to 'message' because it is a read-only property.
+    
+    // Copying the properties.
+    const spread = { ...e };
+                     ~~~~
+!!! error TS18236: A value of type 'Error' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+    const spreadUnion = (v: Error | { x: double }) => ({ ...v });
+                                                         ~~~~
+!!! error TS18236: A value of type 'Error' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+    const { ...rest } = e;
+               ~~~~
+!!! error TS18236: A value of type 'Error' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+    const { message, ...others } = e;
+                        ~~~~~~
+!!! error TS18236: A value of type 'Error' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+    const handler = (v: string | Error) => match(v, ({ ...all }: Error) => all, rest => rest);
+                                                          ~~~
+!!! error TS18236: A value of type 'Error' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+    
+    // No value is both.
+    type Both = Error & { code: bigint };
+                ~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18237: Type 'Both' cannot be used when option 'static' is enabled. No value belongs to all of its parts.
+    
+    // Comparing errors.
+    const same = e === new Error("a");
+                 ~~~~~~~~~~~~~~~~~~~~
+!!! error TS18224: Values of types 'Error' and 'Error' cannot be compared with '===' yet when option 'static' is enabled, because both can be an object, array or function.
+    const sameUnion = (a: string | Error, b: string | Error) => a !== b;
+                                                                ~~~~~~~
+!!! error TS18224: Values of types 'string | Error' and 'string | Error' cannot be compared with '!==' yet when option 'static' is enabled, because both can be an object, array or function.
+    const sameKind = (a: Error, b: Message) => a === b;
+                                               ~~~~~~~
+!!! error TS2367: This comparison appears to be unintentional because the types 'Error' and 'Message' have no overlap.
+    const allowed = (a: string | Error) => a === "a";
+    
+    // Handlers that never fit, and one that is missing.
+    const never = (v: Error) => match(v, (m: Message) => 1, rest => 2);
+                                             ~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'Error' here, which never fits type 'Message'.
+    const neverError = (v: Message) => match(v, (e: Error) => 1, rest => 2);
+                                                    ~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'Message' here, which never fits type 'Error'.
+    const missing = (v: Dictionary | Error) => match(v, (d: Dictionary) => 1);
+                                               ~~~~~
+!!! error TS18229: No handler of this 'match' covers type 'Error'.
+    

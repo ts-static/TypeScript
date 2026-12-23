@@ -2,7 +2,7 @@ package tstransforms
 
 import (
 	"fmt"
-	"hash/fnv"
+	"maps"
 	"math"
 	"slices"
 	"strconv"
@@ -27,12 +27,15 @@ type ConversionTransformer struct {
 	testNames map[*printer.ConversionTest]*ast.IdentifierNode
 	functions []*ast.Statement
 	labelName *ast.IdentifierNode // The function that gives a function a label, if it is used
+	// Returns the module specifier of the runtime, which is then written.
+	useRuntime     func() string
+	runtimeImports map[string]*ast.Node // The import specifiers of the file by the name in the runtime
 	// The name of the innermost declaration that is being visited. A number in its place is an error, but stays as it is.
 	declarationName *ast.Node
 }
 
-func NewConversionTransformer(opt *transformers.TransformOptions) *transformers.Transformer {
-	tx := &ConversionTransformer{resolver: opt.EmitResolver}
+func NewConversionTransformer(opt *transformers.TransformOptions, useRuntime func() string) *transformers.Transformer {
+	tx := &ConversionTransformer{resolver: opt.EmitResolver, useRuntime: useRuntime}
 	return tx.NewTransformer(tx.visit, opt.Context)
 }
 
@@ -52,11 +55,21 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 		if node != tx.declarationName && scanner.IsWholeNumberLiteral(node) {
 			return tx.convertAll(tx.resolver.GetConversions(node), node, tx.bigInt(node))
 		}
+	case ast.KindIdentifier:
+		if name := tx.resolver.GetRuntimeName(node); name != "" {
+			return tx.convertAll(tx.resolver.GetConversions(node), node, tx.importFromRuntime(name))
+		}
 	case ast.KindShorthandPropertyAssignment:
-		if conversions := tx.resolver.GetConversions(node.Name()); len(conversions) != 0 {
+		conversions, runtimeName := tx.resolver.GetConversions(node.Name()), tx.resolver.GetRuntimeName(node.Name())
+		if len(conversions) != 0 || runtimeName != "" {
 			f := tx.Factory()
-			value := f.NewIdentifier(node.Name().Text())
-			tx.EmitContext().SetOriginal(value, node.Name())
+			var value *ast.Expression
+			if runtimeName != "" {
+				value = tx.importFromRuntime(runtimeName)
+			} else {
+				value = f.NewIdentifier(node.Name().Text())
+				tx.EmitContext().SetOriginal(value, node.Name())
+			}
 			return f.NewPropertyAssignment(nil, node.Name(), nil, nil, tx.convertAll(conversions, node.Name(), value))
 		}
 		return tx.Visitor().VisitEachChild(node)
@@ -274,25 +287,52 @@ func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node
 		return file.AsNode()
 	}
 	tx.baseName = "__convert"
-	if !ast.IsExternalOrCommonJSModule(file) {
-		// The functions of a script are global, so those of different scripts need different names.
-		hash := fnv.New32a()
-		_, _ = hash.Write([]byte(file.Text()))
-		tx.baseName = fmt.Sprintf("__convert_%08x", hash.Sum32())
-	}
 	tx.names = make(map[*printer.Conversion]*ast.IdentifierNode)
 	tx.testNames = make(map[*printer.ConversionTest]*ast.IdentifierNode)
 	tx.functions = nil
 	tx.labelName = nil
+	tx.runtimeImports = make(map[string]*ast.Node)
 
 	node := tx.Visitor().VisitEachChild(file.AsNode())
-	if len(tx.functions) == 0 {
+	if len(tx.functions) == 0 && len(tx.runtimeImports) == 0 {
 		return node
 	}
 	updated := node.AsSourceFile()
-	statements := tx.Factory().NewNodeList(append(slices.Clip(updated.Statements.Nodes), tx.functions...))
+	nodes := slices.Concat(updated.Statements.Nodes, tx.functions)
+	if len(tx.runtimeImports) != 0 {
+		nodes = slices.Insert(nodes, 0, tx.newRuntimeImport())
+	}
+	statements := tx.Factory().NewNodeList(nodes)
 	statements.Loc = updated.Statements.Loc
 	return tx.Factory().UpdateSourceFile(updated, statements, updated.EndOfFileToken)
+}
+
+// importFromRuntime returns the name under which the file imports a class of the runtime.
+func (tx *ConversionTransformer) importFromRuntime(name string) *ast.IdentifierNode {
+	specifier := tx.runtimeImports[name]
+	if specifier == nil {
+		f := tx.Factory()
+		local := f.NewUniqueNameEx("__"+name, printer.AutoGenerateOptions{
+			Flags: printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsFileLevel | printer.GeneratedIdentifierFlagsAllowNameSubstitution,
+		})
+		specifier = f.NewImportSpecifier(false /*isTypeOnly*/, f.NewIdentifier(name), local)
+		tx.resolver.SetReferencedImportDeclaration(local, specifier)
+		tx.runtimeImports[name] = specifier
+	}
+	return specifier.Name()
+}
+
+// newRuntimeImport emits `import { Error as __Error } from "./ts-static-runtime.mjs"`.
+func (tx *ConversionTransformer) newRuntimeImport() *ast.Node {
+	f := tx.Factory()
+	var specifiers []*ast.Node
+	for _, name := range slices.Sorted(maps.Keys(tx.runtimeImports)) {
+		specifiers = append(specifiers, tx.runtimeImports[name])
+	}
+	clause := f.NewImportClause(ast.KindUnknown, nil, f.NewNamedImports(f.NewNodeList(specifiers)))
+	declaration := f.NewImportDeclaration(nil, clause, f.NewStringLiteral(tx.useRuntime(), ast.TokenFlagsNone), nil)
+	ast.SetParentInChildren(declaration)
+	return declaration
 }
 
 // convert applies a conversion to a value. The value may be evaluated only once.
@@ -600,6 +640,12 @@ func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.E
 		return isArray()
 	case printer.ConversionTestKindNotArray:
 		return f.NewPrefixUnaryExpression(ast.KindExclamationToken, isArray())
+	case printer.ConversionTestKindInstance, printer.ConversionTestKindNotInstance:
+		isInstance := f.NewBinaryExpression(nil, value, nil, f.NewToken(ast.KindInstanceOfKeyword), tx.importFromRuntime(test.Text))
+		if test.Kind == printer.ConversionTestKindInstance {
+			return isInstance
+		}
+		return f.NewPrefixUnaryExpression(ast.KindExclamationToken, f.NewParenthesizedExpression(isInstance))
 	}
 	panic("Unhandled conversion test")
 }

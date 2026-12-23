@@ -53,7 +53,6 @@ export {};
 
 
 //// [implicit.js]
-"use strict";
 const f = (x) => x;
 const g = [];
 const h = g[0];
@@ -63,9 +62,9 @@ const j = 1n;
 j();
 ({ x: 1n })();
 new j();
+export {};
 // A type parameter that can't be inferred.
 //// [parameters.js]
-"use strict";
 const none = (v) => v;
 const list = () => [];
 const callback = (f) => 1;
@@ -81,6 +80,7 @@ const constrained = (v) => v;
 const withDefault = (v) => v;
 console.log(none(1n), none(), list(), callback((x) => { }), pair(1n, "s"), text);
 console.log(constrained(), withDefault());
+export {};
 // Inside another type. Nothing else reports this one.
 //// [nested.js]
 function rest({ prop = {}, ...others }) { return prop; }

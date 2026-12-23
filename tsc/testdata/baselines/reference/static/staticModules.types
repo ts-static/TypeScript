@@ -1,0 +1,73 @@
+//// [tests/cases/static/staticModules.ts] ////
+
+=== first.mts ===
+const name = "first";
+>name : "first"
+>"first" : "first"
+
+console.log(name, new Error(name));
+>console.log(name, new Error(name)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>name : "first"
+>new Error(name) : Error
+>Error : typeof Error
+>name : "first"
+
+=== values.mts ===
+export const failed = (): string | Error => new Error("from another module");
+>failed : () => string | Error
+>(): string | Error => new Error("from another module") : () => string | Error
+>new Error("from another module") : Error
+>Error : typeof Error
+>"from another module" : "from another module"
+
+=== second.cts ===
+import "./first.mjs";
+import { failed } from "./values.mjs";
+>failed : () => string | Error
+
+const name = "second";
+>name : "second"
+>"second" : "second"
+
+const text = (v: string | Error) => match(v, (e: Error) => e.message, rest => rest);
+>text : (v: string | Error) => string
+>(v: string | Error) => match(v, (e: Error) => e.message, rest => rest) : (v: string | Error) => string
+>v : string | Error
+>match(v, (e: Error) => e.message, rest => rest) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | Error
+>(e: Error) => e.message : (e: Error) => string
+>e : Error
+>e.message : string
+>e : Error
+>message : string
+>rest => rest : (rest: string) => string
+>rest : string
+>rest : string
+
+console.log(name, text(failed()), text(new Error(name)), new ({ Error }.Error)("b"));
+>console.log(name, text(failed()), text(new Error(name)), new ({ Error }.Error)("b")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>name : "second"
+>text(failed()) : string
+>text : (v: string | Error) => string
+>failed() : string | Error
+>failed : () => string | Error
+>text(new Error(name)) : string
+>text : (v: string | Error) => string
+>new Error(name) : Error
+>Error : typeof Error
+>name : "second"
+>new ({ Error }.Error)("b") : Error
+>({ Error }.Error) : typeof Error
+>{ Error }.Error : typeof Error
+>{ Error } : { Error: typeof Error; }
+>Error : typeof Error
+>Error : typeof Error
+>"b" : "b"
+

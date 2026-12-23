@@ -41,10 +41,19 @@ Checked with `--strict`, for a field `b` that isn't assigned yet:
 
 `{ ...email }` has the type `{ domain: string }` in TypeScript, but contains the private `text` at runtime.
 
+### What ticket 09 left for this ticket
+
+`Error` is a class of the library, so the rules for conversions, `match` and copying exist. Still missing for classes of a program:
+
+- `isNominalType` in `checker/nominal.go` accepts only classes of the library
+- Kinds are told apart by name (`typeofKind` in `checker/conversions.go`), but two files can each declare a class `Email`. The declaration has to decide.
+- The `instanceof` test imports the class from the runtime. For a class of the program, it has to refer to the class in its file, and import it if `match` is used in another one.
+
 ### Open
 
 - Can the constructor assign a field twice? It is harmless, but the language has no reassignment elsewhere.
 - What does `console.log` print for private fields?
+- How does the test for a record recognise that a value of type `T` isn't an instance of some class? For `Error`, ticket 09 adds `!(v instanceof __Error)`, but the file doesn't know every class of the program.
 
 ## Done when
 

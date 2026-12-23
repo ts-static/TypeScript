@@ -14,16 +14,16 @@ const arrow = () => this;
 
 
 //// [staticThis.js]
-"use strict";
 // A conversion can remove the properties that `this` refers to, so ts-static has no `this`.
 const counter = {
     n: 1.0,
     get() { return this.n; },
     byName() { return counter.n; },
 };
-const g = __convert_551d2756_1(counter);
+const g = __convert_1(counter);
 function f() { return this.n; }
 const arrow = () => this;
-function __convert_551d2756_1(v) {
+function __convert_1(v) {
     return { get: v.get };
 }
+export {};

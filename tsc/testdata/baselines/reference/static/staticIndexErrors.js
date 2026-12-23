@@ -29,7 +29,6 @@ const o: double = xs.length;
 
 
 //// [staticIndexErrors.js]
-"use strict";
 const xs = ["a", "b"];
 const n = 1n;
 const a = xs[1.0];
@@ -51,3 +50,4 @@ const { length: k } = "text";
 const l = xs;
 const m = (v) => v.length;
 const o = BigInt(xs.length);
+export {};

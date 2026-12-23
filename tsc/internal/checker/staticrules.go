@@ -193,6 +193,13 @@ func (r *staticRules) checkNumericName(node *ast.Node, name string) {
 func (r *staticRules) checkObjectPattern(node *ast.Node) {
 	c := r.c
 	t := c.getTypeForBindingElementParent(node.Parent, CheckModeNormal)
+	if t != nil {
+		for _, element := range node.Elements() {
+			if hasDotDotDotToken(element) {
+				r.checkCopiedProperties(element, t)
+			}
+		}
+	}
 	if t == nil || !someType(c.getApparentType(t), func(t *Type) bool { return c.isIndexable(c.getApparentType(t)) }) {
 		return
 	}
@@ -210,8 +217,20 @@ func (r *staticRules) checkObjectSpread(node *ast.Node) {
 		// `({ ...rest } = o)` is an assignment, which is an error of its own.
 		return
 	}
-	if r.c.containsArray(r.c.getTypeOfExpression(node.Expression())) {
+	t := r.c.getTypeOfExpression(node.Expression())
+	r.checkCopiedProperties(node, t)
+	if r.c.containsArray(t) {
 		r.c.error(node, diagnostics.An_array_cannot_be_spread_into_an_object_when_option_static_is_enabled_because_only_its_elements_would_be_copied_not_its_length)
+	}
+}
+
+// checkCopiedProperties reports a nominal value whose properties are copied into an object. JavaScript would also copy those
+// that the type doesn't mention.
+func (r *staticRules) checkCopiedProperties(node *ast.Node, t *Type) {
+	for _, member := range r.c.getBaseConstraintOrType(t).Distributed() {
+		if r.c.isNominalType(member) {
+			r.c.error(node, diagnostics.A_value_of_type_0_cannot_be_copied_into_an_object_when_option_static_is_enabled_Read_the_properties_that_are_needed_one_by_one, r.c.TypeToString(member))
+		}
 	}
 }
 
@@ -320,10 +339,6 @@ func (c *Checker) isDeclaredInLibrary(symbol *ast.Symbol) bool {
 func (r *staticRules) checkInterface(node *ast.Node) {
 	c := r.c
 	symbol := c.getSymbolOfDeclaration(node)
-	if c.isDeclaredInLibrary(symbol) {
-		c.error(node.Name(), diagnostics.Interface_0_cannot_add_to_a_type_of_the_ts_static_library_whose_values_have_only_the_library_s_properties, symbol.Name())
-		return
-	}
 	// Inherited signatures are overloads too.
 	own := 0
 	for _, declaration := range symbol.Declarations() {
@@ -402,6 +417,10 @@ func (r *staticRules) checkIntersection(node *ast.Node, t *Type) bool {
 	var flags TypeFlags
 	for _, member := range t.Types() {
 		flags |= member.flags
+	}
+	if core.Some(t.Types(), r.c.isNominalType) && flags&TypeFlagsInstantiable == 0 {
+		r.c.error(node, diagnostics.Type_0_cannot_be_used_when_option_static_is_enabled_No_value_belongs_to_all_of_its_parts, r.c.TypeToString(t))
+		return true
 	}
 	if flags&TypeFlagsPrimitive == 0 || flags&(TypeFlagsObject|TypeFlagsNonPrimitive) == 0 || flags&TypeFlagsInstantiable != 0 {
 		return false

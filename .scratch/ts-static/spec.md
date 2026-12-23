@@ -16,6 +16,8 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - Turns on all strict checks; switching one off is a configuration error
 - Replaces the default library with the ts-static library
 - Files may import only other ts-static files and that library. No npm packages or outside `.d.ts` files.
+- Every file is a module, also without `import` or `export`. Scripts are not supported.
+- Library classes and functions that need their own JavaScript are in one runtime file, `ts-static-runtime.mjs`. The compiler writes it next to the output, and the files that need it import it.
 
 ## Values
 
@@ -40,6 +42,7 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 
 - `number` is an error that suggests `double`
 - Literals without a decimal point or exponent are `bigint`; others are `double`
+- A whole-number literal also converts to `decimal`
 - A `bigint` converts to `double` implicitly only if every value it can have is proven to be exactly representable
 - In a union, a literal becomes the first member that it converts to: `3` is a `double` in `double | bigint`. `double | 3` is an error.
 - `/` is always `double` division, so `1 / 2` is `0.5`
@@ -80,7 +83,7 @@ const text = match(value,
 ## Failures
 
 - Expected failures are returned as `T | Error`, or `T | undefined` when there is only one obvious cause
-- `Error` is a built-in immutable value with a `message` and an optional typed `cause`, created with `Error(...)`. It compares by contents and has no stack trace.
+- `Error` is a built-in immutable value with a `message` and an optional typed `cause`, created with `new Error(...)`. It compares by contents and has no stack trace.
 - If `T` already includes `undefined` or `Error`, a returned `T | undefined` or `T | Error` does not say which one occurred. This is accepted; wrap the value in an object when it matters.
 - `throw` is a panic, and so are the exceptions of `bigint` operators. There is no `try`/`catch`.
 
@@ -120,7 +123,7 @@ const text = match(value,
 
 1. **End to end:** decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, comparisons, `match`, versions of generic functions, conversions, and the test suite.
 
-   Order of the remaining tickets: 15, 28, 29, 30, 09, 14, 26, 10, 12. `match` comes first, because the others are used and tested through it.
+   Order of the remaining tickets: 15, 28, 29, 30, 09, 32, 14, 26, 10, 12. `match` comes first, because the others are used and tested through it.
 
    **1b, right after it:** structural `===`, overloads, classes, the rest of the first library, literals in type arguments, and runtime type checks in the tests. Until then, `===` works only on primitives, and overloads are errors.
 2. **Range proofs**

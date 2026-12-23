@@ -45,7 +45,6 @@ const z = w[3];
 
 
 //// [staticBigintErrors.js]
-"use strict";
 const large = 9007199254740993n;
 const whole = 3n;
 const a = whole;
@@ -74,3 +73,4 @@ const { "3": x } = v;
 const { 0: y } = ["a"];
 const w = { "3": "d" };
 const z = w[3];
+export {};

@@ -3996,8 +3996,6 @@ var Overloads_are_not_supported_yet_when_option_static_is_enabled = &Message{cod
 
 var Type_0_cannot_be_used_when_option_static_is_enabled_No_value_is_both_a_primitive_and_an_object = &Message{code: 18210, category: CategoryError, key: "Type_0_cannot_be_used_when_option_static_is_enabled_No_value_is_both_a_primitive_and_an_object_18210", text: "Type '{0}' cannot be used when option 'static' is enabled. No value is both a primitive and an object."}
 
-var Interface_0_cannot_add_to_a_type_of_the_ts_static_library_whose_values_have_only_the_library_s_properties = &Message{code: 18211, category: CategoryError, key: "Interface_0_cannot_add_to_a_type_of_the_ts_static_library_whose_values_have_only_the_library_s_prope_18211", text: "Interface '{0}' cannot add to a type of the ts-static library, whose values have only the library's properties."}
-
 var Type_parameter_0_cannot_be_inferred_Write_its_type_argument_explicitly = &Message{code: 18212, category: CategoryError, key: "Type_parameter_0_cannot_be_inferred_Write_its_type_argument_explicitly_18212", text: "Type parameter '{0}' cannot be inferred. Write its type argument explicitly."}
 
 var This_expression_has_type_0_which_cannot_be_used_when_option_static_is_enabled = &Message{code: 18213, category: CategoryError, key: "This_expression_has_type_0_which_cannot_be_used_when_option_static_is_enabled_18213", text: "This expression has type '{0}', which cannot be used when option 'static' is enabled."}
@@ -4043,6 +4041,10 @@ var Matching_a_value_of_type_0_against_type_1_depends_on_a_type_parameter_which_
 var A_handler_of_match_can_only_have_a_pattern_without_a_type_annotation_if_it_lists_the_names_of_properties = &Message{code: 18234, category: CategoryError, key: "A_handler_of_match_can_only_have_a_pattern_without_a_type_annotation_if_it_lists_the_names_of_proper_18234", text: "A handler of 'match' can only have a pattern without a type annotation if it lists the names of properties."}
 
 var This_handler_can_never_be_reached_because_no_member_of_type_0_declares_all_properties_of_this_pattern = &Message{code: 18235, category: CategoryError, key: "This_handler_can_never_be_reached_because_no_member_of_type_0_declares_all_properties_of_this_patter_18235", text: "This handler can never be reached, because no member of type '{0}' declares all properties of this pattern."}
+
+var A_value_of_type_0_cannot_be_copied_into_an_object_when_option_static_is_enabled_Read_the_properties_that_are_needed_one_by_one = &Message{code: 18236, category: CategoryError, key: "A_value_of_type_0_cannot_be_copied_into_an_object_when_option_static_is_enabled_Read_the_properties__18236", text: "A value of type '{0}' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one."}
+
+var Type_0_cannot_be_used_when_option_static_is_enabled_No_value_belongs_to_all_of_its_parts = &Message{code: 18237, category: CategoryError, key: "Type_0_cannot_be_used_when_option_static_is_enabled_No_value_belongs_to_all_of_its_parts_18237", text: "Type '{0}' cannot be used when option 'static' is enabled. No value belongs to all of its parts."}
 
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
@@ -6582,7 +6584,6 @@ var allMessages = [...]**Message{
 	&Generators_cannot_be_used_when_option_static_is_enabled,
 	&Overloads_are_not_supported_yet_when_option_static_is_enabled,
 	&Type_0_cannot_be_used_when_option_static_is_enabled_No_value_is_both_a_primitive_and_an_object,
-	&Interface_0_cannot_add_to_a_type_of_the_ts_static_library_whose_values_have_only_the_library_s_properties,
 	&Type_parameter_0_cannot_be_inferred_Write_its_type_argument_explicitly,
 	&This_expression_has_type_0_which_cannot_be_used_when_option_static_is_enabled,
 	&An_arithmetic_operand_must_be_of_type_double_or_bigint,
@@ -6606,6 +6607,8 @@ var allMessages = [...]**Message{
 	&Matching_a_value_of_type_0_against_type_1_depends_on_a_type_parameter_which_is_not_supported_yet,
 	&A_handler_of_match_can_only_have_a_pattern_without_a_type_annotation_if_it_lists_the_names_of_properties,
 	&This_handler_can_never_be_reached_because_no_member_of_type_0_declares_all_properties_of_this_pattern,
+	&A_value_of_type_0_cannot_be_copied_into_an_object_when_option_static_is_enabled_Read_the_properties_that_are_needed_one_by_one,
+	&Type_0_cannot_be_used_when_option_static_is_enabled_No_value_belongs_to_all_of_its_parts,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

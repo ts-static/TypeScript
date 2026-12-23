@@ -1,0 +1,276 @@
+//// [tests/cases/static/staticErrorErrors.ts] ////
+
+=== staticErrorErrors.ts ===
+// An `Error` never converts to or from a structural type.
+
+type Message = { message: string };
+>Message : Symbol(Message, Decl(staticErrorErrors.ts, 0, 0))
+>message : Symbol(message, Decl(staticErrorErrors.ts, 2, 16))
+
+type Dictionary = { [key: string]: string };
+>Dictionary : Symbol(Dictionary, Decl(staticErrorErrors.ts, 2, 35))
+>key : Symbol(key, Decl(staticErrorErrors.ts, 3, 21))
+
+const e = new Error("a");
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+const toRecord: Message = e;
+>toRecord : Symbol(toRecord, Decl(staticErrorErrors.ts, 6, 5))
+>Message : Symbol(Message, Decl(staticErrorErrors.ts, 0, 0))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+
+const toEmpty: {} = e;
+>toEmpty : Symbol(toEmpty, Decl(staticErrorErrors.ts, 7, 5))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+
+const toOptional: { message?: string } = e;
+>toOptional : Symbol(toOptional, Decl(staticErrorErrors.ts, 8, 5))
+>message : Symbol(message, Decl(staticErrorErrors.ts, 8, 19))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+
+const toDictionary: Dictionary = e;
+>toDictionary : Symbol(toDictionary, Decl(staticErrorErrors.ts, 9, 5))
+>Dictionary : Symbol(Dictionary, Decl(staticErrorErrors.ts, 2, 35))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+
+const toOther: { x?: double } | string = e;
+>toOther : Symbol(toOther, Decl(staticErrorErrors.ts, 10, 5))
+>x : Symbol(x, Decl(staticErrorErrors.ts, 10, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+
+const inRecord: { v: Message } = { v: e };
+>inRecord : Symbol(inRecord, Decl(staticErrorErrors.ts, 11, 5))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 11, 17))
+>Message : Symbol(Message, Decl(staticErrorErrors.ts, 0, 0))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 11, 34))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+
+const inArray: Message[] = [e];
+>inArray : Symbol(inArray, Decl(staticErrorErrors.ts, 12, 5))
+>Message : Symbol(Message, Decl(staticErrorErrors.ts, 0, 0))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+
+const asResult: () => Message = () => e;
+>asResult : Symbol(asResult, Decl(staticErrorErrors.ts, 13, 5))
+>Message : Symbol(Message, Decl(staticErrorErrors.ts, 0, 0))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+
+const fromRecord: Error = { message: "a" };
+>fromRecord : Symbol(fromRecord, Decl(staticErrorErrors.ts, 14, 5))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>message : Symbol(message, Decl(staticErrorErrors.ts, 14, 27))
+
+const fromVariable = (m: Message): Error => m;
+>fromVariable : Symbol(fromVariable, Decl(staticErrorErrors.ts, 15, 5))
+>m : Symbol(m, Decl(staticErrorErrors.ts, 15, 22))
+>Message : Symbol(Message, Decl(staticErrorErrors.ts, 0, 0))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>m : Symbol(m, Decl(staticErrorErrors.ts, 15, 22))
+
+const fromUnion = (v: Message | Error): Error => v;
+>fromUnion : Symbol(fromUnion, Decl(staticErrorErrors.ts, 16, 5))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 16, 19))
+>Message : Symbol(Message, Decl(staticErrorErrors.ts, 0, 0))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 16, 19))
+
+const generic = <T extends Message>(v: T): Message => v;
+>generic : Symbol(generic, Decl(staticErrorErrors.ts, 17, 5))
+>T : Symbol(T, Decl(staticErrorErrors.ts, 17, 17))
+>Message : Symbol(Message, Decl(staticErrorErrors.ts, 0, 0))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 17, 36))
+>T : Symbol(T, Decl(staticErrorErrors.ts, 17, 17))
+>Message : Symbol(Message, Decl(staticErrorErrors.ts, 0, 0))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 17, 36))
+
+generic(e);
+>generic : Symbol(generic, Decl(staticErrorErrors.ts, 17, 5))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+
+const empty = <T extends {}>(v: T): {} => v;
+>empty : Symbol(empty, Decl(staticErrorErrors.ts, 19, 5))
+>T : Symbol(T, Decl(staticErrorErrors.ts, 19, 15))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 19, 29))
+>T : Symbol(T, Decl(staticErrorErrors.ts, 19, 15))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 19, 29))
+
+empty(e);
+>empty : Symbol(empty, Decl(staticErrorErrors.ts, 19, 5))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+
+interface Special extends Error { code: string; }
+>Special : Symbol(Special, Decl(staticErrorErrors.ts, 20, 9))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>code : Symbol(Special.code, Decl(staticErrorErrors.ts, 22, 33))
+
+const fromSpecial = (v: Special): Error => v;
+>fromSpecial : Symbol(fromSpecial, Decl(staticErrorErrors.ts, 23, 5))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 23, 21))
+>Special : Symbol(Special, Decl(staticErrorErrors.ts, 20, 9))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 23, 21))
+
+// The message has to be a string, and can't be left out.
+new Error();
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+new Error(1);
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+new Error("a", { cause: "b" });
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>cause : Symbol(cause, Decl(staticErrorErrors.ts, 28, 16))
+
+Error("a");
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+Error.isError(e);
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+
+// The class itself. JavaScript's `prototype` has no message, so it isn't an `Error`.
+Error.prototype;
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+const { prototype } = Error;
+>prototype : Symbol(prototype, Decl(staticErrorErrors.ts, 34, 7))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+const hasPrototype: { prototype: Error } = Error;
+>hasPrototype : Symbol(hasPrototype, Decl(staticErrorErrors.ts, 35, 5))
+>prototype : Symbol(prototype, Decl(staticErrorErrors.ts, 35, 21))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+const asFunction: (message: string) => Error = Error;
+>asFunction : Symbol(asFunction, Decl(staticErrorErrors.ts, 36, 5))
+>message : Symbol(message, Decl(staticErrorErrors.ts, 36, 19))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+const asInstance: Error = Error;
+>asInstance : Symbol(asInstance, Decl(staticErrorErrors.ts, 37, 5))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+const asClass: Message = Error;
+>asClass : Symbol(asClass, Decl(staticErrorErrors.ts, 38, 5))
+>Message : Symbol(Message, Decl(staticErrorErrors.ts, 0, 0))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+class Special2 extends Error {}
+>Special2 : Symbol(Special2, Decl(staticErrorErrors.ts, 38, 31))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+e.stack;
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+
+e.message = "b";
+>e.message : Symbol(Error.message, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+>message : Symbol(Error.message, Decl(lib.static.d.ts, --, --))
+
+// Copying the properties.
+const spread = { ...e };
+>spread : Symbol(spread, Decl(staticErrorErrors.ts, 45, 5))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+
+const spreadUnion = (v: Error | { x: double }) => ({ ...v });
+>spreadUnion : Symbol(spreadUnion, Decl(staticErrorErrors.ts, 46, 5))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 46, 21))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticErrorErrors.ts, 46, 33))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 46, 21))
+
+const { ...rest } = e;
+>rest : Symbol(rest, Decl(staticErrorErrors.ts, 47, 7))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+
+const { message, ...others } = e;
+>message : Symbol(message, Decl(staticErrorErrors.ts, 48, 7))
+>others : Symbol(others, Decl(staticErrorErrors.ts, 48, 16))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+
+const handler = (v: string | Error) => match(v, ({ ...all }: Error) => all, rest => rest);
+>handler : Symbol(handler, Decl(staticErrorErrors.ts, 49, 5))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 49, 17))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 49, 17))
+>all : Symbol(all, Decl(staticErrorErrors.ts, 49, 50))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>all : Symbol(all, Decl(staticErrorErrors.ts, 49, 50))
+>rest : Symbol(rest, Decl(staticErrorErrors.ts, 49, 75))
+>rest : Symbol(rest, Decl(staticErrorErrors.ts, 49, 75))
+
+// No value is both.
+type Both = Error & { code: bigint };
+>Both : Symbol(Both, Decl(staticErrorErrors.ts, 49, 90))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>code : Symbol(code, Decl(staticErrorErrors.ts, 52, 21))
+
+// Comparing errors.
+const same = e === new Error("a");
+>same : Symbol(same, Decl(staticErrorErrors.ts, 55, 5))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 4, 5))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+const sameUnion = (a: string | Error, b: string | Error) => a !== b;
+>sameUnion : Symbol(sameUnion, Decl(staticErrorErrors.ts, 56, 5))
+>a : Symbol(a, Decl(staticErrorErrors.ts, 56, 19))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticErrorErrors.ts, 56, 37))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticErrorErrors.ts, 56, 19))
+>b : Symbol(b, Decl(staticErrorErrors.ts, 56, 37))
+
+const sameKind = (a: Error, b: Message) => a === b;
+>sameKind : Symbol(sameKind, Decl(staticErrorErrors.ts, 57, 5))
+>a : Symbol(a, Decl(staticErrorErrors.ts, 57, 18))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticErrorErrors.ts, 57, 27))
+>Message : Symbol(Message, Decl(staticErrorErrors.ts, 0, 0))
+>a : Symbol(a, Decl(staticErrorErrors.ts, 57, 18))
+>b : Symbol(b, Decl(staticErrorErrors.ts, 57, 27))
+
+const allowed = (a: string | Error) => a === "a";
+>allowed : Symbol(allowed, Decl(staticErrorErrors.ts, 58, 5))
+>a : Symbol(a, Decl(staticErrorErrors.ts, 58, 17))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticErrorErrors.ts, 58, 17))
+
+// Handlers that never fit, and one that is missing.
+const never = (v: Error) => match(v, (m: Message) => 1, rest => 2);
+>never : Symbol(never, Decl(staticErrorErrors.ts, 61, 5))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 61, 15))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 61, 15))
+>m : Symbol(m, Decl(staticErrorErrors.ts, 61, 38))
+>Message : Symbol(Message, Decl(staticErrorErrors.ts, 0, 0))
+>rest : Symbol(rest, Decl(staticErrorErrors.ts, 61, 55))
+
+const neverError = (v: Message) => match(v, (e: Error) => 1, rest => 2);
+>neverError : Symbol(neverError, Decl(staticErrorErrors.ts, 62, 5))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 62, 20))
+>Message : Symbol(Message, Decl(staticErrorErrors.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 62, 20))
+>e : Symbol(e, Decl(staticErrorErrors.ts, 62, 45))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticErrorErrors.ts, 62, 60))
+
+const missing = (v: Dictionary | Error) => match(v, (d: Dictionary) => 1);
+>missing : Symbol(missing, Decl(staticErrorErrors.ts, 63, 5))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 63, 17))
+>Dictionary : Symbol(Dictionary, Decl(staticErrorErrors.ts, 2, 35))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticErrorErrors.ts, 63, 17))
+>d : Symbol(d, Decl(staticErrorErrors.ts, 63, 53))
+>Dictionary : Symbol(Dictionary, Decl(staticErrorErrors.ts, 2, 35))
+

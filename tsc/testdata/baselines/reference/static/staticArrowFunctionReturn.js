@@ -8,7 +8,7 @@ apply(x => x);
 
 
 //// [staticArrowFunctionReturn.js]
-"use strict";
 // The error for the returned value doesn't suggest `async`, which needs a `Promise` type that the library doesn't have.
 const apply = (f) => f("a");
 apply(x => x);
+export {};

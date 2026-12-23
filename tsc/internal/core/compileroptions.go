@@ -65,6 +65,9 @@ func (options *CompilerOptions) GetModuleResolutionKind() ModuleResolutionKind {
 }
 
 func (options *CompilerOptions) GetEmitModuleDetectionKind() ModuleDetectionKind {
+	if options.Static.IsTrue() {
+		return ModuleDetectionKindForce
+	}
 	if options.ModuleDetection != ModuleDetectionKindNone {
 		return options.ModuleDetection
 	}

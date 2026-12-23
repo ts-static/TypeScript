@@ -92,6 +92,7 @@ export {};
 
 //// [staticMatchGeneric.js]
 // In generic code, the contents of a value decide, in the same way for every T.
+import { Error as __Error } from "./ts-static-runtime.mjs";
 const primitive = (v) => typeof v === "string" ? ((s) => "string " + s)(v) : typeof v === "number" ? ((d) => "double")(v) : v === null ? ((n) => "null")(v) : (rest => "other")(v);
 console.log(primitive("a"), primitive(1.5), primitive(null), primitive(3n), primitive(true), primitive([]), primitive(undefined));
 const literals = (v) => v === true || v === "a" || v === 1n ? ((s) => "literal")(v) : (rest => "other")(v);
@@ -113,13 +114,13 @@ const written = (v) => v;
 const passed = (v) => v === null ? ((n) => "null")(v) : (rest => written(rest))(v);
 console.log(passed(null), passed("s"));
 // Records and arrays receive only what the handler declares, in depth.
-const record = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && typeof v.x === "string" && (v.in === void 0 || (typeof v.in === "object" && v.in !== null && !Array.isArray(v.in) && typeof v.in.y === "number")) ? ((o) => o)(__convert_1(v)) : (rest => "other")(v);
+const record = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && typeof v.x === "string" && (v.in === void 0 || (typeof v.in === "object" && v.in !== null && !Array.isArray(v.in) && !(v.in instanceof __Error) && typeof v.in.y === "number")) ? ((o) => o)(__convert_1(v)) : (rest => "other")(v);
 console.log(record({ x: "x", z: 1n }), record({ x: "x", in: { y: 1.5, z: 1n } }), record({ x: "x", in: { y: "y" } }), record({ x: 1n }), record([]), record(null));
-const list = (v) => Array.isArray(v) && v.every(e => typeof e === "object" && e !== null && !Array.isArray(e) && typeof e.x === "string") ? ((l) => l)(__convert_3(v)) : Array.isArray(v) && v.length > 0 && typeof v["0"] === "number" && v.slice(1).every(e => typeof e === "string") ? ((l) => l)(v) : (rest => "other")(v);
+const list = (v) => Array.isArray(v) && v.every(e => typeof e === "object" && e !== null && !Array.isArray(e) && !(e instanceof __Error) && typeof e.x === "string") ? ((l) => l)(__convert_3(v)) : Array.isArray(v) && v.length > 0 && typeof v["0"] === "number" && v.slice(1).every(e => typeof e === "string") ? ((l) => l)(v) : (rest => "other")(v);
 console.log(list([{ x: "x", y: 1n }]), list([]), list([1.5]), list([1.5, "s"]), list({ x: "x" }));
-const dictionary = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && Object.entries(v).every(([k, e]) => e === void 0 || typeof e === "number") ? ((d) => d)(__convert_5(v)) : (rest => "other")(v);
+const dictionary = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && Object.entries(v).every(([k, e]) => e === void 0 || typeof e === "number") ? ((d) => d)(__convert_5(v)) : (rest => "other")(v);
 console.log(dictionary({ a: 1.5, b: 2.5 }), dictionary({ a: 1.5, b: "b" }), dictionary({}), dictionary([]));
-const choice = (v) => typeof v === "string" || (typeof v === "object" && v !== null && !Array.isArray(v) && typeof v.a === "string") || (typeof v === "object" && v !== null && !Array.isArray(v) && typeof v.b === "string") ? ((o) => o)(__convert_6(v)) : (rest => "other")(v);
+const choice = (v) => typeof v === "string" || (typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && typeof v.a === "string") || (typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && typeof v.b === "string") ? ((o) => o)(__convert_6(v)) : (rest => "other")(v);
 console.log(choice({ b: "b", c: 1n }), choice({ a: "a", b: "b" }), choice("s"), choice({ c: 1n }));
 const tree = (v) => __fits_1(v) ? ((t) => t)(__convert_9(v)) : (rest => "other")(v);
 console.log(tree({ value: 1.0, children: [{ value: 2.0, name: "dropped" }] }), tree({ value: 1.0, children: [{ value: "s" }] }));
@@ -156,7 +157,7 @@ console.log(withDefault(1.5), withDefault("s"));
 const call = (v) => v.label === 0 ? ((f) => f())(v) : (g => g() + 1.0)(v);
 const callKnown = (v) => (v_1 => typeof v_1 === "string" ? ((s) => s)(v_1) : (rest => call(rest))(v_1))(known(v));
 console.log(callKnown(__label_1(() => "f", 0)), callKnown(__label_1(() => 1.5, 1)), callKnown(null));
-const cut = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && v.k === "a" ? ((o) => "a")(__convert_22(v)) : (rest => rest)(v);
+const cut = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && v.k === "a" ? ((o) => "a")(__convert_22(v)) : (rest => rest)(v);
 const callChanged = (v) => (v_2 => typeof v_2 === "string" ? ((s) => s)(v_2) : v_2.k === "a" && v_2.f?.label === 0 ? ((o) => "F")(v_2) : v_2.f?.label === 1 ? ((o) => `G ${o.f()}`)(__convert_23(v_2)) : ((o) => `H ${o.f()}`)(__convert_24(v_2)))(cut(v));
 console.log(callChanged(__convert_25({ k: "a", f: () => "f" })), callChanged(__convert_26({ k: "b", f: () => 1.5 })), callChanged(__convert_27({ k: "b", f: () => true })));
 function __convert_1(v) {
@@ -175,7 +176,7 @@ function __convert_5(v) {
     return Object.fromEntries(Object.entries(v).filter(([k, e]) => e !== void 0).map(([k, e]) => [k, e]));
 }
 function __convert_6(v) {
-    return typeof v === "string" ? v : typeof v === "object" && v !== null && !Array.isArray(v) && typeof v.a === "string" ? __convert_8(v) : __convert_7(v);
+    return typeof v === "string" ? v : typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && typeof v.a === "string" ? __convert_8(v) : __convert_7(v);
 }
 function __convert_7(v) {
     return { b: v.b };
@@ -190,7 +191,7 @@ function __convert_10(v) {
     return v.map(__convert_9);
 }
 function __fits_1(v) {
-    return typeof v === "object" && v !== null && !Array.isArray(v) && typeof v.value === "number" && (v.children === void 0 || (Array.isArray(v.children) && v.children.every(e => __fits_1(e))));
+    return typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && typeof v.value === "number" && (v.children === void 0 || (Array.isArray(v.children) && v.children.every(e => __fits_1(e))));
 }
 function __convert_11(v) {
     return { x: v.x, y: v.y };
@@ -202,7 +203,7 @@ function __convert_13(v) {
     return { x: v.x };
 }
 function __convert_14(v) {
-    return typeof v === "object" && v !== null && !Array.isArray(v) && typeof v.x === "string" ? __convert_16(v) : __convert_15(v);
+    return typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && typeof v.x === "string" ? __convert_16(v) : __convert_15(v);
 }
 function __convert_15(v) {
     return { y: v.y };
@@ -247,4 +248,12 @@ function __convert_26(v) {
 function __convert_27(v) {
     return { k: v.k, f: __label_1(v.f, 2) };
 }
-export {};
+//// [ts-static-runtime.mjs]
+// The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
+
+// An expected failure. Unlike an error of JavaScript, it has no stack trace.
+export class Error {
+    constructor(message) {
+        this.message = message;
+    }
+}

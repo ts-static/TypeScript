@@ -1,26 +1,35 @@
 //// [tests/cases/static/staticLibraryInterfaces.ts] ////
 
-=== script.ts ===
+=== other.ts ===
 interface String { foo: double; }
->String : Symbol(String, Decl(lib.static.d.ts, --, --), Decl(script.ts, 0, 0))
->foo : Symbol(String.foo, Decl(script.ts, 0, 18))
+>String : Symbol(String, Decl(other.ts, 0, 0))
+>foo : Symbol(String.foo, Decl(other.ts, 0, 18))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
 
 interface Array<T> { first: T; }
->Array : Symbol(Array, Decl(lib.static.d.ts, --, --), Decl(script.ts, 0, 33))
->T : Symbol(T, Decl(lib.static.d.ts, --, --), Decl(script.ts, 1, 16))
->first : Symbol(Array.first, Decl(script.ts, 1, 20))
->T : Symbol(T, Decl(lib.static.d.ts, --, --), Decl(script.ts, 1, 16))
+>Array : Symbol(Array, Decl(other.ts, 0, 33))
+>T : Symbol(T, Decl(other.ts, 1, 16))
+>first : Symbol(Array.first, Decl(other.ts, 1, 20))
+>T : Symbol(T, Decl(other.ts, 1, 16))
 
-interface ImportMeta { foo: double; }
->ImportMeta : Symbol(ImportMeta, Decl(script.ts, 1, 32))
->foo : Symbol(ImportMeta.foo, Decl(script.ts, 2, 22))
->double : Symbol(double, Decl(lib.static.d.ts, --, --))
+interface Error { code: string; }
+>Error : Symbol(Error, Decl(other.ts, 1, 32))
+>code : Symbol(Error.code, Decl(other.ts, 2, 17))
 
 interface Own { a: double; }
->Own : Symbol(Own, Decl(script.ts, 2, 37))
->a : Symbol(Own.a, Decl(script.ts, 3, 15))
+>Own : Symbol(Own, Decl(other.ts, 2, 33))
+>a : Symbol(Own.a, Decl(other.ts, 3, 15))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+=== global.ts ===
+declare global {
+>global : Symbol(global, Decl(global.ts, 0, 0))
+
+    interface ImportMeta { foo: double; }
+>ImportMeta : Symbol(ImportMeta, Decl(global.ts, 0, 16))
+>foo : Symbol(ImportMeta.foo, Decl(global.ts, 1, 26))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+}
 
 === main.ts ===
 interface Number { ownNumber: double; }
@@ -28,27 +37,31 @@ interface Number { ownNumber: double; }
 >ownNumber : Symbol(Number.ownNumber, Decl(main.ts, 0, 18))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
 
+interface Error { message: string; }
+>Error : Symbol(Error, Decl(main.ts, 0, 39))
+>message : Symbol(Error.message, Decl(main.ts, 1, 17))
+
 const n: Number = { ownNumber: 1.0 };
->n : Symbol(n, Decl(main.ts, 1, 5))
+>n : Symbol(n, Decl(main.ts, 2, 5))
 >Number : Symbol(Number, Decl(main.ts, 0, 0))
->ownNumber : Symbol(ownNumber, Decl(main.ts, 1, 19))
+>ownNumber : Symbol(ownNumber, Decl(main.ts, 2, 19))
+
+const e: Error = { message: "a record" };
+>e : Symbol(e, Decl(main.ts, 3, 5))
+>Error : Symbol(Error, Decl(main.ts, 0, 39))
+>message : Symbol(message, Decl(main.ts, 3, 18))
 
 const own: Own = { a: 1.0 };
->own : Symbol(own, Decl(main.ts, 2, 5))
->Own : Symbol(Own, Decl(script.ts, 2, 37))
->a : Symbol(a, Decl(main.ts, 2, 18))
+>own : Symbol(own, Decl(main.ts, 4, 5))
+>Own : Symbol(Own)
+>a : Symbol(a, Decl(main.ts, 4, 18))
 
-console.log("a".foo, [1].first, import.meta.foo, n, own);
+console.log("a".foo, [1].first, import.meta.foo, n, e, own);
 >console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
 >console : Symbol(console, Decl(lib.static.d.ts, --, --))
 >log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
->"a".foo : Symbol(String.foo, Decl(script.ts, 0, 18))
->foo : Symbol(String.foo, Decl(script.ts, 0, 18))
->[1].first : Symbol(Array.first, Decl(script.ts, 1, 20))
->first : Symbol(Array.first, Decl(script.ts, 1, 20))
 >meta : Symbol(ImportMetaExpression.meta)
->n : Symbol(n, Decl(main.ts, 1, 5))
->own : Symbol(own, Decl(main.ts, 2, 5))
-
-export {};
+>n : Symbol(n, Decl(main.ts, 2, 5))
+>e : Symbol(e, Decl(main.ts, 3, 5))
+>own : Symbol(own, Decl(main.ts, 4, 5))
 

@@ -31,8 +31,6 @@ const match = (a: string, b: string) => a + b;
 console.log(match("a", "b"));
 const other = match;
 export { match, other };
-//// [script.ts]
-const match = "a script can't, because its variables are global";
 
 
 //// [uses.js]
@@ -63,6 +61,3 @@ const match = (a, b) => a + b;
 console.log(match("a", "b"));
 const other = match;
 export { match, other };
-//// [script.js]
-"use strict";
-const match = "a script can't, because its variables are global";

@@ -67,7 +67,7 @@ type ConversionCase struct {
 type ConversionTest struct {
 	Kind     ConversionTestKind
 	Operands []*ConversionTest // ConversionTestKindAll, ConversionTestKindAny, ConversionTestKindProperty, ConversionTestKindEvery, ConversionTestKindEveryOther, ConversionTestKindKnown, ConversionTestKindFunction
-	Text     string            // The name of the property, or the expected result of typeof
+	Text     string            // The name of the property or class, or the expected result of typeof
 	Value    any               // ConversionTestKindEquals: string | jsnum.Number | bool | jsnum.PseudoBigInt
 	Length   int               // ConversionTestKindLonger, ConversionTestKindNotLonger, ConversionTestKindEvery
 	Names    []string          // ConversionTestKindEveryOther
@@ -93,6 +93,8 @@ const (
 	ConversionTestKindUndefined
 	ConversionTestKindArray
 	ConversionTestKindNotArray
+	ConversionTestKindInstance // The value belongs to a class of the runtime
+	ConversionTestKindNotInstance
 	ConversionTestKindLabel    // The function has this label
 	ConversionTestKindKnown    // Applies the only operand to a part that has the kind that it expects, or tests for that first
 	ConversionTestKindFunction // The only operand is the body of a function, which can contain this test

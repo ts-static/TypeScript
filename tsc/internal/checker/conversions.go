@@ -446,6 +446,7 @@ const (
 	valueKindRecord valueKind = iota
 	valueKindArray
 	valueKindFunction
+	valueKindNominal
 	valueKindOther
 )
 
@@ -453,6 +454,8 @@ func (p *conversionPlanner) kindOf(t *Type) valueKind {
 	switch {
 	case t.flags&(TypeFlagsObject|TypeFlagsIntersection) == 0:
 		return valueKindOther
+	case p.c.isNominalType(t):
+		return valueKindNominal
 	case p.c.isArrayOrTupleType(t):
 		return valueKindArray
 	case len(p.c.getSignaturesOfType(t, SignatureKindCall)) != 0 || len(p.c.getSignaturesOfType(t, SignatureKindConstruct)) != 0:
@@ -785,6 +788,9 @@ func (p *conversionPlanner) mayFit(source *Type, target *Type, open bool, depth 
 	if kind != p.kindOf(target) {
 		return false
 	}
+	if kind == valueKindNominal {
+		return source.symbol == target.symbol
+	}
 	if kind == valueKindArray {
 		// If only the empty array matches, it is the same value as either type.
 		sourceElement := c.getIndexTypeOfType(source, c.numberType)
@@ -840,6 +846,10 @@ func (p *conversionPlanner) getTest(a *Type, b *Type, exact bool, depth int) *pr
 			return &printer.ConversionTest{Kind: printer.ConversionTestKindNotNull}
 		case kindA == "object" && kindB == "array":
 			return &printer.ConversionTest{Kind: printer.ConversionTestKindNotArray}
+		case slices.Contains(nominalKinds, kindA):
+			return &printer.ConversionTest{Kind: printer.ConversionTestKindInstance, Text: kindA}
+		case kindA == "object" && slices.Contains(nominalKinds, kindB):
+			return &printer.ConversionTest{Kind: printer.ConversionTestKindNotInstance, Text: kindB}
 		}
 		return &printer.ConversionTest{Kind: printer.ConversionTestKindTypeof, Text: kindA}
 	case isUnitType(a) && isUnitType(b):
@@ -981,6 +991,8 @@ func (p *conversionPlanner) typeofKind(t *Type) string {
 		return "array"
 	case valueKindFunction:
 		return "function"
+	case valueKindNominal:
+		return t.symbol.Name()
 	}
 	return ""
 }

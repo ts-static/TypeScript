@@ -4,7 +4,8 @@
         "static": true,
         "allowJs": true,
         "lib": ["esnext"],
-        "noCheck": true
+        "noCheck": true,
+        "moduleDetection": "auto"
     }
 }
 

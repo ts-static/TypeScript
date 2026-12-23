@@ -37,7 +37,6 @@ console.log(describe({ value: "full" }), describe({ value: undefined }));
 
 
 //// [staticReadonly.js]
-"use strict";
 // `readonly` is accepted, but a type with it is the same type as without it.
 const arrays = true;
 const arrayNames = true;
@@ -59,3 +58,4 @@ function describe(box) {
     return isEmpty ? "empty" : box.value;
 }
 console.log(describe({ value: "full" }), describe({ value: undefined }));
+export {};

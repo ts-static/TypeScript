@@ -42,6 +42,7 @@ type emitter struct {
 	writeFile          WriteFile
 	tr                 *tracing.Tracing
 	prints             []func()
+	usesStaticRuntime  bool
 }
 
 // transform runs the JS and declaration transformers for the file, the part of emit that uses the checker. print
@@ -86,7 +87,7 @@ func (e *emitter) runScriptTransformers(emitResolver printer.EmitResolver, sourc
 	if e.tr != nil {
 		defer e.tr.Push(tracing.PhaseEmit, "transformNodes", map[string]any{"path": string(sourceFile.PathKey())}, false)()
 	}
-	for _, transformer := range getScriptTransformers(emitResolver, e.host, sourceFile) {
+	for _, transformer := range getScriptTransformers(emitResolver, e.host, sourceFile, e.useStaticRuntime) {
 		sourceFile = transformer.TransformSourceFile(sourceFile)
 	}
 	return sourceFile
@@ -126,7 +127,7 @@ func getModuleTransformer(opts *transformers.TransformOptions) *transformers.Tra
 	}
 }
 
-func getScriptTransformers(emitResolver printer.EmitResolver, host printer.EmitHost, sourceFile *ast.SourceFile) []*transformers.Transformer {
+func getScriptTransformers(emitResolver printer.EmitResolver, host printer.EmitHost, sourceFile *ast.SourceFile, useStaticRuntime func() string) []*transformers.Transformer {
 	if emitResolver == nil || emitResolver.EmitContext() == nil {
 		panic("Script transformers require an EmitResolver with an EmitContext")
 	}
@@ -165,7 +166,7 @@ func getScriptTransformers(emitResolver printer.EmitResolver, host printer.EmitH
 
 		// convert values to the types they are used at, while those types are still known
 		if options.Static.IsTrue() {
-			tx = append(tx, tstransforms.NewConversionTransformer(&opts))
+			tx = append(tx, tstransforms.NewConversionTransformer(&opts, useStaticRuntime))
 		}
 
 		// erase types

@@ -52,7 +52,6 @@ console.log(own.length);
 
 
 //// [staticIndexes.js]
-"use strict";
 // Indexes and `length` are `bigint`, and plain numbers in the emitted code where possible.
 const xs = ["a", "b", "c"];
 const i = 1n;
@@ -72,7 +71,7 @@ const asDouble = pair.length;
 console.log(first, second, two, asDouble);
 const typed = ["a", "b"];
 console.log(typed);
-const optional = (values) => __convert_ca5a0994_1(values?.length);
+const optional = (values) => __convert_1(values?.length);
 const optionalElement = (values) => values?.[0];
 console.log(optional(xs), optional(), optionalElement(xs), optionalElement());
 const sizes = (v) => BigInt(v.length);
@@ -84,7 +83,7 @@ const byLength = (v) => BigInt(v.length) === 2n ? `${v[0]} ${v[1]}` : v[0];
 console.log(byLength(["a"]), byLength(["b", 5n]));
 // The elements are converted after the access.
 const points = [{ x: 1, y: 2 }];
-const point = __convert_ca5a0994_2(points[points.length - 1]);
+const point = __convert_2(points[points.length - 1]);
 console.log(point);
 // Dictionaries with `double` keys.
 const byDouble = { "1.5": "a", "2": "b" };
@@ -92,12 +91,13 @@ console.log(byDouble[1.5], byDouble[2]);
 // An own property called `length` is an ordinary one.
 const own = { length: 5n };
 console.log(own.length);
-function __convert_ca5a0994_1(v) {
+function __convert_1(v) {
     return v === void 0 ? v : BigInt(v);
 }
-function __convert_ca5a0994_2(v) {
-    return typeof v === "object" ? __convert_ca5a0994_3(v) : v;
+function __convert_2(v) {
+    return typeof v === "object" ? __convert_3(v) : v;
 }
-function __convert_ca5a0994_3(v) {
+function __convert_3(v) {
     return { x: v.x };
 }
+export {};

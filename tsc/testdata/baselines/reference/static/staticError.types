@@ -1,0 +1,543 @@
+//// [tests/cases/static/staticError.ts] ////
+
+=== lib/files.ts ===
+export type Config = { [key: string]: string };
+>Config : Config
+>key : string
+
+export const read = (name: string): string | Error => name === "missing" ? new Error("no such file") : "text of " + name;
+>read : (name: string) => string | Error
+>(name: string): string | Error => name === "missing" ? new Error("no such file") : "text of " + name : (name: string) => string | Error
+>name : string
+>name === "missing" ? new Error("no such file") : "text of " + name : string | Error
+>name === "missing" : boolean
+>name : string
+>"missing" : "missing"
+>new Error("no such file") : Error
+>Error : typeof Error
+>"no such file" : "no such file"
+>"text of " + name : string
+>"text of " : "text of "
+>name : string
+
+export const load = (name: string): Config | Error => name === "missing" ? new Error("no such file") : { message: "x", name };
+>load : (name: string) => Config | Error
+>(name: string): Config | Error => name === "missing" ? new Error("no such file") : { message: "x", name } : (name: string) => Config | Error
+>name : string
+>name === "missing" ? new Error("no such file") : { message: "x", name } : Error | { message: string; name: string; }
+>name === "missing" : boolean
+>name : string
+>"missing" : "missing"
+>new Error("no such file") : Error
+>Error : typeof Error
+>"no such file" : "no such file"
+>{ message: "x", name } : { message: string; name: string; }
+>message : string
+>"x" : "x"
+>name : string
+
+export const describe = (v: Config | Error) => match(v, (e: Error) => "error " + e.message, (c: Config) => "config " + c["message"]);
+>describe : (v: Config | Error) => string
+>(v: Config | Error) => match(v, (e: Error) => "error " + e.message, (c: Config) => "config " + c["message"]) : (v: Config | Error) => string
+>v : Config | Error
+>match(v, (e: Error) => "error " + e.message, (c: Config) => "config " + c["message"]) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Config | Error
+>(e: Error) => "error " + e.message : (e: Error) => string
+>e : Error
+>"error " + e.message : string
+>"error " : "error "
+>e.message : string
+>e : Error
+>message : string
+>(c: Config) => "config " + c["message"] : (c: Config) => string
+>c : Config
+>"config " + c["message"] : string
+>"config " : "config "
+>c["message"] : string | undefined
+>c : Config
+>"message" : "message"
+
+=== main.ts ===
+import { read, load, describe, type Config } from "./lib/files.js";
+>read : (name: string) => string | Error
+>load : (name: string) => Config | Error
+>describe : (v: Config | Error) => string
+>Config : any
+
+const show = (v: string | Error) => match(v, (s: string) => s, ({ message }: Error) => "error: " + message);
+>show : (v: string | Error) => string
+>(v: string | Error) => match(v, (s: string) => s, ({ message }: Error) => "error: " + message) : (v: string | Error) => string
+>v : string | Error
+>match(v, (s: string) => s, ({ message }: Error) => "error: " + message) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | Error
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>({ message }: Error) => "error: " + message : ({ message }: Error) => string
+>message : string
+>"error: " + message : string
+>"error: " : "error: "
+>message : string
+
+console.log(show(read("a")), show(read("missing")));
+>console.log(show(read("a")), show(read("missing"))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>show(read("a")) : string
+>show : (v: string | Error) => string
+>read("a") : string | Error
+>read : (name: string) => string | Error
+>"a" : "a"
+>show(read("missing")) : string
+>show : (v: string | Error) => string
+>read("missing") : string | Error
+>read : (name: string) => string | Error
+>"missing" : "missing"
+
+// Another file created the error, or the test.
+console.log(match(load("missing"), (e: Error) => e.message, (c: Config) => "config"));
+>console.log(match(load("missing"), (e: Error) => e.message, (c: Config) => "config")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(load("missing"), (e: Error) => e.message, (c: Config) => "config") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>load("missing") : Config | Error
+>load : (name: string) => Config | Error
+>"missing" : "missing"
+>(e: Error) => e.message : (e: Error) => string
+>e : Error
+>e.message : string
+>e : Error
+>message : string
+>(c: Config) => "config" : (c: Config) => "config"
+>c : Config
+>"config" : "config"
+
+console.log(describe(new Error("local")), describe(load("a")), describe({ message: "y" }));
+>console.log(describe(new Error("local")), describe(load("a")), describe({ message: "y" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>describe(new Error("local")) : string
+>describe : (v: Config | Error) => string
+>new Error("local") : Error
+>Error : typeof Error
+>"local" : "local"
+>describe(load("a")) : string
+>describe : (v: Config | Error) => string
+>load("a") : Config | Error
+>load : (name: string) => Config | Error
+>"a" : "a"
+>describe({ message: "y" }) : string
+>describe : (v: Config | Error) => string
+>{ message: "y" } : { message: string; }
+>message : string
+>"y" : "y"
+
+// Next to a record with the same members, whichever comes first.
+type Message = { message: string };
+>Message : Message
+>message : string
+
+const recordFirst = (v: Message | Error) => match(v, (m: Message) => "record " + m.message, rest => "error " + rest.message);
+>recordFirst : (v: Message | Error) => string
+>(v: Message | Error) => match(v, (m: Message) => "record " + m.message, rest => "error " + rest.message) : (v: Message | Error) => string
+>v : Message | Error
+>match(v, (m: Message) => "record " + m.message, rest => "error " + rest.message) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Message | Error
+>(m: Message) => "record " + m.message : (m: Message) => string
+>m : Message
+>"record " + m.message : string
+>"record " : "record "
+>m.message : string
+>m : Message
+>message : string
+>rest => "error " + rest.message : (rest: Error) => string
+>rest : Error
+>"error " + rest.message : string
+>"error " : "error "
+>rest.message : string
+>rest : Error
+>message : string
+
+const errorFirst = (v: Error | Message) => match(v, (e: Error) => "error " + e.message, rest => "record " + rest.message);
+>errorFirst : (v: Error | Message) => string
+>(v: Error | Message) => match(v, (e: Error) => "error " + e.message, rest => "record " + rest.message) : (v: Error | Message) => string
+>v : Error | Message
+>match(v, (e: Error) => "error " + e.message, rest => "record " + rest.message) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Error | Message
+>(e: Error) => "error " + e.message : (e: Error) => string
+>e : Error
+>"error " + e.message : string
+>"error " : "error "
+>e.message : string
+>e : Error
+>message : string
+>rest => "record " + rest.message : (rest: Message) => string
+>rest : Message
+>"record " + rest.message : string
+>"record " : "record "
+>rest.message : string
+>rest : Message
+>message : string
+
+for (const v of [new Error("a"), { message: "b" }]) console.log(recordFirst(v), errorFirst(v));
+>v : Error | { message: string; }
+>[new Error("a"), { message: "b" }] : (Error | { message: string; })[]
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+>{ message: "b" } : { message: string; }
+>message : string
+>"b" : "b"
+>console.log(recordFirst(v), errorFirst(v)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>recordFirst(v) : string
+>recordFirst : (v: Message | Error) => string
+>v : Error | { message: string; }
+>errorFirst(v) : string
+>errorFirst : (v: Error | Message) => string
+>v : Error | { message: string; }
+
+const byPattern = (v: Error | { size: double }) => match(v, ({ message }) => message, ({ size }) => "size");
+>byPattern : (v: Error | { size: double; }) => string
+>(v: Error | { size: double }) => match(v, ({ message }) => message, ({ size }) => "size") : (v: Error | { size: double; }) => string
+>v : Error | { size: double; }
+>size : double
+>match(v, ({ message }) => message, ({ size }) => "size") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Error | { size: double; }
+>({ message }) => message : ({ message }: Error) => string
+>message : string
+>message : string
+>({ size }) => "size" : ({ size }: { size: double; }) => "size"
+>size : double
+>"size" : "size"
+
+console.log(byPattern(new Error("c")), byPattern({ size: 1.0 }));
+>console.log(byPattern(new Error("c")), byPattern({ size: 1.0 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>byPattern(new Error("c")) : string
+>byPattern : (v: Error | { size: double; }) => string
+>new Error("c") : Error
+>Error : typeof Error
+>"c" : "c"
+>byPattern({ size: 1.0 }) : string
+>byPattern : (v: Error | { size: double; }) => string
+>{ size: 1.0 } : { size: double; }
+>size : double
+>1.0 : 1.0
+
+// With other kinds.
+type Any = null | undefined | boolean | bigint | double | string | string[] | Error | { message: string };
+>Any : Any
+>message : string
+
+const kind = (v: Any) => match(v,
+>kind : (v: Any) => "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>(v: Any) => match(v,    (_: null) => "null", (_: undefined) => "undefined", (_: string[]) => "array", (_: Error) => "error",    (_: { message: string }) => "record", (_: string) => "string", _ => "other") : (v: Any) => "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>v : Any
+>match(v,    (_: null) => "null", (_: undefined) => "undefined", (_: string[]) => "array", (_: Error) => "error",    (_: { message: string }) => "record", (_: string) => "string", _ => "other") : "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Any
+
+    (_: null) => "null", (_: undefined) => "undefined", (_: string[]) => "array", (_: Error) => "error",
+>(_: null) => "null" : (_: null) => "null"
+>_ : null
+>"null" : "null"
+>(_: undefined) => "undefined" : (_: undefined) => "undefined"
+>_ : undefined
+>"undefined" : "undefined"
+>(_: string[]) => "array" : (_: string[]) => "array"
+>_ : string[]
+>"array" : "array"
+>(_: Error) => "error" : (_: Error) => "error"
+>_ : Error
+>"error" : "error"
+
+    (_: { message: string }) => "record", (_: string) => "string", _ => "other");
+>(_: { message: string }) => "record" : (_: { message: string; }) => "record"
+>_ : { message: string; }
+>message : string
+>"record" : "record"
+>(_: string) => "string" : (_: string) => "string"
+>_ : string
+>"string" : "string"
+>_ => "other" : (_: boolean | bigint | double) => "other"
+>_ : boolean | bigint | double
+>"other" : "other"
+
+const values: Any[] = [null, undefined, true, 1, 1.5, "s", ["a"], new Error("e"), { message: "r" }];
+>values : Any[]
+>[null, undefined, true, 1, 1.5, "s", ["a"], new Error("e"), { message: "r" }] : (string | true | 1 | double | string[] | Error | { message: string; } | null | undefined)[]
+>undefined : undefined
+>true : true
+>1 : 1
+>1.5 : 1.5
+>"s" : "s"
+>["a"] : string[]
+>"a" : "a"
+>new Error("e") : Error
+>Error : typeof Error
+>"e" : "e"
+>{ message: "r" } : { message: string; }
+>message : string
+>"r" : "r"
+
+console.log(values.length, kind(null), kind(undefined), kind(true), kind(["a"]), kind(new Error("e")), kind({ message: "r" }), kind("s"));
+>console.log(values.length, kind(null), kind(undefined), kind(true), kind(["a"]), kind(new Error("e")), kind({ message: "r" }), kind("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>values.length : bigint
+>values : Any[]
+>length : bigint
+>kind(null) : "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>kind : (v: Any) => "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>kind(undefined) : "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>kind : (v: Any) => "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>undefined : undefined
+>kind(true) : "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>kind : (v: Any) => "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>true : true
+>kind(["a"]) : "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>kind : (v: Any) => "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>["a"] : string[]
+>"a" : "a"
+>kind(new Error("e")) : "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>kind : (v: Any) => "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>new Error("e") : Error
+>Error : typeof Error
+>"e" : "e"
+>kind({ message: "r" }) : "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>kind : (v: Any) => "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>{ message: "r" } : { message: string; }
+>message : string
+>"r" : "r"
+>kind("s") : "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>kind : (v: Any) => "null" | "undefined" | "array" | "error" | "record" | "string" | "other"
+>"s" : "s"
+
+// Conversions leave an error as it is, also next to a record that loses a property.
+const inner: { v: { x: double } | Error; list: (Error | { x: double })[] } = (() => {
+>inner : { v: { x: double; } | Error; list: (Error | { x: double; })[]; }
+>v : { x: double; } | Error
+>x : double
+>list : (Error | { x: double; })[]
+>x : double
+>(() => {    const point: { x: double; y: double } | Error = { x: 1.0, y: 2.0 };    const items: ({ x: double; y: double } | Error)[] = [point, new Error("in a list")];    return { v: new Error("in a record"), list: items };})() : { v: Error; list: ({ x: double; y: double; } | Error)[]; }
+>(() => {    const point: { x: double; y: double } | Error = { x: 1.0, y: 2.0 };    const items: ({ x: double; y: double } | Error)[] = [point, new Error("in a list")];    return { v: new Error("in a record"), list: items };}) : () => { v: Error; list: ({ x: double; y: double; } | Error)[]; }
+>() => {    const point: { x: double; y: double } | Error = { x: 1.0, y: 2.0 };    const items: ({ x: double; y: double } | Error)[] = [point, new Error("in a list")];    return { v: new Error("in a record"), list: items };} : () => { v: Error; list: ({ x: double; y: double; } | Error)[]; }
+
+    const point: { x: double; y: double } | Error = { x: 1.0, y: 2.0 };
+>point : { x: double; y: double; } | Error
+>x : double
+>y : double
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+
+    const items: ({ x: double; y: double } | Error)[] = [point, new Error("in a list")];
+>items : ({ x: double; y: double; } | Error)[]
+>x : double
+>y : double
+>[point, new Error("in a list")] : ({ x: double; y: double; } | Error)[]
+>point : { x: double; y: double; }
+>new Error("in a list") : Error
+>Error : typeof Error
+>"in a list" : "in a list"
+
+    return { v: new Error("in a record"), list: items };
+>{ v: new Error("in a record"), list: items } : { v: Error; list: ({ x: double; y: double; } | Error)[]; }
+>v : Error
+>new Error("in a record") : Error
+>Error : typeof Error
+>"in a record" : "in a record"
+>list : ({ x: double; y: double; } | Error)[]
+>items : ({ x: double; y: double; } | Error)[]
+
+})();
+console.log(inner);
+>console.log(inner) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>inner : { v: { x: double; } | Error; list: (Error | { x: double; })[]; }
+
+// In generic code, the contents decide.
+const isError = <T,>(v: T) => match(v, (_: Error) => true, _ => false);
+>isError : <T>(v: T) => boolean
+><T,>(v: T) => match(v, (_: Error) => true, _ => false) : <T>(v: T) => boolean
+>v : T
+>match(v, (_: Error) => true, _ => false) : boolean
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(_: Error) => true : (_: Error) => true
+>_ : Error
+>true : true
+>_ => false : (_: Unmatched<T, Error>) => false
+>_ : Unmatched<T, Error>
+>false : false
+
+const isRecord = <T,>(v: T) => match(v, (_: Message) => true, _ => false);
+>isRecord : <T>(v: T) => boolean
+><T,>(v: T) => match(v, (_: Message) => true, _ => false) : <T>(v: T) => boolean
+>v : T
+>match(v, (_: Message) => true, _ => false) : boolean
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(_: Message) => true : (_: Message) => true
+>_ : Message
+>true : true
+>_ => false : (_: Unmatched<T, Message>) => false
+>_ : Unmatched<T, Message>
+>false : false
+
+console.log(isError(new Error("a")), isError({ message: "a" }), isError("a"), isError(null));
+>console.log(isError(new Error("a")), isError({ message: "a" }), isError("a"), isError(null)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>isError(new Error("a")) : boolean
+>isError : <T>(v: T) => boolean
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+>isError({ message: "a" }) : boolean
+>isError : <T>(v: T) => boolean
+>{ message: "a" } : { message: string; }
+>message : string
+>"a" : "a"
+>isError("a") : boolean
+>isError : <T>(v: T) => boolean
+>"a" : "a"
+>isError(null) : boolean
+>isError : <T>(v: T) => boolean
+
+console.log(isRecord(new Error("a")), isRecord({ message: "a" }), isRecord("a"), isRecord(null));
+>console.log(isRecord(new Error("a")), isRecord({ message: "a" }), isRecord("a"), isRecord(null)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>isRecord(new Error("a")) : boolean
+>isRecord : <T>(v: T) => boolean
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+>isRecord({ message: "a" }) : boolean
+>isRecord : <T>(v: T) => boolean
+>{ message: "a" } : { message: string; }
+>message : string
+>"a" : "a"
+>isRecord("a") : boolean
+>isRecord : <T>(v: T) => boolean
+>"a" : "a"
+>isRecord(null) : boolean
+>isRecord : <T>(v: T) => boolean
+
+const orElse = <T,>(v: T | Error, other: T): T => match(v, (_: Error) => other, rest => rest);
+>orElse : <T>(v: T | Error, other: T) => T
+><T,>(v: T | Error, other: T): T => match(v, (_: Error) => other, rest => rest) : <T>(v: T | Error, other: T) => T
+>v : T | Error
+>other : T
+>match(v, (_: Error) => other, rest => rest) : T
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T | Error
+>(_: Error) => other : (_: Error) => T
+>_ : Error
+>other : T
+>rest => rest : (rest: Unmatched<T, Error>) => Unmatched<T, Error>
+>rest : Unmatched<T, Error>
+>rest : Unmatched<T, Error>
+
+console.log(orElse<string>(new Error("a"), "other"), orElse<string>("value", "other"));
+>console.log(orElse<string>(new Error("a"), "other"), orElse<string>("value", "other")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>orElse<string>(new Error("a"), "other") : string
+>orElse : <T>(v: T | Error, other: T) => T
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+>"other" : "other"
+>orElse<string>("value", "other") : string
+>orElse : <T>(v: T | Error, other: T) => T
+>"value" : "value"
+>"other" : "other"
+
+// The class is a value.
+const Failure = Error;
+>Failure : typeof Error
+>Error : typeof Error
+
+const classes = { Error, other: Error };
+>classes : { Error: typeof Error; other: typeof Error; }
+>{ Error, other: Error } : { Error: typeof Error; other: typeof Error; }
+>Error : typeof Error
+>other : typeof Error
+>Error : typeof Error
+
+console.log(new Failure("a"), new classes.Error("b"), new classes.other("c"));
+>console.log(new Failure("a"), new classes.Error("b"), new classes.other("c")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>new Failure("a") : Error
+>Failure : typeof Error
+>"a" : "a"
+>new classes.Error("b") : Error
+>classes.Error : typeof Error
+>classes : { Error: typeof Error; other: typeof Error; }
+>Error : typeof Error
+>"b" : "b"
+>new classes.other("c") : Error
+>classes.other : typeof Error
+>classes : { Error: typeof Error; other: typeof Error; }
+>other : typeof Error
+>"c" : "c"
+
+// A name of the program doesn't clash with the runtime.
+const __Error = "mine";
+>__Error : "mine"
+>"mine" : "mine"
+
+console.log(__Error);
+>console.log(__Error) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>__Error : "mine"
+
+const shadowed = (Error: (text: string) => string) => Error("text");
+>shadowed : (Error: (text: string) => string) => string
+>(Error: (text: string) => string) => Error("text") : (Error: (text: string) => string) => string
+>Error : (text: string) => string
+>text : string
+>Error("text") : string
+>Error : (text: string) => string
+>"text" : "text"
+
+console.log(shadowed(text => text));
+>console.log(shadowed(text => text)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>shadowed(text => text) : string
+>shadowed : (Error: (text: string) => string) => string
+>text => text : (text: string) => string
+>text : string
+>text : string
+

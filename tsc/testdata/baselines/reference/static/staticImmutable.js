@@ -61,7 +61,6 @@ literal.nested.xs[0] = 2.0;
 
 
 //// [staticImmutable.js]
-"use strict";
 // Objects and arrays can't be modified, whether or not their types say `readonly`.
 function modify(p, q, xs, ys, pair, d) {
     p.x = 2.0;
@@ -99,3 +98,4 @@ const literal = { x: 1.0, nested: { xs: [1.0, 2.0] } };
 literal.x = 2.0;
 literal.nested.xs = [];
 literal.nested.xs[0] = 2.0;
+export {};

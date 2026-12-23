@@ -17,7 +17,6 @@ const d = 1;
 
 
 //// [staticCommentDirectives.js]
-"use strict";
 // Comments can't hide errors.
 // @ts-ignore
 const a = "s";
@@ -27,3 +26,4 @@ const b = "s";
 const c = 1n;
 // @ts-expect-error
 const d = 1n;
+export {};

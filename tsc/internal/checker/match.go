@@ -302,10 +302,10 @@ func (c *Checker) getNamesOfPattern(pattern *ast.Node) ([]string, bool) {
 	return names, len(names) != 0
 }
 
-// declaresAll reports whether a type is a record that declares all of the given properties.
+// declaresAll reports whether a type is a record or nominal type that declares all of the given properties.
 func (p *conversionPlanner) declaresAll(t *Type, names []string) bool {
 	t = p.constraintOf(t)
-	return t.flags&TypeFlagsUnion == 0 && p.kindOf(t) == valueKindRecord && core.Every(names, func(name string) bool { return p.getTargetProperty(t, name) != nil })
+	return t.flags&TypeFlagsUnion == 0 && (p.kindOf(t) == valueKindRecord || p.kindOf(t) == valueKindNominal) && core.Every(names, func(name string) bool { return p.getTargetProperty(t, name) != nil })
 }
 
 // resolveMatchCall returns the signature of a call of `match`.
