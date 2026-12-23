@@ -35,6 +35,7 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - In a union, a literal becomes the first member that it converts to: `3` is a `double` in `double | bigint`. `double | 3` is an error.
 - `/` is always `double` division, so `1 / 2` is `0.5`
 - In arithmetic and `===`, a `bigint` literal next to a `double` converts
+- `decimal` holds every number that JSON can contain, exactly, and neither `NaN` nor `Infinity`. It never becomes a `double` or `bigint` by itself, also not in `match`: a function converts it.
 - Array indexes and `length` are `bigint`. `xs[-1]` is `undefined`, like every index out of range.
 - The name of a property is a string: `{ 1: "a" }` and `record[1]` are errors
 - `double` includes `NaN` and `Infinity`, and arithmetic on `double` returns a `double`, as in JavaScript. Splitting them off is an optional later milestone.
@@ -96,8 +97,8 @@ const text = match(value,
 ## Standard library
 
 - Strings, `double` and `bigint` maths, array functions, `console.log`. Its parameter types will later follow from its first string.
-- `Json`: `null`, booleans, `double`, strings, arrays and string-keyed objects
-- `JSON.parse` returns `Json | Error`, including for numbers too large for a `double`
+- `Json`: `null`, booleans, `decimal`, strings, arrays and string-keyed objects
+- `JSON.parse` returns `Json | Error`. Numbers of any size and precision are kept exactly.
 - `divide(a, b)` on `bigint` returns `bigint | undefined`, or `bigint` when the divisor is proven not to be zero
 - `parseDouble`, `parseBigint`, `toDouble`; `round`, `floor` and `ceil` to `bigint`
 - `range(a, b)`, `indices(xs)`
@@ -106,9 +107,9 @@ const text = match(value,
 
 ## Milestones
 
-1. **End to end:** decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, the removals, kind tests, `match`, versions of generic functions, conversions, and the test suite.
+1. **End to end:** decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, kind tests, `match`, versions of generic functions, conversions, and the test suite.
 
-   Order of the remaining tickets: 25, 09, 14, 15, 10, 12. Plan 14 and 15 together, because most of 14 can only be tested through `match`.
+   Order of the remaining tickets: 09, 14, 15, 10, 12. Plan 14 and 15 together, because most of 14 can only be tested through `match`.
 
    **1b, right after it:** structural `===`, overloads, the rest of the first library, literals in type arguments, and runtime type checks in the tests. Until then, `===` works only on primitives, and overloads are errors.
 2. **Range proofs**

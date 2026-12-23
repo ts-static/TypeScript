@@ -48,6 +48,10 @@ _Avoid_: Instantiation, monomorphisation
 A 64-bit floating-point number, written `double`, including `NaN` and both infinities.
 _Avoid_: Number, float
 
+**Decimal**:
+An exact decimal number of any size and precision, written `decimal`. It holds every number that JSON can contain, but not `NaN` or the infinities.
+_Avoid_: Number, big decimal
+
 **Error**:
 A built-in kind of value describing an expected failure, returned as a member of a union (`T | Error`) and never confusable with an object of the same shape.
 _Avoid_: Exception, Result

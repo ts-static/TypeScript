@@ -14,6 +14,7 @@ Spec: `.scratch/ts-static/spec.md`
 - Missing properties and properties set to `undefined` are the same to a match
 - A last handler with an unannotated plain name receives whatever is left. An unannotated `({ radius }) => …` selects the members that declare those properties.
 - `[]` and `[T, ...T[]]` together cover `T[]`
+- A `decimal` fits only `decimal`. So with `Json`, a handler for `{ port: bigint }` or `{ port: double }` can never be reached, which is an error. The program matches `{ port: decimal }` and converts `port` with a function.
 - Errors: a member that no handler covers, naming it, and a handler that can never be reached. In generic code, a handler is unreachable only if it is for every `T`.
 - Emit plain tests instead of calls where possible
 
