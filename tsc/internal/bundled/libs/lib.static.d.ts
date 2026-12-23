@@ -101,6 +101,13 @@ interface Iterable<T, TReturn, TNext> {
 // The checker gives every call its own signature, and doesn't allow any other use.
 declare const match: <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R;
 
+/**
+ * The values of type `T` that don't fit `Q`. In generic code, the later handlers of `match` receive this type: after
+ * `(n: null) => ...`, a `T` is an `Unmatched<T, null>`.
+ */
+// The checker decides this by the rules of `match`, and not by assignability.
+type Unmatched<T, Q> = T extends Q ? never : T;
+
 // Output.
 
 interface Console {

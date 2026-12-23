@@ -269,5 +269,298 @@ console.log(both(() => "none"), both(name => name));
 >name : string
 >name : string
 
+// The current type counts, not the type of the function itself.
+const one = (v: (() => 1.0) | (() => double)) => match(v, (d: () => 1.0) => "1.0", rest => "double");
+>one : (v: (() => 1) | (() => double)) => "1.0" | "double"
+>(v: (() => 1.0) | (() => double)) => match(v, (d: () => 1.0) => "1.0", rest => "double") : (v: (() => 1) | (() => double)) => "1.0" | "double"
+>v : (() => 1) | (() => double)
+>match(v, (d: () => 1.0) => "1.0", rest => "double") : "1.0" | "double"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : (() => 1) | (() => double)
+>(d: () => 1.0) => "1.0" : (d: () => 1) => "1.0"
+>d : () => 1
+>"1.0" : "1.0"
+>rest => "double" : (rest: () => double) => "double"
+>rest : () => double
+>"double" : "double"
+
+console.log(one((): 1.0 => 1.0), one(stored));
+>console.log(one((): 1.0 => 1.0), one(stored)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>one((): 1.0 => 1.0) : "1.0" | "double"
+>one : (v: (() => 1) | (() => double)) => "1.0" | "double"
+>(): 1.0 => 1.0 : () => 1
+>1.0 : 1.0
+>one(stored) : "1.0" | "double"
+>one : (v: (() => 1) | (() => double)) => "1.0" | "double"
+>stored : G
+
+// Functions in records and arrays, where the contents decide about another property.
+const inRecord = (v: { x: 1; f: F } | { x: 1; f: G }) => match(v, (o: { f: F }) => o.f() + "!", o => o.f() + 1.0);
+>inRecord : (v: { x: 1; f: F; } | { x: 1; f: G; }) => string | double
+>(v: { x: 1; f: F } | { x: 1; f: G }) => match(v, (o: { f: F }) => o.f() + "!", o => o.f() + 1.0) : (v: { x: 1; f: F; } | { x: 1; f: G; }) => string | double
+>v : { x: 1; f: F; } | { x: 1; f: G; }
+>x : 1
+>f : F
+>x : 1
+>f : G
+>match(v, (o: { f: F }) => o.f() + "!", o => o.f() + 1.0) : string | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: 1; f: F; } | { x: 1; f: G; }
+>(o: { f: F }) => o.f() + "!" : (o: { f: F; }) => string
+>o : { f: F; }
+>f : F
+>o.f() + "!" : string
+>o.f() : string
+>o.f : F
+>o : { f: F; }
+>f : F
+>"!" : "!"
+>o => o.f() + 1.0 : (o: { x: 1; f: G; }) => double
+>o : { x: 1; f: G; }
+>o.f() + 1.0 : double
+>o.f() : double
+>o.f : G
+>o : { x: 1; f: G; }
+>f : G
+>1.0 : 1.0
+
+console.log(inRecord({ x: 1, f }), inRecord({ x: 1, f: g }));
+>console.log(inRecord({ x: 1, f }), inRecord({ x: 1, f: g })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>inRecord({ x: 1, f }) : string | double
+>inRecord : (v: { x: 1; f: F; } | { x: 1; f: G; }) => string | double
+>{ x: 1, f } : { x: 1; f: F; }
+>x : 1
+>1 : 1
+>f : F
+>inRecord({ x: 1, f: g }) : string | double
+>inRecord : (v: { x: 1; f: F; } | { x: 1; f: G; }) => string | double
+>{ x: 1, f: g } : { x: 1; f: G; }
+>x : 1
+>1 : 1
+>f : G
+>g : G
+
+type Sized = { f: G; k: double };
+>Sized : Sized
+>f : G
+>k : double
+
+const sum = (l: Sized[]): double => match(l, (e: []) => 0.0, ([o, ...others]: [Sized, ...Sized[]]) => o.f() + o.k + sum(others));
+>sum : (l: Sized[]) => double
+>(l: Sized[]): double => match(l, (e: []) => 0.0, ([o, ...others]: [Sized, ...Sized[]]) => o.f() + o.k + sum(others)) : (l: Sized[]) => double
+>l : Sized[]
+>match(l, (e: []) => 0.0, ([o, ...others]: [Sized, ...Sized[]]) => o.f() + o.k + sum(others)) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>l : Sized[]
+>(e: []) => 0.0 : (e: []) => 0.0
+>e : []
+>0.0 : 0.0
+>([o, ...others]: [Sized, ...Sized[]]) => o.f() + o.k + sum(others) : ([o, ...others]: [Sized, ...Sized[]]) => double
+>o : Sized
+>others : Sized[]
+>o.f() + o.k + sum(others) : double
+>o.f() + o.k : double
+>o.f() : double
+>o.f : G
+>o : Sized
+>f : G
+>o.k : double
+>o : Sized
+>k : double
+>sum(others) : double
+>sum : (l: Sized[]) => double
+>others : Sized[]
+
+const inArray = (v: { f: F | G; k: string | double }[]) => match(v, (l: Sized[]) => sum(l), rest => rest.length);
+>inArray : (v: { f: F | G; k: string | double; }[]) => double | bigint
+>(v: { f: F | G; k: string | double }[]) => match(v, (l: Sized[]) => sum(l), rest => rest.length) : (v: { f: F | G; k: string | double; }[]) => double | bigint
+>v : { f: F | G; k: string | double; }[]
+>f : F | G
+>k : string | double
+>match(v, (l: Sized[]) => sum(l), rest => rest.length) : double | bigint
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { f: F | G; k: string | double; }[]
+>(l: Sized[]) => sum(l) : (l: Sized[]) => double
+>l : Sized[]
+>sum(l) : double
+>sum : (l: Sized[]) => double
+>l : Sized[]
+>rest => rest.length : (rest: { f: F | G; k: string | double; }[]) => bigint
+>rest : { f: F | G; k: string | double; }[]
+>rest.length : bigint
+>rest : { f: F | G; k: string | double; }[]
+>length : bigint
+
+console.log(inArray([{ f: g, k: 1.5 }]), inArray([{ f: g, k: 1.5 }, { f, k: 1.5 }]), inArray([{ f: g, k: "k" }]), inArray([]));
+>console.log(inArray([{ f: g, k: 1.5 }]), inArray([{ f: g, k: 1.5 }, { f, k: 1.5 }]), inArray([{ f: g, k: "k" }]), inArray([])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>inArray([{ f: g, k: 1.5 }]) : double | bigint
+>inArray : (v: { f: F | G; k: string | double; }[]) => double | bigint
+>[{ f: g, k: 1.5 }] : { f: G; k: double; }[]
+>{ f: g, k: 1.5 } : { f: G; k: double; }
+>f : G
+>g : G
+>k : double
+>1.5 : 1.5
+>inArray([{ f: g, k: 1.5 }, { f, k: 1.5 }]) : double | bigint
+>inArray : (v: { f: F | G; k: string | double; }[]) => double | bigint
+>[{ f: g, k: 1.5 }, { f, k: 1.5 }] : ({ f: G; k: double; } | { f: F; k: double; })[]
+>{ f: g, k: 1.5 } : { f: G; k: double; }
+>f : G
+>g : G
+>k : double
+>1.5 : 1.5
+>{ f, k: 1.5 } : { f: F; k: double; }
+>f : F
+>k : double
+>1.5 : 1.5
+>inArray([{ f: g, k: "k" }]) : double | bigint
+>inArray : (v: { f: F | G; k: string | double; }[]) => double | bigint
+>[{ f: g, k: "k" }] : { f: G; k: string; }[]
+>{ f: g, k: "k" } : { f: G; k: string; }
+>f : G
+>g : G
+>k : string
+>"k" : "k"
+>inArray([]) : double | bigint
+>inArray : (v: { f: F | G; k: string | double; }[]) => double | bigint
+>[] : never[]
+
+const namedInRecord = (v: { f: A; k: string | double }) => match(v, (o: { f: () => string; k: string }) => o.f() + o.k, rest => "other");
+>namedInRecord : (v: { f: A; k: string | double; }) => string
+>(v: { f: A; k: string | double }) => match(v, (o: { f: () => string; k: string }) => o.f() + o.k, rest => "other") : (v: { f: A; k: string | double; }) => string
+>v : { f: A; k: string | double; }
+>f : A
+>k : string | double
+>match(v, (o: { f: () => string; k: string }) => o.f() + o.k, rest => "other") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { f: A; k: string | double; }
+>(o: { f: () => string; k: string }) => o.f() + o.k : (o: { f: () => string; k: string; }) => string
+>o : { f: () => string; k: string; }
+>f : () => string
+>k : string
+>o.f() + o.k : string
+>o.f() : string
+>o.f : () => string
+>o : { f: () => string; k: string; }
+>f : () => string
+>o.k : string
+>o : { f: () => string; k: string; }
+>k : string
+>rest => "other" : (rest: { f: A; k: string | double; }) => "other"
+>rest : { f: A; k: string | double; }
+>"other" : "other"
+
+console.log(namedInRecord({ f: () => "none", k: "k" }), namedInRecord({ f: name => name, k: "k" }), namedInRecord({ f: () => "none", k: 1.5 }));
+>console.log(namedInRecord({ f: () => "none", k: "k" }), namedInRecord({ f: name => name, k: "k" }), namedInRecord({ f: () => "none", k: 1.5 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>namedInRecord({ f: () => "none", k: "k" }) : string
+>namedInRecord : (v: { f: A; k: string | double; }) => string
+>{ f: () => "none", k: "k" } : { f: () => string; k: string; }
+>f : () => string
+>() => "none" : () => string
+>"none" : "none"
+>k : string
+>"k" : "k"
+>namedInRecord({ f: name => name, k: "k" }) : string
+>namedInRecord : (v: { f: A; k: string | double; }) => string
+>{ f: name => name, k: "k" } : { f: (name: string) => string; k: string; }
+>f : (name: string) => string
+>name => name : (name: string) => string
+>name : string
+>name : string
+>k : string
+>"k" : "k"
+>namedInRecord({ f: () => "none", k: 1.5 }) : string
+>namedInRecord : (v: { f: A; k: string | double; }) => string
+>{ f: () => "none", k: 1.5 } : { f: () => string; k: double; }
+>f : () => string
+>() => "none" : () => string
+>"none" : "none"
+>k : double
+>1.5 : 1.5
+
+// The rest goes to a function whose union has another order.
+const reversed = (v: { f: H } | { f: G } | null) => match(v, (n: null) => "null", (o: { f: G }) => o.f() + 1.0, o => o.f());
+>reversed : (v: { f: H; } | { f: G; } | null) => boolean | "null" | double
+>(v: { f: H } | { f: G } | null) => match(v, (n: null) => "null", (o: { f: G }) => o.f() + 1.0, o => o.f()) : (v: { f: H; } | { f: G; } | null) => boolean | "null" | double
+>v : { f: H; } | { f: G; } | null
+>f : H
+>f : G
+>match(v, (n: null) => "null", (o: { f: G }) => o.f() + 1.0, o => o.f()) : boolean | "null" | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { f: H; } | { f: G; } | null
+>(n: null) => "null" : (n: null) => "null"
+>n : null
+>"null" : "null"
+>(o: { f: G }) => o.f() + 1.0 : (o: { f: G; }) => double
+>o : { f: G; }
+>f : G
+>o.f() + 1.0 : double
+>o.f() : double
+>o.f : G
+>o : { f: G; }
+>f : G
+>1.0 : 1.0
+>o => o.f() : (o: { f: H; }) => boolean
+>o : { f: H; }
+>o.f() : boolean
+>o.f : H
+>o : { f: H; }
+>f : H
+
+const restInRecord = (v: { f: F } | { f: G } | { f: H }) => match(v, (o: { f: F }) => o.f(), others => reversed(others));
+>restInRecord : (v: { f: F; } | { f: G; } | { f: H; }) => string | boolean | double
+>(v: { f: F } | { f: G } | { f: H }) => match(v, (o: { f: F }) => o.f(), others => reversed(others)) : (v: { f: F; } | { f: G; } | { f: H; }) => string | boolean | double
+>v : { f: F; } | { f: G; } | { f: H; }
+>f : F
+>f : G
+>f : H
+>match(v, (o: { f: F }) => o.f(), others => reversed(others)) : string | boolean | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { f: F; } | { f: G; } | { f: H; }
+>(o: { f: F }) => o.f() : (o: { f: F; }) => string
+>o : { f: F; }
+>f : F
+>o.f() : string
+>o.f : F
+>o : { f: F; }
+>f : F
+>others => reversed(others) : (others: { f: G; } | { f: H; }) => boolean | "null" | double
+>others : { f: G; } | { f: H; }
+>reversed(others) : boolean | "null" | double
+>reversed : (v: { f: H; } | { f: G; } | null) => boolean | "null" | double
+>others : { f: G; } | { f: H; }
+
+console.log(restInRecord({ f }), restInRecord({ f: g }), restInRecord({ f: h }));
+>console.log(restInRecord({ f }), restInRecord({ f: g }), restInRecord({ f: h })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>restInRecord({ f }) : string | boolean | double
+>restInRecord : (v: { f: F; } | { f: G; } | { f: H; }) => string | boolean | double
+>{ f } : { f: F; }
+>f : F
+>restInRecord({ f: g }) : string | boolean | double
+>restInRecord : (v: { f: F; } | { f: G; } | { f: H; }) => string | boolean | double
+>{ f: g } : { f: G; }
+>f : G
+>g : G
+>restInRecord({ f: h }) : string | boolean | double
+>restInRecord : (v: { f: F; } | { f: G; } | { f: H; }) => string | boolean | double
+>{ f: h } : { f: H; }
+>f : H
+>h : H
+
 export {};
 

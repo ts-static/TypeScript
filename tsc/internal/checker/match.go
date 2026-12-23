@@ -170,7 +170,7 @@ func (c *Checker) getMatch(node *ast.Node) *matchCall {
 			h.whole = members
 		default:
 			for _, member := range members {
-				fit, literals := p.getFit(member, h.target)
+				fit, literals := p.getFit(member, h.target, m.value)
 				switch fit {
 				case matchFitAlways:
 					h.whole = append(h.whole, member)
@@ -235,15 +235,16 @@ const (
 	matchFitGeneric // Depends on a type parameter
 )
 
-// getFit decides which values of a type that isn't a union fit the type of a handler.
-func (p *conversionPlanner) getFit(member *Type, target *Type) (matchFit, []*Type) {
+// getFit decides which values of a type that isn't a union fit the type of a handler. The union is the type of the value.
+func (p *conversionPlanner) getFit(member *Type, target *Type, union *Type) (matchFit, []*Type) {
 	switch {
 	case target.flags&TypeFlagsNever != 0:
 		return matchFitNever, nil
 	case member.flags&TypeFlagsVoid != 0 && someType(target, func(t *Type) bool { return t.flags&TypeFlagsUndefined != 0 }):
 		return matchFitAlways, nil
 	case isPrimitiveConversionType(member):
-		if p.convertsTo(member, target) && p.isPrimitiveConversion(member, target) {
+		target = p.withoutDoubles(member, target)
+		if target.flags&TypeFlagsNever == 0 && p.convertsTo(member, target) && p.isPrimitiveConversion(member, target) {
 			return matchFitAlways, nil
 		}
 		var literals []*Type
@@ -261,15 +262,6 @@ func (p *conversionPlanner) getFit(member *Type, target *Type) (matchFit, []*Typ
 			}
 		}
 		return core.IfElse(len(literals) == 0, matchFitNever, matchFitLiterals), literals
-	case p.mentionsTypeParameter(member) || p.mentionsTypeParameter(target):
-		// The rest of the types says nothing about every type argument.
-		if p.convertsTo(member, target) {
-			return matchFitAlways, nil
-		}
-		if everyType(target, func(t *Type) bool { return p.areExclusive(member, t) }) {
-			return matchFitNever, nil
-		}
-		return matchFitGeneric, nil
 	}
 	switch relation := p.relateFit(member, target); {
 	case relation.never:
@@ -278,24 +270,16 @@ func (p *conversionPlanner) getFit(member *Type, target *Type) (matchFit, []*Typ
 		// Together, the members of the target can take every value, even if none of them does so alone.
 		return matchFitAlways, nil
 	}
+	if p.mentionsTypeParameter(member) || p.mentionsTypeParameter(target) {
+		if _, result := p.testFit([]fitSource{{t: member, union: union}}, target); result != fitResultTest {
+			return matchFitGeneric, nil
+		}
+	}
 	return matchFitContents, nil
 }
 
 func (p *conversionPlanner) mentionsTypeParameter(t *Type) bool {
 	return p.searchParts(t, true /*functions*/, true /*limit*/, func(t *Type) bool { return t.flags&TypeFlagsUnion == 0 && p.isGeneric(t) })
-}
-
-// areExclusive reports whether no value of a type can fit the type of a handler, for all type arguments. Neither type is a
-// union.
-func (p *conversionPlanner) areExclusive(member *Type, target *Type) bool {
-	if p.getTest(member, target, false /*exact*/, 0) != nil {
-		return true
-	}
-	if p.isGeneric(member) || p.isGeneric(target) || p.typeofKind(member) != "object" || p.typeofKind(target) != "object" {
-		return false
-	}
-	name, ok := p.getOwnRequiredProperty(target, member)
-	return ok && !p.c.maybeTypeOfKind(p.c.getTypeOfPropertyOfType(target, name), TypeFlagsVoidLike|TypeFlagsInstantiable|TypeFlagsAnyOrUnknown)
 }
 
 // getNamesOfPattern returns the properties that a pattern reads, such as `radius` for `{ radius: r }`. It fails for the
@@ -385,9 +369,10 @@ func (w *conversionWalker) visitMatch(node *ast.Node, m *matchCall) {
 		var ok bool
 		if len(h.uncertain) == 0 {
 			test, ok = p.getMatchTest(h, m.value)
-		} else {
+		}
+		if !ok {
 			var result fitResult
-			test, result = p.testFit([]fitSource{{h.received, m.value}}, h.target)
+			test, result = p.testFit([]fitSource{{t: h.received, union: m.value}}, h.target)
 			ok = result == fitResultTest
 		}
 		if !ok {
@@ -395,13 +380,7 @@ func (w *conversionWalker) visitMatch(node *ast.Node, m *matchCall) {
 			return
 		}
 		handler := printer.MatchHandler{Function: h.node, Test: test}
-		var plan *conversionPlan
-		if p.mentionsTypeParameter(h.source) || p.mentionsTypeParameter(h.target) {
-			plan = p.getPlan(h.source, h.target, m.value, false /*open*/)
-		} else {
-			plan = p.getFitPlan(h.source, h.target, m.value)
-		}
-		handler.Argument = w.getConversion(h.function.Parameters()[0], plan, h.source, h.target)
+		handler.Argument = w.getConversion(h.function.Parameters()[0], p.getFitPlan(h.source, h.target, m.value), h.source, h.target)
 		returnType := c.getReturnTypeOfSignature(c.getSignatureFromDeclaration(h.function))
 		if !c.isErrorType(returnType) && !c.isErrorType(result) {
 			handler.Result = w.getConversion(h.function, c.getConversionPlan(returnType, result, false /*open*/), returnType, result)

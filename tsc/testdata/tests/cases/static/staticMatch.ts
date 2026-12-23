@@ -66,8 +66,6 @@ console.log(partly({ k: "a", x: 1.0 }), partly({ k: "c" }), partly("a"), partly(
 interface X { x: double; }
 const convert = (v: { x: double; y: string } | double[] | string) => match(v, (s: string) => s, (o: X) => o, list => list);
 console.log(convert({ x: 1.0, y: "s" }), convert([1.0]), convert("s"));
-const toDouble = (v: 3 | "a") => match(v, (d: double) => d / 2, a => a);
-console.log(toDouble(3), toDouble("a"));
 const wider = match({ x: 1.0, y: "s" }, (o: X) => o);
 console.log(wider);
 

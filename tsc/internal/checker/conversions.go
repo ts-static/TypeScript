@@ -278,8 +278,8 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 	targets := target.Distributed()
 	if p.isGeneric(source) {
 		first := p.firstMatch(source, targets)
-		if first != nil && p.c.isTypeIdenticalTo(source, first) {
-			// A value that has type T is unchanged.
+		if first != nil && (p.c.isTypeIdenticalTo(source, first) || p.c.isTypeIdenticalTo(p.getMatchedType(source), first)) {
+			// A value that has type T is unchanged, also if `match` ruled out some values of T.
 			plan.kind = conversionPlanKindChoice
 			plan.elements = []*conversionPlan{nil}
 			return

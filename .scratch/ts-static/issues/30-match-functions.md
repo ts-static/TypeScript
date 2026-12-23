@@ -1,6 +1,6 @@
 # `match` with labels and in generic code
 
-Status: ready-for-agent
+Status: resolved
 Milestone: 1
 Blocked by: 29
 
@@ -21,6 +21,17 @@ Spec: `.scratch/ts-static/spec.md`
 
 ## Done when
 
-- [ ] `() => 1.0` stored as `() => double` doesn't match `() => 1.0`
-- [ ] For `(() => string) | ((name: string) => string)`, matching the second member first makes the other handler an error
-- [ ] A handler that depends on a type parameter is an error
+- [x] `() => 1.0` stored as `() => double` doesn't match `() => 1.0`
+- [x] For `(() => string) | ((name: string) => string)`, matching the second member first makes the other handler an error
+- [x] A handler that depends on a type parameter is an error
+- [x] `npx hereby test`, `lint` and `check:format` pass
+
+## Comments
+
+- Functions and labels already worked after tickets 15 and 29. Only tests were missing, now in `staticMatchLabels.ts`. The wrong order of `(() => string) | ((name: string) => string)` is in `staticMatchCoverage.ts`.
+- Decided: later handlers receive `Unmatched<T, Q>`, a type in `lib.static.d.ts`, for every `Q` that contents can decide. See "Generic code" in `type-theory.md`.
+- Decided: a `bigint` literal such as `3` never fits `double` in a `match`, also inside records and arrays. This changed `staticMatch.ts` (`toDouble`) and `staticMatchContents.ts` (`numbers`, `manyNumbers`).
+- `checker/fits.go` starts from the constraint of `T`, or from `unknown`, and assumes that a value can have undeclared properties (`open`). If a value could belong to several members of the constraint, only its contents choose.
+- When `T` is filled in, `Unmatched` keeps all members if removing one would change the label of a function. Otherwise, a `() => double` was read as a `() => boolean` (`callChanged` in `staticMatchGeneric.ts`).
+- Compared with model 7: 2,786 generic programs with 111,000 values, no difference.
+- Still "not supported yet": handlers for functions, `T` itself or types that contain them (18233, ticket 14), and about 2 of 100 random generic programs, mostly with dictionaries (18198 and 18199).

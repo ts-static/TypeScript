@@ -1081,15 +1081,15 @@ console.log(optional({ x: "x", y: 1 }), optional({ y: 1 }));
 >y : 1
 >1 : 1
 
-// Numbers are converted.
-const numbers = (v: { x: 3 | string }) => match(v, (o: { x: double }) => o.x / 2, rest => rest.x);
->numbers : (v: { x: 3 | string; }) => string | double
->(v: { x: 3 | string }) => match(v, (o: { x: double }) => o.x / 2, rest => rest.x) : (v: { x: 3 | string; }) => string | double
->v : { x: 3 | string; }
->x : string | 3
->match(v, (o: { x: double }) => o.x / 2, rest => rest.x) : string | double
+// A `bigint` literal isn't a `double`.
+const numbers = (v: { x: 3 | 1.5 | string }) => match(v, (o: { x: double }) => o.x / 2, rest => rest.x);
+>numbers : (v: { x: 3 | 1.5 | string; }) => string | double | 3
+>(v: { x: 3 | 1.5 | string }) => match(v, (o: { x: double }) => o.x / 2, rest => rest.x) : (v: { x: 3 | 1.5 | string; }) => string | double | 3
+>v : { x: 3 | 1.5 | string; }
+>x : string | 3 | 1.5
+>match(v, (o: { x: double }) => o.x / 2, rest => rest.x) : string | double | 3
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
->v : { x: 3 | string; }
+>v : { x: 3 | 1.5 | string; }
 >(o: { x: double }) => o.x / 2 : (o: { x: double; }) => double
 >o : { x: double; }
 >x : double
@@ -1098,27 +1098,83 @@ const numbers = (v: { x: 3 | string }) => match(v, (o: { x: double }) => o.x / 2
 >o : { x: double; }
 >x : double
 >2 : 2
->rest => rest.x : (rest: { x: string; }) => string
->rest : { x: string; }
->rest.x : string
->rest : { x: string; }
->x : string
+>rest => rest.x : (rest: { x: string | 3; }) => string | 3
+>rest : { x: string | 3; }
+>rest.x : string | 3
+>rest : { x: string | 3; }
+>x : string | 3
 
-console.log(numbers({ x: 3 }), numbers({ x: "x" }));
->console.log(numbers({ x: 3 }), numbers({ x: "x" })) : void
+console.log(numbers({ x: 1.5 }), numbers({ x: 3 }), numbers({ x: "x" }));
+>console.log(numbers({ x: 1.5 }), numbers({ x: 3 }), numbers({ x: "x" })) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->numbers({ x: 3 }) : string | double
->numbers : (v: { x: 3 | string; }) => string | double
+>numbers({ x: 1.5 }) : string | double | 3
+>numbers : (v: { x: 3 | 1.5 | string; }) => string | double | 3
+>{ x: 1.5 } : { x: 1.5; }
+>x : 1.5
+>1.5 : 1.5
+>numbers({ x: 3 }) : string | double | 3
+>numbers : (v: { x: 3 | 1.5 | string; }) => string | double | 3
 >{ x: 3 } : { x: 3; }
 >x : 3
 >3 : 3
->numbers({ x: "x" }) : string | double
->numbers : (v: { x: 3 | string; }) => string | double
+>numbers({ x: "x" }) : string | double | 3
+>numbers : (v: { x: 3 | 1.5 | string; }) => string | double | 3
 >{ x: "x" } : { x: string; }
 >x : string
 >"x" : "x"
+
+const eitherKind = (v: 3 | string) => match(v, (n: double | bigint) => n, rest => rest);
+>eitherKind : (v: 3 | string) => string | double | bigint
+>(v: 3 | string) => match(v, (n: double | bigint) => n, rest => rest) : (v: 3 | string) => string | double | bigint
+>v : string | 3
+>match(v, (n: double | bigint) => n, rest => rest) : string | double | bigint
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | 3
+>(n: double | bigint) => n : (n: double | bigint) => double | bigint
+>n : double | bigint
+>n : double | bigint
+>rest => rest : (rest: string) => string
+>rest : string
+>rest : string
+
+console.log(eitherKind(3), eitherKind("s"));
+>console.log(eitherKind(3), eitherKind("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>eitherKind(3) : string | double | bigint
+>eitherKind : (v: 3 | string) => string | double | bigint
+>3 : 3
+>eitherKind("s") : string | double | bigint
+>eitherKind : (v: 3 | string) => string | double | bigint
+>"s" : "s"
+
+const eitherRecord = (v: { x: 3 }) => match(v, (o: { x: double | string } | { x: bigint }) => o);
+>eitherRecord : (v: { x: 3; }) => { x: double | string; } | { x: bigint; }
+>(v: { x: 3 }) => match(v, (o: { x: double | string } | { x: bigint }) => o) : (v: { x: 3; }) => { x: double | string; } | { x: bigint; }
+>v : { x: 3; }
+>x : 3
+>match(v, (o: { x: double | string } | { x: bigint }) => o) : { x: double | string; } | { x: bigint; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: 3; }
+>(o: { x: double | string } | { x: bigint }) => o : (o: { x: double | string; } | { x: bigint; }) => { x: double | string; } | { x: bigint; }
+>o : { x: double | string; } | { x: bigint; }
+>x : string | double
+>x : bigint
+>o : { x: double | string; } | { x: bigint; }
+
+console.log(eitherRecord({ x: 3 }));
+>console.log(eitherRecord({ x: 3 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>eitherRecord({ x: 3 }) : { x: double | string; } | { x: bigint; }
+>eitherRecord : (v: { x: 3; }) => { x: double | string; } | { x: bigint; }
+>{ x: 3 } : { x: 3; }
+>x : 3
+>3 : 3
 
 const manyNumbers = (v: (3 | 4 | 1.5 | string)[]) => match(v, (list: double[]) => list, rest => rest);
 >manyNumbers : (v: (3 | 4 | 1.5 | string)[]) => double[] | (string | 3 | 4 | 1.5)[]

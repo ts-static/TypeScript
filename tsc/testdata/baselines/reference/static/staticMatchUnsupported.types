@@ -17,34 +17,6 @@ const template = (v: string) => match(v, (s: `a${string}`) => "a", rest => "othe
 >rest : string
 >"other" : "other"
 
-const primitive = <T>(v: T) => match(v, (s: string) => "string", rest => "other");
->primitive : <T>(v: T) => "string" | "other"
-><T>(v: T) => match(v, (s: string) => "string", rest => "other") : <T>(v: T) => "string" | "other"
->v : T
->match(v, (s: string) => "string", rest => "other") : "string" | "other"
->match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
->v : T
->(s: string) => "string" : (s: string) => "string"
->s : string
->"string" : "string"
->rest => "other" : (rest: T) => "other"
->rest : T
->"other" : "other"
-
-const constraint = <T extends string | double>(v: T) => match(v, (s: string) => "string", rest => "other");
->constraint : <T extends string | double>(v: T) => "string" | "other"
-><T extends string | double>(v: T) => match(v, (s: string) => "string", rest => "other") : <T extends string | double>(v: T) => "string" | "other"
->v : T
->match(v, (s: string) => "string", rest => "other") : "string" | "other"
->match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
->v : T
->(s: string) => "string" : (s: string) => "string"
->s : string
->"string" : "string"
->rest => "other" : (rest: T) => "other"
->rest : T
->"other" : "other"
-
 const parameter = <T>(v: string | T, w: T) => match(v, (t: T) => "T", rest => "other");
 >parameter : <T>(v: string | T, w: T) => "T" | "other"
 ><T>(v: string | T, w: T) => match(v, (t: T) => "T", rest => "other") : <T>(v: string | T, w: T) => "T" | "other"
@@ -60,24 +32,6 @@ const parameter = <T>(v: string | T, w: T) => match(v, (t: T) => "T", rest => "o
 >rest : string | T
 >"other" : "other"
 
-const inside = <T>(v: { x: T } | { x: string; y: string }) => match(v, (o: { x: string }) => "string", rest => "other");
->inside : <T>(v: { x: T; } | { x: string; y: string; }) => "string" | "other"
-><T>(v: { x: T } | { x: string; y: string }) => match(v, (o: { x: string }) => "string", rest => "other") : <T>(v: { x: T; } | { x: string; y: string; }) => "string" | "other"
->v : { x: T; } | { x: string; y: string; }
->x : T
->x : string
->y : string
->match(v, (o: { x: string }) => "string", rest => "other") : "string" | "other"
->match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
->v : { x: T; } | { x: string; y: string; }
->(o: { x: string }) => "string" : (o: { x: string; }) => "string"
->o : { x: string; }
->x : string
->"string" : "string"
->rest => "other" : (rest: { x: T; } | { x: string; y: string; }) => "other"
->rest : { x: T; } | { x: string; y: string; }
->"other" : "other"
-
 const inFunction = <T>(v: string | (() => string)) => match(v, (f: () => T) => "T", rest => "other");
 >inFunction : <T>(v: string | (() => string)) => "T" | "other"
 ><T>(v: string | (() => string)) => match(v, (f: () => T) => "T", rest => "other") : <T>(v: string | (() => string)) => "T" | "other"
@@ -90,22 +44,6 @@ const inFunction = <T>(v: string | (() => string)) => match(v, (f: () => T) => "
 >"T" : "T"
 >rest => "other" : (rest: string | (() => string)) => "other"
 >rest : string | (() => string)
->"other" : "other"
-
-const missing = <T>(v: { y: T } | string) => match(v, (o: { x: string | undefined }) => "x", rest => "other");
->missing : <T>(v: { y: T; } | string) => "x" | "other"
-><T>(v: { y: T } | string) => match(v, (o: { x: string | undefined }) => "x", rest => "other") : <T>(v: { y: T; } | string) => "x" | "other"
->v : string | { y: T; }
->y : T
->match(v, (o: { x: string | undefined }) => "x", rest => "other") : "x" | "other"
->match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
->v : string | { y: T; }
->(o: { x: string | undefined }) => "x" : (o: { x: string | undefined; }) => "x"
->o : { x: string | undefined; }
->x : string | undefined
->"x" : "x"
->rest => "other" : (rest: string | { y: T; }) => "other"
->rest : string | { y: T; }
 >"other" : "other"
 
 // `T` can be `undefined`, which is the same as a missing property.

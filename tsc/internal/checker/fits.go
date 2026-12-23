@@ -23,11 +23,15 @@ import (
 //   - the conversion of such a value (buildFit).
 //
 // A value has no undeclared properties, so all of them start from its type, and only look at what this type leaves open.
-// Types that depend on a type parameter don't get here, except where the types decide (ticket 30).
+// The type of a value can depend on a type parameter. Its contents decide nevertheless, unless the handler's type contains
+// functions or a type parameter itself.
 
 type fitPair struct {
 	source *Type
 	target *Type
+	// The value can have properties that the source doesn't declare, because it was reached through the constraint of a type
+	// parameter.
+	open bool
 }
 
 // If neither is set, only some values fit, or it isn't known.
@@ -42,10 +46,17 @@ type partSource struct {
 	// The part can be missing, or be `undefined`, which is the same to a match.
 	absent       bool
 	hasUndefined bool
+	// The type depends on a type parameter, for which the type argument can contain `undefined`.
+	argumentUndefined bool
 }
 
 func (s partSource) maybeUndefined() bool {
-	return s.absent || s.hasUndefined
+	return s.absent || s.hasUndefined || s.argumentUndefined
+}
+
+// includesUndefined reports whether a part that is present can be `undefined` where the target isn't the same type parameter.
+func (s partSource) includesUndefined(p *conversionPlanner, target *Type) bool {
+	return s.hasUndefined || s.argumentUndefined && !p.isGeneric(target)
 }
 
 // A partTarget is the type that a part of a value has to fit.
@@ -63,17 +74,79 @@ func (p *conversionPlanner) maybeUndefined(target partTarget) bool {
 }
 
 func (p *conversionPlanner) newPartSource(t *Type, absent bool) partSource {
+	if isUnknownType(t) {
+		return partSource{t: t, absent: absent, hasUndefined: true}
+	}
 	defined := p.c.filterType(t, func(t *Type) bool { return t.flags&TypeFlagsVoidLike == 0 })
-	return partSource{t: defined, absent: absent, hasUndefined: defined != t}
+	return partSource{t: defined, absent: absent, hasUndefined: defined != t, argumentUndefined: p.argumentMayBeUndefined(defined)}
+}
+
+// argumentMayBeUndefined reports whether a type contains a type parameter that can stand for `undefined`.
+func (p *conversionPlanner) argumentMayBeUndefined(t *Type) bool {
+	return someType(t, func(t *Type) bool {
+		return p.isGeneric(t) && core.Some(p.getOpenTypes(t), p.acceptsUndefined)
+	})
 }
 
 // getSourceProperty returns the values that a property can have, and whether the type declares it.
-func (p *conversionPlanner) getSourceProperty(t *Type, name string) (partSource, bool) {
+func (p *conversionPlanner) getSourceProperty(t *Type, name string, open bool) (partSource, bool) {
 	target := p.getTargetProperty(t, name)
+	if target == nil && (open || isUnknownType(t)) {
+		return partSource{t: p.c.unknownType, absent: true, hasUndefined: true}, true
+	}
 	if target == nil {
 		return partSource{t: p.c.neverType, absent: true}, false
 	}
 	return p.newPartSource(target.t, target.optional), true
+}
+
+// getSourceIndexInfo returns the index signature for the properties that a type doesn't mention by name. A value of which
+// only the constraint is known can have any.
+func (p *conversionPlanner) getSourceIndexInfo(t *Type, open bool) (*IndexInfo, bool) {
+	info, ok := p.getIndexInfoOfDictionary(t)
+	if ok && info == nil && (open || isUnknownType(t)) {
+		info = p.c.newIndexInfo(p.c.stringType, p.c.unknownType, false /*isReadonly*/, nil, nil)
+	}
+	return info, ok
+}
+
+func (p *conversionPlanner) getSourceElement(t *Type, index int) *Type {
+	if isUnknownType(t) {
+		return t
+	}
+	return p.getElementTypeAt(t, index)
+}
+
+// getFitUnion returns the union that decides about the labels in a part of a value.
+func (p *conversionPlanner) getFitUnion(source fitSource, part *Type, key partKey) *Type {
+	if isUnknownType(source.t) || isUnknownType(part) {
+		return part
+	}
+	if union := p.getPartUnion(source.t, source.union, key); union != nil {
+		return union
+	}
+	return part
+}
+
+func isUnknownType(t *Type) bool {
+	return t.flags&TypeFlagsAnyOrUnknown != 0
+}
+
+// getOpenTypes returns the types that a value of a generic type can have according to its constraint. The value can also have
+// properties that they don't declare. If nothing is known, the only type is `unknown`.
+func (p *conversionPlanner) getOpenTypes(t *Type) []*Type {
+	types := p.constraintOf(t).Distributed()
+	if core.Some(types, func(t *Type) bool { return p.isGeneric(t) || p.isOpenEnded(t) }) {
+		return []*Type{p.c.unknownType}
+	}
+	return types
+}
+
+// isOpenEnded reports whether a constraint says nothing about the kind of a value. For `{}`, it can also be a string or an
+// array.
+func (p *conversionPlanner) isOpenEnded(t *Type) bool {
+	return t.flags&(TypeFlagsAnyOrUnknown|TypeFlagsNonPrimitive) != 0 ||
+		p.kindOf(t) == valueKindRecord && len(p.c.getPropertiesOfType(t)) == 0 && len(p.c.getIndexInfosOfType(t)) == 0
 }
 
 // getTargetProperty returns the type that a property has to fit, or nil if the type doesn't declare it.
@@ -91,16 +164,21 @@ func (p *conversionPlanner) getTargetProperty(t *Type, name string) *partTarget 
 
 // relateFit reports whether all or no values of a type fit another one.
 func (p *conversionPlanner) relateFit(source *Type, target *Type) fitRelation {
+	return p.relateOpenFit(source, target, false /*open*/)
+}
+
+// relateOpenFit is relateFit for a value that can have undeclared properties if open is set.
+func (p *conversionPlanner) relateOpenFit(source *Type, target *Type, open bool) fitRelation {
 	c := p.c
-	if relation, ok := c.fitRelations[fitPair{source, target}]; ok {
+	if relation, ok := c.fitRelations[fitPair{source, target, open}]; ok {
 		return relation
 	}
 	// Values are finite, so a recursive type may rely on the result for the values inside of it. The largest solution is
 	// therefore the right one.
 	relations := make(map[fitPair]fitRelation)
 	var pairs []fitPair
-	relate := func(source *Type, target *Type) fitRelation {
-		pair := fitPair{source, target}
+	relate := func(source *Type, target *Type, open bool) fitRelation {
+		pair := fitPair{source, target, open}
 		if relation, ok := c.fitRelations[pair]; ok {
 			return relation
 		}
@@ -115,13 +193,13 @@ func (p *conversionPlanner) relateFit(source *Type, target *Type) fitRelation {
 		}
 		return relation
 	}
-	relate(source, target)
+	relate(source, target, open)
 	for changed := true; changed; {
 		changed = false
 		// Pairs that are found on the way follow in the next round.
 		count := len(pairs)
 		for _, pair := range pairs {
-			if relation := p.computeFit(pair.source, pair.target, relate); relation != relations[pair] {
+			if relation := p.computeFit(pair, relate); relation != relations[pair] {
 				relations[pair] = relation
 				changed = true
 			}
@@ -132,12 +210,14 @@ func (p *conversionPlanner) relateFit(source *Type, target *Type) fitRelation {
 		c.fitRelations = make(map[fitPair]fitRelation)
 	}
 	maps.Copy(c.fitRelations, relations)
-	return relations[fitPair{source, target}]
+	return relations[fitPair{source, target, open}]
 }
 
 // computeFit only looks at the assignability of primitives and functions. For data, it doesn't say enough: a `string` is
 // assignable to `{}` and to `string[]`, and `{ y?: 1 }` to `{ y: 1 } | { x: null; y?: string }`.
-func (p *conversionPlanner) computeFit(source *Type, target *Type, relate func(source *Type, target *Type) fitRelation) fitRelation {
+func (p *conversionPlanner) computeFit(pair fitPair, relateOpen func(source *Type, target *Type, open bool) fitRelation) fitRelation {
+	source, target := pair.source, pair.target
+	relate := func(source *Type, target *Type) fitRelation { return relateOpen(source, target, pair.open) }
 	result := fitRelation{always: true, never: true}
 	add := func(relation fitRelation) {
 		result.always = result.always && relation.always
@@ -154,8 +234,10 @@ func (p *conversionPlanner) computeFit(source *Type, target *Type, relate func(s
 		return result
 	case target.flags&TypeFlagsAnyOrUnknown != 0:
 		return fitRelation{always: true}
-	case source.flags&TypeFlagsAnyOrUnknown != 0:
+	case isUnknownType(source) || pair.open && p.isOpenEnded(source):
 		return fitRelation{}
+	case p.isGeneric(source):
+		return p.computeGenericFit(source, target, relateOpen)
 	case target.flags&TypeFlagsUnion != 0:
 		result.always = false
 		for _, t := range target.Types() {
@@ -163,11 +245,17 @@ func (p *conversionPlanner) computeFit(source *Type, target *Type, relate func(s
 			result.always = result.always || relation.always
 			result.never = result.never && relation.never
 		}
-		result.always = result.always || p.fitsByProperty(source, target, relate)
+		result.always = result.always || p.fitsByProperty(source, target, pair.open, relate)
 		return result
+	case p.isGeneric(target):
+		// The answer depends on the type argument, unless its constraint rules the source out.
+		return fitRelation{never: p.getTest(source, target, false /*exact*/, 0) != nil}
+	case source.flags&TypeFlagsBigIntLike != 0 && target.flags&TypeFlagsNumberLike != 0:
+		// The literal `3` converts to a `double`, but as another value.
+		return fitRelation{never: true}
 	case isPrimitiveConversionType(source) || isPrimitiveConversionType(target):
 		return fitRelation{always: p.convertsTo(source, target) && p.isPrimitiveConversion(source, target), never: !p.mayFit(source, target, false /*open*/, 0)}
-	case p.isGeneric(source) || p.isGeneric(target) || target.flags&TypeFlagsNonPrimitive != 0:
+	case target.flags&TypeFlagsNonPrimitive != 0:
 		return fitRelation{}
 	}
 	kind := p.kindOf(source)
@@ -182,7 +270,8 @@ func (p *conversionPlanner) computeFit(source *Type, target *Type, relate func(s
 	switch kind {
 	case valueKindFunction:
 		converts := p.convertsTo(source, target)
-		return fitRelation{always: converts, never: !converts}
+		// The type argument can be a type that converts, although its constraint doesn't.
+		return fitRelation{always: converts, never: !converts && !pair.open && !p.mentionsTypeParameter(source) && !p.mentionsTypeParameter(target)}
 	case valueKindArray:
 		minSource, maxSource, okSource := p.getLengths(source)
 		minTarget, maxTarget, okTarget := p.getLengths(target)
@@ -201,7 +290,7 @@ func (p *conversionPlanner) computeFit(source *Type, target *Type, relate func(s
 			addPart(fitRelation{always: relate(p.getElementTypeAt(source, fixedLength), p.getElementTypeAt(target, fixedLength)).always})
 		}
 	case valueKindRecord:
-		parts, ok := p.getRecordParts(source, target)
+		parts, ok := p.getRecordParts(source, target, pair.open)
 		if !ok {
 			return fitRelation{}
 		}
@@ -212,6 +301,80 @@ func (p *conversionPlanner) computeFit(source *Type, target *Type, relate func(s
 		return fitRelation{}
 	}
 	return result
+}
+
+// computeGenericFit is computeFit for a type parameter, or a type that depends on one. It has to be right for every type
+// argument.
+func (p *conversionPlanner) computeGenericFit(source *Type, target *Type, relate func(source *Type, target *Type, open bool) fitRelation) fitRelation {
+	if someType(target, func(t *Type) bool { return t == source || t == p.getMatchedType(source) }) {
+		return fitRelation{always: true}
+	}
+	result := fitRelation{always: true, never: true}
+	for _, t := range p.getOpenTypes(source) {
+		relation := relate(t, target, true /*open*/)
+		result.always = result.always && relation.always
+		result.never = result.never && relation.never
+	}
+	if result.never || result.always {
+		return result
+	}
+	// Values that fit an earlier handler are ruled out.
+	for t := source; p.c.isUnmatchedType(t); t = t.AsConditionalType().checkType {
+		matched := t.AsConditionalType().extendsType
+		if everyType(target, func(t *Type) bool { return relate(t, matched, true /*open*/).always }) {
+			return fitRelation{never: true}
+		}
+	}
+	return result
+}
+
+// getMatchedType returns the type of a value before earlier handlers ruled out some of its values.
+func (p *conversionPlanner) getMatchedType(t *Type) *Type {
+	for p.c.isUnmatchedType(t) {
+		t = t.AsConditionalType().checkType
+	}
+	return t
+}
+
+func (c *Checker) isUnmatchedType(t *Type) bool {
+	return t.flags&TypeFlagsConditional != 0 && c.isUnmatchedRoot(t.AsConditionalType().root)
+}
+
+// isUnmatchedRoot reports whether a conditional type is the `Unmatched` of the library.
+func (c *Checker) isUnmatchedRoot(root *ConditionalRoot) bool {
+	return c.static && root.alias != nil && root.alias.symbol != nil && root.alias.symbol.Name() == "Unmatched" && c.isDeclaredInLibrary(root.alias.symbol)
+}
+
+// getUnmatchedMember returns `Unmatched` for a type that isn't generic, and isn't a union: `never` if all of its values fit.
+func (c *Checker) getUnmatchedMember(t *Type, target *Type) *Type {
+	p := &conversionPlanner{c: c}
+	// The type can be the constraint of a type parameter, whose values can have other properties.
+	if !isUnknownType(t) && p.relateOpenFit(t, target, true /*open*/).always {
+		return c.neverType
+	}
+	return t
+}
+
+// keepsUnmatchedLabels reports whether the values of a union have the labels for the members that `Unmatched` leaves. The
+// generic function passes them on as they are.
+func (c *Checker) keepsUnmatchedLabels(union *Type, unmatched *Type) bool {
+	p := &conversionPlanner{c: c}
+	if union.flags&TypeFlagsUnion == 0 || unmatched.flags&TypeFlagsNever != 0 || !p.mayMentionLabels(union) {
+		return true
+	}
+	return !p.containsGeneric(union) && !p.containsGeneric(unmatched) && p.haveSameLabels(unmatched, union, unmatched)
+}
+
+// getUnmatchedType returns the type of the values of a generic type that don't fit the target, or nil if all of them do.
+func (p *conversionPlanner) getUnmatchedType(source *Type, target *Type) *Type {
+	if core.Every(p.getOpenTypes(source), func(t *Type) bool { return !isUnknownType(t) && p.relateOpenFit(t, target, true /*open*/).always }) {
+		return nil
+	}
+	symbol := p.c.getGlobalTypeAliasSymbol("Unmatched", 2 /*arity*/, false /*reportErrors*/)
+	if symbol == nil || p.mentionsTypeParameter(target) || p.holdsFunction(target) {
+		return source
+	}
+	return p.c.getTypeAliasInstantiation(symbol, []*Type{source, target}, nil)
 }
 
 // A recordPart is a property that a record type mentions, and what it has to fit.
@@ -225,24 +388,30 @@ type recordPart struct {
 // relate reports whether all or no values have a part that fits.
 func (part recordPart) relate(p *conversionPlanner, relate func(source *Type, target *Type) fitRelation) fitRelation {
 	relation := relate(part.source.t, part.target.t)
-	if part.source.maybeUndefined() {
-		accepts := p.maybeUndefined(part.target)
+	accepts := p.maybeUndefined(part.target)
+	switch {
+	case part.source.absent || part.source.hasUndefined:
+		if !accepts && p.argumentMayBeUndefined(part.target.t) {
+			return fitRelation{}
+		}
 		relation.always = relation.always && accepts
+		relation.never = relation.never && !accepts
+	case part.source.argumentUndefined:
 		relation.never = relation.never && !accepts
 	}
 	return relation
 }
 
 // getRecordParts returns the properties that decide whether a value of one record type fits another one.
-func (p *conversionPlanner) getRecordParts(source *Type, target *Type) ([]recordPart, bool) {
-	sourceInfo, okSource := p.getIndexInfoOfDictionary(source)
+func (p *conversionPlanner) getRecordParts(source *Type, target *Type, open bool) ([]recordPart, bool) {
+	sourceInfo, okSource := p.getSourceIndexInfo(source, open)
 	targetInfo, okTarget := p.getIndexInfoOfDictionary(target)
 	if !okSource || !okTarget || sourceInfo != nil && targetInfo != nil && sourceInfo.keyType != targetInfo.keyType {
 		return nil, false
 	}
 	var parts []recordPart
 	for _, name := range p.getTargetNames([]*Type{source}, target) {
-		part, _ := p.getSourceProperty(source, name)
+		part, _ := p.getSourceProperty(source, name, open)
 		parts = append(parts, recordPart{name: name, source: part, target: *p.getTargetProperty(target, name)})
 	}
 	if sourceInfo != nil && targetInfo != nil {
@@ -253,12 +422,12 @@ func (p *conversionPlanner) getRecordParts(source *Type, target *Type) ([]record
 
 // fitsByProperty reports whether every value of a record type fits some member of a union, because one property such as
 // `kind` decides which one.
-func (p *conversionPlanner) fitsByProperty(source *Type, target *Type, relate func(source *Type, target *Type) fitRelation) bool {
+func (p *conversionPlanner) fitsByProperty(source *Type, target *Type, open bool, relate func(source *Type, target *Type) fitRelation) bool {
 	if p.isGeneric(source) || p.kindOf(source) != valueKindRecord {
 		return false
 	}
 	return core.Some(p.c.getPropertiesOfType(source), func(prop *ast.Symbol) bool {
-		whole, _ := p.getSourceProperty(source, prop.Name())
+		whole, _ := p.getSourceProperty(source, prop.Name(), open)
 		var values []partSource
 		for _, t := range whole.t.Distributed() {
 			if t.flags&TypeFlagsNever == 0 {
@@ -273,7 +442,7 @@ func (p *conversionPlanner) fitsByProperty(source *Type, target *Type, relate fu
 				if p.isGeneric(t) || p.kindOf(t) != valueKindRecord {
 					return false
 				}
-				parts, ok := p.getRecordParts(source, t)
+				parts, ok := p.getRecordParts(source, t, open)
 				return ok && core.Every(parts, func(part recordPart) bool {
 					if part.name == prop.Name() && !part.isRest {
 						part.source = value
@@ -341,7 +510,13 @@ func (p *conversionPlanner) removeFittingMember(source *Type, target *Type, dept
 		// The labels of functions depend on the declared type.
 		return unchanged
 	}
-	pair := fitPair{source, target}
+	if p.isGeneric(source) {
+		if left := p.getUnmatchedType(source, target); left != nil {
+			return []*Type{left}
+		}
+		return nil
+	}
+	pair := fitPair{source: source, target: target}
 	if left, ok := c.fitRemainders[pair]; ok {
 		return left
 	}
@@ -391,7 +566,7 @@ func (p *conversionPlanner) removeFittingPart(source partSource, target partTarg
 func (p *conversionPlanner) splitRecord(source *Type, target *Type, depth int) []*Type {
 	c := p.c
 	unchanged := []*Type{source}
-	parts, ok := p.getRecordParts(source, target)
+	parts, ok := p.getRecordParts(source, target, false /*open*/)
 	if !ok {
 		return unchanged
 	}
@@ -529,6 +704,7 @@ func (p *conversionPlanner) newTuple(source *Type, minLength int, maxLength int,
 type fitSource struct {
 	t     *Type
 	union *Type
+	open  bool // The value can have undeclared properties
 }
 
 type fitResult int32
@@ -558,13 +734,21 @@ func (p *conversionPlanner) testFit(sources []fitSource, target *Type) (*printer
 			if t.flags&TypeFlagsNever != 0 {
 				continue
 			}
-			member := fitSource{t: t, union: p.getLabelledUnion(t, source.union)}
-			if !slices.Contains(members, member) {
-				members = append(members, member)
-				r := p.relateFit(t, target)
-				relation.always = relation.always && r.always
-				relation.never = relation.never && r.never
+			r := p.relateOpenFit(t, target, source.open)
+			relation.always = relation.always && r.always
+			relation.never = relation.never && r.never
+			if p.isGeneric(t) {
+				// The contents are tested, which are the same for every type argument.
+				for _, t := range p.getOpenTypes(t) {
+					members = core.AppendIfUnique(members, fitSource{t: t, union: t, open: true})
+				}
+				continue
 			}
+			if source.open && p.isOpenEnded(t) {
+				members = core.AppendIfUnique(members, fitSource{t: p.c.unknownType, union: p.c.unknownType, open: true})
+				continue
+			}
+			members = core.AppendIfUnique(members, fitSource{t: t, union: p.getLabelledUnion(t, source.union), open: source.open})
 		}
 	}
 	switch {
@@ -577,7 +761,9 @@ func (p *conversionPlanner) testFit(sources []fitSource, target *Type) (*printer
 		hasBoolean := core.CountWhere(target.Types(), func(t *Type) bool { return t.flags&TypeFlagsBooleanLiteral != 0 }) > 1
 		for _, t := range target.Types() {
 			if hasBoolean && t.flags&TypeFlagsBooleanLiteral != 0 {
-				if core.Some(members, func(member fitSource) bool { return member.t.flags&TypeFlagsBooleanLiteral != 0 }) {
+				if core.Some(members, func(member fitSource) bool {
+					return member.t.flags&TypeFlagsBooleanLiteral != 0 || isUnknownType(member.t)
+				}) {
 					tests = appendConversionTest(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindTypeof, Text: "boolean"})
 				}
 				continue
@@ -596,7 +782,7 @@ func (p *conversionPlanner) testFit(sources []fitSource, target *Type) (*printer
 			return nil, fitResultNever
 		}
 		return combineConversionTests(printer.ConversionTestKindAny, tests), fitResultTest
-	case core.Some(members, func(member fitSource) bool { return p.isGeneric(member.t) }):
+	case p.isGeneric(target):
 		return nil, fitResultUnsupported
 	}
 	if isPrimitiveConversionType(target) {
@@ -634,7 +820,7 @@ func (p *conversionPlanner) getFitKey(sources []fitSource, target *Type) string 
 	var key strings.Builder
 	fmt.Fprintf(&key, "%d", target.id)
 	for _, source := range sources {
-		fmt.Fprintf(&key, ",%d:%d", source.t.id, source.union.id)
+		fmt.Fprintf(&key, ",%d:%d:%t", source.t.id, source.union.id, source.open)
 	}
 	return key.String()
 }
@@ -643,6 +829,14 @@ func (p *conversionPlanner) getFitKey(sources []fitSource, target *Type) string 
 func (p *conversionPlanner) testKind(kind string, sources []fitSource) (*printer.ConversionTest, bool) {
 	var others []string
 	for _, source := range sources {
+		if isUnknownType(source.t) {
+			for _, other := range []string{"undefined", "null", "array", "object"} {
+				if other != kind {
+					others = core.AppendIfUnique(others, other)
+				}
+			}
+			continue
+		}
 		other := p.typeofKind(source.t)
 		if other == "" {
 			return nil, false
@@ -683,16 +877,17 @@ func (p *conversionPlanner) testPrimitiveFit(sources []fitSource, target *Type) 
 	hasKind, needsValue := false, false
 	var tests []*printer.ConversionTest
 	for _, source := range sources {
-		relation := p.relateFit(source.t, target)
+		relation := p.relateOpenFit(source.t, target, source.open)
 		switch {
+		case isUnknownType(source.t):
+			if !isLiteral && target.flags&(TypeFlagsString|TypeFlagsNumber|TypeFlagsBigInt|TypeFlagsBoolean|TypeFlagsESSymbol|TypeFlagsVoidLike|TypeFlagsNull) == 0 {
+				return nil, fitResultUnsupported
+			}
+			hasKind = true
 		case relation.never:
 			needsValue = needsValue || p.typeofKind(source.t) == kind
 		case p.typeofKind(source.t) != kind:
-			// A `bigint` literal that becomes a `double`.
-			if source.t.flags&TypeFlagsLiteral == 0 || source.t.AsLiteralType().value == nil {
-				return nil, fitResultUnsupported
-			}
-			tests = appendConversionTest(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindEquals, Value: source.t.AsLiteralType().value})
+			return nil, fitResultUnsupported
 		default:
 			hasKind = true
 			needsValue = needsValue || !relation.always
@@ -717,7 +912,7 @@ func (p *conversionPlanner) testDataFit(sources []fitSource, target *Type) (*pri
 	if !ok || kind == "" || target.flags&TypeFlagsNonPrimitive != 0 {
 		return nil, fitResultUnsupported
 	}
-	sources = core.Filter(sources, func(source fitSource) bool { return p.typeofKind(source.t) == kind })
+	sources = core.Filter(sources, func(source fitSource) bool { return isUnknownType(source.t) || p.typeofKind(source.t) == kind })
 	var tests []*printer.ConversionTest
 	var result fitResult
 	switch kind {
@@ -747,6 +942,10 @@ func (p *conversionPlanner) testDataFit(sources []fitSource, target *Type) (*pri
 // testFunctionFit tests the label of a function, because JavaScript can't see its type.
 func (p *conversionPlanner) testFunctionFit(sources []fitSource, target *Type) ([]*printer.ConversionTest, fitResult) {
 	var fitting, others []*Type
+	isUndecided := func(t *Type) bool { return p.mentionsTypeParameter(t) }
+	if core.Some(sources, func(source fitSource) bool { return source.open || isUnknownType(source.t) || isUndecided(source.t) }) || isUndecided(target) {
+		return nil, fitResultUnsupported
+	}
 	for _, source := range sources {
 		if source.union != sources[0].union && core.Some(sources, func(other fitSource) bool { return p.relateFit(other.t, target) != p.relateFit(source.t, target) }) {
 			return nil, fitResultUnsupported
@@ -807,11 +1006,11 @@ func (p *conversionPlanner) testRecordFit(sources []fitSource, target *Type) ([]
 		var parts []fitSource
 		absent, maybeUndefined := false, false
 		for _, source := range sources {
-			part, declared := p.getSourceProperty(source.t, name)
+			part, declared := p.getSourceProperty(source.t, name, source.open)
 			absent = absent || part.absent
 			maybeUndefined = maybeUndefined || part.maybeUndefined()
 			if declared {
-				parts = append(parts, fitSource{part.t, p.getPartUnion(source.t, source.union, propertyKey(name))})
+				parts = append(parts, fitSource{part.t, p.getFitUnion(source, part.t, propertyKey(name)), source.open})
 			}
 		}
 		targetPart := *p.getTargetProperty(target, name)
@@ -838,19 +1037,20 @@ func (p *conversionPlanner) testRecordFit(sources []fitSource, target *Type) ([]
 	}
 	var parts []fitSource
 	for _, source := range sources {
-		info, ok := p.getIndexInfoOfDictionary(source.t)
+		info, ok := p.getSourceIndexInfo(source.t, source.open)
 		if !ok || info != nil && info.keyType != targetInfo.keyType {
 			return nil, fitResultUnsupported
 		}
 		if info != nil {
-			parts = append(parts, fitSource{p.newPartSource(info.valueType, true /*absent*/).t, p.getPartUnion(source.t, source.union, partKey{isRest: true})})
+			t := p.newPartSource(info.valueType, true /*absent*/).t
+			parts = append(parts, fitSource{t, p.getFitUnion(source, t, partKey{isRest: true}), source.open})
 		}
 	}
 	if len(parts) == 0 {
 		return tests, fitResultTest
 	}
 	hasUndefined := core.Some(sources, func(source fitSource) bool {
-		info, _ := p.getIndexInfoOfDictionary(source.t)
+		info, _ := p.getSourceIndexInfo(source.t, source.open)
 		return info != nil && p.acceptsUndefined(info.valueType)
 	})
 	test, result := p.testPartFit(parts, hasUndefined, partTarget{targetInfo.valueType, true})
@@ -885,7 +1085,8 @@ func (p *conversionPlanner) testArrayFit(sources []fitSource, target *Type) ([]*
 		var parts []fitSource
 		for _, source := range sources {
 			if _, maxLength, _ := p.getLengths(source.t); maxLength > index {
-				parts = append(parts, fitSource{p.getElementTypeAt(source.t, index), p.getPartUnion(source.t, source.union, elementKey(index))})
+				t := p.getSourceElement(source.t, index)
+				parts = append(parts, fitSource{t, p.getFitUnion(source, t, elementKey(index)), source.open})
 			}
 		}
 		return p.testFit(parts, p.getElementTypeAt(target, index))
@@ -938,7 +1139,7 @@ func (p *conversionPlanner) testArrayFit(sources []fitSource, target *Type) ([]*
 
 // getFitPlan plans the conversion of a value that fits the target. Its functions have the labels of sourceUnion.
 func (p *conversionPlanner) getFitPlan(source *Type, target *Type, sourceUnion *Type) *conversionPlan {
-	plan := p.buildFit(source, target, sourceUnion, target)
+	plan := p.buildFit(source, target, sourceUnion, target, false /*open*/)
 	p.finish()
 	if !isNeeded(plan) {
 		return nil
@@ -948,16 +1149,48 @@ func (p *conversionPlanner) getFitPlan(source *Type, target *Type, sourceUnion *
 
 // buildFit is buildIn for the values that fit the target. The types choose the member of the target if they can, and
 // otherwise it is the first one that the value fits.
-func (p *conversionPlanner) buildFit(source *Type, target *Type, sourceUnion *Type, targetUnion *Type) *conversionPlan {
-	return p.buildMemberFit(source, source, target, sourceUnion, targetUnion)
+func (p *conversionPlanner) buildFit(source *Type, target *Type, sourceUnion *Type, targetUnion *Type, open bool) *conversionPlan {
+	source = p.normalize(source)
+	if p.isGeneric(source) {
+		if p.mentionsTypeParameter(target) || p.holdsFunction(target) {
+			// The types decide.
+			return p.buildIn(source, target, sourceUnion, targetUnion, false /*open*/)
+		}
+		if everyType(target, isPrimitiveConversionType) {
+			return nil
+		}
+		// Only the contents say what the conversion has to drop.
+		open = true
+		if source.flags&TypeFlagsUnion != 0 {
+			source = p.c.unknownType
+		} else if types := p.getOpenTypes(source); len(types) == 1 {
+			source = types[0]
+		} else {
+			source = p.c.getUnionType(types)
+		}
+		sourceUnion = source
+	}
+	return p.buildMemberFit(source, source, target, sourceUnion, targetUnion, open)
+}
+
+// withoutDoubles removes `double` from the target for a `bigint` literal, which doesn't fit it.
+func (p *conversionPlanner) withoutDoubles(source *Type, target *Type) *Type {
+	if source.flags&TypeFlagsBigIntLike == 0 {
+		return target
+	}
+	return p.c.filterType(target, func(t *Type) bool { return t.flags&TypeFlagsNumberLike == 0 })
 }
 
 // buildMemberFit is buildFit for a member of the type of the tested value. The tests are the same for all members, so that
 // members with the same conversions don't have to be told apart.
-func (p *conversionPlanner) buildMemberFit(source *Type, tested *Type, target *Type, sourceUnion *Type, targetUnion *Type) *conversionPlan {
+func (p *conversionPlanner) buildMemberFit(source *Type, tested *Type, target *Type, sourceUnion *Type, targetUnion *Type, open bool) *conversionPlan {
 	source, target = p.normalize(source), p.normalize(target)
-	members := core.Filter(source.Distributed(), func(t *Type) bool { return !p.relateFit(t, target).never })
-	key := conversionPlanKey{source: source, target: target, sourceUnion: p.getLabelledUnion(source, sourceUnion), targetUnion: p.getLabelledUnion(target, targetUnion), tested: p.getLabelledUnion(tested, sourceUnion)}
+	if open && (someType(source, p.isOpenEnded) || p.haveCommonValues(source)) {
+		source = p.c.unknownType
+		tested, sourceUnion = source, source
+	}
+	members := core.Filter(source.Distributed(), func(t *Type) bool { return !p.relateOpenFit(t, target, open).never })
+	key := conversionPlanKey{source: source, target: target, open: open, sourceUnion: p.getLabelledUnion(source, sourceUnion), targetUnion: p.getLabelledUnion(target, targetUnion), tested: p.getLabelledUnion(tested, sourceUnion)}
 	switch {
 	case len(members) == 0 || target.flags&TypeFlagsAnyOrUnknown != 0:
 		return nil
@@ -966,23 +1199,26 @@ func (p *conversionPlanner) buildMemberFit(source *Type, tested *Type, target *T
 			plan.kind = conversionPlanKindUnion
 			plan.members = members
 			plan.elements = core.Map(members, func(member *Type) *conversionPlan {
-				return p.buildMemberFit(member, source, target, key.sourceUnion, key.targetUnion)
+				return p.buildMemberFit(member, source, target, key.sourceUnion, key.targetUnion, open)
 			})
 		})
 	case source != members[0]:
-		return p.buildMemberFit(members[0], source, target, key.sourceUnion, key.targetUnion)
+		return p.buildMemberFit(members[0], source, target, key.sourceUnion, key.targetUnion, open)
 	case isPrimitiveConversionType(source):
-		if p.relateFit(source, target).always {
+		// A literal isn't converted to a `double` that comes first, because it doesn't fit.
+		if target = p.withoutDoubles(source, target); p.relateFit(source, target).always {
 			return p.buildIn(source, target, sourceUnion, targetUnion, false /*open*/)
 		}
 		// A literal of the target, which has the same value.
 		return nil
-	case (p.kindOf(source) == valueKindFunction || p.mentionsTypeParameter(source) || p.mentionsTypeParameter(target)) && p.convertsTo(source, target):
-		return p.buildIn(source, target, sourceUnion, targetUnion, false /*open*/)
+	case p.kindOf(source) == valueKindFunction && p.convertsTo(source, target):
+		return p.buildIn(source, target, sourceUnion, targetUnion, open)
+	case isUnknownType(source) && isPrimitiveConversionType(target):
+		return nil
 	}
 	var targets []*Type
 	for _, t := range target.Distributed() {
-		relation := p.relateFit(source, t)
+		relation := p.relateOpenFit(source, t, open)
 		if !relation.never {
 			targets = append(targets, t)
 		}
@@ -993,18 +1229,18 @@ func (p *conversionPlanner) buildMemberFit(source *Type, tested *Type, target *T
 		}
 	}
 	if len(targets) == 1 && targets[0] != target {
-		return p.buildMemberFit(source, tested, targets[0], key.sourceUnion, key.targetUnion)
+		return p.buildMemberFit(source, tested, targets[0], key.sourceUnion, key.targetUnion, open)
 	}
 	return p.plan(key, func(plan *conversionPlan) {
 		if len(targets) > 1 {
 			plan.kind = conversionPlanKindFirstFit
 			plan.members = targets
 			plan.elements = core.Map(targets, func(t *Type) *conversionPlan {
-				return p.buildMemberFit(source, tested, t, key.sourceUnion, key.targetUnion)
+				return p.buildMemberFit(source, tested, t, key.sourceUnion, key.targetUnion, open)
 			})
 			return
 		}
-		switch p.kindOf(source) {
+		switch p.kindOf(core.IfElse(isUnknownType(source), target, source)) {
 		case valueKindRecord:
 			p.fillFittingRecord(plan)
 		case valueKindArray:
@@ -1015,15 +1251,27 @@ func (p *conversionPlanner) buildMemberFit(source *Type, tested *Type, target *T
 	})
 }
 
+// haveCommonValues reports whether a value can belong to several members of a union if it has undeclared properties, so that
+// only its contents say what to convert.
+func (p *conversionPlanner) haveCommonValues(union *Type) bool {
+	members := core.Filter(union.Distributed(), func(t *Type) bool { return !isPrimitiveConversionType(t) })
+	for i, a := range members {
+		if core.Some(members[i+1:], func(b *Type) bool { return !p.relateOpenFit(a, b, true /*open*/).never }) {
+			return true
+		}
+	}
+	return false
+}
+
 // buildFittingPart plans the conversion of a part that fits its type.
 func (p *conversionPlanner) buildFittingPart(plan *conversionPlan, key partKey, source *Type, target *Type) *conversionPlan {
-	return p.buildFit(source, target, p.getPartUnion(plan.source, plan.sourceUnion, key), p.getPartUnion(plan.target, plan.targetUnion, key))
+	return p.buildFit(source, target, p.getFitUnion(fitSource{t: plan.source, union: plan.sourceUnion}, source, key), p.getPartUnion(plan.target, plan.targetUnion, key), plan.open)
 }
 
 func (p *conversionPlanner) fillFittingRecord(plan *conversionPlan) {
 	c := p.c
 	source, target := plan.source, plan.target
-	sourceInfo, okSource := p.getIndexInfoOfDictionary(source)
+	sourceInfo, okSource := p.getSourceIndexInfo(source, plan.open)
 	targetInfo, okTarget := p.getIndexInfoOfDictionary(target)
 	if !okSource || !okTarget {
 		plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
@@ -1034,14 +1282,14 @@ func (p *conversionPlanner) fillFittingRecord(plan *conversionPlan) {
 	keepsUndefined := false
 	convert := func(key partKey, part partSource, targetPart partTarget) *conversionPlan {
 		t := part.t
-		if p.acceptsUndefined(targetPart.t) && (part.hasUndefined || part.absent && !targetPart.optional) {
+		if p.acceptsUndefined(targetPart.t) && (part.includesUndefined(p, targetPart.t) || part.absent && !targetPart.optional) {
 			t = c.getUnionType([]*Type{t, c.undefinedType})
 		}
-		keepsUndefined = keepsUndefined || part.hasUndefined && p.acceptsUndefined(targetPart.t)
+		keepsUndefined = keepsUndefined || part.includesUndefined(p, targetPart.t) && p.acceptsUndefined(targetPart.t)
 		return p.buildFittingPart(plan, key, t, targetPart.t)
 	}
 	for _, name := range names {
-		part, declared := p.getSourceProperty(source, name)
+		part, declared := p.getSourceProperty(source, name, plan.open)
 		targetPart := *p.getTargetProperty(target, name)
 		property := conversionPlanProperty{name: name}
 		if targetPart.optional {
@@ -1049,7 +1297,7 @@ func (p *conversionPlanner) fillFittingRecord(plan *conversionPlan) {
 				continue
 			}
 			property.optional = part.absent
-			property.omitsUndefined = part.hasUndefined && !p.acceptsUndefined(targetPart.t)
+			property.omitsUndefined = part.includesUndefined(p, targetPart.t) && !p.acceptsUndefined(targetPart.t)
 			plan.drops = plan.drops || property.omitsUndefined
 		} else if part.absent && p.acceptsUndefined(targetPart.t) {
 			// The result has the property, with the value `undefined`.
@@ -1072,7 +1320,7 @@ func (p *conversionPlanner) fillFittingRecord(plan *conversionPlan) {
 	if sourceInfo != nil {
 		part := p.newPartSource(sourceInfo.valueType, true /*absent*/)
 		plan.rest = convert(partKey{isRest: true}, part, partTarget{targetInfo.valueType, true})
-		plan.omitsUndefined = plan.omitsUndefined || part.hasUndefined && !p.acceptsUndefined(targetInfo.valueType)
+		plan.omitsUndefined = plan.omitsUndefined || part.includesUndefined(p, targetInfo.valueType) && !p.acceptsUndefined(targetInfo.valueType)
 	}
 	plan.drops = plan.drops || plan.omitsUndefined
 	if plan.omitsUndefined && keepsUndefined || core.Some(c.getPropertiesOfType(source), func(prop *ast.Symbol) bool { return p.getTargetProperty(target, prop.Name()) == nil }) {
@@ -1090,7 +1338,7 @@ func (p *conversionPlanner) fillFittingArray(plan *conversionPlan) {
 		return
 	}
 	convert := func(index int) *conversionPlan {
-		return p.buildFittingPart(plan, elementKey(index), p.getElementTypeAt(plan.source, index), p.getElementTypeAt(plan.target, index))
+		return p.buildFittingPart(plan, elementKey(index), p.getSourceElement(plan.source, index), p.getElementTypeAt(plan.target, index))
 	}
 	fixedLength, maxLength := p.getFixedLength(plan.source, plan.target), min(maxSource, maxTarget)
 	for i := range min(fixedLength, maxLength) {
@@ -1112,7 +1360,7 @@ func (p *conversionPlanner) getFitCases(plan *conversionPlan) ([]*conversionPlan
 		cases = cases[:len(cases)-1]
 	}
 	for _, fitCase := range cases[:len(cases)-1] {
-		test, result := p.testFit([]fitSource{{plan.tested, plan.sourceUnion}}, fitCase.types[0])
+		test, result := p.testFit([]fitSource{{plan.tested, plan.sourceUnion, plan.open}}, fitCase.types[0])
 		if result != fitResultTest {
 			return nil, false
 		}

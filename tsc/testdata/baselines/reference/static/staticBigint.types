@@ -271,6 +271,20 @@ const doubleOrString = <T extends double | string>(v: T): T => v;
 >v : T
 >v : T
 
+const isDouble = <T extends double | string>(v: T): boolean => match(v, (d: double) => true, rest => false);
+>isDouble : <T extends double | string>(v: T) => boolean
+><T extends double | string>(v: T): boolean => match(v, (d: double) => true, rest => false) : <T extends double | string>(v: T) => boolean
+>v : T
+>match(v, (d: double) => true, rest => false) : boolean
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(d: double) => true : (d: double) => true
+>d : double
+>true : true
+>rest => false : (rest: Unmatched<T, double>) => false
+>rest : Unmatched<T, double>
+>false : false
+
 const getX = <T extends { x: double }>(v: T): double => v.x * 1.5;
 >getX : <T extends { x: double; }>(v: T) => double
 ><T extends { x: double }>(v: T): double => v.x * 1.5 : <T extends { x: double; }>(v: T) => double
@@ -303,8 +317,8 @@ const identical: double = identity(3);
 >identity : <T>(v: T) => T
 >3 : 3
 
-console.log(half(3), doubleOrString(3), getX({ x: 3 }), getX(literals), identity(3), identical, add(1.5, 2));
->console.log(half(3), doubleOrString(3), getX({ x: 3 }), getX(literals), identity(3), identical, add(1.5, 2)) : void
+console.log(half(3), doubleOrString(3), isDouble(3), getX({ x: 3 }), getX(literals), identity(3), identical, add(1.5, 2));
+>console.log(half(3), doubleOrString(3), isDouble(3), getX({ x: 3 }), getX(literals), identity(3), identical, add(1.5, 2)) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
@@ -313,6 +327,9 @@ console.log(half(3), doubleOrString(3), getX({ x: 3 }), getX(literals), identity
 >3 : 3
 >doubleOrString(3) : double
 >doubleOrString : <T extends double | string>(v: T) => T
+>3 : 3
+>isDouble(3) : boolean
+>isDouble : <T extends double | string>(v: T) => boolean
 >3 : 3
 >getX({ x: 3 }) : double
 >getX : <T extends { x: double; }>(v: T) => double

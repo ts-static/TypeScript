@@ -45,11 +45,12 @@ console.log([1.5, 2]);
 // Generic code uses a value as it is, so a type argument is a `double` where the constraint is one.
 const half = <T extends double>(v: T): double => v / 2;
 const doubleOrString = <T extends double | string>(v: T): T => v;
+const isDouble = <T extends double | string>(v: T): boolean => match(v, (d: double) => true, rest => false);
 const getX = <T extends { x: double }>(v: T): double => v.x * 1.5;
 const identity = <T>(v: T): T => v;
 const add = <T>(a: T, b: T): T[] => [a, b];
 const identical: double = identity(3);
-console.log(half(3), doubleOrString(3), getX({ x: 3 }), getX(literals), identity(3), identical, add(1.5, 2));
+console.log(half(3), doubleOrString(3), isDouble(3), getX({ x: 3 }), getX(literals), identity(3), identical, add(1.5, 2));
 
 // Operators convert literals next to a `double`, and division always computes with `double`.
 const times = (x: double): double => x * 2 + 1 - n;

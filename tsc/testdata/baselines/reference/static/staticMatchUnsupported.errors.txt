@@ -1,39 +1,23 @@
 staticMatchUnsupported.ts(3,46): error TS18232: Matching a value of type 'string' against type '`a${string}`' is not supported yet.
-staticMatchUnsupported.ts(5,45): error TS18233: Matching a value of type 'T' against type 'string' depends on a type parameter, which is not supported yet.
-staticMatchUnsupported.ts(6,70): error TS18233: Matching a value of type 'T' against type 'string' depends on a type parameter, which is not supported yet.
-staticMatchUnsupported.ts(7,60): error TS18233: Matching a value of type 'string' against type 'T' depends on a type parameter, which is not supported yet.
-staticMatchUnsupported.ts(8,76): error TS18233: Matching a value of type '{ x: T; }' against type '{ x: string; }' depends on a type parameter, which is not supported yet.
-staticMatchUnsupported.ts(9,68): error TS18233: Matching a value of type '() => string' against type '() => T' depends on a type parameter, which is not supported yet.
-staticMatchUnsupported.ts(10,59): error TS18233: Matching a value of type '{ y: T; }' against type '{ x: string | undefined; }' depends on a type parameter, which is not supported yet.
-staticMatchUnsupported.ts(12,64): error TS18233: Matching a value of type '{ y: T; }' against type '{ x: T; }' depends on a type parameter, which is not supported yet.
-staticMatchUnsupported.ts(16,67): error TS18230: This handler can never be reached, because the value has type 'string | { x: T; }' here, which never fits type 'T[]'.
+staticMatchUnsupported.ts(5,60): error TS18233: Matching a value of type 'string' against type 'T' depends on a type parameter, which is not supported yet.
+staticMatchUnsupported.ts(6,68): error TS18233: Matching a value of type '() => string' against type '() => T' depends on a type parameter, which is not supported yet.
+staticMatchUnsupported.ts(8,64): error TS18233: Matching a value of type '{ y: T; }' against type '{ x: T; }' depends on a type parameter, which is not supported yet.
+staticMatchUnsupported.ts(12,67): error TS18230: This handler can never be reached, because the value has type 'string | { x: T; }' here, which never fits type 'T[]'.
 
 
-==== staticMatchUnsupported.ts (9 errors) ====
+==== staticMatchUnsupported.ts (5 errors) ====
     // These need labels or versions of generic functions, or test something that has no test yet.
     
     const template = (v: string) => match(v, (s: `a${string}`) => "a", rest => "other");
                                                  ~~~~~~~~~~~~
 !!! error TS18232: Matching a value of type 'string' against type '`a${string}`' is not supported yet.
     
-    const primitive = <T>(v: T) => match(v, (s: string) => "string", rest => "other");
-                                                ~~~~~~
-!!! error TS18233: Matching a value of type 'T' against type 'string' depends on a type parameter, which is not supported yet.
-    const constraint = <T extends string | double>(v: T) => match(v, (s: string) => "string", rest => "other");
-                                                                         ~~~~~~
-!!! error TS18233: Matching a value of type 'T' against type 'string' depends on a type parameter, which is not supported yet.
     const parameter = <T>(v: string | T, w: T) => match(v, (t: T) => "T", rest => "other");
                                                                ~
 !!! error TS18233: Matching a value of type 'string' against type 'T' depends on a type parameter, which is not supported yet.
-    const inside = <T>(v: { x: T } | { x: string; y: string }) => match(v, (o: { x: string }) => "string", rest => "other");
-                                                                               ~~~~~~~~~~~~~
-!!! error TS18233: Matching a value of type '{ x: T; }' against type '{ x: string; }' depends on a type parameter, which is not supported yet.
     const inFunction = <T>(v: string | (() => string)) => match(v, (f: () => T) => "T", rest => "other");
                                                                        ~~~~~~~
 !!! error TS18233: Matching a value of type '() => string' against type '() => T' depends on a type parameter, which is not supported yet.
-    const missing = <T>(v: { y: T } | string) => match(v, (o: { x: string | undefined }) => "x", rest => "other");
-                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~
-!!! error TS18233: Matching a value of type '{ y: T; }' against type '{ x: string | undefined; }' depends on a type parameter, which is not supported yet.
     // `T` can be `undefined`, which is the same as a missing property.
     const noProperty = <T>(v: { x: T } | { y: T }) => match(v, (o: { x: T }) => o.x, (o: { y: T }) => o.y);
                                                                    ~~~~~~~~

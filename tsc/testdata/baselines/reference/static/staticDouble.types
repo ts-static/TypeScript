@@ -300,8 +300,24 @@ const nested = (o?: Box): string => `${match(o?.value, (d: double) => `double ${
 >rest : string | undefined
 >"other" : "other"
 
-console.log(nested({ value: x }), nested({ value: "s" }), nested());
->console.log(nested({ value: x }), nested({ value: "s" }), nested()) : void
+const isDouble = <T extends Mixed>(v: T, result: boolean = match(v, (d: double) => true, rest => false)): boolean => result;
+>isDouble : <T extends Mixed>(v: T, result?: boolean) => boolean
+><T extends Mixed>(v: T, result: boolean = match(v, (d: double) => true, rest => false)): boolean => result : <T extends Mixed>(v: T, result?: boolean) => boolean
+>v : T
+>result : boolean
+>match(v, (d: double) => true, rest => false) : boolean
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(d: double) => true : (d: double) => true
+>d : double
+>true : true
+>rest => false : (rest: Unmatched<T, double>) => false
+>rest : Unmatched<T, double>
+>false : false
+>result : boolean
+
+console.log(nested({ value: x }), nested({ value: "s" }), nested(), isDouble(x), isDouble("s"));
+>console.log(nested({ value: x }), nested({ value: "s" }), nested(), isDouble(x), isDouble("s")) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
@@ -317,6 +333,12 @@ console.log(nested({ value: x }), nested({ value: "s" }), nested());
 >"s" : "s"
 >nested() : string
 >nested : (o?: Box) => string
+>isDouble(x) : boolean
+>isDouble : <T extends Mixed>(v: T, result?: boolean) => boolean
+>x : double
+>isDouble("s") : boolean
+>isDouble : <T extends Mixed>(v: T, result?: boolean) => boolean
+>"s" : "s"
 
 const inside = (v: Mixed, w: Mixed): boolean => match(match(v, (d: double) => w, rest => "double"), (d: double) => true, rest => false);
 >inside : (v: Mixed, w: Mixed) => boolean

@@ -75,9 +75,13 @@ console.log(both({ x: "x" }), both({ x: 1.0 }), both(null));
 const optional = (v: { x?: string; y: 1 }) => match(v, (o: { x: string }) => o.x, rest => rest);
 console.log(optional({ x: "x", y: 1 }), optional({ y: 1 }));
 
-// Numbers are converted.
-const numbers = (v: { x: 3 | string }) => match(v, (o: { x: double }) => o.x / 2, rest => rest.x);
-console.log(numbers({ x: 3 }), numbers({ x: "x" }));
+// A `bigint` literal isn't a `double`.
+const numbers = (v: { x: 3 | 1.5 | string }) => match(v, (o: { x: double }) => o.x / 2, rest => rest.x);
+console.log(numbers({ x: 1.5 }), numbers({ x: 3 }), numbers({ x: "x" }));
+const eitherKind = (v: 3 | string) => match(v, (n: double | bigint) => n, rest => rest);
+console.log(eitherKind(3), eitherKind("s"));
+const eitherRecord = (v: { x: 3 }) => match(v, (o: { x: double | string } | { x: bigint }) => o);
+console.log(eitherRecord({ x: 3 }));
 const manyNumbers = (v: (3 | 4 | 1.5 | string)[]) => match(v, (list: double[]) => list, rest => rest);
 console.log(manyNumbers([3, 1.5, 4]), manyNumbers([3, "x"]));
 const eitherNumber = (v: { x: bigint | string }) => match(v, (o: { x: 1 | "x" }) => o.x, rest => "other");

@@ -1,9 +1,11 @@
 // Compares the handlers that the compiler chooses in `match` with a model of "Fit" in docs/ts-static/type-theory.md.
 // Random values of a random type are matched against variations of that type, and the result must be exactly a value of the
 // handler's type, made of parts of the value. If a handler is reported as never reached, no value may reach it.
-// Covers records, dictionaries, arrays, tuples, primitives and two recursive types. Not covered: functions, type parameters,
-// `bigint` literals, and which member of a handler's union a value becomes.
-// Usage: node 7-match-contents.mjs <tsc binary> [seed] [rounds of 150 programs]
+// With "generic", the type of the value is a type parameter, with or without a constraint, or contains one. The result must
+// be the same. It also checks that `Unmatched<S, Q>` contains every value of S that doesn't fit Q.
+// Covers records, dictionaries, arrays, tuples, primitives and two recursive types. Not covered: functions, `bigint`
+// literals, and which member of a handler's union a value becomes.
+// Usage: node 7-match-contents.mjs <tsc binary> [seed] [rounds of 150 programs] [generic]
 // The binary is built with: go -C tsc build -o <tsc binary> ./cmd/tsc
 import { spawnSync } from "node:child_process";
 import {
@@ -17,8 +19,9 @@ import {
     resolve,
 } from "node:path";
 import { inspect } from "node:util";
-const [, , binary, seed0 = "1", rounds0 = "20"] = process.argv;
-if (!binary) throw new Error("Usage: node 7-match-contents.mjs <tsc binary> [seed] [rounds]");
+const [, , binary, seed0 = "1", rounds0 = "20", mode] = process.argv;
+if (!binary) throw new Error("Usage: node 7-match-contents.mjs <tsc binary> [seed] [rounds] [generic]");
+const generic = mode === "generic";
 const tsc = resolve(binary), rounds = +rounds0, N = 150;
 const dir = mkdtempSync(join(tmpdir(), "match-contents-"));
 process.on("exit", () => rmSync(dir, { recursive: true }));
@@ -71,7 +74,10 @@ function type(d, inUnion) {
     if (q < 0.93) return { k: "dict", t: type(d - 1) };
     return { k: "ref", n: pick(Object.keys(named)) };
 }
+// The part of a type that is written as T.
+let hole;
 const show = t => {
+    if (t === hole) return "T";
     switch (t.k) {
         case "lit":
             return typeof t.v === "string" ? JSON.stringify(t.v) : String(t.v);
@@ -91,6 +97,21 @@ const show = t => {
             return t.k;
     }
 };
+// All parts of a type, without those of named types.
+const parts = t => [t, ...(t.k === "union" ? t.ts : t.k === "rec" ? t.ps.map(p => p[1]) : t.k === "tuple" ? [...t.es.map(e => e[0]), ...(t.rest ? [t.rest] : [])] : t.k === "array" || t.k === "dict" ? [t.t] : []).flatMap(parts)];
+// A constraint that a type satisfies.
+const weaken = t => t.k === "union" ? { k: "union", ts: t.ts.map(weaken) } : t.k === "rec" ? { k: "rec", ps: t.ps.filter(() => rnd() < 0.6).map(([n, p, o]) => [n, weaken(p), o]) } : t.k === "array" ? { k: "array", t: weaken(t.t) } : t.k === "lit" && typeof t.v === "string" ? { k: "string" } : t;
+function header(s) {
+    if (!generic) return `(v: ${show(s)})`;
+    const q = rnd();
+    if (q < 0.3) return "<T>(v: T)";
+    if (q < 0.6) return `<T extends ${show(weaken(s))}>(v: T)`;
+    hole = pick(parts(s));
+    const text = show(s);
+    hole = undefined;
+    return `<T>(v: ${text})`;
+}
+const literal = v => typeof v === "bigint" || typeof v === "number" && !Number.isInteger(v) ? String(v) : typeof v === "number" ? v + ".0" : v === undefined ? "undefined" : Array.isArray(v) ? `[${v.map(literal).join(", ")}]` : isRec(v) ? `{ ${Object.entries(v).map(([n, e]) => `${n}: ${literal(e)}`).join(", ")} }` : JSON.stringify(v);
 function value(t, d = 4) {
     switch (t.k) {
         case "string":
@@ -184,7 +205,7 @@ for (let round = 0; round < rounds; round++) {
             const mutate = t => rnd() < 0.15 ? type(1) : t.k === "union" ? (rnd() < 0.5 ? mutate(pick(t.ts)) : { k: "union", ts: t.ts.map(mutate) }) : t.k === "string" && rnd() < 0.3 ? L("a") : t.k === "rec" ? { k: "rec", ps: t.ps.filter(() => rnd() < 0.8).map(([n, p, o]) => [n, mutate(p), rnd() < 0.2 ? !o : o]) } : t.k === "array" ? (rnd() < 0.3 ? { k: "tuple", es: rnd() < 0.5 ? [] : [[mutate(t.t), false]], rest: rnd() < 0.6 ? t.t : undefined } : { k: "array", t: mutate(t.t) }) : t.k === "tuple" ? { k: "tuple", es: t.es.map(([e, o]) => [mutate(e), o]), rest: t.rest && mutate(t.rest) } : t.k === "dict" ? { k: "dict", t: mutate(t.t) } : t.k === "ref" && rnd() < 0.5 ? { k: "ref", n: pick(Object.keys(named)) } : t;
             hs.push(mutate(s));
         }
-        cases.push({ s, hs, i, text: `export const f${i} = (v: ${show(s)}) => match(v, ${hs.map((h, j) => `(a: ${show(h)}) => ({ h${j}: a })`).join(", ")}, rest => ({ rest }));` });
+        cases.push({ s, hs, i, text: `export const f${i} = ${header(s)} => match(v, ${hs.map((h, j) => `(a: ${show(h)}) => ({ h${j}: a })`).join(", ")}, rest => ({ rest }));` });
     }
     const run = cs => {
         const head = Object.entries(named).map(([n, t]) => `export type ${n} = ${show(t)};`);
@@ -274,6 +295,21 @@ for (let round = 0; round < rounds; round++) {
                 break;
             }
         }
+    }
+}
+if (generic) {
+    const cs = [];
+    while (cs.length < rounds * N) {
+        const s = type(2), q = rnd() < 0.7 ? pick(parts(s)) : type(1), v = value(s);
+        if (!fits(v, q)) cs.push({ v, text: `export const u${cs.length}: Unmatched<${show(s)}, ${show(q)}> = ${literal(v)};` });
+    }
+    writeFileSync(`${dir}/unmatched.ts`, [...Object.entries(named).map(([n, t]) => `type ${n} = ${show(t)};`), ...cs.map(c => c.text)].join("\n") + "\n");
+    const r = spawnSync(tsc, ["--static", "--noEmit", "--module", "esnext", "--target", "esnext", "--pretty", "false", `${dir}/unmatched.ts`], { encoding: "utf8", maxBuffer: 1 << 28 });
+    stats.unmatched = cs.length;
+    for (const m of r.stdout.matchAll(/unmatched\.ts\((\d+),\d+\): error TS(\d+): (.*)/g)) {
+        const c = cs[m[1] - 1 - Object.keys(named).length];
+        bump("unmatched " + m[2]);
+        if (m[2] === "2322" || m[2] === "2375") report("not in Unmatched: " + m[3], c, c.v);
     }
 }
 console.log({ seed: seed0, ...stats, wrong: bad });

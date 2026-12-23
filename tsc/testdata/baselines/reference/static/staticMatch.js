@@ -69,8 +69,6 @@ console.log(partly({ k: "a", x: 1.0 }), partly({ k: "c" }), partly("a"), partly(
 interface X { x: double; }
 const convert = (v: { x: double; y: string } | double[] | string) => match(v, (s: string) => s, (o: X) => o, list => list);
 console.log(convert({ x: 1.0, y: "s" }), convert([1.0]), convert("s"));
-const toDouble = (v: 3 | "a") => match(v, (d: double) => d / 2, a => a);
-console.log(toDouble(3), toDouble("a"));
 const wider = match({ x: 1.0, y: "s" }, (o: X) => o);
 console.log(wider);
 
@@ -139,8 +137,6 @@ const partly = (v) => v !== null && typeof v === "object" && (v.k === "a" || v.k
 console.log(partly({ k: "a", x: 1.0 }), partly({ k: "c" }), partly("a"), partly(null));
 const convert = (v) => typeof v === "string" ? ((s) => s)(v) : !Array.isArray(v) ? ((o) => o)(__convert_2(v)) : (list => list)(v);
 console.log(convert({ x: 1.0, y: "s" }), convert([1.0]), convert("s"));
-const toDouble = (v) => typeof v === "bigint" ? ((d) => d / 2)(Number(v)) : (a => a)(v);
-console.log(toDouble(3n), toDouble("a"));
 const wider = (v_3 => ((o) => o)(__convert_3(v_3)))({ x: 1.0, y: "s" });
 console.log(wider);
 // The results are converted to the type of the whole expression.

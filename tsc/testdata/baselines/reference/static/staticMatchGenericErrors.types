@@ -1,0 +1,300 @@
+//// [tests/cases/static/staticMatchGenericErrors.ts] ////
+
+=== staticMatchGenericErrors.ts ===
+// A handler can be unreachable for every T, and some answers depend on T.
+
+const again = <T>(v: T) => match(v, (s: string) => 1, (s: string) => 2, rest => 3);
+>again : <T>(v: T) => 1 | 2 | 3
+><T>(v: T) => match(v, (s: string) => 1, (s: string) => 2, rest => 3) : <T>(v: T) => 1 | 2 | 3
+>v : T
+>match(v, (s: string) => 1, (s: string) => 2, rest => 3) : 1 | 2 | 3
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => 1 : (s: string) => 1
+>s : string
+>1 : 1
+>(s: string) => 2 : (s: string) => 2
+>s : string
+>2 : 2
+>rest => 3 : (rest: Unmatched<T, string>) => 3
+>rest : Unmatched<T, string>
+>3 : 3
+
+const smaller = <T>(v: T) => match(v, (s: string) => 1, (a: "a") => 2, rest => 3);
+>smaller : <T>(v: T) => 1 | 2 | 3
+><T>(v: T) => match(v, (s: string) => 1, (a: "a") => 2, rest => 3) : <T>(v: T) => 1 | 2 | 3
+>v : T
+>match(v, (s: string) => 1, (a: "a") => 2, rest => 3) : 1 | 2 | 3
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => 1 : (s: string) => 1
+>s : string
+>1 : 1
+>(a: "a") => 2 : (a: "a") => 2
+>a : "a"
+>2 : 2
+>rest => 3 : (rest: Unmatched<T, string>) => 3
+>rest : Unmatched<T, string>
+>3 : 3
+
+const smallerRecord = <T>(v: T) => match(v, (o: { x: string }) => 1, (o: { x: "a"; y: string }) => 2, rest => 3);
+>smallerRecord : <T>(v: T) => 1 | 2 | 3
+><T>(v: T) => match(v, (o: { x: string }) => 1, (o: { x: "a"; y: string }) => 2, rest => 3) : <T>(v: T) => 1 | 2 | 3
+>v : T
+>match(v, (o: { x: string }) => 1, (o: { x: "a"; y: string }) => 2, rest => 3) : 1 | 2 | 3
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(o: { x: string }) => 1 : (o: { x: string; }) => 1
+>o : { x: string; }
+>x : string
+>1 : 1
+>(o: { x: "a"; y: string }) => 2 : (o: { x: "a"; y: string; }) => 2
+>o : { x: "a"; y: string; }
+>x : "a"
+>y : string
+>2 : 2
+>rest => 3 : (rest: Unmatched<T, { x: string; }>) => 3
+>rest : Unmatched<T, { x: string; }>
+>3 : 3
+
+const constraint = <T extends { x: 1 }>(v: T) => match(v, (s: string) => 1, rest => 2);
+>constraint : <T extends { x: 1; }>(v: T) => 1 | 2
+><T extends { x: 1 }>(v: T) => match(v, (s: string) => 1, rest => 2) : <T extends { x: 1; }>(v: T) => 1 | 2
+>x : 1
+>v : T
+>match(v, (s: string) => 1, rest => 2) : 1 | 2
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => 1 : (s: string) => 1
+>s : string
+>1 : 1
+>rest => 2 : (rest: T) => 2
+>rest : T
+>2 : 2
+
+const covered = <T extends double | string>(v: T) => match(v, (s: string) => 1, (d: double) => 2, rest => 3);
+>covered : <T extends double | string>(v: T) => 1 | 2 | 3
+><T extends double | string>(v: T) => match(v, (s: string) => 1, (d: double) => 2, rest => 3) : <T extends double | string>(v: T) => 1 | 2 | 3
+>v : T
+>match(v, (s: string) => 1, (d: double) => 2, rest => 3) : 1 | 2 | 3
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => 1 : (s: string) => 1
+>s : string
+>1 : 1
+>(d: double) => 2 : (d: double) => 2
+>d : double
+>2 : 2
+>rest => 3 : (rest: never) => 3
+>rest : never
+>3 : 3
+
+const uncovered = <T extends double | string | null>(v: T) => match(v, (s: string) => 1, (d: double) => 2);
+>uncovered : <T extends double | string | null>(v: T) => 1 | 2
+><T extends double | string | null>(v: T) => match(v, (s: string) => 1, (d: double) => 2) : <T extends double | string | null>(v: T) => 1 | 2
+>v : T
+>match(v, (s: string) => 1, (d: double) => 2) : 1 | 2
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => 1 : (s: string) => 1
+>s : string
+>1 : 1
+>(d: double) => 2 : (d: double) => 2
+>d : double
+>2 : 2
+
+const uncoveredAny = <T>(v: T) => match(v, (s: string) => 1, (d: double) => 2);
+>uncoveredAny : <T>(v: T) => 1 | 2
+><T>(v: T) => match(v, (s: string) => 1, (d: double) => 2) : <T>(v: T) => 1 | 2
+>v : T
+>match(v, (s: string) => 1, (d: double) => 2) : 1 | 2
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => 1 : (s: string) => 1
+>s : string
+>1 : 1
+>(d: double) => 2 : (d: double) => 2
+>d : double
+>2 : 2
+
+// What is left isn't a string, and what is matched isn't a T.
+const wrongRest = <T extends double | string>(v: T): string => match(v, (s: string) => s, rest => rest);
+>wrongRest : <T extends double | string>(v: T) => string
+><T extends double | string>(v: T): string => match(v, (s: string) => s, rest => rest) : <T extends double | string>(v: T) => string
+>v : T
+>match(v, (s: string) => s, rest => rest) : string | Unmatched<T, string>
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>rest => rest : (rest: Unmatched<T, string>) => Unmatched<T, string>
+>rest : Unmatched<T, string>
+>rest : Unmatched<T, string>
+
+const wrongLiteral = <T>(v: T): T => match(v, (s: string) => "x", rest => rest);
+>wrongLiteral : <T>(v: T) => T
+><T>(v: T): T => match(v, (s: string) => "x", rest => rest) : <T>(v: T) => T
+>v : T
+>match(v, (s: string) => "x", rest => rest) : "x" | Unmatched<T, string>
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => "x" : (s: string) => "x"
+>s : string
+>"x" : "x"
+>rest => rest : (rest: Unmatched<T, string>) => Unmatched<T, string>
+>rest : Unmatched<T, string>
+>rest : Unmatched<T, string>
+
+const wrongUnmatched = <T>(v: T): Unmatched<T, null> => v;
+>wrongUnmatched : <T>(v: T) => Unmatched<T, null>
+><T>(v: T): Unmatched<T, null> => v : <T>(v: T) => Unmatched<T, null>
+>v : T
+>v : T
+
+const wrongResult: string = (<T>(v: T) => match(v, (n: null) => "none", rest => rest))<double | null>(null);
+>wrongResult : string
+>(<T>(v: T) => match(v, (n: null) => "none", rest => rest))<double | null>(null) : "none" | double
+>(<T>(v: T) => match(v, (n: null) => "none", rest => rest)) : <T>(v: T) => "none" | Unmatched<T, null>
+><T>(v: T) => match(v, (n: null) => "none", rest => rest) : <T>(v: T) => "none" | Unmatched<T, null>
+>v : T
+>match(v, (n: null) => "none", rest => rest) : "none" | Unmatched<T, null>
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(n: null) => "none" : (n: null) => "none"
+>n : null
+>"none" : "none"
+>rest => rest : (rest: Unmatched<T, null>) => Unmatched<T, null>
+>rest : Unmatched<T, null>
+>rest : Unmatched<T, null>
+
+// Without the first member, the functions would need other labels, so it stays.
+type Changed = { k: "a"; f: () => string } | { k: string; f: () => double } | { k: string; f: () => boolean };
+>Changed : Changed
+>k : "a"
+>f : () => string
+>k : string
+>f : () => double
+>k : string
+>f : () => boolean
+
+const cut = <T>(v: T) => match(v, (o: { k: "a" }) => null, rest => rest);
+>cut : <T>(v: T) => Unmatched<T, { k: "a"; }> | null
+><T>(v: T) => match(v, (o: { k: "a" }) => null, rest => rest) : <T>(v: T) => Unmatched<T, { k: "a"; }> | null
+>v : T
+>match(v, (o: { k: "a" }) => null, rest => rest) : Unmatched<T, { k: "a"; }> | null
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(o: { k: "a" }) => null : (o: { k: "a"; }) => null
+>o : { k: "a"; }
+>k : "a"
+>rest => rest : (rest: Unmatched<T, { k: "a"; }>) => Unmatched<T, { k: "a"; }>
+>rest : Unmatched<T, { k: "a"; }>
+>rest : Unmatched<T, { k: "a"; }>
+
+const wrongLabels = (v: Changed): { k: string; f: () => double } | { k: string; f: () => boolean } | null => cut<Changed>(v);
+>wrongLabels : (v: Changed) => { k: string; f: () => double; } | { k: string; f: () => boolean; } | null
+>(v: Changed): { k: string; f: () => double } | { k: string; f: () => boolean } | null => cut<Changed>(v) : (v: Changed) => { k: string; f: () => double; } | { k: string; f: () => boolean; } | null
+>v : Changed
+>k : string
+>f : () => double
+>k : string
+>f : () => boolean
+>cut<Changed>(v) : Changed | null
+>cut : <T>(v: T) => Unmatched<T, { k: "a"; }> | null
+>v : Changed
+
+// These need versions of the function.
+const parameter = <T>(v: string | T, w: T) => match(v, (t: T) => 1, rest => 2);
+>parameter : <T>(v: string | T, w: T) => 1 | 2
+><T>(v: string | T, w: T) => match(v, (t: T) => 1, rest => 2) : <T>(v: string | T, w: T) => 1 | 2
+>v : string | T
+>w : T
+>match(v, (t: T) => 1, rest => 2) : 1 | 2
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | T
+>(t: T) => 1 : (t: T) => 1
+>t : T
+>1 : 1
+>rest => 2 : (rest: string | T) => 2
+>rest : string | T
+>2 : 2
+
+const inRecord = <T>(v: string | T, w: T) => match(v, (o: { x: T }) => 1, rest => 2);
+>inRecord : <T>(v: string | T, w: T) => 1 | 2
+><T>(v: string | T, w: T) => match(v, (o: { x: T }) => 1, rest => 2) : <T>(v: string | T, w: T) => 1 | 2
+>v : string | T
+>w : T
+>match(v, (o: { x: T }) => 1, rest => 2) : 1 | 2
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | T
+>(o: { x: T }) => 1 : (o: { x: T; }) => 1
+>o : { x: T; }
+>x : T
+>1 : 1
+>rest => 2 : (rest: string | T) => 2
+>rest : string | T
+>2 : 2
+
+const functions = <T>(v: T) => match(v, (f: () => string) => 1, rest => 2);
+>functions : <T>(v: T) => 1 | 2
+><T>(v: T) => match(v, (f: () => string) => 1, rest => 2) : <T>(v: T) => 1 | 2
+>v : T
+>match(v, (f: () => string) => 1, rest => 2) : 1 | 2
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(f: () => string) => 1 : (f: () => string) => 1
+>f : () => string
+>1 : 1
+>rest => 2 : (rest: T) => 2
+>rest : T
+>2 : 2
+
+const functionInRecord = <T>(v: T) => match(v, (o: { f: () => string }) => 1, rest => 2);
+>functionInRecord : <T>(v: T) => 1 | 2
+><T>(v: T) => match(v, (o: { f: () => string }) => 1, rest => 2) : <T>(v: T) => 1 | 2
+>v : T
+>match(v, (o: { f: () => string }) => 1, rest => 2) : 1 | 2
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(o: { f: () => string }) => 1 : (o: { f: () => string; }) => 1
+>o : { f: () => string; }
+>f : () => string
+>1 : 1
+>rest => 2 : (rest: T) => 2
+>rest : T
+>2 : 2
+
+// A `bigint` is no `double`, also if its type is a literal.
+const literal = (v: 3 | string) => match(v, (d: double) => 1, rest => 2);
+>literal : (v: 3 | string) => 1 | 2
+>(v: 3 | string) => match(v, (d: double) => 1, rest => 2) : (v: 3 | string) => 1 | 2
+>v : string | 3
+>match(v, (d: double) => 1, rest => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | 3
+>(d: double) => 1 : (d: double) => 1
+>d : double
+>1 : 1
+>rest => 2 : (rest: string | 3) => 2
+>rest : string | 3
+>2 : 2
+
+const literalInRecord = (v: { x: 3 }) => match(v, (o: { x: double }) => 1, rest => 2);
+>literalInRecord : (v: { x: 3; }) => 1 | 2
+>(v: { x: 3 }) => match(v, (o: { x: double }) => 1, rest => 2) : (v: { x: 3; }) => 1 | 2
+>v : { x: 3; }
+>x : 3
+>match(v, (o: { x: double }) => 1, rest => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: 3; }
+>(o: { x: double }) => 1 : (o: { x: double; }) => 1
+>o : { x: double; }
+>x : double
+>1 : 1
+>rest => 2 : (rest: { x: 3; }) => 2
+>rest : { x: 3; }
+>2 : 2
+
+export {};
+

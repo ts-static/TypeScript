@@ -2,12 +2,8 @@
 
 const template = (v: string) => match(v, (s: `a${string}`) => "a", rest => "other");
 
-const primitive = <T>(v: T) => match(v, (s: string) => "string", rest => "other");
-const constraint = <T extends string | double>(v: T) => match(v, (s: string) => "string", rest => "other");
 const parameter = <T>(v: string | T, w: T) => match(v, (t: T) => "T", rest => "other");
-const inside = <T>(v: { x: T } | { x: string; y: string }) => match(v, (o: { x: string }) => "string", rest => "other");
 const inFunction = <T>(v: string | (() => string)) => match(v, (f: () => T) => "T", rest => "other");
-const missing = <T>(v: { y: T } | string) => match(v, (o: { x: string | undefined }) => "x", rest => "other");
 // `T` can be `undefined`, which is the same as a missing property.
 const noProperty = <T>(v: { x: T } | { y: T }) => match(v, (o: { x: T }) => o.x, (o: { y: T }) => o.y);
 // A type parameter doesn't matter if the types tell the members apart for every T.

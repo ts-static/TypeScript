@@ -1,0 +1,106 @@
+staticMatchGenericErrors.ts(3,59): error TS18230: This handler can never be reached, because the value has type 'Unmatched<T, string>' here, which never fits type 'string'.
+staticMatchGenericErrors.ts(4,61): error TS18230: This handler can never be reached, because the value has type 'Unmatched<T, string>' here, which never fits type '"a"'.
+staticMatchGenericErrors.ts(5,74): error TS18230: This handler can never be reached, because the value has type 'Unmatched<T, { x: string; }>' here, which never fits type '{ x: "a"; y: string; }'.
+staticMatchGenericErrors.ts(6,63): error TS18230: This handler can never be reached, because the value has type 'T' here, which never fits type 'string'.
+staticMatchGenericErrors.ts(7,99): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchGenericErrors.ts(8,63): error TS18229: No handler of this 'match' covers type 'Unmatched<Unmatched<T, string>, double>'.
+staticMatchGenericErrors.ts(9,35): error TS18229: No handler of this 'match' covers type 'Unmatched<Unmatched<T, string>, double>'.
+staticMatchGenericErrors.ts(12,64): error TS2322: Type 'string | Unmatched<T, string>' is not assignable to type 'string'.
+  Type 'Unmatched<T, string>' is not assignable to type 'string'.
+    Type 'double' is not assignable to type 'string'.
+staticMatchGenericErrors.ts(13,38): error TS2322: Type '"x" | Unmatched<T, string>' is not assignable to type 'T'.
+  'T' could be instantiated with an arbitrary type which could be unrelated to '"x" | Unmatched<T, string>'.
+staticMatchGenericErrors.ts(14,57): error TS2322: Type 'T' is not assignable to type 'Unmatched<T, null>'.
+staticMatchGenericErrors.ts(15,7): error TS2322: Type '"none" | double' is not assignable to type 'string'.
+  Type 'double' is not assignable to type 'string'.
+staticMatchGenericErrors.ts(20,110): error TS2322: Type 'Changed | null' is not assignable to type '{ k: string; f: () => double; } | { k: string; f: () => boolean; } | null'.
+  Type '{ k: "a"; f: () => string; }' is not assignable to type '{ k: string; f: () => double; } | { k: string; f: () => boolean; } | null'.
+    Type '{ k: "a"; f: () => string; }' is not assignable to type '{ k: string; f: () => boolean; }'.
+      The types returned by 'f()' are incompatible between these types.
+        Type 'string' is not assignable to type 'boolean'.
+staticMatchGenericErrors.ts(23,60): error TS18233: Matching a value of type 'string' against type 'T' depends on a type parameter, which is not supported yet.
+staticMatchGenericErrors.ts(24,59): error TS18233: Matching a value of type 'T' against type '{ x: T; }' depends on a type parameter, which is not supported yet.
+staticMatchGenericErrors.ts(25,45): error TS18233: Matching a value of type 'T' against type '() => string' depends on a type parameter, which is not supported yet.
+staticMatchGenericErrors.ts(26,52): error TS18233: Matching a value of type 'T' against type '{ f: () => string; }' depends on a type parameter, which is not supported yet.
+staticMatchGenericErrors.ts(29,49): error TS18230: This handler can never be reached, because the value has type 'string | 3' here, which never fits type 'double'.
+staticMatchGenericErrors.ts(30,55): error TS18230: This handler can never be reached, because the value has type '{ x: 3; }' here, which never fits type '{ x: double; }'.
+
+
+==== staticMatchGenericErrors.ts (18 errors) ====
+    // A handler can be unreachable for every T, and some answers depend on T.
+    
+    const again = <T>(v: T) => match(v, (s: string) => 1, (s: string) => 2, rest => 3);
+                                                              ~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'Unmatched<T, string>' here, which never fits type 'string'.
+    const smaller = <T>(v: T) => match(v, (s: string) => 1, (a: "a") => 2, rest => 3);
+                                                                ~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'Unmatched<T, string>' here, which never fits type '"a"'.
+    const smallerRecord = <T>(v: T) => match(v, (o: { x: string }) => 1, (o: { x: "a"; y: string }) => 2, rest => 3);
+                                                                             ~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'Unmatched<T, { x: string; }>' here, which never fits type '{ x: "a"; y: string; }'.
+    const constraint = <T extends { x: 1 }>(v: T) => match(v, (s: string) => 1, rest => 2);
+                                                                  ~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'T' here, which never fits type 'string'.
+    const covered = <T extends double | string>(v: T) => match(v, (s: string) => 1, (d: double) => 2, rest => 3);
+                                                                                                      ~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const uncovered = <T extends double | string | null>(v: T) => match(v, (s: string) => 1, (d: double) => 2);
+                                                                  ~~~~~
+!!! error TS18229: No handler of this 'match' covers type 'Unmatched<Unmatched<T, string>, double>'.
+    const uncoveredAny = <T>(v: T) => match(v, (s: string) => 1, (d: double) => 2);
+                                      ~~~~~
+!!! error TS18229: No handler of this 'match' covers type 'Unmatched<Unmatched<T, string>, double>'.
+    
+    // What is left isn't a string, and what is matched isn't a T.
+    const wrongRest = <T extends double | string>(v: T): string => match(v, (s: string) => s, rest => rest);
+                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2322: Type 'string | Unmatched<T, string>' is not assignable to type 'string'.
+!!! error TS2322:   Type 'Unmatched<T, string>' is not assignable to type 'string'.
+!!! error TS2322:     Type 'double' is not assignable to type 'string'.
+    const wrongLiteral = <T>(v: T): T => match(v, (s: string) => "x", rest => rest);
+                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2322: Type '"x" | Unmatched<T, string>' is not assignable to type 'T'.
+!!! error TS2322:   'T' could be instantiated with an arbitrary type which could be unrelated to '"x" | Unmatched<T, string>'.
+    const wrongUnmatched = <T>(v: T): Unmatched<T, null> => v;
+                                                            ~
+!!! error TS2322: Type 'T' is not assignable to type 'Unmatched<T, null>'.
+    const wrongResult: string = (<T>(v: T) => match(v, (n: null) => "none", rest => rest))<double | null>(null);
+          ~~~~~~~~~~~
+!!! error TS2322: Type '"none" | double' is not assignable to type 'string'.
+!!! error TS2322:   Type 'double' is not assignable to type 'string'.
+    
+    // Without the first member, the functions would need other labels, so it stays.
+    type Changed = { k: "a"; f: () => string } | { k: string; f: () => double } | { k: string; f: () => boolean };
+    const cut = <T>(v: T) => match(v, (o: { k: "a" }) => null, rest => rest);
+    const wrongLabels = (v: Changed): { k: string; f: () => double } | { k: string; f: () => boolean } | null => cut<Changed>(v);
+                                                                                                                 ~~~~~~~~~~~~~~~
+!!! error TS2322: Type 'Changed | null' is not assignable to type '{ k: string; f: () => double; } | { k: string; f: () => boolean; } | null'.
+!!! error TS2322:   Type '{ k: "a"; f: () => string; }' is not assignable to type '{ k: string; f: () => double; } | { k: string; f: () => boolean; } | null'.
+!!! error TS2322:     Type '{ k: "a"; f: () => string; }' is not assignable to type '{ k: string; f: () => boolean; }'.
+!!! error TS2322:       The types returned by 'f()' are incompatible between these types.
+!!! error TS2322:         Type 'string' is not assignable to type 'boolean'.
+    
+    // These need versions of the function.
+    const parameter = <T>(v: string | T, w: T) => match(v, (t: T) => 1, rest => 2);
+                                                               ~
+!!! error TS18233: Matching a value of type 'string' against type 'T' depends on a type parameter, which is not supported yet.
+    const inRecord = <T>(v: string | T, w: T) => match(v, (o: { x: T }) => 1, rest => 2);
+                                                              ~~~~~~~~
+!!! error TS18233: Matching a value of type 'T' against type '{ x: T; }' depends on a type parameter, which is not supported yet.
+    const functions = <T>(v: T) => match(v, (f: () => string) => 1, rest => 2);
+                                                ~~~~~~~~~~~~
+!!! error TS18233: Matching a value of type 'T' against type '() => string' depends on a type parameter, which is not supported yet.
+    const functionInRecord = <T>(v: T) => match(v, (o: { f: () => string }) => 1, rest => 2);
+                                                       ~~~~~~~~~~~~~~~~~~~
+!!! error TS18233: Matching a value of type 'T' against type '{ f: () => string; }' depends on a type parameter, which is not supported yet.
+    
+    // A `bigint` is no `double`, also if its type is a literal.
+    const literal = (v: 3 | string) => match(v, (d: double) => 1, rest => 2);
+                                                    ~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'string | 3' here, which never fits type 'double'.
+    const literalInRecord = (v: { x: 3 }) => match(v, (o: { x: double }) => 1, rest => 2);
+                                                          ~~~~~~~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type '{ x: 3; }' here, which never fits type '{ x: double; }'.
+    
+    export {};
+    

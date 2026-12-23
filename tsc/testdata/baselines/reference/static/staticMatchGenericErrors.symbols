@@ -1,0 +1,243 @@
+//// [tests/cases/static/staticMatchGenericErrors.ts] ////
+
+=== staticMatchGenericErrors.ts ===
+// A handler can be unreachable for every T, and some answers depend on T.
+
+const again = <T>(v: T) => match(v, (s: string) => 1, (s: string) => 2, rest => 3);
+>again : Symbol(again, Decl(staticMatchGenericErrors.ts, 2, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 2, 15))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 2, 18))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 2, 15))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 2, 18))
+>s : Symbol(s, Decl(staticMatchGenericErrors.ts, 2, 37))
+>s : Symbol(s, Decl(staticMatchGenericErrors.ts, 2, 55))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 2, 71))
+
+const smaller = <T>(v: T) => match(v, (s: string) => 1, (a: "a") => 2, rest => 3);
+>smaller : Symbol(smaller, Decl(staticMatchGenericErrors.ts, 3, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 3, 17))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 3, 20))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 3, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 3, 20))
+>s : Symbol(s, Decl(staticMatchGenericErrors.ts, 3, 39))
+>a : Symbol(a, Decl(staticMatchGenericErrors.ts, 3, 57))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 3, 70))
+
+const smallerRecord = <T>(v: T) => match(v, (o: { x: string }) => 1, (o: { x: "a"; y: string }) => 2, rest => 3);
+>smallerRecord : Symbol(smallerRecord, Decl(staticMatchGenericErrors.ts, 4, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 4, 23))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 4, 26))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 4, 23))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 4, 26))
+>o : Symbol(o, Decl(staticMatchGenericErrors.ts, 4, 45))
+>x : Symbol(x, Decl(staticMatchGenericErrors.ts, 4, 49))
+>o : Symbol(o, Decl(staticMatchGenericErrors.ts, 4, 70))
+>x : Symbol(x, Decl(staticMatchGenericErrors.ts, 4, 74))
+>y : Symbol(y, Decl(staticMatchGenericErrors.ts, 4, 82))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 4, 101))
+
+const constraint = <T extends { x: 1 }>(v: T) => match(v, (s: string) => 1, rest => 2);
+>constraint : Symbol(constraint, Decl(staticMatchGenericErrors.ts, 5, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 5, 20))
+>x : Symbol(x, Decl(staticMatchGenericErrors.ts, 5, 31))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 5, 40))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 5, 20))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 5, 40))
+>s : Symbol(s, Decl(staticMatchGenericErrors.ts, 5, 59))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 5, 75))
+
+const covered = <T extends double | string>(v: T) => match(v, (s: string) => 1, (d: double) => 2, rest => 3);
+>covered : Symbol(covered, Decl(staticMatchGenericErrors.ts, 6, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 6, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 6, 44))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 6, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 6, 44))
+>s : Symbol(s, Decl(staticMatchGenericErrors.ts, 6, 63))
+>d : Symbol(d, Decl(staticMatchGenericErrors.ts, 6, 81))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 6, 97))
+
+const uncovered = <T extends double | string | null>(v: T) => match(v, (s: string) => 1, (d: double) => 2);
+>uncovered : Symbol(uncovered, Decl(staticMatchGenericErrors.ts, 7, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 7, 19))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 7, 53))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 7, 19))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 7, 53))
+>s : Symbol(s, Decl(staticMatchGenericErrors.ts, 7, 72))
+>d : Symbol(d, Decl(staticMatchGenericErrors.ts, 7, 90))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const uncoveredAny = <T>(v: T) => match(v, (s: string) => 1, (d: double) => 2);
+>uncoveredAny : Symbol(uncoveredAny, Decl(staticMatchGenericErrors.ts, 8, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 8, 22))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 8, 25))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 8, 22))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 8, 25))
+>s : Symbol(s, Decl(staticMatchGenericErrors.ts, 8, 44))
+>d : Symbol(d, Decl(staticMatchGenericErrors.ts, 8, 62))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+// What is left isn't a string, and what is matched isn't a T.
+const wrongRest = <T extends double | string>(v: T): string => match(v, (s: string) => s, rest => rest);
+>wrongRest : Symbol(wrongRest, Decl(staticMatchGenericErrors.ts, 11, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 11, 19))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 11, 46))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 11, 19))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 11, 46))
+>s : Symbol(s, Decl(staticMatchGenericErrors.ts, 11, 73))
+>s : Symbol(s, Decl(staticMatchGenericErrors.ts, 11, 73))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 11, 89))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 11, 89))
+
+const wrongLiteral = <T>(v: T): T => match(v, (s: string) => "x", rest => rest);
+>wrongLiteral : Symbol(wrongLiteral, Decl(staticMatchGenericErrors.ts, 12, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 12, 22))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 12, 25))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 12, 22))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 12, 22))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 12, 25))
+>s : Symbol(s, Decl(staticMatchGenericErrors.ts, 12, 47))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 12, 65))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 12, 65))
+
+const wrongUnmatched = <T>(v: T): Unmatched<T, null> => v;
+>wrongUnmatched : Symbol(wrongUnmatched, Decl(staticMatchGenericErrors.ts, 13, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 13, 24))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 13, 27))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 13, 24))
+>Unmatched : Symbol(Unmatched, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 13, 24))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 13, 27))
+
+const wrongResult: string = (<T>(v: T) => match(v, (n: null) => "none", rest => rest))<double | null>(null);
+>wrongResult : Symbol(wrongResult, Decl(staticMatchGenericErrors.ts, 14, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 14, 30))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 14, 33))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 14, 30))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 14, 33))
+>n : Symbol(n, Decl(staticMatchGenericErrors.ts, 14, 52))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 14, 71))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 14, 71))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+// Without the first member, the functions would need other labels, so it stays.
+type Changed = { k: "a"; f: () => string } | { k: string; f: () => double } | { k: string; f: () => boolean };
+>Changed : Symbol(Changed, Decl(staticMatchGenericErrors.ts, 14, 108))
+>k : Symbol(k, Decl(staticMatchGenericErrors.ts, 17, 16))
+>f : Symbol(f, Decl(staticMatchGenericErrors.ts, 17, 24))
+>k : Symbol(k, Decl(staticMatchGenericErrors.ts, 17, 46))
+>f : Symbol(f, Decl(staticMatchGenericErrors.ts, 17, 57))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>k : Symbol(k, Decl(staticMatchGenericErrors.ts, 17, 79))
+>f : Symbol(f, Decl(staticMatchGenericErrors.ts, 17, 90))
+
+const cut = <T>(v: T) => match(v, (o: { k: "a" }) => null, rest => rest);
+>cut : Symbol(cut, Decl(staticMatchGenericErrors.ts, 18, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 18, 13))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 18, 16))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 18, 13))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 18, 16))
+>o : Symbol(o, Decl(staticMatchGenericErrors.ts, 18, 35))
+>k : Symbol(k, Decl(staticMatchGenericErrors.ts, 18, 39))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 18, 58))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 18, 58))
+
+const wrongLabels = (v: Changed): { k: string; f: () => double } | { k: string; f: () => boolean } | null => cut<Changed>(v);
+>wrongLabels : Symbol(wrongLabels, Decl(staticMatchGenericErrors.ts, 19, 5))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 19, 21))
+>Changed : Symbol(Changed, Decl(staticMatchGenericErrors.ts, 14, 108))
+>k : Symbol(k, Decl(staticMatchGenericErrors.ts, 19, 35))
+>f : Symbol(f, Decl(staticMatchGenericErrors.ts, 19, 46))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>k : Symbol(k, Decl(staticMatchGenericErrors.ts, 19, 68))
+>f : Symbol(f, Decl(staticMatchGenericErrors.ts, 19, 79))
+>cut : Symbol(cut, Decl(staticMatchGenericErrors.ts, 18, 5))
+>Changed : Symbol(Changed, Decl(staticMatchGenericErrors.ts, 14, 108))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 19, 21))
+
+// These need versions of the function.
+const parameter = <T>(v: string | T, w: T) => match(v, (t: T) => 1, rest => 2);
+>parameter : Symbol(parameter, Decl(staticMatchGenericErrors.ts, 22, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 22, 19))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 22, 22))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 22, 19))
+>w : Symbol(w, Decl(staticMatchGenericErrors.ts, 22, 36))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 22, 19))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 22, 22))
+>t : Symbol(t, Decl(staticMatchGenericErrors.ts, 22, 56))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 22, 19))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 22, 67))
+
+const inRecord = <T>(v: string | T, w: T) => match(v, (o: { x: T }) => 1, rest => 2);
+>inRecord : Symbol(inRecord, Decl(staticMatchGenericErrors.ts, 23, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 23, 18))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 23, 21))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 23, 18))
+>w : Symbol(w, Decl(staticMatchGenericErrors.ts, 23, 35))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 23, 18))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 23, 21))
+>o : Symbol(o, Decl(staticMatchGenericErrors.ts, 23, 55))
+>x : Symbol(x, Decl(staticMatchGenericErrors.ts, 23, 59))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 23, 18))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 23, 73))
+
+const functions = <T>(v: T) => match(v, (f: () => string) => 1, rest => 2);
+>functions : Symbol(functions, Decl(staticMatchGenericErrors.ts, 24, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 24, 19))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 24, 22))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 24, 19))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 24, 22))
+>f : Symbol(f, Decl(staticMatchGenericErrors.ts, 24, 41))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 24, 63))
+
+const functionInRecord = <T>(v: T) => match(v, (o: { f: () => string }) => 1, rest => 2);
+>functionInRecord : Symbol(functionInRecord, Decl(staticMatchGenericErrors.ts, 25, 5))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 25, 26))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 25, 29))
+>T : Symbol(T, Decl(staticMatchGenericErrors.ts, 25, 26))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 25, 29))
+>o : Symbol(o, Decl(staticMatchGenericErrors.ts, 25, 48))
+>f : Symbol(f, Decl(staticMatchGenericErrors.ts, 25, 52))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 25, 77))
+
+// A `bigint` is no `double`, also if its type is a literal.
+const literal = (v: 3 | string) => match(v, (d: double) => 1, rest => 2);
+>literal : Symbol(literal, Decl(staticMatchGenericErrors.ts, 28, 5))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 28, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 28, 17))
+>d : Symbol(d, Decl(staticMatchGenericErrors.ts, 28, 45))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 28, 61))
+
+const literalInRecord = (v: { x: 3 }) => match(v, (o: { x: double }) => 1, rest => 2);
+>literalInRecord : Symbol(literalInRecord, Decl(staticMatchGenericErrors.ts, 29, 5))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 29, 25))
+>x : Symbol(x, Decl(staticMatchGenericErrors.ts, 29, 29))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchGenericErrors.ts, 29, 25))
+>o : Symbol(o, Decl(staticMatchGenericErrors.ts, 29, 51))
+>x : Symbol(x, Decl(staticMatchGenericErrors.ts, 29, 55))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticMatchGenericErrors.ts, 29, 74))
+
+export {};
+

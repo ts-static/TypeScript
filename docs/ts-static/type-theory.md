@@ -45,7 +45,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 
 **Fit**, `v fits T`, means that `v` could be converted to a member of `T`, going by its contents:
 
-- a literal fits itself and its base type
+- a literal fits itself and its base type. The `bigint` `3` doesn't fit `double`: it converts to one, but as another value, `3.0`.
 - a record fits a record type when each declared property is present and fits, or is optional and missing. Undeclared properties don't matter. A missing property and one set to `undefined` are the same.
 - an array fits `T[]` when each element fits `T`, and a tuple type when the length also agrees
 - a value fits a nominal type `N` when it was created as an `N`. JavaScript can see this.
@@ -132,7 +132,7 @@ The parameter types must be pairwise exclusive, as defined below. So an argument
 `match(v, h₁, …, hₙ)` tries the parameter types `Q₁, …, Qₙ` in order. The first one that `v` fits is chosen, and its handler receives `v` converted to `Qᵢ`.
 
 - If `Qᵢ` is a union, `v` becomes the first member that its type converts to, as in a conversion. If its type converts to none, `v` becomes the first member that it fits. For `{ x: string } | { x: string | double; y: double }`, a `{ x: string | double; y: double }` stays whole, but the value `{ x: "a", y: 1.0 }` of type `{ x: string | double; y: string | double }` becomes `{ x: "a" }`.
-- When `Qᵢ` isn't chosen, every member `P` whose values all fit `Qᵢ` is ruled out for the later handlers. That includes every `P ≤ Qᵢ`.
+- When `Qᵢ` isn't chosen, every member `P` whose values all fit `Qᵢ` is ruled out for the later handlers. That includes every `P ≤ Qᵢ`, except where the conversion turns a `bigint` literal into a `double`. A literal is converted where it is written, and `match` only sees the value, so widening `3 | string` to `bigint | string` never changes which handler is chosen.
 - A member that fits only for some contents stays: after `{ x: 1 }`, a `{ x: bigint }` is still possible. If a single property or element decides, or the length of an array, the member is reduced to the values that are left. After `{ kind: "a" }`, a `{ kind: "a" | "b"; x: double }` is a `{ kind: "b"; x: double }`, and after `[]`, a `T[]` is a `[T, ...T[]]`. So the handlers can cover such a member one by one.
 - A pattern without a type annotation, such as `({ radius }) => …`, takes the records among the remaining members that declare all of its properties.
 - A value that is not matched is unchanged, so the later handlers see it whole.
@@ -151,7 +151,20 @@ const f = <T>(v: T): T => match(v, (s: string) => "x", rest => rest); // false f
 
 A type argument must satisfy its constraint without turning a `bigint` into a `double`, because the body uses the value as it is. So `3` is no type argument for `T extends double`: in `f(3)`, `T` is `double` and the argument is converted. For the same reason, an array doesn't satisfy `T extends { length: bigint }`, as its `length` is a plain number in JavaScript.
 
-Tests on contents work the same for every `T`. Other tests, on functions or on `T` itself, may need several versions of the function. Types that give the same answers share one:
+Tests on contents work the same for every `T`. The later handlers then receive the values of `T` that don't fit `Q`, which is the type `Unmatched<T, Q>`:
+
+```ts
+const known = <T>(v: T) => match(v, (n: null) => "none", rest => rest); // "none" | Unmatched<T, null>
+const all = <T extends double | string>(v: T) => match(v, (s: string) => "s", (d: double) => "d");
+```
+
+- `Unmatched<T, Q>` converts to `T`, and to what the constraint of `T` leaves: `Unmatched<T, string>` to `double` in `all`. So the handlers of `all` cover every value.
+- No type `P` whose values all fit `Q` fits it, so a second handler for `P` is never reached
+- When `T` is filled in, every member whose values all fit `Q` is removed. `known` returns `"none" | X` for an `X | null`. If a function in the remaining members would get another label without the removed ones, all members stay, because `known` passes the value on as it is.
+- A value of type `T` can have properties that the constraint doesn't declare. A `T extends { x: 1 }` therefore fits `{ x: 1; y?: string }` only for some contents. If a value could belong to several members of the constraint, as for `T extends { x: string } | { y: double }`, it becomes the first member of `Q` that it fits.
+- It isn't `Exclude<T, Q>`, which goes by TypeScript's assignability: a `string` is assignable to `{}`, but doesn't fit it.
+
+Other tests, on functions or on `T` itself, may need several versions of the function. Types that give the same answers share one:
 
 ```ts
 const show = <T>(v: T): string => match(v, (s: string) => s, (f: () => string) => f(), rest => "other");

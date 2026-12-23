@@ -23474,6 +23474,9 @@ func (c *Checker) getConditionalTypeInstantiation(t *Type, mapper *TypeMapper, f
 				result = c.mapTypeWithAlias(distributionType, func(t *Type) *Type {
 					return c.getConditionalType(root, prependTypeMapping(checkType, t, newMapper), forConstraint, nil)
 				}, alias)
+				if c.isUnmatchedRoot(root) && !c.keepsUnmatchedLabels(distributionType, result) {
+					result = distributionType
+				}
 			} else {
 				result = c.getConditionalType(root, newMapper, forConstraint, alias)
 			}
@@ -25412,6 +25415,9 @@ func (c *Checker) getConditionalType(root *ConditionalRoot, mapper *TypeMapper, 
 		}
 		if checkType == c.wildcardType || extendsType == c.wildcardType {
 			return c.wildcardType
+		}
+		if c.isUnmatchedRoot(root) && !c.isGenericType(checkType) && !c.isGenericType(extendsType) {
+			return c.getUnmatchedMember(checkType, extendsType)
 		}
 		checkTypeNode := ast.SkipTypeParentheses(root.node.CheckType)
 		extendsTypeNode := ast.SkipTypeParentheses(root.node.ExtendsType)
