@@ -1,0 +1,325 @@
+//// [tests/cases/static/staticMatchJson.ts] ////
+
+=== staticMatchJson.ts ===
+// `match` checks JSON data against the types that a program expects, also in depth and for recursive types.
+
+type Json = string | double | boolean | null | Json[] | { [key: string]: Json };
+>Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
+>key : Symbol(key, Decl(staticMatchJson.ts, 2, 59))
+>Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
+
+interface Config { host: string; port: double; tags?: string[]; tls?: { cert: string } | null; }
+>Config : Symbol(Config, Decl(staticMatchJson.ts, 2, 80))
+>host : Symbol(Config.host, Decl(staticMatchJson.ts, 4, 18))
+>port : Symbol(Config.port, Decl(staticMatchJson.ts, 4, 32))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>tags : Symbol(Config.tags, Decl(staticMatchJson.ts, 4, 46))
+>tls : Symbol(Config.tls, Decl(staticMatchJson.ts, 4, 63))
+>cert : Symbol(cert, Decl(staticMatchJson.ts, 4, 71))
+
+const parse = (v: Json) => match(v, (config: Config) => config, rest => "not a config");
+>parse : Symbol(parse, Decl(staticMatchJson.ts, 5, 5))
+>v : Symbol(v, Decl(staticMatchJson.ts, 5, 15))
+>Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchJson.ts, 5, 15))
+>config : Symbol(config, Decl(staticMatchJson.ts, 5, 37))
+>Config : Symbol(Config, Decl(staticMatchJson.ts, 2, 80))
+>config : Symbol(config, Decl(staticMatchJson.ts, 5, 37))
+>rest : Symbol(rest, Decl(staticMatchJson.ts, 5, 63))
+
+console.log(parse({ host: "h", port: 80.0 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>parse : Symbol(parse, Decl(staticMatchJson.ts, 5, 5))
+>host : Symbol(host, Decl(staticMatchJson.ts, 6, 19))
+>port : Symbol(port, Decl(staticMatchJson.ts, 6, 30))
+
+console.log(parse({ host: "h", port: 80.0, tags: ["a"], tls: { cert: "c", other: 1.0 }, other: true }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>parse : Symbol(parse, Decl(staticMatchJson.ts, 5, 5))
+>host : Symbol(host, Decl(staticMatchJson.ts, 7, 19))
+>port : Symbol(port, Decl(staticMatchJson.ts, 7, 30))
+>tags : Symbol(tags, Decl(staticMatchJson.ts, 7, 42))
+>tls : Symbol(tls, Decl(staticMatchJson.ts, 7, 55))
+>cert : Symbol(cert, Decl(staticMatchJson.ts, 7, 62))
+>other : Symbol(other, Decl(staticMatchJson.ts, 7, 73))
+>other : Symbol(other, Decl(staticMatchJson.ts, 7, 87))
+
+console.log(parse({ host: "h", port: 80.0, tls: null }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>parse : Symbol(parse, Decl(staticMatchJson.ts, 5, 5))
+>host : Symbol(host, Decl(staticMatchJson.ts, 8, 19))
+>port : Symbol(port, Decl(staticMatchJson.ts, 8, 30))
+>tls : Symbol(tls, Decl(staticMatchJson.ts, 8, 42))
+
+console.log(parse({ host: "h", port: "80" }), parse({ host: "h" }), parse({ host: "h", port: 80.0, tags: ["a", 1.0] }), parse({ host: "h", port: 80.0, tls: {} }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>parse : Symbol(parse, Decl(staticMatchJson.ts, 5, 5))
+>host : Symbol(host, Decl(staticMatchJson.ts, 9, 19))
+>port : Symbol(port, Decl(staticMatchJson.ts, 9, 30))
+>parse : Symbol(parse, Decl(staticMatchJson.ts, 5, 5))
+>host : Symbol(host, Decl(staticMatchJson.ts, 9, 53))
+>parse : Symbol(parse, Decl(staticMatchJson.ts, 5, 5))
+>host : Symbol(host, Decl(staticMatchJson.ts, 9, 75))
+>port : Symbol(port, Decl(staticMatchJson.ts, 9, 86))
+>tags : Symbol(tags, Decl(staticMatchJson.ts, 9, 98))
+>parse : Symbol(parse, Decl(staticMatchJson.ts, 5, 5))
+>host : Symbol(host, Decl(staticMatchJson.ts, 9, 127))
+>port : Symbol(port, Decl(staticMatchJson.ts, 9, 138))
+>tls : Symbol(tls, Decl(staticMatchJson.ts, 9, 150))
+
+console.log(parse([]), parse(null), parse("s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>parse : Symbol(parse, Decl(staticMatchJson.ts, 5, 5))
+>parse : Symbol(parse, Decl(staticMatchJson.ts, 5, 5))
+>parse : Symbol(parse, Decl(staticMatchJson.ts, 5, 5))
+
+// A recursive type.
+interface Tree { value: double; children?: Tree[]; }
+>Tree : Symbol(Tree, Decl(staticMatchJson.ts, 10, 48))
+>value : Symbol(Tree.value, Decl(staticMatchJson.ts, 13, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>children : Symbol(Tree.children, Decl(staticMatchJson.ts, 13, 31))
+>Tree : Symbol(Tree, Decl(staticMatchJson.ts, 10, 48))
+
+const sum = (tree: Tree): double => tree.value + sumAll(tree.children ?? []);
+>sum : Symbol(sum, Decl(staticMatchJson.ts, 14, 5))
+>tree : Symbol(tree, Decl(staticMatchJson.ts, 14, 13))
+>Tree : Symbol(Tree, Decl(staticMatchJson.ts, 10, 48))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>tree.value : Symbol(Tree.value, Decl(staticMatchJson.ts, 13, 16))
+>tree : Symbol(tree, Decl(staticMatchJson.ts, 14, 13))
+>value : Symbol(Tree.value, Decl(staticMatchJson.ts, 13, 16))
+>sumAll : Symbol(sumAll, Decl(staticMatchJson.ts, 15, 5))
+>tree.children : Symbol(Tree.children, Decl(staticMatchJson.ts, 13, 31))
+>tree : Symbol(tree, Decl(staticMatchJson.ts, 14, 13))
+>children : Symbol(Tree.children, Decl(staticMatchJson.ts, 13, 31))
+
+const sumAll = (trees: Tree[]): double => match(trees, ([first, ...others]: [Tree, ...Tree[]]) => sum(first) + sumAll(others), none => 0.0);
+>sumAll : Symbol(sumAll, Decl(staticMatchJson.ts, 15, 5))
+>trees : Symbol(trees, Decl(staticMatchJson.ts, 15, 16))
+>Tree : Symbol(Tree, Decl(staticMatchJson.ts, 10, 48))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>trees : Symbol(trees, Decl(staticMatchJson.ts, 15, 16))
+>first : Symbol(first, Decl(staticMatchJson.ts, 15, 57))
+>others : Symbol(others, Decl(staticMatchJson.ts, 15, 63))
+>Tree : Symbol(Tree, Decl(staticMatchJson.ts, 10, 48))
+>Tree : Symbol(Tree, Decl(staticMatchJson.ts, 10, 48))
+>sum : Symbol(sum, Decl(staticMatchJson.ts, 14, 5))
+>first : Symbol(first, Decl(staticMatchJson.ts, 15, 57))
+>sumAll : Symbol(sumAll, Decl(staticMatchJson.ts, 15, 5))
+>others : Symbol(others, Decl(staticMatchJson.ts, 15, 63))
+>none : Symbol(none, Decl(staticMatchJson.ts, 15, 126))
+
+const tree = (v: Json) => match(v, (tree: Tree) => tree, rest => "not a tree");
+>tree : Symbol(tree, Decl(staticMatchJson.ts, 16, 5))
+>v : Symbol(v, Decl(staticMatchJson.ts, 16, 14))
+>Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchJson.ts, 16, 14))
+>tree : Symbol(tree, Decl(staticMatchJson.ts, 16, 36))
+>Tree : Symbol(Tree, Decl(staticMatchJson.ts, 10, 48))
+>tree : Symbol(tree, Decl(staticMatchJson.ts, 16, 36))
+>rest : Symbol(rest, Decl(staticMatchJson.ts, 16, 56))
+
+console.log(tree({ value: 1.0, children: [{ value: 2.0, name: "dropped" }, { value: 3.0, children: [{ value: 4.0 }] }] }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>tree : Symbol(tree, Decl(staticMatchJson.ts, 16, 5))
+>value : Symbol(value, Decl(staticMatchJson.ts, 17, 18))
+>children : Symbol(children, Decl(staticMatchJson.ts, 17, 30))
+>value : Symbol(value, Decl(staticMatchJson.ts, 17, 43))
+>name : Symbol(name, Decl(staticMatchJson.ts, 17, 55))
+>value : Symbol(value, Decl(staticMatchJson.ts, 17, 76))
+>children : Symbol(children, Decl(staticMatchJson.ts, 17, 88))
+>value : Symbol(value, Decl(staticMatchJson.ts, 17, 101))
+
+console.log(tree({ value: 1.0, children: [{ value: 2.0 }, { value: "3" }] }), tree({ children: [] }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>tree : Symbol(tree, Decl(staticMatchJson.ts, 16, 5))
+>value : Symbol(value, Decl(staticMatchJson.ts, 18, 18))
+>children : Symbol(children, Decl(staticMatchJson.ts, 18, 30))
+>value : Symbol(value, Decl(staticMatchJson.ts, 18, 43))
+>value : Symbol(value, Decl(staticMatchJson.ts, 18, 59))
+>tree : Symbol(tree, Decl(staticMatchJson.ts, 16, 5))
+>children : Symbol(children, Decl(staticMatchJson.ts, 18, 84))
+
+console.log(match(tree({ value: 1.0, children: [{ value: 2.0 }] }), (s: string) => s, t => sum(t)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>tree : Symbol(tree, Decl(staticMatchJson.ts, 16, 5))
+>value : Symbol(value, Decl(staticMatchJson.ts, 19, 24))
+>children : Symbol(children, Decl(staticMatchJson.ts, 19, 36))
+>value : Symbol(value, Decl(staticMatchJson.ts, 19, 49))
+>s : Symbol(s, Decl(staticMatchJson.ts, 19, 69))
+>s : Symbol(s, Decl(staticMatchJson.ts, 19, 69))
+>t : Symbol(t, Decl(staticMatchJson.ts, 19, 85))
+>sum : Symbol(sum, Decl(staticMatchJson.ts, 14, 5))
+>t : Symbol(t, Decl(staticMatchJson.ts, 19, 85))
+
+// Types that contain each other.
+interface A { b?: B; }
+>A : Symbol(A, Decl(staticMatchJson.ts, 19, 100))
+>b : Symbol(A.b, Decl(staticMatchJson.ts, 22, 13))
+>B : Symbol(B, Decl(staticMatchJson.ts, 22, 22))
+
+interface B { a: A | null; }
+>B : Symbol(B, Decl(staticMatchJson.ts, 22, 22))
+>a : Symbol(B.a, Decl(staticMatchJson.ts, 23, 13))
+>A : Symbol(A, Decl(staticMatchJson.ts, 19, 100))
+
+const mutual = (v: Json) => match(v, (b: B) => "b", rest => "other");
+>mutual : Symbol(mutual, Decl(staticMatchJson.ts, 24, 5))
+>v : Symbol(v, Decl(staticMatchJson.ts, 24, 16))
+>Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchJson.ts, 24, 16))
+>b : Symbol(b, Decl(staticMatchJson.ts, 24, 38))
+>B : Symbol(B, Decl(staticMatchJson.ts, 22, 22))
+>rest : Symbol(rest, Decl(staticMatchJson.ts, 24, 51))
+
+console.log(mutual({ a: null }), mutual({ a: {} }), mutual({ a: { b: { a: null } } }), mutual({ a: { b: { a: 1.0 } } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>mutual : Symbol(mutual, Decl(staticMatchJson.ts, 24, 5))
+>a : Symbol(a, Decl(staticMatchJson.ts, 25, 20))
+>mutual : Symbol(mutual, Decl(staticMatchJson.ts, 24, 5))
+>a : Symbol(a, Decl(staticMatchJson.ts, 25, 41))
+>mutual : Symbol(mutual, Decl(staticMatchJson.ts, 24, 5))
+>a : Symbol(a, Decl(staticMatchJson.ts, 25, 60))
+>b : Symbol(b, Decl(staticMatchJson.ts, 25, 65))
+>a : Symbol(a, Decl(staticMatchJson.ts, 25, 70))
+>mutual : Symbol(mutual, Decl(staticMatchJson.ts, 24, 5))
+>a : Symbol(a, Decl(staticMatchJson.ts, 25, 95))
+>b : Symbol(b, Decl(staticMatchJson.ts, 25, 100))
+>a : Symbol(a, Decl(staticMatchJson.ts, 25, 105))
+
+// Another type for the same data.
+type Data = string | double | Data[];
+>Data : Symbol(Data, Decl(staticMatchJson.ts, 25, 121))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Data : Symbol(Data, Decl(staticMatchJson.ts, 25, 121))
+
+const data = (v: Json) => match(v, (d: Data) => d, rest => "other");
+>data : Symbol(data, Decl(staticMatchJson.ts, 29, 5))
+>v : Symbol(v, Decl(staticMatchJson.ts, 29, 14))
+>Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchJson.ts, 29, 14))
+>d : Symbol(d, Decl(staticMatchJson.ts, 29, 36))
+>Data : Symbol(Data, Decl(staticMatchJson.ts, 25, 121))
+>d : Symbol(d, Decl(staticMatchJson.ts, 29, 36))
+>rest : Symbol(rest, Decl(staticMatchJson.ts, 29, 50))
+
+console.log(data("s"), data([1.0, ["a"]]), data([1.0, [true]]), data({}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>data : Symbol(data, Decl(staticMatchJson.ts, 29, 5))
+>data : Symbol(data, Decl(staticMatchJson.ts, 29, 5))
+>data : Symbol(data, Decl(staticMatchJson.ts, 29, 5))
+>data : Symbol(data, Decl(staticMatchJson.ts, 29, 5))
+
+const add = (v: Json): double => match(v,
+>add : Symbol(add, Decl(staticMatchJson.ts, 31, 5))
+>v : Symbol(v, Decl(staticMatchJson.ts, 31, 13))
+>Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchJson.ts, 31, 13))
+
+    ([first, ...others]: [Json, ...Json[]]) => add(first) + add(others),
+>first : Symbol(first, Decl(staticMatchJson.ts, 32, 6))
+>others : Symbol(others, Decl(staticMatchJson.ts, 32, 12))
+>Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
+>Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
+>add : Symbol(add, Decl(staticMatchJson.ts, 31, 5))
+>first : Symbol(first, Decl(staticMatchJson.ts, 32, 6))
+>add : Symbol(add, Decl(staticMatchJson.ts, 31, 5))
+>others : Symbol(others, Decl(staticMatchJson.ts, 32, 12))
+
+    (d: double) => d,
+>d : Symbol(d, Decl(staticMatchJson.ts, 33, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>d : Symbol(d, Decl(staticMatchJson.ts, 33, 5))
+
+    rest => 0.0);
+>rest : Symbol(rest, Decl(staticMatchJson.ts, 33, 21))
+
+console.log(add([1.0, [2.0, "3"], { x: 4.0 }]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>add : Symbol(add, Decl(staticMatchJson.ts, 31, 5))
+>x : Symbol(x, Decl(staticMatchJson.ts, 35, 35))
+
+const show = (v: Json): string => match(v,
+>show : Symbol(show, Decl(staticMatchJson.ts, 36, 5))
+>v : Symbol(v, Decl(staticMatchJson.ts, 36, 14))
+>Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchJson.ts, 36, 14))
+
+    (s: string) => s,
+>s : Symbol(s, Decl(staticMatchJson.ts, 37, 5))
+>s : Symbol(s, Decl(staticMatchJson.ts, 37, 5))
+
+    (d: double) => "number",
+>d : Symbol(d, Decl(staticMatchJson.ts, 38, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    (b: boolean) => b ? "yes" : "no",
+>b : Symbol(b, Decl(staticMatchJson.ts, 39, 5))
+>b : Symbol(b, Decl(staticMatchJson.ts, 39, 5))
+
+    (n: null) => "null",
+>n : Symbol(n, Decl(staticMatchJson.ts, 40, 5))
+
+    ([first, ...others]: [Json, ...Json[]]) => show(first) + " " + show(others),
+>first : Symbol(first, Decl(staticMatchJson.ts, 41, 6))
+>others : Symbol(others, Decl(staticMatchJson.ts, 41, 12))
+>Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
+>Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
+>show : Symbol(show, Decl(staticMatchJson.ts, 36, 5))
+>first : Symbol(first, Decl(staticMatchJson.ts, 41, 6))
+>show : Symbol(show, Decl(staticMatchJson.ts, 36, 5))
+>others : Symbol(others, Decl(staticMatchJson.ts, 41, 12))
+
+    (list: Json[]) => ".",
+>list : Symbol(list, Decl(staticMatchJson.ts, 42, 5))
+>Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
+
+    (o: { [key: string]: Json }) => "object");
+>o : Symbol(o, Decl(staticMatchJson.ts, 43, 5))
+>key : Symbol(key, Decl(staticMatchJson.ts, 43, 11))
+>Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
+
+console.log(show([1.0, "s", true, null, { a: 1.0, b: 2.0 }]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(staticMatchJson.ts, 36, 5))
+>a : Symbol(a, Decl(staticMatchJson.ts, 44, 41))
+>b : Symbol(b, Decl(staticMatchJson.ts, 44, 49))
+
+export {};
+

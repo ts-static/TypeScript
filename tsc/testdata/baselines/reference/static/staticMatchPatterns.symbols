@@ -1,0 +1,151 @@
+//// [tests/cases/static/staticMatchPatterns.ts] ////
+
+=== staticMatchPatterns.ts ===
+// A pattern without a type annotation selects the members that declare its properties.
+
+type Shape = { radius: double } | { side: double; name: string } | null;
+>Shape : Symbol(Shape, Decl(staticMatchPatterns.ts, 0, 0))
+>radius : Symbol(radius, Decl(staticMatchPatterns.ts, 2, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>side : Symbol(side, Decl(staticMatchPatterns.ts, 2, 35))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>name : Symbol(name, Decl(staticMatchPatterns.ts, 2, 49))
+
+const area = (v: Shape) => match(v, ({ radius }) => radius * radius * 3.0, ({ side }) => side * side, rest => rest);
+>area : Symbol(area, Decl(staticMatchPatterns.ts, 3, 5))
+>v : Symbol(v, Decl(staticMatchPatterns.ts, 3, 14))
+>Shape : Symbol(Shape, Decl(staticMatchPatterns.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchPatterns.ts, 3, 14))
+>radius : Symbol(radius, Decl(staticMatchPatterns.ts, 3, 38))
+>radius : Symbol(radius, Decl(staticMatchPatterns.ts, 3, 38))
+>radius : Symbol(radius, Decl(staticMatchPatterns.ts, 3, 38))
+>side : Symbol(side, Decl(staticMatchPatterns.ts, 3, 77))
+>side : Symbol(side, Decl(staticMatchPatterns.ts, 3, 77))
+>side : Symbol(side, Decl(staticMatchPatterns.ts, 3, 77))
+>rest : Symbol(rest, Decl(staticMatchPatterns.ts, 3, 101))
+>rest : Symbol(rest, Decl(staticMatchPatterns.ts, 3, 101))
+
+console.log(area({ radius: 1.0 }), area({ side: 2.0, name: "square" }), area(null));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>area : Symbol(area, Decl(staticMatchPatterns.ts, 3, 5))
+>radius : Symbol(radius, Decl(staticMatchPatterns.ts, 4, 18))
+>area : Symbol(area, Decl(staticMatchPatterns.ts, 3, 5))
+>side : Symbol(side, Decl(staticMatchPatterns.ts, 4, 41))
+>name : Symbol(name, Decl(staticMatchPatterns.ts, 4, 52))
+>area : Symbol(area, Decl(staticMatchPatterns.ts, 3, 5))
+
+const several = (v: { x: string; y: 1 } | { x?: double; z: 1 } | { y: 2 }) => match(v, ({ x, ...others }) => x, ({ y }) => y);
+>several : Symbol(several, Decl(staticMatchPatterns.ts, 6, 5))
+>v : Symbol(v, Decl(staticMatchPatterns.ts, 6, 17))
+>x : Symbol(x, Decl(staticMatchPatterns.ts, 6, 21))
+>y : Symbol(y, Decl(staticMatchPatterns.ts, 6, 32))
+>x : Symbol(x, Decl(staticMatchPatterns.ts, 6, 43))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>z : Symbol(z, Decl(staticMatchPatterns.ts, 6, 55))
+>y : Symbol(y, Decl(staticMatchPatterns.ts, 6, 66))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchPatterns.ts, 6, 17))
+>x : Symbol(x, Decl(staticMatchPatterns.ts, 6, 89))
+>others : Symbol(others, Decl(staticMatchPatterns.ts, 6, 92))
+>x : Symbol(x, Decl(staticMatchPatterns.ts, 6, 89))
+>y : Symbol(y, Decl(staticMatchPatterns.ts, 6, 114))
+>y : Symbol(y, Decl(staticMatchPatterns.ts, 6, 114))
+
+console.log(several({ x: "x", y: 1 }), several({ x: 1.0, z: 1 }), several({ z: 1 }), several({ y: 2 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>several : Symbol(several, Decl(staticMatchPatterns.ts, 6, 5))
+>x : Symbol(x, Decl(staticMatchPatterns.ts, 7, 21))
+>y : Symbol(y, Decl(staticMatchPatterns.ts, 7, 29))
+>several : Symbol(several, Decl(staticMatchPatterns.ts, 6, 5))
+>x : Symbol(x, Decl(staticMatchPatterns.ts, 7, 48))
+>z : Symbol(z, Decl(staticMatchPatterns.ts, 7, 56))
+>several : Symbol(several, Decl(staticMatchPatterns.ts, 6, 5))
+>z : Symbol(z, Decl(staticMatchPatterns.ts, 7, 75))
+>several : Symbol(several, Decl(staticMatchPatterns.ts, 6, 5))
+>y : Symbol(y, Decl(staticMatchPatterns.ts, 7, 94))
+
+const renamed = (v: Shape) => match(v, ({ side: a, name }) => name, function ({ radius: r = 1.0 }) { return r; }, rest => rest);
+>renamed : Symbol(renamed, Decl(staticMatchPatterns.ts, 8, 5))
+>v : Symbol(v, Decl(staticMatchPatterns.ts, 8, 17))
+>Shape : Symbol(Shape, Decl(staticMatchPatterns.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchPatterns.ts, 8, 17))
+>side : Symbol(side, Decl(staticMatchPatterns.ts, 2, 35))
+>a : Symbol(a, Decl(staticMatchPatterns.ts, 8, 41))
+>name : Symbol(name, Decl(staticMatchPatterns.ts, 8, 50))
+>name : Symbol(name, Decl(staticMatchPatterns.ts, 8, 50))
+>radius : Symbol(radius, Decl(staticMatchPatterns.ts, 2, 14))
+>r : Symbol(r, Decl(staticMatchPatterns.ts, 8, 79))
+>r : Symbol(r, Decl(staticMatchPatterns.ts, 8, 79))
+>rest : Symbol(rest, Decl(staticMatchPatterns.ts, 8, 113))
+>rest : Symbol(rest, Decl(staticMatchPatterns.ts, 8, 113))
+
+console.log(renamed({ radius: 2.0 }), renamed({ side: 1.0, name: "abc" }), renamed(null));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>renamed : Symbol(renamed, Decl(staticMatchPatterns.ts, 8, 5))
+>radius : Symbol(radius, Decl(staticMatchPatterns.ts, 9, 21))
+>renamed : Symbol(renamed, Decl(staticMatchPatterns.ts, 8, 5))
+>side : Symbol(side, Decl(staticMatchPatterns.ts, 9, 47))
+>name : Symbol(name, Decl(staticMatchPatterns.ts, 9, 58))
+>renamed : Symbol(renamed, Decl(staticMatchPatterns.ts, 8, 5))
+
+const afterContents = (v: { x: string | double } | { y: double }) => match(v, (o: { x: string }) => o.x, ({ x }) => x + 1.0, ({ y }) => y);
+>afterContents : Symbol(afterContents, Decl(staticMatchPatterns.ts, 10, 5))
+>v : Symbol(v, Decl(staticMatchPatterns.ts, 10, 23))
+>x : Symbol(x, Decl(staticMatchPatterns.ts, 10, 27))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticMatchPatterns.ts, 10, 52))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchPatterns.ts, 10, 23))
+>o : Symbol(o, Decl(staticMatchPatterns.ts, 10, 79))
+>x : Symbol(x, Decl(staticMatchPatterns.ts, 10, 83))
+>o.x : Symbol(x, Decl(staticMatchPatterns.ts, 10, 83))
+>o : Symbol(o, Decl(staticMatchPatterns.ts, 10, 79))
+>x : Symbol(x, Decl(staticMatchPatterns.ts, 10, 83))
+>x : Symbol(x, Decl(staticMatchPatterns.ts, 10, 107))
+>x : Symbol(x, Decl(staticMatchPatterns.ts, 10, 107))
+>y : Symbol(y, Decl(staticMatchPatterns.ts, 10, 127))
+>y : Symbol(y, Decl(staticMatchPatterns.ts, 10, 127))
+
+console.log(afterContents({ x: "x" }), afterContents({ x: 1.0 }), afterContents({ y: 5.0 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>afterContents : Symbol(afterContents, Decl(staticMatchPatterns.ts, 10, 5))
+>x : Symbol(x, Decl(staticMatchPatterns.ts, 11, 27))
+>afterContents : Symbol(afterContents, Decl(staticMatchPatterns.ts, 10, 5))
+>x : Symbol(x, Decl(staticMatchPatterns.ts, 11, 54))
+>afterContents : Symbol(afterContents, Decl(staticMatchPatterns.ts, 10, 5))
+>y : Symbol(y, Decl(staticMatchPatterns.ts, 11, 81))
+
+const dictionary = (v: { [key: string]: double } | string) => match(v, ({ a }) => a, s => s);
+>dictionary : Symbol(dictionary, Decl(staticMatchPatterns.ts, 12, 5))
+>v : Symbol(v, Decl(staticMatchPatterns.ts, 12, 20))
+>key : Symbol(key, Decl(staticMatchPatterns.ts, 12, 26))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchPatterns.ts, 12, 20))
+>a : Symbol(a, Decl(staticMatchPatterns.ts, 12, 73))
+>a : Symbol(a, Decl(staticMatchPatterns.ts, 12, 73))
+>s : Symbol(s, Decl(staticMatchPatterns.ts, 12, 84))
+>s : Symbol(s, Decl(staticMatchPatterns.ts, 12, 84))
+
+console.log(dictionary({ a: 1.0 }), dictionary({}), dictionary("s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>dictionary : Symbol(dictionary, Decl(staticMatchPatterns.ts, 12, 5))
+>a : Symbol(a, Decl(staticMatchPatterns.ts, 13, 24))
+>dictionary : Symbol(dictionary, Decl(staticMatchPatterns.ts, 12, 5))
+>dictionary : Symbol(dictionary, Decl(staticMatchPatterns.ts, 12, 5))
+
+export {};
+

@@ -24,6 +24,7 @@ type ConversionTransformer struct {
 	resolver  printer.EmitResolver
 	baseName  string
 	names     map[*printer.Conversion]*ast.IdentifierNode
+	testNames map[*printer.ConversionTest]*ast.IdentifierNode
 	functions []*ast.Statement
 	labelName *ast.IdentifierNode // The function that gives a function a label, if it is used
 	// The name of the innermost declaration that is being visited. A number in its place is an error, but stays as it is.
@@ -280,6 +281,7 @@ func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node
 		tx.baseName = fmt.Sprintf("__convert_%08x", hash.Sum32())
 	}
 	tx.names = make(map[*printer.Conversion]*ast.IdentifierNode)
+	tx.testNames = make(map[*printer.ConversionTest]*ast.IdentifierNode)
 	tx.functions = nil
 	tx.labelName = nil
 
@@ -414,11 +416,22 @@ func (tx *ConversionTransformer) convertRecord(conversion *printer.Conversion, v
 	var properties []*ast.Node
 	for _, property := range conversion.Properties {
 		assignment := f.NewPropertyAssignment(nil, tx.propertyName(property.Name), nil, nil, tx.convert(property.Conversion, tx.access(value, property.Name)))
-		if !property.Optional {
+		if !property.Optional && !property.OmitsUndefined {
 			properties = append(properties, assignment)
 			continue
 		}
-		isPresent := tx.hasOwn(value, property.Name)
+		var isPresent *ast.Expression
+		if property.Optional {
+			isPresent = tx.hasOwn(value, property.Name)
+		}
+		if property.OmitsUndefined {
+			isDefined := f.NewStrictInequalityExpression(tx.access(value, property.Name), f.NewVoidZeroExpression())
+			if isPresent == nil {
+				isPresent = isDefined
+			} else {
+				isPresent = f.NewLogicalANDExpression(isPresent, isDefined)
+			}
+		}
 		object := f.NewObjectLiteralExpression(f.NewNodeList([]*ast.Node{assignment}), false)
 		properties = append(properties, f.NewSpreadAssignment(f.NewParenthesizedExpression(f.NewLogicalANDExpression(isPresent, object))))
 	}
@@ -446,6 +459,10 @@ func (tx *ConversionTransformer) convertDictionary(conversion *printer.Conversio
 	}
 	pair := f.NewArrayLiteralExpression(f.NewNodeList([]*ast.Node{key, result}), false)
 	entries := f.NewGlobalMethodCall("Object", "entries", []*ast.Node{value})
+	if conversion.OmitsUndefined {
+		isDefined := f.NewStrictInequalityExpression(element, f.NewVoidZeroExpression())
+		entries = f.NewMethodCall(entries, f.NewIdentifier("filter"), []*ast.Node{tx.arrow([]*ast.Node{tx.entryParameter(key, element)}, isDefined)})
+	}
 	mapped := f.NewMethodCall(entries, f.NewIdentifier("map"), []*ast.Node{tx.arrow([]*ast.Node{tx.entryParameter(key, element)}, pair)})
 	return f.NewGlobalMethodCall("Object", "fromEntries", []*ast.Node{mapped})
 }
@@ -511,7 +528,7 @@ func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.E
 		var result *ast.Expression
 		for _, operand := range test.Operands {
 			expression := tx.test(operand, value, nested)
-			if len(operand.Operands) > 1 {
+			if len(operand.Operands) > 1 || ast.IsBinaryExpression(expression) && expression.AsBinaryExpression().OperatorToken.Kind == ast.KindBarBarToken {
 				expression = f.NewParenthesizedExpression(expression)
 			}
 			switch {
@@ -524,6 +541,10 @@ func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.E
 			}
 		}
 		return result
+	case printer.ConversionTestKindKnown:
+		return tx.test(test.Operands[0], value, false /*nested*/)
+	case printer.ConversionTestKindFunction:
+		return tx.call(tx.getTestFunction(test), value)
 	case printer.ConversionTestKindProperty:
 		access := tx.access(value, test.Text)
 		if nested {
@@ -581,6 +602,23 @@ func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.E
 		return f.NewPrefixUnaryExpression(ast.KindExclamationToken, isArray())
 	}
 	panic("Unhandled conversion test")
+}
+
+// getTestFunction returns the name of the function that carries out a test of a recursive type.
+func (tx *ConversionTransformer) getTestFunction(test *printer.ConversionTest) *ast.IdentifierNode {
+	if name := tx.testNames[test]; name != nil {
+		return name
+	}
+	f := tx.Factory()
+	name := f.NewUniqueName(strings.Replace(tx.baseName, "convert", "fits", 1))
+	tx.testNames[test] = name
+	// Reserve the position, so that the functions are in the order of their names.
+	index := len(tx.functions)
+	tx.functions = append(tx.functions, nil)
+	result := f.NewReturnStatement(tx.test(test.Operands[0], f.NewIdentifier("v"), false /*nested*/))
+	body := f.NewBlock(f.NewNodeList([]*ast.Node{result}), true /*multiLine*/)
+	tx.functions[index] = f.NewFunctionDeclaration(nil, nil, name, nil, tx.parameters("v"), nil, nil, body)
+	return name
 }
 
 // testOtherProperties emits `Object.entries(v).every(([k, e]) => k === "a" || test(e))`, or

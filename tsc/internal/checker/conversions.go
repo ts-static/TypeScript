@@ -51,10 +51,11 @@ const (
 	conversionPlanKindArray
 	conversionPlanKindFunction
 	conversionPlanKindVoid
-	conversionPlanKindDouble // A `bigint` literal becomes a `double`
-	conversionPlanKindUnion  // The source is a union, and each member has its own plan
-	conversionPlanKindSplit  // One source type, of which each part converts to another member of the target
-	conversionPlanKindChoice // The source converts to one member of the target
+	conversionPlanKindDouble   // A `bigint` literal becomes a `double`
+	conversionPlanKindUnion    // The source is a union, and each member has its own plan
+	conversionPlanKindSplit    // One source type, of which each part converts to another member of the target
+	conversionPlanKindChoice   // The source converts to one member of the target
+	conversionPlanKindFirstFit // The value becomes the first member of the target that it fits, see fits.go
 	conversionPlanKindUnsupported
 )
 
@@ -66,6 +67,9 @@ type conversionPlanKey struct {
 	// types themselves unless the value is a part of a member of a union.
 	sourceUnion *Type
 	targetUnion *Type
+	// If this isn't nil, the plan is only for the values that fit the target, see fits.go. It is the type of the whole value,
+	// of which the source can be a member.
+	tested *Type
 }
 
 // A conversionPlan describes the conversion between two types. A nil plan leaves the value as it is, and so
@@ -76,14 +80,15 @@ type conversionPlan struct {
 	properties []conversionPlanProperty
 	// The elements of an array or tuple, the parameters of a function, the parts of a union or split, or the
 	// only plan of a choice.
-	elements   []*conversionPlan
-	members    []*Type // The types that tell the elements of a union or split apart
-	rest       *conversionPlan
-	hasRest    bool
-	result     *conversionPlan
-	dropResult bool
-	label      int  // The label of the resulting function, or -1
-	isRead     bool // This plan is for the parts that are read from a value, see getReadPlan
+	elements       []*conversionPlan
+	members        []*Type // The types that tell the elements of a union or split apart
+	rest           *conversionPlan
+	hasRest        bool
+	result         *conversionPlan
+	dropResult     bool
+	label          int  // The label of the resulting function, or -1
+	isRead         bool // This plan is for the parts that are read from a value, see getReadPlan
+	omitsUndefined bool // A dictionary loses the properties that are undefined
 
 	drops     bool // This plan changes the value even if none of its parts do
 	relabels  bool // This plan changes the label of a function
@@ -94,9 +99,10 @@ type conversionPlan struct {
 }
 
 type conversionPlanProperty struct {
-	name     string
-	optional bool
-	plan     *conversionPlan
+	name           string
+	optional       bool
+	omitsUndefined bool // The result has no such property if it is undefined
+	plan           *conversionPlan
 }
 
 // Two types that are nested deeper than this, or need more new plans, are taken to grow without end.
@@ -126,8 +132,6 @@ type conversionPlanner struct {
 	c     *Checker
 	plans []*conversionPlan // Plans that aren't finished
 	depth int
-	// The planner decides for `match`, where mayFit may only be false if really no value fits.
-	matching bool
 }
 
 func (p *conversionPlanner) build(source *Type, target *Type, open bool) *conversionPlan {
@@ -772,7 +776,7 @@ func (p *conversionPlanner) mayFit(source *Type, target *Type, open bool, depth 
 		sourceElement := c.getIndexTypeOfType(source, c.numberType)
 		targetElement := c.getIndexTypeOfType(target, c.numberType)
 		return sourceElement == nil || targetElement == nil || sourceElement.flags&TypeFlagsNever != 0 ||
-			p.mayFit(sourceElement, targetElement, open, depth+1) || p.matching && p.canBeEmpty(source) && p.canBeEmpty(target)
+			p.mayFit(sourceElement, targetElement, open, depth+1)
 	}
 	if kind != valueKindRecord {
 		// Only the type of a function decides.
@@ -782,7 +786,7 @@ func (p *conversionPlanner) mayFit(source *Type, target *Type, open bool, depth 
 		optional := prop.Flags()&ast.SymbolFlagsOptional != 0
 		sourceProp := c.getPropertyOfType(source, prop.Name())
 		if sourceProp == nil {
-			if !optional && !open && c.getApplicableIndexInfoForName(source, prop.Name()) == nil && !(p.matching && c.maybeTypeOfKind(c.getTypeOfSymbol(prop), TypeFlagsVoidLike)) {
+			if !optional && !open && c.getApplicableIndexInfoForName(source, prop.Name()) == nil {
 				return false
 			}
 			continue
@@ -910,6 +914,10 @@ func appendConversionTest(tests []*printer.ConversionTest, test *printer.Convers
 }
 
 func isSameConversionTest(a *printer.ConversionTest, b *printer.ConversionTest) bool {
+	if a.Kind == printer.ConversionTestKindFunction || b.Kind == printer.ConversionTestKindFunction {
+		// It can contain itself.
+		return a == b
+	}
 	return a.Kind == b.Kind && a.Text == b.Text && a.Value == b.Value && a.Length == b.Length && a.Label == b.Label && slices.Equal(a.Names, b.Names) && slices.EqualFunc(a.Operands, b.Operands, isSameConversionTest)
 }
 
@@ -927,7 +935,8 @@ func combineConversionTests(kind printer.ConversionTestKind, tests []*printer.Co
 func readsProperty(test *printer.ConversionTest) bool {
 	switch test.Kind {
 	case printer.ConversionTestKindProperty, printer.ConversionTestKindEvery, printer.ConversionTestKindEveryOther, printer.ConversionTestKindHas,
-		printer.ConversionTestKindHasNot, printer.ConversionTestKindLonger, printer.ConversionTestKindNotLonger, printer.ConversionTestKindLabel:
+		printer.ConversionTestKindHasNot, printer.ConversionTestKindLonger, printer.ConversionTestKindNotLonger, printer.ConversionTestKindLabel,
+		printer.ConversionTestKindFunction:
 		return true
 	}
 	return core.Some(test.Operands, readsProperty)
@@ -1012,7 +1021,8 @@ func isSameConversion(a *conversionPlan, b *conversionPlan, assumed map[[2]*conv
 	}
 	if a == nil || b == nil || a.kind != b.kind || a.problem != nil || b.problem != nil ||
 		len(a.properties) != len(b.properties) || len(a.elements) != len(b.elements) || !slices.Equal(a.members, b.members) ||
-		a.hasRest != b.hasRest || a.dropResult != b.dropResult || a.label != b.label {
+		a.hasRest != b.hasRest || a.omitsUndefined != b.omitsUndefined ||
+		a.kind == conversionPlanKindFirstFit && a.tested != b.tested || a.dropResult != b.dropResult || a.label != b.label {
 		return false
 	}
 	key := [2]*conversionPlan{a, b}
@@ -1022,7 +1032,7 @@ func isSameConversion(a *conversionPlan, b *conversionPlan, assumed map[[2]*conv
 	assumed[key] = true
 	for i, property := range a.properties {
 		other := b.properties[i]
-		if property.name != other.name || property.optional != other.optional || !isSameConversion(property.plan, other.plan, assumed) {
+		if property.name != other.name || property.optional != other.optional || property.omitsUndefined != other.omitsUndefined || !isSameConversion(property.plan, other.plan, assumed) {
 			return false
 		}
 	}
@@ -1104,9 +1114,10 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 				report(plan)
 				return nil
 			}
-			output.Properties = append(output.Properties, printer.ConversionProperty{Name: property.name, Optional: property.optional, Conversion: convert(property.plan)})
+			output.Properties = append(output.Properties, printer.ConversionProperty{Name: property.name, Optional: property.optional, OmitsUndefined: property.omitsUndefined, Conversion: convert(property.plan)})
 		}
 		output.Rest = convert(plan.rest)
+		output.OmitsUndefined = plan.omitsUndefined
 	case conversionPlanKindArray:
 		output.Kind = printer.ConversionKindArray
 		output.Elements = core.Map(plan.elements, convert)
@@ -1128,7 +1139,7 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 		output.Kind = printer.ConversionKindVoid
 	case conversionPlanKindDouble:
 		output.Kind = printer.ConversionKindDouble
-	case conversionPlanKindUnion, conversionPlanKindSplit:
+	case conversionPlanKindUnion, conversionPlanKindSplit, conversionPlanKindFirstFit:
 		output.Kind = printer.ConversionKindUnion
 		cases, ok := p.getCases(plan)
 		if !ok {
@@ -1165,7 +1176,7 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 // canUseFor reports whether a plan for one member of a union also gives the right result for another member,
 // which has its own plan. For example, the plan for `Dog` to `Animal` leaves an `Animal` as it is.
 func (p *conversionPlanner) canUseFor(plan *conversionPlan, member *Type, own *conversionPlan) bool {
-	if plan == nil || plan.problem != nil || own != nil && own.target != plan.target {
+	if plan == nil || plan.tested != nil || plan.problem != nil || own != nil && own.tested != nil || own != nil && own.target != plan.target {
 		return false
 	}
 	if plan.isRead || plan.targetUnion != plan.target || p.mayMentionLabels(plan.target) {
@@ -1263,6 +1274,9 @@ type conversionPlanCase struct {
 
 // getCases groups the members of a union by how they are converted, and finds tests to tell the groups apart.
 func (p *conversionPlanner) getCases(plan *conversionPlan) ([]*conversionPlanCase, bool) {
+	if plan.kind == conversionPlanKindFirstFit {
+		return p.getFitCases(plan)
+	}
 	if cases, ok := p.getExclusiveCases(plan); ok {
 		return cases, true
 	}

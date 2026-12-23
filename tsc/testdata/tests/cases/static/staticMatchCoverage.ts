@@ -24,4 +24,18 @@ const bigintForDouble = (v: double) => match(v, (three: 3) => three, rest => res
 type F = (() => string) | ((name: string) => string);
 const order = (v: F) => match(v, (f: (name: string) => string) => f("a"), (f: () => string) => f());
 
+// With contents: a value that fits only sometimes is left for the later handlers.
+type Contents = { x: bigint; y: string | double };
+const contentsLeft = (v: Contents) => match(v, (o: { x: 1 }) => "one");
+const twoProperties = (v: { a: "a" | "b"; b: "a" | "b" }) => match(v, (o: { a: "a"; b: "a" }) => "a", (o: { a: "b"; b: "b" }) => "b");
+const contentsTaken = (v: Contents) => match(v, (o: { x: bigint }) => "bigint", (o: { x: 1 }) => "one");
+const contentsNever = (v: Contents) => match(v, (o: { x: string }) => "string", rest => "rest");
+const contentsTwice = (v: { x: string | double }) => match(v, (o: { x: string }) => "string", (o: { x: "a" }) => "a", rest => "rest");
+const deepNever = (v: { a: Contents[]; b: [Contents] }) => match(v, (o: { b: [{ y: bigint }] }) => "bigint", rest => "rest");
+const wrongLength = (v: [string, string] | string) => match(v, (list: [string]) => "one", rest => "rest");
+const emptyLeft = (v: string[]) => match(v, (list: [string, ...string[]]) => "some");
+const someLeft = (v: string[]) => match(v, (list: []) => "none", (list: [string, string]) => "two");
+const literalLeft = (v: { kind: "a" | "b" | "c"; x: double }) => match(v, (o: { kind: "a" }) => "a", (o: { kind: "b" }) => "b");
+const covered = (v: string[]) => match(v, (list: []) => "none", (list: [string, ...string[]]) => "some", rest => "rest");
+
 export {};

@@ -130,12 +130,15 @@ The parameter types must be pairwise exclusive, as defined below. So an argument
 
 `match(v, h₁, …, hₙ)` tries the parameter types `Q₁, …, Qₙ` in order. The first one that `v` fits is chosen, and its handler receives `v` converted to `Qᵢ`.
 
-- When `Qᵢ` isn't chosen, every member `P` with `P ≤ Qᵢ` is ruled out for the later handlers. A member that fits only for some contents stays: after `{ x: 1 }`, a `{ x: bigint }` is still possible.
+- If `Qᵢ` is a union, `v` becomes the first member that its type converts to, as in a conversion. If its type converts to none, `v` becomes the first member that it fits. For `{ x: string } | { x: string | double; y: double }`, a `{ x: string | double; y: double }` stays whole, but the value `{ x: "a", y: 1.0 }` of type `{ x: string | double; y: string | double }` becomes `{ x: "a" }`.
+- When `Qᵢ` isn't chosen, every member `P` whose values all fit `Qᵢ` is ruled out for the later handlers. That includes every `P ≤ Qᵢ`.
+- A member that fits only for some contents stays: after `{ x: 1 }`, a `{ x: bigint }` is still possible. If a single property or element decides, or the length of an array, the member is reduced to the values that are left. After `{ kind: "a" }`, a `{ kind: "a" | "b"; x: double }` is a `{ kind: "b"; x: double }`, and after `[]`, a `T[]` is a `[T, ...T[]]`. So the handlers can cover such a member one by one.
+- A pattern without a type annotation, such as `({ radius }) => …`, takes the records among the remaining members that declare all of its properties.
 - A value that is not matched is unchanged, so the later handlers see it whole.
 - Every member must be ruled out by the last handler, or be taken by one without a type annotation.
 - A handler that no remaining member could fit is an error. `(() => string) | ((name: string) => string)` must be matched with `() => string` first, because a function with fewer parameters also fits the other type.
 
-**Matching is sound.** A value that fits `Qᵢ` converts to a value of type `Qᵢ`. A value that doesn't fit `Qᵢ` can't belong to a member `P ≤ Qᵢ`, so it has the type that remains.
+**Matching is sound.** A value that fits `Qᵢ` converts to a value of type `Qᵢ`. A value that doesn't fit `Qᵢ` can't belong to a member whose values all fit it, so it has the type that remains.
 
 ## Generic code
 

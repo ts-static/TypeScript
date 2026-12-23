@@ -1,0 +1,88 @@
+//// [tests/cases/static/staticMatchPatternErrors.ts] ////
+
+=== staticMatchPatternErrors.ts ===
+// A pattern without a type annotation has to select a member, and names the properties for that.
+
+type Shape = { radius: double } | { side: double; name: string } | null;
+>Shape : Symbol(Shape, Decl(staticMatchPatternErrors.ts, 0, 0))
+>radius : Symbol(radius, Decl(staticMatchPatternErrors.ts, 2, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>side : Symbol(side, Decl(staticMatchPatternErrors.ts, 2, 35))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>name : Symbol(name, Decl(staticMatchPatternErrors.ts, 2, 49))
+
+const unknownProperty = (v: Shape) => match(v, ({ missing }) => missing, rest => 0.0);
+>unknownProperty : Symbol(unknownProperty, Decl(staticMatchPatternErrors.ts, 3, 5))
+>v : Symbol(v, Decl(staticMatchPatternErrors.ts, 3, 25))
+>Shape : Symbol(Shape, Decl(staticMatchPatternErrors.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchPatternErrors.ts, 3, 25))
+>missing : Symbol(missing, Decl(staticMatchPatternErrors.ts, 3, 49))
+>missing : Symbol(missing, Decl(staticMatchPatternErrors.ts, 3, 49))
+>rest : Symbol(rest, Decl(staticMatchPatternErrors.ts, 3, 72))
+
+const onlyTogether = (v: Shape) => match(v, ({ radius, side }) => radius, rest => 0.0);
+>onlyTogether : Symbol(onlyTogether, Decl(staticMatchPatternErrors.ts, 4, 5))
+>v : Symbol(v, Decl(staticMatchPatternErrors.ts, 4, 22))
+>Shape : Symbol(Shape, Decl(staticMatchPatternErrors.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchPatternErrors.ts, 4, 22))
+>radius : Symbol(radius, Decl(staticMatchPatternErrors.ts, 4, 46))
+>side : Symbol(side, Decl(staticMatchPatternErrors.ts, 4, 54))
+>radius : Symbol(radius, Decl(staticMatchPatternErrors.ts, 4, 46))
+>rest : Symbol(rest, Decl(staticMatchPatternErrors.ts, 4, 73))
+
+const uncovered = (v: Shape) => match(v, ({ radius }) => radius);
+>uncovered : Symbol(uncovered, Decl(staticMatchPatternErrors.ts, 5, 5))
+>v : Symbol(v, Decl(staticMatchPatternErrors.ts, 5, 19))
+>Shape : Symbol(Shape, Decl(staticMatchPatternErrors.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchPatternErrors.ts, 5, 19))
+>radius : Symbol(radius, Decl(staticMatchPatternErrors.ts, 5, 43))
+>radius : Symbol(radius, Decl(staticMatchPatternErrors.ts, 5, 43))
+
+const twice = (v: Shape) => match(v, ({ radius }) => radius, ({ radius }) => radius, rest => 0.0);
+>twice : Symbol(twice, Decl(staticMatchPatternErrors.ts, 6, 5))
+>v : Symbol(v, Decl(staticMatchPatternErrors.ts, 6, 15))
+>Shape : Symbol(Shape, Decl(staticMatchPatternErrors.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchPatternErrors.ts, 6, 15))
+>radius : Symbol(radius, Decl(staticMatchPatternErrors.ts, 6, 39))
+>radius : Symbol(radius, Decl(staticMatchPatternErrors.ts, 6, 39))
+>radius : Symbol(radius, Decl(staticMatchPatternErrors.ts, 6, 63))
+>radius : Symbol(radius, Decl(staticMatchPatternErrors.ts, 6, 63))
+>rest : Symbol(rest, Decl(staticMatchPatternErrors.ts, 6, 84))
+
+const noRecord = (v: string | double[]) => match(v, ({ length }) => length, rest => 0);
+>noRecord : Symbol(noRecord, Decl(staticMatchPatternErrors.ts, 7, 5))
+>v : Symbol(v, Decl(staticMatchPatternErrors.ts, 7, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchPatternErrors.ts, 7, 18))
+>length : Symbol(length, Decl(staticMatchPatternErrors.ts, 7, 54))
+>length : Symbol(length, Decl(staticMatchPatternErrors.ts, 7, 54))
+>rest : Symbol(rest, Decl(staticMatchPatternErrors.ts, 7, 75))
+
+const arrayPattern = (v: string | [double]) => match(v, ([first]) => first, rest => 0.0);
+>arrayPattern : Symbol(arrayPattern, Decl(staticMatchPatternErrors.ts, 8, 5))
+>v : Symbol(v, Decl(staticMatchPatternErrors.ts, 8, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchPatternErrors.ts, 8, 22))
+>first : Symbol(first, Decl(staticMatchPatternErrors.ts, 8, 58))
+>first : Symbol(first, Decl(staticMatchPatternErrors.ts, 8, 58))
+>rest : Symbol(rest, Decl(staticMatchPatternErrors.ts, 8, 75))
+
+const computed = (v: Shape) => match(v, ({ ["radius"]: r }) => r, rest => 0.0);
+>computed : Symbol(computed, Decl(staticMatchPatternErrors.ts, 9, 5))
+>v : Symbol(v, Decl(staticMatchPatternErrors.ts, 9, 18))
+>Shape : Symbol(Shape, Decl(staticMatchPatternErrors.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchPatternErrors.ts, 9, 18))
+>"radius" : Symbol(r, Decl(staticMatchPatternErrors.ts, 9, 42))
+>r : Symbol(r, Decl(staticMatchPatternErrors.ts, 9, 42))
+>r : Symbol(r, Decl(staticMatchPatternErrors.ts, 9, 42))
+>rest : Symbol(rest, Decl(staticMatchPatternErrors.ts, 9, 65))
+
+export {};
+

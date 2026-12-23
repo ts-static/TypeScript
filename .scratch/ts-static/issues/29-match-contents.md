@@ -1,6 +1,6 @@
 # `match` judges data by its contents
 
-Status: ready-for-agent
+Status: resolved
 Milestone: 1
 Blocked by: 15
 
@@ -21,12 +21,20 @@ Until ticket 09, test with a `Json` type of the program, with `double` numbers. 
 
 `convertsTo` in `checker/conversions.go` says that `{ x: 1 }` doesn't convert to `{ y?: string }`, because TypeScript rejects types without a common property. By the rules it does, so such a member is "not supported yet" since ticket 15.
 
-### Open: which member of the handler's type
+### Which member of the handler's type
 
-A handler's type can be a union, such as `{ x: double } | { x: string | double; y: double }`. If a member of the value's type converts to it, the types choose the member, as in a conversion. Otherwise the contents have to choose. Proposal: the first member that the value fits. For `{ x: 1.0, y: 1.0 }` as a `{ x: string | double; y: double }`, the types choose the second member and the contents the first, which drops `y`, so both rules are needed.
+A handler's type can be a union, such as `{ x: double } | { x: string | double; y: double }`. If a member of the value's type converts to it, the types choose the member, as in a conversion. Otherwise the contents have to choose. Decided on 2026-12-23: the first member that the value fits. For `{ x: 1.0, y: 1.0 }` as a `{ x: string | double; y: double }`, the types choose the second member and the contents the first, which drops `y`, so both rules are needed.
 
 ## Done when
 
-- [ ] Handlers can match data without a discriminant, arrays, and `Json` against a record type
-- [ ] `{ x: 1, y: 2 }` doesn't match `{ x: 1; y?: string }`
-- [ ] Both coverage errors have tests with contents
+- [x] Handlers can match data without a discriminant, arrays, and `Json` against a record type
+- [x] `{ x: 1, y: 2 }` doesn't match `{ x: 1; y?: string }`
+- [x] Both coverage errors have tests with contents
+
+## Comments
+
+- `checker/fits.go` finds out which values fit, what is left of a member, the test, and the conversion. Recursive types get a function for their test, `__fits_1`. Error 18235 is new, and 18234 is now about patterns that name no properties, such as `([first]) => …`.
+- Decided on 2026-12-23: records are split like arrays. After `{ kind: "a" }`, a `{ kind: "a" | "b"; … }` is a `{ kind: "b"; … }`. Only one property, element or length may decide, otherwise the member stays whole.
+- `match` doesn't ask TypeScript whether data is assignable, because it says yes too often: `string` to `{}` or `string[]`, and `{ y?: true }` to `{ y: true } | { x: null; y?: string }`. **Ordinary conversions still do, and accept the last one without an error**, so the result has a wrong type. This needs a ticket.
+- Still "not supported yet": a union in which the values of one member also belong to another one that is converted differently, such as `Tree | Json` against `Tree`. Ordinary conversions have the same limit. Template literal types have no test either.
+- Compared with a separate model on about 15,000 random programs and 600,000 values, without functions and `bigint` literals. It found no difference.

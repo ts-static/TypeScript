@@ -1,0 +1,481 @@
+//// [tests/cases/static/staticMatchJson.ts] ////
+
+=== staticMatchJson.ts ===
+// `match` checks JSON data against the types that a program expects, also in depth and for recursive types.
+
+type Json = string | double | boolean | null | Json[] | { [key: string]: Json };
+>Json : Json
+>key : string
+
+interface Config { host: string; port: double; tags?: string[]; tls?: { cert: string } | null; }
+>host : string
+>port : double
+>tags : string[] | undefined
+>tls : { cert: string; } | null | undefined
+>cert : string
+
+const parse = (v: Json) => match(v, (config: Config) => config, rest => "not a config");
+>parse : (v: Json) => Config | "not a config"
+>(v: Json) => match(v, (config: Config) => config, rest => "not a config") : (v: Json) => Config | "not a config"
+>v : Json
+>match(v, (config: Config) => config, rest => "not a config") : Config | "not a config"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Json
+>(config: Config) => config : (config: Config) => Config
+>config : Config
+>config : Config
+>rest => "not a config" : (rest: Json) => "not a config"
+>rest : Json
+>"not a config" : "not a config"
+
+console.log(parse({ host: "h", port: 80.0 }));
+>console.log(parse({ host: "h", port: 80.0 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>parse({ host: "h", port: 80.0 }) : Config | "not a config"
+>parse : (v: Json) => Config | "not a config"
+>{ host: "h", port: 80.0 } : { host: string; port: double; }
+>host : string
+>"h" : "h"
+>port : double
+>80.0 : 80.0
+
+console.log(parse({ host: "h", port: 80.0, tags: ["a"], tls: { cert: "c", other: 1.0 }, other: true }));
+>console.log(parse({ host: "h", port: 80.0, tags: ["a"], tls: { cert: "c", other: 1.0 }, other: true })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>parse({ host: "h", port: 80.0, tags: ["a"], tls: { cert: "c", other: 1.0 }, other: true }) : Config | "not a config"
+>parse : (v: Json) => Config | "not a config"
+>{ host: "h", port: 80.0, tags: ["a"], tls: { cert: "c", other: 1.0 }, other: true } : { host: string; port: double; tags: string[]; tls: { cert: string; other: double; }; other: true; }
+>host : string
+>"h" : "h"
+>port : double
+>80.0 : 80.0
+>tags : string[]
+>["a"] : string[]
+>"a" : "a"
+>tls : { cert: string; other: double; }
+>{ cert: "c", other: 1.0 } : { cert: string; other: double; }
+>cert : string
+>"c" : "c"
+>other : double
+>1.0 : 1.0
+>other : true
+>true : true
+
+console.log(parse({ host: "h", port: 80.0, tls: null }));
+>console.log(parse({ host: "h", port: 80.0, tls: null })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>parse({ host: "h", port: 80.0, tls: null }) : Config | "not a config"
+>parse : (v: Json) => Config | "not a config"
+>{ host: "h", port: 80.0, tls: null } : { host: string; port: double; tls: null; }
+>host : string
+>"h" : "h"
+>port : double
+>80.0 : 80.0
+>tls : null
+
+console.log(parse({ host: "h", port: "80" }), parse({ host: "h" }), parse({ host: "h", port: 80.0, tags: ["a", 1.0] }), parse({ host: "h", port: 80.0, tls: {} }));
+>console.log(parse({ host: "h", port: "80" }), parse({ host: "h" }), parse({ host: "h", port: 80.0, tags: ["a", 1.0] }), parse({ host: "h", port: 80.0, tls: {} })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>parse({ host: "h", port: "80" }) : Config | "not a config"
+>parse : (v: Json) => Config | "not a config"
+>{ host: "h", port: "80" } : { host: string; port: string; }
+>host : string
+>"h" : "h"
+>port : string
+>"80" : "80"
+>parse({ host: "h" }) : Config | "not a config"
+>parse : (v: Json) => Config | "not a config"
+>{ host: "h" } : { host: string; }
+>host : string
+>"h" : "h"
+>parse({ host: "h", port: 80.0, tags: ["a", 1.0] }) : Config | "not a config"
+>parse : (v: Json) => Config | "not a config"
+>{ host: "h", port: 80.0, tags: ["a", 1.0] } : { host: string; port: double; tags: (string | double)[]; }
+>host : string
+>"h" : "h"
+>port : double
+>80.0 : 80.0
+>tags : (string | double)[]
+>["a", 1.0] : (string | double)[]
+>"a" : "a"
+>1.0 : 1.0
+>parse({ host: "h", port: 80.0, tls: {} }) : Config | "not a config"
+>parse : (v: Json) => Config | "not a config"
+>{ host: "h", port: 80.0, tls: {} } : { host: string; port: double; tls: {}; }
+>host : string
+>"h" : "h"
+>port : double
+>80.0 : 80.0
+>tls : {}
+>{} : {}
+
+console.log(parse([]), parse(null), parse("s"));
+>console.log(parse([]), parse(null), parse("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>parse([]) : Config | "not a config"
+>parse : (v: Json) => Config | "not a config"
+>[] : never[]
+>parse(null) : Config | "not a config"
+>parse : (v: Json) => Config | "not a config"
+>parse("s") : Config | "not a config"
+>parse : (v: Json) => Config | "not a config"
+>"s" : "s"
+
+// A recursive type.
+interface Tree { value: double; children?: Tree[]; }
+>value : double
+>children : Tree[] | undefined
+
+const sum = (tree: Tree): double => tree.value + sumAll(tree.children ?? []);
+>sum : (tree: Tree) => double
+>(tree: Tree): double => tree.value + sumAll(tree.children ?? []) : (tree: Tree) => double
+>tree : Tree
+>tree.value + sumAll(tree.children ?? []) : double
+>tree.value : double
+>tree : Tree
+>value : double
+>sumAll(tree.children ?? []) : double
+>sumAll : (trees: Tree[]) => double
+>tree.children ?? [] : Tree[]
+>tree.children : Tree[] | undefined
+>tree : Tree
+>children : Tree[] | undefined
+>[] : never[]
+
+const sumAll = (trees: Tree[]): double => match(trees, ([first, ...others]: [Tree, ...Tree[]]) => sum(first) + sumAll(others), none => 0.0);
+>sumAll : (trees: Tree[]) => double
+>(trees: Tree[]): double => match(trees, ([first, ...others]: [Tree, ...Tree[]]) => sum(first) + sumAll(others), none => 0.0) : (trees: Tree[]) => double
+>trees : Tree[]
+>match(trees, ([first, ...others]: [Tree, ...Tree[]]) => sum(first) + sumAll(others), none => 0.0) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>trees : Tree[]
+>([first, ...others]: [Tree, ...Tree[]]) => sum(first) + sumAll(others) : ([first, ...others]: [Tree, ...Tree[]]) => double
+>first : Tree
+>others : Tree[]
+>sum(first) + sumAll(others) : double
+>sum(first) : double
+>sum : (tree: Tree) => double
+>first : Tree
+>sumAll(others) : double
+>sumAll : (trees: Tree[]) => double
+>others : Tree[]
+>none => 0.0 : (none: []) => 0.0
+>none : []
+>0.0 : 0.0
+
+const tree = (v: Json) => match(v, (tree: Tree) => tree, rest => "not a tree");
+>tree : (v: Json) => Tree | "not a tree"
+>(v: Json) => match(v, (tree: Tree) => tree, rest => "not a tree") : (v: Json) => Tree | "not a tree"
+>v : Json
+>match(v, (tree: Tree) => tree, rest => "not a tree") : Tree | "not a tree"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Json
+>(tree: Tree) => tree : (tree: Tree) => Tree
+>tree : Tree
+>tree : Tree
+>rest => "not a tree" : (rest: Json) => "not a tree"
+>rest : Json
+>"not a tree" : "not a tree"
+
+console.log(tree({ value: 1.0, children: [{ value: 2.0, name: "dropped" }, { value: 3.0, children: [{ value: 4.0 }] }] }));
+>console.log(tree({ value: 1.0, children: [{ value: 2.0, name: "dropped" }, { value: 3.0, children: [{ value: 4.0 }] }] })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>tree({ value: 1.0, children: [{ value: 2.0, name: "dropped" }, { value: 3.0, children: [{ value: 4.0 }] }] }) : Tree | "not a tree"
+>tree : (v: Json) => Tree | "not a tree"
+>{ value: 1.0, children: [{ value: 2.0, name: "dropped" }, { value: 3.0, children: [{ value: 4.0 }] }] } : { value: double; children: ({ value: double; name: string; } | { value: double; children: { value: double; }[]; })[]; }
+>value : double
+>1.0 : 1.0
+>children : ({ value: double; name: string; } | { value: double; children: { value: double; }[]; })[]
+>[{ value: 2.0, name: "dropped" }, { value: 3.0, children: [{ value: 4.0 }] }] : ({ value: double; name: string; } | { value: double; children: { value: double; }[]; })[]
+>{ value: 2.0, name: "dropped" } : { value: double; name: string; }
+>value : double
+>2.0 : 2.0
+>name : string
+>"dropped" : "dropped"
+>{ value: 3.0, children: [{ value: 4.0 }] } : { value: double; children: { value: double; }[]; }
+>value : double
+>3.0 : 3.0
+>children : { value: double; }[]
+>[{ value: 4.0 }] : { value: double; }[]
+>{ value: 4.0 } : { value: double; }
+>value : double
+>4.0 : 4.0
+
+console.log(tree({ value: 1.0, children: [{ value: 2.0 }, { value: "3" }] }), tree({ children: [] }));
+>console.log(tree({ value: 1.0, children: [{ value: 2.0 }, { value: "3" }] }), tree({ children: [] })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>tree({ value: 1.0, children: [{ value: 2.0 }, { value: "3" }] }) : Tree | "not a tree"
+>tree : (v: Json) => Tree | "not a tree"
+>{ value: 1.0, children: [{ value: 2.0 }, { value: "3" }] } : { value: double; children: ({ value: double; } | { value: string; })[]; }
+>value : double
+>1.0 : 1.0
+>children : ({ value: double; } | { value: string; })[]
+>[{ value: 2.0 }, { value: "3" }] : ({ value: double; } | { value: string; })[]
+>{ value: 2.0 } : { value: double; }
+>value : double
+>2.0 : 2.0
+>{ value: "3" } : { value: string; }
+>value : string
+>"3" : "3"
+>tree({ children: [] }) : Tree | "not a tree"
+>tree : (v: Json) => Tree | "not a tree"
+>{ children: [] } : { children: never[]; }
+>children : never[]
+>[] : never[]
+
+console.log(match(tree({ value: 1.0, children: [{ value: 2.0 }] }), (s: string) => s, t => sum(t)));
+>console.log(match(tree({ value: 1.0, children: [{ value: 2.0 }] }), (s: string) => s, t => sum(t))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(tree({ value: 1.0, children: [{ value: 2.0 }] }), (s: string) => s, t => sum(t)) : string | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>tree({ value: 1.0, children: [{ value: 2.0 }] }) : Tree | "not a tree"
+>tree : (v: Json) => Tree | "not a tree"
+>{ value: 1.0, children: [{ value: 2.0 }] } : { value: double; children: { value: double; }[]; }
+>value : double
+>1.0 : 1.0
+>children : { value: double; }[]
+>[{ value: 2.0 }] : { value: double; }[]
+>{ value: 2.0 } : { value: double; }
+>value : double
+>2.0 : 2.0
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>t => sum(t) : (t: Tree) => double
+>t : Tree
+>sum(t) : double
+>sum : (tree: Tree) => double
+>t : Tree
+
+// Types that contain each other.
+interface A { b?: B; }
+>b : B | undefined
+
+interface B { a: A | null; }
+>a : A | null
+
+const mutual = (v: Json) => match(v, (b: B) => "b", rest => "other");
+>mutual : (v: Json) => "b" | "other"
+>(v: Json) => match(v, (b: B) => "b", rest => "other") : (v: Json) => "b" | "other"
+>v : Json
+>match(v, (b: B) => "b", rest => "other") : "b" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Json
+>(b: B) => "b" : (b: B) => "b"
+>b : B
+>"b" : "b"
+>rest => "other" : (rest: Json) => "other"
+>rest : Json
+>"other" : "other"
+
+console.log(mutual({ a: null }), mutual({ a: {} }), mutual({ a: { b: { a: null } } }), mutual({ a: { b: { a: 1.0 } } }));
+>console.log(mutual({ a: null }), mutual({ a: {} }), mutual({ a: { b: { a: null } } }), mutual({ a: { b: { a: 1.0 } } })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>mutual({ a: null }) : "b" | "other"
+>mutual : (v: Json) => "b" | "other"
+>{ a: null } : { a: null; }
+>a : null
+>mutual({ a: {} }) : "b" | "other"
+>mutual : (v: Json) => "b" | "other"
+>{ a: {} } : { a: {}; }
+>a : {}
+>{} : {}
+>mutual({ a: { b: { a: null } } }) : "b" | "other"
+>mutual : (v: Json) => "b" | "other"
+>{ a: { b: { a: null } } } : { a: { b: { a: null; }; }; }
+>a : { b: { a: null; }; }
+>{ b: { a: null } } : { b: { a: null; }; }
+>b : { a: null; }
+>{ a: null } : { a: null; }
+>a : null
+>mutual({ a: { b: { a: 1.0 } } }) : "b" | "other"
+>mutual : (v: Json) => "b" | "other"
+>{ a: { b: { a: 1.0 } } } : { a: { b: { a: double; }; }; }
+>a : { b: { a: double; }; }
+>{ b: { a: 1.0 } } : { b: { a: double; }; }
+>b : { a: double; }
+>{ a: 1.0 } : { a: double; }
+>a : double
+>1.0 : 1.0
+
+// Another type for the same data.
+type Data = string | double | Data[];
+>Data : Data
+
+const data = (v: Json) => match(v, (d: Data) => d, rest => "other");
+>data : (v: Json) => Data
+>(v: Json) => match(v, (d: Data) => d, rest => "other") : (v: Json) => Data
+>v : Json
+>match(v, (d: Data) => d, rest => "other") : Data
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Json
+>(d: Data) => d : (d: Data) => Data
+>d : Data
+>d : Data
+>rest => "other" : (rest: boolean | Json[] | { [key: string]: Json; } | null) => "other"
+>rest : boolean | Json[] | { [key: string]: Json; } | null
+>"other" : "other"
+
+console.log(data("s"), data([1.0, ["a"]]), data([1.0, [true]]), data({}));
+>console.log(data("s"), data([1.0, ["a"]]), data([1.0, [true]]), data({})) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>data("s") : Data
+>data : (v: Json) => Data
+>"s" : "s"
+>data([1.0, ["a"]]) : Data
+>data : (v: Json) => Data
+>[1.0, ["a"]] : (double | string[])[]
+>1.0 : 1.0
+>["a"] : string[]
+>"a" : "a"
+>data([1.0, [true]]) : Data
+>data : (v: Json) => Data
+>[1.0, [true]] : (double | true[])[]
+>1.0 : 1.0
+>[true] : true[]
+>true : true
+>data({}) : Data
+>data : (v: Json) => Data
+>{} : {}
+
+const add = (v: Json): double => match(v,
+>add : (v: Json) => double
+>(v: Json): double => match(v,    ([first, ...others]: [Json, ...Json[]]) => add(first) + add(others),    (d: double) => d,    rest => 0.0) : (v: Json) => double
+>v : Json
+>match(v,    ([first, ...others]: [Json, ...Json[]]) => add(first) + add(others),    (d: double) => d,    rest => 0.0) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Json
+
+    ([first, ...others]: [Json, ...Json[]]) => add(first) + add(others),
+>([first, ...others]: [Json, ...Json[]]) => add(first) + add(others) : ([first, ...others]: [Json, ...Json[]]) => double
+>first : Json
+>others : Json[]
+>add(first) + add(others) : double
+>add(first) : double
+>add : (v: Json) => double
+>first : Json
+>add(others) : double
+>add : (v: Json) => double
+>others : Json[]
+
+    (d: double) => d,
+>(d: double) => d : (d: double) => double
+>d : double
+>d : double
+
+    rest => 0.0);
+>rest => 0.0 : (rest: string | boolean | [] | { [key: string]: Json; } | null) => 0.0
+>rest : string | boolean | [] | { [key: string]: Json; } | null
+>0.0 : 0.0
+
+console.log(add([1.0, [2.0, "3"], { x: 4.0 }]));
+>console.log(add([1.0, [2.0, "3"], { x: 4.0 }])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>add([1.0, [2.0, "3"], { x: 4.0 }]) : double
+>add : (v: Json) => double
+>[1.0, [2.0, "3"], { x: 4.0 }] : (double | (string | double)[] | { x: double; })[]
+>1.0 : 1.0
+>[2.0, "3"] : (string | double)[]
+>2.0 : 2.0
+>"3" : "3"
+>{ x: 4.0 } : { x: double; }
+>x : double
+>4.0 : 4.0
+
+const show = (v: Json): string => match(v,
+>show : (v: Json) => string
+>(v: Json): string => match(v,    (s: string) => s,    (d: double) => "number",    (b: boolean) => b ? "yes" : "no",    (n: null) => "null",    ([first, ...others]: [Json, ...Json[]]) => show(first) + " " + show(others),    (list: Json[]) => ".",    (o: { [key: string]: Json }) => "object") : (v: Json) => string
+>v : Json
+>match(v,    (s: string) => s,    (d: double) => "number",    (b: boolean) => b ? "yes" : "no",    (n: null) => "null",    ([first, ...others]: [Json, ...Json[]]) => show(first) + " " + show(others),    (list: Json[]) => ".",    (o: { [key: string]: Json }) => "object") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Json
+
+    (s: string) => s,
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+
+    (d: double) => "number",
+>(d: double) => "number" : (d: double) => "number"
+>d : double
+>"number" : "number"
+
+    (b: boolean) => b ? "yes" : "no",
+>(b: boolean) => b ? "yes" : "no" : (b: boolean) => "yes" | "no"
+>b : boolean
+>b ? "yes" : "no" : "yes" | "no"
+>b : boolean
+>"yes" : "yes"
+>"no" : "no"
+
+    (n: null) => "null",
+>(n: null) => "null" : (n: null) => "null"
+>n : null
+>"null" : "null"
+
+    ([first, ...others]: [Json, ...Json[]]) => show(first) + " " + show(others),
+>([first, ...others]: [Json, ...Json[]]) => show(first) + " " + show(others) : ([first, ...others]: [Json, ...Json[]]) => string
+>first : Json
+>others : Json[]
+>show(first) + " " + show(others) : string
+>show(first) + " " : string
+>show(first) : string
+>show : (v: Json) => string
+>first : Json
+>" " : " "
+>show(others) : string
+>show : (v: Json) => string
+>others : Json[]
+
+    (list: Json[]) => ".",
+>(list: Json[]) => "." : (list: Json[]) => "."
+>list : Json[]
+>"." : "."
+
+    (o: { [key: string]: Json }) => "object");
+>(o: { [key: string]: Json }) => "object" : (o: { [key: string]: Json; }) => "object"
+>o : { [key: string]: Json; }
+>key : string
+>"object" : "object"
+
+console.log(show([1.0, "s", true, null, { a: 1.0, b: 2.0 }]));
+>console.log(show([1.0, "s", true, null, { a: 1.0, b: 2.0 }])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>show([1.0, "s", true, null, { a: 1.0, b: 2.0 }]) : string
+>show : (v: Json) => string
+>[1.0, "s", true, null, { a: 1.0, b: 2.0 }] : (string | true | double | { a: double; b: double; } | null)[]
+>1.0 : 1.0
+>"s" : "s"
+>true : true
+>{ a: 1.0, b: 2.0 } : { a: double; b: double; }
+>a : double
+>1.0 : 1.0
+>b : double
+>2.0 : 2.0
+
+export {};
+

@@ -1,0 +1,1611 @@
+//// [tests/cases/static/staticMatchContents.ts] ////
+
+=== staticMatchContents.ts ===
+// `match` judges data by its contents where the types don't decide.
+
+// Records.
+const contents = (v: { x: bigint }) => match(v, (o: { x: 1 }) => o, rest => rest.x + 1);
+>contents : (v: { x: bigint; }) => { x: 1; } | bigint
+>(v: { x: bigint }) => match(v, (o: { x: 1 }) => o, rest => rest.x + 1) : (v: { x: bigint; }) => { x: 1; } | bigint
+>v : { x: bigint; }
+>x : bigint
+>match(v, (o: { x: 1 }) => o, rest => rest.x + 1) : { x: 1; } | bigint
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: bigint; }
+>(o: { x: 1 }) => o : (o: { x: 1; }) => { x: 1; }
+>o : { x: 1; }
+>x : 1
+>o : { x: 1; }
+>rest => rest.x + 1 : (rest: { x: bigint; }) => bigint
+>rest : { x: bigint; }
+>rest.x + 1 : bigint
+>rest.x : bigint
+>rest : { x: bigint; }
+>x : bigint
+>1 : 1
+
+console.log(contents({ x: 1 }), contents({ x: 2 }));
+>console.log(contents({ x: 1 }), contents({ x: 2 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>contents({ x: 1 }) : { x: 1; } | bigint
+>contents : (v: { x: bigint; }) => { x: 1; } | bigint
+>{ x: 1 } : { x: bigint; }
+>x : bigint
+>1 : 1
+>contents({ x: 2 }) : { x: 1; } | bigint
+>contents : (v: { x: bigint; }) => { x: 1; } | bigint
+>{ x: 2 } : { x: bigint; }
+>x : bigint
+>2 : 2
+
+const staysPossible = (v: { x: bigint }) => match(v, (o: { x: 1 }) => "one", (o: { x: bigint }) => "bigint");
+>staysPossible : (v: { x: bigint; }) => "one" | "bigint"
+>(v: { x: bigint }) => match(v, (o: { x: 1 }) => "one", (o: { x: bigint }) => "bigint") : (v: { x: bigint; }) => "one" | "bigint"
+>v : { x: bigint; }
+>x : bigint
+>match(v, (o: { x: 1 }) => "one", (o: { x: bigint }) => "bigint") : "one" | "bigint"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: bigint; }
+>(o: { x: 1 }) => "one" : (o: { x: 1; }) => "one"
+>o : { x: 1; }
+>x : 1
+>"one" : "one"
+>(o: { x: bigint }) => "bigint" : (o: { x: bigint; }) => "bigint"
+>o : { x: bigint; }
+>x : bigint
+>"bigint" : "bigint"
+
+console.log(staysPossible({ x: 1 }), staysPossible({ x: 2 }));
+>console.log(staysPossible({ x: 1 }), staysPossible({ x: 2 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>staysPossible({ x: 1 }) : "one" | "bigint"
+>staysPossible : (v: { x: bigint; }) => "one" | "bigint"
+>{ x: 1 } : { x: bigint; }
+>x : bigint
+>1 : 1
+>staysPossible({ x: 2 }) : "one" | "bigint"
+>staysPossible : (v: { x: bigint; }) => "one" | "bigint"
+>{ x: 2 } : { x: bigint; }
+>x : bigint
+>2 : 2
+
+const drops = (v: { x: string | double; y: double }) => match(v, (o: { x: string }) => o, rest => rest);
+>drops : (v: { x: string | double; y: double; }) => { x: string; } | { x: double; y: double; }
+>(v: { x: string | double; y: double }) => match(v, (o: { x: string }) => o, rest => rest) : (v: { x: string | double; y: double; }) => { x: string; } | { x: double; y: double; }
+>v : { x: string | double; y: double; }
+>x : string | double
+>y : double
+>match(v, (o: { x: string }) => o, rest => rest) : { x: string; } | { x: double; y: double; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: string | double; y: double; }
+>(o: { x: string }) => o : (o: { x: string; }) => { x: string; }
+>o : { x: string; }
+>x : string
+>o : { x: string; }
+>rest => rest : (rest: { x: double; y: double; }) => { x: double; y: double; }
+>rest : { x: double; y: double; }
+>rest : { x: double; y: double; }
+
+console.log(drops({ x: "a", y: 1.0 }), drops({ x: 1.0, y: 1.0 }));
+>console.log(drops({ x: "a", y: 1.0 }), drops({ x: 1.0, y: 1.0 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>drops({ x: "a", y: 1.0 }) : { x: string; } | { x: double; y: double; }
+>drops : (v: { x: string | double; y: double; }) => { x: string; } | { x: double; y: double; }
+>{ x: "a", y: 1.0 } : { x: string; y: double; }
+>x : string
+>"a" : "a"
+>y : double
+>1.0 : 1.0
+>drops({ x: 1.0, y: 1.0 }) : { x: string; } | { x: double; y: double; }
+>drops : (v: { x: string | double; y: double; }) => { x: string; } | { x: double; y: double; }
+>{ x: 1.0, y: 1.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>1.0 : 1.0
+
+const deep = (v: { a: { b: string | double | null }; c: bigint } | string) => match(v, (o: { a: { b: double } }) => o.a.b, rest => "other");
+>deep : (v: { a: { b: string | double | null; }; c: bigint; } | string) => double | "other"
+>(v: { a: { b: string | double | null }; c: bigint } | string) => match(v, (o: { a: { b: double } }) => o.a.b, rest => "other") : (v: { a: { b: string | double | null; }; c: bigint; } | string) => double | "other"
+>v : string | { a: { b: string | double | null; }; c: bigint; }
+>a : { b: string | double | null; }
+>b : string | double | null
+>c : bigint
+>match(v, (o: { a: { b: double } }) => o.a.b, rest => "other") : double | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | { a: { b: string | double | null; }; c: bigint; }
+>(o: { a: { b: double } }) => o.a.b : (o: { a: { b: double; }; }) => double
+>o : { a: { b: double; }; }
+>a : { b: double; }
+>b : double
+>o.a.b : double
+>o.a : { b: double; }
+>o : { a: { b: double; }; }
+>a : { b: double; }
+>b : double
+>rest => "other" : (rest: string | { a: { b: string | null; }; c: bigint; }) => "other"
+>rest : string | { a: { b: string | null; }; c: bigint; }
+>"other" : "other"
+
+console.log(deep({ a: { b: 1.5 }, c: 1 }), deep({ a: { b: "b" }, c: 1 }), deep({ a: { b: null }, c: 1 }), deep("s"));
+>console.log(deep({ a: { b: 1.5 }, c: 1 }), deep({ a: { b: "b" }, c: 1 }), deep({ a: { b: null }, c: 1 }), deep("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>deep({ a: { b: 1.5 }, c: 1 }) : double | "other"
+>deep : (v: { a: { b: string | double | null; }; c: bigint; } | string) => double | "other"
+>{ a: { b: 1.5 }, c: 1 } : { a: { b: double; }; c: bigint; }
+>a : { b: double; }
+>{ b: 1.5 } : { b: double; }
+>b : double
+>1.5 : 1.5
+>c : bigint
+>1 : 1
+>deep({ a: { b: "b" }, c: 1 }) : double | "other"
+>deep : (v: { a: { b: string | double | null; }; c: bigint; } | string) => double | "other"
+>{ a: { b: "b" }, c: 1 } : { a: { b: string; }; c: bigint; }
+>a : { b: string; }
+>{ b: "b" } : { b: string; }
+>b : string
+>"b" : "b"
+>c : bigint
+>1 : 1
+>deep({ a: { b: null }, c: 1 }) : double | "other"
+>deep : (v: { a: { b: string | double | null; }; c: bigint; } | string) => double | "other"
+>{ a: { b: null }, c: 1 } : { a: { b: null; }; c: bigint; }
+>a : { b: null; }
+>{ b: null } : { b: null; }
+>b : null
+>c : bigint
+>1 : 1
+>deep("s") : double | "other"
+>deep : (v: { a: { b: string | double | null; }; c: bigint; } | string) => double | "other"
+>"s" : "s"
+
+// A property of the wrong type isn't dropped, unlike one that isn't declared.
+const wrongOptional = (v: { x: 1; y: string | double } | string) => match(v, (o: { x: 1; y?: string }) => o, rest => rest);
+>wrongOptional : (v: { x: 1; y: string | double; } | string) => string | { x: 1; y?: string; } | { x: 1; y: double; }
+>(v: { x: 1; y: string | double } | string) => match(v, (o: { x: 1; y?: string }) => o, rest => rest) : (v: { x: 1; y: string | double; } | string) => string | { x: 1; y?: string; } | { x: 1; y: double; }
+>v : string | { x: 1; y: string | double; }
+>x : 1
+>y : string | double
+>match(v, (o: { x: 1; y?: string }) => o, rest => rest) : string | { x: 1; y?: string; } | { x: 1; y: double; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | { x: 1; y: string | double; }
+>(o: { x: 1; y?: string }) => o : (o: { x: 1; y?: string; }) => { x: 1; y?: string; }
+>o : { x: 1; y?: string; }
+>x : 1
+>y : string | undefined
+>o : { x: 1; y?: string; }
+>rest => rest : (rest: string | { x: 1; y: double; }) => string | { x: 1; y: double; }
+>rest : string | { x: 1; y: double; }
+>rest : string | { x: 1; y: double; }
+
+console.log(wrongOptional({ x: 1, y: "y" }), wrongOptional({ x: 1, y: 2.0 }), wrongOptional("s"));
+>console.log(wrongOptional({ x: 1, y: "y" }), wrongOptional({ x: 1, y: 2.0 }), wrongOptional("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>wrongOptional({ x: 1, y: "y" }) : string | { x: 1; y?: string; } | { x: 1; y: double; }
+>wrongOptional : (v: { x: 1; y: string | double; } | string) => string | { x: 1; y?: string; } | { x: 1; y: double; }
+>{ x: 1, y: "y" } : { x: 1; y: string; }
+>x : 1
+>1 : 1
+>y : string
+>"y" : "y"
+>wrongOptional({ x: 1, y: 2.0 }) : string | { x: 1; y?: string; } | { x: 1; y: double; }
+>wrongOptional : (v: { x: 1; y: string | double; } | string) => string | { x: 1; y?: string; } | { x: 1; y: double; }
+>{ x: 1, y: 2.0 } : { x: 1; y: double; }
+>x : 1
+>1 : 1
+>y : double
+>2.0 : 2.0
+>wrongOptional("s") : string | { x: 1; y?: string; } | { x: 1; y: double; }
+>wrongOptional : (v: { x: 1; y: string | double; } | string) => string | { x: 1; y?: string; } | { x: 1; y: double; }
+>"s" : "s"
+
+const nothingInCommon = (v: { x: 1 } | string) => match(v, (o: { y?: string }) => o, s => s);
+>nothingInCommon : (v: { x: 1; } | string) => string | { y?: string; }
+>(v: { x: 1 } | string) => match(v, (o: { y?: string }) => o, s => s) : (v: { x: 1; } | string) => string | { y?: string; }
+>v : string | { x: 1; }
+>x : 1
+>match(v, (o: { y?: string }) => o, s => s) : string | { y?: string; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | { x: 1; }
+>(o: { y?: string }) => o : (o: { y?: string; }) => { y?: string; }
+>o : { y?: string; }
+>y : string | undefined
+>o : { y?: string; }
+>s => s : (s: string) => string
+>s : string
+>s : string
+
+console.log(nothingInCommon({ x: 1 }), nothingInCommon("s"));
+>console.log(nothingInCommon({ x: 1 }), nothingInCommon("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>nothingInCommon({ x: 1 }) : string | { y?: string; }
+>nothingInCommon : (v: { x: 1; } | string) => string | { y?: string; }
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>nothingInCommon("s") : string | { y?: string; }
+>nothingInCommon : (v: { x: 1; } | string) => string | { y?: string; }
+>"s" : "s"
+
+// A missing property is the same as `undefined`.
+const missing = (v: { y: 1 } | string) => match(v, (o: { x: string | undefined }) => o, rest => rest);
+>missing : (v: { y: 1; } | string) => string | { x: string | undefined; }
+>(v: { y: 1 } | string) => match(v, (o: { x: string | undefined }) => o, rest => rest) : (v: { y: 1; } | string) => string | { x: string | undefined; }
+>v : string | { y: 1; }
+>y : 1
+>match(v, (o: { x: string | undefined }) => o, rest => rest) : string | { x: string | undefined; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | { y: 1; }
+>(o: { x: string | undefined }) => o : (o: { x: string | undefined; }) => { x: string | undefined; }
+>o : { x: string | undefined; }
+>x : string | undefined
+>o : { x: string | undefined; }
+>rest => rest : (rest: string) => string
+>rest : string
+>rest : string
+
+console.log(missing({ y: 1 }), missing("s"));
+>console.log(missing({ y: 1 }), missing("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>missing({ y: 1 }) : string | { x: string | undefined; }
+>missing : (v: { y: 1; } | string) => string | { x: string | undefined; }
+>{ y: 1 } : { y: 1; }
+>y : 1
+>1 : 1
+>missing("s") : string | { x: string | undefined; }
+>missing : (v: { y: 1; } | string) => string | { x: string | undefined; }
+>"s" : "s"
+
+const maybeMissing = (v: { x?: string | double; y: 1 }) => match(v, (o: { x: string | undefined }) => o, rest => rest);
+>maybeMissing : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x: double; y: 1; }
+>(v: { x?: string | double; y: 1 }) => match(v, (o: { x: string | undefined }) => o, rest => rest) : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x: double; y: 1; }
+>v : { x?: string | double; y: 1; }
+>x : string | double | undefined
+>y : 1
+>match(v, (o: { x: string | undefined }) => o, rest => rest) : { x: string | undefined; } | { x: double; y: 1; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x?: string | double; y: 1; }
+>(o: { x: string | undefined }) => o : (o: { x: string | undefined; }) => { x: string | undefined; }
+>o : { x: string | undefined; }
+>x : string | undefined
+>o : { x: string | undefined; }
+>rest => rest : (rest: { x: double; y: 1; }) => { x: double; y: 1; }
+>rest : { x: double; y: 1; }
+>rest : { x: double; y: 1; }
+
+console.log(maybeMissing({ y: 1 }), maybeMissing({ x: "x", y: 1 }), maybeMissing({ x: 1.0, y: 1 }));
+>console.log(maybeMissing({ y: 1 }), maybeMissing({ x: "x", y: 1 }), maybeMissing({ x: 1.0, y: 1 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>maybeMissing({ y: 1 }) : { x: string | undefined; } | { x: double; y: 1; }
+>maybeMissing : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x: double; y: 1; }
+>{ y: 1 } : { y: 1; }
+>y : 1
+>1 : 1
+>maybeMissing({ x: "x", y: 1 }) : { x: string | undefined; } | { x: double; y: 1; }
+>maybeMissing : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x: double; y: 1; }
+>{ x: "x", y: 1 } : { x: string; y: 1; }
+>x : string
+>"x" : "x"
+>y : 1
+>1 : 1
+>maybeMissing({ x: 1.0, y: 1 }) : { x: string | undefined; } | { x: double; y: 1; }
+>maybeMissing : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x: double; y: 1; }
+>{ x: 1.0, y: 1 } : { x: double; y: 1; }
+>x : double
+>1.0 : 1.0
+>y : 1
+>1 : 1
+
+const isUndefined = (v: { x: string | double | undefined }) => match(v, (o: { x?: string }) => o, rest => rest);
+>isUndefined : (v: { x: string | double | undefined; }) => { x?: string; } | { x: double; }
+>(v: { x: string | double | undefined }) => match(v, (o: { x?: string }) => o, rest => rest) : (v: { x: string | double | undefined; }) => { x?: string; } | { x: double; }
+>v : { x: string | double | undefined; }
+>x : string | double | undefined
+>match(v, (o: { x?: string }) => o, rest => rest) : { x?: string; } | { x: double; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: string | double | undefined; }
+>(o: { x?: string }) => o : (o: { x?: string; }) => { x?: string; }
+>o : { x?: string; }
+>x : string | undefined
+>o : { x?: string; }
+>rest => rest : (rest: { x: double; }) => { x: double; }
+>rest : { x: double; }
+>rest : { x: double; }
+
+console.log(isUndefined({ x: undefined }), isUndefined({ x: "x" }), isUndefined({ x: 1.0 }));
+>console.log(isUndefined({ x: undefined }), isUndefined({ x: "x" }), isUndefined({ x: 1.0 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>isUndefined({ x: undefined }) : { x?: string; } | { x: double; }
+>isUndefined : (v: { x: string | double | undefined; }) => { x?: string; } | { x: double; }
+>{ x: undefined } : { x: undefined; }
+>x : undefined
+>undefined : undefined
+>isUndefined({ x: "x" }) : { x?: string; } | { x: double; }
+>isUndefined : (v: { x: string | double | undefined; }) => { x?: string; } | { x: double; }
+>{ x: "x" } : { x: string; }
+>x : string
+>"x" : "x"
+>isUndefined({ x: 1.0 }) : { x?: string; } | { x: double; }
+>isUndefined : (v: { x: string | double | undefined; }) => { x?: string; } | { x: double; }
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+
+const required = (v: { x?: string }) => match(v, (o: { x: string }) => o.x, (o: {}) => "none");
+>required : (v: { x?: string; }) => string
+>(v: { x?: string }) => match(v, (o: { x: string }) => o.x, (o: {}) => "none") : (v: { x?: string; }) => string
+>v : { x?: string; }
+>x : string | undefined
+>match(v, (o: { x: string }) => o.x, (o: {}) => "none") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x?: string; }
+>(o: { x: string }) => o.x : (o: { x: string; }) => string
+>o : { x: string; }
+>x : string
+>o.x : string
+>o : { x: string; }
+>x : string
+>(o: {}) => "none" : (o: {}) => "none"
+>o : {}
+>"none" : "none"
+
+console.log(required({}), required({ x: "x" }));
+>console.log(required({}), required({ x: "x" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>required({}) : string
+>required : (v: { x?: string; }) => string
+>{} : {}
+>required({ x: "x" }) : string
+>required : (v: { x?: string; }) => string
+>{ x: "x" } : { x: string; }
+>x : string
+>"x" : "x"
+
+// Several members without a discriminant.
+type Shape = { radius: string | double; name: string } | { side: double; name: string | double } | null;
+>Shape : Shape
+>radius : string | double
+>name : string
+>side : double
+>name : string | double
+
+const shape = (v: Shape) => match(v,
+>shape : (v: Shape) => string | double | { side: double; name: double; } | null
+>(v: Shape) => match(v,    (o: { radius: double }) => o.radius,    (o: { name: string }) => o.name,    rest => rest) : (v: Shape) => string | double | { side: double; name: double; } | null
+>v : Shape
+>match(v,    (o: { radius: double }) => o.radius,    (o: { name: string }) => o.name,    rest => rest) : string | double | { side: double; name: double; } | null
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Shape
+
+    (o: { radius: double }) => o.radius,
+>(o: { radius: double }) => o.radius : (o: { radius: double; }) => double
+>o : { radius: double; }
+>radius : double
+>o.radius : double
+>o : { radius: double; }
+>radius : double
+
+    (o: { name: string }) => o.name,
+>(o: { name: string }) => o.name : (o: { name: string; }) => string
+>o : { name: string; }
+>name : string
+>o.name : string
+>o : { name: string; }
+>name : string
+
+    rest => rest);
+>rest => rest : (rest: { side: double; name: double; } | null) => { side: double; name: double; } | null
+>rest : { side: double; name: double; } | null
+>rest : { side: double; name: double; } | null
+
+console.log(shape({ radius: 1.0, name: "circle" }), shape({ radius: "1", name: "text" }), shape({ side: 1.0, name: "square" }), shape({ side: 1.0, name: 2.0 }), shape(null));
+>console.log(shape({ radius: 1.0, name: "circle" }), shape({ radius: "1", name: "text" }), shape({ side: 1.0, name: "square" }), shape({ side: 1.0, name: 2.0 }), shape(null)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>shape({ radius: 1.0, name: "circle" }) : string | double | { side: double; name: double; } | null
+>shape : (v: Shape) => string | double | { side: double; name: double; } | null
+>{ radius: 1.0, name: "circle" } : { radius: double; name: string; }
+>radius : double
+>1.0 : 1.0
+>name : string
+>"circle" : "circle"
+>shape({ radius: "1", name: "text" }) : string | double | { side: double; name: double; } | null
+>shape : (v: Shape) => string | double | { side: double; name: double; } | null
+>{ radius: "1", name: "text" } : { radius: string; name: string; }
+>radius : string
+>"1" : "1"
+>name : string
+>"text" : "text"
+>shape({ side: 1.0, name: "square" }) : string | double | { side: double; name: double; } | null
+>shape : (v: Shape) => string | double | { side: double; name: double; } | null
+>{ side: 1.0, name: "square" } : { side: double; name: string; }
+>side : double
+>1.0 : 1.0
+>name : string
+>"square" : "square"
+>shape({ side: 1.0, name: 2.0 }) : string | double | { side: double; name: double; } | null
+>shape : (v: Shape) => string | double | { side: double; name: double; } | null
+>{ side: 1.0, name: 2.0 } : { side: double; name: double; }
+>side : double
+>1.0 : 1.0
+>name : double
+>2.0 : 2.0
+>shape(null) : string | double | { side: double; name: double; } | null
+>shape : (v: Shape) => string | double | { side: double; name: double; } | null
+
+// Arrays and tuples.
+const elements = (v: (string | double)[]) => match(v, (list: string[]) => list.length, rest => rest);
+>elements : (v: (string | double)[]) => bigint | (string | double)[]
+>(v: (string | double)[]) => match(v, (list: string[]) => list.length, rest => rest) : (v: (string | double)[]) => bigint | (string | double)[]
+>v : (string | double)[]
+>match(v, (list: string[]) => list.length, rest => rest) : bigint | (string | double)[]
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : (string | double)[]
+>(list: string[]) => list.length : (list: string[]) => bigint
+>list : string[]
+>list.length : bigint
+>list : string[]
+>length : bigint
+>rest => rest : (rest: (string | double)[]) => (string | double)[]
+>rest : (string | double)[]
+>rest : (string | double)[]
+
+console.log(elements([]), elements(["a", "b"]), elements(["a", 1.0]));
+>console.log(elements([]), elements(["a", "b"]), elements(["a", 1.0])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>elements([]) : bigint | (string | double)[]
+>elements : (v: (string | double)[]) => bigint | (string | double)[]
+>[] : never[]
+>elements(["a", "b"]) : bigint | (string | double)[]
+>elements : (v: (string | double)[]) => bigint | (string | double)[]
+>["a", "b"] : string[]
+>"a" : "a"
+>"b" : "b"
+>elements(["a", 1.0]) : bigint | (string | double)[]
+>elements : (v: (string | double)[]) => bigint | (string | double)[]
+>["a", 1.0] : (string | double)[]
+>"a" : "a"
+>1.0 : 1.0
+
+const emptyFits = (v: string[] | double[]) => match(v, (list: string[]) => "strings", rest => rest);
+>emptyFits : (v: string[] | double[]) => "strings" | double[]
+>(v: string[] | double[]) => match(v, (list: string[]) => "strings", rest => rest) : (v: string[] | double[]) => "strings" | double[]
+>v : string[] | double[]
+>match(v, (list: string[]) => "strings", rest => rest) : "strings" | double[]
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string[] | double[]
+>(list: string[]) => "strings" : (list: string[]) => "strings"
+>list : string[]
+>"strings" : "strings"
+>rest => rest : (rest: double[]) => double[]
+>rest : double[]
+>rest : double[]
+
+console.log(emptyFits([]), emptyFits(["a"]), emptyFits([1.0]));
+>console.log(emptyFits([]), emptyFits(["a"]), emptyFits([1.0])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>emptyFits([]) : "strings" | double[]
+>emptyFits : (v: string[] | double[]) => "strings" | double[]
+>[] : never[]
+>emptyFits(["a"]) : "strings" | double[]
+>emptyFits : (v: string[] | double[]) => "strings" | double[]
+>["a"] : string[]
+>"a" : "a"
+>emptyFits([1.0]) : "strings" | double[]
+>emptyFits : (v: string[] | double[]) => "strings" | double[]
+>[1.0] : double[]
+>1.0 : 1.0
+
+const empty = (v: string[]) => match(v, (list: []) => "empty", ([first, ...others]: [string, ...string[]]) => first);
+>empty : (v: string[]) => string
+>(v: string[]) => match(v, (list: []) => "empty", ([first, ...others]: [string, ...string[]]) => first) : (v: string[]) => string
+>v : string[]
+>match(v, (list: []) => "empty", ([first, ...others]: [string, ...string[]]) => first) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string[]
+>(list: []) => "empty" : (list: []) => "empty"
+>list : []
+>"empty" : "empty"
+>([first, ...others]: [string, ...string[]]) => first : ([first, ...others]: [string, ...string[]]) => string
+>first : string
+>others : string[]
+>first : string
+
+console.log(empty([]), empty(["a"]), empty(["b", "c"]));
+>console.log(empty([]), empty(["a"]), empty(["b", "c"])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>empty([]) : string
+>empty : (v: string[]) => string
+>[] : never[]
+>empty(["a"]) : string
+>empty : (v: string[]) => string
+>["a"] : string[]
+>"a" : "a"
+>empty(["b", "c"]) : string
+>empty : (v: string[]) => string
+>["b", "c"] : string[]
+>"b" : "b"
+>"c" : "c"
+
+const notEmpty = (v: string[]) => match(v, (list: []) => "empty", rest => { const [first] = rest; return first; });
+>notEmpty : (v: string[]) => string
+>(v: string[]) => match(v, (list: []) => "empty", rest => { const [first] = rest; return first; }) : (v: string[]) => string
+>v : string[]
+>match(v, (list: []) => "empty", rest => { const [first] = rest; return first; }) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string[]
+>(list: []) => "empty" : (list: []) => "empty"
+>list : []
+>"empty" : "empty"
+>rest => { const [first] = rest; return first; } : (rest: [string, ...string[]]) => string
+>rest : [string, ...string[]]
+>first : string
+>rest : [string, ...string[]]
+>first : string
+
+console.log(notEmpty([]), notEmpty(["a"]));
+>console.log(notEmpty([]), notEmpty(["a"])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>notEmpty([]) : string
+>notEmpty : (v: string[]) => string
+>[] : never[]
+>notEmpty(["a"]) : string
+>notEmpty : (v: string[]) => string
+>["a"] : string[]
+>"a" : "a"
+
+const lastOne = (v: double[]) => match(v, (list: [double, double, ...double[]]) => "more", (list: [double]) => "one", rest => rest);
+>lastOne : (v: double[]) => "more" | "one" | []
+>(v: double[]) => match(v, (list: [double, double, ...double[]]) => "more", (list: [double]) => "one", rest => rest) : (v: double[]) => "more" | "one" | []
+>v : double[]
+>match(v, (list: [double, double, ...double[]]) => "more", (list: [double]) => "one", rest => rest) : "more" | "one" | []
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : double[]
+>(list: [double, double, ...double[]]) => "more" : (list: [double, double, ...double[]]) => "more"
+>list : [double, double, ...double[]]
+>"more" : "more"
+>(list: [double]) => "one" : (list: [double]) => "one"
+>list : [double]
+>"one" : "one"
+>rest => rest : (rest: []) => []
+>rest : []
+>rest : []
+
+console.log(lastOne([]), lastOne([1.0]), lastOne([1.0, 2.0]), lastOne([1.0, 2.0, 3.0]));
+>console.log(lastOne([]), lastOne([1.0]), lastOne([1.0, 2.0]), lastOne([1.0, 2.0, 3.0])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>lastOne([]) : "more" | "one" | []
+>lastOne : (v: double[]) => "more" | "one" | []
+>[] : never[]
+>lastOne([1.0]) : "more" | "one" | []
+>lastOne : (v: double[]) => "more" | "one" | []
+>[1.0] : double[]
+>1.0 : 1.0
+>lastOne([1.0, 2.0]) : "more" | "one" | []
+>lastOne : (v: double[]) => "more" | "one" | []
+>[1.0, 2.0] : double[]
+>1.0 : 1.0
+>2.0 : 2.0
+>lastOne([1.0, 2.0, 3.0]) : "more" | "one" | []
+>lastOne : (v: double[]) => "more" | "one" | []
+>[1.0, 2.0, 3.0] : double[]
+>1.0 : 1.0
+>2.0 : 2.0
+>3.0 : 3.0
+
+const nonEmpty = (v: string[]) => match(v, ([first]: [string, ...string[]]) => first, (list: []) => "empty");
+>nonEmpty : (v: string[]) => string
+>(v: string[]) => match(v, ([first]: [string, ...string[]]) => first, (list: []) => "empty") : (v: string[]) => string
+>v : string[]
+>match(v, ([first]: [string, ...string[]]) => first, (list: []) => "empty") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string[]
+>([first]: [string, ...string[]]) => first : ([first]: [string, ...string[]]) => string
+>first : string
+>first : string
+>(list: []) => "empty" : (list: []) => "empty"
+>list : []
+>"empty" : "empty"
+
+console.log(nonEmpty([]), nonEmpty(["a"]));
+>console.log(nonEmpty([]), nonEmpty(["a"])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>nonEmpty([]) : string
+>nonEmpty : (v: string[]) => string
+>[] : never[]
+>nonEmpty(["a"]) : string
+>nonEmpty : (v: string[]) => string
+>["a"] : string[]
+>"a" : "a"
+
+const byLength = (v: string[]) => match(v, (list: [string, string]) => "two", rest => rest);
+>byLength : (v: string[]) => "two" | [string?] | [string, string, string, ...string[]]
+>(v: string[]) => match(v, (list: [string, string]) => "two", rest => rest) : (v: string[]) => "two" | [string?] | [string, string, string, ...string[]]
+>v : string[]
+>match(v, (list: [string, string]) => "two", rest => rest) : "two" | [string?] | [string, string, string, ...string[]]
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string[]
+>(list: [string, string]) => "two" : (list: [string, string]) => "two"
+>list : [string, string]
+>"two" : "two"
+>rest => rest : (rest: [string?] | [string, string, string, ...string[]]) => [string?] | [string, string, string, ...string[]]
+>rest : [string?] | [string, string, string, ...string[]]
+>rest : [string?] | [string, string, string, ...string[]]
+
+console.log(byLength([]), byLength(["a"]), byLength(["a", "b"]), byLength(["a", "b", "c"]));
+>console.log(byLength([]), byLength(["a"]), byLength(["a", "b"]), byLength(["a", "b", "c"])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>byLength([]) : "two" | [string?] | [string, string, string, ...string[]]
+>byLength : (v: string[]) => "two" | [string?] | [string, string, string, ...string[]]
+>[] : never[]
+>byLength(["a"]) : "two" | [string?] | [string, string, string, ...string[]]
+>byLength : (v: string[]) => "two" | [string?] | [string, string, string, ...string[]]
+>["a"] : string[]
+>"a" : "a"
+>byLength(["a", "b"]) : "two" | [string?] | [string, string, string, ...string[]]
+>byLength : (v: string[]) => "two" | [string?] | [string, string, string, ...string[]]
+>["a", "b"] : string[]
+>"a" : "a"
+>"b" : "b"
+>byLength(["a", "b", "c"]) : "two" | [string?] | [string, string, string, ...string[]]
+>byLength : (v: string[]) => "two" | [string?] | [string, string, string, ...string[]]
+>["a", "b", "c"] : string[]
+>"a" : "a"
+>"b" : "b"
+>"c" : "c"
+
+const pair = (v: [string | double, string | double]) => match(v, ([a, b]: [string, double]) => a, rest => "other");
+>pair : (v: [string | double, string | double]) => string
+>(v: [string | double, string | double]) => match(v, ([a, b]: [string, double]) => a, rest => "other") : (v: [string | double, string | double]) => string
+>v : [string | double, string | double]
+>match(v, ([a, b]: [string, double]) => a, rest => "other") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : [string | double, string | double]
+>([a, b]: [string, double]) => a : ([a, b]: [string, double]) => string
+>a : string
+>b : double
+>a : string
+>rest => "other" : (rest: [string | double, string | double]) => "other"
+>rest : [string | double, string | double]
+>"other" : "other"
+
+console.log(pair(["a", 1.0]), pair(["a", "b"]), pair([1.0, 1.0]));
+>console.log(pair(["a", 1.0]), pair(["a", "b"]), pair([1.0, 1.0])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>pair(["a", 1.0]) : string
+>pair : (v: [string | double, string | double]) => string
+>["a", 1.0] : [string, double]
+>"a" : "a"
+>1.0 : 1.0
+>pair(["a", "b"]) : string
+>pair : (v: [string | double, string | double]) => string
+>["a", "b"] : [string, string]
+>"a" : "a"
+>"b" : "b"
+>pair([1.0, 1.0]) : string
+>pair : (v: [string | double, string | double]) => string
+>[1.0, 1.0] : [double, double]
+>1.0 : 1.0
+>1.0 : 1.0
+
+const records = (v: { x: string | double; y: 1 }[]) => match(v, (list: { x: double }[]) => list, rest => "other");
+>records : (v: { x: string | double; y: 1; }[]) => { x: double; }[] | "other"
+>(v: { x: string | double; y: 1 }[]) => match(v, (list: { x: double }[]) => list, rest => "other") : (v: { x: string | double; y: 1; }[]) => { x: double; }[] | "other"
+>v : { x: string | double; y: 1; }[]
+>x : string | double
+>y : 1
+>match(v, (list: { x: double }[]) => list, rest => "other") : { x: double; }[] | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: string | double; y: 1; }[]
+>(list: { x: double }[]) => list : (list: { x: double; }[]) => { x: double; }[]
+>list : { x: double; }[]
+>x : double
+>list : { x: double; }[]
+>rest => "other" : (rest: { x: string | double; y: 1; }[]) => "other"
+>rest : { x: string | double; y: 1; }[]
+>"other" : "other"
+
+console.log(records([{ x: 1.0, y: 1 }, { x: 2.0, y: 1 }]), records([{ x: 1.0, y: 1 }, { x: "x", y: 1 }]));
+>console.log(records([{ x: 1.0, y: 1 }, { x: 2.0, y: 1 }]), records([{ x: 1.0, y: 1 }, { x: "x", y: 1 }])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>records([{ x: 1.0, y: 1 }, { x: 2.0, y: 1 }]) : { x: double; }[] | "other"
+>records : (v: { x: string | double; y: 1; }[]) => { x: double; }[] | "other"
+>[{ x: 1.0, y: 1 }, { x: 2.0, y: 1 }] : { x: double; y: 1; }[]
+>{ x: 1.0, y: 1 } : { x: double; y: 1; }
+>x : double
+>1.0 : 1.0
+>y : 1
+>1 : 1
+>{ x: 2.0, y: 1 } : { x: double; y: 1; }
+>x : double
+>2.0 : 2.0
+>y : 1
+>1 : 1
+>records([{ x: 1.0, y: 1 }, { x: "x", y: 1 }]) : { x: double; }[] | "other"
+>records : (v: { x: string | double; y: 1; }[]) => { x: double; }[] | "other"
+>[{ x: 1.0, y: 1 }, { x: "x", y: 1 }] : ({ x: double; y: 1; } | { x: string; y: 1; })[]
+>{ x: 1.0, y: 1 } : { x: double; y: 1; }
+>x : double
+>1.0 : 1.0
+>y : 1
+>1 : 1
+>{ x: "x", y: 1 } : { x: string; y: 1; }
+>x : string
+>"x" : "x"
+>y : 1
+>1 : 1
+
+// Dictionaries.
+type Dictionary = { [key: string]: string | double };
+>Dictionary : Dictionary
+>key : string
+
+const dictionary = (v: Dictionary) => match(v, (o: { [key: string]: string }) => "strings", (o: { port: double; host?: string }) => o, rest => "other");
+>dictionary : (v: Dictionary) => "strings" | { port: double; host?: string; } | "other"
+>(v: Dictionary) => match(v, (o: { [key: string]: string }) => "strings", (o: { port: double; host?: string }) => o, rest => "other") : (v: Dictionary) => "strings" | { port: double; host?: string; } | "other"
+>v : Dictionary
+>match(v, (o: { [key: string]: string }) => "strings", (o: { port: double; host?: string }) => o, rest => "other") : "strings" | { port: double; host?: string; } | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Dictionary
+>(o: { [key: string]: string }) => "strings" : (o: { [key: string]: string; }) => "strings"
+>o : { [key: string]: string; }
+>key : string
+>"strings" : "strings"
+>(o: { port: double; host?: string }) => o : (o: { port: double; host?: string; }) => { port: double; host?: string; }
+>o : { port: double; host?: string; }
+>port : double
+>host : string | undefined
+>o : { port: double; host?: string; }
+>rest => "other" : (rest: Dictionary) => "other"
+>rest : Dictionary
+>"other" : "other"
+
+console.log(dictionary({}), dictionary({ a: "a" }), dictionary({ port: 1.0, a: "a" }), dictionary({ port: 1.0, host: "h" }), dictionary({ port: 1.0, host: 2.0 }), dictionary({ a: 1.0 }));
+>console.log(dictionary({}), dictionary({ a: "a" }), dictionary({ port: 1.0, a: "a" }), dictionary({ port: 1.0, host: "h" }), dictionary({ port: 1.0, host: 2.0 }), dictionary({ a: 1.0 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>dictionary({}) : "strings" | { port: double; host?: string; } | "other"
+>dictionary : (v: Dictionary) => "strings" | { port: double; host?: string; } | "other"
+>{} : {}
+>dictionary({ a: "a" }) : "strings" | { port: double; host?: string; } | "other"
+>dictionary : (v: Dictionary) => "strings" | { port: double; host?: string; } | "other"
+>{ a: "a" } : { a: string; }
+>a : string
+>"a" : "a"
+>dictionary({ port: 1.0, a: "a" }) : "strings" | { port: double; host?: string; } | "other"
+>dictionary : (v: Dictionary) => "strings" | { port: double; host?: string; } | "other"
+>{ port: 1.0, a: "a" } : { port: double; a: string; }
+>port : double
+>1.0 : 1.0
+>a : string
+>"a" : "a"
+>dictionary({ port: 1.0, host: "h" }) : "strings" | { port: double; host?: string; } | "other"
+>dictionary : (v: Dictionary) => "strings" | { port: double; host?: string; } | "other"
+>{ port: 1.0, host: "h" } : { port: double; host: string; }
+>port : double
+>1.0 : 1.0
+>host : string
+>"h" : "h"
+>dictionary({ port: 1.0, host: 2.0 }) : "strings" | { port: double; host?: string; } | "other"
+>dictionary : (v: Dictionary) => "strings" | { port: double; host?: string; } | "other"
+>{ port: 1.0, host: 2.0 } : { port: double; host: double; }
+>port : double
+>1.0 : 1.0
+>host : double
+>2.0 : 2.0
+>dictionary({ a: 1.0 }) : "strings" | { port: double; host?: string; } | "other"
+>dictionary : (v: Dictionary) => "strings" | { port: double; host?: string; } | "other"
+>{ a: 1.0 } : { a: double; }
+>a : double
+>1.0 : 1.0
+
+const toDictionary = (v: { x: string | double; y?: string }) => match(v, (o: { [key: string]: string }) => o, rest => "other");
+>toDictionary : (v: { x: string | double; y?: string; }) => { [key: string]: string; } | "other"
+>(v: { x: string | double; y?: string }) => match(v, (o: { [key: string]: string }) => o, rest => "other") : (v: { x: string | double; y?: string; }) => { [key: string]: string; } | "other"
+>v : { x: string | double; y?: string; }
+>x : string | double
+>y : string | undefined
+>match(v, (o: { [key: string]: string }) => o, rest => "other") : { [key: string]: string; } | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: string | double; y?: string; }
+>(o: { [key: string]: string }) => o : (o: { [key: string]: string; }) => { [key: string]: string; }
+>o : { [key: string]: string; }
+>key : string
+>o : { [key: string]: string; }
+>rest => "other" : (rest: { x: double; y?: string; }) => "other"
+>rest : { x: double; y?: string; }
+>"other" : "other"
+
+console.log(toDictionary({ x: "x" }), toDictionary({ x: "x", y: "y" }), toDictionary({ x: 1.0, y: "y" }));
+>console.log(toDictionary({ x: "x" }), toDictionary({ x: "x", y: "y" }), toDictionary({ x: 1.0, y: "y" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toDictionary({ x: "x" }) : { [key: string]: string; } | "other"
+>toDictionary : (v: { x: string | double; y?: string; }) => { [key: string]: string; } | "other"
+>{ x: "x" } : { x: string; }
+>x : string
+>"x" : "x"
+>toDictionary({ x: "x", y: "y" }) : { [key: string]: string; } | "other"
+>toDictionary : (v: { x: string | double; y?: string; }) => { [key: string]: string; } | "other"
+>{ x: "x", y: "y" } : { x: string; y: string; }
+>x : string
+>"x" : "x"
+>y : string
+>"y" : "y"
+>toDictionary({ x: 1.0, y: "y" }) : { [key: string]: string; } | "other"
+>toDictionary : (v: { x: string | double; y?: string; }) => { [key: string]: string; } | "other"
+>{ x: 1.0, y: "y" } : { x: double; y: string; }
+>x : double
+>1.0 : 1.0
+>y : string
+>"y" : "y"
+
+const inherited = (v: { [key: string]: string }) => match(v, (o: { toString: string }) => o, rest => "other");
+>inherited : (v: { [key: string]: string; }) => { toString: string; } | "other"
+>(v: { [key: string]: string }) => match(v, (o: { toString: string }) => o, rest => "other") : (v: { [key: string]: string; }) => { toString: string; } | "other"
+>v : { [key: string]: string; }
+>key : string
+>match(v, (o: { toString: string }) => o, rest => "other") : { toString: string; } | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { [key: string]: string; }
+>(o: { toString: string }) => o : (o: { toString: string; }) => { toString: string; }
+>o : { toString: string; }
+>toString : string
+>o : { toString: string; }
+>rest => "other" : (rest: { [key: string]: string; }) => "other"
+>rest : { [key: string]: string; }
+>"other" : "other"
+
+console.log(inherited({}), inherited({ toString: "s" }));
+>console.log(inherited({}), inherited({ toString: "s" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>inherited({}) : { toString: string; } | "other"
+>inherited : (v: { [key: string]: string; }) => { toString: string; } | "other"
+>{} : {}
+>inherited({ toString: "s" }) : { toString: string; } | "other"
+>inherited : (v: { [key: string]: string; }) => { toString: string; } | "other"
+>{ toString: "s" } : { toString: string; }
+>toString : string
+>"s" : "s"
+
+// A record with several literals is split, so that the handlers can cover it one by one.
+interface Tagged { kind: "a" | "b" | "c"; x: double; }
+>kind : "a" | "b" | "c"
+>x : double
+
+const split = (v: Tagged) => match(v, (o: { kind: "a" }) => "a", (o: { kind: "b"; x: double }) => o.x, rest => rest.kind);
+>split : (v: Tagged) => "a" | double | "c"
+>(v: Tagged) => match(v, (o: { kind: "a" }) => "a", (o: { kind: "b"; x: double }) => o.x, rest => rest.kind) : (v: Tagged) => "a" | double | "c"
+>v : Tagged
+>match(v, (o: { kind: "a" }) => "a", (o: { kind: "b"; x: double }) => o.x, rest => rest.kind) : "a" | double | "c"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Tagged
+>(o: { kind: "a" }) => "a" : (o: { kind: "a"; }) => "a"
+>o : { kind: "a"; }
+>kind : "a"
+>"a" : "a"
+>(o: { kind: "b"; x: double }) => o.x : (o: { kind: "b"; x: double; }) => double
+>o : { kind: "b"; x: double; }
+>kind : "b"
+>x : double
+>o.x : double
+>o : { kind: "b"; x: double; }
+>x : double
+>rest => rest.kind : (rest: { kind: "c"; x: double; }) => "c"
+>rest : { kind: "c"; x: double; }
+>rest.kind : "c"
+>rest : { kind: "c"; x: double; }
+>kind : "c"
+
+const rest: "a" | "c" | double = split({ kind: "c", x: 1.0 });
+>rest : "a" | "c" | double
+>split({ kind: "c", x: 1.0 }) : "a" | double | "c"
+>split : (v: Tagged) => "a" | double | "c"
+>{ kind: "c", x: 1.0 } : { kind: "c"; x: double; }
+>kind : "c"
+>"c" : "c"
+>x : double
+>1.0 : 1.0
+
+console.log(split({ kind: "a", x: 1.0 }), split({ kind: "b", x: 2.0 }), rest);
+>console.log(split({ kind: "a", x: 1.0 }), split({ kind: "b", x: 2.0 }), rest) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>split({ kind: "a", x: 1.0 }) : "a" | double | "c"
+>split : (v: Tagged) => "a" | double | "c"
+>{ kind: "a", x: 1.0 } : { kind: "a"; x: double; }
+>kind : "a"
+>"a" : "a"
+>x : double
+>1.0 : 1.0
+>split({ kind: "b", x: 2.0 }) : "a" | double | "c"
+>split : (v: Tagged) => "a" | double | "c"
+>{ kind: "b", x: 2.0 } : { kind: "b"; x: double; }
+>kind : "b"
+>"b" : "b"
+>x : double
+>2.0 : 2.0
+>rest : "a" | "c" | double
+
+const covered = (v: { x: string | double }) => match(v, (o: { x: string }) => o.x, (o: { x: double }) => o.x);
+>covered : (v: { x: string | double; }) => string | double
+>(v: { x: string | double }) => match(v, (o: { x: string }) => o.x, (o: { x: double }) => o.x) : (v: { x: string | double; }) => string | double
+>v : { x: string | double; }
+>x : string | double
+>match(v, (o: { x: string }) => o.x, (o: { x: double }) => o.x) : string | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: string | double; }
+>(o: { x: string }) => o.x : (o: { x: string; }) => string
+>o : { x: string; }
+>x : string
+>o.x : string
+>o : { x: string; }
+>x : string
+>(o: { x: double }) => o.x : (o: { x: double; }) => double
+>o : { x: double; }
+>x : double
+>o.x : double
+>o : { x: double; }
+>x : double
+
+console.log(covered({ x: "x" }), covered({ x: 1.0 }));
+>console.log(covered({ x: "x" }), covered({ x: 1.0 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>covered({ x: "x" }) : string | double
+>covered : (v: { x: string | double; }) => string | double
+>{ x: "x" } : { x: string; }
+>x : string
+>"x" : "x"
+>covered({ x: 1.0 }) : string | double
+>covered : (v: { x: string | double; }) => string | double
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+
+const both = (v: { x: string | double } | null) => match(v, (o: { x: string } | { x: double }) => o, n => n);
+>both : (v: { x: string | double; } | null) => { x: string; } | { x: double; } | null
+>(v: { x: string | double } | null) => match(v, (o: { x: string } | { x: double }) => o, n => n) : (v: { x: string | double; } | null) => { x: string; } | { x: double; } | null
+>v : { x: string | double; } | null
+>x : string | double
+>match(v, (o: { x: string } | { x: double }) => o, n => n) : { x: string; } | { x: double; } | null
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: string | double; } | null
+>(o: { x: string } | { x: double }) => o : (o: { x: string; } | { x: double; }) => { x: string; } | { x: double; }
+>o : { x: string; } | { x: double; }
+>x : string
+>x : double
+>o : { x: string; } | { x: double; }
+>n => n : (n: null) => null
+>n : null
+>n : null
+
+console.log(both({ x: "x" }), both({ x: 1.0 }), both(null));
+>console.log(both({ x: "x" }), both({ x: 1.0 }), both(null)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>both({ x: "x" }) : { x: string; } | { x: double; } | null
+>both : (v: { x: string | double; } | null) => { x: string; } | { x: double; } | null
+>{ x: "x" } : { x: string; }
+>x : string
+>"x" : "x"
+>both({ x: 1.0 }) : { x: string; } | { x: double; } | null
+>both : (v: { x: string | double; } | null) => { x: string; } | { x: double; } | null
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>both(null) : { x: string; } | { x: double; } | null
+>both : (v: { x: string | double; } | null) => { x: string; } | { x: double; } | null
+
+const optional = (v: { x?: string; y: 1 }) => match(v, (o: { x: string }) => o.x, rest => rest);
+>optional : (v: { x?: string; y: 1; }) => string | { y: 1; }
+>(v: { x?: string; y: 1 }) => match(v, (o: { x: string }) => o.x, rest => rest) : (v: { x?: string; y: 1; }) => string | { y: 1; }
+>v : { x?: string; y: 1; }
+>x : string | undefined
+>y : 1
+>match(v, (o: { x: string }) => o.x, rest => rest) : string | { y: 1; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x?: string; y: 1; }
+>(o: { x: string }) => o.x : (o: { x: string; }) => string
+>o : { x: string; }
+>x : string
+>o.x : string
+>o : { x: string; }
+>x : string
+>rest => rest : (rest: { y: 1; }) => { y: 1; }
+>rest : { y: 1; }
+>rest : { y: 1; }
+
+console.log(optional({ x: "x", y: 1 }), optional({ y: 1 }));
+>console.log(optional({ x: "x", y: 1 }), optional({ y: 1 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>optional({ x: "x", y: 1 }) : string | { y: 1; }
+>optional : (v: { x?: string; y: 1; }) => string | { y: 1; }
+>{ x: "x", y: 1 } : { x: string; y: 1; }
+>x : string
+>"x" : "x"
+>y : 1
+>1 : 1
+>optional({ y: 1 }) : string | { y: 1; }
+>optional : (v: { x?: string; y: 1; }) => string | { y: 1; }
+>{ y: 1 } : { y: 1; }
+>y : 1
+>1 : 1
+
+// Numbers are converted.
+const numbers = (v: { x: 3 | string }) => match(v, (o: { x: double }) => o.x / 2, rest => rest.x);
+>numbers : (v: { x: 3 | string; }) => string | double
+>(v: { x: 3 | string }) => match(v, (o: { x: double }) => o.x / 2, rest => rest.x) : (v: { x: 3 | string; }) => string | double
+>v : { x: 3 | string; }
+>x : string | 3
+>match(v, (o: { x: double }) => o.x / 2, rest => rest.x) : string | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: 3 | string; }
+>(o: { x: double }) => o.x / 2 : (o: { x: double; }) => double
+>o : { x: double; }
+>x : double
+>o.x / 2 : double
+>o.x : double
+>o : { x: double; }
+>x : double
+>2 : 2
+>rest => rest.x : (rest: { x: string; }) => string
+>rest : { x: string; }
+>rest.x : string
+>rest : { x: string; }
+>x : string
+
+console.log(numbers({ x: 3 }), numbers({ x: "x" }));
+>console.log(numbers({ x: 3 }), numbers({ x: "x" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>numbers({ x: 3 }) : string | double
+>numbers : (v: { x: 3 | string; }) => string | double
+>{ x: 3 } : { x: 3; }
+>x : 3
+>3 : 3
+>numbers({ x: "x" }) : string | double
+>numbers : (v: { x: 3 | string; }) => string | double
+>{ x: "x" } : { x: string; }
+>x : string
+>"x" : "x"
+
+const manyNumbers = (v: (3 | 4 | 1.5 | string)[]) => match(v, (list: double[]) => list, rest => rest);
+>manyNumbers : (v: (3 | 4 | 1.5 | string)[]) => double[] | (string | 3 | 4 | 1.5)[]
+>(v: (3 | 4 | 1.5 | string)[]) => match(v, (list: double[]) => list, rest => rest) : (v: (3 | 4 | 1.5 | string)[]) => double[] | (string | 3 | 4 | 1.5)[]
+>v : (string | 3 | 4 | 1.5)[]
+>match(v, (list: double[]) => list, rest => rest) : double[] | (string | 3 | 4 | 1.5)[]
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : (string | 3 | 4 | 1.5)[]
+>(list: double[]) => list : (list: double[]) => double[]
+>list : double[]
+>list : double[]
+>rest => rest : (rest: (string | 3 | 4 | 1.5)[]) => (string | 3 | 4 | 1.5)[]
+>rest : (string | 3 | 4 | 1.5)[]
+>rest : (string | 3 | 4 | 1.5)[]
+
+console.log(manyNumbers([3, 1.5, 4]), manyNumbers([3, "x"]));
+>console.log(manyNumbers([3, 1.5, 4]), manyNumbers([3, "x"])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>manyNumbers([3, 1.5, 4]) : double[] | (string | 3 | 4 | 1.5)[]
+>manyNumbers : (v: (3 | 4 | 1.5 | string)[]) => double[] | (string | 3 | 4 | 1.5)[]
+>[3, 1.5, 4] : (3 | 1.5 | 4)[]
+>3 : 3
+>1.5 : 1.5
+>4 : 4
+>manyNumbers([3, "x"]) : double[] | (string | 3 | 4 | 1.5)[]
+>manyNumbers : (v: (3 | 4 | 1.5 | string)[]) => double[] | (string | 3 | 4 | 1.5)[]
+>[3, "x"] : (string | 3)[]
+>3 : 3
+>"x" : "x"
+
+const eitherNumber = (v: { x: bigint | string }) => match(v, (o: { x: 1 | "x" }) => o.x, rest => "other");
+>eitherNumber : (v: { x: bigint | string; }) => 1 | "x" | "other"
+>(v: { x: bigint | string }) => match(v, (o: { x: 1 | "x" }) => o.x, rest => "other") : (v: { x: bigint | string; }) => 1 | "x" | "other"
+>v : { x: bigint | string; }
+>x : string | bigint
+>match(v, (o: { x: 1 | "x" }) => o.x, rest => "other") : 1 | "x" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: bigint | string; }
+>(o: { x: 1 | "x" }) => o.x : (o: { x: 1 | "x"; }) => 1 | "x"
+>o : { x: 1 | "x"; }
+>x : 1 | "x"
+>o.x : 1 | "x"
+>o : { x: 1 | "x"; }
+>x : 1 | "x"
+>rest => "other" : (rest: { x: bigint | string; }) => "other"
+>rest : { x: bigint | string; }
+>"other" : "other"
+
+console.log(eitherNumber({ x: 1 }), eitherNumber({ x: "x" }), eitherNumber({ x: 2 }));
+>console.log(eitherNumber({ x: 1 }), eitherNumber({ x: "x" }), eitherNumber({ x: 2 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>eitherNumber({ x: 1 }) : 1 | "x" | "other"
+>eitherNumber : (v: { x: bigint | string; }) => 1 | "x" | "other"
+>{ x: 1 } : { x: bigint; }
+>x : bigint
+>1 : 1
+>eitherNumber({ x: "x" }) : 1 | "x" | "other"
+>eitherNumber : (v: { x: bigint | string; }) => 1 | "x" | "other"
+>{ x: "x" } : { x: string; }
+>x : string
+>"x" : "x"
+>eitherNumber({ x: 2 }) : 1 | "x" | "other"
+>eitherNumber : (v: { x: bigint | string; }) => 1 | "x" | "other"
+>{ x: 2 } : { x: bigint; }
+>x : bigint
+>2 : 2
+
+// The type of a handler is a union. The types choose a member if they can, and the contents otherwise.
+type Either = { x: string } | { x: string | double; y: double };
+>Either : Either
+>x : string
+>x : string | double
+>y : double
+
+const byTypes = (v: { x: string; y: double } | { x: string | double; y: string | double }) => match(v, (o: Either) => o, rest => "other");
+>byTypes : (v: { x: string; y: double; } | { x: string | double; y: string | double; }) => Either | "other"
+>(v: { x: string; y: double } | { x: string | double; y: string | double }) => match(v, (o: Either) => o, rest => "other") : (v: { x: string; y: double; } | { x: string | double; y: string | double; }) => Either | "other"
+>v : { x: string; y: double; } | { x: string | double; y: string | double; }
+>x : string
+>y : double
+>x : string | double
+>y : string | double
+>match(v, (o: Either) => o, rest => "other") : Either | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: string; y: double; } | { x: string | double; y: string | double; }
+>(o: Either) => o : (o: Either) => Either
+>o : Either
+>o : Either
+>rest => "other" : (rest: { x: double; y: string; }) => "other"
+>rest : { x: double; y: string; }
+>"other" : "other"
+
+console.log(byTypes({ x: "x", y: 1.0 }), byTypes({ x: "x", y: "y" }), byTypes({ x: 1.0, y: 1.0 }), byTypes({ x: 1.0, y: "y" }));
+>console.log(byTypes({ x: "x", y: 1.0 }), byTypes({ x: "x", y: "y" }), byTypes({ x: 1.0, y: 1.0 }), byTypes({ x: 1.0, y: "y" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>byTypes({ x: "x", y: 1.0 }) : Either | "other"
+>byTypes : (v: { x: string; y: double; } | { x: string | double; y: string | double; }) => Either | "other"
+>{ x: "x", y: 1.0 } : { x: string; y: double; }
+>x : string
+>"x" : "x"
+>y : double
+>1.0 : 1.0
+>byTypes({ x: "x", y: "y" }) : Either | "other"
+>byTypes : (v: { x: string; y: double; } | { x: string | double; y: string | double; }) => Either | "other"
+>{ x: "x", y: "y" } : { x: string; y: string; }
+>x : string
+>"x" : "x"
+>y : string
+>"y" : "y"
+>byTypes({ x: 1.0, y: 1.0 }) : Either | "other"
+>byTypes : (v: { x: string; y: double; } | { x: string | double; y: string | double; }) => Either | "other"
+>{ x: 1.0, y: 1.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>1.0 : 1.0
+>byTypes({ x: 1.0, y: "y" }) : Either | "other"
+>byTypes : (v: { x: string; y: double; } | { x: string | double; y: string | double; }) => Either | "other"
+>{ x: 1.0, y: "y" } : { x: double; y: string; }
+>x : double
+>1.0 : 1.0
+>y : string
+>"y" : "y"
+
+const byContents = (v: { x: string | double; y: string | double }) => match(v, (o: Either) => o, rest => "other");
+>byContents : (v: { x: string | double; y: string | double; }) => Either | "other"
+>(v: { x: string | double; y: string | double }) => match(v, (o: Either) => o, rest => "other") : (v: { x: string | double; y: string | double; }) => Either | "other"
+>v : { x: string | double; y: string | double; }
+>x : string | double
+>y : string | double
+>match(v, (o: Either) => o, rest => "other") : Either | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: string | double; y: string | double; }
+>(o: Either) => o : (o: Either) => Either
+>o : Either
+>o : Either
+>rest => "other" : (rest: { x: double; y: string; }) => "other"
+>rest : { x: double; y: string; }
+>"other" : "other"
+
+console.log(byContents({ x: "x", y: 1.0 }), byContents({ x: 1.0, y: 1.0 }), byContents({ x: 1.0, y: "y" }));
+>console.log(byContents({ x: "x", y: 1.0 }), byContents({ x: 1.0, y: 1.0 }), byContents({ x: 1.0, y: "y" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>byContents({ x: "x", y: 1.0 }) : Either | "other"
+>byContents : (v: { x: string | double; y: string | double; }) => Either | "other"
+>{ x: "x", y: 1.0 } : { x: string; y: double; }
+>x : string
+>"x" : "x"
+>y : double
+>1.0 : 1.0
+>byContents({ x: 1.0, y: 1.0 }) : Either | "other"
+>byContents : (v: { x: string | double; y: string | double; }) => Either | "other"
+>{ x: 1.0, y: 1.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>1.0 : 1.0
+>byContents({ x: 1.0, y: "y" }) : Either | "other"
+>byContents : (v: { x: string | double; y: string | double; }) => Either | "other"
+>{ x: 1.0, y: "y" } : { x: double; y: string; }
+>x : double
+>1.0 : 1.0
+>y : string
+>"y" : "y"
+
+const inside = (v: { a: { x: string | double; y: string | double }[] }) => match(v, (o: { a: Either[] }) => o, rest => "other");
+>inside : (v: { a: { x: string | double; y: string | double; }[]; }) => { a: Either[]; } | "other"
+>(v: { a: { x: string | double; y: string | double }[] }) => match(v, (o: { a: Either[] }) => o, rest => "other") : (v: { a: { x: string | double; y: string | double; }[]; }) => { a: Either[]; } | "other"
+>v : { a: { x: string | double; y: string | double; }[]; }
+>a : { x: string | double; y: string | double; }[]
+>x : string | double
+>y : string | double
+>match(v, (o: { a: Either[] }) => o, rest => "other") : { a: Either[]; } | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { a: { x: string | double; y: string | double; }[]; }
+>(o: { a: Either[] }) => o : (o: { a: Either[]; }) => { a: Either[]; }
+>o : { a: Either[]; }
+>a : Either[]
+>o : { a: Either[]; }
+>rest => "other" : (rest: { a: { x: string | double; y: string | double; }[]; }) => "other"
+>rest : { a: { x: string | double; y: string | double; }[]; }
+>"other" : "other"
+
+console.log(inside({ a: [{ x: "x", y: 1.0 }, { x: 1.0, y: 1.0 }] }), inside({ a: [{ x: 1.0, y: "y" }] }));
+>console.log(inside({ a: [{ x: "x", y: 1.0 }, { x: 1.0, y: 1.0 }] }), inside({ a: [{ x: 1.0, y: "y" }] })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>inside({ a: [{ x: "x", y: 1.0 }, { x: 1.0, y: 1.0 }] }) : { a: Either[]; } | "other"
+>inside : (v: { a: { x: string | double; y: string | double; }[]; }) => { a: Either[]; } | "other"
+>{ a: [{ x: "x", y: 1.0 }, { x: 1.0, y: 1.0 }] } : { a: ({ x: string; y: double; } | { x: double; y: double; })[]; }
+>a : ({ x: string; y: double; } | { x: double; y: double; })[]
+>[{ x: "x", y: 1.0 }, { x: 1.0, y: 1.0 }] : ({ x: string; y: double; } | { x: double; y: double; })[]
+>{ x: "x", y: 1.0 } : { x: string; y: double; }
+>x : string
+>"x" : "x"
+>y : double
+>1.0 : 1.0
+>{ x: 1.0, y: 1.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>1.0 : 1.0
+>inside({ a: [{ x: 1.0, y: "y" }] }) : { a: Either[]; } | "other"
+>inside : (v: { a: { x: string | double; y: string | double; }[]; }) => { a: Either[]; } | "other"
+>{ a: [{ x: 1.0, y: "y" }] } : { a: { x: double; y: string; }[]; }
+>a : { x: double; y: string; }[]
+>[{ x: 1.0, y: "y" }] : { x: double; y: string; }[]
+>{ x: 1.0, y: "y" } : { x: double; y: string; }
+>x : double
+>1.0 : 1.0
+>y : string
+>"y" : "y"
+
+// Functions in data are judged by their types.
+const withFunction = (v: { x: string | double; f: () => double }) => match(v, (o: { x: string; f: () => double }) => o.f(), rest => rest.x);
+>withFunction : (v: { x: string | double; f: () => double; }) => double
+>(v: { x: string | double; f: () => double }) => match(v, (o: { x: string; f: () => double }) => o.f(), rest => rest.x) : (v: { x: string | double; f: () => double; }) => double
+>v : { x: string | double; f: () => double; }
+>x : string | double
+>f : () => double
+>match(v, (o: { x: string; f: () => double }) => o.f(), rest => rest.x) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: string | double; f: () => double; }
+>(o: { x: string; f: () => double }) => o.f() : (o: { x: string; f: () => double; }) => double
+>o : { x: string; f: () => double; }
+>x : string
+>f : () => double
+>o.f() : double
+>o.f : () => double
+>o : { x: string; f: () => double; }
+>f : () => double
+>rest => rest.x : (rest: { x: double; f: () => double; }) => double
+>rest : { x: double; f: () => double; }
+>rest.x : double
+>rest : { x: double; f: () => double; }
+>x : double
+
+console.log(withFunction({ x: "x", f: () => 1.5 }), withFunction({ x: 2.5, f: () => 1.5 }));
+>console.log(withFunction({ x: "x", f: () => 1.5 }), withFunction({ x: 2.5, f: () => 1.5 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>withFunction({ x: "x", f: () => 1.5 }) : double
+>withFunction : (v: { x: string | double; f: () => double; }) => double
+>{ x: "x", f: () => 1.5 } : { x: string; f: () => double; }
+>x : string
+>"x" : "x"
+>f : () => double
+>() => 1.5 : () => double
+>1.5 : 1.5
+>withFunction({ x: 2.5, f: () => 1.5 }) : double
+>withFunction : (v: { x: string | double; f: () => double; }) => double
+>{ x: 2.5, f: () => 1.5 } : { x: double; f: () => double; }
+>x : double
+>2.5 : 2.5
+>f : () => double
+>() => 1.5 : () => double
+>1.5 : 1.5
+
+type Text = () => string;
+>Text : Text
+
+type Size = () => double;
+>Size : Size
+
+const text: Text = () => "text";
+>text : Text
+>() => "text" : () => string
+>"text" : "text"
+
+const size: Size = () => 2.5;
+>size : Size
+>() => 2.5 : () => double
+>2.5 : 2.5
+
+const labels = (v: { f: Text | Size; x: string | double }) => match(v, (o: { f: Text; x: string }) => o.f() + o.x, (o: { f: Size }) => o.f(), rest => "other");
+>labels : (v: { f: Text | Size; x: string | double; }) => string | double
+>(v: { f: Text | Size; x: string | double }) => match(v, (o: { f: Text; x: string }) => o.f() + o.x, (o: { f: Size }) => o.f(), rest => "other") : (v: { f: Text | Size; x: string | double; }) => string | double
+>v : { f: Text | Size; x: string | double; }
+>f : Text | Size
+>x : string | double
+>match(v, (o: { f: Text; x: string }) => o.f() + o.x, (o: { f: Size }) => o.f(), rest => "other") : string | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { f: Text | Size; x: string | double; }
+>(o: { f: Text; x: string }) => o.f() + o.x : (o: { f: Text; x: string; }) => string
+>o : { f: Text; x: string; }
+>f : Text
+>x : string
+>o.f() + o.x : string
+>o.f() : string
+>o.f : Text
+>o : { f: Text; x: string; }
+>f : Text
+>o.x : string
+>o : { f: Text; x: string; }
+>x : string
+>(o: { f: Size }) => o.f() : (o: { f: Size; }) => double
+>o : { f: Size; }
+>f : Size
+>o.f() : double
+>o.f : Size
+>o : { f: Size; }
+>f : Size
+>rest => "other" : (rest: { f: Text | Size; x: string | double; }) => "other"
+>rest : { f: Text | Size; x: string | double; }
+>"other" : "other"
+
+console.log(labels({ f: text, x: "x" }), labels({ f: size, x: "x" }), labels({ f: text, x: 1.0 }));
+>console.log(labels({ f: text, x: "x" }), labels({ f: size, x: "x" }), labels({ f: text, x: 1.0 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>labels({ f: text, x: "x" }) : string | double
+>labels : (v: { f: Text | Size; x: string | double; }) => string | double
+>{ f: text, x: "x" } : { f: Text; x: string; }
+>f : Text
+>text : Text
+>x : string
+>"x" : "x"
+>labels({ f: size, x: "x" }) : string | double
+>labels : (v: { f: Text | Size; x: string | double; }) => string | double
+>{ f: size, x: "x" } : { f: Size; x: string; }
+>f : Size
+>size : Size
+>x : string
+>"x" : "x"
+>labels({ f: text, x: 1.0 }) : string | double
+>labels : (v: { f: Text | Size; x: string | double; }) => string | double
+>{ f: text, x: 1.0 } : { f: Text; x: double; }
+>f : Text
+>text : Text
+>x : double
+>1.0 : 1.0
+
+// An array or a string isn't a record or another array, although TypeScript can assign it.
+const kinds = (v: { x: string | string[] | { y: 1 } }) => match(v, (o: { x: {} }) => o, (o: { x: string[] }) => "array", rest => rest.x);
+>kinds : (v: { x: string | string[] | { y: 1; }; }) => string | { x: {}; }
+>(v: { x: string | string[] | { y: 1 } }) => match(v, (o: { x: {} }) => o, (o: { x: string[] }) => "array", rest => rest.x) : (v: { x: string | string[] | { y: 1; }; }) => string | { x: {}; }
+>v : { x: string | string[] | { y: 1; }; }
+>x : string | string[] | { y: 1; }
+>y : 1
+>match(v, (o: { x: {} }) => o, (o: { x: string[] }) => "array", rest => rest.x) : string | { x: {}; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: string | string[] | { y: 1; }; }
+>(o: { x: {} }) => o : (o: { x: {}; }) => { x: {}; }
+>o : { x: {}; }
+>x : {}
+>o : { x: {}; }
+>(o: { x: string[] }) => "array" : (o: { x: string[]; }) => "array"
+>o : { x: string[]; }
+>x : string[]
+>"array" : "array"
+>rest => rest.x : (rest: { x: string; }) => string
+>rest : { x: string; }
+>rest.x : string
+>rest : { x: string; }
+>x : string
+
+console.log(kinds({ x: { y: 1 } }), kinds({ x: ["x"] }), kinds({ x: "x" }));
+>console.log(kinds({ x: { y: 1 } }), kinds({ x: ["x"] }), kinds({ x: "x" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>kinds({ x: { y: 1 } }) : string | { x: {}; }
+>kinds : (v: { x: string | string[] | { y: 1; }; }) => string | { x: {}; }
+>{ x: { y: 1 } } : { x: { y: 1; }; }
+>x : { y: 1; }
+>{ y: 1 } : { y: 1; }
+>y : 1
+>1 : 1
+>kinds({ x: ["x"] }) : string | { x: {}; }
+>kinds : (v: { x: string | string[] | { y: 1; }; }) => string | { x: {}; }
+>{ x: ["x"] } : { x: string[]; }
+>x : string[]
+>["x"] : string[]
+>"x" : "x"
+>kinds({ x: "x" }) : string | { x: {}; }
+>kinds : (v: { x: string | string[] | { y: 1; }; }) => string | { x: {}; }
+>{ x: "x" } : { x: string; }
+>x : string
+>"x" : "x"
+
+const literalOrRecord = (v: string | { y: 1 }) => match(v, (o: "a" | {}) => "first", rest => rest);
+>literalOrRecord : (v: string | { y: 1; }) => string
+>(v: string | { y: 1 }) => match(v, (o: "a" | {}) => "first", rest => rest) : (v: string | { y: 1; }) => string
+>v : string | { y: 1; }
+>y : 1
+>match(v, (o: "a" | {}) => "first", rest => rest) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | { y: 1; }
+>(o: "a" | {}) => "first" : (o: "a" | {}) => "first"
+>o : "a" | {}
+>"first" : "first"
+>rest => rest : (rest: string) => string
+>rest : string
+>rest : string
+
+console.log(literalOrRecord("a"), literalOrRecord({ y: 1 }), literalOrRecord("b"));
+>console.log(literalOrRecord("a"), literalOrRecord({ y: 1 }), literalOrRecord("b")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>literalOrRecord("a") : string
+>literalOrRecord : (v: string | { y: 1; }) => string
+>"a" : "a"
+>literalOrRecord({ y: 1 }) : string
+>literalOrRecord : (v: string | { y: 1; }) => string
+>{ y: 1 } : { y: 1; }
+>y : 1
+>1 : 1
+>literalOrRecord("b") : string
+>literalOrRecord : (v: string | { y: 1; }) => string
+>"b" : "b"
+
+const absent = (v: { y?: true }) => match(v, (o: { y: true } | { x: null; y?: string }) => "first", rest => "rest");
+>absent : (v: { y?: true; }) => "first" | "rest"
+>(v: { y?: true }) => match(v, (o: { y: true } | { x: null; y?: string }) => "first", rest => "rest") : (v: { y?: true; }) => "first" | "rest"
+>v : { y?: true; }
+>y : true | undefined
+>true : true
+>match(v, (o: { y: true } | { x: null; y?: string }) => "first", rest => "rest") : "first" | "rest"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { y?: true; }
+>(o: { y: true } | { x: null; y?: string }) => "first" : (o: { y: true; } | { x: null; y?: string; }) => "first"
+>o : { y: true; } | { x: null; y?: string; }
+>y : true
+>true : true
+>x : null
+>y : string | undefined
+>"first" : "first"
+>rest => "rest" : (rest: {}) => "rest"
+>rest : {}
+>"rest" : "rest"
+
+console.log(absent({ y: true }), absent({}));
+>console.log(absent({ y: true }), absent({})) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>absent({ y: true }) : "first" | "rest"
+>absent : (v: { y?: true; }) => "first" | "rest"
+>{ y: true } : { y: true; }
+>y : true
+>true : true
+>absent({}) : "first" | "rest"
+>absent : (v: { y?: true; }) => "first" | "rest"
+>{} : {}
+
+// The value is evaluated once.
+const read = (): { x: bigint } => { console.log("read"); return { x: 1 }; };
+>read : () => { x: bigint; }
+>(): { x: bigint } => { console.log("read"); return { x: 1 }; } : () => { x: bigint; }
+>x : bigint
+>console.log("read") : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>"read" : "read"
+>{ x: 1 } : { x: bigint; }
+>x : bigint
+>1 : 1
+
+console.log(match(read(), (o: { x: 1 }) => "one", rest => "other"));
+>console.log(match(read(), (o: { x: 1 }) => "one", rest => "other")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(read(), (o: { x: 1 }) => "one", rest => "other") : "one" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>read() : { x: bigint; }
+>read : () => { x: bigint; }
+>(o: { x: 1 }) => "one" : (o: { x: 1; }) => "one"
+>o : { x: 1; }
+>x : 1
+>"one" : "one"
+>rest => "other" : (rest: { x: bigint; }) => "other"
+>rest : { x: bigint; }
+>"other" : "other"
+
+export {};
+

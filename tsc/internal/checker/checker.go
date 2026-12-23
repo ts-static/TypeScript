@@ -632,6 +632,9 @@ type Checker struct {
 	numberTypeName                              string
 	conversionsOfFile                           map[*ast.SourceFile]fileConversions
 	conversionPlans                             map[conversionPlanKey]*conversionPlan
+	fitRelations                                map[fitPair]fitRelation
+	fitRemainders                               map[fitPair][]*Type
+	fitTests                                    map[string]*fitTest
 	unionLabels                                 map[*Type]*unionLabels
 	matchCalls                                  map[*ast.Node]*matchCall
 	matches                                     map[*ast.Node]*printer.Match

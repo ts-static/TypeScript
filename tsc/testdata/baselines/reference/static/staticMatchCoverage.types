@@ -257,5 +257,186 @@ const order = (v: F) => match(v, (f: (name: string) => string) => f("a"), (f: ()
 >f() : string
 >f : () => string
 
+// With contents: a value that fits only sometimes is left for the later handlers.
+type Contents = { x: bigint; y: string | double };
+>Contents : Contents
+>x : bigint
+>y : string | double
+
+const contentsLeft = (v: Contents) => match(v, (o: { x: 1 }) => "one");
+>contentsLeft : (v: Contents) => "one"
+>(v: Contents) => match(v, (o: { x: 1 }) => "one") : (v: Contents) => "one"
+>v : Contents
+>match(v, (o: { x: 1 }) => "one") : "one"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Contents
+>(o: { x: 1 }) => "one" : (o: { x: 1; }) => "one"
+>o : { x: 1; }
+>x : 1
+>"one" : "one"
+
+const twoProperties = (v: { a: "a" | "b"; b: "a" | "b" }) => match(v, (o: { a: "a"; b: "a" }) => "a", (o: { a: "b"; b: "b" }) => "b");
+>twoProperties : (v: { a: "a" | "b"; b: "a" | "b"; }) => "a" | "b"
+>(v: { a: "a" | "b"; b: "a" | "b" }) => match(v, (o: { a: "a"; b: "a" }) => "a", (o: { a: "b"; b: "b" }) => "b") : (v: { a: "a" | "b"; b: "a" | "b"; }) => "a" | "b"
+>v : { a: "a" | "b"; b: "a" | "b"; }
+>a : "a" | "b"
+>b : "a" | "b"
+>match(v, (o: { a: "a"; b: "a" }) => "a", (o: { a: "b"; b: "b" }) => "b") : "a" | "b"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { a: "a" | "b"; b: "a" | "b"; }
+>(o: { a: "a"; b: "a" }) => "a" : (o: { a: "a"; b: "a"; }) => "a"
+>o : { a: "a"; b: "a"; }
+>a : "a"
+>b : "a"
+>"a" : "a"
+>(o: { a: "b"; b: "b" }) => "b" : (o: { a: "b"; b: "b"; }) => "b"
+>o : { a: "b"; b: "b"; }
+>a : "b"
+>b : "b"
+>"b" : "b"
+
+const contentsTaken = (v: Contents) => match(v, (o: { x: bigint }) => "bigint", (o: { x: 1 }) => "one");
+>contentsTaken : (v: Contents) => "bigint" | "one"
+>(v: Contents) => match(v, (o: { x: bigint }) => "bigint", (o: { x: 1 }) => "one") : (v: Contents) => "bigint" | "one"
+>v : Contents
+>match(v, (o: { x: bigint }) => "bigint", (o: { x: 1 }) => "one") : "bigint" | "one"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Contents
+>(o: { x: bigint }) => "bigint" : (o: { x: bigint; }) => "bigint"
+>o : { x: bigint; }
+>x : bigint
+>"bigint" : "bigint"
+>(o: { x: 1 }) => "one" : (o: { x: 1; }) => "one"
+>o : { x: 1; }
+>x : 1
+>"one" : "one"
+
+const contentsNever = (v: Contents) => match(v, (o: { x: string }) => "string", rest => "rest");
+>contentsNever : (v: Contents) => "string" | "rest"
+>(v: Contents) => match(v, (o: { x: string }) => "string", rest => "rest") : (v: Contents) => "string" | "rest"
+>v : Contents
+>match(v, (o: { x: string }) => "string", rest => "rest") : "string" | "rest"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Contents
+>(o: { x: string }) => "string" : (o: { x: string; }) => "string"
+>o : { x: string; }
+>x : string
+>"string" : "string"
+>rest => "rest" : (rest: Contents) => "rest"
+>rest : Contents
+>"rest" : "rest"
+
+const contentsTwice = (v: { x: string | double }) => match(v, (o: { x: string }) => "string", (o: { x: "a" }) => "a", rest => "rest");
+>contentsTwice : (v: { x: string | double; }) => "string" | "a" | "rest"
+>(v: { x: string | double }) => match(v, (o: { x: string }) => "string", (o: { x: "a" }) => "a", rest => "rest") : (v: { x: string | double; }) => "string" | "a" | "rest"
+>v : { x: string | double; }
+>x : string | double
+>match(v, (o: { x: string }) => "string", (o: { x: "a" }) => "a", rest => "rest") : "string" | "a" | "rest"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: string | double; }
+>(o: { x: string }) => "string" : (o: { x: string; }) => "string"
+>o : { x: string; }
+>x : string
+>"string" : "string"
+>(o: { x: "a" }) => "a" : (o: { x: "a"; }) => "a"
+>o : { x: "a"; }
+>x : "a"
+>"a" : "a"
+>rest => "rest" : (rest: { x: double; }) => "rest"
+>rest : { x: double; }
+>"rest" : "rest"
+
+const deepNever = (v: { a: Contents[]; b: [Contents] }) => match(v, (o: { b: [{ y: bigint }] }) => "bigint", rest => "rest");
+>deepNever : (v: { a: Contents[]; b: [Contents]; }) => "bigint" | "rest"
+>(v: { a: Contents[]; b: [Contents] }) => match(v, (o: { b: [{ y: bigint }] }) => "bigint", rest => "rest") : (v: { a: Contents[]; b: [Contents]; }) => "bigint" | "rest"
+>v : { a: Contents[]; b: [Contents]; }
+>a : Contents[]
+>b : [Contents]
+>match(v, (o: { b: [{ y: bigint }] }) => "bigint", rest => "rest") : "bigint" | "rest"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { a: Contents[]; b: [Contents]; }
+>(o: { b: [{ y: bigint }] }) => "bigint" : (o: { b: [{ y: bigint; }]; }) => "bigint"
+>o : { b: [{ y: bigint; }]; }
+>b : [{ y: bigint; }]
+>y : bigint
+>"bigint" : "bigint"
+>rest => "rest" : (rest: { a: Contents[]; b: [Contents]; }) => "rest"
+>rest : { a: Contents[]; b: [Contents]; }
+>"rest" : "rest"
+
+const wrongLength = (v: [string, string] | string) => match(v, (list: [string]) => "one", rest => "rest");
+>wrongLength : (v: [string, string] | string) => "one" | "rest"
+>(v: [string, string] | string) => match(v, (list: [string]) => "one", rest => "rest") : (v: [string, string] | string) => "one" | "rest"
+>v : string | [string, string]
+>match(v, (list: [string]) => "one", rest => "rest") : "one" | "rest"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | [string, string]
+>(list: [string]) => "one" : (list: [string]) => "one"
+>list : [string]
+>"one" : "one"
+>rest => "rest" : (rest: string | [string, string]) => "rest"
+>rest : string | [string, string]
+>"rest" : "rest"
+
+const emptyLeft = (v: string[]) => match(v, (list: [string, ...string[]]) => "some");
+>emptyLeft : (v: string[]) => "some"
+>(v: string[]) => match(v, (list: [string, ...string[]]) => "some") : (v: string[]) => "some"
+>v : string[]
+>match(v, (list: [string, ...string[]]) => "some") : "some"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string[]
+>(list: [string, ...string[]]) => "some" : (list: [string, ...string[]]) => "some"
+>list : [string, ...string[]]
+>"some" : "some"
+
+const someLeft = (v: string[]) => match(v, (list: []) => "none", (list: [string, string]) => "two");
+>someLeft : (v: string[]) => "none" | "two"
+>(v: string[]) => match(v, (list: []) => "none", (list: [string, string]) => "two") : (v: string[]) => "none" | "two"
+>v : string[]
+>match(v, (list: []) => "none", (list: [string, string]) => "two") : "none" | "two"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string[]
+>(list: []) => "none" : (list: []) => "none"
+>list : []
+>"none" : "none"
+>(list: [string, string]) => "two" : (list: [string, string]) => "two"
+>list : [string, string]
+>"two" : "two"
+
+const literalLeft = (v: { kind: "a" | "b" | "c"; x: double }) => match(v, (o: { kind: "a" }) => "a", (o: { kind: "b" }) => "b");
+>literalLeft : (v: { kind: "a" | "b" | "c"; x: double; }) => "a" | "b"
+>(v: { kind: "a" | "b" | "c"; x: double }) => match(v, (o: { kind: "a" }) => "a", (o: { kind: "b" }) => "b") : (v: { kind: "a" | "b" | "c"; x: double; }) => "a" | "b"
+>v : { kind: "a" | "b" | "c"; x: double; }
+>kind : "a" | "b" | "c"
+>x : double
+>match(v, (o: { kind: "a" }) => "a", (o: { kind: "b" }) => "b") : "a" | "b"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { kind: "a" | "b" | "c"; x: double; }
+>(o: { kind: "a" }) => "a" : (o: { kind: "a"; }) => "a"
+>o : { kind: "a"; }
+>kind : "a"
+>"a" : "a"
+>(o: { kind: "b" }) => "b" : (o: { kind: "b"; }) => "b"
+>o : { kind: "b"; }
+>kind : "b"
+>"b" : "b"
+
+const covered = (v: string[]) => match(v, (list: []) => "none", (list: [string, ...string[]]) => "some", rest => "rest");
+>covered : (v: string[]) => "none" | "some" | "rest"
+>(v: string[]) => match(v, (list: []) => "none", (list: [string, ...string[]]) => "some", rest => "rest") : (v: string[]) => "none" | "some" | "rest"
+>v : string[]
+>match(v, (list: []) => "none", (list: [string, ...string[]]) => "some", rest => "rest") : "none" | "some" | "rest"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string[]
+>(list: []) => "none" : (list: []) => "none"
+>list : []
+>"none" : "none"
+>(list: [string, ...string[]]) => "some" : (list: [string, ...string[]]) => "some"
+>list : [string, ...string[]]
+>"some" : "some"
+>rest => "rest" : (rest: never) => "rest"
+>rest : never
+>"rest" : "rest"
+
 export {};
 

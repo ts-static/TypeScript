@@ -1,0 +1,113 @@
+//// [tests/cases/static/staticMatchPatternErrors.ts] ////
+
+=== staticMatchPatternErrors.ts ===
+// A pattern without a type annotation has to select a member, and names the properties for that.
+
+type Shape = { radius: double } | { side: double; name: string } | null;
+>Shape : Shape
+>radius : double
+>side : double
+>name : string
+
+const unknownProperty = (v: Shape) => match(v, ({ missing }) => missing, rest => 0.0);
+>unknownProperty : (v: Shape) => any
+>(v: Shape) => match(v, ({ missing }) => missing, rest => 0.0) : (v: Shape) => any
+>v : Shape
+>match(v, ({ missing }) => missing, rest => 0.0) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Shape
+>({ missing }) => missing : ({ missing }: any) => any
+>missing : any
+>missing : any
+>rest => 0.0 : (rest: Shape) => 0.0
+>rest : Shape
+>0.0 : 0.0
+
+const onlyTogether = (v: Shape) => match(v, ({ radius, side }) => radius, rest => 0.0);
+>onlyTogether : (v: Shape) => any
+>(v: Shape) => match(v, ({ radius, side }) => radius, rest => 0.0) : (v: Shape) => any
+>v : Shape
+>match(v, ({ radius, side }) => radius, rest => 0.0) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Shape
+>({ radius, side }) => radius : ({ radius, side }: any) => any
+>radius : any
+>side : any
+>radius : any
+>rest => 0.0 : (rest: Shape) => 0.0
+>rest : Shape
+>0.0 : 0.0
+
+const uncovered = (v: Shape) => match(v, ({ radius }) => radius);
+>uncovered : (v: Shape) => double
+>(v: Shape) => match(v, ({ radius }) => radius) : (v: Shape) => double
+>v : Shape
+>match(v, ({ radius }) => radius) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Shape
+>({ radius }) => radius : ({ radius }: { radius: double; }) => double
+>radius : double
+>radius : double
+
+const twice = (v: Shape) => match(v, ({ radius }) => radius, ({ radius }) => radius, rest => 0.0);
+>twice : (v: Shape) => any
+>(v: Shape) => match(v, ({ radius }) => radius, ({ radius }) => radius, rest => 0.0) : (v: Shape) => any
+>v : Shape
+>match(v, ({ radius }) => radius, ({ radius }) => radius, rest => 0.0) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Shape
+>({ radius }) => radius : ({ radius }: { radius: double; }) => double
+>radius : double
+>radius : double
+>({ radius }) => radius : ({ radius }: any) => any
+>radius : any
+>radius : any
+>rest => 0.0 : (rest: { side: double; name: string; } | null) => 0.0
+>rest : { side: double; name: string; } | null
+>0.0 : 0.0
+
+const noRecord = (v: string | double[]) => match(v, ({ length }) => length, rest => 0);
+>noRecord : (v: string | double[]) => any
+>(v: string | double[]) => match(v, ({ length }) => length, rest => 0) : (v: string | double[]) => any
+>v : string | double[]
+>match(v, ({ length }) => length, rest => 0) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double[]
+>({ length }) => length : ({ length }: any) => any
+>length : any
+>length : any
+>rest => 0 : (rest: string | double[]) => 0
+>rest : string | double[]
+>0 : 0
+
+const arrayPattern = (v: string | [double]) => match(v, ([first]) => first, rest => 0.0);
+>arrayPattern : (v: string | [double]) => any
+>(v: string | [double]) => match(v, ([first]) => first, rest => 0.0) : (v: string | [double]) => any
+>v : string | [double]
+>match(v, ([first]) => first, rest => 0.0) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | [double]
+>([first]) => first : ([first]: any) => any
+>first : any
+>first : any
+>rest => 0.0 : (rest: string | [double]) => 0.0
+>rest : string | [double]
+>0.0 : 0.0
+
+const computed = (v: Shape) => match(v, ({ ["radius"]: r }) => r, rest => 0.0);
+>computed : (v: Shape) => any
+>(v: Shape) => match(v, ({ ["radius"]: r }) => r, rest => 0.0) : (v: Shape) => any
+>v : Shape
+>match(v, ({ ["radius"]: r }) => r, rest => 0.0) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Shape
+>({ ["radius"]: r }) => r : ({ ["radius"]: r }: any) => any
+>"radius" : "radius"
+>r : any
+>r : any
+>rest => 0.0 : (rest: Shape) => 0.0
+>rest : Shape
+>0.0 : 0.0
+
+export {};
+

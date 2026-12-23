@@ -12,6 +12,9 @@ type Conversion struct {
 	// ConversionKindDictionary: the properties that are converted differently from Rest.
 	Properties []ConversionProperty
 
+	// ConversionKindDictionary: properties that are undefined are not copied.
+	OmitsUndefined bool
+
 	// ConversionKindArray: the elements that are converted differently from Rest, from the first one.
 	// ConversionKindFunction: the parameters of the result.
 	Elements []*Conversion
@@ -49,9 +52,10 @@ const (
 )
 
 type ConversionProperty struct {
-	Name       string
-	Optional   bool // The property may be missing
-	Conversion *Conversion
+	Name           string
+	Optional       bool // The property may be missing
+	OmitsUndefined bool // The result has no such property if it is undefined
+	Conversion     *Conversion
 }
 
 type ConversionCase struct {
@@ -62,7 +66,7 @@ type ConversionCase struct {
 // A ConversionTest tells the members of a union apart by a difference that JavaScript can observe.
 type ConversionTest struct {
 	Kind     ConversionTestKind
-	Operands []*ConversionTest // ConversionTestKindAll, ConversionTestKindAny, ConversionTestKindProperty, ConversionTestKindEvery, ConversionTestKindEveryOther
+	Operands []*ConversionTest // ConversionTestKindAll, ConversionTestKindAny, ConversionTestKindProperty, ConversionTestKindEvery, ConversionTestKindEveryOther, ConversionTestKindKnown, ConversionTestKindFunction
 	Text     string            // The name of the property, or the expected result of typeof
 	Value    any               // ConversionTestKindEquals: string | jsnum.Number | bool | jsnum.PseudoBigInt
 	Length   int               // ConversionTestKindLonger, ConversionTestKindNotLonger, ConversionTestKindEvery
@@ -89,7 +93,9 @@ const (
 	ConversionTestKindUndefined
 	ConversionTestKindArray
 	ConversionTestKindNotArray
-	ConversionTestKindLabel // The function has this label
+	ConversionTestKindLabel    // The function has this label
+	ConversionTestKindKnown    // Applies the only operand to a part that has the kind that it expects, or tests for that first
+	ConversionTestKindFunction // The only operand is the body of a function, which can contain this test
 )
 
 // A Match says how to emit a call of `match`. The value is tested by the handlers in their order.

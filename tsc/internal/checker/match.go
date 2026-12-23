@@ -1,6 +1,8 @@
 package checker
 
 import (
+	"slices"
+
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
@@ -11,8 +13,8 @@ import (
 // docs/ts-static/type-theory.md. The library declares it, but its signature can't express that the type of a parameter
 // without annotation depends on the earlier handlers. So every call gets a signature of its own.
 //
-// Only the types decide so far: a member of the value's type either converts to the type of a handler, which rules it out
-// for the later ones, or never fits it. The only contents that are tested are those of primitives.
+// A member of the value's type whose values all fit the type of a handler is ruled out for the later ones. If only some of
+// them do, the contents of the value decide, see fits.go.
 
 // A matchCall describes a call of `match`. It depends on the value and the annotations of the handlers, but not on their
 // bodies, because the types of their parameters come from it.
@@ -34,11 +36,14 @@ type matchHandler struct {
 	// The type of the values that the handler receives, before they are converted. Its members are `whole`, or a part of
 	// another member.
 	source *Type
-	// The members that always fit, the literals that a value of another member can be, and all members that a value can
-	// have if it isn't one of these.
-	whole    []*Type
-	literals []*Type
-	others   []*Type
+	// The type of the values that the earlier handlers leave.
+	received *Type
+	// The members that always fit, the literals that a value of another member can be, the members of which only the
+	// contents decide, and all members that a value can have if it isn't one of these.
+	whole     []*Type
+	literals  []*Type
+	uncertain []*Type
+	others    []*Type
 	// A function type with this parameter, which gives a parameter without annotation its type.
 	contextualType *Type
 }
@@ -98,7 +103,7 @@ func (c *Checker) getMatch(node *ast.Node) *matchCall {
 	if m := c.matchCalls[node]; m != nil {
 		return m
 	}
-	p := &conversionPlanner{c: c, matching: true}
+	p := &conversionPlanner{c: c}
 	arguments := node.Arguments()
 	m := &matchCall{value: c.getRegularTypeOfLiteralType(c.getRegularTypeOfObjectLiteral(c.getTypeOfExpression(arguments[0])))}
 	// After an error, the types that are left are unknown.
@@ -118,14 +123,26 @@ func (c *Checker) getMatch(node *ast.Node) *matchCall {
 		}
 		parameter := h.function.Parameters()[0]
 		isRest := parameter.Type() == nil
+		isPattern := false
 		switch {
 		case !isRest:
 			h.target = c.getTypeFromTypeNode(parameter.Type())
 		case ast.IsIdentifier(parameter.Name()):
 			h.target = rest
 		default:
-			m.fail(parameter, diagnostics.A_pattern_without_a_type_annotation_is_not_supported_yet_as_the_parameter_of_a_handler_of_match)
-			h.target = c.errorType
+			if names, ok := c.getNamesOfPattern(parameter.Name()); !ok {
+				m.fail(parameter, diagnostics.A_handler_of_match_can_only_have_a_pattern_without_a_type_annotation_if_it_lists_the_names_of_properties)
+				h.target = c.errorType
+			} else if !isUnknown && !c.isErrorType(rest) {
+				isPattern = true
+				h.target = c.filterType(rest, func(t *Type) bool { return p.declaresAll(t, names) })
+				if h.target.flags&TypeFlagsNever != 0 && rest.flags&TypeFlagsNever == 0 {
+					m.fail(parameter, diagnostics.This_handler_can_never_be_reached_because_no_member_of_type_0_declares_all_properties_of_this_pattern, c.TypeToString(rest))
+					h.target = c.errorType
+				}
+			} else {
+				h.target = c.errorType
+			}
 		}
 		signature := c.newSignature(SignatureFlagsNone, nil, nil, nil, []*ast.Symbol{c.newParameter("value", h.target)}, c.unknownType, nil, 1)
 		h.contextualType = c.newAnonymousType(nil, nil, []*Signature{signature}, nil, nil)
@@ -137,9 +154,21 @@ func (c *Checker) getMatch(node *ast.Node) *matchCall {
 			continue
 		}
 		members := core.Filter(rest.Distributed(), func(t *Type) bool { return t.flags&TypeFlagsNever == 0 })
-		if isRest {
+		// What is left of each member.
+		var left []*Type
+		isSplit := false
+		switch {
+		case isPattern:
+			for _, member := range members {
+				if someType(h.target, func(t *Type) bool { return t == member }) {
+					h.whole = append(h.whole, member)
+				} else {
+					h.others = append(h.others, member)
+				}
+			}
+		case isRest:
 			h.whole = members
-		} else {
+		default:
 			for _, member := range members {
 				fit, literals := p.getFit(member, h.target)
 				switch fit {
@@ -148,26 +177,39 @@ func (c *Checker) getMatch(node *ast.Node) *matchCall {
 					continue
 				case matchFitLiterals:
 					h.literals = append(h.literals, literals...)
+				case matchFitContents:
+					h.uncertain = append(h.uncertain, member)
+					types := p.removeFitting(member, h.target)
+					isSplit = isSplit || len(types) != 1 || types[0] != member
+					left = append(left, types...)
+					h.others = append(h.others, types...)
+					continue
 				case matchFitUnsupported:
 					m.fail(parameter.Type(), diagnostics.Matching_a_value_of_type_0_against_type_1_is_not_supported_yet, c.TypeToString(member), c.TypeToString(h.target))
 				case matchFitGeneric:
 					m.fail(parameter.Type(), diagnostics.Matching_a_value_of_type_0_against_type_1_depends_on_a_type_parameter_which_is_not_supported_yet, c.TypeToString(member), c.TypeToString(h.target))
 				}
 				h.others = append(h.others, member)
+				left = append(left, member)
 				if fit != matchFitNever && fit != matchFitLiterals {
 					// One error for each handler is enough.
 					h.others = members
 					break
 				}
 			}
-			if len(h.whole) == 0 && len(h.literals) == 0 && len(members) != 0 && !m.failed {
+			if len(h.whole) == 0 && len(h.literals) == 0 && len(h.uncertain) == 0 && len(members) != 0 && !m.failed {
 				m.fail(parameter.Type(), diagnostics.This_handler_can_never_be_reached_because_the_value_has_type_0_here_which_never_fits_type_1, c.TypeToString(rest), c.TypeToString(h.target))
 			}
 		}
 		if len(members) == 0 {
 			m.fail(parameter, diagnostics.This_handler_can_never_be_reached_because_the_earlier_handlers_cover_every_value)
 		}
-		h.source = c.getUnionType(append(append([]*Type{}, h.whole...), h.literals...))
+		h.received = rest
+		h.source = c.getUnionType(slices.Concat(h.whole, h.literals, h.uncertain))
+		if isSplit {
+			rest = c.getUnionType(left)
+			continue
+		}
 		rest = c.filterType(rest, func(t *Type) bool { return !core.Some(h.whole, func(member *Type) bool { return member == t }) })
 	}
 	if !isUnknown && rest.flags&TypeFlagsNever == 0 {
@@ -188,6 +230,7 @@ const (
 	matchFitNever    matchFit = iota
 	matchFitAlways            // The type converts to that of the handler
 	matchFitLiterals          // Only the given literals fit
+	matchFitContents          // Only some values fit, and their contents decide
 	matchFitUnsupported
 	matchFitGeneric // Depends on a type parameter
 )
@@ -197,9 +240,12 @@ func (p *conversionPlanner) getFit(member *Type, target *Type) (matchFit, []*Typ
 	switch {
 	case target.flags&TypeFlagsNever != 0:
 		return matchFitNever, nil
-	case p.convertsTo(member, target), member.flags&TypeFlagsVoid != 0 && someType(target, func(t *Type) bool { return t.flags&TypeFlagsUndefined != 0 }):
+	case member.flags&TypeFlagsVoid != 0 && someType(target, func(t *Type) bool { return t.flags&TypeFlagsUndefined != 0 }):
 		return matchFitAlways, nil
 	case isPrimitiveConversionType(member):
+		if p.convertsTo(member, target) && p.isPrimitiveConversion(member, target) {
+			return matchFitAlways, nil
+		}
 		var literals []*Type
 		for _, t := range target.Distributed() {
 			if !p.mayFit(member, t, false /*open*/, 0) {
@@ -215,15 +261,24 @@ func (p *conversionPlanner) getFit(member *Type, target *Type) (matchFit, []*Typ
 			}
 		}
 		return core.IfElse(len(literals) == 0, matchFitNever, matchFitLiterals), literals
-	case everyType(target, func(t *Type) bool { return p.areExclusive(member, t) }):
-		return matchFitNever, nil
 	case p.mentionsTypeParameter(member) || p.mentionsTypeParameter(target):
 		// The rest of the types says nothing about every type argument.
+		if p.convertsTo(member, target) {
+			return matchFitAlways, nil
+		}
+		if everyType(target, func(t *Type) bool { return p.areExclusive(member, t) }) {
+			return matchFitNever, nil
+		}
 		return matchFitGeneric, nil
-	case p.mayFit(member, target, false /*open*/, 0):
-		return matchFitUnsupported, nil
 	}
-	return matchFitNever, nil
+	switch relation := p.relateFit(member, target); {
+	case relation.never:
+		return matchFitNever, nil
+	case relation.always || len(p.removeFitting(member, target)) == 0:
+		// Together, the members of the target can take every value, even if none of them does so alone.
+		return matchFitAlways, nil
+	}
+	return matchFitContents, nil
 }
 
 func (p *conversionPlanner) mentionsTypeParameter(t *Type) bool {
@@ -243,9 +298,30 @@ func (p *conversionPlanner) areExclusive(member *Type, target *Type) bool {
 	return ok && !p.c.maybeTypeOfKind(p.c.getTypeOfPropertyOfType(target, name), TypeFlagsVoidLike|TypeFlagsInstantiable|TypeFlagsAnyOrUnknown)
 }
 
-func (p *conversionPlanner) canBeEmpty(t *Type) bool {
-	minLength, _, _ := p.getLengths(t)
-	return minLength == 0
+// getNamesOfPattern returns the properties that a pattern reads, such as `radius` for `{ radius: r }`. It fails for the
+// pattern of an array, and for one that names no properties.
+func (c *Checker) getNamesOfPattern(pattern *ast.Node) ([]string, bool) {
+	if !ast.IsObjectBindingPattern(pattern) {
+		return nil, false
+	}
+	var names []string
+	for _, element := range pattern.Elements() {
+		if hasDotDotDotToken(element) {
+			continue
+		}
+		name := element.PropertyNameOrName()
+		if ast.IsComputedPropertyName(name) {
+			return nil, false
+		}
+		names = append(names, ast.GetPropertyNameForPropertyNameNode(name))
+	}
+	return names, len(names) != 0
+}
+
+// declaresAll reports whether a type is a record that declares all of the given properties.
+func (p *conversionPlanner) declaresAll(t *Type, names []string) bool {
+	t = p.constraintOf(t)
+	return t.flags&TypeFlagsUnion == 0 && p.kindOf(t) == valueKindRecord && core.Every(names, func(name string) bool { return p.getTargetProperty(t, name) != nil })
 }
 
 // resolveMatchCall returns the signature of a call of `match`.
@@ -305,15 +381,27 @@ func (w *conversionWalker) visitMatch(node *ast.Node, m *matchCall) {
 	match := &printer.Match{}
 	for _, h := range m.handlers {
 		p := &conversionPlanner{c: c}
-		test, ok := p.getMatchTest(h, m.value)
+		var test *printer.ConversionTest
+		var ok bool
+		if len(h.uncertain) == 0 {
+			test, ok = p.getMatchTest(h, m.value)
+		} else {
+			var result fitResult
+			test, result = p.testFit([]fitSource{{h.received, m.value}}, h.target)
+			ok = result == fitResultTest
+		}
 		if !ok {
 			c.error(h.function.Parameters()[0], diagnostics.Matching_a_value_of_type_0_against_type_1_is_not_supported_yet, c.TypeToString(c.getUnionType(append(append([]*Type{}, h.whole...), h.others...))), c.TypeToString(h.target))
 			return
 		}
 		handler := printer.MatchHandler{Function: h.node, Test: test}
-		if c.isTypeAssignableTo(h.source, h.target) {
-			handler.Argument = w.getConversion(h.function.Parameters()[0], p.getPlan(h.source, h.target, m.value, false /*open*/), h.source, h.target)
+		var plan *conversionPlan
+		if p.mentionsTypeParameter(h.source) || p.mentionsTypeParameter(h.target) {
+			plan = p.getPlan(h.source, h.target, m.value, false /*open*/)
+		} else {
+			plan = p.getFitPlan(h.source, h.target, m.value)
 		}
+		handler.Argument = w.getConversion(h.function.Parameters()[0], plan, h.source, h.target)
 		returnType := c.getReturnTypeOfSignature(c.getSignatureFromDeclaration(h.function))
 		if !c.isErrorType(returnType) && !c.isErrorType(result) {
 			handler.Result = w.getConversion(h.function, c.getConversionPlan(returnType, result, false /*open*/), returnType, result)

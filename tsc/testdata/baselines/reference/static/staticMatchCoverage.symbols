@@ -198,5 +198,128 @@ const order = (v: F) => match(v, (f: (name: string) => string) => f("a"), (f: ()
 >f : Symbol(f, Decl(staticMatchCoverage.ts, 24, 75))
 >f : Symbol(f, Decl(staticMatchCoverage.ts, 24, 75))
 
+// With contents: a value that fits only sometimes is left for the later handlers.
+type Contents = { x: bigint; y: string | double };
+>Contents : Symbol(Contents, Decl(staticMatchCoverage.ts, 24, 100))
+>x : Symbol(x, Decl(staticMatchCoverage.ts, 27, 17))
+>y : Symbol(y, Decl(staticMatchCoverage.ts, 27, 28))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const contentsLeft = (v: Contents) => match(v, (o: { x: 1 }) => "one");
+>contentsLeft : Symbol(contentsLeft, Decl(staticMatchCoverage.ts, 28, 5))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 28, 22))
+>Contents : Symbol(Contents, Decl(staticMatchCoverage.ts, 24, 100))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 28, 22))
+>o : Symbol(o, Decl(staticMatchCoverage.ts, 28, 48))
+>x : Symbol(x, Decl(staticMatchCoverage.ts, 28, 52))
+
+const twoProperties = (v: { a: "a" | "b"; b: "a" | "b" }) => match(v, (o: { a: "a"; b: "a" }) => "a", (o: { a: "b"; b: "b" }) => "b");
+>twoProperties : Symbol(twoProperties, Decl(staticMatchCoverage.ts, 29, 5))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 29, 23))
+>a : Symbol(a, Decl(staticMatchCoverage.ts, 29, 27))
+>b : Symbol(b, Decl(staticMatchCoverage.ts, 29, 41))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 29, 23))
+>o : Symbol(o, Decl(staticMatchCoverage.ts, 29, 71))
+>a : Symbol(a, Decl(staticMatchCoverage.ts, 29, 75))
+>b : Symbol(b, Decl(staticMatchCoverage.ts, 29, 83))
+>o : Symbol(o, Decl(staticMatchCoverage.ts, 29, 103))
+>a : Symbol(a, Decl(staticMatchCoverage.ts, 29, 107))
+>b : Symbol(b, Decl(staticMatchCoverage.ts, 29, 115))
+
+const contentsTaken = (v: Contents) => match(v, (o: { x: bigint }) => "bigint", (o: { x: 1 }) => "one");
+>contentsTaken : Symbol(contentsTaken, Decl(staticMatchCoverage.ts, 30, 5))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 30, 23))
+>Contents : Symbol(Contents, Decl(staticMatchCoverage.ts, 24, 100))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 30, 23))
+>o : Symbol(o, Decl(staticMatchCoverage.ts, 30, 49))
+>x : Symbol(x, Decl(staticMatchCoverage.ts, 30, 53))
+>o : Symbol(o, Decl(staticMatchCoverage.ts, 30, 81))
+>x : Symbol(x, Decl(staticMatchCoverage.ts, 30, 85))
+
+const contentsNever = (v: Contents) => match(v, (o: { x: string }) => "string", rest => "rest");
+>contentsNever : Symbol(contentsNever, Decl(staticMatchCoverage.ts, 31, 5))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 31, 23))
+>Contents : Symbol(Contents, Decl(staticMatchCoverage.ts, 24, 100))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 31, 23))
+>o : Symbol(o, Decl(staticMatchCoverage.ts, 31, 49))
+>x : Symbol(x, Decl(staticMatchCoverage.ts, 31, 53))
+>rest : Symbol(rest, Decl(staticMatchCoverage.ts, 31, 79))
+
+const contentsTwice = (v: { x: string | double }) => match(v, (o: { x: string }) => "string", (o: { x: "a" }) => "a", rest => "rest");
+>contentsTwice : Symbol(contentsTwice, Decl(staticMatchCoverage.ts, 32, 5))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 32, 23))
+>x : Symbol(x, Decl(staticMatchCoverage.ts, 32, 27))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 32, 23))
+>o : Symbol(o, Decl(staticMatchCoverage.ts, 32, 63))
+>x : Symbol(x, Decl(staticMatchCoverage.ts, 32, 67))
+>o : Symbol(o, Decl(staticMatchCoverage.ts, 32, 95))
+>x : Symbol(x, Decl(staticMatchCoverage.ts, 32, 99))
+>rest : Symbol(rest, Decl(staticMatchCoverage.ts, 32, 117))
+
+const deepNever = (v: { a: Contents[]; b: [Contents] }) => match(v, (o: { b: [{ y: bigint }] }) => "bigint", rest => "rest");
+>deepNever : Symbol(deepNever, Decl(staticMatchCoverage.ts, 33, 5))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 33, 19))
+>a : Symbol(a, Decl(staticMatchCoverage.ts, 33, 23))
+>Contents : Symbol(Contents, Decl(staticMatchCoverage.ts, 24, 100))
+>b : Symbol(b, Decl(staticMatchCoverage.ts, 33, 38))
+>Contents : Symbol(Contents, Decl(staticMatchCoverage.ts, 24, 100))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 33, 19))
+>o : Symbol(o, Decl(staticMatchCoverage.ts, 33, 69))
+>b : Symbol(b, Decl(staticMatchCoverage.ts, 33, 73))
+>y : Symbol(y, Decl(staticMatchCoverage.ts, 33, 79))
+>rest : Symbol(rest, Decl(staticMatchCoverage.ts, 33, 108))
+
+const wrongLength = (v: [string, string] | string) => match(v, (list: [string]) => "one", rest => "rest");
+>wrongLength : Symbol(wrongLength, Decl(staticMatchCoverage.ts, 34, 5))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 34, 21))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 34, 21))
+>list : Symbol(list, Decl(staticMatchCoverage.ts, 34, 64))
+>rest : Symbol(rest, Decl(staticMatchCoverage.ts, 34, 89))
+
+const emptyLeft = (v: string[]) => match(v, (list: [string, ...string[]]) => "some");
+>emptyLeft : Symbol(emptyLeft, Decl(staticMatchCoverage.ts, 35, 5))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 35, 19))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 35, 19))
+>list : Symbol(list, Decl(staticMatchCoverage.ts, 35, 45))
+
+const someLeft = (v: string[]) => match(v, (list: []) => "none", (list: [string, string]) => "two");
+>someLeft : Symbol(someLeft, Decl(staticMatchCoverage.ts, 36, 5))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 36, 18))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 36, 18))
+>list : Symbol(list, Decl(staticMatchCoverage.ts, 36, 44))
+>list : Symbol(list, Decl(staticMatchCoverage.ts, 36, 66))
+
+const literalLeft = (v: { kind: "a" | "b" | "c"; x: double }) => match(v, (o: { kind: "a" }) => "a", (o: { kind: "b" }) => "b");
+>literalLeft : Symbol(literalLeft, Decl(staticMatchCoverage.ts, 37, 5))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 37, 21))
+>kind : Symbol(kind, Decl(staticMatchCoverage.ts, 37, 25))
+>x : Symbol(x, Decl(staticMatchCoverage.ts, 37, 48))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 37, 21))
+>o : Symbol(o, Decl(staticMatchCoverage.ts, 37, 75))
+>kind : Symbol(kind, Decl(staticMatchCoverage.ts, 37, 79))
+>o : Symbol(o, Decl(staticMatchCoverage.ts, 37, 102))
+>kind : Symbol(kind, Decl(staticMatchCoverage.ts, 37, 106))
+
+const covered = (v: string[]) => match(v, (list: []) => "none", (list: [string, ...string[]]) => "some", rest => "rest");
+>covered : Symbol(covered, Decl(staticMatchCoverage.ts, 38, 5))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 38, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchCoverage.ts, 38, 17))
+>list : Symbol(list, Decl(staticMatchCoverage.ts, 38, 43))
+>list : Symbol(list, Decl(staticMatchCoverage.ts, 38, 65))
+>rest : Symbol(rest, Decl(staticMatchCoverage.ts, 38, 104))
+
 export {};
 

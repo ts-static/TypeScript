@@ -4040,7 +4040,9 @@ var Matching_a_value_of_type_0_against_type_1_is_not_supported_yet = &Message{co
 
 var Matching_a_value_of_type_0_against_type_1_depends_on_a_type_parameter_which_is_not_supported_yet = &Message{code: 18233, category: CategoryError, key: "Matching_a_value_of_type_0_against_type_1_depends_on_a_type_parameter_which_is_not_supported_yet_18233", text: "Matching a value of type '{0}' against type '{1}' depends on a type parameter, which is not supported yet."}
 
-var A_pattern_without_a_type_annotation_is_not_supported_yet_as_the_parameter_of_a_handler_of_match = &Message{code: 18234, category: CategoryError, key: "A_pattern_without_a_type_annotation_is_not_supported_yet_as_the_parameter_of_a_handler_of_match_18234", text: "A pattern without a type annotation is not supported yet as the parameter of a handler of 'match'."}
+var A_handler_of_match_can_only_have_a_pattern_without_a_type_annotation_if_it_lists_the_names_of_properties = &Message{code: 18234, category: CategoryError, key: "A_handler_of_match_can_only_have_a_pattern_without_a_type_annotation_if_it_lists_the_names_of_proper_18234", text: "A handler of 'match' can only have a pattern without a type annotation if it lists the names of properties."}
+
+var This_handler_can_never_be_reached_because_no_member_of_type_0_declares_all_properties_of_this_pattern = &Message{code: 18235, category: CategoryError, key: "This_handler_can_never_be_reached_because_no_member_of_type_0_declares_all_properties_of_this_patter_18235", text: "This handler can never be reached, because no member of type '{0}' declares all properties of this pattern."}
 
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
@@ -6602,7 +6604,8 @@ var allMessages = [...]**Message{
 	&This_handler_can_never_be_reached_because_the_earlier_handlers_cover_every_value,
 	&Matching_a_value_of_type_0_against_type_1_is_not_supported_yet,
 	&Matching_a_value_of_type_0_against_type_1_depends_on_a_type_parameter_which_is_not_supported_yet,
-	&A_pattern_without_a_type_annotation_is_not_supported_yet_as_the_parameter_of_a_handler_of_match,
+	&A_handler_of_match_can_only_have_a_pattern_without_a_type_annotation_if_it_lists_the_names_of_properties,
+	&This_handler_can_never_be_reached_because_no_member_of_type_0_declares_all_properties_of_this_pattern,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

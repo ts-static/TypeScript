@@ -1,0 +1,37 @@
+staticMatchPatternErrors.ts(4,49): error TS18235: This handler can never be reached, because no member of type 'Shape' declares all properties of this pattern.
+staticMatchPatternErrors.ts(5,46): error TS18235: This handler can never be reached, because no member of type 'Shape' declares all properties of this pattern.
+staticMatchPatternErrors.ts(6,33): error TS18229: No handler of this 'match' covers type '{ side: double; name: string; } | null'.
+staticMatchPatternErrors.ts(7,63): error TS18235: This handler can never be reached, because no member of type '{ side: double; name: string; } | null' declares all properties of this pattern.
+staticMatchPatternErrors.ts(8,54): error TS18235: This handler can never be reached, because no member of type 'string | double[]' declares all properties of this pattern.
+staticMatchPatternErrors.ts(9,58): error TS18234: A handler of 'match' can only have a pattern without a type annotation if it lists the names of properties.
+staticMatchPatternErrors.ts(10,42): error TS18234: A handler of 'match' can only have a pattern without a type annotation if it lists the names of properties.
+
+
+==== staticMatchPatternErrors.ts (7 errors) ====
+    // A pattern without a type annotation has to select a member, and names the properties for that.
+    
+    type Shape = { radius: double } | { side: double; name: string } | null;
+    const unknownProperty = (v: Shape) => match(v, ({ missing }) => missing, rest => 0.0);
+                                                    ~~~~~~~~~~~
+!!! error TS18235: This handler can never be reached, because no member of type 'Shape' declares all properties of this pattern.
+    const onlyTogether = (v: Shape) => match(v, ({ radius, side }) => radius, rest => 0.0);
+                                                 ~~~~~~~~~~~~~~~~
+!!! error TS18235: This handler can never be reached, because no member of type 'Shape' declares all properties of this pattern.
+    const uncovered = (v: Shape) => match(v, ({ radius }) => radius);
+                                    ~~~~~
+!!! error TS18229: No handler of this 'match' covers type '{ side: double; name: string; } | null'.
+    const twice = (v: Shape) => match(v, ({ radius }) => radius, ({ radius }) => radius, rest => 0.0);
+                                                                  ~~~~~~~~~~
+!!! error TS18235: This handler can never be reached, because no member of type '{ side: double; name: string; } | null' declares all properties of this pattern.
+    const noRecord = (v: string | double[]) => match(v, ({ length }) => length, rest => 0);
+                                                         ~~~~~~~~~~
+!!! error TS18235: This handler can never be reached, because no member of type 'string | double[]' declares all properties of this pattern.
+    const arrayPattern = (v: string | [double]) => match(v, ([first]) => first, rest => 0.0);
+                                                             ~~~~~~~
+!!! error TS18234: A handler of 'match' can only have a pattern without a type annotation if it lists the names of properties.
+    const computed = (v: Shape) => match(v, ({ ["radius"]: r }) => r, rest => 0.0);
+                                             ~~~~~~~~~~~~~~~~~
+!!! error TS18234: A handler of 'match' can only have a pattern without a type annotation if it lists the names of properties.
+    
+    export {};
+    

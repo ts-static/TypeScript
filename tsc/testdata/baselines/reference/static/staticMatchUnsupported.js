@@ -1,17 +1,9 @@
 //// [tests/cases/static/staticMatchUnsupported.ts] ////
 
 //// [staticMatchUnsupported.ts]
-// These need the contents of data, labels or versions of generic functions.
+// These need labels or versions of generic functions, or test something that has no test yet.
 
-const contents = (v: { x: bigint }) => match(v, (o: { x: 1 }) => "one", rest => "other");
-const lostProperty = (v: { x: 1; y: string | double } | string) => match(v, (o: { x: 1; y?: string }) => o, rest => rest);
-const nothingInCommon = (v: { x: 1 }) => match(v, (o: { y?: string }) => o, rest => rest);
-const elements = (v: (string | double)[]) => match(v, (list: string[]) => "strings", rest => "other");
-const empty = (v: string[]) => match(v, (list: []) => "empty", rest => "other");
-const emptyFits = (v: string[] | double[]) => match(v, (list: string[]) => "strings", rest => "other");
-const undefinedIsMissing = (v: { y: 1 } | string) => match(v, (o: { x: string | undefined }) => "x", rest => "other");
 const template = (v: string) => match(v, (s: `a${string}`) => "a", rest => "other");
-const pattern = (v: { radius: double } | { side: double }) => match(v, ({ radius }) => radius, rest => 0.0);
 
 const primitive = <T>(v: T) => match(v, (s: string) => "string", rest => "other");
 const constraint = <T extends string | double>(v: T) => match(v, (s: string) => "string", rest => "other");
@@ -30,16 +22,8 @@ export {};
 
 
 //// [staticMatchUnsupported.js]
-// These need the contents of data, labels or versions of generic functions.
-const contents = (v) => match(v, (o) => "one", rest => "other");
-const lostProperty = (v) => match(v, (o) => o, rest => rest);
-const nothingInCommon = (v) => match(v, (o) => o, rest => rest);
-const elements = (v) => match(v, (list) => "strings", rest => "other");
-const empty = (v) => match(v, (list) => "empty", rest => "other");
-const emptyFits = (v) => match(v, (list) => "strings", rest => "other");
-const undefinedIsMissing = (v) => match(v, (o) => "x", rest => "other");
+// These need labels or versions of generic functions, or test something that has no test yet.
 const template = (v) => match(v, (s) => "a", rest => "other");
-const pattern = (v) => match(v, ({ radius }) => radius, rest => 0.0);
 const primitive = (v) => match(v, (s) => "string", rest => "other");
 const constraint = (v) => match(v, (s) => "string", rest => "other");
 const parameter = (v, w) => match(v, (t) => "T", rest => "other");

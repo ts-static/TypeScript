@@ -14,9 +14,20 @@ staticMatchCoverage.ts(19,53): error TS18230: This handler can never be reached,
 staticMatchCoverage.ts(21,53): error TS18230: This handler can never be reached, because the value has type 'bigint' here, which never fits type 'double'.
 staticMatchCoverage.ts(22,57): error TS18230: This handler can never be reached, because the value has type 'double' here, which never fits type '3'.
 staticMatchCoverage.ts(25,76): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchCoverage.ts(29,39): error TS18229: No handler of this 'match' covers type 'Contents'.
+staticMatchCoverage.ts(30,62): error TS18229: No handler of this 'match' covers type '{ a: "a" | "b"; b: "a" | "b"; }'.
+staticMatchCoverage.ts(31,82): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchCoverage.ts(32,53): error TS18230: This handler can never be reached, because the value has type 'Contents' here, which never fits type '{ x: string; }'.
+staticMatchCoverage.ts(33,99): error TS18230: This handler can never be reached, because the value has type '{ x: double; }' here, which never fits type '{ x: "a"; }'.
+staticMatchCoverage.ts(34,73): error TS18230: This handler can never be reached, because the value has type '{ a: Contents[]; b: [Contents]; }' here, which never fits type '{ b: [{ y: bigint; }]; }'.
+staticMatchCoverage.ts(35,71): error TS18230: This handler can never be reached, because the value has type 'string | [string, string]' here, which never fits type '[string]'.
+staticMatchCoverage.ts(36,36): error TS18229: No handler of this 'match' covers type '[]'.
+staticMatchCoverage.ts(37,35): error TS18229: No handler of this 'match' covers type '[string] | [string, string, string, ...string[]]'.
+staticMatchCoverage.ts(38,66): error TS18229: No handler of this 'match' covers type '{ kind: "c"; x: double; }'.
+staticMatchCoverage.ts(39,106): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
 
 
-==== staticMatchCoverage.ts (16 errors) ====
+==== staticMatchCoverage.ts (27 errors) ====
     // Every member has to be covered, and every handler has to be reachable.
     
     type Shape = { kind: "circle"; radius: double } | { kind: "square"; side: double } | { kind: "point" };
@@ -73,6 +84,42 @@ staticMatchCoverage.ts(25,76): error TS18231: This handler can never be reached,
     type F = (() => string) | ((name: string) => string);
     const order = (v: F) => match(v, (f: (name: string) => string) => f("a"), (f: () => string) => f());
                                                                                ~~~~~~~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    
+    // With contents: a value that fits only sometimes is left for the later handlers.
+    type Contents = { x: bigint; y: string | double };
+    const contentsLeft = (v: Contents) => match(v, (o: { x: 1 }) => "one");
+                                          ~~~~~
+!!! error TS18229: No handler of this 'match' covers type 'Contents'.
+    const twoProperties = (v: { a: "a" | "b"; b: "a" | "b" }) => match(v, (o: { a: "a"; b: "a" }) => "a", (o: { a: "b"; b: "b" }) => "b");
+                                                                 ~~~~~
+!!! error TS18229: No handler of this 'match' covers type '{ a: "a" | "b"; b: "a" | "b"; }'.
+    const contentsTaken = (v: Contents) => match(v, (o: { x: bigint }) => "bigint", (o: { x: 1 }) => "one");
+                                                                                     ~~~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const contentsNever = (v: Contents) => match(v, (o: { x: string }) => "string", rest => "rest");
+                                                        ~~~~~~~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'Contents' here, which never fits type '{ x: string; }'.
+    const contentsTwice = (v: { x: string | double }) => match(v, (o: { x: string }) => "string", (o: { x: "a" }) => "a", rest => "rest");
+                                                                                                      ~~~~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type '{ x: double; }' here, which never fits type '{ x: "a"; }'.
+    const deepNever = (v: { a: Contents[]; b: [Contents] }) => match(v, (o: { b: [{ y: bigint }] }) => "bigint", rest => "rest");
+                                                                            ~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type '{ a: Contents[]; b: [Contents]; }' here, which never fits type '{ b: [{ y: bigint; }]; }'.
+    const wrongLength = (v: [string, string] | string) => match(v, (list: [string]) => "one", rest => "rest");
+                                                                          ~~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'string | [string, string]' here, which never fits type '[string]'.
+    const emptyLeft = (v: string[]) => match(v, (list: [string, ...string[]]) => "some");
+                                       ~~~~~
+!!! error TS18229: No handler of this 'match' covers type '[]'.
+    const someLeft = (v: string[]) => match(v, (list: []) => "none", (list: [string, string]) => "two");
+                                      ~~~~~
+!!! error TS18229: No handler of this 'match' covers type '[string] | [string, string, string, ...string[]]'.
+    const literalLeft = (v: { kind: "a" | "b" | "c"; x: double }) => match(v, (o: { kind: "a" }) => "a", (o: { kind: "b" }) => "b");
+                                                                     ~~~~~
+!!! error TS18229: No handler of this 'match' covers type '{ kind: "c"; x: double; }'.
+    const covered = (v: string[]) => match(v, (list: []) => "none", (list: [string, ...string[]]) => "some", rest => "rest");
+                                                                                                             ~~~~
 !!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
     
     export {};

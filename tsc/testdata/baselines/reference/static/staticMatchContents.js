@@ -1,0 +1,320 @@
+//// [tests/cases/static/staticMatchContents.ts] ////
+
+//// [staticMatchContents.ts]
+// `match` judges data by its contents where the types don't decide.
+
+// Records.
+const contents = (v: { x: bigint }) => match(v, (o: { x: 1 }) => o, rest => rest.x + 1);
+console.log(contents({ x: 1 }), contents({ x: 2 }));
+const staysPossible = (v: { x: bigint }) => match(v, (o: { x: 1 }) => "one", (o: { x: bigint }) => "bigint");
+console.log(staysPossible({ x: 1 }), staysPossible({ x: 2 }));
+const drops = (v: { x: string | double; y: double }) => match(v, (o: { x: string }) => o, rest => rest);
+console.log(drops({ x: "a", y: 1.0 }), drops({ x: 1.0, y: 1.0 }));
+const deep = (v: { a: { b: string | double | null }; c: bigint } | string) => match(v, (o: { a: { b: double } }) => o.a.b, rest => "other");
+console.log(deep({ a: { b: 1.5 }, c: 1 }), deep({ a: { b: "b" }, c: 1 }), deep({ a: { b: null }, c: 1 }), deep("s"));
+
+// A property of the wrong type isn't dropped, unlike one that isn't declared.
+const wrongOptional = (v: { x: 1; y: string | double } | string) => match(v, (o: { x: 1; y?: string }) => o, rest => rest);
+console.log(wrongOptional({ x: 1, y: "y" }), wrongOptional({ x: 1, y: 2.0 }), wrongOptional("s"));
+const nothingInCommon = (v: { x: 1 } | string) => match(v, (o: { y?: string }) => o, s => s);
+console.log(nothingInCommon({ x: 1 }), nothingInCommon("s"));
+
+// A missing property is the same as `undefined`.
+const missing = (v: { y: 1 } | string) => match(v, (o: { x: string | undefined }) => o, rest => rest);
+console.log(missing({ y: 1 }), missing("s"));
+const maybeMissing = (v: { x?: string | double; y: 1 }) => match(v, (o: { x: string | undefined }) => o, rest => rest);
+console.log(maybeMissing({ y: 1 }), maybeMissing({ x: "x", y: 1 }), maybeMissing({ x: 1.0, y: 1 }));
+const isUndefined = (v: { x: string | double | undefined }) => match(v, (o: { x?: string }) => o, rest => rest);
+console.log(isUndefined({ x: undefined }), isUndefined({ x: "x" }), isUndefined({ x: 1.0 }));
+const required = (v: { x?: string }) => match(v, (o: { x: string }) => o.x, (o: {}) => "none");
+console.log(required({}), required({ x: "x" }));
+
+// Several members without a discriminant.
+type Shape = { radius: string | double; name: string } | { side: double; name: string | double } | null;
+const shape = (v: Shape) => match(v,
+    (o: { radius: double }) => o.radius,
+    (o: { name: string }) => o.name,
+    rest => rest);
+console.log(shape({ radius: 1.0, name: "circle" }), shape({ radius: "1", name: "text" }), shape({ side: 1.0, name: "square" }), shape({ side: 1.0, name: 2.0 }), shape(null));
+
+// Arrays and tuples.
+const elements = (v: (string | double)[]) => match(v, (list: string[]) => list.length, rest => rest);
+console.log(elements([]), elements(["a", "b"]), elements(["a", 1.0]));
+const emptyFits = (v: string[] | double[]) => match(v, (list: string[]) => "strings", rest => rest);
+console.log(emptyFits([]), emptyFits(["a"]), emptyFits([1.0]));
+const empty = (v: string[]) => match(v, (list: []) => "empty", ([first, ...others]: [string, ...string[]]) => first);
+console.log(empty([]), empty(["a"]), empty(["b", "c"]));
+const notEmpty = (v: string[]) => match(v, (list: []) => "empty", rest => { const [first] = rest; return first; });
+console.log(notEmpty([]), notEmpty(["a"]));
+const lastOne = (v: double[]) => match(v, (list: [double, double, ...double[]]) => "more", (list: [double]) => "one", rest => rest);
+console.log(lastOne([]), lastOne([1.0]), lastOne([1.0, 2.0]), lastOne([1.0, 2.0, 3.0]));
+const nonEmpty = (v: string[]) => match(v, ([first]: [string, ...string[]]) => first, (list: []) => "empty");
+console.log(nonEmpty([]), nonEmpty(["a"]));
+const byLength = (v: string[]) => match(v, (list: [string, string]) => "two", rest => rest);
+console.log(byLength([]), byLength(["a"]), byLength(["a", "b"]), byLength(["a", "b", "c"]));
+const pair = (v: [string | double, string | double]) => match(v, ([a, b]: [string, double]) => a, rest => "other");
+console.log(pair(["a", 1.0]), pair(["a", "b"]), pair([1.0, 1.0]));
+const records = (v: { x: string | double; y: 1 }[]) => match(v, (list: { x: double }[]) => list, rest => "other");
+console.log(records([{ x: 1.0, y: 1 }, { x: 2.0, y: 1 }]), records([{ x: 1.0, y: 1 }, { x: "x", y: 1 }]));
+
+// Dictionaries.
+type Dictionary = { [key: string]: string | double };
+const dictionary = (v: Dictionary) => match(v, (o: { [key: string]: string }) => "strings", (o: { port: double; host?: string }) => o, rest => "other");
+console.log(dictionary({}), dictionary({ a: "a" }), dictionary({ port: 1.0, a: "a" }), dictionary({ port: 1.0, host: "h" }), dictionary({ port: 1.0, host: 2.0 }), dictionary({ a: 1.0 }));
+const toDictionary = (v: { x: string | double; y?: string }) => match(v, (o: { [key: string]: string }) => o, rest => "other");
+console.log(toDictionary({ x: "x" }), toDictionary({ x: "x", y: "y" }), toDictionary({ x: 1.0, y: "y" }));
+const inherited = (v: { [key: string]: string }) => match(v, (o: { toString: string }) => o, rest => "other");
+console.log(inherited({}), inherited({ toString: "s" }));
+
+// A record with several literals is split, so that the handlers can cover it one by one.
+interface Tagged { kind: "a" | "b" | "c"; x: double; }
+const split = (v: Tagged) => match(v, (o: { kind: "a" }) => "a", (o: { kind: "b"; x: double }) => o.x, rest => rest.kind);
+const rest: "a" | "c" | double = split({ kind: "c", x: 1.0 });
+console.log(split({ kind: "a", x: 1.0 }), split({ kind: "b", x: 2.0 }), rest);
+const covered = (v: { x: string | double }) => match(v, (o: { x: string }) => o.x, (o: { x: double }) => o.x);
+console.log(covered({ x: "x" }), covered({ x: 1.0 }));
+const both = (v: { x: string | double } | null) => match(v, (o: { x: string } | { x: double }) => o, n => n);
+console.log(both({ x: "x" }), both({ x: 1.0 }), both(null));
+const optional = (v: { x?: string; y: 1 }) => match(v, (o: { x: string }) => o.x, rest => rest);
+console.log(optional({ x: "x", y: 1 }), optional({ y: 1 }));
+
+// Numbers are converted.
+const numbers = (v: { x: 3 | string }) => match(v, (o: { x: double }) => o.x / 2, rest => rest.x);
+console.log(numbers({ x: 3 }), numbers({ x: "x" }));
+const manyNumbers = (v: (3 | 4 | 1.5 | string)[]) => match(v, (list: double[]) => list, rest => rest);
+console.log(manyNumbers([3, 1.5, 4]), manyNumbers([3, "x"]));
+const eitherNumber = (v: { x: bigint | string }) => match(v, (o: { x: 1 | "x" }) => o.x, rest => "other");
+console.log(eitherNumber({ x: 1 }), eitherNumber({ x: "x" }), eitherNumber({ x: 2 }));
+
+// The type of a handler is a union. The types choose a member if they can, and the contents otherwise.
+type Either = { x: string } | { x: string | double; y: double };
+const byTypes = (v: { x: string; y: double } | { x: string | double; y: string | double }) => match(v, (o: Either) => o, rest => "other");
+console.log(byTypes({ x: "x", y: 1.0 }), byTypes({ x: "x", y: "y" }), byTypes({ x: 1.0, y: 1.0 }), byTypes({ x: 1.0, y: "y" }));
+const byContents = (v: { x: string | double; y: string | double }) => match(v, (o: Either) => o, rest => "other");
+console.log(byContents({ x: "x", y: 1.0 }), byContents({ x: 1.0, y: 1.0 }), byContents({ x: 1.0, y: "y" }));
+const inside = (v: { a: { x: string | double; y: string | double }[] }) => match(v, (o: { a: Either[] }) => o, rest => "other");
+console.log(inside({ a: [{ x: "x", y: 1.0 }, { x: 1.0, y: 1.0 }] }), inside({ a: [{ x: 1.0, y: "y" }] }));
+
+// Functions in data are judged by their types.
+const withFunction = (v: { x: string | double; f: () => double }) => match(v, (o: { x: string; f: () => double }) => o.f(), rest => rest.x);
+console.log(withFunction({ x: "x", f: () => 1.5 }), withFunction({ x: 2.5, f: () => 1.5 }));
+type Text = () => string;
+type Size = () => double;
+const text: Text = () => "text";
+const size: Size = () => 2.5;
+const labels = (v: { f: Text | Size; x: string | double }) => match(v, (o: { f: Text; x: string }) => o.f() + o.x, (o: { f: Size }) => o.f(), rest => "other");
+console.log(labels({ f: text, x: "x" }), labels({ f: size, x: "x" }), labels({ f: text, x: 1.0 }));
+
+// An array or a string isn't a record or another array, although TypeScript can assign it.
+const kinds = (v: { x: string | string[] | { y: 1 } }) => match(v, (o: { x: {} }) => o, (o: { x: string[] }) => "array", rest => rest.x);
+console.log(kinds({ x: { y: 1 } }), kinds({ x: ["x"] }), kinds({ x: "x" }));
+const literalOrRecord = (v: string | { y: 1 }) => match(v, (o: "a" | {}) => "first", rest => rest);
+console.log(literalOrRecord("a"), literalOrRecord({ y: 1 }), literalOrRecord("b"));
+const absent = (v: { y?: true }) => match(v, (o: { y: true } | { x: null; y?: string }) => "first", rest => "rest");
+console.log(absent({ y: true }), absent({}));
+
+// The value is evaluated once.
+const read = (): { x: bigint } => { console.log("read"); return { x: 1 }; };
+console.log(match(read(), (o: { x: 1 }) => "one", rest => "other"));
+
+export {};
+
+
+//// [staticMatchContents.js]
+// `match` judges data by its contents where the types don't decide.
+// Records.
+const contents = (v) => v.x === 1n ? ((o) => o)(v) : (rest => rest.x + 1n)(v);
+console.log(contents({ x: 1n }), contents({ x: 2n }));
+const staysPossible = (v) => v.x === 1n ? ((o) => "one")(v) : ((o) => "bigint")(v);
+console.log(staysPossible({ x: 1n }), staysPossible({ x: 2n }));
+const drops = (v) => typeof v.x === "string" ? ((o) => o)(__convert_1(v)) : (rest => rest)(v);
+console.log(drops({ x: "a", y: 1.0 }), drops({ x: 1.0, y: 1.0 }));
+const deep = (v) => typeof v === "object" && typeof v.a.b === "number" ? ((o) => o.a.b)(__convert_2(v)) : (rest => "other")(v);
+console.log(deep({ a: { b: 1.5 }, c: 1n }), deep({ a: { b: "b" }, c: 1n }), deep({ a: { b: null }, c: 1n }), deep("s"));
+// A property of the wrong type isn't dropped, unlike one that isn't declared.
+const wrongOptional = (v) => typeof v === "object" && typeof v.y === "string" ? ((o) => o)(v) : (rest => rest)(v);
+console.log(wrongOptional({ x: 1n, y: "y" }), wrongOptional({ x: 1n, y: 2.0 }), wrongOptional("s"));
+const nothingInCommon = (v) => typeof v === "object" ? ((o) => o)(__convert_3(v)) : (s => s)(v);
+console.log(nothingInCommon({ x: 1n }), nothingInCommon("s"));
+// A missing property is the same as `undefined`.
+const missing = (v) => typeof v === "object" ? ((o) => o)(__convert_4(v)) : (rest => rest)(v);
+console.log(missing({ y: 1n }), missing("s"));
+const maybeMissing = (v) => v.x === void 0 || typeof v.x === "string" ? ((o) => o)(__convert_5(v)) : (rest => rest)(v);
+console.log(maybeMissing({ y: 1n }), maybeMissing({ x: "x", y: 1n }), maybeMissing({ x: 1.0, y: 1n }));
+const isUndefined = (v) => v.x === void 0 || typeof v.x === "string" ? ((o) => o)(__convert_6(v)) : (rest => rest)(v);
+console.log(isUndefined({ x: undefined }), isUndefined({ x: "x" }), isUndefined({ x: 1.0 }));
+const required = (v) => typeof v.x === "string" ? ((o) => o.x)(v) : ((o) => "none")(v);
+console.log(required({}), required({ x: "x" }));
+const shape = (v) => v !== null && typeof v.radius === "number" ? ((o) => o.radius)(__convert_7(v)) : v !== null && typeof v.name === "string" ? ((o) => o.name)(__convert_8(v)) : (rest => rest)(v);
+console.log(shape({ radius: 1.0, name: "circle" }), shape({ radius: "1", name: "text" }), shape({ side: 1.0, name: "square" }), shape({ side: 1.0, name: 2.0 }), shape(null));
+// Arrays and tuples.
+const elements = (v) => v.every(e => typeof e === "string") ? ((list) => BigInt(list.length))(v) : (rest => rest)(v);
+console.log(elements([]), elements(["a", "b"]), elements(["a", 1.0]));
+const emptyFits = (v) => v.every(e => typeof e === "string") ? ((list) => "strings")(v) : (rest => rest)(v);
+console.log(emptyFits([]), emptyFits(["a"]), emptyFits([1.0]));
+const empty = (v) => v.length <= 0 ? ((list) => "empty")(v) : (([first, ...others]) => first)(v);
+console.log(empty([]), empty(["a"]), empty(["b", "c"]));
+const notEmpty = (v) => v.length <= 0 ? ((list) => "empty")(v) : (rest => { const [first] = rest; return first; })(v);
+console.log(notEmpty([]), notEmpty(["a"]));
+const lastOne = (v) => v.length > 1 ? ((list) => "more")(v) : v.length > 0 ? ((list) => "one")(v) : (rest => rest)(v);
+console.log(lastOne([]), lastOne([1.0]), lastOne([1.0, 2.0]), lastOne([1.0, 2.0, 3.0]));
+const nonEmpty = (v) => v.length > 0 ? (([first]) => first)(v) : ((list) => "empty")(v);
+console.log(nonEmpty([]), nonEmpty(["a"]));
+const byLength = (v) => v.length > 1 && v.length <= 2 ? ((list) => "two")(v) : (rest => rest)(v);
+console.log(byLength([]), byLength(["a"]), byLength(["a", "b"]), byLength(["a", "b", "c"]));
+const pair = (v) => typeof v["0"] === "string" && typeof v["1"] === "number" ? (([a, b]) => a)(v) : (rest => "other")(v);
+console.log(pair(["a", 1.0]), pair(["a", "b"]), pair([1.0, 1.0]));
+const records = (v) => v.every(e => typeof e.x === "number") ? ((list) => list)(__convert_9(v)) : (rest => "other")(v);
+console.log(records([{ x: 1.0, y: 1n }, { x: 2.0, y: 1n }]), records([{ x: 1.0, y: 1n }, { x: "x", y: 1n }]));
+const dictionary = (v) => Object.entries(v).every(([k, e]) => typeof e === "string") ? ((o) => "strings")(v) : typeof v.port === "number" && (v.host === void 0 || typeof v.host === "string") ? ((o) => o)(__convert_11(v)) : (rest => "other")(v);
+console.log(dictionary({}), dictionary({ a: "a" }), dictionary({ port: 1.0, a: "a" }), dictionary({ port: 1.0, host: "h" }), dictionary({ port: 1.0, host: 2.0 }), dictionary({ a: 1.0 }));
+const toDictionary = (v) => typeof v.x === "string" ? ((o) => o)(v) : (rest => "other")(v);
+console.log(toDictionary({ x: "x" }), toDictionary({ x: "x", y: "y" }), toDictionary({ x: 1.0, y: "y" }));
+const inherited = (v) => Object.hasOwn(v, "toString") && typeof v.toString === "string" ? ((o) => o)(__convert_12(v)) : (rest => "other")(v);
+console.log(inherited({}), inherited({ toString: "s" }));
+const split = (v) => v.kind === "a" ? ((o) => "a")(__convert_13(v)) : v.kind === "b" ? ((o) => o.x)(v) : (rest => rest.kind)(v);
+const rest = split({ kind: "c", x: 1.0 });
+console.log(split({ kind: "a", x: 1.0 }), split({ kind: "b", x: 2.0 }), rest);
+const covered = (v) => typeof v.x === "string" ? ((o) => o.x)(v) : ((o) => o.x)(v);
+console.log(covered({ x: "x" }), covered({ x: 1.0 }));
+const both = (v) => v !== null ? ((o) => o)(v) : (n => n)(v);
+console.log(both({ x: "x" }), both({ x: 1.0 }), both(null));
+const optional = (v) => typeof v.x === "string" ? ((o) => o.x)(__convert_14(v)) : (rest => rest)(v);
+console.log(optional({ x: "x", y: 1n }), optional({ y: 1n }));
+// Numbers are converted.
+const numbers = (v) => v.x === 3n ? ((o) => o.x / 2)(__convert_15(v)) : (rest => rest.x)(v);
+console.log(numbers({ x: 3n }), numbers({ x: "x" }));
+const manyNumbers = (v) => v.every(e => e === 3n || e === 4n || typeof e === "number") ? ((list) => list)(__convert_16(v)) : (rest => rest)(v);
+console.log(manyNumbers([3n, 1.5, 4n]), manyNumbers([3n, "x"]));
+const eitherNumber = (v) => v.x === 1n || v.x === "x" ? ((o) => o.x)(v) : (rest => "other")(v);
+console.log(eitherNumber({ x: 1n }), eitherNumber({ x: "x" }), eitherNumber({ x: 2n }));
+const byTypes = (v) => typeof v.x === "string" || typeof v.y === "number" ? ((o) => o)(__convert_17(v)) : (rest => "other")(v);
+console.log(byTypes({ x: "x", y: 1.0 }), byTypes({ x: "x", y: "y" }), byTypes({ x: 1.0, y: 1.0 }), byTypes({ x: 1.0, y: "y" }));
+const byContents = (v) => typeof v.x === "string" || typeof v.y === "number" ? ((o) => o)(__convert_21(v)) : (rest => "other")(v);
+console.log(byContents({ x: "x", y: 1.0 }), byContents({ x: 1.0, y: 1.0 }), byContents({ x: 1.0, y: "y" }));
+const inside = (v) => v.a.every(e => typeof e.x === "string" || typeof e.y === "number") ? ((o) => o)(__convert_23(v)) : (rest => "other")(v);
+console.log(inside({ a: [{ x: "x", y: 1.0 }, { x: 1.0, y: 1.0 }] }), inside({ a: [{ x: 1.0, y: "y" }] }));
+// Functions in data are judged by their types.
+const withFunction = (v) => typeof v.x === "string" ? ((o) => o.f())(v) : (rest => rest.x)(v);
+console.log(withFunction({ x: "x", f: () => 1.5 }), withFunction({ x: 2.5, f: () => 1.5 }));
+const text = () => "text";
+const size = () => 2.5;
+const labels = (v) => v.f.label === 0 && typeof v.x === "string" ? ((o) => o.f() + o.x)(v) : v.f.label === 1 ? ((o) => o.f())(__convert_27(v)) : (rest => "other")(v);
+console.log(labels(__convert_28({ f: text, x: "x" })), labels(__convert_29({ f: size, x: "x" })), labels(__convert_30({ f: text, x: 1.0 })));
+// An array or a string isn't a record or another array, although TypeScript can assign it.
+const kinds = (v) => typeof v.x === "object" && !Array.isArray(v.x) ? ((o) => o)(__convert_31(v)) : Array.isArray(v.x) ? ((o) => "array")(v) : (rest => rest.x)(v);
+console.log(kinds({ x: { y: 1n } }), kinds({ x: ["x"] }), kinds({ x: "x" }));
+const literalOrRecord = (v) => v === "a" || typeof v === "object" ? ((o) => "first")(__convert_33(v)) : (rest => rest)(v);
+console.log(literalOrRecord("a"), literalOrRecord({ y: 1n }), literalOrRecord("b"));
+const absent = (v) => v.y === true ? ((o) => "first")(v) : (rest => "rest")(v);
+console.log(absent({ y: true }), absent({}));
+// The value is evaluated once.
+const read = () => { console.log("read"); return { x: 1n }; };
+console.log((v_1 => v_1.x === 1n ? ((o) => "one")(v_1) : (rest => "other")(v_1))(read()));
+function __convert_1(v) {
+    return { x: v.x };
+}
+function __convert_2(v) {
+    return { a: v.a };
+}
+function __convert_3(v) {
+    return {};
+}
+function __convert_4(v) {
+    return { x: v.x };
+}
+function __convert_5(v) {
+    return { x: v.x };
+}
+function __convert_6(v) {
+    return { ...(v.x !== void 0 && { x: v.x }) };
+}
+function __convert_7(v) {
+    return { radius: v.radius };
+}
+function __convert_8(v) {
+    return { name: v.name };
+}
+function __convert_9(v) {
+    return v.map(__convert_10);
+}
+function __convert_10(v) {
+    return { x: v.x };
+}
+function __convert_11(v) {
+    return { port: v.port, ...(Object.hasOwn(v, "host") && { host: v.host }) };
+}
+function __convert_12(v) {
+    return { toString: v.toString };
+}
+function __convert_13(v) {
+    return { kind: v.kind };
+}
+function __convert_14(v) {
+    return { x: v.x };
+}
+function __convert_15(v) {
+    return { x: Number(v.x) };
+}
+function __convert_16(v) {
+    return v.map(Number);
+}
+function __convert_17(v) {
+    return typeof v.x === "string" && typeof v.y === "number" ? __convert_20(v) : __convert_18(v);
+}
+function __convert_18(v) {
+    return typeof v.x === "string" ? __convert_19(v) : v;
+}
+function __convert_19(v) {
+    return { x: v.x };
+}
+function __convert_20(v) {
+    return { x: v.x };
+}
+function __convert_21(v) {
+    return typeof v.x === "string" ? __convert_22(v) : v;
+}
+function __convert_22(v) {
+    return { x: v.x };
+}
+function __convert_23(v) {
+    return { a: __convert_24(v.a) };
+}
+function __convert_24(v) {
+    return v.map(__convert_25);
+}
+function __convert_25(v) {
+    return typeof v.x === "string" ? __convert_26(v) : v;
+}
+function __convert_26(v) {
+    return { x: v.x };
+}
+function __convert_27(v) {
+    return { f: v.f };
+}
+function __convert_28(v) {
+    return { f: __label_1(v.f, 0), x: v.x };
+}
+function __label_1(f, label) {
+    const original = f.original ?? f;
+    return Object.defineProperties((...a) => original(...a), { label: { value: label }, original: { value: original } });
+}
+function __convert_29(v) {
+    return { f: __label_1(v.f, 1), x: v.x };
+}
+function __convert_30(v) {
+    return { f: __label_1(v.f, 0), x: v.x };
+}
+function __convert_31(v) {
+    return { x: __convert_32(v.x) };
+}
+function __convert_32(v) {
+    return {};
+}
+function __convert_33(v) {
+    return typeof v === "object" ? __convert_34(v) : v;
+}
+function __convert_34(v) {
+    return {};
+}
+export {};
