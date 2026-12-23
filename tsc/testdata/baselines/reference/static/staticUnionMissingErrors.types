@@ -1,0 +1,159 @@
+//// [tests/cases/static/staticUnionMissingErrors.ts] ////
+
+=== staticUnionMissingErrors.ts ===
+// A record without an optional property has to convert to some member of a union, too.
+
+// Neither member takes `{}`.
+const a = (v: { y?: true }): { y: true } | { x: null; y?: string } => v;
+>a : (v: { y?: true; }) => { y: true; } | { x: null; y?: string; }
+>(v: { y?: true }): { y: true } | { x: null; y?: string } => v : (v: { y?: true; }) => { y: true; } | { x: null; y?: string; }
+>v : { y?: true; }
+>y : true | undefined
+>true : true
+>y : true
+>true : true
+>x : null
+>y : string | undefined
+>v : { y?: true; }
+
+const b = (v: { in: { y?: true } }): { in: { y: true } | { x: null; y?: string } } => v;
+>b : (v: { in: { y?: true; }; }) => { in: { y: true; } | { x: null; y?: string; }; }
+>(v: { in: { y?: true } }): { in: { y: true } | { x: null; y?: string } } => v : (v: { in: { y?: true; }; }) => { in: { y: true; } | { x: null; y?: string; }; }
+>v : { in: { y?: true; }; }
+>in : { y?: true; }
+>y : true | undefined
+>true : true
+>in : { y: true; } | { x: null; y?: string; }
+>y : true
+>true : true
+>x : null
+>y : string | undefined
+>v : { in: { y?: true; }; }
+
+const c = (v: { y?: true }[]): ({ y: true } | { x: null; y?: string })[] => v;
+>c : (v: { y?: true; }[]) => ({ y: true; } | { x: null; y?: string; })[]
+>(v: { y?: true }[]): ({ y: true } | { x: null; y?: string })[] => v : (v: { y?: true; }[]) => ({ y: true; } | { x: null; y?: string; })[]
+>v : { y?: true; }[]
+>y : true | undefined
+>true : true
+>y : true
+>true : true
+>x : null
+>y : string | undefined
+>v : { y?: true; }[]
+
+const d = (v: () => { y?: true }): () => { y: true } | { x: null; y?: string } => v;
+>d : (v: () => { y?: true; }) => () => { y: true; } | { x: null; y?: string; }
+>(v: () => { y?: true }): () => { y: true } | { x: null; y?: string } => v : (v: () => { y?: true; }) => () => { y: true; } | { x: null; y?: string; }
+>v : () => { y?: true; }
+>y : true | undefined
+>true : true
+>y : true
+>true : true
+>x : null
+>y : string | undefined
+>v : () => { y?: true; }
+
+const e = (v: { p?: double; q?: undefined }): { p: double | undefined; r?: "a" } | { p?: "c"; q: double } => v;
+>e : (v: { p?: double; q?: undefined; }) => { p: double | undefined; r?: "a"; } | { p?: "c"; q: double; }
+>(v: { p?: double; q?: undefined }): { p: double | undefined; r?: "a" } | { p?: "c"; q: double } => v : (v: { p?: double; q?: undefined; }) => { p: double | undefined; r?: "a"; } | { p?: "c"; q: double; }
+>v : { p?: double; q?: undefined; }
+>p : double | undefined
+>q : undefined
+>p : double | undefined
+>r : "a" | undefined
+>p : "c" | undefined
+>q : double
+>v : { p?: double; q?: undefined; }
+
+// Only some values of another property need the missing one.
+const f = (v: { k: "a" | "b"; y?: true }): { k: "a"; y: true } | { k: "b"; y?: true } => v;
+>f : (v: { k: "a" | "b"; y?: true; }) => { k: "a"; y: true; } | { k: "b"; y?: true; }
+>(v: { k: "a" | "b"; y?: true }): { k: "a"; y: true } | { k: "b"; y?: true } => v : (v: { k: "a" | "b"; y?: true; }) => { k: "a"; y: true; } | { k: "b"; y?: true; }
+>v : { k: "a" | "b"; y?: true; }
+>k : "a" | "b"
+>y : true | undefined
+>true : true
+>k : "a"
+>y : true
+>true : true
+>k : "b"
+>y : true | undefined
+>true : true
+>v : { k: "a" | "b"; y?: true; }
+
+// Each property alone can be missing, but not both.
+const g = (v: { y?: true; z?: true }): { y: true; z?: true } | { y?: true; z: true } => v;
+>g : (v: { y?: true; z?: true; }) => { y: true; z?: true; } | { y?: true; z: true; }
+>(v: { y?: true; z?: true }): { y: true; z?: true } | { y?: true; z: true } => v : (v: { y?: true; z?: true; }) => { y: true; z?: true; } | { y?: true; z: true; }
+>v : { y?: true; z?: true; }
+>y : true | undefined
+>true : true
+>z : true | undefined
+>true : true
+>y : true
+>true : true
+>z : true | undefined
+>true : true
+>y : true | undefined
+>true : true
+>z : true
+>true : true
+>v : { y?: true; z?: true; }
+
+// Some member takes the record without the property, so these are allowed, but not supported yet.
+const h = (v: { y?: true }): { y: true } | { y?: string } => v;
+>h : (v: { y?: true; }) => { y: true; } | { y?: string; }
+>(v: { y?: true }): { y: true } | { y?: string } => v : (v: { y?: true; }) => { y: true; } | { y?: string; }
+>v : { y?: true; }
+>y : true | undefined
+>true : true
+>y : true
+>true : true
+>y : string | undefined
+>v : { y?: true; }
+
+const i = (v: { y?: true }): { y: true } | { x: null; y?: string } | { y?: string } => v;
+>i : (v: { y?: true; }) => { y: true; } | { x: null; y?: string; } | { y?: string; }
+>(v: { y?: true }): { y: true } | { x: null; y?: string } | { y?: string } => v : (v: { y?: true; }) => { y: true; } | { x: null; y?: string; } | { y?: string; }
+>v : { y?: true; }
+>y : true | undefined
+>true : true
+>y : true
+>true : true
+>x : null
+>y : string | undefined
+>y : string | undefined
+>v : { y?: true; }
+
+const j = (v: { k: "a" | "b"; y?: true }): { k: "a"; y: true } | { k: "a"; y?: string } | { k: "b"; y?: true } => v;
+>j : (v: { k: "a" | "b"; y?: true; }) => { k: "a"; y: true; } | { k: "a"; y?: string; } | { k: "b"; y?: true; }
+>(v: { k: "a" | "b"; y?: true }): { k: "a"; y: true } | { k: "a"; y?: string } | { k: "b"; y?: true } => v : (v: { k: "a" | "b"; y?: true; }) => { k: "a"; y: true; } | { k: "a"; y?: string; } | { k: "b"; y?: true; }
+>v : { k: "a" | "b"; y?: true; }
+>k : "a" | "b"
+>y : true | undefined
+>true : true
+>k : "a"
+>y : true
+>true : true
+>k : "a"
+>y : string | undefined
+>k : "b"
+>y : true | undefined
+>true : true
+>v : { k: "a" | "b"; y?: true; }
+
+const k = (v: { y?: undefined; z: string }): { y: undefined } | { y?: true; z: string } => v;
+>k : (v: { y?: undefined; z: string; }) => { y: undefined; } | { y?: true; z: string; }
+>(v: { y?: undefined; z: string }): { y: undefined } | { y?: true; z: string } => v : (v: { y?: undefined; z: string; }) => { y: undefined; } | { y?: true; z: string; }
+>v : { y?: undefined; z: string; }
+>y : undefined
+>z : string
+>y : undefined
+>y : true | undefined
+>true : true
+>z : string
+>v : { y?: undefined; z: string; }
+
+export {};
+

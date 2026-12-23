@@ -4283,25 +4283,97 @@ func (r *Relater) typeRelatedToDiscriminatedType(source *Type, target *Type) Ter
 	// Compare the remaining non-discriminant properties of each match.
 	result := TernaryTrue
 	for _, t := range matchingTypes {
-		result &= r.propertiesRelatedTo(source, t /*reportErrors*/, false, excludedProperties /*optionalsOnly*/, false, IntersectionStateNone)
-		if result != TernaryFalse {
-			result &= r.signaturesRelatedTo(source, t, SignatureKindCall /*reportErrors*/, false, IntersectionStateNone)
-			if result != TernaryFalse {
-				result &= r.signaturesRelatedTo(source, t, SignatureKindConstruct /*reportErrors*/, false, IntersectionStateNone)
-				if result != TernaryFalse && !(isTupleType(source) && isTupleType(t)) {
-					// Comparing numeric index types when both `source` and `type` are tuples is unnecessary as the
-					// element types should be sufficiently covered by `propertiesRelatedTo`. It also causes problems
-					// with index type assignability as the types for the excluded discriminants are still included
-					// in the index type.
-					result &= r.indexSignaturesRelatedTo(source, t /*sourceIsPrimitive*/, false /*reportErrors*/, false, IntersectionStateNone)
-				}
-			}
-		}
+		result &= r.nonDiscriminantsRelatedTo(source, t, excludedProperties)
 		if result == TernaryFalse {
 			return result
 		}
 	}
+	if r.c.static && r.relation != r.c.comparableRelation {
+		result &= r.missingDiscriminantsRelatedTo(source, target, sourcePropertiesFiltered, sourceDiscriminantTypes, excludedProperties)
+	}
 	return result
+}
+
+// nonDiscriminantsRelatedTo compares everything except the discriminant properties, which are excluded.
+func (r *Relater) nonDiscriminantsRelatedTo(source *Type, target *Type, excludedProperties collections.Set[string]) Ternary {
+	result := r.propertiesRelatedTo(source, target, false /*reportErrors*/, excludedProperties, false /*optionalsOnly*/, IntersectionStateNone)
+	if result != TernaryFalse {
+		result &= r.signaturesRelatedTo(source, target, SignatureKindCall, false /*reportErrors*/, IntersectionStateNone)
+		if result != TernaryFalse {
+			result &= r.signaturesRelatedTo(source, target, SignatureKindConstruct, false /*reportErrors*/, IntersectionStateNone)
+			if result != TernaryFalse && !(isTupleType(source) && isTupleType(target)) {
+				// Comparing numeric index types when both `source` and `type` are tuples is unnecessary as the
+				// element types should be sufficiently covered by `propertiesRelatedTo`. It also causes problems
+				// with index type assignability as the types for the excluded discriminants are still included
+				// in the index type.
+				result &= r.indexSignaturesRelatedTo(source, target, false /*sourceIsPrimitive*/, false /*reportErrors*/, IntersectionStateNone)
+			}
+		}
+	}
+	return result
+}
+
+// The combinations of typeRelatedToDiscriminatedType don't include that an optional property is missing. In ts-static, some
+// constituent of the target has to accept the source without it, too: `{ y?: true }` isn't related to
+// `{ y: true } | { x: null; y?: string }`, because neither accepts `{}`.
+func (r *Relater) missingDiscriminantsRelatedTo(source *Type, target *Type, properties []*ast.Symbol, propertyTypes [][]*Type, excludedProperties collections.Set[string]) Ternary {
+	// If no constituent requires a property, those that accept one of its types also accept that it is missing.
+	canBeMissing := core.Map(properties, func(property *ast.Symbol) bool {
+		return property.Flags()&ast.SymbolFlagsOptional != 0 && core.Some(target.Types(), func(t *Type) bool {
+			targetProperty := r.c.getPropertyOfType(t, property.Name())
+			return targetProperty != nil && targetProperty.Flags()&ast.SymbolFlagsOptional == 0
+		})
+	})
+	if !slices.Contains(canBeMissing, true) {
+		return TernaryTrue
+	}
+	numCombinations := 1
+	for i, types := range propertyTypes {
+		numCombinations *= len(types) + core.IfElse(canBeMissing[i], 1, 0)
+		if numCombinations > 1000 {
+			return TernaryFalse
+		}
+	}
+	// Reports whether a combination that starts with the choices made so far is related. The candidates accept these choices.
+	var relate func(index int, candidates []*Type, isMissing bool) Ternary
+	relate = func(index int, candidates []*Type, isMissing bool) Ternary {
+		if len(candidates) == 0 {
+			return TernaryFalse
+		}
+		if index == len(properties) {
+			if !isMissing {
+				// This combination has already been compared.
+				return TernaryTrue
+			}
+			for _, t := range candidates {
+				if related := r.nonDiscriminantsRelatedTo(source, t, excludedProperties); related != TernaryFalse {
+					return related
+				}
+			}
+			return TernaryFalse
+		}
+		property := properties[index]
+		result := TernaryTrue
+		if canBeMissing[index] {
+			result &= relate(index+1, core.Filter(candidates, func(t *Type) bool {
+				targetProperty := r.c.getPropertyOfType(t, property.Name())
+				return targetProperty == nil || targetProperty.Flags()&ast.SymbolFlagsOptional != 0
+			}), true /*isMissing*/)
+		}
+		for _, propertyType := range propertyTypes[index] {
+			if result == TernaryFalse {
+				return result
+			}
+			result &= relate(index+1, core.Filter(candidates, func(t *Type) bool {
+				targetProperty := r.c.getPropertyOfType(t, property.Name())
+				// The conversion drops a property that the target doesn't declare.
+				return targetProperty == nil || targetProperty == property ||
+					r.propertyRelatedTo(source, target, property, targetProperty, func(*ast.Symbol) *Type { return propertyType }, false /*reportErrors*/, IntersectionStateNone, true /*skipOptional*/) != TernaryFalse
+			}), isMissing)
+		}
+		return result
+	}
+	return relate(0, target.Types(), false /*isMissing*/)
 }
 
 func (r *Relater) propertiesRelatedTo(source *Type, target *Type, reportErrors bool, excludedProperties collections.Set[string], optionalsOnly bool, intersectionState IntersectionState) Ternary {

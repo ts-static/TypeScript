@@ -364,17 +364,13 @@ func (p *conversionPlanner) selectPartTargets(source *Type, candidates []*Type) 
 	properties := p.getDataProperties(source)
 	// The types that a property has in the parts that convert to the target.
 	getTypes := func(prop *ast.Symbol, target *Type) []*Type {
-		types := c.getTypeOfSymbol(prop).Distributed()
+		types := p.getPartTypes(prop)
 		targetProp := c.getPropertyOfType(target, prop.Name())
 		if targetProp == nil {
 			// A tuple can't drop an element.
 			return core.IfElse(isTupleType(source), nil, types)
 		}
-		if prop.Flags()&ast.SymbolFlagsOptional != 0 && targetProp.Flags()&ast.SymbolFlagsOptional == 0 {
-			return nil
-		}
-		targetType := c.getTypeOfSymbol(targetProp)
-		return core.Filter(types, func(t *Type) bool { return c.isTypeAssignableTo(t, targetType) })
+		return core.Filter(types, func(t *Type) bool { return p.partConvertsTo(t, targetProp) })
 	}
 	minLength, maxLength, _ := p.getLengths(source)
 	converts := func(target *Type) bool {
@@ -399,6 +395,24 @@ func (p *conversionPlanner) selectPartTargets(source *Type, candidates []*Type) 
 		return candidates
 	}
 	return selected
+}
+
+// getPartTypes returns the types that a property has in the parts of a record or tuple. For an optional property, one of them
+// is the missing type, which a union that contains `undefined` doesn't mention.
+func (p *conversionPlanner) getPartTypes(prop *ast.Symbol) []*Type {
+	types := core.Filter(p.c.getNonMissingTypeOfSymbol(prop).Distributed(), func(t *Type) bool { return t.flags&TypeFlagsNever == 0 })
+	if prop.Flags()&ast.SymbolFlagsOptional != 0 {
+		types = append(types, p.c.missingType)
+	}
+	return types
+}
+
+// partConvertsTo reports whether one of these types converts to a property of the target.
+func (p *conversionPlanner) partConvertsTo(t *Type, target *ast.Symbol) bool {
+	if t == p.c.missingType {
+		return target.Flags()&ast.SymbolFlagsOptional != 0
+	}
+	return p.c.isTypeAssignableTo(t, p.c.getNonMissingTypeOfSymbol(target))
 }
 
 // fillPart plans the conversion of the values of a record type that match one member of a union.
@@ -1332,16 +1346,22 @@ func (p *conversionPlanner) getPartTest(source *Type, target *Type, union *Type)
 		if targetProp == nil {
 			continue
 		}
-		targetType := c.getTypeOfSymbol(targetProp)
 		var matching, others []*Type
-		for _, t := range c.getTypeOfSymbol(prop).Distributed() {
-			if c.isTypeAssignableTo(t, targetType) {
+		for _, t := range p.getPartTypes(prop) {
+			if p.partConvertsTo(t, targetProp) {
 				matching = append(matching, t)
 			} else {
 				others = append(others, t)
 			}
 		}
 		if len(others) == 0 {
+			continue
+		}
+		if test, ok := p.getPresenceTest(prop, matching, others, isTupleType(source)); ok {
+			if test == nil {
+				return nil, false
+			}
+			tests = append(tests, test)
 			continue
 		}
 		test := p.getUnionTest(matching, others, true /*exact*/, 0)
@@ -1359,6 +1379,38 @@ func (p *conversionPlanner) getPartTest(source *Type, target *Type, union *Type)
 		tests = append(tests, propertyTest(prop.Name(), test))
 	}
 	return combineOptionalTests(printer.ConversionTestKindAll, tests), true
+}
+
+// getPresenceTest returns the test of getPartTest for a property that can be missing or undefined, if only one of them
+// matches. Reading the property doesn't tell them apart. The test is nil if there is none.
+func (p *conversionPlanner) getPresenceTest(prop *ast.Symbol, matching []*Type, others []*Type, isElement bool) (*printer.ConversionTest, bool) {
+	isMissing := func(t *Type) bool { return t == p.c.missingType }
+	maybeUndefined := func(t *Type) bool { return !isMissing(t) && t.flags&(TypeFlagsVoidLike|TypeFlagsAnyOrUnknown) != 0 }
+	missingMatches := core.Some(matching, isMissing)
+	if !(missingMatches && core.Some(others, maybeUndefined)) && !(core.Some(others, isMissing) && core.Some(matching, maybeUndefined)) {
+		return nil, false
+	}
+	name := prop.Name()
+	// Properties that the library declares can be inherited from a prototype.
+	if isLateBoundName(name) || !isElement && p.c.isDeclaredInLibrary(prop) {
+		return nil, true
+	}
+	presence := &printer.ConversionTest{Kind: core.IfElse(missingMatches, printer.ConversionTestKindHasNot, printer.ConversionTestKindHas), Text: name}
+	if isElement {
+		index, _ := strconv.Atoi(name)
+		presence = &printer.ConversionTest{Kind: core.IfElse(missingMatches, printer.ConversionTestKindNotLonger, printer.ConversionTestKindLonger), Length: index}
+	}
+	isPresent := func(t *Type) bool { return !isMissing(t) }
+	matching, others = core.Filter(matching, isPresent), core.Filter(others, isPresent)
+	if len(matching) == 0 || len(others) == 0 {
+		return presence, true
+	}
+	test := p.getUnionTest(matching, others, true /*exact*/, 0)
+	if test == nil {
+		return nil, true
+	}
+	kind := core.IfElse(missingMatches, printer.ConversionTestKindAny, printer.ConversionTestKindAll)
+	return &printer.ConversionTest{Kind: kind, Operands: []*printer.ConversionTest{presence, propertyTest(name, test)}}, true
 }
 
 // getMemberTest returns a test that is true for every value of the types as, and false for the values of the types

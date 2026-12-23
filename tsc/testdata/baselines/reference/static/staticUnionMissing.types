@@ -1,0 +1,384 @@
+//// [tests/cases/static/staticUnionMissing.ts] ////
+
+=== staticUnionMissing.ts ===
+// A record with an optional property is split between the members of a union, if one of them takes it without the property.
+
+const a = (v: { y?: true | "s"; z: string }): { y: true; z: string } | { y?: "s"; z: string } => v;
+>a : (v: { y?: true | "s"; z: string; }) => { y: true; z: string; } | { y?: "s"; z: string; }
+>(v: { y?: true | "s"; z: string }): { y: true; z: string } | { y?: "s"; z: string } => v : (v: { y?: true | "s"; z: string; }) => { y: true; z: string; } | { y?: "s"; z: string; }
+>v : { y?: true | "s"; z: string; }
+>y : true | "s" | undefined
+>true : true
+>z : string
+>y : true
+>true : true
+>z : string
+>y : "s" | undefined
+>z : string
+>v : { y?: true | "s"; z: string; }
+
+console.log(a({ z: "z" }), a({ y: true, z: "z" }), a({ y: "s", z: "z" }));
+>console.log(a({ z: "z" }), a({ y: true, z: "z" }), a({ y: "s", z: "z" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>a({ z: "z" }) : { y: true; z: string; } | { y?: "s"; z: string; }
+>a : (v: { y?: true | "s"; z: string; }) => { y: true; z: string; } | { y?: "s"; z: string; }
+>{ z: "z" } : { z: string; }
+>z : string
+>"z" : "z"
+>a({ y: true, z: "z" }) : { y: true; z: string; } | { y?: "s"; z: string; }
+>a : (v: { y?: true | "s"; z: string; }) => { y: true; z: string; } | { y?: "s"; z: string; }
+>{ y: true, z: "z" } : { y: true; z: string; }
+>y : true
+>true : true
+>z : string
+>"z" : "z"
+>a({ y: "s", z: "z" }) : { y: true; z: string; } | { y?: "s"; z: string; }
+>a : (v: { y?: true | "s"; z: string; }) => { y: true; z: string; } | { y?: "s"; z: string; }
+>{ y: "s", z: "z" } : { y: "s"; z: string; }
+>y : "s"
+>"s" : "s"
+>z : string
+>"z" : "z"
+
+const b = (v: { k: "a" | "b"; y?: true; z: string }): { k: "a"; y?: true } | { k: "b"; y?: true; z: string } => v;
+>b : (v: { k: "a" | "b"; y?: true; z: string; }) => { k: "a"; y?: true; } | { k: "b"; y?: true; z: string; }
+>(v: { k: "a" | "b"; y?: true; z: string }): { k: "a"; y?: true } | { k: "b"; y?: true; z: string } => v : (v: { k: "a" | "b"; y?: true; z: string; }) => { k: "a"; y?: true; } | { k: "b"; y?: true; z: string; }
+>v : { k: "a" | "b"; y?: true; z: string; }
+>k : "a" | "b"
+>y : true | undefined
+>true : true
+>z : string
+>k : "a"
+>y : true | undefined
+>true : true
+>k : "b"
+>y : true | undefined
+>true : true
+>z : string
+>v : { k: "a" | "b"; y?: true; z: string; }
+
+console.log(b({ k: "a", z: "z" }), b({ k: "a", y: true, z: "z" }), b({ k: "b", z: "z" }), b({ k: "b", y: true, z: "z" }));
+>console.log(b({ k: "a", z: "z" }), b({ k: "a", y: true, z: "z" }), b({ k: "b", z: "z" }), b({ k: "b", y: true, z: "z" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>b({ k: "a", z: "z" }) : { k: "a"; y?: true; } | { k: "b"; y?: true; z: string; }
+>b : (v: { k: "a" | "b"; y?: true; z: string; }) => { k: "a"; y?: true; } | { k: "b"; y?: true; z: string; }
+>{ k: "a", z: "z" } : { k: "a"; z: string; }
+>k : "a"
+>"a" : "a"
+>z : string
+>"z" : "z"
+>b({ k: "a", y: true, z: "z" }) : { k: "a"; y?: true; } | { k: "b"; y?: true; z: string; }
+>b : (v: { k: "a" | "b"; y?: true; z: string; }) => { k: "a"; y?: true; } | { k: "b"; y?: true; z: string; }
+>{ k: "a", y: true, z: "z" } : { k: "a"; y: true; z: string; }
+>k : "a"
+>"a" : "a"
+>y : true
+>true : true
+>z : string
+>"z" : "z"
+>b({ k: "b", z: "z" }) : { k: "a"; y?: true; } | { k: "b"; y?: true; z: string; }
+>b : (v: { k: "a" | "b"; y?: true; z: string; }) => { k: "a"; y?: true; } | { k: "b"; y?: true; z: string; }
+>{ k: "b", z: "z" } : { k: "b"; z: string; }
+>k : "b"
+>"b" : "b"
+>z : string
+>"z" : "z"
+>b({ k: "b", y: true, z: "z" }) : { k: "a"; y?: true; } | { k: "b"; y?: true; z: string; }
+>b : (v: { k: "a" | "b"; y?: true; z: string; }) => { k: "a"; y?: true; } | { k: "b"; y?: true; z: string; }
+>{ k: "b", y: true, z: "z" } : { k: "b"; y: true; z: string; }
+>k : "b"
+>"b" : "b"
+>y : true
+>true : true
+>z : string
+>"z" : "z"
+
+// Properties that no member requires don't add to the parts.
+type Many = { k: "a" | "b"; p?: 1.0 | 2.0; q?: 1.0 | 2.0; r?: 1.0 | 2.0 };
+>Many : Many
+>k : "a" | "b"
+>p : 1.0 | 2.0 | undefined
+>q : 1.0 | 2.0 | undefined
+>r : 1.0 | 2.0 | undefined
+
+const c = (v: Many): { k: "a"; p?: 1.0 | 2.0; q?: 1.0 | 2.0; r?: 1.0 | 2.0 } | { k: "b"; p?: 1.0 | 2.0 | 3.0; q?: 1.0 | 2.0 | 3.0; r?: 1.0 | 2.0 | 3.0 } => v;
+>c : (v: Many) => { k: "a"; p?: 1 | 2; q?: 1 | 2; r?: 1 | 2; } | { k: "b"; p?: 1 | 2 | 3; q?: 1 | 2 | 3; r?: 1 | 2 | 3; }
+>(v: Many): { k: "a"; p?: 1.0 | 2.0; q?: 1.0 | 2.0; r?: 1.0 | 2.0 } | { k: "b"; p?: 1.0 | 2.0 | 3.0; q?: 1.0 | 2.0 | 3.0; r?: 1.0 | 2.0 | 3.0 } => v : (v: Many) => { k: "a"; p?: 1 | 2; q?: 1 | 2; r?: 1 | 2; } | { k: "b"; p?: 1 | 2 | 3; q?: 1 | 2 | 3; r?: 1 | 2 | 3; }
+>v : Many
+>k : "a"
+>p : 1.0 | 2.0 | undefined
+>q : 1.0 | 2.0 | undefined
+>r : 1.0 | 2.0 | undefined
+>k : "b"
+>p : 1.0 | 2.0 | 3.0 | undefined
+>q : 1.0 | 2.0 | 3.0 | undefined
+>r : 1.0 | 2.0 | 3.0 | undefined
+>v : Many
+
+console.log(c({ k: "a", p: 1.0 }), c({ k: "b", r: 2.0 }));
+>console.log(c({ k: "a", p: 1.0 }), c({ k: "b", r: 2.0 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>c({ k: "a", p: 1.0 }) : { k: "a"; p?: 1 | 2; q?: 1 | 2; r?: 1 | 2; } | { k: "b"; p?: 1 | 2 | 3; q?: 1 | 2 | 3; r?: 1 | 2 | 3; }
+>c : (v: Many) => { k: "a"; p?: 1 | 2; q?: 1 | 2; r?: 1 | 2; } | { k: "b"; p?: 1 | 2 | 3; q?: 1 | 2 | 3; r?: 1 | 2 | 3; }
+>{ k: "a", p: 1.0 } : { k: "a"; p: 1.0; }
+>k : "a"
+>"a" : "a"
+>p : 1.0
+>1.0 : 1.0
+>c({ k: "b", r: 2.0 }) : { k: "a"; p?: 1 | 2; q?: 1 | 2; r?: 1 | 2; } | { k: "b"; p?: 1 | 2 | 3; q?: 1 | 2 | 3; r?: 1 | 2 | 3; }
+>c : (v: Many) => { k: "a"; p?: 1 | 2; q?: 1 | 2; r?: 1 | 2; } | { k: "b"; p?: 1 | 2 | 3; q?: 1 | 2 | 3; r?: 1 | 2 | 3; }
+>{ k: "b", r: 2.0 } : { k: "b"; r: 2.0; }
+>k : "b"
+>"b" : "b"
+>r : 2.0
+>2.0 : 2.0
+
+// A member that requires the property takes the records that have it.
+const d = (v: { y?: true | "s"; z: string }): { y: true; z: string } | { y?: "s" } => v;
+>d : (v: { y?: true | "s"; z: string; }) => { y: true; z: string; } | { y?: "s"; }
+>(v: { y?: true | "s"; z: string }): { y: true; z: string } | { y?: "s" } => v : (v: { y?: true | "s"; z: string; }) => { y: true; z: string; } | { y?: "s"; }
+>v : { y?: true | "s"; z: string; }
+>y : true | "s" | undefined
+>true : true
+>z : string
+>y : true
+>true : true
+>z : string
+>y : "s" | undefined
+>v : { y?: true | "s"; z: string; }
+
+console.log(d({ z: "z" }), d({ y: true, z: "z" }), d({ y: "s", z: "z" }));
+>console.log(d({ z: "z" }), d({ y: true, z: "z" }), d({ y: "s", z: "z" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>d({ z: "z" }) : { y: true; z: string; } | { y?: "s"; }
+>d : (v: { y?: true | "s"; z: string; }) => { y: true; z: string; } | { y?: "s"; }
+>{ z: "z" } : { z: string; }
+>z : string
+>"z" : "z"
+>d({ y: true, z: "z" }) : { y: true; z: string; } | { y?: "s"; }
+>d : (v: { y?: true | "s"; z: string; }) => { y: true; z: string; } | { y?: "s"; }
+>{ y: true, z: "z" } : { y: true; z: string; }
+>y : true
+>true : true
+>z : string
+>"z" : "z"
+>d({ y: "s", z: "z" }) : { y: true; z: string; } | { y?: "s"; }
+>d : (v: { y?: true | "s"; z: string; }) => { y: true; z: string; } | { y?: "s"; }
+>{ y: "s", z: "z" } : { y: "s"; z: string; }
+>y : "s"
+>"s" : "s"
+>z : string
+>"z" : "z"
+
+const e = (v: { y?: { p: double; q: string } | null; z: string }): { y: { p: double }; z: string } | { y?: null } => v;
+>e : (v: { y?: { p: double; q: string; } | null; z: string; }) => { y: { p: double; }; z: string; } | { y?: null; }
+>(v: { y?: { p: double; q: string } | null; z: string }): { y: { p: double }; z: string } | { y?: null } => v : (v: { y?: { p: double; q: string; } | null; z: string; }) => { y: { p: double; }; z: string; } | { y?: null; }
+>v : { y?: { p: double; q: string; } | null; z: string; }
+>y : { p: double; q: string; } | null | undefined
+>p : double
+>q : string
+>z : string
+>y : { p: double; }
+>p : double
+>z : string
+>y : null | undefined
+>v : { y?: { p: double; q: string; } | null; z: string; }
+
+console.log(e({ z: "z" }), e({ y: null, z: "z" }), e({ y: { p: 1.0, q: "q" }, z: "z" }));
+>console.log(e({ z: "z" }), e({ y: null, z: "z" }), e({ y: { p: 1.0, q: "q" }, z: "z" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>e({ z: "z" }) : { y: { p: double; }; z: string; } | { y?: null; }
+>e : (v: { y?: { p: double; q: string; } | null; z: string; }) => { y: { p: double; }; z: string; } | { y?: null; }
+>{ z: "z" } : { z: string; }
+>z : string
+>"z" : "z"
+>e({ y: null, z: "z" }) : { y: { p: double; }; z: string; } | { y?: null; }
+>e : (v: { y?: { p: double; q: string; } | null; z: string; }) => { y: { p: double; }; z: string; } | { y?: null; }
+>{ y: null, z: "z" } : { y: null; z: string; }
+>y : null
+>z : string
+>"z" : "z"
+>e({ y: { p: 1.0, q: "q" }, z: "z" }) : { y: { p: double; }; z: string; } | { y?: null; }
+>e : (v: { y?: { p: double; q: string; } | null; z: string; }) => { y: { p: double; }; z: string; } | { y?: null; }
+>{ y: { p: 1.0, q: "q" }, z: "z" } : { y: { p: double; q: string; }; z: string; }
+>y : { p: double; q: string; }
+>{ p: 1.0, q: "q" } : { p: double; q: string; }
+>p : double
+>1.0 : 1.0
+>q : string
+>"q" : "q"
+>z : string
+>"z" : "z"
+
+// The second member takes the records without `z`, and drops their `y`.
+const f = (v: { y?: "b" | null; z?: "a" | null }): { y?: "b" | null; z: null } | { z?: null } | { y?: string | null; z: "a" | null } => v;
+>f : (v: { y?: "b" | null; z?: "a" | null; }) => { y?: "b" | null; z: null; } | { z?: null; } | { y?: string | null; z: "a" | null; }
+>(v: { y?: "b" | null; z?: "a" | null }): { y?: "b" | null; z: null } | { z?: null } | { y?: string | null; z: "a" | null } => v : (v: { y?: "b" | null; z?: "a" | null; }) => { y?: "b" | null; z: null; } | { z?: null; } | { y?: string | null; z: "a" | null; }
+>v : { y?: "b" | null; z?: "a" | null; }
+>y : "b" | null | undefined
+>z : "a" | null | undefined
+>y : "b" | null | undefined
+>z : null
+>z : null | undefined
+>y : string | null | undefined
+>z : "a" | null
+>v : { y?: "b" | null; z?: "a" | null; }
+
+console.log(f({}), f({ y: "b" }), f({ y: "b", z: null }), f({ y: "b", z: "a" }));
+>console.log(f({}), f({ y: "b" }), f({ y: "b", z: null }), f({ y: "b", z: "a" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>f({}) : { y?: "b" | null; z: null; } | { z?: null; } | { y?: string | null; z: "a" | null; }
+>f : (v: { y?: "b" | null; z?: "a" | null; }) => { y?: "b" | null; z: null; } | { z?: null; } | { y?: string | null; z: "a" | null; }
+>{} : {}
+>f({ y: "b" }) : { y?: "b" | null; z: null; } | { z?: null; } | { y?: string | null; z: "a" | null; }
+>f : (v: { y?: "b" | null; z?: "a" | null; }) => { y?: "b" | null; z: null; } | { z?: null; } | { y?: string | null; z: "a" | null; }
+>{ y: "b" } : { y: "b"; }
+>y : "b"
+>"b" : "b"
+>f({ y: "b", z: null }) : { y?: "b" | null; z: null; } | { z?: null; } | { y?: string | null; z: "a" | null; }
+>f : (v: { y?: "b" | null; z?: "a" | null; }) => { y?: "b" | null; z: null; } | { z?: null; } | { y?: string | null; z: "a" | null; }
+>{ y: "b", z: null } : { y: "b"; z: null; }
+>y : "b"
+>"b" : "b"
+>z : null
+>f({ y: "b", z: "a" }) : { y?: "b" | null; z: null; } | { z?: null; } | { y?: string | null; z: "a" | null; }
+>f : (v: { y?: "b" | null; z?: "a" | null; }) => { y?: "b" | null; z: null; } | { z?: null; } | { y?: string | null; z: "a" | null; }
+>{ y: "b", z: "a" } : { y: "b"; z: "a"; }
+>y : "b"
+>"b" : "b"
+>z : "a"
+>"a" : "a"
+
+// A missing property isn't the same as `undefined`.
+const g = (v: { y?: "s" | undefined; z: string }): { y: undefined; z: string } | { y?: "s" } => v;
+>g : (v: { y?: "s" | undefined; z: string; }) => { y: undefined; z: string; } | { y?: "s"; }
+>(v: { y?: "s" | undefined; z: string }): { y: undefined; z: string } | { y?: "s" } => v : (v: { y?: "s" | undefined; z: string; }) => { y: undefined; z: string; } | { y?: "s"; }
+>v : { y?: "s" | undefined; z: string; }
+>y : "s" | undefined
+>z : string
+>y : undefined
+>z : string
+>y : "s" | undefined
+>v : { y?: "s" | undefined; z: string; }
+
+const h = (v: { in: { y?: "s" | undefined; z: string } }): { in: { y: undefined; z: string } | { y?: "s" } } => v;
+>h : (v: { in: { y?: "s" | undefined; z: string; }; }) => { in: { y: undefined; z: string; } | { y?: "s"; }; }
+>(v: { in: { y?: "s" | undefined; z: string } }): { in: { y: undefined; z: string } | { y?: "s" } } => v : (v: { in: { y?: "s" | undefined; z: string; }; }) => { in: { y: undefined; z: string; } | { y?: "s"; }; }
+>v : { in: { y?: "s" | undefined; z: string; }; }
+>in : { y?: "s" | undefined; z: string; }
+>y : "s" | undefined
+>z : string
+>in : { y: undefined; z: string; } | { y?: "s"; }
+>y : undefined
+>z : string
+>y : "s" | undefined
+>v : { in: { y?: "s" | undefined; z: string; }; }
+
+const i = (v: { y?: true | undefined; z?: string }): { y?: true; z?: string } | { y: undefined } => v;
+>i : (v: { y?: true | undefined; z?: string; }) => { y?: true; z?: string; } | { y: undefined; }
+>(v: { y?: true | undefined; z?: string }): { y?: true; z?: string } | { y: undefined } => v : (v: { y?: true | undefined; z?: string; }) => { y?: true; z?: string; } | { y: undefined; }
+>v : { y?: true | undefined; z?: string; }
+>y : true | undefined
+>true : true
+>z : string | undefined
+>y : true | undefined
+>true : true
+>z : string | undefined
+>y : undefined
+>v : { y?: true | undefined; z?: string; }
+
+console.log(g({ z: "z" }), g({ y: undefined, z: "z" }), g({ y: "s", z: "z" }));
+>console.log(g({ z: "z" }), g({ y: undefined, z: "z" }), g({ y: "s", z: "z" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>g({ z: "z" }) : { y: undefined; z: string; } | { y?: "s"; }
+>g : (v: { y?: "s" | undefined; z: string; }) => { y: undefined; z: string; } | { y?: "s"; }
+>{ z: "z" } : { z: string; }
+>z : string
+>"z" : "z"
+>g({ y: undefined, z: "z" }) : { y: undefined; z: string; } | { y?: "s"; }
+>g : (v: { y?: "s" | undefined; z: string; }) => { y: undefined; z: string; } | { y?: "s"; }
+>{ y: undefined, z: "z" } : { y: undefined; z: string; }
+>y : undefined
+>undefined : undefined
+>z : string
+>"z" : "z"
+>g({ y: "s", z: "z" }) : { y: undefined; z: string; } | { y?: "s"; }
+>g : (v: { y?: "s" | undefined; z: string; }) => { y: undefined; z: string; } | { y?: "s"; }
+>{ y: "s", z: "z" } : { y: "s"; z: string; }
+>y : "s"
+>"s" : "s"
+>z : string
+>"z" : "z"
+
+console.log(h({ in: { z: "z" } }), h({ in: { y: undefined, z: "z" } }), h({ in: { y: "s", z: "z" } }));
+>console.log(h({ in: { z: "z" } }), h({ in: { y: undefined, z: "z" } }), h({ in: { y: "s", z: "z" } })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>h({ in: { z: "z" } }) : { in: { y: undefined; z: string; } | { y?: "s"; }; }
+>h : (v: { in: { y?: "s" | undefined; z: string; }; }) => { in: { y: undefined; z: string; } | { y?: "s"; }; }
+>{ in: { z: "z" } } : { in: { z: string; }; }
+>in : { z: string; }
+>{ z: "z" } : { z: string; }
+>z : string
+>"z" : "z"
+>h({ in: { y: undefined, z: "z" } }) : { in: { y: undefined; z: string; } | { y?: "s"; }; }
+>h : (v: { in: { y?: "s" | undefined; z: string; }; }) => { in: { y: undefined; z: string; } | { y?: "s"; }; }
+>{ in: { y: undefined, z: "z" } } : { in: { y: undefined; z: string; }; }
+>in : { y: undefined; z: string; }
+>{ y: undefined, z: "z" } : { y: undefined; z: string; }
+>y : undefined
+>undefined : undefined
+>z : string
+>"z" : "z"
+>h({ in: { y: "s", z: "z" } }) : { in: { y: undefined; z: string; } | { y?: "s"; }; }
+>h : (v: { in: { y?: "s" | undefined; z: string; }; }) => { in: { y: undefined; z: string; } | { y?: "s"; }; }
+>{ in: { y: "s", z: "z" } } : { in: { y: "s"; z: string; }; }
+>in : { y: "s"; z: string; }
+>{ y: "s", z: "z" } : { y: "s"; z: string; }
+>y : "s"
+>"s" : "s"
+>z : string
+>"z" : "z"
+
+console.log(i({ z: "z" }), i({ y: undefined, z: "z" }), i({ y: true, z: "z" }));
+>console.log(i({ z: "z" }), i({ y: undefined, z: "z" }), i({ y: true, z: "z" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>i({ z: "z" }) : { y?: true; z?: string; } | { y: undefined; }
+>i : (v: { y?: true | undefined; z?: string; }) => { y?: true; z?: string; } | { y: undefined; }
+>{ z: "z" } : { z: string; }
+>z : string
+>"z" : "z"
+>i({ y: undefined, z: "z" }) : { y?: true; z?: string; } | { y: undefined; }
+>i : (v: { y?: true | undefined; z?: string; }) => { y?: true; z?: string; } | { y: undefined; }
+>{ y: undefined, z: "z" } : { y: undefined; z: string; }
+>y : undefined
+>undefined : undefined
+>z : string
+>"z" : "z"
+>i({ y: true, z: "z" }) : { y?: true; z?: string; } | { y: undefined; }
+>i : (v: { y?: true | undefined; z?: string; }) => { y?: true; z?: string; } | { y: undefined; }
+>{ y: true, z: "z" } : { y: true; z: string; }
+>y : true
+>true : true
+>z : string
+>"z" : "z"
+
+export {};
+
