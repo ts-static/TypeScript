@@ -241,7 +241,7 @@ function __convert_30(v) {
     return { x: v.x, z: v.z };
 }
 function __convert_31(f) {
-    return () => __convert_19(f());
+    return Object.defineProperty(() => __convert_19(f()), "label", { value: 0 });
 }
 function __convert_32(v) {
     return { x: v.x };

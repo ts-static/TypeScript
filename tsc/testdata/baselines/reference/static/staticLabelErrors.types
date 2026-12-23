@@ -1,0 +1,340 @@
+//// [tests/cases/static/staticLabelErrors.ts] ////
+
+=== staticLabelErrors.ts ===
+// Generic code can't label a function that it receives as a `T`, so a call is an error if its type arguments create a
+// union in which only functions tell members apart.
+
+type F = () => string;
+>F : F
+
+type G = () => double;
+>G : G
+
+type FG = F | G;
+>FG : FG
+
+const f: F = () => "s";
+>f : F
+>() => "s" : () => string
+>"s" : "s"
+
+const g: G = () => 1.0;
+>g : G
+>() => 1.0 : () => double
+>1.0 : 1
+
+const list: FG[] = [f, g];
+>list : FG[]
+>[f, g] : (F | G)[]
+>f : F
+>g : G
+
+// The functions in `T` already have labels.
+const identity = <T>(v: T): T => v;
+>identity : <T>(v: T) => T
+><T>(v: T): T => v : <T>(v: T) => T
+>v : T
+>v : T
+
+const apply = <T, U>(v: T, use: (v: T) => U): U => use(v);
+>apply : <T, U>(v: T, use: (v: T) => U) => U
+><T, U>(v: T, use: (v: T) => U): U => use(v) : <T, U>(v: T, use: (v: T) => U) => U
+>v : T
+>use : (v: T) => U
+>v : T
+>use(v) : U
+>use : (v: T) => U
+>v : T
+
+const a = identity<FG>(f);
+>a : FG
+>identity<FG>(f) : FG
+>identity : <T>(v: T) => T
+>f : F
+
+const b = identity(list);
+>b : FG[]
+>identity(list) : FG[]
+>identity : <T>(v: T) => T
+>list : FG[]
+
+const c = identity({ h: list });
+>c : { h: FG[]; }
+>identity({ h: list }) : { h: FG[]; }
+>identity : <T>(v: T) => T
+>{ h: list } : { h: FG[]; }
+>h : FG[]
+>list : FG[]
+
+const d = apply(list, v => "s");
+>d : string
+>apply(list, v => "s") : string
+>apply : <T, U>(v: T, use: (v: T) => U) => U
+>list : FG[]
+>v => "s" : (v: FG[]) => string
+>v : FG[]
+>"s" : "s"
+
+const e: (v: FG) => FG = identity;
+>e : (v: FG) => FG
+>v : FG
+>identity : <T>(v: T) => T
+
+const q = list[Symbol.iterator]();
+>q : Iterator<FG, undefined, unknown>
+>list[Symbol.iterator]() : Iterator<FG, undefined, unknown>
+>list[Symbol.iterator] : () => Iterator<FG, undefined, unknown>
+>list : FG[]
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+
+const r = [f][Symbol.iterator]();
+>r : Iterator<F, undefined, unknown>
+>[f][Symbol.iterator]() : Iterator<F, undefined, unknown>
+>[f][Symbol.iterator] : () => Iterator<F, undefined, unknown>
+>[f] : F[]
+>f : F
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+
+console.log(list.length, "s", 1.0);
+>console.log(list.length, "s", 1.0) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>list.length : double
+>list : FG[]
+>length : double
+>"s" : "s"
+>1.0 : 1
+
+// Not ambiguous, so no label is needed.
+const i = identity(f);
+>i : F
+>identity(f) : F
+>identity : <T>(v: T) => T
+>f : F
+
+const j = identity<{ k: "a"; h: F } | { k: "b"; h: G } | undefined>({ k: "a", h: f });
+>j : { k: "a"; h: F; } | { k: "b"; h: G; } | undefined
+>identity<{ k: "a"; h: F } | { k: "b"; h: G } | undefined>({ k: "a", h: f }) : { k: "a"; h: F; } | { k: "b"; h: G; } | undefined
+>identity : <T>(v: T) => T
+>k : "a"
+>h : F
+>k : "b"
+>h : G
+>{ k: "a", h: f } : { k: "a"; h: F; }
+>k : "a"
+>"a" : "a"
+>h : F
+>f : F
+
+const k = identity((v: FG) => v);
+>k : (v: FG) => FG
+>identity((v: FG) => v) : (v: FG) => FG
+>identity : <T>(v: T) => T
+>(v: FG) => v : (v: FG) => FG
+>v : FG
+>v : FG
+
+const l = apply<double, (v: FG) => void>(1.0, v => (h: FG) => undefined);
+>l : (v: FG) => void
+>apply<double, (v: FG) => void>(1.0, v => (h: FG) => undefined) : (v: FG) => void
+>apply : <T, U>(v: T, use: (v: T) => U) => U
+>v : FG
+>1.0 : 1
+>v => (h: FG) => undefined : (v: double) => (h: FG) => undefined
+>v : double
+>(h: FG) => undefined : (h: FG) => undefined
+>h : FG
+>undefined : undefined
+
+// A union that becomes ambiguous.
+const orF = <T>(v: T, b: boolean): T | F => b ? v : f;
+>orF : <T>(v: T, b: boolean) => T | F
+><T>(v: T, b: boolean): T | F => b ? v : f : <T>(v: T, b: boolean) => T | F
+>v : T
+>b : boolean
+>b ? v : f : T | F
+>b : boolean
+>v : T
+>f : F
+
+const pass = <T>(v: T, use: (v: T | F) => string): string => use(v);
+>pass : <T>(v: T, use: (v: T | F) => string) => string
+><T>(v: T, use: (v: T | F) => string): string => use(v) : <T>(v: T, use: (v: T | F) => string) => string
+>v : T
+>use : (v: T | F) => string
+>v : T | F
+>use(v) : string
+>use : (v: T | F) => string
+>v : T
+
+const m = orF(1.0, true);
+>m : 1 | F
+>orF(1.0, true) : 1 | F
+>orF : <T>(v: T, b: boolean) => T | F
+>1.0 : 1
+>true : true
+
+const n = orF(g, true); // Error
+>n : G | F
+>orF(g, true) : G | F
+>orF : <T>(v: T, b: boolean) => T | F
+>g : G
+>true : true
+
+const o = pass(g, v => "s"); // Error
+>o : string
+>pass(g, v => "s") : string
+>pass : <T>(v: T, use: (v: T | F) => string) => string
+>g : G
+>v => "s" : (v: G | F) => string
+>v : G | F
+>"s" : "s"
+
+const p = orF<FG>(g, true); // Error
+>p : FG
+>orF<FG>(g, true) : FG
+>orF : <T>(v: T, b: boolean) => T | F
+>g : G
+>true : true
+
+// The functions have labels, but for different unions.
+const either = <T, U>(v: T, w: U, b: boolean): T | U => b ? v : w;
+>either : <T, U>(v: T, w: U, b: boolean) => T | U
+><T, U>(v: T, w: U, b: boolean): T | U => b ? v : w : <T, U>(v: T, w: U, b: boolean) => T | U
+>v : T
+>w : U
+>b : boolean
+>b ? v : w : T | U
+>b : boolean
+>v : T
+>w : U
+
+const s = either<FG, G | F>(f, g, true); // Error
+>s : FG
+>either<FG, G | F>(f, g, true) : FG
+>either : <T, U>(v: T, w: U, b: boolean) => T | U
+>f : F
+>g : G
+>true : true
+
+// The type argument is given without a call, or a union is a property of a generic type.
+const t = orF<G>; // Error
+>t : (v: G, b: boolean) => G | F
+>orF<G> : (v: G, b: boolean) => G | F
+>orF : <T>(v: T, b: boolean) => T | F
+
+interface Box<T> { v: T | F; }
+>v : T | F
+
+const unbox = <T>(v: Box<T>): T | F => v.v;
+>unbox : <T>(v: Box<T>) => T | F
+><T>(v: Box<T>): T | F => v.v : <T>(v: Box<T>) => T | F
+>v : Box<T>
+>v.v : T | F
+>v : Box<T>
+>v : T | F
+
+const box: Box<G> = { v: g };
+>box : Box<G>
+>{ v: g } : { v: G; }
+>v : G
+>g : G
+
+const u = unbox(box); // Error
+>u : G | F
+>unbox(box) : G | F
+>unbox : <T>(v: Box<T>) => T | F
+>box : Box<G>
+
+const record = <T>(v: { x: 1.0; h: T } | { x: 1.0; h: F }) => v;
+>record : <T>(v: { x: 1; h: T; } | { x: 1; h: F; }) => { x: 1; h: T; } | { x: 1; h: F; }
+><T>(v: { x: 1.0; h: T } | { x: 1.0; h: F }) => v : <T>(v: { x: 1; h: T; } | { x: 1; h: F; }) => { x: 1; h: T; } | { x: 1; h: F; }
+>v : { x: 1; h: T; } | { x: 1; h: F; }
+>x : 1
+>h : T
+>x : 1
+>h : F
+>v : { x: 1; h: T; } | { x: 1; h: F; }
+
+const v = record<G>({ x: 1.0, h: g }); // Error
+>v : { x: 1; h: G; } | { x: 1; h: F; }
+>record<G>({ x: 1.0, h: g }) : { x: 1; h: G; } | { x: 1; h: F; }
+>record : <T>(v: { x: 1; h: T; } | { x: 1; h: F; }) => { x: 1; h: T; } | { x: 1; h: F; }
+>{ x: 1.0, h: g } : { x: 1; h: G; }
+>x : 1
+>1.0 : 1
+>h : G
+>g : G
+
+const w: (v: G, b: boolean) => G | F = orF; // Error
+>w : (v: G, b: boolean) => G | F
+>v : G
+>b : boolean
+>orF : <T>(v: T, b: boolean) => T | F
+
+// The constraint has labels, but the type argument may have none.
+const x = <T extends { h: FG }>(v: T): F | (() => void) => v.h; // Error
+>x : <T extends { h: FG; }>(v: T) => F | (() => void)
+><T extends { h: FG }>(v: T): F | (() => void) => v.h : <T extends { h: FG; }>(v: T) => F | (() => void)
+>h : FG
+>v : T
+>v.h : FG
+>v : T
+>h : FG
+
+const y = <T extends { h: FG }>(v: T): { h: FG } => v; // Error
+>y : <T extends { h: FG; }>(v: T) => { h: FG; }
+><T extends { h: FG }>(v: T): { h: FG } => v : <T extends { h: FG; }>(v: T) => { h: FG; }
+>h : FG
+>v : T
+>h : FG
+>v : T
+
+// The label of one argument depends on another one.
+const z: (...args: ["a", F] | ["b", G]) => void = (k, h) => { h(); }; // Error
+>z : (...args: ["a", F] | ["b", G]) => void
+>args : ["a", F] | ["b", G]
+>(k, h) => { h(); } : (k: "a" | "b", h: F | G) => void
+>k : "a" | "b"
+>h : F | G
+>h() : string | double
+>h : F | G
+
+// A method of the library has to be called on its object.
+const iterators = (b: boolean) => b ? [f][Symbol.iterator]() : [g][Symbol.iterator]();
+>iterators : (b: boolean) => Iterator<F, undefined, unknown> | Iterator<G, undefined, unknown>
+>(b: boolean) => b ? [f][Symbol.iterator]() : [g][Symbol.iterator]() : (b: boolean) => Iterator<F, undefined, unknown> | Iterator<G, undefined, unknown>
+>b : boolean
+>b ? [f][Symbol.iterator]() : [g][Symbol.iterator]() : Iterator<F, undefined, unknown> | Iterator<G, undefined, unknown>
+>b : boolean
+>[f][Symbol.iterator]() : Iterator<F, undefined, unknown>
+>[f][Symbol.iterator] : () => Iterator<F, undefined, unknown>
+>[f] : F[]
+>f : F
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+>[g][Symbol.iterator]() : Iterator<G, undefined, unknown>
+>[g][Symbol.iterator] : () => Iterator<G, undefined, unknown>
+>[g] : G[]
+>g : G
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+
+const next = iterators(true).next(); // Error
+>next : IteratorYieldResult<F> | IteratorReturnResult<undefined> | IteratorYieldResult<G>
+>iterators(true).next() : IteratorYieldResult<F> | IteratorReturnResult<undefined> | IteratorYieldResult<G>
+>iterators(true).next : ((...value: [] | [unknown]) => IteratorResult<F, undefined>) | ((...value: [] | [unknown]) => IteratorResult<G, undefined>)
+>iterators(true) : Iterator<F, undefined, unknown> | Iterator<G, undefined, unknown>
+>iterators : (b: boolean) => Iterator<F, undefined, unknown> | Iterator<G, undefined, unknown>
+>true : true
+>next : ((...value: [] | [unknown]) => IteratorResult<F, undefined>) | ((...value: [] | [unknown]) => IteratorResult<G, undefined>)
+
+export {};
+

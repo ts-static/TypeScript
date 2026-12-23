@@ -2,7 +2,6 @@ package checker
 
 import (
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
-	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
 	"github.com/microsoft/TypeScript/tsc/internal/printer"
 )
@@ -20,6 +19,8 @@ type conversionWalker struct {
 	visit       ast.Visitor
 	// Expressions that are only inspected, or converted together with an enclosing expression.
 	skipped map[*ast.Node]bool
+	// Expressions that were passed to convert.
+	converted map[*ast.Node]bool
 }
 
 func (w *conversionWalker) skip(node *ast.Node) {
@@ -39,24 +40,36 @@ func (w *conversionWalker) typeOf(node *ast.Node) *Type {
 
 // convert records the conversion of an expression's value to the expected type.
 func (w *conversionWalker) convert(node *ast.Node, target *Type) {
-	if target == nil || w.conversions[node] != nil {
+	if target == nil || w.converted[node] {
 		return
 	}
+	if w.converted == nil {
+		w.converted = make(map[*ast.Node]bool)
+	}
+	w.converted[node] = true
 	source, open := w.getSource(node)
-	w.convertFrom(node, source, target, open)
+	w.convertFrom(node, source, target, w.getLabelUnion(node), open)
 	w.skip(node)
 }
 
-func (w *conversionWalker) convertFrom(node *ast.Node, source *Type, target *Type, open bool) {
+// convertFrom is convert for a value of a given type, whose functions have the labels of a given union.
+func (w *conversionWalker) convertFrom(node *ast.Node, source *Type, target *Type, union *Type, open bool) {
 	c := w.c
 	if c.isErrorType(source) || c.isErrorType(target) || !c.isTypeAssignableTo(source, target) {
 		// The checker has reported this.
 		return
 	}
-	plan := c.getConversionPlan(source, target, open)
-	if plan == nil {
-		return
+	if conversion := w.getConversion(node, (&conversionPlanner{c: c}).getPlan(source, target, union, open), source, target); conversion != nil {
+		w.conversions[node] = append(w.conversions[node], conversion)
 	}
+}
+
+// getConversion returns the conversion for a plan, or nil if there is none or it was reported as impossible.
+func (w *conversionWalker) getConversion(node *ast.Node, plan *conversionPlan, source *Type, target *Type) *printer.Conversion {
+	if plan == nil {
+		return nil
+	}
+	c := w.c
 	reported := false
 	planner := &conversionPlanner{c: c}
 	conversion := planner.getConversion(plan, make(map[*conversionPlan]bool), func(plan *conversionPlan) {
@@ -70,9 +83,10 @@ func (w *conversionWalker) convertFrom(node *ast.Node, source *Type, target *Typ
 			c.error(node, plan.problem, c.TypeToString(plan.source), c.TypeToString(plan.target))
 		}
 	})
-	if !reported && conversion != nil {
-		w.conversions[node] = conversion
+	if reported {
+		return nil
 	}
+	return conversion
 }
 
 // getSource returns the type of an expression's value, and whether it is open.
@@ -189,8 +203,8 @@ func (w *conversionWalker) close(node *ast.Node) {
 	}
 	source, open := w.getSource(node)
 	target := w.typeOf(node)
-	if open || source != target {
-		w.convertFrom(node, source, target, open)
+	if union := w.getLabelUnion(node); open || source != target || union != target {
+		w.convertFrom(node, source, target, union, open)
 	}
 }
 
@@ -207,11 +221,39 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 				// Widening can also remove properties.
 				w.convert(initializer, c.getTypeOfSymbol(c.getSymbolOfDeclaration(node)))
 			}
+			if ast.IsBindingPattern(node.Name()) {
+				reader := w.getPatternReader(node.Name())
+				if node.Type() != nil {
+					t := c.getTypeFromTypeNode(node.Type())
+					w.read(initializer, t, t, reader)
+				} else {
+					w.readExpression(initializer, reader)
+				}
+			}
 		}
 	case ast.KindParameter:
-		if node.Initializer() != nil && node.Type() != nil {
-			w.convert(node.Initializer(), c.getTypeFromTypeNode(node.Type()))
+		if initializer := node.Initializer(); initializer != nil {
+			if node.Type() != nil {
+				w.convert(initializer, c.getTypeFromTypeNode(node.Type()))
+			} else if t := c.getTypeOfSymbol(c.getSymbolOfDeclaration(node)); ast.IsIdentifier(node.Name()) {
+				w.convert(initializer, t)
+			}
 		}
+		if ast.IsBindingPattern(node.Name()) {
+			if t := c.getTypeForBindingElementParent(node, CheckModeNormal); t != nil {
+				w.read(node, t, t, w.getPatternReader(node.Name()))
+			}
+		}
+	case ast.KindBindingElement:
+		if initializer := node.Initializer(); initializer != nil {
+			if ast.IsIdentifier(node.Name()) {
+				w.convert(initializer, c.getTypeOfSymbol(c.getSymbolOfDeclaration(node)))
+			} else {
+				w.readExpression(initializer, w.getPatternReader(node.Name()))
+			}
+		}
+	case ast.KindSpreadAssignment:
+		w.readExpression(node.Expression(), w.getSpreadReader(node))
 	case ast.KindReturnStatement:
 		if node.Expression() != nil {
 			w.convertResult(node.Expression(), ast.GetContainingFunction(node))
@@ -232,8 +274,14 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 		w.convert(conditional.WhenFalse, t)
 	case ast.KindBinaryExpression:
 		w.visitBinary(node)
-	case ast.KindPropertyAccessExpression, ast.KindElementAccessExpression, ast.KindExpressionStatement,
-		ast.KindIfStatement, ast.KindTypeOfExpression:
+	case ast.KindPropertyAccessExpression, ast.KindElementAccessExpression:
+		w.skip(node.Expression())
+		if _, reader := w.getAccess(node); reader != nil {
+			w.read(node.Expression(), w.typeOf(node.Expression()), w.getLabelUnion(node.Expression()), reader)
+		}
+	case ast.KindExpressionWithTypeArguments:
+		w.checkTypeArguments(node, c.getSignaturesOfType(w.typeOf(node), SignatureKindCall))
+	case ast.KindExpressionStatement, ast.KindIfStatement, ast.KindTypeOfExpression:
 		// These only look at the value.
 		w.skip(node.Expression())
 	case ast.KindPrefixUnaryExpression:
@@ -243,9 +291,11 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 		// The type of the elements comes from the constraint, if there is one.
 		if t := w.typeOf(expression); w.isGeneric(t) {
 			if constraint := c.getBaseConstraintOfType(t); constraint != nil {
-				w.convertFrom(expression, constraint, constraint, true /*open*/)
+				w.convertFrom(expression, constraint, constraint, constraint, true /*open*/)
 				w.skip(expression)
 			}
+		} else {
+			w.readElements(node)
 		}
 	}
 }
@@ -316,7 +366,11 @@ func (w *conversionWalker) visitCall(node *ast.Node) {
 	if signature == nil || signature == c.unknownSignature || signature == c.resolvingSignature {
 		return
 	}
+	w.checkTypeArguments(callee, []*Signature{signature})
 	open := w.isOpenReceiver(callee)
+	if composite := signature.getComposite(); composite != nil && composite.isUnion && !open {
+		w.convertCallee(callee, signature)
+	}
 
 	// The number of arguments before the current one, or -1 after a spread of unknown length.
 	position := 0
@@ -330,7 +384,7 @@ func (w *conversionWalker) visitCall(node *ast.Node) {
 			} else {
 				target = w.getRestElementType(signature)
 			}
-			w.convertArgument(argument, target, signature, position-1, open)
+			w.convertArgument(argument, target, open)
 			continue
 		}
 		expression := argument.Expression()
@@ -358,7 +412,7 @@ func (w *conversionWalker) visitCall(node *ast.Node) {
 			}
 			position = -1
 		}
-		w.convertArgument(expression, target, signature, -1, open)
+		w.convertArgument(expression, target, open)
 	}
 }
 
@@ -370,37 +424,24 @@ func (w *conversionWalker) getRestElementType(signature *Signature) *Type {
 }
 
 // convertArgument converts an argument to a parameter's type. The function that is called can accept a type
-// with fewer properties if it is known only by a constraint, or as a member of a union.
-func (w *conversionWalker) convertArgument(argument *ast.Node, target *Type, signature *Signature, position int, open bool) {
+// with fewer properties if it is known only by a constraint.
+func (w *conversionWalker) convertArgument(argument *ast.Node, target *Type, open bool) {
 	if target == nil {
 		return
 	}
 	c := w.c
 	planner := &conversionPlanner{c: c}
 	if open && planner.hasProperties(target) {
-		c.error(argument, diagnostics.A_function_that_is_known_only_by_a_constraint_or_as_a_member_of_a_union_may_expect_a_type_with_fewer_properties_than_0_Calling_it_with_such_an_argument_is_not_supported_yet, c.TypeToString(target))
+		c.error(argument, diagnostics.A_function_that_is_known_only_by_a_constraint_may_expect_a_type_with_fewer_properties_than_0_Calling_it_with_such_an_argument_is_not_supported_yet, c.TypeToString(target))
 		w.skip(argument)
 		return
-	}
-	if composite := signature.getComposite(); composite != nil && composite.isUnion && planner.hasProperties(target) {
-		same := core.Every(composite.signatures, func(member *Signature) bool {
-			if position < 0 {
-				return false
-			}
-			t := c.tryGetTypeAtPosition(member, position)
-			return t == nil || c.isTypeAssignableTo(target, t) && c.getConversionPlan(target, t, false) == nil
-		})
-		if !same {
-			c.error(argument, diagnostics.A_function_that_is_known_only_by_a_constraint_or_as_a_member_of_a_union_may_expect_a_type_with_fewer_properties_than_0_Calling_it_with_such_an_argument_is_not_supported_yet, c.TypeToString(target))
-			w.skip(argument)
-			return
-		}
 	}
 	w.convert(argument, target)
 }
 
-// GetConversion returns the conversion that applies to the result of an expression, or nil.
-func (r *EmitResolver) GetConversion(node *ast.Node) *printer.Conversion {
+// GetConversions returns the conversions that apply to the result of an expression, or to the argument for a parameter
+// that is a pattern, in the order in which they are carried out.
+func (r *EmitResolver) GetConversions(node *ast.Node) []*printer.Conversion {
 	r.checkerMu.Lock()
 	defer r.checkerMu.Unlock()
 	file := ast.GetSourceFileOfNode(node)

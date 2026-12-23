@@ -5,6 +5,7 @@ import (
 	"hash/fnv"
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
@@ -23,6 +24,7 @@ type ConversionTransformer struct {
 	baseName  string
 	names     map[*printer.Conversion]*ast.IdentifierNode
 	functions []*ast.Statement
+	labelName *ast.IdentifierNode // The function that gives a function a label, if it is used
 	// The literal of the innermost `typeof x === "..."` that is being visited.
 	typeofLiteral *ast.Node
 }
@@ -47,23 +49,116 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 			return tx.convertTypeofLiteral(node)
 		}
 	case ast.KindShorthandPropertyAssignment:
-		if conversion := tx.resolver.GetConversion(node.Name()); conversion != nil {
+		if conversions := tx.resolver.GetConversions(node.Name()); len(conversions) != 0 {
 			f := tx.Factory()
 			value := f.NewIdentifier(node.Name().Text())
 			tx.EmitContext().SetOriginal(value, node.Name())
-			return f.NewPropertyAssignment(nil, node.Name(), nil, nil, tx.convert(conversion, value))
+			return f.NewPropertyAssignment(nil, node.Name(), nil, nil, tx.convertAll(conversions, value))
 		}
 		return tx.Visitor().VisitEachChild(node)
 	}
 	if ast.IsTypeNode(node) {
 		return node
 	}
-	conversion := tx.resolver.GetConversion(node)
-	visited := tx.Visitor().VisitEachChild(node)
-	if conversion != nil {
-		return tx.convert(conversion, visited)
+	if ast.IsFunctionLike(node) && node.Body() != nil {
+		return tx.visitFunction(node)
 	}
-	return visited
+	visited := tx.Visitor().VisitEachChild(node)
+	if ast.IsOptionalChain(node) && !ast.IsOptionalChainRoot(node) && len(tx.resolver.GetConversions(node.Expression())) != 0 {
+		visited = tx.restartChain(visited)
+	}
+	if !ast.IsExpression(node) {
+		return visited
+	}
+	return tx.convertAll(tx.resolver.GetConversions(node), visited)
+}
+
+func (tx *ConversionTransformer) convertAll(conversions []*printer.Conversion, value *ast.Expression) *ast.Expression {
+	for _, conversion := range conversions {
+		value = tx.convert(conversion, value)
+	}
+	return value
+}
+
+// restartChain emits `convert(a?.b)?.c` for `a?.b.c`, because the conversion ends the optional chain. The converted value
+// is undefined only if the chain has ended before.
+func (tx *ConversionTransformer) restartChain(node *ast.Node) *ast.Node {
+	f := tx.Factory()
+	token := f.NewToken(ast.KindQuestionDotToken)
+	switch node.Kind {
+	case ast.KindPropertyAccessExpression:
+		return f.UpdatePropertyAccessExpression(node.AsPropertyAccessExpression(), node.Expression(), token, node.Name(), node.Flags)
+	case ast.KindElementAccessExpression:
+		return f.UpdateElementAccessExpression(node.AsElementAccessExpression(), node.Expression(), token, node.AsElementAccessExpression().ArgumentExpression, node.Flags)
+	case ast.KindCallExpression:
+		call := node.AsCallExpression()
+		return f.UpdateCallExpression(call, call.Expression, token, call.TypeArguments, call.Arguments, node.Flags)
+	}
+	return node
+}
+
+// visitFunction emits `(p) => { const { a } = convert(p); … }` for a parameter that is a pattern and has to be converted.
+// The later parameters can depend on its variables, so their patterns and default values move with it.
+func (tx *ConversionTransformer) visitFunction(node *ast.Node) *ast.Node {
+	first := slices.IndexFunc(node.Parameters(), func(parameter *ast.Node) bool { return len(tx.resolver.GetConversions(parameter)) != 0 })
+	visited := tx.Visitor().VisitEachChild(node)
+	if first >= 0 {
+		f := tx.Factory()
+		var parameters []*ast.Node
+		var statements []*ast.Statement
+		for i, parameter := range visited.Parameters() {
+			if i < first || ast.IsIdentifier(parameter.Name()) && parameter.Initializer() == nil {
+				parameters = append(parameters, parameter)
+				continue
+			}
+			name := f.NewUniqueName("p")
+			declaration := parameter.AsParameterDeclaration()
+			parameters = append(parameters, f.NewParameterDeclaration(nil, declaration.DotDotDotToken, name, nil, nil, nil))
+			var value *ast.Expression = name
+			if initializer := parameter.Initializer(); initializer != nil {
+				value = tx.conditional(f.NewStrictEqualityExpression(name, f.NewVoidZeroExpression()), initializer, name)
+			}
+			value = tx.convertAll(tx.resolver.GetConversions(node.Parameters()[i]), value)
+			variable := f.NewVariableDeclaration(parameter.Name(), nil, nil, value)
+			list := f.NewVariableDeclarationList(f.NewNodeList([]*ast.Node{variable}), ast.NodeFlagsConst)
+			statements = append(statements, f.NewVariableStatement(nil, list))
+		}
+		visited = tx.updateFunction(visited, f.NewNodeList(parameters), statements)
+	}
+	if !ast.IsExpression(node) {
+		return visited
+	}
+	return tx.convertAll(tx.resolver.GetConversions(node), visited)
+}
+
+// updateFunction replaces the parameters of a function and adds statements to the start of its body.
+func (tx *ConversionTransformer) updateFunction(node *ast.Node, parameters *ast.NodeList, statements []*ast.Statement) *ast.Node {
+	f := tx.Factory()
+	body := node.Body()
+	if ast.IsBlock(body) {
+		list := f.NewNodeList(append(statements, body.Statements()...))
+		list.Loc = body.AsBlock().Statements.Loc
+		body = f.UpdateBlock(body.AsBlock(), list, body.AsBlock().MultiLine)
+	} else {
+		result := f.NewReturnStatement(body)
+		body = f.NewBlock(f.NewNodeList(append(statements, result)), true /*multiLine*/)
+	}
+	switch node.Kind {
+	case ast.KindArrowFunction:
+		function := node.AsArrowFunction()
+		return f.UpdateArrowFunction(function, function.Modifiers(), nil, parameters, nil, nil, function.EqualsGreaterThanToken, body)
+	case ast.KindFunctionExpression:
+		function := node.AsFunctionExpression()
+		return f.UpdateFunctionExpression(function, function.Modifiers(), nil, function.Name(), nil, parameters, nil, nil, body)
+	case ast.KindFunctionDeclaration:
+		function := node.AsFunctionDeclaration()
+		return f.UpdateFunctionDeclaration(function, function.Modifiers(), nil, function.Name(), nil, parameters, nil, nil, body)
+	case ast.KindMethodDeclaration:
+		method := node.AsMethodDeclaration()
+		return f.UpdateMethodDeclaration(method, method.Modifiers(), nil, method.Name(), nil, nil, parameters, nil, nil, body)
+	}
+	// Other functions are not allowed.
+	return node
 }
 
 // convertTypeofLiteral emits `typeof x === "double"` as `typeof x === "number"`. The checker allows `typeof` only in
@@ -92,6 +187,7 @@ func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node
 	}
 	tx.names = make(map[*printer.Conversion]*ast.IdentifierNode)
 	tx.functions = nil
+	tx.labelName = nil
 
 	node := tx.Visitor().VisitEachChild(file.AsNode())
 	if len(tx.functions) == 0 {
@@ -108,7 +204,47 @@ func (tx *ConversionTransformer) convert(conversion *printer.Conversion, value *
 	if conversion == nil {
 		return value
 	}
+	if conversion.Kind == printer.ConversionKindLabel {
+		return tx.call(tx.getLabelFunction(), value, tx.number(conversion.Label))
+	}
 	return tx.call(tx.getFunction(conversion), value)
+}
+
+// getLabelFunction returns the name of a function that gives a function a label. The new function keeps the original one,
+// so that another label doesn't add another layer.
+//
+//	function __label(f, label) {
+//	    const original = f.original ?? f;
+//	    return Object.defineProperties((...a) => original(...a), { label: { value: label }, original: { value: original } });
+//	}
+func (tx *ConversionTransformer) getLabelFunction() *ast.IdentifierNode {
+	if tx.labelName != nil {
+		return tx.labelName
+	}
+	f := tx.Factory()
+	tx.labelName = f.NewUniqueName(strings.Replace(tx.baseName, "convert", "label", 1))
+	function, label, original, arguments := f.NewIdentifier("f"), f.NewIdentifier("label"), f.NewIdentifier("original"), f.NewIdentifier("a")
+	value := f.NewBinaryExpression(nil, tx.access(function, "original"), nil, f.NewToken(ast.KindQuestionQuestionToken), function)
+	variable := f.NewVariableDeclaration(original, nil, nil, value)
+	rest := f.NewParameterDeclaration(nil, f.NewToken(ast.KindDotDotDotToken), arguments, nil, nil, nil)
+	wrapper := tx.arrow([]*ast.Node{rest}, tx.call(original, f.NewSpreadElement(arguments)))
+	descriptors := tx.object("label", tx.object("value", label), "original", tx.object("value", original))
+	body := f.NewBlock(f.NewNodeList([]*ast.Node{
+		f.NewVariableStatement(nil, f.NewVariableDeclarationList(f.NewNodeList([]*ast.Node{variable}), ast.NodeFlagsConst)),
+		f.NewReturnStatement(f.NewGlobalMethodCall("Object", "defineProperties", []*ast.Node{wrapper, descriptors})),
+	}), true /*multiLine*/)
+	tx.functions = append(tx.functions, f.NewFunctionDeclaration(nil, nil, tx.labelName, nil, tx.parameters("f", "label"), nil, nil, body))
+	return tx.labelName
+}
+
+// object emits an object literal with the given names and values.
+func (tx *ConversionTransformer) object(name string, value *ast.Expression, others ...any) *ast.Expression {
+	f := tx.Factory()
+	properties := []*ast.Node{f.NewPropertyAssignment(nil, tx.propertyName(name), nil, nil, value)}
+	for i := 0; i < len(others); i += 2 {
+		properties = append(properties, f.NewPropertyAssignment(nil, tx.propertyName(others[i].(string)), nil, nil, others[i+1].(*ast.Node)))
+	}
+	return f.NewObjectLiteralExpression(f.NewNodeList(properties), false)
 }
 
 // getFunction returns the name of the function that carries out a conversion.
@@ -127,7 +263,7 @@ func (tx *ConversionTransformer) getFunction(conversion *printer.Conversion) *as
 	index := len(tx.functions)
 	tx.functions = append(tx.functions, nil)
 	parameter := "v"
-	if conversion.Kind == printer.ConversionKindFunction {
+	if conversion.Kind == printer.ConversionKindFunction || conversion.Kind == printer.ConversionKindLabel {
 		parameter = "f"
 	}
 	body := f.NewBlock(f.NewNodeList(tx.getBody(conversion, f.NewIdentifier(parameter))), true /*multiLine*/)
@@ -147,6 +283,13 @@ func (tx *ConversionTransformer) getBody(conversion *printer.Conversion, value *
 		result = tx.convertArray(conversion, value)
 	case printer.ConversionKindFunction:
 		result = tx.convertFunction(conversion, value)
+		if conversion.HasLabel {
+			label := tx.object("value", tx.number(conversion.Label))
+			result = f.NewGlobalMethodCall("Object", "defineProperty", []*ast.Node{result, f.NewStringLiteral("label", ast.TokenFlagsNone), label})
+		}
+	case printer.ConversionKindLabel:
+		// This function is only used as a callback.
+		result = tx.convert(conversion, value)
 	case printer.ConversionKindUnion:
 		for _, unionCase := range slices.Backward(conversion.Cases) {
 			converted := tx.convert(unionCase.Conversion, value)
@@ -320,6 +463,12 @@ func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.E
 		return f.NewStrictEqualityExpression(f.NewTypeOfExpression(value), f.NewStringLiteral(test.Text, ast.TokenFlagsNone))
 	case printer.ConversionTestKindEquals:
 		return f.NewStrictEqualityExpression(value, tx.literal(test.Value))
+	case printer.ConversionTestKindLabel:
+		label := tx.access(value, "label")
+		if nested {
+			label = tx.optionalAccess(value, "label")
+		}
+		return f.NewStrictEqualityExpression(label, tx.number(test.Label))
 	case printer.ConversionTestKindNull:
 		return f.NewStrictEqualityExpression(value, f.NewKeywordExpression(ast.KindNullKeyword))
 	case printer.ConversionTestKindNotNull:

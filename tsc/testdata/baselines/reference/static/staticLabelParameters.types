@@ -1,0 +1,514 @@
+//// [tests/cases/static/staticLabelParameters.ts] ////
+
+=== staticLabelParameters.ts ===
+// Functions with labels as arguments and results. Labels don't change the parameters of a function.
+
+interface X { x: double; }
+>x : double
+
+interface Y { y: string; }
+>y : string
+
+type Show = (v: X) => X;
+>Show : Show
+>v : X
+
+type ShowY = (v: Y) => X;
+>ShowY : ShowY
+>v : Y
+
+type S = Show | ShowY;
+>S : S
+
+const o = { x: 1.0, y: "s" };
+>o : { x: double; y: string; }
+>{ x: 1.0, y: "s" } : { x: double; y: string; }
+>x : double
+>1.0 : 1
+>y : string
+>"s" : "s"
+
+const show = (v: X): X => { console.log(v); return v; };
+>show : (v: X) => X
+>(v: X): X => { console.log(v); return v; } : (v: X) => X
+>v : X
+>console.log(v) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>v : X
+>v : X
+
+const showY = (v: Y): X => { console.log(v); return { x: 2.0 }; };
+>showY : (v: Y) => X
+>(v: Y): X => { console.log(v); return { x: 2.0 }; } : (v: Y) => X
+>v : Y
+>console.log(v) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>v : Y
+>{ x: 2.0 } : { x: double; }
+>x : double
+>2.0 : 2
+
+const between = (a: double, h: S, b: double) => { h(o); console.log(a, b); };
+>between : (a: double, h: S, b: double) => void
+>(a: double, h: S, b: double) => { h(o); console.log(a, b); } : (a: double, h: S, b: double) => void
+>a : double
+>h : S
+>b : double
+>h(o) : X
+>h : S
+>o : { x: double; y: string; }
+>console.log(a, b) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>a : double
+>b : double
+
+between(1.0, show, 2.0);
+>between(1.0, show, 2.0) : void
+>between : (a: double, h: S, b: double) => void
+>1.0 : 1
+>show : (v: X) => X
+>2.0 : 2
+
+// Optional parameters and defaults.
+const optional = (h?: S, b?: double) => { h?.(o); console.log(b); };
+>optional : (h?: S, b?: double) => void
+>(h?: S, b?: double) => { h?.(o); console.log(b); } : (h?: S, b?: double) => void
+>h : S | undefined
+>b : double | undefined
+>h?.(o) : X | undefined
+>h : S | undefined
+>o : { x: double; y: string; }
+>console.log(b) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>b : double | undefined
+
+optional();
+>optional() : void
+>optional : (h?: S, b?: double) => void
+
+optional(undefined, 1.0);
+>optional(undefined, 1.0) : void
+>optional : (h?: S, b?: double) => void
+>undefined : undefined
+>1.0 : 1
+
+optional(show, 2.0);
+>optional(show, 2.0) : void
+>optional : (h?: S, b?: double) => void
+>show : (v: X) => X
+>2.0 : 2
+
+const maybe = (b: boolean): S | undefined => {
+>maybe : (b: boolean) => S | undefined
+>(b: boolean): S | undefined => {    if (b) {        return show;    }} : (b: boolean) => S | undefined
+>b : boolean
+
+    if (b) {
+>b : boolean
+
+        return show;
+>show : (v: X) => X
+    }
+};
+optional(maybe(true), 3.0);
+>optional(maybe(true), 3.0) : void
+>optional : (h?: S, b?: double) => void
+>maybe(true) : S | undefined
+>maybe : (b: boolean) => S | undefined
+>true : true
+>3.0 : 3
+
+optional(maybe(false), 4.0);
+>optional(maybe(false), 4.0) : void
+>optional : (h?: S, b?: double) => void
+>maybe(false) : S | undefined
+>maybe : (b: boolean) => S | undefined
+>false : false
+>4.0 : 4
+
+const withDefault = (h: S = show, b = "b") => { h(o); console.log(b); };
+>withDefault : (h?: S, b?: string) => void
+>(h: S = show, b = "b") => { h(o); console.log(b); } : (h?: S, b?: string) => void
+>h : S
+>show : (v: X) => X
+>b : string
+>"b" : "b"
+>h(o) : X
+>h : S
+>o : { x: double; y: string; }
+>console.log(b) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>b : string
+
+withDefault();
+>withDefault() : void
+>withDefault : (h?: S, b?: string) => void
+
+withDefault(undefined, "c");
+>withDefault(undefined, "c") : void
+>withDefault : (h?: S, b?: string) => void
+>undefined : undefined
+>"c" : "c"
+
+withDefault(maybe(false));
+>withDefault(maybe(false)) : void
+>withDefault : (h?: S, b?: string) => void
+>maybe(false) : S | undefined
+>maybe : (b: boolean) => S | undefined
+>false : false
+
+withDefault(showY);
+>withDefault(showY) : void
+>withDefault : (h?: S, b?: string) => void
+>showY : (v: Y) => X
+
+// Rest parameters.
+const rest = (a: double, ...hs: S[]) => {
+>rest : (a: double, ...hs: S[]) => void
+>(a: double, ...hs: S[]) => {    for (const h of hs) {        h(o);    }    console.log(a);} : (a: double, ...hs: S[]) => void
+>a : double
+>hs : S[]
+
+    for (const h of hs) {
+>h : S
+>hs : S[]
+
+        h(o);
+>h(o) : X
+>h : S
+>o : { x: double; y: string; }
+    }
+    console.log(a);
+>console.log(a) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>a : double
+
+};
+rest(1.0);
+>rest(1.0) : void
+>rest : (a: double, ...hs: S[]) => void
+>1.0 : 1
+
+rest(2.0, show, showY);
+>rest(2.0, show, showY) : void
+>rest : (a: double, ...hs: S[]) => void
+>2.0 : 2
+>show : (v: X) => X
+>showY : (v: Y) => X
+
+rest(3.0, ...[showY, show], showY);
+>rest(3.0, ...[showY, show], showY) : void
+>rest : (a: double, ...hs: S[]) => void
+>3.0 : 3
+>...[showY, show] : ((v: Y) => X) | ((v: X) => X)
+>[showY, show] : [(v: Y) => X, (v: X) => X]
+>showY : (v: Y) => X
+>show : (v: X) => X
+>showY : (v: Y) => X
+
+const swapRest: (a: double, ...hs: (ShowY | Show)[]) => void = rest;
+>swapRest : (a: double, ...hs: (ShowY | Show)[]) => void
+>a : double
+>hs : (ShowY | Show)[]
+>rest : (a: double, ...hs: S[]) => void
+
+swapRest(4.0, showY, show);
+>swapRest(4.0, showY, show) : void
+>swapRest : (a: double, ...hs: (ShowY | Show)[]) => void
+>4.0 : 4
+>showY : (v: Y) => X
+>show : (v: X) => X
+
+// Destructured parameters.
+const destructured = ({ h, n }: { h: S; n: double }, b: double) => { h(o); console.log(n, b); };
+>destructured : ({ h, n }: { h: S; n: double; }, b: double) => void
+>({ h, n }: { h: S; n: double }, b: double) => { h(o); console.log(n, b); } : ({ h, n }: { h: S; n: double; }, b: double) => void
+>h : S
+>n : double
+>h : S
+>n : double
+>b : double
+>h(o) : X
+>h : S
+>o : { x: double; y: string; }
+>console.log(n, b) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>n : double
+>b : double
+
+destructured({ h: show, n: 5.0 }, 1.0);
+>destructured({ h: show, n: 5.0 }, 1.0) : void
+>destructured : ({ h, n }: { h: S; n: double; }, b: double) => void
+>{ h: show, n: 5.0 } : { h: (v: X) => X; n: double; }
+>h : (v: X) => X
+>show : (v: X) => X
+>n : double
+>5.0 : 5
+>1.0 : 1
+
+const nested = ({ a: [h, i], ...others }: { a: [S, S]; h: S; n: double }) => { h(o); i(o); others.h(o); };
+>nested : ({ a: [h, i], ...others }: { a: [S, S]; h: S; n: double; }) => void
+>({ a: [h, i], ...others }: { a: [S, S]; h: S; n: double }) => { h(o); i(o); others.h(o); } : ({ a: [h, i], ...others }: { a: [S, S]; h: S; n: double; }) => void
+>a : any
+>h : S
+>i : S
+>others : { h: S; n: double; }
+>a : [S, S]
+>h : S
+>n : double
+>h(o) : X
+>h : S
+>o : { x: double; y: string; }
+>i(o) : X
+>i : S
+>o : { x: double; y: string; }
+>others.h(o) : X
+>others.h : S
+>others : { h: S; n: double; }
+>h : S
+>o : { x: double; y: string; }
+
+nested({ a: [show, showY], h: show, n: 1.0 });
+>nested({ a: [show, showY], h: show, n: 1.0 }) : void
+>nested : ({ a: [h, i], ...others }: { a: [S, S]; h: S; n: double; }) => void
+>{ a: [show, showY], h: show, n: 1.0 } : { a: [(v: X) => X, (v: Y) => X]; h: (v: X) => X; n: double; }
+>a : [(v: X) => X, (v: Y) => X]
+>[show, showY] : [(v: X) => X, (v: Y) => X]
+>show : (v: X) => X
+>showY : (v: Y) => X
+>h : (v: X) => X
+>show : (v: X) => X
+>n : double
+>1.0 : 1
+
+const defaults = ({ h = show }: { h?: S }) => h(o);
+>defaults : ({ h }: { h?: S; }) => X
+>({ h = show }: { h?: S }) => h(o) : ({ h }: { h?: S; }) => X
+>h : S
+>show : (v: X) => X
+>h : S | undefined
+>h(o) : X
+>h : S
+>o : { x: double; y: string; }
+
+defaults({});
+>defaults({}) : X
+>defaults : ({ h }: { h?: S; }) => X
+>{} : {}
+
+defaults({ h: showY });
+>defaults({ h: showY }) : X
+>defaults : ({ h }: { h?: S; }) => X
+>{ h: showY } : { h: (v: Y) => X; }
+>h : (v: Y) => X
+>showY : (v: Y) => X
+
+// Fewer parameters need no wrapper, and others get the right arguments.
+const fewer: (h: S, b: double) => void = (h: S) => { h(o); };
+>fewer : (h: S, b: double) => void
+>h : S
+>b : double
+>(h: S) => { h(o); } : (h: S) => void
+>h : S
+>h(o) : X
+>h : S
+>o : { x: double; y: string; }
+
+fewer(show, 1.0);
+>fewer(show, 1.0) : void
+>fewer : (h: S, b: double) => void
+>show : (v: X) => X
+>1.0 : 1
+
+const single: (h: Show, b: double) => void = (h: S, b: double) => { h(o); console.log(b); };
+>single : (h: Show, b: double) => void
+>h : Show
+>b : double
+>(h: S, b: double) => { h(o); console.log(b); } : (h: S, b: double) => void
+>h : S
+>b : double
+>h(o) : X
+>h : S
+>o : { x: double; y: string; }
+>console.log(b) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>b : double
+
+single(show, 6.0);
+>single(show, 6.0) : void
+>single : (h: Show, b: double) => void
+>show : (v: X) => X
+>6.0 : 6
+
+const contextual: (h: S, b: double) => X = h => h(o);
+>contextual : (h: S, b: double) => X
+>h : S
+>b : double
+>h => h(o) : (h: S) => X
+>h : S
+>h(o) : X
+>h : S
+>o : { x: double; y: string; }
+
+contextual(show, 1.0);
+>contextual(show, 1.0) : X
+>contextual : (h: S, b: double) => X
+>show : (v: X) => X
+>1.0 : 1
+
+// A function that returns a function with a label.
+const returns = (h: S) => () => h;
+>returns : (h: S) => () => S
+>(h: S) => () => h : (h: S) => () => S
+>h : S
+>() => h : () => S
+>h : S
+
+returns(show)()(o);
+>returns(show)()(o) : X
+>returns(show)() : S
+>returns(show) : () => S
+>returns : (h: S) => () => S
+>show : (v: X) => X
+>o : { x: double; y: string; }
+
+const toSingle: () => S = () => show;
+>toSingle : () => S
+>() => show : () => (v: X) => X
+>show : (v: X) => X
+
+toSingle()(o);
+>toSingle()(o) : X
+>toSingle() : S
+>toSingle : () => S
+>o : { x: double; y: string; }
+
+const list: (() => S)[] = [toSingle, returns(showY)];
+>list : (() => S)[]
+>[toSingle, returns(showY)] : (() => S)[]
+>toSingle : () => S
+>returns(showY) : () => S
+>returns : (h: S) => () => S
+>showY : (v: Y) => X
+
+for (const h of list) {
+>h : () => S
+>list : (() => S)[]
+
+    h()(o);
+>h()(o) : X
+>h() : S
+>h : () => S
+>o : { x: double; y: string; }
+}
+
+// Conditions.
+const either = (a: S | undefined, b: S) => (a ?? b)(o);
+>either : (a: S | undefined, b: S) => X
+>(a: S | undefined, b: S) => (a ?? b)(o) : (a: S | undefined, b: S) => X
+>a : S | undefined
+>b : S
+>(a ?? b)(o) : X
+>(a ?? b) : S
+>a ?? b : S
+>a : S | undefined
+>b : S
+>o : { x: double; y: string; }
+
+either(undefined, show);
+>either(undefined, show) : X
+>either : (a: S | undefined, b: S) => X
+>undefined : undefined
+>show : (v: X) => X
+
+either(show, showY);
+>either(show, showY) : X
+>either : (a: S | undefined, b: S) => X
+>show : (v: X) => X
+>showY : (v: Y) => X
+
+const or = (a: S | undefined, b: S) => (a || b)(o);
+>or : (a: S | undefined, b: S) => X
+>(a: S | undefined, b: S) => (a || b)(o) : (a: S | undefined, b: S) => X
+>a : S | undefined
+>b : S
+>(a || b)(o) : X
+>(a || b) : S
+>a || b : S
+>a : S | undefined
+>b : S
+>o : { x: double; y: string; }
+
+or(maybe(false), show);
+>or(maybe(false), show) : X
+>or : (a: S | undefined, b: S) => X
+>maybe(false) : S | undefined
+>maybe : (b: boolean) => S | undefined
+>false : false
+>show : (v: X) => X
+
+const and = (a: boolean, b: S) => {
+>and : (a: boolean, b: S) => void
+>(a: boolean, b: S) => {    const h = a && b;    if (h) {        h(o);    }} : (a: boolean, b: S) => void
+>a : boolean
+>b : S
+
+    const h = a && b;
+>h : false | S
+>a && b : false | S
+>a : boolean
+>b : S
+
+    if (h) {
+>h : false | S
+
+        h(o);
+>h(o) : X
+>h : S
+>o : { x: double; y: string; }
+    }
+};
+and(true, show);
+>and(true, show) : void
+>and : (a: boolean, b: S) => void
+>true : true
+>show : (v: X) => X
+
+and(false, show);
+>and(false, show) : void
+>and : (a: boolean, b: S) => void
+>false : false
+>show : (v: X) => X
+
+console.log([show satisfies S, showY], { h: show satisfies S });
+>console.log([show satisfies S, showY], { h: show satisfies S }) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>[show satisfies S, showY] : (((v: X) => X) | ((v: Y) => X))[]
+>show satisfies S : (v: X) => X
+>show : (v: X) => X
+>showY : (v: Y) => X
+>{ h: show satisfies S } : { h: (v: X) => X; }
+>h : (v: X) => X
+>show satisfies S : (v: X) => X
+>show : (v: X) => X
+
+export {};
+

@@ -1,12 +1,14 @@
 // Compares the conversions that the compiler emits with a model of the rules in docs/ts-static/type-theory.md.
 // Where no value can lose a property, no code may be emitted.
-// It converts random values between random unions of records, dictionaries, arrays, tuples and primitives. Functions
-// and type parameters are not covered.
+// It converts random values between random unions of records, dictionaries, arrays, tuples and primitives. With
+// "functions", there are also functions without parameters, and every result is converted a second time, which shows
+// whether its functions have the right labels. Parameters and type parameters are not covered.
 //
 // Types: { k: "un", m: members }, { k: "rec", f: { name: { o: optional, t: type } }, i?: type of all other properties },
-// { k: "tup", e: [{ o: optional, t: type }], r?: type of all further elements }, { k: "lit", v: value } and primitives.
+// { k: "tup", e: [{ o: optional, t: type }], r?: type of all further elements }, { k: "lit", v: value },
+// { k: "fn", r: result } and primitives. In the model, the value of a function is { fn: its current type, v: its result }.
 // An array is a tuple without e.
-// Usage: node 6-emitted-conversions.mjs <tsc binary> [seed] [cases]
+// Usage: node 6-emitted-conversions.mjs <tsc binary> [seed] [cases] [functions]
 // The binary is built with: go -C tsc build -o <tsc binary> ./cmd/tsc
 import { execFileSync } from "node:child_process";
 import {
@@ -19,8 +21,9 @@ import {
     join,
     resolve,
 } from "node:path";
-const [, , binary, seed0 = "1", N = "1500"] = process.argv;
-if (!binary) throw new Error("Usage: node 6-emitted-conversions.mjs <tsc binary> [seed] [cases]");
+const [, , binary, seed0 = "1", N = "1500", mode] = process.argv;
+if (!binary) throw new Error("Usage: node 6-emitted-conversions.mjs <tsc binary> [seed] [cases] [functions]");
+const functions = mode === "functions";
 const tsc = resolve(binary);
 let seed = +seed0 * 7919 + 13;
 const rnd = n => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff, (seed >> 8) % n);
@@ -35,25 +38,27 @@ const un = m => {
     return r.length === 1 ? r[0] : { k: "un", m: r };
 };
 const same = (a, b) => le(a, b) && le(b, a) && canon(a) === canon(b);
-const canon = t => t.k === "un" ? "(" + t.m.map(canon).sort().join("|") + ")" : t.k === "rec" ? "{" + Object.keys(t.f).sort().map(p => p + (t.f[p].o ? "?" : "") + ":" + canon(t.f[p].t)) + (t.i ? "|*:" + canon(t.i) : "") + "}" : t.k === "tup" ? "[" + t.e.map(d => (d.o ? "?" : "") + canon(d.t)) + "|" + (t.r ? canon(t.r) : "") + "]" : show(t);
+const canon = t => t.k === "un" ? "(" + t.m.map(canon).sort().join("|") + ")" : t.k === "rec" ? "{" + Object.keys(t.f).sort().map(p => p + (t.f[p].o ? "?" : "") + ":" + canon(t.f[p].t)) + (t.i ? "|*:" + canon(t.i) : "") + "}" : t.k === "tup" ? "[" + t.e.map(d => (d.o ? "?" : "") + canon(d.t)) + "|" + (t.r ? canon(t.r) : "") + "]" : t.k === "fn" ? "()=>(" + canon(t.r) + ")" : show(t);
 const isArr = t => t.k === "tup" && !t.e.length && t.r;
 const min = t => t.e.filter(d => !d.o).length;
 const max = t => t.r ? Infinity : t.e.length;
 const el = (t, i) => i < t.e.length ? t.e[i].t : t.r;
-const show = t => t.k === "un" ? t.m.map(show).join(" | ") : t.k === "rec" ? "{ " + [...Object.entries(t.f).map(([p, d]) => p + (d.o ? "?" : "") + ": " + show(d.t)), ...t.i ? ["[key: string]: " + show(t.i)] : []].join("; ") + " }" : t.k === "tup" ? isArr(t) ? "(" + show(t.r) + ")[]" : "[" + [...t.e.map(d => d.o ? "(" + show(d.t) + ")?" : show(d.t)), ...t.r ? ["...(" + show(t.r) + ")[]"] : []].join(", ") + "]" : t.k === "lit" ? JSON.stringify(t.v) : t.k === "str" ? "string" : t.k === "num" ? "double" : t.k === "nul" ? "null" : "undefined";
+const paren = t => t.k === "fn" ? "(" + show(t) + ")" : show(t);
+const show = t => t.k === "fn" ? "() => " + show(t.r) : t.k === "un" ? t.m.map(paren).join(" | ") : t.k === "rec" ? "{ " + [...Object.entries(t.f).map(([p, d]) => p + (d.o ? "?" : "") + ": " + show(d.t)), ...t.i ? ["[key: string]: " + show(t.i)] : []].join("; ") + " }" : t.k === "tup" ? isArr(t) ? "(" + show(t.r) + ")[]" : "[" + [...t.e.map(d => d.o ? "(" + show(d.t) + ")?" : paren(d.t)), ...t.r ? ["...(" + show(t.r) + ")[]"] : []].join(", ") + "]" : t.k === "lit" ? JSON.stringify(t.v) : t.k === "str" ? "string" : t.k === "num" ? "double" : t.k === "nul" ? "null" : "undefined";
 // TypeScript rejects a conversion to a record whose properties are all optional if the source has none of them.
 const weak = (a, b) => Object.keys(a.f).length > 0 && Object.keys(b.f).length > 0 && !b.i && Object.entries(b.f).every(([p, d]) => d.o && !a.f[p]);
 // TypeScript takes an optional element to be `undefined` where the target has a rest element.
 const leElements = (a, b) => [...a.e, ...b.e, 0].every((_, i) => !el(a, i) || !el(b, i) || le(a.e[i]?.o && !b.e[i] ? un([a.e[i].t, { k: "und" }]) : el(a, i), el(b, i)));
 const le = (a, b) => mem(a).every(x => mem(b).some(y => leP(x, y)));
 const leP = (a, b) =>
-    b.k === "str" ? a.k === "str" || a.k === "lit" : a.k !== b.k ? false : a.k === "lit" ? a.v === b.v : a.k === "tup" ? min(a) >= min(b) && max(a) <= max(b) && leElements(a, b) : a.k !== "rec" ? true : !weak(a, b) &&
+    b.k === "str" ? a.k === "str" || a.k === "lit" : a.k !== b.k ? false : a.k === "fn" ? le(a.r, b.r) : a.k === "lit" ? a.v === b.v : a.k === "tup" ? min(a) >= min(b) && max(a) <= max(b) && leElements(a, b) : a.k !== "rec" ? true : !weak(a, b) &&
         Object.entries(b.f).every(([p, d]) => {
             const s = a.f[p] ?? (a.i && { o: true, t: a.i });
             return s ? (d.o || !s.o) && le(s.t, d.t) : d.o;
         }) && (!b.i || [...Object.entries(a.f).filter(([p]) => !b.f[p]).map(([, d]) => d.t), ...a.i ? [a.i] : []].every(t => le(t, b.i)));
-const legal = t => t.k === "un" ? t.m.every((q, i) => legal(q) && !t.m.slice(0, i).some(p => (p.k === "rec" || p.k === "tup") && leP(q, p))) : t.k === "rec" ? Object.values(t.f).every(d => legal(d.t)) && (!t.i || legal(t.i)) : t.k === "tup" ? t.e.every(d => legal(d.t)) && (!t.r || legal(t.r)) : true;
+const legal = t => t.k === "un" ? t.m.every((q, i) => legal(q) && !t.m.slice(0, i).some(p => (p.k === "rec" || p.k === "tup" || p.k === "fn") && leP(q, p))) : t.k === "fn" ? legal(t.r) : t.k === "rec" ? Object.values(t.f).every(d => legal(d.t)) && (!t.i || legal(t.i)) : t.k === "tup" ? t.e.every(d => legal(d.t)) && (!t.r || legal(t.r)) : true;
 const plain = d => {
+    if (functions && d > -2 && !rnd(2)) return { k: "fn", r: type(d - 1) };
     const r = rnd(10);
     if (d <= 0 || r < 3) return r < 2 ? { k: "lit", v: pick(lits) } : { k: pick(["str", "str", "num", "und"]) };
     if (r <= 5) return tup(d);
@@ -78,7 +83,7 @@ const type = d => {
     return un(Array.from({ length: n }, () => d > 1 ? (rnd(3) ? rec(d) : tup(d)) : plain(d)));
 };
 // A target derived from the source: drop properties, make them optional, widen, reorder.
-const relax = t => t.k === "un" ? un(t.m.map(relax)) : t.k === "rec" ? { k: "rec", i: t.i && (rnd(2) ? relax(t.i) : t.i), f: Object.fromEntries(Object.entries(t.f).filter(() => rnd(3)).map(([p, d]) => [p, { o: d.o || rnd(4) === 0, t: rnd(3) ? relax(d.t) : d.t }])) } : t.k === "tup" ? { k: "tup", e: t.e.map((d, i) => ({ o: d.o || t.e.slice(i).every(d => d.o), t: rnd(3) ? relax(d.t) : d.t })), r: t.r && relax(t.r) } : t;
+const relax = t => t.k === "un" ? un(t.m.map(relax)) : t.k === "rec" ? { k: "rec", i: t.i && (rnd(2) ? relax(t.i) : t.i), f: Object.fromEntries(Object.entries(t.f).filter(() => rnd(3)).map(([p, d]) => [p, { o: d.o || rnd(4) === 0, t: rnd(3) ? relax(d.t) : d.t }])) } : t.k === "tup" ? { k: "tup", e: t.e.map((d, i) => ({ o: d.o || t.e.slice(i).every(d => d.o), t: rnd(3) ? relax(d.t) : d.t })), r: t.r && relax(t.r) } : t.k === "fn" ? { k: "fn", r: relax(t.r) } : t;
 const shuffle = t => t.k === "un" ? { k: "un", m: t.m.map(x => [rnd(1000), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]) } : t;
 const value = t => {
     const p = pick(mem(t));
@@ -93,6 +98,8 @@ const value = t => {
             return null;
         case "und":
             return undefined;
+        case "fn":
+            return { fn: p, v: value(p.r) };
         case "tup":
             return Array.from({ length: Math.min(max(p), min(p) + rnd(3)) }, (_, i) => value(el(p, i)));
     }
@@ -114,10 +121,12 @@ const belP = (v, p) => {
             return v === null;
         case "und":
             return v === undefined;
+        case "fn":
+            return typeof v === "object" && v?.fn !== undefined && canon(v.fn) === canon(p);
         case "tup":
             return Array.isArray(v) && v.length >= min(p) && v.length <= max(p) && v.every((e, i) => bel(e, el(p, i)));
     }
-    return typeof v === "object" && v !== null && !Array.isArray(v) && Object.keys(v).every(n => (p.f[n] || p.i) && bel(v[n], p.f[n]?.t ?? p.i)) && Object.entries(p.f).every(([n, d]) => d.o || Object.hasOwn(v, n));
+    return typeof v === "object" && v !== null && !v.fn && !Array.isArray(v) && Object.keys(v).every(n => (p.f[n] || p.i) && bel(v[n], p.f[n]?.t ?? p.i)) && Object.entries(p.f).every(([n, d]) => d.o || Object.hasOwn(v, n));
 };
 const conv = (v, S, T) => {
     let P = mem(S).find(p => belP(v, p));
@@ -132,12 +141,15 @@ const conv = (v, S, T) => {
         Q = mem(T).find(q => leP(P, q));
     }
     if (!Q) throw Error("no member");
+    if (Q.k === "fn") return { fn: Q, v: conv(v.v, P.r, Q.r) };
     if (Q.k === "tup") return v.map((e, i) => conv(e, el(P, i), el(Q, i)));
     if (Q.k !== "rec") return v;
     return Object.fromEntries(Object.entries(v).filter(([n]) => Q.f[n] || Q.i).map(([n, x]) => [n, conv(x, P.f[n]?.t ?? P.i, Q.f[n]?.t ?? Q.i)]));
 };
 // Whether some value could lose a property, going by the types. Undefined if a member has to be split.
 const drops = (S, T) => {
+    // Labels may have to change.
+    if (functions) return undefined;
     const all = mem(S).map(P => {
         const Q = mem(T).find(q => leP(P, q));
         if (!Q) return undefined;
@@ -149,6 +161,34 @@ const drops = (S, T) => {
     return any(all);
 };
 const any = results => results.includes(true) ? true : results.includes(undefined) ? undefined : false;
+// Emits constants for a value of a member of the type, so that each part has exactly the type of its member.
+const lines = [];
+const build = t => {
+    const p = pick(mem(t)), name = "x" + lines.length;
+    lines.push("");
+    const add = (v, text) => (lines[+name.slice(1)] = `const ${name}: ${show(p)} = ${text};`, order.push(+name.slice(1)), { v, name, t: p });
+    if (p.k === "fn") {
+        const b = build(p.r);
+        return add({ fn: p, v: b.v }, `() => ${b.name}`);
+    }
+    if (p.k === "tup") {
+        const bs = Array.from({ length: Math.min(max(p), min(p) + rnd(3)) }, (_, i) => build(el(p, i)));
+        const elements = "[" + bs.map(b => b.name).join(", ") + "]";
+        if (!isArr(p)) return add(bs.map(b => b.v), elements);
+        // An array literal could have fewer members in its type, but a tuple keeps the type of each element.
+        const all = add(bs.map(b => b.v), "");
+        lines[+name.slice(1)] = `const ${name}_: [${bs.map(b => paren(b.t)).join(", ")}] = ${elements}; const ${name}: ${show(p)} = ${name}_;`;
+        return all;
+    }
+    if (p.k === "rec") {
+        const bs = Object.entries(p.f).filter(([, d]) => !d.o || rnd(2)).map(([n, d]) => [n, build(d.t)]);
+        if (p.i) { for (const n of ["p", "q", "s"]) if (!p.f[n] && !rnd(3)) bs.push([n, build(p.i)]); }
+        return add(Object.fromEntries(bs.map(([n, b]) => [n, b.v])), "{ " + bs.map(([n, b]) => n + ": " + b.name).join(", ") + " }");
+    }
+    const v = value(p);
+    return add(v, typeof v === "number" ? v + ".0" : v === undefined ? "undefined" : JSON.stringify(v));
+};
+const order = [];
 const cases = [];
 while (cases.length < +N) {
     const S = type(1 + rnd(2));
@@ -156,14 +196,31 @@ while (cases.length < +N) {
     let T = shuffle(relax(S));
     if (rnd(3) === 0) T = un([T, relax(S)]);
     if (!legal(T) || canon(S) === canon(T) || !rnd(4) && !mem(S).some(p => p.k === "rec" || p.k === "tup")) continue;
-    cases.push([S, T]);
+    const c = [S, T];
+    if (functions) {
+        c.U = shuffle(relax(T));
+        if (!legal(c.U)) continue;
+        lines.length = order.length = 0;
+        c.values = Array.from({ length: 5 }, () => build(S));
+        const i = cases.length;
+        c.lines = order.map(n => lines[n].replace(/\bx(?=\d)/g, `x${i}_`)).join(" ");
+        c.names = c.values.map(b => b.name.replace("x", `x${i}_`));
+    }
+    cases.push(c);
 }
 const dir = join(mkdtempSync(join(tmpdir(), "ts-static-")), "/");
 process.on("exit", () => rmSync(dir, { recursive: true }));
 writeFileSync(dir + "package.json", '{"type":"module"}');
 let live = cases.map((_, i) => i), codes = {}, examples = {};
 for (let round = 0;; round++) {
-    writeFileSync(dir + "t.ts", live.map(i => `export const c${i} = (v: ${show(cases[i][0])}): ${show(cases[i][1])} => v;`).join("\n") + "\n");
+    writeFileSync(
+        dir + "t.ts",
+        live.map(i => {
+            const c = cases[i], S = show(c[0]), T = show(c[1]);
+            const text = `export const c${i} = (v: ${S}): ${paren(c[1])} => v;`;
+            return functions ? `${text} export const d${i} = (v: ${T}): ${paren(c.U)} => v; ${c.lines} ${c.names.map((name, n) => `export const s${i}_${n}: ${S} = ${name};`).join(" ")}` : text;
+        }).join("\n") + "\n",
+    );
     let out = "";
     try {
         execFileSync(tsc, ["--static", "--target", "esnext", "--module", "esnext", "--pretty", "false", "--outDir", dir + "o", dir + "t.ts"], { maxBuffer: 1e9 });
@@ -188,29 +245,31 @@ for (let round = 0;; round++) {
 }
 const js = await import(dir + "o/t.js");
 let checked = 0, wrong = 0, unchanged = 0;
-const j = v => JSON.stringify(v, (k, x) => x === undefined ? "__u" : x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x);
+const j = v => JSON.stringify(v, (k, x) => typeof x === "function" ? { "()": x() } : x?.fn ? { "()": x.v } : x === undefined ? "__u" : x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x);
 for (const i of live) {
     if (drops(...cases[i]) === false) {
         unchanged++;
         if (js["c" + i].toString() !== "(v) => v" && wrong++ < 4) console.log("WRONG", show(cases[i][0]), "\n  =>", show(cases[i][1]), "\n  drops nothing but is converted");
     }
-    for (let n = 0; n < 12; n++) {
-        const [S, T] = cases[i], v = value(S);
+    for (let n = 0; n < (functions ? 5 : 12); n++) {
+        const [S, T] = cases[i], U = cases[i].U, v = functions ? cases[i].values[n].v : value(S);
         let e, a;
         try {
-            e = j(conv(v, S, T));
+            const result = conv(v, S, T);
+            e = j(functions ? [result, conv(result, T, U)] : result);
         }
         catch (x) {
             e = "model: " + x.message;
         }
         try {
-            a = j(js["c" + i](v));
+            const result = js["c" + i](functions ? js[`s${i}_${n}`] : v);
+            a = j(functions ? [result, js["d" + i](result)] : result);
         }
         catch (x) {
             a = "threw " + x.message;
         }
         checked++;
-        if (a !== e && wrong++ < 4) console.log("WRONG", show(S), "\n  =>", show(T), "\n  value", j(v), "\n  expected", e, "\n  actual  ", a);
+        if (a !== e && wrong++ < 4) console.log("WRONG", show(S), "\n  =>", show(T), ...functions ? ["\n  =>", show(U)] : [], "\n  value", j(v), "\n  expected", e, "\n  actual  ", a);
     }
 }
 if (wrong) process.exitCode = 1;

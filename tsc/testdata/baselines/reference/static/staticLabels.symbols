@@ -1,0 +1,528 @@
+//// [tests/cases/static/staticLabels.ts] ////
+
+=== staticLabels.ts ===
+// A function gets a label when it enters a union in which only its type tells two members apart.
+
+interface X { x: double; }
+>X : Symbol(X, Decl(staticLabels.ts, 0, 0))
+>x : Symbol(X.x, Decl(staticLabels.ts, 2, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+interface Y { y: string; }
+>Y : Symbol(Y, Decl(staticLabels.ts, 2, 26))
+>y : Symbol(Y.y, Decl(staticLabels.ts, 3, 13))
+
+type F = () => string;
+>F : Symbol(F, Decl(staticLabels.ts, 3, 26))
+
+type G = () => double;
+>G : Symbol(G, Decl(staticLabels.ts, 4, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type FG = F | G;
+>FG : Symbol(FG, Decl(staticLabels.ts, 5, 22))
+>F : Symbol(F, Decl(staticLabels.ts, 3, 26))
+>G : Symbol(G, Decl(staticLabels.ts, 4, 22))
+
+const o = { x: 1.0, y: "s" };
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+>x : Symbol(x, Decl(staticLabels.ts, 7, 11))
+>y : Symbol(y, Decl(staticLabels.ts, 7, 19))
+
+const f: F = () => "s";
+>f : Symbol(f, Decl(staticLabels.ts, 8, 5))
+>F : Symbol(F, Decl(staticLabels.ts, 3, 26))
+
+const g: G = () => 1.5;
+>g : Symbol(g, Decl(staticLabels.ts, 9, 5))
+>G : Symbol(G, Decl(staticLabels.ts, 4, 22))
+
+// Conversions that depend on the member.
+const drop = (v: { x: 1.0; f: F } | { x: 1.0; f: G }): { x: 1.0; f: G } | { x: 1.0 } => v;
+>drop : Symbol(drop, Decl(staticLabels.ts, 12, 5))
+>v : Symbol(v, Decl(staticLabels.ts, 12, 14))
+>x : Symbol(x, Decl(staticLabels.ts, 12, 18))
+>f : Symbol(f, Decl(staticLabels.ts, 12, 26))
+>F : Symbol(F, Decl(staticLabels.ts, 3, 26))
+>x : Symbol(x, Decl(staticLabels.ts, 12, 37))
+>f : Symbol(f, Decl(staticLabels.ts, 12, 45))
+>G : Symbol(G, Decl(staticLabels.ts, 4, 22))
+>x : Symbol(x, Decl(staticLabels.ts, 12, 56))
+>f : Symbol(f, Decl(staticLabels.ts, 12, 64))
+>G : Symbol(G, Decl(staticLabels.ts, 4, 22))
+>x : Symbol(x, Decl(staticLabels.ts, 12, 75))
+>v : Symbol(v, Decl(staticLabels.ts, 12, 14))
+
+console.log(drop({ x: 1.0, f }), drop({ x: 1.0, f: g }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>drop : Symbol(drop, Decl(staticLabels.ts, 12, 5))
+>x : Symbol(x, Decl(staticLabels.ts, 13, 18))
+>f : Symbol(f, Decl(staticLabels.ts, 13, 26))
+>drop : Symbol(drop, Decl(staticLabels.ts, 12, 5))
+>x : Symbol(x, Decl(staticLabels.ts, 13, 39))
+>f : Symbol(f, Decl(staticLabels.ts, 13, 47))
+>g : Symbol(g, Decl(staticLabels.ts, 9, 5))
+
+const toVoid = (v: FG): F | (() => void) => v;
+>toVoid : Symbol(toVoid, Decl(staticLabels.ts, 14, 5))
+>v : Symbol(v, Decl(staticLabels.ts, 14, 16))
+>FG : Symbol(FG, Decl(staticLabels.ts, 5, 22))
+>F : Symbol(F, Decl(staticLabels.ts, 3, 26))
+>v : Symbol(v, Decl(staticLabels.ts, 14, 16))
+
+const run = (v: F | (() => void)) => v();
+>run : Symbol(run, Decl(staticLabels.ts, 15, 5))
+>v : Symbol(v, Decl(staticLabels.ts, 15, 13))
+>F : Symbol(F, Decl(staticLabels.ts, 3, 26))
+>v : Symbol(v, Decl(staticLabels.ts, 15, 13))
+
+console.log(run(toVoid(f)), run(toVoid(g)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>run : Symbol(run, Decl(staticLabels.ts, 15, 5))
+>toVoid : Symbol(toVoid, Decl(staticLabels.ts, 14, 5))
+>f : Symbol(f, Decl(staticLabels.ts, 8, 5))
+>run : Symbol(run, Decl(staticLabels.ts, 15, 5))
+>toVoid : Symbol(toVoid, Decl(staticLabels.ts, 14, 5))
+>g : Symbol(g, Decl(staticLabels.ts, 9, 5))
+
+// Calls pass exactly the properties that the called function declares.
+type Show = (v: X) => X;
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>v : Symbol(v, Decl(staticLabels.ts, 19, 13))
+>X : Symbol(X, Decl(staticLabels.ts, 0, 0))
+>X : Symbol(X, Decl(staticLabels.ts, 0, 0))
+
+type ShowY = (v: Y) => X;
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>v : Symbol(v, Decl(staticLabels.ts, 20, 14))
+>Y : Symbol(Y, Decl(staticLabels.ts, 2, 26))
+>X : Symbol(X, Decl(staticLabels.ts, 0, 0))
+
+const call = (h: Show | ShowY) => h(o);
+>call : Symbol(call, Decl(staticLabels.ts, 21, 5))
+>h : Symbol(h, Decl(staticLabels.ts, 21, 14))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>h : Symbol(h, Decl(staticLabels.ts, 21, 14))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+const show = (v: X): X => { console.log(v); return v; };
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+>v : Symbol(v, Decl(staticLabels.ts, 22, 14))
+>X : Symbol(X, Decl(staticLabels.ts, 0, 0))
+>X : Symbol(X, Decl(staticLabels.ts, 0, 0))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticLabels.ts, 22, 14))
+>v : Symbol(v, Decl(staticLabels.ts, 22, 14))
+
+const showY = (v: Y): X => { console.log(v); return { x: 2.0 }; };
+>showY : Symbol(showY, Decl(staticLabels.ts, 23, 5))
+>v : Symbol(v, Decl(staticLabels.ts, 23, 15))
+>Y : Symbol(Y, Decl(staticLabels.ts, 2, 26))
+>X : Symbol(X, Decl(staticLabels.ts, 0, 0))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticLabels.ts, 23, 15))
+>x : Symbol(x, Decl(staticLabels.ts, 23, 53))
+
+call(show);
+>call : Symbol(call, Decl(staticLabels.ts, 21, 5))
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+
+call(showY);
+>call : Symbol(call, Decl(staticLabels.ts, 21, 5))
+>showY : Symbol(showY, Decl(staticLabels.ts, 23, 5))
+
+const callMaybe = (h: Show | ShowY | undefined) => h?.(o);
+>callMaybe : Symbol(callMaybe, Decl(staticLabels.ts, 26, 5))
+>h : Symbol(h, Decl(staticLabels.ts, 26, 19))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>h : Symbol(h, Decl(staticLabels.ts, 26, 19))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+callMaybe(show);
+>callMaybe : Symbol(callMaybe, Decl(staticLabels.ts, 26, 5))
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+
+callMaybe(undefined);
+>callMaybe : Symbol(callMaybe, Decl(staticLabels.ts, 26, 5))
+>undefined : Symbol(undefined)
+
+// Variables.
+const pick = (b: boolean): Show | ShowY => b ? show : showY;
+>pick : Symbol(pick, Decl(staticLabels.ts, 31, 5))
+>b : Symbol(b, Decl(staticLabels.ts, 31, 14))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>b : Symbol(b, Decl(staticLabels.ts, 31, 14))
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+>showY : Symbol(showY, Decl(staticLabels.ts, 23, 5))
+
+const inVariable = (b: boolean) => {
+>inVariable : Symbol(inVariable, Decl(staticLabels.ts, 32, 5))
+>b : Symbol(b, Decl(staticLabels.ts, 32, 20))
+
+    const h = pick(b);
+>h : Symbol(h, Decl(staticLabels.ts, 33, 9))
+>pick : Symbol(pick, Decl(staticLabels.ts, 31, 5))
+>b : Symbol(b, Decl(staticLabels.ts, 32, 20))
+
+    const unused = pick(b);
+>unused : Symbol(unused, Decl(staticLabels.ts, 34, 9))
+>pick : Symbol(pick, Decl(staticLabels.ts, 31, 5))
+>b : Symbol(b, Decl(staticLabels.ts, 32, 20))
+
+    const i = h;
+>i : Symbol(i, Decl(staticLabels.ts, 35, 9))
+>h : Symbol(h, Decl(staticLabels.ts, 33, 9))
+
+    return i(o);
+>i : Symbol(i, Decl(staticLabels.ts, 35, 9))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+};
+inVariable(true);
+>inVariable : Symbol(inVariable, Decl(staticLabels.ts, 32, 5))
+
+inVariable(false);
+>inVariable : Symbol(inVariable, Decl(staticLabels.ts, 32, 5))
+
+pick(true)(o);
+>pick : Symbol(pick, Decl(staticLabels.ts, 31, 5))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+// Reordering.
+const swap = (h: Show | ShowY): ShowY | Show => h;
+>swap : Symbol(swap, Decl(staticLabels.ts, 43, 5))
+>h : Symbol(h, Decl(staticLabels.ts, 43, 14))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>h : Symbol(h, Decl(staticLabels.ts, 43, 14))
+
+const swapBack = (h: ShowY | Show): Show | ShowY => h;
+>swapBack : Symbol(swapBack, Decl(staticLabels.ts, 44, 5))
+>h : Symbol(h, Decl(staticLabels.ts, 44, 18))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>h : Symbol(h, Decl(staticLabels.ts, 44, 18))
+
+swap(show)(o);
+>swap : Symbol(swap, Decl(staticLabels.ts, 43, 5))
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+swapBack(swap(show))(o);
+>swapBack : Symbol(swapBack, Decl(staticLabels.ts, 44, 5))
+>swap : Symbol(swap, Decl(staticLabels.ts, 43, 5))
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+const swapResult: (b: boolean) => ShowY | Show = pick;
+>swapResult : Symbol(swapResult, Decl(staticLabels.ts, 47, 5))
+>b : Symbol(b, Decl(staticLabels.ts, 47, 19))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>pick : Symbol(pick, Decl(staticLabels.ts, 31, 5))
+
+swapResult(true)(o);
+>swapResult : Symbol(swapResult, Decl(staticLabels.ts, 47, 5))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+const swapParameter: (h: ShowY | Show) => X = call;
+>swapParameter : Symbol(swapParameter, Decl(staticLabels.ts, 49, 5))
+>h : Symbol(h, Decl(staticLabels.ts, 49, 22))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>X : Symbol(X, Decl(staticLabels.ts, 0, 0))
+>call : Symbol(call, Decl(staticLabels.ts, 21, 5))
+
+swapParameter(show);
+>swapParameter : Symbol(swapParameter, Decl(staticLabels.ts, 49, 5))
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+
+const swapInside = (v: { h: Show | ShowY; list: (Show | ShowY)[] }): { h: ShowY | Show; list: (ShowY | Show)[] } => v;
+>swapInside : Symbol(swapInside, Decl(staticLabels.ts, 51, 5))
+>v : Symbol(v, Decl(staticLabels.ts, 51, 20))
+>h : Symbol(h, Decl(staticLabels.ts, 51, 24))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>list : Symbol(list, Decl(staticLabels.ts, 51, 41))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>h : Symbol(h, Decl(staticLabels.ts, 51, 70))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>list : Symbol(list, Decl(staticLabels.ts, 51, 87))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>v : Symbol(v, Decl(staticLabels.ts, 51, 20))
+
+const inside = swapInside({ h: show, list: [showY, show] });
+>inside : Symbol(inside, Decl(staticLabels.ts, 52, 5))
+>swapInside : Symbol(swapInside, Decl(staticLabels.ts, 51, 5))
+>h : Symbol(h, Decl(staticLabels.ts, 52, 27))
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+>list : Symbol(list, Decl(staticLabels.ts, 52, 36))
+>showY : Symbol(showY, Decl(staticLabels.ts, 23, 5))
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+
+inside.h(o);
+>inside.h : Symbol(h, Decl(staticLabels.ts, 51, 70))
+>inside : Symbol(inside, Decl(staticLabels.ts, 52, 5))
+>h : Symbol(h, Decl(staticLabels.ts, 51, 70))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+for (const h of inside.list) {
+>h : Symbol(h, Decl(staticLabels.ts, 54, 10))
+>inside.list : Symbol(list, Decl(staticLabels.ts, 51, 87))
+>inside : Symbol(inside, Decl(staticLabels.ts, 52, 5))
+>list : Symbol(list, Decl(staticLabels.ts, 51, 87))
+
+    h(o);
+>h : Symbol(h, Decl(staticLabels.ts, 54, 10))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+}
+
+// Properties and elements.
+interface Tool { h: Show | ShowY; next?: Tool; }
+>Tool : Symbol(Tool, Decl(staticLabels.ts, 56, 1))
+>h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>next : Symbol(Tool.next, Decl(staticLabels.ts, 59, 33))
+>Tool : Symbol(Tool, Decl(staticLabels.ts, 56, 1))
+
+const tool: Tool = { h: show, next: { h: showY } };
+>tool : Symbol(tool, Decl(staticLabels.ts, 60, 5))
+>Tool : Symbol(Tool, Decl(staticLabels.ts, 56, 1))
+>h : Symbol(h, Decl(staticLabels.ts, 60, 20))
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+>next : Symbol(next, Decl(staticLabels.ts, 60, 29))
+>h : Symbol(h, Decl(staticLabels.ts, 60, 37))
+>showY : Symbol(showY, Decl(staticLabels.ts, 23, 5))
+
+tool.h(o);
+>tool.h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
+>tool : Symbol(tool, Decl(staticLabels.ts, 60, 5))
+>h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+tool.next?.h(o);
+>tool.next?.h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
+>tool.next : Symbol(Tool.next, Decl(staticLabels.ts, 59, 33))
+>tool : Symbol(tool, Decl(staticLabels.ts, 60, 5))
+>next : Symbol(Tool.next, Decl(staticLabels.ts, 59, 33))
+>h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+if (tool.next !== undefined) {
+>tool.next : Symbol(Tool.next, Decl(staticLabels.ts, 59, 33))
+>tool : Symbol(tool, Decl(staticLabels.ts, 60, 5))
+>next : Symbol(Tool.next, Decl(staticLabels.ts, 59, 33))
+>undefined : Symbol(undefined)
+
+    tool.next.h(o);
+>tool.next.h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
+>tool.next : Symbol(Tool.next, Decl(staticLabels.ts, 59, 33))
+>tool : Symbol(tool, Decl(staticLabels.ts, 60, 5))
+>next : Symbol(Tool.next, Decl(staticLabels.ts, 59, 33))
+>h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+}
+const { h: h1, next } = tool;
+>h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
+>h1 : Symbol(h1, Decl(staticLabels.ts, 66, 7))
+>next : Symbol(next, Decl(staticLabels.ts, 66, 14))
+>tool : Symbol(tool, Decl(staticLabels.ts, 60, 5))
+
+h1(o);
+>h1 : Symbol(h1, Decl(staticLabels.ts, 66, 7))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+if (next) {
+>next : Symbol(next, Decl(staticLabels.ts, 66, 14))
+
+    const { h } = next;
+>h : Symbol(h, Decl(staticLabels.ts, 69, 11))
+>next : Symbol(next, Decl(staticLabels.ts, 66, 14))
+
+    h(o);
+>h : Symbol(h, Decl(staticLabels.ts, 69, 11))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+}
+const more = { ...tool, h: showY satisfies Show | ShowY, extra: 1.0 };
+>more : Symbol(more, Decl(staticLabels.ts, 72, 5))
+>tool : Symbol(tool, Decl(staticLabels.ts, 60, 5))
+>h : Symbol(h, Decl(staticLabels.ts, 72, 23))
+>showY : Symbol(showY, Decl(staticLabels.ts, 23, 5))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>extra : Symbol(extra, Decl(staticLabels.ts, 72, 56))
+
+more.h(o);
+>more.h : Symbol(h, Decl(staticLabels.ts, 72, 23))
+>more : Symbol(more, Decl(staticLabels.ts, 72, 5))
+>h : Symbol(h, Decl(staticLabels.ts, 72, 23))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+const list: (Show | ShowY)[] = [show, showY];
+>list : Symbol(list, Decl(staticLabels.ts, 74, 5))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+>showY : Symbol(showY, Decl(staticLabels.ts, 23, 5))
+
+const longer = [showY, ...list, pick(true)];
+>longer : Symbol(longer, Decl(staticLabels.ts, 75, 5))
+>showY : Symbol(showY, Decl(staticLabels.ts, 23, 5))
+>list : Symbol(list, Decl(staticLabels.ts, 74, 5))
+>pick : Symbol(pick, Decl(staticLabels.ts, 31, 5))
+
+for (const h of longer) {
+>h : Symbol(h, Decl(staticLabels.ts, 76, 10))
+>longer : Symbol(longer, Decl(staticLabels.ts, 75, 5))
+
+    h(o);
+>h : Symbol(h, Decl(staticLabels.ts, 76, 10))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+}
+const first = longer[0];
+>first : Symbol(first, Decl(staticLabels.ts, 79, 5))
+>longer : Symbol(longer, Decl(staticLabels.ts, 75, 5))
+
+if (first) {
+>first : Symbol(first, Decl(staticLabels.ts, 79, 5))
+
+    first(o);
+>first : Symbol(first, Decl(staticLabels.ts, 79, 5))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+}
+
+// Contents show the label.
+type Tagged = { k: "a"; h: Show } | { k: "b"; h: ShowY };
+>Tagged : Symbol(Tagged, Decl(staticLabels.ts, 82, 1))
+>k : Symbol(k, Decl(staticLabels.ts, 85, 15))
+>h : Symbol(h, Decl(staticLabels.ts, 85, 23))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>k : Symbol(k, Decl(staticLabels.ts, 85, 37))
+>h : Symbol(h, Decl(staticLabels.ts, 85, 45))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+
+const tagged = (v: Tagged) => v.h(o);
+>tagged : Symbol(tagged, Decl(staticLabels.ts, 86, 5))
+>v : Symbol(v, Decl(staticLabels.ts, 86, 16))
+>Tagged : Symbol(Tagged, Decl(staticLabels.ts, 82, 1))
+>v.h : Symbol(h, Decl(staticLabels.ts, 85, 23), Decl(staticLabels.ts, 85, 45))
+>v : Symbol(v, Decl(staticLabels.ts, 86, 16))
+>h : Symbol(h, Decl(staticLabels.ts, 85, 23), Decl(staticLabels.ts, 85, 45))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+tagged({ k: "a", h: show });
+>tagged : Symbol(tagged, Decl(staticLabels.ts, 86, 5))
+>k : Symbol(k, Decl(staticLabels.ts, 87, 8))
+>h : Symbol(h, Decl(staticLabels.ts, 87, 16))
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+
+tagged({ k: "b", h: showY });
+>tagged : Symbol(tagged, Decl(staticLabels.ts, 86, 5))
+>k : Symbol(k, Decl(staticLabels.ts, 88, 8))
+>h : Symbol(h, Decl(staticLabels.ts, 88, 16))
+>showY : Symbol(showY, Decl(staticLabels.ts, 23, 5))
+
+const taggedKey = (v: Tagged, k: "h") => v[k](o);
+>taggedKey : Symbol(taggedKey, Decl(staticLabels.ts, 89, 5))
+>v : Symbol(v, Decl(staticLabels.ts, 89, 19))
+>Tagged : Symbol(Tagged, Decl(staticLabels.ts, 82, 1))
+>k : Symbol(k, Decl(staticLabels.ts, 89, 29))
+>v : Symbol(v, Decl(staticLabels.ts, 89, 19))
+>k : Symbol(k, Decl(staticLabels.ts, 89, 29))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+taggedKey({ k: "a", h: show }, "h");
+>taggedKey : Symbol(taggedKey, Decl(staticLabels.ts, 89, 5))
+>k : Symbol(k, Decl(staticLabels.ts, 90, 11))
+>h : Symbol(h, Decl(staticLabels.ts, 90, 19))
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+
+const taggedParameter = ({ k, h }: Tagged) => h(o);
+>taggedParameter : Symbol(taggedParameter, Decl(staticLabels.ts, 91, 5))
+>k : Symbol(k, Decl(staticLabels.ts, 91, 26))
+>h : Symbol(h, Decl(staticLabels.ts, 91, 29))
+>Tagged : Symbol(Tagged, Decl(staticLabels.ts, 82, 1))
+>h : Symbol(h, Decl(staticLabels.ts, 91, 29))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+taggedParameter({ k: "a", h: show });
+>taggedParameter : Symbol(taggedParameter, Decl(staticLabels.ts, 91, 5))
+>k : Symbol(k, Decl(staticLabels.ts, 92, 17))
+>h : Symbol(h, Decl(staticLabels.ts, 92, 25))
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+
+const taggedTuple = (v: ["a", Show] | ["b", ShowY]) => {
+>taggedTuple : Symbol(taggedTuple, Decl(staticLabels.ts, 93, 5))
+>v : Symbol(v, Decl(staticLabels.ts, 93, 21))
+>Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
+>ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
+
+    const [k, h] = v;
+>k : Symbol(k, Decl(staticLabels.ts, 94, 11))
+>h : Symbol(h, Decl(staticLabels.ts, 94, 13))
+>v : Symbol(v, Decl(staticLabels.ts, 93, 21))
+
+    h(o);
+>h : Symbol(h, Decl(staticLabels.ts, 94, 13))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+
+    if (k === "a") {
+>k : Symbol(k, Decl(staticLabels.ts, 94, 11))
+
+        h(o);
+>h : Symbol(h, Decl(staticLabels.ts, 94, 13))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+    }
+};
+taggedTuple(["a", show]);
+>taggedTuple : Symbol(taggedTuple, Decl(staticLabels.ts, 93, 5))
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+
+taggedTuple(["b", showY]);
+>taggedTuple : Symbol(taggedTuple, Decl(staticLabels.ts, 93, 5))
+>showY : Symbol(showY, Decl(staticLabels.ts, 23, 5))
+
+const taggedList = (v: Tagged[]) => {
+>taggedList : Symbol(taggedList, Decl(staticLabels.ts, 102, 5))
+>v : Symbol(v, Decl(staticLabels.ts, 102, 20))
+>Tagged : Symbol(Tagged, Decl(staticLabels.ts, 82, 1))
+
+    for (const { h } of v) {
+>h : Symbol(h, Decl(staticLabels.ts, 103, 16))
+>v : Symbol(v, Decl(staticLabels.ts, 102, 20))
+
+        h(o);
+>h : Symbol(h, Decl(staticLabels.ts, 103, 16))
+>o : Symbol(o, Decl(staticLabels.ts, 7, 5))
+    }
+};
+taggedList([{ k: "a", h: show }, { k: "b", h: showY }]);
+>taggedList : Symbol(taggedList, Decl(staticLabels.ts, 102, 5))
+>k : Symbol(k, Decl(staticLabels.ts, 107, 13))
+>h : Symbol(h, Decl(staticLabels.ts, 107, 21))
+>show : Symbol(show, Decl(staticLabels.ts, 22, 5))
+>k : Symbol(k, Decl(staticLabels.ts, 107, 34))
+>h : Symbol(h, Decl(staticLabels.ts, 107, 42))
+>showY : Symbol(showY, Decl(staticLabels.ts, 23, 5))
+
+export {};
+

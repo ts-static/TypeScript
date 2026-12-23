@@ -1,6 +1,6 @@
 # Labels for functions
 
-Status: ready-for-agent
+Status: resolved
 Milestone: 1
 Blocked by: 19
 Parent: 13
@@ -18,13 +18,13 @@ Labels as described in ADR 0007: a function that enters a union in which only it
 
 ## Done when
 
-- [ ] `{ x: 1; f: () => string } | { x: 1; f: () => double }` converts to `{ x: 1; f: () => double } | { x: 1 }`, and only a value of the first member loses `f`
-- [ ] A union of functions receives an argument with exactly the properties that the called function declares
-- [ ] `c.f` read from `{ k: "a"; f: () => string } | { k: "b"; f: () => double }` has the right label, also with destructuring, `o[k]` and when iterating over a tuple
-- [ ] `identity<F | G>(f)` and `[f, g][Symbol.iterator]()` work and keep the labels
-- [ ] `F | G` to `G | F` changes the labels, also inside arrays, records and function types
-- [ ] `F | G` to `F | G | H` emits no code, and neither does `A | B` to `B | A` without labels
-- [ ] Programs without ambiguous unions have no labels
+- [x] `{ x: 1; f: () => string } | { x: 1; f: () => double }` converts to `{ x: 1; f: () => double } | { x: 1 }`, and only a value of the first member loses `f`
+- [x] A union of functions receives an argument with exactly the properties that the called function declares
+- [x] `c.f` read from `{ k: "a"; f: () => string } | { k: "b"; f: () => double }` has the right label, also with destructuring, `o[k]` and when iterating over a tuple
+- [x] `identity<F | G>(f)` and `[f, g][Symbol.iterator]()` work and keep the labels
+- [x] `F | G` to `G | F` changes the labels, also inside arrays, records and function types
+- [x] `F | G` to `F | G | H` emits no code, and neither does `A | B` to `B | A` without labels
+- [x] Programs without ambiguous unions have no labels
 
 ## Design
 
@@ -57,3 +57,9 @@ Rejected: labels in separate variables, the type itself as the label, and labels
 - Done before the labels: `(kind: …, value: …) => …` converts to `(...args: Pair) => …`, where `Pair` is a union of tuples. The other direction works if no argument has to be converted, and is error 18199 otherwise.
 - The first design had labels in separate variables, with a second parameter for a parameter and `[value, label]` for a result. It was dropped on 2026-12-23, because storing the label with the function needs far fewer rules.
 - The text of the type as the label was also considered. It never has to change, but recursive types need an algorithm that gives every way of writing a type the same text.
+- Done: `checker/labels.go` decides where labels are, and `checker/labelwalker.go` finds the reads that need another label. Such a read converts the value that is read from, so `c.f` becomes `convert(c).f`. A parameter that is a pattern is destructured in the body instead, if it needs that.
+- If ambiguous members are arrays, dictionaries or tuples with a rest element, their parts have no fixed place. The function types of all parts are then counted together.
+- Each distinct function type has its own index, also if one converts to the other, because a function belongs only to its current type.
+- Default values in patterns were not converted before, so `({ c = longer }: { c?: { x: double } }) => c` could return undeclared properties. They are converted now.
+- Still error 18199: `(k, h) => …` as a function whose parameters are a union of tuples, if the label of one argument depends on another one. `(...[k, h]) => …` works. The same error is given for `next()` on a union of iterators, because a library method can't be wrapped.
+- Model 6 covers functions without parameters with the argument `functions`, and converts every value twice to check the labels. Seeds 1 to 12 with 1500 cases gave no wrong value.

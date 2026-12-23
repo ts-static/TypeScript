@@ -1,0 +1,167 @@
+//// [tests/cases/static/staticLabelUnneeded.ts] ////
+
+=== staticLabelUnneeded.ts ===
+// Without an ambiguous union there are no labels, and nothing is emitted if no label has to change.
+
+type F = () => string;
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+
+type G = () => double;
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type H = () => boolean;
+>H : Symbol(H, Decl(staticLabelUnneeded.ts, 3, 22))
+
+// Contents or kinds tell the members apart.
+const a = (v: F | undefined): F | undefined => v;
+>a : Symbol(a, Decl(staticLabelUnneeded.ts, 7, 5))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 7, 11))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 7, 11))
+
+const b = (v: { k: "a"; f: F } | { k: "b"; f: G }): { k: "b"; f: G } | { k: "a"; f: F } => v;
+>b : Symbol(b, Decl(staticLabelUnneeded.ts, 8, 5))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 8, 11))
+>k : Symbol(k, Decl(staticLabelUnneeded.ts, 8, 15))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 8, 23))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>k : Symbol(k, Decl(staticLabelUnneeded.ts, 8, 34))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 8, 42))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>k : Symbol(k, Decl(staticLabelUnneeded.ts, 8, 53))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 8, 61))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>k : Symbol(k, Decl(staticLabelUnneeded.ts, 8, 72))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 8, 80))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 8, 11))
+
+const c = (v: { k: "a"; f: F } | { k: "b"; f: G }): string | double => v.k === "a" ? v.f() : 1.0;
+>c : Symbol(c, Decl(staticLabelUnneeded.ts, 9, 5))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 9, 11))
+>k : Symbol(k, Decl(staticLabelUnneeded.ts, 9, 15))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 9, 23))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>k : Symbol(k, Decl(staticLabelUnneeded.ts, 9, 34))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 9, 42))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v.k : Symbol(k, Decl(staticLabelUnneeded.ts, 9, 15), Decl(staticLabelUnneeded.ts, 9, 34))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 9, 11))
+>k : Symbol(k, Decl(staticLabelUnneeded.ts, 9, 15), Decl(staticLabelUnneeded.ts, 9, 34))
+>v.f : Symbol(f, Decl(staticLabelUnneeded.ts, 9, 23))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 9, 11))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 9, 23))
+
+const d = (v: F | { f: G } | G[]): G[] | { f: G } | F => v;
+>d : Symbol(d, Decl(staticLabelUnneeded.ts, 10, 5))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 10, 11))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 10, 19))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 10, 42))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 10, 11))
+
+// A longer union keeps all indices.
+const e = (v: F | G): F | G | H => v;
+>e : Symbol(e, Decl(staticLabelUnneeded.ts, 13, 5))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 13, 11))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>H : Symbol(H, Decl(staticLabelUnneeded.ts, 3, 22))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 13, 11))
+
+const f = (v: { x: 1.0; f: F } | { x: 1.0; f: G }): { x: 1.0; f: F } | { x: 1.0; f: G } | { x: 1.0; f: H } => v;
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 14, 5))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 14, 11))
+>x : Symbol(x, Decl(staticLabelUnneeded.ts, 14, 15))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 14, 23))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>x : Symbol(x, Decl(staticLabelUnneeded.ts, 14, 34))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 14, 42))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>x : Symbol(x, Decl(staticLabelUnneeded.ts, 14, 53))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 14, 61))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>x : Symbol(x, Decl(staticLabelUnneeded.ts, 14, 72))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 14, 80))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>x : Symbol(x, Decl(staticLabelUnneeded.ts, 14, 91))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 14, 99))
+>H : Symbol(H, Decl(staticLabelUnneeded.ts, 3, 22))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 14, 11))
+
+const g = (v: (F | G)[]): (F | G | H)[] => v;
+>g : Symbol(g, Decl(staticLabelUnneeded.ts, 15, 5))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 15, 11))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>H : Symbol(H, Decl(staticLabelUnneeded.ts, 3, 22))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 15, 11))
+
+const h = (v: () => F | G): () => F | G | H => v;
+>h : Symbol(h, Decl(staticLabelUnneeded.ts, 16, 5))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 16, 11))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>H : Symbol(H, Decl(staticLabelUnneeded.ts, 3, 22))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 16, 11))
+
+// The labels of `v.f` are those of its type.
+const i = (v: { x: 1.0; f: F | G } | { x: 1.0; f: H }): F | G | H => v.f;
+>i : Symbol(i, Decl(staticLabelUnneeded.ts, 19, 5))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 19, 11))
+>x : Symbol(x, Decl(staticLabelUnneeded.ts, 19, 15))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 19, 23))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>x : Symbol(x, Decl(staticLabelUnneeded.ts, 19, 38))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 19, 46))
+>H : Symbol(H, Decl(staticLabelUnneeded.ts, 3, 22))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>H : Symbol(H, Decl(staticLabelUnneeded.ts, 3, 22))
+>v.f : Symbol(f, Decl(staticLabelUnneeded.ts, 19, 23), Decl(staticLabelUnneeded.ts, 19, 46))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 19, 11))
+>f : Symbol(f, Decl(staticLabelUnneeded.ts, 19, 23), Decl(staticLabelUnneeded.ts, 19, 46))
+
+const j = (v: { h: F | G; next?: { h: F | G } }) => v.next?.h;
+>j : Symbol(j, Decl(staticLabelUnneeded.ts, 20, 5))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 20, 11))
+>h : Symbol(h, Decl(staticLabelUnneeded.ts, 20, 15))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>next : Symbol(next, Decl(staticLabelUnneeded.ts, 20, 25))
+>h : Symbol(h, Decl(staticLabelUnneeded.ts, 20, 34))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>v.next?.h : Symbol(h, Decl(staticLabelUnneeded.ts, 20, 34))
+>v.next : Symbol(next, Decl(staticLabelUnneeded.ts, 20, 25))
+>v : Symbol(v, Decl(staticLabelUnneeded.ts, 20, 11))
+>next : Symbol(next, Decl(staticLabelUnneeded.ts, 20, 25))
+>h : Symbol(h, Decl(staticLabelUnneeded.ts, 20, 34))
+
+const k = ({ h }: { h: F | G }): F | G => h;
+>k : Symbol(k, Decl(staticLabelUnneeded.ts, 21, 5))
+>h : Symbol(h, Decl(staticLabelUnneeded.ts, 21, 12))
+>h : Symbol(h, Decl(staticLabelUnneeded.ts, 21, 19))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>F : Symbol(F, Decl(staticLabelUnneeded.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelUnneeded.ts, 2, 22))
+>h : Symbol(h, Decl(staticLabelUnneeded.ts, 21, 12))
+
+export {};
+

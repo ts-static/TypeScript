@@ -83,8 +83,9 @@ type EmitResolver interface {
 	GetExternalModuleFileFromDeclaration(node *ast.Node) *ast.SourceFile
 	GetEffectiveDeclarationFlags(node *ast.Node, flags ast.ModifierFlags) ast.ModifierFlags
 
-	// ts-static: the conversion that applies to the result of an expression, or nil
-	GetConversion(node *ast.Node) *Conversion
+	// ts-static: the conversions that apply to the result of an expression, or to the argument for a parameter that is a
+	// pattern
+	GetConversions(node *ast.Node) []*Conversion
 
 	// decorator metadata
 	GetTypeReferenceSerializationKind(name *ast.EntityName, serialScope *ast.Node) TypeReferenceSerializationKind

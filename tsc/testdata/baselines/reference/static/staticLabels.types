@@ -1,0 +1,589 @@
+//// [tests/cases/static/staticLabels.ts] ////
+
+=== staticLabels.ts ===
+// A function gets a label when it enters a union in which only its type tells two members apart.
+
+interface X { x: double; }
+>x : double
+
+interface Y { y: string; }
+>y : string
+
+type F = () => string;
+>F : F
+
+type G = () => double;
+>G : G
+
+type FG = F | G;
+>FG : FG
+
+const o = { x: 1.0, y: "s" };
+>o : { x: double; y: string; }
+>{ x: 1.0, y: "s" } : { x: double; y: string; }
+>x : double
+>1.0 : 1
+>y : string
+>"s" : "s"
+
+const f: F = () => "s";
+>f : F
+>() => "s" : () => string
+>"s" : "s"
+
+const g: G = () => 1.5;
+>g : G
+>() => 1.5 : () => double
+>1.5 : 1.5
+
+// Conversions that depend on the member.
+const drop = (v: { x: 1.0; f: F } | { x: 1.0; f: G }): { x: 1.0; f: G } | { x: 1.0 } => v;
+>drop : (v: { x: 1; f: F; } | { x: 1; f: G; }) => { x: 1; f: G; } | { x: 1; }
+>(v: { x: 1.0; f: F } | { x: 1.0; f: G }): { x: 1.0; f: G } | { x: 1.0 } => v : (v: { x: 1; f: F; } | { x: 1; f: G; }) => { x: 1; f: G; } | { x: 1; }
+>v : { x: 1; f: F; } | { x: 1; f: G; }
+>x : 1
+>f : F
+>x : 1
+>f : G
+>x : 1
+>f : G
+>x : 1
+>v : { x: 1; f: F; } | { x: 1; f: G; }
+
+console.log(drop({ x: 1.0, f }), drop({ x: 1.0, f: g }));
+>console.log(drop({ x: 1.0, f }), drop({ x: 1.0, f: g })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>drop({ x: 1.0, f }) : { x: 1; f: G; } | { x: 1; }
+>drop : (v: { x: 1; f: F; } | { x: 1; f: G; }) => { x: 1; f: G; } | { x: 1; }
+>{ x: 1.0, f } : { x: 1; f: F; }
+>x : 1
+>1.0 : 1
+>f : F
+>drop({ x: 1.0, f: g }) : { x: 1; f: G; } | { x: 1; }
+>drop : (v: { x: 1; f: F; } | { x: 1; f: G; }) => { x: 1; f: G; } | { x: 1; }
+>{ x: 1.0, f: g } : { x: 1; f: G; }
+>x : 1
+>1.0 : 1
+>f : G
+>g : G
+
+const toVoid = (v: FG): F | (() => void) => v;
+>toVoid : (v: FG) => F | (() => void)
+>(v: FG): F | (() => void) => v : (v: FG) => F | (() => void)
+>v : FG
+>v : FG
+
+const run = (v: F | (() => void)) => v();
+>run : (v: F | (() => void)) => void | string
+>(v: F | (() => void)) => v() : (v: F | (() => void)) => void | string
+>v : F | (() => void)
+>v() : void | string
+>v : F | (() => void)
+
+console.log(run(toVoid(f)), run(toVoid(g)));
+>console.log(run(toVoid(f)), run(toVoid(g))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>run(toVoid(f)) : void | string
+>run : (v: F | (() => void)) => void | string
+>toVoid(f) : F | (() => void)
+>toVoid : (v: FG) => F | (() => void)
+>f : F
+>run(toVoid(g)) : void | string
+>run : (v: F | (() => void)) => void | string
+>toVoid(g) : F | (() => void)
+>toVoid : (v: FG) => F | (() => void)
+>g : G
+
+// Calls pass exactly the properties that the called function declares.
+type Show = (v: X) => X;
+>Show : Show
+>v : X
+
+type ShowY = (v: Y) => X;
+>ShowY : ShowY
+>v : Y
+
+const call = (h: Show | ShowY) => h(o);
+>call : (h: Show | ShowY) => X
+>(h: Show | ShowY) => h(o) : (h: Show | ShowY) => X
+>h : Show | ShowY
+>h(o) : X
+>h : Show | ShowY
+>o : { x: double; y: string; }
+
+const show = (v: X): X => { console.log(v); return v; };
+>show : (v: X) => X
+>(v: X): X => { console.log(v); return v; } : (v: X) => X
+>v : X
+>console.log(v) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>v : X
+>v : X
+
+const showY = (v: Y): X => { console.log(v); return { x: 2.0 }; };
+>showY : (v: Y) => X
+>(v: Y): X => { console.log(v); return { x: 2.0 }; } : (v: Y) => X
+>v : Y
+>console.log(v) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>v : Y
+>{ x: 2.0 } : { x: double; }
+>x : double
+>2.0 : 2
+
+call(show);
+>call(show) : X
+>call : (h: Show | ShowY) => X
+>show : (v: X) => X
+
+call(showY);
+>call(showY) : X
+>call : (h: Show | ShowY) => X
+>showY : (v: Y) => X
+
+const callMaybe = (h: Show | ShowY | undefined) => h?.(o);
+>callMaybe : (h: Show | ShowY | undefined) => X | undefined
+>(h: Show | ShowY | undefined) => h?.(o) : (h: Show | ShowY | undefined) => X | undefined
+>h : Show | ShowY | undefined
+>h?.(o) : X | undefined
+>h : Show | ShowY | undefined
+>o : { x: double; y: string; }
+
+callMaybe(show);
+>callMaybe(show) : X | undefined
+>callMaybe : (h: Show | ShowY | undefined) => X | undefined
+>show : (v: X) => X
+
+callMaybe(undefined);
+>callMaybe(undefined) : X | undefined
+>callMaybe : (h: Show | ShowY | undefined) => X | undefined
+>undefined : undefined
+
+// Variables.
+const pick = (b: boolean): Show | ShowY => b ? show : showY;
+>pick : (b: boolean) => Show | ShowY
+>(b: boolean): Show | ShowY => b ? show : showY : (b: boolean) => Show | ShowY
+>b : boolean
+>b ? show : showY : ((v: X) => X) | ((v: Y) => X)
+>b : boolean
+>show : (v: X) => X
+>showY : (v: Y) => X
+
+const inVariable = (b: boolean) => {
+>inVariable : (b: boolean) => X
+>(b: boolean) => {    const h = pick(b);    const unused = pick(b);    const i = h;    return i(o);} : (b: boolean) => X
+>b : boolean
+
+    const h = pick(b);
+>h : Show | ShowY
+>pick(b) : Show | ShowY
+>pick : (b: boolean) => Show | ShowY
+>b : boolean
+
+    const unused = pick(b);
+>unused : Show | ShowY
+>pick(b) : Show | ShowY
+>pick : (b: boolean) => Show | ShowY
+>b : boolean
+
+    const i = h;
+>i : Show | ShowY
+>h : Show | ShowY
+
+    return i(o);
+>i(o) : X
+>i : Show | ShowY
+>o : { x: double; y: string; }
+
+};
+inVariable(true);
+>inVariable(true) : X
+>inVariable : (b: boolean) => X
+>true : true
+
+inVariable(false);
+>inVariable(false) : X
+>inVariable : (b: boolean) => X
+>false : false
+
+pick(true)(o);
+>pick(true)(o) : X
+>pick(true) : Show | ShowY
+>pick : (b: boolean) => Show | ShowY
+>true : true
+>o : { x: double; y: string; }
+
+// Reordering.
+const swap = (h: Show | ShowY): ShowY | Show => h;
+>swap : (h: Show | ShowY) => ShowY | Show
+>(h: Show | ShowY): ShowY | Show => h : (h: Show | ShowY) => ShowY | Show
+>h : Show | ShowY
+>h : Show | ShowY
+
+const swapBack = (h: ShowY | Show): Show | ShowY => h;
+>swapBack : (h: ShowY | Show) => Show | ShowY
+>(h: ShowY | Show): Show | ShowY => h : (h: ShowY | Show) => Show | ShowY
+>h : ShowY | Show
+>h : ShowY | Show
+
+swap(show)(o);
+>swap(show)(o) : X
+>swap(show) : ShowY | Show
+>swap : (h: Show | ShowY) => ShowY | Show
+>show : (v: X) => X
+>o : { x: double; y: string; }
+
+swapBack(swap(show))(o);
+>swapBack(swap(show))(o) : X
+>swapBack(swap(show)) : Show | ShowY
+>swapBack : (h: ShowY | Show) => Show | ShowY
+>swap(show) : ShowY | Show
+>swap : (h: Show | ShowY) => ShowY | Show
+>show : (v: X) => X
+>o : { x: double; y: string; }
+
+const swapResult: (b: boolean) => ShowY | Show = pick;
+>swapResult : (b: boolean) => ShowY | Show
+>b : boolean
+>pick : (b: boolean) => Show | ShowY
+
+swapResult(true)(o);
+>swapResult(true)(o) : X
+>swapResult(true) : ShowY | Show
+>swapResult : (b: boolean) => ShowY | Show
+>true : true
+>o : { x: double; y: string; }
+
+const swapParameter: (h: ShowY | Show) => X = call;
+>swapParameter : (h: ShowY | Show) => X
+>h : ShowY | Show
+>call : (h: Show | ShowY) => X
+
+swapParameter(show);
+>swapParameter(show) : X
+>swapParameter : (h: ShowY | Show) => X
+>show : (v: X) => X
+
+const swapInside = (v: { h: Show | ShowY; list: (Show | ShowY)[] }): { h: ShowY | Show; list: (ShowY | Show)[] } => v;
+>swapInside : (v: { h: Show | ShowY; list: (Show | ShowY)[]; }) => { h: ShowY | Show; list: (ShowY | Show)[]; }
+>(v: { h: Show | ShowY; list: (Show | ShowY)[] }): { h: ShowY | Show; list: (ShowY | Show)[] } => v : (v: { h: Show | ShowY; list: (Show | ShowY)[]; }) => { h: ShowY | Show; list: (ShowY | Show)[]; }
+>v : { h: Show | ShowY; list: (Show | ShowY)[]; }
+>h : Show | ShowY
+>list : (Show | ShowY)[]
+>h : ShowY | Show
+>list : (ShowY | Show)[]
+>v : { h: Show | ShowY; list: (Show | ShowY)[]; }
+
+const inside = swapInside({ h: show, list: [showY, show] });
+>inside : { h: ShowY | Show; list: (ShowY | Show)[]; }
+>swapInside({ h: show, list: [showY, show] }) : { h: ShowY | Show; list: (ShowY | Show)[]; }
+>swapInside : (v: { h: Show | ShowY; list: (Show | ShowY)[]; }) => { h: ShowY | Show; list: (ShowY | Show)[]; }
+>{ h: show, list: [showY, show] } : { h: (v: X) => X; list: (((v: Y) => X) | ((v: X) => X))[]; }
+>h : (v: X) => X
+>show : (v: X) => X
+>list : (((v: Y) => X) | ((v: X) => X))[]
+>[showY, show] : (((v: Y) => X) | ((v: X) => X))[]
+>showY : (v: Y) => X
+>show : (v: X) => X
+
+inside.h(o);
+>inside.h(o) : X
+>inside.h : ShowY | Show
+>inside : { h: ShowY | Show; list: (ShowY | Show)[]; }
+>h : ShowY | Show
+>o : { x: double; y: string; }
+
+for (const h of inside.list) {
+>h : ShowY | Show
+>inside.list : (ShowY | Show)[]
+>inside : { h: ShowY | Show; list: (ShowY | Show)[]; }
+>list : (ShowY | Show)[]
+
+    h(o);
+>h(o) : X
+>h : ShowY | Show
+>o : { x: double; y: string; }
+}
+
+// Properties and elements.
+interface Tool { h: Show | ShowY; next?: Tool; }
+>h : Show | ShowY
+>next : Tool | undefined
+
+const tool: Tool = { h: show, next: { h: showY } };
+>tool : Tool
+>{ h: show, next: { h: showY } } : { h: (v: X) => X; next: { h: (v: Y) => X; }; }
+>h : (v: X) => X
+>show : (v: X) => X
+>next : { h: (v: Y) => X; }
+>{ h: showY } : { h: (v: Y) => X; }
+>h : (v: Y) => X
+>showY : (v: Y) => X
+
+tool.h(o);
+>tool.h(o) : X
+>tool.h : Show | ShowY
+>tool : Tool
+>h : Show | ShowY
+>o : { x: double; y: string; }
+
+tool.next?.h(o);
+>tool.next?.h(o) : X | undefined
+>tool.next?.h : Show | ShowY | undefined
+>tool.next : Tool | undefined
+>tool : Tool
+>next : Tool | undefined
+>h : Show | ShowY | undefined
+>o : { x: double; y: string; }
+
+if (tool.next !== undefined) {
+>tool.next !== undefined : boolean
+>tool.next : Tool | undefined
+>tool : Tool
+>next : Tool | undefined
+>undefined : undefined
+
+    tool.next.h(o);
+>tool.next.h(o) : X
+>tool.next.h : Show | ShowY
+>tool.next : Tool
+>tool : Tool
+>next : Tool
+>h : Show | ShowY
+>o : { x: double; y: string; }
+}
+const { h: h1, next } = tool;
+>h : any
+>h1 : Show | ShowY
+>next : Tool | undefined
+>tool : Tool
+
+h1(o);
+>h1(o) : X
+>h1 : Show | ShowY
+>o : { x: double; y: string; }
+
+if (next) {
+>next : Tool | undefined
+
+    const { h } = next;
+>h : Show | ShowY
+>next : Tool
+
+    h(o);
+>h(o) : X
+>h : Show | ShowY
+>o : { x: double; y: string; }
+}
+const more = { ...tool, h: showY satisfies Show | ShowY, extra: 1.0 };
+>more : { next?: Tool; h: (v: Y) => X; extra: double; }
+>{ ...tool, h: showY satisfies Show | ShowY, extra: 1.0 } : { next?: Tool; h: (v: Y) => X; extra: double; }
+>tool : Tool
+>h : (v: Y) => X
+>showY satisfies Show | ShowY : (v: Y) => X
+>showY : (v: Y) => X
+>extra : double
+>1.0 : 1
+
+more.h(o);
+>more.h(o) : X
+>more.h : (v: Y) => X
+>more : { next?: Tool; h: (v: Y) => X; extra: double; }
+>h : (v: Y) => X
+>o : { x: double; y: string; }
+
+const list: (Show | ShowY)[] = [show, showY];
+>list : (Show | ShowY)[]
+>[show, showY] : (((v: X) => X) | ((v: Y) => X))[]
+>show : (v: X) => X
+>showY : (v: Y) => X
+
+const longer = [showY, ...list, pick(true)];
+>longer : (((v: Y) => X) | Show)[]
+>[showY, ...list, pick(true)] : (((v: Y) => X) | Show)[]
+>showY : (v: Y) => X
+>...list : Show | ShowY
+>list : (Show | ShowY)[]
+>pick(true) : Show | ShowY
+>pick : (b: boolean) => Show | ShowY
+>true : true
+
+for (const h of longer) {
+>h : ((v: Y) => X) | Show
+>longer : (((v: Y) => X) | Show)[]
+
+    h(o);
+>h(o) : X
+>h : ((v: Y) => X) | Show
+>o : { x: double; y: string; }
+}
+const first = longer[0];
+>first : ((v: Y) => X) | Show | undefined
+>longer[0] : ((v: Y) => X) | Show | undefined
+>longer : (((v: Y) => X) | Show)[]
+>0 : 0
+
+if (first) {
+>first : ((v: Y) => X) | Show | undefined
+
+    first(o);
+>first(o) : X
+>first : ((v: Y) => X) | Show
+>o : { x: double; y: string; }
+}
+
+// Contents show the label.
+type Tagged = { k: "a"; h: Show } | { k: "b"; h: ShowY };
+>Tagged : Tagged
+>k : "a"
+>h : Show
+>k : "b"
+>h : ShowY
+
+const tagged = (v: Tagged) => v.h(o);
+>tagged : (v: Tagged) => X
+>(v: Tagged) => v.h(o) : (v: Tagged) => X
+>v : Tagged
+>v.h(o) : X
+>v.h : Show | ShowY
+>v : Tagged
+>h : Show | ShowY
+>o : { x: double; y: string; }
+
+tagged({ k: "a", h: show });
+>tagged({ k: "a", h: show }) : X
+>tagged : (v: Tagged) => X
+>{ k: "a", h: show } : { k: "a"; h: (v: X) => X; }
+>k : "a"
+>"a" : "a"
+>h : (v: X) => X
+>show : (v: X) => X
+
+tagged({ k: "b", h: showY });
+>tagged({ k: "b", h: showY }) : X
+>tagged : (v: Tagged) => X
+>{ k: "b", h: showY } : { k: "b"; h: (v: Y) => X; }
+>k : "b"
+>"b" : "b"
+>h : (v: Y) => X
+>showY : (v: Y) => X
+
+const taggedKey = (v: Tagged, k: "h") => v[k](o);
+>taggedKey : (v: Tagged, k: "h") => X
+>(v: Tagged, k: "h") => v[k](o) : (v: Tagged, k: "h") => X
+>v : Tagged
+>k : "h"
+>v[k](o) : X
+>v[k] : Show | ShowY
+>v : Tagged
+>k : "h"
+>o : { x: double; y: string; }
+
+taggedKey({ k: "a", h: show }, "h");
+>taggedKey({ k: "a", h: show }, "h") : X
+>taggedKey : (v: Tagged, k: "h") => X
+>{ k: "a", h: show } : { k: "a"; h: (v: X) => X; }
+>k : "a"
+>"a" : "a"
+>h : (v: X) => X
+>show : (v: X) => X
+>"h" : "h"
+
+const taggedParameter = ({ k, h }: Tagged) => h(o);
+>taggedParameter : ({ k, h }: Tagged) => X
+>({ k, h }: Tagged) => h(o) : ({ k, h }: Tagged) => X
+>k : "a" | "b"
+>h : Show | ShowY
+>h(o) : X
+>h : Show | ShowY
+>o : { x: double; y: string; }
+
+taggedParameter({ k: "a", h: show });
+>taggedParameter({ k: "a", h: show }) : X
+>taggedParameter : ({ k, h }: Tagged) => X
+>{ k: "a", h: show } : { k: "a"; h: (v: X) => X; }
+>k : "a"
+>"a" : "a"
+>h : (v: X) => X
+>show : (v: X) => X
+
+const taggedTuple = (v: ["a", Show] | ["b", ShowY]) => {
+>taggedTuple : (v: ["a", Show] | ["b", ShowY]) => void
+>(v: ["a", Show] | ["b", ShowY]) => {    const [k, h] = v;    h(o);    if (k === "a") {        h(o);    }} : (v: ["a", Show] | ["b", ShowY]) => void
+>v : ["a", Show] | ["b", ShowY]
+
+    const [k, h] = v;
+>k : "a" | "b"
+>h : Show | ShowY
+>v : ["a", Show] | ["b", ShowY]
+
+    h(o);
+>h(o) : X
+>h : Show | ShowY
+>o : { x: double; y: string; }
+
+    if (k === "a") {
+>k === "a" : boolean
+>k : "a" | "b"
+>"a" : "a"
+
+        h(o);
+>h(o) : X
+>h : Show
+>o : { x: double; y: string; }
+    }
+};
+taggedTuple(["a", show]);
+>taggedTuple(["a", show]) : void
+>taggedTuple : (v: ["a", Show] | ["b", ShowY]) => void
+>["a", show] : ["a", (v: X) => X]
+>"a" : "a"
+>show : (v: X) => X
+
+taggedTuple(["b", showY]);
+>taggedTuple(["b", showY]) : void
+>taggedTuple : (v: ["a", Show] | ["b", ShowY]) => void
+>["b", showY] : ["b", (v: Y) => X]
+>"b" : "b"
+>showY : (v: Y) => X
+
+const taggedList = (v: Tagged[]) => {
+>taggedList : (v: Tagged[]) => void
+>(v: Tagged[]) => {    for (const { h } of v) {        h(o);    }} : (v: Tagged[]) => void
+>v : Tagged[]
+
+    for (const { h } of v) {
+>h : Show | ShowY
+>v : Tagged[]
+
+        h(o);
+>h(o) : X
+>h : Show | ShowY
+>o : { x: double; y: string; }
+    }
+};
+taggedList([{ k: "a", h: show }, { k: "b", h: showY }]);
+>taggedList([{ k: "a", h: show }, { k: "b", h: showY }]) : void
+>taggedList : (v: Tagged[]) => void
+>[{ k: "a", h: show }, { k: "b", h: showY }] : ({ k: "a"; h: (v: X) => X; } | { k: "b"; h: (v: Y) => X; })[]
+>{ k: "a", h: show } : { k: "a"; h: (v: X) => X; }
+>k : "a"
+>"a" : "a"
+>h : (v: X) => X
+>show : (v: X) => X
+>{ k: "b", h: showY } : { k: "b"; h: (v: Y) => X; }
+>k : "b"
+>"b" : "b"
+>h : (v: Y) => X
+>showY : (v: Y) => X
+
+export {};
+

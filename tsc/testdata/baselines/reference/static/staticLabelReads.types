@@ -1,0 +1,839 @@
+//// [tests/cases/static/staticLabelReads.ts] ////
+
+=== staticLabelReads.ts ===
+// A read can enter a union in which only functions tell two members apart, and labels then depend on where the value
+// comes from. `say` prints "s" for F, and undefined for the other types, whose result is dropped.
+
+type F = () => string;
+>F : F
+
+type G = () => double;
+>G : G
+
+type H = () => boolean;
+>H : H
+
+const f: F = () => "s";
+>f : F
+>() => "s" : () => string
+>"s" : "s"
+
+const g: G = () => 1.5;
+>g : G
+>() => 1.5 : () => double
+>1.5 : 1.5
+
+const h: H = () => true;
+>h : H
+>() => true : () => true
+>true : true
+
+const say = (v: F | G | H) => {
+>say : (v: F | G | H) => void
+>(v: F | G | H) => {    const w: F | (() => void) = v;    console.log(w());} : (v: F | G | H) => void
+>v : F | G | H
+
+    const w: F | (() => void) = v;
+>w : F | (() => void)
+>v : F | G | H
+
+    console.log(w());
+>console.log(w()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>w() : void | string
+>w : F | (() => void)
+
+};
+
+// Contents tell the members apart, so their functions have no labels.
+type C = { k: "a"; f: F } | { k: "b"; f: G };
+>C : C
+>k : "a"
+>f : F
+>k : "b"
+>f : G
+
+const both = (use: (c: C) => void) => {
+>both : (use: (c: C) => void) => void
+>(use: (c: C) => void) => {    use({ k: "a", f });    use({ k: "b", f: g });} : (use: (c: C) => void) => void
+>use : (c: C) => void
+>c : C
+
+    use({ k: "a", f });
+>use({ k: "a", f }) : void
+>use : (c: C) => void
+>{ k: "a", f } : { k: "a"; f: F; }
+>k : "a"
+>"a" : "a"
+>f : F
+
+    use({ k: "b", f: g });
+>use({ k: "b", f: g }) : void
+>use : (c: C) => void
+>{ k: "b", f: g } : { k: "b"; f: G; }
+>k : "b"
+>"b" : "b"
+>f : G
+>g : G
+
+};
+both(c => say(c.f));
+>both(c => say(c.f)) : void
+>both : (use: (c: C) => void) => void
+>c => say(c.f) : (c: C) => void
+>c : C
+>say(c.f) : void
+>say : (v: F | G | H) => void
+>c.f : F | G
+>c : C
+>f : F | G
+
+both(c => {
+>both(c => {    const { k, ...rest } = c;    say(rest.f);}) : void
+>both : (use: (c: C) => void) => void
+>c => {    const { k, ...rest } = c;    say(rest.f);} : (c: C) => void
+>c : C
+
+    const { k, ...rest } = c;
+>k : "a" | "b"
+>rest : { f: F; } | { f: G; }
+>c : C
+
+    say(rest.f);
+>say(rest.f) : void
+>say : (v: F | G | H) => void
+>rest.f : F | G
+>rest : { f: F; } | { f: G; }
+>f : F | G
+
+});
+both(c => {
+>both(c => {    const replaced = { ...c, k: "c" };    say(replaced.f);}) : void
+>both : (use: (c: C) => void) => void
+>c => {    const replaced = { ...c, k: "c" };    say(replaced.f);} : (c: C) => void
+>c : C
+
+    const replaced = { ...c, k: "c" };
+>replaced : { f: F; k: string; } | { f: G; k: string; }
+>{ ...c, k: "c" } : { f: F; k: string; } | { f: G; k: string; }
+>c : C
+>k : string
+>"c" : "c"
+
+    say(replaced.f);
+>say(replaced.f) : void
+>say : (v: F | G | H) => void
+>replaced.f : F | G
+>replaced : { f: F; k: string; } | { f: G; k: string; }
+>f : F | G
+
+});
+both(c => {
+>both(c => {    const inside = { v: c.f, list: [c.f] };    say(inside.v);    for (const v of inside.list) say(v);}) : void
+>both : (use: (c: C) => void) => void
+>c => {    const inside = { v: c.f, list: [c.f] };    say(inside.v);    for (const v of inside.list) say(v);} : (c: C) => void
+>c : C
+
+    const inside = { v: c.f, list: [c.f] };
+>inside : { v: F | G; list: (F | G)[]; }
+>{ v: c.f, list: [c.f] } : { v: F | G; list: (F | G)[]; }
+>v : F | G
+>c.f : F | G
+>c : C
+>f : F | G
+>list : (F | G)[]
+>[c.f] : (F | G)[]
+>c.f : F | G
+>c : C
+>f : F | G
+
+    say(inside.v);
+>say(inside.v) : void
+>say : (v: F | G | H) => void
+>inside.v : F | G
+>inside : { v: F | G; list: (F | G)[]; }
+>v : F | G
+
+    for (const v of inside.list) say(v);
+>v : F | G
+>inside.list : (F | G)[]
+>inside : { v: F | G; list: (F | G)[]; }
+>list : (F | G)[]
+>say(v) : void
+>say : (v: F | G | H) => void
+>v : F | G
+
+});
+both(c => {
+>both(c => {    const { ["f"]: v } = c;    say(v);}) : void
+>both : (use: (c: C) => void) => void
+>c => {    const { ["f"]: v } = c;    say(v);} : (c: C) => void
+>c : C
+
+    const { ["f"]: v } = c;
+>"f" : "f"
+>v : F | G
+>c : C
+
+    say(v);
+>say(v) : void
+>say : (v: F | G | H) => void
+>v : F | G
+
+});
+
+// Optional chains.
+const chain = (v?: { c?: { k: "a"; o: { f: F } } | { k: "b"; o: { f: G } } }) => {
+>chain : (v?: { c?: { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; }; }) => void
+>(v?: { c?: { k: "a"; o: { f: F } } | { k: "b"; o: { f: G } } }) => {    const v1 = v?.c?.o.f;    if (v1) {        say(v1);    }    say(v?.c?.o.f ?? f);} : (v?: { c?: { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; }; }) => void
+>v : { c?: { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; }; } | undefined
+>c : { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; } | undefined
+>k : "a"
+>o : { f: F; }
+>f : F
+>k : "b"
+>o : { f: G; }
+>f : G
+
+    const v1 = v?.c?.o.f;
+>v1 : F | G | undefined
+>v?.c?.o.f : F | G | undefined
+>v?.c?.o : { f: F; } | { f: G; } | undefined
+>v?.c : { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; } | undefined
+>v : { c?: { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; }; } | undefined
+>c : { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; } | undefined
+>o : { f: F; } | { f: G; } | undefined
+>f : F | G | undefined
+
+    if (v1) {
+>v1 : F | G | undefined
+
+        say(v1);
+>say(v1) : void
+>say : (v: F | G | H) => void
+>v1 : F | G
+    }
+    say(v?.c?.o.f ?? f);
+>say(v?.c?.o.f ?? f) : void
+>say : (v: F | G | H) => void
+>v?.c?.o.f ?? f : F | G
+>v?.c?.o.f : F | G | undefined
+>v?.c?.o : { f: F; } | { f: G; } | undefined
+>v?.c : { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; } | undefined
+>v : { c?: { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; }; } | undefined
+>c : { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; } | undefined
+>o : { f: F; } | { f: G; } | undefined
+>f : F | G | undefined
+>f : F
+
+};
+chain();
+>chain() : void
+>chain : (v?: { c?: { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; }; }) => void
+
+chain({});
+>chain({}) : void
+>chain : (v?: { c?: { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; }; }) => void
+>{} : {}
+
+chain({ c: { k: "a", o: { f } } });
+>chain({ c: { k: "a", o: { f } } }) : void
+>chain : (v?: { c?: { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; }; }) => void
+>{ c: { k: "a", o: { f } } } : { c: { k: "a"; o: { f: F; }; }; }
+>c : { k: "a"; o: { f: F; }; }
+>{ k: "a", o: { f } } : { k: "a"; o: { f: F; }; }
+>k : "a"
+>"a" : "a"
+>o : { f: F; }
+>{ f } : { f: F; }
+>f : F
+
+chain({ c: { k: "b", o: { f: g } } });
+>chain({ c: { k: "b", o: { f: g } } }) : void
+>chain : (v?: { c?: { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; }; }) => void
+>{ c: { k: "b", o: { f: g } } } : { c: { k: "b"; o: { f: G; }; }; }
+>c : { k: "b"; o: { f: G; }; }
+>{ k: "b", o: { f: g } } : { k: "b"; o: { f: G; }; }
+>k : "b"
+>"b" : "b"
+>o : { f: G; }
+>{ f: g } : { f: G; }
+>f : G
+>g : G
+
+// Members that have labels themselves, but with other indices.
+type D = { k: "a"; f: F | G } | { k: "b"; f: G | H };
+>D : D
+>k : "a"
+>f : F | G
+>k : "b"
+>f : G | H
+
+const mixed = (v: D) => {
+>mixed : (v: D) => void
+>(v: D) => {    say(v.f);    if (v.k === "b") {        const w: G | (() => void) = v.f;        console.log(w());    }} : (v: D) => void
+>v : D
+
+    say(v.f);
+>say(v.f) : void
+>say : (v: F | G | H) => void
+>v.f : F | G | H
+>v : D
+>f : F | G | H
+
+    if (v.k === "b") {
+>v.k === "b" : boolean
+>v.k : "a" | "b"
+>v : D
+>k : "a" | "b"
+>"b" : "b"
+
+        const w: G | (() => void) = v.f;
+>w : G | (() => void)
+>v.f : G | H
+>v : { k: "b"; f: G | H; }
+>f : G | H
+
+        console.log(w());
+>console.log(w()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>w() : void | double
+>w : G | (() => void)
+    }
+};
+mixed({ k: "a", f });
+>mixed({ k: "a", f }) : void
+>mixed : (v: D) => void
+>{ k: "a", f } : { k: "a"; f: F; }
+>k : "a"
+>"a" : "a"
+>f : F
+
+mixed({ k: "a", f: g });
+>mixed({ k: "a", f: g }) : void
+>mixed : (v: D) => void
+>{ k: "a", f: g } : { k: "a"; f: G; }
+>k : "a"
+>"a" : "a"
+>f : G
+>g : G
+
+mixed({ k: "b", f: g });
+>mixed({ k: "b", f: g }) : void
+>mixed : (v: D) => void
+>{ k: "b", f: g } : { k: "b"; f: G; }
+>k : "b"
+>"b" : "b"
+>f : G
+>g : G
+
+mixed({ k: "b", f: h });
+>mixed({ k: "b", f: h }) : void
+>mixed : (v: D) => void
+>{ k: "b", f: h } : { k: "b"; f: H; }
+>k : "b"
+>"b" : "b"
+>f : H
+>h : H
+
+// Only two of the members are ambiguous.
+type E = { x: 1.0; f: F } | { x: 1.0; f: G } | { x: 2.0; f: H };
+>E : E
+>x : 1
+>f : F
+>x : 1
+>f : G
+>x : 2
+>f : H
+
+const some = (v: E) => {
+>some : (v: E) => void
+>(v: E) => {    say(v.f);    if (v.x === 1.0) {        const w: G | (() => void) = v.f;        console.log(w());    }} : (v: E) => void
+>v : E
+
+    say(v.f);
+>say(v.f) : void
+>say : (v: F | G | H) => void
+>v.f : F | G | H
+>v : E
+>f : F | G | H
+
+    if (v.x === 1.0) {
+>v.x === 1.0 : boolean
+>v.x : 1 | 2
+>v : E
+>x : 1 | 2
+>1.0 : 1
+
+        const w: G | (() => void) = v.f;
+>w : G | (() => void)
+>v.f : F | G
+>v : { x: 1; f: F; } | { x: 1; f: G; }
+>f : F | G
+
+        console.log(w());
+>console.log(w()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>w() : void | double
+>w : G | (() => void)
+    }
+};
+some({ x: 1.0, f });
+>some({ x: 1.0, f }) : void
+>some : (v: E) => void
+>{ x: 1.0, f } : { x: 1; f: F; }
+>x : 1
+>1.0 : 1
+>f : F
+
+some({ x: 1.0, f: g });
+>some({ x: 1.0, f: g }) : void
+>some : (v: E) => void
+>{ x: 1.0, f: g } : { x: 1; f: G; }
+>x : 1
+>1.0 : 1
+>f : G
+>g : G
+
+some({ x: 2.0, f: h });
+>some({ x: 2.0, f: h }) : void
+>some : (v: E) => void
+>{ x: 2.0, f: h } : { x: 2; f: H; }
+>x : 2
+>2.0 : 2
+>f : H
+>h : H
+
+// Tuples, arrays and dictionaries.
+const pair = (v: [F, G], i: double) => {
+>pair : (v: [F, G], i: double) => void
+>(v: [F, G], i: double) => {    for (const w of v) say(w);    const w = v[i];    if (w) say(w);    for (const w of [...v]) say(w);    const [first, ...rest] = v;    say(first);    for (const w of rest) say(w);} : (v: [F, G], i: double) => void
+>v : [F, G]
+>i : double
+
+    for (const w of v) say(w);
+>w : F | G
+>v : [F, G]
+>say(w) : void
+>say : (v: F | G | H) => void
+>w : F | G
+
+    const w = v[i];
+>w : F | G | undefined
+>v[i] : F | G | undefined
+>v : [F, G]
+>i : double
+
+    if (w) say(w);
+>w : F | G | undefined
+>say(w) : void
+>say : (v: F | G | H) => void
+>w : F | G
+
+    for (const w of [...v]) say(w);
+>w : F | G
+>[...v] : (F | G)[]
+>...v : F | G
+>v : [F, G]
+>say(w) : void
+>say : (v: F | G | H) => void
+>w : F | G
+
+    const [first, ...rest] = v;
+>first : F
+>rest : [G]
+>v : [F, G]
+
+    say(first);
+>say(first) : void
+>say : (v: F | G | H) => void
+>first : F
+
+    for (const w of rest) say(w);
+>w : G
+>rest : [G]
+>say(w) : void
+>say : (v: F | G | H) => void
+>w : G
+
+};
+pair([f, g], 1.0);
+>pair([f, g], 1.0) : void
+>pair : (v: [F, G], i: double) => void
+>[f, g] : [F, G]
+>f : F
+>g : G
+>1.0 : 1
+
+const array = (v: F[] | G[]) => {
+>array : (v: F[] | G[]) => void
+>(v: F[] | G[]) => {    const w: F[] | (() => void)[] = v;    for (const x of w) console.log(x());    const x = v[0];    if (x) say(x);    const [y] = v;    if (y) say(y);} : (v: F[] | G[]) => void
+>v : F[] | G[]
+
+    const w: F[] | (() => void)[] = v;
+>w : F[] | (() => void)[]
+>v : F[] | G[]
+
+    for (const x of w) console.log(x());
+>x : F | (() => void)
+>w : F[] | (() => void)[]
+>console.log(x()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>x() : void | string
+>x : F | (() => void)
+
+    const x = v[0];
+>x : F | G | undefined
+>v[0] : F | G | undefined
+>v : F[] | G[]
+>0 : 0
+
+    if (x) say(x);
+>x : F | G | undefined
+>say(x) : void
+>say : (v: F | G | H) => void
+>x : F | G
+
+    const [y] = v;
+>y : F | G | undefined
+>v : F[] | G[]
+
+    if (y) say(y);
+>y : F | G | undefined
+>say(y) : void
+>say : (v: F | G | H) => void
+>y : F | G
+
+};
+array([f]);
+>array([f]) : void
+>array : (v: F[] | G[]) => void
+>[f] : F[]
+>f : F
+
+array([g]);
+>array([g]) : void
+>array : (v: F[] | G[]) => void
+>[g] : G[]
+>g : G
+
+array([]);
+>array([]) : void
+>array : (v: F[] | G[]) => void
+>[] : never[]
+
+const dictionary = (v: { [key: string]: F } | { [key: string]: G }, k: string) => {
+>dictionary : (v: { [key: string]: F; } | { [key: string]: G; }, k: string) => void
+>(v: { [key: string]: F } | { [key: string]: G }, k: string) => {    const w = v[k];    if (w) say(w);    const x = v.a;    if (x) say(x);} : (v: { [key: string]: F; } | { [key: string]: G; }, k: string) => void
+>v : { [key: string]: F; } | { [key: string]: G; }
+>key : string
+>key : string
+>k : string
+
+    const w = v[k];
+>w : F | G | undefined
+>v[k] : F | G | undefined
+>v : { [key: string]: F; } | { [key: string]: G; }
+>k : string
+
+    if (w) say(w);
+>w : F | G | undefined
+>say(w) : void
+>say : (v: F | G | H) => void
+>w : F | G
+
+    const x = v.a;
+>x : F | G | undefined
+>v.a : F | G | undefined
+>v : { [key: string]: F; } | { [key: string]: G; }
+>a : F | G | undefined
+
+    if (x) say(x);
+>x : F | G | undefined
+>say(x) : void
+>say : (v: F | G | H) => void
+>x : F | G
+
+};
+dictionary({ a: f }, "a");
+>dictionary({ a: f }, "a") : void
+>dictionary : (v: { [key: string]: F; } | { [key: string]: G; }, k: string) => void
+>{ a: f } : { a: F; }
+>a : F
+>f : F
+>"a" : "a"
+
+dictionary({ a: g }, "a");
+>dictionary({ a: g }, "a") : void
+>dictionary : (v: { [key: string]: F; } | { [key: string]: G; }, k: string) => void
+>{ a: g } : { a: G; }
+>a : G
+>g : G
+>"a" : "a"
+
+// Nested values and recursive types.
+type N = { a: { f: F }; b: 1.0 } | { a: { f: G }; b: 1.0 };
+>N : N
+>a : { f: F; }
+>f : F
+>b : 1
+>a : { f: G; }
+>f : G
+>b : 1
+
+const nested = (v: N) => {
+>nested : (v: N) => void
+>(v: N) => {    const { a: { f } } = v;    say(f);    say(v.a.f);    const w: { a: { f: F } } | { b: 1.0 } = v;    console.log(w);} : (v: N) => void
+>v : N
+
+    const { a: { f } } = v;
+>a : any
+>f : F | G
+>v : N
+
+    say(f);
+>say(f) : void
+>say : (v: F | G | H) => void
+>f : F | G
+
+    say(v.a.f);
+>say(v.a.f) : void
+>say : (v: F | G | H) => void
+>v.a.f : F | G
+>v.a : { f: F; } | { f: G; }
+>v : N
+>a : { f: F; } | { f: G; }
+>f : F | G
+
+    const w: { a: { f: F } } | { b: 1.0 } = v;
+>w : { a: { f: F; }; } | { b: 1; }
+>a : { f: F; }
+>f : F
+>b : 1
+>v : N
+
+    console.log(w);
+>console.log(w) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>w : { a: { f: F; }; } | { b: 1; }
+
+};
+nested({ a: { f }, b: 1.0 });
+>nested({ a: { f }, b: 1.0 }) : void
+>nested : (v: N) => void
+>{ a: { f }, b: 1.0 } : { a: { f: F; }; b: 1; }
+>a : { f: F; }
+>{ f } : { f: F; }
+>f : F
+>b : 1
+>1.0 : 1
+
+nested({ a: { f: g }, b: 1.0 });
+>nested({ a: { f: g }, b: 1.0 }) : void
+>nested : (v: N) => void
+>{ a: { f: g }, b: 1.0 } : { a: { f: G; }; b: 1; }
+>a : { f: G; }
+>{ f: g } : { f: G; }
+>f : G
+>g : G
+>b : 1
+>1.0 : 1
+
+type R = F | G | R[];
+>R : R
+
+const flat = (v: R) => {
+>flat : (v: R) => void
+>(v: R) => {    if (typeof v === "function") {        say(v);        return;    }    for (const w of v) flat(w);} : (v: R) => void
+>v : R
+
+    if (typeof v === "function") {
+>typeof v === "function" : boolean
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : R
+>"function" : "function"
+
+        say(v);
+>say(v) : void
+>say : (v: F | G | H) => void
+>v : F | G
+
+        return;
+    }
+    for (const w of v) flat(w);
+>w : R
+>v : R[]
+>flat(w) : void
+>flat : (v: R) => void
+>w : R
+
+};
+flat([f, [g, [f]]]);
+>flat([f, [g, [f]]]) : void
+>flat : (v: R) => void
+>[f, [g, [f]]] : (F | (G | F[])[])[]
+>f : F
+>[g, [f]] : (G | F[])[]
+>g : G
+>[f] : F[]
+>f : F
+
+// Parameters that are patterns. Later parameters can use their variables.
+function declared({ f: v }: C) { say(v); }
+>declared : ({ f: v }: C) => void
+>f : any
+>v : F | G
+>say(v) : void
+>say : (v: F | G | H) => void
+>v : F | G
+
+both(declared);
+>both(declared) : void
+>both : (use: (c: C) => void) => void
+>declared : ({ f: v }: C) => void
+
+const object = { method({ f: v }: C) { say(v); } };
+>object : { method({ f: v }: C): void; }
+>{ method({ f: v }: C) { say(v); } } : { method({ f: v }: C): void; }
+>method : ({ f: v }: C) => void
+>f : any
+>v : F | G
+>say(v) : void
+>say : (v: F | G | H) => void
+>v : F | G
+
+both(object.method);
+>both(object.method) : void
+>both : (use: (c: C) => void) => void
+>object.method : ({ f: v }: C) => void
+>object : { method({ f: v }: C): void; }
+>method : ({ f: v }: C) => void
+
+const withDefault = ({ c = { k: "b", f: g } }: { c?: C }) => say(c.f);
+>withDefault : ({ c }: { c?: C; }) => void
+>({ c = { k: "b", f: g } }: { c?: C }) => say(c.f) : ({ c }: { c?: C; }) => void
+>c : C
+>{ k: "b", f: g } : { k: "b"; f: G; }
+>k : "b"
+>"b" : "b"
+>f : G
+>g : G
+>c : C | undefined
+>say(c.f) : void
+>say : (v: F | G | H) => void
+>c.f : F | G
+>c : C
+>f : F | G
+
+withDefault({});
+>withDefault({}) : void
+>withDefault : ({ c }: { c?: C; }) => void
+>{} : {}
+
+withDefault({ c: { k: "a", f } });
+>withDefault({ c: { k: "a", f } }) : void
+>withDefault : ({ c }: { c?: C; }) => void
+>{ c: { k: "a", f } } : { c: { k: "a"; f: F; }; }
+>c : { k: "a"; f: F; }
+>{ k: "a", f } : { k: "a"; f: F; }
+>k : "a"
+>"a" : "a"
+>f : F
+
+const later = ({ k, f: v }: C = { k: "b", f: g }, { w } = { w: v }, ...more: double[]) => {
+>later : ({ k, f: v }?: C, { w }?: { w: F | G; }, ...more: double[]) => void
+>({ k, f: v }: C = { k: "b", f: g }, { w } = { w: v }, ...more: double[]) => {    say(v);    say(w);    console.log(k, more.length);} : ({ k, f: v }?: C, { w }?: { w: F | G; }, ...more: double[]) => void
+>k : "a" | "b"
+>f : any
+>v : F | G
+>{ k: "b", f: g } : { k: "b"; f: G; }
+>k : "b"
+>"b" : "b"
+>f : G
+>g : G
+>w : F | G
+>{ w: v } : { w: F | G; }
+>w : F | G
+>v : F | G
+>more : double[]
+
+    say(v);
+>say(v) : void
+>say : (v: F | G | H) => void
+>v : F | G
+
+    say(w);
+>say(w) : void
+>say : (v: F | G | H) => void
+>w : F | G
+
+    console.log(k, more.length);
+>console.log(k, more.length) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>k : "a" | "b"
+>more.length : double
+>more : double[]
+>length : double
+
+};
+later();
+>later() : void
+>later : ({ k, f: v }?: C, { w }?: { w: F | G; }, ...more: double[]) => void
+
+later({ k: "a", f }, undefined, 1.0, 2.0);
+>later({ k: "a", f }, undefined, 1.0, 2.0) : void
+>later : ({ k, f: v }?: C, { w }?: { w: F | G; }, ...more: double[]) => void
+>{ k: "a", f } : { k: "a"; f: F; }
+>k : "a"
+>"a" : "a"
+>f : F
+>undefined : undefined
+>1.0 : 1
+>2.0 : 2
+
+const tuple: (...args: ["a", F] | ["b", G]) => void = (...[k, v]) => {
+>tuple : (...args: ["a", F] | ["b", G]) => void
+>args : ["a", F] | ["b", G]
+>(...[k, v]) => {    say(v);    console.log(k);} : (...[k, v]: ["a", F] | ["b", G]) => void
+>k : "a" | "b"
+>v : F | G
+
+    say(v);
+>say(v) : void
+>say : (v: F | G | H) => void
+>v : F | G
+
+    console.log(k);
+>console.log(k) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>k : "a" | "b"
+
+};
+tuple("a", f);
+>tuple("a", f) : void
+>tuple : (...args: ["a", F] | ["b", G]) => void
+>"a" : "a"
+>f : F
+
+tuple("b", g);
+>tuple("b", g) : void
+>tuple : (...args: ["a", F] | ["b", G]) => void
+>"b" : "b"
+>g : G
+
+export {};
+

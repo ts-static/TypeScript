@@ -1,13 +1,13 @@
 //// [tests/cases/static/staticConversionUnsupported.ts] ////
 
 //// [staticConversionUnsupported.ts]
-// Conversions that depend on a type parameter, or on the member that a function belongs to, are errors for now.
+// Conversions that depend on a type parameter are errors for now.
 
 interface X { x: double; }
 
 const o = { x: 1.0, y: "s" };
 
-// The type of a function can't be seen in its value.
+// The type of a function can't be seen in its value, but its label shows it.
 const a = (v: { x: double; f: () => string } | { x: double; f: () => double }): { x: double; f: () => double } | { x: double } => v;
 const b = (v: (() => string) | (() => double)): (() => string) | (() => void) => v;
 const d = (f: ((v: X) => double) | ((v: { x: double; y: string }) => double)): double => f(o);
@@ -39,12 +39,12 @@ export {};
 
 
 //// [staticConversionUnsupported.js]
-// Conversions that depend on a type parameter, or on the member that a function belongs to, are errors for now.
+// Conversions that depend on a type parameter are errors for now.
 const o = { x: 1.0, y: "s" };
-// The type of a function can't be seen in its value.
-const a = (v) => v;
-const b = (v) => v;
-const d = (f) => f(o);
+// The type of a function can't be seen in its value, but its label shows it.
+const a = (v) => __convert_1(v);
+const b = (v) => __convert_3(v);
+const d = (f) => __convert_5(f)(o);
 // Type parameters.
 const e = (v) => v;
 const f = (v) => v.f(o);
@@ -59,4 +59,25 @@ const j = "text";
 const k = [1.0];
 const l = () => 1.0;
 const m = (v) => v;
+function __convert_1(v) {
+    return v.f?.label === 0 ? __convert_2(v) : v;
+}
+function __convert_2(v) {
+    return { x: v.x };
+}
+function __convert_3(v) {
+    return v.label === 0 ? v : __convert_4(v);
+}
+function __convert_4(f) {
+    return Object.defineProperty(() => { f(); }, "label", { value: 1 });
+}
+function __convert_5(v) {
+    return v.label === 0 ? __convert_6(v) : v;
+}
+function __convert_6(f) {
+    return a1 => f(__convert_7(a1));
+}
+function __convert_7(v) {
+    return { x: v.x };
+}
 export {};

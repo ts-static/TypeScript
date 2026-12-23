@@ -149,13 +149,13 @@ const partial = (v) => {
     return { y: 5.0, ...converted };
 };
 const longer = { x: 2.0, y: "d", z: true };
-const inner = ({ c = longer }) => c;
-const pick = ({ c = longer }) => __convert_19(c);
+const inner = ({ c = __convert_19(longer) }) => c;
+const pick = ({ c = __convert_20(longer) }) => __convert_21(c);
 console.log(a, partial({ b: o }), partial({}), pick({ c: o }), inner({}));
 const named = { special: o, other: p };
-const read = (key) => __convert_20(named[key]);
-const plain = __convert_22(named);
-const empty = __convert_23(computed);
+const read = (key) => __convert_22(named[key]);
+const plain = __convert_24(named);
+const empty = __convert_25(computed);
 console.log(read("special"), named.special, plain, empty);
 function __convert_1(v) {
     return { x: v.x };
@@ -212,18 +212,24 @@ function __convert_18(v) {
     return { x: v.x };
 }
 function __convert_19(v) {
-    return { x: v.x };
+    return { x: v.x, y: v.y };
 }
 function __convert_20(v) {
-    return typeof v === "object" ? __convert_21(v) : v;
+    return { x: v.x, y: v.y };
 }
 function __convert_21(v) {
     return { x: v.x };
 }
 function __convert_22(v) {
-    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "special" ? __convert_21(e) : e]));
+    return typeof v === "object" ? __convert_23(v) : v;
 }
 function __convert_23(v) {
+    return { x: v.x };
+}
+function __convert_24(v) {
+    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "special" ? __convert_23(e) : e]));
+}
+function __convert_25(v) {
     return { ...(Object.hasOwn(v, "x") && { x: v.x }) };
 }
 export {};

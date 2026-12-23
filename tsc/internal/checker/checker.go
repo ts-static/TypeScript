@@ -633,6 +633,9 @@ type Checker struct {
 	typeofNEFacts                               map[string]TypeFacts
 	conversionsOfFile                           map[*ast.SourceFile]fileConversions
 	conversionPlans                             map[conversionPlanKey]*conversionPlan
+	unionLabels                                 map[*Type]*unionLabels
+	holdsFunction                               map[*Type]bool
+	mayMentionLabels                            map[*Type]bool
 	canCollectSymbolAliasAccessibilityData      bool
 	wasCanceled                                 bool
 	arrayVariances                              []VarianceFlags

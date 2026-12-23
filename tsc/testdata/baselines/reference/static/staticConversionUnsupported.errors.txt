@@ -1,8 +1,5 @@
-staticConversionUnsupported.ts(8,131): error TS18199: Converting type '{ x: double; f: () => string; } | { x: double; f: () => double; }' to type '{ x: double; f: () => double; } | { x: double; }' is not supported yet.
-staticConversionUnsupported.ts(9,82): error TS18199: Converting type '(() => string) | (() => double)' to type '(() => string) | (() => void)' is not supported yet.
-staticConversionUnsupported.ts(10,92): error TS18201: A function that is known only by a constraint or as a member of a union may expect a type with fewer properties than '{ x: double; y: string; }'. Calling it with such an argument is not supported yet.
 staticConversionUnsupported.ts(13,55): error TS18198: Converting type 'T | { x: 1; y: 2; }' to type 'T | { x: 1; }' depends on a type parameter, which is not supported yet.
-staticConversionUnsupported.ts(14,91): error TS18201: A function that is known only by a constraint or as a member of a union may expect a type with fewer properties than '{ x: double; y: string; }'. Calling it with such an argument is not supported yet.
+staticConversionUnsupported.ts(14,91): error TS18201: A function that is known only by a constraint may expect a type with fewer properties than '{ x: double; y: string; }'. Calling it with such an argument is not supported yet.
 staticConversionUnsupported.ts(15,61): error TS18198: Converting type 'T' to type '{ x: double; y?: double; }' depends on a type parameter, which is not supported yet.
 staticConversionUnsupported.ts(16,81): error TS18198: Converting type 'T' to type '{ f: (v: X) => double; }' depends on a type parameter, which is not supported yet.
 staticConversionUnsupported.ts(17,61): error TS18198: Converting type 'T' to type '{ [K in keyof T]?: T[K]; }' depends on a type parameter, which is not supported yet.
@@ -15,23 +12,17 @@ staticConversionUnsupported.ts(28,15): error TS18196: Type '() => double' cannot
 staticConversionUnsupported.ts(33,48): error TS18200: Converting type 'Longer<string>' to type 'Grow<string>' needs ever larger types.
 
 
-==== staticConversionUnsupported.ts (15 errors) ====
-    // Conversions that depend on a type parameter, or on the member that a function belongs to, are errors for now.
+==== staticConversionUnsupported.ts (12 errors) ====
+    // Conversions that depend on a type parameter are errors for now.
     
     interface X { x: double; }
     
     const o = { x: 1.0, y: "s" };
     
-    // The type of a function can't be seen in its value.
+    // The type of a function can't be seen in its value, but its label shows it.
     const a = (v: { x: double; f: () => string } | { x: double; f: () => double }): { x: double; f: () => double } | { x: double } => v;
-                                                                                                                                      ~
-!!! error TS18199: Converting type '{ x: double; f: () => string; } | { x: double; f: () => double; }' to type '{ x: double; f: () => double; } | { x: double; }' is not supported yet.
     const b = (v: (() => string) | (() => double)): (() => string) | (() => void) => v;
-                                                                                     ~
-!!! error TS18199: Converting type '(() => string) | (() => double)' to type '(() => string) | (() => void)' is not supported yet.
     const d = (f: ((v: X) => double) | ((v: { x: double; y: string }) => double)): double => f(o);
-                                                                                               ~
-!!! error TS18201: A function that is known only by a constraint or as a member of a union may expect a type with fewer properties than '{ x: double; y: string; }'. Calling it with such an argument is not supported yet.
     
     // Type parameters.
     const e = <T>(v: T | { x: 1; y: 2 }): T | { x: 1 } => v;
@@ -39,7 +30,7 @@ staticConversionUnsupported.ts(33,48): error TS18200: Converting type 'Longer<st
 !!! error TS18198: Converting type 'T | { x: 1; y: 2; }' to type 'T | { x: 1; }' depends on a type parameter, which is not supported yet.
     const f = <T extends { f: (v: { x: double; y: string }) => double }>(v: T): double => v.f(o);
                                                                                               ~
-!!! error TS18201: A function that is known only by a constraint or as a member of a union may expect a type with fewer properties than '{ x: double; y: string; }'. Calling it with such an argument is not supported yet.
+!!! error TS18201: A function that is known only by a constraint may expect a type with fewer properties than '{ x: double; y: string; }'. Calling it with such an argument is not supported yet.
     const g = <T extends X>(v: T): { x: double; y?: double } => v;
                                                                 ~
 !!! error TS18198: Converting type 'T' to type '{ x: double; y?: double; }' depends on a type parameter, which is not supported yet.

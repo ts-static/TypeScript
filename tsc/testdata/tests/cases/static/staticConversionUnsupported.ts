@@ -1,10 +1,10 @@
-// Conversions that depend on a type parameter, or on the member that a function belongs to, are errors for now.
+// Conversions that depend on a type parameter are errors for now.
 
 interface X { x: double; }
 
 const o = { x: 1.0, y: "s" };
 
-// The type of a function can't be seen in its value.
+// The type of a function can't be seen in its value, but its label shows it.
 const a = (v: { x: double; f: () => string } | { x: double; f: () => double }): { x: double; f: () => double } | { x: double } => v;
 const b = (v: (() => string) | (() => double)): (() => string) | (() => void) => v;
 const d = (f: ((v: X) => double) | ((v: { x: double; y: string }) => double)): double => f(o);

@@ -3976,7 +3976,7 @@ var Converting_type_0_to_type_1_is_not_supported_yet = &Message{code: 18199, cat
 
 var Converting_type_0_to_type_1_needs_ever_larger_types = &Message{code: 18200, category: CategoryError, key: "Converting_type_0_to_type_1_needs_ever_larger_types_18200", text: "Converting type '{0}' to type '{1}' needs ever larger types."}
 
-var A_function_that_is_known_only_by_a_constraint_or_as_a_member_of_a_union_may_expect_a_type_with_fewer_properties_than_0_Calling_it_with_such_an_argument_is_not_supported_yet = &Message{code: 18201, category: CategoryError, key: "A_function_that_is_known_only_by_a_constraint_or_as_a_member_of_a_union_may_expect_a_type_with_fewer_18201", text: "A function that is known only by a constraint or as a member of a union may expect a type with fewer properties than '{0}'. Calling it with such an argument is not supported yet."}
+var A_function_that_is_known_only_by_a_constraint_may_expect_a_type_with_fewer_properties_than_0_Calling_it_with_such_an_argument_is_not_supported_yet = &Message{code: 18201, category: CategoryError, key: "A_function_that_is_known_only_by_a_constraint_may_expect_a_type_with_fewer_properties_than_0_Calling_18201", text: "A function that is known only by a constraint may expect a type with fewer properties than '{0}'. Calling it with such an argument is not supported yet."}
 
 var X_0_cannot_be_used_when_option_static_is_enabled = &Message{code: 18202, category: CategoryError, key: "_0_cannot_be_used_when_option_static_is_enabled_18202", text: "'{0}' cannot be used when option 'static' is enabled."}
 
@@ -6544,7 +6544,7 @@ var allMessages = [...]**Message{
 	&Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet,
 	&Converting_type_0_to_type_1_is_not_supported_yet,
 	&Converting_type_0_to_type_1_needs_ever_larger_types,
-	&A_function_that_is_known_only_by_a_constraint_or_as_a_member_of_a_union_may_expect_a_type_with_fewer_properties_than_0_Calling_it_with_such_an_argument_is_not_supported_yet,
+	&A_function_that_is_known_only_by_a_constraint_may_expect_a_type_with_fewer_properties_than_0_Calling_it_with_such_an_argument_is_not_supported_yet,
 	&X_0_cannot_be_used_when_option_static_is_enabled,
 	&X_0_cannot_be_used_when_option_static_is_enabled_Use_1_instead,
 	&Assignments_cannot_be_used_when_option_static_is_enabled_Variables_and_values_never_change,

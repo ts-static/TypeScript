@@ -24,6 +24,10 @@ type Conversion struct {
 	Result     *Conversion
 	DropResult bool // The result has type void
 
+	// ConversionKindFunction, ConversionKindLabel: the label of the result
+	HasLabel bool
+	Label    int
+
 	// ConversionKindUnion: the first case whose test passes applies. The last case has no test.
 	Cases []ConversionCase
 }
@@ -36,7 +40,8 @@ const (
 	ConversionKindArray
 	ConversionKindFunction
 	ConversionKindUnion
-	ConversionKindVoid // Replaces the value by undefined
+	ConversionKindVoid  // Replaces the value by undefined
+	ConversionKindLabel // Gives a function another label
 )
 
 type ConversionProperty struct {
@@ -58,6 +63,7 @@ type ConversionTest struct {
 	Value    any               // ConversionTestKindEquals: string | jsnum.Number | bool | jsnum.PseudoBigInt
 	Length   int               // ConversionTestKindLonger, ConversionTestKindNotLonger, ConversionTestKindEvery
 	Names    []string          // ConversionTestKindEveryOther
+	Label    int               // ConversionTestKindLabel
 }
 
 type ConversionTestKind int32
@@ -79,4 +85,5 @@ const (
 	ConversionTestKindUndefined
 	ConversionTestKindArray
 	ConversionTestKindNotArray
+	ConversionTestKindLabel // The function has this label
 )

@@ -1,0 +1,706 @@
+//// [tests/cases/static/staticLabelReads.ts] ////
+
+=== staticLabelReads.ts ===
+// A read can enter a union in which only functions tell two members apart, and labels then depend on where the value
+// comes from. `say` prints "s" for F, and undefined for the other types, whose result is dropped.
+
+type F = () => string;
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+
+type G = () => double;
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type H = () => boolean;
+>H : Symbol(H, Decl(staticLabelReads.ts, 4, 22))
+
+const f: F = () => "s";
+>f : Symbol(f, Decl(staticLabelReads.ts, 6, 5))
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+
+const g: G = () => 1.5;
+>g : Symbol(g, Decl(staticLabelReads.ts, 7, 5))
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+
+const h: H = () => true;
+>h : Symbol(h, Decl(staticLabelReads.ts, 8, 5))
+>H : Symbol(H, Decl(staticLabelReads.ts, 4, 22))
+
+const say = (v: F | G | H) => {
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 9, 13))
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+>H : Symbol(H, Decl(staticLabelReads.ts, 4, 22))
+
+    const w: F | (() => void) = v;
+>w : Symbol(w, Decl(staticLabelReads.ts, 10, 9))
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+>v : Symbol(v, Decl(staticLabelReads.ts, 9, 13))
+
+    console.log(w());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>w : Symbol(w, Decl(staticLabelReads.ts, 10, 9))
+
+};
+
+// Contents tell the members apart, so their functions have no labels.
+type C = { k: "a"; f: F } | { k: "b"; f: G };
+>C : Symbol(C, Decl(staticLabelReads.ts, 12, 2))
+>k : Symbol(k, Decl(staticLabelReads.ts, 15, 10))
+>f : Symbol(f, Decl(staticLabelReads.ts, 15, 18))
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+>k : Symbol(k, Decl(staticLabelReads.ts, 15, 29))
+>f : Symbol(f, Decl(staticLabelReads.ts, 15, 37))
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+
+const both = (use: (c: C) => void) => {
+>both : Symbol(both, Decl(staticLabelReads.ts, 16, 5))
+>use : Symbol(use, Decl(staticLabelReads.ts, 16, 14))
+>c : Symbol(c, Decl(staticLabelReads.ts, 16, 20))
+>C : Symbol(C, Decl(staticLabelReads.ts, 12, 2))
+
+    use({ k: "a", f });
+>use : Symbol(use, Decl(staticLabelReads.ts, 16, 14))
+>k : Symbol(k, Decl(staticLabelReads.ts, 17, 9))
+>f : Symbol(f, Decl(staticLabelReads.ts, 17, 17))
+
+    use({ k: "b", f: g });
+>use : Symbol(use, Decl(staticLabelReads.ts, 16, 14))
+>k : Symbol(k, Decl(staticLabelReads.ts, 18, 9))
+>f : Symbol(f, Decl(staticLabelReads.ts, 18, 17))
+>g : Symbol(g, Decl(staticLabelReads.ts, 7, 5))
+
+};
+both(c => say(c.f));
+>both : Symbol(both, Decl(staticLabelReads.ts, 16, 5))
+>c : Symbol(c, Decl(staticLabelReads.ts, 20, 5))
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>c.f : Symbol(f, Decl(staticLabelReads.ts, 15, 18), Decl(staticLabelReads.ts, 15, 37))
+>c : Symbol(c, Decl(staticLabelReads.ts, 20, 5))
+>f : Symbol(f, Decl(staticLabelReads.ts, 15, 18), Decl(staticLabelReads.ts, 15, 37))
+
+both(c => {
+>both : Symbol(both, Decl(staticLabelReads.ts, 16, 5))
+>c : Symbol(c, Decl(staticLabelReads.ts, 21, 5))
+
+    const { k, ...rest } = c;
+>k : Symbol(k, Decl(staticLabelReads.ts, 22, 11))
+>rest : Symbol(rest, Decl(staticLabelReads.ts, 22, 14))
+>c : Symbol(c, Decl(staticLabelReads.ts, 21, 5))
+
+    say(rest.f);
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>rest.f : Symbol(f, Decl(staticLabelReads.ts, 15, 18), Decl(staticLabelReads.ts, 15, 37))
+>rest : Symbol(rest, Decl(staticLabelReads.ts, 22, 14))
+>f : Symbol(f, Decl(staticLabelReads.ts, 15, 18), Decl(staticLabelReads.ts, 15, 37))
+
+});
+both(c => {
+>both : Symbol(both, Decl(staticLabelReads.ts, 16, 5))
+>c : Symbol(c, Decl(staticLabelReads.ts, 25, 5))
+
+    const replaced = { ...c, k: "c" };
+>replaced : Symbol(replaced, Decl(staticLabelReads.ts, 26, 9))
+>c : Symbol(c, Decl(staticLabelReads.ts, 25, 5))
+>k : Symbol(k, Decl(staticLabelReads.ts, 26, 28))
+
+    say(replaced.f);
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>replaced.f : Symbol(f, Decl(staticLabelReads.ts, 15, 18), Decl(staticLabelReads.ts, 15, 37))
+>replaced : Symbol(replaced, Decl(staticLabelReads.ts, 26, 9))
+>f : Symbol(f, Decl(staticLabelReads.ts, 15, 18), Decl(staticLabelReads.ts, 15, 37))
+
+});
+both(c => {
+>both : Symbol(both, Decl(staticLabelReads.ts, 16, 5))
+>c : Symbol(c, Decl(staticLabelReads.ts, 29, 5))
+
+    const inside = { v: c.f, list: [c.f] };
+>inside : Symbol(inside, Decl(staticLabelReads.ts, 30, 9))
+>v : Symbol(v, Decl(staticLabelReads.ts, 30, 20))
+>c.f : Symbol(f, Decl(staticLabelReads.ts, 15, 18), Decl(staticLabelReads.ts, 15, 37))
+>c : Symbol(c, Decl(staticLabelReads.ts, 29, 5))
+>f : Symbol(f, Decl(staticLabelReads.ts, 15, 18), Decl(staticLabelReads.ts, 15, 37))
+>list : Symbol(list, Decl(staticLabelReads.ts, 30, 28))
+>c.f : Symbol(f, Decl(staticLabelReads.ts, 15, 18), Decl(staticLabelReads.ts, 15, 37))
+>c : Symbol(c, Decl(staticLabelReads.ts, 29, 5))
+>f : Symbol(f, Decl(staticLabelReads.ts, 15, 18), Decl(staticLabelReads.ts, 15, 37))
+
+    say(inside.v);
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>inside.v : Symbol(v, Decl(staticLabelReads.ts, 30, 20))
+>inside : Symbol(inside, Decl(staticLabelReads.ts, 30, 9))
+>v : Symbol(v, Decl(staticLabelReads.ts, 30, 20))
+
+    for (const v of inside.list) say(v);
+>v : Symbol(v, Decl(staticLabelReads.ts, 32, 14))
+>inside.list : Symbol(list, Decl(staticLabelReads.ts, 30, 28))
+>inside : Symbol(inside, Decl(staticLabelReads.ts, 30, 9))
+>list : Symbol(list, Decl(staticLabelReads.ts, 30, 28))
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 32, 14))
+
+});
+both(c => {
+>both : Symbol(both, Decl(staticLabelReads.ts, 16, 5))
+>c : Symbol(c, Decl(staticLabelReads.ts, 34, 5))
+
+    const { ["f"]: v } = c;
+>"f" : Symbol(v, Decl(staticLabelReads.ts, 35, 11))
+>v : Symbol(v, Decl(staticLabelReads.ts, 35, 11))
+>c : Symbol(c, Decl(staticLabelReads.ts, 34, 5))
+
+    say(v);
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 35, 11))
+
+});
+
+// Optional chains.
+const chain = (v?: { c?: { k: "a"; o: { f: F } } | { k: "b"; o: { f: G } } }) => {
+>chain : Symbol(chain, Decl(staticLabelReads.ts, 40, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 40, 15))
+>c : Symbol(c, Decl(staticLabelReads.ts, 40, 20))
+>k : Symbol(k, Decl(staticLabelReads.ts, 40, 26))
+>o : Symbol(o, Decl(staticLabelReads.ts, 40, 34))
+>f : Symbol(f, Decl(staticLabelReads.ts, 40, 39))
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+>k : Symbol(k, Decl(staticLabelReads.ts, 40, 52))
+>o : Symbol(o, Decl(staticLabelReads.ts, 40, 60))
+>f : Symbol(f, Decl(staticLabelReads.ts, 40, 65))
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+
+    const v1 = v?.c?.o.f;
+>v1 : Symbol(v1, Decl(staticLabelReads.ts, 41, 9))
+>v?.c?.o.f : Symbol(f, Decl(staticLabelReads.ts, 40, 39), Decl(staticLabelReads.ts, 40, 65))
+>v?.c?.o : Symbol(o, Decl(staticLabelReads.ts, 40, 34), Decl(staticLabelReads.ts, 40, 60))
+>v?.c : Symbol(c, Decl(staticLabelReads.ts, 40, 20))
+>v : Symbol(v, Decl(staticLabelReads.ts, 40, 15))
+>c : Symbol(c, Decl(staticLabelReads.ts, 40, 20))
+>o : Symbol(o, Decl(staticLabelReads.ts, 40, 34), Decl(staticLabelReads.ts, 40, 60))
+>f : Symbol(f, Decl(staticLabelReads.ts, 40, 39), Decl(staticLabelReads.ts, 40, 65))
+
+    if (v1) {
+>v1 : Symbol(v1, Decl(staticLabelReads.ts, 41, 9))
+
+        say(v1);
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>v1 : Symbol(v1, Decl(staticLabelReads.ts, 41, 9))
+    }
+    say(v?.c?.o.f ?? f);
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>v?.c?.o.f : Symbol(f, Decl(staticLabelReads.ts, 40, 39), Decl(staticLabelReads.ts, 40, 65))
+>v?.c?.o : Symbol(o, Decl(staticLabelReads.ts, 40, 34), Decl(staticLabelReads.ts, 40, 60))
+>v?.c : Symbol(c, Decl(staticLabelReads.ts, 40, 20))
+>v : Symbol(v, Decl(staticLabelReads.ts, 40, 15))
+>c : Symbol(c, Decl(staticLabelReads.ts, 40, 20))
+>o : Symbol(o, Decl(staticLabelReads.ts, 40, 34), Decl(staticLabelReads.ts, 40, 60))
+>f : Symbol(f, Decl(staticLabelReads.ts, 40, 39), Decl(staticLabelReads.ts, 40, 65))
+>f : Symbol(f, Decl(staticLabelReads.ts, 6, 5))
+
+};
+chain();
+>chain : Symbol(chain, Decl(staticLabelReads.ts, 40, 5))
+
+chain({});
+>chain : Symbol(chain, Decl(staticLabelReads.ts, 40, 5))
+
+chain({ c: { k: "a", o: { f } } });
+>chain : Symbol(chain, Decl(staticLabelReads.ts, 40, 5))
+>c : Symbol(c, Decl(staticLabelReads.ts, 49, 7))
+>k : Symbol(k, Decl(staticLabelReads.ts, 49, 12))
+>o : Symbol(o, Decl(staticLabelReads.ts, 49, 20))
+>f : Symbol(f, Decl(staticLabelReads.ts, 49, 25))
+
+chain({ c: { k: "b", o: { f: g } } });
+>chain : Symbol(chain, Decl(staticLabelReads.ts, 40, 5))
+>c : Symbol(c, Decl(staticLabelReads.ts, 50, 7))
+>k : Symbol(k, Decl(staticLabelReads.ts, 50, 12))
+>o : Symbol(o, Decl(staticLabelReads.ts, 50, 20))
+>f : Symbol(f, Decl(staticLabelReads.ts, 50, 25))
+>g : Symbol(g, Decl(staticLabelReads.ts, 7, 5))
+
+// Members that have labels themselves, but with other indices.
+type D = { k: "a"; f: F | G } | { k: "b"; f: G | H };
+>D : Symbol(D, Decl(staticLabelReads.ts, 50, 38))
+>k : Symbol(k, Decl(staticLabelReads.ts, 53, 10))
+>f : Symbol(f, Decl(staticLabelReads.ts, 53, 18))
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+>k : Symbol(k, Decl(staticLabelReads.ts, 53, 33))
+>f : Symbol(f, Decl(staticLabelReads.ts, 53, 41))
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+>H : Symbol(H, Decl(staticLabelReads.ts, 4, 22))
+
+const mixed = (v: D) => {
+>mixed : Symbol(mixed, Decl(staticLabelReads.ts, 54, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 54, 15))
+>D : Symbol(D, Decl(staticLabelReads.ts, 50, 38))
+
+    say(v.f);
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>v.f : Symbol(f, Decl(staticLabelReads.ts, 53, 18), Decl(staticLabelReads.ts, 53, 41))
+>v : Symbol(v, Decl(staticLabelReads.ts, 54, 15))
+>f : Symbol(f, Decl(staticLabelReads.ts, 53, 18), Decl(staticLabelReads.ts, 53, 41))
+
+    if (v.k === "b") {
+>v.k : Symbol(k, Decl(staticLabelReads.ts, 53, 10), Decl(staticLabelReads.ts, 53, 33))
+>v : Symbol(v, Decl(staticLabelReads.ts, 54, 15))
+>k : Symbol(k, Decl(staticLabelReads.ts, 53, 10), Decl(staticLabelReads.ts, 53, 33))
+
+        const w: G | (() => void) = v.f;
+>w : Symbol(w, Decl(staticLabelReads.ts, 57, 13))
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+>v.f : Symbol(f, Decl(staticLabelReads.ts, 53, 41))
+>v : Symbol(v, Decl(staticLabelReads.ts, 54, 15))
+>f : Symbol(f, Decl(staticLabelReads.ts, 53, 41))
+
+        console.log(w());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>w : Symbol(w, Decl(staticLabelReads.ts, 57, 13))
+    }
+};
+mixed({ k: "a", f });
+>mixed : Symbol(mixed, Decl(staticLabelReads.ts, 54, 5))
+>k : Symbol(k, Decl(staticLabelReads.ts, 61, 7))
+>f : Symbol(f, Decl(staticLabelReads.ts, 61, 15))
+
+mixed({ k: "a", f: g });
+>mixed : Symbol(mixed, Decl(staticLabelReads.ts, 54, 5))
+>k : Symbol(k, Decl(staticLabelReads.ts, 62, 7))
+>f : Symbol(f, Decl(staticLabelReads.ts, 62, 15))
+>g : Symbol(g, Decl(staticLabelReads.ts, 7, 5))
+
+mixed({ k: "b", f: g });
+>mixed : Symbol(mixed, Decl(staticLabelReads.ts, 54, 5))
+>k : Symbol(k, Decl(staticLabelReads.ts, 63, 7))
+>f : Symbol(f, Decl(staticLabelReads.ts, 63, 15))
+>g : Symbol(g, Decl(staticLabelReads.ts, 7, 5))
+
+mixed({ k: "b", f: h });
+>mixed : Symbol(mixed, Decl(staticLabelReads.ts, 54, 5))
+>k : Symbol(k, Decl(staticLabelReads.ts, 64, 7))
+>f : Symbol(f, Decl(staticLabelReads.ts, 64, 15))
+>h : Symbol(h, Decl(staticLabelReads.ts, 8, 5))
+
+// Only two of the members are ambiguous.
+type E = { x: 1.0; f: F } | { x: 1.0; f: G } | { x: 2.0; f: H };
+>E : Symbol(E, Decl(staticLabelReads.ts, 64, 24))
+>x : Symbol(x, Decl(staticLabelReads.ts, 67, 10))
+>f : Symbol(f, Decl(staticLabelReads.ts, 67, 18))
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+>x : Symbol(x, Decl(staticLabelReads.ts, 67, 29))
+>f : Symbol(f, Decl(staticLabelReads.ts, 67, 37))
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+>x : Symbol(x, Decl(staticLabelReads.ts, 67, 48))
+>f : Symbol(f, Decl(staticLabelReads.ts, 67, 56))
+>H : Symbol(H, Decl(staticLabelReads.ts, 4, 22))
+
+const some = (v: E) => {
+>some : Symbol(some, Decl(staticLabelReads.ts, 68, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 68, 14))
+>E : Symbol(E, Decl(staticLabelReads.ts, 64, 24))
+
+    say(v.f);
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>v.f : Symbol(f, Decl(staticLabelReads.ts, 67, 18), Decl(staticLabelReads.ts, 67, 37), Decl(staticLabelReads.ts, 67, 56))
+>v : Symbol(v, Decl(staticLabelReads.ts, 68, 14))
+>f : Symbol(f, Decl(staticLabelReads.ts, 67, 18), Decl(staticLabelReads.ts, 67, 37), Decl(staticLabelReads.ts, 67, 56))
+
+    if (v.x === 1.0) {
+>v.x : Symbol(x, Decl(staticLabelReads.ts, 67, 10), Decl(staticLabelReads.ts, 67, 29), Decl(staticLabelReads.ts, 67, 48))
+>v : Symbol(v, Decl(staticLabelReads.ts, 68, 14))
+>x : Symbol(x, Decl(staticLabelReads.ts, 67, 10), Decl(staticLabelReads.ts, 67, 29), Decl(staticLabelReads.ts, 67, 48))
+
+        const w: G | (() => void) = v.f;
+>w : Symbol(w, Decl(staticLabelReads.ts, 71, 13))
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+>v.f : Symbol(f, Decl(staticLabelReads.ts, 67, 18), Decl(staticLabelReads.ts, 67, 37))
+>v : Symbol(v, Decl(staticLabelReads.ts, 68, 14))
+>f : Symbol(f, Decl(staticLabelReads.ts, 67, 18), Decl(staticLabelReads.ts, 67, 37))
+
+        console.log(w());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>w : Symbol(w, Decl(staticLabelReads.ts, 71, 13))
+    }
+};
+some({ x: 1.0, f });
+>some : Symbol(some, Decl(staticLabelReads.ts, 68, 5))
+>x : Symbol(x, Decl(staticLabelReads.ts, 75, 6))
+>f : Symbol(f, Decl(staticLabelReads.ts, 75, 14))
+
+some({ x: 1.0, f: g });
+>some : Symbol(some, Decl(staticLabelReads.ts, 68, 5))
+>x : Symbol(x, Decl(staticLabelReads.ts, 76, 6))
+>f : Symbol(f, Decl(staticLabelReads.ts, 76, 14))
+>g : Symbol(g, Decl(staticLabelReads.ts, 7, 5))
+
+some({ x: 2.0, f: h });
+>some : Symbol(some, Decl(staticLabelReads.ts, 68, 5))
+>x : Symbol(x, Decl(staticLabelReads.ts, 77, 6))
+>f : Symbol(f, Decl(staticLabelReads.ts, 77, 14))
+>h : Symbol(h, Decl(staticLabelReads.ts, 8, 5))
+
+// Tuples, arrays and dictionaries.
+const pair = (v: [F, G], i: double) => {
+>pair : Symbol(pair, Decl(staticLabelReads.ts, 80, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 80, 14))
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+>i : Symbol(i, Decl(staticLabelReads.ts, 80, 24))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    for (const w of v) say(w);
+>w : Symbol(w, Decl(staticLabelReads.ts, 81, 14))
+>v : Symbol(v, Decl(staticLabelReads.ts, 80, 14))
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>w : Symbol(w, Decl(staticLabelReads.ts, 81, 14))
+
+    const w = v[i];
+>w : Symbol(w, Decl(staticLabelReads.ts, 82, 9))
+>v : Symbol(v, Decl(staticLabelReads.ts, 80, 14))
+>i : Symbol(i, Decl(staticLabelReads.ts, 80, 24))
+
+    if (w) say(w);
+>w : Symbol(w, Decl(staticLabelReads.ts, 82, 9))
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>w : Symbol(w, Decl(staticLabelReads.ts, 82, 9))
+
+    for (const w of [...v]) say(w);
+>w : Symbol(w, Decl(staticLabelReads.ts, 84, 14))
+>v : Symbol(v, Decl(staticLabelReads.ts, 80, 14))
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>w : Symbol(w, Decl(staticLabelReads.ts, 84, 14))
+
+    const [first, ...rest] = v;
+>first : Symbol(first, Decl(staticLabelReads.ts, 85, 11))
+>rest : Symbol(rest, Decl(staticLabelReads.ts, 85, 17))
+>v : Symbol(v, Decl(staticLabelReads.ts, 80, 14))
+
+    say(first);
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>first : Symbol(first, Decl(staticLabelReads.ts, 85, 11))
+
+    for (const w of rest) say(w);
+>w : Symbol(w, Decl(staticLabelReads.ts, 87, 14))
+>rest : Symbol(rest, Decl(staticLabelReads.ts, 85, 17))
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>w : Symbol(w, Decl(staticLabelReads.ts, 87, 14))
+
+};
+pair([f, g], 1.0);
+>pair : Symbol(pair, Decl(staticLabelReads.ts, 80, 5))
+>f : Symbol(f, Decl(staticLabelReads.ts, 6, 5))
+>g : Symbol(g, Decl(staticLabelReads.ts, 7, 5))
+
+const array = (v: F[] | G[]) => {
+>array : Symbol(array, Decl(staticLabelReads.ts, 90, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 90, 15))
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+
+    const w: F[] | (() => void)[] = v;
+>w : Symbol(w, Decl(staticLabelReads.ts, 91, 9))
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+>v : Symbol(v, Decl(staticLabelReads.ts, 90, 15))
+
+    for (const x of w) console.log(x());
+>x : Symbol(x, Decl(staticLabelReads.ts, 92, 14))
+>w : Symbol(w, Decl(staticLabelReads.ts, 91, 9))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticLabelReads.ts, 92, 14))
+
+    const x = v[0];
+>x : Symbol(x, Decl(staticLabelReads.ts, 93, 9))
+>v : Symbol(v, Decl(staticLabelReads.ts, 90, 15))
+
+    if (x) say(x);
+>x : Symbol(x, Decl(staticLabelReads.ts, 93, 9))
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>x : Symbol(x, Decl(staticLabelReads.ts, 93, 9))
+
+    const [y] = v;
+>y : Symbol(y, Decl(staticLabelReads.ts, 95, 11))
+>v : Symbol(v, Decl(staticLabelReads.ts, 90, 15))
+
+    if (y) say(y);
+>y : Symbol(y, Decl(staticLabelReads.ts, 95, 11))
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>y : Symbol(y, Decl(staticLabelReads.ts, 95, 11))
+
+};
+array([f]);
+>array : Symbol(array, Decl(staticLabelReads.ts, 90, 5))
+>f : Symbol(f, Decl(staticLabelReads.ts, 6, 5))
+
+array([g]);
+>array : Symbol(array, Decl(staticLabelReads.ts, 90, 5))
+>g : Symbol(g, Decl(staticLabelReads.ts, 7, 5))
+
+array([]);
+>array : Symbol(array, Decl(staticLabelReads.ts, 90, 5))
+
+const dictionary = (v: { [key: string]: F } | { [key: string]: G }, k: string) => {
+>dictionary : Symbol(dictionary, Decl(staticLabelReads.ts, 101, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 101, 20))
+>key : Symbol(key, Decl(staticLabelReads.ts, 101, 26))
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+>key : Symbol(key, Decl(staticLabelReads.ts, 101, 49))
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+>k : Symbol(k, Decl(staticLabelReads.ts, 101, 67))
+
+    const w = v[k];
+>w : Symbol(w, Decl(staticLabelReads.ts, 102, 9))
+>v : Symbol(v, Decl(staticLabelReads.ts, 101, 20))
+>k : Symbol(k, Decl(staticLabelReads.ts, 101, 67))
+
+    if (w) say(w);
+>w : Symbol(w, Decl(staticLabelReads.ts, 102, 9))
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>w : Symbol(w, Decl(staticLabelReads.ts, 102, 9))
+
+    const x = v.a;
+>x : Symbol(x, Decl(staticLabelReads.ts, 104, 9))
+>v : Symbol(v, Decl(staticLabelReads.ts, 101, 20))
+
+    if (x) say(x);
+>x : Symbol(x, Decl(staticLabelReads.ts, 104, 9))
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>x : Symbol(x, Decl(staticLabelReads.ts, 104, 9))
+
+};
+dictionary({ a: f }, "a");
+>dictionary : Symbol(dictionary, Decl(staticLabelReads.ts, 101, 5))
+>a : Symbol(a, Decl(staticLabelReads.ts, 107, 12))
+>f : Symbol(f, Decl(staticLabelReads.ts, 6, 5))
+
+dictionary({ a: g }, "a");
+>dictionary : Symbol(dictionary, Decl(staticLabelReads.ts, 101, 5))
+>a : Symbol(a, Decl(staticLabelReads.ts, 108, 12))
+>g : Symbol(g, Decl(staticLabelReads.ts, 7, 5))
+
+// Nested values and recursive types.
+type N = { a: { f: F }; b: 1.0 } | { a: { f: G }; b: 1.0 };
+>N : Symbol(N, Decl(staticLabelReads.ts, 108, 26))
+>a : Symbol(a, Decl(staticLabelReads.ts, 111, 10))
+>f : Symbol(f, Decl(staticLabelReads.ts, 111, 15))
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+>b : Symbol(b, Decl(staticLabelReads.ts, 111, 23))
+>a : Symbol(a, Decl(staticLabelReads.ts, 111, 36))
+>f : Symbol(f, Decl(staticLabelReads.ts, 111, 41))
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+>b : Symbol(b, Decl(staticLabelReads.ts, 111, 49))
+
+const nested = (v: N) => {
+>nested : Symbol(nested, Decl(staticLabelReads.ts, 112, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 112, 16))
+>N : Symbol(N, Decl(staticLabelReads.ts, 108, 26))
+
+    const { a: { f } } = v;
+>a : Symbol(a, Decl(staticLabelReads.ts, 111, 10), Decl(staticLabelReads.ts, 111, 36))
+>f : Symbol(f, Decl(staticLabelReads.ts, 113, 16))
+>v : Symbol(v, Decl(staticLabelReads.ts, 112, 16))
+
+    say(f);
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>f : Symbol(f, Decl(staticLabelReads.ts, 113, 16))
+
+    say(v.a.f);
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>v.a.f : Symbol(f, Decl(staticLabelReads.ts, 111, 15), Decl(staticLabelReads.ts, 111, 41))
+>v.a : Symbol(a, Decl(staticLabelReads.ts, 111, 10), Decl(staticLabelReads.ts, 111, 36))
+>v : Symbol(v, Decl(staticLabelReads.ts, 112, 16))
+>a : Symbol(a, Decl(staticLabelReads.ts, 111, 10), Decl(staticLabelReads.ts, 111, 36))
+>f : Symbol(f, Decl(staticLabelReads.ts, 111, 15), Decl(staticLabelReads.ts, 111, 41))
+
+    const w: { a: { f: F } } | { b: 1.0 } = v;
+>w : Symbol(w, Decl(staticLabelReads.ts, 116, 9))
+>a : Symbol(a, Decl(staticLabelReads.ts, 116, 14))
+>f : Symbol(f, Decl(staticLabelReads.ts, 116, 19))
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+>b : Symbol(b, Decl(staticLabelReads.ts, 116, 32))
+>v : Symbol(v, Decl(staticLabelReads.ts, 112, 16))
+
+    console.log(w);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>w : Symbol(w, Decl(staticLabelReads.ts, 116, 9))
+
+};
+nested({ a: { f }, b: 1.0 });
+>nested : Symbol(nested, Decl(staticLabelReads.ts, 112, 5))
+>a : Symbol(a, Decl(staticLabelReads.ts, 119, 8))
+>f : Symbol(f, Decl(staticLabelReads.ts, 119, 13))
+>b : Symbol(b, Decl(staticLabelReads.ts, 119, 18))
+
+nested({ a: { f: g }, b: 1.0 });
+>nested : Symbol(nested, Decl(staticLabelReads.ts, 112, 5))
+>a : Symbol(a, Decl(staticLabelReads.ts, 120, 8))
+>f : Symbol(f, Decl(staticLabelReads.ts, 120, 13))
+>g : Symbol(g, Decl(staticLabelReads.ts, 7, 5))
+>b : Symbol(b, Decl(staticLabelReads.ts, 120, 21))
+
+type R = F | G | R[];
+>R : Symbol(R, Decl(staticLabelReads.ts, 120, 32))
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+>R : Symbol(R, Decl(staticLabelReads.ts, 120, 32))
+
+const flat = (v: R) => {
+>flat : Symbol(flat, Decl(staticLabelReads.ts, 122, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 122, 14))
+>R : Symbol(R, Decl(staticLabelReads.ts, 120, 32))
+
+    if (typeof v === "function") {
+>v : Symbol(v, Decl(staticLabelReads.ts, 122, 14))
+
+        say(v);
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 122, 14))
+
+        return;
+    }
+    for (const w of v) flat(w);
+>w : Symbol(w, Decl(staticLabelReads.ts, 127, 14))
+>v : Symbol(v, Decl(staticLabelReads.ts, 122, 14))
+>flat : Symbol(flat, Decl(staticLabelReads.ts, 122, 5))
+>w : Symbol(w, Decl(staticLabelReads.ts, 127, 14))
+
+};
+flat([f, [g, [f]]]);
+>flat : Symbol(flat, Decl(staticLabelReads.ts, 122, 5))
+>f : Symbol(f, Decl(staticLabelReads.ts, 6, 5))
+>g : Symbol(g, Decl(staticLabelReads.ts, 7, 5))
+>f : Symbol(f, Decl(staticLabelReads.ts, 6, 5))
+
+// Parameters that are patterns. Later parameters can use their variables.
+function declared({ f: v }: C) { say(v); }
+>declared : Symbol(declared, Decl(staticLabelReads.ts, 129, 20))
+>f : Symbol(f, Decl(staticLabelReads.ts, 15, 18), Decl(staticLabelReads.ts, 15, 37))
+>v : Symbol(v, Decl(staticLabelReads.ts, 132, 19))
+>C : Symbol(C, Decl(staticLabelReads.ts, 12, 2))
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 132, 19))
+
+both(declared);
+>both : Symbol(both, Decl(staticLabelReads.ts, 16, 5))
+>declared : Symbol(declared, Decl(staticLabelReads.ts, 129, 20))
+
+const object = { method({ f: v }: C) { say(v); } };
+>object : Symbol(object, Decl(staticLabelReads.ts, 134, 5))
+>method : Symbol(method, Decl(staticLabelReads.ts, 134, 16))
+>f : Symbol(f, Decl(staticLabelReads.ts, 15, 18), Decl(staticLabelReads.ts, 15, 37))
+>v : Symbol(v, Decl(staticLabelReads.ts, 134, 25))
+>C : Symbol(C, Decl(staticLabelReads.ts, 12, 2))
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 134, 25))
+
+both(object.method);
+>both : Symbol(both, Decl(staticLabelReads.ts, 16, 5))
+>object.method : Symbol(method, Decl(staticLabelReads.ts, 134, 16))
+>object : Symbol(object, Decl(staticLabelReads.ts, 134, 5))
+>method : Symbol(method, Decl(staticLabelReads.ts, 134, 16))
+
+const withDefault = ({ c = { k: "b", f: g } }: { c?: C }) => say(c.f);
+>withDefault : Symbol(withDefault, Decl(staticLabelReads.ts, 136, 5))
+>c : Symbol(c, Decl(staticLabelReads.ts, 136, 22))
+>k : Symbol(k, Decl(staticLabelReads.ts, 136, 28))
+>f : Symbol(f, Decl(staticLabelReads.ts, 136, 36))
+>g : Symbol(g, Decl(staticLabelReads.ts, 7, 5))
+>c : Symbol(c, Decl(staticLabelReads.ts, 136, 48))
+>C : Symbol(C, Decl(staticLabelReads.ts, 12, 2))
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>c.f : Symbol(f, Decl(staticLabelReads.ts, 15, 18), Decl(staticLabelReads.ts, 15, 37))
+>c : Symbol(c, Decl(staticLabelReads.ts, 136, 22))
+>f : Symbol(f, Decl(staticLabelReads.ts, 15, 18), Decl(staticLabelReads.ts, 15, 37))
+
+withDefault({});
+>withDefault : Symbol(withDefault, Decl(staticLabelReads.ts, 136, 5))
+
+withDefault({ c: { k: "a", f } });
+>withDefault : Symbol(withDefault, Decl(staticLabelReads.ts, 136, 5))
+>c : Symbol(c, Decl(staticLabelReads.ts, 138, 13))
+>k : Symbol(k, Decl(staticLabelReads.ts, 138, 18))
+>f : Symbol(f, Decl(staticLabelReads.ts, 138, 26))
+
+const later = ({ k, f: v }: C = { k: "b", f: g }, { w } = { w: v }, ...more: double[]) => {
+>later : Symbol(later, Decl(staticLabelReads.ts, 139, 5))
+>k : Symbol(k, Decl(staticLabelReads.ts, 139, 16))
+>f : Symbol(f, Decl(staticLabelReads.ts, 15, 18), Decl(staticLabelReads.ts, 15, 37))
+>v : Symbol(v, Decl(staticLabelReads.ts, 139, 19))
+>C : Symbol(C, Decl(staticLabelReads.ts, 12, 2))
+>k : Symbol(k, Decl(staticLabelReads.ts, 139, 33))
+>f : Symbol(f, Decl(staticLabelReads.ts, 139, 41))
+>g : Symbol(g, Decl(staticLabelReads.ts, 7, 5))
+>w : Symbol(w, Decl(staticLabelReads.ts, 139, 51))
+>w : Symbol(w, Decl(staticLabelReads.ts, 139, 59))
+>v : Symbol(v, Decl(staticLabelReads.ts, 139, 19))
+>more : Symbol(more, Decl(staticLabelReads.ts, 139, 67))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    say(v);
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 139, 19))
+
+    say(w);
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>w : Symbol(w, Decl(staticLabelReads.ts, 139, 51))
+
+    console.log(k, more.length);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>k : Symbol(k, Decl(staticLabelReads.ts, 139, 16))
+>more.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>more : Symbol(more, Decl(staticLabelReads.ts, 139, 67))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+
+};
+later();
+>later : Symbol(later, Decl(staticLabelReads.ts, 139, 5))
+
+later({ k: "a", f }, undefined, 1.0, 2.0);
+>later : Symbol(later, Decl(staticLabelReads.ts, 139, 5))
+>k : Symbol(k, Decl(staticLabelReads.ts, 145, 7))
+>f : Symbol(f, Decl(staticLabelReads.ts, 145, 15))
+>undefined : Symbol(undefined)
+
+const tuple: (...args: ["a", F] | ["b", G]) => void = (...[k, v]) => {
+>tuple : Symbol(tuple, Decl(staticLabelReads.ts, 146, 5))
+>args : Symbol(args, Decl(staticLabelReads.ts, 146, 14))
+>F : Symbol(F, Decl(staticLabelReads.ts, 0, 0))
+>G : Symbol(G, Decl(staticLabelReads.ts, 3, 22))
+>k : Symbol(k, Decl(staticLabelReads.ts, 146, 59))
+>v : Symbol(v, Decl(staticLabelReads.ts, 146, 61))
+
+    say(v);
+>say : Symbol(say, Decl(staticLabelReads.ts, 9, 5))
+>v : Symbol(v, Decl(staticLabelReads.ts, 146, 61))
+
+    console.log(k);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>k : Symbol(k, Decl(staticLabelReads.ts, 146, 59))
+
+};
+tuple("a", f);
+>tuple : Symbol(tuple, Decl(staticLabelReads.ts, 146, 5))
+>f : Symbol(f, Decl(staticLabelReads.ts, 6, 5))
+
+tuple("b", g);
+>tuple : Symbol(tuple, Decl(staticLabelReads.ts, 146, 5))
+>g : Symbol(g, Decl(staticLabelReads.ts, 7, 5))
+
+export {};
+

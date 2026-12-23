@@ -19,10 +19,10 @@ import (
 //   - conversionPlanner decides how to convert between two types, and whether anything would be dropped.
 //
 // The rules are defined in docs/ts-static/type-theory.md. Conversions that depend on a type parameter (ticket 14)
-// or on the member that a function belongs to (ticket 20) are errors for now.
+// are errors for now. The labels of functions are in labels.go.
 
-// The conversions of one source file, by the expression whose result is converted.
-type fileConversions map[*ast.Node]*printer.Conversion
+// The conversions of one source file, by the expression whose result is converted. The first one is carried out first.
+type fileConversions map[*ast.Node][]*printer.Conversion
 
 // getConversionsOfFile finds the conversions in a file and reports those that aren't possible.
 func (c *Checker) getConversionsOfFile(file *ast.SourceFile) fileConversions {
@@ -58,6 +58,10 @@ type conversionPlanKey struct {
 	source *Type
 	target *Type
 	open   bool
+	// The unions that decide about the labels of functions before and after the conversion, see labels.go. They are the
+	// types themselves unless the value is a part of a member of a union.
+	sourceUnion *Type
+	targetUnion *Type
 }
 
 // A conversionPlan describes the conversion between two types. A nil plan leaves the value as it is, and so
@@ -74,8 +78,11 @@ type conversionPlan struct {
 	hasRest    bool
 	result     *conversionPlan
 	dropResult bool
+	label      int  // The label of the resulting function, or -1
+	isRead     bool // This plan is for the parts that are read from a value, see getReadPlan
 
 	drops     bool // This plan changes the value even if none of its parts do
+	relabels  bool // This plan changes the label of a function
 	needed    bool // This plan changes some value
 	problem   *diagnostics.Message
 	converted bool
@@ -98,8 +105,12 @@ const (
 // If open is set, the value may have properties that source doesn't declare, because it was reached through
 // the constraint of a type parameter.
 func (c *Checker) getConversionPlan(source *Type, target *Type, open bool) *conversionPlan {
-	p := &conversionPlanner{c: c}
-	plan := p.build(source, target, open)
+	return (&conversionPlanner{c: c}).getPlan(source, target, source, open)
+}
+
+// getPlan is getConversionPlan for a value whose functions have the labels of sourceUnion.
+func (p *conversionPlanner) getPlan(source *Type, target *Type, sourceUnion *Type, open bool) *conversionPlan {
+	plan := p.buildIn(source, target, sourceUnion, target, open)
 	p.finish()
 	if plan == nil || !plan.needed {
 		return nil
@@ -114,14 +125,27 @@ type conversionPlanner struct {
 }
 
 func (p *conversionPlanner) build(source *Type, target *Type, open bool) *conversionPlan {
+	return p.buildIn(source, target, source, target, open)
+}
+
+// buildIn is build for a part of a value, whose functions have the labels of a larger union.
+func (p *conversionPlanner) buildIn(source *Type, target *Type, sourceUnion *Type, targetUnion *Type, open bool) *conversionPlan {
 	source = p.normalize(source)
 	target = p.normalize(target)
 	if source.flags&(TypeFlagsAny|TypeFlagsNever) != 0 || target.flags&(TypeFlagsAnyOrUnknown|TypeFlagsNonPrimitive) != 0 {
 		return nil
 	}
+	if open {
+		// The type argument may have no labels where its constraint has some.
+		sourceUnion = source
+	}
+	key := conversionPlanKey{
+		source: source, target: target, open: open,
+		sourceUnion: p.getLabelledUnion(source, sourceUnion), targetUnion: p.getLabelledUnion(target, targetUnion),
+	}
 	if open && maybeVoid(source) {
 		// The function that was called can return anything where its constraint says `void`.
-		return p.plan(source, target, open, func(plan *conversionPlan) {
+		return p.plan(key, func(plan *conversionPlan) {
 			if source.flags&TypeFlagsVoid != 0 {
 				plan.kind = conversionPlanKindVoid
 				plan.drops = true
@@ -133,18 +157,23 @@ func (p *conversionPlanner) build(source *Type, target *Type, open bool) *conver
 	if everyType(source, isPrimitiveConversionType) && p.isPrimitiveConversion(source, target) {
 		return nil
 	}
-	if source == target && (!open || p.isGeneric(source)) {
+	if source == target && key.sourceUnion == key.targetUnion && (!open || p.isGeneric(source)) {
 		return nil
 	}
-	if !open && p.c.isTypeIdenticalTo(source, target) {
+	if !open && key.sourceUnion == source && key.targetUnion == target && p.c.isTypeIdenticalTo(source, target) && !p.mayMentionLabels(source) {
 		return nil
 	}
-	return p.plan(source, target, open, func(plan *conversionPlan) {
+	return p.plan(key, func(plan *conversionPlan) {
 		if source.flags&TypeFlagsUnion != 0 {
 			plan.kind = conversionPlanKindUnion
 			for _, member := range source.Types() {
+				memberTarget := target
+				if source == target && !open {
+					// Only labels change, so the value stays in its member, even if an earlier one would take it.
+					memberTarget = member
+				}
 				plan.members = append(plan.members, member)
-				plan.elements = append(plan.elements, p.build(member, target, open))
+				plan.elements = append(plan.elements, p.buildIn(member, memberTarget, key.sourceUnion, key.targetUnion, open))
 			}
 			return
 		}
@@ -154,12 +183,11 @@ func (p *conversionPlanner) build(source *Type, target *Type, open bool) *conver
 
 // plan returns the plan for two types, and calls fill for a new one. The plan is recorded before it is
 // filled, so recursive types end here.
-func (p *conversionPlanner) plan(source *Type, target *Type, open bool, fill func(plan *conversionPlan)) *conversionPlan {
-	key := conversionPlanKey{source: source, target: target, open: open}
+func (p *conversionPlanner) plan(key conversionPlanKey, fill func(plan *conversionPlan)) *conversionPlan {
 	if plan, ok := p.c.conversionPlans[key]; ok {
 		return plan
 	}
-	plan := &conversionPlan{conversionPlanKey: key}
+	plan := &conversionPlan{conversionPlanKey: key, label: -1}
 	if p.c.conversionPlans == nil {
 		p.c.conversionPlans = make(map[conversionPlanKey]*conversionPlan)
 	}
@@ -259,7 +287,7 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 			return
 		}
 		plan.kind = conversionPlanKindChoice
-		plan.elements = []*conversionPlan{p.build(constraint, target, true /*open*/)}
+		plan.elements = []*conversionPlan{p.buildIn(constraint, target, constraint, plan.targetUnion, true /*open*/)}
 		return
 	}
 	if isPrimitiveConversionType(source) {
@@ -288,7 +316,9 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 		plan.kind = conversionPlanKindSplit
 		for _, candidate := range candidates {
 			plan.members = append(plan.members, candidate)
-			plan.elements = append(plan.elements, p.plan(source, candidate, open, p.fillPart))
+			key := plan.conversionPlanKey
+			key.target, key.targetUnion = candidate, p.getLabelledUnion(candidate, plan.targetUnion)
+			plan.elements = append(plan.elements, p.plan(key, p.fillPart))
 		}
 	case len(candidates) == 1 && target.flags&TypeFlagsUnion == 0:
 		if p.isGeneric(target) {
@@ -299,7 +329,7 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 	default:
 		// Only the types that are known here decide, before any type argument is filled in.
 		plan.kind = conversionPlanKindChoice
-		plan.elements = []*conversionPlan{p.build(source, match, open)}
+		plan.elements = []*conversionPlan{p.buildIn(source, match, plan.sourceUnion, plan.targetUnion, open)}
 	}
 }
 
@@ -415,7 +445,7 @@ func (p *conversionPlanner) fillSingle(plan *conversionPlan) {
 }
 
 // buildPart plans the conversion of a property or element for the plan of the value that contains it.
-func (p *conversionPlanner) buildPart(plan *conversionPlan, source *Type, target *Type) *conversionPlan {
+func (p *conversionPlanner) buildPart(plan *conversionPlan, key partKey, source *Type, target *Type) *conversionPlan {
 	if !p.c.isTypeAssignableTo(source, target) {
 		// Only the part of the property's type that belongs to this member of the target.
 		source = p.c.filterType(source, func(t *Type) bool { return p.mayFit(t, target, plan.open, 0) })
@@ -424,7 +454,7 @@ func (p *conversionPlanner) buildPart(plan *conversionPlan, source *Type, target
 			return nil
 		}
 	}
-	return p.build(source, target, plan.open)
+	return p.buildIn(source, target, p.getPartUnion(plan.source, plan.sourceUnion, key), p.getPartUnion(plan.target, plan.targetUnion, key), plan.open)
 }
 
 func (p *conversionPlanner) fillRecord(plan *conversionPlan) {
@@ -462,7 +492,10 @@ func (p *conversionPlanner) fillRecord(plan *conversionPlan) {
 				plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
 				return
 			}
-			plan.rest = p.build(info.valueType, targetInfo.valueType, open)
+			plan.rest = p.buildPart(plan, partKey{isRest: true}, info.valueType, targetInfo.valueType)
+			if plan.kind == conversionPlanKindUnsupported {
+				return
+			}
 		}
 	} else if len(sourceIndexInfos) != 0 {
 		plan.drops = true
@@ -479,7 +512,7 @@ func (p *conversionPlanner) fillRecord(plan *conversionPlan) {
 			continue
 		}
 		optional := prop.Flags()&ast.SymbolFlagsOptional != 0
-		propPlan := p.buildPart(plan, c.removeMissingType(c.getTypeOfSymbol(prop), optional), propTarget)
+		propPlan := p.buildPart(plan, propertyKey(prop.Name()), c.removeMissingType(c.getTypeOfSymbol(prop), optional), propTarget)
 		if plan.kind == conversionPlanKindUnsupported {
 			return
 		}
@@ -490,7 +523,7 @@ func (p *conversionPlanner) fillRecord(plan *conversionPlan) {
 			continue
 		}
 		if info := c.getApplicableIndexInfoForName(source, prop.Name()); info != nil {
-			propPlan := p.buildPart(plan, info.valueType, targetType(prop.Name()))
+			propPlan := p.buildPart(plan, propertyKey(prop.Name()), info.valueType, targetType(prop.Name()))
 			if plan.kind == conversionPlanKindUnsupported {
 				return
 			}
@@ -543,7 +576,7 @@ func (p *conversionPlanner) fillArray(plan *conversionPlan) {
 			plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
 			return nil
 		}
-		return p.buildPart(plan, source, target)
+		return p.buildPart(plan, elementKey(index), source, target)
 	}
 	for i := range fixedLength {
 		element := convertElement(i, true /*partial*/)
@@ -557,6 +590,12 @@ func (p *conversionPlanner) fillArray(plan *conversionPlan) {
 
 func (p *conversionPlanner) fillFunction(plan *conversionPlan) {
 	c := p.c
+	plan.label = p.getLabelIn(plan.target, plan.targetUnion)
+	plan.relabels = plan.label >= 0 && (plan.open || plan.label != p.getLabelIn(plan.source, plan.sourceUnion))
+	if plan.source == plan.target && !plan.open {
+		plan.kind = conversionPlanKindFunction
+		return
+	}
 	sourceSignature := p.getSingleSignature(plan.source)
 	targetSignature := p.getSingleSignature(plan.target)
 	if sourceSignature == nil || targetSignature == nil {
@@ -565,6 +604,10 @@ func (p *conversionPlanner) fillFunction(plan *conversionPlan) {
 	}
 	if len(sourceSignature.TypeParameters()) != 0 && !core.Same(sourceSignature.TypeParameters(), targetSignature.TypeParameters()) {
 		sourceSignature = c.instantiateSignatureInContextOf(sourceSignature, targetSignature, nil /*inferenceContext*/, c.compareTypesAssignable)
+		if instantiated, _ := p.findChangedLabels(sourceSignature); instantiated != nil {
+			plan.fail(diagnostics.Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet)
+			return
+		}
 	}
 	plan.kind = conversionPlanKindFunction
 	// The type argument may be a function with further optional parameters.
@@ -597,6 +640,12 @@ func (p *conversionPlanner) fillFunction(plan *conversionPlan) {
 			plan.problem = diagnostics.Converting_type_0_to_type_1_is_not_supported_yet
 			return
 		case maxLength == math.MaxInt || minLength != maxLength && sourceHasRest:
+			plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
+			return
+		}
+		if core.Some(sourceSignature.parameters, func(parameter *ast.Symbol) bool { return p.mayMentionLabels(c.getTypeOfSymbol(parameter)) }) &&
+			p.build(c.getRestTypeAtPosition(targetSignature, 0, false), c.getRestTypeAtPosition(sourceSignature, 0, false), false /*open*/) != nil {
+			// The label of one argument can depend on another argument.
 			plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
 			return
 		}
@@ -711,7 +760,8 @@ func (p *conversionPlanner) mayFit(source *Type, target *Type, open bool, depth 
 			p.mayFit(sourceElement, targetElement, open, depth+1)
 	}
 	if kind != valueKindRecord {
-		return true
+		// Only the type of a function decides.
+		return open || c.isTypeAssignableTo(source, target)
 	}
 	for _, prop := range c.getPropertiesOfType(target) {
 		optional := prop.Flags()&ast.SymbolFlagsOptional != 0
@@ -845,7 +895,7 @@ func appendConversionTest(tests []*printer.ConversionTest, test *printer.Convers
 }
 
 func isSameConversionTest(a *printer.ConversionTest, b *printer.ConversionTest) bool {
-	return a.Kind == b.Kind && a.Text == b.Text && a.Value == b.Value && a.Length == b.Length && slices.Equal(a.Names, b.Names) && slices.EqualFunc(a.Operands, b.Operands, isSameConversionTest)
+	return a.Kind == b.Kind && a.Text == b.Text && a.Value == b.Value && a.Length == b.Length && a.Label == b.Label && slices.Equal(a.Names, b.Names) && slices.EqualFunc(a.Operands, b.Operands, isSameConversionTest)
 }
 
 func combineConversionTests(kind printer.ConversionTestKind, tests []*printer.ConversionTest) *printer.ConversionTest {
@@ -862,7 +912,7 @@ func combineConversionTests(kind printer.ConversionTestKind, tests []*printer.Co
 func readsProperty(test *printer.ConversionTest) bool {
 	switch test.Kind {
 	case printer.ConversionTestKindProperty, printer.ConversionTestKindEvery, printer.ConversionTestKindEveryOther, printer.ConversionTestKindHas,
-		printer.ConversionTestKindHasNot, printer.ConversionTestKindLonger, printer.ConversionTestKindNotLonger:
+		printer.ConversionTestKindHasNot, printer.ConversionTestKindLonger, printer.ConversionTestKindNotLonger, printer.ConversionTestKindLabel:
 		return true
 	}
 	return core.Some(test.Operands, readsProperty)
@@ -912,6 +962,13 @@ func isNeeded(plan *conversionPlan) bool {
 	return plan != nil && plan.needed
 }
 
+// onlyRelabels reports whether a finished plan for a function changes nothing but its label.
+func (plan *conversionPlan) onlyRelabels() bool {
+	result := plan.relabels && !plan.drops
+	plan.forEachPart(func(part *conversionPlan) { result = result && !isNeeded(part) })
+	return result
+}
+
 // finish decides which of the new plans are needed. A plan is needed if it drops something itself or if a
 // part of it is needed, so the smallest solution is the right one for recursive types.
 func (p *conversionPlanner) finish() {
@@ -921,7 +978,7 @@ func (p *conversionPlanner) finish() {
 			if plan.needed {
 				continue
 			}
-			needed := plan.drops
+			needed := plan.drops || plan.relabels
 			plan.forEachPart(func(part *conversionPlan) { needed = needed || isNeeded(part) })
 			if needed {
 				plan.needed = true
@@ -940,7 +997,7 @@ func isSameConversion(a *conversionPlan, b *conversionPlan, assumed map[[2]*conv
 	}
 	if a == nil || b == nil || a.kind != b.kind || a.problem != nil || b.problem != nil ||
 		len(a.properties) != len(b.properties) || len(a.elements) != len(b.elements) || !slices.Equal(a.members, b.members) ||
-		a.hasRest != b.hasRest || a.dropResult != b.dropResult {
+		a.hasRest != b.hasRest || a.dropResult != b.dropResult || a.label != b.label {
 		return false
 	}
 	key := [2]*conversionPlan{a, b}
@@ -985,6 +1042,10 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 	}
 	seen[plan] = true
 	convert := func(part *conversionPlan) *printer.Conversion { return p.getConversion(part, seen, report) }
+	if plan.onlyRelabels() {
+		plan.output = &printer.Conversion{Kind: printer.ConversionKindLabel, HasLabel: true, Label: plan.label}
+		return plan.output
+	}
 	if plan.problem != nil {
 		report(plan)
 		return nil
@@ -1020,6 +1081,8 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 		output.HasRest = plan.hasRest
 		output.Result = convert(plan.result)
 		output.DropResult = plan.dropResult
+		output.HasLabel = plan.label >= 0
+		output.Label = max(plan.label, 0)
 	case conversionPlanKindVoid:
 		output.Kind = printer.ConversionKindVoid
 	case conversionPlanKindUnion, conversionPlanKindSplit:
@@ -1056,6 +1119,10 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 // which has its own plan. For example, the plan for `Dog` to `Animal` leaves an `Animal` as it is.
 func (p *conversionPlanner) canUseFor(plan *conversionPlan, member *Type, own *conversionPlan) bool {
 	if plan == nil || plan.problem != nil || own != nil && own.target != plan.target {
+		return false
+	}
+	if plan.isRead || plan.targetUnion != plan.target || p.mayMentionLabels(plan.target) {
+		// The labels that the value has depend on its own member.
 		return false
 	}
 	if own == nil && (!p.c.isTypeAssignableTo(member, plan.target) || p.c.getConversionPlan(member, plan.target, plan.open) != nil) {
@@ -1169,13 +1236,13 @@ func (p *conversionPlanner) getOrderedCases(plan *conversionPlan) ([]*conversion
 		var test *printer.ConversionTest
 		var ok bool
 		if plan.kind == conversionPlanKindSplit {
-			test, ok = p.getPartTest(plan.source, unionCase.types[0])
+			test, ok = p.getPartTest(plan.source, unionCase.types[0], plan.sourceUnion)
 		} else {
 			var others []*Type
 			for _, other := range cases[i+1:] {
 				others = append(others, other.types...)
 			}
-			test, ok = p.getMemberTest(unionCase.types, others, 0)
+			test, ok = p.getMemberTest(unionCase.types, others, plan.sourceUnion, 0)
 		}
 		if !ok {
 			return nil, false
@@ -1191,7 +1258,7 @@ func (p *conversionPlanner) getOrderedCases(plan *conversionPlan) ([]*conversion
 
 // getPartTest returns a test for the values of a record type that convert to a member of a union, going by the type
 // that each property has in them. The test is nil if all of them do.
-func (p *conversionPlanner) getPartTest(source *Type, target *Type) (*printer.ConversionTest, bool) {
+func (p *conversionPlanner) getPartTest(source *Type, target *Type, union *Type) (*printer.ConversionTest, bool) {
 	c := p.c
 	var tests []*printer.ConversionTest
 	for _, prop := range p.getDataProperties(source) {
@@ -1212,6 +1279,14 @@ func (p *conversionPlanner) getPartTest(source *Type, target *Type) (*printer.Co
 			continue
 		}
 		test := p.getUnionTest(matching, others, true /*exact*/, 0)
+		if test == nil && core.Some(matching, p.holdsFunction) {
+			key := propertyKey(prop.Name())
+			if isTupleType(source) {
+				index, _ := strconv.Atoi(prop.Name())
+				key = elementKey(index)
+			}
+			test, _ = p.getMemberTest(matching, others, p.getPartUnion(source, union, key), 0)
+		}
 		if test == nil || isLateBoundName(prop.Name()) {
 			return nil, false
 		}
@@ -1222,8 +1297,9 @@ func (p *conversionPlanner) getPartTest(source *Type, target *Type) (*printer.Co
 
 // getMemberTest returns a test that is true for every value of the types as, and false for the values of the types
 // bs that don't belong to any of them. It is nil if there are no such values. The values have no undeclared
-// properties. It fails for functions, because their type can't be seen.
-func (p *conversionPlanner) getMemberTest(as []*Type, bs []*Type, depth int) (*printer.ConversionTest, bool) {
+// properties. The type of a function can't be seen, so it fails for functions without a label. Their labels are those of
+// the given union, or unknown if it is nil.
+func (p *conversionPlanner) getMemberTest(as []*Type, bs []*Type, union *Type, depth int) (*printer.ConversionTest, bool) {
 	var all []*printer.ConversionTest
 	for _, b := range bs {
 		if core.Some(as, func(a *Type) bool { return p.includes(a, b) }) {
@@ -1234,7 +1310,7 @@ func (p *conversionPlanner) getMemberTest(as []*Type, bs []*Type, depth int) (*p
 			test := p.getTest(a, b, true /*exact*/, depth)
 			if test == nil {
 				var ok bool
-				if test, ok = p.getOverlapTest(a, b, depth); !ok {
+				if test, ok = p.getOverlapTest(a, b, union, depth); !ok {
 					return nil, false
 				}
 			}
@@ -1251,13 +1327,20 @@ func (p *conversionPlanner) getMemberTest(as []*Type, bs []*Type, depth int) (*p
 	return combineOptionalTests(printer.ConversionTestKindAll, all), true
 }
 
-// includes reports whether every value of type b also belongs to type a.
+// includes reports whether every value of type b also belongs to type a. A function belongs only to its current type.
 func (p *conversionPlanner) includes(a *Type, b *Type) bool {
+	if a == b {
+		return true
+	}
+	if p.holdsFunction(a) || p.holdsFunction(b) {
+		// If a type mentions labels, an identical one can have them in another order.
+		return p.c.isTypeIdenticalTo(a, b) && !p.mayMentionLabels(a)
+	}
 	return p.c.isTypeAssignableTo(b, a) && p.c.getConversionPlan(b, a, false /*open*/) == nil
 }
 
 // getOverlapTest is getMemberTest for two types that aren't unions and have values in common.
-func (p *conversionPlanner) getOverlapTest(a *Type, b *Type, depth int) (*printer.ConversionTest, bool) {
+func (p *conversionPlanner) getOverlapTest(a *Type, b *Type, union *Type, depth int) (*printer.ConversionTest, bool) {
 	if depth > 5 || p.isGeneric(a) || p.isGeneric(b) {
 		return nil, false
 	}
@@ -1270,9 +1353,16 @@ func (p *conversionPlanner) getOverlapTest(a *Type, b *Type, depth int) (*printe
 	}
 	switch kind {
 	case valueKindArray:
-		return p.getArrayOverlapTest(a, b, depth)
+		return p.getArrayOverlapTest(a, b, union, depth)
 	case valueKindRecord:
-		return p.getRecordOverlapTest(a, b, depth)
+		return p.getRecordOverlapTest(a, b, union, depth)
+	case valueKindFunction:
+		if union != nil {
+			label, other := p.getLabelIn(a, union), p.getLabelIn(b, union)
+			if label >= 0 && other >= 0 && label != other {
+				return &printer.ConversionTest{Kind: printer.ConversionTestKindLabel, Label: label}, true
+			}
+		}
 	}
 	return nil, false
 }
@@ -1310,7 +1400,7 @@ func (p *conversionPlanner) getLengthsOfUnion(t *Type) (minLength int, maxLength
 	return minLength, maxLength, true
 }
 
-func (p *conversionPlanner) getArrayOverlapTest(a *Type, b *Type, depth int) (*printer.ConversionTest, bool) {
+func (p *conversionPlanner) getArrayOverlapTest(a *Type, b *Type, union *Type, depth int) (*printer.ConversionTest, bool) {
 	minA, maxA, okA := p.getLengths(a)
 	minB, maxB, okB := p.getLengths(b)
 	if !okA || !okB {
@@ -1331,7 +1421,7 @@ func (p *conversionPlanner) getArrayOverlapTest(a *Type, b *Type, depth int) (*p
 	}
 	maxLength := min(maxA, maxB)
 	for i := range min(fixedLength, maxLength) {
-		test, ok := p.getMemberTest(p.getElementTypeAt(a, i).Distributed(), p.getElementTypeAt(b, i).Distributed(), depth+1)
+		test, ok := p.getMemberTest(p.getElementTypeAt(a, i).Distributed(), p.getElementTypeAt(b, i).Distributed(), p.getSharedPartUnion(a, b, union, elementKey(i)), depth+1)
 		if !ok {
 			return nil, false
 		}
@@ -1346,7 +1436,7 @@ func (p *conversionPlanner) getArrayOverlapTest(a *Type, b *Type, depth int) (*p
 		tests = append(tests, test)
 	}
 	if maxLength == math.MaxInt {
-		test, ok := p.getMemberTest(p.getElementTypeAt(a, fixedLength).Distributed(), p.getElementTypeAt(b, fixedLength).Distributed(), depth+1)
+		test, ok := p.getMemberTest(p.getElementTypeAt(a, fixedLength).Distributed(), p.getElementTypeAt(b, fixedLength).Distributed(), p.getSharedPartUnion(a, b, union, elementKey(fixedLength)), depth+1)
 		if !ok {
 			return nil, false
 		}
@@ -1372,7 +1462,7 @@ func (p *conversionPlanner) getIndexInfoOfDictionary(t *Type) (*IndexInfo, bool)
 
 // getRecordOverlapTest is getOverlapTest for records and dictionaries. A dictionary is like a record that declares
 // every key as optional.
-func (p *conversionPlanner) getRecordOverlapTest(a *Type, b *Type, depth int) (*printer.ConversionTest, bool) {
+func (p *conversionPlanner) getRecordOverlapTest(a *Type, b *Type, union *Type, depth int) (*printer.ConversionTest, bool) {
 	c := p.c
 	infoA, okA := p.getIndexInfoOfDictionary(a)
 	infoB, okB := p.getIndexInfoOfDictionary(b)
@@ -1418,7 +1508,7 @@ func (p *conversionPlanner) getRecordOverlapTest(a *Type, b *Type, depth int) (*
 			tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindHasNot, Text: name})
 			continue
 		}
-		test, ok := p.getMemberTest(typeA.Distributed(), typeB.Distributed(), depth+1)
+		test, ok := p.getMemberTest(typeA.Distributed(), typeB.Distributed(), p.getSharedPartUnion(a, b, union, propertyKey(name)), depth+1)
 		if !ok || (test != nil || optional && !optionalA) && !canTestPresence {
 			return nil, false
 		}
@@ -1437,7 +1527,7 @@ func (p *conversionPlanner) getRecordOverlapTest(a *Type, b *Type, depth int) (*
 	if infoB != nil {
 		other := &printer.ConversionTest{Kind: printer.ConversionTestKindEveryOther, Names: names}
 		if infoA != nil {
-			test, ok := p.getMemberTest(infoA.valueType.Distributed(), infoB.valueType.Distributed(), depth+1)
+			test, ok := p.getMemberTest(infoA.valueType.Distributed(), infoB.valueType.Distributed(), p.getSharedPartUnion(a, b, union, partKey{isRest: true}), depth+1)
 			if !ok {
 				return nil, false
 			}

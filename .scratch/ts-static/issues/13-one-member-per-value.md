@@ -1,6 +1,6 @@
 # A union value belongs to one member
 
-Status: ready-for-agent
+Status: resolved
 Milestone: 1
 Blocked by: 07
 

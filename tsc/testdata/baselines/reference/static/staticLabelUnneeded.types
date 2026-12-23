@@ -1,0 +1,133 @@
+//// [tests/cases/static/staticLabelUnneeded.ts] ////
+
+=== staticLabelUnneeded.ts ===
+// Without an ambiguous union there are no labels, and nothing is emitted if no label has to change.
+
+type F = () => string;
+>F : F
+
+type G = () => double;
+>G : G
+
+type H = () => boolean;
+>H : H
+
+// Contents or kinds tell the members apart.
+const a = (v: F | undefined): F | undefined => v;
+>a : (v: F | undefined) => F | undefined
+>(v: F | undefined): F | undefined => v : (v: F | undefined) => F | undefined
+>v : F | undefined
+>v : F | undefined
+
+const b = (v: { k: "a"; f: F } | { k: "b"; f: G }): { k: "b"; f: G } | { k: "a"; f: F } => v;
+>b : (v: { k: "a"; f: F; } | { k: "b"; f: G; }) => { k: "b"; f: G; } | { k: "a"; f: F; }
+>(v: { k: "a"; f: F } | { k: "b"; f: G }): { k: "b"; f: G } | { k: "a"; f: F } => v : (v: { k: "a"; f: F; } | { k: "b"; f: G; }) => { k: "b"; f: G; } | { k: "a"; f: F; }
+>v : { k: "a"; f: F; } | { k: "b"; f: G; }
+>k : "a"
+>f : F
+>k : "b"
+>f : G
+>k : "b"
+>f : G
+>k : "a"
+>f : F
+>v : { k: "a"; f: F; } | { k: "b"; f: G; }
+
+const c = (v: { k: "a"; f: F } | { k: "b"; f: G }): string | double => v.k === "a" ? v.f() : 1.0;
+>c : (v: { k: "a"; f: F; } | { k: "b"; f: G; }) => string | double
+>(v: { k: "a"; f: F } | { k: "b"; f: G }): string | double => v.k === "a" ? v.f() : 1.0 : (v: { k: "a"; f: F; } | { k: "b"; f: G; }) => string | double
+>v : { k: "a"; f: F; } | { k: "b"; f: G; }
+>k : "a"
+>f : F
+>k : "b"
+>f : G
+>v.k === "a" ? v.f() : 1.0 : string | 1
+>v.k === "a" : boolean
+>v.k : "a" | "b"
+>v : { k: "a"; f: F; } | { k: "b"; f: G; }
+>k : "a" | "b"
+>"a" : "a"
+>v.f() : string
+>v.f : F
+>v : { k: "a"; f: F; }
+>f : F
+>1.0 : 1
+
+const d = (v: F | { f: G } | G[]): G[] | { f: G } | F => v;
+>d : (v: F | { f: G; } | G[]) => G[] | { f: G; } | F
+>(v: F | { f: G } | G[]): G[] | { f: G } | F => v : (v: F | { f: G; } | G[]) => G[] | { f: G; } | F
+>v : F | { f: G; } | G[]
+>f : G
+>f : G
+>v : F | { f: G; } | G[]
+
+// A longer union keeps all indices.
+const e = (v: F | G): F | G | H => v;
+>e : (v: F | G) => F | G | H
+>(v: F | G): F | G | H => v : (v: F | G) => F | G | H
+>v : F | G
+>v : F | G
+
+const f = (v: { x: 1.0; f: F } | { x: 1.0; f: G }): { x: 1.0; f: F } | { x: 1.0; f: G } | { x: 1.0; f: H } => v;
+>f : (v: { x: 1; f: F; } | { x: 1; f: G; }) => { x: 1; f: F; } | { x: 1; f: G; } | { x: 1; f: H; }
+>(v: { x: 1.0; f: F } | { x: 1.0; f: G }): { x: 1.0; f: F } | { x: 1.0; f: G } | { x: 1.0; f: H } => v : (v: { x: 1; f: F; } | { x: 1; f: G; }) => { x: 1; f: F; } | { x: 1; f: G; } | { x: 1; f: H; }
+>v : { x: 1; f: F; } | { x: 1; f: G; }
+>x : 1
+>f : F
+>x : 1
+>f : G
+>x : 1
+>f : F
+>x : 1
+>f : G
+>x : 1
+>f : H
+>v : { x: 1; f: F; } | { x: 1; f: G; }
+
+const g = (v: (F | G)[]): (F | G | H)[] => v;
+>g : (v: (F | G)[]) => (F | G | H)[]
+>(v: (F | G)[]): (F | G | H)[] => v : (v: (F | G)[]) => (F | G | H)[]
+>v : (F | G)[]
+>v : (F | G)[]
+
+const h = (v: () => F | G): () => F | G | H => v;
+>h : (v: () => F | G) => () => F | G | H
+>(v: () => F | G): () => F | G | H => v : (v: () => F | G) => () => F | G | H
+>v : () => F | G
+>v : () => F | G
+
+// The labels of `v.f` are those of its type.
+const i = (v: { x: 1.0; f: F | G } | { x: 1.0; f: H }): F | G | H => v.f;
+>i : (v: { x: 1; f: F | G; } | { x: 1; f: H; }) => F | G | H
+>(v: { x: 1.0; f: F | G } | { x: 1.0; f: H }): F | G | H => v.f : (v: { x: 1; f: F | G; } | { x: 1; f: H; }) => F | G | H
+>v : { x: 1; f: F | G; } | { x: 1; f: H; }
+>x : 1
+>f : F | G
+>x : 1
+>f : H
+>v.f : F | G | H
+>v : { x: 1; f: F | G; } | { x: 1; f: H; }
+>f : F | G | H
+
+const j = (v: { h: F | G; next?: { h: F | G } }) => v.next?.h;
+>j : (v: { h: F | G; next?: { h: F | G; }; }) => F | G | undefined
+>(v: { h: F | G; next?: { h: F | G } }) => v.next?.h : (v: { h: F | G; next?: { h: F | G; }; }) => F | G | undefined
+>v : { h: F | G; next?: { h: F | G; }; }
+>h : F | G
+>next : { h: F | G; } | undefined
+>h : F | G
+>v.next?.h : F | G | undefined
+>v.next : { h: F | G; } | undefined
+>v : { h: F | G; next?: { h: F | G; }; }
+>next : { h: F | G; } | undefined
+>h : F | G | undefined
+
+const k = ({ h }: { h: F | G }): F | G => h;
+>k : ({ h }: { h: F | G; }) => F | G
+>({ h }: { h: F | G }): F | G => h : ({ h }: { h: F | G; }) => F | G
+>h : F | G
+>h : F | G
+>h : F | G
+
+export {};
+
