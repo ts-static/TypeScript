@@ -4046,6 +4046,12 @@ var A_value_of_type_0_cannot_be_copied_into_an_object_when_option_static_is_enab
 
 var Type_0_cannot_be_used_when_option_static_is_enabled_No_value_belongs_to_all_of_its_parts = &Message{code: 18237, category: CategoryError, key: "Type_0_cannot_be_used_when_option_static_is_enabled_No_value_belongs_to_all_of_its_parts_18237", text: "Type '{0}' cannot be used when option 'static' is enabled. No value belongs to all of its parts."}
 
+var A_value_of_type_0_cannot_be_copied_into_an_object_when_option_static_is_enabled_because_it_can_be_a_string_or_an_array_unless_a_constraint_such_as_x_Colon_string_rules_them_out = &Message{code: 18238, category: CategoryError, key: "A_value_of_type_0_cannot_be_copied_into_an_object_when_option_static_is_enabled_because_it_can_be_a__18238", text: "A value of type '{0}' cannot be copied into an object when option 'static' is enabled, because it can be a string or an array, unless a constraint such as '{ x: string }' rules them out."}
+
+var Nothing_can_stand_before_the_spread_of_a_value_of_type_0_because_the_value_can_have_the_same_property_with_another_type_Write_the_spread_first = &Message{code: 18239, category: CategoryError, key: "Nothing_can_stand_before_the_spread_of_a_value_of_type_0_because_the_value_can_have_the_same_propert_18239", text: "Nothing can stand before the spread of a value of type '{0}', because the value can have the same property with another type. Write the spread first."}
+
+var After_the_spread_of_a_value_of_type_0_only_properties_with_known_names_that_are_never_missing_can_follow_because_the_value_can_have_the_same_property_with_another_type = &Message{code: 18240, category: CategoryError, key: "After_the_spread_of_a_value_of_type_0_only_properties_with_known_names_that_are_never_missing_can_fo_18240", text: "After the spread of a value of type '{0}', only properties with known names that are never missing can follow, because the value can have the same property with another type."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6609,6 +6615,9 @@ var allMessages = [...]**Message{
 	&This_handler_can_never_be_reached_because_no_member_of_type_0_declares_all_properties_of_this_pattern,
 	&A_value_of_type_0_cannot_be_copied_into_an_object_when_option_static_is_enabled_Read_the_properties_that_are_needed_one_by_one,
 	&Type_0_cannot_be_used_when_option_static_is_enabled_No_value_belongs_to_all_of_its_parts,
+	&A_value_of_type_0_cannot_be_copied_into_an_object_when_option_static_is_enabled_because_it_can_be_a_string_or_an_array_unless_a_constraint_such_as_x_Colon_string_rules_them_out,
+	&Nothing_can_stand_before_the_spread_of_a_value_of_type_0_because_the_value_can_have_the_same_property_with_another_type_Write_the_spread_first,
+	&After_the_spread_of_a_value_of_type_0_only_properties_with_known_names_that_are_never_missing_can_follow_because_the_value_can_have_the_same_property_with_another_type,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

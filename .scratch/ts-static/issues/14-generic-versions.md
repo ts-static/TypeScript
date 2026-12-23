@@ -18,23 +18,20 @@ Generic functions behave as if specialised, see ADR 0006.
 
 Ticket 07 reports "depends on a type parameter" where the result differs between type arguments. It records where conversions happen (`checker/conversionwalker.go`) separately from how to convert (`checker/conversions.go`), so a version can plan the same places again with `T` filled in. This ticket replaces those errors, including the one for calling `v.f(o)` when only a constraint describes `f`, and the one from ticket 20 for type arguments that create a union whose functions need labels.
 
-Also open, found in ticket 07: `{ y: 5, ...v }` with `v: T` has type `{ y: … } & T`, which is false when `T` has its own `y`.
-
-Found in ticket 02: `{ ...v }` with `v: T` has type `T`, which is false when `T` is a primitive or an array. `<T>(v: T): T => ({ ...v })` turns `"abc"` into `{ 0: "a", 1: "b", 2: "c" }`, still typed as a `string`.
-
-The same goes for a constraint that is an array: `{ ...v }` with `v: T` and `T extends double[]` has type `T`, so it has a `length` that doesn't exist at runtime. Error 18226 reports arrays that are spread into an object, but doesn't look at constraints (`containsArray` in `checker/staticrules.go`).
+The spreads of a `T` are now ticket 33, and versions across files ticket 34. Until 34, using an imported function that needs several versions is an error.
 
 Ticket 30 reports handlers whose answer depends on a type parameter as not supported yet. This ticket replaces that error.
 
-Open: for `T | U` with `T = Animal` and `U = Dog`, a later member converts to an earlier one only once the type arguments are known (ADR 0004). An error at the call is the simplest rule.
+Decided: `T | U` with `T = Animal` and `U = Dog` is no error at the call. No type becomes false: a `Dog` returned as `U` stays whole and has type `Animal | Dog`, and a `Dog` passed as `T | U` becomes an `Animal`, as `type-theory.md` says for `OrDog<Animal>`.
 
-Open: how to detect the last case. A limit on the number of versions is the simplest way.
+Decided: recursion with growing types is checked with the inner type left open. If no answer depends on it, one version covers all deeper types, so `nest` needs two versions. A limit on the number of types alone would reject `nest`, and a limit on versions alone would never end, because `nest` uses endlessly many types. If the answers keep depending on the inner type, as in `count`, a fixed limit gives the error.
 
 Decided in ticket 19: the member that a conversion chooses in the target doesn't depend on type arguments. The first one that the source converts to in the generic body counts. Conversions such as `T | { x: 1; y: 2 }` to `T | { x: 1 }` stay errors only because the member of the source has to be found, which depends on `T`.
 
 ## Done when
 
-- [ ] Spreading a value of type `T` never gives a false type, see the three cases above. An error is enough.
+- [ ] Using an imported function that needs several versions is an error (ticket 34)
+- [ ] `T | U` with `T = Animal` and `U = Dog` has a test
 - [ ] `T | { x: 1; y: 2 }` to `T | { x: 1 }` gives the same result as writing `T` out
 - [ ] A handler can match `T`, also in a function that is used with several types
 - [ ] A generic function that only tests data is emitted once

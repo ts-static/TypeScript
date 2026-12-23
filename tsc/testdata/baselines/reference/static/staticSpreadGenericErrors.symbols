@@ -1,0 +1,280 @@
+//// [tests/cases/static/staticSpreadGenericErrors.ts] ////
+
+=== staticSpreadGenericErrors.ts ===
+// A type parameter can stand for a string or an array, and can have properties that nobody mentions.
+
+interface X { x: 1; }
+>X : Symbol(X, Decl(staticSpreadGenericErrors.ts, 0, 0))
+>x : Symbol(X.x, Decl(staticSpreadGenericErrors.ts, 2, 13))
+
+// The constraint doesn't prove that the value is a record.
+const a = <T>(v: T): T => ({ ...v });
+>a : Symbol(a, Decl(staticSpreadGenericErrors.ts, 5, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 5, 11))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 5, 14))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 5, 11))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 5, 11))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 5, 14))
+
+const b = <T extends double[]>(v: T): T => ({ ...v });
+>b : Symbol(b, Decl(staticSpreadGenericErrors.ts, 6, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 6, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 6, 31))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 6, 11))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 6, 11))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 6, 31))
+
+const c = <T extends {}>(v: T) => ({ ...v, y: 2.0 });
+>c : Symbol(c, Decl(staticSpreadGenericErrors.ts, 7, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 7, 11))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 7, 25))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 7, 11))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 7, 25))
+>y : Symbol(y, Decl(staticSpreadGenericErrors.ts, 7, 42))
+
+const d = <T extends X | string[]>(v: T) => ({ ...v });
+>d : Symbol(d, Decl(staticSpreadGenericErrors.ts, 8, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 8, 11))
+>X : Symbol(X, Decl(staticSpreadGenericErrors.ts, 0, 0))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 8, 35))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 8, 11))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 8, 35))
+
+const e = <T>(v: T, b: boolean) => ({ ...(b ? v : { x: 1 }) });
+>e : Symbol(e, Decl(staticSpreadGenericErrors.ts, 9, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 9, 11))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 9, 14))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 9, 11))
+>b : Symbol(b, Decl(staticSpreadGenericErrors.ts, 9, 19))
+>b : Symbol(b, Decl(staticSpreadGenericErrors.ts, 9, 19))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 9, 14))
+>x : Symbol(x, Decl(staticSpreadGenericErrors.ts, 9, 51))
+
+const f = <T, U extends T>(v: U) => ({ ...v });
+>f : Symbol(f, Decl(staticSpreadGenericErrors.ts, 10, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 10, 11))
+>U : Symbol(U, Decl(staticSpreadGenericErrors.ts, 10, 13))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 10, 11))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 10, 27))
+>U : Symbol(U, Decl(staticSpreadGenericErrors.ts, 10, 13))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 10, 27))
+
+const g = <T extends { length: bigint }>(v: T) => ({ ...v });
+>g : Symbol(g, Decl(staticSpreadGenericErrors.ts, 11, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 11, 11))
+>length : Symbol(length, Decl(staticSpreadGenericErrors.ts, 11, 22))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 11, 41))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 11, 11))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 11, 41))
+
+const h = <T extends X & { [key: string]: 1 }>(v: T) => ({ ...v, y: 2.0 });
+>h : Symbol(h, Decl(staticSpreadGenericErrors.ts, 12, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 12, 11))
+>X : Symbol(X, Decl(staticSpreadGenericErrors.ts, 0, 0))
+>key : Symbol(key, Decl(staticSpreadGenericErrors.ts, 12, 28))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 12, 47))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 12, 11))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 12, 47))
+>y : Symbol(y, Decl(staticSpreadGenericErrors.ts, 12, 64))
+
+const i = <T>({ ...r }: T): T => r;
+>i : Symbol(i, Decl(staticSpreadGenericErrors.ts, 13, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 13, 11))
+>r : Symbol(r, Decl(staticSpreadGenericErrors.ts, 13, 15))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 13, 11))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 13, 11))
+>r : Symbol(r, Decl(staticSpreadGenericErrors.ts, 13, 15))
+
+const j = <T>(v: T) => { const { ...r } = v; return r; };
+>j : Symbol(j, Decl(staticSpreadGenericErrors.ts, 14, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 14, 11))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 14, 14))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 14, 11))
+>r : Symbol(r, Decl(staticSpreadGenericErrors.ts, 14, 32))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 14, 14))
+>r : Symbol(r, Decl(staticSpreadGenericErrors.ts, 14, 32))
+
+const k = <T extends { a: string[] }, K extends "a">(v: T[K]) => ({ ...v });
+>k : Symbol(k, Decl(staticSpreadGenericErrors.ts, 15, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 15, 11))
+>a : Symbol(a, Decl(staticSpreadGenericErrors.ts, 15, 22))
+>K : Symbol(K, Decl(staticSpreadGenericErrors.ts, 15, 37))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 15, 53))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 15, 11))
+>K : Symbol(K, Decl(staticSpreadGenericErrors.ts, 15, 37))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 15, 53))
+
+// The type argument can have the same property.
+const l = <T extends X>(v: T) => ({ y: 2.0, ...v });
+>l : Symbol(l, Decl(staticSpreadGenericErrors.ts, 18, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 18, 11))
+>X : Symbol(X, Decl(staticSpreadGenericErrors.ts, 0, 0))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 18, 24))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 18, 11))
+>y : Symbol(y, Decl(staticSpreadGenericErrors.ts, 18, 35))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 18, 24))
+
+const m = <T extends X, U extends X>(v: T, w: U) => ({ ...v, ...w });
+>m : Symbol(m, Decl(staticSpreadGenericErrors.ts, 19, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 19, 11))
+>X : Symbol(X, Decl(staticSpreadGenericErrors.ts, 0, 0))
+>U : Symbol(U, Decl(staticSpreadGenericErrors.ts, 19, 23))
+>X : Symbol(X, Decl(staticSpreadGenericErrors.ts, 0, 0))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 19, 37))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 19, 11))
+>w : Symbol(w, Decl(staticSpreadGenericErrors.ts, 19, 42))
+>U : Symbol(U, Decl(staticSpreadGenericErrors.ts, 19, 23))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 19, 37))
+>w : Symbol(w, Decl(staticSpreadGenericErrors.ts, 19, 42))
+
+const n = <T extends X>(v: T) => ({ ...{ y: 2.0 }, z: 1, ...v, w: 2 });
+>n : Symbol(n, Decl(staticSpreadGenericErrors.ts, 20, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 20, 11))
+>X : Symbol(X, Decl(staticSpreadGenericErrors.ts, 0, 0))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 20, 24))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 20, 11))
+>y : Symbol(y, Decl(staticSpreadGenericErrors.ts, 20, 40))
+>z : Symbol(z, Decl(staticSpreadGenericErrors.ts, 20, 50))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 20, 24))
+>w : Symbol(w, Decl(staticSpreadGenericErrors.ts, 20, 62))
+
+// The old value may remain.
+const o = <T extends X>(v: T, w: { y?: double }) => ({ ...v, ...w });
+>o : Symbol(o, Decl(staticSpreadGenericErrors.ts, 23, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 23, 11))
+>X : Symbol(X, Decl(staticSpreadGenericErrors.ts, 0, 0))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 23, 24))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 23, 11))
+>w : Symbol(w, Decl(staticSpreadGenericErrors.ts, 23, 29))
+>y : Symbol(y, Decl(staticSpreadGenericErrors.ts, 23, 34))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 23, 24))
+>w : Symbol(w, Decl(staticSpreadGenericErrors.ts, 23, 29))
+
+const p = <T extends X>(v: T, w: { [key: string]: double }) => ({ ...v, ...w });
+>p : Symbol(p, Decl(staticSpreadGenericErrors.ts, 24, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 24, 11))
+>X : Symbol(X, Decl(staticSpreadGenericErrors.ts, 0, 0))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 24, 24))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 24, 11))
+>w : Symbol(w, Decl(staticSpreadGenericErrors.ts, 24, 29))
+>key : Symbol(key, Decl(staticSpreadGenericErrors.ts, 24, 36))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 24, 24))
+>w : Symbol(w, Decl(staticSpreadGenericErrors.ts, 24, 29))
+
+const q = <T extends X>(v: T, w: { y: double } | undefined) => ({ ...v, ...w });
+>q : Symbol(q, Decl(staticSpreadGenericErrors.ts, 25, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 25, 11))
+>X : Symbol(X, Decl(staticSpreadGenericErrors.ts, 0, 0))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 25, 24))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 25, 11))
+>w : Symbol(w, Decl(staticSpreadGenericErrors.ts, 25, 29))
+>y : Symbol(y, Decl(staticSpreadGenericErrors.ts, 25, 34))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 25, 24))
+>w : Symbol(w, Decl(staticSpreadGenericErrors.ts, 25, 29))
+
+const r = <T extends X>(v: T, k: string) => ({ ...v, [k]: 1 });
+>r : Symbol(r, Decl(staticSpreadGenericErrors.ts, 26, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 26, 11))
+>X : Symbol(X, Decl(staticSpreadGenericErrors.ts, 0, 0))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 26, 24))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 26, 11))
+>k : Symbol(k, Decl(staticSpreadGenericErrors.ts, 26, 29))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 26, 24))
+>[k] : Symbol([k], Decl(staticSpreadGenericErrors.ts, 26, 52))
+>k : Symbol(k, Decl(staticSpreadGenericErrors.ts, 26, 29))
+
+// The new property isn't one of T.
+const s = <T extends { x: double }>(v: T): T => ({ ...v, x: 2.0 });
+>s : Symbol(s, Decl(staticSpreadGenericErrors.ts, 29, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 29, 11))
+>x : Symbol(x, Decl(staticSpreadGenericErrors.ts, 29, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 29, 36))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 29, 11))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 29, 11))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 29, 36))
+>x : Symbol(x, Decl(staticSpreadGenericErrors.ts, 29, 56))
+
+const t = <T extends X>(v: T) => ({ ...v, y: 2.0 });
+>t : Symbol(t, Decl(staticSpreadGenericErrors.ts, 30, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 30, 11))
+>X : Symbol(X, Decl(staticSpreadGenericErrors.ts, 0, 0))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 30, 24))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 30, 11))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 30, 24))
+>y : Symbol(y, Decl(staticSpreadGenericErrors.ts, 30, 41))
+
+const u: string = t({ x: 1, y: "s" }).y;
+>u : Symbol(u, Decl(staticSpreadGenericErrors.ts, 31, 5))
+>t({ x: 1, y: "s" }).y : Symbol(y, Decl(staticSpreadGenericErrors.ts, 30, 41))
+>t : Symbol(t, Decl(staticSpreadGenericErrors.ts, 30, 5))
+>x : Symbol(x, Decl(staticSpreadGenericErrors.ts, 31, 21))
+>y : Symbol(y, Decl(staticSpreadGenericErrors.ts, 31, 27))
+>y : Symbol(y, Decl(staticSpreadGenericErrors.ts, 30, 41))
+
+const w = <T extends { x: 1; y: string }>({ x, ...r }: T): { x: 1 } => r;
+>w : Symbol(w, Decl(staticSpreadGenericErrors.ts, 32, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 32, 11))
+>x : Symbol(x, Decl(staticSpreadGenericErrors.ts, 32, 22))
+>y : Symbol(y, Decl(staticSpreadGenericErrors.ts, 32, 28))
+>x : Symbol(x, Decl(staticSpreadGenericErrors.ts, 32, 43))
+>r : Symbol(r, Decl(staticSpreadGenericErrors.ts, 32, 46))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 32, 11))
+>x : Symbol(x, Decl(staticSpreadGenericErrors.ts, 32, 60))
+>r : Symbol(r, Decl(staticSpreadGenericErrors.ts, 32, 46))
+
+// Without `k`, the functions would need labels.
+type L = { k: "a"; x: 1; f: () => string } | { k: "b"; x: 1; f: () => double };
+>L : Symbol(L, Decl(staticSpreadGenericErrors.ts, 32, 73))
+>k : Symbol(k, Decl(staticSpreadGenericErrors.ts, 35, 10))
+>x : Symbol(x, Decl(staticSpreadGenericErrors.ts, 35, 18))
+>f : Symbol(f, Decl(staticSpreadGenericErrors.ts, 35, 24))
+>k : Symbol(k, Decl(staticSpreadGenericErrors.ts, 35, 46))
+>x : Symbol(x, Decl(staticSpreadGenericErrors.ts, 35, 54))
+>f : Symbol(f, Decl(staticSpreadGenericErrors.ts, 35, 60))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const labels = <T extends { k: string }>(v: T) => ({ ...v, k: "c" });
+>labels : Symbol(labels, Decl(staticSpreadGenericErrors.ts, 36, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 36, 16))
+>k : Symbol(k, Decl(staticSpreadGenericErrors.ts, 36, 27))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 36, 41))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 36, 16))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 36, 41))
+>k : Symbol(k, Decl(staticSpreadGenericErrors.ts, 36, 58))
+
+const x = labels<L>({ k: "a", x: 1, f: () => "s" });
+>x : Symbol(x, Decl(staticSpreadGenericErrors.ts, 37, 5))
+>labels : Symbol(labels, Decl(staticSpreadGenericErrors.ts, 36, 5))
+>L : Symbol(L, Decl(staticSpreadGenericErrors.ts, 32, 73))
+>k : Symbol(k, Decl(staticSpreadGenericErrors.ts, 37, 21))
+>x : Symbol(x, Decl(staticSpreadGenericErrors.ts, 37, 29))
+>f : Symbol(f, Decl(staticSpreadGenericErrors.ts, 37, 35))
+
+// Other properties of a dictionary have the same type.
+interface D { x: string; [key: string]: string; }
+>D : Symbol(D, Decl(staticSpreadGenericErrors.ts, 37, 52))
+>x : Symbol(D.x, Decl(staticSpreadGenericErrors.ts, 40, 13))
+>key : Symbol(key, Decl(staticSpreadGenericErrors.ts, 40, 26))
+
+const y = <T extends { x: string }>(v: T) => ({ ...v, y: 2.0 });
+>y : Symbol(y, Decl(staticSpreadGenericErrors.ts, 41, 5))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 41, 11))
+>x : Symbol(x, Decl(staticSpreadGenericErrors.ts, 41, 22))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 41, 36))
+>T : Symbol(T, Decl(staticSpreadGenericErrors.ts, 41, 11))
+>v : Symbol(v, Decl(staticSpreadGenericErrors.ts, 41, 36))
+>y : Symbol(y, Decl(staticSpreadGenericErrors.ts, 41, 53))
+
+const z = y<D>({ x: "x" });
+>z : Symbol(z, Decl(staticSpreadGenericErrors.ts, 42, 5))
+>y : Symbol(y, Decl(staticSpreadGenericErrors.ts, 41, 5))
+>D : Symbol(D, Decl(staticSpreadGenericErrors.ts, 37, 52))
+>x : Symbol(x, Decl(staticSpreadGenericErrors.ts, 42, 16))
+
+export {};
+

@@ -197,6 +197,9 @@ func (r *staticRules) checkObjectPattern(node *ast.Node) {
 		for _, element := range node.Elements() {
 			if hasDotDotDotToken(element) {
 				r.checkCopiedProperties(element, t)
+				if !everyType(t, func(t *Type) bool { return !c.isGenericObjectType(t) || c.isAlwaysRecord(t) }) {
+					r.reportNoRecord(element, t)
+				}
 			}
 		}
 	}
@@ -221,7 +224,9 @@ func (r *staticRules) checkObjectSpread(node *ast.Node) {
 	r.checkCopiedProperties(node, t)
 	if r.c.containsArray(t) {
 		r.c.error(node, diagnostics.An_array_cannot_be_spread_into_an_object_when_option_static_is_enabled_because_only_its_elements_would_be_copied_not_its_length)
+		return
 	}
+	r.checkGenericSpread(node, t)
 }
 
 // checkCopiedProperties reports a nominal value whose properties are copied into an object. JavaScript would also copy those

@@ -266,6 +266,9 @@ func (p *conversionPlanner) isGeneric(t *Type) bool {
 
 func (p *conversionPlanner) constraintOf(t *Type) *Type {
 	if p.isGeneric(t) {
+		if constraint := p.getConstraintOfOmit(t); constraint != nil {
+			return constraint
+		}
 		if constraint := p.c.getBaseConstraintOfType(t); constraint != nil {
 			return constraint
 		}

@@ -392,6 +392,10 @@ func (p *conversionPlanner) findChangedLabels(signature *Signature) (instantiate
 			return false
 		}
 		visited[t] = true
+		if p.changesWithOmit(t, fill) {
+			instantiated, declared = fill(t), t
+			return true
+		}
 		if t.flags&TypeFlagsUnion != 0 {
 			actual := fill(t)
 			for _, member := range t.Types() {

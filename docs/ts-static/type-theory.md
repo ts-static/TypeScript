@@ -154,6 +154,8 @@ const f = <T>(v: T): T => match(v, (s: string) => "x", rest => rest); // false f
 
 A type argument must satisfy its constraint without turning a literal into a `double` or `decimal`, because the body uses the value as it is. So `3` is no type argument for `T extends double`: in `f(3)`, `T` is `double` and the argument is converted. For the same reason, an array doesn't satisfy `T extends { length: bigint }`, as its `length` is a plain number in JavaScript.
 
+A spread of a `T` keeps the properties of `T` that aren't replaced: for `v: T`, `{ ...v, y: 2.0 }` has type `Omit<T, "y"> & { y: double }`. The constraint has to prove that `T` is a record, as `T extends { x: 1 }` does, because the spread of a string or an array is neither. Nothing can stand before `...v`, and what follows must always be present. Otherwise the type would have to say which properties `T` doesn't have.
+
 Tests on contents work the same for every `T`. The later handlers then receive the values of `T` that don't fit `Q`, which is the type `Unmatched<T, Q>`:
 
 ```ts

@@ -1,0 +1,430 @@
+//// [tests/cases/static/staticSpreadGeneric.ts] ////
+
+=== staticSpreadGeneric.ts ===
+// In generic code, a spread of a `T` keeps its properties, and those that follow replace them.
+
+interface X { x: 1; }
+>x : 1
+
+const withY = <T extends X>(v: T) => ({ ...v, y: 2.0 });
+>withY : <T extends X>(v: T) => Omit<T, "y"> & { y: double; }
+><T extends X>(v: T) => ({ ...v, y: 2.0 }) : <T extends X>(v: T) => Omit<T, "y"> & { y: double; }
+>v : T
+>({ ...v, y: 2.0 }) : Omit<T, "y"> & { y: double; }
+>{ ...v, y: 2.0 } : Omit<T, "y"> & { y: double; }
+>v : T
+>y : double
+>2.0 : 2.0
+
+const o = withY({ x: 1, y: "s", z: true });
+>o : Omit<{ x: 1; y: string; z: boolean; }, "y"> & { y: double; }
+>withY({ x: 1, y: "s", z: true }) : Omit<{ x: 1; y: string; z: boolean; }, "y"> & { y: double; }
+>withY : <T extends X>(v: T) => Omit<T, "y"> & { y: double; }
+>{ x: 1, y: "s", z: true } : { x: 1; y: string; z: true; }
+>x : 1
+>1 : 1
+>y : string
+>"s" : "s"
+>z : true
+>true : true
+
+const y: double = o.y;
+>y : double
+>o.y : double
+>o : Omit<{ x: 1; y: string; z: boolean; }, "y"> & { y: double; }
+>y : double
+
+const z: boolean = o.z;
+>z : boolean
+>o.z : boolean
+>o : Omit<{ x: 1; y: string; z: boolean; }, "y"> & { y: double; }
+>z : boolean
+
+const all: { x: 1; y: double; z: boolean } = o;
+>all : { x: 1; y: double; z: boolean; }
+>x : 1
+>y : double
+>z : boolean
+>o : Omit<{ x: 1; y: string; z: boolean; }, "y"> & { y: double; }
+
+console.log(y / 2, z, all, withY({ x: 1 }), withY<{ x: 1; y?: string }>({ x: 1 }).y / 2);
+>console.log(y / 2, z, all, withY({ x: 1 }), withY<{ x: 1; y?: string }>({ x: 1 }).y / 2) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>y / 2 : double
+>y : double
+>2 : 2
+>z : boolean
+>all : { x: 1; y: double; z: boolean; }
+>withY({ x: 1 }) : Omit<{ x: 1; }, "y"> & { y: double; }
+>withY : <T extends X>(v: T) => Omit<T, "y"> & { y: double; }
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>withY<{ x: 1; y?: string }>({ x: 1 }).y / 2 : double
+>withY<{ x: 1; y?: string }>({ x: 1 }).y : double
+>withY<{ x: 1; y?: string }>({ x: 1 }) : Omit<{ x: 1; y?: string; }, "y"> & { y: double; }
+>withY : <T extends X>(v: T) => Omit<T, "y"> & { y: double; }
+>x : 1
+>y : string | undefined
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>y : double
+>2 : 2
+
+// Several properties, one after the other, and from another record.
+const both = <T extends X>(v: T, w: { y: double; z: string }) => ({ ...v, a: 1.0, ...w, b: "b" });
+>both : <T extends X>(v: T, w: { y: double; z: string; }) => Omit<T, "a" | "y" | "z" | "b"> & { y: double; z: string; a: double; b: string; }
+><T extends X>(v: T, w: { y: double; z: string }) => ({ ...v, a: 1.0, ...w, b: "b" }) : <T extends X>(v: T, w: { y: double; z: string; }) => Omit<T, "a" | "y" | "z" | "b"> & { y: double; z: string; a: double; b: string; }
+>v : T
+>w : { y: double; z: string; }
+>y : double
+>z : string
+>({ ...v, a: 1.0, ...w, b: "b" }) : Omit<T, "a" | "y" | "z" | "b"> & { y: double; z: string; a: double; b: string; }
+>{ ...v, a: 1.0, ...w, b: "b" } : Omit<T, "a" | "y" | "z" | "b"> & { y: double; z: string; a: double; b: string; }
+>v : T
+>a : double
+>1.0 : 1.0
+>w : { y: double; z: string; }
+>b : string
+>"b" : "b"
+
+const p = both({ x: 1, a: true, z: null, c: "c" }, { y: 1.5, z: "z" });
+>p : Omit<{ x: 1; a: boolean; z: null; c: string; }, "a" | "y" | "z" | "b"> & { y: double; z: string; a: double; b: string; }
+>both({ x: 1, a: true, z: null, c: "c" }, { y: 1.5, z: "z" }) : Omit<{ x: 1; a: boolean; z: null; c: string; }, "a" | "y" | "z" | "b"> & { y: double; z: string; a: double; b: string; }
+>both : <T extends X>(v: T, w: { y: double; z: string; }) => Omit<T, "a" | "y" | "z" | "b"> & { y: double; z: string; a: double; b: string; }
+>{ x: 1, a: true, z: null, c: "c" } : { x: 1; a: true; z: null; c: string; }
+>x : 1
+>1 : 1
+>a : true
+>true : true
+>z : null
+>c : string
+>"c" : "c"
+>{ y: 1.5, z: "z" } : { y: double; z: string; }
+>y : double
+>1.5 : 1.5
+>z : string
+>"z" : "z"
+
+const q: { x: 1; a: double; b: string; c: string; y: double; z: string } = p;
+>q : { x: 1; a: double; b: string; c: string; y: double; z: string; }
+>x : 1
+>a : double
+>b : string
+>c : string
+>y : double
+>z : string
+>p : Omit<{ x: 1; a: boolean; z: null; c: string; }, "a" | "y" | "z" | "b"> & { y: double; z: string; a: double; b: string; }
+
+console.log(q);
+>console.log(q) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>q : { x: 1; a: double; b: string; c: string; y: double; z: string; }
+
+const again = <T extends X>(v: T) => { const r = { ...v, y: 2.0 }; return { ...r, y: r.y / 2, z: r.x }; };
+>again : <T extends X>(v: T) => Omit<T, "y" | "z"> & { y: double; z: T["x"]; }
+><T extends X>(v: T) => { const r = { ...v, y: 2.0 }; return { ...r, y: r.y / 2, z: r.x }; } : <T extends X>(v: T) => Omit<T, "y" | "z"> & { y: double; z: T["x"]; }
+>v : T
+>r : Omit<T, "y"> & { y: double; }
+>{ ...v, y: 2.0 } : Omit<T, "y"> & { y: double; }
+>v : T
+>y : double
+>2.0 : 2.0
+>{ ...r, y: r.y / 2, z: r.x } : Omit<T, "y" | "z"> & { y: double; z: T["x"]; }
+>r : Omit<T, "y"> & { y: double; }
+>y : double
+>r.y / 2 : double
+>r.y : double
+>r : Omit<T, "y"> & { y: double; }
+>y : double
+>2 : 2
+>z : T["x"]
+>r.x : T["x"]
+>r : Omit<T, "y"> & { y: double; }
+>x : T["x"]
+
+const r: { x: 1; y: double; z: 1; w: string } = again({ x: 1, y: null, z: "z", w: "w" });
+>r : { x: 1; y: double; z: 1; w: string; }
+>x : 1
+>y : double
+>z : 1
+>w : string
+>again({ x: 1, y: null, z: "z", w: "w" }) : Omit<{ x: 1; y: null; z: string; w: string; }, "y" | "z"> & { y: double; z: 1; }
+>again : <T extends X>(v: T) => Omit<T, "y" | "z"> & { y: double; z: T["x"]; }
+>{ x: 1, y: null, z: "z", w: "w" } : { x: 1; y: null; z: string; w: string; }
+>x : 1
+>1 : 1
+>y : null
+>z : string
+>"z" : "z"
+>w : string
+>"w" : "w"
+
+console.log(r);
+>console.log(r) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>r : { x: 1; y: double; z: 1; w: string; }
+
+// The body knows the constraint, and the property that was replaced.
+const inside = <T extends { x: double; y: double | string }>(v: T): { x: double; y: string } => ({ ...v, y: `${v.x}` });
+>inside : <T extends { x: double; y: double | string; }>(v: T) => { x: double; y: string; }
+><T extends { x: double; y: double | string }>(v: T): { x: double; y: string } => ({ ...v, y: `${v.x}` }) : <T extends { x: double; y: double | string; }>(v: T) => { x: double; y: string; }
+>x : double
+>y : string | double
+>v : T
+>x : double
+>y : string
+>({ ...v, y: `${v.x}` }) : Omit<T, "y"> & { y: string; }
+>{ ...v, y: `${v.x}` } : Omit<T, "y"> & { y: string; }
+>v : T
+>y : string
+>`${v.x}` : string
+>v.x : double
+>v : T
+>x : double
+
+console.log(inside({ x: 1.5, y: 2.5, z: 1 }));
+>console.log(inside({ x: 1.5, y: 2.5, z: 1 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>inside({ x: 1.5, y: 2.5, z: 1 }) : { x: double; y: string; }
+>inside : <T extends { x: double; y: double | string; }>(v: T) => { x: double; y: string; }
+>{ x: 1.5, y: 2.5, z: 1 } : { x: double; y: double; z: bigint; }
+>x : double
+>1.5 : 1.5
+>y : double
+>2.5 : 2.5
+>z : bigint
+>1 : 1
+
+const read = <T extends X>(v: T): double => { const w = { ...v, y: 2.0 }; return w.y / 2; };
+>read : <T extends X>(v: T) => double
+><T extends X>(v: T): double => { const w = { ...v, y: 2.0 }; return w.y / 2; } : <T extends X>(v: T) => double
+>v : T
+>w : Omit<T, "y"> & { y: double; }
+>{ ...v, y: 2.0 } : Omit<T, "y"> & { y: double; }
+>v : T
+>y : double
+>2.0 : 2.0
+>w.y / 2 : double
+>w.y : double
+>w : Omit<T, "y"> & { y: double; }
+>y : double
+>2 : 2
+
+console.log(read({ x: 1, y: "s" }));
+>console.log(read({ x: 1, y: "s" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>read({ x: 1, y: "s" }) : double
+>read : <T extends X>(v: T) => double
+>{ x: 1, y: "s" } : { x: 1; y: string; }
+>x : 1
+>1 : 1
+>y : string
+>"s" : "s"
+
+// A union stays a union.
+type U = { k: "a"; x: 1; y: string } | { k: "b"; x: 1; z: double };
+>U : U
+>k : "a"
+>x : 1
+>y : string
+>k : "b"
+>x : 1
+>z : double
+
+const u = withY<U>({ k: "b", x: 1, z: 1.5 });
+>u : Omit<U, "y"> & { y: double; }
+>withY<U>({ k: "b", x: 1, z: 1.5 }) : Omit<U, "y"> & { y: double; }
+>withY : <T extends X>(v: T) => Omit<T, "y"> & { y: double; }
+>{ k: "b", x: 1, z: 1.5 } : { k: "b"; x: 1; z: double; }
+>k : "b"
+>"b" : "b"
+>x : 1
+>1 : 1
+>z : double
+>1.5 : 1.5
+
+const v: { k: "a"; y: double } | { k: "b"; z: double; y: double } = u;
+>v : { k: "a"; y: double; } | { k: "b"; z: double; y: double; }
+>k : "a"
+>y : double
+>k : "b"
+>z : double
+>y : double
+>u : Omit<U, "y"> & { y: double; }
+
+console.log(u, v, u.k === "b" ? u.z / 2 : u.y);
+>console.log(u, v, u.k === "b" ? u.z / 2 : u.y) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>u : Omit<U, "y"> & { y: double; }
+>v : { k: "a"; y: double; } | { k: "b"; z: double; y: double; }
+>u.k === "b" ? u.z / 2 : u.y : double
+>u.k === "b" : boolean
+>u.k : "a" | "b"
+>u : Omit<U, "y"> & { y: double; }
+>k : "a" | "b"
+>"b" : "b"
+>u.z / 2 : double
+>u.z : double
+>u : Omit<{ k: "b"; x: 1; z: double; }, "y"> & { y: double; }
+>z : double
+>2 : 2
+>u.y : double
+>u : Omit<{ k: "a"; x: 1; y: string; }, "y"> & { y: double; }
+>y : double
+
+const maybe = <T extends X>(v: T | undefined) => ({ ...v, y: 2.0 });
+>maybe : <T extends X>(v: T | undefined) => { x?: 1; y: double; }
+><T extends X>(v: T | undefined) => ({ ...v, y: 2.0 }) : <T extends X>(v: T | undefined) => { x?: 1; y: double; }
+>v : T | undefined
+>({ ...v, y: 2.0 }) : { x?: 1; y: double; }
+>{ ...v, y: 2.0 } : { x?: 1; y: double; }
+>v : T | undefined
+>y : double
+>2.0 : 2.0
+
+console.log(maybe<{ x: 1; y: string }>(undefined), maybe({ x: 1, y: "s" }));
+>console.log(maybe<{ x: 1; y: string }>(undefined), maybe({ x: 1, y: "s" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>maybe<{ x: 1; y: string }>(undefined) : { x?: 1; y: double; }
+>maybe : <T extends X>(v: T | undefined) => { x?: 1; y: double; }
+>x : 1
+>y : string
+>undefined : undefined
+>maybe({ x: 1, y: "s" }) : { x?: 1; y: double; }
+>maybe : <T extends X>(v: T | undefined) => { x?: 1; y: double; }
+>{ x: 1, y: "s" } : { x: 1; y: string; }
+>x : 1
+>1 : 1
+>y : string
+>"s" : "s"
+
+// Nothing is replaced.
+const copy = <T extends X>(v: T): T => ({ ...v });
+>copy : <T extends X>(v: T) => T
+><T extends X>(v: T): T => ({ ...v }) : <T extends X>(v: T) => T
+>v : T
+>({ ...v }) : T
+>{ ...v } : T
+>v : T
+
+const { z: copied } = copy({ x: 1, z: "z" });
+>z : any
+>copied : string
+>copy({ x: 1, z: "z" }) : { x: 1; z: string; }
+>copy : <T extends X>(v: T) => T
+>{ x: 1, z: "z" } : { x: 1; z: string; }
+>x : 1
+>1 : 1
+>z : string
+>"z" : "z"
+
+console.log(copied);
+>console.log(copied) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>copied : string
+
+// The rest of an object.
+const rest = <T extends { x: 1; y: double }>({ x, ...r }: T) => r;
+>rest : <T extends { x: 1; y: double; }>({ x, ...r }: T) => Omit<T, "x">
+><T extends { x: 1; y: double }>({ x, ...r }: T) => r : <T extends { x: 1; y: double; }>({ x, ...r }: T) => Omit<T, "x">
+>x : 1
+>y : double
+>x : 1
+>r : Omit<T, "x">
+>r : Omit<T, "x">
+
+const s: { y: double; z: string } = rest({ x: 1, y: 1.5, z: "z" });
+>s : { y: double; z: string; }
+>y : double
+>z : string
+>rest({ x: 1, y: 1.5, z: "z" }) : Omit<{ x: 1; y: double; z: string; }, "x">
+>rest : <T extends { x: 1; y: double; }>({ x, ...r }: T) => Omit<T, "x">
+>{ x: 1, y: 1.5, z: "z" } : { x: 1; y: double; z: string; }
+>x : 1
+>1 : 1
+>y : double
+>1.5 : 1.5
+>z : string
+>"z" : "z"
+
+const restOfVariable = <T extends X>(v: T) => { const { x, ...r } = v; return { ...r, x: "x" }; };
+>restOfVariable : <T extends X>(v: T) => Omit<T, "x"> & { x: string; }
+><T extends X>(v: T) => { const { x, ...r } = v; return { ...r, x: "x" }; } : <T extends X>(v: T) => Omit<T, "x"> & { x: string; }
+>v : T
+>x : 1
+>r : Omit<T, "x">
+>v : T
+>{ ...r, x: "x" } : Omit<T, "x"> & { x: string; }
+>r : Omit<T, "x">
+>x : string
+>"x" : "x"
+
+const t: { x: string; z: string } = restOfVariable({ x: 1, z: "z" });
+>t : { x: string; z: string; }
+>x : string
+>z : string
+>restOfVariable({ x: 1, z: "z" }) : Omit<{ x: 1; z: string; }, "x"> & { x: string; }
+>restOfVariable : <T extends X>(v: T) => Omit<T, "x"> & { x: string; }
+>{ x: 1, z: "z" } : { x: 1; z: string; }
+>x : 1
+>1 : 1
+>z : string
+>"z" : "z"
+
+console.log(s, t);
+>console.log(s, t) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>s : { y: double; z: string; }
+>t : { x: string; z: string; }
+
+// A property whose type is known.
+const known = <T extends { a: X }>(v: T) => ({ y: 5.0, ...v.a });
+>known : <T extends { a: X; }>(v: T) => { x: 1; y: double; }
+><T extends { a: X }>(v: T) => ({ y: 5.0, ...v.a }) : <T extends { a: X; }>(v: T) => { x: 1; y: double; }
+>a : X
+>v : T
+>({ y: 5.0, ...v.a }) : { x: 1; y: double; }
+>{ y: 5.0, ...v.a } : { x: 1; y: double; }
+>y : double
+>5.0 : 5.0
+>v.a : X
+>v : T
+>a : X
+
+console.log(known({ a: { x: 1, y: "s" } }));
+>console.log(known({ a: { x: 1, y: "s" } })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>known({ a: { x: 1, y: "s" } }) : { x: 1; y: double; }
+>known : <T extends { a: X; }>(v: T) => { x: 1; y: double; }
+>{ a: { x: 1, y: "s" } } : { a: { x: 1; y: string; }; }
+>a : { x: 1; y: string; }
+>{ x: 1, y: "s" } : { x: 1; y: string; }
+>x : 1
+>1 : 1
+>y : string
+>"s" : "s"
+
+export {};
+

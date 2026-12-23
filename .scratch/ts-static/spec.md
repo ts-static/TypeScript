@@ -123,7 +123,7 @@ const text = match(value,
 
 1. **End to end:** decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, comparisons, `match`, versions of generic functions, conversions, and the test suite.
 
-   Order of the remaining tickets: 15, 28, 29, 30, 09, 32, 14, 26, 10, 12. `match` comes first, because the others are used and tested through it.
+   Order of the remaining tickets: 15, 28, 29, 30, 09, 32, 33, 14, 34, 26, 10, 12. `match` comes first, because the others are used and tested through it.
 
    **1b, right after it:** structural `===`, overloads, classes, the rest of the first library, literals in type arguments, and runtime type checks in the tests. Until then, `===` works only on primitives, and overloads are errors.
 2. **Range proofs**

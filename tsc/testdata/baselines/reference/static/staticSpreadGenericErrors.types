@@ -1,0 +1,295 @@
+//// [tests/cases/static/staticSpreadGenericErrors.ts] ////
+
+=== staticSpreadGenericErrors.ts ===
+// A type parameter can stand for a string or an array, and can have properties that nobody mentions.
+
+interface X { x: 1; }
+>x : 1
+
+// The constraint doesn't prove that the value is a record.
+const a = <T>(v: T): T => ({ ...v });
+>a : <T>(v: T) => T
+><T>(v: T): T => ({ ...v }) : <T>(v: T) => T
+>v : T
+>({ ...v }) : T
+>{ ...v } : T
+>v : T
+
+const b = <T extends double[]>(v: T): T => ({ ...v });
+>b : <T extends double[]>(v: T) => T
+><T extends double[]>(v: T): T => ({ ...v }) : <T extends double[]>(v: T) => T
+>v : T
+>({ ...v }) : T
+>{ ...v } : T
+>v : T
+
+const c = <T extends {}>(v: T) => ({ ...v, y: 2.0 });
+>c : <T extends {}>(v: T) => Omit<T, "y"> & { y: double; }
+><T extends {}>(v: T) => ({ ...v, y: 2.0 }) : <T extends {}>(v: T) => Omit<T, "y"> & { y: double; }
+>v : T
+>({ ...v, y: 2.0 }) : Omit<T, "y"> & { y: double; }
+>{ ...v, y: 2.0 } : Omit<T, "y"> & { y: double; }
+>v : T
+>y : double
+>2.0 : 2.0
+
+const d = <T extends X | string[]>(v: T) => ({ ...v });
+>d : <T extends X | string[]>(v: T) => T
+><T extends X | string[]>(v: T) => ({ ...v }) : <T extends X | string[]>(v: T) => T
+>v : T
+>({ ...v }) : T
+>{ ...v } : T
+>v : T
+
+const e = <T>(v: T, b: boolean) => ({ ...(b ? v : { x: 1 }) });
+>e : <T>(v: T, b: boolean) => T | { x: bigint; }
+><T>(v: T, b: boolean) => ({ ...(b ? v : { x: 1 }) }) : <T>(v: T, b: boolean) => T | { x: bigint; }
+>v : T
+>b : boolean
+>({ ...(b ? v : { x: 1 }) }) : T | { x: bigint; }
+>{ ...(b ? v : { x: 1 }) } : T | { x: bigint; }
+>(b ? v : { x: 1 }) : T | { x: bigint; }
+>b ? v : { x: 1 } : T | { x: bigint; }
+>b : boolean
+>v : T
+>{ x: 1 } : { x: bigint; }
+>x : bigint
+>1 : 1
+
+const f = <T, U extends T>(v: U) => ({ ...v });
+>f : <T, U extends T>(v: U) => U
+><T, U extends T>(v: U) => ({ ...v }) : <T, U extends T>(v: U) => U
+>v : U
+>({ ...v }) : U
+>{ ...v } : U
+>v : U
+
+const g = <T extends { length: bigint }>(v: T) => ({ ...v });
+>g : <T extends { length: bigint; }>(v: T) => T
+><T extends { length: bigint }>(v: T) => ({ ...v }) : <T extends { length: bigint; }>(v: T) => T
+>length : bigint
+>v : T
+>({ ...v }) : T
+>{ ...v } : T
+>v : T
+
+const h = <T extends X & { [key: string]: 1 }>(v: T) => ({ ...v, y: 2.0 });
+>h : <T extends X & { [key: string]: 1; }>(v: T) => Omit<T, "y"> & { y: double; }
+><T extends X & { [key: string]: 1 }>(v: T) => ({ ...v, y: 2.0 }) : <T extends X & { [key: string]: 1; }>(v: T) => Omit<T, "y"> & { y: double; }
+>key : string
+>v : T
+>({ ...v, y: 2.0 }) : Omit<T, "y"> & { y: double; }
+>{ ...v, y: 2.0 } : Omit<T, "y"> & { y: double; }
+>v : T
+>y : double
+>2.0 : 2.0
+
+const i = <T>({ ...r }: T): T => r;
+>i : <T>({ ...r }: T) => T
+><T>({ ...r }: T): T => r : <T>({ ...r }: T) => T
+>r : T
+>r : T
+
+const j = <T>(v: T) => { const { ...r } = v; return r; };
+>j : <T>(v: T) => T
+><T>(v: T) => { const { ...r } = v; return r; } : <T>(v: T) => T
+>v : T
+>r : T
+>v : T
+>r : T
+
+const k = <T extends { a: string[] }, K extends "a">(v: T[K]) => ({ ...v });
+>k : <T extends { a: string[]; }, K extends "a">(v: T[K]) => T[K]
+><T extends { a: string[] }, K extends "a">(v: T[K]) => ({ ...v }) : <T extends { a: string[]; }, K extends "a">(v: T[K]) => T[K]
+>a : string[]
+>v : T[K]
+>({ ...v }) : T[K]
+>{ ...v } : T[K]
+>v : T[K]
+
+// The type argument can have the same property.
+const l = <T extends X>(v: T) => ({ y: 2.0, ...v });
+>l : <T extends X>(v: T) => { y: double; } & T
+><T extends X>(v: T) => ({ y: 2.0, ...v }) : <T extends X>(v: T) => { y: double; } & T
+>v : T
+>({ y: 2.0, ...v }) : { y: double; } & T
+>{ y: 2.0, ...v } : { y: double; } & T
+>y : double
+>2.0 : 2.0
+>v : T
+
+const m = <T extends X, U extends X>(v: T, w: U) => ({ ...v, ...w });
+>m : <T extends X, U extends X>(v: T, w: U) => T & U
+><T extends X, U extends X>(v: T, w: U) => ({ ...v, ...w }) : <T extends X, U extends X>(v: T, w: U) => T & U
+>v : T
+>w : U
+>({ ...v, ...w }) : T & U
+>{ ...v, ...w } : T & U
+>v : T
+>w : U
+
+const n = <T extends X>(v: T) => ({ ...{ y: 2.0 }, z: 1, ...v, w: 2 });
+>n : <T extends X>(v: T) => Omit<T, "w"> & { y: double; z: bigint; w: bigint; }
+><T extends X>(v: T) => ({ ...{ y: 2.0 }, z: 1, ...v, w: 2 }) : <T extends X>(v: T) => Omit<T, "w"> & { y: double; z: bigint; w: bigint; }
+>v : T
+>({ ...{ y: 2.0 }, z: 1, ...v, w: 2 }) : Omit<T, "w"> & { y: double; z: bigint; w: bigint; }
+>{ ...{ y: 2.0 }, z: 1, ...v, w: 2 } : Omit<T, "w"> & { y: double; z: bigint; w: bigint; }
+>{ y: 2.0 } : { y: double; }
+>y : double
+>2.0 : 2.0
+>z : bigint
+>1 : 1
+>v : T
+>w : bigint
+>2 : 2
+
+// The old value may remain.
+const o = <T extends X>(v: T, w: { y?: double }) => ({ ...v, ...w });
+>o : <T extends X>(v: T, w: { y?: double; }) => Omit<T, "y"> & { y?: double; }
+><T extends X>(v: T, w: { y?: double }) => ({ ...v, ...w }) : <T extends X>(v: T, w: { y?: double; }) => Omit<T, "y"> & { y?: double; }
+>v : T
+>w : { y?: double; }
+>y : double | undefined
+>({ ...v, ...w }) : Omit<T, "y"> & { y?: double; }
+>{ ...v, ...w } : Omit<T, "y"> & { y?: double; }
+>v : T
+>w : { y?: double; }
+
+const p = <T extends X>(v: T, w: { [key: string]: double }) => ({ ...v, ...w });
+>p : <T extends X>(v: T, w: { [key: string]: double; }) => T
+><T extends X>(v: T, w: { [key: string]: double }) => ({ ...v, ...w }) : <T extends X>(v: T, w: { [key: string]: double; }) => T
+>v : T
+>w : { [key: string]: double; }
+>key : string
+>({ ...v, ...w }) : T
+>{ ...v, ...w } : T
+>v : T
+>w : { [key: string]: double; }
+
+const q = <T extends X>(v: T, w: { y: double } | undefined) => ({ ...v, ...w });
+>q : <T extends X>(v: T, w: { y: double; } | undefined) => Omit<T, "y"> & { y?: double; }
+><T extends X>(v: T, w: { y: double } | undefined) => ({ ...v, ...w }) : <T extends X>(v: T, w: { y: double; } | undefined) => Omit<T, "y"> & { y?: double; }
+>v : T
+>w : { y: double; } | undefined
+>y : double
+>({ ...v, ...w }) : Omit<T, "y"> & { y?: double; }
+>{ ...v, ...w } : Omit<T, "y"> & { y?: double; }
+>v : T
+>w : { y: double; } | undefined
+
+const r = <T extends X>(v: T, k: string) => ({ ...v, [k]: 1 });
+>r : <T extends X>(v: T, k: string) => T
+><T extends X>(v: T, k: string) => ({ ...v, [k]: 1 }) : <T extends X>(v: T, k: string) => T
+>v : T
+>k : string
+>({ ...v, [k]: 1 }) : T
+>{ ...v, [k]: 1 } : T
+>v : T
+>[k] : bigint
+>k : string
+>1 : 1
+
+// The new property isn't one of T.
+const s = <T extends { x: double }>(v: T): T => ({ ...v, x: 2.0 });
+>s : <T extends { x: double; }>(v: T) => T
+><T extends { x: double }>(v: T): T => ({ ...v, x: 2.0 }) : <T extends { x: double; }>(v: T) => T
+>x : double
+>v : T
+>({ ...v, x: 2.0 }) : Omit<T, "x"> & { x: double; }
+>{ ...v, x: 2.0 } : Omit<T, "x"> & { x: double; }
+>v : T
+>x : double
+>2.0 : 2.0
+
+const t = <T extends X>(v: T) => ({ ...v, y: 2.0 });
+>t : <T extends X>(v: T) => Omit<T, "y"> & { y: double; }
+><T extends X>(v: T) => ({ ...v, y: 2.0 }) : <T extends X>(v: T) => Omit<T, "y"> & { y: double; }
+>v : T
+>({ ...v, y: 2.0 }) : Omit<T, "y"> & { y: double; }
+>{ ...v, y: 2.0 } : Omit<T, "y"> & { y: double; }
+>v : T
+>y : double
+>2.0 : 2.0
+
+const u: string = t({ x: 1, y: "s" }).y;
+>u : string
+>t({ x: 1, y: "s" }).y : double
+>t({ x: 1, y: "s" }) : Omit<{ x: 1; y: string; }, "y"> & { y: double; }
+>t : <T extends X>(v: T) => Omit<T, "y"> & { y: double; }
+>{ x: 1, y: "s" } : { x: 1; y: string; }
+>x : 1
+>1 : 1
+>y : string
+>"s" : "s"
+>y : double
+
+const w = <T extends { x: 1; y: string }>({ x, ...r }: T): { x: 1 } => r;
+>w : <T extends { x: 1; y: string; }>({ x, ...r }: T) => { x: 1; }
+><T extends { x: 1; y: string }>({ x, ...r }: T): { x: 1 } => r : <T extends { x: 1; y: string; }>({ x, ...r }: T) => { x: 1; }
+>x : 1
+>y : string
+>x : 1
+>r : Omit<T, "x">
+>x : 1
+>r : Omit<T, "x">
+
+// Without `k`, the functions would need labels.
+type L = { k: "a"; x: 1; f: () => string } | { k: "b"; x: 1; f: () => double };
+>L : L
+>k : "a"
+>x : 1
+>f : () => string
+>k : "b"
+>x : 1
+>f : () => double
+
+const labels = <T extends { k: string }>(v: T) => ({ ...v, k: "c" });
+>labels : <T extends { k: string; }>(v: T) => Omit<T, "k"> & { k: string; }
+><T extends { k: string }>(v: T) => ({ ...v, k: "c" }) : <T extends { k: string; }>(v: T) => Omit<T, "k"> & { k: string; }
+>k : string
+>v : T
+>({ ...v, k: "c" }) : Omit<T, "k"> & { k: string; }
+>{ ...v, k: "c" } : Omit<T, "k"> & { k: string; }
+>v : T
+>k : string
+>"c" : "c"
+
+const x = labels<L>({ k: "a", x: 1, f: () => "s" });
+>x : Omit<L, "k"> & { k: string; }
+>labels<L>({ k: "a", x: 1, f: () => "s" }) : Omit<L, "k"> & { k: string; }
+>labels : <T extends { k: string; }>(v: T) => Omit<T, "k"> & { k: string; }
+>{ k: "a", x: 1, f: () => "s" } : { k: "a"; x: 1; f: () => string; }
+>k : "a"
+>"a" : "a"
+>x : 1
+>1 : 1
+>f : () => string
+>() => "s" : () => string
+>"s" : "s"
+
+// Other properties of a dictionary have the same type.
+interface D { x: string; [key: string]: string; }
+>x : string
+>key : string
+
+const y = <T extends { x: string }>(v: T) => ({ ...v, y: 2.0 });
+>y : <T extends { x: string; }>(v: T) => Omit<T, "y"> & { y: double; }
+><T extends { x: string }>(v: T) => ({ ...v, y: 2.0 }) : <T extends { x: string; }>(v: T) => Omit<T, "y"> & { y: double; }
+>x : string
+>v : T
+>({ ...v, y: 2.0 }) : Omit<T, "y"> & { y: double; }
+>{ ...v, y: 2.0 } : Omit<T, "y"> & { y: double; }
+>v : T
+>y : double
+>2.0 : 2.0
+
+const z = y<D>({ x: "x" });
+>z : Omit<D, "y"> & { y: double; }
+>y<D>({ x: "x" }) : Omit<D, "y"> & { y: double; }
+>y : <T extends { x: string; }>(v: T) => Omit<T, "y"> & { y: double; }
+>{ x: "x" } : { x: string; }
+>x : string
+>"x" : "x"
+
+export {};
+

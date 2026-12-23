@@ -13834,6 +13834,9 @@ func (c *Checker) getSpreadType(left *Type, right *Type, symbol *ast.Symbol, obj
 		if c.isEmptyObjectType(left) {
 			return right
 		}
+		if c.static && c.isGenericObjectType(left) && !c.isGenericObjectType(right) && c.getGlobalOmitSymbol() != nil {
+			return c.getGenericSpreadType(left, right, symbol, objectFlags, readonly)
+		}
 		// When the left type is an intersection, we may need to merge the last constituent of the
 		// intersection with the right type. For example when the left type is 'T & { a: string }'
 		// and the right type is '{ b: string }' we produce 'T & { a: string, b: string }'.

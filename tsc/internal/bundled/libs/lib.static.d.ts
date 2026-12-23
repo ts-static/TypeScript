@@ -120,6 +120,11 @@ interface JSON {
 // Like the classes, it is in compiler/staticruntime.mjs.
 declare const JSON: JSON;
 
+// Records in generic code.
+
+/** The type `T` without the properties `K`. For `v: T`, `{ ...v, y: 1.5 }` has type `Omit<T, "y"> & { y: double }`. */
+type Omit<T, K> = { [P in keyof T as P extends K ? never : P]: T[P]; };
+
 // Telling values apart.
 
 /**
