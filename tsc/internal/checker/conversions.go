@@ -1,7 +1,9 @@
 package checker
 
 import (
+	"math"
 	"slices"
+	"strconv"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
@@ -206,6 +208,10 @@ func (p *conversionPlanner) isPrimitiveConversion(source *Type, target *Type) bo
 	return p.c.isTypeAssignableTo(source, p.c.filterType(target, func(t *Type) bool { return isPrimitiveConversionType(p.constraintOf(t)) }))
 }
 
+func isVoidOrNever(t *Type) bool {
+	return t.flags&(TypeFlagsVoidLike|TypeFlagsNever) != 0
+}
+
 func maybeVoid(t *Type) bool {
 	return someType(t, func(t *Type) bool { return t.flags&TypeFlagsVoid != 0 })
 }
@@ -274,8 +280,13 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 		plan.fail(diagnostics.Type_0_cannot_be_converted_to_type_1_because_they_are_different_kinds_of_values)
 	case match == nil:
 		// No member takes the whole type, so a property with a union of types decides.
+		candidates = p.selectPartTargets(source, candidates)
+		if len(candidates) == 0 {
+			plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
+			return
+		}
 		plan.kind = conversionPlanKindSplit
-		for _, candidate := range p.selectPartTargets(source, candidates) {
+		for _, candidate := range candidates {
 			plan.members = append(plan.members, candidate)
 			plan.elements = append(plan.elements, p.plan(source, candidate, open, p.fillPart))
 		}
@@ -297,20 +308,21 @@ func (p *conversionPlanner) firstMatch(source *Type, targets []*Type) *Type {
 	return core.Find(targets, func(t *Type) bool { return p.mayFit(source, t, false /*open*/, 0) && p.c.isTypeAssignableTo(source, t) })
 }
 
-// selectPartTargets removes the members of a union that no part of a record type converts to first. A part has one
+// selectPartTargets removes the members of a union that no part of a record or tuple converts to first. A part has one
 // type of the union for each property, such as one literal.
 func (p *conversionPlanner) selectPartTargets(source *Type, candidates []*Type) []*Type {
 	c := p.c
-	if p.kindOf(source) != valueKindRecord || core.Some(candidates, p.isGeneric) {
+	if p.kindOf(source) != valueKindRecord && !isTupleType(source) || core.Some(candidates, p.isGeneric) {
 		return candidates
 	}
-	properties := c.getPropertiesOfType(source)
+	properties := p.getDataProperties(source)
 	// The types that a property has in the parts that convert to the target.
 	getTypes := func(prop *ast.Symbol, target *Type) []*Type {
 		types := c.getTypeOfSymbol(prop).Distributed()
 		targetProp := c.getPropertyOfType(target, prop.Name())
 		if targetProp == nil {
-			return types
+			// A tuple can't drop an element.
+			return core.IfElse(isTupleType(source), nil, types)
 		}
 		if prop.Flags()&ast.SymbolFlagsOptional != 0 && targetProp.Flags()&ast.SymbolFlagsOptional == 0 {
 			return nil
@@ -318,7 +330,11 @@ func (p *conversionPlanner) selectPartTargets(source *Type, candidates []*Type) 
 		targetType := c.getTypeOfSymbol(targetProp)
 		return core.Filter(types, func(t *Type) bool { return c.isTypeAssignableTo(t, targetType) })
 	}
+	minLength, maxLength, _ := p.getLengths(source)
 	converts := func(target *Type) bool {
+		if minTarget, maxTarget, ok := p.getLengths(target); isTupleType(source) && (!ok || minLength < minTarget || maxLength > maxTarget) {
+			return false
+		}
 		return core.Every(properties, func(prop *ast.Symbol) bool { return len(getTypes(prop, target)) != 0 })
 	}
 	takesPartsOf := func(target *Type, other *Type) bool {
@@ -333,7 +349,7 @@ func (p *conversionPlanner) selectPartTargets(source *Type, candidates []*Type) 
 			selected = append(selected, t)
 		}
 	}
-	if len(selected) == 0 {
+	if len(selected) == 0 && !isTupleType(source) {
 		return candidates
 	}
 	return selected
@@ -345,11 +361,23 @@ func (p *conversionPlanner) fillPart(plan *conversionPlan) {
 		plan.fail(diagnostics.Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet)
 		return
 	}
-	if p.kindOf(plan.source) != valueKindRecord || p.kindOf(plan.target) != valueKindRecord {
+	switch {
+	case p.kindOf(plan.source) == valueKindRecord && p.kindOf(plan.target) == valueKindRecord:
+		p.fillRecord(plan)
+	case isTupleType(plan.source) && isTupleType(plan.target):
+		p.fillArray(plan)
+	default:
 		plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
-		return
 	}
-	p.fillRecord(plan)
+}
+
+// getDataProperties returns the properties of a record, or the fixed elements of a tuple.
+func (p *conversionPlanner) getDataProperties(t *Type) []*ast.Symbol {
+	properties := p.c.getPropertiesOfType(t)
+	if p.kindOf(t) == valueKindArray {
+		return core.Filter(properties, p.c.isSymbolWithNumericName)
+	}
+	return properties
 }
 
 type valueKind int32
@@ -386,6 +414,19 @@ func (p *conversionPlanner) fillSingle(plan *conversionPlan) {
 	}
 }
 
+// buildPart plans the conversion of a property or element for the plan of the value that contains it.
+func (p *conversionPlanner) buildPart(plan *conversionPlan, source *Type, target *Type) *conversionPlan {
+	if !p.c.isTypeAssignableTo(source, target) {
+		// Only the part of the property's type that belongs to this member of the target.
+		source = p.c.filterType(source, func(t *Type) bool { return p.mayFit(t, target, plan.open, 0) })
+		if source.flags&TypeFlagsNever != 0 || !p.c.isTypeAssignableTo(source, target) {
+			plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
+			return nil
+		}
+	}
+	return p.build(source, target, plan.open)
+}
+
 func (p *conversionPlanner) fillRecord(plan *conversionPlan) {
 	c := p.c
 	source, target, open := plan.source, plan.target, plan.open
@@ -402,17 +443,6 @@ func (p *conversionPlanner) fillRecord(plan *conversionPlan) {
 			return info.valueType
 		}
 		return nil
-	}
-	convertProperty := func(name string, sourceType *Type, targetType *Type) *conversionPlan {
-		if !c.isTypeAssignableTo(sourceType, targetType) {
-			// Only the part of the property's type that belongs to this member of the target.
-			sourceType = c.filterType(sourceType, func(t *Type) bool { return p.mayFit(t, targetType, open, 0) })
-			if !c.isTypeAssignableTo(sourceType, targetType) {
-				plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
-				return nil
-			}
-		}
-		return p.build(sourceType, targetType, open)
 	}
 
 	if len(targetIndexInfos) != 0 {
@@ -449,7 +479,7 @@ func (p *conversionPlanner) fillRecord(plan *conversionPlan) {
 			continue
 		}
 		optional := prop.Flags()&ast.SymbolFlagsOptional != 0
-		propPlan := convertProperty(prop.Name(), c.removeMissingType(c.getTypeOfSymbol(prop), optional), propTarget)
+		propPlan := p.buildPart(plan, c.removeMissingType(c.getTypeOfSymbol(prop), optional), propTarget)
 		if plan.kind == conversionPlanKindUnsupported {
 			return
 		}
@@ -460,7 +490,7 @@ func (p *conversionPlanner) fillRecord(plan *conversionPlan) {
 			continue
 		}
 		if info := c.getApplicableIndexInfoForName(source, prop.Name()); info != nil {
-			propPlan := convertProperty(prop.Name(), info.valueType, targetType(prop.Name()))
+			propPlan := p.buildPart(plan, info.valueType, targetType(prop.Name()))
 			if plan.kind == conversionPlanKindUnsupported {
 				return
 			}
@@ -503,18 +533,26 @@ func (p *conversionPlanner) fillArray(plan *conversionPlan) {
 			}
 		}
 	}
-	convertElement := func(index int) *conversionPlan {
+	convertElement := func(index int, partial bool) *conversionPlan {
 		source := p.getElementTypeAt(plan.source, index)
 		target := p.getElementTypeAt(plan.target, index)
 		if source == nil || target == nil {
 			return nil
 		}
-		return p.build(source, target, plan.open)
+		if !partial && !p.c.isTypeAssignableTo(source, target) {
+			plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
+			return nil
+		}
+		return p.buildPart(plan, source, target)
 	}
 	for i := range fixedLength {
-		plan.elements = append(plan.elements, convertElement(i))
+		element := convertElement(i, true /*partial*/)
+		if plan.kind == conversionPlanKindUnsupported {
+			return
+		}
+		plan.elements = append(plan.elements, element)
 	}
-	plan.rest = convertElement(fixedLength)
+	plan.rest = convertElement(fixedLength, false /*partial*/)
 }
 
 func (p *conversionPlanner) fillFunction(plan *conversionPlan) {
@@ -536,10 +574,35 @@ func (p *conversionPlanner) fillFunction(plan *conversionPlan) {
 	targetCount := c.getParameterCount(targetSignature)
 	sourceHasRest := c.hasEffectiveRestParameter(sourceSignature)
 	targetHasRest := c.hasEffectiveRestParameter(targetSignature)
-	if (c.getNonArrayRestType(sourceSignature) != nil || c.getNonArrayRestType(targetSignature) != nil) &&
-		c.getNonArrayRestType(sourceSignature) != c.getNonArrayRestType(targetSignature) {
-		plan.fail(diagnostics.Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet)
-		return
+	sourceRestType := c.getNonArrayRestType(sourceSignature)
+	targetRestType := c.getNonArrayRestType(targetSignature)
+	if (sourceRestType != nil || targetRestType != nil) && sourceRestType != targetRestType {
+		_, maxSource, okSource := p.getLengthsOfUnion(sourceRestType)
+		minLength, maxLength, okTarget := p.getLengthsOfUnion(targetRestType)
+		switch {
+		case !okSource || !okTarget:
+			plan.fail(diagnostics.Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet)
+			return
+		case sourceRestType != nil:
+			// The type of one argument can decide how another is converted, so they are converted together.
+			arguments := p.build(c.getRestTypeAtPosition(targetSignature, 0, false), c.getRestTypeAtPosition(sourceSignature, 0, false), false /*open*/)
+			result := p.build(c.getReturnTypeOfSignature(sourceSignature), c.getReturnTypeOfSignature(targetSignature), plan.open)
+			// The source accepts more arguments than the target passes, or its result has to be dropped.
+			hasMore := !targetHasRest && maxSource > targetCount-(sourceCount-1) ||
+				targetRestType != nil && maxSource > maxLength+targetCount-sourceCount
+			dropsResult := maybeVoid(c.getReturnTypeOfSignature(targetSignature)) && !everyType(c.getReturnTypeOfSignature(sourceSignature), isVoidOrNever)
+			plan.drops = plan.drops || hasMore || dropsResult
+			// Needed only if one of them is.
+			plan.elements = []*conversionPlan{arguments, result}
+			plan.problem = diagnostics.Converting_type_0_to_type_1_is_not_supported_yet
+			return
+		case maxLength == math.MaxInt || minLength != maxLength && sourceHasRest:
+			plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
+			return
+		}
+		// Each argument is converted on its own, because the source doesn't relate its parameters to each other.
+		targetHasRest = false
+		targetCount += maxLength - 1
 	}
 	if !targetHasRest && (sourceHasRest || sourceCount > targetCount) {
 		// Without a wrapper, a later conversion could pass arguments of other types to these parameters.
@@ -585,7 +648,7 @@ func (p *conversionPlanner) fillFunction(plan *conversionPlan) {
 	sourceResult := c.getReturnTypeOfSignature(sourceSignature)
 	targetResult := c.getReturnTypeOfSignature(targetSignature)
 	if targetResult.flags&TypeFlagsVoid != 0 {
-		if plan.open || !everyType(sourceResult, func(t *Type) bool { return t.flags&(TypeFlagsVoidLike|TypeFlagsNever) != 0 }) {
+		if plan.open || !everyType(sourceResult, isVoidOrNever) {
 			plan.dropResult = true
 			plan.drops = true
 		}
@@ -720,6 +783,18 @@ func (p *conversionPlanner) getTest(a *Type, b *Type, exact bool, depth int) *pr
 			return propertyTest(prop.Name(), test)
 		}
 	}
+	if kindA == "array" {
+		minA, maxA, okA := p.getLengths(a)
+		minB, maxB, okB := p.getLengths(b)
+		switch {
+		case !okA || !okB:
+			return nil
+		case minA > maxB:
+			return &printer.ConversionTest{Kind: printer.ConversionTestKindLonger, Length: maxB}
+		case minB > maxA:
+			return &printer.ConversionTest{Kind: printer.ConversionTestKindNotLonger, Length: maxA}
+		}
+	}
 	if exact && kindA == "object" {
 		if name, ok := p.getOwnRequiredProperty(a, b); ok {
 			return &printer.ConversionTest{Kind: printer.ConversionTestKindHas, Text: name}
@@ -770,7 +845,7 @@ func appendConversionTest(tests []*printer.ConversionTest, test *printer.Convers
 }
 
 func isSameConversionTest(a *printer.ConversionTest, b *printer.ConversionTest) bool {
-	return a.Kind == b.Kind && a.Text == b.Text && a.Value == b.Value && slices.EqualFunc(a.Operands, b.Operands, isSameConversionTest)
+	return a.Kind == b.Kind && a.Text == b.Text && a.Value == b.Value && a.Length == b.Length && slices.Equal(a.Names, b.Names) && slices.EqualFunc(a.Operands, b.Operands, isSameConversionTest)
 }
 
 func combineConversionTests(kind printer.ConversionTestKind, tests []*printer.ConversionTest) *printer.ConversionTest {
@@ -785,8 +860,12 @@ func combineConversionTests(kind printer.ConversionTestKind, tests []*printer.Co
 }
 
 func readsProperty(test *printer.ConversionTest) bool {
-	return test.Kind == printer.ConversionTestKindProperty || test.Kind == printer.ConversionTestKindEvery || test.Kind == printer.ConversionTestKindHas ||
-		test.Kind == printer.ConversionTestKindHasNot || core.Some(test.Operands, readsProperty)
+	switch test.Kind {
+	case printer.ConversionTestKindProperty, printer.ConversionTestKindEvery, printer.ConversionTestKindEveryOther, printer.ConversionTestKindHas,
+		printer.ConversionTestKindHasNot, printer.ConversionTestKindLonger, printer.ConversionTestKindNotLonger:
+		return true
+	}
+	return core.Some(test.Operands, readsProperty)
 }
 
 // typeofKind names the kinds of values that a test can tell apart.
@@ -930,6 +1009,10 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 		output.Kind = printer.ConversionKindArray
 		output.Elements = core.Map(plan.elements, convert)
 		output.Rest = convert(plan.rest)
+		if output.Rest == nil && core.Every(output.Elements, func(element *printer.Conversion) bool { return element == nil }) {
+			plan.output = nil
+			return nil
+		}
 	case conversionPlanKindFunction:
 		output.Kind = printer.ConversionKindFunction
 		output.Elements = core.Map(plan.elements, convert)
@@ -948,6 +1031,11 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 				plan.problem = diagnostics.Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet
 			}
 			report(plan)
+			return nil
+		}
+		if len(cases) == 1 && skipChoices(cases[0].plan) == nil {
+			// Every value belongs to a member that isn't converted.
+			plan.output = nil
 			return nil
 		}
 		for _, unionCase := range cases {
@@ -1106,7 +1194,7 @@ func (p *conversionPlanner) getOrderedCases(plan *conversionPlan) ([]*conversion
 func (p *conversionPlanner) getPartTest(source *Type, target *Type) (*printer.ConversionTest, bool) {
 	c := p.c
 	var tests []*printer.ConversionTest
-	for _, prop := range c.getPropertiesOfType(source) {
+	for _, prop := range p.getDataProperties(source) {
 		targetProp := c.getPropertyOfType(target, prop.Name())
 		if targetProp == nil {
 			continue
@@ -1170,7 +1258,6 @@ func (p *conversionPlanner) includes(a *Type, b *Type) bool {
 
 // getOverlapTest is getMemberTest for two types that aren't unions and have values in common.
 func (p *conversionPlanner) getOverlapTest(a *Type, b *Type, depth int) (*printer.ConversionTest, bool) {
-	c := p.c
 	if depth > 5 || p.isGeneric(a) || p.isGeneric(b) {
 		return nil, false
 	}
@@ -1181,52 +1268,183 @@ func (p *conversionPlanner) getOverlapTest(a *Type, b *Type, depth int) (*printe
 	if kind != p.kindOf(b) {
 		return nil, false
 	}
-	if kind == valueKindArray && !isTupleType(a) && !isTupleType(b) {
-		test, ok := p.getMemberTest(c.getElementTypeOfArrayType(a).Distributed(), c.getElementTypeOfArrayType(b).Distributed(), depth+1)
-		if !ok || test == nil {
-			return nil, ok
-		}
-		return &printer.ConversionTest{Kind: printer.ConversionTestKindEvery, Operands: []*printer.ConversionTest{test}}, true
+	switch kind {
+	case valueKindArray:
+		return p.getArrayOverlapTest(a, b, depth)
+	case valueKindRecord:
+		return p.getRecordOverlapTest(a, b, depth)
 	}
-	if kind != valueKindRecord || len(c.getIndexInfosOfType(a)) != 0 || len(c.getIndexInfosOfType(b)) != 0 {
+	return nil, false
+}
+
+// getLengths returns the smallest and largest length of an array or tuple. It fails if a rest element isn't the last
+// one, or depends on a type parameter.
+func (p *conversionPlanner) getLengths(t *Type) (minLength int, maxLength int, ok bool) {
+	if !isTupleType(t) {
+		return 0, math.MaxInt, true
+	}
+	tuple := t.TargetTupleType()
+	if tuple.combinedFlags&ElementFlagsVariable == 0 {
+		return tuple.minLength, tuple.fixedLength, true
+	}
+	return tuple.minLength, math.MaxInt, tuple.combinedFlags&ElementFlagsVariadic == 0 && tuple.fixedLength == len(tuple.elementInfos)-1
+}
+
+// getLengthsOfUnion is getLengths for a union of tuples. It fails if a member is not an array or depends on a type
+// parameter.
+func (p *conversionPlanner) getLengthsOfUnion(t *Type) (minLength int, maxLength int, ok bool) {
+	if t == nil {
+		return 0, 0, true
+	}
+	minLength = math.MaxInt
+	for _, member := range t.Distributed() {
+		if !p.c.isArrayOrTupleType(member) {
+			return 0, 0, false
+		}
+		minMember, maxMember, ok := p.getLengths(member)
+		if !ok {
+			return 0, 0, false
+		}
+		minLength, maxLength = min(minLength, minMember), max(maxLength, maxMember)
+	}
+	return minLength, maxLength, true
+}
+
+func (p *conversionPlanner) getArrayOverlapTest(a *Type, b *Type, depth int) (*printer.ConversionTest, bool) {
+	minA, maxA, okA := p.getLengths(a)
+	minB, maxB, okB := p.getLengths(b)
+	if !okA || !okB {
 		return nil, false
 	}
 	var tests []*printer.ConversionTest
-	for _, prop := range c.getPropertiesOfType(b) {
+	if minA > minB {
+		tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindLonger, Length: minA - 1})
+	}
+	if maxA < maxB {
+		tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindNotLonger, Length: maxA})
+	}
+	fixedLength := 0
+	for _, t := range []*Type{a, b} {
+		if isTupleType(t) {
+			fixedLength = max(fixedLength, t.TargetTupleType().fixedLength)
+		}
+	}
+	maxLength := min(maxA, maxB)
+	for i := range min(fixedLength, maxLength) {
+		test, ok := p.getMemberTest(p.getElementTypeAt(a, i).Distributed(), p.getElementTypeAt(b, i).Distributed(), depth+1)
+		if !ok {
+			return nil, false
+		}
+		if test == nil {
+			continue
+		}
+		test = propertyTest(strconv.Itoa(i), test)
+		if i >= minA {
+			absent := &printer.ConversionTest{Kind: printer.ConversionTestKindNotLonger, Length: i}
+			test = &printer.ConversionTest{Kind: printer.ConversionTestKindAny, Operands: []*printer.ConversionTest{absent, test}}
+		}
+		tests = append(tests, test)
+	}
+	if maxLength == math.MaxInt {
+		test, ok := p.getMemberTest(p.getElementTypeAt(a, fixedLength).Distributed(), p.getElementTypeAt(b, fixedLength).Distributed(), depth+1)
+		if !ok {
+			return nil, false
+		}
+		if test != nil {
+			tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindEvery, Length: fixedLength, Operands: []*printer.ConversionTest{test}})
+		}
+	}
+	return combineOptionalTests(printer.ConversionTestKindAll, tests), true
+}
+
+// getIndexInfoOfDictionary returns the only index signature of a type, or nil. It fails if there are several, or if
+// its keys are symbols.
+func (p *conversionPlanner) getIndexInfoOfDictionary(t *Type) (*IndexInfo, bool) {
+	infos := p.c.getIndexInfosOfType(t)
+	switch {
+	case len(infos) == 0:
+		return nil, true
+	case len(infos) > 1 || infos[0].keyType.flags&TypeFlagsESSymbolLike != 0:
+		return nil, false
+	}
+	return infos[0], true
+}
+
+// getRecordOverlapTest is getOverlapTest for records and dictionaries. A dictionary is like a record that declares
+// every key as optional.
+func (p *conversionPlanner) getRecordOverlapTest(a *Type, b *Type, depth int) (*printer.ConversionTest, bool) {
+	c := p.c
+	infoA, okA := p.getIndexInfoOfDictionary(a)
+	infoB, okB := p.getIndexInfoOfDictionary(b)
+	if !okA || !okB || infoA != nil && infoB != nil && infoA.keyType != infoB.keyType {
+		return nil, false
+	}
+	// The type of a property without its absence, or nil if the type doesn't declare the property.
+	getProperty := func(t *Type, name string) (propType *Type, optional bool) {
+		if prop := c.getPropertyOfType(t, name); prop != nil {
+			optional := prop.Flags()&ast.SymbolFlagsOptional != 0
+			return c.removeMissingType(c.getTypeOfSymbol(prop), optional), optional
+		}
+		if info := c.getApplicableIndexInfoForName(t, name); info != nil {
+			return info.valueType, true
+		}
+		return nil, false
+	}
+	properties := slices.Clone(c.getPropertiesOfType(b))
+	for _, prop := range c.getPropertiesOfType(a) {
+		if c.getPropertyOfType(b, prop.Name()) == nil {
+			properties = append(properties, prop)
+		}
+	}
+	var names []string
+	var tests []*printer.ConversionTest
+	for _, prop := range properties {
 		name := prop.Name()
+		names = append(names, name)
 		// Properties that the library declares can be inherited from a prototype.
 		canTestPresence := !isLateBoundName(name) && !c.isDeclaredInLibrary(prop)
-		optional := prop.Flags()&ast.SymbolFlagsOptional != 0
-		other := c.getPropertyOfType(a, name)
-		if other == nil {
+		typeA, optionalA := getProperty(a, name)
+		typeB, optional := getProperty(b, name)
+		if typeB == nil {
+			if !optionalA {
+				return nil, false
+			}
+			continue
+		}
+		if typeA == nil {
 			if !optional || !canTestPresence {
 				return nil, false
 			}
 			tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindHasNot, Text: name})
 			continue
 		}
-		otherOptional := other.Flags()&ast.SymbolFlagsOptional != 0
-		test, ok := p.getMemberTest(
-			c.removeMissingType(c.getTypeOfSymbol(other), otherOptional).Distributed(),
-			c.removeMissingType(c.getTypeOfSymbol(prop), optional).Distributed(), depth+1)
-		if !ok || (test != nil || optional && !otherOptional) && !canTestPresence {
+		test, ok := p.getMemberTest(typeA.Distributed(), typeB.Distributed(), depth+1)
+		if !ok || (test != nil || optional && !optionalA) && !canTestPresence {
 			return nil, false
 		}
-		if optional && !otherOptional {
+		if optional && !optionalA {
 			tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindHas, Text: name})
 		}
 		if test != nil {
 			test = propertyTest(name, test)
-			if otherOptional {
+			if optionalA {
 				absent := &printer.ConversionTest{Kind: printer.ConversionTestKindHasNot, Text: name}
 				test = &printer.ConversionTest{Kind: printer.ConversionTestKindAny, Operands: []*printer.ConversionTest{absent, test}}
 			}
 			tests = append(tests, test)
 		}
 	}
-	for _, prop := range c.getPropertiesOfType(a) {
-		if prop.Flags()&ast.SymbolFlagsOptional == 0 && c.getPropertyOfType(b, prop.Name()) == nil {
-			return nil, false
+	if infoB != nil {
+		other := &printer.ConversionTest{Kind: printer.ConversionTestKindEveryOther, Names: names}
+		if infoA != nil {
+			test, ok := p.getMemberTest(infoA.valueType.Distributed(), infoB.valueType.Distributed(), depth+1)
+			if !ok {
+				return nil, false
+			}
+			other.Operands = []*printer.ConversionTest{test}
+		}
+		if infoA == nil || other.Operands[0] != nil {
+			tests = append(tests, other)
 		}
 	}
 	return combineOptionalTests(printer.ConversionTestKindAll, tests), true

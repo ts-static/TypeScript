@@ -1,0 +1,114 @@
+//// [tests/cases/static/staticUncheckedParts.ts] ////
+
+=== staticUncheckedParts.ts ===
+// Conversions that TypeScript allows although some values don't match the target.
+
+// A value whose properties are declared by an index signature can have any of them, so all optional properties of the
+// target must accept them.
+
+type D<T> = { [key: string]: T };
+>D : Symbol(D, Decl(staticUncheckedParts.ts, 0, 0))
+>T : Symbol(T, Decl(staticUncheckedParts.ts, 5, 7))
+>key : Symbol(key, Decl(staticUncheckedParts.ts, 5, 15))
+>T : Symbol(T, Decl(staticUncheckedParts.ts, 5, 7))
+
+const texts: D<string> = { x: "text" };
+>texts : Symbol(texts, Decl(staticUncheckedParts.ts, 6, 5))
+>D : Symbol(D, Decl(staticUncheckedParts.ts, 0, 0))
+>x : Symbol(x, Decl(staticUncheckedParts.ts, 6, 26))
+
+const wrong: { x?: double } = texts;
+>wrong : Symbol(wrong, Decl(staticUncheckedParts.ts, 8, 5))
+>x : Symbol(x, Decl(staticUncheckedParts.ts, 8, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>texts : Symbol(texts, Decl(staticUncheckedParts.ts, 6, 5))
+
+const wrongPart = (v: { a: string; [key: string]: string }): { a: string; x?: double } => v;
+>wrongPart : Symbol(wrongPart, Decl(staticUncheckedParts.ts, 9, 5))
+>v : Symbol(v, Decl(staticUncheckedParts.ts, 9, 19))
+>a : Symbol(a, Decl(staticUncheckedParts.ts, 9, 23))
+>key : Symbol(key, Decl(staticUncheckedParts.ts, 9, 36))
+>a : Symbol(a, Decl(staticUncheckedParts.ts, 9, 62))
+>x : Symbol(x, Decl(staticUncheckedParts.ts, 9, 73))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticUncheckedParts.ts, 9, 19))
+
+const wrongInside = (v: { d: D<string>[] }): { d: { x?: double }[] } => v;
+>wrongInside : Symbol(wrongInside, Decl(staticUncheckedParts.ts, 10, 5))
+>v : Symbol(v, Decl(staticUncheckedParts.ts, 10, 21))
+>d : Symbol(d, Decl(staticUncheckedParts.ts, 10, 25))
+>D : Symbol(D, Decl(staticUncheckedParts.ts, 0, 0))
+>d : Symbol(d, Decl(staticUncheckedParts.ts, 10, 46))
+>x : Symbol(x, Decl(staticUncheckedParts.ts, 10, 51))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticUncheckedParts.ts, 10, 21))
+
+const right: { x?: string; y?: string | double } = texts;
+>right : Symbol(right, Decl(staticUncheckedParts.ts, 12, 5))
+>x : Symbol(x, Decl(staticUncheckedParts.ts, 12, 14))
+>y : Symbol(y, Decl(staticUncheckedParts.ts, 12, 26))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>texts : Symbol(texts, Decl(staticUncheckedParts.ts, 6, 5))
+
+const member: { x?: double } | { x?: string } = texts;
+>member : Symbol(member, Decl(staticUncheckedParts.ts, 13, 5))
+>x : Symbol(x, Decl(staticUncheckedParts.ts, 13, 15))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticUncheckedParts.ts, 13, 32))
+>texts : Symbol(texts, Decl(staticUncheckedParts.ts, 6, 5))
+
+const read = <T extends { x?: double }>(v: T): double | undefined => v.x;
+>read : Symbol(read, Decl(staticUncheckedParts.ts, 15, 5))
+>T : Symbol(T, Decl(staticUncheckedParts.ts, 15, 14))
+>x : Symbol(x, Decl(staticUncheckedParts.ts, 15, 25))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticUncheckedParts.ts, 15, 40))
+>T : Symbol(T, Decl(staticUncheckedParts.ts, 15, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v.x : Symbol(x, Decl(staticUncheckedParts.ts, 15, 25))
+>v : Symbol(v, Decl(staticUncheckedParts.ts, 15, 40))
+>x : Symbol(x, Decl(staticUncheckedParts.ts, 15, 25))
+
+read(texts);
+>read : Symbol(read, Decl(staticUncheckedParts.ts, 15, 5))
+>texts : Symbol(texts, Decl(staticUncheckedParts.ts, 6, 5))
+
+// The elements of an array can be at any position of a tuple with a rest element.
+const numbers: double[] = [1.0, 2.0];
+>numbers : Symbol(numbers, Decl(staticUncheckedParts.ts, 19, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const tuple: [double?, ...string[]] = numbers;
+>tuple : Symbol(tuple, Decl(staticUncheckedParts.ts, 20, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>numbers : Symbol(numbers, Decl(staticUncheckedParts.ts, 19, 5))
+
+const longerTuple = (v: [string, ...double[]]): [string, double?, double?, ...string[]] => v;
+>longerTuple : Symbol(longerTuple, Decl(staticUncheckedParts.ts, 21, 5))
+>v : Symbol(v, Decl(staticUncheckedParts.ts, 21, 21))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticUncheckedParts.ts, 21, 21))
+
+const second = <T extends [double?, ...string[]]>(v: T): string | undefined => v[1];
+>second : Symbol(second, Decl(staticUncheckedParts.ts, 22, 5))
+>T : Symbol(T, Decl(staticUncheckedParts.ts, 22, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticUncheckedParts.ts, 22, 50))
+>T : Symbol(T, Decl(staticUncheckedParts.ts, 22, 16))
+>v : Symbol(v, Decl(staticUncheckedParts.ts, 22, 50))
+
+second(numbers);
+>second : Symbol(second, Decl(staticUncheckedParts.ts, 22, 5))
+>numbers : Symbol(numbers, Decl(staticUncheckedParts.ts, 19, 5))
+
+const rightTuple: [double?, (string | double)?, ...(double | string)[]] = numbers;
+>rightTuple : Symbol(rightTuple, Decl(staticUncheckedParts.ts, 25, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>numbers : Symbol(numbers, Decl(staticUncheckedParts.ts, 19, 5))
+
+export {};
+

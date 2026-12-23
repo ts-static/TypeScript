@@ -17,6 +17,7 @@ This ticket is the parent of these tickets, and is resolved when they are:
 | 18 | The error for such unions, and conversions where the order makes no difference |
 | 19 | Keep the written order of unions |
 | 20 | Labels for functions, and calling a union of functions |
+| 21 | Source members that overlap and are tuples or dictionaries |
 
 The rules are modelled in `.scratch/ts-static/models/5-one-member.mjs`.
 
@@ -25,7 +26,7 @@ The rules are modelled in `.scratch/ts-static/models/5-one-member.mjs`.
 - [x] `b: { x: 1 } | { y: 2 }` made from `{ x: 1, y: 2 }` is `{ x: 1 }`, and `{ y: 2 } | { x: 1 }` gives `{ y: 2 }`
 - [x] `Animal | Dog` is an error and `Dog | Animal` is not
 - [x] Error 18197 no longer exists
-- [ ] Programs whose unions are all exclusive emit no additional code
+- [x] Programs whose unions are all exclusive emit no additional code
 
 ## Comments
 

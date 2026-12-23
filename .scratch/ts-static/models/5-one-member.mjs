@@ -4,7 +4,7 @@
 // split: starts with a record and converts it to unions of its parts, so more values fit several members.
 // weak: reports only members that no value at all can reach. Then members can lose a part of their own values.
 let seed = 1;
-const rnd = n => (seed = (seed * 1103515245 + 12345) & 0x7fffffff, (seed >> 8) % n);
+const rnd = n => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff, (seed >> 8) % n);
 const keyC = new WeakMap(), canon = t => t.k === "un" ? { k: "un", m: t.m.map(canon).sort((a, b) => JSON.stringify(a) < JSON.stringify(b) ? -1 : 1) } : t.k === "rec" ? { k: "rec", f: Object.fromEntries(Object.keys(t.f).sort().map(p => [p, { o: t.f[p].o, t: canon(t.f[p].t) }])) } : t.k === "arr" ? { k: "arr", e: canon(t.e) } : t.k === "fn" ? { k: "fn", p: canon(t.p), r: canon(t.r) } : t;
 const key = t => keyC.get(t) ?? (keyC.set(t, JSON.stringify(canon(t))), keyC.get(t));
 const never = { k: "un", m: [] }, mem = t => t.k === "un" ? t.m : [t];

@@ -1,7 +1,7 @@
 // Types: {k:"lit",v} | {k:"rec",f:{p:{o:bool,t}}} | {k:"arr",e} | {k:"fn",p,r} | {k:"un",m:[plain...]}
 // Values: a Map from member key to {t,u}; plain u: literal | {rec:{p:Value}} | {arr:[Value]} | {fn:id,call}
 let seed = 1;
-const rnd = n => (seed = (seed * 1103515245 + 12345) & 0x7fffffff, (seed >> 8) % n);
+const rnd = n => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff, (seed >> 8) % n);
 const key = t => JSON.stringify(t);
 const members = t => t.k === "un" ? t.m : [t];
 const un = ts => {

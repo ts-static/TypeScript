@@ -1,0 +1,104 @@
+//// [tests/cases/static/staticUncheckedParts.ts] ////
+
+=== staticUncheckedParts.ts ===
+// Conversions that TypeScript allows although some values don't match the target.
+
+// A value whose properties are declared by an index signature can have any of them, so all optional properties of the
+// target must accept them.
+
+type D<T> = { [key: string]: T };
+>D : D<T>
+>key : string
+
+const texts: D<string> = { x: "text" };
+>texts : D<string>
+>{ x: "text" } : { x: string; }
+>x : string
+>"text" : "text"
+
+const wrong: { x?: double } = texts;
+>wrong : { x?: double; }
+>x : double | undefined
+>texts : D<string>
+
+const wrongPart = (v: { a: string; [key: string]: string }): { a: string; x?: double } => v;
+>wrongPart : (v: { a: string; [key: string]: string; }) => { a: string; x?: double; }
+>(v: { a: string; [key: string]: string }): { a: string; x?: double } => v : (v: { a: string; [key: string]: string; }) => { a: string; x?: double; }
+>v : { [key: string]: string; a: string; }
+>a : string
+>key : string
+>a : string
+>x : double | undefined
+>v : { [key: string]: string; a: string; }
+
+const wrongInside = (v: { d: D<string>[] }): { d: { x?: double }[] } => v;
+>wrongInside : (v: { d: D<string>[]; }) => { d: { x?: double; }[]; }
+>(v: { d: D<string>[] }): { d: { x?: double }[] } => v : (v: { d: D<string>[]; }) => { d: { x?: double; }[]; }
+>v : { d: D<string>[]; }
+>d : D<string>[]
+>d : { x?: double; }[]
+>x : double | undefined
+>v : { d: D<string>[]; }
+
+const right: { x?: string; y?: string | double } = texts;
+>right : { x?: string; y?: string | double; }
+>x : string | undefined
+>y : string | double | undefined
+>texts : D<string>
+
+const member: { x?: double } | { x?: string } = texts;
+>member : { x?: double; } | { x?: string; }
+>x : double | undefined
+>x : string | undefined
+>texts : D<string>
+
+const read = <T extends { x?: double }>(v: T): double | undefined => v.x;
+>read : <T extends { x?: double; }>(v: T) => double | undefined
+><T extends { x?: double }>(v: T): double | undefined => v.x : <T extends { x?: double; }>(v: T) => double | undefined
+>x : double | undefined
+>v : T
+>v.x : double | undefined
+>v : T
+>x : double | undefined
+
+read(texts);
+>read(texts) : double | undefined
+>read : <T extends { x?: double; }>(v: T) => double | undefined
+>texts : D<string>
+
+// The elements of an array can be at any position of a tuple with a rest element.
+const numbers: double[] = [1.0, 2.0];
+>numbers : double[]
+>[1.0, 2.0] : double[]
+>1.0 : 1
+>2.0 : 2
+
+const tuple: [double?, ...string[]] = numbers;
+>tuple : [double?, ...string[]]
+>numbers : double[]
+
+const longerTuple = (v: [string, ...double[]]): [string, double?, double?, ...string[]] => v;
+>longerTuple : (v: [string, ...double[]]) => [string, double?, double?, ...string[]]
+>(v: [string, ...double[]]): [string, double?, double?, ...string[]] => v : (v: [string, ...double[]]) => [string, double?, double?, ...string[]]
+>v : [string, ...double[]]
+>v : [string, ...double[]]
+
+const second = <T extends [double?, ...string[]]>(v: T): string | undefined => v[1];
+>second : <T extends [double?, ...string[]]>(v: T) => string | undefined
+><T extends [double?, ...string[]]>(v: T): string | undefined => v[1] : <T extends [double?, ...string[]]>(v: T) => string | undefined
+>v : T
+>v[1] : string | undefined
+>v : T
+>1 : 1
+
+second(numbers);
+>second(numbers) : string | undefined
+>second : <T extends [double?, ...string[]]>(v: T) => string | undefined
+>numbers : double[]
+
+const rightTuple: [double?, (string | double)?, ...(double | string)[]] = numbers;
+>rightTuple : [double?, (string | double)?, ...(string | double)[]]
+>numbers : double[]
+
+export {};
+

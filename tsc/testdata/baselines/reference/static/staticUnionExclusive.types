@@ -1,0 +1,208 @@
+//// [tests/cases/static/staticUnionExclusive.ts] ////
+
+=== staticUnionExclusive.ts ===
+// A program whose unions have only exclusive members emits nothing for them: no test, copy or label.
+
+interface Circle { kind: "circle"; radius: double; }
+>kind : "circle"
+>radius : double
+
+interface Square { kind: "square"; side: double; label?: string; }
+>kind : "square"
+>side : double
+>label : string | undefined
+
+type Shape = Circle | Square;
+>Shape : Shape
+
+type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+>Result : Result<T>
+>ok : true
+>true : true
+>value : T
+>ok : false
+>false : false
+>error : string
+
+type Input = string | double[] | Shape | ((x: double) => double) | null | undefined;
+>Input : Input
+>x : double
+
+const area = (shape: Shape): double => shape.kind === "circle" ? shape.radius : shape.side;
+>area : (shape: Shape) => double
+>(shape: Shape): double => shape.kind === "circle" ? shape.radius : shape.side : (shape: Shape) => double
+>shape : Shape
+>shape.kind === "circle" ? shape.radius : shape.side : double
+>shape.kind === "circle" : boolean
+>shape.kind : "circle" | "square"
+>shape : Shape
+>kind : "circle" | "square"
+>"circle" : "circle"
+>shape.radius : double
+>shape : Circle
+>radius : double
+>shape.side : double
+>shape : Square
+>side : double
+
+const label = ({ kind, ...rest }: Square): string => rest.label ?? kind;
+>label : ({ kind, ...rest }: Square) => string
+>({ kind, ...rest }: Square): string => rest.label ?? kind : ({ kind, ...rest }: Square) => string
+>kind : "square"
+>rest : { side: double; label?: string; }
+>rest.label ?? kind : string
+>rest.label : string | undefined
+>rest : { side: double; label?: string; }
+>label : string | undefined
+>kind : "square"
+
+const scale = (shape: Shape): Shape => shape.kind === "circle" ? { ...shape, radius: 2.0 } : { ...shape, side: 2.0 };
+>scale : (shape: Shape) => Shape
+>(shape: Shape): Shape => shape.kind === "circle" ? { ...shape, radius: 2.0 } : { ...shape, side: 2.0 } : (shape: Shape) => Shape
+>shape : Shape
+>shape.kind === "circle" ? { ...shape, radius: 2.0 } : { ...shape, side: 2.0 } : { kind: "circle"; radius: double; } | { kind: "square"; label?: string; side: double; }
+>shape.kind === "circle" : boolean
+>shape.kind : "circle" | "square"
+>shape : Shape
+>kind : "circle" | "square"
+>"circle" : "circle"
+>{ ...shape, radius: 2.0 } : { kind: "circle"; radius: double; }
+>shape : Circle
+>radius : double
+>2.0 : 2
+>{ ...shape, side: 2.0 } : { kind: "square"; label?: string; side: double; }
+>shape : Square
+>side : double
+>2.0 : 2
+
+const wrap = <T>(value: T): Result<T> => ({ ok: true, value });
+>wrap : <T>(value: T) => Result<T>
+><T>(value: T): Result<T> => ({ ok: true, value }) : <T>(value: T) => Result<T>
+>value : T
+>({ ok: true, value }) : { ok: true; value: T; }
+>{ ok: true, value } : { ok: true; value: T; }
+>ok : true
+>true : true
+>value : T
+
+const unwrap = <T>(result: Result<T>, other: T): T => result.ok ? result.value : other;
+>unwrap : <T>(result: Result<T>, other: T) => T
+><T>(result: Result<T>, other: T): T => result.ok ? result.value : other : <T>(result: Result<T>, other: T) => T
+>result : Result<T>
+>other : T
+>result.ok ? result.value : other : T
+>result.ok : boolean
+>result : Result<T>
+>ok : boolean
+>result.value : T
+>result : { ok: true; value: T; }
+>value : T
+>other : T
+
+// To another order, a longer union, and inside other values.
+const reordered = (shape: Shape): Square | Circle => shape;
+>reordered : (shape: Shape) => Square | Circle
+>(shape: Shape): Square | Circle => shape : (shape: Shape) => Square | Circle
+>shape : Shape
+>shape : Shape
+
+const longer = (shape: Shape | undefined): Input => shape;
+>longer : (shape: Shape | undefined) => Input
+>(shape: Shape | undefined): Input => shape : (shape: Shape | undefined) => Input
+>shape : Shape | undefined
+>shape : Shape | undefined
+
+const inside = (v: { shapes: Shape[]; get: () => Shape }): { shapes: (Square | Circle | null)[]; get: () => Input } => v;
+>inside : (v: { shapes: Shape[]; get: () => Shape; }) => { shapes: (Square | Circle | null)[]; get: () => Input; }
+>(v: { shapes: Shape[]; get: () => Shape }): { shapes: (Square | Circle | null)[]; get: () => Input } => v : (v: { shapes: Shape[]; get: () => Shape; }) => { shapes: (Square | Circle | null)[]; get: () => Input; }
+>v : { shapes: Shape[]; get: () => Shape; }
+>shapes : Shape[]
+>get : () => Shape
+>shapes : (Square | Circle | null)[]
+>get : () => Input
+>v : { shapes: Shape[]; get: () => Shape; }
+
+const call = (f: ((x: double) => double) | null): double => f === null ? 0.0 : f(1.0);
+>call : (f: ((x: double) => double) | null) => double
+>(f: ((x: double) => double) | null): double => f === null ? 0.0 : f(1.0) : (f: ((x: double) => double) | null) => double
+>f : ((x: double) => double) | null
+>x : double
+>f === null ? 0.0 : f(1.0) : double
+>f === null : boolean
+>f : ((x: double) => double) | null
+>0.0 : 0
+>f(1.0) : double
+>f : (x: double) => double
+>1.0 : 1
+
+const circle: Shape = { kind: "circle", radius: 1.0 };
+>circle : Shape
+>{ kind: "circle", radius: 1.0 } : { kind: "circle"; radius: double; }
+>kind : "circle"
+>"circle" : "circle"
+>radius : double
+>1.0 : 1
+
+const square: Square = { kind: "square", side: 1.0 };
+>square : Square
+>{ kind: "square", side: 1.0 } : { kind: "square"; side: double; }
+>kind : "square"
+>"square" : "square"
+>side : double
+>1.0 : 1
+
+console.log(area(circle), label(square), scale(circle), unwrap<Shape>(wrap(circle), square), reordered(square), longer(circle));
+>console.log(area(circle), label(square), scale(circle), unwrap<Shape>(wrap(circle), square), reordered(square), longer(circle)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>area(circle) : double
+>area : (shape: Shape) => double
+>circle : Circle
+>label(square) : string
+>label : ({ kind, ...rest }: Square) => string
+>square : Square
+>scale(circle) : Shape
+>scale : (shape: Shape) => Shape
+>circle : Circle
+>unwrap<Shape>(wrap(circle), square) : Shape
+>unwrap : <T>(result: Result<T>, other: T) => T
+>wrap(circle) : Result<Circle>
+>wrap : <T>(value: T) => Result<T>
+>circle : Circle
+>square : Square
+>reordered(square) : Square | Circle
+>reordered : (shape: Shape) => Square | Circle
+>square : Square
+>longer(circle) : Input
+>longer : (shape: Shape | undefined) => Input
+>circle : Circle
+
+console.log(inside({ shapes: [circle, square], get: () => circle }).get(), call(null), call(x => x));
+>console.log(inside({ shapes: [circle, square], get: () => circle }).get(), call(null), call(x => x)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>inside({ shapes: [circle, square], get: () => circle }).get() : Input
+>inside({ shapes: [circle, square], get: () => circle }).get : () => Input
+>inside({ shapes: [circle, square], get: () => circle }) : { shapes: (Square | Circle | null)[]; get: () => Input; }
+>inside : (v: { shapes: Shape[]; get: () => Shape; }) => { shapes: (Square | Circle | null)[]; get: () => Input; }
+>{ shapes: [circle, square], get: () => circle } : { shapes: (Circle | Square)[]; get: () => Circle; }
+>shapes : (Circle | Square)[]
+>[circle, square] : (Circle | Square)[]
+>circle : Circle
+>square : Square
+>get : () => Circle
+>() => circle : () => Circle
+>circle : Circle
+>get : () => Input
+>call(null) : double
+>call : (f: ((x: double) => double) | null) => double
+>call(x => x) : double
+>call : (f: ((x: double) => double) | null) => double
+>x => x : (x: double) => double
+>x : double
+>x : double
+
+export {};
+

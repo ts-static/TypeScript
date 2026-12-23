@@ -16,6 +16,12 @@ const g = <T extends X>(v: T): { x: double; y?: double } => v;
 const h = <T extends { f: (v: X) => double }>(v: T): { f: (v: X) => double } => v;
 const i = <T extends X>(v: T): { [K in keyof T]?: T[K] } => v;
 
+// Arguments that are converted together, because the type of one can decide how another is converted.
+type Pair = [kind: "a", value: X] | [kind: "b", value?: string];
+const n = (f: (...args: Pair) => void): (kind: "a", value: { x: double; y: string }) => void => f;
+const p = (f: (...args: Pair) => void): (kind: "b") => void => f;
+const q = (f: (...args: Pair) => string): (kind: "b", value: string) => void => f;
+
 // Different kinds of values.
 const j: { length: double } = "text";
 const k: { length: double } = [1.0];

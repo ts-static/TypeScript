@@ -1,0 +1,238 @@
+//// [tests/cases/static/staticConversionTupleParameters.ts] ////
+
+=== staticConversionTupleParameters.ts ===
+// A rest parameter can have a union of tuples as its type, so that a test of one parameter narrows the others.
+
+type Pair = [kind: "a", value: string] | [kind: "b", value: double];
+>Pair : Pair
+
+const o = { x: 1.0, y: "s" };
+>o : { x: double; y: string; }
+>{ x: 1.0, y: "s" } : { x: double; y: string; }
+>x : double
+>1.0 : 1
+>y : string
+>"s" : "s"
+
+// Nothing to convert.
+const plain: (...args: Pair) => string = (kind: "a" | "b", value: string | double) => kind;
+>plain : (...args: Pair) => string
+>args : Pair
+>(kind: "a" | "b", value: string | double) => kind : (kind: "a" | "b", value: string | double) => "a" | "b"
+>kind : "a" | "b"
+>value : string | double
+>kind : "a" | "b"
+
+const narrowed: (...args: Pair) => string = (kind, value) => kind === "a" ? value : "double";
+>narrowed : (...args: Pair) => string
+>args : Pair
+>(kind, value) => kind === "a" ? value : "double" : (kind: "a" | "b", value: string | double) => string
+>kind : "a" | "b"
+>value : string | double
+>kind === "a" ? value : "double" : string
+>kind === "a" : boolean
+>kind : "a" | "b"
+>"a" : "a"
+>value : string
+>"double" : "double"
+
+const back: (kind: "a", value: string) => string = narrowed;
+>back : (kind: "a", value: string) => string
+>kind : "a"
+>value : string
+>narrowed : (...args: Pair) => string
+
+const log = (...args: Pair): void => {
+>log : (...args: Pair) => void
+>(...args: Pair): void => {    console.log(args);} : (...args: Pair) => void
+>args : Pair
+
+    console.log(args);
+>console.log(args) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>args : Pair
+
+};
+const backVoid: (kind: "b", value: double) => void = log;
+>backVoid : (kind: "b", value: double) => void
+>kind : "b"
+>value : double
+>log : (...args: Pair) => void
+
+backVoid("b", 1.0);
+>backVoid("b", 1.0) : void
+>backVoid : (kind: "b", value: double) => void
+>"b" : "b"
+>1.0 : 1
+
+console.log(plain("a", "s"), narrowed("a", "s"), narrowed("b", 1.0), back("a", "s"));
+>console.log(plain("a", "s"), narrowed("a", "s"), narrowed("b", 1.0), back("a", "s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>plain("a", "s") : string
+>plain : (...args: Pair) => string
+>"a" : "a"
+>"s" : "s"
+>narrowed("a", "s") : string
+>narrowed : (...args: Pair) => string
+>"a" : "a"
+>"s" : "s"
+>narrowed("b", 1.0) : string
+>narrowed : (...args: Pair) => string
+>"b" : "b"
+>1.0 : 1
+>back("a", "s") : string
+>back : (kind: "a", value: string) => string
+>"a" : "a"
+>"s" : "s"
+
+// The arguments lose properties, or the result does.
+type Objects = [kind: "a", value: { x: double; y: string }] | [kind: "b", value: string];
+>Objects : Objects
+>x : double
+>y : string
+
+const dropped: (...args: Objects) => string = (kind: "a" | "b", value: { x: double } | string) => {
+>dropped : (...args: Objects) => string
+>args : Objects
+>(kind: "a" | "b", value: { x: double } | string) => {    console.log(kind, value);    return kind;} : (kind: "a" | "b", value: { x: double; } | string) => "a" | "b"
+>kind : "a" | "b"
+>value : string | { x: double; }
+>x : double
+
+    console.log(kind, value);
+>console.log(kind, value) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>kind : "a" | "b"
+>value : string | { x: double; }
+
+    return kind;
+>kind : "a" | "b"
+
+};
+const result: (...args: Pair) => { x: double } = (kind: "a" | "b", value: string | double) => o;
+>result : (...args: Pair) => { x: double; }
+>args : Pair
+>x : double
+>(kind: "a" | "b", value: string | double) => o : (kind: "a" | "b", value: string | double) => { x: double; y: string; }
+>kind : "a" | "b"
+>value : string | double
+>o : { x: double; y: string; }
+
+const after: (first: { x: double; y: string }, ...args: Objects) => void = (first: { x: double }, kind: "a" | "b", value: { x: double } | string) => {
+>after : (first: { x: double; y: string; }, ...args: Objects) => void
+>first : { x: double; y: string; }
+>x : double
+>y : string
+>args : Objects
+>(first: { x: double }, kind: "a" | "b", value: { x: double } | string) => {    console.log(first, kind, value);} : (first: { x: double; }, kind: "a" | "b", value: { x: double; } | string) => void
+>first : { x: double; }
+>x : double
+>kind : "a" | "b"
+>value : string | { x: double; }
+>x : double
+
+    console.log(first, kind, value);
+>console.log(first, kind, value) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>first : { x: double; }
+>kind : "a" | "b"
+>value : string | { x: double; }
+
+};
+dropped("a", o);
+>dropped("a", o) : string
+>dropped : (...args: Objects) => string
+>"a" : "a"
+>o : { x: double; y: string; }
+
+dropped("b", "s");
+>dropped("b", "s") : string
+>dropped : (...args: Objects) => string
+>"b" : "b"
+>"s" : "s"
+
+console.log(result("a", "s"));
+>console.log(result("a", "s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>result("a", "s") : { x: double; }
+>result : (...args: Pair) => { x: double; }
+>"a" : "a"
+>"s" : "s"
+
+after(o, "a", o);
+>after(o, "a", o) : void
+>after : (first: { x: double; y: string; }, ...args: Objects) => void
+>o : { x: double; y: string; }
+>"a" : "a"
+>o : { x: double; y: string; }
+
+// Tuples of different lengths.
+type Lengths = [kind: "a"] | [kind: "b", value: { x: double; y: string }];
+>Lengths : Lengths
+>x : double
+>y : string
+
+const lengths: (...args: Lengths) => void = (kind: "a" | "b", value?: { x: double }) => {
+>lengths : (...args: Lengths) => void
+>args : Lengths
+>(kind: "a" | "b", value?: { x: double }) => {    console.log(kind, value);} : (kind: "a" | "b", value?: { x: double; }) => void
+>kind : "a" | "b"
+>value : { x: double; } | undefined
+>x : double
+
+    console.log(kind, value);
+>console.log(kind, value) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>kind : "a" | "b"
+>value : { x: double; } | undefined
+
+};
+lengths("a");
+>lengths("a") : void
+>lengths : (...args: Lengths) => void
+>"a" : "a"
+
+lengths("b", o);
+>lengths("b", o) : void
+>lengths : (...args: Lengths) => void
+>"b" : "b"
+>o : { x: double; y: string; }
+
+// Without a wrapper, a later conversion could pass another type to the last parameter.
+const more: (...args: Pair) => void = (kind: "a" | "b", value: string | double, more?: string) => {
+>more : (...args: Pair) => void
+>args : Pair
+>(kind: "a" | "b", value: string | double, more?: string) => {    console.log(kind, more);} : (kind: "a" | "b", value: string | double, more?: string) => void
+>kind : "a" | "b"
+>value : string | double
+>more : string | undefined
+
+    console.log(kind, more);
+>console.log(kind, more) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>kind : "a" | "b"
+>more : string | undefined
+
+};
+more("a", "s");
+>more("a", "s") : void
+>more : (...args: Pair) => void
+>"a" : "a"
+>"s" : "s"
+
+export {};
+

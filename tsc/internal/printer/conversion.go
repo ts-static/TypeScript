@@ -53,9 +53,11 @@ type ConversionCase struct {
 // A ConversionTest tells the members of a union apart by a difference that JavaScript can observe.
 type ConversionTest struct {
 	Kind     ConversionTestKind
-	Operands []*ConversionTest // ConversionTestKindAll, ConversionTestKindAny, ConversionTestKindProperty, ConversionTestKindEvery
+	Operands []*ConversionTest // ConversionTestKindAll, ConversionTestKindAny, ConversionTestKindProperty, ConversionTestKindEvery, ConversionTestKindEveryOther
 	Text     string            // The name of the property, or the expected result of typeof
 	Value    any               // ConversionTestKindEquals: string | jsnum.Number | bool | jsnum.PseudoBigInt
+	Length   int               // ConversionTestKindLonger, ConversionTestKindNotLonger, ConversionTestKindEvery
+	Names    []string          // ConversionTestKindEveryOther
 }
 
 type ConversionTestKind int32
@@ -63,10 +65,13 @@ type ConversionTestKind int32
 const (
 	ConversionTestKindAll ConversionTestKind = iota
 	ConversionTestKindAny
-	ConversionTestKindProperty // Applies the only operand to a property
-	ConversionTestKindEvery    // Applies the only operand to all elements
-	ConversionTestKindHas      // The property is present
+	ConversionTestKindProperty   // Applies the only operand to a property
+	ConversionTestKindEvery      // Applies the only operand to all elements from the index Length
+	ConversionTestKindEveryOther // Applies the only operand to all properties except Names. Without an operand, there are none.
+	ConversionTestKindHas        // The property is present
 	ConversionTestKindHasNot
+	ConversionTestKindLonger // The array has more than Length elements
+	ConversionTestKindNotLonger
 	ConversionTestKindTypeof
 	ConversionTestKindEquals
 	ConversionTestKindNull

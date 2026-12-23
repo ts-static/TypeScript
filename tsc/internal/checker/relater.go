@@ -4405,6 +4405,20 @@ func (r *Relater) propertiesRelatedTo(source *Type, target *Type, reportErrors b
 					return TernaryFalse
 				}
 				result &= related
+				if r.c.static && sourceFlags&ElementFlagsRest != 0 && targetHasRestElement {
+					// The other elements of the source's rest element can be at the next positions of the target.
+					for position := targetPosition + 1; position <= targetStartCount; position++ {
+						optional := target.TargetTupleType().elementInfos[position].flags&ElementFlagsOptional != 0
+						related := r.isRelatedToEx(sourceType, r.c.removeMissingType(targetTypeArguments[position], optional), RecursionFlagsBoth, reportErrors, nil /*headMessage*/, intersectionState)
+						if related == TernaryFalse {
+							if reportErrors {
+								r.reportError(diagnostics.Type_at_position_0_in_source_is_not_compatible_with_type_at_position_1_in_target, sourcePosition, position)
+							}
+							return TernaryFalse
+						}
+						result &= related
+					}
+				}
 			}
 			return result
 		}
@@ -4444,6 +4458,18 @@ func (r *Relater) propertiesRelatedTo(source *Type, target *Type, reportErrors b
 					return TernaryFalse
 				}
 				result &= related
+			} else if sourceProp == nil && r.c.static && targetProp.Flags()&ast.SymbolFlagsOptional != 0 {
+				// Properties that only an index signature declares can be present.
+				if info := r.c.getApplicableIndexInfoForName(source, name); info != nil {
+					related := r.isRelatedToEx(info.valueType, r.c.getNonMissingTypeOfSymbol(targetProp), RecursionFlagsBoth, reportErrors, nil /*headMessage*/, intersectionState)
+					if related == TernaryFalse {
+						if reportErrors {
+							r.reportError(diagnostics.Types_of_property_0_are_incompatible, r.c.symbolToString(targetProp))
+						}
+						return TernaryFalse
+					}
+					result &= related
+				}
 			}
 		}
 	}

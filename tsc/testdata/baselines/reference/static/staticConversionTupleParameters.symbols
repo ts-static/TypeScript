@@ -1,0 +1,205 @@
+//// [tests/cases/static/staticConversionTupleParameters.ts] ////
+
+=== staticConversionTupleParameters.ts ===
+// A rest parameter can have a union of tuples as its type, so that a test of one parameter narrows the others.
+
+type Pair = [kind: "a", value: string] | [kind: "b", value: double];
+>Pair : Symbol(Pair, Decl(staticConversionTupleParameters.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const o = { x: 1.0, y: "s" };
+>o : Symbol(o, Decl(staticConversionTupleParameters.ts, 3, 5))
+>x : Symbol(x, Decl(staticConversionTupleParameters.ts, 3, 11))
+>y : Symbol(y, Decl(staticConversionTupleParameters.ts, 3, 19))
+
+// Nothing to convert.
+const plain: (...args: Pair) => string = (kind: "a" | "b", value: string | double) => kind;
+>plain : Symbol(plain, Decl(staticConversionTupleParameters.ts, 6, 5))
+>args : Symbol(args, Decl(staticConversionTupleParameters.ts, 6, 14))
+>Pair : Symbol(Pair, Decl(staticConversionTupleParameters.ts, 0, 0))
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 6, 42))
+>value : Symbol(value, Decl(staticConversionTupleParameters.ts, 6, 58))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 6, 42))
+
+const narrowed: (...args: Pair) => string = (kind, value) => kind === "a" ? value : "double";
+>narrowed : Symbol(narrowed, Decl(staticConversionTupleParameters.ts, 7, 5))
+>args : Symbol(args, Decl(staticConversionTupleParameters.ts, 7, 17))
+>Pair : Symbol(Pair, Decl(staticConversionTupleParameters.ts, 0, 0))
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 7, 45))
+>value : Symbol(value, Decl(staticConversionTupleParameters.ts, 7, 50))
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 7, 45))
+>value : Symbol(value, Decl(staticConversionTupleParameters.ts, 7, 50))
+
+const back: (kind: "a", value: string) => string = narrowed;
+>back : Symbol(back, Decl(staticConversionTupleParameters.ts, 8, 5))
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 8, 13))
+>value : Symbol(value, Decl(staticConversionTupleParameters.ts, 8, 23))
+>narrowed : Symbol(narrowed, Decl(staticConversionTupleParameters.ts, 7, 5))
+
+const log = (...args: Pair): void => {
+>log : Symbol(log, Decl(staticConversionTupleParameters.ts, 9, 5))
+>args : Symbol(args, Decl(staticConversionTupleParameters.ts, 9, 13))
+>Pair : Symbol(Pair, Decl(staticConversionTupleParameters.ts, 0, 0))
+
+    console.log(args);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>args : Symbol(args, Decl(staticConversionTupleParameters.ts, 9, 13))
+
+};
+const backVoid: (kind: "b", value: double) => void = log;
+>backVoid : Symbol(backVoid, Decl(staticConversionTupleParameters.ts, 12, 5))
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 12, 17))
+>value : Symbol(value, Decl(staticConversionTupleParameters.ts, 12, 27))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>log : Symbol(log, Decl(staticConversionTupleParameters.ts, 9, 5))
+
+backVoid("b", 1.0);
+>backVoid : Symbol(backVoid, Decl(staticConversionTupleParameters.ts, 12, 5))
+
+console.log(plain("a", "s"), narrowed("a", "s"), narrowed("b", 1.0), back("a", "s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>plain : Symbol(plain, Decl(staticConversionTupleParameters.ts, 6, 5))
+>narrowed : Symbol(narrowed, Decl(staticConversionTupleParameters.ts, 7, 5))
+>narrowed : Symbol(narrowed, Decl(staticConversionTupleParameters.ts, 7, 5))
+>back : Symbol(back, Decl(staticConversionTupleParameters.ts, 8, 5))
+
+// The arguments lose properties, or the result does.
+type Objects = [kind: "a", value: { x: double; y: string }] | [kind: "b", value: string];
+>Objects : Symbol(Objects, Decl(staticConversionTupleParameters.ts, 14, 85))
+>x : Symbol(x, Decl(staticConversionTupleParameters.ts, 17, 35))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticConversionTupleParameters.ts, 17, 46))
+
+const dropped: (...args: Objects) => string = (kind: "a" | "b", value: { x: double } | string) => {
+>dropped : Symbol(dropped, Decl(staticConversionTupleParameters.ts, 18, 5))
+>args : Symbol(args, Decl(staticConversionTupleParameters.ts, 18, 16))
+>Objects : Symbol(Objects, Decl(staticConversionTupleParameters.ts, 14, 85))
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 18, 47))
+>value : Symbol(value, Decl(staticConversionTupleParameters.ts, 18, 63))
+>x : Symbol(x, Decl(staticConversionTupleParameters.ts, 18, 72))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    console.log(kind, value);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 18, 47))
+>value : Symbol(value, Decl(staticConversionTupleParameters.ts, 18, 63))
+
+    return kind;
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 18, 47))
+
+};
+const result: (...args: Pair) => { x: double } = (kind: "a" | "b", value: string | double) => o;
+>result : Symbol(result, Decl(staticConversionTupleParameters.ts, 22, 5))
+>args : Symbol(args, Decl(staticConversionTupleParameters.ts, 22, 15))
+>Pair : Symbol(Pair, Decl(staticConversionTupleParameters.ts, 0, 0))
+>x : Symbol(x, Decl(staticConversionTupleParameters.ts, 22, 34))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 22, 50))
+>value : Symbol(value, Decl(staticConversionTupleParameters.ts, 22, 66))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>o : Symbol(o, Decl(staticConversionTupleParameters.ts, 3, 5))
+
+const after: (first: { x: double; y: string }, ...args: Objects) => void = (first: { x: double }, kind: "a" | "b", value: { x: double } | string) => {
+>after : Symbol(after, Decl(staticConversionTupleParameters.ts, 23, 5))
+>first : Symbol(first, Decl(staticConversionTupleParameters.ts, 23, 14))
+>x : Symbol(x, Decl(staticConversionTupleParameters.ts, 23, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticConversionTupleParameters.ts, 23, 33))
+>args : Symbol(args, Decl(staticConversionTupleParameters.ts, 23, 46))
+>Objects : Symbol(Objects, Decl(staticConversionTupleParameters.ts, 14, 85))
+>first : Symbol(first, Decl(staticConversionTupleParameters.ts, 23, 76))
+>x : Symbol(x, Decl(staticConversionTupleParameters.ts, 23, 84))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 23, 97))
+>value : Symbol(value, Decl(staticConversionTupleParameters.ts, 23, 114))
+>x : Symbol(x, Decl(staticConversionTupleParameters.ts, 23, 123))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    console.log(first, kind, value);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>first : Symbol(first, Decl(staticConversionTupleParameters.ts, 23, 76))
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 23, 97))
+>value : Symbol(value, Decl(staticConversionTupleParameters.ts, 23, 114))
+
+};
+dropped("a", o);
+>dropped : Symbol(dropped, Decl(staticConversionTupleParameters.ts, 18, 5))
+>o : Symbol(o, Decl(staticConversionTupleParameters.ts, 3, 5))
+
+dropped("b", "s");
+>dropped : Symbol(dropped, Decl(staticConversionTupleParameters.ts, 18, 5))
+
+console.log(result("a", "s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>result : Symbol(result, Decl(staticConversionTupleParameters.ts, 22, 5))
+
+after(o, "a", o);
+>after : Symbol(after, Decl(staticConversionTupleParameters.ts, 23, 5))
+>o : Symbol(o, Decl(staticConversionTupleParameters.ts, 3, 5))
+>o : Symbol(o, Decl(staticConversionTupleParameters.ts, 3, 5))
+
+// Tuples of different lengths.
+type Lengths = [kind: "a"] | [kind: "b", value: { x: double; y: string }];
+>Lengths : Symbol(Lengths, Decl(staticConversionTupleParameters.ts, 29, 17))
+>x : Symbol(x, Decl(staticConversionTupleParameters.ts, 32, 49))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticConversionTupleParameters.ts, 32, 60))
+
+const lengths: (...args: Lengths) => void = (kind: "a" | "b", value?: { x: double }) => {
+>lengths : Symbol(lengths, Decl(staticConversionTupleParameters.ts, 33, 5))
+>args : Symbol(args, Decl(staticConversionTupleParameters.ts, 33, 16))
+>Lengths : Symbol(Lengths, Decl(staticConversionTupleParameters.ts, 29, 17))
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 33, 45))
+>value : Symbol(value, Decl(staticConversionTupleParameters.ts, 33, 61))
+>x : Symbol(x, Decl(staticConversionTupleParameters.ts, 33, 71))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    console.log(kind, value);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 33, 45))
+>value : Symbol(value, Decl(staticConversionTupleParameters.ts, 33, 61))
+
+};
+lengths("a");
+>lengths : Symbol(lengths, Decl(staticConversionTupleParameters.ts, 33, 5))
+
+lengths("b", o);
+>lengths : Symbol(lengths, Decl(staticConversionTupleParameters.ts, 33, 5))
+>o : Symbol(o, Decl(staticConversionTupleParameters.ts, 3, 5))
+
+// Without a wrapper, a later conversion could pass another type to the last parameter.
+const more: (...args: Pair) => void = (kind: "a" | "b", value: string | double, more?: string) => {
+>more : Symbol(more, Decl(staticConversionTupleParameters.ts, 40, 5))
+>args : Symbol(args, Decl(staticConversionTupleParameters.ts, 40, 13))
+>Pair : Symbol(Pair, Decl(staticConversionTupleParameters.ts, 0, 0))
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 40, 39))
+>value : Symbol(value, Decl(staticConversionTupleParameters.ts, 40, 55))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>more : Symbol(more, Decl(staticConversionTupleParameters.ts, 40, 79))
+
+    console.log(kind, more);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticConversionTupleParameters.ts, 40, 39))
+>more : Symbol(more, Decl(staticConversionTupleParameters.ts, 40, 79))
+
+};
+more("a", "s");
+>more : Symbol(more, Decl(staticConversionTupleParameters.ts, 40, 5))
+
+export {};
+

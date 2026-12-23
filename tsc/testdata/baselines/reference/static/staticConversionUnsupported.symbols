@@ -121,48 +121,82 @@ const i = <T extends X>(v: T): { [K in keyof T]?: T[K] } => v;
 >K : Symbol(K, Decl(staticConversionUnsupported.ts, 16, 34))
 >v : Symbol(v, Decl(staticConversionUnsupported.ts, 16, 24))
 
+// Arguments that are converted together, because the type of one can decide how another is converted.
+type Pair = [kind: "a", value: X] | [kind: "b", value?: string];
+>Pair : Symbol(Pair, Decl(staticConversionUnsupported.ts, 16, 62))
+>X : Symbol(X, Decl(staticConversionUnsupported.ts, 0, 0))
+
+const n = (f: (...args: Pair) => void): (kind: "a", value: { x: double; y: string }) => void => f;
+>n : Symbol(n, Decl(staticConversionUnsupported.ts, 20, 5))
+>f : Symbol(f, Decl(staticConversionUnsupported.ts, 20, 11))
+>args : Symbol(args, Decl(staticConversionUnsupported.ts, 20, 15))
+>Pair : Symbol(Pair, Decl(staticConversionUnsupported.ts, 16, 62))
+>kind : Symbol(kind, Decl(staticConversionUnsupported.ts, 20, 41))
+>value : Symbol(value, Decl(staticConversionUnsupported.ts, 20, 51))
+>x : Symbol(x, Decl(staticConversionUnsupported.ts, 20, 60))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticConversionUnsupported.ts, 20, 71))
+>f : Symbol(f, Decl(staticConversionUnsupported.ts, 20, 11))
+
+const p = (f: (...args: Pair) => void): (kind: "b") => void => f;
+>p : Symbol(p, Decl(staticConversionUnsupported.ts, 21, 5))
+>f : Symbol(f, Decl(staticConversionUnsupported.ts, 21, 11))
+>args : Symbol(args, Decl(staticConversionUnsupported.ts, 21, 15))
+>Pair : Symbol(Pair, Decl(staticConversionUnsupported.ts, 16, 62))
+>kind : Symbol(kind, Decl(staticConversionUnsupported.ts, 21, 41))
+>f : Symbol(f, Decl(staticConversionUnsupported.ts, 21, 11))
+
+const q = (f: (...args: Pair) => string): (kind: "b", value: string) => void => f;
+>q : Symbol(q, Decl(staticConversionUnsupported.ts, 22, 5))
+>f : Symbol(f, Decl(staticConversionUnsupported.ts, 22, 11))
+>args : Symbol(args, Decl(staticConversionUnsupported.ts, 22, 15))
+>Pair : Symbol(Pair, Decl(staticConversionUnsupported.ts, 16, 62))
+>kind : Symbol(kind, Decl(staticConversionUnsupported.ts, 22, 43))
+>value : Symbol(value, Decl(staticConversionUnsupported.ts, 22, 53))
+>f : Symbol(f, Decl(staticConversionUnsupported.ts, 22, 11))
+
 // Different kinds of values.
 const j: { length: double } = "text";
->j : Symbol(j, Decl(staticConversionUnsupported.ts, 19, 5))
->length : Symbol(length, Decl(staticConversionUnsupported.ts, 19, 10))
+>j : Symbol(j, Decl(staticConversionUnsupported.ts, 25, 5))
+>length : Symbol(length, Decl(staticConversionUnsupported.ts, 25, 10))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
 
 const k: { length: double } = [1.0];
->k : Symbol(k, Decl(staticConversionUnsupported.ts, 20, 5))
->length : Symbol(length, Decl(staticConversionUnsupported.ts, 20, 10))
+>k : Symbol(k, Decl(staticConversionUnsupported.ts, 26, 5))
+>length : Symbol(length, Decl(staticConversionUnsupported.ts, 26, 10))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
 
 const l: {} = () => 1.0;
->l : Symbol(l, Decl(staticConversionUnsupported.ts, 21, 5))
+>l : Symbol(l, Decl(staticConversionUnsupported.ts, 27, 5))
 
 // Types that grow without end.
 interface Grow<T> { value: T; next?: Grow<{ inner: T }>; }
->Grow : Symbol(Grow, Decl(staticConversionUnsupported.ts, 21, 24))
->T : Symbol(T, Decl(staticConversionUnsupported.ts, 24, 15))
->value : Symbol(Grow.value, Decl(staticConversionUnsupported.ts, 24, 19))
->T : Symbol(T, Decl(staticConversionUnsupported.ts, 24, 15))
->next : Symbol(Grow.next, Decl(staticConversionUnsupported.ts, 24, 29))
->Grow : Symbol(Grow, Decl(staticConversionUnsupported.ts, 21, 24))
->inner : Symbol(inner, Decl(staticConversionUnsupported.ts, 24, 43))
->T : Symbol(T, Decl(staticConversionUnsupported.ts, 24, 15))
+>Grow : Symbol(Grow, Decl(staticConversionUnsupported.ts, 27, 24))
+>T : Symbol(T, Decl(staticConversionUnsupported.ts, 30, 15))
+>value : Symbol(Grow.value, Decl(staticConversionUnsupported.ts, 30, 19))
+>T : Symbol(T, Decl(staticConversionUnsupported.ts, 30, 15))
+>next : Symbol(Grow.next, Decl(staticConversionUnsupported.ts, 30, 29))
+>Grow : Symbol(Grow, Decl(staticConversionUnsupported.ts, 27, 24))
+>inner : Symbol(inner, Decl(staticConversionUnsupported.ts, 30, 43))
+>T : Symbol(T, Decl(staticConversionUnsupported.ts, 30, 15))
 
 interface Longer<T> { value: T; more: string; next?: Longer<{ inner: T }>; }
->Longer : Symbol(Longer, Decl(staticConversionUnsupported.ts, 24, 58))
->T : Symbol(T, Decl(staticConversionUnsupported.ts, 25, 17))
->value : Symbol(Longer.value, Decl(staticConversionUnsupported.ts, 25, 21))
->T : Symbol(T, Decl(staticConversionUnsupported.ts, 25, 17))
->more : Symbol(Longer.more, Decl(staticConversionUnsupported.ts, 25, 31))
->next : Symbol(Longer.next, Decl(staticConversionUnsupported.ts, 25, 45))
->Longer : Symbol(Longer, Decl(staticConversionUnsupported.ts, 24, 58))
->inner : Symbol(inner, Decl(staticConversionUnsupported.ts, 25, 61))
->T : Symbol(T, Decl(staticConversionUnsupported.ts, 25, 17))
+>Longer : Symbol(Longer, Decl(staticConversionUnsupported.ts, 30, 58))
+>T : Symbol(T, Decl(staticConversionUnsupported.ts, 31, 17))
+>value : Symbol(Longer.value, Decl(staticConversionUnsupported.ts, 31, 21))
+>T : Symbol(T, Decl(staticConversionUnsupported.ts, 31, 17))
+>more : Symbol(Longer.more, Decl(staticConversionUnsupported.ts, 31, 31))
+>next : Symbol(Longer.next, Decl(staticConversionUnsupported.ts, 31, 45))
+>Longer : Symbol(Longer, Decl(staticConversionUnsupported.ts, 30, 58))
+>inner : Symbol(inner, Decl(staticConversionUnsupported.ts, 31, 61))
+>T : Symbol(T, Decl(staticConversionUnsupported.ts, 31, 17))
 
 const m = (v: Longer<string>): Grow<string> => v;
->m : Symbol(m, Decl(staticConversionUnsupported.ts, 26, 5))
->v : Symbol(v, Decl(staticConversionUnsupported.ts, 26, 11))
->Longer : Symbol(Longer, Decl(staticConversionUnsupported.ts, 24, 58))
->Grow : Symbol(Grow, Decl(staticConversionUnsupported.ts, 21, 24))
->v : Symbol(v, Decl(staticConversionUnsupported.ts, 26, 11))
+>m : Symbol(m, Decl(staticConversionUnsupported.ts, 32, 5))
+>v : Symbol(v, Decl(staticConversionUnsupported.ts, 32, 11))
+>Longer : Symbol(Longer, Decl(staticConversionUnsupported.ts, 30, 58))
+>Grow : Symbol(Grow, Decl(staticConversionUnsupported.ts, 27, 24))
+>v : Symbol(v, Decl(staticConversionUnsupported.ts, 32, 11))
 
 export {};
 

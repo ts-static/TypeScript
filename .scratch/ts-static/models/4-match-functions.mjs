@@ -6,7 +6,7 @@
 import { inspect } from "node:util";
 const MODE = process.argv[2] ?? "all";
 let seed = 1;
-const rnd = n => (seed = (seed * 1103515245 + 12345) & 0x7fffffff, (seed >> 8) % n);
+const rnd = n => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff, (seed >> 8) % n);
 const key = t => JSON.stringify(t), mem = t => t.k === "un" ? t.m : [t];
 const un = ts => {
     const m = new Map(ts.flatMap(mem).map(t => [key(t), t]));

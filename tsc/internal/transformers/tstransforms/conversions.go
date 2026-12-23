@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"hash/fnv"
 	"slices"
+	"strconv"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
@@ -200,14 +201,9 @@ func (tx *ConversionTransformer) convertDictionary(conversion *printer.Conversio
 			tx.convert(property.Conversion, element),
 			result)
 	}
-	pattern := f.NewBindingPattern(ast.KindArrayBindingPattern, f.NewNodeList([]*ast.Node{
-		f.NewBindingElement(nil, nil, key, nil),
-		f.NewBindingElement(nil, nil, element, nil),
-	}))
-	parameter := f.NewParameterDeclaration(nil, nil, pattern, nil, nil, nil)
 	pair := f.NewArrayLiteralExpression(f.NewNodeList([]*ast.Node{key, result}), false)
 	entries := f.NewGlobalMethodCall("Object", "entries", []*ast.Node{value})
-	mapped := f.NewMethodCall(entries, f.NewIdentifier("map"), []*ast.Node{tx.arrow([]*ast.Node{parameter}, pair)})
+	mapped := f.NewMethodCall(entries, f.NewIdentifier("map"), []*ast.Node{tx.arrow([]*ast.Node{tx.entryParameter(key, element)}, pair)})
 	return f.NewGlobalMethodCall("Object", "fromEntries", []*ast.Node{mapped})
 }
 
@@ -223,7 +219,7 @@ func (tx *ConversionTransformer) convertArray(conversion *printer.Conversion, va
 		}
 		isUniform = false
 		result = tx.conditional(
-			f.NewStrictEqualityExpression(index, f.NewNumericLiteral(jsnum.Number(i).String(), ast.TokenFlagsNone)),
+			f.NewStrictEqualityExpression(index, tx.number(i)),
 			tx.convert(elementConversion, element),
 			result)
 	}
@@ -293,14 +289,27 @@ func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.E
 		return tx.test(test.Operands[0], access, true /*nested*/)
 	case printer.ConversionTestKindEvery:
 		callback := tx.arrow(tx.parameters("e").Nodes, tx.test(test.Operands[0], f.NewIdentifier("e"), true /*nested*/))
-		every := f.NewMethodCall(value, f.NewIdentifier("every"), []*ast.Node{callback})
+		elements := value
+		if test.Length != 0 {
+			elements = f.NewMethodCall(value, f.NewIdentifier("slice"), []*ast.Node{tx.number(test.Length)})
+		}
+		every := f.NewMethodCall(elements, f.NewIdentifier("every"), []*ast.Node{callback})
 		if nested {
 			return f.NewLogicalANDExpression(isArray(), every)
 		}
 		return every
+	case printer.ConversionTestKindEveryOther:
+		return tx.testOtherProperties(test, value, nested)
+	case printer.ConversionTestKindLonger, printer.ConversionTestKindNotLonger:
+		length := tx.access(value, "length")
+		if nested {
+			length = tx.optionalAccess(value, "length")
+		}
+		operator := core.IfElse(test.Kind == printer.ConversionTestKindLonger, ast.KindGreaterThanToken, ast.KindLessThanEqualsToken)
+		return f.NewBinaryExpression(nil, length, nil, f.NewToken(operator), tx.number(test.Length))
 	case printer.ConversionTestKindHas, printer.ConversionTestKindHasNot:
 		if nested {
-			value = f.NewBinaryExpression(nil, value, nil, f.NewToken(ast.KindQuestionQuestionToken), f.NewObjectLiteralExpression(f.NewNodeList(nil), false))
+			value = tx.orEmpty(value)
 		}
 		has := tx.hasOwn(value, test.Text)
 		if test.Kind == printer.ConversionTestKindHas {
@@ -323,6 +332,60 @@ func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.E
 		return f.NewPrefixUnaryExpression(ast.KindExclamationToken, isArray())
 	}
 	panic("Unhandled conversion test")
+}
+
+// testOtherProperties emits `Object.entries(v).every(([k, e]) => k === "a" || test(e))`, or
+// `Object.keys(v).every(k => k === "a")` if there may be no other properties.
+func (tx *ConversionTransformer) testOtherProperties(test *printer.ConversionTest, value *ast.Expression, nested bool) *ast.Expression {
+	f := tx.Factory()
+	if nested {
+		value = tx.orEmpty(value)
+	}
+	key, element := f.NewIdentifier("k"), f.NewIdentifier("e")
+	var condition *ast.Expression
+	or := func(expression *ast.Expression) {
+		if condition != nil {
+			expression = f.NewLogicalORExpression(condition, expression)
+		}
+		condition = expression
+	}
+	for _, name := range test.Names {
+		or(f.NewStrictEqualityExpression(key, f.NewStringLiteral(name, ast.TokenFlagsNone)))
+	}
+	method, parameter := "keys", tx.parameters("k").Nodes[0]
+	if len(test.Operands) != 0 {
+		operand := tx.test(test.Operands[0], element, true /*nested*/)
+		if condition != nil && len(test.Operands[0].Operands) > 1 {
+			operand = f.NewParenthesizedExpression(operand)
+		}
+		or(operand)
+		method, parameter = "entries", tx.entryParameter(key, element)
+	}
+	if condition == nil {
+		condition = f.NewFalseExpression()
+	}
+	properties := f.NewGlobalMethodCall("Object", method, []*ast.Node{value})
+	return f.NewMethodCall(properties, f.NewIdentifier("every"), []*ast.Node{tx.arrow([]*ast.Node{parameter}, condition)})
+}
+
+// entryParameter emits the parameter `[k, e]`.
+func (tx *ConversionTransformer) entryParameter(key *ast.IdentifierNode, element *ast.IdentifierNode) *ast.Node {
+	f := tx.Factory()
+	pattern := f.NewBindingPattern(ast.KindArrayBindingPattern, f.NewNodeList([]*ast.Node{
+		f.NewBindingElement(nil, nil, key, nil),
+		f.NewBindingElement(nil, nil, element, nil),
+	}))
+	return f.NewParameterDeclaration(nil, nil, pattern, nil, nil, nil)
+}
+
+// orEmpty emits `v ?? {}`.
+func (tx *ConversionTransformer) orEmpty(value *ast.Expression) *ast.Expression {
+	f := tx.Factory()
+	return f.NewBinaryExpression(nil, value, nil, f.NewToken(ast.KindQuestionQuestionToken), f.NewObjectLiteralExpression(f.NewNodeList(nil), false))
+}
+
+func (tx *ConversionTransformer) number(value int) *ast.Expression {
+	return tx.Factory().NewNumericLiteral(strconv.Itoa(value), ast.TokenFlagsNone)
 }
 
 func (tx *ConversionTransformer) literal(value any) *ast.Expression {

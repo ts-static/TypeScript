@@ -1,0 +1,196 @@
+//// [tests/cases/static/staticUnionExclusive.ts] ////
+
+=== staticUnionExclusive.ts ===
+// A program whose unions have only exclusive members emits nothing for them: no test, copy or label.
+
+interface Circle { kind: "circle"; radius: double; }
+>Circle : Symbol(Circle, Decl(staticUnionExclusive.ts, 0, 0))
+>kind : Symbol(Circle.kind, Decl(staticUnionExclusive.ts, 2, 18))
+>radius : Symbol(Circle.radius, Decl(staticUnionExclusive.ts, 2, 34))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+interface Square { kind: "square"; side: double; label?: string; }
+>Square : Symbol(Square, Decl(staticUnionExclusive.ts, 2, 52))
+>kind : Symbol(Square.kind, Decl(staticUnionExclusive.ts, 3, 18))
+>side : Symbol(Square.side, Decl(staticUnionExclusive.ts, 3, 34))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>label : Symbol(Square.label, Decl(staticUnionExclusive.ts, 3, 48))
+
+type Shape = Circle | Square;
+>Shape : Symbol(Shape, Decl(staticUnionExclusive.ts, 3, 66))
+>Circle : Symbol(Circle, Decl(staticUnionExclusive.ts, 0, 0))
+>Square : Symbol(Square, Decl(staticUnionExclusive.ts, 2, 52))
+
+type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+>Result : Symbol(Result, Decl(staticUnionExclusive.ts, 4, 29))
+>T : Symbol(T, Decl(staticUnionExclusive.ts, 5, 12))
+>ok : Symbol(ok, Decl(staticUnionExclusive.ts, 5, 18))
+>value : Symbol(value, Decl(staticUnionExclusive.ts, 5, 28))
+>T : Symbol(T, Decl(staticUnionExclusive.ts, 5, 12))
+>ok : Symbol(ok, Decl(staticUnionExclusive.ts, 5, 43))
+>error : Symbol(error, Decl(staticUnionExclusive.ts, 5, 54))
+
+type Input = string | double[] | Shape | ((x: double) => double) | null | undefined;
+>Input : Symbol(Input, Decl(staticUnionExclusive.ts, 5, 71))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Shape : Symbol(Shape, Decl(staticUnionExclusive.ts, 3, 66))
+>x : Symbol(x, Decl(staticUnionExclusive.ts, 6, 43))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const area = (shape: Shape): double => shape.kind === "circle" ? shape.radius : shape.side;
+>area : Symbol(area, Decl(staticUnionExclusive.ts, 8, 5))
+>shape : Symbol(shape, Decl(staticUnionExclusive.ts, 8, 14))
+>Shape : Symbol(Shape, Decl(staticUnionExclusive.ts, 3, 66))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>shape.kind : Symbol(kind, Decl(staticUnionExclusive.ts, 2, 18), Decl(staticUnionExclusive.ts, 3, 18))
+>shape : Symbol(shape, Decl(staticUnionExclusive.ts, 8, 14))
+>kind : Symbol(kind, Decl(staticUnionExclusive.ts, 2, 18), Decl(staticUnionExclusive.ts, 3, 18))
+>shape.radius : Symbol(Circle.radius, Decl(staticUnionExclusive.ts, 2, 34))
+>shape : Symbol(shape, Decl(staticUnionExclusive.ts, 8, 14))
+>radius : Symbol(Circle.radius, Decl(staticUnionExclusive.ts, 2, 34))
+>shape.side : Symbol(Square.side, Decl(staticUnionExclusive.ts, 3, 34))
+>shape : Symbol(shape, Decl(staticUnionExclusive.ts, 8, 14))
+>side : Symbol(Square.side, Decl(staticUnionExclusive.ts, 3, 34))
+
+const label = ({ kind, ...rest }: Square): string => rest.label ?? kind;
+>label : Symbol(label, Decl(staticUnionExclusive.ts, 9, 5))
+>kind : Symbol(kind, Decl(staticUnionExclusive.ts, 9, 16))
+>rest : Symbol(rest, Decl(staticUnionExclusive.ts, 9, 22))
+>Square : Symbol(Square, Decl(staticUnionExclusive.ts, 2, 52))
+>rest.label : Symbol(label, Decl(staticUnionExclusive.ts, 3, 48))
+>rest : Symbol(rest, Decl(staticUnionExclusive.ts, 9, 22))
+>label : Symbol(label, Decl(staticUnionExclusive.ts, 3, 48))
+>kind : Symbol(kind, Decl(staticUnionExclusive.ts, 9, 16))
+
+const scale = (shape: Shape): Shape => shape.kind === "circle" ? { ...shape, radius: 2.0 } : { ...shape, side: 2.0 };
+>scale : Symbol(scale, Decl(staticUnionExclusive.ts, 10, 5))
+>shape : Symbol(shape, Decl(staticUnionExclusive.ts, 10, 15))
+>Shape : Symbol(Shape, Decl(staticUnionExclusive.ts, 3, 66))
+>Shape : Symbol(Shape, Decl(staticUnionExclusive.ts, 3, 66))
+>shape.kind : Symbol(kind, Decl(staticUnionExclusive.ts, 2, 18), Decl(staticUnionExclusive.ts, 3, 18))
+>shape : Symbol(shape, Decl(staticUnionExclusive.ts, 10, 15))
+>kind : Symbol(kind, Decl(staticUnionExclusive.ts, 2, 18), Decl(staticUnionExclusive.ts, 3, 18))
+>shape : Symbol(shape, Decl(staticUnionExclusive.ts, 10, 15))
+>radius : Symbol(radius, Decl(staticUnionExclusive.ts, 10, 76))
+>shape : Symbol(shape, Decl(staticUnionExclusive.ts, 10, 15))
+>side : Symbol(side, Decl(staticUnionExclusive.ts, 10, 104))
+
+const wrap = <T>(value: T): Result<T> => ({ ok: true, value });
+>wrap : Symbol(wrap, Decl(staticUnionExclusive.ts, 11, 5))
+>T : Symbol(T, Decl(staticUnionExclusive.ts, 11, 14))
+>value : Symbol(value, Decl(staticUnionExclusive.ts, 11, 17))
+>T : Symbol(T, Decl(staticUnionExclusive.ts, 11, 14))
+>Result : Symbol(Result, Decl(staticUnionExclusive.ts, 4, 29))
+>T : Symbol(T, Decl(staticUnionExclusive.ts, 11, 14))
+>ok : Symbol(ok, Decl(staticUnionExclusive.ts, 11, 43))
+>value : Symbol(value, Decl(staticUnionExclusive.ts, 11, 53))
+
+const unwrap = <T>(result: Result<T>, other: T): T => result.ok ? result.value : other;
+>unwrap : Symbol(unwrap, Decl(staticUnionExclusive.ts, 12, 5))
+>T : Symbol(T, Decl(staticUnionExclusive.ts, 12, 16))
+>result : Symbol(result, Decl(staticUnionExclusive.ts, 12, 19))
+>Result : Symbol(Result, Decl(staticUnionExclusive.ts, 4, 29))
+>T : Symbol(T, Decl(staticUnionExclusive.ts, 12, 16))
+>other : Symbol(other, Decl(staticUnionExclusive.ts, 12, 37))
+>T : Symbol(T, Decl(staticUnionExclusive.ts, 12, 16))
+>T : Symbol(T, Decl(staticUnionExclusive.ts, 12, 16))
+>result.ok : Symbol(ok, Decl(staticUnionExclusive.ts, 5, 18), Decl(staticUnionExclusive.ts, 5, 43))
+>result : Symbol(result, Decl(staticUnionExclusive.ts, 12, 19))
+>ok : Symbol(ok, Decl(staticUnionExclusive.ts, 5, 18), Decl(staticUnionExclusive.ts, 5, 43))
+>result.value : Symbol(value, Decl(staticUnionExclusive.ts, 5, 28))
+>result : Symbol(result, Decl(staticUnionExclusive.ts, 12, 19))
+>value : Symbol(value, Decl(staticUnionExclusive.ts, 5, 28))
+>other : Symbol(other, Decl(staticUnionExclusive.ts, 12, 37))
+
+// To another order, a longer union, and inside other values.
+const reordered = (shape: Shape): Square | Circle => shape;
+>reordered : Symbol(reordered, Decl(staticUnionExclusive.ts, 15, 5))
+>shape : Symbol(shape, Decl(staticUnionExclusive.ts, 15, 19))
+>Shape : Symbol(Shape, Decl(staticUnionExclusive.ts, 3, 66))
+>Square : Symbol(Square, Decl(staticUnionExclusive.ts, 2, 52))
+>Circle : Symbol(Circle, Decl(staticUnionExclusive.ts, 0, 0))
+>shape : Symbol(shape, Decl(staticUnionExclusive.ts, 15, 19))
+
+const longer = (shape: Shape | undefined): Input => shape;
+>longer : Symbol(longer, Decl(staticUnionExclusive.ts, 16, 5))
+>shape : Symbol(shape, Decl(staticUnionExclusive.ts, 16, 16))
+>Shape : Symbol(Shape, Decl(staticUnionExclusive.ts, 3, 66))
+>Input : Symbol(Input, Decl(staticUnionExclusive.ts, 5, 71))
+>shape : Symbol(shape, Decl(staticUnionExclusive.ts, 16, 16))
+
+const inside = (v: { shapes: Shape[]; get: () => Shape }): { shapes: (Square | Circle | null)[]; get: () => Input } => v;
+>inside : Symbol(inside, Decl(staticUnionExclusive.ts, 17, 5))
+>v : Symbol(v, Decl(staticUnionExclusive.ts, 17, 16))
+>shapes : Symbol(shapes, Decl(staticUnionExclusive.ts, 17, 20))
+>Shape : Symbol(Shape, Decl(staticUnionExclusive.ts, 3, 66))
+>get : Symbol(get, Decl(staticUnionExclusive.ts, 17, 37))
+>Shape : Symbol(Shape, Decl(staticUnionExclusive.ts, 3, 66))
+>shapes : Symbol(shapes, Decl(staticUnionExclusive.ts, 17, 60))
+>Square : Symbol(Square, Decl(staticUnionExclusive.ts, 2, 52))
+>Circle : Symbol(Circle, Decl(staticUnionExclusive.ts, 0, 0))
+>get : Symbol(get, Decl(staticUnionExclusive.ts, 17, 96))
+>Input : Symbol(Input, Decl(staticUnionExclusive.ts, 5, 71))
+>v : Symbol(v, Decl(staticUnionExclusive.ts, 17, 16))
+
+const call = (f: ((x: double) => double) | null): double => f === null ? 0.0 : f(1.0);
+>call : Symbol(call, Decl(staticUnionExclusive.ts, 18, 5))
+>f : Symbol(f, Decl(staticUnionExclusive.ts, 18, 14))
+>x : Symbol(x, Decl(staticUnionExclusive.ts, 18, 19))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticUnionExclusive.ts, 18, 14))
+>f : Symbol(f, Decl(staticUnionExclusive.ts, 18, 14))
+
+const circle: Shape = { kind: "circle", radius: 1.0 };
+>circle : Symbol(circle, Decl(staticUnionExclusive.ts, 20, 5))
+>Shape : Symbol(Shape, Decl(staticUnionExclusive.ts, 3, 66))
+>kind : Symbol(kind, Decl(staticUnionExclusive.ts, 20, 23))
+>radius : Symbol(radius, Decl(staticUnionExclusive.ts, 20, 39))
+
+const square: Square = { kind: "square", side: 1.0 };
+>square : Symbol(square, Decl(staticUnionExclusive.ts, 21, 5))
+>Square : Symbol(Square, Decl(staticUnionExclusive.ts, 2, 52))
+>kind : Symbol(kind, Decl(staticUnionExclusive.ts, 21, 24))
+>side : Symbol(side, Decl(staticUnionExclusive.ts, 21, 40))
+
+console.log(area(circle), label(square), scale(circle), unwrap<Shape>(wrap(circle), square), reordered(square), longer(circle));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>area : Symbol(area, Decl(staticUnionExclusive.ts, 8, 5))
+>circle : Symbol(circle, Decl(staticUnionExclusive.ts, 20, 5))
+>label : Symbol(label, Decl(staticUnionExclusive.ts, 9, 5))
+>square : Symbol(square, Decl(staticUnionExclusive.ts, 21, 5))
+>scale : Symbol(scale, Decl(staticUnionExclusive.ts, 10, 5))
+>circle : Symbol(circle, Decl(staticUnionExclusive.ts, 20, 5))
+>unwrap : Symbol(unwrap, Decl(staticUnionExclusive.ts, 12, 5))
+>Shape : Symbol(Shape, Decl(staticUnionExclusive.ts, 3, 66))
+>wrap : Symbol(wrap, Decl(staticUnionExclusive.ts, 11, 5))
+>circle : Symbol(circle, Decl(staticUnionExclusive.ts, 20, 5))
+>square : Symbol(square, Decl(staticUnionExclusive.ts, 21, 5))
+>reordered : Symbol(reordered, Decl(staticUnionExclusive.ts, 15, 5))
+>square : Symbol(square, Decl(staticUnionExclusive.ts, 21, 5))
+>longer : Symbol(longer, Decl(staticUnionExclusive.ts, 16, 5))
+>circle : Symbol(circle, Decl(staticUnionExclusive.ts, 20, 5))
+
+console.log(inside({ shapes: [circle, square], get: () => circle }).get(), call(null), call(x => x));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inside({ shapes: [circle, square], get: () => circle }).get : Symbol(get, Decl(staticUnionExclusive.ts, 17, 96))
+>inside : Symbol(inside, Decl(staticUnionExclusive.ts, 17, 5))
+>shapes : Symbol(shapes, Decl(staticUnionExclusive.ts, 23, 20))
+>circle : Symbol(circle, Decl(staticUnionExclusive.ts, 20, 5))
+>square : Symbol(square, Decl(staticUnionExclusive.ts, 21, 5))
+>get : Symbol(get, Decl(staticUnionExclusive.ts, 23, 46))
+>circle : Symbol(circle, Decl(staticUnionExclusive.ts, 20, 5))
+>get : Symbol(get, Decl(staticUnionExclusive.ts, 17, 96))
+>call : Symbol(call, Decl(staticUnionExclusive.ts, 18, 5))
+>call : Symbol(call, Decl(staticUnionExclusive.ts, 18, 5))
+>x : Symbol(x, Decl(staticUnionExclusive.ts, 23, 92))
+>x : Symbol(x, Decl(staticUnionExclusive.ts, 23, 92))
+
+export {};
+
