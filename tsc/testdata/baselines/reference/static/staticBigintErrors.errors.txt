@@ -1,0 +1,124 @@
+staticBigintErrors.ts(1,7): error TS2322: Type 'bigint' is not assignable to type 'double'.
+staticBigintErrors.ts(3,7): error TS2322: Type 'bigint' is not assignable to type 'double'.
+staticBigintErrors.ts(4,25): error TS2322: Type 'bigint' is not assignable to type 'double'.
+staticBigintErrors.ts(5,7): error TS2322: Type 'double' is not assignable to type 'bigint'.
+staticBigintErrors.ts(6,7): error TS2322: Type '3.0' is not assignable to type '3'.
+staticBigintErrors.ts(7,28): error TS2322: Type 'bigint' is not assignable to type 'double'.
+staticBigintErrors.ts(8,7): error TS2322: Type 'bigint' is not assignable to type 'double'.
+staticBigintErrors.ts(11,11): error TS2365: Operator '+' cannot be applied to types '1.5' and 'bigint'.
+staticBigintErrors.ts(12,11): error TS2365: Operator '*' cannot be applied to types 'double' and 'bigint'.
+staticBigintErrors.ts(13,11): error TS2365: Operator '/' cannot be applied to types 'bigint' and '2'.
+staticBigintErrors.ts(14,11): error TS2365: Operator '/' cannot be applied to types 'bigint' and 'bigint'.
+staticBigintErrors.ts(15,12): error TS2736: Operator '+' cannot be applied to type 'bigint'.
+staticBigintErrors.ts(16,35): error TS2367: This comparison appears to be unintentional because the types 'double' and 'bigint' have no overlap.
+staticBigintErrors.ts(17,35): error TS2367: This comparison appears to be unintentional because the types 'double' and 'bigint' have no overlap.
+staticBigintErrors.ts(20,19): error TS18219: Every value of type '3' would become the earlier member 'double' of this union. Write '3' before 'double'.
+staticBigintErrors.ts(21,16): error TS18219: Every value of type '1' would become the earlier member '1.0' of this union. Write '1' before '1.0'.
+staticBigintErrors.ts(22,26): error TS18219: Every value of type '{ x: 3; }' would become the earlier member '{ x: double; }' of this union. Write '{ x: 3; }' before '{ x: double; }'.
+staticBigintErrors.ts(28,16): error TS2344: Type '3' does not satisfy the constraint 'double'.
+staticBigintErrors.ts(30,14): error TS2344: Type '{ x: 3; }' does not satisfy the constraint '{ x: double; }'.
+staticBigintErrors.ts(32,21): error TS18196: Type 'string[]' cannot be converted to type '{ length: bigint; }' because they are different kinds of values.
+staticBigintErrors.ts(36,13): error TS18222: The name of a property is a string. Write '"1"' instead of '1'.
+staticBigintErrors.ts(36,21): error TS18222: The name of a property is a string. Write '"1.5"' instead of '1.5'.
+staticBigintErrors.ts(36,31): error TS18222: The name of a property is a string. Write '"2"' instead of '2'.
+staticBigintErrors.ts(37,12): error TS18222: The name of a property is a string. Write '"1"' instead of '1'.
+staticBigintErrors.ts(39,9): error TS18222: The name of a property is a string. Write '"0"' instead of '0'.
+staticBigintErrors.ts(41,13): error TS18221: Type '{ "3": string; }' is not an array or string, so it has no index of type '3'. The name of a property is a string.
+
+
+==== staticBigintErrors.ts (26 errors) ====
+    const large: double = 9007199254740993;
+          ~~~~~
+!!! error TS2322: Type 'bigint' is not assignable to type 'double'.
+    const whole: bigint = 3;
+    const a: double = whole;
+          ~
+!!! error TS2322: Type 'bigint' is not assignable to type 'double'.
+    const b: double[] = [1, whole];
+                            ~~~~~
+!!! error TS2322: Type 'bigint' is not assignable to type 'double'.
+    const c: bigint = 1.0;
+          ~
+!!! error TS2322: Type 'double' is not assignable to type 'bigint'.
+    const d: 3 = 3.0;
+          ~
+!!! error TS2322: Type '3.0' is not assignable to type '3'.
+    const e: { x: double } = { x: whole };
+                               ~
+!!! error TS2322: Type 'bigint' is not assignable to type 'double'.
+!!! related TS6500 staticBigintErrors.ts:7:12: The expected type comes from property 'x' which is declared here on type '{ x: double; }'
+    const huge: double = 9007199254740993 satisfies 9007199254740993;
+          ~~~~
+!!! error TS2322: Type 'bigint' is not assignable to type 'double'.
+    
+    // Operators need two operands of the same type, after literals were converted.
+    const f = 1.5 + whole;
+              ~~~~~~~~~~~
+!!! error TS2365: Operator '+' cannot be applied to types '1.5' and 'bigint'.
+    const g = 1.5 * 9007199254740993;
+              ~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2365: Operator '*' cannot be applied to types 'double' and 'bigint'.
+    const h = whole / 2;
+              ~~~~~~~~~
+!!! error TS2365: Operator '/' cannot be applied to types 'bigint' and '2'.
+    const i = whole / whole;
+              ~~~~~~~~~~~~~
+!!! error TS2365: Operator '/' cannot be applied to types 'bigint' and 'bigint'.
+    const j = +3;
+               ~
+!!! error TS2736: Operator '+' cannot be applied to type 'bigint'.
+    const k = (x: double): boolean => x === 9007199254740993;
+                                      ~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2367: This comparison appears to be unintentional because the types 'double' and 'bigint' have no overlap.
+    const l = (x: double): boolean => x === whole;
+                                      ~~~~~~~~~~~
+!!! error TS2367: This comparison appears to be unintentional because the types 'double' and 'bigint' have no overlap.
+    
+    // A `bigint` literal would become the earlier `double`.
+    type M = double | 3;
+                      ~
+!!! error TS18219: Every value of type '3' would become the earlier member 'double' of this union. Write '3' before 'double'.
+    type N = 1.0 | 1;
+                   ~
+!!! error TS18219: Every value of type '1' would become the earlier member '1.0' of this union. Write '1' before '1.0'.
+    type O = { x: double } | { x: 3 };
+                             ~~~~~~~~
+!!! error TS18219: Every value of type '{ x: 3; }' would become the earlier member '{ x: double; }' of this union. Write '{ x: 3; }' before '{ x: double; }'.
+    type P = 3 | double;
+    type Q = double | bigint;
+    
+    // Type arguments aren't converted.
+    const half = <T extends double>(v: T): T => v;
+    const r = half<3>(3);
+                   ~
+!!! error TS2344: Type '3' does not satisfy the constraint 'double'.
+    type Box<T extends { x: double }> = T;
+    type S = Box<{ x: 3 }>;
+                 ~~~~~~~~
+!!! error TS2344: Type '{ x: 3; }' does not satisfy the constraint '{ x: double; }'.
+    const getLength = <T extends { length: bigint }>(v: T): bigint => v.length;
+    const t = getLength(["a"]);
+                        ~~~~~
+!!! error TS18196: Type 'string[]' cannot be converted to type '{ length: bigint; }' because they are different kinds of values.
+    const u = getLength({ length: 3 });
+    
+    // Names of properties are strings.
+    const v = { 1: "a", 1.5: "b", [2]: "c", "3": "d" };
+                ~
+!!! error TS18222: The name of a property is a string. Write '"1"' instead of '1'.
+                        ~~~
+!!! error TS18222: The name of a property is a string. Write '"1.5"' instead of '1.5'.
+                                  ~~~
+!!! error TS18222: The name of a property is a string. Write '"2"' instead of '2'.
+    type W = { 1: string };
+               ~
+!!! error TS18222: The name of a property is a string. Write '"1"' instead of '1'.
+    const { "3": x } = v;
+    const { 0: y } = ["a"];
+            ~
+!!! error TS18222: The name of a property is a string. Write '"0"' instead of '0'.
+    const w = { "3": "d" };
+    const z = w[3];
+                ~
+!!! error TS18221: Type '{ "3": string; }' is not an array or string, so it has no index of type '3'. The name of a property is a string.
+    

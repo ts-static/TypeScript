@@ -79,3 +79,17 @@ func ParsePseudoBigInt(stringValue string) string {
 	}
 	return bi.String() // !!!
 }
+
+// ToExactNumber converts the value to a number, and reports whether that number has exactly the same value.
+func (value PseudoBigInt) ToExactNumber() (Number, bool) {
+	if len(value.Base10Value) > 309 {
+		// Larger than any number.
+		return 0, false
+	}
+	integer, ok := new(big.Int).SetString(value.String(), 10)
+	if !ok {
+		return 0, false
+	}
+	result, accuracy := new(big.Float).SetInt(integer).Float64()
+	return Number(result), accuracy == big.Exact
+}

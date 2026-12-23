@@ -567,6 +567,13 @@ func (c *Checker) narrowTypeByEquality(t *Type, operator ast.Kind, value *ast.No
 		assumeTrue = !assumeTrue
 	}
 	valueType := c.getTypeOfExpression(value)
+	if c.static {
+		if c.getComparedType(t, valueType) != t {
+			// The reference is compared as a `double`, which says nothing about other types.
+			return t
+		}
+		valueType = c.getComparedType(valueType, t)
+	}
 	doubleEquals := operator == ast.KindEqualsEqualsToken || operator == ast.KindExclamationEqualsToken
 	if valueType.flags&TypeFlagsNullable != 0 {
 		if !c.strictNullChecks {
@@ -710,7 +717,11 @@ func (c *Checker) narrowTypeByDiscriminantProperty(t *Type, access *ast.Node, op
 		keyPropertyName := c.getKeyPropertyName(t)
 		if keyPropertyName != "" {
 			if accessedName, ok := c.getAccessedPropertyName(access); ok && keyPropertyName == accessedName {
-				candidate := c.getConstituentTypeForKeyType(t, c.getTypeOfExpression(value))
+				valueType := c.getTypeOfExpression(value)
+				if c.static {
+					valueType = c.getComparedType(valueType, c.getTypeOfPropertyOfType(t, keyPropertyName))
+				}
+				candidate := c.getConstituentTypeForKeyType(t, valueType)
 				if candidate != nil {
 					if assumeTrue && operator == ast.KindEqualsEqualsEqualsToken || !assumeTrue && operator == ast.KindExclamationEqualsEqualsToken {
 						return candidate

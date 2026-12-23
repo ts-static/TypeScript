@@ -32,8 +32,11 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - `number` is an error that suggests `double`
 - Literals without a decimal point or exponent are `bigint`; others are `double`
 - A `bigint` converts to `double` implicitly only if every value it can have is proven to be exactly representable
+- In a union, a literal becomes the first member that it converts to: `3` is a `double` in `double | bigint`. `double | 3` is an error.
 - `/` is always `double` division, so `1 / 2` is `0.5`
-- Array indexes and `length` are `bigint`
+- In arithmetic and `===`, a `bigint` literal next to a `double` converts
+- Array indexes and `length` are `bigint`. `xs[-1]` is `undefined`, like every index out of range.
+- The name of a property is a string: `{ 1: "a" }` and `record[1]` are errors
 - `double` is finite. Operations that can fail return `double | NaN | Infinity`. Arithmetic accepts and propagates these members; `<` and similar comparisons need a plain `double`.
 - `Infinity` covers both signs. `NaN === NaN` is true. `0 === -0` is true, although `1 / 0` and `1 / -0` differ; this is the one accepted case where equal values behave differently.
 

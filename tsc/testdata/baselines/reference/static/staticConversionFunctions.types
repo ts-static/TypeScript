@@ -10,7 +10,7 @@ const o = { x: 1.0, y: "s" };
 >o : { x: double; y: string; }
 >{ x: 1.0, y: "s" } : { x: double; y: string; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >y : string
 >"s" : "s"
 
@@ -32,7 +32,7 @@ console.log(makeX(), { y: 5.0, ...makeX() });
 >makeX : () => X
 >{ y: 5.0, ...makeX() } : { x: double; y: double; }
 >y : double
->5.0 : 5
+>5.0 : 5.0
 >makeX() : X
 >makeX : () => X
 
@@ -47,7 +47,7 @@ const spreadInside: (v: { x: double; y: string }) => { y: double } = (v: X) => (
 >({ y: 5.0, ...v }) : { x: double; y: double; }
 >{ y: 5.0, ...v } : { x: double; y: double; }
 >y : double
->5.0 : 5
+>5.0 : 5.0
 >v : X
 
 console.log(spreadInside(o));
@@ -158,37 +158,37 @@ console.log(wrong(1.0, 2.0));
 >log : (...values: readonly unknown[]) => void
 >wrong(1.0, 2.0) : string | undefined
 >wrong : (x: double, y: double) => string | undefined
->1.0 : 1
->2.0 : 2
+>1.0 : 1.0
+>2.0 : 2.0
 
-const variadic = (...values: string[]): double => values.length;
->variadic : (...values: string[]) => double
->(...values: string[]): double => values.length : (...values: string[]) => double
+const variadic = (...values: string[]): bigint => values.length;
+>variadic : (...values: string[]) => bigint
+>(...values: string[]): bigint => values.length : (...values: string[]) => bigint
 >values : string[]
->values.length : double
+>values.length : bigint
 >values : string[]
->length : double
+>length : bigint
 
-const single: (value: string) => double = variadic;
->single : (value: string) => double
+const single: (value: string) => bigint = variadic;
+>single : (value: string) => bigint
 >value : string
->variadic : (...values: string[]) => double
+>variadic : (...values: string[]) => bigint
 
-const extra: (value: string, other: double) => double = single;
->extra : (value: string, other: double) => double
+const extra: (value: string, other: double) => bigint = single;
+>extra : (value: string, other: double) => bigint
 >value : string
 >other : double
->single : (value: string) => double
+>single : (value: string) => bigint
 
 console.log(extra("a", 1.0));
 >console.log(extra("a", 1.0)) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->extra("a", 1.0) : double
->extra : (value: string, other: double) => double
+>extra("a", 1.0) : bigint
+>extra : (value: string, other: double) => bigint
 >"a" : "a"
->1.0 : 1
+>1.0 : 1.0
 
 // Rest parameters.
 const rest: (...values: { x: double; y: string }[]) => X[] = (...values: X[]) => values;
@@ -239,7 +239,7 @@ console.log(discard(() => 1.0));
 >discard(() => 1.0) : void
 >discard : (f: () => void) => void
 >() => 1.0 : () => double
->1.0 : 1
+>1.0 : 1.0
 
 // Generic functions.
 const identity = <T>(v: T): T => v;

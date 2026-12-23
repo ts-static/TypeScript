@@ -103,6 +103,13 @@ func GetTextOfNode(node *ast.Node) string {
 	return GetSourceTextOfNodeFromSourceFile(ast.GetSourceFileOfNode(node), node, false /*includeTrivia*/)
 }
 
+// IsWholeNumberLiteral reports whether a node is a numeric literal without a decimal point or exponent, which is a `bigint`
+// in ts-static.
+func IsWholeNumberLiteral(node *ast.Node) bool {
+	return ast.IsNumericLiteral(node) && node.AsNumericLiteral().TokenFlags&ast.TokenFlagsScientific == 0 && !ast.NodeIsSynthesized(node) &&
+		!strings.Contains(GetTextOfNode(node), ".")
+}
+
 func GetTextOfJSDocComment(comment *ast.NodeList) string {
 	if comment == nil {
 		return ""

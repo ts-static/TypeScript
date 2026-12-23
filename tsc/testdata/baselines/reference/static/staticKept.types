@@ -4,11 +4,11 @@
 // Features that look like removed ones, but are sound.
 
 const point = { x: 1.0, tags: ["a", "b"] } as const;
->point : { x: 1; tags: readonly ["a", "b"]; }
->{ x: 1.0, tags: ["a", "b"] } as const : { x: 1; tags: ["a", "b"]; }
->{ x: 1.0, tags: ["a", "b"] } : { x: 1; tags: ["a", "b"]; }
->x : 1
->1.0 : 1
+>point : { x: 1.0; tags: readonly ["a", "b"]; }
+>{ x: 1.0, tags: ["a", "b"] } as const : { x: 1.0; tags: ["a", "b"]; }
+>{ x: 1.0, tags: ["a", "b"] } : { x: 1.0; tags: ["a", "b"]; }
+>x : 1.0
+>1.0 : 1.0
 >tags : ["a", "b"]
 >["a", "b"] : ["a", "b"]
 >"a" : "a"
@@ -19,21 +19,21 @@ const checked = { x: 1.0 } satisfies { x: double };
 >{ x: 1.0 } satisfies { x: double } : { x: double; }
 >{ x: 1.0 } : { x: double; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >x : double
 
 const both = ["a", 1.0] as const satisfies readonly [string, double];
->both : ["a", 1]
->["a", 1.0] as const satisfies readonly [string, double] : ["a", 1]
->["a", 1.0] as const : ["a", 1]
->["a", 1.0] : ["a", 1]
+>both : ["a", 1.0]
+>["a", 1.0] as const satisfies readonly [string, double] : ["a", 1.0]
+>["a", 1.0] as const : ["a", 1.0]
+>["a", 1.0] : ["a", 1.0]
 >"a" : "a"
->1.0 : 1
+>1.0 : 1.0
 
 for (const tag of point.tags) {
 >tag : "a" | "b"
 >point.tags : ["a", "b"]
->point : { x: 1; tags: readonly ["a", "b"]; }
+>point : { x: 1.0; tags: readonly ["a", "b"]; }
 >tags : ["a", "b"]
 
     if (tag === "b") break;
@@ -65,7 +65,7 @@ const person: Person = { name: "Ada", id: 1.0 };
 >name : string
 >"Ada" : "Ada"
 >id : double
->1.0 : 1
+>1.0 : 1.0
 
 const keys = <T extends { [key: string]: double }, K extends keyof T & string>(v: T, k: K): T[K] => v[k];
 >keys : <T extends { [key: string]: double; }, K extends keyof T & string>(v: T, k: K) => T[K]
@@ -96,7 +96,7 @@ const describe = (v: string | double | undefined): string =>
 >undefined : undefined
 >v !== 1.0 : boolean
 >v : double
->1.0 : 1
+>1.0 : 1.0
 >"other" : "other"
 >"one" : "one"
 
@@ -105,26 +105,26 @@ console.log(point, checked, both, person, keys({ a: 1.0 }, "a"), describe("s"), 
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->point : { x: 1; tags: readonly ["a", "b"]; }
+>point : { x: 1.0; tags: readonly ["a", "b"]; }
 >checked : { x: double; }
->both : ["a", 1]
+>both : ["a", 1.0]
 >person : Person
 >keys({ a: 1.0 }, "a") : double
 >keys : <T extends { [key: string]: double; }, K extends keyof T & string>(v: T, k: K) => T[K]
 >{ a: 1.0 } : { a: double; }
 >a : double
->1.0 : 1
+>1.0 : 1.0
 >"a" : "a"
 >describe("s") : string
 >describe : (v: string | double | undefined) => string
 >"s" : "s"
 >describe(1.0) : string
 >describe : (v: string | double | undefined) => string
->1.0 : 1
+>1.0 : 1.0
 >!true : false
 >true : true
->-1.0 : -1
->1.0 : 1
+>-1.0 : -1.0
+>1.0 : 1.0
 
 throw "stopped";
 >"stopped" : "stopped"

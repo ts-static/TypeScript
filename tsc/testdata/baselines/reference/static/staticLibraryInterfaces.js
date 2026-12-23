@@ -19,5 +19,5 @@ export {};
 //// [main.js]
 const n = { ownNumber: 1.0 };
 const own = { a: 1.0 };
-console.log("a".foo, [1].first, import.meta.foo, n, own);
+console.log("a".foo, [1n].first, import.meta.foo, n, own);
 export {};

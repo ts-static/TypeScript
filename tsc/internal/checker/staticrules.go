@@ -1,6 +1,8 @@
 package checker
 
 import (
+	"strings"
+
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
@@ -164,8 +166,37 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 		r.checkTypeNode(node)
 	case ast.KindUnionType:
 		r.checkUnion(node)
+
+	case ast.KindNumericLiteral, ast.KindBigIntLiteral:
+		if parent := node.Parent; ast.IsBindingElement(parent) && parent.PropertyName() == node || !ast.IsBindingElement(parent) && parent.Name() == node {
+			r.checkNumericName(node, node.Text())
+		}
+	case ast.KindComputedPropertyName:
+		if t := c.getTypeOfExpression(node.Expression()); t.flags&(TypeFlagsNumberLiteral|TypeFlagsBigIntLiteral) != 0 {
+			r.checkNumericName(node, getPropertyNameFromType(t))
+		}
+	case ast.KindObjectBindingPattern:
+		r.checkObjectPattern(node)
 	}
 	return node.ForEachChild(r.checkNode)
+}
+
+func (r *staticRules) checkNumericName(node *ast.Node, name string) {
+	r.c.error(node, diagnostics.The_name_of_a_property_is_a_string_Write_0_instead_of_0, strings.TrimSuffix(name, "n"))
+}
+
+// checkObjectPattern reports the `length` of an array or string, which has to be converted when it is read.
+func (r *staticRules) checkObjectPattern(node *ast.Node) {
+	c := r.c
+	t := c.getTypeForBindingElementParent(node.Parent, CheckModeNormal)
+	if t == nil || !someType(c.getApparentType(t), func(t *Type) bool { return c.isIndexable(c.getApparentType(t)) }) {
+		return
+	}
+	for _, element := range node.Elements() {
+		if hasDotDotDotToken(element) || ast.IsPropertyName(element.PropertyNameOrName()) && ast.GetPropertyNameForPropertyNameNode(element.PropertyNameOrName()) == "length" {
+			c.error(element, diagnostics.The_length_of_an_array_or_string_cannot_be_destructured_or_used_as_a_property_of_an_object_when_option_static_is_enabled_Read_it_with_length)
+		}
+	}
 }
 
 // reportKeyword reports a declaration at its keyword, which follows the modifiers.
@@ -296,11 +327,12 @@ func (r *staticRules) checkUnionPart(part *ast.Node, members []*Type, earlier []
 	c := r.c
 	p := &conversionPlanner{c: c}
 	for _, member := range members {
-		if isPrimitiveConversionType(p.constraintOf(member)) || core.Some(earlier, func(t *Type) bool { return c.isTypeIdenticalTo(member, t) }) {
+		isPrimitive := isPrimitiveConversionType(p.constraintOf(member))
+		if isPrimitive && member.flags&TypeFlagsBigIntLiteral == 0 || core.Some(earlier, func(t *Type) bool { return c.isTypeIdenticalTo(member, t) }) {
 			continue
 		}
 		for _, other := range earlier {
-			if !p.convertsTo(member, other) {
+			if !p.convertsTo(member, other) || isPrimitive && !c.becomesDouble(member, other) {
 				continue
 			}
 			message := diagnostics.Every_value_of_type_0_would_become_the_earlier_member_1_of_this_union_Write_0_before_1

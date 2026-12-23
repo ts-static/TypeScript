@@ -1,0 +1,166 @@
+//// [tests/cases/static/staticBigintErrors.ts] ////
+
+=== staticBigintErrors.ts ===
+const large: double = 9007199254740993;
+>large : Symbol(large, Decl(staticBigintErrors.ts, 0, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const whole: bigint = 3;
+>whole : Symbol(whole, Decl(staticBigintErrors.ts, 1, 5))
+
+const a: double = whole;
+>a : Symbol(a, Decl(staticBigintErrors.ts, 2, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>whole : Symbol(whole, Decl(staticBigintErrors.ts, 1, 5))
+
+const b: double[] = [1, whole];
+>b : Symbol(b, Decl(staticBigintErrors.ts, 3, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>whole : Symbol(whole, Decl(staticBigintErrors.ts, 1, 5))
+
+const c: bigint = 1.0;
+>c : Symbol(c, Decl(staticBigintErrors.ts, 4, 5))
+
+const d: 3 = 3.0;
+>d : Symbol(d, Decl(staticBigintErrors.ts, 5, 5))
+
+const e: { x: double } = { x: whole };
+>e : Symbol(e, Decl(staticBigintErrors.ts, 6, 5))
+>x : Symbol(x, Decl(staticBigintErrors.ts, 6, 10))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticBigintErrors.ts, 6, 26))
+>whole : Symbol(whole, Decl(staticBigintErrors.ts, 1, 5))
+
+const huge: double = 9007199254740993 satisfies 9007199254740993;
+>huge : Symbol(huge, Decl(staticBigintErrors.ts, 7, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+// Operators need two operands of the same type, after literals were converted.
+const f = 1.5 + whole;
+>f : Symbol(f, Decl(staticBigintErrors.ts, 10, 5))
+>whole : Symbol(whole, Decl(staticBigintErrors.ts, 1, 5))
+
+const g = 1.5 * 9007199254740993;
+>g : Symbol(g, Decl(staticBigintErrors.ts, 11, 5))
+
+const h = whole / 2;
+>h : Symbol(h, Decl(staticBigintErrors.ts, 12, 5))
+>whole : Symbol(whole, Decl(staticBigintErrors.ts, 1, 5))
+
+const i = whole / whole;
+>i : Symbol(i, Decl(staticBigintErrors.ts, 13, 5))
+>whole : Symbol(whole, Decl(staticBigintErrors.ts, 1, 5))
+>whole : Symbol(whole, Decl(staticBigintErrors.ts, 1, 5))
+
+const j = +3;
+>j : Symbol(j, Decl(staticBigintErrors.ts, 14, 5))
+
+const k = (x: double): boolean => x === 9007199254740993;
+>k : Symbol(k, Decl(staticBigintErrors.ts, 15, 5))
+>x : Symbol(x, Decl(staticBigintErrors.ts, 15, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticBigintErrors.ts, 15, 11))
+
+const l = (x: double): boolean => x === whole;
+>l : Symbol(l, Decl(staticBigintErrors.ts, 16, 5))
+>x : Symbol(x, Decl(staticBigintErrors.ts, 16, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticBigintErrors.ts, 16, 11))
+>whole : Symbol(whole, Decl(staticBigintErrors.ts, 1, 5))
+
+// A `bigint` literal would become the earlier `double`.
+type M = double | 3;
+>M : Symbol(M, Decl(staticBigintErrors.ts, 16, 46))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type N = 1.0 | 1;
+>N : Symbol(N, Decl(staticBigintErrors.ts, 19, 20))
+
+type O = { x: double } | { x: 3 };
+>O : Symbol(O, Decl(staticBigintErrors.ts, 20, 17))
+>x : Symbol(x, Decl(staticBigintErrors.ts, 21, 10))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticBigintErrors.ts, 21, 26))
+
+type P = 3 | double;
+>P : Symbol(P, Decl(staticBigintErrors.ts, 21, 34))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Q = double | bigint;
+>Q : Symbol(Q, Decl(staticBigintErrors.ts, 22, 20))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+// Type arguments aren't converted.
+const half = <T extends double>(v: T): T => v;
+>half : Symbol(half, Decl(staticBigintErrors.ts, 26, 5))
+>T : Symbol(T, Decl(staticBigintErrors.ts, 26, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticBigintErrors.ts, 26, 32))
+>T : Symbol(T, Decl(staticBigintErrors.ts, 26, 14))
+>T : Symbol(T, Decl(staticBigintErrors.ts, 26, 14))
+>v : Symbol(v, Decl(staticBigintErrors.ts, 26, 32))
+
+const r = half<3>(3);
+>r : Symbol(r, Decl(staticBigintErrors.ts, 27, 5))
+>half : Symbol(half, Decl(staticBigintErrors.ts, 26, 5))
+
+type Box<T extends { x: double }> = T;
+>Box : Symbol(Box, Decl(staticBigintErrors.ts, 27, 21))
+>T : Symbol(T, Decl(staticBigintErrors.ts, 28, 9))
+>x : Symbol(x, Decl(staticBigintErrors.ts, 28, 20))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticBigintErrors.ts, 28, 9))
+
+type S = Box<{ x: 3 }>;
+>S : Symbol(S, Decl(staticBigintErrors.ts, 28, 38))
+>Box : Symbol(Box, Decl(staticBigintErrors.ts, 27, 21))
+>x : Symbol(x, Decl(staticBigintErrors.ts, 29, 14))
+
+const getLength = <T extends { length: bigint }>(v: T): bigint => v.length;
+>getLength : Symbol(getLength, Decl(staticBigintErrors.ts, 30, 5))
+>T : Symbol(T, Decl(staticBigintErrors.ts, 30, 19))
+>length : Symbol(length, Decl(staticBigintErrors.ts, 30, 30))
+>v : Symbol(v, Decl(staticBigintErrors.ts, 30, 49))
+>T : Symbol(T, Decl(staticBigintErrors.ts, 30, 19))
+>v.length : Symbol(length, Decl(staticBigintErrors.ts, 30, 30))
+>v : Symbol(v, Decl(staticBigintErrors.ts, 30, 49))
+>length : Symbol(length, Decl(staticBigintErrors.ts, 30, 30))
+
+const t = getLength(["a"]);
+>t : Symbol(t, Decl(staticBigintErrors.ts, 31, 5))
+>getLength : Symbol(getLength, Decl(staticBigintErrors.ts, 30, 5))
+
+const u = getLength({ length: 3 });
+>u : Symbol(u, Decl(staticBigintErrors.ts, 32, 5))
+>getLength : Symbol(getLength, Decl(staticBigintErrors.ts, 30, 5))
+>length : Symbol(length, Decl(staticBigintErrors.ts, 32, 21))
+
+// Names of properties are strings.
+const v = { 1: "a", 1.5: "b", [2]: "c", "3": "d" };
+>v : Symbol(v, Decl(staticBigintErrors.ts, 35, 5))
+>1 : Symbol(1, Decl(staticBigintErrors.ts, 35, 11))
+>1.5 : Symbol(1.5, Decl(staticBigintErrors.ts, 35, 19))
+>[2] : Symbol([2], Decl(staticBigintErrors.ts, 35, 29))
+>2 : Symbol([2], Decl(staticBigintErrors.ts, 35, 29))
+>"3" : Symbol("3", Decl(staticBigintErrors.ts, 35, 39))
+
+type W = { 1: string };
+>W : Symbol(W, Decl(staticBigintErrors.ts, 35, 51))
+>1 : Symbol(1, Decl(staticBigintErrors.ts, 36, 10))
+
+const { "3": x } = v;
+>x : Symbol(x, Decl(staticBigintErrors.ts, 37, 7))
+>v : Symbol(v, Decl(staticBigintErrors.ts, 35, 5))
+
+const { 0: y } = ["a"];
+>y : Symbol(y, Decl(staticBigintErrors.ts, 38, 7))
+
+const w = { "3": "d" };
+>w : Symbol(w, Decl(staticBigintErrors.ts, 39, 5))
+>"3" : Symbol("3", Decl(staticBigintErrors.ts, 39, 11))
+
+const z = w[3];
+>z : Symbol(z, Decl(staticBigintErrors.ts, 40, 5))
+>w : Symbol(w, Decl(staticBigintErrors.ts, 39, 5))
+>3 : Symbol("3", Decl(staticBigintErrors.ts, 39, 11))
+

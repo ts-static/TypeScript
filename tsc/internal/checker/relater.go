@@ -251,6 +251,11 @@ func (c *Checker) isSimpleTypeRelatedToWorker(source *Type, target *Type, relati
 	if s&TypeFlagsBigIntLike != 0 && t&TypeFlagsBigInt != 0 {
 		return true
 	}
+	if relation == c.assignableRelation && c.static && s&TypeFlagsBigIntLiteral != 0 && t&TypeFlagsNumberLike != 0 {
+		// The value is converted, so the other relations don't hold.
+		double := c.getDoubleOfBigInt(source)
+		return double != nil && (t&TypeFlagsNumber != 0 || double == c.getRegularTypeOfLiteralType(target))
+	}
 	if s&TypeFlagsBooleanLike != 0 && t&TypeFlagsBoolean != 0 {
 		return true
 	}
@@ -3139,7 +3144,7 @@ func (r *Relater) typeRelatedToSomeType(source *Type, target *Type, reportErrors
 		if containsType(targetTypes, source) {
 			return TernaryTrue
 		}
-		if r.relation != r.c.comparableRelation && target.objectFlags&ObjectFlagsPrimitiveUnion != 0 && source.flags&TypeFlagsEnumLiteral == 0 &&
+		if r.relation != r.c.comparableRelation && !(r.relation == r.c.assignableRelation && r.c.static && source.flags&TypeFlagsBigIntLiteral != 0) && target.objectFlags&ObjectFlagsPrimitiveUnion != 0 && source.flags&TypeFlagsEnumLiteral == 0 &&
 			(source.flags&(TypeFlagsStringLiteral|TypeFlagsBooleanLiteral|TypeFlagsBigIntLiteral) != 0 ||
 				(r.relation == r.c.subtypeRelation || r.relation == r.c.strictSubtypeRelation) && source.flags&TypeFlagsNumberLiteral != 0) {
 			// When relating a literal type to a union of primitive types, we know the relation is false unless
@@ -3476,6 +3481,21 @@ func (r *Relater) relateVariances(sourceTypeArguments []*Type, targetTypeArgumen
 	return TernaryFalse, false
 }
 
+func (r *Relater) tuplesIdenticalTo(source *Type, target *Type) Ternary {
+	if !slices.EqualFunc(source.TargetTupleType().elementInfos, target.TargetTupleType().elementInfos, func(s, t TupleElementInfo) bool { return s.flags == t.flags }) {
+		return TernaryFalse
+	}
+	result := TernaryTrue
+	targetTypes := r.c.getTypeArguments(target)
+	for i, sourceType := range r.c.getTypeArguments(source)[:len(source.TargetTupleType().elementInfos)] {
+		result &= r.isRelatedTo(sourceType, targetTypes[i], RecursionFlagsBoth, false /*reportErrors*/)
+		if result == TernaryFalse {
+			break
+		}
+	}
+	return result
+}
+
 func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, reportErrors bool, intersectionState IntersectionState) Ternary {
 	var result Ternary
 	var varianceCheckFailed bool
@@ -3546,6 +3566,10 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 		}
 		if source.flags&TypeFlagsObject == 0 {
 			return TernaryFalse
+		}
+		if r.c.static && isTupleType(source) && isTupleType(target) {
+			// The properties of a tuple don't include its rest element, whose type can be hidden by the index signature.
+			return r.tuplesIdenticalTo(source, target)
 		}
 	case source.flags&TypeFlagsUnionOrIntersection != 0 || target.flags&TypeFlagsUnionOrIntersection != 0:
 		result = r.unionOrIntersectionRelatedTo(source, target, reportErrors, intersectionState)

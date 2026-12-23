@@ -715,11 +715,14 @@ func (r *EmitResolver) CreateLiteralConstValue(node *ast.Node, tracker nodebuild
 			// negative
 			return r.emitContext.Factory.NewPrefixUnaryExpression(
 				ast.KindMinusToken,
-				r.emitContext.Factory.NewNumericLiteral(value.String()[1:], ast.TokenFlagsNone),
+				r.emitContext.Factory.NewNumericLiteral(r.checker.numberToSource(value)[1:], ast.TokenFlagsNone),
 			)
 		}
-		return r.emitContext.Factory.NewNumericLiteral(value.String(), ast.TokenFlagsNone)
+		return r.emitContext.Factory.NewNumericLiteral(r.checker.numberToSource(value), ast.TokenFlagsNone)
 	case jsnum.PseudoBigInt:
+		if r.checker.static {
+			return r.emitContext.Factory.NewNumericLiteral(pseudoBigIntToString(value), ast.TokenFlagsNone)
+		}
 		return r.emitContext.Factory.NewBigIntLiteral(pseudoBigIntToString(value)+"n", ast.TokenFlagsNone)
 	case bool:
 		kind := ast.KindFalseKeyword

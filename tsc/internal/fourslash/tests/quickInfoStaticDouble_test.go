@@ -15,7 +15,9 @@ const /*inferred*/x = 1.5 / 2.5;
 const /*annotated*/xs: /*type*/double[] = [x];
 const /*function*/f = (v: double | string, ...rest: double[]) => typeof v === "double" ? /*narrowed*/v : rest./*library*/length;
 type /*alias*/Alias = double;
-const /*literal*/one = 1.5;`
+const /*literal*/one = 1.5;
+const /*wholeDouble*/three = 3.0;
+const /*bigint*/n = 3;`
 	f, done := fourslash.NewFourslash(t, nil /*capabilities*/, content)
 	defer done()
 	f.VerifyBaselineHover(t)

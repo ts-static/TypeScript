@@ -75,7 +75,7 @@ function modify(p, q, xs, ys, pair, d) {
     ys.push(1.0);
     xs[0] = 1.0;
     ys[0] = 1.0;
-    xs.length = 0;
+    BigInt(xs.length) = 0n;
     delete xs[0];
     pair[0] = 1.0;
     d.a = 1.0;

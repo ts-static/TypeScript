@@ -1,0 +1,522 @@
+//// [tests/cases/static/staticBigint.ts] ////
+
+=== staticBigint.ts ===
+// A number without a decimal point or exponent is a `bigint`. Its literal type converts to `double`.
+const n = 3;
+>n : 3
+>3 : 3
+
+const d: double = n;
+>d : double
+>n : 3
+
+const negative: double = -2;
+>negative : double
+>-2 : -2
+>2 : 2
+
+const zero: double = -0;
+>zero : double
+>-0 : 0
+>0 : 0
+
+const parentheses: double = (4);
+>parentheses : double
+>(4) : 4
+>4 : 4
+
+console.log(n, d, negative, zero, parentheses, 0x10, 1_000, -5, 1.0, 1e3);
+>console.log(n, d, negative, zero, parentheses, 0x10, 1_000, -5, 1.0, 1e3) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>n : 3
+>d : double
+>negative : double
+>zero : double
+>parentheses : double
+>0x10 : 16
+>1_000 : 1000
+>-5 : -5
+>5 : 5
+>1.0 : 1.0
+>1e3 : 1000.0
+
+// Large values are exact.
+const large = 9007199254740993;
+>large : 9007199254740993
+>9007199254740993 : 9007199254740993
+
+const exact: double = 9007199254740992;
+>exact : double
+>9007199254740992 : 9007199254740992
+
+const same: 9007199254740993 = large;
+>same : 9007199254740993
+>large : 9007199254740993
+
+console.log(large, exact, same, `${9007199254740993}`);
+>console.log(large, exact, same, `${9007199254740993}`) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>large : 9007199254740993
+>exact : double
+>same : 9007199254740993
+>`${9007199254740993}` : "9007199254740993"
+>9007199254740993 : 9007199254740993
+
+// Inside other values, a literal is a `double` from the start where possible.
+const record: { x: double; y: { z: double }[] } = { x: 1, y: [{ z: 2 }, { z: 3.5 }] };
+>record : { x: double; y: { z: double; }[]; }
+>x : double
+>y : { z: double; }[]
+>z : double
+>{ x: 1, y: [{ z: 2 }, { z: 3.5 }] } : { x: 1; y: ({ z: 2; } | { z: double; })[]; }
+>x : 1
+>1 : 1
+>y : ({ z: 2; } | { z: double; })[]
+>[{ z: 2 }, { z: 3.5 }] : ({ z: 2; } | { z: double; })[]
+>{ z: 2 } : { z: 2; }
+>z : 2
+>2 : 2
+>{ z: 3.5 } : { z: double; }
+>z : double
+>3.5 : 3.5
+
+const tuple: [double, bigint, double?] = [1, 2, 3];
+>tuple : [double, bigint, double?]
+>[1, 2, 3] : [1, bigint, 3]
+>1 : 1
+>2 : 2
+>3 : 3
+
+const list: double[] = [1, -2, 3.5, n];
+>list : double[]
+>[1, -2, 3.5, n] : (1 | -2 | double | 3)[]
+>1 : 1
+>-2 : -2
+>2 : 2
+>3.5 : 3.5
+>n : 3
+
+const either = (b: boolean): double => b ? 1 : 2.5;
+>either : (b: boolean) => double
+>(b: boolean): double => b ? 1 : 2.5 : (b: boolean) => double
+>b : boolean
+>b ? 1 : 2.5 : 1 | 2.5
+>b : boolean
+>1 : 1
+>2.5 : 2.5
+
+console.log(record, tuple, list, either(true), either(false));
+>console.log(record, tuple, list, either(true), either(false)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>record : { x: double; y: { z: double; }[]; }
+>tuple : [double, bigint, double?]
+>list : double[]
+>either(true) : double
+>either : (b: boolean) => double
+>true : true
+>either(false) : double
+>either : (b: boolean) => double
+>false : false
+
+// Otherwise the value is converted.
+const literals = { x: 1, y: [1, 2] } as const;
+>literals : { x: 1; y: readonly [1, 2]; }
+>{ x: 1, y: [1, 2] } as const : { x: 1; y: [1, 2]; }
+>{ x: 1, y: [1, 2] } : { x: 1; y: [1, 2]; }
+>x : 1
+>1 : 1
+>y : [1, 2]
+>[1, 2] : [1, 2]
+>1 : 1
+>2 : 2
+
+const point: { x: double; y: double[] } = literals;
+>point : { x: double; y: double[]; }
+>x : double
+>y : double[]
+>literals : { x: 1; y: readonly [1, 2]; }
+
+const make = (): 7 => 7;
+>make : () => 7
+>(): 7 => 7 : () => 7
+>7 : 7
+
+const makeDouble: () => double = make;
+>makeDouble : () => double
+>make : () => 7
+
+const some = (v: 1 | 2 | "s" | undefined): double | string | undefined => v;
+>some : (v: 1 | 2 | "s" | undefined) => double | string | undefined
+>(v: 1 | 2 | "s" | undefined): double | string | undefined => v : (v: 1 | 2 | "s" | undefined) => double | string | undefined
+>v : 1 | 2 | "s" | undefined
+>v : 1 | 2 | "s" | undefined
+
+const byKey: { [key: string]: double } = literals.y[0] === 1 ? { a: 1, b: n } : {};
+>byKey : { [key: string]: double; }
+>key : string
+>literals.y[0] === 1 ? { a: 1, b: n } : {} : { a: 1; b: 3; } | {}
+>literals.y[0] === 1 : boolean
+>literals.y[0] : 1
+>literals.y : [1, 2]
+>literals : { x: 1; y: readonly [1, 2]; }
+>y : [1, 2]
+>0 : 0
+>1 : 1
+>{ a: 1, b: n } : { a: 1; b: 3; }
+>a : 1
+>1 : 1
+>b : 3
+>n : 3
+>{} : {}
+
+console.log(literals, point, makeDouble(), some(1), some("s"), some(undefined), byKey);
+>console.log(literals, point, makeDouble(), some(1), some("s"), some(undefined), byKey) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>literals : { x: 1; y: readonly [1, 2]; }
+>point : { x: double; y: double[]; }
+>makeDouble() : double
+>makeDouble : () => double
+>some(1) : string | double | undefined
+>some : (v: 1 | 2 | "s" | undefined) => double | string | undefined
+>1 : 1
+>some("s") : string | double | undefined
+>some : (v: 1 | 2 | "s" | undefined) => double | string | undefined
+>"s" : "s"
+>some(undefined) : string | double | undefined
+>some : (v: 1 | 2 | "s" | undefined) => double | string | undefined
+>undefined : undefined
+>byKey : { [key: string]: double; }
+
+// In a union, a literal becomes the first member that it converts to.
+const doubleFirst: double | bigint = 3;
+>doubleFirst : double | bigint
+>3 : 3
+
+const bigintFirst: bigint | double = 3;
+>bigintFirst : bigint | double
+>3 : 3
+
+const literalFirst = (v: 1 | 2): 2 | double => v;
+>literalFirst : (v: 1 | 2) => 2 | double
+>(v: 1 | 2): 2 | double => v : (v: 1 | 2) => 2 | double
+>v : 1 | 2
+>v : 1 | 2
+
+const whole: bigint = 3;
+>whole : bigint
+>3 : 3
+
+const kept: double | bigint = whole;
+>kept : double | bigint
+>whole : bigint
+
+const inRecord: { x: double } | { x: bigint } = { x: 3 };
+>inRecord : { x: double; } | { x: bigint; }
+>x : double
+>x : bigint
+>{ x: 3 } : { x: 3; }
+>x : 3
+>3 : 3
+
+const literalDouble: 1.0 | 2.0 = 1;
+>literalDouble : 1.0 | 2.0
+>1 : 1
+
+console.log(doubleFirst, bigintFirst, literalFirst(1), literalFirst(2), kept, inRecord, literalDouble);
+>console.log(doubleFirst, bigintFirst, literalFirst(1), literalFirst(2), kept, inRecord, literalDouble) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>doubleFirst : double | bigint
+>bigintFirst : bigint | double
+>literalFirst(1) : 2 | double
+>literalFirst : (v: 1 | 2) => 2 | double
+>1 : 1
+>literalFirst(2) : 2 | double
+>literalFirst : (v: 1 | 2) => 2 | double
+>2 : 2
+>kept : bigint
+>inRecord : { x: double; } | { x: bigint; }
+>literalDouble : 1.0
+
+console.log([1.5, 2]);
+>console.log([1.5, 2]) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>[1.5, 2] : (double | bigint)[]
+>1.5 : 1.5
+>2 : 2
+
+// Generic code uses a value as it is, so a type argument is a `double` where the constraint is one.
+const half = <T extends double>(v: T): double => v / 2;
+>half : <T extends double>(v: T) => double
+><T extends double>(v: T): double => v / 2 : <T extends double>(v: T) => double
+>v : T
+>v / 2 : double
+>v : T
+>2 : 2
+
+const isDouble = <T extends double | string>(v: T): boolean => typeof v === "double";
+>isDouble : <T extends double | string>(v: T) => boolean
+><T extends double | string>(v: T): boolean => typeof v === "double" : <T extends double | string>(v: T) => boolean
+>v : T
+>typeof v === "double" : boolean
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : T
+>"double" : "double"
+
+const getX = <T extends { x: double }>(v: T): double => v.x * 1.5;
+>getX : <T extends { x: double; }>(v: T) => double
+><T extends { x: double }>(v: T): double => v.x * 1.5 : <T extends { x: double; }>(v: T) => double
+>x : double
+>v : T
+>v.x * 1.5 : double
+>v.x : double
+>v : T
+>x : double
+>1.5 : 1.5
+
+const identity = <T>(v: T): T => v;
+>identity : <T>(v: T) => T
+><T>(v: T): T => v : <T>(v: T) => T
+>v : T
+>v : T
+
+const add = <T>(a: T, b: T): T[] => [a, b];
+>add : <T>(a: T, b: T) => T[]
+><T>(a: T, b: T): T[] => [a, b] : <T>(a: T, b: T) => T[]
+>a : T
+>b : T
+>[a, b] : T[]
+>a : T
+>b : T
+
+const identical: double = identity(3);
+>identical : double
+>identity(3) : 3
+>identity : <T>(v: T) => T
+>3 : 3
+
+console.log(half(3), isDouble(3), getX({ x: 3 }), getX(literals), identity(3), identical, add(1.5, 2));
+>console.log(half(3), isDouble(3), getX({ x: 3 }), getX(literals), identity(3), identical, add(1.5, 2)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>half(3) : double
+>half : <T extends double>(v: T) => double
+>3 : 3
+>isDouble(3) : boolean
+>isDouble : <T extends double | string>(v: T) => boolean
+>3 : 3
+>getX({ x: 3 }) : double
+>getX : <T extends { x: double; }>(v: T) => double
+>{ x: 3 } : { x: 3; }
+>x : 3
+>3 : 3
+>getX(literals) : double
+>getX : <T extends { x: double; }>(v: T) => double
+>literals : { x: 1; y: readonly [1, 2]; }
+>identity(3) : 3
+>identity : <T>(v: T) => T
+>3 : 3
+>identical : double
+>add(1.5, 2) : double[]
+>add : <T>(a: T, b: T) => T[]
+>1.5 : 1.5
+>2 : 2
+
+// Operators convert literals next to a `double`, and division always computes with `double`.
+const times = (x: double): double => x * 2 + 1 - n;
+>times : (x: double) => double
+>(x: double): double => x * 2 + 1 - n : (x: double) => double
+>x : double
+>x * 2 + 1 - n : double
+>x * 2 + 1 : double
+>x * 2 : double
+>x : double
+>2 : 2
+>1 : 1
+>n : 3
+
+console.log(times(1.5), 1 / 2, n / 2, 7 - 3, 7 * n, 2 ** 3, 1 < 1.5, whole < 3.5, -n);
+>console.log(times(1.5), 1 / 2, n / 2, 7 - 3, 7 * n, 2 ** 3, 1 < 1.5, whole < 3.5, -n) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>times(1.5) : double
+>times : (x: double) => double
+>1.5 : 1.5
+>1 / 2 : double
+>1 : 1
+>2 : 2
+>n / 2 : double
+>n : 3
+>2 : 2
+>7 - 3 : bigint
+>7 : 7
+>3 : 3
+>7 * n : bigint
+>7 : 7
+>n : 3
+>2 ** 3 : bigint
+>2 : 2
+>3 : 3
+>1 < 1.5 : boolean
+>1 : 1
+>1.5 : 1.5
+>whole < 3.5 : boolean
+>whole : bigint
+>3.5 : 3.5
+>-n : bigint
+>n : 3
+
+const compare = (x: double, m: 1 | 2): boolean[] => [x === 1, 1 === x, x !== 2, m === x, m === 1];
+>compare : (x: double, m: 1 | 2) => boolean[]
+>(x: double, m: 1 | 2): boolean[] => [x === 1, 1 === x, x !== 2, m === x, m === 1] : (x: double, m: 1 | 2) => boolean[]
+>x : double
+>m : 1 | 2
+>[x === 1, 1 === x, x !== 2, m === x, m === 1] : boolean[]
+>x === 1 : boolean
+>x : double
+>1 : 1
+>1 === x : boolean
+>1 : 1
+>x : double
+>x !== 2 : boolean
+>x : double
+>2 : 2
+>m === x : boolean
+>m : 1 | 2
+>x : double
+>m === 1 : boolean
+>m : 1 | 2
+>1 : 1
+
+console.log(compare(1.0, 1), compare(2.0, 2));
+>console.log(compare(1.0, 1), compare(2.0, 2)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>compare(1.0, 1) : boolean[]
+>compare : (x: double, m: 1 | 2) => boolean[]
+>1.0 : 1.0
+>1 : 1
+>compare(2.0, 2) : boolean[]
+>compare : (x: double, m: 1 | 2) => boolean[]
+>2.0 : 2.0
+>2 : 2
+
+const narrow = (v: { k: 1.0; a: string } | { k: 2.0; b: string } | { k: "s"; c: string }): string =>
+>narrow : (v: { k: 1; a: string; } | { k: 2; b: string; } | { k: "s"; c: string; }) => string
+>(v: { k: 1.0; a: string } | { k: 2.0; b: string } | { k: "s"; c: string }): string =>    v.k === 1 ? v.a : v.k === 2 ? v.b : v.c : (v: { k: 1; a: string; } | { k: 2; b: string; } | { k: "s"; c: string; }) => string
+>v : { k: 1; a: string; } | { k: 2; b: string; } | { k: "s"; c: string; }
+>k : 1.0
+>a : string
+>k : 2.0
+>b : string
+>k : "s"
+>c : string
+
+    v.k === 1 ? v.a : v.k === 2 ? v.b : v.c;
+>v.k === 1 ? v.a : v.k === 2 ? v.b : v.c : string
+>v.k === 1 : boolean
+>v.k : 1.0 | 2.0 | "s"
+>v : { k: 1; a: string; } | { k: 2; b: string; } | { k: "s"; c: string; }
+>k : 1.0 | 2.0 | "s"
+>1 : 1
+>v.a : string
+>v : { k: 1; a: string; }
+>a : string
+>v.k === 2 ? v.b : v.c : string
+>v.k === 2 : boolean
+>v.k : 2.0 | "s"
+>v : { k: 2; b: string; } | { k: "s"; c: string; }
+>k : 2.0 | "s"
+>2 : 2
+>v.b : string
+>v : { k: 2; b: string; }
+>b : string
+>v.c : string
+>v : { k: "s"; c: string; }
+>c : string
+
+console.log(narrow({ k: 1, a: "a" }), narrow({ k: 2, b: "b" }), narrow({ k: "s", c: "c" }));
+>console.log(narrow({ k: 1, a: "a" }), narrow({ k: 2, b: "b" }), narrow({ k: "s", c: "c" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>narrow({ k: 1, a: "a" }) : string
+>narrow : (v: { k: 1; a: string; } | { k: 2; b: string; } | { k: "s"; c: string; }) => string
+>{ k: 1, a: "a" } : { k: 1; a: string; }
+>k : 1
+>1 : 1
+>a : string
+>"a" : "a"
+>narrow({ k: 2, b: "b" }) : string
+>narrow : (v: { k: 1; a: string; } | { k: 2; b: string; } | { k: "s"; c: string; }) => string
+>{ k: 2, b: "b" } : { k: 2; b: string; }
+>k : 2
+>2 : 2
+>b : string
+>"b" : "b"
+>narrow({ k: "s", c: "c" }) : string
+>narrow : (v: { k: 1; a: string; } | { k: 2; b: string; } | { k: "s"; c: string; }) => string
+>{ k: "s", c: "c" } : { k: "s"; c: string; }
+>k : "s"
+>"s" : "s"
+>c : string
+>"c" : "c"
+
+const compareUnion = (m: 1 | 2, x: double): 1 | 2 => m === x ? m : 1;
+>compareUnion : (m: 1 | 2, x: double) => 1 | 2
+>(m: 1 | 2, x: double): 1 | 2 => m === x ? m : 1 : (m: 1 | 2, x: double) => 1 | 2
+>m : 1 | 2
+>x : double
+>m === x ? m : 1 : 1 | 2
+>m === x : boolean
+>m : 1 | 2
+>x : double
+>m : 1 | 2
+>1 : 1
+
+console.log(compareUnion(2, 2));
+>console.log(compareUnion(2, 2)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>compareUnion(2, 2) : 1 | 2
+>compareUnion : (m: 1 | 2, x: double) => 1 | 2
+>2 : 2
+>2 : 2
+
+export const inferred = { n, d, whole, one: 1.0 as const, object: { x: 3 } };
+>inferred : { n: bigint; d: double; whole: bigint; one: 1.0; object: { x: bigint; }; }
+>{ n, d, whole, one: 1.0 as const, object: { x: 3 } } : { n: bigint; d: double; whole: bigint; one: 1.0; object: { x: bigint; }; }
+>n : bigint
+>d : double
+>whole : bigint
+>one : 1.0
+>1.0 as const : 1.0
+>1.0 : 1.0
+>object : { x: bigint; }
+>{ x: 3 } : { x: bigint; }
+>x : bigint
+>3 : 3
+
+export const constant = 3;
+>constant : 3
+>3 : 3
+
+export const constantDouble = 3.0;
+>constantDouble : 3.0
+>3.0 : 3.0
+

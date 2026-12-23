@@ -1396,6 +1396,14 @@ func (c *Checker) getInferredType(n *InferenceContext, index int) *Type {
 		if constraint != nil {
 			instantiatedConstraint := c.instantiateType(constraint, n.nonFixingMapper)
 			// A pure return type inference is still filtered in a recursive call resolution, whose result can become the type of the enclosing declaration.
+			if inferredType != nil && c.static {
+				inferredType = c.mapType(inferredType, func(t *Type) *Type {
+					return core.IfElse(c.becomesDouble(t, instantiatedConstraint), c.numberType, t)
+				})
+				if n.flags&InferenceFlagsNoConstraintChecks == 0 && !c.satisfiesWithoutConversion(inferredType, instantiatedConstraint) {
+					inferredType = nil
+				}
+			}
 			if inferredType != nil && (n.flags&InferenceFlagsNoConstraintChecks == 0 || inference.priority == InferencePriorityReturnType) {
 				constraintWithThis := c.getTypeWithThisArgument(instantiatedConstraint, inferredType, false)
 				if n.compareTypes(inferredType, constraintWithThis, false) == TernaryFalse {

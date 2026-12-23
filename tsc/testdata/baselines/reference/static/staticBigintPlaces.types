@@ -1,0 +1,287 @@
+//// [tests/cases/static/staticBigintPlaces.ts] ////
+
+=== staticBigintPlaces.ts ===
+// The places where a `bigint` literal meets an expected `double`.
+const n = 3;
+>n : 3
+>3 : 3
+
+const args = [1, 2] as const;
+>args : [1, 2]
+>[1, 2] as const : [1, 2]
+>[1, 2] : [1, 2]
+>1 : 1
+>2 : 2
+
+const xs: double[] = [1, 2];
+>xs : double[]
+>[1, 2] : (1 | 2)[]
+>1 : 1
+>2 : 2
+
+const defaults = (x: double = 3, { y = 4 }: { y?: double } = {}): double[] => [x, y];
+>defaults : (x?: double, { y }?: { y?: double; }) => double[]
+>(x: double = 3, { y = 4 }: { y?: double } = {}): double[] => [x, y] : (x?: double, { y }?: { y?: double; }) => double[]
+>x : double
+>3 : 3
+>y : double
+>4 : 4
+>y : double | undefined
+>{} : {}
+>[x, y] : double[]
+>x : double
+>y : double
+
+const { a, b = 3 }: { a: double; b?: double } = { a: 3 };
+>a : double
+>b : double
+>3 : 3
+>a : double
+>b : double | undefined
+>{ a: 3 } : { a: 3; }
+>a : 3
+>3 : 3
+
+const shorthand: { n: double } = { n };
+>shorthand : { n: double; }
+>n : double
+>{ n } : { n: 3; }
+>n : 3
+
+console.log(defaults(), defaults(1, { y: 2 }), a, b, shorthand);
+>console.log(defaults(), defaults(1, { y: 2 }), a, b, shorthand) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>defaults() : double[]
+>defaults : (x?: double, { y }?: { y?: double; }) => double[]
+>defaults(1, { y: 2 }) : double[]
+>defaults : (x?: double, { y }?: { y?: double; }) => double[]
+>1 : 1
+>{ y: 2 } : { y: 2; }
+>y : 2
+>2 : 2
+>a : double
+>b : double
+>shorthand : { n: double; }
+
+const add = (x: double, y: double): double => x + y;
+>add : (x: double, y: double) => double
+>(x: double, y: double): double => x + y : (x: double, y: double) => double
+>x : double
+>y : double
+>x + y : double
+>x : double
+>y : double
+
+const rest = (...values: double[]): bigint => values.length;
+>rest : (...values: double[]) => bigint
+>(...values: double[]): bigint => values.length : (...values: double[]) => bigint
+>values : double[]
+>values.length : bigint
+>values : double[]
+>length : bigint
+
+console.log(add(...args), add(1, n), rest(1, 2, 3), rest(...args), [...xs, 3, ...args] satisfies double[]);
+>console.log(add(...args), add(1, n), rest(1, 2, 3), rest(...args), [...xs, 3, ...args] satisfies double[]) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>add(...args) : double
+>add : (x: double, y: double) => double
+>...args : 1 | 2
+>args : [1, 2]
+>add(1, n) : double
+>add : (x: double, y: double) => double
+>1 : 1
+>n : 3
+>rest(1, 2, 3) : bigint
+>rest : (...values: double[]) => bigint
+>1 : 1
+>2 : 2
+>3 : 3
+>rest(...args) : bigint
+>rest : (...values: double[]) => bigint
+>...args : 1 | 2
+>args : [1, 2]
+>[...xs, 3, ...args] satisfies double[] : (double | 3 | 1 | 2)[]
+>[...xs, 3, ...args] : (double | 3 | 1 | 2)[]
+>...xs : double
+>xs : double[]
+>3 : 3
+>...args : 1 | 2
+>args : [1, 2]
+
+const call = (f: (x: double) => double): double => f(2);
+>call : (f: (x: double) => double) => double
+>(f: (x: double) => double): double => f(2) : (f: (x: double) => double) => double
+>f : (x: double) => double
+>x : double
+>f(2) : double
+>f : (x: double) => double
+>2 : 2
+
+console.log(call(x => 3), call(x => x * 2), call(x => x > 1 ? 1 : x));
+>console.log(call(x => 3), call(x => x * 2), call(x => x > 1 ? 1 : x)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>call(x => 3) : double
+>call : (f: (x: double) => double) => double
+>x => 3 : (x: double) => 3
+>x : double
+>3 : 3
+>call(x => x * 2) : double
+>call : (f: (x: double) => double) => double
+>x => x * 2 : (x: double) => double
+>x : double
+>x * 2 : double
+>x : double
+>2 : 2
+>call(x => x > 1 ? 1 : x) : double
+>call : (f: (x: double) => double) => double
+>x => x > 1 ? 1 : x : (x: double) => 1 | double
+>x : double
+>x > 1 ? 1 : x : 1 | double
+>x > 1 : boolean
+>x : double
+>1 : 1
+>1 : 1
+>x : double
+
+const orThree = (v?: double): double => v ?? 3;
+>orThree : (v?: double) => double
+>(v?: double): double => v ?? 3 : (v?: double) => double
+>v : double | undefined
+>v ?? 3 : double | 3
+>v : double | undefined
+>3 : 3
+
+const nonZero = (v: double): double => v || 3;
+>nonZero : (v: double) => double
+>(v: double): double => v || 3 : (v: double) => double
+>v : double
+>v || 3 : double | 3
+>v : double
+>3 : 3
+
+const satisfied: double = 3 satisfies double;
+>satisfied : double
+>3 satisfies double : 3
+>3 : 3
+
+console.log(orThree(), orThree(2), nonZero(0), satisfied, (3 satisfies double) * 1.5);
+>console.log(orThree(), orThree(2), nonZero(0), satisfied, (3 satisfies double) * 1.5) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>orThree() : double
+>orThree : (v?: double) => double
+>orThree(2) : double
+>orThree : (v?: double) => double
+>2 : 2
+>nonZero(0) : double
+>nonZero : (v: double) => double
+>0 : 0
+>satisfied : double
+>(3 satisfies double) * 1.5 : double
+>(3 satisfies double) : 3
+>3 satisfies double : 3
+>3 : 3
+>1.5 : 1.5
+
+// The numbers in a value of a type parameter depend on the type argument.
+const open = <T extends 1 | 2>(v: T): double => v;
+>open : <T extends 1 | 2>(v: T) => double
+><T extends 1 | 2>(v: T): double => v : <T extends 1 | 2>(v: T) => double
+>v : T
+>v : 1 | 2
+
+const openRecord = <T extends { x: 1 | 2 }>(v: T): { x: double } => v;
+>openRecord : <T extends { x: 1 | 2; }>(v: T) => { x: double; }
+><T extends { x: 1 | 2 }>(v: T): { x: double } => v : <T extends { x: 1 | 2; }>(v: T) => { x: double; }
+>x : 1 | 2
+>v : T
+>x : double
+>v : T
+
+const openOperand = <T extends 1 | 2>(v: T): double => v * 1.5;
+>openOperand : <T extends 1 | 2>(v: T) => double
+><T extends 1 | 2>(v: T): double => v * 1.5 : <T extends 1 | 2>(v: T) => double
+>v : T
+>v * 1.5 : double
+>v : T
+>1.5 : 1.5
+
+console.log(open(2), openRecord({ x: 1 }), openOperand(2));
+>console.log(open(2), openRecord({ x: 1 }), openOperand(2)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>open(2) : double
+>open : <T extends 1 | 2>(v: T) => double
+>2 : 2
+>openRecord({ x: 1 }) : { x: double; }
+>openRecord : <T extends { x: 1 | 2; }>(v: T) => { x: double; }
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>openOperand(2) : double
+>openOperand : <T extends 1 | 2>(v: T) => double
+>2 : 2
+
+// A `bigint` and a `double` can be told apart.
+const kind = (v: double | bigint): string => typeof v === "bigint" ? `bigint ${v}` : `double ${v}`;
+>kind : (v: double | bigint) => string
+>(v: double | bigint): string => typeof v === "bigint" ? `bigint ${v}` : `double ${v}` : (v: double | bigint) => string
+>v : double | bigint
+>typeof v === "bigint" ? `bigint ${v}` : `double ${v}` : string
+>typeof v === "bigint" : boolean
+>typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>v : double | bigint
+>"bigint" : "bigint"
+>`bigint ${v}` : string
+>v : bigint
+>`double ${v}` : string
+>v : double
+
+const whole: bigint = 5;
+>whole : bigint
+>5 : 5
+
+console.log(kind(whole), kind(1.5), typeof 3 === "bigint");
+>console.log(kind(whole), kind(1.5), typeof 3 === "bigint") : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>kind(whole) : string
+>kind : (v: double | bigint) => string
+>whole : bigint
+>kind(1.5) : string
+>kind : (v: double | bigint) => string
+>1.5 : 1.5
+>typeof 3 === "bigint" : boolean
+>typeof 3 : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>3 : 3
+>"bigint" : "bigint"
+
+// The rest element of a tuple differs, although both have the same index signature.
+const tail = (v: [bigint, double, ...2[]]): [bigint, double, ...double[]] => v;
+>tail : (v: [bigint, double, ...2[]]) => [bigint, double, ...double[]]
+>(v: [bigint, double, ...2[]]): [bigint, double, ...double[]] => v : (v: [bigint, double, ...2[]]) => [bigint, double, ...double[]]
+>v : [bigint, double, ...2[]]
+>v : [bigint, double, ...2[]]
+
+console.log(tail([1, 1.5, 2, 2]));
+>console.log(tail([1, 1.5, 2, 2])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>tail([1, 1.5, 2, 2]) : [bigint, double, ...double[]]
+>tail : (v: [bigint, double, ...2[]]) => [bigint, double, ...double[]]
+>[1, 1.5, 2, 2] : [bigint, double, 2, 2]
+>1 : 1
+>1.5 : 1.5
+>2 : 2
+>2 : 2
+

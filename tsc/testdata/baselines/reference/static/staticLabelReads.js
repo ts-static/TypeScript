@@ -81,7 +81,7 @@ some({ x: 1.0, f: g });
 some({ x: 2.0, f: h });
 
 // Tuples, arrays and dictionaries.
-const pair = (v: [F, G], i: double) => {
+const pair = (v: [F, G], i: bigint) => {
     for (const w of v) say(w);
     const w = v[i];
     if (w) say(w);
@@ -90,7 +90,7 @@ const pair = (v: [F, G], i: double) => {
     say(first);
     for (const w of rest) say(w);
 };
-pair([f, g], 1.0);
+pair([f, g], 1);
 const array = (v: F[] | G[]) => {
     const w: F[] | (() => void)[] = v;
     for (const x of w) console.log(x());
@@ -227,7 +227,7 @@ some({ x: 2.0, f: h });
 const pair = (v, i) => {
     for (const w of __convert_44(v))
         say(w);
-    const w = __convert_45(v)[i];
+    const w = __convert_45(v)[Number(i)];
     if (w)
         say(w);
     for (const w of [...__convert_46(v)])
@@ -237,7 +237,7 @@ const pair = (v, i) => {
     for (const w of rest)
         say(__label_1(w, 1));
 };
-pair([f, g], 1.0);
+pair([f, g], 1n);
 const array = (v) => {
     const w = __convert_47(v);
     for (const x of w)
@@ -293,7 +293,7 @@ const later = (p_3, p_4, ...more) => {
     const { w } = p_4 === void 0 ? { w: v } : p_4;
     say(v);
     say(w);
-    console.log(k, more.length);
+    console.log(k, BigInt(more.length));
 };
 later();
 later({ k: "a", f }, undefined, 1.0, 2.0);

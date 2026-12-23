@@ -1,7 +1,10 @@
 package checker
 
 import (
+	"slices"
+
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
+	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
 	"github.com/microsoft/TypeScript/tsc/internal/printer"
 )
@@ -21,6 +24,13 @@ type conversionWalker struct {
 	skipped map[*ast.Node]bool
 	// Expressions that were passed to convert.
 	converted map[*ast.Node]bool
+	// Conversions that were moved into a literal. They are carried out after those of the parts themselves.
+	moved []movedConversion
+}
+
+type movedConversion struct {
+	node       *ast.Node
+	conversion *printer.Conversion
 }
 
 func (w *conversionWalker) skip(node *ast.Node) {
@@ -59,8 +69,75 @@ func (w *conversionWalker) convertFrom(node *ast.Node, source *Type, target *Typ
 		// The checker has reported this.
 		return
 	}
-	if conversion := w.getConversion(node, (&conversionPlanner{c: c}).getPlan(source, target, union, open), source, target); conversion != nil {
+	plan := (&conversionPlanner{c: c}).getPlan(source, target, union, open)
+	if plan != nil && !open && plan.onlyConvertsNumbers() {
+		w.convertNumbers(node, plan, source, target)
+		return
+	}
+	if conversion := w.getConversion(node, plan, source, target); conversion != nil {
 		w.conversions[node] = append(w.conversions[node], conversion)
+	}
+}
+
+// convertNumbers carries out a plan that only turns `bigint` literals into `double`. It does so at the literals where they
+// are written, so that `{ x: 3 }` is emitted unchanged instead of being copied.
+func (w *conversionWalker) convertNumbers(node *ast.Node, plan *conversionPlan, source *Type, target *Type) {
+	c := w.c
+	plan = skipChoices(plan)
+	if plan == nil {
+		return
+	}
+	t := c.getRegularTypeOfLiteralType(w.typeOf(node))
+	if everyType(t, func(t *Type) bool { return t.flags&TypeFlagsNumberLike != 0 }) {
+		return
+	}
+	if plan.kind == conversionPlanKindUnion {
+		if index := slices.IndexFunc(plan.members, func(member *Type) bool { return c.isTypeIdenticalTo(c.getRegularTypeOfLiteralType(member), t) }); index >= 0 {
+			w.convertNumbers(node, plan.elements[index], source, target)
+			return
+		}
+	}
+	switch node.Kind {
+	case ast.KindParenthesizedExpression, ast.KindSatisfiesExpression:
+		w.convertNumbers(node.Expression(), plan, source, target)
+		return
+	case ast.KindConditionalExpression:
+		w.convertNumbers(node.AsConditionalExpression().WhenTrue, plan, source, target)
+		w.convertNumbers(node.AsConditionalExpression().WhenFalse, plan, source, target)
+		return
+	case ast.KindBinaryExpression:
+		binary := node.AsBinaryExpression()
+		if (binary.OperatorToken.Kind == ast.KindQuestionQuestionToken || binary.OperatorToken.Kind == ast.KindBarBarToken) &&
+			!c.maybeTypeOfKind(w.typeOf(binary.Left), TypeFlagsBigIntLike|TypeFlagsObject) {
+			w.convertNumbers(binary.Right, plan, source, target)
+			return
+		}
+	case ast.KindObjectLiteralExpression:
+		if (plan.kind == conversionPlanKindRecord || plan.kind == conversionPlanKindDictionary) && core.Every(node.Properties(), func(property *ast.Node) bool {
+			return (ast.IsPropertyAssignment(property) || ast.IsMethodDeclaration(property)) && !ast.IsComputedPropertyName(property.Name())
+		}) {
+			for _, property := range node.Properties() {
+				name := ast.GetPropertyNameForPropertyNameNode(property.Name())
+				if index := slices.IndexFunc(plan.properties, func(p conversionPlanProperty) bool { return p.name == name }); index >= 0 && ast.IsPropertyAssignment(property) {
+					w.convertNumbers(property.Initializer(), plan.properties[index].plan, source, target)
+				}
+			}
+			return
+		}
+	case ast.KindArrayLiteralExpression:
+		if plan.kind == conversionPlanKindArray && !core.Some(node.Elements(), func(element *ast.Node) bool { return ast.IsSpreadElement(element) || ast.IsOmittedExpression(element) }) {
+			for i, element := range node.Elements() {
+				elementPlan := plan.rest
+				if i < len(plan.elements) {
+					elementPlan = plan.elements[i]
+				}
+				w.convertNumbers(element, elementPlan, source, target)
+			}
+			return
+		}
+	}
+	if conversion := w.getConversion(node, plan, source, target); conversion != nil {
+		w.moved = append(w.moved, movedConversion{node: node, conversion: conversion})
 	}
 }
 
@@ -180,10 +257,52 @@ func (w *conversionWalker) visitNode(node *ast.Node) bool {
 		return false
 	}
 	w.visitExpected(node)
+	if ast.IsAccessExpression(node) {
+		w.visitNumbersOfAccess(node)
+	}
 	if ast.IsExpression(node) && !w.skipped[node] {
 		w.close(node)
 	}
 	return node.ForEachChild(w.visit)
+}
+
+// visitNumbersOfAccess converts the index and the `length` of an array or string, which are plain numbers in JavaScript.
+func (w *conversionWalker) visitNumbersOfAccess(node *ast.Node) {
+	c := w.c
+	objectType := c.getApparentType(c.GetNonNullableType(w.typeOf(node.Expression())))
+	if c.isErrorType(objectType) {
+		return
+	}
+	isIndexable := func(t *Type) bool { return c.isIndexable(c.getApparentType(t)) }
+	name := ""
+	if ast.IsPropertyAccessExpression(node) {
+		name = node.Name().Text()
+	} else {
+		argument := node.AsElementAccessExpression().ArgumentExpression
+		indexType := c.getTypeOfExpression(argument)
+		if c.maybeTypeOfKindConsideringBaseConstraint(indexType, TypeFlagsBigIntLike) {
+			w.conversions[argument] = append(w.conversions[argument], &printer.Conversion{Kind: printer.ConversionKindDouble})
+		}
+		if indexType.flags&TypeFlagsStringLiteral != 0 {
+			name = getStringLiteralValue(indexType)
+		}
+	}
+	if name != "length" || !someType(objectType, isIndexable) {
+		return
+	}
+	if !everyType(objectType, isIndexable) {
+		c.error(node, diagnostics.The_length_of_an_array_or_string_cannot_be_destructured_or_used_as_a_property_of_an_object_when_option_static_is_enabled_Read_it_with_length)
+		return
+	}
+	conversion := &printer.Conversion{Kind: printer.ConversionKindBigInt}
+	if ast.IsOptionalChain(node) {
+		conversion = &printer.Conversion{Kind: printer.ConversionKindUnion, Cases: []printer.ConversionCase{
+			{Test: &printer.ConversionTest{Kind: printer.ConversionTestKindUndefined}},
+			{Conversion: conversion},
+		}}
+	}
+	// Other conversions of the node expect a `bigint`.
+	w.conversions[node] = append([]*printer.Conversion{conversion}, w.conversions[node]...)
 }
 
 // close drops the undeclared properties of an open value where no type is expected.
@@ -346,6 +465,19 @@ func (w *conversionWalker) visitBinary(node *ast.Node) {
 			w.convert(binary.Right, w.typeOf(binary.Left))
 		}
 	default:
+		left, right := c.getTypeOfExpression(binary.Left), c.getTypeOfExpression(binary.Right)
+		switch operator := binary.OperatorToken.Kind; {
+		case isArithmeticOperator(operator) && c.hasDoubleOperands(operator, left, right):
+			w.convert(binary.Left, c.numberType)
+			w.convert(binary.Right, c.numberType)
+		case operator == ast.KindEqualsEqualsEqualsToken || operator == ast.KindExclamationEqualsEqualsToken:
+			if compared := c.getComparedType(left, right); compared != left {
+				w.convert(binary.Left, compared)
+			}
+			if compared := c.getComparedType(right, left); compared != right {
+				w.convert(binary.Right, compared)
+			}
+		}
 		// Other operators only look at their operands, but a comma returns the right one.
 		w.skip(binary.Left)
 		if binary.OperatorToken.Kind != ast.KindCommaToken {

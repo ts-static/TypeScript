@@ -62,7 +62,7 @@ type Objects = { a: double } & { b: string };
 
 //// [declarations.js]
 export class Point {
-    x = 1;
+    x = 1n;
 }
 const anonymous = class {
 };
@@ -74,13 +74,13 @@ var Color;
 })(Color || (Color = {}));
 var Tools;
 (function (Tools) {
-    Tools.a = 1;
+    Tools.a = 1n;
 })(Tools || (Tools = {}));
 var Old;
 (function (Old) {
     var Nested;
     (function (Nested) {
-        Nested.a = 1;
+        Nested.a = 1n;
     })(Nested = Old.Nested || (Old.Nested = {}));
 })(Old || (Old = {}));
 function wrong(x) { return typeof x === "string" ? 1 : "s"; }

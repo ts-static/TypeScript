@@ -59,9 +59,9 @@ const g = [];
 const h = g[0];
 const i = () => i();
 const { missing } = {};
-const j = 1;
+const j = 1n;
 j();
-({ x: 1 })();
+({ x: 1n })();
 new j();
 // A type parameter that can't be inferred.
 //// [parameters.js]
@@ -74,12 +74,12 @@ const unused = () => 1;
 none();
 const a = list();
 callback(x => { const y = x; });
-pair(1);
+pair(1n);
 console.log(unused());
 const text = list();
 const constrained = (v) => v;
 const withDefault = (v) => v;
-console.log(none(1), none(), list(), callback((x) => { }), pair(1, "s"), text);
+console.log(none(1n), none(), list(), callback((x) => { }), pair(1n, "s"), text);
 console.log(constrained(), withDefault());
 // Inside another type. Nothing else reports this one.
 //// [nested.js]
@@ -93,8 +93,8 @@ import { missingName } from "./imported.js";
 console.log(missingName, missingName.x, [missingName]);
 // `unknown` from the library.
 //// [library.js]
-const values = [1];
+const values = [1n];
 const first = values[0];
 const print = console.log;
-print(1);
+print(1n);
 export {};

@@ -3142,7 +3142,12 @@ func (c *Checker) checkTypeArgumentConstraints(node *ast.Node, typeParameters []
 				typeArguments = c.getEffectiveTypeArguments(node, typeParameters)
 				mapper = newTypeMapper(typeParameters, typeArguments)
 			}
-			result = result && c.checkTypeAssignableTo(typeArguments[i], c.instantiateType(constraint, mapper), core.ElementOrNil(node.TypeArguments(), i), diagnostics.Type_0_does_not_satisfy_the_constraint_1)
+			instantiatedConstraint := c.instantiateType(constraint, mapper)
+			result = result && c.checkTypeAssignableTo(typeArguments[i], instantiatedConstraint, core.ElementOrNil(node.TypeArguments(), i), diagnostics.Type_0_does_not_satisfy_the_constraint_1)
+			if result && !c.satisfiesWithoutConversion(typeArguments[i], instantiatedConstraint) {
+				c.error(core.OrElse(core.ElementOrNil(node.TypeArguments(), i), node), diagnostics.Type_0_does_not_satisfy_the_constraint_1, c.TypeToString(typeArguments[i]), c.TypeToString(instantiatedConstraint))
+				result = false
+			}
 		}
 	}
 	return result
@@ -8010,6 +8015,10 @@ func (c *Checker) checkExpressionWorker(node *ast.Node, checkMode CheckMode) *Ty
 		}
 		return c.getFreshTypeOfLiteralType(c.getStringLiteralType(node.Text()))
 	case ast.KindNumericLiteral:
+		if c.isWholeNumber(node) {
+			c.checkGrammarWholeNumber(node)
+			return c.getFreshTypeOfLiteralType(c.getBigIntLiteralType(jsnum.NewPseudoBigInt(getDigitsOfWholeNumber(node), false /*negative*/)))
+		}
 		c.checkGrammarNumericLiteral(node.AsNumericLiteral())
 		return c.getFreshTypeOfLiteralType(c.getNumberLiteralType(jsnum.FromString(node.Text())))
 	case ast.KindBigIntLiteral:
@@ -8256,6 +8265,13 @@ func (c *Checker) checkTemplateExpression(node *ast.Node) *Type {
 		evaluated = c.evaluate(node, node).Value
 	}
 	if evaluated != nil {
+		if c.static {
+			// The value was computed with plain numbers, which can be rounded.
+			if t := c.getTemplateLiteralType(texts, types); t.flags&TypeFlagsStringLiteral != 0 {
+				return c.getFreshTypeOfLiteralType(t)
+			}
+			return c.stringType
+		}
 		return c.getFreshTypeOfLiteralType(c.getStringLiteralType(evaluated.(string)))
 	}
 	if c.isConstContext(node) || c.isTemplateLiteralContext(node) || someType(core.OrElse(c.getContextualType(node, ContextFlagsNone), c.unknownType), c.isTemplateLiteralContextualType) {
@@ -8490,7 +8506,7 @@ func (c *Checker) checkIndexedAccessIndexType(t *Type, accessNode *ast.Node) *Ty
 	indexType := t.AsIndexedAccessType().indexType
 	hasNumberIndexInfo := c.getIndexInfoOfType(objectType, c.numberType) != nil
 	if everyType(indexType, func(t *Type) bool {
-		return c.isTypeAssignableTo(t, c.getIndexTypeEx(objectType, IndexFlagsNone)) || hasNumberIndexInfo && c.isApplicableIndexType(t, c.numberType)
+		return c.isTypeAssignableTo(t, c.getIndexTypeEx(objectType, IndexFlagsNone)) || hasNumberIndexInfo && (c.isApplicableIndexType(t, c.numberType) || c.static && t.flags&TypeFlagsBigInt != 0 && c.isIndexable(c.getApparentType(objectType)))
 	}) {
 		if accessNode.Kind == ast.KindElementAccessExpression && (ast.IsAssignmentTarget(accessNode) && objectType.objectFlags&ObjectFlagsMapped != 0 && getMappedTypeModifiers(objectType)&MappedTypeModifiersIncludeReadonly != 0 ||
 			c.static && (ast.IsAssignmentTarget(accessNode) || isDeleteTarget(accessNode))) {
@@ -9541,6 +9557,13 @@ func (c *Checker) checkTypeArguments(signature *Signature, typeArgumentNodes []*
 			}
 			var diags []*ast.Diagnostic
 			instantiatedConstraint := c.getTypeWithThisArgument(c.instantiateType(constraint, mapper), typeArgument, false)
+			if !c.satisfiesWithoutConversion(typeArgument, instantiatedConstraint) {
+				if reportErrors {
+					diags = append(diags, createDiagnosticForNode(errorNode, diagnostics.Type_0_does_not_satisfy_the_constraint_1, c.TypeToString(typeArgument), c.TypeToString(instantiatedConstraint)))
+					c.addDiagnostic(diags[0])
+				}
+				return nil
+			}
 			if !c.checkTypeAssignableToEx(typeArgument, instantiatedConstraint, errorNode, typeArgumentHeadMessage, &diags) {
 				if len(diags) != 0 {
 					diagnostic := diags[0]
@@ -11182,6 +11205,12 @@ func (c *Checker) checkPrefixUnaryExpression(node *ast.Node) *Type {
 	}
 	switch expr.Operand.Kind {
 	case ast.KindNumericLiteral:
+		if c.isWholeNumber(expr.Operand) {
+			if expr.Operator == ast.KindMinusToken {
+				return c.getFreshTypeOfLiteralType(c.getBigIntLiteralType(jsnum.NewPseudoBigInt(getDigitsOfWholeNumber(expr.Operand), true /*negative*/)))
+			}
+			break
+		}
 		switch expr.Operator {
 		case ast.KindMinusToken:
 			return c.getFreshTypeOfLiteralType(c.getNumberLiteralType(-jsnum.FromString(expr.Operand.Text())))
@@ -12693,6 +12722,9 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 			c.checkTruthinessOfType(leftType, left)
 		}
 	}
+	if isArithmeticOperator(operator) && c.hasDoubleOperands(operator, leftType, rightType) {
+		return c.numberType
+	}
 	switch operator {
 	case ast.KindAsteriskToken, ast.KindAsteriskAsteriskToken, ast.KindAsteriskEqualsToken, ast.KindAsteriskAsteriskEqualsToken,
 		ast.KindSlashToken, ast.KindSlashEqualsToken, ast.KindPercentToken, ast.KindPercentEqualsToken, ast.KindMinusToken,
@@ -12722,6 +12754,11 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 			resultType = c.numberType
 		} else if c.bothAreBigIntLike(leftType, rightType) {
 			switch operator {
+			case ast.KindSlashToken:
+				if c.static {
+					c.reportOperatorError(leftType, operator, rightType, errorNode, nil)
+					return c.numberType
+				}
 			case ast.KindGreaterThanGreaterThanGreaterThanToken, ast.KindGreaterThanGreaterThanGreaterThanEqualsToken:
 				c.reportOperatorError(leftType, operator, rightType, errorNode, nil)
 			case ast.KindAsteriskAsteriskToken, ast.KindAsteriskAsteriskEqualsToken:
@@ -12757,7 +12794,7 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 			rightType = c.checkNonNullType(rightType, right)
 		}
 		var resultType *Type
-		if c.isTypeAssignableToKindEx(leftType, TypeFlagsNumberLike, true /*strict*/) && c.isTypeAssignableToKindEx(rightType, TypeFlagsNumberLike, true /*strict*/) {
+		if !(c.static && c.maybeTypeOfKind(leftType, TypeFlagsBigIntLike)) && c.isTypeAssignableToKindEx(leftType, TypeFlagsNumberLike, true /*strict*/) && c.isTypeAssignableToKindEx(rightType, TypeFlagsNumberLike, true /*strict*/) {
 			// Operands of an enum type are treated as having the primitive type Number.
 			// If both operands are of the Number primitive type, the result is of the Number primitive type.
 			resultType = c.numberType
@@ -12827,6 +12864,7 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 					return c.booleanType
 				}
 			}
+			leftType, rightType = c.getComparedType(leftType, rightType), c.getComparedType(rightType, leftType)
 			c.reportOperatorErrorUnless(leftType, operator, rightType, errorNode, func(left *Type, right *Type) bool {
 				return c.isTypeEqualityComparableTo(left, right) || c.isTypeEqualityComparableTo(right, left)
 			})
@@ -25848,11 +25886,15 @@ func (c *Checker) createTupleTargetType(elementInfos []TupleElementInfo, readonl
 	fixedLength := members.Len()
 	lengthSymbol := c.newSymbolEx(ast.SymbolFlagsProperty, "length", core.IfElse(readonly, ast.CheckFlagsReadonly, 0))
 	if combinedFlags&ElementFlagsVariable != 0 {
-		c.valueSymbolLinks.Get(lengthSymbol).resolvedType = c.numberType
+		c.valueSymbolLinks.Get(lengthSymbol).resolvedType = core.IfElse(c.static, c.bigintType, c.numberType)
 	} else {
 		var literalTypes []*Type
 		for i := minLength; i <= arity; i++ {
-			literalTypes = append(literalTypes, c.getNumberLiteralType(jsnum.Number(i)))
+			if c.static {
+				literalTypes = append(literalTypes, c.parseBigIntLiteralType(strconv.Itoa(i)))
+			} else {
+				literalTypes = append(literalTypes, c.getNumberLiteralType(jsnum.Number(i)))
+			}
 		}
 		c.valueSymbolLinks.Get(lengthSymbol).resolvedType = c.getUnionType(literalTypes)
 	}
@@ -26645,6 +26687,8 @@ func (c *Checker) isLiteralOfContextualType(candidateType *Type, contextualType 
 		return contextualType.flags&(TypeFlagsStringLiteral|TypeFlagsIndex|TypeFlagsTemplateLiteral|TypeFlagsStringMapping) != 0 && c.maybeTypeOfKind(candidateType, TypeFlagsStringLiteral) ||
 			contextualType.flags&TypeFlagsNumberLiteral != 0 && c.maybeTypeOfKind(candidateType, TypeFlagsNumberLiteral) ||
 			contextualType.flags&TypeFlagsBigIntLiteral != 0 && c.maybeTypeOfKind(candidateType, TypeFlagsBigIntLiteral) ||
+			// Only a literal type converts to `double`.
+			c.static && contextualType.flags&TypeFlagsNumberLike != 0 && c.maybeTypeOfKind(candidateType, TypeFlagsBigIntLiteral) ||
 			contextualType.flags&TypeFlagsBooleanLiteral != 0 && c.maybeTypeOfKind(candidateType, TypeFlagsBooleanLiteral) ||
 			contextualType.flags&TypeFlagsUniqueESSymbol != 0 && c.maybeTypeOfKind(candidateType, TypeFlagsUniqueESSymbol)
 	}
@@ -27826,9 +27870,10 @@ func (c *Checker) removeType(t *Type, targetType *Type) *Type {
 }
 
 // hasWrittenOrder reports whether a member keeps its written position in a union of ts-static. The others, such as
-// `undefined` and `boolean`, come first and are sorted. Their position can't change the result of a conversion.
+// `undefined` and `boolean`, come first and are sorted. Their position can't change the result of a conversion. That of
+// `double` and `bigint` can, because `3` becomes the first of them.
 func hasWrittenOrder(t *Type) bool {
-	return t.flags&(TypeFlagsStringLiteral|TypeFlagsNumberLiteral|TypeFlagsBigIntLiteral|TypeFlagsStructuredOrInstantiable) != 0
+	return t.flags&(TypeFlagsStringLiteral|TypeFlagsNumber|TypeFlagsNumberLiteral|TypeFlagsBigInt|TypeFlagsBigIntLiteral|TypeFlagsStructuredOrInstantiable) != 0
 }
 
 // compareUnionMembers orders the members of a union in ts-static. Members in their written order are equal.
@@ -28186,7 +28231,7 @@ func (c *Checker) getIndexedAccessTypeOrUndefined(objectType *Type, indexType *T
 	objectType = c.getReducedType(objectType)
 	// If the object type has a string index signature and no other members we know that the result will
 	// always be the type of that index signature and we can simplify accordingly.
-	if c.isStringIndexSignatureOnlyType(objectType) && indexType.flags&TypeFlagsNullable == 0 && c.isTypeAssignableToKind(indexType, TypeFlagsString|TypeFlagsNumber) {
+	if !(c.static && c.maybeTypeOfKind(indexType, TypeFlagsNumberLike|TypeFlagsBigIntLike)) && c.isStringIndexSignatureOnlyType(objectType) && indexType.flags&TypeFlagsNullable == 0 && c.isTypeAssignableToKind(indexType, TypeFlagsString|TypeFlagsNumber) {
 		indexType = c.stringType
 	}
 	// In noUncheckedIndexedAccess mode, indexed access operations that occur in an expression in a read position and resolve to
@@ -28249,6 +28294,11 @@ func (c *Checker) getPropertyTypeForIndexType(originalObjectType *Type, objectTy
 	var accessExpression *ast.Node
 	if accessNode != nil && ast.IsElementAccessExpression(accessNode) {
 		accessExpression = accessNode
+	}
+	if c.static {
+		if indexType = c.getIndexOfAccess(objectType, indexType, accessNode); indexType == nil {
+			return c.errorType
+		}
 	}
 	var propName string
 	var hasPropName bool
@@ -28397,7 +28447,7 @@ func (c *Checker) getPropertyTypeForIndexType(originalObjectType *Type, objectTy
 					c.error(accessExpression, diagnostics.Property_0_does_not_exist_on_type_1_Did_you_mean_to_access_the_static_member_2_instead, propName /* as string */, typeName, typeName+"["+scanner.GetTextOfNode(accessExpression.AsElementAccessExpression().ArgumentExpression)+"]")
 				} else if c.getIndexTypeOfType(objectType, c.numberType) != nil {
 					c.error(accessExpression.AsElementAccessExpression().ArgumentExpression, core.IfElse(c.static,
-						diagnostics.The_index_of_an_array_or_string_must_be_of_type_double,
+						diagnostics.The_index_of_an_array_or_string_must_be_of_type_bigint,
 						diagnostics.Element_implicitly_has_an_any_type_because_index_expression_is_not_of_type_number))
 				} else {
 					var suggestion string

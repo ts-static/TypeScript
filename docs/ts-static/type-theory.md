@@ -55,6 +55,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 | Conversion | Allowed when | Result |
 | --- | --- | --- |
 | literal to itself or its base type | always | the same value |
+| `bigint` literal to `double`, or to a `double` literal | `double` has exactly this value | the `double` with this value |
 | record `A` to record `B` | each required property of `B` is required in `A`, and each property declared by both satisfies `A.p ≤ B.p` | the properties that `B` declares, each converted |
 | `S[]` to `T[]` | `S ≤ T` | each element converted |
 | `(S₁) => S₂` to `(T₁) => T₂` | `T₁ ≤ S₁` and `S₂ ≤ T₂` | a function that converts its argument, calls the original and converts its result |
@@ -62,6 +63,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 
 Notes:
 
+- `3` is a `bigint` and `3.0` a `double`. In JavaScript they are different values, `3n` and `3`, so the conversion changes the value. It goes in one direction only, and `===` between a `bigint` literal and a `double` converts the literal.
 - An optional property of `B` that `A` doesn't declare is absent from the result. It can't be present in the value, because a value has only declared properties.
 - A record whose property has a union of literals, such as `{ kind: "a" | "b" }`, is split into one record type per literal if no member takes it whole. This is what TypeScript does for discriminated unions. So `{ kind: "a" } | { kind: "a" | "b"; x: double }` is allowed, and a value of the second type stays whole.
 - The compiler chooses `Qⱼ` for each `Pᵢ` from the types alone. At runtime only the member of the source has to be found, and only if it makes a difference.
@@ -70,13 +72,15 @@ Notes:
 
 ## Members that lose their own values
 
-A written union is an error when a later member converts to an earlier one, unless both are primitive:
+A written union is an error when a later member converts to an earlier one, unless both are primitive and the value stays the same:
 
 | Union | |
 | --- | --- |
 | `Dog \| Animal` | allowed |
 | `Animal \| Dog` | error, because every `Dog` would become an `Animal` |
 | `{ x: 1 } \| { y: 2 }` | allowed |
+| `3 \| double`, `double \| bigint` | allowed. In the second, the literal `3` becomes a `double`, and a value of type `bigint` stays one. |
+| `double \| 3` | error, because `3` would become a `double` |
 | `(() => string) \| ((name: string) => string)` | allowed, but not in the other order |
 | `{ x: 1; y?: string } \| { x: 1; z?: string }` | error in either order, because each converts to the other |
 
@@ -136,6 +140,8 @@ A generic function behaves as if its type arguments were written out, except tha
 const f = <T>(v: T): T => match(v, (s: string) => "x", rest => rest); // false for T = "a"
 ```
 
+A type argument must satisfy its constraint without turning a `bigint` into a `double`, because the body uses the value as it is. So `3` is no type argument for `T extends double`: in `f(3)`, `T` is `double` and the argument is converted. For the same reason, an array doesn't satisfy `T extends { length: bigint }`, as its `length` is a plain number in JavaScript.
+
 Tests on contents work the same for every `T`. Other tests, on functions or on `T` itself, may need several versions of the function. Types that give the same answers share one:
 
 ```ts
@@ -173,6 +179,6 @@ Two function types are never exclusive for JavaScript, because it can't see thei
 
 ## Consequences for the compiler
 
-- **Unions keep their written order.** TypeScript sorts the members, so that `A | B` and `B | A` are the same type. With `static` they are different types that convert to each other without a copy, unless labels of functions have to change. Only keywords such as `undefined`, `string` and `boolean` have no position, because no conversion depends on it. An inferred union has the order in which its parts appear in the source, and narrowing keeps the order of the declared type.
+- **Unions keep their written order.** TypeScript sorts the members, so that `A | B` and `B | A` are the same type. With `static` they are different types that convert to each other without a copy, unless labels of functions have to change. Only keywords such as `undefined`, `string` and `boolean` have no position, because no conversion depends on it. `double` and `bigint` have one. An inferred union has the order in which its parts appear in the source, and narrowing keeps the order of the declared type.
 - **Kind tests need no emitted code**, and neither do reads or spreads, unless a read gives a function that needs a label.
 - **Finding the member of a value** needs a test only if two members of the source convert differently. Data shows it by its contents. A function can't, so the index of its current type is stored with it as a label when it enters a union in which only its type tells two members apart (ADR 0007). The label is then part of the contents.

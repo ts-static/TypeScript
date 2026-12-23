@@ -4,7 +4,7 @@
 
 const x: double = 1.5;
 const xs: double[] = [1.5, -2.0, 1e3];
-const byKey: { [key: double]: string } = { 1.5: "a" };
+const byKey: { [key: double]: string } = { "1.5": "a" };
 const half = (v: double): double => v / 2.0;
 // A value can have the same name as the type.
 const double = (v: double) => v * 2.0;

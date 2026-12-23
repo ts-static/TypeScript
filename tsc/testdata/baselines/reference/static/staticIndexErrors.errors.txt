@@ -1,0 +1,77 @@
+staticIndexErrors.ts(3,14): error TS18218: The index of an array or string must be of type 'bigint'.
+staticIndexErrors.ts(4,29): error TS18218: The index of an array or string must be of type 'bigint'.
+staticIndexErrors.ts(5,18): error TS18218: The index of an array or string must be of type 'bigint'.
+staticIndexErrors.ts(6,19): error TS18218: The index of an array or string must be of type 'bigint'.
+staticIndexErrors.ts(9,16): error TS2514: A tuple type cannot be indexed with a negative value.
+staticIndexErrors.ts(10,16): error TS2493: Tuple type '[string, boolean]' of length '2' has no element at index '2'.
+staticIndexErrors.ts(13,18): error TS18221: Type '{ x: string; }' is not an array or string, so it has no index of type '0'. The name of a property is a string.
+staticIndexErrors.ts(14,18): error TS18221: Type '{ x: string; }' is not an array or string, so it has no index of type 'bigint'. The name of a property is a string.
+staticIndexErrors.ts(16,22): error TS18221: Type '{ [key: string]: string; }' is not an array or string, so it has no index of type '1'. The name of a property is a string.
+staticIndexErrors.ts(17,22): error TS18221: Type '{ [key: string]: string; }' is not an array or string, so it has no index of type '1.5'. The name of a property is a string.
+staticIndexErrors.ts(19,20): error TS18221: Type '{ [key: double]: string; }' is not an array or string, so it has no index of type 'bigint'. The name of a property is a string.
+staticIndexErrors.ts(21,9): error TS18223: The 'length' of an array or string cannot be destructured or used as a property of an object when option 'static' is enabled. Read it with '.length'.
+staticIndexErrors.ts(22,17): error TS18223: The 'length' of an array or string cannot be destructured or used as a property of an object when option 'static' is enabled. Read it with '.length'.
+staticIndexErrors.ts(23,31): error TS18196: Type 'string[]' cannot be converted to type '{ length: bigint; }' because they are different kinds of values.
+staticIndexErrors.ts(24,55): error TS18223: The 'length' of an array or string cannot be destructured or used as a property of an object when option 'static' is enabled. Read it with '.length'.
+staticIndexErrors.ts(25,7): error TS2322: Type 'bigint' is not assignable to type 'double'.
+
+
+==== staticIndexErrors.ts (16 errors) ====
+    const xs = ["a", "b"];
+    const n: bigint = 1;
+    const a = xs[1.0];
+                 ~~~
+!!! error TS18218: The index of an array or string must be of type 'bigint'.
+    const b = (x: double) => xs[x];
+                                ~
+!!! error TS18218: The index of an array or string must be of type 'bigint'.
+    const c = "text"[0.5];
+                     ~~~
+!!! error TS18218: The index of an array or string must be of type 'bigint'.
+    type D = string[][double];
+                      ~~~~~~
+!!! error TS18218: The index of an array or string must be of type 'bigint'.
+    
+    const pair: [string, boolean] = ["a", true];
+    const e = pair[-1];
+                   ~~
+!!! error TS2514: A tuple type cannot be indexed with a negative value.
+    const f = pair[2];
+                   ~
+!!! error TS2493: Tuple type '[string, boolean]' of length '2' has no element at index '2'.
+    
+    const record: { x: string } = { x: "a" };
+    const g = record[0];
+                     ~
+!!! error TS18221: Type '{ x: string; }' is not an array or string, so it has no index of type '0'. The name of a property is a string.
+    const h = record[n];
+                     ~
+!!! error TS18221: Type '{ x: string; }' is not an array or string, so it has no index of type 'bigint'. The name of a property is a string.
+    const dictionary: { [key: string]: string } = {};
+    const i = dictionary[1];
+                         ~
+!!! error TS18221: Type '{ [key: string]: string; }' is not an array or string, so it has no index of type '1'. The name of a property is a string.
+    const p = dictionary[1.5];
+                         ~~~
+!!! error TS18221: Type '{ [key: string]: string; }' is not an array or string, so it has no index of type '1.5'. The name of a property is a string.
+    const byDouble: { [key: double]: string } = {};
+    const j = byDouble[n];
+                       ~
+!!! error TS18221: Type '{ [key: double]: string; }' is not an array or string, so it has no index of type 'bigint'. The name of a property is a string.
+    
+    const { length } = xs;
+            ~~~~~~
+!!! error TS18223: The 'length' of an array or string cannot be destructured or used as a property of an object when option 'static' is enabled. Read it with '.length'.
+    const { length: k } = "text";
+                    ~
+!!! error TS18223: The 'length' of an array or string cannot be destructured or used as a property of an object when option 'static' is enabled. Read it with '.length'.
+    const l: { length: bigint } = xs;
+                                  ~~
+!!! error TS18196: Type 'string[]' cannot be converted to type '{ length: bigint; }' because they are different kinds of values.
+    const m = (v: string | { length: bigint }): bigint => v.length;
+                                                          ~~~~~~~~
+!!! error TS18223: The 'length' of an array or string cannot be destructured or used as a property of an object when option 'static' is enabled. Read it with '.length'.
+    const o: double = xs.length;
+          ~
+!!! error TS2322: Type 'bigint' is not assignable to type 'double'.
+    

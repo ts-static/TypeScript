@@ -1066,7 +1066,7 @@ func isNodeDescendantOf(node *ast.Node, ancestor *ast.Node) bool {
 }
 
 func isTypeUsableAsPropertyName(t *Type) bool {
-	return t.flags&TypeFlagsStringOrNumberLiteralOrUnique != 0
+	return t.flags&TypeFlagsStringOrNumberLiteralOrUnique != 0 || t.flags&TypeFlagsBigIntLiteral != 0 && t.checker.static
 }
 
 /**
@@ -1078,6 +1078,8 @@ func getPropertyNameFromType(t *Type) string {
 		return t.AsLiteralType().value.(string)
 	case t.flags&TypeFlagsNumberLiteral != 0:
 		return t.AsLiteralType().value.(jsnum.Number).String()
+	case t.flags&TypeFlagsBigIntLiteral != 0:
+		return getBigIntLiteralValue(t).String()
 	case t.flags&TypeFlagsUniqueESSymbol != 0:
 		return t.AsUniqueESSymbolType().name
 	}

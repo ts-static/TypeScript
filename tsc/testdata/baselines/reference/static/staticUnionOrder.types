@@ -21,7 +21,7 @@ const o = { x: 1.0, y: "s" };
 >o : { x: double; y: string; }
 >{ x: 1.0, y: "s" } : { x: double; y: string; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >y : string
 >"s" : "s"
 
@@ -439,7 +439,7 @@ console.log(which(true, { x: 1.0 }, { y: "s" }));
 >true : true
 >{ x: 1.0 } : { x: double; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >{ y: "s" } : { y: string; }
 >y : string
 >"s" : "s"
@@ -478,7 +478,7 @@ console.log(swap({ x: 1.0 }), swapInside({ a: { x: 1.0 }, b: [{ y: "s" }], c: ()
 >swap : (v: X | Y) => Y | X
 >{ x: 1.0 } : { x: double; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >swapInside({ a: { x: 1.0 }, b: [{ y: "s" }], c: () => ({ x: 1.0 }) }).c() : Y | X
 >swapInside({ a: { x: 1.0 }, b: [{ y: "s" }], c: () => ({ x: 1.0 }) }).c : () => Y | X
 >swapInside({ a: { x: 1.0 }, b: [{ y: "s" }], c: () => ({ x: 1.0 }) }) : { a: Y | X; b: (Y | X)[]; c: () => Y | X; }
@@ -487,7 +487,7 @@ console.log(swap({ x: 1.0 }), swapInside({ a: { x: 1.0 }, b: [{ y: "s" }], c: ()
 >a : { x: double; }
 >{ x: 1.0 } : { x: double; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >b : { y: string; }[]
 >[{ y: "s" }] : { y: string; }[]
 >{ y: "s" } : { y: string; }
@@ -498,7 +498,7 @@ console.log(swap({ x: 1.0 }), swapInside({ a: { x: 1.0 }, b: [{ y: "s" }], c: ()
 >({ x: 1.0 }) : { x: double; }
 >{ x: 1.0 } : { x: double; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >c : () => Y | X
 >swapLonger({ y: "s" }) : Y | X | undefined
 >swapLonger : (v: X | Y) => undefined | Y | X
@@ -534,7 +534,7 @@ const byContents = (v: { a: 1.0; b: { x: double; y: string } } | { a: double; b:
 >byContents : (v: { a: 1; b: { x: double; y: string; }; } | { a: double; b: { x: double; y: string; }; }) => { a: 1; b: X; } | { a: double; b: Y; }
 >(v: { a: 1.0; b: { x: double; y: string } } | { a: double; b: { x: double; y: string } }): { a: 1.0; b: X } | { a: double; b: Y } => v : (v: { a: 1; b: { x: double; y: string; }; } | { a: double; b: { x: double; y: string; }; }) => { a: 1; b: X; } | { a: double; b: Y; }
 >v : { a: 1; b: { x: double; y: string; }; } | { a: double; b: { x: double; y: string; }; }
->a : 1
+>a : 1.0
 >b : { x: double; y: string; }
 >x : double
 >y : string
@@ -542,7 +542,7 @@ const byContents = (v: { a: 1.0; b: { x: double; y: string } } | { a: double; b:
 >b : { x: double; y: string; }
 >x : double
 >y : string
->a : 1
+>a : 1.0
 >b : X
 >a : double
 >b : Y
@@ -571,7 +571,7 @@ console.log(first(o), first({ x: 1.0 }), first({ y: "s" }));
 >first : (v: Maybe) => X | Y
 >{ x: 1.0 } : { x: double; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >first({ y: "s" }) : X | Y
 >first : (v: Maybe) => X | Y
 >{ y: "s" } : { y: string; }
@@ -590,7 +590,7 @@ console.log(second(o), second({ x: 1.0 }), second({ y: "s" }));
 >second : (v: { y: string; x?: double; } | { x: double; y?: string; }) => X | Y
 >{ x: 1.0 } : { x: double; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >second({ y: "s" }) : X | Y
 >second : (v: { y: string; x?: double; } | { x: double; y?: string; }) => X | Y
 >{ y: "s" } : { y: string; }
@@ -619,11 +619,11 @@ const optionalValue = (v: { p?: X } | { p?: X | Y; q?: 1.0 } | { r: 1.0 }): { p?
 >v : { p?: X; } | { p?: X | Y; q?: 1; } | { r: 1; }
 >p : X | undefined
 >p : X | Y | undefined
->q : 1 | undefined
->r : 1
+>q : 1.0 | undefined
+>r : 1.0
 >p : X | undefined
->q : 1 | undefined
->r : 1
+>q : 1.0 | undefined
+>r : 1.0
 >v : { p?: X; } | { p?: X | Y; q?: 1; } | { r: 1; }
 
 console.log(byContents({ a: 1.0, b: o }), byContents({ a: 2.0, b: o }), inElements([o, { y: "s" }]));
@@ -633,16 +633,16 @@ console.log(byContents({ a: 1.0, b: o }), byContents({ a: 2.0, b: o }), inElemen
 >log : (...values: readonly unknown[]) => void
 >byContents({ a: 1.0, b: o }) : { a: 1; b: X; } | { a: double; b: Y; }
 >byContents : (v: { a: 1; b: { x: double; y: string; }; } | { a: double; b: { x: double; y: string; }; }) => { a: 1; b: X; } | { a: double; b: Y; }
->{ a: 1.0, b: o } : { a: 1; b: { x: double; y: string; }; }
->a : 1
->1.0 : 1
+>{ a: 1.0, b: o } : { a: 1.0; b: { x: double; y: string; }; }
+>a : 1.0
+>1.0 : 1.0
 >b : { x: double; y: string; }
 >o : { x: double; y: string; }
 >byContents({ a: 2.0, b: o }) : { a: 1; b: X; } | { a: double; b: Y; }
 >byContents : (v: { a: 1; b: { x: double; y: string; }; } | { a: double; b: { x: double; y: string; }; }) => { a: 1; b: X; } | { a: double; b: Y; }
 >{ a: 2.0, b: o } : { a: double; b: { x: double; y: string; }; }
 >a : double
->2.0 : 2
+>2.0 : 2.0
 >b : { x: double; y: string; }
 >o : { x: double; y: string; }
 >inElements([o, { y: "s" }]) : (X | Y)[]
@@ -664,7 +664,7 @@ console.log(ofArrays([o, { x: 1.0 }]), ofArrays([o, { y: "s" }]), ofArrays([o]),
 >o : { x: double; y: string; }
 >{ x: 1.0 } : { x: double; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >ofArrays([o, { y: "s" }]) : X[] | Y[]
 >ofArrays : (v: { x: double; y?: string; }[] | { y: string; x?: double; }[]) => X[] | Y[]
 >[o, { y: "s" }] : ({ x: double; y: string; } | { y: string; })[]
@@ -694,26 +694,26 @@ console.log(optionalValue({}), optionalValue({ p: { x: 1.0 } }), optionalValue({
 >p : { x: double; }
 >{ x: 1.0 } : { x: double; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >optionalValue({ p: { y: "s" }, q: 1.0 }) : { p?: X; } | { q?: 1; } | { r: 1; }
 >optionalValue : (v: { p?: X; } | { p?: X | Y; q?: 1; } | { r: 1; }) => { p?: X; } | { q?: 1; } | { r: 1; }
->{ p: { y: "s" }, q: 1.0 } : { p: { y: string; }; q: 1; }
+>{ p: { y: "s" }, q: 1.0 } : { p: { y: string; }; q: 1.0; }
 >p : { y: string; }
 >{ y: "s" } : { y: string; }
 >y : string
 >"s" : "s"
->q : 1
->1.0 : 1
+>q : 1.0
+>1.0 : 1.0
 >optionalValue({ q: 1.0 }) : { p?: X; } | { q?: 1; } | { r: 1; }
 >optionalValue : (v: { p?: X; } | { p?: X | Y; q?: 1; } | { r: 1; }) => { p?: X; } | { q?: 1; } | { r: 1; }
->{ q: 1.0 } : { q: 1; }
->q : 1
->1.0 : 1
+>{ q: 1.0 } : { q: 1.0; }
+>q : 1.0
+>1.0 : 1.0
 >optionalValue({ r: 1.0 }) : { p?: X; } | { q?: 1; } | { r: 1; }
 >optionalValue : (v: { p?: X; } | { p?: X | Y; q?: 1; } | { r: 1; }) => { p?: X; } | { q?: 1; } | { r: 1; }
->{ r: 1.0 } : { r: 1; }
->r : 1
->1.0 : 1
+>{ r: 1.0 } : { r: 1.0; }
+>r : 1.0
+>1.0 : 1.0
 
 console.log(byAbsence({ x: 1.0 }), byAbsence({ x: undefined }), byAbsence({ x: 1.0, y: 1.0 }));
 >console.log(byAbsence({ x: 1.0 }), byAbsence({ x: undefined }), byAbsence({ x: 1.0, y: 1.0 })) : void
@@ -724,7 +724,7 @@ console.log(byAbsence({ x: 1.0 }), byAbsence({ x: undefined }), byAbsence({ x: 1
 >byAbsence : (v: { x: double; } | { x: double | undefined; y?: double; }) => { x: double; } | { y?: double; }
 >{ x: 1.0 } : { x: double; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >byAbsence({ x: undefined }) : { x: double; } | { y?: double; }
 >byAbsence : (v: { x: double; } | { x: double | undefined; y?: double; }) => { x: double; } | { y?: double; }
 >{ x: undefined } : { x: undefined; }
@@ -734,9 +734,9 @@ console.log(byAbsence({ x: 1.0 }), byAbsence({ x: undefined }), byAbsence({ x: 1
 >byAbsence : (v: { x: double; } | { x: double | undefined; y?: double; }) => { x: double; } | { y?: double; }
 >{ x: 1.0, y: 1.0 } : { x: double; y: double; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >y : double
->1.0 : 1
+>1.0 : 1.0
 
 // A test of a nested property doesn't fail for the members without it.
 const nested1 = (v: { p: X; n: 1.0 } | { p: Y; n: 1.0 } | { r: 1.0; n: 1.0 }): { p: X } | { n: 1.0 } => v;
@@ -744,33 +744,33 @@ const nested1 = (v: { p: X; n: 1.0 } | { p: Y; n: 1.0 } | { r: 1.0; n: 1.0 }): {
 >(v: { p: X; n: 1.0 } | { p: Y; n: 1.0 } | { r: 1.0; n: 1.0 }): { p: X } | { n: 1.0 } => v : (v: { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }) => { p: X; } | { n: 1; }
 >v : { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }
 >p : X
->n : 1
+>n : 1.0
 >p : Y
->n : 1
->r : 1
->n : 1
+>n : 1.0
+>r : 1.0
+>n : 1.0
 >p : X
->n : 1
+>n : 1.0
 >v : { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }
 
 type Inner<T> = { s: { t: 1.0 }; p: { q: T }; n: 1.0 };
 >Inner : Inner<T>
 >s : { t: 1; }
->t : 1
+>t : 1.0
 >p : { q: T; }
 >q : T
->n : 1
+>n : 1.0
 
 const nested2 = (v: Inner<X> | Inner<Y> | { s: { t: 2.0 }; n: 1.0 }): { p: { q: X } } | { n: 1.0 } => v;
 >nested2 : (v: Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }) => { p: { q: X; }; } | { n: 1; }
 >(v: Inner<X> | Inner<Y> | { s: { t: 2.0 }; n: 1.0 }): { p: { q: X } } | { n: 1.0 } => v : (v: Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }) => { p: { q: X; }; } | { n: 1; }
 >v : Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }
 >s : { t: 2; }
->t : 2
->n : 1
+>t : 2.0
+>n : 1.0
 >p : { q: X; }
 >q : X
->n : 1
+>n : 1.0
 >v : Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }
 
 console.log(nested1({ p: { x: 1.0 }, n: 1.0 }), nested1({ p: { y: "s" }, n: 1.0 }), nested1({ r: 1.0, n: 1.0 }));
@@ -780,29 +780,29 @@ console.log(nested1({ p: { x: 1.0 }, n: 1.0 }), nested1({ p: { y: "s" }, n: 1.0 
 >log : (...values: readonly unknown[]) => void
 >nested1({ p: { x: 1.0 }, n: 1.0 }) : { p: X; } | { n: 1; }
 >nested1 : (v: { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }) => { p: X; } | { n: 1; }
->{ p: { x: 1.0 }, n: 1.0 } : { p: { x: double; }; n: 1; }
+>{ p: { x: 1.0 }, n: 1.0 } : { p: { x: double; }; n: 1.0; }
 >p : { x: double; }
 >{ x: 1.0 } : { x: double; }
 >x : double
->1.0 : 1
->n : 1
->1.0 : 1
+>1.0 : 1.0
+>n : 1.0
+>1.0 : 1.0
 >nested1({ p: { y: "s" }, n: 1.0 }) : { p: X; } | { n: 1; }
 >nested1 : (v: { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }) => { p: X; } | { n: 1; }
->{ p: { y: "s" }, n: 1.0 } : { p: { y: string; }; n: 1; }
+>{ p: { y: "s" }, n: 1.0 } : { p: { y: string; }; n: 1.0; }
 >p : { y: string; }
 >{ y: "s" } : { y: string; }
 >y : string
 >"s" : "s"
->n : 1
->1.0 : 1
+>n : 1.0
+>1.0 : 1.0
 >nested1({ r: 1.0, n: 1.0 }) : { p: X; } | { n: 1; }
 >nested1 : (v: { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }) => { p: X; } | { n: 1; }
->{ r: 1.0, n: 1.0 } : { r: 1; n: 1; }
->r : 1
->1.0 : 1
->n : 1
->1.0 : 1
+>{ r: 1.0, n: 1.0 } : { r: 1.0; n: 1.0; }
+>r : 1.0
+>1.0 : 1.0
+>n : 1.0
+>1.0 : 1.0
 
 console.log(nested2({ s: { t: 1.0 }, p: { q: { x: 1.0 } }, n: 1.0 }), nested2({ s: { t: 2.0 }, n: 1.0 }));
 >console.log(nested2({ s: { t: 1.0 }, p: { q: { x: 1.0 } }, n: 1.0 }), nested2({ s: { t: 2.0 }, n: 1.0 })) : void
@@ -811,28 +811,28 @@ console.log(nested2({ s: { t: 1.0 }, p: { q: { x: 1.0 } }, n: 1.0 }), nested2({ 
 >log : (...values: readonly unknown[]) => void
 >nested2({ s: { t: 1.0 }, p: { q: { x: 1.0 } }, n: 1.0 }) : { p: { q: X; }; } | { n: 1; }
 >nested2 : (v: Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }) => { p: { q: X; }; } | { n: 1; }
->{ s: { t: 1.0 }, p: { q: { x: 1.0 } }, n: 1.0 } : { s: { t: 1; }; p: { q: { x: double; }; }; n: 1; }
->s : { t: 1; }
->{ t: 1.0 } : { t: 1; }
->t : 1
->1.0 : 1
+>{ s: { t: 1.0 }, p: { q: { x: 1.0 } }, n: 1.0 } : { s: { t: 1.0; }; p: { q: { x: double; }; }; n: 1.0; }
+>s : { t: 1.0; }
+>{ t: 1.0 } : { t: 1.0; }
+>t : 1.0
+>1.0 : 1.0
 >p : { q: { x: double; }; }
 >{ q: { x: 1.0 } } : { q: { x: double; }; }
 >q : { x: double; }
 >{ x: 1.0 } : { x: double; }
 >x : double
->1.0 : 1
->n : 1
->1.0 : 1
+>1.0 : 1.0
+>n : 1.0
+>1.0 : 1.0
 >nested2({ s: { t: 2.0 }, n: 1.0 }) : { p: { q: X; }; } | { n: 1; }
 >nested2 : (v: Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }) => { p: { q: X; }; } | { n: 1; }
->{ s: { t: 2.0 }, n: 1.0 } : { s: { t: 2; }; n: 1; }
->s : { t: 2; }
->{ t: 2.0 } : { t: 2; }
->t : 2
->2.0 : 2
->n : 1
->1.0 : 1
+>{ s: { t: 2.0 }, n: 1.0 } : { s: { t: 2.0; }; n: 1.0; }
+>s : { t: 2.0; }
+>{ t: 2.0 } : { t: 2.0; }
+>t : 2.0
+>2.0 : 2.0
+>n : 1.0
+>1.0 : 1.0
 
 // The parts of a record with a union of literals.
 const whole = (v: { kind: "a"; x: double }): { kind: "a" } | { kind: "a" | "b"; x: double } => v;
@@ -870,7 +870,7 @@ console.log(whole({ kind: "a", x: 1.0 }), parts("a"), parts("b"), parts("c"));
 >kind : "a"
 >"a" : "a"
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >parts("a") : { kind: "a" | "b"; x: double; } | { kind: "b" | "c"; y: string; }
 >parts : (kind: "a" | "b" | "c") => { kind: "a" | "b"; x: double; } | { kind: "b" | "c"; y: string; }
 >"a" : "a"
@@ -901,7 +901,7 @@ const older = { name: "Rex", bark: "woof", age: 3.0 };
 >bark : string
 >"woof" : "woof"
 >age : double
->3.0 : 3
+>3.0 : 3.0
 
 const direct: OrDog<Animal> = rex;
 >direct : OrDog<Animal>

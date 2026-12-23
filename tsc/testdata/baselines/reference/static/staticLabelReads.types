@@ -343,11 +343,11 @@ mixed({ k: "b", f: h });
 // Only two of the members are ambiguous.
 type E = { x: 1.0; f: F } | { x: 1.0; f: G } | { x: 2.0; f: H };
 >E : E
->x : 1
+>x : 1.0
 >f : F
->x : 1
+>x : 1.0
 >f : G
->x : 2
+>x : 2.0
 >f : H
 
 const some = (v: E) => {
@@ -364,10 +364,10 @@ const some = (v: E) => {
 
     if (v.x === 1.0) {
 >v.x === 1.0 : boolean
->v.x : 1 | 2
+>v.x : 1.0 | 2.0
 >v : E
->x : 1 | 2
->1.0 : 1
+>x : 1.0 | 2.0
+>1.0 : 1.0
 
         const w: G | (() => void) = v.f;
 >w : G | (() => void)
@@ -387,35 +387,35 @@ const some = (v: E) => {
 some({ x: 1.0, f });
 >some({ x: 1.0, f }) : void
 >some : (v: E) => void
->{ x: 1.0, f } : { x: 1; f: F; }
->x : 1
->1.0 : 1
+>{ x: 1.0, f } : { x: 1.0; f: F; }
+>x : 1.0
+>1.0 : 1.0
 >f : F
 
 some({ x: 1.0, f: g });
 >some({ x: 1.0, f: g }) : void
 >some : (v: E) => void
->{ x: 1.0, f: g } : { x: 1; f: G; }
->x : 1
->1.0 : 1
+>{ x: 1.0, f: g } : { x: 1.0; f: G; }
+>x : 1.0
+>1.0 : 1.0
 >f : G
 >g : G
 
 some({ x: 2.0, f: h });
 >some({ x: 2.0, f: h }) : void
 >some : (v: E) => void
->{ x: 2.0, f: h } : { x: 2; f: H; }
->x : 2
->2.0 : 2
+>{ x: 2.0, f: h } : { x: 2.0; f: H; }
+>x : 2.0
+>2.0 : 2.0
 >f : H
 >h : H
 
 // Tuples, arrays and dictionaries.
-const pair = (v: [F, G], i: double) => {
->pair : (v: [F, G], i: double) => void
->(v: [F, G], i: double) => {    for (const w of v) say(w);    const w = v[i];    if (w) say(w);    for (const w of [...v]) say(w);    const [first, ...rest] = v;    say(first);    for (const w of rest) say(w);} : (v: [F, G], i: double) => void
+const pair = (v: [F, G], i: bigint) => {
+>pair : (v: [F, G], i: bigint) => void
+>(v: [F, G], i: bigint) => {    for (const w of v) say(w);    const w = v[i];    if (w) say(w);    for (const w of [...v]) say(w);    const [first, ...rest] = v;    say(first);    for (const w of rest) say(w);} : (v: [F, G], i: bigint) => void
 >v : [F, G]
->i : double
+>i : bigint
 
     for (const w of v) say(w);
 >w : F | G
@@ -428,7 +428,7 @@ const pair = (v: [F, G], i: double) => {
 >w : F | G | undefined
 >v[i] : F | G | undefined
 >v : [F, G]
->i : double
+>i : bigint
 
     if (w) say(w);
 >w : F | G | undefined
@@ -463,13 +463,13 @@ const pair = (v: [F, G], i: double) => {
 >w : G
 
 };
-pair([f, g], 1.0);
->pair([f, g], 1.0) : void
->pair : (v: [F, G], i: double) => void
+pair([f, g], 1);
+>pair([f, g], 1) : void
+>pair : (v: [F, G], i: bigint) => void
 >[f, g] : [F, G]
 >f : F
 >g : G
->1.0 : 1
+>1 : 1
 
 const array = (v: F[] | G[]) => {
 >array : (v: F[] | G[]) => void
@@ -584,10 +584,10 @@ type N = { a: { f: F }; b: 1.0 } | { a: { f: G }; b: 1.0 };
 >N : N
 >a : { f: F; }
 >f : F
->b : 1
+>b : 1.0
 >a : { f: G; }
 >f : G
->b : 1
+>b : 1.0
 
 const nested = (v: N) => {
 >nested : (v: N) => void
@@ -617,7 +617,7 @@ const nested = (v: N) => {
 >w : { a: { f: F; }; } | { b: 1; }
 >a : { f: F; }
 >f : F
->b : 1
+>b : 1.0
 >v : N
 
     console.log(w);
@@ -631,23 +631,23 @@ const nested = (v: N) => {
 nested({ a: { f }, b: 1.0 });
 >nested({ a: { f }, b: 1.0 }) : void
 >nested : (v: N) => void
->{ a: { f }, b: 1.0 } : { a: { f: F; }; b: 1; }
+>{ a: { f }, b: 1.0 } : { a: { f: F; }; b: 1.0; }
 >a : { f: F; }
 >{ f } : { f: F; }
 >f : F
->b : 1
->1.0 : 1
+>b : 1.0
+>1.0 : 1.0
 
 nested({ a: { f: g }, b: 1.0 });
 >nested({ a: { f: g }, b: 1.0 }) : void
 >nested : (v: N) => void
->{ a: { f: g }, b: 1.0 } : { a: { f: G; }; b: 1; }
+>{ a: { f: g }, b: 1.0 } : { a: { f: G; }; b: 1.0; }
 >a : { f: G; }
 >{ f: g } : { f: G; }
 >f : G
 >g : G
->b : 1
->1.0 : 1
+>b : 1.0
+>1.0 : 1.0
 
 type R = F | G | R[];
 >R : R
@@ -783,9 +783,9 @@ const later = ({ k, f: v }: C = { k: "b", f: g }, { w } = { w: v }, ...more: dou
 >console : Console
 >log : (...values: readonly unknown[]) => void
 >k : "a" | "b"
->more.length : double
+>more.length : bigint
 >more : double[]
->length : double
+>length : bigint
 
 };
 later();
@@ -800,8 +800,8 @@ later({ k: "a", f }, undefined, 1.0, 2.0);
 >"a" : "a"
 >f : F
 >undefined : undefined
->1.0 : 1
->2.0 : 2
+>1.0 : 1.0
+>2.0 : 2.0
 
 const tuple: (...args: ["a", F] | ["b", G]) => void = (...[k, v]) => {
 >tuple : (...args: ["a", F] | ["b", G]) => void

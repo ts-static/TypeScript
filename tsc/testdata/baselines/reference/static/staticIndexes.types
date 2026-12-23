@@ -1,0 +1,387 @@
+//// [tests/cases/static/staticIndexes.ts] ////
+
+=== staticIndexes.ts ===
+// Indexes and `length` are `bigint`, and plain numbers in the emitted code where possible.
+const xs = ["a", "b", "c"];
+>xs : string[]
+>["a", "b", "c"] : string[]
+>"a" : "a"
+>"b" : "b"
+>"c" : "c"
+
+const i: bigint = 1;
+>i : bigint
+>1 : 1
+
+console.log(xs[0], xs[i], xs[i + 1], xs[xs.length - 1], xs[(xs.length) - (1 + 1)]);
+>console.log(xs[0], xs[i], xs[i + 1], xs[xs.length - 1], xs[(xs.length) - (1 + 1)]) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>xs[0] : string | undefined
+>xs : string[]
+>0 : 0
+>xs[i] : string | undefined
+>xs : string[]
+>i : bigint
+>xs[i + 1] : string | undefined
+>xs : string[]
+>i + 1 : bigint
+>i : bigint
+>1 : 1
+>xs[xs.length - 1] : string | undefined
+>xs : string[]
+>xs.length - 1 : bigint
+>xs.length : bigint
+>xs : string[]
+>length : bigint
+>1 : 1
+>xs[(xs.length) - (1 + 1)] : string | undefined
+>xs : string[]
+>(xs.length) - (1 + 1) : bigint
+>(xs.length) : bigint
+>xs.length : bigint
+>xs : string[]
+>length : bigint
+>(1 + 1) : bigint
+>1 + 1 : bigint
+>1 : 1
+>1 : 1
+
+console.log(xs[-1], xs[-i], xs[3], xs[9007199254740993], xs.length, xs.length === 3, xs["length"]);
+>console.log(xs[-1], xs[-i], xs[3], xs[9007199254740993], xs.length, xs.length === 3, xs["length"]) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>xs[-1] : string | undefined
+>xs : string[]
+>-1 : -1
+>1 : 1
+>xs[-i] : string | undefined
+>xs : string[]
+>-i : bigint
+>i : bigint
+>xs[3] : string | undefined
+>xs : string[]
+>3 : 3
+>xs[9007199254740993] : string | undefined
+>xs : string[]
+>9007199254740993 : 9007199254740993
+>xs.length : bigint
+>xs : string[]
+>length : bigint
+>xs.length === 3 : boolean
+>xs.length : bigint
+>xs : string[]
+>length : bigint
+>3 : 3
+>xs["length"] : bigint
+>xs : string[]
+>"length" : "length"
+
+const get = (values: string[], index: bigint): string | undefined => values[index];
+>get : (values: string[], index: bigint) => string | undefined
+>(values: string[], index: bigint): string | undefined => values[index] : (values: string[], index: bigint) => string | undefined
+>values : string[]
+>index : bigint
+>values[index] : string | undefined
+>values : string[]
+>index : bigint
+
+console.log(get(xs, 2), get(xs, -1), get(xs, 9007199254740992 * 4096));
+>console.log(get(xs, 2), get(xs, -1), get(xs, 9007199254740992 * 4096)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>get(xs, 2) : string | undefined
+>get : (values: string[], index: bigint) => string | undefined
+>xs : string[]
+>2 : 2
+>get(xs, -1) : string | undefined
+>get : (values: string[], index: bigint) => string | undefined
+>xs : string[]
+>-1 : -1
+>1 : 1
+>get(xs, 9007199254740992 * 4096) : string | undefined
+>get : (values: string[], index: bigint) => string | undefined
+>xs : string[]
+>9007199254740992 * 4096 : bigint
+>9007199254740992 : 9007199254740992
+>4096 : 4096
+
+const text = "text";
+>text : "text"
+>"text" : "text"
+
+console.log(text[0], text[text.length - 1], text[-1], text.length);
+>console.log(text[0], text[text.length - 1], text[-1], text.length) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>text[0] : string | undefined
+>text : "text"
+>0 : 0
+>text[text.length - 1] : string | undefined
+>text : "text"
+>text.length - 1 : bigint
+>text.length : bigint
+>text : "text"
+>length : bigint
+>1 : 1
+>text[-1] : string | undefined
+>text : "text"
+>-1 : -1
+>1 : 1
+>text.length : bigint
+>text : "text"
+>length : bigint
+
+// A literal index gives the element type of a tuple.
+const pair: [string, boolean] = ["a", true];
+>pair : [string, boolean]
+>["a", true] : [string, true]
+>"a" : "a"
+>true : true
+
+const first: string = pair[0];
+>first : string
+>pair[0] : string
+>pair : [string, boolean]
+>0 : 0
+
+const one = 1;
+>one : 1
+>1 : 1
+
+const second: boolean = pair[one];
+>second : boolean
+>pair[one] : boolean
+>pair : [string, boolean]
+>one : 1
+
+const two: 2 = pair.length;
+>two : 2
+>pair.length : 2
+>pair : [string, boolean]
+>length : 2
+
+const asDouble: double = pair.length;
+>asDouble : double
+>pair.length : 2
+>pair : [string, boolean]
+>length : 2
+
+console.log(first, second, two, asDouble);
+>console.log(first, second, two, asDouble) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>first : string
+>second : boolean
+>two : 2
+>asDouble : double
+
+type First = (typeof pair)[0];
+>First : string
+>pair : [string, boolean]
+
+type Element = (typeof xs)[bigint];
+>Element : string
+>xs : string[]
+
+const typed: [First, Element] = ["a", "b"];
+>typed : [string, string]
+>["a", "b"] : [string, string]
+>"a" : "a"
+>"b" : "b"
+
+console.log(typed);
+>console.log(typed) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>typed : [string, string]
+
+const optional = (values?: string[]): bigint | undefined => values?.length;
+>optional : (values?: string[]) => bigint | undefined
+>(values?: string[]): bigint | undefined => values?.length : (values?: string[]) => bigint | undefined
+>values : string[] | undefined
+>values?.length : bigint | undefined
+>values : string[] | undefined
+>length : bigint | undefined
+
+const optionalElement = (values?: string[]): string | undefined => values?.[0];
+>optionalElement : (values?: string[]) => string | undefined
+>(values?: string[]): string | undefined => values?.[0] : (values?: string[]) => string | undefined
+>values : string[] | undefined
+>values?.[0] : string | undefined
+>values : string[] | undefined
+>0 : 0
+
+console.log(optional(xs), optional(), optionalElement(xs), optionalElement());
+>console.log(optional(xs), optional(), optionalElement(xs), optionalElement()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>optional(xs) : bigint | undefined
+>optional : (values?: string[]) => bigint | undefined
+>xs : string[]
+>optional() : bigint | undefined
+>optional : (values?: string[]) => bigint | undefined
+>optionalElement(xs) : string | undefined
+>optionalElement : (values?: string[]) => string | undefined
+>xs : string[]
+>optionalElement() : string | undefined
+>optionalElement : (values?: string[]) => string | undefined
+
+const sizes = (v: string | string[]): bigint => v.length;
+>sizes : (v: string | string[]) => bigint
+>(v: string | string[]): bigint => v.length : (v: string | string[]) => bigint
+>v : string | string[]
+>v.length : bigint
+>v : string | string[]
+>length : bigint
+
+console.log(sizes("four"), sizes(xs));
+>console.log(sizes("four"), sizes(xs)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>sizes("four") : bigint
+>sizes : (v: string | string[]) => bigint
+>"four" : "four"
+>sizes(xs) : bigint
+>sizes : (v: string | string[]) => bigint
+>xs : string[]
+
+const generic = <T extends string[]>(v: T, index: bigint): [bigint, string | undefined, string | undefined] => [v.length, v[0], v[index]];
+>generic : <T extends string[]>(v: T, index: bigint) => [bigint, string | undefined, string | undefined]
+><T extends string[]>(v: T, index: bigint): [bigint, string | undefined, string | undefined] => [v.length, v[0], v[index]] : <T extends string[]>(v: T, index: bigint) => [bigint, string | undefined, string | undefined]
+>v : T
+>index : bigint
+>[v.length, v[0], v[index]] : [bigint, string | undefined, string | undefined]
+>v.length : bigint
+>v : T
+>length : bigint
+>v[0] : string | undefined
+>v : T
+>0 : 0
+>v[index] : string | undefined
+>v : T
+>index : bigint
+
+console.log(generic(xs, 1));
+>console.log(generic(xs, 1)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>generic(xs, 1) : [bigint, string | undefined, string | undefined]
+>generic : <T extends string[]>(v: T, index: bigint) => [bigint, string | undefined, string | undefined]
+>xs : string[]
+>1 : 1
+
+// The length of a tuple tells the members of a union apart.
+const byLength = (v: [string] | [string, bigint]): string => v.length === 2 ? `${v[0]} ${v[1]}` : v[0];
+>byLength : (v: [string] | [string, bigint]) => string
+>(v: [string] | [string, bigint]): string => v.length === 2 ? `${v[0]} ${v[1]}` : v[0] : (v: [string] | [string, bigint]) => string
+>v : [string] | [string, bigint]
+>v.length === 2 ? `${v[0]} ${v[1]}` : v[0] : string
+>v.length === 2 : boolean
+>v.length : 1 | 2
+>v : [string] | [string, bigint]
+>length : 1 | 2
+>2 : 2
+>`${v[0]} ${v[1]}` : string
+>v[0] : string
+>v : [string, bigint]
+>0 : 0
+>v[1] : bigint
+>v : [string, bigint]
+>1 : 1
+>v[0] : string
+>v : [string]
+>0 : 0
+
+console.log(byLength(["a"]), byLength(["b", 5]));
+>console.log(byLength(["a"]), byLength(["b", 5])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>byLength(["a"]) : string
+>byLength : (v: [string] | [string, bigint]) => string
+>["a"] : [string]
+>"a" : "a"
+>byLength(["b", 5]) : string
+>byLength : (v: [string] | [string, bigint]) => string
+>["b", 5] : [string, bigint]
+>"b" : "b"
+>5 : 5
+
+// The elements are converted after the access.
+const points: { x: double; y: double }[] = [{ x: 1, y: 2 }];
+>points : { x: double; y: double; }[]
+>x : double
+>y : double
+>[{ x: 1, y: 2 }] : { x: 1; y: 2; }[]
+>{ x: 1, y: 2 } : { x: 1; y: 2; }
+>x : 1
+>1 : 1
+>y : 2
+>2 : 2
+
+const point: { x: double } | undefined = points[points.length - 1];
+>point : { x: double; } | undefined
+>x : double
+>points[points.length - 1] : { x: double; y: double; } | undefined
+>points : { x: double; y: double; }[]
+>points.length - 1 : bigint
+>points.length : bigint
+>points : { x: double; y: double; }[]
+>length : bigint
+>1 : 1
+
+console.log(point);
+>console.log(point) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>point : { x: double; } | undefined
+
+// Dictionaries with `double` keys.
+const byDouble: { [key: double]: string } = { "1.5": "a", "2": "b" };
+>byDouble : { [key: double]: string; }
+>key : double
+>{ "1.5": "a", "2": "b" } : { "1.5": string; "2": string; }
+>"1.5" : string
+>"a" : "a"
+>"2" : string
+>"b" : "b"
+
+console.log(byDouble[1.5], byDouble[2]);
+>console.log(byDouble[1.5], byDouble[2]) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>byDouble[1.5] : string | undefined
+>byDouble : { [key: double]: string; }
+>1.5 : 1.5
+>byDouble[2] : string | undefined
+>byDouble : { [key: double]: string; }
+>2 : 2
+
+// An own property called `length` is an ordinary one.
+const own = { length: 5 };
+>own : { length: bigint; }
+>{ length: 5 } : { length: bigint; }
+>length : bigint
+>5 : 5
+
+console.log(own.length);
+>console.log(own.length) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>own.length : bigint
+>own : { length: bigint; }
+>length : bigint
+

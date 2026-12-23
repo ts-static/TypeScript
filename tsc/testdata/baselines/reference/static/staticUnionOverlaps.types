@@ -23,7 +23,7 @@ const xy: XY = { x: 1.0, y: "s" };
 >xy : XY
 >{ x: 1.0, y: "s" } : { x: double; y: string; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >y : string
 >"s" : "s"
 
@@ -31,7 +31,7 @@ const xz: XZ = { x: 1.0, z: "s" };
 >xz : XZ
 >{ x: 1.0, z: "s" } : { x: double; z: string; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >z : string
 >"s" : "s"
 
@@ -39,7 +39,7 @@ const x: X = { x: 1.0 };
 >x : X
 >{ x: 1.0 } : { x: double; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 
 // Tuples of different lengths.
 const longer = (v: ["a"] | ["a", XY]): ["a"] | ["a", X] => v;
@@ -57,8 +57,8 @@ const optional = (v: [XY, (string | undefined)?] | [XY, double]): [X, double] | 
 const optionalLast = (v: [1.0, XY] | [1.0, (XY | undefined)?, XY?]): [1.0, X] | [1.0, (XY | undefined)?, XY?] => v;
 >optionalLast : (v: [1, XY] | [1, (XY | undefined)?, XY?]) => [1, X] | [1, (XY | undefined)?, XY?]
 >(v: [1.0, XY] | [1.0, (XY | undefined)?, XY?]): [1.0, X] | [1.0, (XY | undefined)?, XY?] => v : (v: [1, XY] | [1, (XY | undefined)?, XY?]) => [1, X] | [1, (XY | undefined)?, XY?]
->v : [1, XY] | [1, (XY | undefined)?, XY?]
->v : [1, XY] | [1, (XY | undefined)?, XY?]
+>v : [1.0, XY] | [1.0, (XY | undefined)?, XY?]
+>v : [1.0, XY] | [1.0, (XY | undefined)?, XY?]
 
 const rest = (v: [XY, ...XY[]] | []): [X, ...X[]] | [] => v;
 >rest : (v: [XY, ...XY[]] | []) => [X, ...X[]] | []
@@ -110,32 +110,32 @@ console.log(optional([xy]), optional([xy, "s"]), optional([xy, undefined]), opti
 >optional : (v: [XY, (string | undefined)?] | [XY, double]) => [X, double] | [XY, (string | undefined)?]
 >[xy, 1.0] : [XY, double]
 >xy : XY
->1.0 : 1
+>1.0 : 1.0
 
 console.log(optionalLast([1.0]), optionalLast([1.0, xy]), optionalLast([1.0, undefined, xy]), optionalLast([1.0, xy, xy]));
 >console.log(optionalLast([1.0]), optionalLast([1.0, xy]), optionalLast([1.0, undefined, xy]), optionalLast([1.0, xy, xy])) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->optionalLast([1.0]) : [1, X] | [1, (XY | undefined)?, XY?]
+>optionalLast([1.0]) : [1.0, X] | [1.0, (XY | undefined)?, XY?]
 >optionalLast : (v: [1, XY] | [1, (XY | undefined)?, XY?]) => [1, X] | [1, (XY | undefined)?, XY?]
->[1.0] : [1]
->1.0 : 1
->optionalLast([1.0, xy]) : [1, X] | [1, (XY | undefined)?, XY?]
+>[1.0] : [1.0]
+>1.0 : 1.0
+>optionalLast([1.0, xy]) : [1.0, X] | [1.0, (XY | undefined)?, XY?]
 >optionalLast : (v: [1, XY] | [1, (XY | undefined)?, XY?]) => [1, X] | [1, (XY | undefined)?, XY?]
->[1.0, xy] : [1, XY]
->1.0 : 1
+>[1.0, xy] : [1.0, XY]
+>1.0 : 1.0
 >xy : XY
->optionalLast([1.0, undefined, xy]) : [1, X] | [1, (XY | undefined)?, XY?]
+>optionalLast([1.0, undefined, xy]) : [1.0, X] | [1.0, (XY | undefined)?, XY?]
 >optionalLast : (v: [1, XY] | [1, (XY | undefined)?, XY?]) => [1, X] | [1, (XY | undefined)?, XY?]
->[1.0, undefined, xy] : [1, undefined, XY]
->1.0 : 1
+>[1.0, undefined, xy] : [1.0, undefined, XY]
+>1.0 : 1.0
 >undefined : undefined
 >xy : XY
->optionalLast([1.0, xy, xy]) : [1, X] | [1, (XY | undefined)?, XY?]
+>optionalLast([1.0, xy, xy]) : [1.0, X] | [1.0, (XY | undefined)?, XY?]
 >optionalLast : (v: [1, XY] | [1, (XY | undefined)?, XY?]) => [1, X] | [1, (XY | undefined)?, XY?]
->[1.0, xy, xy] : [1, XY, XY]
->1.0 : 1
+>[1.0, xy, xy] : [1.0, XY, XY]
+>1.0 : 1.0
 >xy : XY
 >xy : XY
 
@@ -187,76 +187,76 @@ type Maybe = { x: double; y?: string };
 const elements = (v: [Maybe, 1.0] | [{ y: string; x?: double }, double]): [X, 1.0] | [{ y: string }, double] => v;
 >elements : (v: [Maybe, 1] | [{ y: string; x?: double; }, double]) => [X, 1] | [{ y: string; }, double]
 >(v: [Maybe, 1.0] | [{ y: string; x?: double }, double]): [X, 1.0] | [{ y: string }, double] => v : (v: [Maybe, 1] | [{ y: string; x?: double; }, double]) => [X, 1] | [{ y: string; }, double]
->v : [Maybe, 1] | [{ y: string; x?: double; }, double]
+>v : [Maybe, 1.0] | [{ y: string; x?: double; }, double]
 >y : string
 >x : double | undefined
 >y : string
->v : [Maybe, 1] | [{ y: string; x?: double; }, double]
+>v : [Maybe, 1.0] | [{ y: string; x?: double; }, double]
 
 console.log(elements([xy, 1.0]), elements([xy, 2.0]), elements([x, 1.0]), elements([{ y: "s" }, 1.0]));
 >console.log(elements([xy, 1.0]), elements([xy, 2.0]), elements([x, 1.0]), elements([{ y: "s" }, 1.0])) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->elements([xy, 1.0]) : [X, 1] | [{ y: string; }, double]
+>elements([xy, 1.0]) : [X, 1.0] | [{ y: string; }, double]
 >elements : (v: [Maybe, 1] | [{ y: string; x?: double; }, double]) => [X, 1] | [{ y: string; }, double]
->[xy, 1.0] : [XY, 1]
+>[xy, 1.0] : [XY, 1.0]
 >xy : XY
->1.0 : 1
->elements([xy, 2.0]) : [X, 1] | [{ y: string; }, double]
+>1.0 : 1.0
+>elements([xy, 2.0]) : [X, 1.0] | [{ y: string; }, double]
 >elements : (v: [Maybe, 1] | [{ y: string; x?: double; }, double]) => [X, 1] | [{ y: string; }, double]
->[xy, 2.0] : [XY, 2]
+>[xy, 2.0] : [XY, 2.0]
 >xy : XY
->2.0 : 2
->elements([x, 1.0]) : [X, 1] | [{ y: string; }, double]
+>2.0 : 2.0
+>elements([x, 1.0]) : [X, 1.0] | [{ y: string; }, double]
 >elements : (v: [Maybe, 1] | [{ y: string; x?: double; }, double]) => [X, 1] | [{ y: string; }, double]
->[x, 1.0] : [X, 1]
+>[x, 1.0] : [X, 1.0]
 >x : X
->1.0 : 1
->elements([{ y: "s" }, 1.0]) : [X, 1] | [{ y: string; }, double]
+>1.0 : 1.0
+>elements([{ y: "s" }, 1.0]) : [X, 1.0] | [{ y: string; }, double]
 >elements : (v: [Maybe, 1] | [{ y: string; x?: double; }, double]) => [X, 1] | [{ y: string; }, double]
->[{ y: "s" }, 1.0] : [{ y: string; }, 1]
+>[{ y: "s" }, 1.0] : [{ y: string; }, 1.0]
 >{ y: "s" } : { y: string; }
 >y : string
 >"s" : "s"
->1.0 : 1
+>1.0 : 1.0
 
 const restElements = (v: [1.0, ...Maybe[]] | [double, ...{ y: string; x?: double }[]]): [1.0, ...X[]] | [double, ...{ y: string }[]] => v;
 >restElements : (v: [1, ...Maybe[]] | [double, ...{ y: string; x?: double; }[]]) => [1, ...X[]] | [double, ...{ y: string; }[]]
 >(v: [1.0, ...Maybe[]] | [double, ...{ y: string; x?: double }[]]): [1.0, ...X[]] | [double, ...{ y: string }[]] => v : (v: [1, ...Maybe[]] | [double, ...{ y: string; x?: double; }[]]) => [1, ...X[]] | [double, ...{ y: string; }[]]
->v : [1, ...Maybe[]] | [double, ...{ y: string; x?: double; }[]]
+>v : [1.0, ...Maybe[]] | [double, ...{ y: string; x?: double; }[]]
 >y : string
 >x : double | undefined
 >y : string
->v : [1, ...Maybe[]] | [double, ...{ y: string; x?: double; }[]]
+>v : [1.0, ...Maybe[]] | [double, ...{ y: string; x?: double; }[]]
 
 console.log(restElements([1.0]), restElements([1.0, xy, x]), restElements([1.0, xy, { y: "s" }]), restElements([2.0, xy]));
 >console.log(restElements([1.0]), restElements([1.0, xy, x]), restElements([1.0, xy, { y: "s" }]), restElements([2.0, xy])) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->restElements([1.0]) : [1, ...X[]] | [double, ...{ y: string; }[]]
+>restElements([1.0]) : [1.0, ...X[]] | [double, ...{ y: string; }[]]
 >restElements : (v: [1, ...Maybe[]] | [double, ...{ y: string; x?: double; }[]]) => [1, ...X[]] | [double, ...{ y: string; }[]]
->[1.0] : [1]
->1.0 : 1
->restElements([1.0, xy, x]) : [1, ...X[]] | [double, ...{ y: string; }[]]
+>[1.0] : [1.0]
+>1.0 : 1.0
+>restElements([1.0, xy, x]) : [1.0, ...X[]] | [double, ...{ y: string; }[]]
 >restElements : (v: [1, ...Maybe[]] | [double, ...{ y: string; x?: double; }[]]) => [1, ...X[]] | [double, ...{ y: string; }[]]
->[1.0, xy, x] : [1, XY, X]
->1.0 : 1
+>[1.0, xy, x] : [1.0, XY, X]
+>1.0 : 1.0
 >xy : XY
 >x : X
->restElements([1.0, xy, { y: "s" }]) : [1, ...X[]] | [double, ...{ y: string; }[]]
+>restElements([1.0, xy, { y: "s" }]) : [1.0, ...X[]] | [double, ...{ y: string; }[]]
 >restElements : (v: [1, ...Maybe[]] | [double, ...{ y: string; x?: double; }[]]) => [1, ...X[]] | [double, ...{ y: string; }[]]
->[1.0, xy, { y: "s" }] : [1, XY, { y: string; }]
->1.0 : 1
+>[1.0, xy, { y: "s" }] : [1.0, XY, { y: string; }]
+>1.0 : 1.0
 >xy : XY
 >{ y: "s" } : { y: string; }
 >y : string
 >"s" : "s"
->restElements([2.0, xy]) : [1, ...X[]] | [double, ...{ y: string; }[]]
+>restElements([2.0, xy]) : [1.0, ...X[]] | [double, ...{ y: string; }[]]
 >restElements : (v: [1, ...Maybe[]] | [double, ...{ y: string; x?: double; }[]]) => [1, ...X[]] | [double, ...{ y: string; }[]]
->[2.0, xy] : [2, XY]
->2.0 : 2
+>[2.0, xy] : [2.0, XY]
+>2.0 : 2.0
 >xy : XY
 
 // Tuples and arrays.
@@ -307,28 +307,28 @@ console.log(tupleFirst([xy]), tupleFirst([xy, xy]), arrayFirst([]), arrayFirst([
 const shorter = (v: (1.0 | XY)[] | [1.0, XZ]): (1.0 | { y: string })[] | [1.0, XZ] => v;
 >shorter : (v: (1 | XY)[] | [1, XZ]) => (1 | { y: string; })[] | [1, XZ]
 >(v: (1.0 | XY)[] | [1.0, XZ]): (1.0 | { y: string })[] | [1.0, XZ] => v : (v: (1 | XY)[] | [1, XZ]) => (1 | { y: string; })[] | [1, XZ]
->v : (1 | XY)[] | [1, XZ]
+>v : (1.0 | XY)[] | [1.0, XZ]
 >y : string
->v : (1 | XY)[] | [1, XZ]
+>v : (1.0 | XY)[] | [1.0, XZ]
 
 console.log(shorter([xy]), shorter([1.0, xy]), shorter([1.0, xz]));
 >console.log(shorter([xy]), shorter([1.0, xy]), shorter([1.0, xz])) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->shorter([xy]) : (1 | { y: string; })[] | [1, XZ]
+>shorter([xy]) : (1.0 | { y: string; })[] | [1.0, XZ]
 >shorter : (v: (1 | XY)[] | [1, XZ]) => (1 | { y: string; })[] | [1, XZ]
 >[xy] : [XY]
 >xy : XY
->shorter([1.0, xy]) : (1 | { y: string; })[] | [1, XZ]
+>shorter([1.0, xy]) : (1.0 | { y: string; })[] | [1.0, XZ]
 >shorter : (v: (1 | XY)[] | [1, XZ]) => (1 | { y: string; })[] | [1, XZ]
->[1.0, xy] : [1, XY]
->1.0 : 1
+>[1.0, xy] : [1.0, XY]
+>1.0 : 1.0
 >xy : XY
->shorter([1.0, xz]) : (1 | { y: string; })[] | [1, XZ]
+>shorter([1.0, xz]) : (1.0 | { y: string; })[] | [1.0, XZ]
 >shorter : (v: (1 | XY)[] | [1, XZ]) => (1 | { y: string; })[] | [1, XZ]
->[1.0, xz] : [1, XZ]
->1.0 : 1
+>[1.0, xz] : [1.0, XZ]
+>1.0 : 1.0
 >xz : XZ
 
 // The first member takes every value of the second one.
@@ -385,7 +385,7 @@ const nestedParts = (v: { p: ["a" | "b", XY]; n: 1.0 }): { p: ["a", X] | ["b", X
 >(v: { p: ["a" | "b", XY]; n: 1.0 }): { p: ["a", X] | ["b", XY] } => v : (v: { p: ["a" | "b", XY]; n: 1; }) => { p: ["a", X] | ["b", XY]; }
 >v : { p: ["a" | "b", XY]; n: 1; }
 >p : ["a" | "b", XY]
->n : 1
+>n : 1.0
 >p : ["a", X] | ["b", XY]
 >v : { p: ["a" | "b", XY]; n: 1; }
 
@@ -406,13 +406,13 @@ console.log(parts(["a", xy]), parts(["b", xy]), nestedParts({ p: ["b", xy], n: 1
 >xy : XY
 >nestedParts({ p: ["b", xy], n: 1.0 }) : { p: ["a", X] | ["b", XY]; }
 >nestedParts : (v: { p: ["a" | "b", XY]; n: 1; }) => { p: ["a", X] | ["b", XY]; }
->{ p: ["b", xy], n: 1.0 } : { p: ["b", XY]; n: 1; }
+>{ p: ["b", xy], n: 1.0 } : { p: ["b", XY]; n: 1.0; }
 >p : ["b", XY]
 >["b", xy] : ["b", XY]
 >"b" : "b"
 >xy : XY
->n : 1
->1.0 : 1
+>n : 1.0
+>1.0 : 1.0
 
 // Dictionaries.
 const values = (v: D<Maybe> | D<{ y: string; x?: double }>): D<X> | D<{ y: string }> => v;
@@ -455,9 +455,9 @@ const dictionaryFirst = (v: D<XY> | { a: XY | XZ; b?: 1.0 }): D<X> | { a: XY | X
 >(v: D<XY> | { a: XY | XZ; b?: 1.0 }): D<X> | { a: XY | XZ; b?: 1.0 } => v : (v: D<XY> | { a: XY | XZ; b?: 1; }) => D<X> | { a: XY | XZ; b?: 1; }
 >v : D<XY> | { a: XY | XZ; b?: 1; }
 >a : XY | XZ
->b : 1 | undefined
+>b : 1.0 | undefined
 >a : XY | XZ
->b : 1 | undefined
+>b : 1.0 | undefined
 >v : D<XY> | { a: XY | XZ; b?: 1; }
 
 const recordFirst = (v: { a: XY; b?: XY } | D<XY>): { a: X; b?: X } | D<XY> => v;
@@ -473,12 +473,12 @@ const recordFirst = (v: { a: XY; b?: XY } | D<XY>): { a: X; b?: X } | D<XY> => v
 const optionalFirst = (v: { a: 1.0; b?: XY } | D<XY | 1.0>): { a: 1.0; b?: X } | D<XY | 1.0> => v;
 >optionalFirst : (v: { a: 1; b?: XY; } | D<XY | 1>) => { a: 1; b?: X; } | D<XY | 1>
 >(v: { a: 1.0; b?: XY } | D<XY | 1.0>): { a: 1.0; b?: X } | D<XY | 1.0> => v : (v: { a: 1; b?: XY; } | D<XY | 1>) => { a: 1; b?: X; } | D<XY | 1>
->v : { a: 1; b?: XY; } | D<XY | 1>
->a : 1
+>v : { a: 1; b?: XY; } | D<XY | 1.0>
+>a : 1.0
 >b : XY | undefined
->a : 1
+>a : 1.0
 >b : X | undefined
->v : { a: 1; b?: XY; } | D<XY | 1>
+>v : { a: 1; b?: XY; } | D<XY | 1.0>
 
 console.log(dictionaryFirst({ a: xy }), dictionaryFirst({ a: xz }), dictionaryFirst({ a: xy, b: 1.0 }), dictionaryFirst({ c: xy }));
 >console.log(dictionaryFirst({ a: xy }), dictionaryFirst({ a: xz }), dictionaryFirst({ a: xy, b: 1.0 }), dictionaryFirst({ c: xy })) : void
@@ -497,11 +497,11 @@ console.log(dictionaryFirst({ a: xy }), dictionaryFirst({ a: xz }), dictionaryFi
 >xz : XZ
 >dictionaryFirst({ a: xy, b: 1.0 }) : D<X> | { a: XY | XZ; b?: 1; }
 >dictionaryFirst : (v: D<XY> | { a: XY | XZ; b?: 1; }) => D<X> | { a: XY | XZ; b?: 1; }
->{ a: xy, b: 1.0 } : { a: XY; b: 1; }
+>{ a: xy, b: 1.0 } : { a: XY; b: 1.0; }
 >a : XY
 >xy : XY
->b : 1
->1.0 : 1
+>b : 1.0
+>1.0 : 1.0
 >dictionaryFirst({ c: xy }) : D<X> | { a: XY | XZ; b?: 1; }
 >dictionaryFirst : (v: D<XY> | { a: XY | XZ; b?: 1; }) => D<X> | { a: XY | XZ; b?: 1; }
 >{ c: xy } : { c: XY; }
@@ -543,39 +543,39 @@ console.log(optionalFirst({ a: 1.0 }), optionalFirst({ a: 1.0, b: xy }), optiona
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->optionalFirst({ a: 1.0 }) : { a: 1; b?: X; } | D<XY | 1>
+>optionalFirst({ a: 1.0 }) : { a: 1; b?: X; } | D<XY | 1.0>
 >optionalFirst : (v: { a: 1; b?: XY; } | D<XY | 1>) => { a: 1; b?: X; } | D<XY | 1>
->{ a: 1.0 } : { a: 1; }
->a : 1
->1.0 : 1
->optionalFirst({ a: 1.0, b: xy }) : { a: 1; b?: X; } | D<XY | 1>
+>{ a: 1.0 } : { a: 1.0; }
+>a : 1.0
+>1.0 : 1.0
+>optionalFirst({ a: 1.0, b: xy }) : { a: 1; b?: X; } | D<XY | 1.0>
 >optionalFirst : (v: { a: 1; b?: XY; } | D<XY | 1>) => { a: 1; b?: X; } | D<XY | 1>
->{ a: 1.0, b: xy } : { a: 1; b: XY; }
->a : 1
->1.0 : 1
+>{ a: 1.0, b: xy } : { a: 1.0; b: XY; }
+>a : 1.0
+>1.0 : 1.0
 >b : XY
 >xy : XY
->optionalFirst({ a: 1.0, b: 1.0 }) : { a: 1; b?: X; } | D<XY | 1>
+>optionalFirst({ a: 1.0, b: 1.0 }) : { a: 1; b?: X; } | D<XY | 1.0>
 >optionalFirst : (v: { a: 1; b?: XY; } | D<XY | 1>) => { a: 1; b?: X; } | D<XY | 1>
->{ a: 1.0, b: 1.0 } : { a: 1; b: 1; }
->a : 1
->1.0 : 1
->b : 1
->1.0 : 1
->optionalFirst({ b: xy }) : { a: 1; b?: X; } | D<XY | 1>
+>{ a: 1.0, b: 1.0 } : { a: 1.0; b: 1.0; }
+>a : 1.0
+>1.0 : 1.0
+>b : 1.0
+>1.0 : 1.0
+>optionalFirst({ b: xy }) : { a: 1; b?: X; } | D<XY | 1.0>
 >optionalFirst : (v: { a: 1; b?: XY; } | D<XY | 1>) => { a: 1; b?: X; } | D<XY | 1>
 >{ b: xy } : { b: XY; }
 >b : XY
 >xy : XY
->optionalFirst({ a: 1.0, b: xy, c: 1.0 }) : { a: 1; b?: X; } | D<XY | 1>
+>optionalFirst({ a: 1.0, b: xy, c: 1.0 }) : { a: 1; b?: X; } | D<XY | 1.0>
 >optionalFirst : (v: { a: 1; b?: XY; } | D<XY | 1>) => { a: 1; b?: X; } | D<XY | 1>
->{ a: 1.0, b: xy, c: 1.0 } : { a: 1; b: XY; c: 1; }
->a : 1
->1.0 : 1
+>{ a: 1.0, b: xy, c: 1.0 } : { a: 1.0; b: XY; c: 1.0; }
+>a : 1.0
+>1.0 : 1.0
 >b : XY
 >xy : XY
->c : 1
->1.0 : 1
+>c : 1.0
+>1.0 : 1.0
 
 // Dictionaries that also declare properties.
 type With<K, T> = { kind: K; [key: string]: K | T };
@@ -659,16 +659,16 @@ const inside = (v: { p: D<XY> } | { p: D<XY | 1.0>; n: 1.0 } | { n: 1.0; q: [XY]
 >(v: { p: D<XY> } | { p: D<XY | 1.0>; n: 1.0 } | { n: 1.0; q: [XY] } | { n: 1.0; q: [XY, XY] }): { p: D<X> } | { n: 1.0; q: [X] } | { n: 1.0 } => v : (v: { p: D<XY>; } | { p: D<XY | 1>; n: 1; } | { n: 1; q: [XY]; } | { n: 1; q: [XY, XY]; }) => { p: D<X>; } | { n: 1; q: [X]; } | { n: 1; }
 >v : { p: D<XY>; } | { p: D<XY | 1>; n: 1; } | { n: 1; q: [XY]; } | { n: 1; q: [XY, XY]; }
 >p : D<XY>
->p : D<XY | 1>
->n : 1
->n : 1
+>p : D<XY | 1.0>
+>n : 1.0
+>n : 1.0
 >q : [XY]
->n : 1
+>n : 1.0
 >q : [XY, XY]
 >p : D<X>
->n : 1
+>n : 1.0
 >q : [X]
->n : 1
+>n : 1.0
 >v : { p: D<XY>; } | { p: D<XY | 1>; n: 1; } | { n: 1; q: [XY]; } | { n: 1; q: [XY, XY]; }
 
 console.log(inside({ p: { a: xy } }), inside({ p: { a: 1.0 }, n: 1.0 }), inside({ n: 1.0, q: [xy] }), inside({ n: 1.0, q: [xy, xy] }));
@@ -685,26 +685,26 @@ console.log(inside({ p: { a: xy } }), inside({ p: { a: 1.0 }, n: 1.0 }), inside(
 >xy : XY
 >inside({ p: { a: 1.0 }, n: 1.0 }) : { p: D<X>; } | { n: 1; q: [X]; } | { n: 1; }
 >inside : (v: { p: D<XY>; } | { p: D<XY | 1>; n: 1; } | { n: 1; q: [XY]; } | { n: 1; q: [XY, XY]; }) => { p: D<X>; } | { n: 1; q: [X]; } | { n: 1; }
->{ p: { a: 1.0 }, n: 1.0 } : { p: { a: 1; }; n: 1; }
->p : { a: 1; }
->{ a: 1.0 } : { a: 1; }
->a : 1
->1.0 : 1
->n : 1
->1.0 : 1
+>{ p: { a: 1.0 }, n: 1.0 } : { p: { a: 1.0; }; n: 1.0; }
+>p : { a: 1.0; }
+>{ a: 1.0 } : { a: 1.0; }
+>a : 1.0
+>1.0 : 1.0
+>n : 1.0
+>1.0 : 1.0
 >inside({ n: 1.0, q: [xy] }) : { p: D<X>; } | { n: 1; q: [X]; } | { n: 1; }
 >inside : (v: { p: D<XY>; } | { p: D<XY | 1>; n: 1; } | { n: 1; q: [XY]; } | { n: 1; q: [XY, XY]; }) => { p: D<X>; } | { n: 1; q: [X]; } | { n: 1; }
->{ n: 1.0, q: [xy] } : { n: 1; q: [XY]; }
->n : 1
->1.0 : 1
+>{ n: 1.0, q: [xy] } : { n: 1.0; q: [XY]; }
+>n : 1.0
+>1.0 : 1.0
 >q : [XY]
 >[xy] : [XY]
 >xy : XY
 >inside({ n: 1.0, q: [xy, xy] }) : { p: D<X>; } | { n: 1; q: [X]; } | { n: 1; }
 >inside : (v: { p: D<XY>; } | { p: D<XY | 1>; n: 1; } | { n: 1; q: [XY]; } | { n: 1; q: [XY, XY]; }) => { p: D<X>; } | { n: 1; q: [X]; } | { n: 1; }
->{ n: 1.0, q: [xy, xy] } : { n: 1; q: [XY, XY]; }
->n : 1
->1.0 : 1
+>{ n: 1.0, q: [xy, xy] } : { n: 1.0; q: [XY, XY]; }
+>n : 1.0
+>1.0 : 1.0
 >q : [XY, XY]
 >[xy, xy] : [XY, XY]
 >xy : XY

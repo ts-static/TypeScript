@@ -31,7 +31,7 @@ const f: { x: 1 } | { z: 3 } = b;
 "use strict";
 // A value converted to a union becomes the first member that its type converts to: see
 // docs/ts-static/type-theory.md.
-const a = { x: 1, y: 2, z: 3 };
+const a = { x: 1n, y: 2n, z: 3n };
 // Converts to both members.
 const b = __convert_c5ebfc53_1(a);
 // Each member converts on its own: `{ x: 1 }` to the first member and `{ y: 2 }` to the second.
@@ -39,7 +39,7 @@ const c = b;
 // `a` itself converts to neither member.
 const direct = a;
 // The source is itself a member.
-const d = { x: 1, y: 2 };
+const d = { x: 1n, y: 2n };
 const e = d;
 // Several members give the same value.
 const empty = [];

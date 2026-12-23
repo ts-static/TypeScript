@@ -78,7 +78,7 @@ some({ x: 1.0, f: g });
 some({ x: 2.0, f: h });
 
 // Tuples, arrays and dictionaries.
-const pair = (v: [F, G], i: double) => {
+const pair = (v: [F, G], i: bigint) => {
     for (const w of v) say(w);
     const w = v[i];
     if (w) say(w);
@@ -87,7 +87,7 @@ const pair = (v: [F, G], i: double) => {
     say(first);
     for (const w of rest) say(w);
 };
-pair([f, g], 1.0);
+pair([f, g], 1);
 const array = (v: F[] | G[]) => {
     const w: F[] | (() => void)[] = v;
     for (const x of w) console.log(x());

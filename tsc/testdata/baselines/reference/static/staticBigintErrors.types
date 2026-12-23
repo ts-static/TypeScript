@@ -1,0 +1,189 @@
+//// [tests/cases/static/staticBigintErrors.ts] ////
+
+=== staticBigintErrors.ts ===
+const large: double = 9007199254740993;
+>large : double
+>9007199254740993 : 9007199254740993
+
+const whole: bigint = 3;
+>whole : bigint
+>3 : 3
+
+const a: double = whole;
+>a : double
+>whole : bigint
+
+const b: double[] = [1, whole];
+>b : double[]
+>[1, whole] : bigint[]
+>1 : 1
+>whole : bigint
+
+const c: bigint = 1.0;
+>c : bigint
+>1.0 : 1.0
+
+const d: 3 = 3.0;
+>d : 3
+>3.0 : 3.0
+
+const e: { x: double } = { x: whole };
+>e : { x: double; }
+>x : double
+>{ x: whole } : { x: bigint; }
+>x : bigint
+>whole : bigint
+
+const huge: double = 9007199254740993 satisfies 9007199254740993;
+>huge : double
+>9007199254740993 satisfies 9007199254740993 : 9007199254740993
+>9007199254740993 : 9007199254740993
+
+// Operators need two operands of the same type, after literals were converted.
+const f = 1.5 + whole;
+>f : any
+>1.5 + whole : any
+>1.5 : 1.5
+>whole : bigint
+
+const g = 1.5 * 9007199254740993;
+>g : any
+>1.5 * 9007199254740993 : any
+>1.5 : 1.5
+>9007199254740993 : 9007199254740993
+
+const h = whole / 2;
+>h : double
+>whole / 2 : double
+>whole : bigint
+>2 : 2
+
+const i = whole / whole;
+>i : double
+>whole / whole : double
+>whole : bigint
+>whole : bigint
+
+const j = +3;
+>j : double
+>+3 : double
+>3 : 3
+
+const k = (x: double): boolean => x === 9007199254740993;
+>k : (x: double) => boolean
+>(x: double): boolean => x === 9007199254740993 : (x: double) => boolean
+>x : double
+>x === 9007199254740993 : boolean
+>x : double
+>9007199254740993 : 9007199254740993
+
+const l = (x: double): boolean => x === whole;
+>l : (x: double) => boolean
+>(x: double): boolean => x === whole : (x: double) => boolean
+>x : double
+>x === whole : boolean
+>x : double
+>whole : bigint
+
+// A `bigint` literal would become the earlier `double`.
+type M = double | 3;
+>M : M
+
+type N = 1.0 | 1;
+>N : N
+
+type O = { x: double } | { x: 3 };
+>O : O
+>x : double
+>x : 3
+
+type P = 3 | double;
+>P : P
+
+type Q = double | bigint;
+>Q : Q
+
+// Type arguments aren't converted.
+const half = <T extends double>(v: T): T => v;
+>half : <T extends double>(v: T) => T
+><T extends double>(v: T): T => v : <T extends double>(v: T) => T
+>v : T
+>v : T
+
+const r = half<3>(3);
+>r : 3
+>half<3>(3) : 3
+>half : <T extends double>(v: T) => T
+>3 : 3
+
+type Box<T extends { x: double }> = T;
+>Box : T
+>x : double
+
+type S = Box<{ x: 3 }>;
+>S : { x: 3; }
+>x : 3
+
+const getLength = <T extends { length: bigint }>(v: T): bigint => v.length;
+>getLength : <T extends { length: bigint; }>(v: T) => bigint
+><T extends { length: bigint }>(v: T): bigint => v.length : <T extends { length: bigint; }>(v: T) => bigint
+>length : bigint
+>v : T
+>v.length : bigint
+>v : T
+>length : bigint
+
+const t = getLength(["a"]);
+>t : bigint
+>getLength(["a"]) : bigint
+>getLength : <T extends { length: bigint; }>(v: T) => bigint
+>["a"] : string[]
+>"a" : "a"
+
+const u = getLength({ length: 3 });
+>u : bigint
+>getLength({ length: 3 }) : bigint
+>getLength : <T extends { length: bigint; }>(v: T) => bigint
+>{ length: 3 } : { length: bigint; }
+>length : bigint
+>3 : 3
+
+// Names of properties are strings.
+const v = { 1: "a", 1.5: "b", [2]: "c", "3": "d" };
+>v : { [x: double]: string; 1: string; 1.5: string; "3": string; }
+>{ 1: "a", 1.5: "b", [2]: "c", "3": "d" } : { [x: double]: string; 1: string; 1.5: string; "3": string; }
+>1 : string
+>"a" : "a"
+>1.5 : string
+>"b" : "b"
+>[2] : string
+>2 : 2
+>"c" : "c"
+>"3" : string
+>"d" : "d"
+
+type W = { 1: string };
+>W : W
+>1 : string
+
+const { "3": x } = v;
+>x : string
+>v : { [x: double]: string; 1: string; 1.5: string; "3": string; }
+
+const { 0: y } = ["a"];
+>y : string
+>["a"] : [string]
+>"a" : "a"
+
+const w = { "3": "d" };
+>w : { "3": string; }
+>{ "3": "d" } : { "3": string; }
+>"3" : string
+>"d" : "d"
+
+const z = w[3];
+>z : any
+>w[3] : any
+>w : { "3": string; }
+>3 : 3
+

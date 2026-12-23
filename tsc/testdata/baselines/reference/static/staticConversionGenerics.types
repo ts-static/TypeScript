@@ -10,7 +10,7 @@ const o = { x: 1.0, y: "s" };
 >o : { x: double; y: string; }
 >{ x: 1.0, y: "s" } : { x: double; y: string; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >y : string
 >"s" : "s"
 
@@ -28,7 +28,7 @@ const property = <T extends { a: X }>(v: T) => ({ y: 5.0, ...v.a });
 >({ y: 5.0, ...v.a }) : { x: double; y: double; }
 >{ y: 5.0, ...v.a } : { x: double; y: double; }
 >y : double
->5.0 : 5
+>5.0 : 5.0
 >v.a : X
 >v : T
 >a : X
@@ -75,7 +75,7 @@ const renamed = <T extends { a: { b: X }; list: X[] }>(v: T) => {
 >b : { x: double; y: double; }
 >{ y: 5.0, ...b } : { x: double; y: double; }
 >y : double
->5.0 : 5
+>5.0 : 5.0
 >b : X
 >first : X | undefined
 
@@ -103,7 +103,7 @@ const chain = <T extends { a: { b: X } }>(v: T) => v.a.b.x + (v.a?.b.x ?? 0.0);
 >a : { b: X; }
 >b : X
 >x : double
->0.0 : 0
+>0.0 : 0.0
 
 const result = <T extends () => X>(f: T) => ({ y: 5.0, ...f() });
 >result : <T extends () => X>(f: T) => { x: double; y: double; }
@@ -112,7 +112,7 @@ const result = <T extends () => X>(f: T) => ({ y: 5.0, ...f() });
 >({ y: 5.0, ...f() }) : { x: double; y: double; }
 >{ y: 5.0, ...f() } : { x: double; y: double; }
 >y : double
->5.0 : 5
+>5.0 : 5.0
 >f() : X
 >f : T
 
@@ -135,7 +135,7 @@ const elements = <T extends X[]>(xs: T): void => { for (const v of xs) console.l
 >log : (...values: readonly unknown[]) => void
 >{ y: 5.0, ...v } : { x: double; y: double; }
 >y : double
->5.0 : 5
+>5.0 : 5.0
 >v : X
 
 const narrowed = <T extends { k: "a"; a: X } | { k: "b" }>(v: T): X | undefined => v.k === "a" ? v.a : undefined;

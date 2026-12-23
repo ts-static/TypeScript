@@ -10,7 +10,7 @@ export {};
 
 
 //// [other.js]
-export const a = 1;
+export const a = 1n;
 //// [main.js]
 import("./other.js");
 import.defer("./other.js");

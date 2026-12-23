@@ -40,8 +40,10 @@ const (
 	ConversionKindArray
 	ConversionKindFunction
 	ConversionKindUnion
-	ConversionKindVoid  // Replaces the value by undefined
-	ConversionKindLabel // Gives a function another label
+	ConversionKindVoid   // Replaces the value by undefined
+	ConversionKindLabel  // Gives a function another label
+	ConversionKindDouble // Turns a `bigint` into a plain number, and leaves a plain number as it is
+	ConversionKindBigInt // Turns a plain number into a `bigint`
 )
 
 type ConversionProperty struct {

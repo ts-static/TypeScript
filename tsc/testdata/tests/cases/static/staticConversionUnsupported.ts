@@ -23,8 +23,8 @@ const p = (f: (...args: Pair) => void): (kind: "b") => void => f;
 const q = (f: (...args: Pair) => string): (kind: "b", value: string) => void => f;
 
 // Different kinds of values.
-const j: { length: double } = "text";
-const k: { length: double } = [1.0];
+const j: { length: bigint } = "text";
+const k: { length: bigint } = [1.0];
 const l: {} = () => 1.0;
 
 // Types that grow without end.

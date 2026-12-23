@@ -1,0 +1,375 @@
+//// [tests/cases/static/staticBigint.ts] ////
+
+=== staticBigint.ts ===
+// A number without a decimal point or exponent is a `bigint`. Its literal type converts to `double`.
+const n = 3;
+>n : Symbol(n, Decl(staticBigint.ts, 1, 5))
+
+const d: double = n;
+>d : Symbol(d, Decl(staticBigint.ts, 2, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticBigint.ts, 1, 5))
+
+const negative: double = -2;
+>negative : Symbol(negative, Decl(staticBigint.ts, 3, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const zero: double = -0;
+>zero : Symbol(zero, Decl(staticBigint.ts, 4, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const parentheses: double = (4);
+>parentheses : Symbol(parentheses, Decl(staticBigint.ts, 5, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+console.log(n, d, negative, zero, parentheses, 0x10, 1_000, -5, 1.0, 1e3);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticBigint.ts, 1, 5))
+>d : Symbol(d, Decl(staticBigint.ts, 2, 5))
+>negative : Symbol(negative, Decl(staticBigint.ts, 3, 5))
+>zero : Symbol(zero, Decl(staticBigint.ts, 4, 5))
+>parentheses : Symbol(parentheses, Decl(staticBigint.ts, 5, 5))
+
+// Large values are exact.
+const large = 9007199254740993;
+>large : Symbol(large, Decl(staticBigint.ts, 9, 5))
+
+const exact: double = 9007199254740992;
+>exact : Symbol(exact, Decl(staticBigint.ts, 10, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const same: 9007199254740993 = large;
+>same : Symbol(same, Decl(staticBigint.ts, 11, 5))
+>large : Symbol(large, Decl(staticBigint.ts, 9, 5))
+
+console.log(large, exact, same, `${9007199254740993}`);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>large : Symbol(large, Decl(staticBigint.ts, 9, 5))
+>exact : Symbol(exact, Decl(staticBigint.ts, 10, 5))
+>same : Symbol(same, Decl(staticBigint.ts, 11, 5))
+
+// Inside other values, a literal is a `double` from the start where possible.
+const record: { x: double; y: { z: double }[] } = { x: 1, y: [{ z: 2 }, { z: 3.5 }] };
+>record : Symbol(record, Decl(staticBigint.ts, 15, 5))
+>x : Symbol(x, Decl(staticBigint.ts, 15, 15))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticBigint.ts, 15, 26))
+>z : Symbol(z, Decl(staticBigint.ts, 15, 31))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticBigint.ts, 15, 51))
+>y : Symbol(y, Decl(staticBigint.ts, 15, 57))
+>z : Symbol(z, Decl(staticBigint.ts, 15, 63))
+>z : Symbol(z, Decl(staticBigint.ts, 15, 73))
+
+const tuple: [double, bigint, double?] = [1, 2, 3];
+>tuple : Symbol(tuple, Decl(staticBigint.ts, 16, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const list: double[] = [1, -2, 3.5, n];
+>list : Symbol(list, Decl(staticBigint.ts, 17, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticBigint.ts, 1, 5))
+
+const either = (b: boolean): double => b ? 1 : 2.5;
+>either : Symbol(either, Decl(staticBigint.ts, 18, 5))
+>b : Symbol(b, Decl(staticBigint.ts, 18, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticBigint.ts, 18, 16))
+
+console.log(record, tuple, list, either(true), either(false));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>record : Symbol(record, Decl(staticBigint.ts, 15, 5))
+>tuple : Symbol(tuple, Decl(staticBigint.ts, 16, 5))
+>list : Symbol(list, Decl(staticBigint.ts, 17, 5))
+>either : Symbol(either, Decl(staticBigint.ts, 18, 5))
+>either : Symbol(either, Decl(staticBigint.ts, 18, 5))
+
+// Otherwise the value is converted.
+const literals = { x: 1, y: [1, 2] } as const;
+>literals : Symbol(literals, Decl(staticBigint.ts, 22, 5))
+>x : Symbol(x, Decl(staticBigint.ts, 22, 18))
+>y : Symbol(y, Decl(staticBigint.ts, 22, 24))
+>const : Symbol(const)
+
+const point: { x: double; y: double[] } = literals;
+>point : Symbol(point, Decl(staticBigint.ts, 23, 5))
+>x : Symbol(x, Decl(staticBigint.ts, 23, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticBigint.ts, 23, 25))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>literals : Symbol(literals, Decl(staticBigint.ts, 22, 5))
+
+const make = (): 7 => 7;
+>make : Symbol(make, Decl(staticBigint.ts, 24, 5))
+
+const makeDouble: () => double = make;
+>makeDouble : Symbol(makeDouble, Decl(staticBigint.ts, 25, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>make : Symbol(make, Decl(staticBigint.ts, 24, 5))
+
+const some = (v: 1 | 2 | "s" | undefined): double | string | undefined => v;
+>some : Symbol(some, Decl(staticBigint.ts, 26, 5))
+>v : Symbol(v, Decl(staticBigint.ts, 26, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticBigint.ts, 26, 14))
+
+const byKey: { [key: string]: double } = literals.y[0] === 1 ? { a: 1, b: n } : {};
+>byKey : Symbol(byKey, Decl(staticBigint.ts, 27, 5))
+>key : Symbol(key, Decl(staticBigint.ts, 27, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>literals.y : Symbol(y, Decl(staticBigint.ts, 22, 24))
+>literals : Symbol(literals, Decl(staticBigint.ts, 22, 5))
+>y : Symbol(y, Decl(staticBigint.ts, 22, 24))
+>0 : Symbol(0)
+>a : Symbol(a, Decl(staticBigint.ts, 27, 64))
+>b : Symbol(b, Decl(staticBigint.ts, 27, 70))
+>n : Symbol(n, Decl(staticBigint.ts, 1, 5))
+
+console.log(literals, point, makeDouble(), some(1), some("s"), some(undefined), byKey);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>literals : Symbol(literals, Decl(staticBigint.ts, 22, 5))
+>point : Symbol(point, Decl(staticBigint.ts, 23, 5))
+>makeDouble : Symbol(makeDouble, Decl(staticBigint.ts, 25, 5))
+>some : Symbol(some, Decl(staticBigint.ts, 26, 5))
+>some : Symbol(some, Decl(staticBigint.ts, 26, 5))
+>some : Symbol(some, Decl(staticBigint.ts, 26, 5))
+>undefined : Symbol(undefined)
+>byKey : Symbol(byKey, Decl(staticBigint.ts, 27, 5))
+
+// In a union, a literal becomes the first member that it converts to.
+const doubleFirst: double | bigint = 3;
+>doubleFirst : Symbol(doubleFirst, Decl(staticBigint.ts, 31, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const bigintFirst: bigint | double = 3;
+>bigintFirst : Symbol(bigintFirst, Decl(staticBigint.ts, 32, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const literalFirst = (v: 1 | 2): 2 | double => v;
+>literalFirst : Symbol(literalFirst, Decl(staticBigint.ts, 33, 5))
+>v : Symbol(v, Decl(staticBigint.ts, 33, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticBigint.ts, 33, 22))
+
+const whole: bigint = 3;
+>whole : Symbol(whole, Decl(staticBigint.ts, 34, 5))
+
+const kept: double | bigint = whole;
+>kept : Symbol(kept, Decl(staticBigint.ts, 35, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>whole : Symbol(whole, Decl(staticBigint.ts, 34, 5))
+
+const inRecord: { x: double } | { x: bigint } = { x: 3 };
+>inRecord : Symbol(inRecord, Decl(staticBigint.ts, 36, 5))
+>x : Symbol(x, Decl(staticBigint.ts, 36, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticBigint.ts, 36, 33))
+>x : Symbol(x, Decl(staticBigint.ts, 36, 49))
+
+const literalDouble: 1.0 | 2.0 = 1;
+>literalDouble : Symbol(literalDouble, Decl(staticBigint.ts, 37, 5))
+
+console.log(doubleFirst, bigintFirst, literalFirst(1), literalFirst(2), kept, inRecord, literalDouble);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>doubleFirst : Symbol(doubleFirst, Decl(staticBigint.ts, 31, 5))
+>bigintFirst : Symbol(bigintFirst, Decl(staticBigint.ts, 32, 5))
+>literalFirst : Symbol(literalFirst, Decl(staticBigint.ts, 33, 5))
+>literalFirst : Symbol(literalFirst, Decl(staticBigint.ts, 33, 5))
+>kept : Symbol(kept, Decl(staticBigint.ts, 35, 5))
+>inRecord : Symbol(inRecord, Decl(staticBigint.ts, 36, 5))
+>literalDouble : Symbol(literalDouble, Decl(staticBigint.ts, 37, 5))
+
+console.log([1.5, 2]);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+
+// Generic code uses a value as it is, so a type argument is a `double` where the constraint is one.
+const half = <T extends double>(v: T): double => v / 2;
+>half : Symbol(half, Decl(staticBigint.ts, 42, 5))
+>T : Symbol(T, Decl(staticBigint.ts, 42, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticBigint.ts, 42, 32))
+>T : Symbol(T, Decl(staticBigint.ts, 42, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticBigint.ts, 42, 32))
+
+const isDouble = <T extends double | string>(v: T): boolean => typeof v === "double";
+>isDouble : Symbol(isDouble, Decl(staticBigint.ts, 43, 5))
+>T : Symbol(T, Decl(staticBigint.ts, 43, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticBigint.ts, 43, 45))
+>T : Symbol(T, Decl(staticBigint.ts, 43, 18))
+>v : Symbol(v, Decl(staticBigint.ts, 43, 45))
+
+const getX = <T extends { x: double }>(v: T): double => v.x * 1.5;
+>getX : Symbol(getX, Decl(staticBigint.ts, 44, 5))
+>T : Symbol(T, Decl(staticBigint.ts, 44, 14))
+>x : Symbol(x, Decl(staticBigint.ts, 44, 25))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticBigint.ts, 44, 39))
+>T : Symbol(T, Decl(staticBigint.ts, 44, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v.x : Symbol(x, Decl(staticBigint.ts, 44, 25))
+>v : Symbol(v, Decl(staticBigint.ts, 44, 39))
+>x : Symbol(x, Decl(staticBigint.ts, 44, 25))
+
+const identity = <T>(v: T): T => v;
+>identity : Symbol(identity, Decl(staticBigint.ts, 45, 5))
+>T : Symbol(T, Decl(staticBigint.ts, 45, 18))
+>v : Symbol(v, Decl(staticBigint.ts, 45, 21))
+>T : Symbol(T, Decl(staticBigint.ts, 45, 18))
+>T : Symbol(T, Decl(staticBigint.ts, 45, 18))
+>v : Symbol(v, Decl(staticBigint.ts, 45, 21))
+
+const add = <T>(a: T, b: T): T[] => [a, b];
+>add : Symbol(add, Decl(staticBigint.ts, 46, 5))
+>T : Symbol(T, Decl(staticBigint.ts, 46, 13))
+>a : Symbol(a, Decl(staticBigint.ts, 46, 16))
+>T : Symbol(T, Decl(staticBigint.ts, 46, 13))
+>b : Symbol(b, Decl(staticBigint.ts, 46, 21))
+>T : Symbol(T, Decl(staticBigint.ts, 46, 13))
+>T : Symbol(T, Decl(staticBigint.ts, 46, 13))
+>a : Symbol(a, Decl(staticBigint.ts, 46, 16))
+>b : Symbol(b, Decl(staticBigint.ts, 46, 21))
+
+const identical: double = identity(3);
+>identical : Symbol(identical, Decl(staticBigint.ts, 47, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>identity : Symbol(identity, Decl(staticBigint.ts, 45, 5))
+
+console.log(half(3), isDouble(3), getX({ x: 3 }), getX(literals), identity(3), identical, add(1.5, 2));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>half : Symbol(half, Decl(staticBigint.ts, 42, 5))
+>isDouble : Symbol(isDouble, Decl(staticBigint.ts, 43, 5))
+>getX : Symbol(getX, Decl(staticBigint.ts, 44, 5))
+>x : Symbol(x, Decl(staticBigint.ts, 48, 40))
+>getX : Symbol(getX, Decl(staticBigint.ts, 44, 5))
+>literals : Symbol(literals, Decl(staticBigint.ts, 22, 5))
+>identity : Symbol(identity, Decl(staticBigint.ts, 45, 5))
+>identical : Symbol(identical, Decl(staticBigint.ts, 47, 5))
+>add : Symbol(add, Decl(staticBigint.ts, 46, 5))
+
+// Operators convert literals next to a `double`, and division always computes with `double`.
+const times = (x: double): double => x * 2 + 1 - n;
+>times : Symbol(times, Decl(staticBigint.ts, 51, 5))
+>x : Symbol(x, Decl(staticBigint.ts, 51, 15))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticBigint.ts, 51, 15))
+>n : Symbol(n, Decl(staticBigint.ts, 1, 5))
+
+console.log(times(1.5), 1 / 2, n / 2, 7 - 3, 7 * n, 2 ** 3, 1 < 1.5, whole < 3.5, -n);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>times : Symbol(times, Decl(staticBigint.ts, 51, 5))
+>n : Symbol(n, Decl(staticBigint.ts, 1, 5))
+>n : Symbol(n, Decl(staticBigint.ts, 1, 5))
+>whole : Symbol(whole, Decl(staticBigint.ts, 34, 5))
+>n : Symbol(n, Decl(staticBigint.ts, 1, 5))
+
+const compare = (x: double, m: 1 | 2): boolean[] => [x === 1, 1 === x, x !== 2, m === x, m === 1];
+>compare : Symbol(compare, Decl(staticBigint.ts, 53, 5))
+>x : Symbol(x, Decl(staticBigint.ts, 53, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>m : Symbol(m, Decl(staticBigint.ts, 53, 27))
+>x : Symbol(x, Decl(staticBigint.ts, 53, 17))
+>x : Symbol(x, Decl(staticBigint.ts, 53, 17))
+>x : Symbol(x, Decl(staticBigint.ts, 53, 17))
+>m : Symbol(m, Decl(staticBigint.ts, 53, 27))
+>x : Symbol(x, Decl(staticBigint.ts, 53, 17))
+>m : Symbol(m, Decl(staticBigint.ts, 53, 27))
+
+console.log(compare(1.0, 1), compare(2.0, 2));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>compare : Symbol(compare, Decl(staticBigint.ts, 53, 5))
+>compare : Symbol(compare, Decl(staticBigint.ts, 53, 5))
+
+const narrow = (v: { k: 1.0; a: string } | { k: 2.0; b: string } | { k: "s"; c: string }): string =>
+>narrow : Symbol(narrow, Decl(staticBigint.ts, 55, 5))
+>v : Symbol(v, Decl(staticBigint.ts, 55, 16))
+>k : Symbol(k, Decl(staticBigint.ts, 55, 20))
+>a : Symbol(a, Decl(staticBigint.ts, 55, 28))
+>k : Symbol(k, Decl(staticBigint.ts, 55, 44))
+>b : Symbol(b, Decl(staticBigint.ts, 55, 52))
+>k : Symbol(k, Decl(staticBigint.ts, 55, 68))
+>c : Symbol(c, Decl(staticBigint.ts, 55, 76))
+
+    v.k === 1 ? v.a : v.k === 2 ? v.b : v.c;
+>v.k : Symbol(k, Decl(staticBigint.ts, 55, 20), Decl(staticBigint.ts, 55, 44), Decl(staticBigint.ts, 55, 68))
+>v : Symbol(v, Decl(staticBigint.ts, 55, 16))
+>k : Symbol(k, Decl(staticBigint.ts, 55, 20), Decl(staticBigint.ts, 55, 44), Decl(staticBigint.ts, 55, 68))
+>v.a : Symbol(a, Decl(staticBigint.ts, 55, 28))
+>v : Symbol(v, Decl(staticBigint.ts, 55, 16))
+>a : Symbol(a, Decl(staticBigint.ts, 55, 28))
+>v.k : Symbol(k, Decl(staticBigint.ts, 55, 44), Decl(staticBigint.ts, 55, 68))
+>v : Symbol(v, Decl(staticBigint.ts, 55, 16))
+>k : Symbol(k, Decl(staticBigint.ts, 55, 44), Decl(staticBigint.ts, 55, 68))
+>v.b : Symbol(b, Decl(staticBigint.ts, 55, 52))
+>v : Symbol(v, Decl(staticBigint.ts, 55, 16))
+>b : Symbol(b, Decl(staticBigint.ts, 55, 52))
+>v.c : Symbol(c, Decl(staticBigint.ts, 55, 76))
+>v : Symbol(v, Decl(staticBigint.ts, 55, 16))
+>c : Symbol(c, Decl(staticBigint.ts, 55, 76))
+
+console.log(narrow({ k: 1, a: "a" }), narrow({ k: 2, b: "b" }), narrow({ k: "s", c: "c" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>narrow : Symbol(narrow, Decl(staticBigint.ts, 55, 5))
+>k : Symbol(k, Decl(staticBigint.ts, 57, 20))
+>a : Symbol(a, Decl(staticBigint.ts, 57, 26))
+>narrow : Symbol(narrow, Decl(staticBigint.ts, 55, 5))
+>k : Symbol(k, Decl(staticBigint.ts, 57, 46))
+>b : Symbol(b, Decl(staticBigint.ts, 57, 52))
+>narrow : Symbol(narrow, Decl(staticBigint.ts, 55, 5))
+>k : Symbol(k, Decl(staticBigint.ts, 57, 72))
+>c : Symbol(c, Decl(staticBigint.ts, 57, 80))
+
+const compareUnion = (m: 1 | 2, x: double): 1 | 2 => m === x ? m : 1;
+>compareUnion : Symbol(compareUnion, Decl(staticBigint.ts, 58, 5))
+>m : Symbol(m, Decl(staticBigint.ts, 58, 22))
+>x : Symbol(x, Decl(staticBigint.ts, 58, 31))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>m : Symbol(m, Decl(staticBigint.ts, 58, 22))
+>x : Symbol(x, Decl(staticBigint.ts, 58, 31))
+>m : Symbol(m, Decl(staticBigint.ts, 58, 22))
+
+console.log(compareUnion(2, 2));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>compareUnion : Symbol(compareUnion, Decl(staticBigint.ts, 58, 5))
+
+export const inferred = { n, d, whole, one: 1.0 as const, object: { x: 3 } };
+>inferred : Symbol(inferred, Decl(staticBigint.ts, 61, 12))
+>n : Symbol(n, Decl(staticBigint.ts, 61, 25))
+>d : Symbol(d, Decl(staticBigint.ts, 61, 28))
+>whole : Symbol(whole, Decl(staticBigint.ts, 61, 31))
+>one : Symbol(one, Decl(staticBigint.ts, 61, 38))
+>const : Symbol(const)
+>object : Symbol(object, Decl(staticBigint.ts, 61, 57))
+>x : Symbol(x, Decl(staticBigint.ts, 61, 67))
+
+export const constant = 3;
+>constant : Symbol(constant, Decl(staticBigint.ts, 62, 12))
+
+export const constantDouble = 3.0;
+>constantDouble : Symbol(constantDouble, Decl(staticBigint.ts, 63, 12))
+

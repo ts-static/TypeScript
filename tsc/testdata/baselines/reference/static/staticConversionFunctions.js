@@ -29,9 +29,9 @@ const optional = (x: double, y?: string): string | undefined => y;
 const without: (x: double) => string | undefined = optional;
 const wrong: (x: double, y: double) => string | undefined = without;
 console.log(wrong(1.0, 2.0));
-const variadic = (...values: string[]): double => values.length;
-const single: (value: string) => double = variadic;
-const extra: (value: string, other: double) => double = single;
+const variadic = (...values: string[]): bigint => values.length;
+const single: (value: string) => bigint = variadic;
+const extra: (value: string, other: double) => bigint = single;
 console.log(extra("a", 1.0));
 
 // Rest parameters.
@@ -82,7 +82,7 @@ const optional = (x, y) => y;
 const without = __convert_13(optional);
 const wrong = without;
 console.log(wrong(1.0, 2.0));
-const variadic = (...values) => values.length;
+const variadic = (...values) => BigInt(values.length);
 const single = __convert_14(variadic);
 const extra = single;
 console.log(extra("a", 1.0));

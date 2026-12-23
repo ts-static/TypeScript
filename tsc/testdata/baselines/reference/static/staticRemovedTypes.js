@@ -38,22 +38,22 @@ export {};
 
 //// [staticRemovedTypes.js]
 // Types that ts-static doesn't have, and values that can't be used as `{}`.
-const a = 1;
-const b = 1;
+const a = 1n;
+const b = 1n;
 const c = {};
-const d = () => 1;
+const d = () => 1n;
 const e = (f) => f;
 const isString = (v) => true;
 function assertString(v) { }
 function assertTrue(v) { }
 const join = (v, w) => ({ ...v, ...w });
-join("abc", { a: 1 });
+join("abc", { a: 1n });
 const f = "s";
-const g = 1;
-const h = [1];
-const i = () => 1;
+const g = 1n;
+const h = [1n];
+const i = () => 1n;
 const j = null;
-const k = __convert_1({ x: 1 });
+const k = __convert_1({ x: 1n });
 const l = "s";
 function __convert_1(v) {
     return {};

@@ -188,21 +188,21 @@ const partial = __convert_17({ v: o });
 console.log(excluded, excludedReversed, chosen, chosenReversed, indexed, indexedReversed, values, partial);
 // Narrowing keeps the declared order, also where branches meet.
 const narrowed = (v) => {
-    if (v === null || v.k === 1) {
+    if (v === null || v.k === 1n) {
         return undefined;
     }
     const before = v;
-    if (v.k === 3) {
+    if (v.k === 3n) {
         console.log("x");
     }
     else {
         console.log("y");
     }
     const after = v;
-    const inside = v.k === 3 || v.k === 2 ? v : v;
+    const inside = v.k === 3n || v.k === 2n ? v : v;
     return [before, after, inside];
 };
-console.log(narrowed({ k: 2, y: "s" }));
+console.log(narrowed({ k: 2n, y: "s" }));
 // An inferred union has the order in which its parts appear.
 const which = (b, x, y) => {
     const xFirst = b ? x : y;
@@ -215,7 +215,7 @@ const which = (b, x, y) => {
         }
         return x;
     };
-    return [xFirst, yFirst, list, property({ k: 1, p: y }), pick(b)];
+    return [xFirst, yFirst, list, property({ k: 1n, p: y }), pick(b)];
 };
 console.log(which(true, { x: 1.0 }, { y: "s" }));
 // The same members in another order need no copy.

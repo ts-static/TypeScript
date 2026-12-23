@@ -81,7 +81,7 @@ const d = apply(list, v => "s");
 const e = identity;
 const q = list[Symbol.iterator]();
 const r = [f][Symbol.iterator]();
-console.log(list.length, "s", 1.0);
+console.log(BigInt(list.length), "s", 1.0);
 // Not ambiguous, so no label is needed.
 const i = identity(f);
 const j = identity({ k: "a", h: f });

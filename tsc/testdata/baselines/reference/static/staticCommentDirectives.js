@@ -24,6 +24,6 @@ const a = "s";
 // @ts-expect-error
 const b = "s";
 /* @ts-ignore */
-const c = 1;
+const c = 1n;
 // @ts-expect-error
-const d = 1;
+const d = 1n;

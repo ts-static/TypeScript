@@ -24,7 +24,7 @@ const o = { x: 1.0, y: "s" };
 >o : { x: double; y: string; }
 >{ x: 1.0, y: "s" } : { x: double; y: string; }
 >x : double
->1.0 : 1
+>1.0 : 1.0
 >y : string
 >"s" : "s"
 
@@ -50,7 +50,7 @@ const showY = (v: Y): X => { console.log(v); return { x: 2.0 }; };
 >v : Y
 >{ x: 2.0 } : { x: double; }
 >x : double
->2.0 : 2
+>2.0 : 2.0
 
 const between = (a: double, h: S, b: double) => { h(o); console.log(a, b); };
 >between : (a: double, h: S, b: double) => void
@@ -71,9 +71,9 @@ const between = (a: double, h: S, b: double) => { h(o); console.log(a, b); };
 between(1.0, show, 2.0);
 >between(1.0, show, 2.0) : void
 >between : (a: double, h: S, b: double) => void
->1.0 : 1
+>1.0 : 1.0
 >show : (v: X) => X
->2.0 : 2
+>2.0 : 2.0
 
 // Optional parameters and defaults.
 const optional = (h?: S, b?: double) => { h?.(o); console.log(b); };
@@ -98,13 +98,13 @@ optional(undefined, 1.0);
 >optional(undefined, 1.0) : void
 >optional : (h?: S, b?: double) => void
 >undefined : undefined
->1.0 : 1
+>1.0 : 1.0
 
 optional(show, 2.0);
 >optional(show, 2.0) : void
 >optional : (h?: S, b?: double) => void
 >show : (v: X) => X
->2.0 : 2
+>2.0 : 2.0
 
 const maybe = (b: boolean): S | undefined => {
 >maybe : (b: boolean) => S | undefined
@@ -124,7 +124,7 @@ optional(maybe(true), 3.0);
 >maybe(true) : S | undefined
 >maybe : (b: boolean) => S | undefined
 >true : true
->3.0 : 3
+>3.0 : 3.0
 
 optional(maybe(false), 4.0);
 >optional(maybe(false), 4.0) : void
@@ -132,7 +132,7 @@ optional(maybe(false), 4.0);
 >maybe(false) : S | undefined
 >maybe : (b: boolean) => S | undefined
 >false : false
->4.0 : 4
+>4.0 : 4.0
 
 const withDefault = (h: S = show, b = "b") => { h(o); console.log(b); };
 >withDefault : (h?: S, b?: string) => void
@@ -199,19 +199,19 @@ const rest = (a: double, ...hs: S[]) => {
 rest(1.0);
 >rest(1.0) : void
 >rest : (a: double, ...hs: S[]) => void
->1.0 : 1
+>1.0 : 1.0
 
 rest(2.0, show, showY);
 >rest(2.0, show, showY) : void
 >rest : (a: double, ...hs: S[]) => void
->2.0 : 2
+>2.0 : 2.0
 >show : (v: X) => X
 >showY : (v: Y) => X
 
 rest(3.0, ...[showY, show], showY);
 >rest(3.0, ...[showY, show], showY) : void
 >rest : (a: double, ...hs: S[]) => void
->3.0 : 3
+>3.0 : 3.0
 >...[showY, show] : ((v: Y) => X) | ((v: X) => X)
 >[showY, show] : [(v: Y) => X, (v: X) => X]
 >showY : (v: Y) => X
@@ -227,7 +227,7 @@ const swapRest: (a: double, ...hs: (ShowY | Show)[]) => void = rest;
 swapRest(4.0, showY, show);
 >swapRest(4.0, showY, show) : void
 >swapRest : (a: double, ...hs: (ShowY | Show)[]) => void
->4.0 : 4
+>4.0 : 4.0
 >showY : (v: Y) => X
 >show : (v: X) => X
 
@@ -257,8 +257,8 @@ destructured({ h: show, n: 5.0 }, 1.0);
 >h : (v: X) => X
 >show : (v: X) => X
 >n : double
->5.0 : 5
->1.0 : 1
+>5.0 : 5.0
+>1.0 : 1.0
 
 const nested = ({ a: [h, i], ...others }: { a: [S, S]; h: S; n: double }) => { h(o); i(o); others.h(o); };
 >nested : ({ a: [h, i], ...others }: { a: [S, S]; h: S; n: double; }) => void
@@ -293,7 +293,7 @@ nested({ a: [show, showY], h: show, n: 1.0 });
 >h : (v: X) => X
 >show : (v: X) => X
 >n : double
->1.0 : 1
+>1.0 : 1.0
 
 const defaults = ({ h = show }: { h?: S }) => h(o);
 >defaults : ({ h }: { h?: S; }) => X
@@ -332,7 +332,7 @@ fewer(show, 1.0);
 >fewer(show, 1.0) : void
 >fewer : (h: S, b: double) => void
 >show : (v: X) => X
->1.0 : 1
+>1.0 : 1.0
 
 const single: (h: Show, b: double) => void = (h: S, b: double) => { h(o); console.log(b); };
 >single : (h: Show, b: double) => void
@@ -354,7 +354,7 @@ single(show, 6.0);
 >single(show, 6.0) : void
 >single : (h: Show, b: double) => void
 >show : (v: X) => X
->6.0 : 6
+>6.0 : 6.0
 
 const contextual: (h: S, b: double) => X = h => h(o);
 >contextual : (h: S, b: double) => X
@@ -370,7 +370,7 @@ contextual(show, 1.0);
 >contextual(show, 1.0) : X
 >contextual : (h: S, b: double) => X
 >show : (v: X) => X
->1.0 : 1
+>1.0 : 1.0
 
 // A function that returns a function with a label.
 const returns = (h: S) => () => h;

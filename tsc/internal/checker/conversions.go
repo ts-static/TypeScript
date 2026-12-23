@@ -32,6 +32,9 @@ func (c *Checker) getConversionsOfFile(file *ast.SourceFile) fileConversions {
 	w := &conversionWalker{c: c, conversions: make(fileConversions)}
 	w.visit = w.visitNode
 	file.AsNode().ForEachChild(w.visit)
+	for _, moved := range slices.Backward(w.moved) {
+		w.conversions[moved.node] = append(w.conversions[moved.node], moved.conversion)
+	}
 	if c.conversionsOfFile == nil {
 		c.conversionsOfFile = make(map[*ast.SourceFile]fileConversions)
 	}
@@ -48,6 +51,7 @@ const (
 	conversionPlanKindArray
 	conversionPlanKindFunction
 	conversionPlanKindVoid
+	conversionPlanKindDouble // A `bigint` literal becomes a `double`
 	conversionPlanKindUnion  // The source is a union, and each member has its own plan
 	conversionPlanKindSplit  // One source type, of which each part converts to another member of the target
 	conversionPlanKindChoice // The source converts to one member of the target
@@ -154,10 +158,11 @@ func (p *conversionPlanner) buildIn(source *Type, target *Type, sourceUnion *Typ
 			}
 		})
 	}
-	if everyType(source, isPrimitiveConversionType) && p.isPrimitiveConversion(source, target) {
+	if source == target && key.sourceUnion == key.targetUnion && (!open || p.isGeneric(source)) {
 		return nil
 	}
-	if source == target && key.sourceUnion == key.targetUnion && (!open || p.isGeneric(source)) {
+	if everyType(source, isPrimitiveConversionType) && p.isPrimitiveConversion(source, target) &&
+		(source == target || !someType(source, func(t *Type) bool { return p.c.becomesDouble(t, target) })) {
 		return nil
 	}
 	if !open && key.sourceUnion == source && key.targetUnion == target && p.c.isTypeIdenticalTo(source, target) && !p.mayMentionLabels(source) {
@@ -291,6 +296,11 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 		return
 	}
 	if isPrimitiveConversionType(source) {
+		if p.c.becomesDouble(source, target) {
+			plan.kind = conversionPlanKindDouble
+			plan.drops = true
+			return
+		}
 		if p.isPrimitiveConversion(source, target) {
 			plan.kind = conversionPlanKindChoice
 			plan.elements = []*conversionPlan{nil}
@@ -742,6 +752,9 @@ func (p *conversionPlanner) mayFit(source *Type, target *Type, open bool, depth 
 	}
 	source = p.constraintOf(source)
 	if isPrimitiveConversionType(source) || isPrimitiveConversionType(target) {
+		if source.flags&TypeFlagsNumberLike != 0 && target.flags&TypeFlagsBigIntLike != 0 {
+			return false
+		}
 		return isPrimitiveConversionType(source) && isPrimitiveConversionType(target) &&
 			(c.isTypeAssignableTo(source, target) || c.isTypeAssignableTo(target, source))
 	}
@@ -1019,6 +1032,32 @@ func isSameConversion(a *conversionPlan, b *conversionPlan, assumed map[[2]*conv
 	return isSameConversion(a.rest, b.rest, assumed) && isSameConversion(a.result, b.result, assumed)
 }
 
+// convertsNumbers reports whether a plan converts some `bigint` to `double`.
+func (plan *conversionPlan) convertsNumbers() bool {
+	return plan.some(make(map[*conversionPlan]bool), func(plan *conversionPlan) bool { return plan.kind == conversionPlanKindDouble })
+}
+
+// onlyConvertsNumbers reports whether a plan does nothing else.
+func (plan *conversionPlan) onlyConvertsNumbers() bool {
+	return !plan.some(make(map[*conversionPlan]bool), func(plan *conversionPlan) bool {
+		return plan.kind != conversionPlanKindDouble && (plan.drops || plan.relabels || plan.kind == conversionPlanKindFunction || plan.problem != nil)
+	})
+}
+
+// some reports whether a condition holds for one of the needed parts of a finished plan.
+func (plan *conversionPlan) some(seen map[*conversionPlan]bool, condition func(plan *conversionPlan) bool) bool {
+	if !isNeeded(plan) || seen[plan] {
+		return false
+	}
+	seen[plan] = true
+	if condition(plan) {
+		return true
+	}
+	found := false
+	plan.forEachPart(func(part *conversionPlan) { found = found || part.some(seen, condition) })
+	return found
+}
+
 // skipChoices returns the plan that applies to every value of the given one, or nil if none is needed.
 func skipChoices(plan *conversionPlan) *conversionPlan {
 	for isNeeded(plan) {
@@ -1085,6 +1124,8 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 		output.Label = max(plan.label, 0)
 	case conversionPlanKindVoid:
 		output.Kind = printer.ConversionKindVoid
+	case conversionPlanKindDouble:
+		output.Kind = printer.ConversionKindDouble
 	case conversionPlanKindUnion, conversionPlanKindSplit:
 		output.Kind = printer.ConversionKindUnion
 		cases, ok := p.getCases(plan)
@@ -1100,6 +1141,10 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 			// Every value belongs to a member that isn't converted.
 			plan.output = nil
 			return nil
+		}
+		if len(cases) == 1 && skipChoices(cases[0].plan).kind == conversionPlanKindDouble {
+			plan.output = convert(cases[0].plan)
+			return plan.output
 		}
 		for _, unionCase := range cases {
 			output.Cases = append(output.Cases, printer.ConversionCase{Test: unionCase.test, Conversion: convert(unionCase.plan)})
@@ -1150,6 +1195,11 @@ func (p *conversionPlanner) appliesTo(plan *conversionPlan, source *Type, assume
 		return false
 	}
 	switch plan.kind {
+	case conversionPlanKindDouble:
+		// A `double` stays the same.
+		return everyType(source, func(t *Type) bool {
+			return t.flags&TypeFlagsNumberLike != 0 || c.becomesDouble(t, plan.target)
+		})
 	case conversionPlanKindRecord:
 		if p.isGeneric(source) || p.kindOf(source) != valueKindRecord || len(c.getIndexInfosOfType(source)) != 0 {
 			return false

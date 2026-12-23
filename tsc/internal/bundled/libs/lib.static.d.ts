@@ -51,14 +51,15 @@ interface SymbolConstructor {
 
 declare const Symbol: SymbolConstructor;
 
+// The checker uses `bigint` for the index of a string, array or tuple.
 interface String {
-    readonly length: double;
+    readonly length: bigint;
     readonly [index: double]: string;
     [Symbol.iterator](): Iterator<string, undefined, unknown>;
 }
 
 interface Array<T> {
-    readonly length: double;
+    readonly length: bigint;
     readonly [index: double]: T;
     [Symbol.iterator](): Iterator<T, undefined, unknown>;
 }

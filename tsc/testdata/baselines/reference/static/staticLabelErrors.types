@@ -21,7 +21,7 @@ const f: F = () => "s";
 const g: G = () => 1.0;
 >g : G
 >() => 1.0 : () => double
->1.0 : 1
+>1.0 : 1.0
 
 const list: FG[] = [f, g];
 >list : FG[]
@@ -104,11 +104,11 @@ console.log(list.length, "s", 1.0);
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->list.length : double
+>list.length : bigint
 >list : FG[]
->length : double
+>length : bigint
 >"s" : "s"
->1.0 : 1
+>1.0 : 1.0
 
 // Not ambiguous, so no label is needed.
 const i = identity(f);
@@ -144,7 +144,7 @@ const l = apply<double, (v: FG) => void>(1.0, v => (h: FG) => undefined);
 >apply<double, (v: FG) => void>(1.0, v => (h: FG) => undefined) : (v: FG) => void
 >apply : <T, U>(v: T, use: (v: T) => U) => U
 >v : FG
->1.0 : 1
+>1.0 : 1.0
 >v => (h: FG) => undefined : (v: double) => (h: FG) => undefined
 >v : double
 >(h: FG) => undefined : (h: FG) => undefined
@@ -173,10 +173,10 @@ const pass = <T>(v: T, use: (v: T | F) => string): string => use(v);
 >v : T
 
 const m = orF(1.0, true);
->m : 1 | F
->orF(1.0, true) : 1 | F
+>m : 1.0 | F
+>orF(1.0, true) : 1.0 | F
 >orF : <T>(v: T, b: boolean) => T | F
->1.0 : 1
+>1.0 : 1.0
 >true : true
 
 const n = orF(g, true); // Error
@@ -255,9 +255,9 @@ const record = <T>(v: { x: 1.0; h: T } | { x: 1.0; h: F }) => v;
 >record : <T>(v: { x: 1; h: T; } | { x: 1; h: F; }) => { x: 1; h: T; } | { x: 1; h: F; }
 ><T>(v: { x: 1.0; h: T } | { x: 1.0; h: F }) => v : <T>(v: { x: 1; h: T; } | { x: 1; h: F; }) => { x: 1; h: T; } | { x: 1; h: F; }
 >v : { x: 1; h: T; } | { x: 1; h: F; }
->x : 1
+>x : 1.0
 >h : T
->x : 1
+>x : 1.0
 >h : F
 >v : { x: 1; h: T; } | { x: 1; h: F; }
 
@@ -265,9 +265,9 @@ const v = record<G>({ x: 1.0, h: g }); // Error
 >v : { x: 1; h: G; } | { x: 1; h: F; }
 >record<G>({ x: 1.0, h: g }) : { x: 1; h: G; } | { x: 1; h: F; }
 >record : <T>(v: { x: 1; h: T; } | { x: 1; h: F; }) => { x: 1; h: T; } | { x: 1; h: F; }
->{ x: 1.0, h: g } : { x: 1; h: G; }
->x : 1
->1.0 : 1
+>{ x: 1.0, h: g } : { x: 1.0; h: G; }
+>x : 1.0
+>1.0 : 1.0
 >h : G
 >g : G
 

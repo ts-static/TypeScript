@@ -4010,11 +4010,17 @@ var A_computed_property_name_must_be_of_type_string_double_or_symbol = &Message{
 
 var An_index_signature_parameter_type_must_be_string_double_symbol_or_a_template_literal_type = &Message{code: 18217, category: CategoryError, key: "An_index_signature_parameter_type_must_be_string_double_symbol_or_a_template_literal_type_18217", text: "An index signature parameter type must be 'string', 'double', 'symbol', or a template literal type."}
 
-var The_index_of_an_array_or_string_must_be_of_type_double = &Message{code: 18218, category: CategoryError, key: "The_index_of_an_array_or_string_must_be_of_type_double_18218", text: "The index of an array or string must be of type 'double'."}
+var The_index_of_an_array_or_string_must_be_of_type_bigint = &Message{code: 18218, category: CategoryError, key: "The_index_of_an_array_or_string_must_be_of_type_bigint_18218", text: "The index of an array or string must be of type 'bigint'."}
 
 var Every_value_of_type_0_would_become_the_earlier_member_1_of_this_union_Write_0_before_1 = &Message{code: 18219, category: CategoryError, key: "Every_value_of_type_0_would_become_the_earlier_member_1_of_this_union_Write_0_before_1_18219", text: "Every value of type '{0}' would become the earlier member '{1}' of this union. Write '{0}' before '{1}'."}
 
 var Types_0_and_1_convert_to_each_other_so_they_cannot_be_members_of_the_same_union_Write_them_as_one_type_or_add_a_property_that_tells_them_apart = &Message{code: 18220, category: CategoryError, key: "Types_0_and_1_convert_to_each_other_so_they_cannot_be_members_of_the_same_union_Write_them_as_one_ty_18220", text: "Types '{0}' and '{1}' convert to each other, so they cannot be members of the same union. Write them as one type, or add a property that tells them apart."}
+
+var Type_0_is_not_an_array_or_string_so_it_has_no_index_of_type_1_The_name_of_a_property_is_a_string = &Message{code: 18221, category: CategoryError, key: "Type_0_is_not_an_array_or_string_so_it_has_no_index_of_type_1_The_name_of_a_property_is_a_string_18221", text: "Type '{0}' is not an array or string, so it has no index of type '{1}'. The name of a property is a string."}
+
+var The_name_of_a_property_is_a_string_Write_0_instead_of_0 = &Message{code: 18222, category: CategoryError, key: "The_name_of_a_property_is_a_string_Write_0_instead_of_0_18222", text: "The name of a property is a string. Write '\"{0}\"' instead of '{0}'."}
+
+var The_length_of_an_array_or_string_cannot_be_destructured_or_used_as_a_property_of_an_object_when_option_static_is_enabled_Read_it_with_length = &Message{code: 18223, category: CategoryError, key: "The_length_of_an_array_or_string_cannot_be_destructured_or_used_as_a_property_of_an_object_when_opti_18223", text: "The 'length' of an array or string cannot be destructured or used as a property of an object when option 'static' is enabled. Read it with '.length'."}
 
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
@@ -6561,9 +6567,12 @@ var allMessages = [...]**Message{
 	&An_arithmetic_operand_must_be_of_type_double_or_bigint,
 	&A_computed_property_name_must_be_of_type_string_double_or_symbol,
 	&An_index_signature_parameter_type_must_be_string_double_symbol_or_a_template_literal_type,
-	&The_index_of_an_array_or_string_must_be_of_type_double,
+	&The_index_of_an_array_or_string_must_be_of_type_bigint,
 	&Every_value_of_type_0_would_become_the_earlier_member_1_of_this_union_Write_0_before_1,
 	&Types_0_and_1_convert_to_each_other_so_they_cannot_be_members_of_the_same_union_Write_them_as_one_type_or_add_a_property_that_tells_them_apart,
+	&Type_0_is_not_an_array_or_string_so_it_has_no_index_of_type_1_The_name_of_a_property_is_a_string,
+	&The_name_of_a_property_is_a_string_Write_0_instead_of_0,
+	&The_length_of_an_array_or_string_cannot_be_destructured_or_used_as_a_property_of_an_object_when_option_static_is_enabled_Read_it_with_length,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

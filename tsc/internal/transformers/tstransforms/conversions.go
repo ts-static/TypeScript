@@ -3,6 +3,7 @@ package tstransforms
 import (
 	"fmt"
 	"hash/fnv"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -27,6 +28,8 @@ type ConversionTransformer struct {
 	labelName *ast.IdentifierNode // The function that gives a function a label, if it is used
 	// The literal of the innermost `typeof x === "..."` that is being visited.
 	typeofLiteral *ast.Node
+	// The name of the innermost declaration that is being visited. A number in its place is an error, but stays as it is.
+	declarationName *ast.Node
 }
 
 func NewConversionTransformer(opt *transformers.TransformOptions) *transformers.Transformer {
@@ -35,6 +38,14 @@ func NewConversionTransformer(opt *transformers.TransformOptions) *transformers.
 }
 
 func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
+	if ast.IsDeclaration(node) {
+		outer := tx.declarationName
+		tx.declarationName = node.Name()
+		if ast.IsBindingElement(node) && node.PropertyName() != nil {
+			tx.declarationName = node.PropertyName()
+		}
+		defer func() { tx.declarationName = outer }()
+	}
 	switch node.Kind {
 	case ast.KindSourceFile:
 		return tx.visitSourceFile(node.AsSourceFile())
@@ -48,12 +59,16 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 		if node == tx.typeofLiteral && node.Text() == "double" {
 			return tx.convertTypeofLiteral(node)
 		}
+	case ast.KindNumericLiteral:
+		if node != tx.declarationName && scanner.IsWholeNumberLiteral(node) {
+			return tx.convertAll(tx.resolver.GetConversions(node), node, tx.bigInt(node))
+		}
 	case ast.KindShorthandPropertyAssignment:
 		if conversions := tx.resolver.GetConversions(node.Name()); len(conversions) != 0 {
 			f := tx.Factory()
 			value := f.NewIdentifier(node.Name().Text())
 			tx.EmitContext().SetOriginal(value, node.Name())
-			return f.NewPropertyAssignment(nil, node.Name(), nil, nil, tx.convertAll(conversions, value))
+			return f.NewPropertyAssignment(nil, node.Name(), nil, nil, tx.convertAll(conversions, node.Name(), value))
 		}
 		return tx.Visitor().VisitEachChild(node)
 	}
@@ -70,11 +85,26 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 	if !ast.IsExpression(node) {
 		return visited
 	}
-	return tx.convertAll(tx.resolver.GetConversions(node), visited)
+	return tx.convertAll(tx.resolver.GetConversions(node), node, visited)
 }
 
-func (tx *ConversionTransformer) convertAll(conversions []*printer.Conversion, value *ast.Expression) *ast.Expression {
+// convertAll applies the conversions of a node to its value.
+func (tx *ConversionTransformer) convertAll(conversions []*printer.Conversion, node *ast.Node, value *ast.Expression) *ast.Expression {
+	isNumber := false
+	if index := slices.IndexFunc(conversions, func(conversion *printer.Conversion) bool { return conversion.Kind == printer.ConversionKindDouble }); index >= 0 &&
+		core.Every(conversions[:index], func(conversion *printer.Conversion) bool { return conversion.Kind == printer.ConversionKindBigInt }) {
+		if number := tx.asNumber(node); number != nil {
+			value, isNumber = number, true
+			conversions = conversions[index+1:]
+		}
+	}
 	for _, conversion := range conversions {
+		if conversion.Kind == printer.ConversionKindDouble {
+			if isNumber {
+				continue
+			}
+			isNumber = true
+		}
 		value = tx.convert(conversion, value)
 	}
 	return value
@@ -118,7 +148,7 @@ func (tx *ConversionTransformer) visitFunction(node *ast.Node) *ast.Node {
 			if initializer := parameter.Initializer(); initializer != nil {
 				value = tx.conditional(f.NewStrictEqualityExpression(name, f.NewVoidZeroExpression()), initializer, name)
 			}
-			value = tx.convertAll(tx.resolver.GetConversions(node.Parameters()[i]), value)
+			value = tx.convertAll(tx.resolver.GetConversions(node.Parameters()[i]), node.Parameters()[i], value)
 			variable := f.NewVariableDeclaration(parameter.Name(), nil, nil, value)
 			list := f.NewVariableDeclarationList(f.NewNodeList([]*ast.Node{variable}), ast.NodeFlagsConst)
 			statements = append(statements, f.NewVariableStatement(nil, list))
@@ -128,7 +158,60 @@ func (tx *ConversionTransformer) visitFunction(node *ast.Node) *ast.Node {
 	if !ast.IsExpression(node) {
 		return visited
 	}
-	return tx.convertAll(tx.resolver.GetConversions(node), visited)
+	return tx.convertAll(tx.resolver.GetConversions(node), node, visited)
+}
+
+// bigInt emits `3` as `3n`.
+func (tx *ConversionTransformer) bigInt(node *ast.Node) *ast.Expression {
+	literal := tx.Factory().NewBigIntLiteral(strings.ReplaceAll(scanner.GetTextOfNode(node), "_", "")+"n", ast.TokenFlagsNone)
+	tx.EmitContext().SetOriginal(literal, node)
+	literal.Loc = node.Loc
+	return literal
+}
+
+// asNumber returns an expression that computes a `bigint` as a plain number, such as `3` or `xs.length - 1`, or nil if there
+// is no simple one.
+func (tx *ConversionTransformer) asNumber(node *ast.Node) *ast.Expression {
+	f := tx.Factory()
+	switch node.Kind {
+	case ast.KindParenthesizedExpression:
+		if number := tx.asNumber(node.Expression()); number != nil {
+			return f.UpdateParenthesizedExpression(node.AsParenthesizedExpression(), number)
+		}
+	case ast.KindNumericLiteral:
+		if scanner.IsWholeNumberLiteral(node) {
+			return node
+		}
+	case ast.KindPrefixUnaryExpression:
+		// There is no negative zero.
+		if prefix := node.AsPrefixUnaryExpression(); prefix.Operator == ast.KindMinusToken && scanner.IsWholeNumberLiteral(prefix.Operand) {
+			return core.IfElse(prefix.Operand.Text() == "0", prefix.Operand, node)
+		}
+	case ast.KindPropertyAccessExpression:
+		if conversions := tx.resolver.GetConversions(node); len(conversions) != 0 && conversions[0].Kind == printer.ConversionKindBigInt {
+			return tx.Visitor().VisitEachChild(node)
+		}
+	case ast.KindBinaryExpression:
+		binary := node.AsBinaryExpression()
+		operator := binary.OperatorToken.Kind
+		if operator != ast.KindPlusToken && operator != ast.KindMinusToken || !isSmallNumber(binary.Left) || !isSmallNumber(binary.Right) {
+			return nil
+		}
+		left, right := tx.asNumber(binary.Left), tx.asNumber(binary.Right)
+		if left != nil && right != nil {
+			return f.UpdateBinaryExpression(binary, nil, left, nil, binary.OperatorToken, right)
+		}
+	}
+	return nil
+}
+
+// isSmallNumber reports whether an operand is not a large literal, for which plain numbers could be rounded.
+func isSmallNumber(node *ast.Node) bool {
+	node = ast.SkipParentheses(node)
+	if ast.IsPrefixUnaryExpression(node) {
+		node = node.AsPrefixUnaryExpression().Operand
+	}
+	return !ast.IsNumericLiteral(node) || jsnum.FromString(node.Text()) <= math.MaxUint32
 }
 
 // updateFunction replaces the parameters of a function and adds statements to the start of its body.
@@ -207,6 +290,9 @@ func (tx *ConversionTransformer) convert(conversion *printer.Conversion, value *
 	if conversion.Kind == printer.ConversionKindLabel {
 		return tx.call(tx.getLabelFunction(), value, tx.number(conversion.Label))
 	}
+	if conversion.Kind == printer.ConversionKindBigInt {
+		return tx.call(tx.Factory().NewIdentifier("BigInt"), value)
+	}
 	return tx.call(tx.getFunction(conversion), value)
 }
 
@@ -251,6 +337,9 @@ func (tx *ConversionTransformer) object(name string, value *ast.Expression, othe
 func (tx *ConversionTransformer) getFunction(conversion *printer.Conversion) *ast.IdentifierNode {
 	for conversion.Kind == printer.ConversionKindUnion && len(conversion.Cases) == 1 {
 		conversion = conversion.Cases[0].Conversion
+	}
+	if conversion.Kind == printer.ConversionKindDouble {
+		return tx.Factory().NewIdentifier("Number")
 	}
 	if name := tx.names[conversion]; name != nil {
 		return name

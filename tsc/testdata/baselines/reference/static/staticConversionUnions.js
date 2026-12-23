@@ -105,7 +105,7 @@ console.log(shorten({ ok: true, value: o }), shorten({ ok: false, error: "e", co
 const shortenSome = (v) => __convert_15(v);
 console.log(shortenSome(undefined), shortenSome(null), shortenSome({ ok: true, value: o }));
 const deep = (v) => __convert_16(v);
-console.log(deep({ at: { k: 1 }, a: p(), z: 1.0 }), deep({ at: { k: -1 }, b: p(), z: 1.0 }));
+console.log(deep({ at: { k: 1n }, a: p(), z: 1.0 }), deep({ at: { k: -1n }, b: p(), z: 1.0 }));
 function p() { return __convert_19(o); }
 // A union of literals decides which member the value matches.
 const either = (kind) => {
@@ -196,7 +196,7 @@ function __convert_15(v) {
     return typeof v === "object" && v !== null && v.ok === true ? __convert_13(v) : typeof v === "object" && v !== null ? __convert_12(v) : v;
 }
 function __convert_16(v) {
-    return v.at?.k === 1 ? __convert_18(v) : __convert_17(v);
+    return v.at?.k === 1n ? __convert_18(v) : __convert_17(v);
 }
 function __convert_17(v) {
     return { at: v.at, b: v.b };
