@@ -1,0 +1,50 @@
+//// [tests/cases/static/staticJsonPanic.ts] ////
+
+=== staticJsonPanic.ts ===
+// JSON that is nested too deeply is valid, so it is a panic instead of an `Error`.
+
+const double = (text: string, times: bigint): string => times === 0 ? text : double(text + text, times - 1);
+>double : Symbol(double, Decl(staticJsonPanic.ts, 2, 5))
+>text : Symbol(text, Decl(staticJsonPanic.ts, 2, 16))
+>times : Symbol(times, Decl(staticJsonPanic.ts, 2, 29))
+>times : Symbol(times, Decl(staticJsonPanic.ts, 2, 29))
+>text : Symbol(text, Decl(staticJsonPanic.ts, 2, 16))
+>double : Symbol(double, Decl(staticJsonPanic.ts, 2, 5))
+>text : Symbol(text, Decl(staticJsonPanic.ts, 2, 16))
+>text : Symbol(text, Decl(staticJsonPanic.ts, 2, 16))
+>times : Symbol(times, Decl(staticJsonPanic.ts, 2, 29))
+
+const nested = (times: bigint) => double("[", times) + double("]", times);
+>nested : Symbol(nested, Decl(staticJsonPanic.ts, 3, 5))
+>times : Symbol(times, Decl(staticJsonPanic.ts, 3, 16))
+>double : Symbol(double, Decl(staticJsonPanic.ts, 2, 5))
+>times : Symbol(times, Decl(staticJsonPanic.ts, 3, 16))
+>double : Symbol(double, Decl(staticJsonPanic.ts, 2, 5))
+>times : Symbol(times, Decl(staticJsonPanic.ts, 3, 16))
+
+console.log(match(JSON.parse(nested(8)), (_: Error) => "error", _ => "json"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>nested : Symbol(nested, Decl(staticJsonPanic.ts, 3, 5))
+>_ : Symbol(_, Decl(staticJsonPanic.ts, 4, 42))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>_ : Symbol(_, Decl(staticJsonPanic.ts, 4, 63))
+
+console.log(match(JSON.parse(nested(20)), (_: Error) => "error", _ => "json"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>nested : Symbol(nested, Decl(staticJsonPanic.ts, 3, 5))
+>_ : Symbol(_, Decl(staticJsonPanic.ts, 5, 43))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>_ : Symbol(_, Decl(staticJsonPanic.ts, 5, 64))
+

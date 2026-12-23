@@ -52,6 +52,7 @@ const (
 	conversionPlanKindFunction
 	conversionPlanKindVoid
 	conversionPlanKindDouble   // A `bigint` literal becomes a `double`
+	conversionPlanKindDecimal  // A literal becomes a `decimal`
 	conversionPlanKindUnion    // The source is a union, and each member has its own plan
 	conversionPlanKindSplit    // One source type, of which each part converts to another member of the target
 	conversionPlanKindChoice   // The source converts to one member of the target
@@ -86,9 +87,10 @@ type conversionPlan struct {
 	hasRest        bool
 	result         *conversionPlan
 	dropResult     bool
-	label          int  // The label of the resulting function, or -1
-	isRead         bool // This plan is for the parts that are read from a value, see getReadPlan
-	omitsUndefined bool // A dictionary loses the properties that are undefined
+	label          int    // The label of the resulting function, or -1
+	isRead         bool   // This plan is for the parts that are read from a value, see getReadPlan
+	omitsUndefined bool   // A dictionary loses the properties that are undefined
+	exactNumber    string // The `decimal`, if the value of the literal is rounded
 
 	drops     bool // This plan changes the value even if none of its parts do
 	relabels  bool // This plan changes the label of a function
@@ -168,7 +170,7 @@ func (p *conversionPlanner) buildIn(source *Type, target *Type, sourceUnion *Typ
 		return nil
 	}
 	if everyType(source, isPrimitiveConversionType) && p.isPrimitiveConversion(source, target) &&
-		(source == target || !someType(source, func(t *Type) bool { return p.c.becomesDouble(t, target) })) {
+		(source == target || !someType(source, func(t *Type) bool { return p.c.getConvertedNumber(t, target) != nil })) {
 		return nil
 	}
 	if !open && key.sourceUnion == source && key.targetUnion == target && p.c.isTypeIdenticalTo(source, target) && !p.mayMentionLabels(source) {
@@ -305,6 +307,14 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 		if p.c.becomesDouble(source, target) {
 			plan.kind = conversionPlanKindDouble
 			plan.drops = true
+			return
+		}
+		if p.c.becomesDecimal(source, target) {
+			plan.kind = conversionPlanKindDecimal
+			plan.drops = true
+			if source.flags&TypeFlagsNumberLiteral != 0 {
+				plan.exactNumber = source.AsLiteralType().exactNumber
+			}
 			return
 		}
 		if p.isPrimitiveConversion(source, target) {
@@ -472,6 +482,10 @@ func (p *conversionPlanner) fillSingle(plan *conversionPlan) {
 		p.fillArray(plan)
 	case valueKindFunction:
 		p.fillFunction(plan)
+	case valueKindNominal:
+		// The value has no undeclared properties, also if it was reached through a constraint.
+		plan.kind = conversionPlanKindChoice
+		plan.elements = []*conversionPlan{nil}
 	default:
 		plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
 	}
@@ -778,6 +792,9 @@ func (p *conversionPlanner) mayFit(source *Type, target *Type, open bool, depth 
 		if source.flags&TypeFlagsNumberLike != 0 && target.flags&TypeFlagsBigIntLike != 0 {
 			return false
 		}
+		if c.isDecimal(target) {
+			return c.hasDecimal(source)
+		}
 		return isPrimitiveConversionType(source) && isPrimitiveConversionType(target) &&
 			(c.isTypeAssignableTo(source, target) || c.isTypeAssignableTo(target, source))
 	}
@@ -857,7 +874,7 @@ func (p *conversionPlanner) getTest(a *Type, b *Type, exact bool, depth int) *pr
 			return nil
 		}
 		value := a.AsLiteralType().value
-		if value == nil {
+		if value == nil || value == b.AsLiteralType().value {
 			return nil
 		}
 		return &printer.ConversionTest{Kind: printer.ConversionTestKindEquals, Value: value}
@@ -1047,7 +1064,7 @@ func isSameConversion(a *conversionPlan, b *conversionPlan, assumed map[[2]*conv
 	}
 	if a == nil || b == nil || a.kind != b.kind || a.problem != nil || b.problem != nil ||
 		len(a.properties) != len(b.properties) || len(a.elements) != len(b.elements) || !slices.Equal(a.members, b.members) ||
-		a.hasRest != b.hasRest || a.omitsUndefined != b.omitsUndefined ||
+		a.hasRest != b.hasRest || a.exactNumber != b.exactNumber || a.omitsUndefined != b.omitsUndefined ||
 		a.kind == conversionPlanKindFirstFit && a.tested != b.tested || a.dropResult != b.dropResult || a.label != b.label {
 		return false
 	}
@@ -1070,15 +1087,20 @@ func isSameConversion(a *conversionPlan, b *conversionPlan, assumed map[[2]*conv
 	return isSameConversion(a.rest, b.rest, assumed) && isSameConversion(a.result, b.result, assumed)
 }
 
-// convertsNumbers reports whether a plan converts some `bigint` to `double`.
+// convertsNumber reports whether a plan turns a literal into a `double` or `decimal`.
+func (plan *conversionPlan) convertsNumber() bool {
+	return plan.kind == conversionPlanKindDouble || plan.kind == conversionPlanKindDecimal
+}
+
+// convertsNumbers reports whether a plan or one of its parts converts some literal to `double` or `decimal`.
 func (plan *conversionPlan) convertsNumbers() bool {
-	return plan.some(make(map[*conversionPlan]bool), func(plan *conversionPlan) bool { return plan.kind == conversionPlanKindDouble })
+	return plan.some(make(map[*conversionPlan]bool), (*conversionPlan).convertsNumber)
 }
 
 // onlyConvertsNumbers reports whether a plan does nothing else.
 func (plan *conversionPlan) onlyConvertsNumbers() bool {
 	return !plan.some(make(map[*conversionPlan]bool), func(plan *conversionPlan) bool {
-		return plan.kind != conversionPlanKindDouble && (plan.drops || plan.relabels || plan.kind == conversionPlanKindFunction || plan.problem != nil)
+		return !plan.convertsNumber() && (plan.drops || plan.relabels || plan.kind == conversionPlanKindFunction || plan.problem != nil)
 	})
 }
 
@@ -1165,6 +1187,9 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 		output.Kind = printer.ConversionKindVoid
 	case conversionPlanKindDouble:
 		output.Kind = printer.ConversionKindDouble
+	case conversionPlanKindDecimal:
+		output.Kind = printer.ConversionKindDecimal
+		output.ExactNumber = plan.exactNumber
 	case conversionPlanKindUnion, conversionPlanKindSplit, conversionPlanKindFirstFit:
 		output.Kind = printer.ConversionKindUnion
 		cases, ok := p.getCases(plan)
@@ -1181,7 +1206,7 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 			plan.output = nil
 			return nil
 		}
-		if len(cases) == 1 && skipChoices(cases[0].plan).kind == conversionPlanKindDouble {
+		if len(cases) == 1 && skipChoices(cases[0].plan).convertsNumber() {
 			plan.output = convert(cases[0].plan)
 			return plan.output
 		}
@@ -1238,6 +1263,10 @@ func (p *conversionPlanner) appliesTo(plan *conversionPlan, source *Type, assume
 		// A `double` stays the same.
 		return everyType(source, func(t *Type) bool {
 			return t.flags&TypeFlagsNumberLike != 0 || c.becomesDouble(t, plan.target)
+		})
+	case conversionPlanKindDecimal:
+		return everyType(source, func(t *Type) bool {
+			return c.becomesDecimal(t, plan.target) && plan.exactNumber == "" && (t.flags&TypeFlagsNumberLiteral == 0 || t.AsLiteralType().exactNumber == "")
 		})
 	case conversionPlanKindRecord:
 		if p.isGeneric(source) || p.kindOf(source) != valueKindRecord || len(c.getIndexInfosOfType(source)) != 0 {

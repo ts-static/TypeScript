@@ -79,7 +79,7 @@ func (w *conversionWalker) convertFrom(node *ast.Node, source *Type, target *Typ
 	}
 }
 
-// convertNumbers carries out a plan that only turns `bigint` literals into `double`. It does so at the literals where they
+// convertNumbers carries out a plan that only turns literals into `double` or `decimal`. It does so at the literals where they
 // are written, so that `{ x: 3 }` is emitted unchanged instead of being copied.
 func (w *conversionWalker) convertNumbers(node *ast.Node, plan *conversionPlan, source *Type, target *Type) {
 	c := w.c
@@ -88,7 +88,9 @@ func (w *conversionWalker) convertNumbers(node *ast.Node, plan *conversionPlan, 
 		return
 	}
 	t := c.getRegularTypeOfLiteralType(w.typeOf(node))
-	if everyType(t, func(t *Type) bool { return t.flags&TypeFlagsNumberLike != 0 }) {
+	becomesDecimal := plan.some(make(map[*conversionPlan]bool), func(plan *conversionPlan) bool { return plan.kind == conversionPlanKindDecimal })
+	converted := TypeFlagsBigIntLike | core.IfElse(becomesDecimal, TypeFlagsNumberLike, 0)
+	if everyType(t, func(t *Type) bool { return isPrimitiveConversionType(t) && t.flags&converted == 0 }) {
 		return
 	}
 	if plan.kind == conversionPlanKindUnion {
@@ -108,7 +110,7 @@ func (w *conversionWalker) convertNumbers(node *ast.Node, plan *conversionPlan, 
 	case ast.KindBinaryExpression:
 		binary := node.AsBinaryExpression()
 		if (binary.OperatorToken.Kind == ast.KindQuestionQuestionToken || binary.OperatorToken.Kind == ast.KindBarBarToken) &&
-			!c.maybeTypeOfKind(w.typeOf(binary.Left), TypeFlagsBigIntLike|TypeFlagsObject) {
+			!c.maybeTypeOfKind(w.typeOf(binary.Left), converted|TypeFlagsObject) {
 			w.convertNumbers(binary.Right, plan, source, target)
 			return
 		}

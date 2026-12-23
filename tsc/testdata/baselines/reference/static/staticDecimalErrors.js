@@ -1,0 +1,214 @@
+//// [tests/cases/static/staticDecimalErrors.ts] ////
+
+//// [staticDecimalErrors.ts]
+// A `decimal` is a nominal type. Only literals convert to it, and it converts to nothing else.
+
+const d: decimal = 3;
+const n = (v: bigint): decimal => v;
+const x = (v: double): decimal => v;
+const s: decimal = "3";
+const widened = { x: 3, y: 1.5 };
+const fromWidened: { x: decimal } = widened;
+const fromWidenedDouble: { y: decimal } = widened;
+const infinity: decimal = 1.0 / 0.0;
+
+const toDouble: double = d;
+const toBigint: bigint = d;
+const toLiteral: 3 = d;
+const toString: string = d;
+const toRecord: { digits: string } = d;
+const toEmpty: {} = d;
+const toOptional: { x?: double } = d;
+const toDictionary: { [key: string]: string } = d;
+const toError: Error = d;
+const fromRecord: decimal = { digits: "3", exponent: 0 };
+const fromEmpty: decimal = {};
+const fromError: decimal = new Error("a");
+const spread = { ...d };
+const { ...rest } = d;
+
+// No arithmetic yet.
+d + d;
+d * 2;
+d + 1.5;
+-d;
++d;
+~d;
+d < d;
+d < 3;
+const generic = <T extends decimal>(v: T) => -v;
+
+// Not compared yet.
+d === d;
+d === 3;
+d !== 1.5;
+const compareUnion = (a: decimal | string) => a === "a";
+const compareUnionWithLiteral = (a: decimal | string) => a === 3;
+const compareUnknown = <T,>(v: T) => v === 1.5;
+
+// The class.
+new decimal();
+decimal("3");
+decimal.parse;
+d.digits;
+class Special extends decimal {}
+
+// A later member that would become an earlier one.
+type U1 = decimal | 3;
+type U2 = decimal | 1.5;
+type U3 = 3 | 1.5 | decimal | double | bigint;
+type U4 = { x: decimal } | { x: 3 };
+type U5 = { x: 3 } | { x: decimal };
+
+// The value of a literal is a `bigint` or a `double`, and the value of a `decimal` is neither.
+match(3, (_: decimal) => 1, rest => 2);
+match(1.5, (_: decimal) => 1, rest => 2);
+match(d, (_: 3) => 1, rest => 2);
+match(d, (_: double) => 1, rest => 2);
+match(d, (_: bigint) => 1, rest => 2);
+const inRecord = (v: { x: 3 }) => match(v, (_: { x: decimal }) => 1, rest => 2);
+
+// A type argument is used as it is.
+const same = <T extends decimal>(v: T): T => v;
+same<3>(3);
+same<1.5>(1.5);
+const inside = <T extends { x: decimal }>(v: T): decimal => v.x;
+inside<{ x: 3 }>({ x: 3 });
+
+// A program can use the name.
+const shadow = () => { type decimal = string; const v: decimal = "a"; return v; };
+
+// Private fields can't be read by a pattern either.
+const { digits } = d;
+const byPattern = ({ digits }: decimal) => digits;
+match(d, ({ digits }: decimal) => digits);
+match(d, ({ digits }) => digits);
+
+
+//// [staticDecimalErrors.js]
+// A `decimal` is a nominal type. Only literals convert to it, and it converts to nothing else.
+import { Error as __Error, decimal as __decimal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
+const d = __toDecimal(3n);
+const n = (v) => v;
+const x = (v) => v;
+const s = "3";
+const widened = { x: 3n, y: 1.5 };
+const fromWidened = widened;
+const fromWidenedDouble = widened;
+const infinity = 1.0 / 0.0;
+const toDouble = d;
+const toBigint = d;
+const toLiteral = d;
+const toString = d;
+const toRecord = d;
+const toEmpty = d;
+const toOptional = d;
+const toDictionary = d;
+const toError = d;
+const fromRecord = { digits: "3", exponent: 0n };
+const fromEmpty = {};
+const fromError = new __Error("a");
+const spread = { ...d };
+const { ...rest } = d;
+// No arithmetic yet.
+d + d;
+d * 2n;
+d + 1.5;
+-d;
++d;
+~d;
+d < d;
+d < 3n;
+const generic = (v) => -v;
+// Not compared yet.
+d === d;
+d === 3n;
+d !== 1.5;
+const compareUnion = (a) => a === "a";
+const compareUnionWithLiteral = (a) => a === 3n;
+const compareUnknown = (v) => v === 1.5;
+// The class.
+new __decimal();
+__decimal("3");
+__decimal.parse;
+d.digits;
+class Special extends __decimal {
+}
+// The value of a literal is a `bigint` or a `double`, and the value of a `decimal` is neither.
+match(3n, (_) => 1n, rest => 2n);
+match(1.5, (_) => 1n, rest => 2n);
+match(d, (_) => 1n, rest => 2n);
+match(d, (_) => 1n, rest => 2n);
+match(d, (_) => 1n, rest => 2n);
+const inRecord = (v) => match(v, (_) => 1n, rest => 2n);
+// A type argument is used as it is.
+const same = (v) => v;
+same(3n);
+same(1.5);
+const inside = (v) => v.x;
+inside({ x: 3n });
+// A program can use the name.
+const shadow = () => {  const v = "a"; return v; };
+// Private fields can't be read by a pattern either.
+const { digits } = d;
+const byPattern = ({ digits }) => digits;
+(({ digits }) => digits)(d);
+match(d, ({ digits }) => digits);
+//// [ts-static-runtime.mjs]
+// The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
+
+// An expected failure. Unlike an error of JavaScript, it has no stack trace.
+export class Error {
+    constructor(message) {
+        this.message = message;
+    }
+}
+
+// An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
+// so equal numbers have equal fields.
+export class decimal {
+    constructor(digits, exponent) {
+        this.digits = digits;
+        this.exponent = exponent;
+    }
+    // Writes the number as JavaScript does, but with every digit.
+    toString() {
+        const sign = this.digits.startsWith("-") ? "-" : "";
+        const digits = this.digits.slice(sign.length);
+        const point = BigInt(digits.length) + this.exponent;
+        if (point <= -6n || point > 21n) {
+            const fraction = digits.length > 1 ? "." + digits.slice(1) : "";
+            return `${sign}${digits[0]}${fraction}e${point > 0n ? "+" : ""}${point - 1n}`;
+        }
+        const length = Number(point);
+        if (length <= 0) return `${sign}0.${"0".repeat(-length)}${digits}`;
+        return sign + (length < digits.length ? `${digits.slice(0, length)}.${digits.slice(length)}` : digits.padEnd(length, "0"));
+    }
+    [Symbol.for("nodejs.util.inspect.custom")](depth, options) {
+        return options.stylize(this.toString(), "number");
+    }
+}
+
+// Converts a `bigint`, a finite number or the text of a number.
+export function toDecimal(value) {
+    const [, sign, whole, fraction = "", exponent = "0"] = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([-+]?\d+))?$/.exec(String(value));
+    const digits = whole + fraction;
+    let start = 0, end = digits.length;
+    while (start < end && digits[start] === "0") start++;
+    while (end > start && digits[end - 1] === "0") end--;
+    if (start === end) return new decimal("0", 0n);
+    return new decimal(sign + digits.slice(start, end), BigInt(exponent) + BigInt(whole.length - end));
+}
+
+export const JSON = {
+    parse(text) {
+        try {
+            return globalThis.JSON.parse(text, (key, value, context) => typeof value === "number" ? toDecimal(context.source) : value);
+        }
+        catch (error) {
+            // Everything else is a panic, such as valid JSON that is nested too deeply.
+            if (error instanceof SyntaxError) return new Error(error.message);
+            throw error;
+        }
+    },
+};

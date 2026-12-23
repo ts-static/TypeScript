@@ -33,6 +33,9 @@ type Conversion struct {
 	HasLabel bool
 	Label    int
 
+	// ConversionKindDecimal: the number, if the value of the literal is rounded
+	ExactNumber string
+
 	// ConversionKindUnion: the first case whose test passes applies. The last case has no test.
 	Cases []ConversionCase
 }
@@ -45,10 +48,11 @@ const (
 	ConversionKindArray
 	ConversionKindFunction
 	ConversionKindUnion
-	ConversionKindVoid   // Replaces the value by undefined
-	ConversionKindLabel  // Gives a function another label
-	ConversionKindDouble // Turns a `bigint` into a plain number, and leaves a plain number as it is
-	ConversionKindBigInt // Turns a plain number into a `bigint`
+	ConversionKindVoid    // Replaces the value by undefined
+	ConversionKindLabel   // Gives a function another label
+	ConversionKindDouble  // Turns a `bigint` into a plain number, and leaves a plain number as it is
+	ConversionKindDecimal // Turns a `bigint` or a plain number into a `decimal`
+	ConversionKindBigInt  // Turns a plain number into a `bigint`
 )
 
 type ConversionProperty struct {

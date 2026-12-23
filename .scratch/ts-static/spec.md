@@ -42,9 +42,9 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 
 - `number` is an error that suggests `double`
 - Literals without a decimal point or exponent are `bigint`; others are `double`
-- A whole-number literal also converts to `decimal`
+- Every literal also converts to `decimal`, with every digit. The type of a literal remembers the exact number, although its `double` is rounded.
 - A `bigint` converts to `double` implicitly only if every value it can have is proven to be exactly representable
-- In a union, a literal becomes the first member that it converts to: `3` is a `double` in `double | bigint`. `double | 3` is an error.
+- In a union, a literal becomes the first member that it converts to: `3` is a `double` in `double | bigint`, and a `decimal` in `decimal | double`. `double | 3` and `decimal | 1.5` are errors.
 - `/` is always `double` division, so `1 / 2` is `0.5`
 - In arithmetic and `===`, a `bigint` literal next to a `double` converts
 - `decimal` holds every number that JSON can contain, exactly, and neither `NaN` nor `Infinity`. It never becomes a `double` or `bigint` by itself, also not in `match`: a function converts it.

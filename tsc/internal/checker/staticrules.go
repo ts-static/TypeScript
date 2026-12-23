@@ -285,7 +285,8 @@ func (c *Checker) checkStaticEquality(node *ast.Node, operator ast.Kind, left *a
 	canBeObject := func(t *Type) bool { return !isPrimitiveConversionType(t) }
 	var message *diagnostics.Message
 	switch {
-	case someType(leftConstraint, canBeObject) && someType(rightConstraint, canBeObject):
+	case someType(leftConstraint, canBeObject) && someType(rightConstraint, canBeObject),
+		c.isComparedAsDecimal(leftConstraint, rightConstraint), c.isComparedAsDecimal(rightConstraint, leftConstraint):
 		message = diagnostics.Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_both_can_be_an_object_array_or_function
 	case c.isComparedAsOtherNumber(leftConstraint, rightConstraint) || c.isComparedAsOtherNumber(rightConstraint, leftConstraint):
 		message = diagnostics.Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_a_bigint_literal_would_not_equal_the_same_double
@@ -391,11 +392,11 @@ func (r *staticRules) checkUnionPart(part *ast.Node, members []*Type, earlier []
 	p := &conversionPlanner{c: c}
 	for _, member := range members {
 		isPrimitive := isPrimitiveConversionType(p.constraintOf(member))
-		if isPrimitive && member.flags&TypeFlagsBigIntLiteral == 0 || core.Some(earlier, func(t *Type) bool { return c.isTypeIdenticalTo(member, t) }) {
+		if isPrimitive && member.flags&(TypeFlagsBigIntLiteral|TypeFlagsNumberLiteral) == 0 || core.Some(earlier, func(t *Type) bool { return c.isTypeIdenticalTo(member, t) }) {
 			continue
 		}
 		for _, other := range earlier {
-			if !p.convertsTo(member, other) || isPrimitive && !c.becomesDouble(member, other) {
+			if !p.convertsTo(member, other) || isPrimitive && c.getConvertedNumber(member, other) == nil {
 				continue
 			}
 			message := diagnostics.Every_value_of_type_0_would_become_the_earlier_member_1_of_this_union_Write_0_before_1

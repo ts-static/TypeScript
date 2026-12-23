@@ -45,7 +45,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 
 **Fit**, `v fits T`, means that `v` could be converted to a member of `T`, going by its contents:
 
-- a literal fits itself and its base type. The `bigint` `3` doesn't fit `double`: it converts to one, but as another value, `3.0`.
+- a literal fits itself and its base type. The `bigint` `3` doesn't fit `double`: it converts to one, but as another value, `3.0`. No literal fits `decimal`, for the same reason.
 - a record fits a record type when each declared property is present and fits, or is optional and missing. Undeclared properties don't matter. A missing property and one set to `undefined` are the same.
 - an array fits `T[]` when each element fits `T`, and a tuple type when the length also agrees
 - a value fits a nominal type `N` when it was created as an `N`. JavaScript can see this.
@@ -59,6 +59,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 | --- | --- | --- |
 | literal to itself or its base type | always | the same value |
 | `bigint` literal to `double`, or to a `double` literal | `double` has exactly this value | the `double` with this value |
+| `bigint` or `double` literal to `decimal` | always | the `decimal` with exactly the number that was written |
 | nominal type to itself | always | the same value |
 | record `A` to record `B` | each required property of `B` is required in `A`, and each property declared by both satisfies `A.p ≤ B.p` | the properties that `B` declares, each converted |
 | `S[]` to `T[]` | `S ≤ T` | each element converted |
@@ -68,6 +69,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 Notes:
 
 - `3` is a `bigint` and `3.0` a `double`. In JavaScript they are different values, `3n` and `3`, so the conversion changes the value. It goes in one direction only, and `===` between a `bigint` literal and a `double` converts the literal.
+- The type of a `double` literal remembers the number that was written, although the value is rounded: `0.10000000000000000001` has the same value as `0.1`, but converts to another `decimal`. Two such types have the same values, so they convert to each other. In a union of them, the value belongs to the first one.
 - A nominal type converts to no structural type, not even `{}`, and none converts to it.
 - An optional property of `B` that `A` doesn't declare is absent from the result. It can't be present in the value, because a value has only declared properties.
 - A record whose property has a union of literals, such as `{ kind: "a" | "b" }`, is split into one record type per literal if no member takes it whole. This is what TypeScript does for discriminated unions. So `{ kind: "a" } | { kind: "a" | "b"; x: double }` is allowed, and a value of the second type stays whole.
@@ -87,6 +89,7 @@ A written union is an error when a later member converts to an earlier one, unle
 | `{ x: 1 } \| { y: 2 }` | allowed |
 | `3 \| double`, `double \| bigint` | allowed. In the second, the literal `3` becomes a `double`, and a value of type `bigint` stays one. |
 | `double \| 3` | error, because `3` would become a `double` |
+| `decimal \| 3`, `decimal \| 1.5` | error, because the literal would become a `decimal` |
 | `(() => string) \| ((name: string) => string)` | allowed, but not in the other order |
 | `{ x: 1; y?: string } \| { x: 1; z?: string }` | error in either order, because each converts to the other |
 
@@ -132,7 +135,7 @@ The parameter types must be pairwise exclusive, as defined below. So an argument
 `match(v, h₁, …, hₙ)` tries the parameter types `Q₁, …, Qₙ` in order. The first one that `v` fits is chosen, and its handler receives `v` converted to `Qᵢ`.
 
 - If `Qᵢ` is a union, `v` becomes the first member that its type converts to, as in a conversion. If its type converts to none, `v` becomes the first member that it fits. For `{ x: string } | { x: string | double; y: double }`, a `{ x: string | double; y: double }` stays whole, but the value `{ x: "a", y: 1.0 }` of type `{ x: string | double; y: string | double }` becomes `{ x: "a" }`.
-- When `Qᵢ` isn't chosen, every member `P` whose values all fit `Qᵢ` is ruled out for the later handlers. That includes every `P ≤ Qᵢ`, except where the conversion turns a `bigint` literal into a `double`. A literal is converted where it is written, and `match` only sees the value, so widening `3 | string` to `bigint | string` never changes which handler is chosen.
+- When `Qᵢ` isn't chosen, every member `P` whose values all fit `Qᵢ` is ruled out for the later handlers. That includes every `P ≤ Qᵢ`, except where the conversion turns a literal into a `double` or `decimal`. A literal is converted where it is written, and `match` only sees the value, so widening `3 | string` to `bigint | string` never changes which handler is chosen.
 - A member that fits only for some contents stays: after `{ x: 1 }`, a `{ x: bigint }` is still possible. If a single property or element decides, or the length of an array, the member is reduced to the values that are left. After `{ kind: "a" }`, a `{ kind: "a" | "b"; x: double }` is a `{ kind: "b"; x: double }`, and after `[]`, a `T[]` is a `[T, ...T[]]`. So the handlers can cover such a member one by one.
 - A pattern without a type annotation, such as `({ radius }) => …`, takes the records among the remaining members that declare all of its properties.
 - A value that is not matched is unchanged, so the later handlers see it whole.
@@ -149,7 +152,7 @@ A generic function behaves as if its type arguments were written out, except tha
 const f = <T>(v: T): T => match(v, (s: string) => "x", rest => rest); // false for T = "a"
 ```
 
-A type argument must satisfy its constraint without turning a `bigint` into a `double`, because the body uses the value as it is. So `3` is no type argument for `T extends double`: in `f(3)`, `T` is `double` and the argument is converted. For the same reason, an array doesn't satisfy `T extends { length: bigint }`, as its `length` is a plain number in JavaScript.
+A type argument must satisfy its constraint without turning a literal into a `double` or `decimal`, because the body uses the value as it is. So `3` is no type argument for `T extends double`: in `f(3)`, `T` is `double` and the argument is converted. For the same reason, an array doesn't satisfy `T extends { length: bigint }`, as its `length` is a plain number in JavaScript.
 
 Tests on contents work the same for every `T`. The later handlers then receive the values of `T` that don't fit `Q`, which is the type `Unmatched<T, Q>`:
 

@@ -1,0 +1,119 @@
+//// [tests/cases/static/staticJsonErrors.ts] ////
+
+=== staticJsonErrors.ts ===
+// `Json` holds only what JSON can contain, and `JSON.parse` can fail.
+
+const parsed: Json = JSON.parse("1");
+>parsed : Json
+>JSON.parse("1") : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>"1" : "1"
+
+const n: bigint = JSON.parse("1");
+>n : bigint
+>JSON.parse("1") : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>"1" : "1"
+
+JSON.parse(1);
+>JSON.parse(1) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>1 : 1
+
+JSON.parse("1", (key: string, value: Json) => value);
+>JSON.parse("1", (key: string, value: Json) => value) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>"1" : "1"
+>(key: string, value: Json) => value : (key: string, value: Json) => Json
+>key : string
+>value : Json
+>value : Json
+
+JSON.stringify({});
+>JSON.stringify({}) : any
+>JSON.stringify : any
+>JSON : JSON
+>stringify : any
+>{} : {}
+
+const ofBigint = (v: bigint): Json => v;
+>ofBigint : (v: bigint) => Json
+>(v: bigint): Json => v : (v: bigint) => Json
+>v : bigint
+>v : bigint
+
+const ofDouble = (v: double): Json => ({ v });
+>ofDouble : (v: double) => Json
+>(v: double): Json => ({ v }) : (v: double) => Json
+>v : double
+>({ v }) : { v: double; }
+>{ v } : { v: double; }
+>v : double
+
+const ofUndefined: Json = [undefined];
+>ofUndefined : Json
+>[undefined] : undefined[]
+>undefined : undefined
+
+const ofFunction: Json = { f: () => 1 };
+>ofFunction : Json
+>{ f: () => 1 } : { f: () => bigint; }
+>f : () => bigint
+>() => 1 : () => bigint
+>1 : 1
+
+const ofError: Json = new Error("a");
+>ofError : Json
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+
+const j = (): Json => null;
+>j : () => Json
+>(): Json => null : () => Json
+
+match(j(), (d: double) => 1, rest => 2);
+>match(j(), (d: double) => 1, rest => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>j() : Json
+>j : () => Json
+>(d: double) => 1 : (d: double) => 1
+>d : double
+>1 : 1
+>rest => 2 : (rest: Json) => 2
+>rest : Json
+>2 : 2
+
+match(j(), (_: { port: bigint }) => 1, rest => 2);
+>match(j(), (_: { port: bigint }) => 1, rest => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>j() : Json
+>j : () => Json
+>(_: { port: bigint }) => 1 : (_: { port: bigint; }) => 1
+>_ : { port: bigint; }
+>port : bigint
+>1 : 1
+>rest => 2 : (rest: Json) => 2
+>rest : Json
+>2 : 2
+
+match(j(), (_: null) => 1, (_: decimal) => 2);
+>match(j(), (_: null) => 1, (_: decimal) => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>j() : Json
+>j : () => Json
+>(_: null) => 1 : (_: null) => 1
+>_ : null
+>1 : 1
+>(_: decimal) => 2 : (_: decimal) => 2
+>_ : decimal
+>2 : 2
+

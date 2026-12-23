@@ -96,6 +96,17 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 
 // convertAll applies the conversions of a node to its value.
 func (tx *ConversionTransformer) convertAll(conversions []*printer.Conversion, node *ast.Node, value *ast.Expression) *ast.Expression {
+	isKind := func(kind printer.ConversionKind) func(conversion *printer.Conversion) bool {
+		return func(conversion *printer.Conversion) bool { return conversion.Kind == kind }
+	}
+	if index := slices.IndexFunc(conversions, isKind(printer.ConversionKindDecimal)); index >= 0 {
+		// A literal can be converted by an array literal and again by the array's own conversion. One is enough, and the
+		// `decimal` comes from the literal itself, because JavaScript doesn't print every digit of a large `double`.
+		rest := core.Filter(conversions, func(conversion *printer.Conversion) bool {
+			return conversion.Kind != printer.ConversionKindDecimal && conversion.Kind != printer.ConversionKindDouble
+		})
+		conversions = append(rest, conversions[index])
+	}
 	isNumber := false
 	if index := slices.IndexFunc(conversions, func(conversion *printer.Conversion) bool { return conversion.Kind == printer.ConversionKindDouble }); index >= 0 &&
 		core.Every(conversions[:index], func(conversion *printer.Conversion) bool { return conversion.Kind == printer.ConversionKindBigInt }) {
@@ -307,7 +318,7 @@ func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node
 	return tx.Factory().UpdateSourceFile(updated, statements, updated.EndOfFileToken)
 }
 
-// importFromRuntime returns the name under which the file imports a class of the runtime.
+// importFromRuntime returns the name under which the file imports a class, function or object of the runtime.
 func (tx *ConversionTransformer) importFromRuntime(name string) *ast.IdentifierNode {
 	specifier := tx.runtimeImports[name]
 	if specifier == nil {
@@ -346,7 +357,20 @@ func (tx *ConversionTransformer) convert(conversion *printer.Conversion, value *
 	if conversion.Kind == printer.ConversionKindBigInt {
 		return tx.call(tx.Factory().NewIdentifier("BigInt"), value)
 	}
+	if conversion.ExactNumber != "" && isNumericLiteral(value) {
+		return tx.exactDecimal(conversion)
+	}
 	return tx.call(tx.getFunction(conversion), value)
+}
+
+func isNumericLiteral(node *ast.Node) bool {
+	node = ast.SkipParentheses(node)
+	return ast.IsNumericLiteral(node) || ast.IsPrefixUnaryExpression(node) && ast.IsNumericLiteral(node.AsPrefixUnaryExpression().Operand)
+}
+
+// exactDecimal emits `__toDecimal("0.10000000000000000001")` for a literal whose value is rounded.
+func (tx *ConversionTransformer) exactDecimal(conversion *printer.Conversion) *ast.Expression {
+	return tx.call(tx.importFromRuntime("toDecimal"), tx.Factory().NewStringLiteral(conversion.ExactNumber, ast.TokenFlagsNone))
 }
 
 // getLabelFunction returns the name of a function that gives a function a label. The new function keeps the original one,
@@ -393,6 +417,9 @@ func (tx *ConversionTransformer) getFunction(conversion *printer.Conversion) *as
 	}
 	if conversion.Kind == printer.ConversionKindDouble {
 		return tx.Factory().NewIdentifier("Number")
+	}
+	if conversion.Kind == printer.ConversionKindDecimal && conversion.ExactNumber == "" {
+		return tx.importFromRuntime("toDecimal")
 	}
 	if name := tx.names[conversion]; name != nil {
 		return name
@@ -441,6 +468,8 @@ func (tx *ConversionTransformer) getBody(conversion *printer.Conversion, value *
 				result = tx.conditional(tx.test(unionCase.Test, value, false /*nested*/), converted, result)
 			}
 		}
+	case printer.ConversionKindDecimal:
+		result = tx.exactDecimal(conversion)
 	case printer.ConversionKindVoid:
 		// The value has been evaluated, and its result is dropped.
 		return nil

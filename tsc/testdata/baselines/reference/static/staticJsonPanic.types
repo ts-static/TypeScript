@@ -1,0 +1,80 @@
+//// [tests/cases/static/staticJsonPanic.ts] ////
+
+=== staticJsonPanic.ts ===
+// JSON that is nested too deeply is valid, so it is a panic instead of an `Error`.
+
+const double = (text: string, times: bigint): string => times === 0 ? text : double(text + text, times - 1);
+>double : (text: string, times: bigint) => string
+>(text: string, times: bigint): string => times === 0 ? text : double(text + text, times - 1) : (text: string, times: bigint) => string
+>text : string
+>times : bigint
+>times === 0 ? text : double(text + text, times - 1) : string
+>times === 0 : boolean
+>times : bigint
+>0 : 0
+>text : string
+>double(text + text, times - 1) : string
+>double : (text: string, times: bigint) => string
+>text + text : string
+>text : string
+>text : string
+>times - 1 : bigint
+>times : bigint
+>1 : 1
+
+const nested = (times: bigint) => double("[", times) + double("]", times);
+>nested : (times: bigint) => string
+>(times: bigint) => double("[", times) + double("]", times) : (times: bigint) => string
+>times : bigint
+>double("[", times) + double("]", times) : string
+>double("[", times) : string
+>double : (text: string, times: bigint) => string
+>"[" : "["
+>times : bigint
+>double("]", times) : string
+>double : (text: string, times: bigint) => string
+>"]" : "]"
+>times : bigint
+
+console.log(match(JSON.parse(nested(8)), (_: Error) => "error", _ => "json"));
+>console.log(match(JSON.parse(nested(8)), (_: Error) => "error", _ => "json")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(JSON.parse(nested(8)), (_: Error) => "error", _ => "json") : "error" | "json"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>JSON.parse(nested(8)) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>nested(8) : string
+>nested : (times: bigint) => string
+>8 : 8
+>(_: Error) => "error" : (_: Error) => "error"
+>_ : Error
+>"error" : "error"
+>_ => "json" : (_: Json) => "json"
+>_ : Json
+>"json" : "json"
+
+console.log(match(JSON.parse(nested(20)), (_: Error) => "error", _ => "json"));
+>console.log(match(JSON.parse(nested(20)), (_: Error) => "error", _ => "json")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(JSON.parse(nested(20)), (_: Error) => "error", _ => "json") : "error" | "json"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>JSON.parse(nested(20)) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>nested(20) : string
+>nested : (times: bigint) => string
+>20 : 20
+>(_: Error) => "error" : (_: Error) => "error"
+>_ : Error
+>"error" : "error"
+>_ => "json" : (_: Json) => "json"
+>_ : Json
+>"json" : "json"
+

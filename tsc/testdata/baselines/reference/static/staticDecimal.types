@@ -1,0 +1,895 @@
+//// [tests/cases/static/staticDecimal.ts] ////
+
+=== staticDecimal.ts ===
+// A literal converts to `decimal` with every digit, also one that a `double` would round.
+
+const show = (d: decimal) => d;
+>show : (d: decimal) => decimal
+>(d: decimal) => d : (d: decimal) => decimal
+>d : decimal
+>d : decimal
+
+console.log(show(3), show(-3), show(0x10), show(1_000), show(9007199254740993), show(-9007199254740993), show(123456789012345678901234567890));
+>console.log(show(3), show(-3), show(0x10), show(1_000), show(9007199254740993), show(-9007199254740993), show(123456789012345678901234567890)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>show(3) : decimal
+>show : (d: decimal) => decimal
+>3 : 3
+>show(-3) : decimal
+>show : (d: decimal) => decimal
+>-3 : -3
+>3 : 3
+>show(0x10) : decimal
+>show : (d: decimal) => decimal
+>0x10 : 16
+>show(1_000) : decimal
+>show : (d: decimal) => decimal
+>1_000 : 1000
+>show(9007199254740993) : decimal
+>show : (d: decimal) => decimal
+>9007199254740993 : 9007199254740993
+>show(-9007199254740993) : decimal
+>show : (d: decimal) => decimal
+>-9007199254740993 : -9007199254740993
+>9007199254740993 : 9007199254740993
+>show(123456789012345678901234567890) : decimal
+>show : (d: decimal) => decimal
+>123456789012345678901234567890 : 123456789012345678901234567890
+
+console.log(show(1.5), show(-1.5), show(.5), show(5.), show(1.50), show(1_0.2_5), show(0.1), show(0.10000000000000000001), show(-0.10000000000000000001));
+>console.log(show(1.5), show(-1.5), show(.5), show(5.), show(1.50), show(1_0.2_5), show(0.1), show(0.10000000000000000001), show(-0.10000000000000000001)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>show(1.5) : decimal
+>show : (d: decimal) => decimal
+>1.5 : 1.5
+>show(-1.5) : decimal
+>show : (d: decimal) => decimal
+>-1.5 : -1.5
+>1.5 : 1.5
+>show(.5) : decimal
+>show : (d: decimal) => decimal
+>.5 : 0.5
+>show(5.) : decimal
+>show : (d: decimal) => decimal
+>5. : 5.0
+>show(1.50) : decimal
+>show : (d: decimal) => decimal
+>1.50 : 1.5
+>show(1_0.2_5) : decimal
+>show : (d: decimal) => decimal
+>1_0.2_5 : 10.25
+>show(0.1) : decimal
+>show : (d: decimal) => decimal
+>0.1 : 0.1
+>show(0.10000000000000000001) : decimal
+>show : (d: decimal) => decimal
+>0.10000000000000000001 : 0.10000000000000000001
+>show(-0.10000000000000000001) : decimal
+>show : (d: decimal) => decimal
+>-0.10000000000000000001 : -0.10000000000000000001
+>0.10000000000000000001 : 0.10000000000000000001
+
+console.log(show(1e999), show(-1e999), show(1e-999), show(1E+2), show(10e-1), show(1e999999999), show(0.0), show(-0.0), show(0e5));
+>console.log(show(1e999), show(-1e999), show(1e-999), show(1E+2), show(10e-1), show(1e999999999), show(0.0), show(-0.0), show(0e5)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>show(1e999) : decimal
+>show : (d: decimal) => decimal
+>1e999 : 1e+999
+>show(-1e999) : decimal
+>show : (d: decimal) => decimal
+>-1e999 : -1e+999
+>1e999 : 1e+999
+>show(1e-999) : decimal
+>show : (d: decimal) => decimal
+>1e-999 : 1e-999
+>show(1E+2) : decimal
+>show : (d: decimal) => decimal
+>1E+2 : 100.0
+>show(10e-1) : decimal
+>show : (d: decimal) => decimal
+>10e-1 : 1.0
+>show(1e999999999) : decimal
+>show : (d: decimal) => decimal
+>1e999999999 : 1e+999999999
+>show(0.0) : decimal
+>show : (d: decimal) => decimal
+>0.0 : 0.0
+>show(-0.0) : decimal
+>show : (d: decimal) => decimal
+>-0.0 : 0.0
+>0.0 : 0.0
+>show(0e5) : decimal
+>show : (d: decimal) => decimal
+>0e5 : 0.0
+
+// The type of a variable remembers the digits, but its value is a `double`.
+const whole = 3, precise = 0.10000000000000000001, huge = 1e999, power = 1152921504606846976.0;
+>whole : 3
+>3 : 3
+>precise : 0.10000000000000000001
+>0.10000000000000000001 : 0.10000000000000000001
+>huge : 1e+999
+>1e999 : 1e+999
+>power : 1152921504606846976.0
+>1152921504606846976.0 : 1152921504606846976.0
+
+console.log(whole, precise, huge, power);
+>console.log(whole, precise, huge, power) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>whole : 3
+>precise : 0.10000000000000000001
+>huge : 1e+999
+>power : 1152921504606846976.0
+
+console.log(show(whole), show(precise), show(huge), show(power), show((precise)), show(precise satisfies double));
+>console.log(show(whole), show(precise), show(huge), show(power), show((precise)), show(precise satisfies double)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>show(whole) : decimal
+>show : (d: decimal) => decimal
+>whole : 3
+>show(precise) : decimal
+>show : (d: decimal) => decimal
+>precise : 0.10000000000000000001
+>show(huge) : decimal
+>show : (d: decimal) => decimal
+>huge : 1e+999
+>show(power) : decimal
+>show : (d: decimal) => decimal
+>power : 1152921504606846976.0
+>show((precise)) : decimal
+>show : (d: decimal) => decimal
+>(precise) : 0.10000000000000000001
+>precise : 0.10000000000000000001
+>show(precise satisfies double) : decimal
+>show : (d: decimal) => decimal
+>precise satisfies double : 0.10000000000000000001
+>precise : 0.10000000000000000001
+
+const asDouble: double = precise;
+>asDouble : double
+>precise : 0.10000000000000000001
+
+const sum: double = 1.5 + 2.5;
+>sum : double
+>1.5 + 2.5 : double
+>1.5 : 1.5
+>2.5 : 2.5
+
+const widened: { x: double } = { x: 1.5 };
+>widened : { x: double; }
+>x : double
+>{ x: 1.5 } : { x: double; }
+>x : double
+>1.5 : 1.5
+
+const inferred = { x: 1.5 };
+>inferred : { x: double; }
+>{ x: 1.5 } : { x: double; }
+>x : double
+>1.5 : 1.5
+
+const stillDouble: { x: double } = inferred;
+>stillDouble : { x: double; }
+>x : double
+>inferred : { x: double; }
+
+console.log(asDouble, sum, widened, stillDouble, precise * 2);
+>console.log(asDouble, sum, widened, stillDouble, precise * 2) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>asDouble : double
+>sum : double
+>widened : { x: double; }
+>stillDouble : { x: double; }
+>precise * 2 : double
+>precise : 0.10000000000000000001
+>2 : 2
+
+// Inside of values.
+type Item = { price: decimal; tags?: (decimal | string)[] };
+>Item : Item
+>price : decimal
+>tags : (string | decimal)[] | undefined
+
+const item: Item = { price: 9.99, tags: [1, "a", 2.50] };
+>item : Item
+>{ price: 9.99, tags: [1, "a", 2.50] } : { price: 9.99; tags: (string | 1 | 2.5)[]; }
+>price : 9.99
+>9.99 : 9.99
+>tags : (string | 1 | 2.5)[]
+>[1, "a", 2.50] : (string | 1 | 2.5)[]
+>1 : 1
+>"a" : "a"
+>2.50 : 2.5
+
+const items: Item[] = [item, { price: 5 }];
+>items : Item[]
+>[item, { price: 5 }] : (Item | { price: 5; })[]
+>item : Item
+>{ price: 5 } : { price: 5; }
+>price : 5
+>5 : 5
+
+const pair: [decimal, double] = [1, 1];
+>pair : [decimal, double]
+>[1, 1] : [1, 1]
+>1 : 1
+>1 : 1
+
+const table: { [key: string]: decimal } = { a: 1, b: 2.5 };
+>table : { [key: string]: decimal; }
+>key : string
+>{ a: 1, b: 2.5 } : { a: 1; b: 2.5; }
+>a : 1
+>1 : 1
+>b : 2.5
+>2.5 : 2.5
+
+console.log(item, items, pair, table);
+>console.log(item, items, pair, table) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>item : Item
+>items : Item[]
+>pair : [decimal, double]
+>table : { [key: string]: decimal; }
+
+const literals = { price: 7, tags: [0.10000000000000000001, 8, "b"] } as const;
+>literals : { price: 7; tags: readonly [0.10000000000000000001, 8, "b"]; }
+>{ price: 7, tags: [0.10000000000000000001, 8, "b"] } as const : { price: 7; tags: [0.10000000000000000001, 8, "b"]; }
+>{ price: 7, tags: [0.10000000000000000001, 8, "b"] } : { price: 7; tags: [0.10000000000000000001, 8, "b"]; }
+>price : 7
+>7 : 7
+>tags : [0.10000000000000000001, 8, "b"]
+>[0.10000000000000000001, 8, "b"] : [0.10000000000000000001, 8, "b"]
+>0.10000000000000000001 : 0.10000000000000000001
+>8 : 8
+>"b" : "b"
+
+const converted: Item = literals;
+>converted : Item
+>literals : { price: 7; tags: readonly [0.10000000000000000001, 8, "b"]; }
+
+console.log(converted);
+>console.log(converted) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>converted : Item
+
+const array = [1, 2, 3] as const;
+>array : [1, 2, 3]
+>[1, 2, 3] as const : [1, 2, 3]
+>[1, 2, 3] : [1, 2, 3]
+>1 : 1
+>2 : 2
+>3 : 3
+
+const decimals: decimal[] = array;
+>decimals : decimal[]
+>array : [1, 2, 3]
+
+console.log(decimals);
+>console.log(decimals) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>decimals : decimal[]
+
+// Default values, results and conditions.
+const withDefault = (d: decimal = 1.5, { x = 2 }: { x?: decimal } = {}) => [d, x];
+>withDefault : (d?: decimal, { x }?: { x?: decimal; }) => decimal[]
+>(d: decimal = 1.5, { x = 2 }: { x?: decimal } = {}) => [d, x] : (d?: decimal, { x }?: { x?: decimal; }) => decimal[]
+>d : decimal
+>1.5 : 1.5
+>x : decimal
+>2 : 2
+>x : decimal | undefined
+>{} : {}
+>[d, x] : decimal[]
+>d : decimal
+>x : decimal
+
+console.log(withDefault(), withDefault(3, { x: 4 }));
+>console.log(withDefault(), withDefault(3, { x: 4 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>withDefault() : decimal[]
+>withDefault : (d?: decimal, { x }?: { x?: decimal; }) => decimal[]
+>withDefault(3, { x: 4 }) : decimal[]
+>withDefault : (d?: decimal, { x }?: { x?: decimal; }) => decimal[]
+>3 : 3
+>{ x: 4 } : { x: 4; }
+>x : 4
+>4 : 4
+
+const choose = (b: boolean): decimal => b ? 1 : 2.5;
+>choose : (b: boolean) => decimal
+>(b: boolean): decimal => b ? 1 : 2.5 : (b: boolean) => decimal
+>b : boolean
+>b ? 1 : 2.5 : 1 | 2.5
+>b : boolean
+>1 : 1
+>2.5 : 2.5
+
+const chosen = (b: boolean) => b ? 0.10000000000000000001 : 2;
+>chosen : (b: boolean) => 0.10000000000000000001 | 2
+>(b: boolean) => b ? 0.10000000000000000001 : 2 : (b: boolean) => 0.10000000000000000001 | 2
+>b : boolean
+>b ? 0.10000000000000000001 : 2 : 0.10000000000000000001 | 2
+>b : boolean
+>0.10000000000000000001 : 0.10000000000000000001
+>2 : 2
+
+const orOther = (d: decimal | undefined): decimal => d ?? 7;
+>orOther : (d: decimal | undefined) => decimal
+>(d: decimal | undefined): decimal => d ?? 7 : (d: decimal | undefined) => decimal
+>d : decimal | undefined
+>d ?? 7 : decimal | 7
+>d : decimal | undefined
+>7 : 7
+
+const literalOrOther = (d: 1.5 | undefined): decimal => d ?? 7;
+>literalOrOther : (d: 1.5 | undefined) => decimal
+>(d: 1.5 | undefined): decimal => d ?? 7 : (d: 1.5 | undefined) => decimal
+>d : 1.5 | undefined
+>d ?? 7 : 1.5 | 7
+>d : 1.5 | undefined
+>7 : 7
+
+console.log(choose(true), choose(false), orOther(undefined), orOther(8), literalOrOther(undefined), literalOrOther(1.5));
+>console.log(choose(true), choose(false), orOther(undefined), orOther(8), literalOrOther(undefined), literalOrOther(1.5)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>choose(true) : decimal
+>choose : (b: boolean) => decimal
+>true : true
+>choose(false) : decimal
+>choose : (b: boolean) => decimal
+>false : false
+>orOther(undefined) : decimal
+>orOther : (d: decimal | undefined) => decimal
+>undefined : undefined
+>orOther(8) : decimal
+>orOther : (d: decimal | undefined) => decimal
+>8 : 8
+>literalOrOther(undefined) : decimal
+>literalOrOther : (d: 1.5 | undefined) => decimal
+>undefined : undefined
+>literalOrOther(1.5) : decimal
+>literalOrOther : (d: 1.5 | undefined) => decimal
+>1.5 : 1.5
+
+const maybe = (b: boolean): 3 | 0.5 => b ? 3 : 0.5;
+>maybe : (b: boolean) => 3 | 0.5
+>(b: boolean): 3 | 0.5 => b ? 3 : 0.5 : (b: boolean) => 3 | 0.5
+>b : boolean
+>b ? 3 : 0.5 : 3 | 0.5
+>b : boolean
+>3 : 3
+>0.5 : 0.5
+
+console.log(show(maybe(true)), show(maybe(false)));
+>console.log(show(maybe(true)), show(maybe(false))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>show(maybe(true)) : decimal
+>show : (d: decimal) => decimal
+>maybe(true) : 3 | 0.5
+>maybe : (b: boolean) => 3 | 0.5
+>true : true
+>show(maybe(false)) : decimal
+>show : (d: decimal) => decimal
+>maybe(false) : 3 | 0.5
+>maybe : (b: boolean) => 3 | 0.5
+>false : false
+
+const three = (): 3 => { console.log("called"); return 3; };
+>three : () => 3
+>(): 3 => { console.log("called"); return 3; } : () => 3
+>console.log("called") : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>"called" : "called"
+>3 : 3
+
+const exact = (): 0.10000000000000000001 => { console.log("called"); return 0.10000000000000000001; };
+>exact : () => 0.1
+>(): 0.10000000000000000001 => { console.log("called"); return 0.10000000000000000001; } : () => 0.1
+>console.log("called") : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>"called" : "called"
+>0.10000000000000000001 : 0.10000000000000000001
+
+console.log(show(three()), show(exact()));
+>console.log(show(three()), show(exact())) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>show(three()) : decimal
+>show : (d: decimal) => decimal
+>three() : 3
+>three : () => 3
+>show(exact()) : decimal
+>show : (d: decimal) => decimal
+>exact() : 0.10000000000000000001
+>exact : () => 0.1
+
+const lazy: () => decimal = three;
+>lazy : () => decimal
+>three : () => 3
+
+console.log(lazy());
+>console.log(lazy()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>lazy() : decimal
+>lazy : () => decimal
+
+// In a union, a literal becomes the first member that it converts to.
+const doubleFirst: (double | decimal)[] = [3, 1.5, 9007199254740993];
+>doubleFirst : (double | decimal)[]
+>[3, 1.5, 9007199254740993] : (3 | 1.5 | 9007199254740993)[]
+>3 : 3
+>1.5 : 1.5
+>9007199254740993 : 9007199254740993
+
+const decimalFirst: (decimal | double)[] = [3, 1.5, 9007199254740993];
+>decimalFirst : (decimal | double)[]
+>[3, 1.5, 9007199254740993] : (3 | 1.5 | 9007199254740993)[]
+>3 : 3
+>1.5 : 1.5
+>9007199254740993 : 9007199254740993
+
+const beforeBigint: (decimal | bigint)[] = [3, 9007199254740993];
+>beforeBigint : (decimal | bigint)[]
+>[3, 9007199254740993] : (3 | 9007199254740993)[]
+>3 : 3
+>9007199254740993 : 9007199254740993
+
+const afterBigint: (bigint | decimal)[] = [3, 1.5];
+>afterBigint : (bigint | decimal)[]
+>[3, 1.5] : (3 | 1.5)[]
+>3 : 3
+>1.5 : 1.5
+
+const literalFirst: (3 | decimal)[] = [3, 4];
+>literalFirst : (3 | decimal)[]
+>[3, 4] : (3 | 4)[]
+>3 : 3
+>4 : 4
+
+console.log(doubleFirst, decimalFirst, beforeBigint, afterBigint, literalFirst);
+>console.log(doubleFirst, decimalFirst, beforeBigint, afterBigint, literalFirst) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>doubleFirst : (double | decimal)[]
+>decimalFirst : (decimal | double)[]
+>beforeBigint : (decimal | bigint)[]
+>afterBigint : (bigint | decimal)[]
+>literalFirst : (3 | decimal)[]
+
+const keep = (v: double | bigint | string): decimal | double | bigint | string => v;
+>keep : (v: double | bigint | string) => decimal | double | bigint | string
+>(v: double | bigint | string): decimal | double | bigint | string => v : (v: double | bigint | string) => decimal | double | bigint | string
+>v : string | double | bigint
+>v : string | double | bigint
+
+console.log(keep(3.0), keep(3), keep("a"));
+>console.log(keep(3.0), keep(3), keep("a")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>keep(3.0) : string | decimal | double | bigint
+>keep : (v: double | bigint | string) => decimal | double | bigint | string
+>3.0 : 3.0
+>keep(3) : string | decimal | double | bigint
+>keep : (v: double | bigint | string) => decimal | double | bigint | string
+>3 : 3
+>keep("a") : string | decimal | double | bigint
+>keep : (v: double | bigint | string) => decimal | double | bigint | string
+>"a" : "a"
+
+// It is a kind of its own.
+type Any = null | boolean | bigint | double | string | string[] | Error | decimal | { digits: string };
+>Any : Any
+>digits : string
+
+const kind = (v: Any) => match(v,
+>kind : (v: Any) => "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>(v: Any) => match(v,    (_: null) => "null", (_: string[]) => "array", (_: Error) => "error", (_: decimal) => "decimal", (_: { digits: string }) => "record",    (_: double) => "double", (_: bigint) => "bigint", _ => "other") : (v: Any) => "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>v : Any
+>match(v,    (_: null) => "null", (_: string[]) => "array", (_: Error) => "error", (_: decimal) => "decimal", (_: { digits: string }) => "record",    (_: double) => "double", (_: bigint) => "bigint", _ => "other") : "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Any
+
+    (_: null) => "null", (_: string[]) => "array", (_: Error) => "error", (_: decimal) => "decimal", (_: { digits: string }) => "record",
+>(_: null) => "null" : (_: null) => "null"
+>_ : null
+>"null" : "null"
+>(_: string[]) => "array" : (_: string[]) => "array"
+>_ : string[]
+>"array" : "array"
+>(_: Error) => "error" : (_: Error) => "error"
+>_ : Error
+>"error" : "error"
+>(_: decimal) => "decimal" : (_: decimal) => "decimal"
+>_ : decimal
+>"decimal" : "decimal"
+>(_: { digits: string }) => "record" : (_: { digits: string; }) => "record"
+>_ : { digits: string; }
+>digits : string
+>"record" : "record"
+
+    (_: double) => "double", (_: bigint) => "bigint", _ => "other");
+>(_: double) => "double" : (_: double) => "double"
+>_ : double
+>"double" : "double"
+>(_: bigint) => "bigint" : (_: bigint) => "bigint"
+>_ : bigint
+>"bigint" : "bigint"
+>_ => "other" : (_: string | boolean) => "other"
+>_ : string | boolean
+>"other" : "other"
+
+console.log(kind(null), kind(["a"]), kind(new Error("e")), kind(show(1)), kind({ digits: "1" }), kind(1.5), kind(1), kind("s"));
+>console.log(kind(null), kind(["a"]), kind(new Error("e")), kind(show(1)), kind({ digits: "1" }), kind(1.5), kind(1), kind("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>kind(null) : "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>kind : (v: Any) => "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>kind(["a"]) : "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>kind : (v: Any) => "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>["a"] : string[]
+>"a" : "a"
+>kind(new Error("e")) : "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>kind : (v: Any) => "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>new Error("e") : Error
+>Error : typeof Error
+>"e" : "e"
+>kind(show(1)) : "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>kind : (v: Any) => "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>show(1) : decimal
+>show : (d: decimal) => decimal
+>1 : 1
+>kind({ digits: "1" }) : "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>kind : (v: Any) => "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>{ digits: "1" } : { digits: string; }
+>digits : string
+>"1" : "1"
+>kind(1.5) : "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>kind : (v: Any) => "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>1.5 : 1.5
+>kind(1) : "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>kind : (v: Any) => "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>1 : 1
+>kind("s") : "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>kind : (v: Any) => "null" | "array" | "error" | "decimal" | "record" | "double" | "bigint" | "other"
+>"s" : "s"
+
+const isDecimal = <T,>(v: T) => match(v, (_: decimal) => true, _ => false);
+>isDecimal : <T>(v: T) => boolean
+><T,>(v: T) => match(v, (_: decimal) => true, _ => false) : <T>(v: T) => boolean
+>v : T
+>match(v, (_: decimal) => true, _ => false) : boolean
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(_: decimal) => true : (_: decimal) => true
+>_ : decimal
+>true : true
+>_ => false : (_: Unmatched<T, decimal>) => false
+>_ : Unmatched<T, decimal>
+>false : false
+
+console.log(isDecimal(show(1)), isDecimal(1), isDecimal(1.5), isDecimal(new Error("a")), isDecimal({ digits: "1", exponent: 0 }));
+>console.log(isDecimal(show(1)), isDecimal(1), isDecimal(1.5), isDecimal(new Error("a")), isDecimal({ digits: "1", exponent: 0 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>isDecimal(show(1)) : boolean
+>isDecimal : <T>(v: T) => boolean
+>show(1) : decimal
+>show : (d: decimal) => decimal
+>1 : 1
+>isDecimal(1) : boolean
+>isDecimal : <T>(v: T) => boolean
+>1 : 1
+>isDecimal(1.5) : boolean
+>isDecimal : <T>(v: T) => boolean
+>1.5 : 1.5
+>isDecimal(new Error("a")) : boolean
+>isDecimal : <T>(v: T) => boolean
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+>isDecimal({ digits: "1", exponent: 0 }) : boolean
+>isDecimal : <T>(v: T) => boolean
+>{ digits: "1", exponent: 0 } : { digits: string; exponent: bigint; }
+>digits : string
+>"1" : "1"
+>exponent : bigint
+>0 : 0
+
+const isRecord = <T,>(v: T) => match(v, (_: { digits: string }) => true, _ => false);
+>isRecord : <T>(v: T) => boolean
+><T,>(v: T) => match(v, (_: { digits: string }) => true, _ => false) : <T>(v: T) => boolean
+>v : T
+>match(v, (_: { digits: string }) => true, _ => false) : boolean
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(_: { digits: string }) => true : (_: { digits: string; }) => true
+>_ : { digits: string; }
+>digits : string
+>true : true
+>_ => false : (_: Unmatched<T, { digits: string; }>) => false
+>_ : Unmatched<T, { digits: string; }>
+>false : false
+
+console.log(isRecord(show(1)), isRecord({ digits: "1" }));
+>console.log(isRecord(show(1)), isRecord({ digits: "1" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>isRecord(show(1)) : boolean
+>isRecord : <T>(v: T) => boolean
+>show(1) : decimal
+>show : (d: decimal) => decimal
+>1 : 1
+>isRecord({ digits: "1" }) : boolean
+>isRecord : <T>(v: T) => boolean
+>{ digits: "1" } : { digits: string; }
+>digits : string
+>"1" : "1"
+
+// Type parameters.
+const same = <T extends decimal>(v: T): T => v;
+>same : <T extends decimal>(v: T) => T
+><T extends decimal>(v: T): T => v : <T extends decimal>(v: T) => T
+>v : T
+>v : T
+
+const first = <T,>(v: T, others: T[]): T => v;
+>first : <T>(v: T, others: T[]) => T
+><T,>(v: T, others: T[]): T => v : <T>(v: T, others: T[]) => T
+>v : T
+>others : T[]
+>v : T
+
+console.log(same(3), same(1.5), first<decimal>(3, [1.5]));
+>console.log(same(3), same(1.5), first<decimal>(3, [1.5])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>same(3) : decimal
+>same : <T extends decimal>(v: T) => T
+>3 : 3
+>same(1.5) : decimal
+>same : <T extends decimal>(v: T) => T
+>1.5 : 1.5
+>first<decimal>(3, [1.5]) : decimal
+>first : <T>(v: T, others: T[]) => T
+>3 : 3
+>[1.5] : 1.5[]
+>1.5 : 1.5
+
+// Literal types with the same `double` have the same values.
+type Rounded = { k: 0.1; a: string } | { k: 0.10000000000000000001; b: string } | { k: 0.2; c: string };
+>Rounded : Rounded
+>k : 0.1
+>a : string
+>k : 0.10000000000000000001
+>b : string
+>k : 0.2
+>c : string
+
+const near = (v: 0.10000000000000000001 | 0.2, w: 0.1 | 0.2) => v === w ? v : "different";
+>near : (v: 0.1 | 0.2, w: 0.1 | 0.2) => 0.10000000000000000001 | 0.2 | "different"
+>(v: 0.10000000000000000001 | 0.2, w: 0.1 | 0.2) => v === w ? v : "different" : (v: 0.1 | 0.2, w: 0.1 | 0.2) => 0.10000000000000000001 | 0.2 | "different"
+>v : 0.10000000000000000001 | 0.2
+>w : 0.1 | 0.2
+>v === w ? v : "different" : 0.10000000000000000001 | 0.2 | "different"
+>v === w : boolean
+>v : 0.10000000000000000001 | 0.2
+>w : 0.1 | 0.2
+>v : 0.10000000000000000001 | 0.2
+>"different" : "different"
+
+console.log(near(0.10000000000000000001, 0.1), near(0.2, 0.1));
+>console.log(near(0.10000000000000000001, 0.1), near(0.2, 0.1)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>near(0.10000000000000000001, 0.1) : 0.10000000000000000001 | 0.2 | "different"
+>near : (v: 0.1 | 0.2, w: 0.1 | 0.2) => 0.10000000000000000001 | 0.2 | "different"
+>0.10000000000000000001 : 0.10000000000000000001
+>0.1 : 0.1
+>near(0.2, 0.1) : 0.10000000000000000001 | 0.2 | "different"
+>near : (v: 0.1 | 0.2, w: 0.1 | 0.2) => 0.10000000000000000001 | 0.2 | "different"
+>0.2 : 0.2
+>0.1 : 0.1
+
+const sameValue: 0.1 = 0.10000000000000000001;
+>sameValue : 0.1
+>0.10000000000000000001 : 0.10000000000000000001
+
+console.log(match(precise, (_: 0.1) => "fits"), show(sameValue));
+>console.log(match(precise, (_: 0.1) => "fits"), show(sameValue)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(precise, (_: 0.1) => "fits") : "fits"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>precise : 0.10000000000000000001
+>(_: 0.1) => "fits" : (_: 0.1) => "fits"
+>_ : 0.1
+>"fits" : "fits"
+>show(sameValue) : decimal
+>show : (d: decimal) => decimal
+>sameValue : 0.1
+
+// Reached through a type parameter, and as text.
+const priceOf = <T extends { price: decimal; error?: Error }>(v: T): decimal | Error => v.error ?? v.price;
+>priceOf : <T extends { price: decimal; error?: Error; }>(v: T) => decimal | Error
+><T extends { price: decimal; error?: Error }>(v: T): decimal | Error => v.error ?? v.price : <T extends { price: decimal; error?: Error; }>(v: T) => decimal | Error
+>price : decimal
+>error : Error | undefined
+>v : T
+>v.error ?? v.price : Error | decimal
+>v.error : Error | undefined
+>v : T
+>error : Error | undefined
+>v.price : decimal
+>v : T
+>price : decimal
+
+console.log(priceOf(item), priceOf<Item & { error: Error }>({ price: 1.5, error: new Error("a") }));
+>console.log(priceOf(item), priceOf<Item & { error: Error }>({ price: 1.5, error: new Error("a") })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>priceOf(item) : decimal | Error
+>priceOf : <T extends { price: decimal; error?: Error; }>(v: T) => decimal | Error
+>item : Item
+>priceOf<Item & { error: Error }>({ price: 1.5, error: new Error("a") }) : decimal | Error
+>priceOf : <T extends { price: decimal; error?: Error; }>(v: T) => decimal | Error
+>error : Error
+>{ price: 1.5, error: new Error("a") } : { price: 1.5; error: Error; }
+>price : 1.5
+>1.5 : 1.5
+>error : Error
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+
+console.log(`${show(0.10000000000000000001)} and ` + show(1e21));
+>console.log(`${show(0.10000000000000000001)} and ` + show(1e21)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>`${show(0.10000000000000000001)} and ` + show(1e21) : string
+>`${show(0.10000000000000000001)} and ` : string
+>show(0.10000000000000000001) : decimal
+>show : (d: decimal) => decimal
+>0.10000000000000000001 : 0.10000000000000000001
+>show(1e21) : decimal
+>show : (d: decimal) => decimal
+>1e21 : 1e+21
+
+// Literals that round to the same `double` keep their digits where they are written. Afterwards, their values are the same.
+const large: decimal[] = [1152921504606846976.0, 1152921504606846976, 0.5];
+>large : decimal[]
+>[1152921504606846976.0, 1152921504606846976, 0.5] : (1152921504606846976.0 | 1152921504606846976 | 0.5)[]
+>1152921504606846976.0 : 1152921504606846976.0
+>1152921504606846976 : 1152921504606846976
+>0.5 : 0.5
+
+const written = (b: boolean): decimal => b ? 0.1 : 0.10000000000000000001;
+>written : (b: boolean) => decimal
+>(b: boolean): decimal => b ? 0.1 : 0.10000000000000000001 : (b: boolean) => decimal
+>b : boolean
+>b ? 0.1 : 0.10000000000000000001 : 0.1 | 0.10000000000000000001
+>b : boolean
+>0.1 : 0.1
+>0.10000000000000000001 : 0.10000000000000000001
+
+const later = (b: boolean): decimal => { const either = b ? 0.1 : 0.10000000000000000001; return either; };
+>later : (b: boolean) => decimal
+>(b: boolean): decimal => { const either = b ? 0.1 : 0.10000000000000000001; return either; } : (b: boolean) => decimal
+>b : boolean
+>either : 0.1 | 0.10000000000000000001
+>b ? 0.1 : 0.10000000000000000001 : 0.1 | 0.10000000000000000001
+>b : boolean
+>0.1 : 0.1
+>0.10000000000000000001 : 0.10000000000000000001
+>either : 0.1 | 0.10000000000000000001
+
+const mixed: (decimal | { x: decimal })[] = [{ x: 1 }, 2, { x: 0.10000000000000000001 }];
+>mixed : (decimal | { x: decimal; })[]
+>x : decimal
+>[{ x: 1 }, 2, { x: 0.10000000000000000001 }] : ({ x: 1; } | 2 | { x: 0.10000000000000000001; })[]
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>2 : 2
+>{ x: 0.10000000000000000001 } : { x: 0.10000000000000000001; }
+>x : 0.10000000000000000001
+>0.10000000000000000001 : 0.10000000000000000001
+
+console.log(large, written(true), written(false), later(false), mixed);
+>console.log(large, written(true), written(false), later(false), mixed) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>large : decimal[]
+>written(true) : decimal
+>written : (b: boolean) => decimal
+>true : true
+>written(false) : decimal
+>written : (b: boolean) => decimal
+>false : false
+>later(false) : decimal
+>later : (b: boolean) => decimal
+>false : false
+>mixed : (decimal | { x: decimal; })[]
+
+// The length of a tuple is a literal, but a plain number in JavaScript.
+const lengthOf: decimal = pair.length;
+>lengthOf : decimal
+>pair.length : 2
+>pair : [decimal, double]
+>length : 2
+
+// The private fields of a `decimal` don't count for a pattern.
+const byName = (v: decimal | { digits: string }) => match(v, ({ digits }) => digits, rest => rest);
+>byName : (v: decimal | { digits: string; }) => string | decimal
+>(v: decimal | { digits: string }) => match(v, ({ digits }) => digits, rest => rest) : (v: decimal | { digits: string; }) => string | decimal
+>v : decimal | { digits: string; }
+>digits : string
+>match(v, ({ digits }) => digits, rest => rest) : string | decimal
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : decimal | { digits: string; }
+>({ digits }) => digits : ({ digits }: { digits: string; }) => string
+>digits : string
+>digits : string
+>rest => rest : (rest: decimal) => decimal
+>rest : decimal
+>rest : decimal
+
+console.log(lengthOf, byName({ digits: "a" }), byName(show(1.5)));
+>console.log(lengthOf, byName({ digits: "a" }), byName(show(1.5))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>lengthOf : decimal
+>byName({ digits: "a" }) : string | decimal
+>byName : (v: decimal | { digits: string; }) => string | decimal
+>{ digits: "a" } : { digits: string; }
+>digits : string
+>"a" : "a"
+>byName(show(1.5)) : string | decimal
+>byName : (v: decimal | { digits: string; }) => string | decimal
+>show(1.5) : decimal
+>show : (d: decimal) => decimal
+>1.5 : 1.5
+

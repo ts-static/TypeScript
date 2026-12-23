@@ -253,6 +253,9 @@ func (p *conversionPlanner) computeFit(pair fitPair, relateOpen func(source *Typ
 	case source.flags&TypeFlagsBigIntLike != 0 && target.flags&TypeFlagsNumberLike != 0:
 		// The literal `3` converts to a `double`, but as another value.
 		return fitRelation{never: true}
+	case isPrimitiveConversionType(source) && p.c.isDecimal(target):
+		// So do all literals to `decimal`.
+		return fitRelation{never: true}
 	case isPrimitiveConversionType(source) || isPrimitiveConversionType(target):
 		return fitRelation{always: p.convertsTo(source, target) && p.isPrimitiveConversion(source, target), never: !p.mayFit(source, target, false /*open*/, 0)}
 	case target.flags&TypeFlagsNonPrimitive != 0:
@@ -1187,12 +1190,15 @@ func (p *conversionPlanner) buildFit(source *Type, target *Type, sourceUnion *Ty
 	return p.buildMemberFit(source, source, target, sourceUnion, targetUnion, open)
 }
 
-// withoutDoubles removes `double` from the target for a `bigint` literal, which doesn't fit it.
-func (p *conversionPlanner) withoutDoubles(source *Type, target *Type) *Type {
-	if source.flags&TypeFlagsBigIntLike == 0 {
+// withoutConvertedNumbers removes `double` from the target for a `bigint` literal, and `decimal` for every literal, because
+// a literal doesn't fit them.
+func (p *conversionPlanner) withoutConvertedNumbers(source *Type, target *Type) *Type {
+	if source.flags&(TypeFlagsBigIntLike|TypeFlagsNumberLike) == 0 {
 		return target
 	}
-	return p.c.filterType(target, func(t *Type) bool { return t.flags&TypeFlagsNumberLike == 0 })
+	return p.c.filterType(target, func(t *Type) bool {
+		return !p.c.isDecimal(t) && (source.flags&TypeFlagsBigIntLike == 0 || t.flags&TypeFlagsNumberLike == 0)
+	})
 }
 
 // buildMemberFit is buildFit for a member of the type of the tested value. The tests are the same for all members, so that
@@ -1219,8 +1225,8 @@ func (p *conversionPlanner) buildMemberFit(source *Type, tested *Type, target *T
 	case source != members[0]:
 		return p.buildMemberFit(members[0], source, target, key.sourceUnion, key.targetUnion, open)
 	case isPrimitiveConversionType(source):
-		// A literal isn't converted to a `double` that comes first, because it doesn't fit.
-		if target = p.withoutDoubles(source, target); p.relateFit(source, target).always {
+		// A literal isn't converted to a `double` or `decimal` that comes first, because it doesn't fit.
+		if target = p.withoutConvertedNumbers(source, target); p.relateFit(source, target).always {
 			return p.buildIn(source, target, sourceUnion, targetUnion, false /*open*/)
 		}
 		// A literal of the target, which has the same value.

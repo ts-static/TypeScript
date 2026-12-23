@@ -1,0 +1,411 @@
+//// [tests/cases/static/staticJson.ts] ////
+
+=== staticJson.ts ===
+// `JSON.parse` returns every number as an exact `decimal`, and an `Error` only for invalid JSON.
+
+const show = (text: string) => console.log(JSON.parse(text));
+>show : (text: string) => void
+>(text: string) => console.log(JSON.parse(text)) : (text: string) => void
+>text : string
+>console.log(JSON.parse(text)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>JSON.parse(text) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>text : string
+
+// Data that looks like an error isn't one.
+const describe = (v: Json | Error) => match(v, (e: Error) => "error", (j: Json) => "json");
+>describe : (v: Json | Error) => "error" | "json"
+>(v: Json | Error) => match(v, (e: Error) => "error", (j: Json) => "json") : (v: Json | Error) => "error" | "json"
+>v : Json | Error
+>match(v, (e: Error) => "error", (j: Json) => "json") : "error" | "json"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Json | Error
+>(e: Error) => "error" : (e: Error) => "error"
+>e : Error
+>"error" : "error"
+>(j: Json) => "json" : (j: Json) => "json"
+>j : Json
+>"json" : "json"
+
+console.log(describe(JSON.parse(`{"kind":"error"}`)), describe(JSON.parse(`{"message":"x"}`)), describe(JSON.parse("{")), describe(JSON.parse("")));
+>console.log(describe(JSON.parse(`{"kind":"error"}`)), describe(JSON.parse(`{"message":"x"}`)), describe(JSON.parse("{")), describe(JSON.parse(""))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>describe(JSON.parse(`{"kind":"error"}`)) : "error" | "json"
+>describe : (v: Json | Error) => "error" | "json"
+>JSON.parse(`{"kind":"error"}`) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>`{"kind":"error"}` : "{\"kind\":\"error\"}"
+>describe(JSON.parse(`{"message":"x"}`)) : "error" | "json"
+>describe : (v: Json | Error) => "error" | "json"
+>JSON.parse(`{"message":"x"}`) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>`{"message":"x"}` : "{\"message\":\"x\"}"
+>describe(JSON.parse("{")) : "error" | "json"
+>describe : (v: Json | Error) => "error" | "json"
+>JSON.parse("{") : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>"{" : "{"
+>describe(JSON.parse("")) : "error" | "json"
+>describe : (v: Json | Error) => "error" | "json"
+>JSON.parse("") : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>"" : ""
+
+show(`{"kind":"error"}`);
+>show(`{"kind":"error"}`) : void
+>show : (text: string) => void
+>`{"kind":"error"}` : "{\"kind\":\"error\"}"
+
+show(`{"message":"x"}`);
+>show(`{"message":"x"}`) : void
+>show : (text: string) => void
+>`{"message":"x"}` : "{\"message\":\"x\"}"
+
+// Every digit is kept.
+show("[1e999, 9007199254740993, 0.10000000000000000001, -0.10000000000000000001]");
+>show("[1e999, 9007199254740993, 0.10000000000000000001, -0.10000000000000000001]") : void
+>show : (text: string) => void
+>"[1e999, 9007199254740993, 0.10000000000000000001, -0.10000000000000000001]" : "[1e999, 9007199254740993, 0.10000000000000000001, -0.10000000000000000001]"
+
+show("[1, 1.0, 10e-1, 100E-2, 0.01e2]");
+>show("[1, 1.0, 10e-1, 100E-2, 0.01e2]") : void
+>show : (text: string) => void
+>"[1, 1.0, 10e-1, 100E-2, 0.01e2]" : "[1, 1.0, 10e-1, 100E-2, 0.01e2]"
+
+show("[0, -0, 0.0, 0e999, -0E-5]");
+>show("[0, -0, 0.0, 0e999, -0E-5]") : void
+>show : (text: string) => void
+>"[0, -0, 0.0, 0e999, -0E-5]" : "[0, -0, 0.0, 0e999, -0E-5]"
+
+show("[1e20, 1e21, 123456789012345678901, 1234567890123456789012, 12e20, 1.5e300, 0.000001, 0.0000001, 0.00000123, -1.25e-7]");
+>show("[1e20, 1e21, 123456789012345678901, 1234567890123456789012, 12e20, 1.5e300, 0.000001, 0.0000001, 0.00000123, -1.25e-7]") : void
+>show : (text: string) => void
+>"[1e20, 1e21, 123456789012345678901, 1234567890123456789012, 12e20, 1.5e300, 0.000001, 0.0000001, 0.00000123, -1.25e-7]" : "[1e20, 1e21, 123456789012345678901, 1234567890123456789012, 12e20, 1.5e300, 0.000001, 0.0000001, 0.00000123, -1.25e-7]"
+
+show("[1e999999999, 1e-999999999, 1.5e99999999999999999999999999, 100e99999999999999999999999998]");
+>show("[1e999999999, 1e-999999999, 1.5e99999999999999999999999999, 100e99999999999999999999999998]") : void
+>show : (text: string) => void
+>"[1e999999999, 1e-999999999, 1.5e99999999999999999999999999, 100e99999999999999999999999998]" : "[1e999999999, 1e-999999999, 1.5e99999999999999999999999999, 100e99999999999999999999999998]"
+
+// Every member can be reached.
+const kind = (j: Json): string => match(j,
+>kind : (j: Json) => string
+>(j: Json): string => match(j,    (_: null) => "null", (b: boolean) => b ? "true" : "false", (d: decimal) => "decimal", (s: string) => "string " + s,    (list: Json[]) => match(list, ([first]: [Json, ...Json[]]) => "array of " + kind(first), rest => "empty array"),    (o: { [key: string]: Json }) => "object") : (j: Json) => string
+>j : Json
+>match(j,    (_: null) => "null", (b: boolean) => b ? "true" : "false", (d: decimal) => "decimal", (s: string) => "string " + s,    (list: Json[]) => match(list, ([first]: [Json, ...Json[]]) => "array of " + kind(first), rest => "empty array"),    (o: { [key: string]: Json }) => "object") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>j : Json
+
+    (_: null) => "null", (b: boolean) => b ? "true" : "false", (d: decimal) => "decimal", (s: string) => "string " + s,
+>(_: null) => "null" : (_: null) => "null"
+>_ : null
+>"null" : "null"
+>(b: boolean) => b ? "true" : "false" : (b: boolean) => "true" | "false"
+>b : boolean
+>b ? "true" : "false" : "true" | "false"
+>b : boolean
+>"true" : "true"
+>"false" : "false"
+>(d: decimal) => "decimal" : (d: decimal) => "decimal"
+>d : decimal
+>"decimal" : "decimal"
+>(s: string) => "string " + s : (s: string) => string
+>s : string
+>"string " + s : string
+>"string " : "string "
+>s : string
+
+    (list: Json[]) => match(list, ([first]: [Json, ...Json[]]) => "array of " + kind(first), rest => "empty array"),
+>(list: Json[]) => match(list, ([first]: [Json, ...Json[]]) => "array of " + kind(first), rest => "empty array") : (list: Json[]) => string
+>list : Json[]
+>match(list, ([first]: [Json, ...Json[]]) => "array of " + kind(first), rest => "empty array") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>list : Json[]
+>([first]: [Json, ...Json[]]) => "array of " + kind(first) : ([first]: [Json, ...Json[]]) => string
+>first : Json
+>"array of " + kind(first) : string
+>"array of " : "array of "
+>kind(first) : string
+>kind : (j: Json) => string
+>first : Json
+>rest => "empty array" : (rest: []) => "empty array"
+>rest : []
+>"empty array" : "empty array"
+
+    (o: { [key: string]: Json }) => "object");
+>(o: { [key: string]: Json }) => "object" : (o: { [key: string]: Json; }) => "object"
+>o : { [key: string]: Json; }
+>key : string
+>"object" : "object"
+
+const kindOf = (text: string) => match(JSON.parse(text), (e: Error) => "error", (j: Json) => kind(j));
+>kindOf : (text: string) => string
+>(text: string) => match(JSON.parse(text), (e: Error) => "error", (j: Json) => kind(j)) : (text: string) => string
+>text : string
+>match(JSON.parse(text), (e: Error) => "error", (j: Json) => kind(j)) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>JSON.parse(text) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>text : string
+>(e: Error) => "error" : (e: Error) => "error"
+>e : Error
+>"error" : "error"
+>(j: Json) => kind(j) : (j: Json) => string
+>j : Json
+>kind(j) : string
+>kind : (j: Json) => string
+>j : Json
+
+console.log(kindOf("null"), kindOf("true"), kindOf("false"), kindOf("1"), kindOf(`"a"`), kindOf("[]"), kindOf("[1.5]"), kindOf("[[null]]"), kindOf("{}"), kindOf(`{"digits":"1","exponent":0}`));
+>console.log(kindOf("null"), kindOf("true"), kindOf("false"), kindOf("1"), kindOf(`"a"`), kindOf("[]"), kindOf("[1.5]"), kindOf("[[null]]"), kindOf("{}"), kindOf(`{"digits":"1","exponent":0}`)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>kindOf("null") : string
+>kindOf : (text: string) => string
+>"null" : "null"
+>kindOf("true") : string
+>kindOf : (text: string) => string
+>"true" : "true"
+>kindOf("false") : string
+>kindOf : (text: string) => string
+>"false" : "false"
+>kindOf("1") : string
+>kindOf : (text: string) => string
+>"1" : "1"
+>kindOf(`"a"`) : string
+>kindOf : (text: string) => string
+>`"a"` : "\"a\""
+>kindOf("[]") : string
+>kindOf : (text: string) => string
+>"[]" : "[]"
+>kindOf("[1.5]") : string
+>kindOf : (text: string) => string
+>"[1.5]" : "[1.5]"
+>kindOf("[[null]]") : string
+>kindOf : (text: string) => string
+>"[[null]]" : "[[null]]"
+>kindOf("{}") : string
+>kindOf : (text: string) => string
+>"{}" : "{}"
+>kindOf(`{"digits":"1","exponent":0}`) : string
+>kindOf : (text: string) => string
+>`{"digits":"1","exponent":0}` : "{\"digits\":\"1\",\"exponent\":0}"
+
+// Decoding.
+type Server = { host: string; port: decimal; tags?: string[] };
+>Server : Server
+>host : string
+>port : decimal
+>tags : string[] | undefined
+
+const decode = (text: string): Server | Error => match(JSON.parse(text),
+>decode : (text: string) => Server | Error
+>(text: string): Server | Error => match(JSON.parse(text),    (e: Error) => e,    (s: Server) => s,    _ => new Error("not a server")) : (text: string) => Server | Error
+>text : string
+>match(JSON.parse(text),    (e: Error) => e,    (s: Server) => s,    _ => new Error("not a server")) : Error | Server
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>JSON.parse(text) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>text : string
+
+    (e: Error) => e,
+>(e: Error) => e : (e: Error) => Error
+>e : Error
+>e : Error
+
+    (s: Server) => s,
+>(s: Server) => s : (s: Server) => Server
+>s : Server
+>s : Server
+
+    _ => new Error("not a server"));
+>_ => new Error("not a server") : (_: Json) => Error
+>_ : Json
+>new Error("not a server") : Error
+>Error : typeof Error
+>"not a server" : "not a server"
+
+console.log(decode(`{"host":"a","port":8080}`), decode(`{"host":"a","port":1,"tags":["x"]}`), decode(`{"host":"a","port":"1"}`), decode("[1]"));
+>console.log(decode(`{"host":"a","port":8080}`), decode(`{"host":"a","port":1,"tags":["x"]}`), decode(`{"host":"a","port":"1"}`), decode("[1]")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>decode(`{"host":"a","port":8080}`) : Server | Error
+>decode : (text: string) => Server | Error
+>`{"host":"a","port":8080}` : "{\"host\":\"a\",\"port\":8080}"
+>decode(`{"host":"a","port":1,"tags":["x"]}`) : Server | Error
+>decode : (text: string) => Server | Error
+>`{"host":"a","port":1,"tags":["x"]}` : "{\"host\":\"a\",\"port\":1,\"tags\":[\"x\"]}"
+>decode(`{"host":"a","port":"1"}`) : Server | Error
+>decode : (text: string) => Server | Error
+>`{"host":"a","port":"1"}` : "{\"host\":\"a\",\"port\":\"1\"}"
+>decode("[1]") : Server | Error
+>decode : (text: string) => Server | Error
+>"[1]" : "[1]"
+
+// Literals become `Json`.
+const config: Json = { port: 8080, rate: 1.5, precise: 0.10000000000000000001, list: [1, -2, [3]], nested: { none: null, yes: true, text: "a" } };
+>config : Json
+>{ port: 8080, rate: 1.5, precise: 0.10000000000000000001, list: [1, -2, [3]], nested: { none: null, yes: true, text: "a" } } : { port: 8080; rate: 1.5; precise: 0.10000000000000000001; list: (1 | -2 | 3[])[]; nested: { none: null; yes: true; text: string; }; }
+>port : 8080
+>8080 : 8080
+>rate : 1.5
+>1.5 : 1.5
+>precise : 0.10000000000000000001
+>0.10000000000000000001 : 0.10000000000000000001
+>list : (1 | -2 | 3[])[]
+>[1, -2, [3]] : (1 | -2 | 3[])[]
+>1 : 1
+>-2 : -2
+>2 : 2
+>[3] : 3[]
+>3 : 3
+>nested : { none: null; yes: true; text: string; }
+>{ none: null, yes: true, text: "a" } : { none: null; yes: true; text: string; }
+>none : null
+>yes : true
+>true : true
+>text : string
+>"a" : "a"
+
+console.log(config);
+>console.log(config) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>config : { [key: string]: Json; }
+
+const known = { port: 8080, list: [1, "a"] } as const;
+>known : { port: 8080; list: readonly [1, "a"]; }
+>{ port: 8080, list: [1, "a"] } as const : { port: 8080; list: [1, "a"]; }
+>{ port: 8080, list: [1, "a"] } : { port: 8080; list: [1, "a"]; }
+>port : 8080
+>8080 : 8080
+>list : [1, "a"]
+>[1, "a"] : [1, "a"]
+>1 : 1
+>"a" : "a"
+
+const fromKnown: Json = known;
+>fromKnown : Json
+>known : { port: 8080; list: readonly [1, "a"]; }
+
+console.log(fromKnown, kind(1), kind([2]));
+>console.log(fromKnown, kind(1), kind([2])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>fromKnown : { [key: string]: Json; }
+>kind(1) : string
+>kind : (j: Json) => string
+>1 : 1
+>kind([2]) : string
+>kind : (j: Json) => string
+>[2] : 2[]
+>2 : 2
+
+// Unusual text.
+show(`{"__proto__":1,"constructor":2,"a":3,"a":4}`);
+>show(`{"__proto__":1,"constructor":2,"a":3,"a":4}`) : void
+>show : (text: string) => void
+>`{"__proto__":1,"constructor":2,"a":3,"a":4}` : "{\"__proto__\":1,\"constructor\":2,\"a\":3,\"a\":4}"
+
+show(` [ "\\u0041" , 1 ] `);
+>show(` [ "\\u0041" , 1 ] `) : void
+>show : (text: string) => void
+>` [ "\\u0041" , 1 ] ` : " [ \"\\u0041\" , 1 ] "
+
+console.log(JSON.parse("01"), JSON.parse("NaN"), JSON.parse("[1,]"));
+>console.log(JSON.parse("01"), JSON.parse("NaN"), JSON.parse("[1,]")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>JSON.parse("01") : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>"01" : "01"
+>JSON.parse("NaN") : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>"NaN" : "NaN"
+>JSON.parse("[1,]") : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>"[1,]" : "[1,]"
+
+// The object is a value, and a program can use its name.
+const other = { JSON };
+>other : { JSON: JSON; }
+>{ JSON } : { JSON: JSON; }
+>JSON : JSON
+
+const { parse } = JSON;
+>parse : (text: string) => Json | Error
+>JSON : JSON
+
+console.log(other.JSON.parse("1"), parse("2"));
+>console.log(other.JSON.parse("1"), parse("2")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>other.JSON.parse("1") : Json | Error
+>other.JSON.parse : (text: string) => Json | Error
+>other.JSON : JSON
+>other : { JSON: JSON; }
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>"1" : "1"
+>parse("2") : Json | Error
+>parse : (text: string) => Json | Error
+>"2" : "2"
+
+const shadowed = (JSON: { parse: (text: string) => string }) => JSON.parse("text");
+>shadowed : (JSON: { parse: (text: string) => string; }) => string
+>(JSON: { parse: (text: string) => string }) => JSON.parse("text") : (JSON: { parse: (text: string) => string; }) => string
+>JSON : { parse: (text: string) => string; }
+>parse : (text: string) => string
+>text : string
+>JSON.parse("text") : string
+>JSON.parse : (text: string) => string
+>JSON : { parse: (text: string) => string; }
+>parse : (text: string) => string
+>"text" : "text"
+
+console.log(shadowed({ parse: text => text + "!" }));
+>console.log(shadowed({ parse: text => text + "!" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>shadowed({ parse: text => text + "!" }) : string
+>shadowed : (JSON: { parse: (text: string) => string; }) => string
+>{ parse: text => text + "!" } : { parse: (text: string) => string; }
+>parse : (text: string) => string
+>text => text + "!" : (text: string) => string
+>text : string
+>text + "!" : string
+>text : string
+>"!" : "!"
+

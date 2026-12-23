@@ -1093,6 +1093,8 @@ type LiteralType struct {
 	value       any   // string | jsnum.Number | bool | PseudoBigInt | nil (computed enum)
 	freshType   *Type // Fresh version of type
 	regularType *Type // Regular version of type
+	// The exact number of a `double` literal in ts-static, if its value is rounded to another one. See staticnumbers.go.
+	exactNumber string
 }
 
 func (t *LiteralType) Value() any {

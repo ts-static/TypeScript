@@ -1,5 +1,5 @@
 // Compares the conversions that the compiler emits with a model of the rules in docs/ts-static/type-theory.md.
-// Where no value can lose a property or become a `double`, no code may be emitted.
+// Where no value can lose a property or become a `double` or `decimal`, no code may be emitted.
 // It converts random values between random unions of records, dictionaries, arrays, tuples and primitives. With
 // "functions", there are also functions without parameters, and every result is converted a second time, which shows
 // whether its functions have the right labels. Parameters and type parameters are not covered.
@@ -28,7 +28,14 @@ const tsc = resolve(binary);
 let seed = +seed0 * 7919 + 13;
 const rnd = n => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff, (seed >> 8) % n);
 const pick = a => a[rnd(a.length)];
-const lits = ["a", "b", "c", 1n, 2n, 1];
+const lits = ["a", "b", "c", 1n, 2n, 1, 1.5];
+// The model of a `decimal`. The compiled code gets the one of the runtime instead.
+class Dec {
+    constructor(text) {
+        this.text = text;
+    }
+}
+const isNumber = t => t.k === "lit" && typeof t.v !== "string";
 const isDouble = t => t.k === "num" || t.k === "lit" && typeof t.v === "number";
 const bases = { str: "string", num: "number", big: "bigint" };
 const isBase = (b, a) => bases[b.k] !== undefined && a.k === "lit" && typeof a.v === bases[b.k];
@@ -46,25 +53,25 @@ const isArr = t => t.k === "tup" && !t.e.length && t.r;
 const min = t => t.e.filter(d => !d.o).length;
 const max = t => t.r ? Infinity : t.e.length;
 const el = (t, i) => i < t.e.length ? t.e[i].t : t.r;
-const literal = v => typeof v === "bigint" ? String(v) : typeof v === "number" ? v + ".0" : v === undefined ? "undefined" : JSON.stringify(v);
+const literal = v => typeof v === "bigint" ? String(v) : typeof v === "number" ? Number.isInteger(v) ? v + ".0" : String(v) : v instanceof Dec ? v.text : v === undefined ? "undefined" : JSON.stringify(v);
 const paren = t => t.k === "fn" ? "(" + show(t) + ")" : show(t);
-const show = t => t.k === "fn" ? "() => " + show(t.r) : t.k === "un" ? t.m.map(paren).join(" | ") : t.k === "rec" ? "{ " + [...Object.entries(t.f).map(([p, d]) => p + (d.o ? "?" : "") + ": " + show(d.t)), ...t.i ? ["[key: string]: " + show(t.i)] : []].join("; ") + " }" : t.k === "tup" ? isArr(t) ? "(" + show(t.r) + ")[]" : "[" + [...t.e.map(d => d.o ? "(" + show(d.t) + ")?" : paren(d.t)), ...t.r ? ["...(" + show(t.r) + ")[]"] : []].join(", ") + "]" : t.k === "lit" ? literal(t.v) : t.k === "big" ? "bigint" : t.k === "str" ? "string" : t.k === "num" ? "double" : t.k === "nul" ? "null" : "undefined";
+const show = t => t.k === "fn" ? "() => " + show(t.r) : t.k === "un" ? t.m.map(paren).join(" | ") : t.k === "rec" ? "{ " + [...Object.entries(t.f).map(([p, d]) => p + (d.o ? "?" : "") + ": " + show(d.t)), ...t.i ? ["[key: string]: " + show(t.i)] : []].join("; ") + " }" : t.k === "tup" ? isArr(t) ? "(" + show(t.r) + ")[]" : "[" + [...t.e.map(d => d.o ? "(" + show(d.t) + ")?" : paren(d.t)), ...t.r ? ["...(" + show(t.r) + ")[]"] : []].join(", ") + "]" : t.k === "lit" ? literal(t.v) : t.k === "big" ? "bigint" : t.k === "str" ? "string" : t.k === "num" ? "double" : t.k === "dec" ? "decimal" : t.k === "nul" ? "null" : "undefined";
 // TypeScript rejects a conversion to a record whose properties are all optional if the source has none of them.
 const weak = (a, b) => Object.keys(a.f).length > 0 && Object.keys(b.f).length > 0 && !b.i && Object.entries(b.f).every(([p, d]) => d.o && !a.f[p]);
 // TypeScript takes an optional element to be `undefined` where the target has a rest element.
 const leElements = (a, b) => [...a.e, ...b.e, 0].every((_, i) => !el(a, i) || !el(b, i) || le(a.e[i]?.o && !b.e[i] ? un([a.e[i].t, { k: "und" }]) : el(a, i), el(b, i)));
 const le = (a, b) => mem(a).every(x => mem(b).some(y => leP(x, y)));
 const leP = (a, b) =>
-    a.k === "lit" && (isBase(b, a) || typeof a.v === "bigint" && (b.k === "num" || b.k === "lit" && Number(a.v) === b.v)) ? true : a.k !== b.k ? false : a.k === "fn" ? le(a.r, b.r) : a.k === "lit" ? a.v === b.v : a.k === "tup" ? min(a) >= min(b) && max(a) <= max(b) && leElements(a, b) : a.k !== "rec" ? true : !weak(a, b) &&
+    a.k === "lit" && (isBase(b, a) || typeof a.v === "bigint" && (b.k === "num" || b.k === "lit" && Number(a.v) === b.v) || b.k === "dec" && isNumber(a)) ? true : a.k !== b.k ? false : a.k === "fn" ? le(a.r, b.r) : a.k === "lit" ? a.v === b.v : a.k === "tup" ? min(a) >= min(b) && max(a) <= max(b) && leElements(a, b) : a.k !== "rec" ? true : !weak(a, b) &&
         Object.entries(b.f).every(([p, d]) => {
             const s = a.f[p] ?? (a.i && { o: true, t: a.i });
             return s ? (d.o || !s.o) && le(s.t, d.t) : d.o;
         }) && (!b.i || [...Object.entries(a.f).filter(([p]) => !b.f[p]).map(([, d]) => d.t), ...a.i ? [a.i] : []].every(t => le(t, b.i)));
-const legal = t => t.k === "un" ? t.m.every((q, i) => legal(q) && !t.m.slice(0, i).some(p => (p.k === "rec" || p.k === "tup" || p.k === "fn" || isDouble(p) && !isDouble(q)) && leP(q, p))) : t.k === "fn" ? legal(t.r) : t.k === "rec" ? Object.values(t.f).every(d => legal(d.t)) && (!t.i || legal(t.i)) : t.k === "tup" ? t.e.every(d => legal(d.t)) && (!t.r || legal(t.r)) : true;
+const legal = t => t.k === "un" ? t.m.every((q, i) => legal(q) && !t.m.slice(0, i).some(p => (p.k === "rec" || p.k === "tup" || p.k === "fn" || isDouble(p) && !isDouble(q) || p.k === "dec") && leP(q, p))) : t.k === "fn" ? legal(t.r) : t.k === "rec" ? Object.values(t.f).every(d => legal(d.t)) && (!t.i || legal(t.i)) : t.k === "tup" ? t.e.every(d => legal(d.t)) && (!t.r || legal(t.r)) : true;
 const plain = d => {
     if (functions && d > -2 && !rnd(2)) return { k: "fn", r: type(d - 1) };
     const r = rnd(10);
-    if (d <= 0 || r < 3) return r < 2 ? { k: "lit", v: pick(lits) } : { k: pick(["str", "str", "num", "num", "big", "und"]) };
+    if (d <= 0 || r < 3) return r < 2 ? { k: "lit", v: pick(lits) } : { k: pick(["str", "str", "num", "num", "big", "und", "dec"]) };
     if (r <= 5) return tup(d);
     return rec(d);
 };
@@ -100,6 +107,8 @@ const value = t => {
             return pick([1, 2]);
         case "big":
             return pick([1n, 2n, 3n]);
+        case "dec":
+            return new Dec(pick(["1", "1.5", "2"]));
         case "nul":
             return null;
         case "und":
@@ -125,6 +134,8 @@ const belP = (v, p) => {
             return typeof v === "number";
         case "big":
             return typeof v === "bigint";
+        case "dec":
+            return v instanceof Dec;
         case "nul":
             return v === null;
         case "und":
@@ -134,7 +145,7 @@ const belP = (v, p) => {
         case "tup":
             return Array.isArray(v) && v.length >= min(p) && v.length <= max(p) && v.every((e, i) => bel(e, el(p, i)));
     }
-    return typeof v === "object" && v !== null && !v.fn && !Array.isArray(v) && Object.keys(v).every(n => (p.f[n] || p.i) && bel(v[n], p.f[n]?.t ?? p.i)) && Object.entries(p.f).every(([n, d]) => d.o || Object.hasOwn(v, n));
+    return typeof v === "object" && v !== null && !v.fn && !(v instanceof Dec) && !Array.isArray(v) && Object.keys(v).every(n => (p.f[n] || p.i) && bel(v[n], p.f[n]?.t ?? p.i)) && Object.entries(p.f).every(([n, d]) => d.o || Object.hasOwn(v, n));
 };
 const conv = (v, S, T) => {
     let P = mem(S).find(p => belP(v, p));
@@ -152,6 +163,7 @@ const conv = (v, S, T) => {
     if (Q.k === "fn") return { fn: Q, v: conv(v.v, P.r, Q.r) };
     if (Q.k === "tup") return v.map((e, i) => conv(e, el(P, i), el(Q, i)));
     if (isDouble(Q)) return Number(v);
+    if (Q.k === "dec" && !(v instanceof Dec)) return new Dec(String(v));
     if (Q.k !== "rec") return v;
     return Object.fromEntries(Object.entries(v).filter(([n]) => Q.f[n] || Q.i).map(([n, x]) => [n, conv(x, P.f[n]?.t ?? P.i, Q.f[n]?.t ?? Q.i)]));
 };
@@ -163,7 +175,7 @@ const drops = (S, T) => {
         const Q = mem(T).find(q => leP(P, q));
         if (!Q) return undefined;
         if (P.k === "tup") return any([...P.e, ...Q.e, 0].map((_, i) => el(P, i) && el(Q, i) && drops(el(P, i), el(Q, i))));
-        if (P.k !== "rec") return isDouble(Q) && !isDouble(P);
+        if (P.k !== "rec") return isDouble(Q) && !isDouble(P) || Q.k === "dec" && P.k !== "dec";
         if (P.i && !Q.i || !Q.i && Object.keys(P.f).some(n => !Q.f[n])) return true;
         return any([...new Set([...Object.keys(P.f), ...Object.keys(Q.f)])].filter(n => P.f[n] || P.i).map(n => drops(P.f[n]?.t ?? P.i, Q.f[n]?.t ?? Q.i)).concat(P.i ? drops(P.i, Q.i) : false));
     });
@@ -253,8 +265,10 @@ for (let round = 0;; round++) {
     live = live.filter((_, l) => !bad.has(l));
 }
 const js = await import(dir + "o/t.js");
+const { toDecimal } = await import(dir + "o/ts-static-runtime.mjs");
+const real = v => v instanceof Dec ? toDecimal(v.text) : Array.isArray(v) ? v.map(real) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([n, x]) => [n, real(x)])) : v;
 let checked = 0, wrong = 0, unchanged = 0;
-const j = v => JSON.stringify(v, (k, x) => typeof x === "function" ? { "()": x() } : x?.fn ? { "()": x.v } : typeof x === "bigint" ? x + "n" : x === undefined ? "__u" : x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x);
+const j = v => JSON.stringify(v, (k, x) => typeof x === "function" ? { "()": x() } : x?.fn ? { "()": x.v } : typeof x === "bigint" ? x + "n" : x instanceof Dec ? { dec: x.text } : x?.constructor?.name === "decimal" ? { dec: String(x) } : x === undefined ? "__u" : x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x);
 for (const i of live) {
     if (drops(...cases[i]) === false) {
         unchanged++;
@@ -271,7 +285,7 @@ for (const i of live) {
             e = "model: " + x.message;
         }
         try {
-            const result = js["c" + i](functions ? js[`s${i}_${n}`] : v);
+            const result = js["c" + i](functions ? js[`s${i}_${n}`] : real(v));
             a = j(functions ? [result, js["d" + i](result)] : result);
         }
         catch (x) {

@@ -13,6 +13,9 @@ import (
 // In ts-static, a number without a decimal point or exponent is a `bigint`. Its literal type, such as `3`, converts to
 // `double` if the value can be represented exactly. JavaScript has different values for the two, so conversions.go plans a
 // real conversion.
+//
+// Any literal converts to `decimal`, with every digit. The value of `0.10000000000000000001` is a rounded `double`, so its type
+// remembers the exact number.
 
 // isWholeNumber reports whether a numeric literal is a `bigint` in ts-static.
 func (c *Checker) isWholeNumber(node *ast.Node) bool {
@@ -40,21 +43,77 @@ func (c *Checker) checkGrammarWholeNumber(node *ast.Node) {
 func (c *Checker) getDoubleOfBigInt(t *Type) *Type {
 	value := getBigIntLiteralValue(t)
 	if double, ok := value.ToExactNumber(); ok {
-		return c.getNumberLiteralType(double)
+		return c.getExactNumberLiteralType(double, value.String())
 	}
 	return nil
+}
+
+// getTypeOfNumericLiteral returns the type of a literal that isn't a `bigint`.
+func (c *Checker) getTypeOfNumericLiteral(node *ast.Node, negative bool) *Type {
+	value := jsnum.FromString(node.Text())
+	if negative {
+		value = -value
+	}
+	if !c.static || ast.NodeIsSynthesized(node) || node.AsNumericLiteral().TokenFlags&ast.TokenFlagsIsInvalid != 0 {
+		return c.getNumberLiteralType(value)
+	}
+	text := strings.ReplaceAll(scanner.GetTextOfNode(node), "_", "")
+	return c.getExactNumberLiteralType(value, core.IfElse(negative, "-"+text, text))
+}
+
+// getExactNumberLiteralType returns the literal type for a number that was written as the given text. It is another type than
+// that of the rounded value only if JavaScript would print the value as another number.
+func (c *Checker) getExactNumberLiteralType(value jsnum.Number, text string) *Type {
+	text = jsnum.NormalizeDecimal(text)
+	if text == value.String() {
+		return c.getNumberLiteralType(value)
+	}
+	t := c.exactNumberLiteralTypes[text]
+	if t == nil {
+		t = c.newLiteralType(TypeFlagsNumberLiteral, value, nil)
+		t.AsLiteralType().exactNumber = text
+		if c.exactNumberLiteralTypes == nil {
+			c.exactNumberLiteralTypes = make(map[string]*Type)
+		}
+		c.exactNumberLiteralTypes[text] = t
+	}
+	return t
+}
+
+// hasDecimal reports whether a type is a literal that converts to `decimal`.
+func (c *Checker) hasDecimal(t *Type) bool {
+	if !c.static || t.flags&TypeFlagsNumberLiteral == 0 {
+		return c.static && t.flags&TypeFlagsBigIntLiteral != 0
+	}
+	value := getNumberLiteralValue(t)
+	return t.AsLiteralType().exactNumber != "" || !value.IsNaN() && !value.IsInf()
 }
 
 // becomesDouble reports whether a type is a `bigint` literal that becomes a `double` when it is converted to the target,
 // because the first member that takes it is one.
 func (c *Checker) becomesDouble(source *Type, target *Type) bool {
-	if !c.static || source.flags&TypeFlagsBigIntLiteral == 0 || source == target {
-		return false
+	number := c.getConvertedNumber(source, target)
+	return number != nil && number.flags&TypeFlagsNumberLike != 0
+}
+
+// becomesDecimal is becomesDouble for a literal that becomes a `decimal`.
+func (c *Checker) becomesDecimal(source *Type, target *Type) bool {
+	number := c.getConvertedNumber(source, target)
+	return number != nil && c.isDecimal(number)
+}
+
+// getConvertedNumber returns the member of the target that a literal becomes, or nil if its value stays the same.
+func (c *Checker) getConvertedNumber(source *Type, target *Type) *Type {
+	if !c.static || source.flags&(TypeFlagsBigIntLiteral|TypeFlagsNumberLiteral) == 0 || source == target {
+		return nil
 	}
 	first := core.Find(target.Distributed(), func(t *Type) bool {
-		return t.flags&(TypeFlagsNumberLike|TypeFlagsBigIntLike) != 0 && c.isTypeAssignableTo(source, t)
+		return (t.flags&(TypeFlagsNumberLike|TypeFlagsBigIntLike) != 0 || c.isDecimal(t)) && c.isTypeAssignableTo(source, t)
 	})
-	return first != nil && first.flags&TypeFlagsNumberLike != 0
+	if first == nil || first.flags&core.IfElse(source.flags&TypeFlagsBigIntLiteral != 0, TypeFlagsBigIntLike, TypeFlagsNumberLike) != 0 {
+		return nil
+	}
+	return first
 }
 
 // hasDoubleOperands reports whether an arithmetic operator works on `double`, so that `bigint` literals are converted.
@@ -94,6 +153,14 @@ func (c *Checker) isComparedAsOtherNumber(t *Type, other *Type) bool {
 			return t.flags&TypeFlagsUnknown != 0 || t.flags&TypeFlagsNumberLike != 0 && c.isTypeComparableTo(double, t)
 		})
 	})
+}
+
+// isComparedAsDecimal reports whether a type has a literal that is compared as a `bigint` or `double`, although the other
+// operand can also be the `decimal` with the same value. A type parameter without a constraint can be one, but for a `bigint`
+// literal, isComparedAsOtherNumber reports that.
+func (c *Checker) isComparedAsDecimal(t *Type, other *Type) bool {
+	return someType(t, c.hasDecimal) && someType(other, c.isDecimal) ||
+		c.maybeTypeOfKind(t, TypeFlagsNumberLiteral) && c.maybeTypeOfKind(other, TypeFlagsUnknown)
 }
 
 func isArithmeticOperator(operator ast.Kind) bool {
@@ -149,9 +216,12 @@ func (c *Checker) getIndexOfAccess(objectType *Type, indexType *Type, accessNode
 	return nil
 }
 
-// numberToSource returns the literal for a number, which has a decimal point or exponent in ts-static.
-func (c *Checker) numberToSource(value jsnum.Number) string {
-	text := value.String()
+// numberToSource returns the source of a `double` literal type, which has a decimal point or exponent in ts-static.
+func (c *Checker) numberToSource(t *Type) string {
+	text := t.AsLiteralType().exactNumber
+	if text == "" {
+		text = getNumberLiteralValue(t).String()
+	}
 	if c.static && !strings.ContainsAny(text, ".eIN") {
 		text += ".0"
 	}

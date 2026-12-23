@@ -1,0 +1,88 @@
+//// [tests/cases/static/staticJsonErrors.ts] ////
+
+=== staticJsonErrors.ts ===
+// `Json` holds only what JSON can contain, and `JSON.parse` can fail.
+
+const parsed: Json = JSON.parse("1");
+>parsed : Symbol(parsed, Decl(staticJsonErrors.ts, 2, 5))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+
+const n: bigint = JSON.parse("1");
+>n : Symbol(n, Decl(staticJsonErrors.ts, 3, 5))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+
+JSON.parse(1);
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+
+JSON.parse("1", (key: string, value: Json) => value);
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>key : Symbol(key, Decl(staticJsonErrors.ts, 5, 17))
+>value : Symbol(value, Decl(staticJsonErrors.ts, 5, 29))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>value : Symbol(value, Decl(staticJsonErrors.ts, 5, 29))
+
+JSON.stringify({});
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+
+const ofBigint = (v: bigint): Json => v;
+>ofBigint : Symbol(ofBigint, Decl(staticJsonErrors.ts, 8, 5))
+>v : Symbol(v, Decl(staticJsonErrors.ts, 8, 18))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJsonErrors.ts, 8, 18))
+
+const ofDouble = (v: double): Json => ({ v });
+>ofDouble : Symbol(ofDouble, Decl(staticJsonErrors.ts, 9, 5))
+>v : Symbol(v, Decl(staticJsonErrors.ts, 9, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJsonErrors.ts, 9, 40))
+
+const ofUndefined: Json = [undefined];
+>ofUndefined : Symbol(ofUndefined, Decl(staticJsonErrors.ts, 10, 5))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>undefined : Symbol(undefined)
+
+const ofFunction: Json = { f: () => 1 };
+>ofFunction : Symbol(ofFunction, Decl(staticJsonErrors.ts, 11, 5))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticJsonErrors.ts, 11, 26))
+
+const ofError: Json = new Error("a");
+>ofError : Symbol(ofError, Decl(staticJsonErrors.ts, 12, 5))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+const j = (): Json => null;
+>j : Symbol(j, Decl(staticJsonErrors.ts, 14, 5))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+
+match(j(), (d: double) => 1, rest => 2);
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>j : Symbol(j, Decl(staticJsonErrors.ts, 14, 5))
+>d : Symbol(d, Decl(staticJsonErrors.ts, 15, 12))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticJsonErrors.ts, 15, 28))
+
+match(j(), (_: { port: bigint }) => 1, rest => 2);
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>j : Symbol(j, Decl(staticJsonErrors.ts, 14, 5))
+>_ : Symbol(_, Decl(staticJsonErrors.ts, 16, 12))
+>port : Symbol(port, Decl(staticJsonErrors.ts, 16, 16))
+>rest : Symbol(rest, Decl(staticJsonErrors.ts, 16, 38))
+
+match(j(), (_: null) => 1, (_: decimal) => 2);
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>j : Symbol(j, Decl(staticJsonErrors.ts, 14, 5))
+>_ : Symbol(_, Decl(staticJsonErrors.ts, 17, 12))
+>_ : Symbol(_, Decl(staticJsonErrors.ts, 17, 28))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+

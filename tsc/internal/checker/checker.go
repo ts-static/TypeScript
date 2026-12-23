@@ -647,6 +647,7 @@ type Checker struct {
 	evaluate                                    evaluator.Evaluator
 	stringLiteralTypes                          map[string]*Type
 	numberLiteralTypes                          map[jsnum.Number]*Type
+	exactNumberLiteralTypes                     map[string]*Type
 	nanType                                     *Type
 	bigintLiteralTypes                          map[jsnum.PseudoBigInt]*Type
 	enumLiteralTypes                            map[EnumLiteralKey]*Type
@@ -8019,7 +8020,7 @@ func (c *Checker) checkExpressionWorker(node *ast.Node, checkMode CheckMode) *Ty
 			return c.getFreshTypeOfLiteralType(c.getBigIntLiteralType(jsnum.NewPseudoBigInt(getDigitsOfWholeNumber(node), false /*negative*/)))
 		}
 		c.checkGrammarNumericLiteral(node.AsNumericLiteral())
-		return c.getFreshTypeOfLiteralType(c.getNumberLiteralType(jsnum.FromString(node.Text())))
+		return c.getFreshTypeOfLiteralType(c.getTypeOfNumericLiteral(node, false /*negative*/))
 	case ast.KindBigIntLiteral:
 		c.checkGrammarBigIntLiteral(node.AsBigIntLiteral())
 		return c.getFreshTypeOfLiteralType(c.getBigIntLiteralType(jsnum.NewPseudoBigInt(jsnum.ParsePseudoBigInt(node.Text()), false /*negative*/)))
@@ -11220,9 +11221,9 @@ func (c *Checker) checkPrefixUnaryExpression(node *ast.Node) *Type {
 		}
 		switch expr.Operator {
 		case ast.KindMinusToken:
-			return c.getFreshTypeOfLiteralType(c.getNumberLiteralType(-jsnum.FromString(expr.Operand.Text())))
+			return c.getFreshTypeOfLiteralType(c.getTypeOfNumericLiteral(expr.Operand, true /*negative*/))
 		case ast.KindPlusToken:
-			return c.getFreshTypeOfLiteralType(c.getNumberLiteralType(+jsnum.FromString(expr.Operand.Text())))
+			return c.getFreshTypeOfLiteralType(c.getTypeOfNumericLiteral(expr.Operand, false /*negative*/))
 		}
 	case ast.KindBigIntLiteral:
 		if expr.Operator == ast.KindMinusToken {
@@ -11234,6 +11235,9 @@ func (c *Checker) checkPrefixUnaryExpression(node *ast.Node) *Type {
 		c.checkNonNullType(operandType, expr.Operand)
 		if c.maybeTypeOfKindConsideringBaseConstraint(operandType, TypeFlagsESSymbolLike) {
 			c.error(expr.Operand, diagnostics.The_0_operator_cannot_be_applied_to_type_symbol, scanner.TokenToString(expr.Operator))
+		}
+		if c.maybeDecimal(operandType) {
+			c.error(expr.Operand, diagnostics.Operator_0_cannot_be_applied_to_type_1, scanner.TokenToString(expr.Operator), c.TypeToString(operandType))
 		}
 		if expr.Operator == ast.KindPlusToken {
 			if c.maybeTypeOfKindConsideringBaseConstraint(operandType, TypeFlagsBigIntLike) {
@@ -12846,6 +12850,9 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 			c.reportOperatorErrorUnless(leftType, operator, rightType, errorNode, func(left *Type, right *Type) bool {
 				if IsTypeAny(left) || IsTypeAny(right) {
 					return true
+				}
+				if c.maybeDecimal(left) || c.maybeDecimal(right) {
+					return false
 				}
 				leftAssignableToNumber := c.isTypeAssignableTo(left, c.numberOrBigIntType)
 				rightAssignableToNumber := c.isTypeAssignableTo(right, c.numberOrBigIntType)
@@ -26426,6 +26433,7 @@ func (c *Checker) getFreshTypeOfLiteralType(t *Type) *Type {
 			f := c.newLiteralType(t.flags, d.value, t)
 			f.symbol = t.symbol
 			f.AsLiteralType().freshType = f
+			f.AsLiteralType().exactNumber = d.exactNumber
 			d.freshType = f
 		}
 		return d.freshType
@@ -26442,6 +26450,9 @@ func (c *Checker) getDiscriminantTypeForLiteralType(t *Type) *Type {
 		if t.flags&TypeFlagsStringLiteral != 0 {
 			return c.getStringLiteralType(getStringLiteralValue(t))
 		}
+	}
+	if t.flags&TypeFlagsNumberLiteral != 0 && t.AsLiteralType().exactNumber != "" {
+		return c.getNumberLiteralType(getNumberLiteralValue(t))
 	}
 	return c.getRegularTypeOfLiteralType(t)
 }
@@ -26706,8 +26717,9 @@ func (c *Checker) isLiteralOfContextualType(candidateType *Type, contextualType 
 		return contextualType.flags&(TypeFlagsStringLiteral|TypeFlagsIndex|TypeFlagsTemplateLiteral|TypeFlagsStringMapping) != 0 && c.maybeTypeOfKind(candidateType, TypeFlagsStringLiteral) ||
 			contextualType.flags&TypeFlagsNumberLiteral != 0 && c.maybeTypeOfKind(candidateType, TypeFlagsNumberLiteral) ||
 			contextualType.flags&TypeFlagsBigIntLiteral != 0 && c.maybeTypeOfKind(candidateType, TypeFlagsBigIntLiteral) ||
-			// Only a literal type converts to `double`.
+			// Only a literal type converts to `double` or `decimal`.
 			c.static && contextualType.flags&TypeFlagsNumberLike != 0 && c.maybeTypeOfKind(candidateType, TypeFlagsBigIntLiteral) ||
+			c.isDecimal(contextualType) && c.maybeTypeOfKind(candidateType, TypeFlagsBigIntLiteral|TypeFlagsNumberLiteral) ||
 			contextualType.flags&TypeFlagsBooleanLiteral != 0 && c.maybeTypeOfKind(candidateType, TypeFlagsBooleanLiteral) ||
 			contextualType.flags&TypeFlagsUniqueESSymbol != 0 && c.maybeTypeOfKind(candidateType, TypeFlagsUniqueESSymbol)
 	}

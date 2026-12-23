@@ -254,7 +254,13 @@ func (c *Checker) isSimpleTypeRelatedToWorker(source *Type, target *Type, relati
 	if relation == c.assignableRelation && c.static && s&TypeFlagsBigIntLiteral != 0 && t&TypeFlagsNumberLike != 0 {
 		// The value is converted, so the other relations don't hold.
 		double := c.getDoubleOfBigInt(source)
-		return double != nil && (t&TypeFlagsNumber != 0 || double == c.getRegularTypeOfLiteralType(target))
+		return double != nil && (t&TypeFlagsNumber != 0 || getNumberLiteralValue(double) == getNumberLiteralValue(target))
+	}
+	if c.static && s&TypeFlagsNumberLiteral != 0 && t&TypeFlagsNumberLiteral != 0 && getNumberLiteralValue(source) == getNumberLiteralValue(target) {
+		return true
+	}
+	if (relation == c.assignableRelation || relation == c.comparableRelation) && c.hasDecimal(source) && c.isDecimal(target) {
+		return true
 	}
 	if s&TypeFlagsBooleanLike != 0 && t&TypeFlagsBoolean != 0 {
 		return true

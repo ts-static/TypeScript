@@ -1,0 +1,77 @@
+staticJsonErrors.ts(3,7): error TS2322: Type 'Json | Error' is not assignable to type 'Json'.
+  Type 'Error' is not assignable to type 'Json'.
+    Type 'Error' is not assignable to type '{ [key: string]: Json; }'.
+staticJsonErrors.ts(4,7): error TS2322: Type 'Json | Error' is not assignable to type 'bigint'.
+  Type 'null' is not assignable to type 'bigint'.
+staticJsonErrors.ts(5,12): error TS2345: Argument of type 'bigint' is not assignable to parameter of type 'string'.
+staticJsonErrors.ts(6,17): error TS2554: Expected 1 arguments, but got 2.
+staticJsonErrors.ts(7,6): error TS2339: Property 'stringify' does not exist on type 'JSON'.
+staticJsonErrors.ts(9,39): error TS2322: Type 'bigint' is not assignable to type 'Json'.
+staticJsonErrors.ts(10,40): error TS2322: Type '{ v: double; }' is not assignable to type 'Json'.
+  Types of property 'v' are incompatible.
+    Type 'double' is not assignable to type 'Json | undefined'.
+staticJsonErrors.ts(11,28): error TS2322: Type 'undefined' is not assignable to type 'Json'.
+staticJsonErrors.ts(12,7): error TS2322: Type '{ f: () => bigint; }' is not assignable to type 'Json'.
+  Types of property 'f' are incompatible.
+    Type '() => bigint' is not assignable to type 'Json | undefined'.
+staticJsonErrors.ts(13,7): error TS2322: Type 'Error' is not assignable to type 'Json'.
+  Type 'Error' is not assignable to type '{ [key: string]: Json; }'.
+staticJsonErrors.ts(16,16): error TS18230: This handler can never be reached, because the value has type 'Json' here, which never fits type 'double'.
+staticJsonErrors.ts(17,16): error TS18230: This handler can never be reached, because the value has type 'Json' here, which never fits type '{ port: bigint; }'.
+staticJsonErrors.ts(18,1): error TS18229: No handler of this 'match' covers type 'string | boolean | Json[] | { [key: string]: Json; }'.
+
+
+==== staticJsonErrors.ts (13 errors) ====
+    // `Json` holds only what JSON can contain, and `JSON.parse` can fail.
+    
+    const parsed: Json = JSON.parse("1");
+          ~~~~~~
+!!! error TS2322: Type 'Json | Error' is not assignable to type 'Json'.
+!!! error TS2322:   Type 'Error' is not assignable to type 'Json'.
+!!! error TS2322:     Type 'Error' is not assignable to type '{ [key: string]: Json; }'.
+    const n: bigint = JSON.parse("1");
+          ~
+!!! error TS2322: Type 'Json | Error' is not assignable to type 'bigint'.
+!!! error TS2322:   Type 'null' is not assignable to type 'bigint'.
+    JSON.parse(1);
+               ~
+!!! error TS2345: Argument of type 'bigint' is not assignable to parameter of type 'string'.
+    JSON.parse("1", (key: string, value: Json) => value);
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2554: Expected 1 arguments, but got 2.
+    JSON.stringify({});
+         ~~~~~~~~~
+!!! error TS2339: Property 'stringify' does not exist on type 'JSON'.
+    
+    const ofBigint = (v: bigint): Json => v;
+                                          ~
+!!! error TS2322: Type 'bigint' is not assignable to type 'Json'.
+    const ofDouble = (v: double): Json => ({ v });
+                                           ~~~~~
+!!! error TS2322: Type '{ v: double; }' is not assignable to type 'Json'.
+!!! error TS2322:   Types of property 'v' are incompatible.
+!!! error TS2322:     Type 'double' is not assignable to type 'Json | undefined'.
+    const ofUndefined: Json = [undefined];
+                               ~~~~~~~~~
+!!! error TS2322: Type 'undefined' is not assignable to type 'Json'.
+    const ofFunction: Json = { f: () => 1 };
+          ~~~~~~~~~~
+!!! error TS2322: Type '{ f: () => bigint; }' is not assignable to type 'Json'.
+!!! error TS2322:   Types of property 'f' are incompatible.
+!!! error TS2322:     Type '() => bigint' is not assignable to type 'Json | undefined'.
+    const ofError: Json = new Error("a");
+          ~~~~~~~
+!!! error TS2322: Type 'Error' is not assignable to type 'Json'.
+!!! error TS2322:   Type 'Error' is not assignable to type '{ [key: string]: Json; }'.
+    
+    const j = (): Json => null;
+    match(j(), (d: double) => 1, rest => 2);
+                   ~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'Json' here, which never fits type 'double'.
+    match(j(), (_: { port: bigint }) => 1, rest => 2);
+                   ~~~~~~~~~~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'Json' here, which never fits type '{ port: bigint; }'.
+    match(j(), (_: null) => 1, (_: decimal) => 2);
+    ~~~~~
+!!! error TS18229: No handler of this 'match' covers type 'string | boolean | Json[] | { [key: string]: Json; }'.
+    

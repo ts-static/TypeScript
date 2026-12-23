@@ -702,7 +702,7 @@ func (r *EmitResolver) CreateLiteralConstValue(node *ast.Node, tracker nodebuild
 	case string:
 		return r.emitContext.Factory.NewStringLiteral(value, ast.TokenFlagsNone)
 	case jsnum.Number:
-		if value.IsInf() {
+		if value.IsInf() && t.AsLiteralType().exactNumber == "" {
 			if value > 0 {
 				return r.emitContext.Factory.NewIdentifier("Infinity")
 			}
@@ -711,14 +711,14 @@ func (r *EmitResolver) CreateLiteralConstValue(node *ast.Node, tracker nodebuild
 		if value.IsNaN() {
 			return r.emitContext.Factory.NewIdentifier("NaN")
 		}
-		if value.Abs() != value {
+		if r.checker.numberToSource(t)[0] == '-' {
 			// negative
 			return r.emitContext.Factory.NewPrefixUnaryExpression(
 				ast.KindMinusToken,
-				r.emitContext.Factory.NewNumericLiteral(r.checker.numberToSource(value)[1:], ast.TokenFlagsNone),
+				r.emitContext.Factory.NewNumericLiteral(r.checker.numberToSource(t)[1:], ast.TokenFlagsNone),
 			)
 		}
-		return r.emitContext.Factory.NewNumericLiteral(r.checker.numberToSource(value), ast.TokenFlagsNone)
+		return r.emitContext.Factory.NewNumericLiteral(r.checker.numberToSource(t), ast.TokenFlagsNone)
 	case jsnum.PseudoBigInt:
 		if r.checker.static {
 			return r.emitContext.Factory.NewNumericLiteral(pseudoBigIntToString(value), ast.TokenFlagsNone)

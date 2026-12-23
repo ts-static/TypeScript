@@ -89,6 +89,15 @@ interface Iterable<T, TReturn, TNext> {
     [Symbol.iterator](): Iterator<T, TReturn, TNext>;
 }
 
+// Exact numbers.
+
+/** An exact decimal number of any size and precision, but not `NaN` or infinity. Only literals convert to it. */
+declare class decimal {
+    private constructor();
+    private readonly digits: string;
+    private readonly exponent: bigint;
+}
+
 // Expected failures.
 
 /** An expected failure, which a function returns as in `string | Error`. No object has this type, whatever its properties are. */
@@ -97,6 +106,19 @@ declare class Error {
     constructor(message: string);
     readonly message: string;
 }
+
+// JSON.
+
+/** Everything that JSON can contain. */
+type Json = null | boolean | decimal | string | Json[] | { [key: string]: Json; };
+
+interface JSON {
+    /** Reads JSON without rounding any number. The result is an `Error` only if the text isn't valid JSON. */
+    parse(text: string): Json | Error;
+}
+
+// Like the classes, it is in compiler/staticruntime.mjs.
+declare const JSON: JSON;
 
 // Telling values apart.
 

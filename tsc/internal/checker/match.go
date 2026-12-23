@@ -243,7 +243,7 @@ func (p *conversionPlanner) getFit(member *Type, target *Type, union *Type) (mat
 	case member.flags&TypeFlagsVoid != 0 && someType(target, func(t *Type) bool { return t.flags&TypeFlagsUndefined != 0 }):
 		return matchFitAlways, nil
 	case isPrimitiveConversionType(member):
-		target = p.withoutDoubles(member, target)
+		target = p.withoutConvertedNumbers(member, target)
 		if target.flags&TypeFlagsNever == 0 && p.convertsTo(member, target) && p.isPrimitiveConversion(member, target) {
 			return matchFitAlways, nil
 		}
@@ -302,10 +302,14 @@ func (c *Checker) getNamesOfPattern(pattern *ast.Node) ([]string, bool) {
 	return names, len(names) != 0
 }
 
-// declaresAll reports whether a type is a record or nominal type that declares all of the given properties.
+// declaresAll reports whether a type is a record or nominal type that declares all of the given properties, and none of them
+// as private.
 func (p *conversionPlanner) declaresAll(t *Type, names []string) bool {
 	t = p.constraintOf(t)
-	return t.flags&TypeFlagsUnion == 0 && (p.kindOf(t) == valueKindRecord || p.kindOf(t) == valueKindNominal) && core.Every(names, func(name string) bool { return p.getTargetProperty(t, name) != nil })
+	return t.flags&TypeFlagsUnion == 0 && (p.kindOf(t) == valueKindRecord || p.kindOf(t) == valueKindNominal) && core.Every(names, func(name string) bool {
+		prop := p.c.getPropertyOfType(t, name)
+		return p.getTargetProperty(t, name) != nil && (prop == nil || getDeclarationModifierFlagsFromSymbol(prop)&ast.ModifierFlagsPrivate == 0)
+	})
 }
 
 // resolveMatchCall returns the signature of a call of `match`.

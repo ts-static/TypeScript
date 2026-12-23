@@ -1,0 +1,386 @@
+//// [tests/cases/static/staticDecimalErrors.ts] ////
+
+=== staticDecimalErrors.ts ===
+// A `decimal` is a nominal type. Only literals convert to it, and it converts to nothing else.
+
+const d: decimal = 3;
+>d : decimal
+>3 : 3
+
+const n = (v: bigint): decimal => v;
+>n : (v: bigint) => decimal
+>(v: bigint): decimal => v : (v: bigint) => decimal
+>v : bigint
+>v : bigint
+
+const x = (v: double): decimal => v;
+>x : (v: double) => decimal
+>(v: double): decimal => v : (v: double) => decimal
+>v : double
+>v : double
+
+const s: decimal = "3";
+>s : decimal
+>"3" : "3"
+
+const widened = { x: 3, y: 1.5 };
+>widened : { x: bigint; y: double; }
+>{ x: 3, y: 1.5 } : { x: bigint; y: double; }
+>x : bigint
+>3 : 3
+>y : double
+>1.5 : 1.5
+
+const fromWidened: { x: decimal } = widened;
+>fromWidened : { x: decimal; }
+>x : decimal
+>widened : { x: bigint; y: double; }
+
+const fromWidenedDouble: { y: decimal } = widened;
+>fromWidenedDouble : { y: decimal; }
+>y : decimal
+>widened : { x: bigint; y: double; }
+
+const infinity: decimal = 1.0 / 0.0;
+>infinity : decimal
+>1.0 / 0.0 : double
+>1.0 : 1.0
+>0.0 : 0.0
+
+const toDouble: double = d;
+>toDouble : double
+>d : decimal
+
+const toBigint: bigint = d;
+>toBigint : bigint
+>d : decimal
+
+const toLiteral: 3 = d;
+>toLiteral : 3
+>d : decimal
+
+const toString: string = d;
+>toString : string
+>d : decimal
+
+const toRecord: { digits: string } = d;
+>toRecord : { digits: string; }
+>digits : string
+>d : decimal
+
+const toEmpty: {} = d;
+>toEmpty : {}
+>d : decimal
+
+const toOptional: { x?: double } = d;
+>toOptional : { x?: double; }
+>x : double | undefined
+>d : decimal
+
+const toDictionary: { [key: string]: string } = d;
+>toDictionary : { [key: string]: string; }
+>key : string
+>d : decimal
+
+const toError: Error = d;
+>toError : Error
+>d : decimal
+
+const fromRecord: decimal = { digits: "3", exponent: 0 };
+>fromRecord : decimal
+>{ digits: "3", exponent: 0 } : { digits: string; exponent: bigint; }
+>digits : string
+>"3" : "3"
+>exponent : bigint
+>0 : 0
+
+const fromEmpty: decimal = {};
+>fromEmpty : decimal
+>{} : {}
+
+const fromError: decimal = new Error("a");
+>fromError : decimal
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+
+const spread = { ...d };
+>spread : {}
+>{ ...d } : {}
+>d : decimal
+
+const { ...rest } = d;
+>rest : {}
+>d : decimal
+
+// No arithmetic yet.
+d + d;
+>d + d : any
+>d : decimal
+>d : decimal
+
+d * 2;
+>d * 2 : any
+>d : decimal
+>2 : 2
+
+d + 1.5;
+>d + 1.5 : any
+>d : decimal
+>1.5 : 1.5
+
+-d;
+>-d : double
+>d : decimal
+
++d;
+>+d : double
+>d : decimal
+
+~d;
+>~d : double
+>d : decimal
+
+d < d;
+>d < d : boolean
+>d : decimal
+>d : decimal
+
+d < 3;
+>d < 3 : boolean
+>d : decimal
+>3 : 3
+
+const generic = <T extends decimal>(v: T) => -v;
+>generic : <T extends decimal>(v: T) => double
+><T extends decimal>(v: T) => -v : <T extends decimal>(v: T) => double
+>v : T
+>-v : double
+>v : T
+
+// Not compared yet.
+d === d;
+>d === d : boolean
+>d : decimal
+>d : decimal
+
+d === 3;
+>d === 3 : boolean
+>d : decimal
+>3 : 3
+
+d !== 1.5;
+>d !== 1.5 : boolean
+>d : decimal
+>1.5 : 1.5
+
+const compareUnion = (a: decimal | string) => a === "a";
+>compareUnion : (a: decimal | string) => boolean
+>(a: decimal | string) => a === "a" : (a: decimal | string) => boolean
+>a : string | decimal
+>a === "a" : boolean
+>a : string | decimal
+>"a" : "a"
+
+const compareUnionWithLiteral = (a: decimal | string) => a === 3;
+>compareUnionWithLiteral : (a: decimal | string) => boolean
+>(a: decimal | string) => a === 3 : (a: decimal | string) => boolean
+>a : string | decimal
+>a === 3 : boolean
+>a : string | decimal
+>3 : 3
+
+const compareUnknown = <T,>(v: T) => v === 1.5;
+>compareUnknown : <T>(v: T) => boolean
+><T,>(v: T) => v === 1.5 : <T>(v: T) => boolean
+>v : T
+>v === 1.5 : boolean
+>v : T
+>1.5 : 1.5
+
+// The class.
+new decimal();
+>new decimal() : decimal
+>decimal : typeof decimal
+
+decimal("3");
+>decimal("3") : any
+>decimal : typeof decimal
+>"3" : "3"
+
+decimal.parse;
+>decimal.parse : any
+>decimal : typeof decimal
+>parse : any
+
+d.digits;
+>d.digits : string
+>d : decimal
+>digits : string
+
+class Special extends decimal {}
+>Special : Special
+>decimal : decimal
+
+// A later member that would become an earlier one.
+type U1 = decimal | 3;
+>U1 : U1
+
+type U2 = decimal | 1.5;
+>U2 : U2
+
+type U3 = 3 | 1.5 | decimal | double | bigint;
+>U3 : U3
+
+type U4 = { x: decimal } | { x: 3 };
+>U4 : U4
+>x : decimal
+>x : 3
+
+type U5 = { x: 3 } | { x: decimal };
+>U5 : U5
+>x : 3
+>x : decimal
+
+// The value of a literal is a `bigint` or a `double`, and the value of a `decimal` is neither.
+match(3, (_: decimal) => 1, rest => 2);
+>match(3, (_: decimal) => 1, rest => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>3 : 3
+>(_: decimal) => 1 : (_: decimal) => 1
+>_ : decimal
+>1 : 1
+>rest => 2 : (rest: 3) => 2
+>rest : 3
+>2 : 2
+
+match(1.5, (_: decimal) => 1, rest => 2);
+>match(1.5, (_: decimal) => 1, rest => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>1.5 : 1.5
+>(_: decimal) => 1 : (_: decimal) => 1
+>_ : decimal
+>1 : 1
+>rest => 2 : (rest: 1.5) => 2
+>rest : 1.5
+>2 : 2
+
+match(d, (_: 3) => 1, rest => 2);
+>match(d, (_: 3) => 1, rest => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>d : decimal
+>(_: 3) => 1 : (_: 3) => 1
+>_ : 3
+>1 : 1
+>rest => 2 : (rest: decimal) => 2
+>rest : decimal
+>2 : 2
+
+match(d, (_: double) => 1, rest => 2);
+>match(d, (_: double) => 1, rest => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>d : decimal
+>(_: double) => 1 : (_: double) => 1
+>_ : double
+>1 : 1
+>rest => 2 : (rest: decimal) => 2
+>rest : decimal
+>2 : 2
+
+match(d, (_: bigint) => 1, rest => 2);
+>match(d, (_: bigint) => 1, rest => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>d : decimal
+>(_: bigint) => 1 : (_: bigint) => 1
+>_ : bigint
+>1 : 1
+>rest => 2 : (rest: decimal) => 2
+>rest : decimal
+>2 : 2
+
+const inRecord = (v: { x: 3 }) => match(v, (_: { x: decimal }) => 1, rest => 2);
+>inRecord : (v: { x: 3; }) => 1 | 2
+>(v: { x: 3 }) => match(v, (_: { x: decimal }) => 1, rest => 2) : (v: { x: 3; }) => 1 | 2
+>v : { x: 3; }
+>x : 3
+>match(v, (_: { x: decimal }) => 1, rest => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: 3; }
+>(_: { x: decimal }) => 1 : (_: { x: decimal; }) => 1
+>_ : { x: decimal; }
+>x : decimal
+>1 : 1
+>rest => 2 : (rest: { x: 3; }) => 2
+>rest : { x: 3; }
+>2 : 2
+
+// A type argument is used as it is.
+const same = <T extends decimal>(v: T): T => v;
+>same : <T extends decimal>(v: T) => T
+><T extends decimal>(v: T): T => v : <T extends decimal>(v: T) => T
+>v : T
+>v : T
+
+same<3>(3);
+>same<3>(3) : 3
+>same : <T extends decimal>(v: T) => T
+>3 : 3
+
+same<1.5>(1.5);
+>same<1.5>(1.5) : 1.5
+>same : <T extends decimal>(v: T) => T
+>1.5 : 1.5
+
+const inside = <T extends { x: decimal }>(v: T): decimal => v.x;
+>inside : <T extends { x: decimal; }>(v: T) => decimal
+><T extends { x: decimal }>(v: T): decimal => v.x : <T extends { x: decimal; }>(v: T) => decimal
+>x : decimal
+>v : T
+>v.x : decimal
+>v : T
+>x : decimal
+
+inside<{ x: 3 }>({ x: 3 });
+>inside<{ x: 3 }>({ x: 3 }) : decimal
+>inside : <T extends { x: decimal; }>(v: T) => decimal
+>x : 3
+>{ x: 3 } : { x: 3; }
+>x : 3
+>3 : 3
+
+// A program can use the name.
+const shadow = () => { type decimal = string; const v: decimal = "a"; return v; };
+>shadow : () => string
+>() => { type decimal = string; const v: decimal = "a"; return v; } : () => string
+>decimal : string
+>v : string
+>"a" : "a"
+>v : string
+
+// Private fields can't be read by a pattern either.
+const { digits } = d;
+>digits : string
+>d : decimal
+
+const byPattern = ({ digits }: decimal) => digits;
+>byPattern : ({ digits }: decimal) => string
+>({ digits }: decimal) => digits : ({ digits }: decimal) => string
+>digits : string
+>digits : string
+
+match(d, ({ digits }: decimal) => digits);
+>match(d, ({ digits }: decimal) => digits) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>d : decimal
+>({ digits }: decimal) => digits : ({ digits }: decimal) => string
+>digits : string
+>digits : string
+
+match(d, ({ digits }) => digits);
+>match(d, ({ digits }) => digits) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>d : decimal
+>({ digits }) => digits : ({ digits }: any) => any
+>digits : any
+>digits : any
+

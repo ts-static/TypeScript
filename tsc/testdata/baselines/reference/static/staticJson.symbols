@@ -1,0 +1,275 @@
+//// [tests/cases/static/staticJson.ts] ////
+
+=== staticJson.ts ===
+// `JSON.parse` returns every number as an exact `decimal`, and an `Error` only for invalid JSON.
+
+const show = (text: string) => console.log(JSON.parse(text));
+>show : Symbol(show, Decl(staticJson.ts, 2, 5))
+>text : Symbol(text, Decl(staticJson.ts, 2, 14))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>text : Symbol(text, Decl(staticJson.ts, 2, 14))
+
+// Data that looks like an error isn't one.
+const describe = (v: Json | Error) => match(v, (e: Error) => "error", (j: Json) => "json");
+>describe : Symbol(describe, Decl(staticJson.ts, 5, 5))
+>v : Symbol(v, Decl(staticJson.ts, 5, 18))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJson.ts, 5, 18))
+>e : Symbol(e, Decl(staticJson.ts, 5, 48))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>j : Symbol(j, Decl(staticJson.ts, 5, 71))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+
+console.log(describe(JSON.parse(`{"kind":"error"}`)), describe(JSON.parse(`{"message":"x"}`)), describe(JSON.parse("{")), describe(JSON.parse("")));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>describe : Symbol(describe, Decl(staticJson.ts, 5, 5))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>describe : Symbol(describe, Decl(staticJson.ts, 5, 5))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>describe : Symbol(describe, Decl(staticJson.ts, 5, 5))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>describe : Symbol(describe, Decl(staticJson.ts, 5, 5))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+
+show(`{"kind":"error"}`);
+>show : Symbol(show, Decl(staticJson.ts, 2, 5))
+
+show(`{"message":"x"}`);
+>show : Symbol(show, Decl(staticJson.ts, 2, 5))
+
+// Every digit is kept.
+show("[1e999, 9007199254740993, 0.10000000000000000001, -0.10000000000000000001]");
+>show : Symbol(show, Decl(staticJson.ts, 2, 5))
+
+show("[1, 1.0, 10e-1, 100E-2, 0.01e2]");
+>show : Symbol(show, Decl(staticJson.ts, 2, 5))
+
+show("[0, -0, 0.0, 0e999, -0E-5]");
+>show : Symbol(show, Decl(staticJson.ts, 2, 5))
+
+show("[1e20, 1e21, 123456789012345678901, 1234567890123456789012, 12e20, 1.5e300, 0.000001, 0.0000001, 0.00000123, -1.25e-7]");
+>show : Symbol(show, Decl(staticJson.ts, 2, 5))
+
+show("[1e999999999, 1e-999999999, 1.5e99999999999999999999999999, 100e99999999999999999999999998]");
+>show : Symbol(show, Decl(staticJson.ts, 2, 5))
+
+// Every member can be reached.
+const kind = (j: Json): string => match(j,
+>kind : Symbol(kind, Decl(staticJson.ts, 18, 5))
+>j : Symbol(j, Decl(staticJson.ts, 18, 14))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>j : Symbol(j, Decl(staticJson.ts, 18, 14))
+
+    (_: null) => "null", (b: boolean) => b ? "true" : "false", (d: decimal) => "decimal", (s: string) => "string " + s,
+>_ : Symbol(_, Decl(staticJson.ts, 19, 5))
+>b : Symbol(b, Decl(staticJson.ts, 19, 26))
+>b : Symbol(b, Decl(staticJson.ts, 19, 26))
+>d : Symbol(d, Decl(staticJson.ts, 19, 64))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticJson.ts, 19, 91))
+>s : Symbol(s, Decl(staticJson.ts, 19, 91))
+
+    (list: Json[]) => match(list, ([first]: [Json, ...Json[]]) => "array of " + kind(first), rest => "empty array"),
+>list : Symbol(list, Decl(staticJson.ts, 20, 5))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>list : Symbol(list, Decl(staticJson.ts, 20, 5))
+>first : Symbol(first, Decl(staticJson.ts, 20, 36))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticJson.ts, 18, 5))
+>first : Symbol(first, Decl(staticJson.ts, 20, 36))
+>rest : Symbol(rest, Decl(staticJson.ts, 20, 92))
+
+    (o: { [key: string]: Json }) => "object");
+>o : Symbol(o, Decl(staticJson.ts, 21, 5))
+>key : Symbol(key, Decl(staticJson.ts, 21, 11))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+
+const kindOf = (text: string) => match(JSON.parse(text), (e: Error) => "error", (j: Json) => kind(j));
+>kindOf : Symbol(kindOf, Decl(staticJson.ts, 22, 5))
+>text : Symbol(text, Decl(staticJson.ts, 22, 16))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>text : Symbol(text, Decl(staticJson.ts, 22, 16))
+>e : Symbol(e, Decl(staticJson.ts, 22, 58))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>j : Symbol(j, Decl(staticJson.ts, 22, 81))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticJson.ts, 18, 5))
+>j : Symbol(j, Decl(staticJson.ts, 22, 81))
+
+console.log(kindOf("null"), kindOf("true"), kindOf("false"), kindOf("1"), kindOf(`"a"`), kindOf("[]"), kindOf("[1.5]"), kindOf("[[null]]"), kindOf("{}"), kindOf(`{"digits":"1","exponent":0}`));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kindOf : Symbol(kindOf, Decl(staticJson.ts, 22, 5))
+>kindOf : Symbol(kindOf, Decl(staticJson.ts, 22, 5))
+>kindOf : Symbol(kindOf, Decl(staticJson.ts, 22, 5))
+>kindOf : Symbol(kindOf, Decl(staticJson.ts, 22, 5))
+>kindOf : Symbol(kindOf, Decl(staticJson.ts, 22, 5))
+>kindOf : Symbol(kindOf, Decl(staticJson.ts, 22, 5))
+>kindOf : Symbol(kindOf, Decl(staticJson.ts, 22, 5))
+>kindOf : Symbol(kindOf, Decl(staticJson.ts, 22, 5))
+>kindOf : Symbol(kindOf, Decl(staticJson.ts, 22, 5))
+>kindOf : Symbol(kindOf, Decl(staticJson.ts, 22, 5))
+
+// Decoding.
+type Server = { host: string; port: decimal; tags?: string[] };
+>Server : Symbol(Server, Decl(staticJson.ts, 23, 193))
+>host : Symbol(host, Decl(staticJson.ts, 26, 15))
+>port : Symbol(port, Decl(staticJson.ts, 26, 29))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>tags : Symbol(tags, Decl(staticJson.ts, 26, 44))
+
+const decode = (text: string): Server | Error => match(JSON.parse(text),
+>decode : Symbol(decode, Decl(staticJson.ts, 27, 5))
+>text : Symbol(text, Decl(staticJson.ts, 27, 16))
+>Server : Symbol(Server, Decl(staticJson.ts, 23, 193))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>text : Symbol(text, Decl(staticJson.ts, 27, 16))
+
+    (e: Error) => e,
+>e : Symbol(e, Decl(staticJson.ts, 28, 5))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticJson.ts, 28, 5))
+
+    (s: Server) => s,
+>s : Symbol(s, Decl(staticJson.ts, 29, 5))
+>Server : Symbol(Server, Decl(staticJson.ts, 23, 193))
+>s : Symbol(s, Decl(staticJson.ts, 29, 5))
+
+    _ => new Error("not a server"));
+>_ : Symbol(_, Decl(staticJson.ts, 29, 21))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+console.log(decode(`{"host":"a","port":8080}`), decode(`{"host":"a","port":1,"tags":["x"]}`), decode(`{"host":"a","port":"1"}`), decode("[1]"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>decode : Symbol(decode, Decl(staticJson.ts, 27, 5))
+>decode : Symbol(decode, Decl(staticJson.ts, 27, 5))
+>decode : Symbol(decode, Decl(staticJson.ts, 27, 5))
+>decode : Symbol(decode, Decl(staticJson.ts, 27, 5))
+
+// Literals become `Json`.
+const config: Json = { port: 8080, rate: 1.5, precise: 0.10000000000000000001, list: [1, -2, [3]], nested: { none: null, yes: true, text: "a" } };
+>config : Symbol(config, Decl(staticJson.ts, 34, 5))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>port : Symbol(port, Decl(staticJson.ts, 34, 22))
+>rate : Symbol(rate, Decl(staticJson.ts, 34, 34))
+>precise : Symbol(precise, Decl(staticJson.ts, 34, 45))
+>list : Symbol(list, Decl(staticJson.ts, 34, 78))
+>nested : Symbol(nested, Decl(staticJson.ts, 34, 98))
+>none : Symbol(none, Decl(staticJson.ts, 34, 108))
+>yes : Symbol(yes, Decl(staticJson.ts, 34, 120))
+>text : Symbol(text, Decl(staticJson.ts, 34, 131))
+
+console.log(config);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>config : Symbol(config, Decl(staticJson.ts, 34, 5))
+
+const known = { port: 8080, list: [1, "a"] } as const;
+>known : Symbol(known, Decl(staticJson.ts, 36, 5))
+>port : Symbol(port, Decl(staticJson.ts, 36, 15))
+>list : Symbol(list, Decl(staticJson.ts, 36, 27))
+>const : Symbol(const)
+
+const fromKnown: Json = known;
+>fromKnown : Symbol(fromKnown, Decl(staticJson.ts, 37, 5))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>known : Symbol(known, Decl(staticJson.ts, 36, 5))
+
+console.log(fromKnown, kind(1), kind([2]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>fromKnown : Symbol(fromKnown, Decl(staticJson.ts, 37, 5))
+>kind : Symbol(kind, Decl(staticJson.ts, 18, 5))
+>kind : Symbol(kind, Decl(staticJson.ts, 18, 5))
+
+// Unusual text.
+show(`{"__proto__":1,"constructor":2,"a":3,"a":4}`);
+>show : Symbol(show, Decl(staticJson.ts, 2, 5))
+
+show(` [ "\\u0041" , 1 ] `);
+>show : Symbol(show, Decl(staticJson.ts, 2, 5))
+
+console.log(JSON.parse("01"), JSON.parse("NaN"), JSON.parse("[1,]"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+
+// The object is a value, and a program can use its name.
+const other = { JSON };
+>other : Symbol(other, Decl(staticJson.ts, 46, 5))
+>JSON : Symbol(JSON, Decl(staticJson.ts, 46, 15))
+
+const { parse } = JSON;
+>parse : Symbol(parse, Decl(staticJson.ts, 47, 7))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+
+console.log(other.JSON.parse("1"), parse("2"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>other.JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>other.JSON : Symbol(JSON, Decl(staticJson.ts, 46, 15))
+>other : Symbol(other, Decl(staticJson.ts, 46, 5))
+>JSON : Symbol(JSON, Decl(staticJson.ts, 46, 15))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>parse : Symbol(parse, Decl(staticJson.ts, 47, 7))
+
+const shadowed = (JSON: { parse: (text: string) => string }) => JSON.parse("text");
+>shadowed : Symbol(shadowed, Decl(staticJson.ts, 49, 5))
+>JSON : Symbol(JSON, Decl(staticJson.ts, 49, 18))
+>parse : Symbol(parse, Decl(staticJson.ts, 49, 25))
+>text : Symbol(text, Decl(staticJson.ts, 49, 34))
+>JSON.parse : Symbol(parse, Decl(staticJson.ts, 49, 25))
+>JSON : Symbol(JSON, Decl(staticJson.ts, 49, 18))
+>parse : Symbol(parse, Decl(staticJson.ts, 49, 25))
+
+console.log(shadowed({ parse: text => text + "!" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>shadowed : Symbol(shadowed, Decl(staticJson.ts, 49, 5))
+>parse : Symbol(parse, Decl(staticJson.ts, 50, 22))
+>text : Symbol(text, Decl(staticJson.ts, 50, 29))
+>text : Symbol(text, Decl(staticJson.ts, 50, 29))
+

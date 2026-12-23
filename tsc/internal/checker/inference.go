@@ -1398,7 +1398,10 @@ func (c *Checker) getInferredType(n *InferenceContext, index int) *Type {
 			// A pure return type inference is still filtered in a recursive call resolution, whose result can become the type of the enclosing declaration.
 			if inferredType != nil && c.static {
 				inferredType = c.mapType(inferredType, func(t *Type) *Type {
-					return core.IfElse(c.becomesDouble(t, instantiatedConstraint), c.numberType, t)
+					if number := c.getConvertedNumber(t, instantiatedConstraint); number != nil {
+						return c.getBaseTypeOfLiteralType(number)
+					}
+					return t
 				})
 				if n.flags&InferenceFlagsNoConstraintChecks == 0 && !c.satisfiesWithoutConversion(inferredType, instantiatedConstraint) {
 					inferredType = nil

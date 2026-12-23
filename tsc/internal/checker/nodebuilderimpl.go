@@ -3490,10 +3490,9 @@ func (b *NodeBuilderImpl) typeToTypeNode(t *Type) *ast.TypeNode {
 		return b.f.NewLiteralTypeNode(lit)
 	}
 	if t.flags&TypeFlagsNumberLiteral != 0 {
-		value := t.AsLiteralType().value.(jsnum.Number)
-		text := b.ch.numberToSource(value)
+		text := b.ch.numberToSource(t)
 		b.ctx.approximateLength += len(text)
-		if value < 0 {
+		if text[0] == '-' {
 			return b.f.NewLiteralTypeNode(b.f.NewPrefixUnaryExpression(ast.KindMinusToken, b.f.NewNumericLiteral(text[1:], ast.TokenFlagsNone)))
 		} else {
 			return b.f.NewLiteralTypeNode(b.f.NewNumericLiteral(text, ast.TokenFlagsNone))
