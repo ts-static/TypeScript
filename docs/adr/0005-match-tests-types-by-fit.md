@@ -1,6 +1,6 @@
 # `match` tests types by fit, and functions carry labels in unions
 
-`match(value, ...handlers)` returns the result of the first handler whose parameter type the value fits. A value fits a type when it could be converted to it: data is judged by its contents, and a function by its current type, which is the type it was last converted to. JavaScript can't tell `() => string` from `() => double`, so a function in a union carries a label wherever contents can't decide. The compiler knows every label and every tested type, so it compares function types at compile time, and the emitted test only looks at the label.
+`match(value, ...handlers)` returns the result of the first handler whose parameter type the value fits. A value fits a type when it could be converted to it: data is judged by its contents, and a function by its current type, which is the type it was last converted to. JavaScript can't tell `() => string` from `() => double`, so a function in a union carries a label for its current type wherever contents can't decide (ADR 0007). The compiler knows the type behind every label and every tested type, so it compares function types at compile time, and the emitted test only looks at the label.
 
 `unknown` is removed, because matching on it would need a type description on every value converted to it. `switch` is removed, because `match` covers it and also returns a value.
 
@@ -14,4 +14,4 @@
 
 ## Consequences
 
-Annotating a variable can change what matches: `() => 1.0` stored as `() => double` no longer matches `() => 1.0`. A function in such a union needs a label, which is a separate variable (ADR 0007); programs without these unions pay nothing. Collections of mixed values must list their types as a union.
+Annotating a variable can change what matches: `() => 1.0` stored as `() => double` no longer matches `() => 1.0`. A function in such a union needs a label, which costs a wrapper; programs without these unions pay nothing. Collections of mixed values must list their types as a union.

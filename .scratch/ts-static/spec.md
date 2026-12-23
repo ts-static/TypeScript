@@ -56,7 +56,7 @@ const text = match(value,
 
 - The first handler whose parameter type the value fits receives the value converted to that type, and `match` returns its result. The matched variable doesn't change.
 - Data fits by its contents: `{ x: 1 }` fits `{ x: bigint }` and `{ x: 1; y?: string }`, but `{ x: 1, y: 2 }` doesn't fit the latter. Missing and `undefined` properties are the same.
-- A function fits by its current type, the type it was last converted to
+- A function fits by its current type, the type it was last converted to. In a union in which only this type tells two members apart, its index is stored with the function as a label (ADR 0007).
 - The type doesn't have to be a member of the union, so `match` can decode `Json`
 - Every member must be covered, and a handler that can never be reached is an error. A last handler without a type annotation takes whatever is left.
 - `({ radius }) => …` without a type selects the members that declare `radius`. `[]` and `[T, ...T[]]` together cover `T[]`.

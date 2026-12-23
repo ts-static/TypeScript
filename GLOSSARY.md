@@ -25,7 +25,7 @@ Choosing the first of several handlers whose parameter type a value fits, writte
 _Avoid_: Switch, type switch, case
 
 **Label**:
-A separate variable next to a function of a union type, which records the member it belongs to. Data needs none, because its contents show it.
+The index of a function's current type in a union, stored with the function when it enters a union in which only its type tells two members apart. Data needs none, because its contents show which member it belongs to.
 _Avoid_: Tag, type description, runtime type
 
 **Value**:

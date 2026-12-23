@@ -33,3 +33,4 @@ This changes a central part of the checker (`insertType` and `CompareTypes`), wh
 - Where branches meet, `keepDeclaredOrder` in `checker/flow.go` restores the order of the declared type.
 - Members of the source that aren't exclusive are tested in order (`getMemberTest`). Overlapping functions, tuples and dictionaries are error 18199.
 - Checked with 22,500 random conversions between unions of records and arrays: all 270,000 values were the ones that a separate model of the rules gives. The generator is `.scratch/ts-static/models/6-emitted-conversions.mjs`. `TS_CHECK_ORDER_FUZZ` finds no difference that involves unions, with up to four checkers.
+- Ticket 20 adds an exception: `A | B` to `B | A` emits code if functions in them need labels, because a label is an index (ADR 0007).

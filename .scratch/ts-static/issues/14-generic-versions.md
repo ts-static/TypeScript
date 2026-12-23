@@ -10,13 +10,13 @@ Spec: `.scratch/ts-static/spec.md`
 
 Generic functions behave as if specialised, see ADR 0006.
 
-- Emit several versions only where the answer depends on `T` and contents can't show it: labels, function patterns, and conversions such as `T | { x: 1; y: 2 }` to `T | { x: 1 }`, where a value that fits `T` stays whole
+- Emit several versions only where the answer depends on `T` and contents can't show it: labels for functions of type `T`, as in `T | (() => string)` with `T = () => double` (ADR 0007), function patterns, and conversions such as `T | { x: 1; y: 2 }` to `T | { x: 1 }`, where a value that fits `T` stays whole
 - Group types by behaviour, not one version per type. Two types share a version when every test in the body, and in the functions it calls, has the same answer.
 - Check each body once, for every possible `T`
 - Report an error when a function that needs several versions is stored or passed while still generic
 - Report an error when recursion with growing types needs ever more versions
 
-Ticket 07 reports "depends on a type parameter" where the result differs between type arguments. It records where conversions happen (`checker/conversionwalker.go`) separately from how to convert (`checker/conversions.go`), so a version can plan the same places again with `T` filled in. This ticket replaces those errors, including the one for calling `v.f(o)` when only a constraint describes `f`.
+Ticket 07 reports "depends on a type parameter" where the result differs between type arguments. It records where conversions happen (`checker/conversionwalker.go`) separately from how to convert (`checker/conversions.go`), so a version can plan the same places again with `T` filled in. This ticket replaces those errors, including the one for calling `v.f(o)` when only a constraint describes `f`, and the one from ticket 20 for type arguments that create a union whose functions need labels.
 
 Also open, found in ticket 07: `{ y: 5, ...v }` with `v: T` has type `{ y: … } & T`, which is false when `T` has its own `y`.
 

@@ -15,7 +15,7 @@ Spec: `.scratch/ts-static/spec.md`
 
 Every declaration must be true for all inputs. JavaScript functions that can return `NaN`, throw or take `number` indexes need wrappers. Callbacks may not see arguments their type doesn't mention.
 
-Labels are separate variables (ADR 0007), and built-in JavaScript functions don't pass them on. So write generic functions such as `map` in ts-static, on top of a small primitive that builds an array from a length and a function.
+Labels are stored with functions (ADR 0007), so built-in JavaScript functions such as `map` keep them and can be used.
 
 ## Done when
 

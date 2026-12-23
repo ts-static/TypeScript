@@ -173,6 +173,6 @@ Two function types are never exclusive for JavaScript, because it can't see thei
 
 ## Consequences for the compiler
 
-- **Unions keep their written order.** TypeScript sorts the members, so that `A | B` and `B | A` are the same type. With `static` they are different types that convert to each other without a copy. Only keywords such as `undefined`, `string` and `boolean` have no position, because no conversion depends on it. An inferred union has the order in which its parts appear in the source, and narrowing keeps the order of the declared type.
-- **Kind tests need no emitted code**, and neither do reads or spreads.
-- **Finding the member of a value** needs a test only if two members of the source convert differently. Data shows it by its contents. A function can't, so it needs a label (ADR 0007).
+- **Unions keep their written order.** TypeScript sorts the members, so that `A | B` and `B | A` are the same type. With `static` they are different types that convert to each other without a copy, unless labels of functions have to change. Only keywords such as `undefined`, `string` and `boolean` have no position, because no conversion depends on it. An inferred union has the order in which its parts appear in the source, and narrowing keeps the order of the declared type.
+- **Kind tests need no emitted code**, and neither do reads or spreads, unless a read gives a function that needs a label.
+- **Finding the member of a value** needs a test only if two members of the source convert differently. Data shows it by its contents. A function can't, so the index of its current type is stored with it as a label when it enters a union in which only its type tells two members apart (ADR 0007). The label is then part of the contents.
