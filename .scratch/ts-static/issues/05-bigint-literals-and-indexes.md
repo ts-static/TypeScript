@@ -31,14 +31,14 @@ Decided on 2026-12-23:
 
 Consequences:
 
-- Without an expected type, a literal inside a value widens as in TypeScript: `const r = { x: 3 }` is `{ x: bigint }`, which doesn't convert to `{ x: double }`. If it kept the type `3`, `T` would be `1 | 2 | 3` in `reduce([1, 2, 3], (a, b) => a + b)`, and the sum would be an error. `as const` keeps the literal types.
-- A type argument can't rely on a conversion, see "Generic code" in `type-theory.md`. For `T extends { x: double }`, the argument `{ x: 3 }` gives `T` the type of the constraint, so `{ x: 3, y: 4 }` is an error about `y`. `{ x: 3.0, y: 4 }` works.
-- `===` between a `double | bigint` and `3` compares with the `bigint`, so it is false for `3.0`. Ticket 08 may want to decide this.
+- Without an expected type, a literal inside a value widens as in TypeScript: `const r = { x: 3 }` is `{ x: bigint }`, which doesn't convert to `{ x: double }`. If it kept the type `3`, `T` would be `1 | 2 | 3` in `reduce([1, 2, 3], (a, b) => a + b)`, and the sum would be an error. `as const` keeps the literal types. Ticket 23 reconsiders this.
+- A type argument can't rely on a conversion, see "Generic code" in `type-theory.md`. For `T extends { x: double }`, the argument `{ x: 3 }` gives `T` the type of the constraint, so `{ x: 3, y: 4 }` is an error about `y`. `{ x: 3.0, y: 4 }` works. Ticket 22 fixes this.
+- `===` between a `double | bigint` and `3` compares with the `bigint`, so it is false for `3.0`. Ticket 08 changes this.
 - The `length` of an array or string can't be destructured, or read from a union with a record that has its own `length` (error 18223).
 - The library still declares `[index: double]` for arrays and strings, because the checker looks up elements by it. `getIndexOfAccess` in `checker/staticnumbers.go` allows only `bigint` in a program.
 - TypeScript's identity of types ignored the rest element of a tuple if the index signature hid it, as in `[bigint, double, ...2[]]` and `[bigint, double, ...double[]]`. With `static`, it is compared (`tuplesIdenticalTo` in `checker/relater.go`). Model 6 found this.
 
-For ticket 06: `/` returns a plain `double`, also for a zero divisor. `%` by zero and `**` with a negative exponent throw on `bigint`.
+`/` returns a plain `double`, also for a zero divisor. `%` by zero and `**` with a negative exponent throw on `bigint`. Both stay that way, see ticket 06.
 
 For ticket 15: whether a `bigint` whose value is `3` fits a handler for `double` is open.
 

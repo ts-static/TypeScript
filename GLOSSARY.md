@@ -13,7 +13,7 @@ The property that every type is either proven at compile time or tested by the s
 _Avoid_: Statically typed, statically checked
 
 **Kind test**:
-A test in source code that separates the members of a union by a difference JavaScript itself can observe: primitive type, `null`, `undefined`, `NaN`, `Infinity`, being an array, being an error, or a discriminant property.
+A test in source code that separates the members of a union by a difference JavaScript itself can observe: primitive type, `null`, `undefined`, being an array, being an error, or a discriminant property.
 _Avoid_: Type test, type guard, type predicate
 
 **Fit**:
@@ -45,7 +45,7 @@ One of several emitted copies of a generic function, created only where its beha
 _Avoid_: Instantiation, monomorphisation
 
 **Double**:
-A finite 64-bit floating-point number, written `double`. `NaN` and `Infinity` are not doubles, but separate members of a union type wherever they can occur.
+A 64-bit floating-point number, written `double`, including `NaN` and both infinities.
 _Avoid_: Number, float
 
 **Error**:
@@ -53,5 +53,5 @@ A built-in kind of value describing an expected failure, returned as a member of
 _Avoid_: Exception, Result
 
 **Panic**:
-Stopping the program with `throw` because of a bug in the program itself. It cannot be caught.
+Stopping the program because of a bug in the program itself, with `throw` or by an operation such as `bigint` `%` by zero. It cannot be caught.
 _Avoid_: Exception, error

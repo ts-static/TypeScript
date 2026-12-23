@@ -37,14 +37,15 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - In arithmetic and `===`, a `bigint` literal next to a `double` converts
 - Array indexes and `length` are `bigint`. `xs[-1]` is `undefined`, like every index out of range.
 - The name of a property is a string: `{ 1: "a" }` and `record[1]` are errors
-- `double` is finite. Operations that can fail return `double | NaN | Infinity`. Arithmetic accepts and propagates these members; `<` and similar comparisons need a plain `double`.
-- `Infinity` covers both signs. `NaN === NaN` is true. `0 === -0` is true, although `1 / 0` and `1 / -0` differ; this is the one accepted case where equal values behave differently.
+- `double` includes `NaN` and `Infinity`, and arithmetic on `double` returns a `double`, as in JavaScript. Splitting them off is an optional later milestone.
+- On `bigint`, `%` by zero and `**` with a negative exponent are panics: JavaScript throws, and the type is a plain `bigint`
+- Whether `NaN === NaN` is true is open, see ticket 08. `0.0 === -0.0` is true, although `1 / 0.0` and `1 / -0.0` differ; this is the one accepted case where equal values behave differently.
 
 ## Telling union members apart
 
 ### Kind tests
 
-`if` and conditional expressions narrow with: `typeof` (with `"double"`), comparison with `null`, `undefined`, `NaN` or `Infinity`, `Number.isFinite`, `Array.isArray`, `Error.isError`, and discriminant properties. `Array.isArray` must also rule out immutable arrays, which TypeScript's version does not.
+`if` and conditional expressions narrow with: `typeof` (with `"double"`), comparison with `null` or `undefined`, `Array.isArray`, `Error.isError`, and discriminant properties. `Array.isArray` must also rule out immutable arrays, which TypeScript's version does not.
 
 `in`, `instanceof` and `x is T` predicates are removed. Calling an overloaded function that returns a `boolean` also narrows, see Type system.
 
@@ -69,7 +70,7 @@ const text = match(value,
 - Expected failures are returned as `T | Error`, or `T | undefined` when there is only one obvious cause
 - `Error` is a built-in immutable value with a `message` and an optional typed `cause`, created with `Error(...)`. It compares by contents and has no stack trace.
 - If `T` already includes `undefined` or `Error`, a returned `T | undefined` or `T | Error` does not say which one occurred. This is accepted; wrap the value in an object when it matters.
-- `throw` is a panic. There is no `try`/`catch`.
+- `throw` is a panic, and so are the exceptions of `bigint` operators. There is no `try`/`catch`.
 
 `Error` has its own kind because `Json | { kind: "error" }` would be ambiguous: parsed JSON can have that shape.
 
@@ -97,7 +98,7 @@ const text = match(value,
 - Strings, `double` and `bigint` maths, array functions, `console.log`. Its parameter types will later follow from its first string.
 - `Json`: `null`, booleans, `double`, strings, arrays and string-keyed objects
 - `JSON.parse` returns `Json | Error`, including for numbers too large for a `double`
-- `divide(a, b)` and `%` on `bigint` return `bigint | undefined`, or `bigint` when the divisor is proven not to be zero
+- `divide(a, b)` on `bigint` returns `bigint | undefined`, or `bigint` when the divisor is proven not to be zero
 - `parseDouble`, `parseBigint`, `toDouble`; `round`, `floor` and `ceil` to `bigint`
 - `range(a, b)`, `indices(xs)`
 - `keys`, `values`, `entries` for string-keyed objects
@@ -109,6 +110,7 @@ const text = match(value,
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A kind test on a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.
+5. **Optional: `NaN` and `Infinity` as union members** (ticket 06), so that `double` is finite and the type of an operation shows that it can fail
 
 Until milestone 2, `xs[i]` is always `T | undefined`, and only `bigint` literal types convert to `double`.
 

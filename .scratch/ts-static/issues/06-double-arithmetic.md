@@ -1,7 +1,7 @@
 # `NaN` and `Infinity` as union members
 
-Status: ready-for-agent
-Milestone: 1
+Status: needs-triage
+Milestone: 5 (optional)
 Blocked by: 05
 
 Spec: `.scratch/ts-static/spec.md`
@@ -13,10 +13,29 @@ Spec: `.scratch/ts-static/spec.md`
 - `/` is always `double` division
 - `<`, `>`, `<=` and `>=` need plain `double` or `bigint` operands
 - `Number.isFinite(x)`, `x === NaN` and `x === Infinity` narrow. `x === NaN` can't be emitted unchanged, and `x === Infinity` must match both signs.
-- `bigint` `%` returns `bigint | undefined`, unless the divisor is a non-zero literal. `bigint` `**` can fail in JavaScript for negative exponents, so it needs the same treatment.
 
 ## Done when
 
-- [ ] `1 / 2` prints `0.5`
+- [x] `1 / 2` prints `0.5` (since ticket 05)
 - [ ] `a * b + c` needs one test before use as a `double`
-- [ ] `10 % n` with `n` zero gives `undefined` and does not throw
+
+## Comments
+
+Decided on 2026-12-23:
+
+- Postponed to an optional milestone, because it isn't important now. Until then, `double` includes `NaN` and `Infinity`. Types stay true, but don't show that an operation can fail.
+- `%` by zero and `**` with a negative exponent keep throwing on `bigint`, instead of returning `undefined`. Without range proofs, every `i % size` would need a test. This can be reconsidered after milestone 2.
+
+Proposals from the analysis, not decided:
+
+- Represent both as number literal types with special values, because all 32 type flags are taken. `-Infinity` has the type `Infinity`.
+- `typeof x === "double"` narrows to the finite `double`, and is emitted as `Number.isFinite(x)` if `x` can be `NaN` or `Infinity`
+- Also return a plain `double` from: division by a literal of -1 or less, multiplication by a literal from -1 to 1, `%` by a non-zero literal, and operations on two literals with a finite result
+- `x === y` needs a helper only if both sides can be `NaN`, or both can be `Infinity`
+- A literal that overflows, such as `1e400`, is an error
+- `NaN` and `Infinity` can't be declared, neither as types nor as values
+
+Found on the way, and not fixed:
+
+- `const BigInt = 1` compiles, and then `xs.length` crashes, because emitted code uses the global `BigInt`. The same goes for `Number` and `Object`.
+- `+s`, `-s` and `~s` compile for a string and return a `double`
