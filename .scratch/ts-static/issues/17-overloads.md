@@ -1,7 +1,7 @@
 # Overloaded functions
 
 Status: ready-for-agent
-Milestone: 1
+Milestone: 1b
 Blocked by: 13, 14
 
 Spec: `.scratch/ts-static/spec.md`

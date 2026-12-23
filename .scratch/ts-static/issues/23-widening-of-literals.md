@@ -1,7 +1,7 @@
 # Rethink the widening of literals inside values
 
 Status: needs-triage
-Milestone: 1
+Milestone: 1b
 Blocked by: 22
 
 Spec: `.scratch/ts-static/spec.md`
@@ -32,7 +32,7 @@ Option 3 looks best, if it can be built with a small change. All options are sou
 
 - Which option, and whether it applies to strings and booleans as well as numbers
 - How hovers and messages show long literal types, such as that of an array with 100 numbers
-- Before ticket 10, because the library's array functions depend on it
+- Before ticket 24, because it changes how calls of the library's array functions are inferred
 
 ## Done when
 

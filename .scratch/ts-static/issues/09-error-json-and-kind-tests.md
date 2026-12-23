@@ -2,13 +2,13 @@
 
 Status: ready-for-agent
 Milestone: 1
-Blocked by: 02, 05, 08, 13
+Blocked by: 02, 05, 13
 
 Spec: `.scratch/ts-static/spec.md`
 
 ## What to build
 
-- `Error(message, { cause })` creates an immutable value with an optional typed `cause`, compared by contents
+- `Error(message)` creates an immutable value. The optional typed `cause` is in ticket 24, and comparing errors in ticket 08.
 - `Error.isError` and `Array.isArray` narrow both branches. `Array.isArray` must also rule out immutable arrays.
 - `JSON.parse` returns `Json | Error`, including for syntax errors and numbers too large for a `double`. All numbers in `Json` are `double`.
 

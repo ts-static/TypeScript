@@ -32,6 +32,7 @@ Decided in ticket 19: the member that a conversion chooses in the target doesn't
 
 ## Done when
 
+- [ ] Spreading a value of type `T` never gives a false type, see the two cases above. An error is enough.
 - [ ] `T | { x: 1; y: 2 }` to `T | { x: 1 }` gives the same result as writing `T` out
 - [ ] A generic function that only tests data is emitted once
 - [ ] `xs.map(show)` works when `show` needs several versions, and storing `show` while generic is an error

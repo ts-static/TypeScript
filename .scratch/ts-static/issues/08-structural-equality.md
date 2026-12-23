@@ -1,8 +1,8 @@
 # Structural `===`
 
 Status: ready-for-agent
-Milestone: 1
-Blocked by: 05, 13
+Milestone: 1b
+Blocked by: 05, 09, 13, 25
 
 Spec: `.scratch/ts-static/spec.md`
 
@@ -12,6 +12,7 @@ Spec: `.scratch/ts-static/spec.md`
 - A missing optional property equals `undefined`.
 - Comparing values that contain functions, or types with different properties, is an error
 - Provide the built-in "anything comparable" constraint; `===` on a `T` without it is an error
+- `Error` values are equal when their contents are
 - Union values need nothing extra: they are equal when their contents are
 - A `bigint` literal type is compared with each member of the other side as a value of that member's type, see below
 
@@ -30,6 +31,8 @@ See `getComparedType` in `checker/staticnumbers.go`, and `narrowTypeByEquality` 
 ### Open: `NaN`
 
 `double` includes `NaN` (ticket 06). To decide: is `NaN === NaN` true, also inside objects, or false as in JavaScript? If it is true, comparing two `double` values needs more than a plain `===`. If it is false, a value that contains `NaN` doesn't equal itself.
+
+Ticket 25 makes the cases that this ticket implements errors. This ticket replaces those errors.
 
 ## Done when
 

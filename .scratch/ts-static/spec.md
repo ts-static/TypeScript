@@ -106,7 +106,11 @@ const text = match(value,
 
 ## Milestones
 
-1. **End to end:** decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, the removals, kind tests, `match`, conversions, structural `===`, and the test suite.
+1. **End to end:** decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, the removals, kind tests, `match`, versions of generic functions, conversions, and the test suite.
+
+   Order of the remaining tickets: 25, 09, 14, 15, 10, 12. Plan 14 and 15 together, because most of 14 can only be tested through `match`.
+
+   **1b, right after it:** structural `===`, overloads, the rest of the first library, literals in type arguments, and runtime type checks in the tests. Until then, `===` works only on primitives, and overloads are errors.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A kind test on a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.

@@ -1,7 +1,7 @@
 # Runtime type checks for tests
 
 Status: ready-for-agent
-Milestone: 1
+Milestone: 1b
 Blocked by: 09, 13, 14, 15
 
 Spec: `.scratch/ts-static/spec.md`

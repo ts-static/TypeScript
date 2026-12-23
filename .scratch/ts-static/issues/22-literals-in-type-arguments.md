@@ -1,7 +1,7 @@
 # `bigint` literals in inferred type arguments
 
 Status: ready-for-agent
-Milestone: 1
+Milestone: 1b
 Blocked by: 05
 
 Spec: `.scratch/ts-static/spec.md`

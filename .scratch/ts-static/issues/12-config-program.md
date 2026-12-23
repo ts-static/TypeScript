@@ -2,7 +2,7 @@
 
 Status: ready-for-agent
 Milestone: 1
-Blocked by: 02, 03, 08, 10, 11, 15
+Blocked by: 02, 03, 10, 15, 25
 
 Spec: `.scratch/ts-static/spec.md`
 
@@ -14,6 +14,6 @@ Add every hole listed under Testing in the spec that isn't in the suite yet.
 
 ## Done when
 
-- [ ] The program and its failure cases have baselines and pass the runtime type checks
+- [ ] The program and its failure cases have baselines. Ticket 11 later adds the runtime type checks.
 - [ ] Every listed hole is rejected or gives a true type
 - [ ] Awkward spots found while writing it are noted under Comments
