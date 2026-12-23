@@ -32,6 +32,9 @@ type ConversionTransformer struct {
 	runtimeImports map[string]*ast.Node // The import specifiers of the file by the name in the runtime
 	// The name of the innermost declaration that is being visited. A number in its place is an error, but stays as it is.
 	declarationName *ast.Node
+	// The version of the innermost generic function or the file that is being emitted.
+	version      *printer.FunctionVersion
+	versionNames map[*printer.FunctionVersion]*ast.IdentifierNode
 }
 
 func NewConversionTransformer(opt *transformers.TransformOptions, useRuntime func() string) *transformers.Transformer {
@@ -53,19 +56,28 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 		return tx.visitSourceFile(node.AsSourceFile())
 	case ast.KindNumericLiteral:
 		if node != tx.declarationName && scanner.IsWholeNumberLiteral(node) {
-			return tx.convertAll(tx.resolver.GetConversions(node), node, tx.bigInt(node))
+			return tx.convertAll(tx.getConversions(node), node, tx.bigInt(node))
 		}
 	case ast.KindIdentifier:
 		if name := tx.resolver.GetRuntimeName(node); name != "" {
-			return tx.convertAll(tx.resolver.GetConversions(node), node, tx.importFromRuntime(name))
+			return tx.convertAll(tx.getConversions(node), node, tx.importFromRuntime(name))
+		}
+		if name := tx.getVersionName(node); name != nil {
+			return tx.convertAll(tx.getConversions(node), node, name)
+		}
+	case ast.KindPropertyAccessExpression:
+		if name := tx.getVersionName(node); name != nil {
+			return tx.convertAll(tx.getConversions(node), node, name)
 		}
 	case ast.KindShorthandPropertyAssignment:
-		conversions, runtimeName := tx.resolver.GetConversions(node.Name()), tx.resolver.GetRuntimeName(node.Name())
-		if len(conversions) != 0 || runtimeName != "" {
+		conversions, runtimeName, versionName := tx.getConversions(node.Name()), tx.resolver.GetRuntimeName(node.Name()), tx.getVersionName(node.Name())
+		if len(conversions) != 0 || runtimeName != "" || versionName != nil {
 			f := tx.Factory()
 			var value *ast.Expression
 			if runtimeName != "" {
 				value = tx.importFromRuntime(runtimeName)
+			} else if versionName != nil {
+				value = versionName
 			} else {
 				value = f.NewIdentifier(node.Name().Text())
 				tx.EmitContext().SetOriginal(value, node.Name())
@@ -73,25 +85,29 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 			return f.NewPropertyAssignment(nil, node.Name(), nil, nil, tx.convertAll(conversions, node.Name(), value))
 		}
 		return tx.Visitor().VisitEachChild(node)
+	case ast.KindFunctionDeclaration:
+		return tx.visitFunctionDeclaration(node)
+	case ast.KindVariableStatement:
+		return tx.visitVariableStatement(node)
 	case ast.KindCallExpression:
-		if match := tx.resolver.GetMatch(node); match != nil {
-			return tx.convertAll(tx.resolver.GetConversions(node), node, tx.emitMatch(match, node.Arguments()[0]))
+		if match := tx.getMatch(node); match != nil {
+			return tx.convertAll(tx.getConversions(node), node, tx.emitMatch(match, node.Arguments()[0]))
 		}
 	}
-	if ast.IsTypeNode(node) {
+	if ast.IsTypeNode(node) && !ast.IsExpressionWithTypeArguments(node) {
 		return node
 	}
 	if ast.IsFunctionLike(node) && node.Body() != nil {
 		return tx.visitFunction(node)
 	}
 	visited := tx.Visitor().VisitEachChild(node)
-	if ast.IsOptionalChain(node) && !ast.IsOptionalChainRoot(node) && len(tx.resolver.GetConversions(node.Expression())) != 0 {
+	if ast.IsOptionalChain(node) && !ast.IsOptionalChainRoot(node) && len(tx.getConversions(node.Expression())) != 0 {
 		visited = tx.restartChain(visited)
 	}
 	if !ast.IsExpression(node) {
 		return visited
 	}
-	return tx.convertAll(tx.resolver.GetConversions(node), node, visited)
+	return tx.convertAll(tx.getConversions(node), node, visited)
 }
 
 // convertAll applies the conversions of a node to its value.
@@ -179,7 +195,31 @@ func (tx *ConversionTransformer) emitMatch(match *printer.Match, argument *ast.E
 // visitFunction emits `(p) => { const { a } = convert(p); … }` for a parameter that is a pattern and has to be converted.
 // The later parameters can depend on its variables, so their patterns and default values move with it.
 func (tx *ConversionTransformer) visitFunction(node *ast.Node) *ast.Node {
-	first := slices.IndexFunc(node.Parameters(), func(parameter *ast.Node) bool { return len(tx.resolver.GetConversions(parameter)) != 0 })
+	var visited *ast.Node
+	if versions, isGeneric := tx.version.Versions[node]; !isGeneric {
+		visited = tx.emitFunction(node)
+	} else if len(versions) != 0 {
+		visited = tx.emitVersion(node, versions[0])
+	} else {
+		// No version is used, and none is right for every type argument.
+		visited = tx.updateFunction(node, tx.Factory().NewNodeList(nil), tx.Factory().NewBlock(tx.Factory().NewNodeList(nil), false /*multiLine*/))
+	}
+	if !ast.IsExpression(node) {
+		return visited
+	}
+	return tx.convertAll(tx.getConversions(node), node, visited)
+}
+
+func (tx *ConversionTransformer) emitVersion(node *ast.Node, version *printer.FunctionVersion) *ast.Node {
+	outer := tx.version
+	tx.version = version
+	defer func() { tx.version = outer }()
+	return tx.emitFunction(node)
+}
+
+// emitFunction emits a function without the conversions of the function itself.
+func (tx *ConversionTransformer) emitFunction(node *ast.Node) *ast.Node {
+	first := slices.IndexFunc(node.Parameters(), func(parameter *ast.Node) bool { return len(tx.getConversions(parameter)) != 0 })
 	visited := tx.Visitor().VisitEachChild(node)
 	if first >= 0 {
 		f := tx.Factory()
@@ -197,17 +237,108 @@ func (tx *ConversionTransformer) visitFunction(node *ast.Node) *ast.Node {
 			if initializer := parameter.Initializer(); initializer != nil {
 				value = tx.conditional(f.NewStrictEqualityExpression(name, f.NewVoidZeroExpression()), initializer, name)
 			}
-			value = tx.convertAll(tx.resolver.GetConversions(node.Parameters()[i]), node.Parameters()[i], value)
+			value = tx.convertAll(tx.getConversions(node.Parameters()[i]), node.Parameters()[i], value)
 			variable := f.NewVariableDeclaration(parameter.Name(), nil, nil, value)
 			list := f.NewVariableDeclarationList(f.NewNodeList([]*ast.Node{variable}), ast.NodeFlagsConst)
 			statements = append(statements, f.NewVariableStatement(nil, list))
 		}
-		visited = tx.updateFunction(visited, f.NewNodeList(parameters), statements)
+		visited = tx.updateFunction(visited, f.NewNodeList(parameters), tx.addStatements(visited.Body(), statements))
 	}
-	if !ast.IsExpression(node) {
+	return visited
+}
+
+// visitFunctionDeclaration emits a function once for each of its versions. The first one keeps the name.
+func (tx *ConversionTransformer) visitFunctionDeclaration(node *ast.Node) *ast.Node {
+	if node.Body() == nil {
+		return tx.Visitor().VisitEachChild(node)
+	}
+	nodes := []*ast.Node{tx.visitFunction(node)}
+	if versions := tx.version.Versions[node]; len(versions) > 1 {
+		for _, version := range versions[1:] {
+			visited := tx.emitVersion(node, version).AsFunctionDeclaration()
+			nodes = append(nodes, tx.Factory().NewFunctionDeclaration(nil, visited.AsteriskToken, tx.newVersionName(node.Name(), version), nil, visited.Parameters, nil, nil, visited.Body))
+		}
+	}
+	if len(nodes) == 1 {
+		return nodes[0]
+	}
+	return tx.Factory().NewSyntaxList(nodes)
+}
+
+// visitVariableStatement emits `const f = …; const f_1 = …;` for a function `f` with two versions.
+func (tx *ConversionTransformer) visitVariableStatement(node *ast.Node) *ast.Node {
+	f := tx.Factory()
+	visited := tx.Visitor().VisitEachChild(node)
+	declarations := node.AsVariableStatement().DeclarationList.AsVariableDeclarationList().Declarations.Nodes
+	var nodes []*ast.Node
+	for _, declaration := range declarations {
+		if declaration.Initializer() == nil {
+			continue
+		}
+		function := ast.SkipParentheses(declaration.Initializer())
+		versions := tx.version.Versions[function]
+		if len(versions) < 2 {
+			continue
+		}
+		for _, version := range versions[1:] {
+			variable := f.NewVariableDeclaration(tx.newVersionName(declaration.Name(), version), nil, nil, tx.emitVersion(function, version))
+			nodes = append(nodes, f.NewVariableStatement(nil, f.NewVariableDeclarationList(f.NewNodeList([]*ast.Node{variable}), ast.NodeFlagsConst)))
+		}
+	}
+	if len(nodes) == 0 {
 		return visited
 	}
-	return tx.convertAll(tx.resolver.GetConversions(node), node, visited)
+	if len(declarations) > 1 {
+		// The later declarations can already use them.
+		return f.NewSyntaxList(append(nodes, visited))
+	}
+	return f.NewSyntaxList(slices.Insert(nodes, 0, visited))
+}
+
+// newVersionName returns the name of a version that isn't the first one.
+func (tx *ConversionTransformer) newVersionName(name *ast.Node, version *printer.FunctionVersion) *ast.IdentifierNode {
+	if tx.versionNames[version] == nil {
+		tx.versionNames[version] = tx.Factory().NewUniqueName(name.Text())
+	}
+	return tx.versionNames[version]
+}
+
+// getVersionName returns the name of the version that a reference to a generic function stands for, or nil if it is the first
+// one or the node is something else.
+func (tx *ConversionTransformer) getVersionName(node *ast.Node) *ast.IdentifierNode {
+	version := tx.version.Uses[node]
+	if version == nil || version.Index == 0 {
+		return nil
+	}
+	if ast.IsPropertyAccessExpression(node) {
+		node = node.Name()
+	}
+	return tx.newVersionName(node, version)
+}
+
+// getConversions returns the conversions of a node in the current version.
+func (tx *ConversionTransformer) getConversions(node *ast.Node) []*printer.Conversion {
+	conversions := tx.resolver.GetConversions(node)
+	if !core.Some(conversions, func(conversion *printer.Conversion) bool { return conversion.Kind == printer.ConversionKindVersion }) {
+		return conversions
+	}
+	var result []*printer.Conversion
+	for _, conversion := range conversions {
+		if conversion.Kind == printer.ConversionKindVersion {
+			conversion = tx.version.Conversions[conversion]
+		}
+		if conversion != nil {
+			result = append(result, conversion)
+		}
+	}
+	return result
+}
+
+func (tx *ConversionTransformer) getMatch(node *ast.Node) *printer.Match {
+	if match := tx.version.Matches[node]; match != nil {
+		return match
+	}
+	return tx.resolver.GetMatch(node)
 }
 
 // bigInt emits `3` as `3n`.
@@ -237,7 +368,7 @@ func (tx *ConversionTransformer) asNumber(node *ast.Node) *ast.Expression {
 			return core.IfElse(prefix.Operand.Text() == "0", prefix.Operand, node)
 		}
 	case ast.KindPropertyAccessExpression:
-		if conversions := tx.resolver.GetConversions(node); len(conversions) != 0 && conversions[0].Kind == printer.ConversionKindBigInt {
+		if conversions := tx.getConversions(node); len(conversions) != 0 && conversions[0].Kind == printer.ConversionKindBigInt {
 			return tx.Visitor().VisitEachChild(node)
 		}
 	case ast.KindBinaryExpression:
@@ -263,18 +394,20 @@ func isSmallNumber(node *ast.Node) bool {
 	return !ast.IsNumericLiteral(node) || jsnum.FromString(node.Text()) <= math.MaxUint32
 }
 
-// updateFunction replaces the parameters of a function and adds statements to the start of its body.
-func (tx *ConversionTransformer) updateFunction(node *ast.Node, parameters *ast.NodeList, statements []*ast.Statement) *ast.Node {
+// addStatements adds statements to the start of the body of a function.
+func (tx *ConversionTransformer) addStatements(body *ast.Node, statements []*ast.Statement) *ast.Node {
 	f := tx.Factory()
-	body := node.Body()
 	if ast.IsBlock(body) {
 		list := f.NewNodeList(append(statements, body.Statements()...))
 		list.Loc = body.AsBlock().Statements.Loc
-		body = f.UpdateBlock(body.AsBlock(), list, body.AsBlock().MultiLine)
-	} else {
-		result := f.NewReturnStatement(body)
-		body = f.NewBlock(f.NewNodeList(append(statements, result)), true /*multiLine*/)
+		return f.UpdateBlock(body.AsBlock(), list, body.AsBlock().MultiLine)
 	}
+	return f.NewBlock(f.NewNodeList(append(statements, f.NewReturnStatement(body))), true /*multiLine*/)
+}
+
+// updateFunction replaces the parameters and the body of a function.
+func (tx *ConversionTransformer) updateFunction(node *ast.Node, parameters *ast.NodeList, body *ast.Node) *ast.Node {
+	f := tx.Factory()
 	switch node.Kind {
 	case ast.KindArrowFunction:
 		function := node.AsArrowFunction()
@@ -303,6 +436,10 @@ func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node
 	tx.functions = nil
 	tx.labelName = nil
 	tx.runtimeImports = make(map[string]*ast.Node)
+	tx.versionNames = make(map[*printer.FunctionVersion]*ast.IdentifierNode)
+	if tx.version = tx.resolver.GetVersions(file); tx.version == nil {
+		tx.version = &printer.FunctionVersion{}
+	}
 
 	node := tx.Visitor().VisitEachChild(file.AsNode())
 	if len(tx.functions) == 0 && len(tx.runtimeImports) == 0 {

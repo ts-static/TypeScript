@@ -1,7 +1,7 @@
 //// [tests/cases/static/staticMatchUnsupported.ts] ////
 
 //// [staticMatchUnsupported.ts]
-// These need labels or versions of generic functions, or test something that has no test yet.
+// These need labels or versions of generic functions, which is no error, or test something that has no test yet.
 
 const template = (v: string) => match(v, (s: `a${string}`) => "a", rest => "other");
 
@@ -18,12 +18,12 @@ export {};
 
 
 //// [staticMatchUnsupported.js]
-// These need labels or versions of generic functions, or test something that has no test yet.
+// These need labels or versions of generic functions, which is no error, or test something that has no test yet.
 const template = (v) => match(v, (s) => "a", rest => "other");
-const parameter = (v, w) => match(v, (t) => "T", rest => "other");
-const inFunction = (v) => match(v, (f) => "T", rest => "other");
+const parameter = () => { };
+const inFunction = () => { };
 // `T` can be `undefined`, which is the same as a missing property.
-const noProperty = (v) => match(v, (o) => o.x, (o) => o.y);
+const noProperty = () => { };
 // A type parameter doesn't matter if the types tell the members apart for every T.
 const separate = (v) => typeof v === "string" ? ((s) => "string")(v) : v.k === "a" ? ((a) => "a")(v) : (rest => rest.k)(v);
 const separateKinds = (v) => Array.isArray(v) ? ((list) => list)(v) : typeof v === "object" ? ((o) => o.x)(v) : typeof v === "string" ? ((s) => s)(v) : (rest => rest)(v);

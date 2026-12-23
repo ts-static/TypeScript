@@ -21,7 +21,7 @@ func (w *conversionWalker) getLabelUnion(node *ast.Node) *Type {
 		return w.getLabelUnion(node.Expression())
 	case ast.KindIdentifier:
 		if symbol := c.getResolvedSymbol(node); symbol != nil && symbol != c.unknownSymbol && symbol != c.undefinedSymbol {
-			return c.getRegularTypeOfObjectLiteral(c.getTypeOfSymbol(symbol))
+			return w.env.fill(c, c.getRegularTypeOfObjectLiteral(c.getTypeOfSymbol(symbol)))
 		}
 	case ast.KindPropertyAccessExpression, ast.KindElementAccessExpression:
 		union, _ := w.getAccess(node)
@@ -30,34 +30,58 @@ func (w *conversionWalker) getLabelUnion(node *ast.Node) *Type {
 	return w.typeOf(node)
 }
 
+// A readFinder returns the type of a value, the union whose labels its functions have, and how it is read. It is called once
+// for the generic function, and again for each version, in which the walker knows the type arguments.
+type readFinder func(w *conversionWalker) (t *Type, union *Type, reader *valueReader)
+
 // read converts a value so that the parts that are read from it have the right labels.
-func (w *conversionWalker) read(node *ast.Node, t *Type, union *Type, reader *valueReader) {
+func (w *conversionWalker) read(node *ast.Node, find readFinder) {
 	c := w.c
+	t, union, reader := find(w)
 	if c.isErrorType(t) || w.isGeneric(t) {
 		// The checker has reported this, or the parts are open.
 		return
 	}
-	plan := c.getReadPlan(t, union, reader)
-	target := t
-	if reader.union != nil {
-		target = reader.union
+	getResult := func(t *Type, union *Type, reader *valueReader) versionResult {
+		return (&conversionPlanner{c: c}).getResult(c.getReadPlan(t, union, reader), t, core.OrElse(reader.union, t))
 	}
-	if conversion := w.getConversion(node, plan, t, target); conversion != nil {
-		w.conversions[node] = append(w.conversions[node], conversion)
+	result := getResult(t, union, reader)
+	if types := []*Type{t, union, core.OrElse(reader.union, t)}; result.problem == nil && w.dependsOnLabels(types...) || result.problem != nil && result.problem.isOpen && w.dependsOnVersion(types...) {
+		step := w.addConversionStep(node, types, func(env *versionEnv) versionResult {
+			return getResult(find(&conversionWalker{c: c, env: env}))
+		})
+		step.hasDefault, step.fallback = result.problem == nil, result.conversion
+		w.conversions[node] = append(w.conversions[node], step.placeholder)
+		return
+	}
+	if result.problem != nil {
+		c.error(node, result.problem.message, result.problem.args...)
+	} else if result.conversion != nil {
+		w.conversions[node] = append(w.conversions[node], result.conversion)
 	}
 }
 
 // readExpression is read for an expression at a place where no type is expected.
-func (w *conversionWalker) readExpression(node *ast.Node, reader *valueReader) {
-	t := w.typeOf(node)
-	union := t
-	if source, open := w.getSource(node); open || source != t {
-		w.convert(node, t)
+func (w *conversionWalker) readExpression(node *ast.Node, getReader func(w *conversionWalker) *valueReader) {
+	source, open := w.getSource(node)
+	isConverted := open || source != w.typeOf(node)
+	if isConverted {
+		w.convert(node, w.typeOf(node))
 	} else {
-		union = w.getLabelUnion(node)
 		w.skip(node)
 	}
-	w.read(node, t, union, reader)
+	w.read(node, func(w *conversionWalker) (*Type, *Type, *valueReader) {
+		t := w.typeOf(node)
+		if isConverted {
+			return t, t, getReader(w)
+		}
+		return t, w.getLabelUnion(node), getReader(w)
+	})
+}
+
+// typeOfVariable returns the type of a variable, parameter or element of a pattern.
+func (w *conversionWalker) typeOfVariable(declaration *ast.Node) *Type {
+	return w.env.fill(w.c, w.c.getTypeOfSymbol(w.c.getSymbolOfDeclaration(declaration)))
 }
 
 // getKeysOfAccess returns the parts that an access to a value of a type that isn't a union can read.
@@ -140,7 +164,7 @@ func (w *conversionWalker) getVariableReader(declaration *ast.Node) *valueReader
 	if ast.IsBindingPattern(declaration.Name()) {
 		return w.getPatternReader(declaration.Name())
 	}
-	return &valueReader{union: w.c.getTypeOfSymbol(w.c.getSymbolOfDeclaration(declaration))}
+	return &valueReader{union: w.typeOfVariable(declaration)}
 }
 
 func (w *conversionWalker) getPatternReader(pattern *ast.Node) *valueReader {
@@ -239,7 +263,7 @@ func (w *conversionWalker) getRestReader(element *ast.Node, member *Type, key pa
 	} else if key.isElement {
 		key.index = max(0, key.index-start)
 	}
-	return w.getMovedReader(w.c.getTypeOfSymbol(w.c.getSymbolOfDeclaration(element)), key, partType)
+	return w.getMovedReader(w.typeOfVariable(element), key, partType)
 }
 
 // getMovedReader returns the reader for a part of a value that becomes the same part of a value of another type. Every
@@ -306,9 +330,11 @@ func (w *conversionWalker) readElements(statement *ast.Node) {
 		return
 	}
 	variable := initializer.AsVariableDeclarationList().Declarations.Nodes[0]
-	elementReader := w.getVariableReader(variable)
 	// Only arrays and strings can be iterated over.
-	w.readExpression(statement.Expression(), &valueReader{part: func(member *Type, key partKey, partType *Type) *valueReader { return elementReader }})
+	w.readExpression(statement.Expression(), func(w *conversionWalker) *valueReader {
+		elementReader := w.getVariableReader(variable)
+		return &valueReader{part: func(member *Type, key partKey, partType *Type) *valueReader { return elementReader }}
+	})
 }
 
 // convertCallee converts a union of functions to the single function type that was computed for a call, so that each
@@ -339,13 +365,33 @@ func (w *conversionWalker) convertCallee(callee *ast.Node, signature *Signature)
 }
 
 // checkTypeArguments reports a use of a generic function whose type arguments create a union in which the function would
-// have to add labels.
-func (w *conversionWalker) checkTypeArguments(node *ast.Node, signatures []*Signature) {
+// have to add labels. If the function is used by its name, it has a version that does so.
+func (w *conversionWalker) checkTypeArguments(node *ast.Node, signature *Signature) {
 	c := w.c
-	for _, signature := range signatures {
-		if instantiated, declared := (&conversionPlanner{c: c}).findChangedLabels(signature); instantiated != nil {
-			c.error(node, diagnostics.Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet, c.TypeToString(instantiated), c.TypeToString(declared))
-			return
+	inner := ast.SkipParentheses(node)
+	if ast.IsExpressionWithTypeArguments(inner) {
+		inner = ast.SkipParentheses(inner.Expression())
+	}
+	isNamed := c.getNamedFunction(inner) != nil
+	check := func(signature *Signature) *versionProblem {
+		instantiated, declared, isOmit := (&conversionPlanner{c: c}).findChangedLabels(signature)
+		if instantiated == nil || isNamed && !isOmit {
+			return nil
 		}
+		return &versionProblem{message: diagnostics.With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce, args: []any{c.TypeToString(declared), c.TypeToString(instantiated)}}
+	}
+	if problem := check(signature); problem != nil {
+		c.error(node, problem.message, problem.args...)
+		return
+	}
+	if isNamed || signature.target == nil || signature.mapper == nil {
+		return
+	}
+	arguments := core.Map(signature.target.TypeParameters(), func(t *Type) *Type { return c.instantiateType(t, signature.mapper) })
+	if w.dependsOnVersion(arguments...) {
+		w.addStep(&versionStep{node: node, types: arguments, hasDefault: true, run: func(env *versionEnv) versionResult {
+			filled := core.Map(arguments, func(t *Type) *Type { return env.fill(c, t) })
+			return versionResult{problem: check(c.getSignatureInstantiation(signature.target, filled, false, nil))}
+		}})
 	}
 }

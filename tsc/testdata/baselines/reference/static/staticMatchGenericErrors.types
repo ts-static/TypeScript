@@ -1,7 +1,7 @@
 //// [tests/cases/static/staticMatchGenericErrors.ts] ////
 
 === staticMatchGenericErrors.ts ===
-// A handler can be unreachable for every T, and some answers depend on T.
+// A handler can be unreachable for every T.
 
 const again = <T>(v: T) => match(v, (s: string) => 1, (s: string) => 2, rest => 3);
 >again : <T>(v: T) => 1 | 2 | 3
@@ -204,7 +204,7 @@ const wrongLabels = (v: Changed): { k: string; f: () => double } | { k: string; 
 >cut : <T>(v: T) => Unmatched<T, { k: "a"; }> | null
 >v : Changed
 
-// These need versions of the function.
+// These need versions of the function, which is no error.
 const parameter = <T>(v: string | T, w: T) => match(v, (t: T) => 1, rest => 2);
 >parameter : <T>(v: string | T, w: T) => 1 | 2
 ><T>(v: string | T, w: T) => match(v, (t: T) => 1, rest => 2) : <T>(v: string | T, w: T) => 1 | 2
@@ -216,8 +216,8 @@ const parameter = <T>(v: string | T, w: T) => match(v, (t: T) => 1, rest => 2);
 >(t: T) => 1 : (t: T) => 1
 >t : T
 >1 : 1
->rest => 2 : (rest: string | T) => 2
->rest : string | T
+>rest => 2 : (rest: string) => 2
+>rest : string
 >2 : 2
 
 const inRecord = <T>(v: string | T, w: T) => match(v, (o: { x: T }) => 1, rest => 2);

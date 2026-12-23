@@ -90,6 +90,9 @@ type EmitResolver interface {
 	// ts-static: what to emit for a call of `match`, or nil for any other node
 	GetMatch(node *ast.Node) *Match
 
+	// ts-static: the versions of the generic functions in a file
+	GetVersions(file *ast.SourceFile) *FunctionVersion
+
 	// ts-static: the name in the runtime of the library's class that an identifier refers to, or an empty string
 	GetRuntimeName(node *ast.Node) string
 

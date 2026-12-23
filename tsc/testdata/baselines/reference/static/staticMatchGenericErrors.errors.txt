@@ -18,16 +18,12 @@ staticMatchGenericErrors.ts(20,110): error TS2322: Type 'Changed | null' is not 
     Type '{ k: "a"; f: () => string; }' is not assignable to type '{ k: string; f: () => boolean; }'.
       The types returned by 'f()' are incompatible between these types.
         Type 'string' is not assignable to type 'boolean'.
-staticMatchGenericErrors.ts(23,60): error TS18233: Matching a value of type 'string' against type 'T' depends on a type parameter, which is not supported yet.
-staticMatchGenericErrors.ts(24,59): error TS18233: Matching a value of type 'T' against type '{ x: T; }' depends on a type parameter, which is not supported yet.
-staticMatchGenericErrors.ts(25,45): error TS18233: Matching a value of type 'T' against type '() => string' depends on a type parameter, which is not supported yet.
-staticMatchGenericErrors.ts(26,52): error TS18233: Matching a value of type 'T' against type '{ f: () => string; }' depends on a type parameter, which is not supported yet.
 staticMatchGenericErrors.ts(29,49): error TS18230: This handler can never be reached, because the value has type 'string | 3' here, which never fits type 'double'.
 staticMatchGenericErrors.ts(30,55): error TS18230: This handler can never be reached, because the value has type '{ x: 3; }' here, which never fits type '{ x: double; }'.
 
 
-==== staticMatchGenericErrors.ts (18 errors) ====
-    // A handler can be unreachable for every T, and some answers depend on T.
+==== staticMatchGenericErrors.ts (14 errors) ====
+    // A handler can be unreachable for every T.
     
     const again = <T>(v: T) => match(v, (s: string) => 1, (s: string) => 2, rest => 3);
                                                               ~~~~~~
@@ -80,19 +76,11 @@ staticMatchGenericErrors.ts(30,55): error TS18230: This handler can never be rea
 !!! error TS2322:       The types returned by 'f()' are incompatible between these types.
 !!! error TS2322:         Type 'string' is not assignable to type 'boolean'.
     
-    // These need versions of the function.
+    // These need versions of the function, which is no error.
     const parameter = <T>(v: string | T, w: T) => match(v, (t: T) => 1, rest => 2);
-                                                               ~
-!!! error TS18233: Matching a value of type 'string' against type 'T' depends on a type parameter, which is not supported yet.
     const inRecord = <T>(v: string | T, w: T) => match(v, (o: { x: T }) => 1, rest => 2);
-                                                              ~~~~~~~~
-!!! error TS18233: Matching a value of type 'T' against type '{ x: T; }' depends on a type parameter, which is not supported yet.
     const functions = <T>(v: T) => match(v, (f: () => string) => 1, rest => 2);
-                                                ~~~~~~~~~~~~
-!!! error TS18233: Matching a value of type 'T' against type '() => string' depends on a type parameter, which is not supported yet.
     const functionInRecord = <T>(v: T) => match(v, (o: { f: () => string }) => 1, rest => 2);
-                                                       ~~~~~~~~~~~~~~~~~~~
-!!! error TS18233: Matching a value of type 'T' against type '{ f: () => string; }' depends on a type parameter, which is not supported yet.
     
     // A `bigint` is no `double`, also if its type is a literal.
     const literal = (v: 3 | string) => match(v, (d: double) => 1, rest => 2);

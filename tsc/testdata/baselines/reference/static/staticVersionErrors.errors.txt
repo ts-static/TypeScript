@@ -1,0 +1,91 @@
+staticVersionErrors.ts(7,75): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+staticVersionErrors.ts(8,15): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+staticVersionErrors.ts(9,15): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+staticVersionErrors.ts(12,17): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+staticVersionErrors.ts(13,40): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+staticVersionErrors.ts(14,26): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+staticVersionErrors.ts(15,24): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+staticVersionErrors.ts(16,115): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+staticVersionErrors.ts(21,80): error TS18242: 'count' would need versions for ever larger types, such as '{ inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: any; }; }; }; }; }; }; }; }; }; }; }'.
+staticVersionErrors.ts(24,71): error TS18242: 'even' would need versions for ever larger types, such as '{ inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: any[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }'.
+staticVersionErrors.ts(35,18): error TS18244: With these type arguments, type 'T | (() => string)' becomes 'G | (() => string)', which this generic function cannot produce.
+staticVersionErrors.ts(38,70): error TS18245: Type 'T' cannot be converted to type '{ x: 1; y?: string; }', because the type argument can have an optional property of '{ x: 1; y?: string; }' with another type.
+staticVersionErrors.ts(43,13): error TS18232: Matching a value of type 'string' against type '`a${string}`' is not supported yet.
+staticVersionErrors.ts(43,57): error TS18232: Matching a value of type 'string' against type '`b${string}`' is not supported yet.
+
+
+==== staticVersionErrors.ts (14 errors) ====
+    // The program is only wrong where a function would need a version that can't be known.
+    
+    const show = <T>(v: T): string => match(v, (s: string) => s, (f: () => string) => f(), rest => "other");
+    const once = <T>(v: T): string => match(v, (s: string) => s, rest => "other");
+    
+    // Stored or passed while still generic.
+    const tools: { show: <T>(v: T) => string; once: <T>(v: T) => string } = { show, once };
+                                                                              ~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+    const list = [show];
+                  ~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+    const alias = show;
+                  ~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+    const aliasOnce = once;
+    const use = (f: <T>(v: T) => string): string => f("s");
+    console.log(use(show), use(once));
+                    ~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+    const annotated: <T>(v: T) => string = v => match(v, (f: () => string) => f(), rest => "other");
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+    const inRecord = { show: <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other") };
+                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+    const returned = () => <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other");
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+    const through = <T>(v: T) => { const inner = <U>(w: U): string => match(w, (t: T) => "T", rest => "rest"); return inner; };
+                                                                                                                      ~~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+    const known = <T>(v: T) => (w: string): string => match(w, (t: T) => "T", rest => "rest");
+    console.log(known("s")("s"), known(1.5)("s"));
+    
+    // Every call tests a deeper type.
+    const count = <T>(j: Json, n: bigint): bigint => match(j, (x: T) => n, rest => count<{ inner: T }>(rest, n + 1));
+                                                                                   ~~~~~
+!!! error TS18242: 'count' would need versions for ever larger types, such as '{ inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: any; }; }; }; }; }; }; }; }; }; }; }'.
+    console.log(count<string>("s", 0));
+    const even = <T>(j: Json): string => match(j, (x: T) => "even", rest => odd<T[]>(rest));
+    const odd = <T>(j: Json): string => match(j, (x: T) => "odd", rest => even<{ inner: T }>(rest));
+                                                                          ~~~~
+!!! error TS18242: 'even' would need versions for ever larger types, such as '{ inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: any[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }'.
+    
+    // This ends, because the types change places.
+    const change = <T, U>(j: Json, n: bigint): bigint => n === 0 ? 0 : match(j, (x: T) => n, rest => change<U, T>(rest, n - 1));
+    console.log(change<string, null>(null, 5));
+    
+    // A stored generic function doesn't give its result new labels.
+    type G = () => double;
+    const g: G = () => 1.5;
+    const orF = <T>(v: T): T | (() => string) => v;
+    const box = { orF };
+    const labelled = box.orF(g);
+                     ~~~~~~~
+!!! error TS18244: With these type arguments, type 'T | (() => string)' becomes 'G | (() => string)', which this generic function cannot produce.
+    
+    // The type argument can declare `y` with another type.
+    const optional = <T extends { x: 1 }>(v: T): { x: 1; y?: string } => v;
+                                                                         ~
+!!! error TS18245: Type 'T' cannot be converted to type '{ x: 1; y?: string; }', because the type argument can have an optional property of '{ x: 1; y?: string; }' with another type.
+    
+    // There is no test for some type arguments. The error is at the call that gives them.
+    const isT = <T>(v: string, w: T): string => match(v, (t: T) => "T", rest => "rest");
+    const calls = <T>(v: T): string => isT("s", v);
+    console.log(isT<`a${string}`>("s", "a"), isT("s", "a"), calls<`b${string}`>("b"), calls("b"));
+                ~~~
+!!! error TS18232: Matching a value of type 'string' against type '`a${string}`' is not supported yet.
+                                                            ~~~~~
+!!! error TS18232: Matching a value of type 'string' against type '`b${string}`' is not supported yet.
+    
+    export {};
+    

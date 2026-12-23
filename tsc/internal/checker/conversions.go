@@ -18,8 +18,8 @@ import (
 //     mentions fewer properties than its value can have.
 //   - conversionPlanner decides how to convert between two types, and whether anything would be dropped.
 //
-// The rules are defined in docs/ts-static/type-theory.md. Conversions that depend on a type parameter (ticket 14)
-// are errors for now. The labels of functions are in labels.go.
+// The rules are defined in docs/ts-static/type-theory.md. Conversions that depend on a type parameter are planned for each
+// version of a function, see versions.go. The labels of functions are in labels.go.
 
 // The conversions of one source file, by the expression whose result is converted. The first one is carried out first.
 type fileConversions map[*ast.Node][]*printer.Conversion
@@ -29,11 +29,14 @@ func (c *Checker) getConversionsOfFile(file *ast.SourceFile) fileConversions {
 	if conversions, ok := c.conversionsOfFile[file]; ok {
 		return conversions
 	}
-	w := &conversionWalker{c: c, conversions: make(fileConversions)}
+	w := &conversionWalker{c: c, conversions: make(fileConversions), function: c.getGenericFunction(file.AsNode())}
 	w.visit = w.visitNode
 	file.AsNode().ForEachChild(w.visit)
 	for _, moved := range slices.Backward(w.moved) {
 		w.conversions[moved.node] = append(w.conversions[moved.node], moved.conversion)
+	}
+	for _, late := range w.late {
+		w.conversions[late.node] = append(w.conversions[late.node], late.conversion)
 	}
 	if c.conversionsOfFile == nil {
 		c.conversionsOfFile = make(map[*ast.SourceFile]fileConversions)
@@ -71,6 +74,9 @@ type conversionPlanKey struct {
 	// If this isn't nil, the plan is only for the values that fit the target, see fits.go. It is the type of the whole value,
 	// of which the source can be a member.
 	tested *Type
+	// If this isn't nil, the source and the target depend on type parameters, and it says what these stand for. The unions
+	// don't depend on them.
+	env *versionEnv
 }
 
 // A conversionPlan describes the conversion between two types. A nil plan leaves the value as it is, and so
@@ -122,7 +128,7 @@ func (c *Checker) getConversionPlan(source *Type, target *Type, open bool) *conv
 
 // getPlan is getConversionPlan for a value whose functions have the labels of sourceUnion.
 func (p *conversionPlanner) getPlan(source *Type, target *Type, sourceUnion *Type, open bool) *conversionPlan {
-	plan := p.buildIn(source, target, sourceUnion, target, open)
+	plan := p.buildIn(source, target, sourceUnion, p.fill(target), open)
 	p.finish()
 	if plan == nil || !plan.needed {
 		return nil
@@ -134,10 +140,12 @@ type conversionPlanner struct {
 	c     *Checker
 	plans []*conversionPlan // Plans that aren't finished
 	depth int
+	env   *versionEnv // What the type parameters stand for, if this is known
+	match *ast.Node   // The call of `match` that is being checked
 }
 
 func (p *conversionPlanner) build(source *Type, target *Type, open bool) *conversionPlan {
-	return p.buildIn(source, target, source, target, open)
+	return p.buildIn(source, target, p.fill(source), p.fill(target), open)
 }
 
 // buildIn is build for a part of a value, whose functions have the labels of a larger union.
@@ -146,6 +154,9 @@ func (p *conversionPlanner) buildIn(source *Type, target *Type, sourceUnion *Typ
 	target = p.normalize(target)
 	if source.flags&(TypeFlagsAny|TypeFlagsNever) != 0 || target.flags&(TypeFlagsAnyOrUnknown|TypeFlagsNonPrimitive) != 0 {
 		return nil
+	}
+	if p.env != nil {
+		return p.buildInVersion(source, target, sourceUnion, targetUnion)
 	}
 	if open {
 		// The type argument may have no labels where its constraint has some.
@@ -504,7 +515,7 @@ func (p *conversionPlanner) buildPart(plan *conversionPlan, key partKey, source 
 			return nil
 		}
 	}
-	return p.buildIn(source, target, p.getPartUnion(plan.source, plan.sourceUnion, key), p.getPartUnion(plan.target, plan.targetUnion, key), plan.open)
+	return p.buildIn(source, target, p.getPartUnion(p.fill(plan.source), plan.sourceUnion, key), p.getPartUnion(p.fill(plan.target), plan.targetUnion, key), plan.open)
 }
 
 func (p *conversionPlanner) fillRecord(plan *conversionPlan) {
@@ -580,7 +591,7 @@ func (p *conversionPlanner) fillRecord(plan *conversionPlan) {
 			plan.properties = append(plan.properties, conversionPlanProperty{name: prop.Name(), optional: true, plan: propPlan})
 		} else if open {
 			// The type argument may declare this property.
-			plan.fail(diagnostics.Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet)
+			plan.fail(diagnostics.Type_0_cannot_be_converted_to_type_1_because_the_type_argument_can_have_an_optional_property_of_1_with_another_type)
 			return
 		}
 	}
@@ -640,8 +651,8 @@ func (p *conversionPlanner) fillArray(plan *conversionPlan) {
 
 func (p *conversionPlanner) fillFunction(plan *conversionPlan) {
 	c := p.c
-	plan.label = p.getLabelIn(plan.target, plan.targetUnion)
-	plan.relabels = plan.label >= 0 && (plan.open || plan.label != p.getLabelIn(plan.source, plan.sourceUnion))
+	plan.label = p.getLabelIn(p.fill(plan.target), plan.targetUnion)
+	plan.relabels = plan.label >= 0 && (plan.open || plan.label != p.getLabelIn(p.fill(plan.source), plan.sourceUnion))
 	if plan.source == plan.target && !plan.open {
 		plan.kind = conversionPlanKindFunction
 		return
@@ -654,8 +665,9 @@ func (p *conversionPlanner) fillFunction(plan *conversionPlan) {
 	}
 	if len(sourceSignature.TypeParameters()) != 0 && !core.Same(sourceSignature.TypeParameters(), targetSignature.TypeParameters()) {
 		sourceSignature = c.instantiateSignatureInContextOf(sourceSignature, targetSignature, nil /*inferenceContext*/, c.compareTypesAssignable)
-		if instantiated, _ := p.findChangedLabels(sourceSignature); instantiated != nil {
-			plan.fail(diagnostics.Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet)
+		if instantiated, _, _ := p.findChangedLabels(sourceSignature); instantiated != nil {
+			// The function is a value, so it has no version for this type.
+			plan.fail(diagnostics.With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce)
 			return
 		}
 	}
@@ -1132,6 +1144,16 @@ func skipChoices(plan *conversionPlan) *conversionPlan {
 	return nil
 }
 
+// tryConversion returns the conversion for a plan, or the first part of the plan that can't be carried out.
+func (p *conversionPlanner) tryConversion(plan *conversionPlan) (conversion *printer.Conversion, failed *conversionPlan) {
+	conversion = p.getConversion(plan, make(map[*conversionPlan]bool), func(plan *conversionPlan) {
+		if failed == nil {
+			failed = plan
+		}
+	})
+	return conversion, failed
+}
+
 // getConversion returns the conversion for a finished plan. Every plan that can't be carried out is passed
 // to report.
 func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conversionPlan]bool, report func(plan *conversionPlan)) *printer.Conversion {
@@ -1343,7 +1365,7 @@ func (p *conversionPlanner) getCases(plan *conversionPlan) ([]*conversionPlanCas
 
 // getOrderedCases finds tests for members that a value can match at the same time, so that the first one decides.
 func (p *conversionPlanner) getOrderedCases(plan *conversionPlan) ([]*conversionPlanCase, bool) {
-	if plan.open || p.isGeneric(plan.source) || core.Some(plan.members, p.isGeneric) {
+	if plan.open || plan.env == nil && p.isGeneric(plan.source) || core.Some(plan.members, p.isGeneric) {
 		return nil, false
 	}
 	var cases []*conversionPlanCase

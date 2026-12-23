@@ -1,0 +1,294 @@
+//// [tests/cases/static/staticVersionErrors.ts] ////
+
+=== staticVersionErrors.ts ===
+// The program is only wrong where a function would need a version that can't be known.
+
+const show = <T>(v: T): string => match(v, (s: string) => s, (f: () => string) => f(), rest => "other");
+>show : Symbol(show, Decl(staticVersionErrors.ts, 2, 5))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 2, 14))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 2, 17))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 2, 14))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 2, 17))
+>s : Symbol(s, Decl(staticVersionErrors.ts, 2, 44))
+>s : Symbol(s, Decl(staticVersionErrors.ts, 2, 44))
+>f : Symbol(f, Decl(staticVersionErrors.ts, 2, 62))
+>f : Symbol(f, Decl(staticVersionErrors.ts, 2, 62))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 2, 86))
+
+const once = <T>(v: T): string => match(v, (s: string) => s, rest => "other");
+>once : Symbol(once, Decl(staticVersionErrors.ts, 3, 5))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 3, 14))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 3, 17))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 3, 14))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 3, 17))
+>s : Symbol(s, Decl(staticVersionErrors.ts, 3, 44))
+>s : Symbol(s, Decl(staticVersionErrors.ts, 3, 44))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 3, 60))
+
+// Stored or passed while still generic.
+const tools: { show: <T>(v: T) => string; once: <T>(v: T) => string } = { show, once };
+>tools : Symbol(tools, Decl(staticVersionErrors.ts, 6, 5))
+>show : Symbol(show, Decl(staticVersionErrors.ts, 6, 14))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 6, 22))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 6, 25))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 6, 22))
+>once : Symbol(once, Decl(staticVersionErrors.ts, 6, 41))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 6, 49))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 6, 52))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 6, 49))
+>show : Symbol(show, Decl(staticVersionErrors.ts, 6, 73))
+>once : Symbol(once, Decl(staticVersionErrors.ts, 6, 79))
+
+const list = [show];
+>list : Symbol(list, Decl(staticVersionErrors.ts, 7, 5))
+>show : Symbol(show, Decl(staticVersionErrors.ts, 2, 5))
+
+const alias = show;
+>alias : Symbol(alias, Decl(staticVersionErrors.ts, 8, 5))
+>show : Symbol(show, Decl(staticVersionErrors.ts, 2, 5))
+
+const aliasOnce = once;
+>aliasOnce : Symbol(aliasOnce, Decl(staticVersionErrors.ts, 9, 5))
+>once : Symbol(once, Decl(staticVersionErrors.ts, 3, 5))
+
+const use = (f: <T>(v: T) => string): string => f("s");
+>use : Symbol(use, Decl(staticVersionErrors.ts, 10, 5))
+>f : Symbol(f, Decl(staticVersionErrors.ts, 10, 13))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 10, 17))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 10, 20))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 10, 17))
+>f : Symbol(f, Decl(staticVersionErrors.ts, 10, 13))
+
+console.log(use(show), use(once));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>use : Symbol(use, Decl(staticVersionErrors.ts, 10, 5))
+>show : Symbol(show, Decl(staticVersionErrors.ts, 2, 5))
+>use : Symbol(use, Decl(staticVersionErrors.ts, 10, 5))
+>once : Symbol(once, Decl(staticVersionErrors.ts, 3, 5))
+
+const annotated: <T>(v: T) => string = v => match(v, (f: () => string) => f(), rest => "other");
+>annotated : Symbol(annotated, Decl(staticVersionErrors.ts, 12, 5))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 12, 18))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 12, 21))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 12, 18))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 12, 38))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 12, 38))
+>f : Symbol(f, Decl(staticVersionErrors.ts, 12, 54))
+>f : Symbol(f, Decl(staticVersionErrors.ts, 12, 54))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 12, 78))
+
+const inRecord = { show: <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other") };
+>inRecord : Symbol(inRecord, Decl(staticVersionErrors.ts, 13, 5))
+>show : Symbol(show, Decl(staticVersionErrors.ts, 13, 18))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 13, 26))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 13, 29))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 13, 26))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 13, 29))
+>f : Symbol(f, Decl(staticVersionErrors.ts, 13, 56))
+>f : Symbol(f, Decl(staticVersionErrors.ts, 13, 56))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 13, 80))
+
+const returned = () => <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other");
+>returned : Symbol(returned, Decl(staticVersionErrors.ts, 14, 5))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 14, 24))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 14, 27))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 14, 24))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 14, 27))
+>f : Symbol(f, Decl(staticVersionErrors.ts, 14, 54))
+>f : Symbol(f, Decl(staticVersionErrors.ts, 14, 54))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 14, 78))
+
+const through = <T>(v: T) => { const inner = <U>(w: U): string => match(w, (t: T) => "T", rest => "rest"); return inner; };
+>through : Symbol(through, Decl(staticVersionErrors.ts, 15, 5))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 15, 17))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 15, 20))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 15, 17))
+>inner : Symbol(inner, Decl(staticVersionErrors.ts, 15, 36))
+>U : Symbol(U, Decl(staticVersionErrors.ts, 15, 46))
+>w : Symbol(w, Decl(staticVersionErrors.ts, 15, 49))
+>U : Symbol(U, Decl(staticVersionErrors.ts, 15, 46))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>w : Symbol(w, Decl(staticVersionErrors.ts, 15, 49))
+>t : Symbol(t, Decl(staticVersionErrors.ts, 15, 76))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 15, 17))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 15, 89))
+>inner : Symbol(inner, Decl(staticVersionErrors.ts, 15, 36))
+
+const known = <T>(v: T) => (w: string): string => match(w, (t: T) => "T", rest => "rest");
+>known : Symbol(known, Decl(staticVersionErrors.ts, 16, 5))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 16, 15))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 16, 18))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 16, 15))
+>w : Symbol(w, Decl(staticVersionErrors.ts, 16, 28))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>w : Symbol(w, Decl(staticVersionErrors.ts, 16, 28))
+>t : Symbol(t, Decl(staticVersionErrors.ts, 16, 60))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 16, 15))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 16, 73))
+
+console.log(known("s")("s"), known(1.5)("s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>known : Symbol(known, Decl(staticVersionErrors.ts, 16, 5))
+>known : Symbol(known, Decl(staticVersionErrors.ts, 16, 5))
+
+// Every call tests a deeper type.
+const count = <T>(j: Json, n: bigint): bigint => match(j, (x: T) => n, rest => count<{ inner: T }>(rest, n + 1));
+>count : Symbol(count, Decl(staticVersionErrors.ts, 20, 5))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 20, 15))
+>j : Symbol(j, Decl(staticVersionErrors.ts, 20, 18))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticVersionErrors.ts, 20, 26))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>j : Symbol(j, Decl(staticVersionErrors.ts, 20, 18))
+>x : Symbol(x, Decl(staticVersionErrors.ts, 20, 59))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 20, 15))
+>n : Symbol(n, Decl(staticVersionErrors.ts, 20, 26))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 20, 70))
+>count : Symbol(count, Decl(staticVersionErrors.ts, 20, 5))
+>inner : Symbol(inner, Decl(staticVersionErrors.ts, 20, 86))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 20, 15))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 20, 70))
+>n : Symbol(n, Decl(staticVersionErrors.ts, 20, 26))
+
+console.log(count<string>("s", 0));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>count : Symbol(count, Decl(staticVersionErrors.ts, 20, 5))
+
+const even = <T>(j: Json): string => match(j, (x: T) => "even", rest => odd<T[]>(rest));
+>even : Symbol(even, Decl(staticVersionErrors.ts, 22, 5))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 22, 14))
+>j : Symbol(j, Decl(staticVersionErrors.ts, 22, 17))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>j : Symbol(j, Decl(staticVersionErrors.ts, 22, 17))
+>x : Symbol(x, Decl(staticVersionErrors.ts, 22, 47))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 22, 14))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 22, 63))
+>odd : Symbol(odd, Decl(staticVersionErrors.ts, 23, 5))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 22, 14))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 22, 63))
+
+const odd = <T>(j: Json): string => match(j, (x: T) => "odd", rest => even<{ inner: T }>(rest));
+>odd : Symbol(odd, Decl(staticVersionErrors.ts, 23, 5))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 23, 13))
+>j : Symbol(j, Decl(staticVersionErrors.ts, 23, 16))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>j : Symbol(j, Decl(staticVersionErrors.ts, 23, 16))
+>x : Symbol(x, Decl(staticVersionErrors.ts, 23, 46))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 23, 13))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 23, 61))
+>even : Symbol(even, Decl(staticVersionErrors.ts, 22, 5))
+>inner : Symbol(inner, Decl(staticVersionErrors.ts, 23, 76))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 23, 13))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 23, 61))
+
+// This ends, because the types change places.
+const change = <T, U>(j: Json, n: bigint): bigint => n === 0 ? 0 : match(j, (x: T) => n, rest => change<U, T>(rest, n - 1));
+>change : Symbol(change, Decl(staticVersionErrors.ts, 26, 5))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 26, 16))
+>U : Symbol(U, Decl(staticVersionErrors.ts, 26, 18))
+>j : Symbol(j, Decl(staticVersionErrors.ts, 26, 22))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticVersionErrors.ts, 26, 30))
+>n : Symbol(n, Decl(staticVersionErrors.ts, 26, 30))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>j : Symbol(j, Decl(staticVersionErrors.ts, 26, 22))
+>x : Symbol(x, Decl(staticVersionErrors.ts, 26, 77))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 26, 16))
+>n : Symbol(n, Decl(staticVersionErrors.ts, 26, 30))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 26, 88))
+>change : Symbol(change, Decl(staticVersionErrors.ts, 26, 5))
+>U : Symbol(U, Decl(staticVersionErrors.ts, 26, 18))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 26, 16))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 26, 88))
+>n : Symbol(n, Decl(staticVersionErrors.ts, 26, 30))
+
+console.log(change<string, null>(null, 5));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>change : Symbol(change, Decl(staticVersionErrors.ts, 26, 5))
+
+// A stored generic function doesn't give its result new labels.
+type G = () => double;
+>G : Symbol(G, Decl(staticVersionErrors.ts, 27, 43))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const g: G = () => 1.5;
+>g : Symbol(g, Decl(staticVersionErrors.ts, 31, 5))
+>G : Symbol(G, Decl(staticVersionErrors.ts, 27, 43))
+
+const orF = <T>(v: T): T | (() => string) => v;
+>orF : Symbol(orF, Decl(staticVersionErrors.ts, 32, 5))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 32, 13))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 32, 16))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 32, 13))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 32, 13))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 32, 16))
+
+const box = { orF };
+>box : Symbol(box, Decl(staticVersionErrors.ts, 33, 5))
+>orF : Symbol(orF, Decl(staticVersionErrors.ts, 33, 13))
+
+const labelled = box.orF(g);
+>labelled : Symbol(labelled, Decl(staticVersionErrors.ts, 34, 5))
+>box.orF : Symbol(orF, Decl(staticVersionErrors.ts, 33, 13))
+>box : Symbol(box, Decl(staticVersionErrors.ts, 33, 5))
+>orF : Symbol(orF, Decl(staticVersionErrors.ts, 33, 13))
+>g : Symbol(g, Decl(staticVersionErrors.ts, 31, 5))
+
+// The type argument can declare `y` with another type.
+const optional = <T extends { x: 1 }>(v: T): { x: 1; y?: string } => v;
+>optional : Symbol(optional, Decl(staticVersionErrors.ts, 37, 5))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 37, 18))
+>x : Symbol(x, Decl(staticVersionErrors.ts, 37, 29))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 37, 38))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 37, 18))
+>x : Symbol(x, Decl(staticVersionErrors.ts, 37, 46))
+>y : Symbol(y, Decl(staticVersionErrors.ts, 37, 52))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 37, 38))
+
+// There is no test for some type arguments. The error is at the call that gives them.
+const isT = <T>(v: string, w: T): string => match(v, (t: T) => "T", rest => "rest");
+>isT : Symbol(isT, Decl(staticVersionErrors.ts, 40, 5))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 40, 13))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 40, 16))
+>w : Symbol(w, Decl(staticVersionErrors.ts, 40, 26))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 40, 13))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 40, 16))
+>t : Symbol(t, Decl(staticVersionErrors.ts, 40, 54))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 40, 13))
+>rest : Symbol(rest, Decl(staticVersionErrors.ts, 40, 67))
+
+const calls = <T>(v: T): string => isT("s", v);
+>calls : Symbol(calls, Decl(staticVersionErrors.ts, 41, 5))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 41, 15))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 41, 18))
+>T : Symbol(T, Decl(staticVersionErrors.ts, 41, 15))
+>isT : Symbol(isT, Decl(staticVersionErrors.ts, 40, 5))
+>v : Symbol(v, Decl(staticVersionErrors.ts, 41, 18))
+
+console.log(isT<`a${string}`>("s", "a"), isT("s", "a"), calls<`b${string}`>("b"), calls("b"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isT : Symbol(isT, Decl(staticVersionErrors.ts, 40, 5))
+>isT : Symbol(isT, Decl(staticVersionErrors.ts, 40, 5))
+>calls : Symbol(calls, Decl(staticVersionErrors.ts, 41, 5))
+>calls : Symbol(calls, Decl(staticVersionErrors.ts, 41, 5))
+
+export {};
+

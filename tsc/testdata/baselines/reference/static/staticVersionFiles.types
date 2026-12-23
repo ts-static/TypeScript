@@ -1,0 +1,138 @@
+//// [tests/cases/static/staticVersionFiles.ts] ////
+
+=== a.ts ===
+export const show = <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other");
+>show : <T>(v: T) => string
+><T>(v: T): string => match(v, (f: () => string) => f(), rest => "other") : <T>(v: T) => string
+>v : T
+>match(v, (f: () => string) => f(), rest => "other") : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(f: () => string) => f() : (f: () => string) => string
+>f : () => string
+>f() : string
+>f : () => string
+>rest => "other" : (rest: T) => "other"
+>rest : T
+>"other" : "other"
+
+export const once = <T>(v: T): string => match(v, (s: string) => s, rest => "other");
+>once : <T>(v: T) => string
+><T>(v: T): string => match(v, (s: string) => s, rest => "other") : <T>(v: T) => string
+>v : T
+>match(v, (s: string) => s, rest => "other") : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>rest => "other" : (rest: Unmatched<T, string>) => "other"
+>rest : Unmatched<T, string>
+>"other" : "other"
+
+export function declared<T>(v: T): string { return show(v); }
+>declared : <T>(v: T) => string
+>v : T
+>show(v) : string
+>show : <T_1>(v: T_1) => string
+>v : T
+
+export const unused = <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other");
+>unused : <T>(v: T) => string
+><T>(v: T): string => match(v, (f: () => string) => f(), rest => "other") : <T>(v: T) => string
+>v : T
+>match(v, (f: () => string) => f(), rest => "other") : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(f: () => string) => f() : (f: () => string) => string
+>f : () => string
+>f() : string
+>f : () => string
+>rest => "other" : (rest: T) => "other"
+>rest : T
+>"other" : "other"
+
+export default show;
+>show : <T>(v: T) => string
+
+console.log(show(() => "s"), show("s"), declared(1.5));
+>console.log(show(() => "s"), show("s"), declared(1.5)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>show(() => "s") : string
+>show : <T>(v: T) => string
+>() => "s" : () => "s"
+>"s" : "s"
+>show("s") : string
+>show : <T>(v: T) => string
+>"s" : "s"
+>declared(1.5) : string
+>declared : <T>(v: T) => string
+>1.5 : 1.5
+
+=== b.ts ===
+import other, { show, once, declared as renamed } from "./a.js";
+>other : <T>(v: T) => string
+>show : <T>(v: T) => string
+>once : <T>(v: T) => string
+>declared : <T>(v: T) => string
+>renamed : <T>(v: T) => string
+
+import * as a from "./a.js";
+>a : typeof a
+
+export { show } from "./a.js";
+>show : <T>(v: T) => string
+
+console.log(show("s"), renamed("s"), a.show("s"), other("s"));
+>console.log(show("s"), renamed("s"), a.show("s"), other("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>show("s") : string
+>show : <T>(v: T) => string
+>"s" : "s"
+>renamed("s") : string
+>renamed : <T>(v: T) => string
+>"s" : "s"
+>a.show("s") : string
+>a.show : <T>(v: T) => string
+>a : typeof a
+>show : <T>(v: T) => string
+>"s" : "s"
+>other("s") : string
+>other : <T>(v: T) => string
+>"s" : "s"
+
+console.log(once("s"), a.once(1.5));
+>console.log(once("s"), a.once(1.5)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>once("s") : string
+>once : <T>(v: T) => string
+>"s" : "s"
+>a.once(1.5) : string
+>a.once : <T>(v: T) => string
+>a : typeof a
+>once : <T>(v: T) => string
+>1.5 : 1.5
+
+const nested = <T>(v: T) => show(v);
+>nested : <T>(v: T) => string
+><T>(v: T) => show(v) : <T>(v: T) => string
+>v : T
+>show(v) : string
+>show : <T_1>(v: T_1) => string
+>v : T
+
+const record = <T>(v: T) => show({ v });
+>record : <T>(v: T) => string
+><T>(v: T) => show({ v }) : <T>(v: T) => string
+>v : T
+>show({ v }) : string
+>show : <T_1>(v: T_1) => string
+>{ v } : { v: T; }
+>v : T
+

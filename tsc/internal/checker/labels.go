@@ -369,11 +369,12 @@ func (p *conversionPlanner) haveSameLabels(t *Type, from *Type, to *Type) bool {
 
 // findChangedLabels looks for a union in a generic signature whose labels change when type arguments are filled in. The
 // body of the function was compiled for the declared union, and can't add labels to the values of a type parameter. It
-// returns the union with and without the type arguments, or nil.
-func (p *conversionPlanner) findChangedLabels(signature *Signature) (instantiated *Type, declared *Type) {
+// returns the union with and without the type arguments, or nil. It also finds an `Omit` that isn't right for the type
+// arguments.
+func (p *conversionPlanner) findChangedLabels(signature *Signature) (instantiated *Type, declared *Type, isOmit bool) {
 	generic := signature.target
 	if generic == nil || signature.mapper == nil || len(generic.TypeParameters()) == 0 {
-		return nil, nil
+		return nil, nil, false
 	}
 	c := p.c
 	fill := func(t *Type) *Type { return c.getReducedType(c.instantiateType(t, signature.mapper)) }
@@ -393,7 +394,7 @@ func (p *conversionPlanner) findChangedLabels(signature *Signature) (instantiate
 		}
 		visited[t] = true
 		if p.changesWithOmit(t, fill) {
-			instantiated, declared = fill(t), t
+			instantiated, declared, isOmit = fill(t), t, true
 			return true
 		}
 		if t.flags&TypeFlagsUnion != 0 {
@@ -416,7 +417,7 @@ func (p *conversionPlanner) findChangedLabels(signature *Signature) (instantiate
 		return p.someDataPart(t, visit)
 	}
 	p.someSignaturePart(generic, visit)
-	return instantiated, declared
+	return instantiated, declared, isOmit
 }
 
 // A valueReader describes which parts of a value are read, and which labels they need there. Without union and part, the

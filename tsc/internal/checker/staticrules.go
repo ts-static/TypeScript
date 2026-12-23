@@ -165,7 +165,9 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 	case ast.KindTypePredicate:
 		c.error(node, diagnostics.Type_predicates_cannot_be_used_when_option_static_is_enabled_because_they_are_not_proven)
 	case ast.KindTypeReference, ast.KindExpressionWithTypeArguments, ast.KindIntersectionType:
-		r.checkTypeNode(node)
+		if isStaticTypeNode(node) {
+			r.checkTypeNode(node)
+		}
 	case ast.KindUnionType:
 		r.checkUnion(node)
 
@@ -476,7 +478,7 @@ func (r *staticRules) checkForAny(node *ast.Node) bool {
 	switch {
 	case ast.IsTemplateLiteralTypeSpan(node):
 		return false
-	case ast.IsTypeNode(node):
+	case isStaticTypeNode(node):
 		t = c.getTypeFromTypeNode(node)
 		if t.flags&TypeFlagsAnyOrUnknown == 0 {
 			return false
@@ -556,4 +558,9 @@ func (r *staticRules) containsAny(t *Type, depth int) bool {
 	}
 	return core.Some(c.getIndexInfosOfType(t), func(info *IndexInfo) bool { return contains(info.valueType) }) ||
 		core.Some(c.getPropertiesOfType(t), func(property *ast.Symbol) bool { return contains(c.getTypeOfSymbol(property)) })
+}
+
+// isStaticTypeNode reports whether a node is a type, and not an expression such as `f<string>`.
+func isStaticTypeNode(node *ast.Node) bool {
+	return ast.IsTypeNode(node) && (!ast.IsExpressionWithTypeArguments(node) || ast.IsHeritageClause(node.Parent))
 }

@@ -277,6 +277,11 @@ for (let round = 0; round < rounds; round++) {
             }
             bump("values");
             bump("-> " + expected);
+            if (r === undefined) {
+                // Nothing in the program uses the function, and it needs a version for each T.
+                bump("needs versions");
+                break;
+            }
             const got = Object.keys(r)[0];
             if (got !== expected) {
                 report(`${got} instead of ${expected}`, c, v);

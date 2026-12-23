@@ -1,7 +1,7 @@
 //// [tests/cases/static/staticConversionUnsupported.ts] ////
 
 //// [staticConversionUnsupported.ts]
-// Conversions that depend on a type parameter are errors for now.
+// Conversions that are errors for now. Those that depend on a type parameter need versions of the function, if there is a use.
 
 interface X { x: double; }
 
@@ -12,7 +12,7 @@ const a = (v: { x: double; f: () => string } | { x: double; f: () => double }): 
 const b = (v: (() => string) | (() => double)): (() => string) | (() => void) => v;
 const d = (f: ((v: X) => double) | ((v: { x: double; y: string }) => double)): double => f(o);
 
-// Type parameters.
+// Type parameters. Only for `g`, some type arguments have no answer.
 const e = <T>(v: T | { x: 1; y: 2 }): T | { x: 1 } => v;
 const f = <T extends { f: (v: { x: double; y: string }) => double }>(v: T): double => v.f(o);
 const g = <T extends X>(v: T): { x: double; y?: double } => v;
@@ -39,18 +39,18 @@ export {};
 
 
 //// [staticConversionUnsupported.js]
-// Conversions that depend on a type parameter are errors for now.
+// Conversions that are errors for now. Those that depend on a type parameter need versions of the function, if there is a use.
 const o = { x: 1.0, y: "s" };
 // The type of a function can't be seen in its value, but its label shows it.
 const a = (v) => __convert_1(v);
 const b = (v) => __convert_3(v);
 const d = (f) => __convert_5(f)(o);
-// Type parameters.
-const e = (v) => v;
-const f = (v) => v.f(o);
+// Type parameters. Only for `g`, some type arguments have no answer.
+const e = () => { };
+const f = () => { };
 const g = (v) => v;
-const h = (v) => v;
-const i = (v) => v;
+const h = () => { };
+const i = () => { };
 const n = (f) => f;
 const p = (f) => f;
 const q = (f) => f;

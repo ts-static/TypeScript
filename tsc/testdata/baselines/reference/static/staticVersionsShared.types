@@ -1,0 +1,154 @@
+//// [tests/cases/static/staticVersionsShared.ts] ////
+
+=== staticVersionsShared.ts ===
+// A generic function is emitted once if every type argument gives the same answers.
+
+const test = <T>(v: T): string => match(v, (s: string) => s, (o: { x: double }) => "x", rest => "other");
+>test : <T>(v: T) => string
+><T>(v: T): string => match(v, (s: string) => s, (o: { x: double }) => "x", rest => "other") : <T>(v: T) => string
+>v : T
+>match(v, (s: string) => s, (o: { x: double }) => "x", rest => "other") : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>(o: { x: double }) => "x" : (o: { x: double; }) => "x"
+>o : { x: double; }
+>x : double
+>"x" : "x"
+>rest => "other" : (rest: Unmatched<Unmatched<T, string>, { x: double; }>) => "other"
+>rest : Unmatched<Unmatched<T, string>, { x: double; }>
+>"other" : "other"
+
+console.log(test("s"), test(1.5), test({ x: 1.5 }), test([]));
+>console.log(test("s"), test(1.5), test({ x: 1.5 }), test([])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>test("s") : string
+>test : <T>(v: T) => string
+>"s" : "s"
+>test(1.5) : string
+>test : <T>(v: T) => string
+>1.5 : 1.5
+>test({ x: 1.5 }) : string
+>test : <T>(v: T) => string
+>{ x: 1.5 } : { x: double; }
+>x : double
+>1.5 : 1.5
+>test([]) : string
+>test : <T>(v: T) => string
+>[] : never[]
+
+const deep = <T>(v: T, n: bigint): string => n === 0 ? test(v) : deep({ inner: v }, n - 1);
+>deep : <T>(v: T, n: bigint) => string
+><T>(v: T, n: bigint): string => n === 0 ? test(v) : deep({ inner: v }, n - 1) : <T>(v: T, n: bigint) => string
+>v : T
+>n : bigint
+>n === 0 ? test(v) : deep({ inner: v }, n - 1) : string
+>n === 0 : boolean
+>n : bigint
+>0 : 0
+>test(v) : string
+>test : <T_1>(v: T_1) => string
+>v : T
+>deep({ inner: v }, n - 1) : string
+>deep : <T>(v: T, n: bigint) => string
+>{ inner: v } : { inner: T; }
+>inner : T
+>v : T
+>n - 1 : bigint
+>n : bigint
+>1 : 1
+
+console.log(deep("s", 2));
+>console.log(deep("s", 2)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>deep("s", 2) : string
+>deep : <T>(v: T, n: bigint) => string
+>"s" : "s"
+>2 : 2
+
+const f = () => "f";
+>f : () => string
+>() => "f" : () => string
+>"f" : "f"
+
+const isF = <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other");
+>isF : <T>(v: T) => string
+><T>(v: T): string => match(v, (f: () => string) => f(), rest => "other") : <T>(v: T) => string
+>v : T
+>match(v, (f: () => string) => f(), rest => "other") : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(f: () => string) => f() : (f: () => string) => string
+>f : () => string
+>f() : string
+>f : () => string
+>rest => "other" : (rest: T) => "other"
+>rest : T
+>"other" : "other"
+
+console.log(isF(1.5), isF("s"), isF([1.5]));
+>console.log(isF(1.5), isF("s"), isF([1.5])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>isF(1.5) : string
+>isF : <T>(v: T) => string
+>1.5 : 1.5
+>isF("s") : string
+>isF : <T>(v: T) => string
+>"s" : "s"
+>isF([1.5]) : string
+>isF : <T>(v: T) => string
+>[1.5] : double[]
+>1.5 : 1.5
+
+const id = <T>(v: T): T => v;
+>id : <T>(v: T) => T
+><T>(v: T): T => v : <T>(v: T) => T
+>v : T
+>v : T
+
+const either = <T, U>(v: T, w: U, b: boolean): T | U => b ? v : w;
+>either : <T, U>(v: T, w: U, b: boolean) => T | U
+><T, U>(v: T, w: U, b: boolean): T | U => b ? v : w : <T, U>(v: T, w: U, b: boolean) => T | U
+>v : T
+>w : U
+>b : boolean
+>b ? v : w : T | U
+>b : boolean
+>v : T
+>w : U
+
+console.log(id("s"), id(f)(), either(1.5, "s", true), either({ x: 1 }, f, true));
+>console.log(id("s"), id(f)(), either(1.5, "s", true), either({ x: 1 }, f, true)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>id("s") : "s"
+>id : <T>(v: T) => T
+>"s" : "s"
+>id(f)() : string
+>id(f) : () => string
+>id : <T>(v: T) => T
+>f : () => string
+>either(1.5, "s", true) : 1.5 | "s"
+>either : <T, U>(v: T, w: U, b: boolean) => T | U
+>1.5 : 1.5
+>"s" : "s"
+>true : true
+>either({ x: 1 }, f, true) : { x: bigint; } | (() => string)
+>either : <T, U>(v: T, w: U, b: boolean) => T | U
+>{ x: 1 } : { x: bigint; }
+>x : bigint
+>1 : 1
+>f : () => string
+>true : true
+
+export {};
+

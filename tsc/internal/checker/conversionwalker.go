@@ -26,6 +26,14 @@ type conversionWalker struct {
 	converted map[*ast.Node]bool
 	// Conversions that were moved into a literal. They are carried out after those of the parts themselves.
 	moved []movedConversion
+	// Conversions that are carried out last.
+	late []movedConversion
+	// The function whose steps are recorded, see versions.go.
+	function *genericFunction
+	// The type arguments of generic functions that are used as values of a type that isn't generic.
+	valueArguments map[*ast.Node][]*Type
+	// If this isn't nil, the type arguments are known, and the types of all expressions are filled in.
+	env *versionEnv
 }
 
 type movedConversion struct {
@@ -45,7 +53,7 @@ func (w *conversionWalker) skip(node *ast.Node) {
 }
 
 func (w *conversionWalker) typeOf(node *ast.Node) *Type {
-	return w.c.getRegularTypeOfObjectLiteral(w.c.getTypeOfExpression(node))
+	return w.env.fill(w.c, w.c.getRegularTypeOfObjectLiteral(w.c.getTypeOfExpression(node)))
 }
 
 // convert records the conversion of an expression's value to the expected type.
@@ -65,6 +73,9 @@ func (w *conversionWalker) convert(node *ast.Node, target *Type) {
 // convertFrom is convert for a value of a given type, whose functions have the labels of a given union.
 func (w *conversionWalker) convertFrom(node *ast.Node, source *Type, target *Type, union *Type, open bool) {
 	c := w.c
+	if t := w.getTypeOfValueUse(node, source, target); t != nil {
+		source, union = t, t
+	}
 	if c.isErrorType(source) || c.isErrorType(target) || !c.isTypeAssignableTo(source, target) {
 		// The checker has reported this.
 		return
@@ -74,9 +85,37 @@ func (w *conversionWalker) convertFrom(node *ast.Node, source *Type, target *Typ
 		w.convertNumbers(node, plan, source, target)
 		return
 	}
+	conversion, failed := (*printer.Conversion)(nil), (*conversionPlan)(nil)
+	if plan != nil {
+		conversion, failed = (&conversionPlanner{c: c}).tryConversion(plan)
+	}
+	types := []*Type{source, target, union}
+	if failed == nil && w.dependsOnLabels(types...) || failed != nil && isOpenProblem(failed.problem) && (open || w.dependsOnVersion(types...)) {
+		step := w.addConversionStep(node, types, func(env *versionEnv) versionResult {
+			if open {
+				return c.convertActual(env, node, target)
+			}
+			return c.convertInVersion(env, source, target, union)
+		})
+		if open {
+			step.types = append(step.types, w.getParametersInScope()...)
+		}
+		step.hasDefault, step.fallback = failed == nil, conversion
+		w.conversions[node] = append(w.conversions[node], step.placeholder)
+		return
+	}
 	if conversion := w.getConversion(node, plan, source, target); conversion != nil {
 		w.conversions[node] = append(w.conversions[node], conversion)
 	}
+}
+
+// getParametersInScope returns the type parameters of all functions around the current expression.
+func (w *conversionWalker) getParametersInScope() []*Type {
+	var types []*Type
+	for function := w.function; function != nil; function = function.outer {
+		types = append(types, function.parameters...)
+	}
+	return types
 }
 
 // convertNumbers carries out a plan that only turns literals into `double` or `decimal`. It does so at the literals where they
@@ -149,23 +188,13 @@ func (w *conversionWalker) getConversion(node *ast.Node, plan *conversionPlan, s
 		return nil
 	}
 	c := w.c
-	reported := false
-	planner := &conversionPlanner{c: c}
-	conversion := planner.getConversion(plan, make(map[*conversionPlan]bool), func(plan *conversionPlan) {
-		if !reported {
-			reported = true
-			if plan.problem != diagnostics.Type_0_cannot_be_converted_to_type_1_because_they_are_different_kinds_of_values {
-				// Name the types that the program mentions, not a part of them.
-				c.error(node, plan.problem, c.TypeToString(source), c.TypeToString(target))
-				return
-			}
-			c.error(node, plan.problem, c.TypeToString(plan.source), c.TypeToString(plan.target))
-		}
-	})
-	if reported {
+	// An error names the types that the program mentions, not a part of them.
+	result := (&conversionPlanner{c: c}).getResult(plan, source, target)
+	if result.problem != nil {
+		c.error(node, result.problem.message, result.problem.args...)
 		return nil
 	}
-	return conversion
+	return result.conversion
 }
 
 // getSource returns the type of an expression's value, and whether it is open.
@@ -254,11 +283,17 @@ func (w *conversionWalker) isOpenReceiver(node *ast.Node) bool {
 }
 
 func (w *conversionWalker) visitNode(node *ast.Node) bool {
-	if ast.IsTypeNode(node) || ast.IsInterfaceDeclaration(node) || ast.IsTypeAliasDeclaration(node) ||
+	if isStaticTypeNode(node) || ast.IsInterfaceDeclaration(node) || ast.IsTypeAliasDeclaration(node) ||
 		ast.IsImportDeclaration(node) || ast.IsExportDeclaration(node) || ast.HasSyntacticModifier(node, ast.ModifierFlagsAmbient) {
 		return false
 	}
+	if function := w.enterFunction(node); function != nil {
+		outer := w.function
+		w.function = function
+		defer func() { w.function = outer }()
+	}
 	w.visitExpected(node)
+	w.visitUse(node)
 	if ast.IsAccessExpression(node) {
 		w.visitNumbersOfAccess(node)
 	}
@@ -266,6 +301,19 @@ func (w *conversionWalker) visitNode(node *ast.Node) bool {
 		w.close(node)
 	}
 	return node.ForEachChild(w.visit)
+}
+
+// enterFunction returns the record of a node that is a generic function, or nil.
+func (w *conversionWalker) enterFunction(node *ast.Node) *genericFunction {
+	if !ast.IsFunctionLike(node) || node.Body() == nil {
+		return nil
+	}
+	function := w.c.getGenericFunction(node)
+	if function != nil {
+		function.outer = w.function
+		w.function.inner = append(w.function.inner, function)
+	}
+	return function
 }
 
 // visitNumbersOfAccess converts the index and the `length` of an array or string, which are plain numbers in JavaScript.
@@ -343,12 +391,14 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 				w.convert(initializer, c.getTypeOfSymbol(c.getSymbolOfDeclaration(node)))
 			}
 			if ast.IsBindingPattern(node.Name()) {
-				reader := w.getPatternReader(node.Name())
+				getReader := func(w *conversionWalker) *valueReader { return w.getPatternReader(node.Name()) }
 				if node.Type() != nil {
-					t := c.getTypeFromTypeNode(node.Type())
-					w.read(initializer, t, t, reader)
+					w.read(initializer, func(w *conversionWalker) (*Type, *Type, *valueReader) {
+						t := w.env.fill(c, c.getTypeFromTypeNode(node.Type()))
+						return t, t, getReader(w)
+					})
 				} else {
-					w.readExpression(initializer, reader)
+					w.readExpression(initializer, getReader)
 				}
 			}
 		}
@@ -362,7 +412,10 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 		}
 		if ast.IsBindingPattern(node.Name()) {
 			if t := c.getTypeForBindingElementParent(node, CheckModeNormal); t != nil {
-				w.read(node, t, t, w.getPatternReader(node.Name()))
+				w.read(node, func(w *conversionWalker) (*Type, *Type, *valueReader) {
+					filled := w.env.fill(c, t)
+					return filled, filled, w.getPatternReader(node.Name())
+				})
 			}
 		}
 	case ast.KindBindingElement:
@@ -370,11 +423,11 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 			if ast.IsIdentifier(node.Name()) {
 				w.convert(initializer, c.getTypeOfSymbol(c.getSymbolOfDeclaration(node)))
 			} else {
-				w.readExpression(initializer, w.getPatternReader(node.Name()))
+				w.readExpression(initializer, func(w *conversionWalker) *valueReader { return w.getPatternReader(node.Name()) })
 			}
 		}
 	case ast.KindSpreadAssignment:
-		w.readExpression(node.Expression(), w.getSpreadReader(node))
+		w.readExpression(node.Expression(), func(w *conversionWalker) *valueReader { return w.getSpreadReader(node) })
 	case ast.KindReturnStatement:
 		if node.Expression() != nil {
 			w.convertResult(node.Expression(), ast.GetContainingFunction(node))
@@ -397,11 +450,17 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 		w.visitBinary(node)
 	case ast.KindPropertyAccessExpression, ast.KindElementAccessExpression:
 		w.skip(node.Expression())
-		if _, reader := w.getAccess(node); reader != nil {
-			w.read(node.Expression(), w.typeOf(node.Expression()), w.getLabelUnion(node.Expression()), reader)
-		}
+		w.read(node.Expression(), func(w *conversionWalker) (*Type, *Type, *valueReader) {
+			_, reader := w.getAccess(node)
+			if reader == nil {
+				reader = &valueReader{}
+			}
+			return w.typeOf(node.Expression()), w.getLabelUnion(node.Expression()), reader
+		})
 	case ast.KindExpressionWithTypeArguments:
-		w.checkTypeArguments(node, c.getSignaturesOfType(w.typeOf(node), SignatureKindCall))
+		for _, signature := range c.getSignaturesOfType(w.typeOf(node), SignatureKindCall) {
+			w.checkTypeArguments(node, signature)
+		}
 	case ast.KindExpressionStatement, ast.KindIfStatement, ast.KindTypeOfExpression:
 		// These only look at the value.
 		w.skip(node.Expression())
@@ -504,7 +563,7 @@ func (w *conversionWalker) visitCall(node *ast.Node) {
 	if signature == nil || signature == c.unknownSignature || signature == c.resolvingSignature {
 		return
 	}
-	w.checkTypeArguments(callee, []*Signature{signature})
+	w.checkTypeArguments(callee, signature)
 	open := w.isOpenReceiver(callee)
 	if composite := signature.getComposite(); composite != nil && composite.isUnion && !open {
 		w.convertCallee(callee, signature)
@@ -522,7 +581,7 @@ func (w *conversionWalker) visitCall(node *ast.Node) {
 			} else {
 				target = w.getRestElementType(signature)
 			}
-			w.convertArgument(argument, target, open)
+			w.convertArgument(argument, target, callee, i, open)
 			continue
 		}
 		expression := argument.Expression()
@@ -550,7 +609,7 @@ func (w *conversionWalker) visitCall(node *ast.Node) {
 			}
 			position = -1
 		}
-		w.convertArgument(expression, target, open)
+		w.convertArgument(expression, target, callee, -1, open)
 	}
 }
 
@@ -562,14 +621,23 @@ func (w *conversionWalker) getRestElementType(signature *Signature) *Type {
 }
 
 // convertArgument converts an argument to a parameter's type. The function that is called can accept a type
-// with fewer properties if it is known only by a constraint.
-func (w *conversionWalker) convertArgument(argument *ast.Node, target *Type, open bool) {
+// with fewer properties if it is known only by a constraint. The argument is then converted twice, first to the type that the
+// constraint mentions. The index is -1 for a spread.
+func (w *conversionWalker) convertArgument(argument *ast.Node, target *Type, callee *ast.Node, index int, open bool) {
 	if target == nil {
 		return
 	}
 	c := w.c
 	planner := &conversionPlanner{c: c}
 	if open && planner.hasProperties(target) {
+		if index >= 0 && core.Every(callee.Parent.Arguments()[:index], func(argument *ast.Node) bool { return !ast.IsSpreadElement(argument) }) {
+			w.convert(argument, target)
+			step := w.addConversionStep(argument, w.getParametersInScope(), func(env *versionEnv) versionResult {
+				return c.convertOpenArgument(env, callee, index, target)
+			})
+			w.late = append(w.late, movedConversion{node: argument, conversion: step.placeholder})
+			return
+		}
 		c.error(argument, diagnostics.A_function_that_is_known_only_by_a_constraint_may_expect_a_type_with_fewer_properties_than_0_Calling_it_with_such_an_argument_is_not_supported_yet, c.TypeToString(target))
 		w.skip(argument)
 		return

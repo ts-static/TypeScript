@@ -1,8 +1,8 @@
 //// [tests/cases/static/staticLabelErrors.ts] ////
 
 === staticLabelErrors.ts ===
-// Generic code can't label a function that it receives as a `T`, so a call is an error if its type arguments create a
-// union in which only functions tell members apart.
+// If type arguments create a union in which only functions tell members apart, a generic function needs a version that
+// labels them. The remaining errors are about functions that can't get a label.
 
 type F = () => string;
 >F : F
@@ -151,7 +151,7 @@ const l = apply<double, (v: FG) => void>(1.0, v => (h: FG) => undefined);
 >h : FG
 >undefined : undefined
 
-// A union that becomes ambiguous.
+// A union that becomes ambiguous. The functions have versions for that.
 const orF = <T>(v: T, b: boolean): T | F => b ? v : f;
 >orF : <T>(v: T, b: boolean) => T | F
 ><T>(v: T, b: boolean): T | F => b ? v : f : <T>(v: T, b: boolean) => T | F
@@ -179,14 +179,14 @@ const m = orF(1.0, true);
 >1.0 : 1.0
 >true : true
 
-const n = orF(g, true); // Error
+const n = orF(g, true);
 >n : G | F
 >orF(g, true) : G | F
 >orF : <T>(v: T, b: boolean) => T | F
 >g : G
 >true : true
 
-const o = pass(g, v => "s"); // Error
+const o = pass(g, v => "s");
 >o : string
 >pass(g, v => "s") : string
 >pass : <T>(v: T, use: (v: T | F) => string) => string
@@ -195,7 +195,7 @@ const o = pass(g, v => "s"); // Error
 >v : G | F
 >"s" : "s"
 
-const p = orF<FG>(g, true); // Error
+const p = orF<FG>(g, true);
 >p : FG
 >orF<FG>(g, true) : FG
 >orF : <T>(v: T, b: boolean) => T | F
@@ -214,7 +214,7 @@ const either = <T, U>(v: T, w: U, b: boolean): T | U => b ? v : w;
 >v : T
 >w : U
 
-const s = either<FG, G | F>(f, g, true); // Error
+const s = either<FG, G | F>(f, g, true);
 >s : FG
 >either<FG, G | F>(f, g, true) : FG
 >either : <T, U>(v: T, w: U, b: boolean) => T | U
@@ -223,7 +223,7 @@ const s = either<FG, G | F>(f, g, true); // Error
 >true : true
 
 // The type argument is given without a call, or a union is a property of a generic type.
-const t = orF<G>; // Error
+const t = orF<G>;
 >t : (v: G, b: boolean) => G | F
 >orF<G> : (v: G, b: boolean) => G | F
 >orF : <T>(v: T, b: boolean) => T | F
@@ -245,7 +245,7 @@ const box: Box<G> = { v: g };
 >v : G
 >g : G
 
-const u = unbox(box); // Error
+const u = unbox(box);
 >u : G | F
 >unbox(box) : G | F
 >unbox : <T>(v: Box<T>) => T | F
@@ -261,7 +261,7 @@ const record = <T>(v: { x: 1.0; h: T } | { x: 1.0; h: F }) => v;
 >h : F
 >v : { x: 1; h: T; } | { x: 1; h: F; }
 
-const v = record<G>({ x: 1.0, h: g }); // Error
+const v = record<G>({ x: 1.0, h: g });
 >v : { x: 1; h: G; } | { x: 1; h: F; }
 >record<G>({ x: 1.0, h: g }) : { x: 1; h: G; } | { x: 1; h: F; }
 >record : <T>(v: { x: 1; h: T; } | { x: 1; h: F; }) => { x: 1; h: T; } | { x: 1; h: F; }
@@ -271,14 +271,14 @@ const v = record<G>({ x: 1.0, h: g }); // Error
 >h : G
 >g : G
 
-const w: (v: G, b: boolean) => G | F = orF; // Error
+const w: (v: G, b: boolean) => G | F = orF;
 >w : (v: G, b: boolean) => G | F
 >v : G
 >b : boolean
 >orF : <T>(v: T, b: boolean) => T | F
 
 // The constraint has labels, but the type argument may have none.
-const x = <T extends { h: FG }>(v: T): F | (() => void) => v.h; // Error
+const x = <T extends { h: FG }>(v: T): F | (() => void) => v.h;
 >x : <T extends { h: FG; }>(v: T) => F | (() => void)
 ><T extends { h: FG }>(v: T): F | (() => void) => v.h : <T extends { h: FG; }>(v: T) => F | (() => void)
 >h : FG
@@ -287,7 +287,7 @@ const x = <T extends { h: FG }>(v: T): F | (() => void) => v.h; // Error
 >v : T
 >h : FG
 
-const y = <T extends { h: FG }>(v: T): { h: FG } => v; // Error
+const y = <T extends { h: FG }>(v: T): { h: FG } => v;
 >y : <T extends { h: FG; }>(v: T) => { h: FG; }
 ><T extends { h: FG }>(v: T): { h: FG } => v : <T extends { h: FG; }>(v: T) => { h: FG; }
 >h : FG

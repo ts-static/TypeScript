@@ -4052,6 +4052,16 @@ var Nothing_can_stand_before_the_spread_of_a_value_of_type_0_because_the_value_c
 
 var After_the_spread_of_a_value_of_type_0_only_properties_with_known_names_that_are_never_missing_can_follow_because_the_value_can_have_the_same_property_with_another_type = &Message{code: 18240, category: CategoryError, key: "After_the_spread_of_a_value_of_type_0_only_properties_with_known_names_that_are_never_missing_can_fo_18240", text: "After the spread of a value of type '{0}', only properties with known names that are never missing can follow, because the value can have the same property with another type."}
 
+var A_function_that_is_still_generic_cannot_be_stored_or_passed_if_its_behavior_depends_on_the_type_arguments = &Message{code: 18241, category: CategoryError, key: "A_function_that_is_still_generic_cannot_be_stored_or_passed_if_its_behavior_depends_on_the_type_argu_18241", text: "A function that is still generic cannot be stored or passed if its behavior depends on the type arguments."}
+
+var X_0_would_need_versions_for_ever_larger_types_such_as_1 = &Message{code: 18242, category: CategoryError, key: "_0_would_need_versions_for_ever_larger_types_such_as_1_18242", text: "'{0}' would need versions for ever larger types, such as '{1}'."}
+
+var X_0_needs_several_versions_which_is_not_supported_yet_for_a_function_of_another_file = &Message{code: 18243, category: CategoryError, key: "_0_needs_several_versions_which_is_not_supported_yet_for_a_function_of_another_file_18243", text: "'{0}' needs several versions, which is not supported yet for a function of another file."}
+
+var With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce = &Message{code: 18244, category: CategoryError, key: "With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce_18244", text: "With these type arguments, type '{0}' becomes '{1}', which this generic function cannot produce."}
+
+var Type_0_cannot_be_converted_to_type_1_because_the_type_argument_can_have_an_optional_property_of_1_with_another_type = &Message{code: 18245, category: CategoryError, key: "Type_0_cannot_be_converted_to_type_1_because_the_type_argument_can_have_an_optional_property_of_1_wi_18245", text: "Type '{0}' cannot be converted to type '{1}', because the type argument can have an optional property of '{1}' with another type."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6618,6 +6628,11 @@ var allMessages = [...]**Message{
 	&A_value_of_type_0_cannot_be_copied_into_an_object_when_option_static_is_enabled_because_it_can_be_a_string_or_an_array_unless_a_constraint_such_as_x_Colon_string_rules_them_out,
 	&Nothing_can_stand_before_the_spread_of_a_value_of_type_0_because_the_value_can_have_the_same_property_with_another_type_Write_the_spread_first,
 	&After_the_spread_of_a_value_of_type_0_only_properties_with_known_names_that_are_never_missing_can_follow_because_the_value_can_have_the_same_property_with_another_type,
+	&A_function_that_is_still_generic_cannot_be_stored_or_passed_if_its_behavior_depends_on_the_type_arguments,
+	&X_0_would_need_versions_for_ever_larger_types_such_as_1,
+	&X_0_needs_several_versions_which_is_not_supported_yet_for_a_function_of_another_file,
+	&With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce,
+	&Type_0_cannot_be_converted_to_type_1_because_the_type_argument_can_have_an_optional_property_of_1_with_another_type,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

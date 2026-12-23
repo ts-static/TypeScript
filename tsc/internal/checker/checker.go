@@ -631,6 +631,10 @@ type Checker struct {
 	static                                      bool
 	numberTypeName                              string
 	conversionsOfFile                           map[*ast.SourceFile]fileConversions
+	genericFunctions                            map[*ast.Node]*genericFunction
+	versionsOfFile                              map[*ast.SourceFile]*printer.FunctionVersion
+	versionEnvs                                 map[string]*versionEnv
+	versionResults                              map[versionStepKey]versionResult
 	conversionPlans                             map[conversionPlanKey]*conversionPlan
 	fitRelations                                map[fitPair]fitRelation
 	fitRemainders                               map[fitPair][]*Type
@@ -2319,7 +2323,7 @@ func (c *Checker) checkSourceFile(ctx context.Context, sourceFile *ast.SourceFil
 		}
 		c.produceDeferredDiagnostics()
 		if c.static && !sourceFile.IsDeclarationFile && !c.isCanceled() {
-			c.getConversionsOfFile(sourceFile)
+			c.getVersionsOfFile(sourceFile)
 			c.checkStaticRules(sourceFile)
 		}
 		c.reportedUnreachableNodes.Clear()

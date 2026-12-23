@@ -1,20 +1,10 @@
-staticLabelErrors.ts(33,11): error TS18198: Converting type 'G | F' to type 'T | F' depends on a type parameter, which is not supported yet.
-staticLabelErrors.ts(34,11): error TS18198: Converting type 'G | F' to type 'T | F' depends on a type parameter, which is not supported yet.
-staticLabelErrors.ts(35,11): error TS18198: Converting type 'FG' to type 'T | F' depends on a type parameter, which is not supported yet.
-staticLabelErrors.ts(39,11): error TS18198: Converting type 'FG' to type 'T | U' depends on a type parameter, which is not supported yet.
-staticLabelErrors.ts(42,11): error TS18198: Converting type 'G | F' to type 'T | F' depends on a type parameter, which is not supported yet.
-staticLabelErrors.ts(46,11): error TS18198: Converting type 'G | F' to type 'T | F' depends on a type parameter, which is not supported yet.
-staticLabelErrors.ts(48,11): error TS18198: Converting type '{ x: 1.0; h: G; } | { x: 1.0; h: F; }' to type '{ x: 1.0; h: T; } | { x: 1.0; h: F; }' depends on a type parameter, which is not supported yet.
-staticLabelErrors.ts(49,40): error TS18198: Converting type '<T>(v: T, b: boolean) => T | F' to type '(v: G, b: boolean) => G | F' depends on a type parameter, which is not supported yet.
-staticLabelErrors.ts(52,60): error TS18198: Converting type 'FG' to type 'F | (() => void)' depends on a type parameter, which is not supported yet.
-staticLabelErrors.ts(53,53): error TS18198: Converting type 'T' to type '{ h: FG; }' depends on a type parameter, which is not supported yet.
 staticLabelErrors.ts(56,51): error TS18199: Converting type '(k: "a" | "b", h: F | G) => void' to type '(...args: ["a", F] | ["b", G]) => void' is not supported yet.
 staticLabelErrors.ts(60,14): error TS18199: Converting type '((...value: [] | [unknown]) => IteratorResult<F, undefined>) | ((...value: [] | [unknown]) => IteratorResult<G, undefined>)' to type '(...value: [] | [unknown]) => IteratorYieldResult<F> | IteratorReturnResult<undefined> | IteratorYieldResult<G>' is not supported yet.
 
 
-==== staticLabelErrors.ts (12 errors) ====
-    // Generic code can't label a function that it receives as a `T`, so a call is an error if its type arguments create a
-    // union in which only functions tell members apart.
+==== staticLabelErrors.ts (2 errors) ====
+    // If type arguments create a union in which only functions tell members apart, a generic function needs a version that
+    // labels them. The remaining errors are about functions that can't get a label.
     
     type F = () => string;
     type G = () => double;
@@ -41,51 +31,31 @@ staticLabelErrors.ts(60,14): error TS18199: Converting type '((...value: [] | [u
     const k = identity((v: FG) => v);
     const l = apply<double, (v: FG) => void>(1.0, v => (h: FG) => undefined);
     
-    // A union that becomes ambiguous.
+    // A union that becomes ambiguous. The functions have versions for that.
     const orF = <T>(v: T, b: boolean): T | F => b ? v : f;
     const pass = <T>(v: T, use: (v: T | F) => string): string => use(v);
     const m = orF(1.0, true);
-    const n = orF(g, true); // Error
-              ~~~
-!!! error TS18198: Converting type 'G | F' to type 'T | F' depends on a type parameter, which is not supported yet.
-    const o = pass(g, v => "s"); // Error
-              ~~~~
-!!! error TS18198: Converting type 'G | F' to type 'T | F' depends on a type parameter, which is not supported yet.
-    const p = orF<FG>(g, true); // Error
-              ~~~
-!!! error TS18198: Converting type 'FG' to type 'T | F' depends on a type parameter, which is not supported yet.
+    const n = orF(g, true);
+    const o = pass(g, v => "s");
+    const p = orF<FG>(g, true);
     
     // The functions have labels, but for different unions.
     const either = <T, U>(v: T, w: U, b: boolean): T | U => b ? v : w;
-    const s = either<FG, G | F>(f, g, true); // Error
-              ~~~~~~
-!!! error TS18198: Converting type 'FG' to type 'T | U' depends on a type parameter, which is not supported yet.
+    const s = either<FG, G | F>(f, g, true);
     
     // The type argument is given without a call, or a union is a property of a generic type.
-    const t = orF<G>; // Error
-              ~~~~~~
-!!! error TS18198: Converting type 'G | F' to type 'T | F' depends on a type parameter, which is not supported yet.
+    const t = orF<G>;
     interface Box<T> { v: T | F; }
     const unbox = <T>(v: Box<T>): T | F => v.v;
     const box: Box<G> = { v: g };
-    const u = unbox(box); // Error
-              ~~~~~
-!!! error TS18198: Converting type 'G | F' to type 'T | F' depends on a type parameter, which is not supported yet.
+    const u = unbox(box);
     const record = <T>(v: { x: 1.0; h: T } | { x: 1.0; h: F }) => v;
-    const v = record<G>({ x: 1.0, h: g }); // Error
-              ~~~~~~
-!!! error TS18198: Converting type '{ x: 1.0; h: G; } | { x: 1.0; h: F; }' to type '{ x: 1.0; h: T; } | { x: 1.0; h: F; }' depends on a type parameter, which is not supported yet.
-    const w: (v: G, b: boolean) => G | F = orF; // Error
-                                           ~~~
-!!! error TS18198: Converting type '<T>(v: T, b: boolean) => T | F' to type '(v: G, b: boolean) => G | F' depends on a type parameter, which is not supported yet.
+    const v = record<G>({ x: 1.0, h: g });
+    const w: (v: G, b: boolean) => G | F = orF;
     
     // The constraint has labels, but the type argument may have none.
-    const x = <T extends { h: FG }>(v: T): F | (() => void) => v.h; // Error
-                                                               ~~~
-!!! error TS18198: Converting type 'FG' to type 'F | (() => void)' depends on a type parameter, which is not supported yet.
-    const y = <T extends { h: FG }>(v: T): { h: FG } => v; // Error
-                                                        ~
-!!! error TS18198: Converting type 'T' to type '{ h: FG; }' depends on a type parameter, which is not supported yet.
+    const x = <T extends { h: FG }>(v: T): F | (() => void) => v.h;
+    const y = <T extends { h: FG }>(v: T): { h: FG } => v;
     
     // The label of one argument depends on another one.
     const z: (...args: ["a", F] | ["b", G]) => void = (k, h) => { h(); }; // Error

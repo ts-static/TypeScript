@@ -1,5 +1,5 @@
-// Generic code can't label a function that it receives as a `T`, so a call is an error if its type arguments create a
-// union in which only functions tell members apart.
+// If type arguments create a union in which only functions tell members apart, a generic function needs a version that
+// labels them. The remaining errors are about functions that can't get a label.
 
 type F = () => string;
 type G = () => double;
@@ -26,31 +26,31 @@ const j = identity<{ k: "a"; h: F } | { k: "b"; h: G } | undefined>({ k: "a", h:
 const k = identity((v: FG) => v);
 const l = apply<double, (v: FG) => void>(1.0, v => (h: FG) => undefined);
 
-// A union that becomes ambiguous.
+// A union that becomes ambiguous. The functions have versions for that.
 const orF = <T>(v: T, b: boolean): T | F => b ? v : f;
 const pass = <T>(v: T, use: (v: T | F) => string): string => use(v);
 const m = orF(1.0, true);
-const n = orF(g, true); // Error
-const o = pass(g, v => "s"); // Error
-const p = orF<FG>(g, true); // Error
+const n = orF(g, true);
+const o = pass(g, v => "s");
+const p = orF<FG>(g, true);
 
 // The functions have labels, but for different unions.
 const either = <T, U>(v: T, w: U, b: boolean): T | U => b ? v : w;
-const s = either<FG, G | F>(f, g, true); // Error
+const s = either<FG, G | F>(f, g, true);
 
 // The type argument is given without a call, or a union is a property of a generic type.
-const t = orF<G>; // Error
+const t = orF<G>;
 interface Box<T> { v: T | F; }
 const unbox = <T>(v: Box<T>): T | F => v.v;
 const box: Box<G> = { v: g };
-const u = unbox(box); // Error
+const u = unbox(box);
 const record = <T>(v: { x: 1.0; h: T } | { x: 1.0; h: F }) => v;
-const v = record<G>({ x: 1.0, h: g }); // Error
-const w: (v: G, b: boolean) => G | F = orF; // Error
+const v = record<G>({ x: 1.0, h: g });
+const w: (v: G, b: boolean) => G | F = orF;
 
 // The constraint has labels, but the type argument may have none.
-const x = <T extends { h: FG }>(v: T): F | (() => void) => v.h; // Error
-const y = <T extends { h: FG }>(v: T): { h: FG } => v; // Error
+const x = <T extends { h: FG }>(v: T): F | (() => void) => v.h;
+const y = <T extends { h: FG }>(v: T): { h: FG } => v;
 
 // The label of one argument depends on another one.
 const z: (...args: ["a", F] | ["b", G]) => void = (k, h) => { h(); }; // Error

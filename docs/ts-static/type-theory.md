@@ -156,6 +156,10 @@ A type argument must satisfy its constraint without turning a literal into a `do
 
 A spread of a `T` keeps the properties of `T` that aren't replaced: for `v: T`, `{ ...v, y: 2.0 }` has type `Omit<T, "y"> & { y: double }`. The constraint has to prove that `T` is a record, as `T extends { x: 1 }` does, because the spread of a string or an array is neither. Nothing can stand before `...v`, and what follows must always be present. Otherwise the type would have to say which properties `T` doesn't have.
 
+A `T extends { x: 1 }` doesn't convert to `{ x: 1; y?: string }`, because the type argument can declare `y` with another type.
+
+If only a constraint describes a function, it may expect fewer properties than the constraint says. For `v: T` with `T extends { f: (a: X) => string }`, the argument of `v.f(o)` is first converted to `X`, and then to what the function in the type argument expects.
+
 Tests on contents work the same for every `T`. The later handlers then receive the values of `T` that don't fit `Q`, which is the type `Unmatched<T, Q>`:
 
 ```ts
@@ -169,21 +173,21 @@ const all = <T extends double | string>(v: T) => match(v, (s: string) => "s", (d
 - A value of type `T` can have properties that the constraint doesn't declare. A `T extends { x: 1 }` therefore fits `{ x: 1; y?: string }` only for some contents. If a value could belong to several members of the constraint, as for `T extends { x: string } | { y: double }`, it becomes the first member of `Q` that it fits.
 - It isn't `Exclude<T, Q>`, which goes by TypeScript's assignability: a `string` is assignable to `{}`, but doesn't fit it.
 
-Other tests, on functions or on `T` itself, may need several versions of the function. Types that give the same answers share one:
+Other tests, on functions or on `T` itself, may need several versions of the function. So may a conversion such as `T | { x: 1; y: 2 }` to `T | { x: 1 }`, where a value that belongs to `T` stays whole, and one that gives a function of type `T` a label. Types that give the same answers share one:
 
 ```ts
 const show = <T>(v: T): string => match(v, (s: string) => s, (f: () => string) => f(), rest => "other");
 const nest = <T>(v: T, n: bigint): string => n === 0 ? show(v) : nest({ inner: v }, divide(n, 2));
 ```
 
-`nest` uses the types `T`, `{ inner: T }`, `{ inner: { inner: T } }` and so on. All but the first are records, for which `show` behaves the same, so two versions are enough. This function has no such limit, and is an error:
+`nest` uses the types `T`, `{ inner: T }`, `{ inner: { inner: T } }` and so on. All but the first are records, for which `show` behaves the same, so two versions are enough. To find this out, the compiler leaves `T` open in `{ inner: T }`: no answer depends on it, so one version is right for all deeper types. This function has no such limit, and is an error:
 
 ```ts
 const count = <T>(j: Json, n: bigint): bigint =>
     match(j, (x: T) => n, rest => count<{ inner: T }>(rest, n + 1));
 ```
 
-Each call tests `j` against a deeper type, and some `Json` value tells any two of them apart. How often it calls itself depends on `j`, which is only known at runtime.
+Each call tests `j` against a deeper type, and some `Json` value tells any two of them apart. How often it calls itself depends on `j`, which is only known at runtime. The compiler reports it when a function needs more than 50 versions of this kind.
 
 ## Why types stay true
 

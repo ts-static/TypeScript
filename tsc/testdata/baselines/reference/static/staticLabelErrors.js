@@ -1,8 +1,8 @@
 //// [tests/cases/static/staticLabelErrors.ts] ////
 
 //// [staticLabelErrors.ts]
-// Generic code can't label a function that it receives as a `T`, so a call is an error if its type arguments create a
-// union in which only functions tell members apart.
+// If type arguments create a union in which only functions tell members apart, a generic function needs a version that
+// labels them. The remaining errors are about functions that can't get a label.
 
 type F = () => string;
 type G = () => double;
@@ -29,31 +29,31 @@ const j = identity<{ k: "a"; h: F } | { k: "b"; h: G } | undefined>({ k: "a", h:
 const k = identity((v: FG) => v);
 const l = apply<double, (v: FG) => void>(1.0, v => (h: FG) => undefined);
 
-// A union that becomes ambiguous.
+// A union that becomes ambiguous. The functions have versions for that.
 const orF = <T>(v: T, b: boolean): T | F => b ? v : f;
 const pass = <T>(v: T, use: (v: T | F) => string): string => use(v);
 const m = orF(1.0, true);
-const n = orF(g, true); // Error
-const o = pass(g, v => "s"); // Error
-const p = orF<FG>(g, true); // Error
+const n = orF(g, true);
+const o = pass(g, v => "s");
+const p = orF<FG>(g, true);
 
 // The functions have labels, but for different unions.
 const either = <T, U>(v: T, w: U, b: boolean): T | U => b ? v : w;
-const s = either<FG, G | F>(f, g, true); // Error
+const s = either<FG, G | F>(f, g, true);
 
 // The type argument is given without a call, or a union is a property of a generic type.
-const t = orF<G>; // Error
+const t = orF<G>;
 interface Box<T> { v: T | F; }
 const unbox = <T>(v: Box<T>): T | F => v.v;
 const box: Box<G> = { v: g };
-const u = unbox(box); // Error
+const u = unbox(box);
 const record = <T>(v: { x: 1.0; h: T } | { x: 1.0; h: F }) => v;
-const v = record<G>({ x: 1.0, h: g }); // Error
-const w: (v: G, b: boolean) => G | F = orF; // Error
+const v = record<G>({ x: 1.0, h: g });
+const w: (v: G, b: boolean) => G | F = orF;
 
 // The constraint has labels, but the type argument may have none.
-const x = <T extends { h: FG }>(v: T): F | (() => void) => v.h; // Error
-const y = <T extends { h: FG }>(v: T): { h: FG } => v; // Error
+const x = <T extends { h: FG }>(v: T): F | (() => void) => v.h;
+const y = <T extends { h: FG }>(v: T): { h: FG } => v;
 
 // The label of one argument depends on another one.
 const z: (...args: ["a", F] | ["b", G]) => void = (k, h) => { h(); }; // Error
@@ -66,8 +66,8 @@ export {};
 
 
 //// [staticLabelErrors.js]
-// Generic code can't label a function that it receives as a `T`, so a call is an error if its type arguments create a
-// union in which only functions tell members apart.
+// If type arguments create a union in which only functions tell members apart, a generic function needs a version that
+// labels them. The remaining errors are about functions that can't get a label.
 const f = () => "s";
 const g = () => 1.0;
 const list = [__label_1(f, 0), __label_1(g, 1)];
@@ -87,27 +87,31 @@ const i = identity(f);
 const j = identity({ k: "a", h: f });
 const k = identity((v) => v);
 const l = apply(1.0, v => (h) => undefined);
-// A union that becomes ambiguous.
+// A union that becomes ambiguous. The functions have versions for that.
 const orF = (v, b) => b ? v : f;
+const orF_1 = (v, b) => b ? __label_1(v, 0) : __label_1(f, 1);
+const orF_2 = (v, b) => b ? v : __label_1(f, 0);
 const pass = (v, use) => use(v);
+const pass_1 = (v, use) => use(__label_1(v, 0));
 const m = orF(1.0, true);
-const n = orF(g, true); // Error
-const o = pass(g, v => "s"); // Error
-const p = orF(__label_1(g, 1), true); // Error
+const n = orF_1(g, true);
+const o = pass_1(g, v => "s");
+const p = orF_2(__label_1(g, 1), true);
 // The functions have labels, but for different unions.
 const either = (v, w, b) => b ? v : w;
-const s = either(__label_1(f, 0), __label_1(g, 0), true); // Error
+const either_1 = (v, w, b) => b ? v : __convert_1(w);
+const s = either_1(__label_1(f, 0), __label_1(g, 0), true);
 // The type argument is given without a call, or a union is a property of a generic type.
-const t = orF; // Error
+const t = orF_1;
 const unbox = (v) => v.v;
-const box = __convert_1({ v: g });
-const u = unbox(box); // Error
+const box = __convert_2({ v: g });
+const u = unbox(box);
 const record = (v) => v;
-const v = record(__convert_2({ x: 1.0, h: g })); // Error
-const w = orF; // Error
+const v = record(__convert_3({ x: 1.0, h: g }));
+const w = orF_1;
 // The constraint has labels, but the type argument may have none.
-const x = (v) => v.h; // Error
-const y = (v) => v; // Error
+const x = () => { };
+const y = () => { };
 // The label of one argument depends on another one.
 const z = (k, h) => { h(); }; // Error
 // A method of the library has to be called on its object.
@@ -118,9 +122,12 @@ function __label_1(f, label) {
     return Object.defineProperties((...a) => original(...a), { label: { value: label }, original: { value: original } });
 }
 function __convert_1(v) {
-    return { v: __label_1(v.v, 0) };
+    return v.label === 0 ? __label_1(v, 1) : __label_1(v, 0);
 }
 function __convert_2(v) {
+    return { v: __label_1(v.v, 0) };
+}
+function __convert_3(v) {
     return { x: v.x, h: __label_1(v.h, 0) };
 }
 export {};

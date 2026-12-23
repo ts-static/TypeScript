@@ -53,6 +53,7 @@ const (
 	ConversionKindDouble  // Turns a `bigint` into a plain number, and leaves a plain number as it is
 	ConversionKindDecimal // Turns a `bigint` or a plain number into a `decimal`
 	ConversionKindBigInt  // Turns a plain number into a `bigint`
+	ConversionKindVersion // Stands for a conversion that depends on the version of the function, see FunctionVersion
 )
 
 type ConversionProperty struct {
@@ -114,4 +115,18 @@ type MatchHandler struct {
 	Test     *ConversionTest // Nil for the last handler
 	Argument *Conversion     // Applies to the value
 	Result   *Conversion
+}
+
+// A FunctionVersion says how to emit a generic function for some type arguments. A file is also one, without type arguments.
+type FunctionVersion struct {
+	// The position among the versions of the same function. The first one keeps the name of the function.
+	Index int
+	// The conversions of kind ConversionKindVersion
+	Conversions map[*Conversion]*Conversion
+	// The calls of `match` that depend on the version
+	Matches map[*ast.Node]*Match
+	// The versions that the expressions in this function refer to
+	Uses map[*ast.Node]*FunctionVersion
+	// The versions of the generic functions that are declared in this one, but not in another generic function inside of it
+	Versions map[*ast.Node][]*FunctionVersion
 }

@@ -1,7 +1,7 @@
 //// [tests/cases/static/staticMatchGenericErrors.ts] ////
 
 //// [staticMatchGenericErrors.ts]
-// A handler can be unreachable for every T, and some answers depend on T.
+// A handler can be unreachable for every T.
 
 const again = <T>(v: T) => match(v, (s: string) => 1, (s: string) => 2, rest => 3);
 const smaller = <T>(v: T) => match(v, (s: string) => 1, (a: "a") => 2, rest => 3);
@@ -22,7 +22,7 @@ type Changed = { k: "a"; f: () => string } | { k: string; f: () => double } | { 
 const cut = <T>(v: T) => match(v, (o: { k: "a" }) => null, rest => rest);
 const wrongLabels = (v: Changed): { k: string; f: () => double } | { k: string; f: () => boolean } | null => cut<Changed>(v);
 
-// These need versions of the function.
+// These need versions of the function, which is no error.
 const parameter = <T>(v: string | T, w: T) => match(v, (t: T) => 1, rest => 2);
 const inRecord = <T>(v: string | T, w: T) => match(v, (o: { x: T }) => 1, rest => 2);
 const functions = <T>(v: T) => match(v, (f: () => string) => 1, rest => 2);
@@ -36,7 +36,7 @@ export {};
 
 
 //// [staticMatchGenericErrors.js]
-// A handler can be unreachable for every T, and some answers depend on T.
+// A handler can be unreachable for every T.
 import { Error as __Error, decimal as __decimal } from "./ts-static-runtime.mjs";
 const again = (v) => match(v, (s) => 1n, (s) => 2n, rest => 3n);
 const smaller = (v) => match(v, (s) => 1n, (a) => 2n, rest => 3n);
@@ -52,11 +52,11 @@ const wrongUnmatched = (v) => v;
 const wrongResult = ((v) => v === null ? ((n) => "none")(v) : (rest => rest)(v))(null);
 const cut = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && !(v instanceof __decimal) && v.k === "a" ? ((o) => null)(__convert_1(v)) : (rest => rest)(v);
 const wrongLabels = (v) => cut(v);
-// These need versions of the function.
-const parameter = (v, w) => match(v, (t) => 1n, rest => 2n);
-const inRecord = (v, w) => match(v, (o) => 1n, rest => 2n);
-const functions = (v) => match(v, (f) => 1n, rest => 2n);
-const functionInRecord = (v) => match(v, (o) => 1n, rest => 2n);
+// These need versions of the function, which is no error.
+const parameter = () => { };
+const inRecord = () => { };
+const functions = () => { };
+const functionInRecord = () => { };
 // A `bigint` is no `double`, also if its type is a literal.
 const literal = (v) => match(v, (d) => 1n, rest => 2n);
 const literalInRecord = (v) => match(v, (o) => 1n, rest => 2n);

@@ -20,8 +20,8 @@ staticSpreadGenericErrors.ts(30,50): error TS2322: Type 'Omit<T, "x"> & { x: dou
   'Omit<T, "x"> & { x: double; }' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint '{ x: double; }'.
 staticSpreadGenericErrors.ts(32,7): error TS2322: Type 'double' is not assignable to type 'string'.
 staticSpreadGenericErrors.ts(33,72): error TS2741: Property 'x' is missing in type 'Omit<T, "x">' but required in type '{ x: 1; }'.
-staticSpreadGenericErrors.ts(38,11): error TS18198: Converting type 'Omit<L, "k"> & { k: string; }' to type 'Omit<T, "k"> & { k: string; }' depends on a type parameter, which is not supported yet.
-staticSpreadGenericErrors.ts(43,11): error TS18198: Converting type 'Omit<D, "y"> & { y: double; }' to type 'Omit<T, "y"> & { y: double; }' depends on a type parameter, which is not supported yet.
+staticSpreadGenericErrors.ts(38,11): error TS18244: With these type arguments, type 'Omit<T, "k"> & { k: string; }' becomes 'Omit<L, "k"> & { k: string; }', which this generic function cannot produce.
+staticSpreadGenericErrors.ts(43,11): error TS18244: With these type arguments, type 'Omit<T, "y"> & { y: double; }' becomes 'Omit<D, "y"> & { y: double; }', which this generic function cannot produce.
 
 
 ==== staticSpreadGenericErrors.ts (23 errors) ====
@@ -108,14 +108,14 @@ staticSpreadGenericErrors.ts(43,11): error TS18198: Converting type 'Omit<D, "y"
     const labels = <T extends { k: string }>(v: T) => ({ ...v, k: "c" });
     const x = labels<L>({ k: "a", x: 1, f: () => "s" });
               ~~~~~~
-!!! error TS18198: Converting type 'Omit<L, "k"> & { k: string; }' to type 'Omit<T, "k"> & { k: string; }' depends on a type parameter, which is not supported yet.
+!!! error TS18244: With these type arguments, type 'Omit<T, "k"> & { k: string; }' becomes 'Omit<L, "k"> & { k: string; }', which this generic function cannot produce.
     
     // Other properties of a dictionary have the same type.
     interface D { x: string; [key: string]: string; }
     const y = <T extends { x: string }>(v: T) => ({ ...v, y: 2.0 });
     const z = y<D>({ x: "x" });
               ~
-!!! error TS18198: Converting type 'Omit<D, "y"> & { y: double; }' to type 'Omit<T, "y"> & { y: double; }' depends on a type parameter, which is not supported yet.
+!!! error TS18244: With these type arguments, type 'Omit<T, "y"> & { y: double; }' becomes 'Omit<D, "y"> & { y: double; }', which this generic function cannot produce.
     
     export {};
     

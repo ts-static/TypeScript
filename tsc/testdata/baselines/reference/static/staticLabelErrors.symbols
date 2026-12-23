@@ -1,8 +1,8 @@
 //// [tests/cases/static/staticLabelErrors.ts] ////
 
 === staticLabelErrors.ts ===
-// Generic code can't label a function that it receives as a `T`, so a call is an error if its type arguments create a
-// union in which only functions tell members apart.
+// If type arguments create a union in which only functions tell members apart, a generic function needs a version that
+// labels them. The remaining errors are about functions that can't get a label.
 
 type F = () => string;
 >F : Symbol(F, Decl(staticLabelErrors.ts, 0, 0))
@@ -142,7 +142,7 @@ const l = apply<double, (v: FG) => void>(1.0, v => (h: FG) => undefined);
 >FG : Symbol(FG, Decl(staticLabelErrors.ts, 4, 22))
 >undefined : Symbol(undefined)
 
-// A union that becomes ambiguous.
+// A union that becomes ambiguous. The functions have versions for that.
 const orF = <T>(v: T, b: boolean): T | F => b ? v : f;
 >orF : Symbol(orF, Decl(staticLabelErrors.ts, 29, 5))
 >T : Symbol(T, Decl(staticLabelErrors.ts, 29, 13))
@@ -171,18 +171,18 @@ const m = orF(1.0, true);
 >m : Symbol(m, Decl(staticLabelErrors.ts, 31, 5))
 >orF : Symbol(orF, Decl(staticLabelErrors.ts, 29, 5))
 
-const n = orF(g, true); // Error
+const n = orF(g, true);
 >n : Symbol(n, Decl(staticLabelErrors.ts, 32, 5))
 >orF : Symbol(orF, Decl(staticLabelErrors.ts, 29, 5))
 >g : Symbol(g, Decl(staticLabelErrors.ts, 7, 5))
 
-const o = pass(g, v => "s"); // Error
+const o = pass(g, v => "s");
 >o : Symbol(o, Decl(staticLabelErrors.ts, 33, 5))
 >pass : Symbol(pass, Decl(staticLabelErrors.ts, 30, 5))
 >g : Symbol(g, Decl(staticLabelErrors.ts, 7, 5))
 >v : Symbol(v, Decl(staticLabelErrors.ts, 33, 17))
 
-const p = orF<FG>(g, true); // Error
+const p = orF<FG>(g, true);
 >p : Symbol(p, Decl(staticLabelErrors.ts, 34, 5))
 >orF : Symbol(orF, Decl(staticLabelErrors.ts, 29, 5))
 >FG : Symbol(FG, Decl(staticLabelErrors.ts, 4, 22))
@@ -204,7 +204,7 @@ const either = <T, U>(v: T, w: U, b: boolean): T | U => b ? v : w;
 >v : Symbol(v, Decl(staticLabelErrors.ts, 37, 22))
 >w : Symbol(w, Decl(staticLabelErrors.ts, 37, 27))
 
-const s = either<FG, G | F>(f, g, true); // Error
+const s = either<FG, G | F>(f, g, true);
 >s : Symbol(s, Decl(staticLabelErrors.ts, 38, 5))
 >either : Symbol(either, Decl(staticLabelErrors.ts, 37, 5))
 >FG : Symbol(FG, Decl(staticLabelErrors.ts, 4, 22))
@@ -214,7 +214,7 @@ const s = either<FG, G | F>(f, g, true); // Error
 >g : Symbol(g, Decl(staticLabelErrors.ts, 7, 5))
 
 // The type argument is given without a call, or a union is a property of a generic type.
-const t = orF<G>; // Error
+const t = orF<G>;
 >t : Symbol(t, Decl(staticLabelErrors.ts, 41, 5))
 >orF : Symbol(orF, Decl(staticLabelErrors.ts, 29, 5))
 >G : Symbol(G, Decl(staticLabelErrors.ts, 3, 22))
@@ -245,7 +245,7 @@ const box: Box<G> = { v: g };
 >v : Symbol(v, Decl(staticLabelErrors.ts, 44, 21))
 >g : Symbol(g, Decl(staticLabelErrors.ts, 7, 5))
 
-const u = unbox(box); // Error
+const u = unbox(box);
 >u : Symbol(u, Decl(staticLabelErrors.ts, 45, 5))
 >unbox : Symbol(unbox, Decl(staticLabelErrors.ts, 43, 5))
 >box : Symbol(box, Decl(staticLabelErrors.ts, 44, 5))
@@ -262,7 +262,7 @@ const record = <T>(v: { x: 1.0; h: T } | { x: 1.0; h: F }) => v;
 >F : Symbol(F, Decl(staticLabelErrors.ts, 0, 0))
 >v : Symbol(v, Decl(staticLabelErrors.ts, 46, 19))
 
-const v = record<G>({ x: 1.0, h: g }); // Error
+const v = record<G>({ x: 1.0, h: g });
 >v : Symbol(v, Decl(staticLabelErrors.ts, 47, 5))
 >record : Symbol(record, Decl(staticLabelErrors.ts, 46, 5))
 >G : Symbol(G, Decl(staticLabelErrors.ts, 3, 22))
@@ -270,7 +270,7 @@ const v = record<G>({ x: 1.0, h: g }); // Error
 >h : Symbol(h, Decl(staticLabelErrors.ts, 47, 29))
 >g : Symbol(g, Decl(staticLabelErrors.ts, 7, 5))
 
-const w: (v: G, b: boolean) => G | F = orF; // Error
+const w: (v: G, b: boolean) => G | F = orF;
 >w : Symbol(w, Decl(staticLabelErrors.ts, 48, 5))
 >v : Symbol(v, Decl(staticLabelErrors.ts, 48, 10))
 >G : Symbol(G, Decl(staticLabelErrors.ts, 3, 22))
@@ -280,7 +280,7 @@ const w: (v: G, b: boolean) => G | F = orF; // Error
 >orF : Symbol(orF, Decl(staticLabelErrors.ts, 29, 5))
 
 // The constraint has labels, but the type argument may have none.
-const x = <T extends { h: FG }>(v: T): F | (() => void) => v.h; // Error
+const x = <T extends { h: FG }>(v: T): F | (() => void) => v.h;
 >x : Symbol(x, Decl(staticLabelErrors.ts, 51, 5))
 >T : Symbol(T, Decl(staticLabelErrors.ts, 51, 11))
 >h : Symbol(h, Decl(staticLabelErrors.ts, 51, 22))
@@ -292,7 +292,7 @@ const x = <T extends { h: FG }>(v: T): F | (() => void) => v.h; // Error
 >v : Symbol(v, Decl(staticLabelErrors.ts, 51, 32))
 >h : Symbol(h, Decl(staticLabelErrors.ts, 51, 22))
 
-const y = <T extends { h: FG }>(v: T): { h: FG } => v; // Error
+const y = <T extends { h: FG }>(v: T): { h: FG } => v;
 >y : Symbol(y, Decl(staticLabelErrors.ts, 52, 5))
 >T : Symbol(T, Decl(staticLabelErrors.ts, 52, 11))
 >h : Symbol(h, Decl(staticLabelErrors.ts, 52, 22))

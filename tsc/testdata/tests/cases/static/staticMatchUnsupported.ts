@@ -1,4 +1,4 @@
-// These need labels or versions of generic functions, or test something that has no test yet.
+// These need labels or versions of generic functions, which is no error, or test something that has no test yet.
 
 const template = (v: string) => match(v, (s: `a${string}`) => "a", rest => "other");
 

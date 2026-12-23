@@ -44,6 +44,8 @@ type matchHandler struct {
 	literals  []*Type
 	uncertain []*Type
 	others    []*Type
+	// Which values fit depends on a type parameter.
+	dependsOnVersion bool
 	// A function type with this parameter, which gives a parameter without annotation its type.
 	contextualType *Type
 }
@@ -103,7 +105,7 @@ func (c *Checker) getMatch(node *ast.Node) *matchCall {
 	if m := c.matchCalls[node]; m != nil {
 		return m
 	}
-	p := &conversionPlanner{c: c}
+	p := &conversionPlanner{c: c, match: node}
 	arguments := node.Arguments()
 	m := &matchCall{value: c.getRegularTypeOfLiteralType(c.getRegularTypeOfObjectLiteral(c.getTypeOfExpression(arguments[0])))}
 	// After an error, the types that are left are unknown.
@@ -177,7 +179,8 @@ func (c *Checker) getMatch(node *ast.Node) *matchCall {
 					continue
 				case matchFitLiterals:
 					h.literals = append(h.literals, literals...)
-				case matchFitContents:
+				case matchFitContents, matchFitGeneric:
+					h.dependsOnVersion = h.dependsOnVersion || fit == matchFitGeneric
 					h.uncertain = append(h.uncertain, member)
 					types := p.removeFitting(member, h.target)
 					isSplit = isSplit || len(types) != 1 || types[0] != member
@@ -186,8 +189,6 @@ func (c *Checker) getMatch(node *ast.Node) *matchCall {
 					continue
 				case matchFitUnsupported:
 					m.fail(parameter.Type(), diagnostics.Matching_a_value_of_type_0_against_type_1_is_not_supported_yet, c.TypeToString(member), c.TypeToString(h.target))
-				case matchFitGeneric:
-					m.fail(parameter.Type(), diagnostics.Matching_a_value_of_type_0_against_type_1_depends_on_a_type_parameter_which_is_not_supported_yet, c.TypeToString(member), c.TypeToString(h.target))
 				}
 				h.others = append(h.others, member)
 				left = append(left, member)
@@ -366,9 +367,42 @@ func (w *conversionWalker) visitMatch(node *ast.Node, m *matchCall) {
 	}
 	w.convert(node.Arguments()[0], m.value)
 	result := w.typeOf(node)
+	types := []*Type{m.value, result}
+	for _, h := range m.handlers {
+		types = append(types, h.target)
+	}
+	match, failed, problem := c.getMatchOfCall(m, result)
+	if problem != nil && problem.isOpen || problem == nil && w.dependsOnLabels(types...) {
+		w.addStep(&versionStep{node: node, types: types, hasDefault: problem == nil, fallbackOf: match, run: func(env *versionEnv) versionResult {
+			found, reason := c.getMatchInVersion(env, m, result)
+			return versionResult{match: found, problem: reason}
+		}})
+	}
+	if problem != nil {
+		if !problem.isOpen {
+			c.error(failed, problem.message, problem.args...)
+		}
+		return
+	}
+	if c.matches == nil {
+		c.matches = make(map[*ast.Node]*printer.Match)
+	}
+	c.matches[node] = match
+}
+
+// getMatchOfCall returns what to emit for a call of `match` if this is the same for every type argument, or else the node to
+// blame and the problem.
+func (c *Checker) getMatchOfCall(m *matchCall, result *Type) (*printer.Match, *ast.Node, *versionProblem) {
 	match := &printer.Match{}
 	for _, h := range m.handlers {
 		p := &conversionPlanner{c: c}
+		parameter := h.function.Parameters()[0]
+		if h.dependsOnVersion {
+			return nil, parameter, &versionProblem{
+				message: diagnostics.Matching_a_value_of_type_0_against_type_1_depends_on_a_type_parameter_which_is_not_supported_yet,
+				args:    []any{c.TypeToString(h.received), c.TypeToString(h.target)}, isOpen: true,
+			}
+		}
 		var test *printer.ConversionTest
 		var ok bool
 		if len(h.uncertain) == 0 {
@@ -380,21 +414,109 @@ func (w *conversionWalker) visitMatch(node *ast.Node, m *matchCall) {
 			ok = result == fitResultTest
 		}
 		if !ok {
-			c.error(h.function.Parameters()[0], diagnostics.Matching_a_value_of_type_0_against_type_1_is_not_supported_yet, c.TypeToString(c.getUnionType(append(append([]*Type{}, h.whole...), h.others...))), c.TypeToString(h.target))
-			return
+			return nil, parameter, &versionProblem{
+				message: diagnostics.Matching_a_value_of_type_0_against_type_1_is_not_supported_yet,
+				args:    []any{c.TypeToString(c.getUnionType(append(append([]*Type{}, h.whole...), h.others...))), c.TypeToString(h.target)},
+				isOpen:  c.couldContainTypeVariables(h.received) || c.couldContainTypeVariables(h.target),
+			}
 		}
 		handler := printer.MatchHandler{Function: h.node, Test: test}
-		handler.Argument = w.getConversion(h.function.Parameters()[0], p.getFitPlan(h.source, h.target, m.value), h.source, h.target)
-		returnType := c.getReturnTypeOfSignature(c.getSignatureFromDeclaration(h.function))
-		if !c.isErrorType(returnType) && !c.isErrorType(result) {
-			handler.Result = w.getConversion(h.function, c.getConversionPlan(returnType, result, false /*open*/), returnType, result)
+		argument := p.getResult(p.getFitPlan(h.source, h.target, m.value), h.source, h.target)
+		if argument.problem != nil {
+			return nil, parameter, argument.problem
+		}
+		handler.Argument = argument.conversion
+		if returnType := c.getReturnTypeOfSignature(c.getSignatureFromDeclaration(h.function)); !c.isErrorType(returnType) && !c.isErrorType(result) {
+			converted := p.getResult(c.getConversionPlan(returnType, result, false /*open*/), returnType, result)
+			if converted.problem != nil {
+				return nil, h.function, converted.problem
+			}
+			handler.Result = converted.conversion
 		}
 		match.Handlers = append(match.Handlers, handler)
 	}
-	if c.matches == nil {
-		c.matches = make(map[*ast.Node]*printer.Match)
+	return match, nil, nil
+}
+
+// getMatchInVersion is getMatchOfCall for a call that depends on the type arguments.
+func (c *Checker) getMatchInVersion(env *versionEnv, m *matchCall, result *Type) (*printer.Match, *versionProblem) {
+	match := &printer.Match{}
+	value := env.fill(c, m.value)
+	for i, h := range m.handlers {
+		p := &conversionPlanner{c: c, env: env}
+		received, target := env.fill(c, h.received), env.fill(c, h.target)
+		handler := printer.MatchHandler{Function: h.node}
+		test, fit := (&conversionPlanner{c: c}).testFit([]fitSource{{t: received, union: value}}, target)
+		switch fit {
+		case fitResultNever:
+			if i < len(m.handlers)-1 || len(match.Handlers) != 0 {
+				continue
+			}
+		case fitResultUnsupported:
+			isOpen := c.couldContainTypeVariables(received) || c.couldContainTypeVariables(target)
+			return nil, &versionProblem{diagnostics.Matching_a_value_of_type_0_against_type_1_is_not_supported_yet, []any{c.TypeToString(received), c.TypeToString(target)}, isOpen}
+		}
+		handler.Test = test
+		argument := p.getResult(p.getFitPlanInVersion(h, value), received, target)
+		if argument.problem != nil {
+			return nil, argument.problem
+		}
+		handler.Argument = argument.conversion
+		if returnType := c.getReturnTypeOfSignature(c.getSignatureFromDeclaration(h.function)); !c.isErrorType(returnType) && !c.isErrorType(result) {
+			converted := c.convertInVersion(env, returnType, result, returnType)
+			if converted.problem != nil {
+				return nil, converted.problem
+			}
+			handler.Result = converted.conversion
+		}
+		match.Handlers = append(match.Handlers, handler)
+		if fit == fitResultAlways {
+			// The later handlers are never reached.
+			break
+		}
 	}
-	c.matches[node] = match
+	// One of the handlers covers every value.
+	match.Handlers[len(match.Handlers)-1].Test = nil
+	return match, nil
+}
+
+// getFitPlanInVersion is getFitPlan for a handler whose types depend on type parameters. As in a conversion, the types before
+// these are filled in choose the member of the handler's type if they can.
+func (p *conversionPlanner) getFitPlanInVersion(h *matchHandler, value *Type) *conversionPlan {
+	target := p.fill(h.target)
+	env := p.env
+	fit := func(source *Type) *conversionPlan {
+		p.env = nil
+		defer func() { p.env = env }()
+		return p.buildFit(env.fill(p.c, source), target, value, target, false /*open*/)
+	}
+	var plan *conversionPlan
+	if chosen := core.Filter(h.whole, func(t *Type) bool { return p.c.couldContainTypeVariables(t) }); h.target.flags&TypeFlagsUnion == 0 || h.source == h.target || len(chosen) == 0 {
+		plan = fit(h.source)
+	} else {
+		key := conversionPlanKey{source: h.source, target: h.target, sourceUnion: value, targetUnion: target, tested: value, env: env}
+		plan = p.plan(key, func(plan *conversionPlan) {
+			plan.kind = conversionPlanKindUnion
+			for _, member := range h.source.Distributed() {
+				for _, filled := range p.fill(member).Distributed() {
+					if filled.flags&TypeFlagsNever != 0 {
+						continue
+					}
+					plan.members = append(plan.members, filled)
+					if slices.Contains(chosen, member) {
+						plan.elements = append(plan.elements, p.buildMemberInVersion(member, filled, h.target, target, value, target))
+					} else {
+						plan.elements = append(plan.elements, fit(filled))
+					}
+				}
+			}
+		})
+	}
+	p.finish()
+	if !isNeeded(plan) {
+		return nil
+	}
+	return plan
 }
 
 // getMatchTest returns a test for the values that a handler receives, or nil if it receives all that are left. It fails if

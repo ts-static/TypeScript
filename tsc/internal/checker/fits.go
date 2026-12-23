@@ -511,7 +511,7 @@ func (p *conversionPlanner) removeFittingMember(source *Type, target *Type, dept
 		return unchanged
 	case relation.always:
 		return nil
-	case depth > 5 || isPrimitiveConversionType(source) || p.mayMentionLabels(source):
+	case depth > 5 || isPrimitiveConversionType(source) || p.isGeneric(target) || p.mayMentionLabels(source):
 		// The labels of functions depend on the declared type.
 		return unchanged
 	}
@@ -626,7 +626,13 @@ func (p *conversionPlanner) splitRecord(source *Type, target *Type, depth int) [
 		links.target = prop
 		members.Set(prop.Name(), symbol)
 	}
-	return []*Type{c.newAnonymousType(nil, members, nil, nil, c.getIndexInfosOfType(source))}
+	var symbol *ast.Symbol
+	if p.match != nil && (c.couldContainTypeVariables(source) || c.couldContainTypeVariables(target)) {
+		// This says which type parameters the type can mention, so that type arguments are filled in.
+		symbol = c.newSymbol(ast.SymbolFlagsObjectLiteral, ast.InternalSymbolNameObject)
+		symbol.SetDeclarations([]*ast.Node{p.match})
+	}
+	return []*Type{c.newAnonymousType(symbol, members, nil, nil, c.getIndexInfosOfType(source))}
 }
 
 func (p *conversionPlanner) splitArray(source *Type, target *Type, depth int) []*Type {

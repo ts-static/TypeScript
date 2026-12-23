@@ -31,4 +31,4 @@ Reading can also be an entry. In `{ k: "a"; f: () => string } | { k: "b"; f: () 
 
 Nobody can observe the wrapper, because comparing functions with `===` is an error.
 
-Generic code doesn't know the type of a function that it receives as a `T`, so it can't label it. If filling in type arguments creates such a union, as in `T | (() => string)` with `T = () => double`, the call is an error until ticket 14 creates versions of generic functions. A type argument that is such a union itself is no problem where `T` stands alone, because its functions already have the right labels.
+Generic code doesn't know the type of a function that it receives as a `T`, so it can't label it. If filling in type arguments creates such a union, as in `T | (() => string)` with `T = () => double`, the function gets a version that does (ADR 0006). This is an error for a generic function that was stored, because its versions aren't known where it is called. A type argument that is such a union itself is no problem where `T` stands alone, because its functions already have the right labels.
