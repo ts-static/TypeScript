@@ -12,7 +12,7 @@ Spec: `.scratch/ts-static/spec.md`
 - `NaN` equals itself and `Infinity` equals either sign, also inside objects. A missing optional property equals `undefined`.
 - Comparing values that contain functions, or types with different properties, is an error
 - Provide the built-in "anything comparable" constraint; `===` on a `T` without it is an error
-- Union values are equal when they have equal views, see `docs/ts-static/type-theory.md`
+- Union values need nothing extra: they are equal when their contents are
 
 ## Done when
 

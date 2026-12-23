@@ -1,0 +1,264 @@
+//// [tests/cases/static/staticDestructuring.ts] ////
+
+=== staticDestructuring.ts ===
+// Variables from one destructuring narrow each other, because a value belongs to exactly one member of a union.
+
+type Shape = { kind: "circle"; radius: double } | { kind: "square"; side: string };
+>Shape : Shape
+>kind : "circle"
+>radius : double
+>kind : "square"
+>side : string
+
+const area = (v: Shape): double | string => {
+>area : (v: Shape) => double | string
+>(v: Shape): double | string => {    const { kind } = v;    return kind === "circle" ? v.radius : v.side;} : (v: Shape) => double | string
+>v : Shape
+
+    const { kind } = v;
+>kind : "circle" | "square"
+>v : Shape
+
+    return kind === "circle" ? v.radius : v.side;
+>kind === "circle" ? v.radius : v.side : string | double
+>kind === "circle" : boolean
+>kind : "circle" | "square"
+>"circle" : "circle"
+>v.radius : double
+>v : { kind: "circle"; radius: double; }
+>radius : double
+>v.side : string
+>v : { kind: "square"; side: string; }
+>side : string
+
+};
+type Result = { ok: true; value: string } | { ok: false; value: double };
+>Result : Result
+>ok : true
+>true : true
+>value : string
+>ok : false
+>false : false
+>value : double
+
+const show = ({ ok, value }: Result): string => ok ? value : "failed";
+>show : ({ ok, value }: Result) => string
+>({ ok, value }: Result): string => ok ? value : "failed" : ({ ok, value }: Result) => string
+>ok : boolean
+>value : string | double
+>ok ? value : "failed" : string
+>ok : boolean
+>value : string
+>"failed" : "failed"
+
+const local = (v: Result): string => {
+>local : (v: Result) => string
+>(v: Result): string => {    const { ok, value } = v;    if (!ok) return "failed";    return value;} : (v: Result) => string
+>v : Result
+
+    const { ok, value } = v;
+>ok : boolean
+>value : string | double
+>v : Result
+
+    if (!ok) return "failed";
+>!ok : boolean
+>ok : boolean
+>"failed" : "failed"
+
+    return value;
+>value : string
+
+};
+console.log(area({ kind: "circle", radius: 1.5 }), show({ ok: true, value: "a" }), local({ ok: false, value: 2.5 }));
+>console.log(area({ kind: "circle", radius: 1.5 }), show({ ok: true, value: "a" }), local({ ok: false, value: 2.5 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>area({ kind: "circle", radius: 1.5 }) : string | double
+>area : (v: Shape) => double | string
+>{ kind: "circle", radius: 1.5 } : { kind: "circle"; radius: double; }
+>kind : "circle"
+>"circle" : "circle"
+>radius : double
+>1.5 : 1.5
+>show({ ok: true, value: "a" }) : string
+>show : ({ ok, value }: Result) => string
+>{ ok: true, value: "a" } : { ok: true; value: string; }
+>ok : true
+>true : true
+>value : string
+>"a" : "a"
+>local({ ok: false, value: 2.5 }) : string
+>local : (v: Result) => string
+>{ ok: false, value: 2.5 } : { ok: false; value: double; }
+>ok : false
+>false : false
+>value : double
+>2.5 : 2.5
+
+// Tuples.
+type Pair = ["text", string] | ["size", double];
+>Pair : Pair
+
+const pair = ([kind, value]: Pair): string => kind === "text" ? value : "size";
+>pair : ([kind, value]: Pair) => string
+>([kind, value]: Pair): string => kind === "text" ? value : "size" : ([kind, value]: Pair) => string
+>kind : "size" | "text"
+>value : string | double
+>kind === "text" ? value : "size" : string
+>kind === "text" : boolean
+>kind : "size" | "text"
+>"text" : "text"
+>value : string
+>"size" : "size"
+
+console.log(pair(["text", "b"]), pair(["size", 1.5]));
+>console.log(pair(["text", "b"]), pair(["size", 1.5])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>pair(["text", "b"]) : string
+>pair : ([kind, value]: Pair) => string
+>["text", "b"] : ["text", string]
+>"text" : "text"
+>"b" : "b"
+>pair(["size", 1.5]) : string
+>pair : ([kind, value]: Pair) => string
+>["size", 1.5] : ["size", double]
+>"size" : "size"
+>1.5 : 1.5
+
+// No single property tells all members apart.
+type Event = { type: "key"; data: string } | { type: "move"; data: double; x?: "l" } | { type: "move"; data: boolean; y?: "u" };
+>Event : Event
+>type : "key"
+>data : string
+>type : "move"
+>data : double
+>x : "l" | undefined
+>type : "move"
+>data : boolean
+>y : "u" | undefined
+
+const event = ({ type, data }: Event): string => type === "key" ? data : "move";
+>event : ({ type, data }: Event) => string
+>({ type, data }: Event): string => type === "key" ? data : "move" : ({ type, data }: Event) => string
+>type : "key" | "move"
+>data : string | double | boolean
+>type === "key" ? data : "move" : string
+>type === "key" : boolean
+>type : "key" | "move"
+>"key" : "key"
+>data : string
+>"move" : "move"
+
+const move = ({ type, data }: Event): double | boolean => type === "move" ? data : false;
+>move : ({ type, data }: Event) => double | boolean
+>({ type, data }: Event): double | boolean => type === "move" ? data : false : ({ type, data }: Event) => double | boolean
+>type : "key" | "move"
+>data : string | double | boolean
+>type === "move" ? data : false : double | boolean
+>type === "move" : boolean
+>type : "key" | "move"
+>"move" : "move"
+>data : double | boolean
+>false : false
+
+console.log(event({ type: "key", data: "c" }), move({ type: "move", data: 2.5 }));
+>console.log(event({ type: "key", data: "c" }), move({ type: "move", data: 2.5 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>event({ type: "key", data: "c" }) : string
+>event : ({ type, data }: Event) => string
+>{ type: "key", data: "c" } : { type: "key"; data: string; }
+>type : "key"
+>"key" : "key"
+>data : string
+>"c" : "c"
+>move({ type: "move", data: 2.5 }) : double | boolean
+>move : ({ type, data }: Event) => double | boolean
+>{ type: "move", data: 2.5 } : { type: "move"; data: double; }
+>type : "move"
+>"move" : "move"
+>data : double
+>2.5 : 2.5
+
+// A property that only one member requires.
+type Both = { x: "a"; y?: "s" } | { y: "b"; x?: "t" };
+>Both : Both
+>x : "a"
+>y : "s" | undefined
+>y : "b"
+>x : "t" | undefined
+
+const both = ({ x, y }: Both): "t" | "none" | undefined => y === "b" ? x : "none";
+>both : ({ x, y }: Both) => "t" | "none" | undefined
+>({ x, y }: Both): "t" | "none" | undefined => y === "b" ? x : "none" : ({ x, y }: Both) => "t" | "none" | undefined
+>x : "a" | "t" | undefined
+>y : "b" | "s" | undefined
+>y === "b" ? x : "none" : "none" | "t" | undefined
+>y === "b" : boolean
+>y : "b" | "s" | undefined
+>"b" : "b"
+>x : "t" | undefined
+>"none" : "none"
+
+console.log(both({ y: "b" }), both({ y: "b", x: "t" }), both({ x: "a" }));
+>console.log(both({ y: "b" }), both({ y: "b", x: "t" }), both({ x: "a" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>both({ y: "b" }) : "none" | "t" | undefined
+>both : ({ x, y }: Both) => "t" | "none" | undefined
+>{ y: "b" } : { y: "b"; }
+>y : "b"
+>"b" : "b"
+>both({ y: "b", x: "t" }) : "none" | "t" | undefined
+>both : ({ x, y }: Both) => "t" | "none" | undefined
+>{ y: "b", x: "t" } : { y: "b"; x: "t"; }
+>y : "b"
+>"b" : "b"
+>x : "t"
+>"t" : "t"
+>both({ x: "a" }) : "none" | "t" | undefined
+>both : ({ x, y }: Both) => "t" | "none" | undefined
+>{ x: "a" } : { x: "a"; }
+>x : "a"
+>"a" : "a"
+
+// A test on one variable also narrows the value that it was read from.
+const source = (v: Result): string => {
+>source : (v: Result) => string
+>(v: Result): string => {    const { ok } = v;    return ok ? v.value : "failed";} : (v: Result) => string
+>v : Result
+
+    const { ok } = v;
+>ok : boolean
+>v : Result
+
+    return ok ? v.value : "failed";
+>ok ? v.value : "failed" : string
+>ok : boolean
+>v.value : string
+>v : { ok: true; value: string; }
+>value : string
+>"failed" : "failed"
+
+};
+console.log(source({ ok: true, value: "d" }));
+>console.log(source({ ok: true, value: "d" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>source({ ok: true, value: "d" }) : string
+>source : (v: Result) => string
+>{ ok: true, value: "d" } : { ok: true; value: string; }
+>ok : true
+>true : true
+>value : string
+>"d" : "d"
+
+export {};
+

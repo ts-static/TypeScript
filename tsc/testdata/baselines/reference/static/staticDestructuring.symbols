@@ -1,0 +1,196 @@
+//// [tests/cases/static/staticDestructuring.ts] ////
+
+=== staticDestructuring.ts ===
+// Variables from one destructuring narrow each other, because a value belongs to exactly one member of a union.
+
+type Shape = { kind: "circle"; radius: double } | { kind: "square"; side: string };
+>Shape : Symbol(Shape, Decl(staticDestructuring.ts, 0, 0))
+>kind : Symbol(kind, Decl(staticDestructuring.ts, 2, 14))
+>radius : Symbol(radius, Decl(staticDestructuring.ts, 2, 30))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticDestructuring.ts, 2, 51))
+>side : Symbol(side, Decl(staticDestructuring.ts, 2, 67))
+
+const area = (v: Shape): double | string => {
+>area : Symbol(area, Decl(staticDestructuring.ts, 3, 5))
+>v : Symbol(v, Decl(staticDestructuring.ts, 3, 14))
+>Shape : Symbol(Shape, Decl(staticDestructuring.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    const { kind } = v;
+>kind : Symbol(kind, Decl(staticDestructuring.ts, 4, 11))
+>v : Symbol(v, Decl(staticDestructuring.ts, 3, 14))
+
+    return kind === "circle" ? v.radius : v.side;
+>kind : Symbol(kind, Decl(staticDestructuring.ts, 4, 11))
+>v.radius : Symbol(radius, Decl(staticDestructuring.ts, 2, 30))
+>v : Symbol(v, Decl(staticDestructuring.ts, 3, 14))
+>radius : Symbol(radius, Decl(staticDestructuring.ts, 2, 30))
+>v.side : Symbol(side, Decl(staticDestructuring.ts, 2, 67))
+>v : Symbol(v, Decl(staticDestructuring.ts, 3, 14))
+>side : Symbol(side, Decl(staticDestructuring.ts, 2, 67))
+
+};
+type Result = { ok: true; value: string } | { ok: false; value: double };
+>Result : Symbol(Result, Decl(staticDestructuring.ts, 6, 2))
+>ok : Symbol(ok, Decl(staticDestructuring.ts, 7, 15))
+>value : Symbol(value, Decl(staticDestructuring.ts, 7, 25))
+>ok : Symbol(ok, Decl(staticDestructuring.ts, 7, 45))
+>value : Symbol(value, Decl(staticDestructuring.ts, 7, 56))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const show = ({ ok, value }: Result): string => ok ? value : "failed";
+>show : Symbol(show, Decl(staticDestructuring.ts, 8, 5))
+>ok : Symbol(ok, Decl(staticDestructuring.ts, 8, 15))
+>value : Symbol(value, Decl(staticDestructuring.ts, 8, 19))
+>Result : Symbol(Result, Decl(staticDestructuring.ts, 6, 2))
+>ok : Symbol(ok, Decl(staticDestructuring.ts, 8, 15))
+>value : Symbol(value, Decl(staticDestructuring.ts, 8, 19))
+
+const local = (v: Result): string => {
+>local : Symbol(local, Decl(staticDestructuring.ts, 9, 5))
+>v : Symbol(v, Decl(staticDestructuring.ts, 9, 15))
+>Result : Symbol(Result, Decl(staticDestructuring.ts, 6, 2))
+
+    const { ok, value } = v;
+>ok : Symbol(ok, Decl(staticDestructuring.ts, 10, 11))
+>value : Symbol(value, Decl(staticDestructuring.ts, 10, 15))
+>v : Symbol(v, Decl(staticDestructuring.ts, 9, 15))
+
+    if (!ok) return "failed";
+>ok : Symbol(ok, Decl(staticDestructuring.ts, 10, 11))
+
+    return value;
+>value : Symbol(value, Decl(staticDestructuring.ts, 10, 15))
+
+};
+console.log(area({ kind: "circle", radius: 1.5 }), show({ ok: true, value: "a" }), local({ ok: false, value: 2.5 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>area : Symbol(area, Decl(staticDestructuring.ts, 3, 5))
+>kind : Symbol(kind, Decl(staticDestructuring.ts, 14, 18))
+>radius : Symbol(radius, Decl(staticDestructuring.ts, 14, 34))
+>show : Symbol(show, Decl(staticDestructuring.ts, 8, 5))
+>ok : Symbol(ok, Decl(staticDestructuring.ts, 14, 57))
+>value : Symbol(value, Decl(staticDestructuring.ts, 14, 67))
+>local : Symbol(local, Decl(staticDestructuring.ts, 9, 5))
+>ok : Symbol(ok, Decl(staticDestructuring.ts, 14, 90))
+>value : Symbol(value, Decl(staticDestructuring.ts, 14, 101))
+
+// Tuples.
+type Pair = ["text", string] | ["size", double];
+>Pair : Symbol(Pair, Decl(staticDestructuring.ts, 14, 117))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const pair = ([kind, value]: Pair): string => kind === "text" ? value : "size";
+>pair : Symbol(pair, Decl(staticDestructuring.ts, 18, 5))
+>kind : Symbol(kind, Decl(staticDestructuring.ts, 18, 15))
+>value : Symbol(value, Decl(staticDestructuring.ts, 18, 20))
+>Pair : Symbol(Pair, Decl(staticDestructuring.ts, 14, 117))
+>kind : Symbol(kind, Decl(staticDestructuring.ts, 18, 15))
+>value : Symbol(value, Decl(staticDestructuring.ts, 18, 20))
+
+console.log(pair(["text", "b"]), pair(["size", 1.5]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>pair : Symbol(pair, Decl(staticDestructuring.ts, 18, 5))
+>pair : Symbol(pair, Decl(staticDestructuring.ts, 18, 5))
+
+// No single property tells all members apart.
+type Event = { type: "key"; data: string } | { type: "move"; data: double; x?: "l" } | { type: "move"; data: boolean; y?: "u" };
+>Event : Symbol(Event, Decl(staticDestructuring.ts, 19, 54))
+>type : Symbol(type, Decl(staticDestructuring.ts, 22, 14))
+>data : Symbol(data, Decl(staticDestructuring.ts, 22, 27))
+>type : Symbol(type, Decl(staticDestructuring.ts, 22, 46))
+>data : Symbol(data, Decl(staticDestructuring.ts, 22, 60))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticDestructuring.ts, 22, 74))
+>type : Symbol(type, Decl(staticDestructuring.ts, 22, 88))
+>data : Symbol(data, Decl(staticDestructuring.ts, 22, 102))
+>y : Symbol(y, Decl(staticDestructuring.ts, 22, 117))
+
+const event = ({ type, data }: Event): string => type === "key" ? data : "move";
+>event : Symbol(event, Decl(staticDestructuring.ts, 23, 5))
+>type : Symbol(type, Decl(staticDestructuring.ts, 23, 16))
+>data : Symbol(data, Decl(staticDestructuring.ts, 23, 22))
+>Event : Symbol(Event, Decl(staticDestructuring.ts, 19, 54))
+>type : Symbol(type, Decl(staticDestructuring.ts, 23, 16))
+>data : Symbol(data, Decl(staticDestructuring.ts, 23, 22))
+
+const move = ({ type, data }: Event): double | boolean => type === "move" ? data : false;
+>move : Symbol(move, Decl(staticDestructuring.ts, 24, 5))
+>type : Symbol(type, Decl(staticDestructuring.ts, 24, 15))
+>data : Symbol(data, Decl(staticDestructuring.ts, 24, 21))
+>Event : Symbol(Event, Decl(staticDestructuring.ts, 19, 54))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>type : Symbol(type, Decl(staticDestructuring.ts, 24, 15))
+>data : Symbol(data, Decl(staticDestructuring.ts, 24, 21))
+
+console.log(event({ type: "key", data: "c" }), move({ type: "move", data: 2.5 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>event : Symbol(event, Decl(staticDestructuring.ts, 23, 5))
+>type : Symbol(type, Decl(staticDestructuring.ts, 25, 19))
+>data : Symbol(data, Decl(staticDestructuring.ts, 25, 32))
+>move : Symbol(move, Decl(staticDestructuring.ts, 24, 5))
+>type : Symbol(type, Decl(staticDestructuring.ts, 25, 53))
+>data : Symbol(data, Decl(staticDestructuring.ts, 25, 67))
+
+// A property that only one member requires.
+type Both = { x: "a"; y?: "s" } | { y: "b"; x?: "t" };
+>Both : Symbol(Both, Decl(staticDestructuring.ts, 25, 82))
+>x : Symbol(x, Decl(staticDestructuring.ts, 28, 13))
+>y : Symbol(y, Decl(staticDestructuring.ts, 28, 21))
+>y : Symbol(y, Decl(staticDestructuring.ts, 28, 35))
+>x : Symbol(x, Decl(staticDestructuring.ts, 28, 43))
+
+const both = ({ x, y }: Both): "t" | "none" | undefined => y === "b" ? x : "none";
+>both : Symbol(both, Decl(staticDestructuring.ts, 29, 5))
+>x : Symbol(x, Decl(staticDestructuring.ts, 29, 15))
+>y : Symbol(y, Decl(staticDestructuring.ts, 29, 18))
+>Both : Symbol(Both, Decl(staticDestructuring.ts, 25, 82))
+>y : Symbol(y, Decl(staticDestructuring.ts, 29, 18))
+>x : Symbol(x, Decl(staticDestructuring.ts, 29, 15))
+
+console.log(both({ y: "b" }), both({ y: "b", x: "t" }), both({ x: "a" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>both : Symbol(both, Decl(staticDestructuring.ts, 29, 5))
+>y : Symbol(y, Decl(staticDestructuring.ts, 30, 18))
+>both : Symbol(both, Decl(staticDestructuring.ts, 29, 5))
+>y : Symbol(y, Decl(staticDestructuring.ts, 30, 36))
+>x : Symbol(x, Decl(staticDestructuring.ts, 30, 44))
+>both : Symbol(both, Decl(staticDestructuring.ts, 29, 5))
+>x : Symbol(x, Decl(staticDestructuring.ts, 30, 62))
+
+// A test on one variable also narrows the value that it was read from.
+const source = (v: Result): string => {
+>source : Symbol(source, Decl(staticDestructuring.ts, 33, 5))
+>v : Symbol(v, Decl(staticDestructuring.ts, 33, 16))
+>Result : Symbol(Result, Decl(staticDestructuring.ts, 6, 2))
+
+    const { ok } = v;
+>ok : Symbol(ok, Decl(staticDestructuring.ts, 34, 11))
+>v : Symbol(v, Decl(staticDestructuring.ts, 33, 16))
+
+    return ok ? v.value : "failed";
+>ok : Symbol(ok, Decl(staticDestructuring.ts, 34, 11))
+>v.value : Symbol(value, Decl(staticDestructuring.ts, 7, 25))
+>v : Symbol(v, Decl(staticDestructuring.ts, 33, 16))
+>value : Symbol(value, Decl(staticDestructuring.ts, 7, 25))
+
+};
+console.log(source({ ok: true, value: "d" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>source : Symbol(source, Decl(staticDestructuring.ts, 33, 5))
+>ok : Symbol(ok, Decl(staticDestructuring.ts, 37, 20))
+>value : Symbol(value, Decl(staticDestructuring.ts, 37, 30))
+
+export {};
+

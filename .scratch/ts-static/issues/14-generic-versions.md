@@ -24,6 +24,8 @@ Found in ticket 02: `{ ...v }` with `v: T` has type `T`, which is false when `T`
 
 Most of "Done when" needs `match`, which is ticket 15 and blocked by this one.
 
+Open: for `T | U` with `T = Animal` and `U = Dog`, a later member converts to an earlier one only once the type arguments are known (ADR 0004). An error at the call is the simplest rule.
+
 Open: how to detect the last case. A limit on the number of versions is the simplest way.
 
 ## Done when

@@ -30,3 +30,4 @@ Object and array types are immutable without `readonly`, and assignability is so
 - Generic methods had a second hole: their type parameters were erased to `any`, so `handle<U extends T>(value: U)` ignored `T`. They are now compared without erasing.
 - `xs.push(1)` only says that `push` doesn't exist. A message suggesting `[...xs, 1]` would help (ticket 10).
 - An object literal with a getter can return a different value on each read, so narrowing the property gives a false type. Ticket 02 now removes getters and setters.
+- Changed again in ticket 13: a union value now belongs to exactly one member, see ADR 0004.

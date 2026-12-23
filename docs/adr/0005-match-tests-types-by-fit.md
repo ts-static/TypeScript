@@ -14,4 +14,4 @@
 
 ## Consequences
 
-Annotating a variable can change what matches: `() => 1.0` stored as `() => double` no longer matches `() => 1.0`. A function in such a union may need a wrapper object at runtime; programs without these unions pay nothing. Collections of mixed values must list their types as a union.
+Annotating a variable can change what matches: `() => 1.0` stored as `() => double` no longer matches `() => 1.0`. A function in such a union needs a label, which is a separate variable (ADR 0007); programs without these unions pay nothing. Collections of mixed values must list their types as a union.

@@ -2,7 +2,7 @@
 
 Status: confirmed 2026-12-22
 
-A sound, fully static language that parses as TypeScript and compiles to JavaScript, designed so that a native backend stays possible. Terms are defined in `GLOSSARY.md`; ADRs 0001 to 0006 hold the reasons for the main decisions. `docs/ts-static/type-theory.md` defines values, conversions and unions precisely.
+A sound, fully static language that parses as TypeScript and compiles to JavaScript, designed so that a native backend stays possible. Terms are defined in `GLOSSARY.md`; ADRs 0001 to 0007 hold the reasons for the main decisions. `docs/ts-static/type-theory.md` defines values, conversions and unions precisely.
 
 ## Goal
 
@@ -23,8 +23,8 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - No reassignment: `const` only. No `let`, `var`, `++` or compound assignment.
 - Types are structural. No classes.
 - A conversion yields exactly the target type's properties. It reaches inside arrays, and wraps functions so that arguments and results are converted. The compiler skips the work when nothing would be dropped.
-- Converting to a union keeps a view for every member the value matches. `{ x, y, z }` to `{ x } | { y }` drops only `z`. A kind test drops the views that don't pass it. No conversion to a union is ambiguous.
-- `===` compares contents, and for unions the views. Both sides must have the same properties. A missing optional property equals one set to `undefined`. Comparing values that contain functions is an error. `==` is removed.
+- A union value belongs to exactly one member, the first that its type converts to. So `{ x, y, z }` to `{ x } | { y }` gives `{ x }`. A union in which a later member converts to an earlier one is an error: `Dog | Animal` is allowed, `Animal | Dog` is not.
+- `===` compares contents. Both sides must have the same properties. A missing optional property equals one set to `undefined`. Comparing values that contain functions is an error. `==` is removed.
 - In generic code, `===` on a `T` needs a constraint that rules functions out. The library provides a built-in type for "anything comparable".
 
 ## Numbers
