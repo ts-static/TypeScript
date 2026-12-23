@@ -1,0 +1,937 @@
+//// [tests/cases/static/staticUnionOrder.ts] ////
+
+=== staticUnionOrder.ts ===
+// The members of a union keep the order in which they are written, and a value becomes the first member that its
+// type converts to: see docs/ts-static/type-theory.md.
+
+interface X { x: double; }
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>x : Symbol(X.x, Decl(staticUnionOrder.ts, 3, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+interface Y { y: string; }
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>y : Symbol(Y.y, Decl(staticUnionOrder.ts, 4, 13))
+
+interface Dog { name: string; bark: string; }
+>Dog : Symbol(Dog, Decl(staticUnionOrder.ts, 4, 26))
+>name : Symbol(Dog.name, Decl(staticUnionOrder.ts, 5, 15))
+>bark : Symbol(Dog.bark, Decl(staticUnionOrder.ts, 5, 29))
+
+interface Animal { name: string; }
+>Animal : Symbol(Animal, Decl(staticUnionOrder.ts, 5, 45))
+>name : Symbol(Animal.name, Decl(staticUnionOrder.ts, 6, 18))
+
+const o = { x: 1.0, y: "s" };
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 7, 11))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 7, 19))
+
+// The written order decides.
+const xy: { x: double } | { y: string } = o;
+>xy : Symbol(xy, Decl(staticUnionOrder.ts, 10, 5))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 10, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 10, 27))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const yx: { y: string } | { x: double } = o;
+>yx : Symbol(yx, Decl(staticUnionOrder.ts, 11, 5))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 11, 11))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 11, 27))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const keepsMore: { x: double } | { y: string; x?: double } = o;
+>keepsMore : Symbol(keepsMore, Decl(staticUnionOrder.ts, 12, 5))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 12, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 12, 34))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 12, 45))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const inArray = (v: { x: double; y: string }[]): X[] | Y[] => v;
+>inArray : Symbol(inArray, Decl(staticUnionOrder.ts, 13, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 13, 17))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 13, 21))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 13, 32))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 13, 17))
+
+const inArrayReversed = (v: { x: double; y: string }[]): Y[] | X[] => v;
+>inArrayReversed : Symbol(inArrayReversed, Decl(staticUnionOrder.ts, 14, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 14, 25))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 14, 29))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 14, 40))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 14, 25))
+
+console.log(xy, yx, keepsMore, inArray([o]), inArrayReversed([o]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>xy : Symbol(xy, Decl(staticUnionOrder.ts, 10, 5))
+>yx : Symbol(yx, Decl(staticUnionOrder.ts, 11, 5))
+>keepsMore : Symbol(keepsMore, Decl(staticUnionOrder.ts, 12, 5))
+>inArray : Symbol(inArray, Decl(staticUnionOrder.ts, 13, 5))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+>inArrayReversed : Symbol(inArrayReversed, Decl(staticUnionOrder.ts, 14, 5))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+// Names make no difference.
+interface A1 { x: double; }
+>A1 : Symbol(A1, Decl(staticUnionOrder.ts, 15, 67))
+>x : Symbol(A1.x, Decl(staticUnionOrder.ts, 18, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+interface Z1 { y: string; }
+>Z1 : Symbol(Z1, Decl(staticUnionOrder.ts, 18, 27))
+>y : Symbol(Z1.y, Decl(staticUnionOrder.ts, 19, 14))
+
+interface Z2 { x: double; }
+>Z2 : Symbol(Z2, Decl(staticUnionOrder.ts, 19, 27))
+>x : Symbol(Z2.x, Decl(staticUnionOrder.ts, 20, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+interface A2 { y: string; }
+>A2 : Symbol(A2, Decl(staticUnionOrder.ts, 20, 27))
+>y : Symbol(A2.y, Decl(staticUnionOrder.ts, 21, 14))
+
+const named: A1 | Z1 = o;
+>named : Symbol(named, Decl(staticUnionOrder.ts, 22, 5))
+>A1 : Symbol(A1, Decl(staticUnionOrder.ts, 15, 67))
+>Z1 : Symbol(Z1, Decl(staticUnionOrder.ts, 18, 27))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const renamed: Z2 | A2 = o;
+>renamed : Symbol(renamed, Decl(staticUnionOrder.ts, 23, 5))
+>Z2 : Symbol(Z2, Decl(staticUnionOrder.ts, 19, 27))
+>A2 : Symbol(A2, Decl(staticUnionOrder.ts, 20, 27))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+console.log(named, renamed);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>named : Symbol(named, Decl(staticUnionOrder.ts, 22, 5))
+>renamed : Symbol(renamed, Decl(staticUnionOrder.ts, 23, 5))
+
+// Aliases.
+type XY = X | Y;
+>XY : Symbol(XY, Decl(staticUnionOrder.ts, 24, 28))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+
+type YX = Y | X;
+>YX : Symbol(YX, Decl(staticUnionOrder.ts, 27, 16))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+
+type W = { w: 1 };
+>W : Symbol(W, Decl(staticUnionOrder.ts, 28, 16))
+>w : Symbol(w, Decl(staticUnionOrder.ts, 29, 10))
+
+type AliasFirst = XY | W;
+>AliasFirst : Symbol(AliasFirst, Decl(staticUnionOrder.ts, 29, 18))
+>XY : Symbol(XY, Decl(staticUnionOrder.ts, 24, 28))
+>W : Symbol(W, Decl(staticUnionOrder.ts, 28, 16))
+
+type AliasLast = W | YX | undefined;
+>AliasLast : Symbol(AliasLast, Decl(staticUnionOrder.ts, 30, 25))
+>W : Symbol(W, Decl(staticUnionOrder.ts, 28, 16))
+>YX : Symbol(YX, Decl(staticUnionOrder.ts, 27, 16))
+
+type Overlapping = Y | XY;
+>Overlapping : Symbol(Overlapping, Decl(staticUnionOrder.ts, 31, 36))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>XY : Symbol(XY, Decl(staticUnionOrder.ts, 24, 28))
+
+type Nested = AliasLast | string;
+>Nested : Symbol(Nested, Decl(staticUnionOrder.ts, 32, 26))
+>AliasLast : Symbol(AliasLast, Decl(staticUnionOrder.ts, 30, 25))
+
+const aliasFirst: AliasFirst = o;
+>aliasFirst : Symbol(aliasFirst, Decl(staticUnionOrder.ts, 34, 5))
+>AliasFirst : Symbol(AliasFirst, Decl(staticUnionOrder.ts, 29, 18))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const aliasLast: AliasLast = o;
+>aliasLast : Symbol(aliasLast, Decl(staticUnionOrder.ts, 35, 5))
+>AliasLast : Symbol(AliasLast, Decl(staticUnionOrder.ts, 30, 25))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const overlapping: Overlapping = o;
+>overlapping : Symbol(overlapping, Decl(staticUnionOrder.ts, 36, 5))
+>Overlapping : Symbol(Overlapping, Decl(staticUnionOrder.ts, 31, 36))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const nested: Nested = o;
+>nested : Symbol(nested, Decl(staticUnionOrder.ts, 37, 5))
+>Nested : Symbol(Nested, Decl(staticUnionOrder.ts, 32, 26))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+console.log(aliasFirst, aliasLast, overlapping, nested);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>aliasFirst : Symbol(aliasFirst, Decl(staticUnionOrder.ts, 34, 5))
+>aliasLast : Symbol(aliasLast, Decl(staticUnionOrder.ts, 35, 5))
+>overlapping : Symbol(overlapping, Decl(staticUnionOrder.ts, 36, 5))
+>nested : Symbol(nested, Decl(staticUnionOrder.ts, 37, 5))
+
+// Type arguments.
+type Or<T, U> = T | U;
+>Or : Symbol(Or, Decl(staticUnionOrder.ts, 38, 56))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 41, 8))
+>U : Symbol(U, Decl(staticUnionOrder.ts, 41, 10))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 41, 8))
+>U : Symbol(U, Decl(staticUnionOrder.ts, 41, 10))
+
+type Box<T> = { value: T };
+>Box : Symbol(Box, Decl(staticUnionOrder.ts, 41, 22))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 42, 9))
+>value : Symbol(value, Decl(staticUnionOrder.ts, 42, 15))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 42, 9))
+
+const or: Or<X, Y> = o;
+>or : Symbol(or, Decl(staticUnionOrder.ts, 43, 5))
+>Or : Symbol(Or, Decl(staticUnionOrder.ts, 38, 56))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const orReversed: Or<Y, X> = o;
+>orReversed : Symbol(orReversed, Decl(staticUnionOrder.ts, 44, 5))
+>Or : Symbol(Or, Decl(staticUnionOrder.ts, 38, 56))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const box: Box<X | Y> = { value: o };
+>box : Symbol(box, Decl(staticUnionOrder.ts, 45, 5))
+>Box : Symbol(Box, Decl(staticUnionOrder.ts, 41, 22))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>value : Symbol(value, Decl(staticUnionOrder.ts, 45, 25))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const boxReversed: Box<Y | X> = { value: o };
+>boxReversed : Symbol(boxReversed, Decl(staticUnionOrder.ts, 46, 5))
+>Box : Symbol(Box, Decl(staticUnionOrder.ts, 41, 22))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>value : Symbol(value, Decl(staticUnionOrder.ts, 46, 33))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const arrays: [(X | Y)[], (Y | X)[]] = [[o], [o]];
+>arrays : Symbol(arrays, Decl(staticUnionOrder.ts, 47, 5))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+console.log(or, orReversed, box, boxReversed, arrays);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>or : Symbol(or, Decl(staticUnionOrder.ts, 43, 5))
+>orReversed : Symbol(orReversed, Decl(staticUnionOrder.ts, 44, 5))
+>box : Symbol(box, Decl(staticUnionOrder.ts, 45, 5))
+>boxReversed : Symbol(boxReversed, Decl(staticUnionOrder.ts, 46, 5))
+>arrays : Symbol(arrays, Decl(staticUnionOrder.ts, 47, 5))
+
+// Conditional, mapped and indexed types.
+type Exclude<T, U> = T extends U ? never : T;
+>Exclude : Symbol(Exclude, Decl(staticUnionOrder.ts, 48, 54))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 51, 13))
+>U : Symbol(U, Decl(staticUnionOrder.ts, 51, 15))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 51, 13))
+>U : Symbol(U, Decl(staticUnionOrder.ts, 51, 15))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 51, 13))
+
+type Partial<T> = { [K in keyof T]?: T[K] };
+>Partial : Symbol(Partial, Decl(staticUnionOrder.ts, 51, 45))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 52, 13))
+>K : Symbol(K, Decl(staticUnionOrder.ts, 52, 21))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 52, 13))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 52, 13))
+>K : Symbol(K, Decl(staticUnionOrder.ts, 52, 21))
+
+const excluded: Exclude<W | Y | X, W> = o;
+>excluded : Symbol(excluded, Decl(staticUnionOrder.ts, 53, 5))
+>Exclude : Symbol(Exclude, Decl(staticUnionOrder.ts, 48, 54))
+>W : Symbol(W, Decl(staticUnionOrder.ts, 28, 16))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>W : Symbol(W, Decl(staticUnionOrder.ts, 28, 16))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const excludedReversed: Exclude<X | W | Y, W> = o;
+>excludedReversed : Symbol(excludedReversed, Decl(staticUnionOrder.ts, 54, 5))
+>Exclude : Symbol(Exclude, Decl(staticUnionOrder.ts, 48, 54))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>W : Symbol(W, Decl(staticUnionOrder.ts, 28, 16))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>W : Symbol(W, Decl(staticUnionOrder.ts, 28, 16))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+type Choose<K> = K extends "x" ? X : Y;
+>Choose : Symbol(Choose, Decl(staticUnionOrder.ts, 54, 50))
+>K : Symbol(K, Decl(staticUnionOrder.ts, 55, 12))
+>K : Symbol(K, Decl(staticUnionOrder.ts, 55, 12))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+
+const chosen: Choose<"y" | "x"> = o;
+>chosen : Symbol(chosen, Decl(staticUnionOrder.ts, 56, 5))
+>Choose : Symbol(Choose, Decl(staticUnionOrder.ts, 54, 50))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const chosenReversed: Choose<"x" | "y"> = o;
+>chosenReversed : Symbol(chosenReversed, Decl(staticUnionOrder.ts, 57, 5))
+>Choose : Symbol(Choose, Decl(staticUnionOrder.ts, 54, 50))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+interface Both { b: X; a: Y; }
+>Both : Symbol(Both, Decl(staticUnionOrder.ts, 57, 44))
+>b : Symbol(Both.b, Decl(staticUnionOrder.ts, 58, 16))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>a : Symbol(Both.a, Decl(staticUnionOrder.ts, 58, 22))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+
+const indexed: Both["b" | "a"] = o;
+>indexed : Symbol(indexed, Decl(staticUnionOrder.ts, 59, 5))
+>Both : Symbol(Both, Decl(staticUnionOrder.ts, 57, 44))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const indexedReversed: Both["a" | "b"] = o;
+>indexedReversed : Symbol(indexedReversed, Decl(staticUnionOrder.ts, 60, 5))
+>Both : Symbol(Both, Decl(staticUnionOrder.ts, 57, 44))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const values: Both[keyof Both] = o;
+>values : Symbol(values, Decl(staticUnionOrder.ts, 61, 5))
+>Both : Symbol(Both, Decl(staticUnionOrder.ts, 57, 44))
+>Both : Symbol(Both, Decl(staticUnionOrder.ts, 57, 44))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+const partial: Partial<{ v: Y | X }> = { v: o };
+>partial : Symbol(partial, Decl(staticUnionOrder.ts, 62, 5))
+>Partial : Symbol(Partial, Decl(staticUnionOrder.ts, 51, 45))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 62, 24))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 62, 40))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+console.log(excluded, excludedReversed, chosen, chosenReversed, indexed, indexedReversed, values, partial);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>excluded : Symbol(excluded, Decl(staticUnionOrder.ts, 53, 5))
+>excludedReversed : Symbol(excludedReversed, Decl(staticUnionOrder.ts, 54, 5))
+>chosen : Symbol(chosen, Decl(staticUnionOrder.ts, 56, 5))
+>chosenReversed : Symbol(chosenReversed, Decl(staticUnionOrder.ts, 57, 5))
+>indexed : Symbol(indexed, Decl(staticUnionOrder.ts, 59, 5))
+>indexedReversed : Symbol(indexedReversed, Decl(staticUnionOrder.ts, 60, 5))
+>values : Symbol(values, Decl(staticUnionOrder.ts, 61, 5))
+>partial : Symbol(partial, Decl(staticUnionOrder.ts, 62, 5))
+
+// Narrowing keeps the declared order, also where branches meet.
+const narrowed = (v: { k: 1 } | { k: 2; y: string } | { k: 3; x: double } | null) => {
+>narrowed : Symbol(narrowed, Decl(staticUnionOrder.ts, 66, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 66, 18))
+>k : Symbol(k, Decl(staticUnionOrder.ts, 66, 22))
+>k : Symbol(k, Decl(staticUnionOrder.ts, 66, 33))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 66, 39))
+>k : Symbol(k, Decl(staticUnionOrder.ts, 66, 55))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 66, 61))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    if (v === null || v.k === 1) {
+>v : Symbol(v, Decl(staticUnionOrder.ts, 66, 18))
+>v.k : Symbol(k, Decl(staticUnionOrder.ts, 66, 22), Decl(staticUnionOrder.ts, 66, 33), Decl(staticUnionOrder.ts, 66, 55))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 66, 18))
+>k : Symbol(k, Decl(staticUnionOrder.ts, 66, 22), Decl(staticUnionOrder.ts, 66, 33), Decl(staticUnionOrder.ts, 66, 55))
+
+        return undefined;
+>undefined : Symbol(undefined)
+    }
+    const before = v;
+>before : Symbol(before, Decl(staticUnionOrder.ts, 70, 9))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 66, 18))
+
+    if (v.k === 3) {
+>v.k : Symbol(k, Decl(staticUnionOrder.ts, 66, 33), Decl(staticUnionOrder.ts, 66, 55))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 66, 18))
+>k : Symbol(k, Decl(staticUnionOrder.ts, 66, 33), Decl(staticUnionOrder.ts, 66, 55))
+
+        console.log("x");
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+
+    } else {
+        console.log("y");
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+    }
+    const after = v;
+>after : Symbol(after, Decl(staticUnionOrder.ts, 76, 9))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 66, 18))
+
+    const inside = v.k === 3 || v.k === 2 ? v : v;
+>inside : Symbol(inside, Decl(staticUnionOrder.ts, 77, 9))
+>v.k : Symbol(k, Decl(staticUnionOrder.ts, 66, 33), Decl(staticUnionOrder.ts, 66, 55))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 66, 18))
+>k : Symbol(k, Decl(staticUnionOrder.ts, 66, 33), Decl(staticUnionOrder.ts, 66, 55))
+>v.k : Symbol(k, Decl(staticUnionOrder.ts, 66, 33))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 66, 18))
+>k : Symbol(k, Decl(staticUnionOrder.ts, 66, 33))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 66, 18))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 66, 18))
+
+    return [before, after, inside];
+>before : Symbol(before, Decl(staticUnionOrder.ts, 70, 9))
+>after : Symbol(after, Decl(staticUnionOrder.ts, 76, 9))
+>inside : Symbol(inside, Decl(staticUnionOrder.ts, 77, 9))
+
+};
+console.log(narrowed({ k: 2, y: "s" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>narrowed : Symbol(narrowed, Decl(staticUnionOrder.ts, 66, 5))
+>k : Symbol(k, Decl(staticUnionOrder.ts, 80, 22))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 80, 28))
+
+// An inferred union has the order in which its parts appear.
+const which = (b: boolean, x: X, y: Y) => {
+>which : Symbol(which, Decl(staticUnionOrder.ts, 83, 5))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 83, 15))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 83, 26))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 83, 32))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+
+    const xFirst = b ? x : y;
+>xFirst : Symbol(xFirst, Decl(staticUnionOrder.ts, 84, 9))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 83, 15))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 83, 26))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 83, 32))
+
+    const yFirst = b ? y : x;
+>yFirst : Symbol(yFirst, Decl(staticUnionOrder.ts, 85, 9))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 83, 15))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 83, 32))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 83, 26))
+
+    const list = [y, x];
+>list : Symbol(list, Decl(staticUnionOrder.ts, 86, 9))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 83, 32))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 83, 26))
+
+    const property = (v: { k: 1; p: Y } | { k: 2; p: X }) => v.p;
+>property : Symbol(property, Decl(staticUnionOrder.ts, 87, 9))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 87, 22))
+>k : Symbol(k, Decl(staticUnionOrder.ts, 87, 26))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 87, 32))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>k : Symbol(k, Decl(staticUnionOrder.ts, 87, 43))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 87, 49))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>v.p : Symbol(p, Decl(staticUnionOrder.ts, 87, 32), Decl(staticUnionOrder.ts, 87, 49))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 87, 22))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 87, 32), Decl(staticUnionOrder.ts, 87, 49))
+
+    const pick = (b: boolean) => {
+>pick : Symbol(pick, Decl(staticUnionOrder.ts, 88, 9))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 88, 18))
+
+        if (b) {
+>b : Symbol(b, Decl(staticUnionOrder.ts, 88, 18))
+
+            return y;
+>y : Symbol(y, Decl(staticUnionOrder.ts, 83, 32))
+        }
+        return x;
+>x : Symbol(x, Decl(staticUnionOrder.ts, 83, 26))
+
+    };
+    return [xFirst, yFirst, list, property({ k: 1, p: y }), pick(b)];
+>xFirst : Symbol(xFirst, Decl(staticUnionOrder.ts, 84, 9))
+>yFirst : Symbol(yFirst, Decl(staticUnionOrder.ts, 85, 9))
+>list : Symbol(list, Decl(staticUnionOrder.ts, 86, 9))
+>property : Symbol(property, Decl(staticUnionOrder.ts, 87, 9))
+>k : Symbol(k, Decl(staticUnionOrder.ts, 94, 44))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 94, 50))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 83, 32))
+>pick : Symbol(pick, Decl(staticUnionOrder.ts, 88, 9))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 83, 15))
+
+};
+console.log(which(true, { x: 1.0 }, { y: "s" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>which : Symbol(which, Decl(staticUnionOrder.ts, 83, 5))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 96, 25))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 96, 37))
+
+// The same members in another order need no copy.
+const swap = (v: X | Y): Y | X => v;
+>swap : Symbol(swap, Decl(staticUnionOrder.ts, 99, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 99, 14))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 99, 14))
+
+const swapInside = (v: { a: X | Y; b: (X | Y)[]; c: () => X | Y }): { a: Y | X; b: (Y | X)[]; c: () => Y | X } => v;
+>swapInside : Symbol(swapInside, Decl(staticUnionOrder.ts, 100, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 100, 20))
+>a : Symbol(a, Decl(staticUnionOrder.ts, 100, 24))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 100, 34))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>c : Symbol(c, Decl(staticUnionOrder.ts, 100, 48))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>a : Symbol(a, Decl(staticUnionOrder.ts, 100, 69))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 100, 79))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>c : Symbol(c, Decl(staticUnionOrder.ts, 100, 93))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 100, 20))
+
+const swapLonger = (v: X | Y): undefined | Y | X => v;
+>swapLonger : Symbol(swapLonger, Decl(staticUnionOrder.ts, 101, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 101, 20))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 101, 20))
+
+console.log(swap({ x: 1.0 }), swapInside({ a: { x: 1.0 }, b: [{ y: "s" }], c: () => ({ x: 1.0 }) }).c(), swapLonger({ y: "s" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>swap : Symbol(swap, Decl(staticUnionOrder.ts, 99, 5))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 102, 18))
+>swapInside({ a: { x: 1.0 }, b: [{ y: "s" }], c: () => ({ x: 1.0 }) }).c : Symbol(c, Decl(staticUnionOrder.ts, 100, 93))
+>swapInside : Symbol(swapInside, Decl(staticUnionOrder.ts, 100, 5))
+>a : Symbol(a, Decl(staticUnionOrder.ts, 102, 42))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 102, 47))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 102, 57))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 102, 63))
+>c : Symbol(c, Decl(staticUnionOrder.ts, 102, 74))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 102, 86))
+>c : Symbol(c, Decl(staticUnionOrder.ts, 100, 93))
+>swapLonger : Symbol(swapLonger, Decl(staticUnionOrder.ts, 101, 5))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 102, 117))
+
+// A value that belongs to several members of the source: the first one decides.
+type Maybe = { x: double; y?: string } | { y: string; x?: double };
+>Maybe : Symbol(Maybe, Decl(staticUnionOrder.ts, 102, 129))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 105, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 105, 25))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 105, 42))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 105, 53))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const first = (v: Maybe): X | Y => v;
+>first : Symbol(first, Decl(staticUnionOrder.ts, 106, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 106, 15))
+>Maybe : Symbol(Maybe, Decl(staticUnionOrder.ts, 102, 129))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 106, 15))
+
+const second = (v: { y: string; x?: double } | { x: double; y?: string }): X | Y => v;
+>second : Symbol(second, Decl(staticUnionOrder.ts, 107, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 107, 16))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 107, 20))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 107, 31))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 107, 48))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 107, 59))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 107, 16))
+
+const byContents = (v: { a: 1.0; b: { x: double; y: string } } | { a: double; b: { x: double; y: string } }): { a: 1.0; b: X } | { a: double; b: Y } => v;
+>byContents : Symbol(byContents, Decl(staticUnionOrder.ts, 108, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 108, 20))
+>a : Symbol(a, Decl(staticUnionOrder.ts, 108, 24))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 108, 32))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 108, 37))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 108, 48))
+>a : Symbol(a, Decl(staticUnionOrder.ts, 108, 66))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 108, 77))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 108, 82))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 108, 93))
+>a : Symbol(a, Decl(staticUnionOrder.ts, 108, 111))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 108, 119))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>a : Symbol(a, Decl(staticUnionOrder.ts, 108, 130))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 108, 141))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 108, 20))
+
+const byAbsence = (v: { x: double } | { x: double | undefined; y?: double }): { x: double } | { y?: double } => v;
+>byAbsence : Symbol(byAbsence, Decl(staticUnionOrder.ts, 109, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 109, 19))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 109, 23))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 109, 39))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 109, 62))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 109, 79))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 109, 95))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 109, 19))
+
+console.log(first(o), first({ x: 1.0 }), first({ y: "s" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>first : Symbol(first, Decl(staticUnionOrder.ts, 106, 5))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+>first : Symbol(first, Decl(staticUnionOrder.ts, 106, 5))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 110, 29))
+>first : Symbol(first, Decl(staticUnionOrder.ts, 106, 5))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 110, 48))
+
+console.log(second(o), second({ x: 1.0 }), second({ y: "s" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>second : Symbol(second, Decl(staticUnionOrder.ts, 107, 5))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+>second : Symbol(second, Decl(staticUnionOrder.ts, 107, 5))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 111, 31))
+>second : Symbol(second, Decl(staticUnionOrder.ts, 107, 5))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 111, 51))
+
+const inElements = (v: Maybe[]): (X | Y)[] => v;
+>inElements : Symbol(inElements, Decl(staticUnionOrder.ts, 112, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 112, 20))
+>Maybe : Symbol(Maybe, Decl(staticUnionOrder.ts, 102, 129))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 112, 20))
+
+const ofArrays = (v: { x: double; y?: string }[] | { y: string; x?: double }[]): X[] | Y[] => v;
+>ofArrays : Symbol(ofArrays, Decl(staticUnionOrder.ts, 113, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 113, 18))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 113, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 113, 33))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 113, 52))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 113, 63))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 113, 18))
+
+const optionalValue = (v: { p?: X } | { p?: X | Y; q?: 1.0 } | { r: 1.0 }): { p?: X } | { q?: 1.0 } | { r: 1.0 } => v;
+>optionalValue : Symbol(optionalValue, Decl(staticUnionOrder.ts, 114, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 114, 23))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 114, 27))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 114, 39))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>q : Symbol(q, Decl(staticUnionOrder.ts, 114, 50))
+>r : Symbol(r, Decl(staticUnionOrder.ts, 114, 64))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 114, 77))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>q : Symbol(q, Decl(staticUnionOrder.ts, 114, 89))
+>r : Symbol(r, Decl(staticUnionOrder.ts, 114, 103))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 114, 23))
+
+console.log(byContents({ a: 1.0, b: o }), byContents({ a: 2.0, b: o }), inElements([o, { y: "s" }]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>byContents : Symbol(byContents, Decl(staticUnionOrder.ts, 108, 5))
+>a : Symbol(a, Decl(staticUnionOrder.ts, 115, 24))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 115, 32))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+>byContents : Symbol(byContents, Decl(staticUnionOrder.ts, 108, 5))
+>a : Symbol(a, Decl(staticUnionOrder.ts, 115, 54))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 115, 62))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+>inElements : Symbol(inElements, Decl(staticUnionOrder.ts, 112, 5))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 115, 88))
+
+console.log(ofArrays([o, { x: 1.0 }]), ofArrays([o, { y: "s" }]), ofArrays([o]), ofArrays([]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>ofArrays : Symbol(ofArrays, Decl(staticUnionOrder.ts, 113, 5))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 116, 26))
+>ofArrays : Symbol(ofArrays, Decl(staticUnionOrder.ts, 113, 5))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 116, 53))
+>ofArrays : Symbol(ofArrays, Decl(staticUnionOrder.ts, 113, 5))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+>ofArrays : Symbol(ofArrays, Decl(staticUnionOrder.ts, 113, 5))
+
+console.log(optionalValue({}), optionalValue({ p: { x: 1.0 } }), optionalValue({ p: { y: "s" }, q: 1.0 }), optionalValue({ q: 1.0 }), optionalValue({ r: 1.0 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>optionalValue : Symbol(optionalValue, Decl(staticUnionOrder.ts, 114, 5))
+>optionalValue : Symbol(optionalValue, Decl(staticUnionOrder.ts, 114, 5))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 117, 46))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 117, 51))
+>optionalValue : Symbol(optionalValue, Decl(staticUnionOrder.ts, 114, 5))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 117, 80))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 117, 85))
+>q : Symbol(q, Decl(staticUnionOrder.ts, 117, 95))
+>optionalValue : Symbol(optionalValue, Decl(staticUnionOrder.ts, 114, 5))
+>q : Symbol(q, Decl(staticUnionOrder.ts, 117, 122))
+>optionalValue : Symbol(optionalValue, Decl(staticUnionOrder.ts, 114, 5))
+>r : Symbol(r, Decl(staticUnionOrder.ts, 117, 149))
+
+console.log(byAbsence({ x: 1.0 }), byAbsence({ x: undefined }), byAbsence({ x: 1.0, y: 1.0 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>byAbsence : Symbol(byAbsence, Decl(staticUnionOrder.ts, 109, 5))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 118, 23))
+>byAbsence : Symbol(byAbsence, Decl(staticUnionOrder.ts, 109, 5))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 118, 46))
+>undefined : Symbol(undefined)
+>byAbsence : Symbol(byAbsence, Decl(staticUnionOrder.ts, 109, 5))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 118, 75))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 118, 83))
+
+// A test of a nested property doesn't fail for the members without it.
+const nested1 = (v: { p: X; n: 1.0 } | { p: Y; n: 1.0 } | { r: 1.0; n: 1.0 }): { p: X } | { n: 1.0 } => v;
+>nested1 : Symbol(nested1, Decl(staticUnionOrder.ts, 121, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 121, 17))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 121, 21))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>n : Symbol(n, Decl(staticUnionOrder.ts, 121, 27))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 121, 40))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>n : Symbol(n, Decl(staticUnionOrder.ts, 121, 46))
+>r : Symbol(r, Decl(staticUnionOrder.ts, 121, 59))
+>n : Symbol(n, Decl(staticUnionOrder.ts, 121, 67))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 121, 80))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>n : Symbol(n, Decl(staticUnionOrder.ts, 121, 91))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 121, 17))
+
+type Inner<T> = { s: { t: 1.0 }; p: { q: T }; n: 1.0 };
+>Inner : Symbol(Inner, Decl(staticUnionOrder.ts, 121, 106))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 122, 11))
+>s : Symbol(s, Decl(staticUnionOrder.ts, 122, 17))
+>t : Symbol(t, Decl(staticUnionOrder.ts, 122, 22))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 122, 32))
+>q : Symbol(q, Decl(staticUnionOrder.ts, 122, 37))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 122, 11))
+>n : Symbol(n, Decl(staticUnionOrder.ts, 122, 45))
+
+const nested2 = (v: Inner<X> | Inner<Y> | { s: { t: 2.0 }; n: 1.0 }): { p: { q: X } } | { n: 1.0 } => v;
+>nested2 : Symbol(nested2, Decl(staticUnionOrder.ts, 123, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 123, 17))
+>Inner : Symbol(Inner, Decl(staticUnionOrder.ts, 121, 106))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>Inner : Symbol(Inner, Decl(staticUnionOrder.ts, 121, 106))
+>Y : Symbol(Y, Decl(staticUnionOrder.ts, 3, 26))
+>s : Symbol(s, Decl(staticUnionOrder.ts, 123, 43))
+>t : Symbol(t, Decl(staticUnionOrder.ts, 123, 48))
+>n : Symbol(n, Decl(staticUnionOrder.ts, 123, 58))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 123, 71))
+>q : Symbol(q, Decl(staticUnionOrder.ts, 123, 76))
+>X : Symbol(X, Decl(staticUnionOrder.ts, 0, 0))
+>n : Symbol(n, Decl(staticUnionOrder.ts, 123, 89))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 123, 17))
+
+console.log(nested1({ p: { x: 1.0 }, n: 1.0 }), nested1({ p: { y: "s" }, n: 1.0 }), nested1({ r: 1.0, n: 1.0 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>nested1 : Symbol(nested1, Decl(staticUnionOrder.ts, 121, 5))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 124, 21))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 124, 26))
+>n : Symbol(n, Decl(staticUnionOrder.ts, 124, 36))
+>nested1 : Symbol(nested1, Decl(staticUnionOrder.ts, 121, 5))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 124, 57))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 124, 62))
+>n : Symbol(n, Decl(staticUnionOrder.ts, 124, 72))
+>nested1 : Symbol(nested1, Decl(staticUnionOrder.ts, 121, 5))
+>r : Symbol(r, Decl(staticUnionOrder.ts, 124, 93))
+>n : Symbol(n, Decl(staticUnionOrder.ts, 124, 101))
+
+console.log(nested2({ s: { t: 1.0 }, p: { q: { x: 1.0 } }, n: 1.0 }), nested2({ s: { t: 2.0 }, n: 1.0 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>nested2 : Symbol(nested2, Decl(staticUnionOrder.ts, 123, 5))
+>s : Symbol(s, Decl(staticUnionOrder.ts, 125, 21))
+>t : Symbol(t, Decl(staticUnionOrder.ts, 125, 26))
+>p : Symbol(p, Decl(staticUnionOrder.ts, 125, 36))
+>q : Symbol(q, Decl(staticUnionOrder.ts, 125, 41))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 125, 46))
+>n : Symbol(n, Decl(staticUnionOrder.ts, 125, 58))
+>nested2 : Symbol(nested2, Decl(staticUnionOrder.ts, 123, 5))
+>s : Symbol(s, Decl(staticUnionOrder.ts, 125, 79))
+>t : Symbol(t, Decl(staticUnionOrder.ts, 125, 84))
+>n : Symbol(n, Decl(staticUnionOrder.ts, 125, 94))
+
+// The parts of a record with a union of literals.
+const whole = (v: { kind: "a"; x: double }): { kind: "a" } | { kind: "a" | "b"; x: double } => v;
+>whole : Symbol(whole, Decl(staticUnionOrder.ts, 128, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 128, 15))
+>kind : Symbol(kind, Decl(staticUnionOrder.ts, 128, 19))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 128, 30))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticUnionOrder.ts, 128, 46))
+>kind : Symbol(kind, Decl(staticUnionOrder.ts, 128, 62))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 128, 79))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 128, 15))
+
+const parts = (kind: "a" | "b" | "c"): { kind: "a" | "b"; x: double } | { kind: "b" | "c"; y: string } => ({ kind, ...o });
+>parts : Symbol(parts, Decl(staticUnionOrder.ts, 129, 5))
+>kind : Symbol(kind, Decl(staticUnionOrder.ts, 129, 15))
+>kind : Symbol(kind, Decl(staticUnionOrder.ts, 129, 40))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 129, 57))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticUnionOrder.ts, 129, 73))
+>y : Symbol(y, Decl(staticUnionOrder.ts, 129, 90))
+>kind : Symbol(kind, Decl(staticUnionOrder.ts, 129, 108))
+>o : Symbol(o, Decl(staticUnionOrder.ts, 7, 5))
+
+console.log(whole({ kind: "a", x: 1.0 }), parts("a"), parts("b"), parts("c"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>whole : Symbol(whole, Decl(staticUnionOrder.ts, 128, 5))
+>kind : Symbol(kind, Decl(staticUnionOrder.ts, 130, 19))
+>x : Symbol(x, Decl(staticUnionOrder.ts, 130, 30))
+>parts : Symbol(parts, Decl(staticUnionOrder.ts, 129, 5))
+>parts : Symbol(parts, Decl(staticUnionOrder.ts, 129, 5))
+>parts : Symbol(parts, Decl(staticUnionOrder.ts, 129, 5))
+
+// A conversion looks only at the types that are known where it is written.
+type OrDog<T> = T | Dog;
+>OrDog : Symbol(OrDog, Decl(staticUnionOrder.ts, 130, 78))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 133, 11))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 133, 11))
+>Dog : Symbol(Dog, Decl(staticUnionOrder.ts, 4, 26))
+
+const rex: Dog = { name: "Rex", bark: "woof" };
+>rex : Symbol(rex, Decl(staticUnionOrder.ts, 134, 5))
+>Dog : Symbol(Dog, Decl(staticUnionOrder.ts, 4, 26))
+>name : Symbol(name, Decl(staticUnionOrder.ts, 134, 18))
+>bark : Symbol(bark, Decl(staticUnionOrder.ts, 134, 31))
+
+const older = { name: "Rex", bark: "woof", age: 3.0 };
+>older : Symbol(older, Decl(staticUnionOrder.ts, 135, 5))
+>name : Symbol(name, Decl(staticUnionOrder.ts, 135, 15))
+>bark : Symbol(bark, Decl(staticUnionOrder.ts, 135, 28))
+>age : Symbol(age, Decl(staticUnionOrder.ts, 135, 42))
+
+const direct: OrDog<Animal> = rex;
+>direct : Symbol(direct, Decl(staticUnionOrder.ts, 136, 5))
+>OrDog : Symbol(OrDog, Decl(staticUnionOrder.ts, 130, 78))
+>Animal : Symbol(Animal, Decl(staticUnionOrder.ts, 5, 45))
+>rex : Symbol(rex, Decl(staticUnionOrder.ts, 134, 5))
+
+const generic = <T>(v: T, b: boolean): OrDog<T> => b ? rex : v;
+>generic : Symbol(generic, Decl(staticUnionOrder.ts, 137, 5))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 137, 17))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 137, 20))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 137, 17))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 137, 25))
+>OrDog : Symbol(OrDog, Decl(staticUnionOrder.ts, 130, 78))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 137, 17))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 137, 25))
+>rex : Symbol(rex, Decl(staticUnionOrder.ts, 134, 5))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 137, 20))
+
+const constrained = <T extends Animal>(v: T, b: boolean): OrDog<T> => {
+>constrained : Symbol(constrained, Decl(staticUnionOrder.ts, 138, 5))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 138, 21))
+>Animal : Symbol(Animal, Decl(staticUnionOrder.ts, 5, 45))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 138, 39))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 138, 21))
+>b : Symbol(b, Decl(staticUnionOrder.ts, 138, 44))
+>OrDog : Symbol(OrDog, Decl(staticUnionOrder.ts, 130, 78))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 138, 21))
+
+    if (b) {
+>b : Symbol(b, Decl(staticUnionOrder.ts, 138, 44))
+
+        return older;
+>older : Symbol(older, Decl(staticUnionOrder.ts, 135, 5))
+    }
+    return v;
+>v : Symbol(v, Decl(staticUnionOrder.ts, 138, 39))
+
+};
+const firstOf = <T extends Dog>(v: T): Or<Animal, T> => v;
+>firstOf : Symbol(firstOf, Decl(staticUnionOrder.ts, 144, 5))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 144, 17))
+>Dog : Symbol(Dog, Decl(staticUnionOrder.ts, 4, 26))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 144, 32))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 144, 17))
+>Or : Symbol(Or, Decl(staticUnionOrder.ts, 38, 56))
+>Animal : Symbol(Animal, Decl(staticUnionOrder.ts, 5, 45))
+>T : Symbol(T, Decl(staticUnionOrder.ts, 144, 17))
+>v : Symbol(v, Decl(staticUnionOrder.ts, 144, 32))
+
+const kept: OrDog<Animal> = generic<Animal>({ name: "a" }, true);
+>kept : Symbol(kept, Decl(staticUnionOrder.ts, 145, 5))
+>OrDog : Symbol(OrDog, Decl(staticUnionOrder.ts, 130, 78))
+>Animal : Symbol(Animal, Decl(staticUnionOrder.ts, 5, 45))
+>generic : Symbol(generic, Decl(staticUnionOrder.ts, 137, 5))
+>Animal : Symbol(Animal, Decl(staticUnionOrder.ts, 5, 45))
+>name : Symbol(name, Decl(staticUnionOrder.ts, 145, 45))
+
+console.log(direct, kept, constrained<Animal>({ name: "a" }, true), firstOf<Dog>(rex));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>direct : Symbol(direct, Decl(staticUnionOrder.ts, 136, 5))
+>kept : Symbol(kept, Decl(staticUnionOrder.ts, 145, 5))
+>constrained : Symbol(constrained, Decl(staticUnionOrder.ts, 138, 5))
+>Animal : Symbol(Animal, Decl(staticUnionOrder.ts, 5, 45))
+>name : Symbol(name, Decl(staticUnionOrder.ts, 146, 47))
+>firstOf : Symbol(firstOf, Decl(staticUnionOrder.ts, 144, 5))
+>Dog : Symbol(Dog, Decl(staticUnionOrder.ts, 4, 26))
+>rex : Symbol(rex, Decl(staticUnionOrder.ts, 134, 5))
+
+export {};
+

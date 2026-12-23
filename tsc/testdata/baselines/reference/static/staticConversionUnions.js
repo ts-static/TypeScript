@@ -120,33 +120,33 @@ const rex = { name: "Rex", bark: "woof" };
 const kept = rex;
 console.log(toAnimal(rex), kept);
 // A copy that is right for one member leaves the other as it is.
-const widen = (v) => __convert_24(v);
-const nested = (v) => __convert_25(v);
-const optional = (v) => __convert_27(v);
+const widen = (v) => __convert_23(v);
+const nested = (v) => __convert_24(v);
+const optional = (v) => __convert_26(v);
 console.log(widen(rex), widen({ name: "a" }), nested({ pet: rex, age: 1.0 }), nested({ pet: { name: "a" } }), optional({ id: 1.0 }), optional(rex));
 // Of several members that a value converts to, one that converts to the others comes before them.
 const older = { name: "Rex", bark: "woof", age: 3.0 };
-const dog = __convert_28(older);
-const dogs = __convert_29([older]);
-const three = __convert_30({ ...o, w: 1.0 });
-const itself = (v) => __convert_31(v);
-const callable = __convert_32(() => o);
+const dog = __convert_27(older);
+const dogs = __convert_28([older]);
+const three = __convert_29({ ...o, w: 1.0 });
+const itself = (v) => __convert_30(v);
+const callable = __convert_31(() => o);
 console.log(dog, dogs, three, itself({ ...o, z: 1.0 }), callable("s"));
 // Several members give the same result.
-const same = __convert_33(o);
+const same = __convert_32(o);
 console.log(same);
 // The parts of a record with a union of literals.
 const parts = (kind) => {
     const source = { kind, x: 1.0, y: "s", z: 1.0 };
-    return __convert_34(source);
+    return __convert_33(source);
 };
-const whole = (v) => __convert_37(v);
+const whole = (v) => __convert_36(v);
 console.log(parts("a"), parts("b"), whole({ kind: "a", x: 1.0, y: "s" }));
-const declared = (v) => __convert_38(v);
-const declaredOrNot = (v) => __convert_41(v);
-const optionalOther = (v) => __convert_43(v);
-const inside = (v) => __convert_46(v);
-const onlyOne = (v) => __convert_49(v);
+const declared = (v) => __convert_37(v);
+const declaredOrNot = (v) => __convert_40(v);
+const optionalOther = (v) => __convert_42(v);
+const inside = (v) => __convert_45(v);
+const onlyOne = (v) => __convert_48(v);
 console.log(declared({ x: 1.0, a: "a" }), declared({ y: "y", b: "b" }), declaredOrNot(null), declaredOrNot("s"), declaredOrNot({ y: "y", b: "b" }));
 console.log(optionalOther({ x: 1.0, toString: "s" }), optionalOther({ y: "y", b: "b" }), inside({ in: { x: 1.0, a: "a" }, n: 1.0 }));
 console.log(onlyOne({ f: o }), onlyOne({ f: o, g: "g" }));
@@ -163,7 +163,7 @@ function __convert_4(v) {
     return { kind: v.kind, radius: v.radius };
 }
 function __convert_5(v) {
-    return Array.isArray(v) ? __convert_9(v) : typeof v === "object" && v !== null ? __convert_8(v) : typeof v === "function" ? __convert_6(v) : v;
+    return !Array.isArray(v) && typeof v === "object" && v !== null ? __convert_10(v) : Array.isArray(v) ? __convert_8(v) : typeof v === "function" ? __convert_6(v) : v;
 }
 function __convert_6(f) {
     return () => __convert_7(f());
@@ -172,10 +172,10 @@ function __convert_7(v) {
     return { x: v.x };
 }
 function __convert_8(v) {
-    return { x: v.x };
+    return v.map(__convert_9);
 }
 function __convert_9(v) {
-    return v.map(__convert_10);
+    return { x: v.x };
 }
 function __convert_10(v) {
     return { x: v.x };
@@ -196,7 +196,7 @@ function __convert_15(v) {
     return typeof v === "object" && v !== null && v.ok === true ? __convert_13(v) : typeof v === "object" && v !== null ? __convert_12(v) : v;
 }
 function __convert_16(v) {
-    return v.at.k === 1 ? __convert_18(v) : __convert_17(v);
+    return v.at?.k === 1 ? __convert_18(v) : __convert_17(v);
 }
 function __convert_17(v) {
     return { at: v.at, b: v.b };
@@ -220,87 +220,84 @@ function __convert_23(v) {
     return { name: v.name };
 }
 function __convert_24(v) {
-    return { name: v.name };
+    return { pet: __convert_25(v.pet) };
 }
 function __convert_25(v) {
-    return { pet: __convert_26(v.pet) };
+    return typeof v === "object" ? __convert_23(v) : v;
 }
 function __convert_26(v) {
-    return typeof v === "object" ? __convert_24(v) : v;
-}
-function __convert_27(v) {
     return { ...(Object.hasOwn(v, "name") && { name: v.name }) };
 }
-function __convert_28(v) {
+function __convert_27(v) {
     return { name: v.name, bark: v.bark };
 }
-function __convert_29(v) {
-    return v.map(__convert_28);
+function __convert_28(v) {
+    return v.map(__convert_27);
 }
-function __convert_30(v) {
+function __convert_29(v) {
     return { x: v.x, y: v.y };
 }
-function __convert_31(v) {
+function __convert_30(v) {
     return { x: v.x, z: v.z };
 }
-function __convert_32(f) {
+function __convert_31(f) {
     return () => __convert_19(f());
 }
-function __convert_33(v) {
+function __convert_32(v) {
     return { x: v.x };
+}
+function __convert_33(v) {
+    return v.kind === "a" ? __convert_35(v) : __convert_34(v);
 }
 function __convert_34(v) {
-    return v.kind === "a" ? __convert_36(v) : __convert_35(v);
-}
-function __convert_35(v) {
     return { kind: v.kind };
 }
-function __convert_36(v) {
+function __convert_35(v) {
     return { kind: v.kind, x: v.x, y: v.y };
 }
-function __convert_37(v) {
+function __convert_36(v) {
     return { kind: v.kind, x: v.x };
 }
+function __convert_37(v) {
+    return Object.hasOwn(v, "x") ? __convert_39(v) : __convert_38(v);
+}
 function __convert_38(v) {
-    return Object.hasOwn(v, "x") ? __convert_40(v) : __convert_39(v);
+    return { y: v.y };
 }
 function __convert_39(v) {
-    return { y: v.y };
+    return { x: v.x };
 }
 function __convert_40(v) {
-    return { x: v.x };
+    return typeof v === "object" && v !== null && Object.hasOwn(v, "x") ? __convert_39(v) : typeof v === "object" && v !== null ? __convert_41(v) : v;
 }
 function __convert_41(v) {
-    return typeof v === "object" && v !== null && Object.hasOwn(v, "x") ? __convert_40(v) : typeof v === "object" && v !== null ? __convert_42(v) : v;
+    return { y: v.y };
 }
 function __convert_42(v) {
-    return { y: v.y };
+    return Object.hasOwn(v, "x") ? __convert_44(v) : __convert_43(v);
 }
 function __convert_43(v) {
-    return Object.hasOwn(v, "x") ? __convert_45(v) : __convert_44(v);
+    return { y: v.y };
 }
 function __convert_44(v) {
-    return { y: v.y };
-}
-function __convert_45(v) {
     return { x: v.x };
 }
+function __convert_45(v) {
+    return { in: __convert_46(v.in) };
+}
 function __convert_46(v) {
-    return { in: __convert_47(v.in) };
+    return Object.hasOwn(v, "x") ? __convert_39(v) : __convert_47(v);
 }
 function __convert_47(v) {
-    return Object.hasOwn(v, "x") ? __convert_40(v) : __convert_48(v);
-}
-function __convert_48(v) {
     return { y: v.y };
 }
+function __convert_48(v) {
+    return !Object.hasOwn(v, "g") ? __convert_49(v) : v;
+}
 function __convert_49(v) {
-    return !Object.hasOwn(v, "g") ? __convert_50(v) : v;
+    return { f: __convert_50(v.f) };
 }
 function __convert_50(v) {
-    return { f: __convert_51(v.f) };
-}
-function __convert_51(v) {
     return { x: v.x };
 }
 export {};

@@ -1,0 +1,130 @@
+//// [tests/cases/static/staticUnionOrderFiles.ts] ////
+
+=== types.ts ===
+export interface A { x: double; }
+>A : Symbol(A, Decl(types.ts, 0, 0))
+>x : Symbol(A.x, Decl(types.ts, 0, 20))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+export interface B { y: string; }
+>B : Symbol(B, Decl(types.ts, 0, 33))
+>y : Symbol(B.y, Decl(types.ts, 1, 20))
+
+export type AB = A | B;
+>AB : Symbol(AB, Decl(types.ts, 1, 33))
+>A : Symbol(A, Decl(types.ts, 0, 0))
+>B : Symbol(B, Decl(types.ts, 0, 33))
+
+export type BA = B | A;
+>BA : Symbol(BA, Decl(types.ts, 2, 23))
+>B : Symbol(B, Decl(types.ts, 0, 33))
+>A : Symbol(A, Decl(types.ts, 0, 0))
+
+export const o = { x: 1.0, y: "s" };
+>o : Symbol(o, Decl(types.ts, 4, 12))
+>x : Symbol(x, Decl(types.ts, 4, 18))
+>y : Symbol(y, Decl(types.ts, 4, 26))
+
+export const pick = (b: boolean, v: A, w: B) => b ? w : v;
+>pick : Symbol(pick, Decl(types.ts, 5, 12))
+>b : Symbol(b, Decl(types.ts, 5, 21))
+>v : Symbol(v, Decl(types.ts, 5, 32))
+>A : Symbol(A, Decl(types.ts, 0, 0))
+>w : Symbol(w, Decl(types.ts, 5, 38))
+>B : Symbol(B, Decl(types.ts, 0, 33))
+>b : Symbol(b, Decl(types.ts, 5, 21))
+>w : Symbol(w, Decl(types.ts, 5, 38))
+>v : Symbol(v, Decl(types.ts, 5, 32))
+
+=== one.ts ===
+import { A, B, BA, AB, o } from "./types.js";
+>A : Symbol(A, Decl(one.ts, 0, 8))
+>B : Symbol(B, Decl(one.ts, 0, 11))
+>BA : Symbol(BA, Decl(one.ts, 0, 14))
+>AB : Symbol(AB, Decl(one.ts, 0, 18))
+>o : Symbol(o, Decl(one.ts, 0, 22))
+
+export const ba: BA = o;
+>ba : Symbol(ba, Decl(one.ts, 1, 12))
+>BA : Symbol(BA, Decl(one.ts, 0, 14))
+>o : Symbol(o, Decl(one.ts, 0, 22))
+
+export const ab: AB = o;
+>ab : Symbol(ab, Decl(one.ts, 2, 12))
+>AB : Symbol(AB, Decl(one.ts, 0, 18))
+>o : Symbol(o, Decl(one.ts, 0, 22))
+
+export const direct: (B | A)[] = [o];
+>direct : Symbol(direct, Decl(one.ts, 3, 12))
+>B : Symbol(B, Decl(one.ts, 0, 11))
+>A : Symbol(A, Decl(one.ts, 0, 8))
+>o : Symbol(o, Decl(one.ts, 0, 22))
+
+=== two.ts ===
+import { A, B, AB, BA, o } from "./types.js";
+>A : Symbol(A, Decl(two.ts, 0, 8))
+>B : Symbol(B, Decl(two.ts, 0, 11))
+>AB : Symbol(AB, Decl(two.ts, 0, 14))
+>BA : Symbol(BA, Decl(two.ts, 0, 18))
+>o : Symbol(o, Decl(two.ts, 0, 22))
+
+export const ab: AB = o;
+>ab : Symbol(ab, Decl(two.ts, 1, 12))
+>AB : Symbol(AB, Decl(two.ts, 0, 14))
+>o : Symbol(o, Decl(two.ts, 0, 22))
+
+export const ba: BA = o;
+>ba : Symbol(ba, Decl(two.ts, 2, 12))
+>BA : Symbol(BA, Decl(two.ts, 0, 18))
+>o : Symbol(o, Decl(two.ts, 0, 22))
+
+export const direct: (A | B)[] = [o];
+>direct : Symbol(direct, Decl(two.ts, 3, 12))
+>A : Symbol(A, Decl(two.ts, 0, 8))
+>B : Symbol(B, Decl(two.ts, 0, 11))
+>o : Symbol(o, Decl(two.ts, 0, 22))
+
+=== main.ts ===
+import * as one from "./one.js";
+>one : Symbol(one, Decl(main.ts, 0, 6))
+
+import * as two from "./two.js";
+>two : Symbol(two, Decl(main.ts, 1, 6))
+
+import { pick, o } from "./types.js";
+>pick : Symbol(pick, Decl(main.ts, 2, 8))
+>o : Symbol(o, Decl(main.ts, 2, 14))
+
+const picked: typeof pick extends (...args: infer P) => infer R ? R : string = o;
+>picked : Symbol(picked, Decl(main.ts, 3, 5))
+>pick : Symbol(pick, Decl(main.ts, 2, 8))
+>args : Symbol(args, Decl(main.ts, 3, 35))
+>P : Symbol(P, Decl(main.ts, 3, 49))
+>R : Symbol(R, Decl(main.ts, 3, 61))
+>R : Symbol(R, Decl(main.ts, 3, 61))
+>o : Symbol(o, Decl(main.ts, 2, 14))
+
+console.log(one.ab, one.ba, one.direct, two.ab, two.ba, two.direct, picked);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>one.ab : Symbol(one.ab, Decl(one.ts, 2, 12))
+>one : Symbol(one, Decl(main.ts, 0, 6))
+>ab : Symbol(one.ab, Decl(one.ts, 2, 12))
+>one.ba : Symbol(one.ba, Decl(one.ts, 1, 12))
+>one : Symbol(one, Decl(main.ts, 0, 6))
+>ba : Symbol(one.ba, Decl(one.ts, 1, 12))
+>one.direct : Symbol(one.direct, Decl(one.ts, 3, 12))
+>one : Symbol(one, Decl(main.ts, 0, 6))
+>direct : Symbol(one.direct, Decl(one.ts, 3, 12))
+>two.ab : Symbol(two.ab, Decl(two.ts, 1, 12))
+>two : Symbol(two, Decl(main.ts, 1, 6))
+>ab : Symbol(two.ab, Decl(two.ts, 1, 12))
+>two.ba : Symbol(two.ba, Decl(two.ts, 2, 12))
+>two : Symbol(two, Decl(main.ts, 1, 6))
+>ba : Symbol(two.ba, Decl(two.ts, 2, 12))
+>two.direct : Symbol(two.direct, Decl(two.ts, 3, 12))
+>two : Symbol(two, Decl(main.ts, 1, 6))
+>direct : Symbol(two.direct, Decl(two.ts, 3, 12))
+>picked : Symbol(picked, Decl(main.ts, 3, 5))
+

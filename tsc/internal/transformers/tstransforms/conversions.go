@@ -152,7 +152,7 @@ func (tx *ConversionTransformer) getBody(conversion *printer.Conversion, value *
 			if unionCase.Test == nil {
 				result = converted
 			} else {
-				result = tx.conditional(tx.test(unionCase.Test, value), converted, result)
+				result = tx.conditional(tx.test(unionCase.Test, value, false /*nested*/), converted, result)
 			}
 		}
 	case printer.ConversionKindVoid:
@@ -262,14 +262,16 @@ func (tx *ConversionTransformer) convertFunction(conversion *printer.Conversion,
 	return tx.arrow(parameters, tx.convert(conversion.Result, call))
 }
 
-func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.Expression) *ast.Expression {
+// test emits a test of a value. If nested is set, the value is a part of the tested value, and is missing or of
+// another kind in some members of the union. The result doesn't matter for them, but the test must not throw.
+func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.Expression, nested bool) *ast.Expression {
 	f := tx.Factory()
 	isArray := func() *ast.Expression { return f.NewGlobalMethodCall("Array", "isArray", []*ast.Node{value}) }
 	switch test.Kind {
 	case printer.ConversionTestKindAll, printer.ConversionTestKindAny:
 		var result *ast.Expression
 		for _, operand := range test.Operands {
-			expression := tx.test(operand, value)
+			expression := tx.test(operand, value, nested)
 			if len(operand.Operands) > 1 {
 				expression = f.NewParenthesizedExpression(expression)
 			}
@@ -284,11 +286,27 @@ func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.E
 		}
 		return result
 	case printer.ConversionTestKindProperty:
-		return tx.test(test.Operands[0], tx.access(value, test.Text))
-	case printer.ConversionTestKindHas:
-		return tx.hasOwn(value, test.Text)
-	case printer.ConversionTestKindHasNot:
-		return f.NewPrefixUnaryExpression(ast.KindExclamationToken, tx.hasOwn(value, test.Text))
+		access := tx.access(value, test.Text)
+		if nested {
+			access = tx.optionalAccess(value, test.Text)
+		}
+		return tx.test(test.Operands[0], access, true /*nested*/)
+	case printer.ConversionTestKindEvery:
+		callback := tx.arrow(tx.parameters("e").Nodes, tx.test(test.Operands[0], f.NewIdentifier("e"), true /*nested*/))
+		every := f.NewMethodCall(value, f.NewIdentifier("every"), []*ast.Node{callback})
+		if nested {
+			return f.NewLogicalANDExpression(isArray(), every)
+		}
+		return every
+	case printer.ConversionTestKindHas, printer.ConversionTestKindHasNot:
+		if nested {
+			value = f.NewBinaryExpression(nil, value, nil, f.NewToken(ast.KindQuestionQuestionToken), f.NewObjectLiteralExpression(f.NewNodeList(nil), false))
+		}
+		has := tx.hasOwn(value, test.Text)
+		if test.Kind == printer.ConversionTestKindHas {
+			return has
+		}
+		return f.NewPrefixUnaryExpression(ast.KindExclamationToken, has)
 	case printer.ConversionTestKindTypeof:
 		return f.NewStrictEqualityExpression(f.NewTypeOfExpression(value), f.NewStringLiteral(test.Text, ast.TokenFlagsNone))
 	case printer.ConversionTestKindEquals:
@@ -332,11 +350,19 @@ func (tx *ConversionTransformer) literal(value any) *ast.Expression {
 }
 
 func (tx *ConversionTransformer) access(value *ast.Expression, name string) *ast.Expression {
+	return tx.accessEx(value, nil, name, ast.NodeFlagsNone)
+}
+
+func (tx *ConversionTransformer) optionalAccess(value *ast.Expression, name string) *ast.Expression {
+	return tx.accessEx(value, tx.Factory().NewToken(ast.KindQuestionDotToken), name, ast.NodeFlagsOptionalChain)
+}
+
+func (tx *ConversionTransformer) accessEx(value *ast.Expression, questionDotToken *ast.Node, name string, flags ast.NodeFlags) *ast.Expression {
 	f := tx.Factory()
 	if scanner.IsIdentifierText(name, core.LanguageVariantStandard) {
-		return f.NewPropertyAccessExpression(value, nil, f.NewIdentifier(name), ast.NodeFlagsNone)
+		return f.NewPropertyAccessExpression(value, questionDotToken, f.NewIdentifier(name), flags)
 	}
-	return f.NewElementAccessExpression(value, nil, f.NewStringLiteral(name, ast.TokenFlagsNone), ast.NodeFlagsNone)
+	return f.NewElementAccessExpression(value, questionDotToken, f.NewStringLiteral(name, ast.TokenFlagsNone), flags)
 }
 
 func (tx *ConversionTransformer) propertyName(name string) *ast.Node {

@@ -65,6 +65,7 @@ Notes:
 - An optional property of `B` that `A` doesn't declare is absent from the result. It can't be present in the value, because a value has only declared properties.
 - A record whose property has a union of literals, such as `{ kind: "a" | "b" }`, is split into one record type per literal if no member takes it whole. This is what TypeScript does for discriminated unions. So `{ kind: "a" } | { kind: "a" | "b"; x: double }` is allowed, and a value of the second type stays whole.
 - The compiler chooses `Qⱼ` for each `Pᵢ` from the types alone. At runtime only the member of the source has to be found, and only if it makes a difference.
+- `Qⱼ` is the first member that the source converts to **where the conversion is written**, before any type argument is filled in. No type converts to a type parameter `T` except `T` itself, so a `Dog` returned as `T | Dog` stays a `Dog`, also for `T extends Animal`. See "Members that lose their own values".
 - `≤` is not transitive, and doesn't need to be. `{ x: 1, y: 2 }` converts to `{ x: 1 }`, and that to `{ x: 1; y?: "s" }`, but not the first to the last. Going through `{ x: 1 }` really drops `y`.
 
 ## Members that lose their own values
@@ -88,7 +89,7 @@ It isn't enough to report members that no value can reach. In `{ x: 1; y?: strin
 
 A union that nobody wrote is reduced instead: `[animal, dog]` has the type `Animal[]`.
 
-A union that depends on a type parameter is only checked where it is declared. With `type OrDog<T> = T | Dog`, the type `OrDog<Animal>` is `Animal | Dog`. It is neither an error nor reduced to `Animal`: a generic function can return a whole `Dog` as `T | Dog`, and a reduced type would hide that it has a `bark`.
+A union that depends on a type parameter is only checked where it is declared. With `type OrDog<T> = T | Dog`, the type `OrDog<Animal>` is `Animal | Dog`. It is neither an error nor reduced to `Animal`: a generic function can return a whole `Dog` as `T | Dog`, and a reduced type would hide that it has a `bark`. A `Dog` that is converted directly to `OrDog<Animal>` becomes an `Animal`, because that is the first member it converts to there.
 
 ## Using a union value
 
@@ -129,7 +130,7 @@ The parameter types must be pairwise exclusive, as defined below. So an argument
 
 ## Generic code
 
-A generic function behaves as if its type arguments were written out. Its body is checked once, for every `T`, so this is an error, although it would be fine for `T = string`:
+A generic function behaves as if its type arguments were written out, except that a conversion in its body chooses the member of a union before they are filled in. Its body is checked once, for every `T`, so this is an error, although it would be fine for `T = string`:
 
 ```ts
 const f = <T>(v: T): T => match(v, (s: string) => "x", rest => rest); // false for T = "a"
@@ -172,6 +173,6 @@ Two function types are never exclusive for JavaScript, because it can't see thei
 
 ## Consequences for the compiler
 
-- **Unions keep their written order.** TypeScript sorts the members, so that `A | B` and `B | A` are the same type. With `static` they are different types that convert to each other.
+- **Unions keep their written order.** TypeScript sorts the members, so that `A | B` and `B | A` are the same type. With `static` they are different types that convert to each other without a copy. Only keywords such as `undefined`, `string` and `boolean` have no position, because no conversion depends on it. An inferred union has the order in which its parts appear in the source, and narrowing keeps the order of the declared type.
 - **Kind tests need no emitted code**, and neither do reads or spreads.
 - **Finding the member of a value** needs a test only if two members of the source convert differently. Data shows it by its contents. A function can't, so it needs a label (ADR 0007).

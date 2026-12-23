@@ -1,16 +1,12 @@
-// Conversions that depend on the order of a union, or on a type parameter, are errors for now.
+// Conversions that depend on a type parameter, or on the member that a function belongs to, are errors for now.
 
 interface X { x: double; }
 
 const o = { x: 1.0, y: "s" };
 
-// The order of a union.
-const a: { x: double } | { y: string } = o;
-const b: { x: double } | { y: string; x?: double } = o;
-const c = (v: { x: double; y: string; z: double }): { x: double; z: double } | { x: double; y: string } | X => v;
-const c2 = (v: { x: double; y: string }[]): X[] | { y: string }[] => v;
-const c3 = (v: { x: double; y?: string } | { y: string; x?: double }): X | { y: string } => v;
-const c4 = (v: { kind: "a"; x: double }): { kind: "a" } | { kind: "a" | "b"; x: double } => v;
+// The type of a function can't be seen in its value.
+const a = (v: { x: double; f: () => string } | { x: double; f: () => double }): { x: double; f: () => double } | { x: double } => v;
+const b = (v: (() => string) | (() => double)): (() => string) | (() => void) => v;
 const d = (f: ((v: X) => double) | ((v: { x: double; y: string }) => double)): double => f(o);
 
 // Type parameters.

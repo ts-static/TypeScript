@@ -2980,6 +2980,9 @@ func (c *Checker) isTypeSubsetOfUnion(source *Type, target *Type) bool {
 		if len(sourceTypes) > len(targetTypes) {
 			return false
 		}
+		if c.static {
+			return core.Every(sourceTypes, func(t *Type) bool { return containsType(targetTypes, t) })
+		}
 		// Scan by identity unless a few source types are looked for in a large target. A CompareTypes call costs
 		// roughly 8 pointer comparisons, so there a binary search is cheaper than walking the target.
 		if len(sourceTypes)*bits.Len(uint(len(targetTypes)))*8 >= len(targetTypes) {

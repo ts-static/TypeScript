@@ -18,6 +18,8 @@ Labels as described in ADR 0007, where a conversion depends on the member that a
 
 Also open: converting `(kind: …, value: …) => …` to `(...args: Pair) => …`, where `Pair` is a union of tuples, is error 18198 although no type parameter is involved.
 
+Since ticket 19, a conversion that depends on the member a function belongs to is error 18199, because `getMemberTest` in `checker/conversions.go` finds no test for it.
+
 ## Done when
 
 - [ ] `{ x: 1; f: () => string } | { x: 1; f: () => double }` converts to `{ x: 1; f: () => double } | { x: 1 }`, and only a value of the first member loses `f`

@@ -28,6 +28,8 @@ Open: for `T | U` with `T = Animal` and `U = Dog`, a later member converts to an
 
 Open: how to detect the last case. A limit on the number of versions is the simplest way.
 
+Decided in ticket 19: the member that a conversion chooses in the target doesn't depend on type arguments. The first one that the source converts to in the generic body counts. Conversions such as `T | { x: 1; y: 2 }` to `T | { x: 1 }` stay errors only because the member of the source has to be found, which depends on `T`.
+
 ## Done when
 
 - [ ] `T | { x: 1; y: 2 }` to `T | { x: 1 }` gives the same result as writing `T` out

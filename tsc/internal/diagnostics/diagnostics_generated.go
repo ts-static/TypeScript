@@ -3970,8 +3970,6 @@ var X_this_cannot_be_used_when_option_static_is_enabled_Use_the_name_of_the_obje
 
 var Type_0_cannot_be_converted_to_type_1_because_they_are_different_kinds_of_values = &Message{code: 18196, category: CategoryError, key: "Type_0_cannot_be_converted_to_type_1_because_they_are_different_kinds_of_values_18196", text: "Type '{0}' cannot be converted to type '{1}' because they are different kinds of values."}
 
-var Converting_type_0_to_type_1_can_match_several_members_of_a_union_which_is_not_supported_yet = &Message{code: 18197, category: CategoryError, key: "Converting_type_0_to_type_1_can_match_several_members_of_a_union_which_is_not_supported_yet_18197", text: "Converting type '{0}' to type '{1}' can match several members of a union, which is not supported yet."}
-
 var Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet = &Message{code: 18198, category: CategoryError, key: "Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet_18198", text: "Converting type '{0}' to type '{1}' depends on a type parameter, which is not supported yet."}
 
 var Converting_type_0_to_type_1_is_not_supported_yet = &Message{code: 18199, category: CategoryError, key: "Converting_type_0_to_type_1_is_not_supported_yet_18199", text: "Converting type '{0}' to type '{1}' is not supported yet."}
@@ -6543,7 +6541,6 @@ var allMessages = [...]**Message{
 	&Compile_the_project_as_ts_static_a_sound_and_fully_static_language_based_on_TypeScript,
 	&X_this_cannot_be_used_when_option_static_is_enabled_Use_the_name_of_the_object_instead,
 	&Type_0_cannot_be_converted_to_type_1_because_they_are_different_kinds_of_values,
-	&Converting_type_0_to_type_1_can_match_several_members_of_a_union_which_is_not_supported_yet,
 	&Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet,
 	&Converting_type_0_to_type_1_is_not_supported_yet,
 	&Converting_type_0_to_type_1_needs_ever_larger_types,

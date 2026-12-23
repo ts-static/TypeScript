@@ -10,6 +10,8 @@ A generic function behaves as if it had been written out for each concrete type 
 
 ## Consequences
 
+The member of a union that a conversion chooses is an exception: it is decided once in the generic function, before `T` is known (ADR 0004). `T | Dog` made from a `Dog` is a `Dog` for every `T`.
+
 Two kinds of program type-check but are errors when versions are created:
 
 - a function that needs several versions is stored or passed while still generic, as in `const tools: { show: <T>(v: T) => string } = { show }`

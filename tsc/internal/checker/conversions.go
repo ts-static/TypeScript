@@ -16,8 +16,8 @@ import (
 //     mentions fewer properties than its value can have.
 //   - conversionPlanner decides how to convert between two types, and whether anything would be dropped.
 //
-// The rules are defined in docs/ts-static/type-theory.md. Conversions that depend on the order of a union
-// (ticket 19) or on a type parameter (ticket 14) are errors for now.
+// The rules are defined in docs/ts-static/type-theory.md. Conversions that depend on a type parameter (ticket 14)
+// or on the member that a function belongs to (ticket 20) are errors for now.
 
 // The conversions of one source file, by the expression whose result is converted.
 type fileConversions map[*ast.Node]*printer.Conversion
@@ -48,7 +48,7 @@ const (
 	conversionPlanKindVoid
 	conversionPlanKindUnion  // The source is a union, and each member has its own plan
 	conversionPlanKindSplit  // One source type, of which each part converts to another member of the target
-	conversionPlanKindChoice // The source converts to one or more members of the target
+	conversionPlanKindChoice // The source converts to one member of the target
 	conversionPlanKindUnsupported
 )
 
@@ -65,17 +65,13 @@ type conversionPlan struct {
 	kind       conversionPlanKind
 	properties []conversionPlanProperty
 	// The elements of an array or tuple, the parameters of a function, the parts of a union or split, or the
-	// alternatives of a choice.
+	// only plan of a choice.
 	elements   []*conversionPlan
 	members    []*Type // The types that tell the elements of a union or split apart
 	rest       *conversionPlan
 	hasRest    bool
 	result     *conversionPlan
 	dropResult bool
-
-	// The elements of a choice are alternatives, of which the order of the target union decides. Other choices
-	// with several elements depend on a type parameter.
-	ordered bool
 
 	drops     bool // This plan changes the value even if none of its parts do
 	needed    bool // This plan changes some value
@@ -236,7 +232,8 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 	source, target, open := plan.source, plan.target, plan.open
 	targets := target.Distributed()
 	if p.isGeneric(source) {
-		if core.Some(targets, func(t *Type) bool { return t == source || p.c.isTypeIdenticalTo(source, t) }) {
+		first := p.firstMatch(source, targets)
+		if first != nil && p.c.isTypeIdenticalTo(source, first) {
 			// A value that has type T is unchanged.
 			plan.kind = conversionPlanKindChoice
 			plan.elements = []*conversionPlan{nil}
@@ -247,6 +244,9 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 			plan.kind = conversionPlanKindChoice
 			plan.elements = []*conversionPlan{nil}
 			return
+		}
+		if p.isGeneric(target) && first != nil && !p.isGeneric(first) {
+			target = first
 		}
 		if p.isGeneric(target) || p.isGeneric(constraint) || !p.c.isTypeAssignableTo(constraint, target) {
 			plan.fail(diagnostics.Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet)
@@ -268,11 +268,11 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 
 	// The members that a value of the source type could fit, going by its contents.
 	candidates := core.Filter(targets, func(t *Type) bool { return p.mayFit(source, t, open, 0) })
-	matches := core.Filter(candidates, func(t *Type) bool { return p.c.isTypeAssignableTo(source, t) })
+	match := p.firstMatch(source, candidates)
 	switch {
 	case len(candidates) == 0:
 		plan.fail(diagnostics.Type_0_cannot_be_converted_to_type_1_because_they_are_different_kinds_of_values)
-	case len(matches) == 0:
+	case match == nil:
 		// No member takes the whole type, so a property with a union of types decides.
 		plan.kind = conversionPlanKindSplit
 		for _, candidate := range p.selectPartTargets(source, candidates) {
@@ -286,41 +286,19 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 		}
 		p.fillSingle(plan)
 	default:
+		// Only the types that are known here decide, before any type argument is filled in.
 		plan.kind = conversionPlanKindChoice
-		if len(candidates) > 1 && (open || core.Some(candidates, p.isGeneric)) {
-			// Harmless if one member keeps the whole value. See finish.
-			plan.problem = diagnostics.Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet
-		} else if matches = p.selectTargets(source, matches); len(matches) > 1 {
-			// Harmless if all of them give the same result. See finish.
-			plan.problem = diagnostics.Converting_type_0_to_type_1_can_match_several_members_of_a_union_which_is_not_supported_yet
-			plan.ordered = true
-		}
-		for _, match := range matches {
-			plan.elements = append(plan.elements, p.build(source, match, open))
-		}
+		plan.elements = []*conversionPlan{p.build(source, match, open)}
 	}
 }
 
-// selectTargets removes the members of a union that can't be the first one to which the source converts. Several
-// remain if that depends on the order of the union.
-func (p *conversionPlanner) selectTargets(source *Type, matches []*Type) []*Type {
-	if index := slices.IndexFunc(matches, func(t *Type) bool { return p.c.isTypeIdenticalTo(source, t) }); index >= 0 {
-		// An earlier member that takes this one would be an error.
-		return matches[index : index+1]
-	}
-	return core.Filter(matches, func(t *Type) bool {
-		return !core.Some(matches, func(other *Type) bool { return p.comesBefore(other, t) })
-	})
+// firstMatch returns the first of several types to which the whole source type converts, or nil.
+func (p *conversionPlanner) firstMatch(source *Type, targets []*Type) *Type {
+	return core.Find(targets, func(t *Type) bool { return p.mayFit(source, t, false /*open*/, 0) && p.c.isTypeAssignableTo(source, t) })
 }
 
-// comesBefore reports whether one member of a union has to be written before another, because it would lose its
-// values otherwise. See checkUnion in staticrules.go.
-func (p *conversionPlanner) comesBefore(a *Type, b *Type) bool {
-	return a != b && p.convertsTo(a, b) && !p.convertsTo(b, a)
-}
-
-// selectPartTargets does the same as selectTargets for a record type of which only parts convert to a member.
-// A part has one type of the union for each property, such as one literal.
+// selectPartTargets removes the members of a union that no part of a record type converts to first. A part has one
+// type of the union for each property, such as one literal.
 func (p *conversionPlanner) selectPartTargets(source *Type, candidates []*Type) []*Type {
 	c := p.c
 	if p.kindOf(source) != valueKindRecord || core.Some(candidates, p.isGeneric) {
@@ -349,9 +327,16 @@ func (p *conversionPlanner) selectPartTargets(source *Type, candidates []*Type) 
 			return core.Every(getTypes(prop, other), func(t *Type) bool { return slices.Contains(types, t) })
 		})
 	}
-	return core.Filter(candidates, func(t *Type) bool {
-		return !core.Some(candidates, func(other *Type) bool { return p.comesBefore(other, t) && converts(other) && takesPartsOf(other, t) })
-	})
+	var selected []*Type
+	for _, t := range candidates {
+		if converts(t) && !core.Some(selected, func(earlier *Type) bool { return takesPartsOf(earlier, t) }) {
+			selected = append(selected, t)
+		}
+	}
+	if len(selected) == 0 {
+		return candidates
+	}
+	return selected
 }
 
 // fillPart plans the conversion of the values of a record type that match one member of a union.
@@ -732,7 +717,7 @@ func (p *conversionPlanner) getTest(a *Type, b *Type, exact bool, depth int) *pr
 			continue
 		}
 		if test := p.getTest(p.c.getTypeOfSymbol(prop), p.c.getTypeOfSymbol(other), exact, depth+1); test != nil {
-			return &printer.ConversionTest{Kind: printer.ConversionTestKindProperty, Text: prop.Name(), Operands: []*printer.ConversionTest{test}}
+			return propertyTest(prop.Name(), test)
 		}
 	}
 	if exact && kindA == "object" {
@@ -800,7 +785,7 @@ func combineConversionTests(kind printer.ConversionTestKind, tests []*printer.Co
 }
 
 func readsProperty(test *printer.ConversionTest) bool {
-	return test.Kind == printer.ConversionTestKindProperty || test.Kind == printer.ConversionTestKindHas ||
+	return test.Kind == printer.ConversionTestKindProperty || test.Kind == printer.ConversionTestKindEvery || test.Kind == printer.ConversionTestKindHas ||
 		test.Kind == printer.ConversionTestKindHasNot || core.Some(test.Operands, readsProperty)
 }
 
@@ -858,27 +843,9 @@ func (p *conversionPlanner) finish() {
 				continue
 			}
 			needed := plan.drops
-			if plan.kind == conversionPlanKindChoice {
-				needed = core.Every(plan.elements, isNeeded) || plan.ordered && core.Some(plan.elements, isNeeded)
-			} else if !needed {
-				plan.forEachPart(func(part *conversionPlan) { needed = needed || isNeeded(part) })
-			}
+			plan.forEachPart(func(part *conversionPlan) { needed = needed || isNeeded(part) })
 			if needed {
 				plan.needed = true
-				changed = true
-			}
-		}
-	}
-	// The order of a union doesn't matter where all members give the same result. Plans can depend on each other.
-	for changed := true; changed; {
-		changed = false
-		for _, plan := range p.plans {
-			if plan.ordered && plan.needed && core.Every(plan.elements[1:], func(element *conversionPlan) bool {
-				return isSameConversion(plan.elements[0], element, make(map[[2]*conversionPlan]bool))
-			}) {
-				plan.elements = plan.elements[:1]
-				plan.problem = nil
-				plan.ordered = false
 				changed = true
 			}
 		}
@@ -919,7 +886,7 @@ func isSameConversion(a *conversionPlan, b *conversionPlan, assumed map[[2]*conv
 // skipChoices returns the plan that applies to every value of the given one, or nil if none is needed.
 func skipChoices(plan *conversionPlan) *conversionPlan {
 	for isNeeded(plan) {
-		if plan.kind != conversionPlanKindChoice || plan.problem != nil {
+		if plan.kind != conversionPlanKindChoice {
 			return plan
 		}
 		plan = plan.elements[0]
@@ -976,7 +943,7 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 		output.Kind = printer.ConversionKindUnion
 		cases, ok := p.getCases(plan)
 		if !ok {
-			plan.problem = diagnostics.Converting_type_0_to_type_1_can_match_several_members_of_a_union_which_is_not_supported_yet
+			plan.problem = diagnostics.Converting_type_0_to_type_1_is_not_supported_yet
 			if plan.open || core.Some(plan.members, p.isGeneric) {
 				plan.problem = diagnostics.Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet
 			}
@@ -1087,9 +1054,199 @@ type conversionPlanCase struct {
 	test  *printer.ConversionTest
 }
 
-// getCases groups the members of a union by how they are converted, and finds tests to tell the groups
-// apart. It fails if two members with different conversions aren't exclusive.
+// getCases groups the members of a union by how they are converted, and finds tests to tell the groups apart.
 func (p *conversionPlanner) getCases(plan *conversionPlan) ([]*conversionPlanCase, bool) {
+	if cases, ok := p.getExclusiveCases(plan); ok {
+		return cases, true
+	}
+	return p.getOrderedCases(plan)
+}
+
+// getOrderedCases finds tests for members that a value can match at the same time, so that the first one decides.
+func (p *conversionPlanner) getOrderedCases(plan *conversionPlan) ([]*conversionPlanCase, bool) {
+	if plan.open || p.isGeneric(plan.source) || core.Some(plan.members, p.isGeneric) {
+		return nil, false
+	}
+	var cases []*conversionPlanCase
+	for i, member := range plan.members {
+		element := skipChoices(plan.elements[i])
+		if last := len(cases) - 1; last >= 0 && plan.kind == conversionPlanKindUnion &&
+			isSameConversion(element, cases[last].plan, make(map[[2]*conversionPlan]bool)) {
+			cases[last].types = append(cases[last].types, member)
+			continue
+		}
+		cases = append(cases, &conversionPlanCase{types: []*Type{member}, plan: element})
+	}
+	for i, unionCase := range cases[:len(cases)-1] {
+		var test *printer.ConversionTest
+		var ok bool
+		if plan.kind == conversionPlanKindSplit {
+			test, ok = p.getPartTest(plan.source, unionCase.types[0])
+		} else {
+			var others []*Type
+			for _, other := range cases[i+1:] {
+				others = append(others, other.types...)
+			}
+			test, ok = p.getMemberTest(unionCase.types, others, 0)
+		}
+		if !ok {
+			return nil, false
+		}
+		if test == nil {
+			// The later cases are never reached.
+			return cases[:i+1], true
+		}
+		unionCase.test = test
+	}
+	return cases, true
+}
+
+// getPartTest returns a test for the values of a record type that convert to a member of a union, going by the type
+// that each property has in them. The test is nil if all of them do.
+func (p *conversionPlanner) getPartTest(source *Type, target *Type) (*printer.ConversionTest, bool) {
+	c := p.c
+	var tests []*printer.ConversionTest
+	for _, prop := range c.getPropertiesOfType(source) {
+		targetProp := c.getPropertyOfType(target, prop.Name())
+		if targetProp == nil {
+			continue
+		}
+		targetType := c.getTypeOfSymbol(targetProp)
+		var matching, others []*Type
+		for _, t := range c.getTypeOfSymbol(prop).Distributed() {
+			if c.isTypeAssignableTo(t, targetType) {
+				matching = append(matching, t)
+			} else {
+				others = append(others, t)
+			}
+		}
+		if len(others) == 0 {
+			continue
+		}
+		test := p.getUnionTest(matching, others, true /*exact*/, 0)
+		if test == nil || isLateBoundName(prop.Name()) {
+			return nil, false
+		}
+		tests = append(tests, propertyTest(prop.Name(), test))
+	}
+	return combineOptionalTests(printer.ConversionTestKindAll, tests), true
+}
+
+// getMemberTest returns a test that is true for every value of the types as, and false for the values of the types
+// bs that don't belong to any of them. It is nil if there are no such values. The values have no undeclared
+// properties. It fails for functions, because their type can't be seen.
+func (p *conversionPlanner) getMemberTest(as []*Type, bs []*Type, depth int) (*printer.ConversionTest, bool) {
+	var all []*printer.ConversionTest
+	for _, b := range bs {
+		if core.Some(as, func(a *Type) bool { return p.includes(a, b) }) {
+			continue
+		}
+		var alternatives []*printer.ConversionTest
+		for _, a := range as {
+			test := p.getTest(a, b, true /*exact*/, depth)
+			if test == nil {
+				var ok bool
+				if test, ok = p.getOverlapTest(a, b, depth); !ok {
+					return nil, false
+				}
+			}
+			if test == nil {
+				alternatives = nil
+				break
+			}
+			alternatives = appendConversionTest(alternatives, test)
+		}
+		if len(alternatives) != 0 {
+			all = appendConversionTest(all, combineConversionTests(printer.ConversionTestKindAny, alternatives))
+		}
+	}
+	return combineOptionalTests(printer.ConversionTestKindAll, all), true
+}
+
+// includes reports whether every value of type b also belongs to type a.
+func (p *conversionPlanner) includes(a *Type, b *Type) bool {
+	return p.c.isTypeAssignableTo(b, a) && p.c.getConversionPlan(b, a, false /*open*/) == nil
+}
+
+// getOverlapTest is getMemberTest for two types that aren't unions and have values in common.
+func (p *conversionPlanner) getOverlapTest(a *Type, b *Type, depth int) (*printer.ConversionTest, bool) {
+	c := p.c
+	if depth > 5 || p.isGeneric(a) || p.isGeneric(b) {
+		return nil, false
+	}
+	if a.flags&TypeFlagsLiteral != 0 && a.AsLiteralType().value != nil && isPrimitiveConversionType(b) {
+		return &printer.ConversionTest{Kind: printer.ConversionTestKindEquals, Value: a.AsLiteralType().value}, true
+	}
+	kind := p.kindOf(a)
+	if kind != p.kindOf(b) {
+		return nil, false
+	}
+	if kind == valueKindArray && !isTupleType(a) && !isTupleType(b) {
+		test, ok := p.getMemberTest(c.getElementTypeOfArrayType(a).Distributed(), c.getElementTypeOfArrayType(b).Distributed(), depth+1)
+		if !ok || test == nil {
+			return nil, ok
+		}
+		return &printer.ConversionTest{Kind: printer.ConversionTestKindEvery, Operands: []*printer.ConversionTest{test}}, true
+	}
+	if kind != valueKindRecord || len(c.getIndexInfosOfType(a)) != 0 || len(c.getIndexInfosOfType(b)) != 0 {
+		return nil, false
+	}
+	var tests []*printer.ConversionTest
+	for _, prop := range c.getPropertiesOfType(b) {
+		name := prop.Name()
+		// Properties that the library declares can be inherited from a prototype.
+		canTestPresence := !isLateBoundName(name) && !c.isDeclaredInLibrary(prop)
+		optional := prop.Flags()&ast.SymbolFlagsOptional != 0
+		other := c.getPropertyOfType(a, name)
+		if other == nil {
+			if !optional || !canTestPresence {
+				return nil, false
+			}
+			tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindHasNot, Text: name})
+			continue
+		}
+		otherOptional := other.Flags()&ast.SymbolFlagsOptional != 0
+		test, ok := p.getMemberTest(
+			c.removeMissingType(c.getTypeOfSymbol(other), otherOptional).Distributed(),
+			c.removeMissingType(c.getTypeOfSymbol(prop), optional).Distributed(), depth+1)
+		if !ok || (test != nil || optional && !otherOptional) && !canTestPresence {
+			return nil, false
+		}
+		if optional && !otherOptional {
+			tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindHas, Text: name})
+		}
+		if test != nil {
+			test = propertyTest(name, test)
+			if otherOptional {
+				absent := &printer.ConversionTest{Kind: printer.ConversionTestKindHasNot, Text: name}
+				test = &printer.ConversionTest{Kind: printer.ConversionTestKindAny, Operands: []*printer.ConversionTest{absent, test}}
+			}
+			tests = append(tests, test)
+		}
+	}
+	for _, prop := range c.getPropertiesOfType(a) {
+		if prop.Flags()&ast.SymbolFlagsOptional == 0 && c.getPropertyOfType(b, prop.Name()) == nil {
+			return nil, false
+		}
+	}
+	return combineOptionalTests(printer.ConversionTestKindAll, tests), true
+}
+
+func propertyTest(name string, test *printer.ConversionTest) *printer.ConversionTest {
+	return &printer.ConversionTest{Kind: printer.ConversionTestKindProperty, Text: name, Operands: []*printer.ConversionTest{test}}
+}
+
+// combineOptionalTests is combineConversionTests for a list that can be empty, which gives nil.
+func combineOptionalTests(kind printer.ConversionTestKind, tests []*printer.ConversionTest) *printer.ConversionTest {
+	if len(tests) == 0 {
+		return nil
+	}
+	return combineConversionTests(kind, tests)
+}
+
+// getExclusiveCases finds the cases whose order doesn't matter. It fails if two members with different conversions
+// aren't exclusive.
+func (p *conversionPlanner) getExclusiveCases(plan *conversionPlan) ([]*conversionPlanCase, bool) {
 	var cases []*conversionPlanCase
 	// Members that are converted come first, so that others can share their conversion.
 	order := make([]int, 0, len(plan.members))

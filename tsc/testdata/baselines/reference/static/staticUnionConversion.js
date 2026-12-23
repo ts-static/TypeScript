@@ -1,8 +1,8 @@
 //// [tests/cases/static/staticUnionConversion.ts] ////
 
 //// [staticUnionConversion.ts]
-// A value converted to a union becomes the first member that its type converts to. Where the order matters,
-// this is an error for now: see docs/ts-static/type-theory.md.
+// A value converted to a union becomes the first member that its type converts to: see
+// docs/ts-static/type-theory.md.
 
 const a: { x: 1; y: 2; z: 3 } = { x: 1, y: 2, z: 3 };
 
@@ -29,11 +29,11 @@ const f: { x: 1 } | { z: 3 } = b;
 
 //// [staticUnionConversion.js]
 "use strict";
-// A value converted to a union becomes the first member that its type converts to. Where the order matters,
-// this is an error for now: see docs/ts-static/type-theory.md.
+// A value converted to a union becomes the first member that its type converts to: see
+// docs/ts-static/type-theory.md.
 const a = { x: 1, y: 2, z: 3 };
 // Converts to both members.
-const b = a;
+const b = __convert_c5ebfc53_1(a);
 // Each member converts on its own: `{ x: 1 }` to the first member and `{ y: 2 }` to the second.
 const c = b;
 // `a` itself converts to neither member.
@@ -46,3 +46,6 @@ const empty = [];
 const optional = { x: 1.0 };
 // Every member of the source must convert to a member.
 const f = b;
+function __convert_c5ebfc53_1(v) {
+    return { x: v.x };
+}

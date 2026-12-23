@@ -575,9 +575,13 @@ func createHarnessTestFile(unit *testUnit, currentDirectory tspath.RootedDirecto
 func (c *compilerTest) verifyUnionOrdering(t *testing.T) {
 	t.Run("union ordering", func(t *testing.T) {
 		p := c.result.Program.Program()
-		p.ForEachCheckerParallel(func(_ int, c *checker.Checker) {
-			for union := range c.UnionTypes() {
+		p.ForEachCheckerParallel(func(_ int, ch *checker.Checker) {
+			for union := range ch.UnionTypes() {
 				types := union.Types()
+				if c.options.Static.IsTrue() {
+					// These unions keep their written order, so only the comparison itself is checked.
+					types = slices.SortedFunc(slices.Values(types), checker.CompareTypes)
+				}
 
 				reversed := slices.Clone(types)
 				slices.Reverse(reversed)

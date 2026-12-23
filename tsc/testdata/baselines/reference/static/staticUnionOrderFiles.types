@@ -1,0 +1,118 @@
+//// [tests/cases/static/staticUnionOrderFiles.ts] ////
+
+=== types.ts ===
+export interface A { x: double; }
+>x : double
+
+export interface B { y: string; }
+>y : string
+
+export type AB = A | B;
+>AB : AB
+
+export type BA = B | A;
+>BA : BA
+
+export const o = { x: 1.0, y: "s" };
+>o : { x: double; y: string; }
+>{ x: 1.0, y: "s" } : { x: double; y: string; }
+>x : double
+>1.0 : 1
+>y : string
+>"s" : "s"
+
+export const pick = (b: boolean, v: A, w: B) => b ? w : v;
+>pick : (b: boolean, v: A, w: B) => B | A
+>(b: boolean, v: A, w: B) => b ? w : v : (b: boolean, v: A, w: B) => B | A
+>b : boolean
+>v : A
+>w : B
+>b ? w : v : B | A
+>b : boolean
+>w : B
+>v : A
+
+=== one.ts ===
+import { A, B, BA, AB, o } from "./types.js";
+>A : any
+>B : any
+>BA : any
+>AB : any
+>o : { x: double; y: string; }
+
+export const ba: BA = o;
+>ba : BA
+>o : { x: double; y: string; }
+
+export const ab: AB = o;
+>ab : AB
+>o : { x: double; y: string; }
+
+export const direct: (B | A)[] = [o];
+>direct : (B | A)[]
+>[o] : { x: double; y: string; }[]
+>o : { x: double; y: string; }
+
+=== two.ts ===
+import { A, B, AB, BA, o } from "./types.js";
+>A : any
+>B : any
+>AB : any
+>BA : any
+>o : { x: double; y: string; }
+
+export const ab: AB = o;
+>ab : AB
+>o : { x: double; y: string; }
+
+export const ba: BA = o;
+>ba : BA
+>o : { x: double; y: string; }
+
+export const direct: (A | B)[] = [o];
+>direct : (A | B)[]
+>[o] : { x: double; y: string; }[]
+>o : { x: double; y: string; }
+
+=== main.ts ===
+import * as one from "./one.js";
+>one : typeof one
+
+import * as two from "./two.js";
+>two : typeof two
+
+import { pick, o } from "./types.js";
+>pick : (b: boolean, v: import("./types.js").A, w: import("./types.js").B) => import("./types.js").B | import("./types.js").A
+>o : { x: double; y: string; }
+
+const picked: typeof pick extends (...args: infer P) => infer R ? R : string = o;
+>picked : import("./types.js").B | import("./types.js").A
+>pick : (b: boolean, v: import("./types.js").A, w: import("./types.js").B) => import("./types.js").B | import("./types.js").A
+>args : P
+>o : { x: double; y: string; }
+
+console.log(one.ab, one.ba, one.direct, two.ab, two.ba, two.direct, picked);
+>console.log(one.ab, one.ba, one.direct, two.ab, two.ba, two.direct, picked) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>one.ab : import("./types.js").AB
+>one : typeof one
+>ab : import("./types.js").AB
+>one.ba : import("./types.js").BA
+>one : typeof one
+>ba : import("./types.js").BA
+>one.direct : (import("./types.js").B | import("./types.js").A)[]
+>one : typeof one
+>direct : (import("./types.js").B | import("./types.js").A)[]
+>two.ab : import("./types.js").AB
+>two : typeof two
+>ab : import("./types.js").AB
+>two.ba : import("./types.js").BA
+>two : typeof two
+>ba : import("./types.js").BA
+>two.direct : (import("./types.js").A | import("./types.js").B)[]
+>two : typeof two
+>direct : (import("./types.js").A | import("./types.js").B)[]
+>picked : import("./types.js").B | import("./types.js").A
+

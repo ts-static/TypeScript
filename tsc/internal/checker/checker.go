@@ -26732,6 +26732,8 @@ func (c *Checker) getUnionType(types []*Type) *Type {
 // expression constructs such as array literals and the || and ?: operators). Named types can
 // circularly reference themselves and therefore cannot be subtype reduced during their declaration.
 // For example, "type Item = string | (() => Item" is a named type that circularly references itself.
+// In ts-static the constituent types keep the order in which they are given, apart from the keywords that
+// hasWrittenOrder excludes. So `A | B` and `B | A` are different types, which are assignable to each other.
 func (c *Checker) getUnionTypeEx(types []*Type, unionReduction UnionReduction, alias *TypeAlias, origin *Type) *Type {
 	if len(types) == 0 {
 		return c.neverType
@@ -26743,7 +26745,7 @@ func (c *Checker) getUnionTypeEx(types []*Type, unionReduction UnionReduction, a
 	if len(types) == 2 && origin == nil && (types[0].flags&TypeFlagsUnion != 0 || types[1].flags&TypeFlagsUnion != 0) {
 		id1 := types[0].id
 		id2 := types[1].id
-		if id1 > id2 {
+		if id1 > id2 && !c.static {
 			id1, id2 = id2, id1
 		}
 		key := UnionOfUnionKey{id1: id1, id2: id2, r: unionReduction, a: getAliasKey(alias)}
@@ -26828,7 +26830,7 @@ func (c *Checker) getUnionTypeWorker(types []*Type, unionReduction UnionReductio
 				reducedTypes = append(reducedTypes, t)
 			}
 		}
-		if alias == nil && len(namedUnions) == 1 && len(reducedTypes) == 0 {
+		if alias == nil && len(namedUnions) == 1 && len(reducedTypes) == 0 && (!c.static || slices.Equal(namedUnions[0].Types(), typeSet)) {
 			return namedUnions[0]
 		}
 		// We create a denormalized origin type only when the union was created from one or more named unions
@@ -26837,7 +26839,9 @@ func (c *Checker) getUnionTypeWorker(types []*Type, unionReduction UnionReductio
 		for _, u := range namedUnions {
 			namedTypesCount += len(u.Types())
 		}
-		if namedTypesCount+len(reducedTypes) == len(typeSet) {
+		if c.static {
+			origin = c.getOrderedOrigin(typeSet, namedUnions)
+		} else if namedTypesCount+len(reducedTypes) == len(typeSet) {
 			for _, t := range namedUnions {
 				reducedTypes, _ = insertType(reducedTypes, t)
 			}
@@ -26847,6 +26851,38 @@ func (c *Checker) getUnionTypeWorker(types []*Type, unionReduction UnionReductio
 	objectFlags := core.IfElse(includes&TypeFlagsNotPrimitiveUnion != 0, ObjectFlagsNone, ObjectFlagsPrimitiveUnion) |
 		core.IfElse(includes&TypeFlagsIntersection != 0, ObjectFlagsContainsIntersections, ObjectFlagsNone)
 	return c.getUnionTypeFromSortedList(typeSet, objectFlags, alias, origin)
+}
+
+// getOrderedOrigin creates the denormalized origin of a union in ts-static, or returns nil if the named unions
+// overlap or their members aren't next to each other in the written order.
+func (c *Checker) getOrderedOrigin(types []*Type, namedUnions []*Type) *Type {
+	var ordered, keywords []*Type
+	for _, t := range types {
+		part := t
+		if index := slices.IndexFunc(namedUnions, func(u *Type) bool { return slices.Contains(u.Types(), t) }); index >= 0 {
+			part = namedUnions[index]
+		}
+		if hasWrittenOrder(part) {
+			// The position of a named union is that of its first member with a written order.
+			if hasWrittenOrder(t) || !core.Some(part.Types(), hasWrittenOrder) {
+				ordered = core.AppendIfUnique(ordered, part)
+			}
+		} else {
+			keywords = append(keywords, part)
+		}
+	}
+	parts := append(keywords, ordered...)
+	count := 0
+	for _, t := range parts {
+		count += len(t.Distributed())
+	}
+	if count != len(types) {
+		return nil
+	}
+	if flattened, _ := c.addTypesToUnion(parts, nil); !slices.Equal(flattened, types) {
+		return nil
+	}
+	return c.newUnionType(ObjectFlagsNone, parts)
 }
 
 // This function assumes the constituent type list is sorted and deduplicated.
@@ -26921,7 +26957,16 @@ func (c *Checker) addTypesToUnion(sourceTypes []*Type, types []*Type) ([]*Type, 
 			lastType = t
 		}
 	}
-	if len(types) >= 2 {
+	if len(types) >= 2 && c.static {
+		// Keep the written order, in which the first of several equal types counts.
+		slices.SortStableFunc(types, compareUnionMembers)
+		seen := make(map[*Type]struct{}, len(types))
+		types = slices.DeleteFunc(types, func(t *Type) bool {
+			_, found := seen[t]
+			seen[t] = struct{}{}
+			return found
+		})
+	} else if len(types) >= 2 {
 		// Sort and deduplicate types
 		slices.SortStableFunc(types, CompareTypes)
 		unique := 1
@@ -27765,7 +27810,7 @@ func (c *Checker) removeType(t *Type, targetType *Type) *Type {
 		}
 		return t
 	}
-	if i, ok := slices.BinarySearchFunc(types, targetType, CompareTypes); ok {
+	if i, ok := findType(types, targetType); ok {
 		// Remove the target type from the slice.
 		set := c.getTemporaryTypeSet()
 		defer c.releaseTemporaryTypeSet(set)
@@ -27777,13 +27822,46 @@ func (c *Checker) removeType(t *Type, targetType *Type) *Type {
 	return t
 }
 
+// hasWrittenOrder reports whether a member keeps its written position in a union of ts-static. The others, such as
+// `undefined` and `boolean`, come first and are sorted. Their position can't change the result of a conversion.
+func hasWrittenOrder(t *Type) bool {
+	return t.flags&(TypeFlagsStringLiteral|TypeFlagsNumberLiteral|TypeFlagsBigIntLiteral|TypeFlagsStructuredOrInstantiable) != 0
+}
+
+// compareUnionMembers orders the members of a union in ts-static. Members in their written order are equal.
+func compareUnionMembers(t1, t2 *Type) int {
+	switch o1, o2 := hasWrittenOrder(t1), hasWrittenOrder(t2); {
+	case o1 && o2:
+		return 0
+	case o1:
+		return 1
+	case o2:
+		return -1
+	}
+	return CompareTypes(t1, t2)
+}
+
+// findType returns the position of a member in a union, or the position at which it would be inserted.
+func findType(types []*Type, t *Type) (int, bool) {
+	if !t.checker.static {
+		return slices.BinarySearchFunc(types, t, CompareTypes)
+	}
+	if i := slices.Index(types, t); i >= 0 {
+		return i, true
+	}
+	if hasWrittenOrder(t) {
+		return len(types), false
+	}
+	return slices.BinarySearchFunc(types, t, compareUnionMembers)
+}
+
 func containsType(types []*Type, t *Type) bool {
-	_, ok := slices.BinarySearchFunc(types, t, CompareTypes)
+	_, ok := findType(types, t)
 	return ok
 }
 
 func insertType(types []*Type, t *Type) ([]*Type, bool) {
-	if i, ok := slices.BinarySearchFunc(types, t, CompareTypes); !ok {
+	if i, ok := findType(types, t); !ok {
 		return slices.Insert(types, i, t), true
 	}
 	return types, false

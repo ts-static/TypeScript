@@ -1,5 +1,5 @@
-// A value converted to a union becomes the first member that its type converts to. Where the order matters,
-// this is an error for now: see docs/ts-static/type-theory.md.
+// A value converted to a union becomes the first member that its type converts to: see
+// docs/ts-static/type-theory.md.
 
 const a: { x: 1; y: 2; z: 3 } = { x: 1, y: 2, z: 3 };
 

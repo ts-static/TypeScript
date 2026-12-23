@@ -101,14 +101,14 @@ console.log(convert(o), convert([o]), typeof f === "function" ? f() : f, convert
 >convert : (v: Value) => Less
 >[o] : { x: double; y: string; }[]
 >o : { x: double; y: string; }
->typeof f === "function" ? f() : f : string | X[] | X | null | undefined
+>typeof f === "function" ? f() : f : string | X | X[] | null | undefined
 >typeof f === "function" : boolean
 >typeof f : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
 >f : Less
 >"function" : "function"
 >f() : X
 >f : () => X
->f : string | X[] | X | null | undefined
+>f : string | X | X[] | null | undefined
 >convert("text") : Less
 >convert : (v: Value) => Less
 >"text" : "text"
@@ -310,8 +310,8 @@ interface Animal { name: string; }
 const toAnimal = (v: Dog | Cat): Animal => v;
 >toAnimal : (v: Dog | Cat) => Animal
 >(v: Dog | Cat): Animal => v : (v: Dog | Cat) => Animal
->v : Cat | Dog
->v : Cat | Dog
+>v : Dog | Cat
+>v : Dog | Cat
 
 const rex: Dog = { name: "Rex", bark: "woof" };
 >rex : Dog
@@ -322,7 +322,7 @@ const rex: Dog = { name: "Rex", bark: "woof" };
 >"woof" : "woof"
 
 const kept: Dog | Animal = rex;
->kept : Animal | Dog
+>kept : Dog | Animal
 >rex : Dog
 
 console.log(toAnimal(rex), kept);
@@ -333,14 +333,14 @@ console.log(toAnimal(rex), kept);
 >toAnimal(rex) : Animal
 >toAnimal : (v: Dog | Cat) => Animal
 >rex : Dog
->kept : Animal | Dog
+>kept : Dog | Animal
 
 // A copy that is right for one member leaves the other as it is.
 const widen = (v: Dog | Animal): Animal => v;
 >widen : (v: Dog | Animal) => Animal
 >(v: Dog | Animal): Animal => v : (v: Dog | Animal) => Animal
->v : Animal | Dog
->v : Animal | Dog
+>v : Dog | Animal
+>v : Dog | Animal
 
 const nested = (v: { pet: Dog | undefined; age: double } | { pet: Animal | undefined }): { pet: Animal | undefined } => v;
 >nested : (v: { pet: Dog | undefined; age: double; } | { pet: Animal | undefined; }) => { pet: Animal | undefined; }
@@ -355,11 +355,11 @@ const nested = (v: { pet: Dog | undefined; age: double } | { pet: Animal | undef
 const optional = (v: { name?: string; id: double } | Dog): { name?: string } => v;
 >optional : (v: { name?: string; id: double; } | Dog) => { name?: string; }
 >(v: { name?: string; id: double } | Dog): { name?: string } => v : (v: { name?: string; id: double; } | Dog) => { name?: string; }
->v : Dog | { name?: string; id: double; }
+>v : { name?: string; id: double; } | Dog
 >name : string | undefined
 >id : double
 >name : string | undefined
->v : Dog | { name?: string; id: double; }
+>v : { name?: string; id: double; } | Dog
 
 console.log(widen(rex), widen({ name: "a" }), nested({ pet: rex, age: 1.0 }), nested({ pet: { name: "a" } }), optional({ id: 1.0 }), optional(rex));
 >console.log(widen(rex), widen({ name: "a" }), nested({ pet: rex, age: 1.0 }), nested({ pet: { name: "a" } }), optional({ id: 1.0 }), optional(rex)) : void
@@ -409,16 +409,16 @@ const older = { name: "Rex", bark: "woof", age: 3.0 };
 >3.0 : 3
 
 const dog: Dog | Animal = older;
->dog : Animal | Dog
+>dog : Dog | Animal
 >older : { name: string; bark: string; age: double; }
 
 const dogs: (Dog | Animal)[] | undefined = [older];
->dogs : (Animal | Dog)[] | undefined
+>dogs : (Dog | Animal)[] | undefined
 >[older] : { name: string; bark: string; age: double; }[]
 >older : { name: string; bark: string; age: double; }
 
 const three: { x: double; y: string; z: double } | { x: double; y: string } | X = { ...o, w: 1.0 };
->three : X | { x: double; y: string; z: double; } | { x: double; y: string; }
+>three : { x: double; y: string; z: double; } | { x: double; y: string; } | X
 >x : double
 >y : string
 >z : double
@@ -451,10 +451,10 @@ console.log(dog, dogs, three, itself({ ...o, z: 1.0 }), callable("s"));
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->dog : Animal | Dog
->dogs : (Animal | Dog)[]
->three : X | { x: double; y: string; }
->itself({ ...o, z: 1.0 }) : X | { x: double; z: double; }
+>dog : Dog | Animal
+>dogs : (Dog | Animal)[]
+>three : { x: double; y: string; } | X
+>itself({ ...o, z: 1.0 }) : { x: double; z: double; } | X
 >itself : (v: { x: double; y: string; z: double; }) => { x: double; z: double; } | X
 >{ ...o, z: 1.0 } : { x: double; y: string; z: double; }
 >o : { x: double; y: string; }

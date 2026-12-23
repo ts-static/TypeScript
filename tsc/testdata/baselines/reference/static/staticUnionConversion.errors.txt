@@ -1,4 +1,3 @@
-staticUnionConversion.ts(7,32): error TS18197: Converting type '{ x: 1; y: 2; z: 3; }' to type '{ x: 1; } | { y: 2; }' can match several members of a union, which is not supported yet.
 staticUnionConversion.ts(13,7): error TS2322: Type '{ x: 1; y: 2; z: 3; }' is not assignable to type '{ x: 1; y?: "s"; } | { y: 2; x?: "t"; }'.
   Type '{ x: 1; y: 2; z: 3; }' is not assignable to type '{ x: 1; y?: "s"; }'.
     Types of property 'y' are incompatible.
@@ -7,16 +6,14 @@ staticUnionConversion.ts(24,7): error TS2322: Type '{ x: 1; } | { y: 2; }' is no
   Type '{ y: 2; }' is not assignable to type '{ x: 1; } | { z: 3; }'.
 
 
-==== staticUnionConversion.ts (3 errors) ====
-    // A value converted to a union becomes the first member that its type converts to. Where the order matters,
-    // this is an error for now: see docs/ts-static/type-theory.md.
+==== staticUnionConversion.ts (2 errors) ====
+    // A value converted to a union becomes the first member that its type converts to: see
+    // docs/ts-static/type-theory.md.
     
     const a: { x: 1; y: 2; z: 3 } = { x: 1, y: 2, z: 3 };
     
     // Converts to both members.
     const b: { x: 1 } | { y: 2 } = a;
-                                   ~
-!!! error TS18197: Converting type '{ x: 1; y: 2; z: 3; }' to type '{ x: 1; } | { y: 2; }' can match several members of a union, which is not supported yet.
     
     // Each member converts on its own: `{ x: 1 }` to the first member and `{ y: 2 }` to the second.
     const c: { x: 1; y?: "s" } | { y: 2; x?: "t" } = b;
