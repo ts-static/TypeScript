@@ -1,6 +1,6 @@
 # Models
 
-Throwaway random models behind `docs/ts-static/type-theory.md`. Run one with `node <file>`; it stops at the first counterexample.
+Throwaway random models behind `docs/ts-static/type-theory.md`. Run one with `node <file>`; it stops at the first counterexample. Model 6 needs a built compiler and prints the first few differences instead.
 
 | Model | What it tests | Result |
 | --- | --- | --- |
@@ -9,7 +9,8 @@ Throwaway random models behind `docs/ts-static/type-theory.md`. Run one with `no
 | `3-generic-drop.mjs` | `T \| P` to `T \| Q` when `T` is known and `P` has no functions | 570,000 cases, no false type |
 | `4-match-functions.mjs` | Matching by fit, with labelled functions that it calls. Arguments: mode, number of cases, first case. The rules use mode `mixed`. | 1.2 million conversions and 1.3 million matches, no false type |
 | `5-one-member.mjs` | The current rules: a value belongs to one member, the first it converts to, and members that convert to an earlier one are errors. Arguments: number of cases, first case, `split`, `weak`. | 590,000 conversions and 4.3 million tests on destructured variables, no false type. Adding a member at the end never changed a result. |
+| `6-emitted-conversions.mjs` | The compiler itself: compares the conversions it emits with a model of the current rules, for records, arrays and primitives. Arguments: `tsc` binary, seed, number of cases. Lists the errors that the compiler reports. | 22,500 conversions with 270,000 values, no difference (ticket 19) |
 
 Models 1 to 4 describe earlier versions of the rules, in which a value kept one view for every member it matched. Model 4 still shows that functions can be matched by their current type.
 
-Not covered: generic code that matches, and how the emitted code finds the member of a value.
+Not covered: generic code that matches, and how the emitted code finds the member of a value that contains functions, tuples or dictionaries.
