@@ -630,7 +630,6 @@ type Checker struct {
 	exactOptionalPropertyTypes                  bool
 	static                                      bool
 	numberTypeName                              string
-	typeofNEFacts                               map[string]TypeFacts
 	conversionsOfFile                           map[*ast.SourceFile]fileConversions
 	conversionPlans                             map[conversionPlanKey]*conversionPlan
 	unionLabels                                 map[*Type]*unionLabels
@@ -983,13 +982,8 @@ func NewChecker(program Program, tracer *Tracer) (*Checker, *sync.Mutex) {
 	c.exactOptionalPropertyTypes = c.compilerOptions.GetExactOptionalPropertyTypes()
 	c.static = c.compilerOptions.Static.IsTrue()
 	c.numberTypeName = "number"
-	c.typeofNEFacts = typeofNEFacts
 	if c.static {
-		// ts-static calls the type `double`, also in `typeof x === "double"`, which is emitted as `"number"`.
 		c.numberTypeName = "double"
-		c.typeofNEFacts = maps.Clone(typeofNEFacts)
-		c.typeofNEFacts["double"] = typeofNEFacts["number"]
-		delete(c.typeofNEFacts, "number")
 	}
 	c.canCollectSymbolAliasAccessibilityData = c.compilerOptions.VerbatimModuleSyntax.IsFalseOrUnknown()
 	c.arrayVariances = []VarianceFlags{VarianceFlagsCovariant}
@@ -1110,7 +1104,7 @@ func NewChecker(program Program, tracer *Tracer) (*Checker, *sync.Mutex) {
 	c.emptyStringType = c.getStringLiteralType("")
 	c.zeroType = c.getNumberLiteralType(0)
 	c.zeroBigIntType = c.getBigIntLiteralType(jsnum.PseudoBigInt{})
-	c.typeofType = c.getUnionType(core.Map(slices.Sorted(maps.Keys(c.typeofNEFacts)), c.getStringLiteralType))
+	c.typeofType = c.getUnionType(core.Map(slices.Sorted(maps.Keys(typeofNEFacts)), c.getStringLiteralType))
 	c.flowLoopCache = make(map[FlowLoopKey]*Type)
 	c.flowNodeReachable = make(map[*ast.FlowNode]bool)
 	c.flowNodePostSuper = make(map[*ast.FlowNode]bool)
@@ -12868,12 +12862,6 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 				c.error(errorNode, diagnostics.This_condition_will_always_return_0_since_JavaScript_compares_objects_by_reference_not_value, core.IfElse(eqType, "false", "true"))
 			}
 			c.checkNaNEquality(errorNode, operator, left, right)
-			if c.static {
-				if literal := ast.GetLiteralOfTypeofComparison(errorNode); literal != nil && literal.Text() == "number" {
-					c.error(literal, diagnostics.X_0_cannot_be_used_when_option_static_is_enabled_Use_1_instead, `"number"`, `"double"`)
-					return c.booleanType
-				}
-			}
 			leftType, rightType = c.getComparedType(leftType, rightType), c.getComparedType(rightType, leftType)
 			isComparable := func(left *Type, right *Type) bool {
 				return c.isTypeEqualityComparableTo(left, right) || c.isTypeEqualityComparableTo(right, left)

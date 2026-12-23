@@ -15,7 +15,7 @@ type Person = Named & { id: double };
 const person: Person = { name: "Ada", id: 1.0 };
 const keys = <T extends { [key: string]: double }, K extends keyof T & string>(v: T, k: K): T[K] => v[k];
 const describe = (v: string | double | undefined): string =>
-    typeof v === "string" ? v : v === undefined || v !== 1.0 ? "other" : "one";
+    match(v, (s: string) => s, rest => rest === undefined || rest !== 1.0 ? "other" : "one");
 
 console.log(point, checked, both, person, keys({ a: 1.0 }, "a"), describe("s"), describe(1.0), !true, -1.0);
 throw "stopped";

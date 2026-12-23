@@ -231,26 +231,28 @@ console.log(open(2), openRecord({ x: 1 }), openOperand(2));
 >2 : 2
 
 // A `bigint` and a `double` can be told apart.
-const kind = (v: double | bigint): string => typeof v === "bigint" ? `bigint ${v}` : `double ${v}`;
+const kind = (v: double | bigint): string => match(v, (b: bigint) => `bigint ${b}`, d => `double ${d}`);
 >kind : (v: double | bigint) => string
->(v: double | bigint): string => typeof v === "bigint" ? `bigint ${v}` : `double ${v}` : (v: double | bigint) => string
+>(v: double | bigint): string => match(v, (b: bigint) => `bigint ${b}`, d => `double ${d}`) : (v: double | bigint) => string
 >v : double | bigint
->typeof v === "bigint" ? `bigint ${v}` : `double ${v}` : string
->typeof v === "bigint" : boolean
->typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>match(v, (b: bigint) => `bigint ${b}`, d => `double ${d}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : double | bigint
->"bigint" : "bigint"
->`bigint ${v}` : string
->v : bigint
->`double ${v}` : string
->v : double
+>(b: bigint) => `bigint ${b}` : (b: bigint) => string
+>b : bigint
+>`bigint ${b}` : string
+>b : bigint
+>d => `double ${d}` : (d: double) => string
+>d : double
+>`double ${d}` : string
+>d : double
 
 const whole: bigint = 5;
 >whole : bigint
 >5 : 5
 
-console.log(kind(whole), kind(1.5), typeof 3 === "bigint");
->console.log(kind(whole), kind(1.5), typeof 3 === "bigint") : void
+console.log(kind(whole), kind(1.5), match(3, b => b));
+>console.log(kind(whole), kind(1.5), match(3, b => b)) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
@@ -260,10 +262,12 @@ console.log(kind(whole), kind(1.5), typeof 3 === "bigint");
 >kind(1.5) : string
 >kind : (v: double | bigint) => string
 >1.5 : 1.5
->typeof 3 === "bigint" : boolean
->typeof 3 : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>match(3, b => b) : 3
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >3 : 3
->"bigint" : "bigint"
+>b => b : (b: 3) => 3
+>b : 3
+>b : 3
 
 // The rest element of a tuple differs, although both have the same index signature.
 const tail = (v: [bigint, double, ...2[]]): [bigint, double, ...double[]] => v;

@@ -29,9 +29,9 @@ const openOperand = <T extends 1 | 2>(v: T): double => v * 1.5;
 console.log(open(2), openRecord({ x: 1 }), openOperand(2));
 
 // A `bigint` and a `double` can be told apart.
-const kind = (v: double | bigint): string => typeof v === "bigint" ? `bigint ${v}` : `double ${v}`;
+const kind = (v: double | bigint): string => match(v, (b: bigint) => `bigint ${b}`, d => `double ${d}`);
 const whole: bigint = 5;
-console.log(kind(whole), kind(1.5), typeof 3 === "bigint");
+console.log(kind(whole), kind(1.5), match(3, b => b));
 
 // The rest element of a tuple differs, although both have the same index signature.
 const tail = (v: [bigint, double, ...2[]]): [bigint, double, ...double[]] => v;

@@ -13,6 +13,9 @@ Spec: `.scratch/ts-static/spec.md`
 - A function with a label that goes to a handler for the rest may need another index (ADR 0007)
 - In generic code, a handler is unreachable only if it is for every `T`
 - Tests on contents, such as `(s: string) => …` for a `v: T`, work here. Handlers whose answer depends on a type parameter need versions (ticket 14). Report them as not supported yet.
+- Tests that ticket 28 couldn't rewrite, because they match on a type parameter:
+  - in `staticBigint.ts`: `const isDouble = <T extends double | string>(v: T): boolean => match(v, (d: double) => true, rest => false)`, where `isDouble(3)` is `true`
+  - in `staticDouble.ts`: the same with `T extends double | string | boolean | undefined` and the `match` in the default value of a parameter, `(v: T, result: boolean = match(v, …)): boolean => result`, for `1.5` and `"s"`
 
 `.scratch/ts-static/models/4-match-functions.mjs` is a model of matching functions.
 

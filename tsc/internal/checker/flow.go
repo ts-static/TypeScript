@@ -660,7 +660,7 @@ func (c *Checker) narrowTypeByLiteralExpression(t *Type, literal *ast.LiteralExp
 	if assumeTrue {
 		return c.narrowTypeByTypeName(t, literal.Text())
 	}
-	facts, ok := c.typeofNEFacts[literal.Text()]
+	facts, ok := typeofNEFacts[literal.Text()]
 	if !ok {
 		facts = TypeFactsTypeofNEHostObject
 	}
@@ -671,7 +671,7 @@ func (c *Checker) narrowTypeByTypeName(t *Type, typeName string) *Type {
 	switch typeName {
 	case "string":
 		return c.narrowTypeByTypeFacts(t, c.stringType, TypeFactsTypeofEQString)
-	case c.numberTypeName:
+	case "number":
 		return c.narrowTypeByTypeFacts(t, c.numberType, TypeFactsTypeofEQNumber)
 	case "bigint":
 		return c.narrowTypeByTypeFacts(t, c.bigintType, TypeFactsTypeofEQBigInt)
@@ -2055,7 +2055,7 @@ func (c *Checker) getNotEqualFactsFromTypeofSwitch(start int, end int, witnesses
 	var facts TypeFacts = TypeFactsNone
 	for i, witness := range witnesses {
 		if (i < start || i >= end) && witness != "" {
-			f, ok := c.typeofNEFacts[witness]
+			f, ok := typeofNEFacts[witness]
 			if !ok {
 				f = TypeFactsTypeofNEHostObject
 			}

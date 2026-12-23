@@ -132,10 +132,7 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 	case ast.KindDeleteExpression:
 		r.removed(node, "delete")
 	case ast.KindTypeOfExpression:
-		// The emitted JavaScript must not see the name "double", so its literal has to be known.
-		if ast.GetLiteralOfTypeofComparison(ast.WalkUpParenthesizedExpressions(node.Parent)) == nil {
-			c.error(node, diagnostics.X_typeof_can_only_be_compared_with_a_string_literal_when_option_static_is_enabled_as_in_typeof_x_double)
-		}
+		r.replaced(node, "typeof", "match")
 	case ast.KindAsExpression:
 		if !ast.IsConstAssertion(node) {
 			r.checkAssertion(node)
@@ -247,7 +244,7 @@ func (r *staticRules) checkOperator(node *ast.Node) {
 	case ast.KindInKeyword:
 		r.removed(operator, "in")
 	case ast.KindInstanceOfKeyword:
-		r.removed(operator, "instanceof")
+		r.replaced(operator, "instanceof", "match")
 	default:
 		// A default value in `({ x = 1 } = o)` is part of the outer assignment.
 		if ast.IsAssignmentOperator(operator.Kind) && !(operator.Kind == ast.KindEqualsToken && ast.IsAssignmentTarget(node)) {

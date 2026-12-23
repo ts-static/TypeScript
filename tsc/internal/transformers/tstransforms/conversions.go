@@ -16,7 +16,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/transformers"
 )
 
-// ConversionTransformer emits the conversions of ts-static, and its kind tests for `double`. The checker decides
+// ConversionTransformer emits the conversions of ts-static, and its calls of `match`. The checker decides
 // which expressions need a conversion. Each conversion becomes a function at the end of the file, where it is hoisted, so it can be used before
 // the file has run and can call itself for a recursive type.
 type ConversionTransformer struct {
@@ -26,8 +26,6 @@ type ConversionTransformer struct {
 	names     map[*printer.Conversion]*ast.IdentifierNode
 	functions []*ast.Statement
 	labelName *ast.IdentifierNode // The function that gives a function a label, if it is used
-	// The literal of the innermost `typeof x === "..."` that is being visited.
-	typeofLiteral *ast.Node
 	// The name of the innermost declaration that is being visited. A number in its place is an error, but stays as it is.
 	declarationName *ast.Node
 }
@@ -49,16 +47,6 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 	switch node.Kind {
 	case ast.KindSourceFile:
 		return tx.visitSourceFile(node.AsSourceFile())
-	case ast.KindBinaryExpression:
-		if literal := ast.GetLiteralOfTypeofComparison(node); literal != nil {
-			outer := tx.typeofLiteral
-			tx.typeofLiteral = literal
-			defer func() { tx.typeofLiteral = outer }()
-		}
-	case ast.KindStringLiteral, ast.KindNoSubstitutionTemplateLiteral:
-		if node == tx.typeofLiteral && node.Text() == "double" {
-			return tx.convertTypeofLiteral(node)
-		}
 	case ast.KindNumericLiteral:
 		if node != tx.declarationName && scanner.IsWholeNumberLiteral(node) {
 			return tx.convertAll(tx.resolver.GetConversions(node), node, tx.bigInt(node))
@@ -278,19 +266,6 @@ func (tx *ConversionTransformer) updateFunction(node *ast.Node, parameters *ast.
 	}
 	// Other functions are not allowed.
 	return node
-}
-
-// convertTypeofLiteral emits `typeof x === "double"` as `typeof x === "number"`. The checker allows `typeof` only in
-// a comparison with a literal, so no other string can be compared with its result.
-func (tx *ConversionTransformer) convertTypeofLiteral(node *ast.Node) *ast.Node {
-	flags := ast.TokenFlagsNone
-	if ast.IsStringLiteral(node) {
-		flags = node.AsStringLiteral().TokenFlags & ast.TokenFlagsSingleQuote
-	}
-	literal := tx.Factory().NewStringLiteral("number", flags)
-	tx.EmitContext().SetOriginal(literal, node)
-	literal.Loc = node.Loc
-	return literal
 }
 
 func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node {

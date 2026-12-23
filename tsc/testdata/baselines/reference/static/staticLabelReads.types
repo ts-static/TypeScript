@@ -654,29 +654,29 @@ type R = F | G | R[];
 
 const flat = (v: R) => {
 >flat : (v: R) => void
->(v: R) => {    if (typeof v === "function") {        say(v);        return;    }    for (const w of v) flat(w);} : (v: R) => void
+>(v: R) => {    match(v, (f: F | G) => say(f), list => {        for (const w of list) flat(w);    });} : (v: R) => void
 >v : R
 
-    if (typeof v === "function") {
->typeof v === "function" : boolean
->typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+    match(v, (f: F | G) => say(f), list => {
+>match(v, (f: F | G) => say(f), list => {        for (const w of list) flat(w);    }) : void
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : R
->"function" : "function"
-
-        say(v);
->say(v) : void
+>(f: F | G) => say(f) : (f: F | G) => void
+>f : F | G
+>say(f) : void
 >say : (v: F | G | H) => void
->v : F | G
+>f : F | G
+>list => {        for (const w of list) flat(w);    } : (list: R[]) => void
+>list : R[]
 
-        return;
-    }
-    for (const w of v) flat(w);
+        for (const w of list) flat(w);
 >w : R
->v : R[]
+>list : R[]
 >flat(w) : void
 >flat : (v: R) => void
 >w : R
 
+    });
 };
 flat([f, [g, [f]]]);
 >flat([f, [g, [f]]]) : void

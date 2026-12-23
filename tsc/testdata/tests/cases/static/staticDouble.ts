@@ -1,4 +1,4 @@
-// `double` is the 64-bit float type. A kind test names it `"double"`, which is emitted as `"number"`.
+// `double` is the 64-bit float type.
 
 // @declaration: true
 
@@ -10,51 +10,40 @@ const half = (v: double): double => v / 2.0;
 const double = (v: double) => v * 2.0;
 console.log(x, xs, byKey[1.5], half(x), double(x));
 
-// In conditional expressions, on either side, negated, with parentheses and with other quotes.
+// `match` tells it from other primitives.
 type Mixed = double | string | boolean | undefined;
-const conditional = (v: Mixed): double => typeof v === "double" ? v : -1.0;
-const reversed = (v: Mixed): double => "double" === typeof v ? v : -1.0;
-const negated = (v: Mixed): double => typeof v !== "double" ? -1.0 : v;
-const parentheses = (v: Mixed): double => (typeof (v)) === ("double") ? v : -1.0;
-const singleQuotes = (v: Mixed): double => typeof v === 'double' ? v : -1.0;
-const template = (v: Mixed): double => typeof v === `double` ? v : -1.0;
-const comments = (v: Mixed): double => typeof v === /* before */ "double" /* after */ ? v : -1.0;
-const combined = (v: Mixed, w: Mixed): double => typeof v === "double" && typeof w === "double" ? v + w : -1.0;
-for (const test of [conditional, reversed, negated, parentheses, singleQuotes, template, comments]) {
+const first = (v: Mixed): double => match(v, (d: double) => d, rest => -1.0);
+const last = (v: Mixed): double => match(v, (other: string | boolean | undefined) => -1.0, d => d);
+for (const test of [first, last]) {
     console.log(test(x), test("s"), test(true), test(undefined));
 }
-console.log(combined(1.5, 2.5), combined(1.5, "s"));
+const combined = (v: Mixed, w: Mixed): double => match(v, (v: double) => match(w, (w: double) => v + w, rest => -1.0), rest => -1.0);
+console.log(combined(1.5, 2.5), combined(1.5, "s"), combined("s", 1.5));
 
-// In `if`, where the other branch has the remaining members.
-function statement(v: Mixed): string {
-    if (typeof v === "double") {
-        const inner: double = v;
+// The last handler has the remaining members.
+const statement = (v: Mixed): string => match(v,
+    (d: double) => {
+        const inner: double = d;
         return `double ${inner}`;
-    } else if (typeof v === "string") {
-        return v;
-    }
-    const rest: boolean | undefined = v;
-    return `rest ${rest}`;
-}
+    },
+    (s: string) => s,
+    other => {
+        const rest: boolean | undefined = other;
+        return `rest ${rest}`;
+    });
 console.log(statement(x), statement("text"), statement(false), statement(undefined));
 
 // On properties, also of a discriminated union, and inside a value that is converted.
 interface Box { value: double | string; }
-const property = (box: Box): double => typeof box.value === "double" ? box.value : -1.0;
+const property = (box: Box): double => match(box.value, (d: double) => d, rest => -1.0);
 const discriminated = (v: { kind: 1.5; a: string } | { kind: "k"; b: string }): string =>
-    typeof v.kind === "double" ? v.a : v.b;
-const converted: { found: boolean } = { found: typeof property({ value: 1.5 }) === "double", ...{ other: x } };
-const nested = (o?: Box): string => `${typeof o?.value === "double" ? `double ${o.value}` : "other"}`;
-const isDouble = <T extends Mixed>(v: T, result: boolean = !(typeof v !== "double")): boolean => result;
-console.log(nested({ value: x }), nested({ value: "s" }), nested(), isDouble(x), isDouble("s"));
-const inside = (v: Mixed, w: Mixed): boolean => typeof (typeof v === "double" ? w : "double") === "double";
+    match(v, ({ a }: { kind: double; a: string }) => a, ({ b }: { kind: "k"; b: string }) => b);
+const converted: { found: boolean } = { found: match(property({ value: 1.5 }), (d: double) => true), ...{ other: x } };
+const nested = (o?: Box): string => `${match(o?.value, (d: double) => `double ${d}`, rest => "other")}`;
+console.log(nested({ value: x }), nested({ value: "s" }), nested());
+const inside = (v: Mixed, w: Mixed): boolean => match(match(v, (d: double) => w, rest => "double"), (d: double) => true, rest => false);
 console.log(inside(x, x), inside(x, "s"), inside("s", x));
 console.log(property({ value: x }), property({ value: "s" }), discriminated({ kind: 1.5, a: "a" }), discriminated({ kind: "k", b: "b" }), converted);
-
-// Only a kind test is rewritten.
-const word: string = "double";
-const words = { double: "double", isDouble: word === "double" };
-console.log(word, words, typeof word === "string" && word === "double");
 
 // Inferred types are printed with the same name.
 export const inferred = (v: double | undefined, ...rest: double[]) => ({ v, rest, pair: [x, "s"] as const, text: `${x}` });

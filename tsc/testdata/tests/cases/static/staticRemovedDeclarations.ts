@@ -12,7 +12,7 @@ module Old.Nested { export const a = 1; }
 // An overload can promise a result that the implementation doesn't return.
 function wrong(x: string): string;
 function wrong(x: double): double;
-function wrong(x: string | double): string | double { return typeof x === "string" ? 1 : "s"; }
+function wrong(x: string | double): string | double { return match(x, (s: string) => 1, d => "s"); }
 
 interface Methods {
     f(x: string): string;

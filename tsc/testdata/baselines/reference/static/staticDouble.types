@@ -1,7 +1,7 @@
 //// [tests/cases/static/staticDouble.ts] ////
 
 === staticDouble.ts ===
-// `double` is the 64-bit float type. A kind test names it `"double"`, which is emitted as `"number"`.
+// `double` is the 64-bit float type.
 
 
 const x: double = 1.5;
@@ -57,135 +57,45 @@ console.log(x, xs, byKey[1.5], half(x), double(x));
 >double : (v: double) => double
 >x : double
 
-// In conditional expressions, on either side, negated, with parentheses and with other quotes.
+// `match` tells it from other primitives.
 type Mixed = double | string | boolean | undefined;
 >Mixed : Mixed
 
-const conditional = (v: Mixed): double => typeof v === "double" ? v : -1.0;
->conditional : (v: Mixed) => double
->(v: Mixed): double => typeof v === "double" ? v : -1.0 : (v: Mixed) => double
+const first = (v: Mixed): double => match(v, (d: double) => d, rest => -1.0);
+>first : (v: Mixed) => double
+>(v: Mixed): double => match(v, (d: double) => d, rest => -1.0) : (v: Mixed) => double
 >v : Mixed
->typeof v === "double" ? v : -1.0 : double
->typeof v === "double" : boolean
->typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>match(v, (d: double) => d, rest => -1.0) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Mixed
->"double" : "double"
->v : double
+>(d: double) => d : (d: double) => double
+>d : double
+>d : double
+>rest => -1.0 : (rest: string | boolean | undefined) => -1.0
+>rest : string | boolean | undefined
 >-1.0 : -1.0
 >1.0 : 1.0
 
-const reversed = (v: Mixed): double => "double" === typeof v ? v : -1.0;
->reversed : (v: Mixed) => double
->(v: Mixed): double => "double" === typeof v ? v : -1.0 : (v: Mixed) => double
+const last = (v: Mixed): double => match(v, (other: string | boolean | undefined) => -1.0, d => d);
+>last : (v: Mixed) => double
+>(v: Mixed): double => match(v, (other: string | boolean | undefined) => -1.0, d => d) : (v: Mixed) => double
 >v : Mixed
->"double" === typeof v ? v : -1.0 : double
->"double" === typeof v : boolean
->"double" : "double"
->typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>match(v, (other: string | boolean | undefined) => -1.0, d => d) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Mixed
->v : double
+>(other: string | boolean | undefined) => -1.0 : (other: string | boolean | undefined) => -1.0
+>other : string | boolean | undefined
 >-1.0 : -1.0
 >1.0 : 1.0
+>d => d : (d: double) => double
+>d : double
+>d : double
 
-const negated = (v: Mixed): double => typeof v !== "double" ? -1.0 : v;
->negated : (v: Mixed) => double
->(v: Mixed): double => typeof v !== "double" ? -1.0 : v : (v: Mixed) => double
->v : Mixed
->typeof v !== "double" ? -1.0 : v : double
->typeof v !== "double" : boolean
->typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
->v : Mixed
->"double" : "double"
->-1.0 : -1.0
->1.0 : 1.0
->v : double
-
-const parentheses = (v: Mixed): double => (typeof (v)) === ("double") ? v : -1.0;
->parentheses : (v: Mixed) => double
->(v: Mixed): double => (typeof (v)) === ("double") ? v : -1.0 : (v: Mixed) => double
->v : Mixed
->(typeof (v)) === ("double") ? v : -1.0 : double
->(typeof (v)) === ("double") : boolean
->(typeof (v)) : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
->typeof (v) : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
->(v) : Mixed
->v : Mixed
->("double") : "double"
->"double" : "double"
->v : double
->-1.0 : -1.0
->1.0 : 1.0
-
-const singleQuotes = (v: Mixed): double => typeof v === 'double' ? v : -1.0;
->singleQuotes : (v: Mixed) => double
->(v: Mixed): double => typeof v === 'double' ? v : -1.0 : (v: Mixed) => double
->v : Mixed
->typeof v === 'double' ? v : -1.0 : double
->typeof v === 'double' : boolean
->typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
->v : Mixed
->'double' : "double"
->v : double
->-1.0 : -1.0
->1.0 : 1.0
-
-const template = (v: Mixed): double => typeof v === `double` ? v : -1.0;
->template : (v: Mixed) => double
->(v: Mixed): double => typeof v === `double` ? v : -1.0 : (v: Mixed) => double
->v : Mixed
->typeof v === `double` ? v : -1.0 : double
->typeof v === `double` : boolean
->typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
->v : Mixed
->`double` : "double"
->v : double
->-1.0 : -1.0
->1.0 : 1.0
-
-const comments = (v: Mixed): double => typeof v === /* before */ "double" /* after */ ? v : -1.0;
->comments : (v: Mixed) => double
->(v: Mixed): double => typeof v === /* before */ "double" /* after */ ? v : -1.0 : (v: Mixed) => double
->v : Mixed
->typeof v === /* before */ "double" /* after */ ? v : -1.0 : double
->typeof v === /* before */ "double" : boolean
->typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
->v : Mixed
->"double" : "double"
->v : double
->-1.0 : -1.0
->1.0 : 1.0
-
-const combined = (v: Mixed, w: Mixed): double => typeof v === "double" && typeof w === "double" ? v + w : -1.0;
->combined : (v: Mixed, w: Mixed) => double
->(v: Mixed, w: Mixed): double => typeof v === "double" && typeof w === "double" ? v + w : -1.0 : (v: Mixed, w: Mixed) => double
->v : Mixed
->w : Mixed
->typeof v === "double" && typeof w === "double" ? v + w : -1.0 : double
->typeof v === "double" && typeof w === "double" : boolean
->typeof v === "double" : boolean
->typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
->v : Mixed
->"double" : "double"
->typeof w === "double" : boolean
->typeof w : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
->w : Mixed
->"double" : "double"
->v + w : double
->v : double
->w : double
->-1.0 : -1.0
->1.0 : 1.0
-
-for (const test of [conditional, reversed, negated, parentheses, singleQuotes, template, comments]) {
+for (const test of [first, last]) {
 >test : (v: Mixed) => double
->[conditional, reversed, negated, parentheses, singleQuotes, template, comments] : ((v: Mixed) => double)[]
->conditional : (v: Mixed) => double
->reversed : (v: Mixed) => double
->negated : (v: Mixed) => double
->parentheses : (v: Mixed) => double
->singleQuotes : (v: Mixed) => double
->template : (v: Mixed) => double
->comments : (v: Mixed) => double
+>[first, last] : ((v: Mixed) => double)[]
+>first : (v: Mixed) => double
+>last : (v: Mixed) => double
 
     console.log(test(x), test("s"), test(true), test(undefined));
 >console.log(test(x), test("s"), test(true), test(undefined)) : void
@@ -205,8 +115,35 @@ for (const test of [conditional, reversed, negated, parentheses, singleQuotes, t
 >test : (v: Mixed) => double
 >undefined : undefined
 }
-console.log(combined(1.5, 2.5), combined(1.5, "s"));
->console.log(combined(1.5, 2.5), combined(1.5, "s")) : void
+const combined = (v: Mixed, w: Mixed): double => match(v, (v: double) => match(w, (w: double) => v + w, rest => -1.0), rest => -1.0);
+>combined : (v: Mixed, w: Mixed) => double
+>(v: Mixed, w: Mixed): double => match(v, (v: double) => match(w, (w: double) => v + w, rest => -1.0), rest => -1.0) : (v: Mixed, w: Mixed) => double
+>v : Mixed
+>w : Mixed
+>match(v, (v: double) => match(w, (w: double) => v + w, rest => -1.0), rest => -1.0) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Mixed
+>(v: double) => match(w, (w: double) => v + w, rest => -1.0) : (v: double) => double
+>v : double
+>match(w, (w: double) => v + w, rest => -1.0) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>w : Mixed
+>(w: double) => v + w : (w: double) => double
+>w : double
+>v + w : double
+>v : double
+>w : double
+>rest => -1.0 : (rest: string | boolean | undefined) => -1.0
+>rest : string | boolean | undefined
+>-1.0 : -1.0
+>1.0 : 1.0
+>rest => -1.0 : (rest: string | boolean | undefined) => -1.0
+>rest : string | boolean | undefined
+>-1.0 : -1.0
+>1.0 : 1.0
+
+console.log(combined(1.5, 2.5), combined(1.5, "s"), combined("s", 1.5));
+>console.log(combined(1.5, 2.5), combined(1.5, "s"), combined("s", 1.5)) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
@@ -218,43 +155,51 @@ console.log(combined(1.5, 2.5), combined(1.5, "s"));
 >combined : (v: Mixed, w: Mixed) => double
 >1.5 : 1.5
 >"s" : "s"
+>combined("s", 1.5) : double
+>combined : (v: Mixed, w: Mixed) => double
+>"s" : "s"
+>1.5 : 1.5
 
-// In `if`, where the other branch has the remaining members.
-function statement(v: Mixed): string {
+// The last handler has the remaining members.
+const statement = (v: Mixed): string => match(v,
 >statement : (v: Mixed) => string
+>(v: Mixed): string => match(v,    (d: double) => {        const inner: double = d;        return `double ${inner}`;    },    (s: string) => s,    other => {        const rest: boolean | undefined = other;        return `rest ${rest}`;    }) : (v: Mixed) => string
+>v : Mixed
+>match(v,    (d: double) => {        const inner: double = d;        return `double ${inner}`;    },    (s: string) => s,    other => {        const rest: boolean | undefined = other;        return `rest ${rest}`;    }) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Mixed
 
-    if (typeof v === "double") {
->typeof v === "double" : boolean
->typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
->v : Mixed
->"double" : "double"
+    (d: double) => {
+>(d: double) => {        const inner: double = d;        return `double ${inner}`;    } : (d: double) => string
+>d : double
 
-        const inner: double = v;
+        const inner: double = d;
 >inner : double
->v : double
+>d : double
 
         return `double ${inner}`;
 >`double ${inner}` : string
 >inner : double
 
-    } else if (typeof v === "string") {
->typeof v === "string" : boolean
->typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
->v : string | boolean | undefined
->"string" : "string"
+    },
+    (s: string) => s,
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
 
-        return v;
->v : string
-    }
-    const rest: boolean | undefined = v;
+    other => {
+>other => {        const rest: boolean | undefined = other;        return `rest ${rest}`;    } : (other: boolean | undefined) => string
+>other : boolean | undefined
+
+        const rest: boolean | undefined = other;
 >rest : boolean | undefined
->v : boolean | undefined
+>other : boolean | undefined
 
-    return `rest ${rest}`;
+        return `rest ${rest}`;
 >`rest ${rest}` : string
 >rest : boolean | undefined
-}
+
+    });
 console.log(statement(x), statement("text"), statement(false), statement(undefined));
 >console.log(statement(x), statement("text"), statement(false), statement(undefined)) : void
 >console.log : (...values: readonly unknown[]) => void
@@ -277,97 +222,86 @@ console.log(statement(x), statement("text"), statement(false), statement(undefin
 interface Box { value: double | string; }
 >value : string | double
 
-const property = (box: Box): double => typeof box.value === "double" ? box.value : -1.0;
+const property = (box: Box): double => match(box.value, (d: double) => d, rest => -1.0);
 >property : (box: Box) => double
->(box: Box): double => typeof box.value === "double" ? box.value : -1.0 : (box: Box) => double
+>(box: Box): double => match(box.value, (d: double) => d, rest => -1.0) : (box: Box) => double
 >box : Box
->typeof box.value === "double" ? box.value : -1.0 : double
->typeof box.value === "double" : boolean
->typeof box.value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>match(box.value, (d: double) => d, rest => -1.0) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >box.value : string | double
 >box : Box
 >value : string | double
->"double" : "double"
->box.value : double
->box : Box
->value : double
+>(d: double) => d : (d: double) => double
+>d : double
+>d : double
+>rest => -1.0 : (rest: string) => -1.0
+>rest : string
 >-1.0 : -1.0
 >1.0 : 1.0
 
 const discriminated = (v: { kind: 1.5; a: string } | { kind: "k"; b: string }): string =>
 >discriminated : (v: { kind: 1.5; a: string; } | { kind: "k"; b: string; }) => string
->(v: { kind: 1.5; a: string } | { kind: "k"; b: string }): string =>    typeof v.kind === "double" ? v.a : v.b : (v: { kind: 1.5; a: string; } | { kind: "k"; b: string; }) => string
+>(v: { kind: 1.5; a: string } | { kind: "k"; b: string }): string =>    match(v, ({ a }: { kind: double; a: string }) => a, ({ b }: { kind: "k"; b: string }) => b) : (v: { kind: 1.5; a: string; } | { kind: "k"; b: string; }) => string
 >v : { kind: 1.5; a: string; } | { kind: "k"; b: string; }
 >kind : 1.5
 >a : string
 >kind : "k"
 >b : string
 
-    typeof v.kind === "double" ? v.a : v.b;
->typeof v.kind === "double" ? v.a : v.b : string
->typeof v.kind === "double" : boolean
->typeof v.kind : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
->v.kind : 1.5 | "k"
+    match(v, ({ a }: { kind: double; a: string }) => a, ({ b }: { kind: "k"; b: string }) => b);
+>match(v, ({ a }: { kind: double; a: string }) => a, ({ b }: { kind: "k"; b: string }) => b) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : { kind: 1.5; a: string; } | { kind: "k"; b: string; }
->kind : 1.5 | "k"
->"double" : "double"
->v.a : string
->v : { kind: 1.5; a: string; }
+>({ a }: { kind: double; a: string }) => a : ({ a }: { kind: double; a: string; }) => string
 >a : string
->v.b : string
->v : { kind: "k"; b: string; }
+>kind : double
+>a : string
+>a : string
+>({ b }: { kind: "k"; b: string }) => b : ({ b }: { kind: "k"; b: string; }) => string
+>b : string
+>kind : "k"
+>b : string
 >b : string
 
-const converted: { found: boolean } = { found: typeof property({ value: 1.5 }) === "double", ...{ other: x } };
+const converted: { found: boolean } = { found: match(property({ value: 1.5 }), (d: double) => true), ...{ other: x } };
 >converted : { found: boolean; }
 >found : boolean
->{ found: typeof property({ value: 1.5 }) === "double", ...{ other: x } } : { found: boolean; other: double; }
->found : boolean
->typeof property({ value: 1.5 }) === "double" : boolean
->typeof property({ value: 1.5 }) : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>{ found: match(property({ value: 1.5 }), (d: double) => true), ...{ other: x } } : { found: true; other: double; }
+>found : true
+>match(property({ value: 1.5 }), (d: double) => true) : true
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >property({ value: 1.5 }) : double
 >property : (box: Box) => double
 >{ value: 1.5 } : { value: double; }
 >value : double
 >1.5 : 1.5
->"double" : "double"
+>(d: double) => true : (d: double) => true
+>d : double
+>true : true
 >{ other: x } : { other: double; }
 >other : double
 >x : double
 
-const nested = (o?: Box): string => `${typeof o?.value === "double" ? `double ${o.value}` : "other"}`;
+const nested = (o?: Box): string => `${match(o?.value, (d: double) => `double ${d}`, rest => "other")}`;
 >nested : (o?: Box) => string
->(o?: Box): string => `${typeof o?.value === "double" ? `double ${o.value}` : "other"}` : (o?: Box) => string
+>(o?: Box): string => `${match(o?.value, (d: double) => `double ${d}`, rest => "other")}` : (o?: Box) => string
 >o : Box | undefined
->`${typeof o?.value === "double" ? `double ${o.value}` : "other"}` : string
->typeof o?.value === "double" ? `double ${o.value}` : "other" : string
->typeof o?.value === "double" : boolean
->typeof o?.value : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>`${match(o?.value, (d: double) => `double ${d}`, rest => "other")}` : string
+>match(o?.value, (d: double) => `double ${d}`, rest => "other") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >o?.value : string | double | undefined
 >o : Box | undefined
 >value : string | double | undefined
->"double" : "double"
->`double ${o.value}` : string
->o.value : double
->o : Box
->value : double
+>(d: double) => `double ${d}` : (d: double) => string
+>d : double
+>`double ${d}` : string
+>d : double
+>rest => "other" : (rest: string | undefined) => "other"
+>rest : string | undefined
 >"other" : "other"
 
-const isDouble = <T extends Mixed>(v: T, result: boolean = !(typeof v !== "double")): boolean => result;
->isDouble : <T extends Mixed>(v: T, result?: boolean) => boolean
-><T extends Mixed>(v: T, result: boolean = !(typeof v !== "double")): boolean => result : <T extends Mixed>(v: T, result?: boolean) => boolean
->v : T
->result : boolean
->!(typeof v !== "double") : boolean
->(typeof v !== "double") : boolean
->typeof v !== "double" : boolean
->typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
->v : T
->"double" : "double"
->result : boolean
-
-console.log(nested({ value: x }), nested({ value: "s" }), nested(), isDouble(x), isDouble("s"));
->console.log(nested({ value: x }), nested({ value: "s" }), nested(), isDouble(x), isDouble("s")) : void
+console.log(nested({ value: x }), nested({ value: "s" }), nested());
+>console.log(nested({ value: x }), nested({ value: "s" }), nested()) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
@@ -383,29 +317,29 @@ console.log(nested({ value: x }), nested({ value: "s" }), nested(), isDouble(x),
 >"s" : "s"
 >nested() : string
 >nested : (o?: Box) => string
->isDouble(x) : boolean
->isDouble : <T extends Mixed>(v: T, result?: boolean) => boolean
->x : double
->isDouble("s") : boolean
->isDouble : <T extends Mixed>(v: T, result?: boolean) => boolean
->"s" : "s"
 
-const inside = (v: Mixed, w: Mixed): boolean => typeof (typeof v === "double" ? w : "double") === "double";
+const inside = (v: Mixed, w: Mixed): boolean => match(match(v, (d: double) => w, rest => "double"), (d: double) => true, rest => false);
 >inside : (v: Mixed, w: Mixed) => boolean
->(v: Mixed, w: Mixed): boolean => typeof (typeof v === "double" ? w : "double") === "double" : (v: Mixed, w: Mixed) => boolean
+>(v: Mixed, w: Mixed): boolean => match(match(v, (d: double) => w, rest => "double"), (d: double) => true, rest => false) : (v: Mixed, w: Mixed) => boolean
 >v : Mixed
 >w : Mixed
->typeof (typeof v === "double" ? w : "double") === "double" : boolean
->typeof (typeof v === "double" ? w : "double") : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
->(typeof v === "double" ? w : "double") : Mixed
->typeof v === "double" ? w : "double" : Mixed
->typeof v === "double" : boolean
->typeof v : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
+>match(match(v, (d: double) => w, rest => "double"), (d: double) => true, rest => false) : boolean
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>match(v, (d: double) => w, rest => "double") : Mixed
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Mixed
->"double" : "double"
+>(d: double) => w : (d: double) => Mixed
+>d : double
 >w : Mixed
+>rest => "double" : (rest: string | boolean | undefined) => "double"
+>rest : string | boolean | undefined
 >"double" : "double"
->"double" : "double"
+>(d: double) => true : (d: double) => true
+>d : double
+>true : true
+>rest => false : (rest: string | boolean | undefined) => false
+>rest : string | boolean | undefined
+>false : false
 
 console.log(inside(x, x), inside(x, "s"), inside("s", x));
 >console.log(inside(x, x), inside(x, "s"), inside("s", x)) : void
@@ -455,37 +389,6 @@ console.log(property({ value: x }), property({ value: "s" }), discriminated({ ki
 >b : string
 >"b" : "b"
 >converted : { found: boolean; }
-
-// Only a kind test is rewritten.
-const word: string = "double";
->word : string
->"double" : "double"
-
-const words = { double: "double", isDouble: word === "double" };
->words : { double: string; isDouble: boolean; }
->{ double: "double", isDouble: word === "double" } : { double: string; isDouble: boolean; }
->double : string
->"double" : "double"
->isDouble : boolean
->word === "double" : boolean
->word : string
->"double" : "double"
-
-console.log(word, words, typeof word === "string" && word === "double");
->console.log(word, words, typeof word === "string" && word === "double") : void
->console.log : (...values: readonly unknown[]) => void
->console : Console
->log : (...values: readonly unknown[]) => void
->word : string
->words : { double: string; isDouble: boolean; }
->typeof word === "string" && word === "double" : boolean
->typeof word === "string" : boolean
->typeof word : "bigint" | "boolean" | "double" | "function" | "object" | "string" | "symbol" | "undefined"
->word : string
->"string" : "string"
->word === "double" : boolean
->word : string
->"double" : "double"
 
 // Inferred types are printed with the same name.
 export const inferred = (v: double | undefined, ...rest: double[]) => ({ v, rest, pair: [x, "s"] as const, text: `${x}` });

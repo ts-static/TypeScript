@@ -13,7 +13,7 @@ func TestQuickInfoStaticDouble(t *testing.T) {
 	const content = `// @static: true
 const /*inferred*/x = 1.5 / 2.5;
 const /*annotated*/xs: /*type*/double[] = [x];
-const /*function*/f = (v: double | string, ...rest: double[]) => typeof v === "double" ? /*narrowed*/v : rest./*library*/length;
+const /*function*/f = (v: double | string, ...rest: double[]) => match(v, (s: string) => rest./*library*/length, d => /*narrowed*/d);
 type /*alias*/Alias = double;
 const /*literal*/one = 1.5;
 const /*wholeDouble*/three = 3.0;

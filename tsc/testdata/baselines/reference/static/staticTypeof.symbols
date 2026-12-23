@@ -1,0 +1,198 @@
+//// [tests/cases/static/staticTypeof.ts] ////
+
+=== errors.ts ===
+const value: double | string = "s";
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const show = (v: string) => v;
+>show : Symbol(show, Decl(errors.ts, 1, 5))
+>v : Symbol(v, Decl(errors.ts, 1, 14))
+>v : Symbol(v, Decl(errors.ts, 1, 14))
+
+const kind = typeof value;
+>kind : Symbol(kind, Decl(errors.ts, 3, 5))
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+
+typeof value;
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+
+typeof value === "string";
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+
+"string" !== typeof value;
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+
+(typeof (value)) === ("string");
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+
+typeof value === `string`;
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+
+typeof value === kind;
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+>kind : Symbol(kind, Decl(errors.ts, 3, 5))
+
+typeof value === typeof kind;
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+>kind : Symbol(kind, Decl(errors.ts, 3, 5))
+
+typeof typeof value;
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+
+typeof value + "s";
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+
+show(typeof value);
+>show : Symbol(show, Decl(errors.ts, 1, 5))
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+
+const inValues = { kind: typeof value, list: [typeof value], text: `${typeof value}` };
+>inValues : Symbol(inValues, Decl(errors.ts, 14, 5))
+>kind : Symbol(kind, Decl(errors.ts, 14, 18))
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+>list : Symbol(list, Decl(errors.ts, 14, 38))
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+>text : Symbol(text, Decl(errors.ts, 14, 60))
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+
+const byDefault = (v: double, k = typeof v) => k;
+>byDefault : Symbol(byDefault, Decl(errors.ts, 15, 5))
+>v : Symbol(v, Decl(errors.ts, 15, 19))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>k : Symbol(k, Decl(errors.ts, 15, 29))
+>v : Symbol(v, Decl(errors.ts, 15, 19))
+>k : Symbol(k, Decl(errors.ts, 15, 29))
+
+const generic = <T>(v: T) => typeof v;
+>generic : Symbol(generic, Decl(errors.ts, 16, 5))
+>T : Symbol(T, Decl(errors.ts, 16, 17))
+>v : Symbol(v, Decl(errors.ts, 16, 20))
+>T : Symbol(T, Decl(errors.ts, 16, 17))
+>v : Symbol(v, Decl(errors.ts, 16, 20))
+
+if (typeof value === "string" && value === "s") show(value);
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+>show : Symbol(show, Decl(errors.ts, 1, 5))
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+
+switch (typeof value) {
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+
+    case "string": break;
+}
+match(typeof value, (s: string) => typeof s);
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>value : Symbol(value, Decl(errors.ts, 0, 5))
+>s : Symbol(s, Decl(errors.ts, 21, 21))
+>s : Symbol(s, Decl(errors.ts, 21, 21))
+
+typeof missing;
+
+// The names of the kinds are those of JavaScript.
+const old = (v: double | string): double => typeof v === "number" ? v : 1.0;
+>old : Symbol(old, Decl(errors.ts, 25, 5))
+>v : Symbol(v, Decl(errors.ts, 25, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(errors.ts, 25, 13))
+>v : Symbol(v, Decl(errors.ts, 25, 13))
+
+const double = (v: double | string) => typeof v === "double";
+>double : Symbol(double, Decl(errors.ts, 26, 5))
+>v : Symbol(v, Decl(errors.ts, 26, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(errors.ts, 26, 16))
+
+export {};
+
+=== types.ts ===
+export const point = { x: 1.0, tags: ["a"] };
+>point : Symbol(point, Decl(types.ts, 0, 12))
+>x : Symbol(x, Decl(types.ts, 0, 22))
+>tags : Symbol(tags, Decl(types.ts, 0, 30))
+
+export const add = (p: typeof point, x: typeof point.x): typeof point => ({ ...p, x: p.x + x });
+>add : Symbol(add, Decl(types.ts, 1, 12))
+>p : Symbol(p, Decl(types.ts, 1, 20))
+>point : Symbol(point, Decl(types.ts, 0, 12))
+>x : Symbol(x, Decl(types.ts, 1, 36))
+>point.x : Symbol(x, Decl(types.ts, 0, 22))
+>point : Symbol(point, Decl(types.ts, 0, 12))
+>x : Symbol(x, Decl(types.ts, 0, 22))
+>point : Symbol(point, Decl(types.ts, 0, 12))
+>p : Symbol(p, Decl(types.ts, 1, 20))
+>x : Symbol(x, Decl(types.ts, 1, 81))
+>p.x : Symbol(x, Decl(types.ts, 0, 22))
+>p : Symbol(p, Decl(types.ts, 1, 20))
+>x : Symbol(x, Decl(types.ts, 0, 22))
+>x : Symbol(x, Decl(types.ts, 1, 36))
+
+=== uses.ts ===
+import { add, point } from "./types.js";
+>add : Symbol(add, Decl(uses.ts, 0, 8))
+>point : Symbol(point, Decl(uses.ts, 0, 13))
+
+type Add = typeof add;
+>Add : Symbol(Add, Decl(uses.ts, 0, 40))
+>add : Symbol(add, Decl(uses.ts, 0, 8))
+
+type Tags = (typeof point)["tags"];
+>Tags : Symbol(Tags, Decl(uses.ts, 1, 22))
+>point : Symbol(point, Decl(uses.ts, 0, 13))
+
+type Module = typeof import("./types.js");
+>Module : Symbol(Module, Decl(uses.ts, 2, 35))
+
+type Key = keyof typeof point;
+>Key : Symbol(Key, Decl(uses.ts, 3, 42))
+>point : Symbol(point, Decl(uses.ts, 0, 13))
+
+const other: Add = add;
+>other : Symbol(other, Decl(uses.ts, 5, 5))
+>Add : Symbol(Add, Decl(uses.ts, 0, 40))
+>add : Symbol(add, Decl(uses.ts, 0, 8))
+
+const tags: Tags = point.tags;
+>tags : Symbol(tags, Decl(uses.ts, 6, 5))
+>Tags : Symbol(Tags, Decl(uses.ts, 1, 22))
+>point.tags : Symbol(tags, Decl(types.ts, 0, 30))
+>point : Symbol(point, Decl(uses.ts, 0, 13))
+>tags : Symbol(tags, Decl(types.ts, 0, 30))
+
+const key: Key = "x";
+>key : Symbol(key, Decl(uses.ts, 7, 5))
+>Key : Symbol(Key, Decl(uses.ts, 3, 42))
+
+const x: Module["point"]["x"] = other(point, 1.5).x;
+>x : Symbol(x, Decl(uses.ts, 8, 5))
+>Module : Symbol(Module, Decl(uses.ts, 2, 35))
+>other(point, 1.5).x : Symbol(x, Decl(types.ts, 0, 22))
+>other : Symbol(other, Decl(uses.ts, 5, 5))
+>point : Symbol(point, Decl(uses.ts, 0, 13))
+>x : Symbol(x, Decl(types.ts, 0, 22))
+
+const matched = (v: typeof point | string) => match(v, (p: typeof point) => p.x, s => s);
+>matched : Symbol(matched, Decl(uses.ts, 9, 5))
+>v : Symbol(v, Decl(uses.ts, 9, 17))
+>point : Symbol(point, Decl(uses.ts, 0, 13))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(uses.ts, 9, 17))
+>p : Symbol(p, Decl(uses.ts, 9, 56))
+>point : Symbol(point, Decl(uses.ts, 0, 13))
+>p.x : Symbol(x, Decl(types.ts, 0, 22))
+>p : Symbol(p, Decl(uses.ts, 9, 56))
+>x : Symbol(x, Decl(types.ts, 0, 22))
+>s : Symbol(s, Decl(uses.ts, 9, 80))
+>s : Symbol(s, Decl(uses.ts, 9, 80))
+
+export const result = { tags, key, x, matched: matched(point) };
+>result : Symbol(result, Decl(uses.ts, 10, 12))
+>tags : Symbol(tags, Decl(uses.ts, 10, 23))
+>key : Symbol(key, Decl(uses.ts, 10, 29))
+>x : Symbol(x, Decl(uses.ts, 10, 34))
+>matched : Symbol(matched, Decl(uses.ts, 10, 37))
+>matched : Symbol(matched, Decl(uses.ts, 9, 5))
+>point : Symbol(point, Decl(uses.ts, 0, 13))
+

@@ -62,28 +62,6 @@ export const x: double = double;
 import * as double from "./names.js";
 export const y: double = double.one;
 
-//// [typeof.ts]
-const value: double | string = 1.5;
-const kind = "double";
-const other = typeof value;
-typeof value === kind;
-typeof value === typeof kind;
-typeof value === "double" as const;
-typeof value === `${kind}`;
-(0.5, typeof value) === "double";
-typeof typeof value === "string";
-typeof value + "double";
-typeof value < "double";
-const show = (v: string) => v;
-show(typeof value);
-switch (typeof value) {
-    case "double": break;
-}
-const old = (v: double | string) => typeof v === "number" ? v : "number" !== typeof v;
-typeof value === "float";
-typeof value == "double";
-export {};
-
 
 //// [types.js]
 const a = 1.5;
@@ -126,24 +104,3 @@ export const x = double;
 //// [namespace.js]
 import * as double from "./names.js";
 export const y = double.one;
-//// [typeof.js]
-const value = 1.5;
-const kind = "double";
-const other = typeof value;
-typeof value === kind;
-typeof value === typeof kind;
-typeof value === "double";
-typeof value === `${kind}`;
-(0.5, typeof value) === "double";
-typeof typeof value === "string";
-typeof value + "double";
-typeof value < "double";
-const show = (v) => v;
-show(typeof value);
-switch (typeof value) {
-    case "double": break;
-}
-const old = (v) => typeof v === "number" ? v : "number" !== typeof v;
-typeof value === "float";
-typeof value == "number";
-export {};

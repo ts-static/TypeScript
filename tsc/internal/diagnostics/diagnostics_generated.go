@@ -4002,8 +4002,6 @@ var Type_parameter_0_cannot_be_inferred_Write_its_type_argument_explicitly = &Me
 
 var This_expression_has_type_0_which_cannot_be_used_when_option_static_is_enabled = &Message{code: 18213, category: CategoryError, key: "This_expression_has_type_0_which_cannot_be_used_when_option_static_is_enabled_18213", text: "This expression has type '{0}', which cannot be used when option 'static' is enabled."}
 
-var X_typeof_can_only_be_compared_with_a_string_literal_when_option_static_is_enabled_as_in_typeof_x_double = &Message{code: 18214, category: CategoryError, key: "typeof_can_only_be_compared_with_a_string_literal_when_option_static_is_enabled_as_in_typeof_x_doubl_18214", text: "'typeof' can only be compared with a string literal when option 'static' is enabled, as in 'typeof x === \"double\"'."}
-
 var An_arithmetic_operand_must_be_of_type_double_or_bigint = &Message{code: 18215, category: CategoryError, key: "An_arithmetic_operand_must_be_of_type_double_or_bigint_18215", text: "An arithmetic operand must be of type 'double' or 'bigint'."}
 
 var A_computed_property_name_must_be_of_type_string_double_or_symbol = &Message{code: 18216, category: CategoryError, key: "A_computed_property_name_must_be_of_type_string_double_or_symbol_18216", text: "A computed property name must be of type 'string', 'double' or 'symbol'."}
@@ -6585,7 +6583,6 @@ var allMessages = [...]**Message{
 	&Interface_0_cannot_add_to_a_type_of_the_ts_static_library_whose_values_have_only_the_library_s_properties,
 	&Type_parameter_0_cannot_be_inferred_Write_its_type_argument_explicitly,
 	&This_expression_has_type_0_which_cannot_be_used_when_option_static_is_enabled,
-	&X_typeof_can_only_be_compared_with_a_string_literal_when_option_static_is_enabled_as_in_typeof_x_double,
 	&An_arithmetic_operand_must_be_of_type_double_or_bigint,
 	&A_computed_property_name_must_be_of_type_string_double_or_symbol,
 	&An_index_signature_parameter_type_must_be_string_double_symbol_or_a_template_literal_type,

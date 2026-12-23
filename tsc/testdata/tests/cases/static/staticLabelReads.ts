@@ -121,11 +121,9 @@ nested({ a: { f }, b: 1.0 });
 nested({ a: { f: g }, b: 1.0 });
 type R = F | G | R[];
 const flat = (v: R) => {
-    if (typeof v === "function") {
-        say(v);
-        return;
-    }
-    for (const w of v) flat(w);
+    match(v, (f: F | G) => say(f), list => {
+        for (const w of list) flat(w);
+    });
 };
 flat([f, [g, [f]]]);
 
