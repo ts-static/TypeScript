@@ -1,0 +1,200 @@
+//// [tests/cases/static/staticMethodsGeneric.ts] ////
+
+=== staticMethodsGeneric.ts ===
+// Reading a method of a value whose type is a type parameter also binds it.
+
+
+export {};
+
+const read = <T extends string>(v: T): () => string => v.toUpperCase;
+>read : <T extends string>(v: T) => () => string
+><T extends string>(v: T): () => string => v.toUpperCase : <T extends string>(v: T) => () => string
+>v : T
+>v.toUpperCase : () => string
+>v : T
+>toUpperCase : () => string
+
+const destructure = <T extends string>(v: T): string => {
+>destructure : <T extends string>(v: T) => string
+><T extends string>(v: T): string => {    const { toUpperCase } = v;    return toUpperCase();} : <T extends string>(v: T) => string
+>v : T
+
+    const { toUpperCase } = v;
+>toUpperCase : () => string
+>v : T
+
+    return toUpperCase();
+>toUpperCase() : string
+>toUpperCase : () => string
+
+};
+const parameter = <T extends string>({ toUpperCase }: T): string => toUpperCase();
+>parameter : <T extends string>({ toUpperCase }: T) => string
+><T extends string>({ toUpperCase }: T): string => toUpperCase() : <T extends string>({ toUpperCase }: T) => string
+>toUpperCase : () => string
+>toUpperCase() : string
+>toUpperCase : () => string
+
+console.log(read("abc")(), destructure("abc"), parameter("abc"));
+>console.log(read("abc")(), destructure("abc"), parameter("abc")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>read("abc")() : string
+>read("abc") : () => string
+>read : <T extends string>(v: T) => () => string
+>"abc" : "abc"
+>destructure("abc") : string
+>destructure : <T extends string>(v: T) => string
+>"abc" : "abc"
+>parameter("abc") : string
+>parameter : <T extends string>({ toUpperCase }: T) => string
+>"abc" : "abc"
+
+const nested = <T extends { name: string; }>(v: T): string => {
+>nested : <T extends { name: string; }>(v: T) => string
+><T extends { name: string; }>(v: T): string => {    const { name: { toUpperCase }, ...rest } = v;    console.log(rest);    return toUpperCase() + v.name.toUpperCase();} : <T extends { name: string; }>(v: T) => string
+>name : string
+>v : T
+
+    const { name: { toUpperCase }, ...rest } = v;
+>name : any
+>toUpperCase : () => string
+>rest : Omit<T, "name">
+>v : T
+
+    console.log(rest);
+>console.log(rest) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>rest : Omit<T, "name">
+
+    return toUpperCase() + v.name.toUpperCase();
+>toUpperCase() + v.name.toUpperCase() : string
+>toUpperCase() : string
+>toUpperCase : () => string
+>v.name.toUpperCase() : string
+>v.name.toUpperCase : () => string
+>v.name : string
+>v : T
+>name : string
+>toUpperCase : () => string
+
+};
+console.log(nested({ name: "abc", age: 3 }));
+>console.log(nested({ name: "abc", age: 3 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>nested({ name: "abc", age: 3 }) : string
+>nested : <T extends { name: string; }>(v: T) => string
+>{ name: "abc", age: 3 } : { name: string; age: bigint; }
+>name : string
+>"abc" : "abc"
+>age : bigint
+>3 : 3
+
+const part = <T extends string>(v: { part: T; }): string => {
+>part : <T extends string>(v: { part: T; }) => string
+><T extends string>(v: { part: T; }): string => {    const { part: { toUpperCase } } = v;    return toUpperCase();} : <T extends string>(v: { part: T; }) => string
+>v : { part: T; }
+>part : T
+
+    const { part: { toUpperCase } } = v;
+>part : any
+>toUpperCase : () => string
+>v : { part: T; }
+
+    return toUpperCase();
+>toUpperCase() : string
+>toUpperCase : () => string
+
+};
+console.log(part({ part: "abc" }));
+>console.log(part({ part: "abc" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>part({ part: "abc" }) : string
+>part : <T extends string>(v: { part: T; }) => string
+>{ part: "abc" } : { part: "abc"; }
+>part : "abc"
+>"abc" : "abc"
+
+const loop = <T extends string[]>(v: T): void => {
+>loop : <T extends string[]>(v: T) => void
+><T extends string[]>(v: T): void => {    for (const { toUpperCase } of v) console.log(toUpperCase());} : <T extends string[]>(v: T) => void
+>v : T
+
+    for (const { toUpperCase } of v) console.log(toUpperCase());
+>toUpperCase : () => string
+>v : T
+>console.log(toUpperCase()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toUpperCase() : string
+>toUpperCase : () => string
+
+};
+loop(["abc", "def"]);
+>loop(["abc", "def"]) : void
+>loop : <T extends string[]>(v: T) => void
+>["abc", "def"] : string[]
+>"abc" : "abc"
+>"def" : "def"
+
+const byKey = <K extends "toUpperCase">(key: K): string => "abc"[key]();
+>byKey : <K extends "toUpperCase">(key: K) => string
+><K extends "toUpperCase">(key: K): string => "abc"[key]() : <K extends "toUpperCase">(key: K) => string
+>key : K
+>"abc"[key]() : string
+>"abc"[key] : "abc"[K]
+>"abc" : "abc"
+>key : K
+
+console.log(byKey("toUpperCase"));
+>console.log(byKey("toUpperCase")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>byKey("toUpperCase") : string
+>byKey : <K extends "toUpperCase">(key: K) => string
+>"toUpperCase" : "toUpperCase"
+
+const readByKey = <K extends "toUpperCase">(key: K) => "abc"[key];
+>readByKey : <K extends "toUpperCase">(key: K) => "abc"[K]
+><K extends "toUpperCase">(key: K) => "abc"[key] : <K extends "toUpperCase">(key: K) => "abc"[K]
+>key : K
+>"abc"[key] : "abc"[K]
+>"abc" : "abc"
+>key : K
+
+console.log(readByKey("toUpperCase")());
+>console.log(readByKey("toUpperCase")()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>readByKey("toUpperCase")() : string
+>readByKey("toUpperCase") : () => string
+>readByKey : <K extends "toUpperCase">(key: K) => "abc"[K]
+>"toUpperCase" : "toUpperCase"
+
+const length = <K extends "length">(key: K): bigint => "abc"[key];
+>length : <K extends "length">(key: K) => bigint
+><K extends "length">(key: K): bigint => "abc"[key] : <K extends "length">(key: K) => bigint
+>key : K
+>"abc"[key] : "abc"[K]
+>"abc" : "abc"
+>key : K
+
+console.log(length("length"));
+>console.log(length("length")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>length("length") : bigint
+>length : <K extends "length">(key: K) => bigint
+>"length" : "length"
+

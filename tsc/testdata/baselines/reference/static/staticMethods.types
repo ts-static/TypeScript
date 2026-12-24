@@ -1,0 +1,560 @@
+//// [tests/cases/static/staticMethods.ts] ////
+
+=== staticMethods.ts ===
+// Reading a method without calling it gives a function bound to its value.
+
+
+export {};
+
+const s = "abc";
+>s : "abc"
+>"abc" : "abc"
+
+const getName = (): string => { console.log("getName"); return "name"; };
+>getName : () => string
+>(): string => { console.log("getName"); return "name"; } : () => string
+>console.log("getName") : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>"getName" : "getName"
+>"name" : "name"
+
+// Calls are emitted as they are.
+console.log(s.toUpperCase(), getName().toUpperCase(), (s.toUpperCase)(), s["toUpperCase"]());
+>console.log(s.toUpperCase(), getName().toUpperCase(), (s.toUpperCase)(), s["toUpperCase"]()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>s.toUpperCase() : string
+>s.toUpperCase : () => string
+>s : "abc"
+>toUpperCase : () => string
+>getName().toUpperCase() : string
+>getName().toUpperCase : () => string
+>getName() : string
+>getName : () => string
+>toUpperCase : () => string
+>(s.toUpperCase)() : string
+>(s.toUpperCase) : () => string
+>s.toUpperCase : () => string
+>s : "abc"
+>toUpperCase : () => string
+>s["toUpperCase"]() : string
+>s["toUpperCase"] : () => string
+>s : "abc"
+>"toUpperCase" : "toUpperCase"
+
+// Properties
+const upper = s.toUpperCase;
+>upper : () => string
+>s.toUpperCase : () => string
+>s : "abc"
+>toUpperCase : () => string
+
+console.log(upper(), upper());
+>console.log(upper(), upper()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>upper() : string
+>upper : () => string
+>upper() : string
+>upper : () => string
+
+const once = getName().toUpperCase;
+>once : () => string
+>getName().toUpperCase : () => string
+>getName() : string
+>getName : () => string
+>toUpperCase : () => string
+
+console.log(once(), once());
+>console.log(once(), once()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>once() : string
+>once : () => string
+>once() : string
+>once : () => string
+
+console.log((s.toUpperCase satisfies () => string)());
+>console.log((s.toUpperCase satisfies () => string)()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>(s.toUpperCase satisfies () => string)() : string
+>(s.toUpperCase satisfies () => string) : () => string
+>s.toUpperCase satisfies () => string : () => string
+>s.toUpperCase : () => string
+>s : "abc"
+>toUpperCase : () => string
+
+console.log([s.toUpperCase, "x".toUpperCase].length);
+>console.log([s.toUpperCase, "x".toUpperCase].length) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>[s.toUpperCase, "x".toUpperCase].length : bigint
+>[s.toUpperCase, "x".toUpperCase] : (() => string)[]
+>s.toUpperCase : () => string
+>s : "abc"
+>toUpperCase : () => string
+>"x".toUpperCase : () => string
+>"x" : "x"
+>toUpperCase : () => string
+>length : bigint
+
+const run = (f: () => string): string => f();
+>run : (f: () => string) => string
+>(f: () => string): string => f() : (f: () => string) => string
+>f : () => string
+>f() : string
+>f : () => string
+
+console.log(run(s.toUpperCase), run(s["toUpperCase"]), run((s.toUpperCase)));
+>console.log(run(s.toUpperCase), run(s["toUpperCase"]), run((s.toUpperCase))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>run(s.toUpperCase) : string
+>run : (f: () => string) => string
+>s.toUpperCase : () => string
+>s : "abc"
+>toUpperCase : () => string
+>run(s["toUpperCase"]) : string
+>run : (f: () => string) => string
+>s["toUpperCase"] : () => string
+>s : "abc"
+>"toUpperCase" : "toUpperCase"
+>run((s.toUpperCase)) : string
+>run : (f: () => string) => string
+>(s.toUpperCase) : () => string
+>s.toUpperCase : () => string
+>s : "abc"
+>toUpperCase : () => string
+
+// Optional chains
+const maybe = (v?: string): string => (v?.toUpperCase ?? (() => "none"))();
+>maybe : (v?: string) => string
+>(v?: string): string => (v?.toUpperCase ?? (() => "none"))() : (v?: string) => string
+>v : string | undefined
+>(v?.toUpperCase ?? (() => "none"))() : string
+>(v?.toUpperCase ?? (() => "none")) : () => string
+>v?.toUpperCase ?? (() => "none") : () => string
+>v?.toUpperCase : (() => string) | undefined
+>v : string | undefined
+>toUpperCase : (() => string) | undefined
+>(() => "none") : () => string
+>() => "none" : () => string
+>"none" : "none"
+
+console.log(maybe("abc"), maybe());
+>console.log(maybe("abc"), maybe()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>maybe("abc") : string
+>maybe : (v?: string) => string
+>"abc" : "abc"
+>maybe() : string
+>maybe : (v?: string) => string
+
+const nested = (r?: { name: string; }): string => (r?.name.toUpperCase ?? (() => "none"))();
+>nested : (r?: { name: string; }) => string
+>(r?: { name: string; }): string => (r?.name.toUpperCase ?? (() => "none"))() : (r?: { name: string; }) => string
+>r : { name: string; } | undefined
+>name : string
+>(r?.name.toUpperCase ?? (() => "none"))() : string
+>(r?.name.toUpperCase ?? (() => "none")) : () => string
+>r?.name.toUpperCase ?? (() => "none") : () => string
+>r?.name.toUpperCase : (() => string) | undefined
+>r?.name : string | undefined
+>r : { name: string; } | undefined
+>name : string | undefined
+>toUpperCase : (() => string) | undefined
+>(() => "none") : () => string
+>() => "none" : () => string
+>"none" : "none"
+
+console.log(nested({ name: "abc" }), nested());
+>console.log(nested({ name: "abc" }), nested()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>nested({ name: "abc" }) : string
+>nested : (r?: { name: string; }) => string
+>{ name: "abc" } : { name: string; }
+>name : string
+>"abc" : "abc"
+>nested() : string
+>nested : (r?: { name: string; }) => string
+
+console.log(((v?: string) => v?.toUpperCase())("abc"));
+>console.log(((v?: string) => v?.toUpperCase())("abc")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>((v?: string) => v?.toUpperCase())("abc") : string | undefined
+>((v?: string) => v?.toUpperCase()) : (v?: string) => string | undefined
+>(v?: string) => v?.toUpperCase() : (v?: string) => string | undefined
+>v : string | undefined
+>v?.toUpperCase() : string | undefined
+>v?.toUpperCase : (() => string) | undefined
+>v : string | undefined
+>toUpperCase : (() => string) | undefined
+>"abc" : "abc"
+
+// Variables
+const { toUpperCase } = s;
+>toUpperCase : () => string
+>s : "abc"
+
+const { toUpperCase: renamed } = getName();
+>toUpperCase : any
+>renamed : () => string
+>getName() : string
+>getName : () => string
+
+console.log(toUpperCase(), renamed());
+>console.log(toUpperCase(), renamed()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toUpperCase() : string
+>toUpperCase : () => string
+>renamed() : string
+>renamed : () => string
+
+const { "toUpperCase": quoted, "0": first = "none" } = s;
+>quoted : () => string
+>first : string
+>"none" : "none"
+>s : "abc"
+
+console.log(quoted(), first);
+>console.log(quoted(), first) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>quoted() : string
+>quoted : () => string
+>first : string
+
+const { name: { toUpperCase: ofName }, age } = { name: "abc", age: 3 };
+>name : any
+>toUpperCase : any
+>ofName : () => string
+>age : bigint
+>{ name: "abc", age: 3 } : { name: string; age: bigint; }
+>name : string
+>"abc" : "abc"
+>age : bigint
+>3 : 3
+
+console.log(ofName(), age);
+>console.log(ofName(), age) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>ofName() : string
+>ofName : () => string
+>age : bigint
+
+const { name: { toUpperCase: ofOther }, ...others } = { name: "abc", age: 3, size: 1.5 };
+>name : any
+>toUpperCase : any
+>ofOther : () => string
+>others : { age: bigint; size: double; }
+>{ name: "abc", age: 3, size: 1.5 } : { name: string; age: bigint; size: double; }
+>name : string
+>"abc" : "abc"
+>age : bigint
+>3 : 3
+>size : double
+>1.5 : 1.5
+
+console.log(ofOther(), others);
+>console.log(ofOther(), others) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>ofOther() : string
+>ofOther : () => string
+>others : { age: bigint; size: double; }
+
+const [{ toUpperCase: ofFirst }, second] = ["abc", "def"] as const;
+>toUpperCase : any
+>ofFirst : () => string
+>second : "def"
+>["abc", "def"] as const : ["abc", "def"]
+>["abc", "def"] : ["abc", "def"]
+>"abc" : "abc"
+>"def" : "def"
+
+console.log(ofFirst(), second);
+>console.log(ofFirst(), second) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>ofFirst() : string
+>ofFirst : () => string
+>second : "def"
+
+const names: string[] = ["abc", "def", "ghi"];
+>names : string[]
+>["abc", "def", "ghi"] : string[]
+>"abc" : "abc"
+>"def" : "def"
+>"ghi" : "ghi"
+
+const [{ toUpperCase: ofElement } = "none", other = "none", ...rest] = names;
+>toUpperCase : any
+>ofElement : () => string
+>"none" : "none"
+>other : string
+>"none" : "none"
+>rest : string[]
+>names : string[]
+
+console.log(ofElement(), other, rest);
+>console.log(ofElement(), other, rest) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>ofElement() : string
+>ofElement : () => string
+>other : string
+>rest : string[]
+
+const [{ toUpperCase: ofCharacter } = "none", character = "none"] = "😀bc";
+>toUpperCase : any
+>ofCharacter : () => string
+>"none" : "none"
+>character : string
+>"none" : "none"
+>"😀bc" : "😀bc"
+
+console.log(ofCharacter(), character);
+>console.log(ofCharacter(), character) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>ofCharacter() : string
+>ofCharacter : () => string
+>character : string
+
+// Missing values and default values
+const withDefault = ({ name: { toUpperCase } = "none" }: { name?: string; }): string => toUpperCase();
+>withDefault : ({ name: { toUpperCase } }: { name?: string; }) => string
+>({ name: { toUpperCase } = "none" }: { name?: string; }): string => toUpperCase() : ({ name: { toUpperCase } }: { name?: string; }) => string
+>name : any
+>toUpperCase : () => string
+>"none" : "none"
+>name : string | undefined
+>toUpperCase() : string
+>toUpperCase : () => string
+
+console.log(withDefault({ name: "abc" }), withDefault({}));
+>console.log(withDefault({ name: "abc" }), withDefault({})) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>withDefault({ name: "abc" }) : string
+>withDefault : ({ name: { toUpperCase } }: { name?: string; }) => string
+>{ name: "abc" } : { name: string; }
+>name : string
+>"abc" : "abc"
+>withDefault({}) : string
+>withDefault : ({ name: { toUpperCase } }: { name?: string; }) => string
+>{} : {}
+
+const dictionary: { [key: string]: string; } = { a: "abc" };
+>dictionary : { [key: string]: string; }
+>key : string
+>{ a: "abc" } : { a: string; }
+>a : string
+>"abc" : "abc"
+
+const { a: { toUpperCase: ofKey } = "none", b: { toUpperCase: ofMissing } = "none", c = "none" } = dictionary;
+>a : any
+>toUpperCase : any
+>ofKey : () => string
+>"none" : "none"
+>b : any
+>toUpperCase : any
+>ofMissing : () => string
+>"none" : "none"
+>c : string
+>"none" : "none"
+>dictionary : { [key: string]: string; }
+
+console.log(ofKey(), ofMissing(), c);
+>console.log(ofKey(), ofMissing(), c) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>ofKey() : string
+>ofKey : () => string
+>ofMissing() : string
+>ofMissing : () => string
+>c : string
+
+// Parameters
+const parameter = ({ toUpperCase }: string): string => toUpperCase();
+>parameter : ({ toUpperCase }: string) => string
+>({ toUpperCase }: string): string => toUpperCase() : ({ toUpperCase }: string) => string
+>toUpperCase : () => string
+>toUpperCase() : string
+>toUpperCase : () => string
+
+const parameterWithDefault = ({ toUpperCase }: string = "none"): string => toUpperCase();
+>parameterWithDefault : ({ toUpperCase }?: string) => string
+>({ toUpperCase }: string = "none"): string => toUpperCase() : ({ toUpperCase }?: string) => string
+>toUpperCase : () => string
+>"none" : "none"
+>toUpperCase() : string
+>toUpperCase : () => string
+
+function declared([{ toUpperCase }]: [string]): string { return toUpperCase(); }
+>declared : ([{ toUpperCase }]: [string]) => string
+>toUpperCase : () => string
+>toUpperCase() : string
+>toUpperCase : () => string
+
+console.log(parameter("abc"), parameterWithDefault(), parameterWithDefault("abc"), declared(["abc"]));
+>console.log(parameter("abc"), parameterWithDefault(), parameterWithDefault("abc"), declared(["abc"])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>parameter("abc") : string
+>parameter : ({ toUpperCase }: string) => string
+>"abc" : "abc"
+>parameterWithDefault() : string
+>parameterWithDefault : ({ toUpperCase }?: string) => string
+>parameterWithDefault("abc") : string
+>parameterWithDefault : ({ toUpperCase }?: string) => string
+>"abc" : "abc"
+>declared(["abc"]) : string
+>declared : ([{ toUpperCase }]: [string]) => string
+>["abc"] : [string]
+>"abc" : "abc"
+
+const matched = (v: string | null): string => match(v, (_: null) => "null", ({ toUpperCase }: string) => toUpperCase());
+>matched : (v: string | null) => string
+>(v: string | null): string => match(v, (_: null) => "null", ({ toUpperCase }: string) => toUpperCase()) : (v: string | null) => string
+>v : string | null
+>match(v, (_: null) => "null", ({ toUpperCase }: string) => toUpperCase()) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | null
+>(_: null) => "null" : (_: null) => "null"
+>_ : null
+>"null" : "null"
+>({ toUpperCase }: string) => toUpperCase() : ({ toUpperCase }: string) => string
+>toUpperCase : () => string
+>toUpperCase() : string
+>toUpperCase : () => string
+
+console.log(matched("abc"), matched(null));
+>console.log(matched("abc"), matched(null)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>matched("abc") : string
+>matched : (v: string | null) => string
+>"abc" : "abc"
+>matched(null) : string
+>matched : (v: string | null) => string
+
+// Loops
+for (const { toUpperCase } of names) console.log(toUpperCase());
+>toUpperCase : () => string
+>names : string[]
+>console.log(toUpperCase()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toUpperCase() : string
+>toUpperCase : () => string
+
+for (const { toUpperCase } of "ab") console.log(toUpperCase());
+>toUpperCase : () => string
+>"ab" : "ab"
+>console.log(toUpperCase()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toUpperCase() : string
+>toUpperCase : () => string
+
+const pairs: [string, bigint][] = [["abc", 1]];
+>pairs : [string, bigint][]
+>[["abc", 1]] : [string, bigint][]
+>["abc", 1] : [string, bigint]
+>"abc" : "abc"
+>1 : 1
+
+for (const [{ toUpperCase }, n] of pairs) console.log(toUpperCase(), n);
+>toUpperCase : () => string
+>n : bigint
+>pairs : [string, bigint][]
+>console.log(toUpperCase(), n) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toUpperCase() : string
+>toUpperCase : () => string
+>n : bigint
+
+// Keys
+const byKey = (v: string, key: "toUpperCase"): () => string => v[key];
+>byKey : (v: string, key: "toUpperCase") => () => string
+>(v: string, key: "toUpperCase"): () => string => v[key] : (v: string, key: "toUpperCase") => () => string
+>v : string
+>key : "toUpperCase"
+>v[key] : () => string
+>v : string
+>key : "toUpperCase"
+
+console.log(byKey("abc", "toUpperCase")());
+>console.log(byKey("abc", "toUpperCase")()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>byKey("abc", "toUpperCase")() : string
+>byKey("abc", "toUpperCase") : () => string
+>byKey : (v: string, key: "toUpperCase") => () => string
+>"abc" : "abc"
+>"toUpperCase" : "toUpperCase"
+
+const { ["toUpperCase"]: computed } = s;
+>"toUpperCase" : "toUpperCase"
+>computed : () => string
+>s : "abc"
+
+console.log(computed());
+>console.log(computed()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>computed() : string
+>computed : () => string
+
+// Parts of an `Error`
+const { message: { toUpperCase: ofMessage } } = new Error("abc");
+>message : any
+>toUpperCase : any
+>ofMessage : () => string
+>new Error("abc") : Error
+>Error : typeof Error
+>"abc" : "abc"
+
+console.log(ofMessage());
+>console.log(ofMessage()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>ofMessage() : string
+>ofMessage : () => string
+

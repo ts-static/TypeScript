@@ -430,6 +430,14 @@ type valueReader struct {
 	part func(member *Type, key partKey, partType *Type) *valueReader
 	// The labels can't be found.
 	failed bool
+	// With failed: the value is also needed for its methods, so this is a problem without any labels, too.
+	needsMethod bool
+	// With union: this is a property access, which binds a method itself. Only a missing label is added.
+	isAccess bool
+	// With part: the only properties that are read, or nil if they aren't known.
+	names []string
+	// With part: the number of elements that a pattern for an array reads one by one.
+	positions int
 }
 
 func (r *valueReader) keepsLabels() bool {
@@ -449,7 +457,8 @@ func (c *Checker) getReadPlan(t *Type, union *Type, reader *valueReader) *conver
 }
 
 func (p *conversionPlanner) buildRead(t *Type, union *Type, reader *valueReader) *conversionPlan {
-	if everyType(t, isPrimitiveConversionType) || !p.holdsFunction(t) || reader.keepsLabels() {
+	hasLabels := !p.onlyMethods && !everyType(t, isPrimitiveConversionType) && p.holdsFunction(t)
+	if reader.keepsLabels() || !hasLabels && reader.part == nil && !reader.needsMethod {
 		return nil
 	}
 	if reader.union != nil {
@@ -468,6 +477,9 @@ func (p *conversionPlanner) buildRead(t *Type, union *Type, reader *valueReader)
 	plan.targetUnion = plan.sourceUnion
 	p.plans = append(p.plans, plan)
 	switch {
+	case reader.needsMethod:
+		plan.fail(diagnostics.Destructuring_a_method_from_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_the_method_with_instead)
+		return plan
 	case reader.failed:
 		plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
 		return plan
@@ -478,8 +490,13 @@ func (p *conversionPlanner) buildRead(t *Type, union *Type, reader *valueReader)
 			plan.elements = append(plan.elements, p.buildRead(member, plan.sourceUnion, reader))
 		}
 		return plan
-	case p.isGeneric(t) || p.kindOf(t) == valueKindFunction:
+	case p.isGeneric(t):
+		return p.buildMethodRead(t, reader)
+	case p.kindOf(t) == valueKindFunction:
 		return nil
+	case p.kindOf(t) == valueKindOther || p.kindOf(t) == valueKindNominal:
+		p.fillReadOfNominal(plan, reader)
+		return plan
 	}
 	read := func(key partKey) (part *conversionPlan, isRead bool) {
 		partType := p.getPart(t, key)
@@ -493,11 +510,18 @@ func (p *conversionPlanner) buildRead(t *Type, union *Type, reader *valueReader)
 		return p.buildRead(p.normalize(partType), p.getPartUnion(t, plan.sourceUnion, key), partReader), true
 	}
 	if p.kindOf(t) == valueKindArray {
+		if methods := p.getMethodReads(t, reader); len(methods) != 0 {
+			p.fillReadOfNominal(plan, reader)
+			return plan
+		}
 		plan.kind = conversionPlanKindArray
-		length := 0
+		length := reader.positions
 		if isTupleType(t) {
 			tuple := t.TargetTupleType()
-			length = tuple.fixedLength
+			length = max(length, tuple.fixedLength)
+			if tuple.combinedFlags&ElementFlagsVariable == 0 {
+				length = tuple.fixedLength
+			}
 			if tuple.combinedFlags&ElementFlagsVariadic != 0 || length < len(tuple.elementInfos)-1 {
 				// The elements after a rest element have no fixed position.
 				plan.problem = diagnostics.Converting_type_0_to_type_1_is_not_supported_yet
@@ -511,7 +535,18 @@ func (p *conversionPlanner) buildRead(t *Type, union *Type, reader *valueReader)
 		return plan
 	}
 	plan.kind = conversionPlanKindRecord
-	if rest, isRead := read(partKey{isRest: true}); isRead {
+	// The type of an open value doesn't mention all of its properties.
+	plan.keepsOthers = p.onlyMethods && reader.names == nil
+	if reader.names != nil {
+		for _, name := range reader.names {
+			if p.c.getPropertyOfType(t, name) != nil || slices.ContainsFunc(plan.properties, func(property conversionPlanProperty) bool { return property.name == name }) {
+				continue
+			}
+			if part, isRead := read(propertyKey(name)); isRead {
+				plan.properties = append(plan.properties, conversionPlanProperty{name: name, optional: true, plan: part})
+			}
+		}
+	} else if rest, isRead := read(partKey{isRest: true}); isRead {
 		// This copies all properties.
 		plan.kind = conversionPlanKindDictionary
 		plan.rest = rest

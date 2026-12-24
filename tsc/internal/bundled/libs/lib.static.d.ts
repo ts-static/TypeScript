@@ -55,6 +55,8 @@ declare const Symbol: SymbolConstructor;
 interface String {
     readonly length: bigint;
     readonly [index: double]: string;
+    /** Converts all letters to upper case. */
+    toUpperCase(): string;
     [Symbol.iterator](): Iterator<string, undefined, unknown>;
 }
 

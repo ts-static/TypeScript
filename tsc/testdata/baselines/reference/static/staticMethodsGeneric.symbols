@@ -1,0 +1,162 @@
+//// [tests/cases/static/staticMethodsGeneric.ts] ////
+
+=== staticMethodsGeneric.ts ===
+// Reading a method of a value whose type is a type parameter also binds it.
+
+
+export {};
+
+const read = <T extends string>(v: T): () => string => v.toUpperCase;
+>read : Symbol(read, Decl(staticMethodsGeneric.ts, 5, 5))
+>T : Symbol(T, Decl(staticMethodsGeneric.ts, 5, 14))
+>v : Symbol(v, Decl(staticMethodsGeneric.ts, 5, 32))
+>T : Symbol(T, Decl(staticMethodsGeneric.ts, 5, 14))
+>v.toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMethodsGeneric.ts, 5, 32))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+
+const destructure = <T extends string>(v: T): string => {
+>destructure : Symbol(destructure, Decl(staticMethodsGeneric.ts, 6, 5))
+>T : Symbol(T, Decl(staticMethodsGeneric.ts, 6, 21))
+>v : Symbol(v, Decl(staticMethodsGeneric.ts, 6, 39))
+>T : Symbol(T, Decl(staticMethodsGeneric.ts, 6, 21))
+
+    const { toUpperCase } = v;
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsGeneric.ts, 7, 11))
+>v : Symbol(v, Decl(staticMethodsGeneric.ts, 6, 39))
+
+    return toUpperCase();
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsGeneric.ts, 7, 11))
+
+};
+const parameter = <T extends string>({ toUpperCase }: T): string => toUpperCase();
+>parameter : Symbol(parameter, Decl(staticMethodsGeneric.ts, 10, 5))
+>T : Symbol(T, Decl(staticMethodsGeneric.ts, 10, 19))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsGeneric.ts, 10, 38))
+>T : Symbol(T, Decl(staticMethodsGeneric.ts, 10, 19))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsGeneric.ts, 10, 38))
+
+console.log(read("abc")(), destructure("abc"), parameter("abc"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>read : Symbol(read, Decl(staticMethodsGeneric.ts, 5, 5))
+>destructure : Symbol(destructure, Decl(staticMethodsGeneric.ts, 6, 5))
+>parameter : Symbol(parameter, Decl(staticMethodsGeneric.ts, 10, 5))
+
+const nested = <T extends { name: string; }>(v: T): string => {
+>nested : Symbol(nested, Decl(staticMethodsGeneric.ts, 13, 5))
+>T : Symbol(T, Decl(staticMethodsGeneric.ts, 13, 16))
+>name : Symbol(name, Decl(staticMethodsGeneric.ts, 13, 27))
+>v : Symbol(v, Decl(staticMethodsGeneric.ts, 13, 45))
+>T : Symbol(T, Decl(staticMethodsGeneric.ts, 13, 16))
+
+    const { name: { toUpperCase }, ...rest } = v;
+>name : Symbol(name, Decl(staticMethodsGeneric.ts, 13, 27))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsGeneric.ts, 14, 19))
+>rest : Symbol(rest, Decl(staticMethodsGeneric.ts, 14, 34))
+>v : Symbol(v, Decl(staticMethodsGeneric.ts, 13, 45))
+
+    console.log(rest);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticMethodsGeneric.ts, 14, 34))
+
+    return toUpperCase() + v.name.toUpperCase();
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsGeneric.ts, 14, 19))
+>v.name.toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>v.name : Symbol(name, Decl(staticMethodsGeneric.ts, 13, 27))
+>v : Symbol(v, Decl(staticMethodsGeneric.ts, 13, 45))
+>name : Symbol(name, Decl(staticMethodsGeneric.ts, 13, 27))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+
+};
+console.log(nested({ name: "abc", age: 3 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>nested : Symbol(nested, Decl(staticMethodsGeneric.ts, 13, 5))
+>name : Symbol(name, Decl(staticMethodsGeneric.ts, 18, 20))
+>age : Symbol(age, Decl(staticMethodsGeneric.ts, 18, 33))
+
+const part = <T extends string>(v: { part: T; }): string => {
+>part : Symbol(part, Decl(staticMethodsGeneric.ts, 20, 5))
+>T : Symbol(T, Decl(staticMethodsGeneric.ts, 20, 14))
+>v : Symbol(v, Decl(staticMethodsGeneric.ts, 20, 32))
+>part : Symbol(part, Decl(staticMethodsGeneric.ts, 20, 36))
+>T : Symbol(T, Decl(staticMethodsGeneric.ts, 20, 14))
+
+    const { part: { toUpperCase } } = v;
+>part : Symbol(part, Decl(staticMethodsGeneric.ts, 20, 36))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsGeneric.ts, 21, 19))
+>v : Symbol(v, Decl(staticMethodsGeneric.ts, 20, 32))
+
+    return toUpperCase();
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsGeneric.ts, 21, 19))
+
+};
+console.log(part({ part: "abc" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>part : Symbol(part, Decl(staticMethodsGeneric.ts, 20, 5))
+>part : Symbol(part, Decl(staticMethodsGeneric.ts, 24, 18))
+
+const loop = <T extends string[]>(v: T): void => {
+>loop : Symbol(loop, Decl(staticMethodsGeneric.ts, 26, 5))
+>T : Symbol(T, Decl(staticMethodsGeneric.ts, 26, 14))
+>v : Symbol(v, Decl(staticMethodsGeneric.ts, 26, 34))
+>T : Symbol(T, Decl(staticMethodsGeneric.ts, 26, 14))
+
+    for (const { toUpperCase } of v) console.log(toUpperCase());
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsGeneric.ts, 27, 16))
+>v : Symbol(v, Decl(staticMethodsGeneric.ts, 26, 34))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsGeneric.ts, 27, 16))
+
+};
+loop(["abc", "def"]);
+>loop : Symbol(loop, Decl(staticMethodsGeneric.ts, 26, 5))
+
+const byKey = <K extends "toUpperCase">(key: K): string => "abc"[key]();
+>byKey : Symbol(byKey, Decl(staticMethodsGeneric.ts, 31, 5))
+>K : Symbol(K, Decl(staticMethodsGeneric.ts, 31, 15))
+>key : Symbol(key, Decl(staticMethodsGeneric.ts, 31, 40))
+>K : Symbol(K, Decl(staticMethodsGeneric.ts, 31, 15))
+>key : Symbol(key, Decl(staticMethodsGeneric.ts, 31, 40))
+
+console.log(byKey("toUpperCase"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>byKey : Symbol(byKey, Decl(staticMethodsGeneric.ts, 31, 5))
+
+const readByKey = <K extends "toUpperCase">(key: K) => "abc"[key];
+>readByKey : Symbol(readByKey, Decl(staticMethodsGeneric.ts, 33, 5))
+>K : Symbol(K, Decl(staticMethodsGeneric.ts, 33, 19))
+>key : Symbol(key, Decl(staticMethodsGeneric.ts, 33, 44))
+>K : Symbol(K, Decl(staticMethodsGeneric.ts, 33, 19))
+>key : Symbol(key, Decl(staticMethodsGeneric.ts, 33, 44))
+
+console.log(readByKey("toUpperCase")());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>readByKey : Symbol(readByKey, Decl(staticMethodsGeneric.ts, 33, 5))
+
+const length = <K extends "length">(key: K): bigint => "abc"[key];
+>length : Symbol(length, Decl(staticMethodsGeneric.ts, 36, 5))
+>K : Symbol(K, Decl(staticMethodsGeneric.ts, 36, 16))
+>key : Symbol(key, Decl(staticMethodsGeneric.ts, 36, 36))
+>K : Symbol(K, Decl(staticMethodsGeneric.ts, 36, 16))
+>key : Symbol(key, Decl(staticMethodsGeneric.ts, 36, 36))
+
+console.log(length("length"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>length : Symbol(length, Decl(staticMethodsGeneric.ts, 36, 5))
+

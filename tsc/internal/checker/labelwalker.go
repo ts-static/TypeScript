@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"slices"
 	"strconv"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
@@ -38,8 +39,13 @@ type readFinder func(w *conversionWalker) (t *Type, union *Type, reader *valueRe
 func (w *conversionWalker) read(node *ast.Node, find readFinder) {
 	c := w.c
 	t, union, reader := find(w)
-	if c.isErrorType(t) || w.isGeneric(t) {
-		// The checker has reported this, or the parts are open.
+	if c.isErrorType(t) {
+		// The checker has reported this.
+		return
+	}
+	if w.isGeneric(t) {
+		// The parts are open, and are converted where they are used.
+		w.bindMethods(node, t, reader)
 		return
 	}
 	getResult := func(t *Type, union *Type, reader *valueReader) versionResult {
@@ -125,12 +131,19 @@ func (w *conversionWalker) getAccess(node *ast.Node) (*Type, *valueReader) {
 	if c.isErrorType(objectType) || p.isGeneric(objectType) || w.isOpen(object) {
 		return result, nil
 	}
-	if symbol := c.symbolNodeLinks.Get(node).resolvedSymbol; symbol != nil && p.isLibraryMethod(symbol) {
+	methods := w.getMethodsOfAccess(node, objectType)
+	isMethodOnly := len(methods) == len(objectType.Distributed())
+	if symbol := c.symbolNodeLinks.Get(node).resolvedSymbol; symbol != nil && p.isLibraryMethod(symbol) && (len(methods) == 0 || isMethodOnly && isCallee(node)) {
 		// The library uses the whole object at its type.
 		return result, &valueReader{union: w.typeOf(object)}
 	}
 	objectUnion := w.getLabelUnion(object)
 	var types, unions []*Type
+	for _, method := range methods {
+		// The function that is bound has no label yet.
+		types = append(types, method)
+		unions = core.AppendIfUnique(unions, method)
+	}
 	for _, member := range objectType.Distributed() {
 		if isPrimitiveConversionType(member) {
 			continue
@@ -149,10 +162,11 @@ func (w *conversionWalker) getAccess(node *ast.Node) (*Type, *valueReader) {
 		return unions[0], nil
 	}
 	union := c.getUnionType(types)
-	return union, &valueReader{part: func(member *Type, key partKey, partType *Type) *valueReader {
+	names, _ := w.getNamesOfAccess(node)
+	return union, &valueReader{names: names, part: func(member *Type, key partKey, partType *Type) *valueReader {
 		for _, other := range w.getKeysOfAccess(node, member) {
 			if key == other || key.isRest && !other.isElement && c.getPropertyOfType(member, other.name) == nil {
-				return &valueReader{union: union}
+				return &valueReader{union: union, isAccess: true}
 			}
 		}
 		return nil
@@ -172,25 +186,27 @@ func (w *conversionWalker) getPatternReader(pattern *ast.Node) *valueReader {
 	p := &conversionPlanner{c: c}
 	elements := pattern.Elements()
 	if ast.IsArrayBindingPattern(pattern) {
-		return &valueReader{part: func(member *Type, key partKey, partType *Type) *valueReader {
-			// Elements after the fixed ones have the same key.
+		return &valueReader{positions: len(elements), part: func(member *Type, key partKey, partType *Type) *valueReader {
+			if !key.isElement {
+				return nil
+			}
 			var readers []*valueReader
 			for i, element := range elements {
 				if element.Name() == nil {
 					continue
 				}
 				if hasDotDotDotToken(element) {
-					if key.index >= i || isLastKey(p, member, key) {
+					if key.index >= i {
 						readers = append(readers, w.getRestReader(element, member, key, partType, i))
 					}
-				} else if key.isElement && p.getKeyOfName(member, strconv.Itoa(i)) == key || isLastKey(p, member, key) && i >= key.index {
+				} else if key.index == i {
 					readers = append(readers, w.getVariableReader(element))
 				}
 			}
 			return p.combineReaders(partType, readers)
 		}}
 	}
-	return &valueReader{part: func(member *Type, key partKey, partType *Type) *valueReader {
+	return &valueReader{names: w.getAllNamesOfPattern(pattern), part: func(member *Type, key partKey, partType *Type) *valueReader {
 		var readers []*valueReader
 		var names []string
 		for _, element := range elements {
@@ -219,15 +235,13 @@ func (w *conversionWalker) getPatternReader(pattern *ast.Node) *valueReader {
 	}}
 }
 
-// isLastKey reports whether a key stands for all elements after the fixed ones.
-func isLastKey(p *conversionPlanner, t *Type, key partKey) bool {
-	return key.isElement && p.kindOf(t) == valueKindArray && (!isTupleType(t) || key.index == t.TargetTupleType().fixedLength)
-}
-
 // combineReaders returns a reader for a part that is read several times, or nil if it isn't read.
 func (p *conversionPlanner) combineReaders(t *Type, readers []*valueReader) *valueReader {
 	var result *valueReader
 	for _, reader := range readers {
+		if reader != nil && result != nil && (p.needsWholeAndMethods(t, result, reader) || p.needsWholeAndMethods(t, reader, result)) {
+			return &valueReader{failed: true, needsMethod: true}
+		}
 		if reader == nil || result != nil && reader.keepsLabels() {
 			continue
 		}
@@ -241,7 +255,11 @@ func (p *conversionPlanner) combineReaders(t *Type, readers []*valueReader) *val
 			continue
 		case result.part != nil && reader.part != nil:
 			first, second := result.part, reader.part
-			result = &valueReader{part: func(member *Type, key partKey, partType *Type) *valueReader {
+			var names []string
+			if result.names != nil && reader.names != nil {
+				names = slices.Concat(result.names, reader.names)
+			}
+			result = &valueReader{names: names, positions: max(result.positions, reader.positions), part: func(member *Type, key partKey, partType *Type) *valueReader {
 				return p.combineReaders(partType, []*valueReader{first(member, key, partType), second(member, key, partType)})
 			}}
 		case p.mayMentionLabels(t) || result.union != nil && p.mayMentionLabels(result.union) || reader.union != nil && p.mayMentionLabels(reader.union):
@@ -257,11 +275,12 @@ func (p *conversionPlanner) combineReaders(t *Type, readers []*valueReader) *val
 // getRestReader returns the reader for a part of a value that becomes a part of a variable `...rest`. The first elements
 // of an array are left out.
 func (w *conversionWalker) getRestReader(element *ast.Node, member *Type, key partKey, partType *Type, start int) *valueReader {
-	p := &conversionPlanner{c: w.c}
-	if key.isElement && !isLastKey(p, member, key) {
+	if isMethodKey(w.c, member, key) {
+		// Such a rest element is an error.
+		return nil
+	}
+	if key.isElement {
 		key.index -= start
-	} else if key.isElement {
-		key.index = max(0, key.index-start)
 	}
 	return w.getMovedReader(w.typeOfVariable(element), key, partType)
 }
@@ -316,6 +335,10 @@ func (w *conversionWalker) getSpreadReader(spread *ast.Node) *valueReader {
 		isLater = isLater || property == spread
 	}
 	return &valueReader{part: func(member *Type, key partKey, partType *Type) *valueReader {
+		if isMethodKey(w.c, member, key) {
+			// Such a spread is an error.
+			return nil
+		}
 		if !key.isRest && replaced[key.name] {
 			return &valueReader{}
 		}
@@ -325,16 +348,28 @@ func (w *conversionWalker) getSpreadReader(spread *ast.Node) *valueReader {
 
 // readElements converts the value that a `for...of` statement iterates over.
 func (w *conversionWalker) readElements(statement *ast.Node) {
+	if getReader := w.getElementsReader(statement); getReader != nil {
+		w.readExpression(statement.Expression(), getReader)
+	}
+}
+
+// getElementsReader returns the reader for the value that a `for...of` statement iterates over.
+func (w *conversionWalker) getElementsReader(statement *ast.Node) func(w *conversionWalker) *valueReader {
 	initializer := statement.AsForInOrOfStatement().Initializer
 	if !ast.IsVariableDeclarationList(initializer) || len(initializer.AsVariableDeclarationList().Declarations.Nodes) != 1 {
-		return
+		return nil
 	}
 	variable := initializer.AsVariableDeclarationList().Declarations.Nodes[0]
 	// Only arrays and strings can be iterated over.
-	w.readExpression(statement.Expression(), func(w *conversionWalker) *valueReader {
+	return func(w *conversionWalker) *valueReader {
 		elementReader := w.getVariableReader(variable)
-		return &valueReader{part: func(member *Type, key partKey, partType *Type) *valueReader { return elementReader }}
-	})
+		return &valueReader{part: func(member *Type, key partKey, partType *Type) *valueReader {
+			if !key.isElement {
+				return nil
+			}
+			return elementReader
+		}}
+	}
 }
 
 // convertCallee converts a union of functions to the single function type that was computed for a call, so that each
@@ -345,8 +380,8 @@ func (w *conversionWalker) convertCallee(callee *ast.Node, signature *Signature)
 	source := w.typeOf(callee)
 	target := c.getOrCreateTypeFromSignature(signature)
 	if inner := ast.SkipParentheses(callee); ast.IsAccessExpression(inner) {
-		if symbol := c.symbolNodeLinks.Get(inner).resolvedSymbol; symbol != nil && p.isLibraryMethod(symbol) {
-			// It has to be called on its object, so it can't be converted.
+		if symbol := c.symbolNodeLinks.Get(inner).resolvedSymbol; symbol != nil && p.isLibraryMethod(symbol) && !w.isMethodInSomeMembers(inner) {
+			// It has to be called on its object. The library passes only what a function declares.
 			if p.mayMentionLabels(c.getReturnTypeOfSignature(signature)) || p.mayMentionLabels(target) {
 				c.error(callee, diagnostics.Converting_type_0_to_type_1_is_not_supported_yet, c.TypeToString(source), c.TypeToString(target))
 			}

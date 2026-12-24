@@ -4062,6 +4062,8 @@ var With_these_type_arguments_type_0_becomes_1_which_this_generic_function_canno
 
 var Type_0_cannot_be_converted_to_type_1_because_the_type_argument_can_have_an_optional_property_of_1_with_another_type = &Message{code: 18245, category: CategoryError, key: "Type_0_cannot_be_converted_to_type_1_because_the_type_argument_can_have_an_optional_property_of_1_wi_18245", text: "Type '{0}' cannot be converted to type '{1}', because the type argument can have an optional property of '{1}' with another type."}
 
+var Destructuring_a_method_from_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_the_method_with_instead = &Message{code: 18246, category: CategoryError, key: "Destructuring_a_method_from_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_the_method_w_18246", text: "Destructuring a method from a value of type '{0}' is not supported yet in this pattern. Read the method with '.' instead."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6633,6 +6635,7 @@ var allMessages = [...]**Message{
 	&X_0_cannot_be_used_as_a_value_because_its_function_1_is_still_generic_and_its_behavior_depends_on_the_type_arguments,
 	&With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce,
 	&Type_0_cannot_be_converted_to_type_1_because_the_type_argument_can_have_an_optional_property_of_1_with_another_type,
+	&Destructuring_a_method_from_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_the_method_with_instead,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

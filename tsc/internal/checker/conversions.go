@@ -60,6 +60,7 @@ const (
 	conversionPlanKindSplit    // One source type, of which each part converts to another member of the target
 	conversionPlanKindChoice   // The source converts to one member of the target
 	conversionPlanKindFirstFit // The value becomes the first member of the target that it fits, see fits.go
+	conversionPlanKindBind     // A method is read from the value, see methods.go
 	conversionPlanKindUnsupported
 )
 
@@ -95,6 +96,8 @@ type conversionPlan struct {
 	dropResult     bool
 	label          int    // The label of the resulting function, or -1
 	isRead         bool   // This plan is for the parts that are read from a value, see getReadPlan
+	keepsOthers    bool   // A record keeps the properties that aren't listed
+	isString       bool   // The elements are the characters of a string
 	omitsUndefined bool   // A dictionary loses the properties that are undefined
 	exactNumber    string // The `decimal`, if the value of the literal is rounded
 
@@ -142,6 +145,8 @@ type conversionPlanner struct {
 	depth int
 	env   *versionEnv // What the type parameters stand for, if this is known
 	match *ast.Node   // The call of `match` that is being checked
+	// Only methods are bound, because the value was reached through the constraint of a type parameter, see buildRead.
+	onlyMethods bool
 }
 
 func (p *conversionPlanner) build(source *Type, target *Type, open bool) *conversionPlan {
@@ -1079,7 +1084,7 @@ func isSameConversion(a *conversionPlan, b *conversionPlan, assumed map[[2]*conv
 	}
 	if a == nil || b == nil || a.kind != b.kind || a.problem != nil || b.problem != nil ||
 		len(a.properties) != len(b.properties) || len(a.elements) != len(b.elements) || !slices.Equal(a.members, b.members) ||
-		a.hasRest != b.hasRest || a.exactNumber != b.exactNumber || a.omitsUndefined != b.omitsUndefined ||
+		a.hasRest != b.hasRest || a.exactNumber != b.exactNumber || a.omitsUndefined != b.omitsUndefined || a.keepsOthers != b.keepsOthers || a.isString != b.isString ||
 		a.kind == conversionPlanKindFirstFit && a.tested != b.tested || a.dropResult != b.dropResult || a.label != b.label {
 		return false
 	}
@@ -1191,8 +1196,10 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 		}
 		output.Rest = convert(plan.rest)
 		output.OmitsUndefined = plan.omitsUndefined
+		output.KeepsOthers = plan.keepsOthers
 	case conversionPlanKindArray:
 		output.Kind = printer.ConversionKindArray
+		output.IsString = plan.isString
 		output.Elements = core.Map(plan.elements, convert)
 		output.Rest = convert(plan.rest)
 		if output.Rest == nil && core.Every(output.Elements, func(element *printer.Conversion) bool { return element == nil }) {
@@ -1210,6 +1217,10 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 		output.Label = max(plan.label, 0)
 	case conversionPlanKindVoid:
 		output.Kind = printer.ConversionKindVoid
+	case conversionPlanKindBind:
+		output.Kind = printer.ConversionKindBind
+		output.HasLabel = plan.label >= 0
+		output.Label = max(plan.label, 0)
 	case conversionPlanKindDouble:
 		output.Kind = printer.ConversionKindDouble
 	case conversionPlanKindDecimal:

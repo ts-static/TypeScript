@@ -1,0 +1,57 @@
+//// [tests/cases/static/staticMethodsErrors.ts] ////
+
+=== staticMethodsErrors.ts ===
+// Patterns that need a value both as it is and for its methods, and other reads that aren't supported.
+
+
+export {};
+
+const r = { name: "abc" };
+>r : { name: string; }
+>{ name: "abc" } : { name: string; }
+>name : string
+>"abc" : "abc"
+
+const { name, name: { toUpperCase } } = r;
+>name : string
+>name : any
+>toUpperCase : () => string
+>r : { name: string; }
+
+const { "0": { toUpperCase: ofCharacter } = "none" } = "abc";
+>toUpperCase : any
+>ofCharacter : () => string
+>"none" : "none"
+>"abc" : "abc"
+
+const { toUpperCase: ofString, ...rest } = "abc";
+>toUpperCase : any
+>ofString : () => string
+>rest : any
+>"abc" : "abc"
+
+const length = (key: "length" | "toUpperCase") => "abc"[key];
+>length : (key: "length" | "toUpperCase") => bigint | (() => string)
+>(key: "length" | "toUpperCase") => "abc"[key] : (key: "length" | "toUpperCase") => bigint | (() => string)
+>key : "length" | "toUpperCase"
+>"abc"[key] : bigint | (() => string)
+>"abc" : "abc"
+>key : "length" | "toUpperCase"
+
+const generic = <K extends "length" | "toUpperCase">(key: K) => "abc"[key];
+>generic : <K extends "length" | "toUpperCase">(key: K) => "abc"[K]
+><K extends "length" | "toUpperCase">(key: K) => "abc"[key] : <K extends "length" | "toUpperCase">(key: K) => "abc"[K]
+>key : K
+>"abc"[key] : "abc"[K]
+>"abc" : "abc"
+>key : K
+
+const labels = <T extends string | { toUpperCase: () => bigint; }>(v: T): (() => string) | (() => bigint) => v.toUpperCase;
+>labels : <T extends string | { toUpperCase: () => bigint; }>(v: T) => (() => string) | (() => bigint)
+><T extends string | { toUpperCase: () => bigint; }>(v: T): (() => string) | (() => bigint) => v.toUpperCase : <T extends string | { toUpperCase: () => bigint; }>(v: T) => (() => string) | (() => bigint)
+>toUpperCase : () => bigint
+>v : T
+>v.toUpperCase : (() => string) | (() => bigint)
+>v : string | { toUpperCase: () => bigint; }
+>toUpperCase : (() => string) | (() => bigint)
+

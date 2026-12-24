@@ -1,0 +1,337 @@
+//// [tests/cases/static/staticMethods.ts] ////
+
+//// [staticMethods.ts]
+// Reading a method without calling it gives a function bound to its value.
+
+
+export {};
+
+const s = "abc";
+const getName = (): string => { console.log("getName"); return "name"; };
+
+// Calls are emitted as they are.
+console.log(s.toUpperCase(), getName().toUpperCase(), (s.toUpperCase)(), s["toUpperCase"]());
+
+// Properties
+const upper = s.toUpperCase;
+console.log(upper(), upper());
+const once = getName().toUpperCase;
+console.log(once(), once());
+console.log((s.toUpperCase satisfies () => string)());
+console.log([s.toUpperCase, "x".toUpperCase].length);
+const run = (f: () => string): string => f();
+console.log(run(s.toUpperCase), run(s["toUpperCase"]), run((s.toUpperCase)));
+
+// Optional chains
+const maybe = (v?: string): string => (v?.toUpperCase ?? (() => "none"))();
+console.log(maybe("abc"), maybe());
+const nested = (r?: { name: string; }): string => (r?.name.toUpperCase ?? (() => "none"))();
+console.log(nested({ name: "abc" }), nested());
+console.log(((v?: string) => v?.toUpperCase())("abc"));
+
+// Variables
+const { toUpperCase } = s;
+const { toUpperCase: renamed } = getName();
+console.log(toUpperCase(), renamed());
+const { "toUpperCase": quoted, "0": first = "none" } = s;
+console.log(quoted(), first);
+const { name: { toUpperCase: ofName }, age } = { name: "abc", age: 3 };
+console.log(ofName(), age);
+const { name: { toUpperCase: ofOther }, ...others } = { name: "abc", age: 3, size: 1.5 };
+console.log(ofOther(), others);
+const [{ toUpperCase: ofFirst }, second] = ["abc", "def"] as const;
+console.log(ofFirst(), second);
+const names: string[] = ["abc", "def", "ghi"];
+const [{ toUpperCase: ofElement } = "none", other = "none", ...rest] = names;
+console.log(ofElement(), other, rest);
+const [{ toUpperCase: ofCharacter } = "none", character = "none"] = "😀bc";
+console.log(ofCharacter(), character);
+
+// Missing values and default values
+const withDefault = ({ name: { toUpperCase } = "none" }: { name?: string; }): string => toUpperCase();
+console.log(withDefault({ name: "abc" }), withDefault({}));
+const dictionary: { [key: string]: string; } = { a: "abc" };
+const { a: { toUpperCase: ofKey } = "none", b: { toUpperCase: ofMissing } = "none", c = "none" } = dictionary;
+console.log(ofKey(), ofMissing(), c);
+
+// Parameters
+const parameter = ({ toUpperCase }: string): string => toUpperCase();
+const parameterWithDefault = ({ toUpperCase }: string = "none"): string => toUpperCase();
+function declared([{ toUpperCase }]: [string]): string { return toUpperCase(); }
+console.log(parameter("abc"), parameterWithDefault(), parameterWithDefault("abc"), declared(["abc"]));
+const matched = (v: string | null): string => match(v, (_: null) => "null", ({ toUpperCase }: string) => toUpperCase());
+console.log(matched("abc"), matched(null));
+
+// Loops
+for (const { toUpperCase } of names) console.log(toUpperCase());
+for (const { toUpperCase } of "ab") console.log(toUpperCase());
+const pairs: [string, bigint][] = [["abc", 1]];
+for (const [{ toUpperCase }, n] of pairs) console.log(toUpperCase(), n);
+
+// Keys
+const byKey = (v: string, key: "toUpperCase"): () => string => v[key];
+console.log(byKey("abc", "toUpperCase")());
+const { ["toUpperCase"]: computed } = s;
+console.log(computed());
+
+// Parts of an `Error`
+const { message: { toUpperCase: ofMessage } } = new Error("abc");
+console.log(ofMessage());
+
+
+//// [staticMethods.js]
+// Reading a method without calling it gives a function bound to its value.
+import { Error as __Error } from "./ts-static-runtime.mjs";
+const s = "abc";
+const getName = () => { console.log("getName"); return "name"; };
+// Calls are emitted as they are.
+console.log(s.toUpperCase(), getName().toUpperCase(), (s.toUpperCase)(), s["toUpperCase"]());
+// Properties
+const upper = __bind_1(s, "toUpperCase");
+console.log(upper(), upper());
+const once = __bind_1(getName(), "toUpperCase");
+console.log(once(), once());
+console.log(s.toUpperCase());
+console.log(BigInt([__bind_1(s, "toUpperCase"), __bind_1("x", "toUpperCase")].length));
+const run = (f) => f();
+console.log(run(__bind_1(s, "toUpperCase")), run(__bind_1(s, "toUpperCase")), run((__bind_1(s, "toUpperCase"))));
+// Optional chains
+const maybe = (v) => (__bind_1(v, "toUpperCase") ?? (() => "none"))();
+console.log(maybe("abc"), maybe());
+const nested = (r) => (__bind_1(r?.name, "toUpperCase") ?? (() => "none"))();
+console.log(nested({ name: "abc" }), nested());
+console.log(((v) => v?.toUpperCase())("abc"));
+// Variables
+const { toUpperCase } = __convert_1(s);
+const { toUpperCase: renamed } = __convert_2(getName());
+console.log(toUpperCase(), renamed());
+const { "toUpperCase": quoted, "0": first = "none" } = __convert_3(s);
+console.log(quoted(), first);
+const { name: { toUpperCase: ofName }, age } = __convert_4({ name: "abc", age: 3n });
+console.log(ofName(), age);
+const { name: { toUpperCase: ofOther }, ...others } = __convert_6({ name: "abc", age: 3n, size: 1.5 });
+console.log(ofOther(), others);
+const [{ toUpperCase: ofFirst }, second] = __convert_8(["abc", "def"]);
+console.log(ofFirst(), second);
+const names = ["abc", "def", "ghi"];
+const [{ toUpperCase: ofElement } = __convert_10("none"), other = "none", ...rest] = __convert_11(names);
+console.log(ofElement(), other, rest);
+const [{ toUpperCase: ofCharacter } = __convert_13("none"), character = "none"] = __convert_14("😀bc");
+console.log(ofCharacter(), character);
+// Missing values and default values
+const withDefault = (p_1) => {
+    const { name: { toUpperCase } = __convert_16("none") } = __convert_17(p_1);
+    return toUpperCase();
+};
+console.log(withDefault({ name: "abc" }), withDefault({}));
+const dictionary = { a: "abc" };
+const { a: { toUpperCase: ofKey } = __convert_19("none"), b: { toUpperCase: ofMissing } = __convert_20("none"), c = "none" } = __convert_21(dictionary);
+console.log(ofKey(), ofMissing(), c);
+// Parameters
+const parameter = (p_2) => {
+    const { toUpperCase } = __convert_24(p_2);
+    return toUpperCase();
+};
+const parameterWithDefault = (p_3) => {
+    const { toUpperCase } = __convert_25(p_3 === void 0 ? "none" : p_3);
+    return toUpperCase();
+};
+function declared(p_4) { const [{ toUpperCase }] = __convert_26(p_4); return toUpperCase(); }
+console.log(parameter("abc"), parameterWithDefault(), parameterWithDefault("abc"), declared(["abc"]));
+const matched = (v) => v === null ? ((_) => "null")(v) : ((p_5) => {
+    const { toUpperCase } = __convert_28(p_5);
+    return toUpperCase();
+})(v);
+console.log(matched("abc"), matched(null));
+// Loops
+for (const { toUpperCase } of __convert_29(names))
+    console.log(toUpperCase());
+for (const { toUpperCase } of __convert_31("ab"))
+    console.log(toUpperCase());
+const pairs = [["abc", 1n]];
+for (const [{ toUpperCase }, n] of __convert_33(pairs))
+    console.log(toUpperCase(), n);
+// Keys
+const byKey = (v, key) => __bind_1(v, key);
+console.log(byKey("abc", "toUpperCase")());
+const { ["toUpperCase"]: computed } = __convert_36(s);
+console.log(computed());
+// Parts of an `Error`
+const { message: { toUpperCase: ofMessage } } = __convert_37(new __Error("abc"));
+console.log(ofMessage());
+function __bind_1(v, name) {
+    const f = v?.[name];
+    return f === void 0 || Object.hasOwn(v, name) ? f : f.bind(v);
+}
+function __convert_1(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_2(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_3(v) {
+    return { ...v, toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_4(v) {
+    return { name: __convert_5(v.name), age: v.age };
+}
+function __convert_5(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_6(v) {
+    return { name: __convert_7(v.name), age: v.age, size: v.size };
+}
+function __convert_7(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_8(v) {
+    return v.map((e, i) => i === 0 ? __convert_9(e) : e);
+}
+function __convert_9(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_10(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_11(v) {
+    return v.map((e, i) => i === 0 ? __convert_12(e) : e);
+}
+function __convert_12(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_13(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_14(v) {
+    return [...v].map((e, i) => i === 0 ? __convert_15(e) : e);
+}
+function __convert_15(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_16(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_17(v) {
+    return { ...(Object.hasOwn(v, "name") && { name: __convert_18(v.name) }) };
+}
+function __convert_18(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_19(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_20(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_21(v) {
+    return { ...(Object.hasOwn(v, "a") && { a: __convert_22(v.a) }), ...(Object.hasOwn(v, "b") && { b: __convert_23(v.b) }), ...(Object.hasOwn(v, "c") && { c: v.c }) };
+}
+function __convert_22(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_23(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_24(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_25(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_26(v) {
+    return v.map((e, i) => i === 0 ? __convert_27(e) : e);
+}
+function __convert_27(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_28(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_29(v) {
+    return v.map(__convert_30);
+}
+function __convert_30(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_31(v) {
+    return [...v].map(__convert_32);
+}
+function __convert_32(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_33(v) {
+    return v.map(__convert_34);
+}
+function __convert_34(v) {
+    return v.map((e, i) => i === 0 ? __convert_35(e) : e);
+}
+function __convert_35(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_36(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+function __convert_37(v) {
+    return { ...v, message: __convert_38(v.message) };
+}
+function __convert_38(v) {
+    return { toUpperCase: __bind_1(v, "toUpperCase") };
+}
+//// [ts-static-runtime.mjs]
+// The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
+
+// An expected failure. Unlike an error of JavaScript, it has no stack trace.
+export class Error {
+    constructor(message) {
+        this.message = message;
+    }
+}
+
+// An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
+// so equal numbers have equal fields.
+export class decimal {
+    constructor(digits, exponent) {
+        this.digits = digits;
+        this.exponent = exponent;
+    }
+    // Writes the number as JavaScript does, but with every digit.
+    toString() {
+        const sign = this.digits.startsWith("-") ? "-" : "";
+        const digits = this.digits.slice(sign.length);
+        const point = BigInt(digits.length) + this.exponent;
+        if (point <= -6n || point > 21n) {
+            const fraction = digits.length > 1 ? "." + digits.slice(1) : "";
+            return `${sign}${digits[0]}${fraction}e${point > 0n ? "+" : ""}${point - 1n}`;
+        }
+        const length = Number(point);
+        if (length <= 0) return `${sign}0.${"0".repeat(-length)}${digits}`;
+        return sign + (length < digits.length ? `${digits.slice(0, length)}.${digits.slice(length)}` : digits.padEnd(length, "0"));
+    }
+    [Symbol.for("nodejs.util.inspect.custom")](depth, options) {
+        return options.stylize(this.toString(), "number");
+    }
+}
+
+// Converts a `bigint`, a finite number or the text of a number.
+export function toDecimal(value) {
+    const [, sign, whole, fraction = "", exponent = "0"] = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([-+]?\d+))?$/.exec(String(value));
+    const digits = whole + fraction;
+    let start = 0, end = digits.length;
+    while (start < end && digits[start] === "0") start++;
+    while (end > start && digits[end - 1] === "0") end--;
+    if (start === end) return new decimal("0", 0n);
+    return new decimal(sign + digits.slice(start, end), BigInt(exponent) + BigInt(whole.length - end));
+}
+
+export const JSON = {
+    parse(text) {
+        try {
+            return globalThis.JSON.parse(text, (key, value, context) => typeof value === "number" ? toDecimal(context.source) : value);
+        }
+        catch (error) {
+            // Everything else is a panic, such as valid JSON that is nested too deeply.
+            if (error instanceof SyntaxError) return new Error(error.message);
+            throw error;
+        }
+    },
+};

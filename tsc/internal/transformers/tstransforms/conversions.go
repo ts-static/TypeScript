@@ -27,6 +27,7 @@ type ConversionTransformer struct {
 	testNames map[*printer.ConversionTest]*ast.IdentifierNode
 	functions []*ast.Statement
 	labelName *ast.IdentifierNode // The function that gives a function a label, if it is used
+	bindName  *ast.IdentifierNode // The function that reads a method, if it is used
 	// Returns the module specifier of the runtime, which is then written.
 	useRuntime     func() string
 	runtimeImports map[string]*ast.Node // The import specifiers of the file by the name in the runtime
@@ -523,6 +524,7 @@ func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node
 	tx.testNames = make(map[*printer.ConversionTest]*ast.IdentifierNode)
 	tx.functions = nil
 	tx.labelName = nil
+	tx.bindName = nil
 	tx.runtimeImports = make(map[string]*ast.Node)
 	tx.versionNames = make(map[*printer.FunctionVersion]*ast.IdentifierNode)
 	tx.file = file
@@ -610,6 +612,9 @@ func (tx *ConversionTransformer) convert(conversion *printer.Conversion, value *
 	if conversion.Kind == printer.ConversionKindLabel {
 		return tx.call(tx.getLabelFunction(), value, tx.number(conversion.Label))
 	}
+	if conversion.Kind == printer.ConversionKindBind {
+		return tx.bind(conversion, value)
+	}
 	if conversion.Kind == printer.ConversionKindBigInt {
 		return tx.call(tx.Factory().NewIdentifier("BigInt"), value)
 	}
@@ -654,6 +659,50 @@ func (tx *ConversionTransformer) getLabelFunction() *ast.IdentifierNode {
 	}), true /*multiLine*/)
 	tx.functions = append(tx.functions, f.NewFunctionDeclaration(nil, nil, tx.labelName, nil, tx.parameters("f", "label"), nil, nil, body))
 	return tx.labelName
+}
+
+// bind emits `__bind(v, "a")` for `v.a`, and gives the function a label if it needs one.
+func (tx *ConversionTransformer) bind(conversion *printer.Conversion, access *ast.Expression) *ast.Expression {
+	f := tx.Factory()
+	var key *ast.Expression
+	if ast.IsPropertyAccessExpression(access) {
+		key = f.NewStringLiteral(access.Name().Text(), ast.TokenFlagsNone)
+	} else {
+		key = access.AsElementAccessExpression().ArgumentExpression
+	}
+	result := tx.call(tx.getBindFunction(), access.Expression(), key)
+	if conversion.HasLabel {
+		result = tx.call(tx.getLabelFunction(), result, tx.number(conversion.Label))
+	}
+	return result
+}
+
+// getBindFunction returns the name of a function that reads a method without calling it. The value can also be undefined at
+// the end of an optional chain, or a record. The functions in a record are its own properties, and stay as they are.
+//
+//	function __bind(v, name) {
+//	    const f = v?.[name];
+//	    return f === undefined || Object.hasOwn(v, name) ? f : f.bind(v);
+//	}
+func (tx *ConversionTransformer) getBindFunction() *ast.IdentifierNode {
+	if tx.bindName != nil {
+		return tx.bindName
+	}
+	f := tx.Factory()
+	tx.bindName = f.NewUniqueName(strings.Replace(tx.baseName, "convert", "bind", 1))
+	value, name, function := f.NewIdentifier("v"), f.NewIdentifier("name"), f.NewIdentifier("f")
+	access := f.NewElementAccessExpression(value, f.NewToken(ast.KindQuestionDotToken), name, ast.NodeFlagsOptionalChain)
+	variable := f.NewVariableDeclaration(function, nil, nil, access)
+	isBound := f.NewLogicalORExpression(
+		f.NewStrictEqualityExpression(function, f.NewVoidZeroExpression()),
+		f.NewGlobalMethodCall("Object", "hasOwn", []*ast.Node{value, name}))
+	bound := f.NewMethodCall(function, f.NewIdentifier("bind"), []*ast.Node{value})
+	body := f.NewBlock(f.NewNodeList([]*ast.Node{
+		f.NewVariableStatement(nil, f.NewVariableDeclarationList(f.NewNodeList([]*ast.Node{variable}), ast.NodeFlagsConst)),
+		f.NewReturnStatement(tx.conditional(isBound, function, bound)),
+	}), true /*multiLine*/)
+	tx.functions = append(tx.functions, f.NewFunctionDeclaration(nil, nil, tx.bindName, nil, tx.parameters("v", "name"), nil, nil, body))
+	return tx.bindName
 }
 
 // object emits an object literal with the given names and values.
@@ -739,6 +788,9 @@ func (tx *ConversionTransformer) getBody(conversion *printer.Conversion, value *
 func (tx *ConversionTransformer) convertRecord(conversion *printer.Conversion, value *ast.Expression) *ast.Expression {
 	f := tx.Factory()
 	var properties []*ast.Node
+	if conversion.KeepsOthers {
+		properties = append(properties, f.NewSpreadAssignment(value))
+	}
 	for _, property := range conversion.Properties {
 		assignment := f.NewPropertyAssignment(nil, tx.propertyName(property.Name), nil, nil, tx.convert(property.Conversion, tx.access(value, property.Name)))
 		if !property.Optional && !property.OmitsUndefined {
@@ -813,6 +865,9 @@ func (tx *ConversionTransformer) convertArray(conversion *printer.Conversion, va
 		callback = tx.getFunction(conversion.Rest)
 	} else {
 		callback = tx.arrow(tx.parameters("e", "i").Nodes, result)
+	}
+	if conversion.IsString {
+		value = f.NewArrayLiteralExpression(f.NewNodeList([]*ast.Node{f.NewSpreadElement(value)}), false)
 	}
 	return f.NewMethodCall(value, f.NewIdentifier("map"), []*ast.Node{callback})
 }

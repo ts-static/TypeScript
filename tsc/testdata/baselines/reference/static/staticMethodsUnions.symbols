@@ -1,0 +1,198 @@
+//// [tests/cases/static/staticMethodsUnions.ts] ////
+
+=== staticMethodsUnions.ts ===
+// A function that is stored in a record isn't a method. It isn't bound, and keeps its label.
+
+
+export {};
+
+type Same = string | { toUpperCase: () => string; };
+>Same : Symbol(Same, Decl(staticMethodsUnions.ts, 3, 10))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 5, 22))
+
+const readSame = (v: Same): () => string => v.toUpperCase;
+>readSame : Symbol(readSame, Decl(staticMethodsUnions.ts, 6, 5))
+>v : Symbol(v, Decl(staticMethodsUnions.ts, 6, 18))
+>Same : Symbol(Same, Decl(staticMethodsUnions.ts, 3, 10))
+>v.toUpperCase : Symbol(toUpperCase, Decl(lib.static.d.ts, --, --), Decl(staticMethodsUnions.ts, 5, 22))
+>v : Symbol(v, Decl(staticMethodsUnions.ts, 6, 18))
+>toUpperCase : Symbol(toUpperCase, Decl(lib.static.d.ts, --, --), Decl(staticMethodsUnions.ts, 5, 22))
+
+const callSame = (v: Same): string => v.toUpperCase();
+>callSame : Symbol(callSame, Decl(staticMethodsUnions.ts, 7, 5))
+>v : Symbol(v, Decl(staticMethodsUnions.ts, 7, 18))
+>Same : Symbol(Same, Decl(staticMethodsUnions.ts, 3, 10))
+>v.toUpperCase : Symbol(toUpperCase, Decl(lib.static.d.ts, --, --), Decl(staticMethodsUnions.ts, 5, 22))
+>v : Symbol(v, Decl(staticMethodsUnions.ts, 7, 18))
+>toUpperCase : Symbol(toUpperCase, Decl(lib.static.d.ts, --, --), Decl(staticMethodsUnions.ts, 5, 22))
+
+const destructureSame = ({ toUpperCase }: Same): string => toUpperCase();
+>destructureSame : Symbol(destructureSame, Decl(staticMethodsUnions.ts, 8, 5))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 8, 26))
+>Same : Symbol(Same, Decl(staticMethodsUnions.ts, 3, 10))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 8, 26))
+
+const record = { toUpperCase: () => "record" };
+>record : Symbol(record, Decl(staticMethodsUnions.ts, 9, 5))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 9, 16))
+
+console.log(readSame("abc")(), readSame(record)());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>readSame : Symbol(readSame, Decl(staticMethodsUnions.ts, 6, 5))
+>readSame : Symbol(readSame, Decl(staticMethodsUnions.ts, 6, 5))
+>record : Symbol(record, Decl(staticMethodsUnions.ts, 9, 5))
+
+console.log(callSame("abc"), callSame(record));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>callSame : Symbol(callSame, Decl(staticMethodsUnions.ts, 7, 5))
+>callSame : Symbol(callSame, Decl(staticMethodsUnions.ts, 7, 5))
+>record : Symbol(record, Decl(staticMethodsUnions.ts, 9, 5))
+
+console.log(destructureSame("abc"), destructureSame(record));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>destructureSame : Symbol(destructureSame, Decl(staticMethodsUnions.ts, 8, 5))
+>destructureSame : Symbol(destructureSame, Decl(staticMethodsUnions.ts, 8, 5))
+>record : Symbol(record, Decl(staticMethodsUnions.ts, 9, 5))
+
+// The type of the result is a union of functions, which need labels.
+type Other = string | { toUpperCase: () => bigint; };
+>Other : Symbol(Other, Decl(staticMethodsUnions.ts, 12, 61))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 15, 23))
+
+const show = (f: (() => string) | (() => bigint)): string =>
+>show : Symbol(show, Decl(staticMethodsUnions.ts, 16, 5))
+>f : Symbol(f, Decl(staticMethodsUnions.ts, 16, 14))
+
+    match(f, (f: () => string) => "string " + f(), (f: () => bigint) => "bigint " + `${f() + 1}`);
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticMethodsUnions.ts, 16, 14))
+>f : Symbol(f, Decl(staticMethodsUnions.ts, 17, 14))
+>f : Symbol(f, Decl(staticMethodsUnions.ts, 17, 14))
+>f : Symbol(f, Decl(staticMethodsUnions.ts, 17, 52))
+>f : Symbol(f, Decl(staticMethodsUnions.ts, 17, 52))
+
+const readOther = (v: Other): string => show(v.toUpperCase);
+>readOther : Symbol(readOther, Decl(staticMethodsUnions.ts, 18, 5))
+>v : Symbol(v, Decl(staticMethodsUnions.ts, 18, 19))
+>Other : Symbol(Other, Decl(staticMethodsUnions.ts, 12, 61))
+>show : Symbol(show, Decl(staticMethodsUnions.ts, 16, 5))
+>v.toUpperCase : Symbol(toUpperCase, Decl(lib.static.d.ts, --, --), Decl(staticMethodsUnions.ts, 15, 23))
+>v : Symbol(v, Decl(staticMethodsUnions.ts, 18, 19))
+>toUpperCase : Symbol(toUpperCase, Decl(lib.static.d.ts, --, --), Decl(staticMethodsUnions.ts, 15, 23))
+
+const callOther = (v: Other): string | bigint => v.toUpperCase();
+>callOther : Symbol(callOther, Decl(staticMethodsUnions.ts, 19, 5))
+>v : Symbol(v, Decl(staticMethodsUnions.ts, 19, 19))
+>Other : Symbol(Other, Decl(staticMethodsUnions.ts, 12, 61))
+>v.toUpperCase : Symbol(toUpperCase, Decl(lib.static.d.ts, --, --), Decl(staticMethodsUnions.ts, 15, 23))
+>v : Symbol(v, Decl(staticMethodsUnions.ts, 19, 19))
+>toUpperCase : Symbol(toUpperCase, Decl(lib.static.d.ts, --, --), Decl(staticMethodsUnions.ts, 15, 23))
+
+const destructureOther = ({ toUpperCase }: Other): string => show(toUpperCase);
+>destructureOther : Symbol(destructureOther, Decl(staticMethodsUnions.ts, 20, 5))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 20, 27))
+>Other : Symbol(Other, Decl(staticMethodsUnions.ts, 12, 61))
+>show : Symbol(show, Decl(staticMethodsUnions.ts, 16, 5))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 20, 27))
+
+const other = { toUpperCase: () => 3 };
+>other : Symbol(other, Decl(staticMethodsUnions.ts, 21, 5))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 21, 15))
+
+console.log(readOther("abc"), readOther(other));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>readOther : Symbol(readOther, Decl(staticMethodsUnions.ts, 18, 5))
+>readOther : Symbol(readOther, Decl(staticMethodsUnions.ts, 18, 5))
+>other : Symbol(other, Decl(staticMethodsUnions.ts, 21, 5))
+
+console.log(callOther("abc"), callOther(other));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>callOther : Symbol(callOther, Decl(staticMethodsUnions.ts, 19, 5))
+>callOther : Symbol(callOther, Decl(staticMethodsUnions.ts, 19, 5))
+>other : Symbol(other, Decl(staticMethodsUnions.ts, 21, 5))
+
+console.log(destructureOther("abc"), destructureOther(other));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>destructureOther : Symbol(destructureOther, Decl(staticMethodsUnions.ts, 20, 5))
+>destructureOther : Symbol(destructureOther, Decl(staticMethodsUnions.ts, 20, 5))
+>other : Symbol(other, Decl(staticMethodsUnions.ts, 21, 5))
+
+// The function in the record has a label of its own.
+type Labelled = string | { toUpperCase: (() => bigint) | (() => string); };
+>Labelled : Symbol(Labelled, Decl(staticMethodsUnions.ts, 24, 62))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 27, 26))
+
+const readLabelled = (v: Labelled): string => show(v.toUpperCase);
+>readLabelled : Symbol(readLabelled, Decl(staticMethodsUnions.ts, 28, 5))
+>v : Symbol(v, Decl(staticMethodsUnions.ts, 28, 22))
+>Labelled : Symbol(Labelled, Decl(staticMethodsUnions.ts, 24, 62))
+>show : Symbol(show, Decl(staticMethodsUnions.ts, 16, 5))
+>v.toUpperCase : Symbol(toUpperCase, Decl(lib.static.d.ts, --, --), Decl(staticMethodsUnions.ts, 27, 26))
+>v : Symbol(v, Decl(staticMethodsUnions.ts, 28, 22))
+>toUpperCase : Symbol(toUpperCase, Decl(lib.static.d.ts, --, --), Decl(staticMethodsUnions.ts, 27, 26))
+
+const destructureLabelled = ({ toUpperCase }: Labelled): string => show(toUpperCase);
+>destructureLabelled : Symbol(destructureLabelled, Decl(staticMethodsUnions.ts, 29, 5))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 29, 30))
+>Labelled : Symbol(Labelled, Decl(staticMethodsUnions.ts, 24, 62))
+>show : Symbol(show, Decl(staticMethodsUnions.ts, 16, 5))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 29, 30))
+
+console.log(readLabelled("abc"), readLabelled({ toUpperCase: () => 3 }), readLabelled({ toUpperCase: () => "x" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>readLabelled : Symbol(readLabelled, Decl(staticMethodsUnions.ts, 28, 5))
+>readLabelled : Symbol(readLabelled, Decl(staticMethodsUnions.ts, 28, 5))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 30, 47))
+>readLabelled : Symbol(readLabelled, Decl(staticMethodsUnions.ts, 28, 5))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 30, 87))
+
+console.log(destructureLabelled("abc"), destructureLabelled({ toUpperCase: () => 3 }), destructureLabelled({ toUpperCase: () => "x" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>destructureLabelled : Symbol(destructureLabelled, Decl(staticMethodsUnions.ts, 29, 5))
+>destructureLabelled : Symbol(destructureLabelled, Decl(staticMethodsUnions.ts, 29, 5))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 31, 61))
+>destructureLabelled : Symbol(destructureLabelled, Decl(staticMethodsUnions.ts, 29, 5))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 31, 108))
+
+// Each function gets only the properties that it declares.
+type Taking = string | { toUpperCase: (p?: { x: bigint; }) => string; };
+>Taking : Symbol(Taking, Decl(staticMethodsUnions.ts, 31, 136))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 34, 24))
+>p : Symbol(p, Decl(staticMethodsUnions.ts, 34, 39))
+>x : Symbol(x, Decl(staticMethodsUnions.ts, 34, 44))
+
+const callTaking = (v: Taking): string => v.toUpperCase();
+>callTaking : Symbol(callTaking, Decl(staticMethodsUnions.ts, 35, 5))
+>v : Symbol(v, Decl(staticMethodsUnions.ts, 35, 20))
+>Taking : Symbol(Taking, Decl(staticMethodsUnions.ts, 31, 136))
+>v.toUpperCase : Symbol(toUpperCase, Decl(lib.static.d.ts, --, --), Decl(staticMethodsUnions.ts, 34, 24))
+>v : Symbol(v, Decl(staticMethodsUnions.ts, 35, 20))
+>toUpperCase : Symbol(toUpperCase, Decl(lib.static.d.ts, --, --), Decl(staticMethodsUnions.ts, 34, 24))
+
+console.log(callTaking("abc"), callTaking({ toUpperCase: p => p === undefined ? "none" : "some" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>callTaking : Symbol(callTaking, Decl(staticMethodsUnions.ts, 35, 5))
+>callTaking : Symbol(callTaking, Decl(staticMethodsUnions.ts, 35, 5))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsUnions.ts, 36, 43))
+>p : Symbol(p, Decl(staticMethodsUnions.ts, 36, 56))
+>p : Symbol(p, Decl(staticMethodsUnions.ts, 36, 56))
+>undefined : Symbol(undefined)
+

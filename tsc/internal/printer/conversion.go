@@ -15,6 +15,12 @@ type Conversion struct {
 	// ConversionKindDictionary: properties that are undefined are not copied.
 	OmitsUndefined bool
 
+	// ConversionKindRecord: the other properties are copied as they are.
+	KeepsOthers bool
+
+	// ConversionKindArray: the value can also be a string, whose characters are the elements.
+	IsString bool
+
 	// ConversionKindArray: the elements that are converted differently from Rest, from the first one.
 	// ConversionKindFunction: the parameters of the result.
 	Elements []*Conversion
@@ -29,7 +35,7 @@ type Conversion struct {
 	Result     *Conversion
 	DropResult bool // The result has type void
 
-	// ConversionKindFunction, ConversionKindLabel: the label of the result
+	// ConversionKindFunction, ConversionKindLabel, ConversionKindBind: the label of the result
 	HasLabel bool
 	Label    int
 
@@ -53,6 +59,7 @@ const (
 	ConversionKindDouble  // Turns a `bigint` into a plain number, and leaves a plain number as it is
 	ConversionKindDecimal // Turns a `bigint` or a plain number into a `decimal`
 	ConversionKindBigInt  // Turns a plain number into a `bigint`
+	ConversionKindBind    // Binds a method to the value that it is read from. This applies only to a property access.
 	ConversionKindVersion // Stands for a conversion that depends on the version of the function, see FunctionVersion
 )
 

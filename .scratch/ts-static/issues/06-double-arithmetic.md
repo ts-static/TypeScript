@@ -35,7 +35,4 @@ Proposals from the analysis, not decided:
 - A literal that overflows, such as `1e400`, is an error
 - `NaN` and `Infinity` can't be declared, neither as types nor as values
 
-Found on the way, and not fixed:
-
-- `const BigInt = 1` compiles, and then `xs.length` crashes, because emitted code uses the global `BigInt`. The same goes for `Number` and `Object`.
-- `+s`, `-s` and `~s` compile for a string and return a `double`
+The bugs found on the way, shadowed globals and `+s`, are now ticket 35.

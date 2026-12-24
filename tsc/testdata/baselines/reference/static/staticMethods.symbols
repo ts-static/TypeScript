@@ -1,0 +1,392 @@
+//// [tests/cases/static/staticMethods.ts] ////
+
+=== staticMethods.ts ===
+// Reading a method without calling it gives a function bound to its value.
+
+
+export {};
+
+const s = "abc";
+>s : Symbol(s, Decl(staticMethods.ts, 5, 5))
+
+const getName = (): string => { console.log("getName"); return "name"; };
+>getName : Symbol(getName, Decl(staticMethods.ts, 6, 5))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+
+// Calls are emitted as they are.
+console.log(s.toUpperCase(), getName().toUpperCase(), (s.toUpperCase)(), s["toUpperCase"]());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>s.toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticMethods.ts, 5, 5))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>getName().toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>getName : Symbol(getName, Decl(staticMethods.ts, 6, 5))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>s.toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticMethods.ts, 5, 5))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticMethods.ts, 5, 5))
+>"toUpperCase" : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+
+// Properties
+const upper = s.toUpperCase;
+>upper : Symbol(upper, Decl(staticMethods.ts, 12, 5))
+>s.toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticMethods.ts, 5, 5))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+
+console.log(upper(), upper());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>upper : Symbol(upper, Decl(staticMethods.ts, 12, 5))
+>upper : Symbol(upper, Decl(staticMethods.ts, 12, 5))
+
+const once = getName().toUpperCase;
+>once : Symbol(once, Decl(staticMethods.ts, 14, 5))
+>getName().toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>getName : Symbol(getName, Decl(staticMethods.ts, 6, 5))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+
+console.log(once(), once());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>once : Symbol(once, Decl(staticMethods.ts, 14, 5))
+>once : Symbol(once, Decl(staticMethods.ts, 14, 5))
+
+console.log((s.toUpperCase satisfies () => string)());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>s.toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticMethods.ts, 5, 5))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+
+console.log([s.toUpperCase, "x".toUpperCase].length);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>[s.toUpperCase, "x".toUpperCase].length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>s.toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticMethods.ts, 5, 5))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>"x".toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+
+const run = (f: () => string): string => f();
+>run : Symbol(run, Decl(staticMethods.ts, 18, 5))
+>f : Symbol(f, Decl(staticMethods.ts, 18, 13))
+>f : Symbol(f, Decl(staticMethods.ts, 18, 13))
+
+console.log(run(s.toUpperCase), run(s["toUpperCase"]), run((s.toUpperCase)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>run : Symbol(run, Decl(staticMethods.ts, 18, 5))
+>s.toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticMethods.ts, 5, 5))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>run : Symbol(run, Decl(staticMethods.ts, 18, 5))
+>s : Symbol(s, Decl(staticMethods.ts, 5, 5))
+>"toUpperCase" : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>run : Symbol(run, Decl(staticMethods.ts, 18, 5))
+>s.toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticMethods.ts, 5, 5))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+
+// Optional chains
+const maybe = (v?: string): string => (v?.toUpperCase ?? (() => "none"))();
+>maybe : Symbol(maybe, Decl(staticMethods.ts, 22, 5))
+>v : Symbol(v, Decl(staticMethods.ts, 22, 15))
+>v?.toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMethods.ts, 22, 15))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+
+console.log(maybe("abc"), maybe());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>maybe : Symbol(maybe, Decl(staticMethods.ts, 22, 5))
+>maybe : Symbol(maybe, Decl(staticMethods.ts, 22, 5))
+
+const nested = (r?: { name: string; }): string => (r?.name.toUpperCase ?? (() => "none"))();
+>nested : Symbol(nested, Decl(staticMethods.ts, 24, 5))
+>r : Symbol(r, Decl(staticMethods.ts, 24, 16))
+>name : Symbol(name, Decl(staticMethods.ts, 24, 21))
+>r?.name.toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>r?.name : Symbol(name, Decl(staticMethods.ts, 24, 21))
+>r : Symbol(r, Decl(staticMethods.ts, 24, 16))
+>name : Symbol(name, Decl(staticMethods.ts, 24, 21))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+
+console.log(nested({ name: "abc" }), nested());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>nested : Symbol(nested, Decl(staticMethods.ts, 24, 5))
+>name : Symbol(name, Decl(staticMethods.ts, 25, 20))
+>nested : Symbol(nested, Decl(staticMethods.ts, 24, 5))
+
+console.log(((v?: string) => v?.toUpperCase())("abc"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMethods.ts, 26, 14))
+>v?.toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMethods.ts, 26, 14))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+
+// Variables
+const { toUpperCase } = s;
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 29, 7))
+>s : Symbol(s, Decl(staticMethods.ts, 5, 5))
+
+const { toUpperCase: renamed } = getName();
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>renamed : Symbol(renamed, Decl(staticMethods.ts, 30, 7))
+>getName : Symbol(getName, Decl(staticMethods.ts, 6, 5))
+
+console.log(toUpperCase(), renamed());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 29, 7))
+>renamed : Symbol(renamed, Decl(staticMethods.ts, 30, 7))
+
+const { "toUpperCase": quoted, "0": first = "none" } = s;
+>quoted : Symbol(quoted, Decl(staticMethods.ts, 32, 7))
+>first : Symbol(first, Decl(staticMethods.ts, 32, 30))
+>s : Symbol(s, Decl(staticMethods.ts, 5, 5))
+
+console.log(quoted(), first);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>quoted : Symbol(quoted, Decl(staticMethods.ts, 32, 7))
+>first : Symbol(first, Decl(staticMethods.ts, 32, 30))
+
+const { name: { toUpperCase: ofName }, age } = { name: "abc", age: 3 };
+>name : Symbol(name, Decl(staticMethods.ts, 34, 48))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>ofName : Symbol(ofName, Decl(staticMethods.ts, 34, 15))
+>age : Symbol(age, Decl(staticMethods.ts, 34, 38))
+>name : Symbol(name, Decl(staticMethods.ts, 34, 48))
+>age : Symbol(age, Decl(staticMethods.ts, 34, 61))
+
+console.log(ofName(), age);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>ofName : Symbol(ofName, Decl(staticMethods.ts, 34, 15))
+>age : Symbol(age, Decl(staticMethods.ts, 34, 38))
+
+const { name: { toUpperCase: ofOther }, ...others } = { name: "abc", age: 3, size: 1.5 };
+>name : Symbol(name, Decl(staticMethods.ts, 36, 55))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>ofOther : Symbol(ofOther, Decl(staticMethods.ts, 36, 15))
+>others : Symbol(others, Decl(staticMethods.ts, 36, 39))
+>name : Symbol(name, Decl(staticMethods.ts, 36, 55))
+>age : Symbol(age, Decl(staticMethods.ts, 36, 68))
+>size : Symbol(size, Decl(staticMethods.ts, 36, 76))
+
+console.log(ofOther(), others);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>ofOther : Symbol(ofOther, Decl(staticMethods.ts, 36, 15))
+>others : Symbol(others, Decl(staticMethods.ts, 36, 39))
+
+const [{ toUpperCase: ofFirst }, second] = ["abc", "def"] as const;
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>ofFirst : Symbol(ofFirst, Decl(staticMethods.ts, 38, 8))
+>second : Symbol(second, Decl(staticMethods.ts, 38, 32))
+>const : Symbol(const)
+
+console.log(ofFirst(), second);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>ofFirst : Symbol(ofFirst, Decl(staticMethods.ts, 38, 8))
+>second : Symbol(second, Decl(staticMethods.ts, 38, 32))
+
+const names: string[] = ["abc", "def", "ghi"];
+>names : Symbol(names, Decl(staticMethods.ts, 40, 5))
+
+const [{ toUpperCase: ofElement } = "none", other = "none", ...rest] = names;
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>ofElement : Symbol(ofElement, Decl(staticMethods.ts, 41, 8))
+>other : Symbol(other, Decl(staticMethods.ts, 41, 43))
+>rest : Symbol(rest, Decl(staticMethods.ts, 41, 59))
+>names : Symbol(names, Decl(staticMethods.ts, 40, 5))
+
+console.log(ofElement(), other, rest);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>ofElement : Symbol(ofElement, Decl(staticMethods.ts, 41, 8))
+>other : Symbol(other, Decl(staticMethods.ts, 41, 43))
+>rest : Symbol(rest, Decl(staticMethods.ts, 41, 59))
+
+const [{ toUpperCase: ofCharacter } = "none", character = "none"] = "😀bc";
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>ofCharacter : Symbol(ofCharacter, Decl(staticMethods.ts, 43, 8))
+>character : Symbol(character, Decl(staticMethods.ts, 43, 45))
+
+console.log(ofCharacter(), character);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>ofCharacter : Symbol(ofCharacter, Decl(staticMethods.ts, 43, 8))
+>character : Symbol(character, Decl(staticMethods.ts, 43, 45))
+
+// Missing values and default values
+const withDefault = ({ name: { toUpperCase } = "none" }: { name?: string; }): string => toUpperCase();
+>withDefault : Symbol(withDefault, Decl(staticMethods.ts, 47, 5))
+>name : Symbol(name, Decl(staticMethods.ts, 47, 58))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 47, 30))
+>name : Symbol(name, Decl(staticMethods.ts, 47, 58))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 47, 30))
+
+console.log(withDefault({ name: "abc" }), withDefault({}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>withDefault : Symbol(withDefault, Decl(staticMethods.ts, 47, 5))
+>name : Symbol(name, Decl(staticMethods.ts, 48, 25))
+>withDefault : Symbol(withDefault, Decl(staticMethods.ts, 47, 5))
+
+const dictionary: { [key: string]: string; } = { a: "abc" };
+>dictionary : Symbol(dictionary, Decl(staticMethods.ts, 49, 5))
+>key : Symbol(key, Decl(staticMethods.ts, 49, 21))
+>a : Symbol(a, Decl(staticMethods.ts, 49, 48))
+
+const { a: { toUpperCase: ofKey } = "none", b: { toUpperCase: ofMissing } = "none", c = "none" } = dictionary;
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>ofKey : Symbol(ofKey, Decl(staticMethods.ts, 50, 12))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>ofMissing : Symbol(ofMissing, Decl(staticMethods.ts, 50, 48))
+>c : Symbol(c, Decl(staticMethods.ts, 50, 83))
+>dictionary : Symbol(dictionary, Decl(staticMethods.ts, 49, 5))
+
+console.log(ofKey(), ofMissing(), c);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>ofKey : Symbol(ofKey, Decl(staticMethods.ts, 50, 12))
+>ofMissing : Symbol(ofMissing, Decl(staticMethods.ts, 50, 48))
+>c : Symbol(c, Decl(staticMethods.ts, 50, 83))
+
+// Parameters
+const parameter = ({ toUpperCase }: string): string => toUpperCase();
+>parameter : Symbol(parameter, Decl(staticMethods.ts, 54, 5))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 54, 20))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 54, 20))
+
+const parameterWithDefault = ({ toUpperCase }: string = "none"): string => toUpperCase();
+>parameterWithDefault : Symbol(parameterWithDefault, Decl(staticMethods.ts, 55, 5))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 55, 31))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 55, 31))
+
+function declared([{ toUpperCase }]: [string]): string { return toUpperCase(); }
+>declared : Symbol(declared, Decl(staticMethods.ts, 55, 89))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 56, 20))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 56, 20))
+
+console.log(parameter("abc"), parameterWithDefault(), parameterWithDefault("abc"), declared(["abc"]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>parameter : Symbol(parameter, Decl(staticMethods.ts, 54, 5))
+>parameterWithDefault : Symbol(parameterWithDefault, Decl(staticMethods.ts, 55, 5))
+>parameterWithDefault : Symbol(parameterWithDefault, Decl(staticMethods.ts, 55, 5))
+>declared : Symbol(declared, Decl(staticMethods.ts, 55, 89))
+
+const matched = (v: string | null): string => match(v, (_: null) => "null", ({ toUpperCase }: string) => toUpperCase());
+>matched : Symbol(matched, Decl(staticMethods.ts, 58, 5))
+>v : Symbol(v, Decl(staticMethods.ts, 58, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMethods.ts, 58, 17))
+>_ : Symbol(_, Decl(staticMethods.ts, 58, 56))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 58, 78))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 58, 78))
+
+console.log(matched("abc"), matched(null));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>matched : Symbol(matched, Decl(staticMethods.ts, 58, 5))
+>matched : Symbol(matched, Decl(staticMethods.ts, 58, 5))
+
+// Loops
+for (const { toUpperCase } of names) console.log(toUpperCase());
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 62, 12))
+>names : Symbol(names, Decl(staticMethods.ts, 40, 5))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 62, 12))
+
+for (const { toUpperCase } of "ab") console.log(toUpperCase());
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 63, 12))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 63, 12))
+
+const pairs: [string, bigint][] = [["abc", 1]];
+>pairs : Symbol(pairs, Decl(staticMethods.ts, 64, 5))
+
+for (const [{ toUpperCase }, n] of pairs) console.log(toUpperCase(), n);
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 65, 13))
+>n : Symbol(n, Decl(staticMethods.ts, 65, 28))
+>pairs : Symbol(pairs, Decl(staticMethods.ts, 64, 5))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethods.ts, 65, 13))
+>n : Symbol(n, Decl(staticMethods.ts, 65, 28))
+
+// Keys
+const byKey = (v: string, key: "toUpperCase"): () => string => v[key];
+>byKey : Symbol(byKey, Decl(staticMethods.ts, 68, 5))
+>v : Symbol(v, Decl(staticMethods.ts, 68, 15))
+>key : Symbol(key, Decl(staticMethods.ts, 68, 25))
+>v : Symbol(v, Decl(staticMethods.ts, 68, 15))
+>key : Symbol(key, Decl(staticMethods.ts, 68, 25))
+
+console.log(byKey("abc", "toUpperCase")());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>byKey : Symbol(byKey, Decl(staticMethods.ts, 68, 5))
+
+const { ["toUpperCase"]: computed } = s;
+>"toUpperCase" : Symbol(computed, Decl(staticMethods.ts, 70, 7))
+>computed : Symbol(computed, Decl(staticMethods.ts, 70, 7))
+>s : Symbol(s, Decl(staticMethods.ts, 5, 5))
+
+console.log(computed());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>computed : Symbol(computed, Decl(staticMethods.ts, 70, 7))
+
+// Parts of an `Error`
+const { message: { toUpperCase: ofMessage } } = new Error("abc");
+>message : Symbol(Error.message, Decl(lib.static.d.ts, --, --))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>ofMessage : Symbol(ofMessage, Decl(staticMethods.ts, 74, 18))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+console.log(ofMessage());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>ofMessage : Symbol(ofMessage, Decl(staticMethods.ts, 74, 18))
+

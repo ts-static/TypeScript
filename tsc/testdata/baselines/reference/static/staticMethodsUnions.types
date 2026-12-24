@@ -1,0 +1,283 @@
+//// [tests/cases/static/staticMethodsUnions.ts] ////
+
+=== staticMethodsUnions.ts ===
+// A function that is stored in a record isn't a method. It isn't bound, and keeps its label.
+
+
+export {};
+
+type Same = string | { toUpperCase: () => string; };
+>Same : Same
+>toUpperCase : () => string
+
+const readSame = (v: Same): () => string => v.toUpperCase;
+>readSame : (v: Same) => () => string
+>(v: Same): () => string => v.toUpperCase : (v: Same) => () => string
+>v : Same
+>v.toUpperCase : (() => string) | (() => string)
+>v : Same
+>toUpperCase : (() => string) | (() => string)
+
+const callSame = (v: Same): string => v.toUpperCase();
+>callSame : (v: Same) => string
+>(v: Same): string => v.toUpperCase() : (v: Same) => string
+>v : Same
+>v.toUpperCase() : string
+>v.toUpperCase : (() => string) | (() => string)
+>v : Same
+>toUpperCase : (() => string) | (() => string)
+
+const destructureSame = ({ toUpperCase }: Same): string => toUpperCase();
+>destructureSame : ({ toUpperCase }: Same) => string
+>({ toUpperCase }: Same): string => toUpperCase() : ({ toUpperCase }: Same) => string
+>toUpperCase : (() => string) | (() => string)
+>toUpperCase() : string
+>toUpperCase : (() => string) | (() => string)
+
+const record = { toUpperCase: () => "record" };
+>record : { toUpperCase: () => string; }
+>{ toUpperCase: () => "record" } : { toUpperCase: () => string; }
+>toUpperCase : () => string
+>() => "record" : () => string
+>"record" : "record"
+
+console.log(readSame("abc")(), readSame(record)());
+>console.log(readSame("abc")(), readSame(record)()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>readSame("abc")() : string
+>readSame("abc") : () => string
+>readSame : (v: Same) => () => string
+>"abc" : "abc"
+>readSame(record)() : string
+>readSame(record) : () => string
+>readSame : (v: Same) => () => string
+>record : { toUpperCase: () => string; }
+
+console.log(callSame("abc"), callSame(record));
+>console.log(callSame("abc"), callSame(record)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>callSame("abc") : string
+>callSame : (v: Same) => string
+>"abc" : "abc"
+>callSame(record) : string
+>callSame : (v: Same) => string
+>record : { toUpperCase: () => string; }
+
+console.log(destructureSame("abc"), destructureSame(record));
+>console.log(destructureSame("abc"), destructureSame(record)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>destructureSame("abc") : string
+>destructureSame : ({ toUpperCase }: Same) => string
+>"abc" : "abc"
+>destructureSame(record) : string
+>destructureSame : ({ toUpperCase }: Same) => string
+>record : { toUpperCase: () => string; }
+
+// The type of the result is a union of functions, which need labels.
+type Other = string | { toUpperCase: () => bigint; };
+>Other : Other
+>toUpperCase : () => bigint
+
+const show = (f: (() => string) | (() => bigint)): string =>
+>show : (f: (() => string) | (() => bigint)) => string
+>(f: (() => string) | (() => bigint)): string =>    match(f, (f: () => string) => "string " + f(), (f: () => bigint) => "bigint " + `${f() + 1}`) : (f: (() => string) | (() => bigint)) => string
+>f : (() => string) | (() => bigint)
+
+    match(f, (f: () => string) => "string " + f(), (f: () => bigint) => "bigint " + `${f() + 1}`);
+>match(f, (f: () => string) => "string " + f(), (f: () => bigint) => "bigint " + `${f() + 1}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>f : (() => string) | (() => bigint)
+>(f: () => string) => "string " + f() : (f: () => string) => string
+>f : () => string
+>"string " + f() : string
+>"string " : "string "
+>f() : string
+>f : () => string
+>(f: () => bigint) => "bigint " + `${f() + 1}` : (f: () => bigint) => string
+>f : () => bigint
+>"bigint " + `${f() + 1}` : string
+>"bigint " : "bigint "
+>`${f() + 1}` : string
+>f() + 1 : bigint
+>f() : bigint
+>f : () => bigint
+>1 : 1
+
+const readOther = (v: Other): string => show(v.toUpperCase);
+>readOther : (v: Other) => string
+>(v: Other): string => show(v.toUpperCase) : (v: Other) => string
+>v : Other
+>show(v.toUpperCase) : string
+>show : (f: (() => string) | (() => bigint)) => string
+>v.toUpperCase : (() => string) | (() => bigint)
+>v : Other
+>toUpperCase : (() => string) | (() => bigint)
+
+const callOther = (v: Other): string | bigint => v.toUpperCase();
+>callOther : (v: Other) => string | bigint
+>(v: Other): string | bigint => v.toUpperCase() : (v: Other) => string | bigint
+>v : Other
+>v.toUpperCase() : string | bigint
+>v.toUpperCase : (() => string) | (() => bigint)
+>v : Other
+>toUpperCase : (() => string) | (() => bigint)
+
+const destructureOther = ({ toUpperCase }: Other): string => show(toUpperCase);
+>destructureOther : ({ toUpperCase }: Other) => string
+>({ toUpperCase }: Other): string => show(toUpperCase) : ({ toUpperCase }: Other) => string
+>toUpperCase : (() => string) | (() => bigint)
+>show(toUpperCase) : string
+>show : (f: (() => string) | (() => bigint)) => string
+>toUpperCase : (() => string) | (() => bigint)
+
+const other = { toUpperCase: () => 3 };
+>other : { toUpperCase: () => bigint; }
+>{ toUpperCase: () => 3 } : { toUpperCase: () => bigint; }
+>toUpperCase : () => bigint
+>() => 3 : () => bigint
+>3 : 3
+
+console.log(readOther("abc"), readOther(other));
+>console.log(readOther("abc"), readOther(other)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>readOther("abc") : string
+>readOther : (v: Other) => string
+>"abc" : "abc"
+>readOther(other) : string
+>readOther : (v: Other) => string
+>other : { toUpperCase: () => bigint; }
+
+console.log(callOther("abc"), callOther(other));
+>console.log(callOther("abc"), callOther(other)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>callOther("abc") : string | bigint
+>callOther : (v: Other) => string | bigint
+>"abc" : "abc"
+>callOther(other) : string | bigint
+>callOther : (v: Other) => string | bigint
+>other : { toUpperCase: () => bigint; }
+
+console.log(destructureOther("abc"), destructureOther(other));
+>console.log(destructureOther("abc"), destructureOther(other)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>destructureOther("abc") : string
+>destructureOther : ({ toUpperCase }: Other) => string
+>"abc" : "abc"
+>destructureOther(other) : string
+>destructureOther : ({ toUpperCase }: Other) => string
+>other : { toUpperCase: () => bigint; }
+
+// The function in the record has a label of its own.
+type Labelled = string | { toUpperCase: (() => bigint) | (() => string); };
+>Labelled : Labelled
+>toUpperCase : (() => bigint) | (() => string)
+
+const readLabelled = (v: Labelled): string => show(v.toUpperCase);
+>readLabelled : (v: Labelled) => string
+>(v: Labelled): string => show(v.toUpperCase) : (v: Labelled) => string
+>v : Labelled
+>show(v.toUpperCase) : string
+>show : (f: (() => string) | (() => bigint)) => string
+>v.toUpperCase : (() => string) | (() => bigint) | (() => string)
+>v : Labelled
+>toUpperCase : (() => string) | (() => bigint) | (() => string)
+
+const destructureLabelled = ({ toUpperCase }: Labelled): string => show(toUpperCase);
+>destructureLabelled : ({ toUpperCase }: Labelled) => string
+>({ toUpperCase }: Labelled): string => show(toUpperCase) : ({ toUpperCase }: Labelled) => string
+>toUpperCase : (() => string) | (() => bigint) | (() => string)
+>show(toUpperCase) : string
+>show : (f: (() => string) | (() => bigint)) => string
+>toUpperCase : (() => string) | (() => bigint) | (() => string)
+
+console.log(readLabelled("abc"), readLabelled({ toUpperCase: () => 3 }), readLabelled({ toUpperCase: () => "x" }));
+>console.log(readLabelled("abc"), readLabelled({ toUpperCase: () => 3 }), readLabelled({ toUpperCase: () => "x" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>readLabelled("abc") : string
+>readLabelled : (v: Labelled) => string
+>"abc" : "abc"
+>readLabelled({ toUpperCase: () => 3 }) : string
+>readLabelled : (v: Labelled) => string
+>{ toUpperCase: () => 3 } : { toUpperCase: () => bigint; }
+>toUpperCase : () => bigint
+>() => 3 : () => bigint
+>3 : 3
+>readLabelled({ toUpperCase: () => "x" }) : string
+>readLabelled : (v: Labelled) => string
+>{ toUpperCase: () => "x" } : { toUpperCase: () => string; }
+>toUpperCase : () => string
+>() => "x" : () => string
+>"x" : "x"
+
+console.log(destructureLabelled("abc"), destructureLabelled({ toUpperCase: () => 3 }), destructureLabelled({ toUpperCase: () => "x" }));
+>console.log(destructureLabelled("abc"), destructureLabelled({ toUpperCase: () => 3 }), destructureLabelled({ toUpperCase: () => "x" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>destructureLabelled("abc") : string
+>destructureLabelled : ({ toUpperCase }: Labelled) => string
+>"abc" : "abc"
+>destructureLabelled({ toUpperCase: () => 3 }) : string
+>destructureLabelled : ({ toUpperCase }: Labelled) => string
+>{ toUpperCase: () => 3 } : { toUpperCase: () => bigint; }
+>toUpperCase : () => bigint
+>() => 3 : () => bigint
+>3 : 3
+>destructureLabelled({ toUpperCase: () => "x" }) : string
+>destructureLabelled : ({ toUpperCase }: Labelled) => string
+>{ toUpperCase: () => "x" } : { toUpperCase: () => string; }
+>toUpperCase : () => string
+>() => "x" : () => string
+>"x" : "x"
+
+// Each function gets only the properties that it declares.
+type Taking = string | { toUpperCase: (p?: { x: bigint; }) => string; };
+>Taking : Taking
+>toUpperCase : (p?: { x: bigint; }) => string
+>p : { x: bigint; } | undefined
+>x : bigint
+
+const callTaking = (v: Taking): string => v.toUpperCase();
+>callTaking : (v: Taking) => string
+>(v: Taking): string => v.toUpperCase() : (v: Taking) => string
+>v : Taking
+>v.toUpperCase() : string
+>v.toUpperCase : (() => string) | ((p?: { x: bigint; }) => string)
+>v : Taking
+>toUpperCase : (() => string) | ((p?: { x: bigint; }) => string)
+
+console.log(callTaking("abc"), callTaking({ toUpperCase: p => p === undefined ? "none" : "some" }));
+>console.log(callTaking("abc"), callTaking({ toUpperCase: p => p === undefined ? "none" : "some" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>callTaking("abc") : string
+>callTaking : (v: Taking) => string
+>"abc" : "abc"
+>callTaking({ toUpperCase: p => p === undefined ? "none" : "some" }) : string
+>callTaking : (v: Taking) => string
+>{ toUpperCase: p => p === undefined ? "none" : "some" } : { toUpperCase: (p: { x: bigint; } | undefined) => "none" | "some"; }
+>toUpperCase : (p: { x: bigint; } | undefined) => "none" | "some"
+>p => p === undefined ? "none" : "some" : (p: { x: bigint; } | undefined) => "none" | "some"
+>p : { x: bigint; } | undefined
+>p === undefined ? "none" : "some" : "none" | "some"
+>p === undefined : boolean
+>p : { x: bigint; } | undefined
+>undefined : undefined
+>"none" : "none"
+>"some" : "some"
+

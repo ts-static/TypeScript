@@ -1,0 +1,39 @@
+staticMethodsErrors.ts(7,41): error TS18246: Destructuring a method from a value of type '{ name: string; }' is not supported yet in this pattern. Read the method with '.' instead.
+staticMethodsErrors.ts(8,56): error TS18246: Destructuring a method from a value of type '"abc"' is not supported yet in this pattern. Read the method with '.' instead.
+staticMethodsErrors.ts(9,35): error TS2700: Rest types may only be created from object types.
+staticMethodsErrors.ts(9,35): error TS18223: The 'length' of an array or string cannot be destructured or used as a property of an object when option 'static' is enabled. Read it with '.length'.
+staticMethodsErrors.ts(11,51): error TS18223: The 'length' of an array or string cannot be destructured or used as a property of an object when option 'static' is enabled. Read it with '.length'.
+staticMethodsErrors.ts(12,65): error TS18223: The 'length' of an array or string cannot be destructured or used as a property of an object when option 'static' is enabled. Read it with '.length'.
+staticMethodsErrors.ts(14,110): error TS18199: Converting type '() => string' to type '(() => string) | (() => bigint)' is not supported yet.
+
+
+==== staticMethodsErrors.ts (7 errors) ====
+    // Patterns that need a value both as it is and for its methods, and other reads that aren't supported.
+    
+    
+    export {};
+    
+    const r = { name: "abc" };
+    const { name, name: { toUpperCase } } = r;
+                                            ~
+!!! error TS18246: Destructuring a method from a value of type '{ name: string; }' is not supported yet in this pattern. Read the method with '.' instead.
+    const { "0": { toUpperCase: ofCharacter } = "none" } = "abc";
+                                                           ~~~~~
+!!! error TS18246: Destructuring a method from a value of type '"abc"' is not supported yet in this pattern. Read the method with '.' instead.
+    const { toUpperCase: ofString, ...rest } = "abc";
+                                      ~~~~
+!!! error TS2700: Rest types may only be created from object types.
+                                      ~~~~
+!!! error TS18223: The 'length' of an array or string cannot be destructured or used as a property of an object when option 'static' is enabled. Read it with '.length'.
+    
+    const length = (key: "length" | "toUpperCase") => "abc"[key];
+                                                      ~~~~~~~~~~
+!!! error TS18223: The 'length' of an array or string cannot be destructured or used as a property of an object when option 'static' is enabled. Read it with '.length'.
+    const generic = <K extends "length" | "toUpperCase">(key: K) => "abc"[key];
+                                                                    ~~~~~~~~~~
+!!! error TS18223: The 'length' of an array or string cannot be destructured or used as a property of an object when option 'static' is enabled. Read it with '.length'.
+    
+    const labels = <T extends string | { toUpperCase: () => bigint; }>(v: T): (() => string) | (() => bigint) => v.toUpperCase;
+                                                                                                                 ~~~~~~~~~~~~~
+!!! error TS18199: Converting type '() => string' to type '(() => string) | (() => bigint)' is not supported yet.
+    

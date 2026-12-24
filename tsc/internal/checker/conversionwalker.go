@@ -296,6 +296,7 @@ func (w *conversionWalker) visitNode(node *ast.Node) bool {
 	w.visitUse(node)
 	if ast.IsAccessExpression(node) {
 		w.visitNumbersOfAccess(node)
+		w.visitMethodOfAccess(node)
 	}
 	if ast.IsExpression(node) && !w.skipped[node] {
 		w.close(node)
@@ -324,7 +325,7 @@ func (w *conversionWalker) visitNumbersOfAccess(node *ast.Node) {
 		return
 	}
 	isIndexable := func(t *Type) bool { return c.isIndexable(c.getApparentType(t)) }
-	name := ""
+	name, hasOtherKeys := "", false
 	if ast.IsPropertyAccessExpression(node) {
 		name = node.Name().Text()
 	} else {
@@ -333,14 +334,16 @@ func (w *conversionWalker) visitNumbersOfAccess(node *ast.Node) {
 		if c.maybeTypeOfKindConsideringBaseConstraint(indexType, TypeFlagsBigIntLike) {
 			w.conversions[argument] = append(w.conversions[argument], &printer.Conversion{Kind: printer.ConversionKindDouble})
 		}
-		if indexType.flags&TypeFlagsStringLiteral != 0 {
-			name = getStringLiteralValue(indexType)
+		isLength := func(t *Type) bool { return t.flags&TypeFlagsStringLiteral != 0 && getStringLiteralValue(t) == "length" }
+		if keys := c.getBaseConstraintOrType(indexType); someType(keys, isLength) {
+			name = "length"
+			hasOtherKeys = !everyType(keys, isLength)
 		}
 	}
 	if name != "length" || !someType(objectType, isIndexable) {
 		return
 	}
-	if !everyType(objectType, isIndexable) {
+	if hasOtherKeys || !everyType(objectType, isIndexable) {
 		c.error(node, diagnostics.The_length_of_an_array_or_string_cannot_be_destructured_or_used_as_a_property_of_an_object_when_option_static_is_enabled_Read_it_with_length)
 		return
 	}
@@ -473,6 +476,9 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 			if constraint := c.getBaseConstraintOfType(t); constraint != nil {
 				w.convertFrom(expression, constraint, constraint, constraint, true /*open*/)
 				w.skip(expression)
+				if getReader := w.getElementsReader(node); getReader != nil {
+					w.bindMethods(expression, constraint, getReader(w))
+				}
 			}
 		} else {
 			w.readElements(node)

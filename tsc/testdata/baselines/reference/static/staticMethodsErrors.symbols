@@ -1,0 +1,49 @@
+//// [tests/cases/static/staticMethodsErrors.ts] ////
+
+=== staticMethodsErrors.ts ===
+// Patterns that need a value both as it is and for its methods, and other reads that aren't supported.
+
+
+export {};
+
+const r = { name: "abc" };
+>r : Symbol(r, Decl(staticMethodsErrors.ts, 5, 5))
+>name : Symbol(name, Decl(staticMethodsErrors.ts, 5, 11))
+
+const { name, name: { toUpperCase } } = r;
+>name : Symbol(name, Decl(staticMethodsErrors.ts, 6, 7))
+>name : Symbol(name, Decl(staticMethodsErrors.ts, 5, 11))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsErrors.ts, 6, 21))
+>r : Symbol(r, Decl(staticMethodsErrors.ts, 5, 5))
+
+const { "0": { toUpperCase: ofCharacter } = "none" } = "abc";
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>ofCharacter : Symbol(ofCharacter, Decl(staticMethodsErrors.ts, 7, 14))
+
+const { toUpperCase: ofString, ...rest } = "abc";
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>ofString : Symbol(ofString, Decl(staticMethodsErrors.ts, 8, 7))
+>rest : Symbol(rest, Decl(staticMethodsErrors.ts, 8, 30))
+
+const length = (key: "length" | "toUpperCase") => "abc"[key];
+>length : Symbol(length, Decl(staticMethodsErrors.ts, 10, 5))
+>key : Symbol(key, Decl(staticMethodsErrors.ts, 10, 16))
+>key : Symbol(key, Decl(staticMethodsErrors.ts, 10, 16))
+
+const generic = <K extends "length" | "toUpperCase">(key: K) => "abc"[key];
+>generic : Symbol(generic, Decl(staticMethodsErrors.ts, 11, 5))
+>K : Symbol(K, Decl(staticMethodsErrors.ts, 11, 17))
+>key : Symbol(key, Decl(staticMethodsErrors.ts, 11, 53))
+>K : Symbol(K, Decl(staticMethodsErrors.ts, 11, 17))
+>key : Symbol(key, Decl(staticMethodsErrors.ts, 11, 53))
+
+const labels = <T extends string | { toUpperCase: () => bigint; }>(v: T): (() => string) | (() => bigint) => v.toUpperCase;
+>labels : Symbol(labels, Decl(staticMethodsErrors.ts, 13, 5))
+>T : Symbol(T, Decl(staticMethodsErrors.ts, 13, 16))
+>toUpperCase : Symbol(toUpperCase, Decl(staticMethodsErrors.ts, 13, 36))
+>v : Symbol(v, Decl(staticMethodsErrors.ts, 13, 67))
+>T : Symbol(T, Decl(staticMethodsErrors.ts, 13, 16))
+>v.toUpperCase : Symbol(toUpperCase, Decl(lib.static.d.ts, --, --), Decl(staticMethodsErrors.ts, 13, 36))
+>v : Symbol(v, Decl(staticMethodsErrors.ts, 13, 67))
+>toUpperCase : Symbol(toUpperCase, Decl(lib.static.d.ts, --, --), Decl(staticMethodsErrors.ts, 13, 36))
+

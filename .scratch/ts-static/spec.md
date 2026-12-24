@@ -125,7 +125,7 @@ const text = match(value,
 
    Order of the remaining tickets: 15, 28, 29, 30, 09, 32, 33, 14, 34, 26, 10, 12. `match` comes first, because the others are used and tested through it.
 
-   **1b, right after it:** structural `===`, overloads, classes, the rest of the first library, literals in type arguments, and runtime type checks in the tests. Until then, `===` works only on primitives, and overloads are errors.
+   **1b, right after it:** structural `===`, overloads, classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, and the gaps in tickets 35 and 36. Until then, `===` works only on primitives, and overloads are errors.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.
