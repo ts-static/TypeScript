@@ -1,0 +1,100 @@
+//// [tests/cases/static/staticIntroMatchMembers.ts] ////
+
+=== staticIntroMatchMembers.ts ===
+// The playground's introduction shows this program.
+
+type Card = { kind: "card"; number: string };
+>Card : Card
+>kind : "card"
+>number : string
+
+type Transfer = { kind: "transfer"; iban: string };
+>Transfer : Transfer
+>kind : "transfer"
+>iban : string
+
+type Cash = { kind: "cash" };
+>Cash : Cash
+>kind : "cash"
+
+type Payment = Card | Transfer | Cash;
+>Payment : Payment
+
+const fee = (payment: Payment): string => match(payment,
+>fee : (payment: Payment) => string
+>(payment: Payment): string => match(payment,    (_: Cash) => "no fee",    online => `a fee for ${account(online)}`) : (payment: Payment) => string
+>payment : Payment
+>match(payment,    (_: Cash) => "no fee",    online => `a fee for ${account(online)}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>payment : Payment
+
+    (_: Cash) => "no fee",
+>(_: Cash) => "no fee" : (_: Cash) => "no fee"
+>_ : Cash
+>"no fee" : "no fee"
+
+    online => `a fee for ${account(online)}`);
+>online => `a fee for ${account(online)}` : (online: Card | Transfer) => string
+>online : Card | Transfer
+>`a fee for ${account(online)}` : string
+>account(online) : string
+>account : (payment: Card | Transfer) => string
+>online : Card | Transfer
+
+const account = (payment: Card | Transfer): string => match(payment,
+>account : (payment: Card | Transfer) => string
+>(payment: Card | Transfer): string => match(payment,    ({ number }) => `card ${number}`,    ({ iban }) => `account ${iban}`) : (payment: Card | Transfer) => string
+>payment : Card | Transfer
+>match(payment,    ({ number }) => `card ${number}`,    ({ iban }) => `account ${iban}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>payment : Card | Transfer
+
+    ({ number }) => `card ${number}`,
+>({ number }) => `card ${number}` : ({ number }: Card) => string
+>number : string
+>`card ${number}` : string
+>number : string
+
+    ({ iban }) => `account ${iban}`);
+>({ iban }) => `account ${iban}` : ({ iban }: Transfer) => string
+>iban : string
+>`account ${iban}` : string
+>iban : string
+
+console.log(fee({ kind: "cash" }));
+>console.log(fee({ kind: "cash" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>fee({ kind: "cash" }) : string
+>fee : (payment: Payment) => string
+>{ kind: "cash" } : { kind: "cash"; }
+>kind : "cash"
+>"cash" : "cash"
+
+console.log(fee({ kind: "card", number: "1234" }));
+>console.log(fee({ kind: "card", number: "1234" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>fee({ kind: "card", number: "1234" }) : string
+>fee : (payment: Payment) => string
+>{ kind: "card", number: "1234" } : { kind: "card"; number: string; }
+>kind : "card"
+>"card" : "card"
+>number : string
+>"1234" : "1234"
+
+console.log(fee({ kind: "transfer", iban: "AT12" }));
+>console.log(fee({ kind: "transfer", iban: "AT12" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>fee({ kind: "transfer", iban: "AT12" }) : string
+>fee : (payment: Payment) => string
+>{ kind: "transfer", iban: "AT12" } : { kind: "transfer"; iban: string; }
+>kind : "transfer"
+>"transfer" : "transfer"
+>iban : string
+>"AT12" : "AT12"
+

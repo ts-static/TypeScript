@@ -1,0 +1,128 @@
+//// [tests/cases/static/staticIntroGenericTree.ts] ////
+
+=== staticIntroGenericTree.ts ===
+// The playground's introduction shows this program.
+
+type Tree<T> =
+>Tree : Tree<T>
+
+    | { value: T }
+>value : T
+
+    | { left: Tree<T>; right: Tree<T> };
+>left : Tree<T>
+>right : Tree<T>
+
+const map = <T, R>(tree: Tree<T>, change: (value: T) => R): Tree<R> => match(tree,
+>map : <T, R>(tree: Tree<T>, change: (value: T) => R) => Tree<R>
+><T, R>(tree: Tree<T>, change: (value: T) => R): Tree<R> => match(tree,    ({ value }) => ({ value: change(value) }),    ({ left, right }) => ({ left: map(left, change), right: map(right, change) })) : <T, R>(tree: Tree<T>, change: (value: T) => R) => Tree<R>
+>tree : Tree<T>
+>change : (value: T) => R
+>value : T
+>match(tree,    ({ value }) => ({ value: change(value) }),    ({ left, right }) => ({ left: map(left, change), right: map(right, change) })) : { value: R; } | { left: Tree<R>; right: Tree<R>; }
+>match : <T_1, R_1>(value: T_1, ...handlers: readonly ((value: never) => R_1)[]) => R_1
+>tree : Tree<T>
+
+    ({ value }) => ({ value: change(value) }),
+>({ value }) => ({ value: change(value) }) : ({ value }: { value: T; }) => { value: R; }
+>value : T
+>({ value: change(value) }) : { value: R; }
+>{ value: change(value) } : { value: R; }
+>value : R
+>change(value) : R
+>change : (value: T) => R
+>value : T
+
+    ({ left, right }) => ({ left: map(left, change), right: map(right, change) }));
+>({ left, right }) => ({ left: map(left, change), right: map(right, change) }) : ({ left, right }: { left: Tree<T>; right: Tree<T>; }) => { left: Tree<R>; right: Tree<R>; }
+>left : Tree<T>
+>right : Tree<T>
+>({ left: map(left, change), right: map(right, change) }) : { left: Tree<R>; right: Tree<R>; }
+>{ left: map(left, change), right: map(right, change) } : { left: Tree<R>; right: Tree<R>; }
+>left : Tree<R>
+>map(left, change) : Tree<R>
+>map : <T, R>(tree: Tree<T>, change: (value: T) => R) => Tree<R>
+>left : Tree<T>
+>change : (value: T) => R
+>right : Tree<R>
+>map(right, change) : Tree<R>
+>map : <T, R>(tree: Tree<T>, change: (value: T) => R) => Tree<R>
+>right : Tree<T>
+>change : (value: T) => R
+
+const values = <T>(tree: Tree<T>): T[] => match(tree,
+>values : <T>(tree: Tree<T>) => T[]
+><T>(tree: Tree<T>): T[] => match(tree,    ({ value }) => [value],    ({ left, right }) => [...values(left), ...values(right)]) : <T>(tree: Tree<T>) => T[]
+>tree : Tree<T>
+>match(tree,    ({ value }) => [value],    ({ left, right }) => [...values(left), ...values(right)]) : T[]
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>tree : Tree<T>
+
+    ({ value }) => [value],
+>({ value }) => [value] : ({ value }: { value: T; }) => T[]
+>value : T
+>[value] : T[]
+>value : T
+
+    ({ left, right }) => [...values(left), ...values(right)]);
+>({ left, right }) => [...values(left), ...values(right)] : ({ left, right }: { left: Tree<T>; right: Tree<T>; }) => T[]
+>left : Tree<T>
+>right : Tree<T>
+>[...values(left), ...values(right)] : T[]
+>...values(left) : T
+>values(left) : T[]
+>values : <T>(tree: Tree<T>) => T[]
+>left : Tree<T>
+>...values(right) : T
+>values(right) : T[]
+>values : <T>(tree: Tree<T>) => T[]
+>right : Tree<T>
+
+const names: Tree<string> = {
+>names : Tree<string>
+>{    left: { value: "Ada" },    right: { left: { value: "Bob" }, right: { value: "Cleo" } },} : { left: { value: string; }; right: { left: { value: string; }; right: { value: string; }; }; }
+
+    left: { value: "Ada" },
+>left : { value: string; }
+>{ value: "Ada" } : { value: string; }
+>value : string
+>"Ada" : "Ada"
+
+    right: { left: { value: "Bob" }, right: { value: "Cleo" } },
+>right : { left: { value: string; }; right: { value: string; }; }
+>{ left: { value: "Bob" }, right: { value: "Cleo" } } : { left: { value: string; }; right: { value: string; }; }
+>left : { value: string; }
+>{ value: "Bob" } : { value: string; }
+>value : string
+>"Bob" : "Bob"
+>right : { value: string; }
+>{ value: "Cleo" } : { value: string; }
+>value : string
+>"Cleo" : "Cleo"
+
+};
+console.log(values(names));
+>console.log(values(names)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>values(names) : string[]
+>values : <T>(tree: Tree<T>) => T[]
+>names : { left: Tree<string>; right: Tree<string>; }
+
+console.log(values(map(names, name => name === "Ada")));
+>console.log(values(map(names, name => name === "Ada"))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>values(map(names, name => name === "Ada")) : boolean[]
+>values : <T>(tree: Tree<T>) => T[]
+>map(names, name => name === "Ada") : Tree<boolean>
+>map : <T, R>(tree: Tree<T>, change: (value: T) => R) => Tree<R>
+>names : { left: Tree<string>; right: Tree<string>; }
+>name => name === "Ada" : (name: string) => boolean
+>name : string
+>name === "Ada" : boolean
+>name : string
+>"Ada" : "Ada"
+

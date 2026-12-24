@@ -1,0 +1,352 @@
+//// [tests/cases/static/staticTourConfig.ts] ////
+
+=== staticTourConfig.ts ===
+// The playground's tour shows this program. It is the one of `staticConfigProgram` in a single file. A browser has no files, so
+// the configs are in the program.
+
+/** Continues with a success, and passes on a failure. */
+const andThen = <T, R>(v: T | Error, next: (v: T) => R): R | Error => match(v, (e: Error) => e, rest => next(rest));
+>andThen : <T, R>(v: T | Error, next: (v: T) => R) => R | Error
+><T, R>(v: T | Error, next: (v: T) => R): R | Error => match(v, (e: Error) => e, rest => next(rest)) : <T, R>(v: T | Error, next: (v: T) => R) => R | Error
+>v : T | Error
+>next : (v: T) => R
+>v : T
+>match(v, (e: Error) => e, rest => next(rest)) : Error | R
+>match : <T_1, R_1>(value: T_1, ...handlers: readonly ((value: never) => R_1)[]) => R_1
+>v : T | Error
+>(e: Error) => e : (e: Error) => Error
+>e : Error
+>e : Error
+>rest => next(rest) : (rest: Unmatched<T, Error>) => R
+>rest : Unmatched<T, Error>
+>next(rest) : R
+>next : (v: T) => R
+>rest : Unmatched<T, Error>
+
+/** The first failure, or else every success. */
+const all = <T>(results: (T | Error)[]): T[] | Error => match(results,
+>all : <T>(results: (T | Error)[]) => T[] | Error
+><T>(results: (T | Error)[]): T[] | Error => match(results,    ([first, ...others]: [T | Error, ...(T | Error)[]]) => andThen(first, v => andThen(all(others), vs => [v, ...vs])),    _ => []) : <T>(results: (T | Error)[]) => T[] | Error
+>results : (T | Error)[]
+>match(results,    ([first, ...others]: [T | Error, ...(T | Error)[]]) => andThen(first, v => andThen(all(others), vs => [v, ...vs])),    _ => []) : T[] | Error
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>results : (T | Error)[]
+
+    ([first, ...others]: [T | Error, ...(T | Error)[]]) => andThen(first, v => andThen(all(others), vs => [v, ...vs])),
+>([first, ...others]: [T | Error, ...(T | Error)[]]) => andThen(first, v => andThen(all(others), vs => [v, ...vs])) : ([first, ...others]: [T | Error, ...(T | Error)[]]) => T[] | Error
+>first : T | Error
+>others : (T | Error)[]
+>andThen(first, v => andThen(all(others), vs => [v, ...vs])) : T[] | Error
+>andThen : <T_1, R>(v: T_1 | Error, next: (v: T_1) => R) => R | Error
+>first : T | Error
+>v => andThen(all(others), vs => [v, ...vs]) : (v: T) => T[] | Error
+>v : T
+>andThen(all(others), vs => [v, ...vs]) : T[] | Error
+>andThen : <T_1, R>(v: T_1 | Error, next: (v: T_1) => R) => R | Error
+>all(others) : T[] | Error
+>all : <T>(results: (T | Error)[]) => T[] | Error
+>others : (T | Error)[]
+>vs => [v, ...vs] : (vs: T[]) => T[]
+>vs : T[]
+>[v, ...vs] : T[]
+>v : T
+>...vs : T
+>vs : T[]
+
+    _ => []);
+>_ => [] : (_: []) => never[]
+>_ : []
+>[] : never[]
+
+// What a config contains.
+type ServerData = {
+>ServerData : ServerData
+
+    host: string;
+>host : string
+
+    port?: decimal;
+>port : decimal | undefined
+
+    weight?: decimal;
+>weight : decimal | undefined
+
+};
+type ConfigData = {
+>ConfigData : ConfigData
+
+    name: string;
+>name : string
+
+    servers: Json[];
+>servers : Json[]
+
+};
+
+// What the program works with.
+type Server = {
+>Server : Server
+
+    host: string;
+>host : string
+
+    port: bigint;
+>port : bigint
+
+    weight: double;
+>weight : double
+
+};
+type Config = {
+>Config : Config
+
+    name: string;
+>name : string
+
+    servers: Server[];
+>servers : Server[]
+
+};
+
+const decodePort = (port: decimal): bigint | Error =>
+>decodePort : (port: decimal) => bigint | Error
+>(port: decimal): bigint | Error =>    andThen(toBigint(port), n =>        n < 1 || n > 65535 ? new Error(`the port ${port} is out of range`)            : `${n}` !== `${port}` ? new Error(`the port ${port} is not a whole number`)            : n) : (port: decimal) => bigint | Error
+>port : decimal
+
+    andThen(toBigint(port), n =>
+>andThen(toBigint(port), n =>        n < 1 || n > 65535 ? new Error(`the port ${port} is out of range`)            : `${n}` !== `${port}` ? new Error(`the port ${port} is not a whole number`)            : n) : Error | bigint
+>andThen : <T, R>(v: T | Error, next: (v: T) => R) => R | Error
+>toBigint(port) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>port : decimal
+>n =>        n < 1 || n > 65535 ? new Error(`the port ${port} is out of range`)            : `${n}` !== `${port}` ? new Error(`the port ${port} is not a whole number`)            : n : (n: bigint) => Error | bigint
+>n : bigint
+
+        n < 1 || n > 65535 ? new Error(`the port ${port} is out of range`)
+>n < 1 || n > 65535 ? new Error(`the port ${port} is out of range`)            : `${n}` !== `${port}` ? new Error(`the port ${port} is not a whole number`)            : n : Error | bigint
+>n < 1 || n > 65535 : boolean
+>n < 1 : boolean
+>n : bigint
+>1 : 1
+>n > 65535 : boolean
+>n : bigint
+>65535 : 65535
+>new Error(`the port ${port} is out of range`) : Error
+>Error : typeof Error
+>`the port ${port} is out of range` : string
+>port : decimal
+
+            : `${n}` !== `${port}` ? new Error(`the port ${port} is not a whole number`)
+>`${n}` !== `${port}` ? new Error(`the port ${port} is not a whole number`)            : n : Error | bigint
+>`${n}` !== `${port}` : boolean
+>`${n}` : string
+>n : bigint
+>`${port}` : string
+>port : decimal
+>new Error(`the port ${port} is not a whole number`) : Error
+>Error : typeof Error
+>`the port ${port} is not a whole number` : string
+>port : decimal
+
+            : n);
+>n : bigint
+
+const decodeServer = (json: Json): Server | Error => match(json,
+>decodeServer : (json: Json) => Server | Error
+>(json: Json): Server | Error => match(json,    ({ host, port = 80, weight = 1 }: ServerData) =>        andThen(decodePort(port), port => ({ host, port, weight: toDouble(weight) })),    _ => new Error("a server needs a host, and its port and weight must be numbers")) : (json: Json) => Server | Error
+>json : Json
+>match(json,    ({ host, port = 80, weight = 1 }: ServerData) =>        andThen(decodePort(port), port => ({ host, port, weight: toDouble(weight) })),    _ => new Error("a server needs a host, and its port and weight must be numbers")) : { host: string; port: bigint; weight: double; } | Error
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>json : Json
+
+    ({ host, port = 80, weight = 1 }: ServerData) =>
+>({ host, port = 80, weight = 1 }: ServerData) =>        andThen(decodePort(port), port => ({ host, port, weight: toDouble(weight) })) : ({ host, port, weight }: ServerData) => { host: string; port: bigint; weight: double; } | Error
+>host : string
+>port : decimal
+>80 : 80
+>weight : decimal
+>1 : 1
+
+        andThen(decodePort(port), port => ({ host, port, weight: toDouble(weight) })),
+>andThen(decodePort(port), port => ({ host, port, weight: toDouble(weight) })) : { host: string; port: bigint; weight: double; } | Error
+>andThen : <T, R>(v: T | Error, next: (v: T) => R) => R | Error
+>decodePort(port) : bigint | Error
+>decodePort : (port: decimal) => bigint | Error
+>port : decimal
+>port => ({ host, port, weight: toDouble(weight) }) : (port: bigint) => { host: string; port: bigint; weight: double; }
+>port : bigint
+>({ host, port, weight: toDouble(weight) }) : { host: string; port: bigint; weight: double; }
+>{ host, port, weight: toDouble(weight) } : { host: string; port: bigint; weight: double; }
+>host : string
+>port : bigint
+>weight : double
+>toDouble(weight) : double
+>toDouble : (value: decimal) => double
+>weight : decimal
+
+    _ => new Error("a server needs a host, and its port and weight must be numbers"));
+>_ => new Error("a server needs a host, and its port and weight must be numbers") : (_: Json) => Error
+>_ : Json
+>new Error("a server needs a host, and its port and weight must be numbers") : Error
+>Error : typeof Error
+>"a server needs a host, and its port and weight must be numbers" : "a server needs a host, and its port and weight must be numbers"
+
+const decodeConfig = (json: Json): Config | Error => match(json,
+>decodeConfig : (json: Json) => Config | Error
+>(json: Json): Config | Error => match(json,    ({ name, servers }: ConfigData) => andThen(all(servers.map(decodeServer)), servers => ({ name, servers })),    _ => new Error("a config needs a name and a list of servers")) : (json: Json) => Config | Error
+>json : Json
+>match(json,    ({ name, servers }: ConfigData) => andThen(all(servers.map(decodeServer)), servers => ({ name, servers })),    _ => new Error("a config needs a name and a list of servers")) : { name: string; servers: Server[]; } | Error
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>json : Json
+
+    ({ name, servers }: ConfigData) => andThen(all(servers.map(decodeServer)), servers => ({ name, servers })),
+>({ name, servers }: ConfigData) => andThen(all(servers.map(decodeServer)), servers => ({ name, servers })) : ({ name, servers }: ConfigData) => { name: string; servers: Server[]; } | Error
+>name : string
+>servers : Json[]
+>andThen(all(servers.map(decodeServer)), servers => ({ name, servers })) : { name: string; servers: Server[]; } | Error
+>andThen : <T, R>(v: T | Error, next: (v: T) => R) => R | Error
+>all(servers.map(decodeServer)) : Server[] | Error
+>all : <T>(results: (T | Error)[]) => T[] | Error
+>servers.map(decodeServer) : (Server | Error)[]
+>servers.map : <R>(f: (value: Json) => R) => R[]
+>servers : Json[]
+>map : <R>(f: (value: Json) => R) => R[]
+>decodeServer : (json: Json) => Server | Error
+>servers => ({ name, servers }) : (servers: Server[]) => { name: string; servers: Server[]; }
+>servers : Server[]
+>({ name, servers }) : { name: string; servers: Server[]; }
+>{ name, servers } : { name: string; servers: Server[]; }
+>name : string
+>servers : Server[]
+
+    _ => new Error("a config needs a name and a list of servers"));
+>_ => new Error("a config needs a name and a list of servers") : (_: Json) => Error
+>_ : Json
+>new Error("a config needs a name and a list of servers") : Error
+>Error : typeof Error
+>"a config needs a name and a list of servers" : "a config needs a name and a list of servers"
+
+const sum = (values: double[]): double => match(values,
+>sum : (values: double[]) => double
+>(values: double[]): double => match(values,    ([first, ...others]: [double, ...double[]]) => first + sum(others),    _ => 0.0) : (values: double[]) => double
+>values : double[]
+>match(values,    ([first, ...others]: [double, ...double[]]) => first + sum(others),    _ => 0.0) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>values : double[]
+
+    ([first, ...others]: [double, ...double[]]) => first + sum(others),
+>([first, ...others]: [double, ...double[]]) => first + sum(others) : ([first, ...others]: [double, ...double[]]) => double
+>first : double
+>others : double[]
+>first + sum(others) : double
+>first : double
+>sum(others) : double
+>sum : (values: double[]) => double
+>others : double[]
+
+    _ => 0.0);
+>_ => 0.0 : (_: []) => 0.0
+>_ : []
+>0.0 : 0.0
+
+const describe = ({ name, servers }: Config): string => {
+>describe : ({ name, servers }: Config) => string
+>({ name, servers }: Config): string => {    const total = sum(servers.map(s => s.weight));    const line = ({ host, port, weight }: Server) => `  ${host}:${port} gets ${weight / total * 100}%`;    return [`${name}: ${servers.length} servers`, ...servers.map(line)].join("\n");} : ({ name, servers }: Config) => string
+>name : string
+>servers : Server[]
+
+    const total = sum(servers.map(s => s.weight));
+>total : double
+>sum(servers.map(s => s.weight)) : double
+>sum : (values: double[]) => double
+>servers.map(s => s.weight) : double[]
+>servers.map : <R>(f: (value: Server) => R) => R[]
+>servers : Server[]
+>map : <R>(f: (value: Server) => R) => R[]
+>s => s.weight : (s: Server) => double
+>s : Server
+>s.weight : double
+>s : Server
+>weight : double
+
+    const line = ({ host, port, weight }: Server) => `  ${host}:${port} gets ${weight / total * 100}%`;
+>line : ({ host, port, weight }: Server) => string
+>({ host, port, weight }: Server) => `  ${host}:${port} gets ${weight / total * 100}%` : ({ host, port, weight }: Server) => string
+>host : string
+>port : bigint
+>weight : double
+>`  ${host}:${port} gets ${weight / total * 100}%` : string
+>host : string
+>port : bigint
+>weight / total * 100 : double
+>weight / total : double
+>weight : double
+>total : double
+>100 : 100
+
+    return [`${name}: ${servers.length} servers`, ...servers.map(line)].join("\n");
+>[`${name}: ${servers.length} servers`, ...servers.map(line)].join("\n") : string
+>[`${name}: ${servers.length} servers`, ...servers.map(line)].join : (this: string[], separator: string) => string
+>[`${name}: ${servers.length} servers`, ...servers.map(line)] : string[]
+>`${name}: ${servers.length} servers` : string
+>name : string
+>servers.length : bigint
+>servers : Server[]
+>length : bigint
+>...servers.map(line) : string
+>servers.map(line) : string[]
+>servers.map : <R>(f: (value: Server) => R) => R[]
+>servers : Server[]
+>map : <R>(f: (value: Server) => R) => R[]
+>line : ({ host, port, weight }: Server) => string
+>join : (this: string[], separator: string) => string
+>"\n" : "\n"
+
+};
+
+const configs = [
+>configs : string[]
+>[    `{ "name": "shop", "servers": [{ "host": "a.example", "port": 8080, "weight": 3 }, { "host": "b.example" }] }`,    `{ "name": "shop", "servers": [{ "host": "a.example", "port": 80.5 }] }`,    `{ "name": "shop", "servers": [{ "port": 8080 }] }`,    `{ "servers": [] }`,] : string[]
+
+    `{ "name": "shop", "servers": [{ "host": "a.example", "port": 8080, "weight": 3 }, { "host": "b.example" }] }`,
+>`{ "name": "shop", "servers": [{ "host": "a.example", "port": 8080, "weight": 3 }, { "host": "b.example" }] }` : "{ \"name\": \"shop\", \"servers\": [{ \"host\": \"a.example\", \"port\": 8080, \"weight\": 3 }, { \"host\": \"b.example\" }] }"
+
+    `{ "name": "shop", "servers": [{ "host": "a.example", "port": 80.5 }] }`,
+>`{ "name": "shop", "servers": [{ "host": "a.example", "port": 80.5 }] }` : "{ \"name\": \"shop\", \"servers\": [{ \"host\": \"a.example\", \"port\": 80.5 }] }"
+
+    `{ "name": "shop", "servers": [{ "port": 8080 }] }`,
+>`{ "name": "shop", "servers": [{ "port": 8080 }] }` : "{ \"name\": \"shop\", \"servers\": [{ \"port\": 8080 }] }"
+
+    `{ "servers": [] }`,
+>`{ "servers": [] }` : "{ \"servers\": [] }"
+
+];
+for (const config of configs) {
+>config : string
+>configs : string[]
+
+    console.log(match(andThen(JSON.parse(config), decodeConfig), ({ message }: Error) => message, (c: Config) => describe(c)));
+>console.log(match(andThen(JSON.parse(config), decodeConfig), ({ message }: Error) => message, (c: Config) => describe(c))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(andThen(JSON.parse(config), decodeConfig), ({ message }: Error) => message, (c: Config) => describe(c)) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>andThen(JSON.parse(config), decodeConfig) : Config | Error
+>andThen : <T, R>(v: T | Error, next: (v: T) => R) => R | Error
+>JSON.parse(config) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>config : string
+>decodeConfig : (json: Json) => Config | Error
+>({ message }: Error) => message : ({ message }: Error) => string
+>message : string
+>message : string
+>(c: Config) => describe(c) : (c: Config) => string
+>c : Config
+>describe(c) : string
+>describe : ({ name, servers }: Config) => string
+>c : Config
+}
+

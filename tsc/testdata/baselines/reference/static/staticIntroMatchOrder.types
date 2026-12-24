@@ -1,0 +1,81 @@
+//// [tests/cases/static/staticIntroMatchOrder.ts] ////
+
+=== staticIntroMatchOrder.ts ===
+// The playground's introduction shows this program.
+
+type Contact = { email: string } | { phone: string };
+>Contact : Contact
+>email : string
+>phone : string
+
+const read = (text: string): string => match(JSON.parse(text),
+>read : (text: string) => string
+>(text: string): string => match(JSON.parse(text),    (contact: Contact) => reach(contact),    _ => "no contact") : (text: string) => string
+>text : string
+>match(JSON.parse(text),    (contact: Contact) => reach(contact),    _ => "no contact") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>JSON.parse(text) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>text : string
+
+    (contact: Contact) => reach(contact),
+>(contact: Contact) => reach(contact) : (contact: Contact) => string
+>contact : Contact
+>reach(contact) : string
+>reach : (contact: Contact) => string
+>contact : Contact
+
+    _ => "no contact");
+>_ => "no contact" : (_: Json | Error) => "no contact"
+>_ : Json | Error
+>"no contact" : "no contact"
+
+const reach = (contact: Contact): string => match(contact,
+>reach : (contact: Contact) => string
+>(contact: Contact): string => match(contact,    ({ email }) => `Write to ${email}`,    ({ phone }) => `Call ${phone}`) : (contact: Contact) => string
+>contact : Contact
+>match(contact,    ({ email }) => `Write to ${email}`,    ({ phone }) => `Call ${phone}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>contact : Contact
+
+    ({ email }) => `Write to ${email}`,
+>({ email }) => `Write to ${email}` : ({ email }: { email: string; }) => string
+>email : string
+>`Write to ${email}` : string
+>email : string
+
+    ({ phone }) => `Call ${phone}`);
+>({ phone }) => `Call ${phone}` : ({ phone }: { phone: string; }) => string
+>phone : string
+>`Call ${phone}` : string
+>phone : string
+
+console.log(read(`{ "phone": "0316 1234" }`));
+>console.log(read(`{ "phone": "0316 1234" }`)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>read(`{ "phone": "0316 1234" }`) : string
+>read : (text: string) => string
+>`{ "phone": "0316 1234" }` : "{ \"phone\": \"0316 1234\" }"
+
+console.log(read(`{ "phone": "0316 1234", "email": "ada@example.com" }`));
+>console.log(read(`{ "phone": "0316 1234", "email": "ada@example.com" }`)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>read(`{ "phone": "0316 1234", "email": "ada@example.com" }`) : string
+>read : (text: string) => string
+>`{ "phone": "0316 1234", "email": "ada@example.com" }` : "{ \"phone\": \"0316 1234\", \"email\": \"ada@example.com\" }"
+
+console.log(read(`{ "name": "Ada" }`));
+>console.log(read(`{ "name": "Ada" }`)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>read(`{ "name": "Ada" }`) : string
+>read : (text: string) => string
+>`{ "name": "Ada" }` : "{ \"name\": \"Ada\" }"
+

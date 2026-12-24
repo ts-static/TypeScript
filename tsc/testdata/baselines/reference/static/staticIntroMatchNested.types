@@ -1,0 +1,81 @@
+//// [tests/cases/static/staticIntroMatchNested.ts] ////
+
+=== staticIntroMatchNested.ts ===
+// The playground's introduction shows this program.
+
+type Order = {
+>Order : Order
+
+    total: double;
+>total : double
+
+    address: { country: string; city: string };
+>address : { country: string; city: string; }
+>country : string
+>city : string
+
+};
+
+const shipping = (order: Order): string => match(order,
+>shipping : (order: Order) => string
+>(order: Order): string => match(order,    ({ address }: { address: { country: "AT"; city: string } }) =>        `by bike to ${address.city}`,    ({ address }) => `by plane to ${address.country}`) : (order: Order) => string
+>order : Order
+>match(order,    ({ address }: { address: { country: "AT"; city: string } }) =>        `by bike to ${address.city}`,    ({ address }) => `by plane to ${address.country}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>order : Order
+
+    ({ address }: { address: { country: "AT"; city: string } }) =>
+>({ address }: { address: { country: "AT"; city: string } }) =>        `by bike to ${address.city}` : ({ address }: { address: { country: "AT"; city: string; }; }) => string
+>address : { country: "AT"; city: string; }
+>address : { country: "AT"; city: string; }
+>country : "AT"
+>city : string
+
+        `by bike to ${address.city}`,
+>`by bike to ${address.city}` : string
+>address.city : string
+>address : { country: "AT"; city: string; }
+>city : string
+
+    ({ address }) => `by plane to ${address.country}`);
+>({ address }) => `by plane to ${address.country}` : ({ address }: Order) => string
+>address : { country: string; city: string; }
+>`by plane to ${address.country}` : string
+>address.country : string
+>address : { country: string; city: string; }
+>country : string
+
+console.log(shipping({ total: 20.5, address: { country: "AT", city: "Graz" } }));
+>console.log(shipping({ total: 20.5, address: { country: "AT", city: "Graz" } })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>shipping({ total: 20.5, address: { country: "AT", city: "Graz" } }) : string
+>shipping : (order: Order) => string
+>{ total: 20.5, address: { country: "AT", city: "Graz" } } : { total: double; address: { country: string; city: string; }; }
+>total : double
+>20.5 : 20.5
+>address : { country: string; city: string; }
+>{ country: "AT", city: "Graz" } : { country: string; city: string; }
+>country : string
+>"AT" : "AT"
+>city : string
+>"Graz" : "Graz"
+
+console.log(shipping({ total: 99.5, address: { country: "JP", city: "Osaka" } }));
+>console.log(shipping({ total: 99.5, address: { country: "JP", city: "Osaka" } })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>shipping({ total: 99.5, address: { country: "JP", city: "Osaka" } }) : string
+>shipping : (order: Order) => string
+>{ total: 99.5, address: { country: "JP", city: "Osaka" } } : { total: double; address: { country: string; city: string; }; }
+>total : double
+>99.5 : 99.5
+>address : { country: string; city: string; }
+>{ country: "JP", city: "Osaka" } : { country: string; city: string; }
+>country : string
+>"JP" : "JP"
+>city : string
+>"Osaka" : "Osaka"
+

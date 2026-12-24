@@ -1,0 +1,75 @@
+//// [tests/cases/static/staticIntroMatchListeners.ts] ////
+
+=== staticIntroMatchListeners.ts ===
+// The playground's introduction shows this program.
+
+type Click = { x: double; y: double };
+>Click : Click
+>x : double
+>y : double
+
+type Key = { key: string };
+>Key : Key
+>key : string
+
+type Listener = ((click: Click) => string) | ((key: Key) => string);
+>Listener : Listener
+>click : Click
+>key : Key
+
+const listeners: Listener[] = [
+>listeners : Listener[]
+>[    ({ x, y }: Click) => `clicked at ${x} and ${y}`,    ({ key }: Key) => `pressed ${key}`,] : ((({ x, y }: Click) => string) | (({ key }: Key) => string))[]
+
+    ({ x, y }: Click) => `clicked at ${x} and ${y}`,
+>({ x, y }: Click) => `clicked at ${x} and ${y}` : ({ x, y }: Click) => string
+>x : double
+>y : double
+>`clicked at ${x} and ${y}` : string
+>x : double
+>y : double
+
+    ({ key }: Key) => `pressed ${key}`,
+>({ key }: Key) => `pressed ${key}` : ({ key }: Key) => string
+>key : string
+>`pressed ${key}` : string
+>key : string
+
+];
+
+for (const listener of listeners) {
+>listener : Listener
+>listeners : Listener[]
+
+    console.log(match(listener,
+>console.log(match(listener,        (onClick: (click: Click) => string) => onClick({ x: 1.5, y: 2.5 }),        (onKey: (key: Key) => string) => onKey({ key: "Enter" }))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(listener,        (onClick: (click: Click) => string) => onClick({ x: 1.5, y: 2.5 }),        (onKey: (key: Key) => string) => onKey({ key: "Enter" })) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>listener : Listener
+
+        (onClick: (click: Click) => string) => onClick({ x: 1.5, y: 2.5 }),
+>(onClick: (click: Click) => string) => onClick({ x: 1.5, y: 2.5 }) : (onClick: (click: Click) => string) => string
+>onClick : (click: Click) => string
+>click : Click
+>onClick({ x: 1.5, y: 2.5 }) : string
+>onClick : (click: Click) => string
+>{ x: 1.5, y: 2.5 } : { x: double; y: double; }
+>x : double
+>1.5 : 1.5
+>y : double
+>2.5 : 2.5
+
+        (onKey: (key: Key) => string) => onKey({ key: "Enter" })));
+>(onKey: (key: Key) => string) => onKey({ key: "Enter" }) : (onKey: (key: Key) => string) => string
+>onKey : (key: Key) => string
+>key : Key
+>onKey({ key: "Enter" }) : string
+>onKey : (key: Key) => string
+>{ key: "Enter" } : { key: string; }
+>key : string
+>"Enter" : "Enter"
+}
+

@@ -1,0 +1,66 @@
+//// [tests/cases/static/staticIntroMatchShapes.ts] ////
+
+=== staticIntroMatchShapes.ts ===
+// The playground's introduction shows this program.
+
+type Shape =
+>Shape : Shape
+
+    | { kind: "circle"; radius: double }
+>kind : "circle"
+>radius : double
+
+    | { kind: "square"; side: double };
+>kind : "square"
+>side : double
+
+const area = (shape: Shape): double => match(shape,
+>area : (shape: Shape) => double
+>(shape: Shape): double => match(shape,    ({ radius }) => 3.14 * radius * radius,    ({ side }) => side * side) : (shape: Shape) => double
+>shape : Shape
+>match(shape,    ({ radius }) => 3.14 * radius * radius,    ({ side }) => side * side) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>shape : Shape
+
+    ({ radius }) => 3.14 * radius * radius,
+>({ radius }) => 3.14 * radius * radius : ({ radius }: { kind: "circle"; radius: double; }) => double
+>radius : double
+>3.14 * radius * radius : double
+>3.14 * radius : double
+>3.14 : 3.14
+>radius : double
+>radius : double
+
+    ({ side }) => side * side);
+>({ side }) => side * side : ({ side }: { kind: "square"; side: double; }) => double
+>side : double
+>side * side : double
+>side : double
+>side : double
+
+console.log(area({ kind: "circle", radius: 2.0 }));
+>console.log(area({ kind: "circle", radius: 2.0 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>area({ kind: "circle", radius: 2.0 }) : double
+>area : (shape: Shape) => double
+>{ kind: "circle", radius: 2.0 } : { kind: "circle"; radius: double; }
+>kind : "circle"
+>"circle" : "circle"
+>radius : double
+>2.0 : 2.0
+
+console.log(area({ kind: "square", side: 3.0 }));
+>console.log(area({ kind: "square", side: 3.0 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>area({ kind: "square", side: 3.0 }) : double
+>area : (shape: Shape) => double
+>{ kind: "square", side: 3.0 } : { kind: "square"; side: double; }
+>kind : "square"
+>"square" : "square"
+>side : double
+>3.0 : 3.0
+

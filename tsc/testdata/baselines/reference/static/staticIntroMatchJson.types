@@ -1,0 +1,81 @@
+//// [tests/cases/static/staticIntroMatchJson.ts] ////
+
+=== staticIntroMatchJson.ts ===
+// The playground's introduction shows this program.
+
+type User = { name: string };
+>User : User
+>name : string
+
+const greet = (text: string): string => match(JSON.parse(text),
+>greet : (text: string) => string
+>(text: string): string => match(JSON.parse(text),    ({ name }: User) => `Hello, ${name}!`,    (users: User[]) => `Hello, all ${users.length} of you!`,    (_: Error) => "This is no JSON.",    _ => "Who are you?") : (text: string) => string
+>text : string
+>match(JSON.parse(text),    ({ name }: User) => `Hello, ${name}!`,    (users: User[]) => `Hello, all ${users.length} of you!`,    (_: Error) => "This is no JSON.",    _ => "Who are you?") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>JSON.parse(text) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>text : string
+
+    ({ name }: User) => `Hello, ${name}!`,
+>({ name }: User) => `Hello, ${name}!` : ({ name }: User) => string
+>name : string
+>`Hello, ${name}!` : string
+>name : string
+
+    (users: User[]) => `Hello, all ${users.length} of you!`,
+>(users: User[]) => `Hello, all ${users.length} of you!` : (users: User[]) => string
+>users : User[]
+>`Hello, all ${users.length} of you!` : string
+>users.length : bigint
+>users : User[]
+>length : bigint
+
+    (_: Error) => "This is no JSON.",
+>(_: Error) => "This is no JSON." : (_: Error) => "This is no JSON."
+>_ : Error
+>"This is no JSON." : "This is no JSON."
+
+    _ => "Who are you?");
+>_ => "Who are you?" : (_: Json) => "Who are you?"
+>_ : Json
+>"Who are you?" : "Who are you?"
+
+console.log(greet(`{ "name": "Ada", "age": 36 }`));
+>console.log(greet(`{ "name": "Ada", "age": 36 }`)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>greet(`{ "name": "Ada", "age": 36 }`) : string
+>greet : (text: string) => string
+>`{ "name": "Ada", "age": 36 }` : "{ \"name\": \"Ada\", \"age\": 36 }"
+
+console.log(greet(`[{ "name": "Ada" }, { "name": "Bob" }]`));
+>console.log(greet(`[{ "name": "Ada" }, { "name": "Bob" }]`)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>greet(`[{ "name": "Ada" }, { "name": "Bob" }]`) : string
+>greet : (text: string) => string
+>`[{ "name": "Ada" }, { "name": "Bob" }]` : "[{ \"name\": \"Ada\" }, { \"name\": \"Bob\" }]"
+
+console.log(greet(`{ "name": 36 }`));
+>console.log(greet(`{ "name": 36 }`)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>greet(`{ "name": 36 }`) : string
+>greet : (text: string) => string
+>`{ "name": 36 }` : "{ \"name\": 36 }"
+
+console.log(greet(`{ "name": `));
+>console.log(greet(`{ "name": `)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>greet(`{ "name": `) : string
+>greet : (text: string) => string
+>`{ "name": ` : "{ \"name\": "
+

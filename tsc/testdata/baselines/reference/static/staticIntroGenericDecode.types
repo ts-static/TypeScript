@@ -1,0 +1,84 @@
+//// [tests/cases/static/staticIntroGenericDecode.ts] ////
+
+=== staticIntroGenericDecode.ts ===
+// The playground's introduction shows this program.
+
+const decode = <T>(text: string): T | Error => match(JSON.parse(text),
+>decode : <T>(text: string) => T | Error
+><T>(text: string): T | Error => match(JSON.parse(text),    (error: Error) => error,    (value: T) => value,    _ => new Error("The data has another shape")) : <T>(text: string) => T | Error
+>text : string
+>match(JSON.parse(text),    (error: Error) => error,    (value: T) => value,    _ => new Error("The data has another shape")) : Error | T
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>JSON.parse(text) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>text : string
+
+    (error: Error) => error,
+>(error: Error) => error : (error: Error) => Error
+>error : Error
+>error : Error
+
+    (value: T) => value,
+>(value: T) => value : (value: T) => T
+>value : T
+>value : T
+
+    _ => new Error("The data has another shape"));
+>_ => new Error("The data has another shape") : (_: Json) => Error
+>_ : Json
+>new Error("The data has another shape") : Error
+>Error : typeof Error
+>"The data has another shape" : "The data has another shape"
+
+type User = { name: string };
+>User : User
+>name : string
+
+console.log(match(decode<User>(`{ "name": "Ada", "age": 36 }`),
+>console.log(match(decode<User>(`{ "name": "Ada", "age": 36 }`),    ({ message }: Error) => message,    ({ name }) => `Hello, ${name}!`)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(decode<User>(`{ "name": "Ada", "age": 36 }`),    ({ message }: Error) => message,    ({ name }) => `Hello, ${name}!`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>decode<User>(`{ "name": "Ada", "age": 36 }`) : User | Error
+>decode : <T>(text: string) => T | Error
+>`{ "name": "Ada", "age": 36 }` : "{ \"name\": \"Ada\", \"age\": 36 }"
+
+    ({ message }: Error) => message,
+>({ message }: Error) => message : ({ message }: Error) => string
+>message : string
+>message : string
+
+    ({ name }) => `Hello, ${name}!`));
+>({ name }) => `Hello, ${name}!` : ({ name }: User) => string
+>name : string
+>`Hello, ${name}!` : string
+>name : string
+
+console.log(match(decode<User[]>(`{ "name": "Ada" }`),
+>console.log(match(decode<User[]>(`{ "name": "Ada" }`),    ({ message }: Error) => message,    users => `Hello, all ${users.length} of you!`)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(decode<User[]>(`{ "name": "Ada" }`),    ({ message }: Error) => message,    users => `Hello, all ${users.length} of you!`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>decode<User[]>(`{ "name": "Ada" }`) : User[] | Error
+>decode : <T>(text: string) => T | Error
+>`{ "name": "Ada" }` : "{ \"name\": \"Ada\" }"
+
+    ({ message }: Error) => message,
+>({ message }: Error) => message : ({ message }: Error) => string
+>message : string
+>message : string
+
+    users => `Hello, all ${users.length} of you!`));
+>users => `Hello, all ${users.length} of you!` : (users: User[]) => string
+>users : User[]
+>`Hello, all ${users.length} of you!` : string
+>users.length : bigint
+>users : User[]
+>length : bigint
+

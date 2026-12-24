@@ -1,0 +1,46 @@
+//// [tests/cases/static/staticIntroMatchLazy.ts] ////
+
+=== staticIntroMatchLazy.ts ===
+// The playground's introduction shows this program.
+
+type Text = string | (() => string);
+>Text : Text
+
+const read = (text: Text): string => match(text,
+>read : (text: Text) => string
+>(text: Text): string => match(text,    (compute: () => string) => compute(),    ready => ready) : (text: Text) => string
+>text : Text
+>match(text,    (compute: () => string) => compute(),    ready => ready) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>text : Text
+
+    (compute: () => string) => compute(),
+>(compute: () => string) => compute() : (compute: () => string) => string
+>compute : () => string
+>compute() : string
+>compute : () => string
+
+    ready => ready);
+>ready => ready : (ready: string) => string
+>ready : string
+>ready : string
+
+console.log(read("ready"));
+>console.log(read("ready")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>read("ready") : string
+>read : (text: Text) => string
+>"ready" : "ready"
+
+console.log(read(() => "computed"));
+>console.log(read(() => "computed")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>read(() => "computed") : string
+>read : (text: Text) => string
+>() => "computed" : () => string
+>"computed" : "computed"
+

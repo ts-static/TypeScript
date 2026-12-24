@@ -1,0 +1,83 @@
+//// [tests/cases/static/staticIntroMatchCommon.ts] ////
+
+=== staticIntroMatchCommon.ts ===
+// The playground's introduction shows this program.
+
+type Card = { kind: "card"; number: string; fee: double };
+>Card : Card
+>kind : "card"
+>number : string
+>fee : double
+
+type Transfer = { kind: "transfer"; iban: string; fee: double };
+>Transfer : Transfer
+>kind : "transfer"
+>iban : string
+>fee : double
+
+type Cash = { kind: "cash" };
+>Cash : Cash
+>kind : "cash"
+
+const cost = (payment: Card | Transfer | Cash): string => match(payment,
+>cost : (payment: Card | Transfer | Cash) => string
+>(payment: Card | Transfer | Cash): string => match(payment,    ({ kind, fee }: Card | Transfer) => `${kind} costs ${fee}`,    (_: Cash) => "cash is free") : (payment: Card | Transfer | Cash) => string
+>payment : Card | Transfer | Cash
+>match(payment,    ({ kind, fee }: Card | Transfer) => `${kind} costs ${fee}`,    (_: Cash) => "cash is free") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>payment : Card | Transfer | Cash
+
+    ({ kind, fee }: Card | Transfer) => `${kind} costs ${fee}`,
+>({ kind, fee }: Card | Transfer) => `${kind} costs ${fee}` : ({ kind, fee }: Card | Transfer) => string
+>kind : "card" | "transfer"
+>fee : double
+>`${kind} costs ${fee}` : string
+>kind : "card" | "transfer"
+>fee : double
+
+    (_: Cash) => "cash is free");
+>(_: Cash) => "cash is free" : (_: Cash) => "cash is free"
+>_ : Cash
+>"cash is free" : "cash is free"
+
+console.log(cost({ kind: "card", number: "1234", fee: 1.5 }));
+>console.log(cost({ kind: "card", number: "1234", fee: 1.5 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>cost({ kind: "card", number: "1234", fee: 1.5 }) : string
+>cost : (payment: Card | Transfer | Cash) => string
+>{ kind: "card", number: "1234", fee: 1.5 } : { kind: "card"; number: string; fee: double; }
+>kind : "card"
+>"card" : "card"
+>number : string
+>"1234" : "1234"
+>fee : double
+>1.5 : 1.5
+
+console.log(cost({ kind: "transfer", iban: "AT12", fee: 0.5 }));
+>console.log(cost({ kind: "transfer", iban: "AT12", fee: 0.5 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>cost({ kind: "transfer", iban: "AT12", fee: 0.5 }) : string
+>cost : (payment: Card | Transfer | Cash) => string
+>{ kind: "transfer", iban: "AT12", fee: 0.5 } : { kind: "transfer"; iban: string; fee: double; }
+>kind : "transfer"
+>"transfer" : "transfer"
+>iban : string
+>"AT12" : "AT12"
+>fee : double
+>0.5 : 0.5
+
+console.log(cost({ kind: "cash" }));
+>console.log(cost({ kind: "cash" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>cost({ kind: "cash" }) : string
+>cost : (payment: Card | Transfer | Cash) => string
+>{ kind: "cash" } : { kind: "cash"; }
+>kind : "cash"
+>"cash" : "cash"
+
