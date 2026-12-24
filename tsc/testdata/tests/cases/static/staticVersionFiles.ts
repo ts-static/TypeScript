@@ -47,7 +47,7 @@ log(f);
 log(g);
 const call = (v: F | G): string => match(v, (f: F) => `F ${f()}`, (g: G) => `G ${g()}`);
 const flip = (v: G | F): string => match(v, (g: G) => `G ${g()}`, (f: F) => `F ${f()}`);
-console.log(flip(orF(g, true)), flip(orF(g, false)), call(orF(f, false)), orF("s", true));
+console.log(flip(orF(g, true)), flip(orF(g, false)), call(orF(f, false)), match(orF("s", true), (s: string) => s, f => f()));
 console.log(renamed("s"), renamed(1.5));
 const nested = <T>(v: T): string => shown(v);
 const record = <T>(v: T): string => shown({ v });

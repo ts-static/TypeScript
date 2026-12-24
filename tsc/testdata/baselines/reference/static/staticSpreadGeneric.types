@@ -50,9 +50,9 @@ const all: { x: 1; y: double; z: boolean } = o;
 
 console.log(y / 2, z, all, withY({ x: 1 }), withY<{ x: 1; y?: string }>({ x: 1 }).y / 2);
 >console.log(y / 2, z, all, withY({ x: 1 }), withY<{ x: 1; y?: string }>({ x: 1 }).y / 2) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >y / 2 : double
 >y : double
 >2 : 2
@@ -122,9 +122,9 @@ const q: { x: 1; a: double; b: string; c: string; y: double; z: string } = p;
 
 console.log(q);
 >console.log(q) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >q : { x: 1; a: double; b: string; c: string; y: double; z: string; }
 
 const again = <T extends X>(v: T) => { const r = { ...v, y: 2.0 }; return { ...r, y: r.y / 2, z: r.x }; };
@@ -168,9 +168,9 @@ const r: { x: 1; y: double; z: 1; w: string } = again({ x: 1, y: null, z: "z", w
 
 console.log(r);
 >console.log(r) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >r : { x: 1; y: double; z: 1; w: string; }
 
 // The body knows the constraint, and the property that was replaced.
@@ -193,9 +193,9 @@ const inside = <T extends { x: double; y: double | string }>(v: T): { x: double;
 
 console.log(inside({ x: 1.5, y: 2.5, z: 1 }));
 >console.log(inside({ x: 1.5, y: 2.5, z: 1 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >inside({ x: 1.5, y: 2.5, z: 1 }) : { x: double; y: string; }
 >inside : <T extends { x: double; y: double | string; }>(v: T) => { x: double; y: string; }
 >{ x: 1.5, y: 2.5, z: 1 } : { x: double; y: double; z: bigint; }
@@ -223,9 +223,9 @@ const read = <T extends X>(v: T): double => { const w = { ...v, y: 2.0 }; return
 
 console.log(read({ x: 1, y: "s" }));
 >console.log(read({ x: 1, y: "s" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >read({ x: 1, y: "s" }) : double
 >read : <T extends X>(v: T) => double
 >{ x: 1, y: "s" } : { x: 1; y: string; }
@@ -267,9 +267,9 @@ const v: { k: "a"; y: double } | { k: "b"; z: double; y: double } = u;
 
 console.log(u, v, u.k === "b" ? u.z / 2 : u.y);
 >console.log(u, v, u.k === "b" ? u.z / 2 : u.y) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >u : Omit<U, "y"> & { y: double; }
 >v : { k: "a"; y: double; } | { k: "b"; z: double; y: double; }
 >u.k === "b" ? u.z / 2 : u.y : double
@@ -299,9 +299,9 @@ const maybe = <T extends X>(v: T | undefined) => ({ ...v, y: 2.0 });
 
 console.log(maybe<{ x: 1; y: string }>(undefined), maybe({ x: 1, y: "s" }));
 >console.log(maybe<{ x: 1; y: string }>(undefined), maybe({ x: 1, y: "s" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >maybe<{ x: 1; y: string }>(undefined) : { x?: 1; y: double; }
 >maybe : <T extends X>(v: T | undefined) => { x?: 1; y: double; }
 >x : 1
@@ -337,9 +337,9 @@ const { z: copied } = copy({ x: 1, z: "z" });
 
 console.log(copied);
 >console.log(copied) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >copied : string
 
 // The rest of an object.
@@ -392,9 +392,9 @@ const t: { x: string; z: string } = restOfVariable({ x: 1, z: "z" });
 
 console.log(s, t);
 >console.log(s, t) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >s : { y: double; z: string; }
 >t : { x: string; z: string; }
 
@@ -414,9 +414,9 @@ const known = <T extends { a: X }>(v: T) => ({ y: 5.0, ...v.a });
 
 console.log(known({ a: { x: 1, y: "s" } }));
 >console.log(known({ a: { x: 1, y: "s" } })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >known({ a: { x: 1, y: "s" } }) : { x: 1; y: double; }
 >known : <T extends { a: X; }>(v: T) => { x: 1; y: double; }
 >{ a: { x: 1, y: "s" } } : { a: { x: 1; y: string; }; }

@@ -33,7 +33,7 @@ const statement = (v: Mixed): string => match(v,
         const rest: boolean | undefined = other;
         return `rest ${rest ?? "undefined"}`;
     });
-console.log(statement(x), statement("text"), statement(false), statement(undefined));
+console.log([statement(x), statement("text"), statement(false), statement(undefined)]);
 
 // On properties, also of a discriminated union, and inside a value that is converted.
 type Box = { value: double | string };
@@ -43,7 +43,7 @@ const discriminated = (v: { kind: 1.5; a: string } | { kind: "k"; b: string }): 
 const converted: { found: boolean } = { found: match(property({ value: 1.5 }), (d: double) => true), ...{ other: x } };
 const nested = (o?: Box): string => `${match(o?.value, (d: double) => `double ${d}`, rest => "other")}`;
 const isDouble = <T extends Mixed>(v: T, result: boolean = match(v, (d: double) => true, rest => false)): boolean => result;
-console.log(nested({ value: x }), nested({ value: "s" }), nested(), isDouble(x), isDouble("s"));
+console.log(isDouble(x), isDouble("s"), nested({ value: x }), nested({ value: "s" }), nested());
 const inside = (v: Mixed, w: Mixed): boolean => match(match(v, (d: double) => w, rest => "double"), (d: double) => true, rest => false);
 console.log(inside(x, x), inside(x, "s"), inside("s", x));
 console.log(property({ value: x }), property({ value: "s" }), discriminated({ kind: 1.5, a: "a" }), discriminated({ kind: "k", b: "b" }), converted);
@@ -78,13 +78,13 @@ const statement = (v) => typeof v === "number" ? ((d) => {
     const rest = other;
     return `rest ${rest ?? "undefined"}`;
 })(v);
-console.log(statement(x), statement("text"), statement(false), statement(undefined));
+console.log([statement(x), statement("text"), statement(false), statement(undefined)]);
 const property = (box) => (v_1 => typeof v_1 === "number" ? ((d) => d)(v_1) : (rest => -1.0)(v_1))(box.value);
 const discriminated = (v) => typeof v.kind === "number" ? (({ a }) => a)(v) : (({ b }) => b)(v);
 const converted = __convert_1({ found: (v_2 => ((d) => true)(v_2))(property({ value: 1.5 })), ...{ other: x } });
 const nested = (o) => `${(v_3 => typeof v_3 === "number" ? ((d) => `double ${d}`)(v_3) : (rest => "other")(v_3))(o?.value)}`;
 const isDouble = (v, result = typeof v === "number" ? ((d) => true)(v) : (rest => false)(v)) => result;
-console.log(nested({ value: x }), nested({ value: "s" }), nested(), isDouble(x), isDouble("s"));
+console.log(isDouble(x), isDouble("s"), nested({ value: x }), nested({ value: "s" }), nested());
 const inside = (v, w) => (v_4 => typeof v_4 === "number" ? ((d) => true)(v_4) : (rest => false)(v_4))(typeof v === "number" ? ((d) => w)(v) : (rest => "double")(v));
 console.log(inside(x, x), inside(x, "s"), inside("s", x));
 console.log(property({ value: x }), property({ value: "s" }), discriminated({ kind: 1.5, a: "a" }), discriminated({ kind: "k", b: "b" }), converted);

@@ -14,7 +14,7 @@ console.log(names.join(", "), names.join(""), ["a"].join("-"), [].join("-"));
 const none: string[] = [];
 console.log(none.map(n => n), none.filter(_ => true), none.join("-") === "");
 console.log(xs.map((x): double | string => x > 2.0 ? x : "small"));
-console.log(xs.map((_): void => {}));
+console.log(xs.map((_): void => {}).map(nothing => match(nothing, (u: undefined) => u)));
 console.log(xs.map(x => [x]).map(([x]) => x));
 
 // Tuples and literals

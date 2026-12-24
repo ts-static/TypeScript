@@ -8,9 +8,9 @@ const show = (text: string) => console.log(JSON.parse(text));
 >(text: string) => console.log(JSON.parse(text)) : (text: string) => void
 >text : string
 >console.log(JSON.parse(text)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >JSON.parse(text) : Json | Error
 >JSON.parse : (text: string) => Json | Error
 >JSON : JSON
@@ -34,9 +34,9 @@ const describe = (v: Json | Error) => match(v, (e: Error) => "error", (j: Json) 
 
 console.log(describe(JSON.parse(`{"kind":"error"}`)), describe(JSON.parse(`{"message":"x"}`)), describe(JSON.parse("{")), describe(JSON.parse("")));
 >console.log(describe(JSON.parse(`{"kind":"error"}`)), describe(JSON.parse(`{"message":"x"}`)), describe(JSON.parse("{")), describe(JSON.parse(""))) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >describe(JSON.parse(`{"kind":"error"}`)) : "error" | "json"
 >describe : (v: Json | Error) => "error" | "json"
 >JSON.parse(`{"kind":"error"}`) : Json | Error
@@ -175,9 +175,9 @@ const kindOf = (text: string) => match(JSON.parse(text), (e: Error) => "error", 
 
 console.log(kindOf("null"), kindOf("true"), kindOf("false"), kindOf("1"), kindOf(`"a"`), kindOf("[]"), kindOf("[1.5]"), kindOf("[[null]]"), kindOf("{}"), kindOf(`{"digits":"1","exponent":0}`));
 >console.log(kindOf("null"), kindOf("true"), kindOf("false"), kindOf("1"), kindOf(`"a"`), kindOf("[]"), kindOf("[1.5]"), kindOf("[[null]]"), kindOf("{}"), kindOf(`{"digits":"1","exponent":0}`)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >kindOf("null") : string
 >kindOf : (text: string) => string
 >"null" : "null"
@@ -247,9 +247,9 @@ const decode = (text: string): Server | Error => match(JSON.parse(text),
 
 console.log(decode(`{"host":"a","port":8080}`), decode(`{"host":"a","port":1,"tags":["x"]}`), decode(`{"host":"a","port":"1"}`), decode("[1]"));
 >console.log(decode(`{"host":"a","port":8080}`), decode(`{"host":"a","port":1,"tags":["x"]}`), decode(`{"host":"a","port":"1"}`), decode("[1]")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >decode(`{"host":"a","port":8080}`) : Server | Error
 >decode : (text: string) => Server | Error
 >`{"host":"a","port":8080}` : "{\"host\":\"a\",\"port\":8080}"
@@ -290,9 +290,9 @@ const config: Json = { port: 8080, rate: 1.5, precise: 0.10000000000000000001, l
 
 console.log(config);
 >console.log(config) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >config : { [key: string]: Json; }
 
 const known = { port: 8080, list: [1, "a"] } as const;
@@ -312,9 +312,9 @@ const fromKnown: Json = known;
 
 console.log(fromKnown, kind(1), kind([2]));
 >console.log(fromKnown, kind(1), kind([2])) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >fromKnown : { [key: string]: Json; }
 >kind(1) : string
 >kind : (j: Json) => string
@@ -337,9 +337,9 @@ show(` [ "\\u0041" , 1 ] `);
 
 console.log(JSON.parse("01"), JSON.parse("NaN"), JSON.parse("[1,]"));
 >console.log(JSON.parse("01"), JSON.parse("NaN"), JSON.parse("[1,]")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >JSON.parse("01") : Json | Error
 >JSON.parse : (text: string) => Json | Error
 >JSON : JSON
@@ -368,9 +368,9 @@ const { parse } = JSON;
 
 console.log(other.JSON.parse("1"), parse("2"));
 >console.log(other.JSON.parse("1"), parse("2")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >other.JSON.parse("1") : Json | Error
 >other.JSON.parse : (text: string) => Json | Error
 >other.JSON : JSON
@@ -396,9 +396,9 @@ const shadowed = (JSON: { parse: (text: string) => string }) => JSON.parse("text
 
 console.log(shadowed({ parse: text => text + "!" }));
 >console.log(shadowed({ parse: text => text + "!" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >shadowed({ parse: text => text + "!" }) : string
 >shadowed : (JSON: { parse: (text: string) => string; }) => string
 >{ parse: text => text + "!" } : { parse: (text: string) => string; }

@@ -43,7 +43,8 @@ console.log(dropped({ x: 1, y: 2 }, 1.5), dropped({ x: 1, y: 2 }, { x: 1, y: 2 }
 const orF = <T>(v: T, b: boolean): T | F => b ? v : f;
 const call = (v: F | G): string => match(v, (f: F) => `F ${f()}`, (g: G) => `G ${g()}`);
 const flip = (v: G | F): string => match(v, (g: G) => `G ${g()}`, (f: F) => `F ${f()}`);
-console.log(orF(1.5, true), flip(orF(g, true)), flip(orF(g, false)), call(orF(f, true)));
+const textOr = (v: double | F) => match(v, (d: double) => d, f => f());
+console.log(textOr(orF(1.5, true)), flip(orF(g, true)), flip(orF(g, false)), call(orF(f, true)));
 const pair = <T, U>(v: T, w: U, b: boolean): T | U => b ? v : w;
 console.log(call(pair(f, g, true)), call(pair(f, g, false)), pair(1.5, "s", true));
 
@@ -66,7 +67,7 @@ type Holder<T> = { k: 1; h: T } | { k: 2; h: F };
 export const read = <T>(o: Holder<T>): T | F => o.h;
 const pattern = <T>({ h }: Holder<T>): T | F => h;
 const variable = <T>(o: Holder<T>): T | F => { const { h } = o; return h; };
-console.log(call(read<G>({ k: 1, h: g })), call(pattern<G>({ k: 1, h: g })), call(variable<G>({ k: 2, h: f })), read({ k: 1, h: "s" }));
+console.log(call(read<G>({ k: 1, h: g })), call(pattern<G>({ k: 1, h: g })), call(variable<G>({ k: 2, h: f })), match(read({ k: 1, h: "s" }), (s: string) => s, f => f()));
 
 // Other places that refer to a version.
 const first = <T>(v: T): string => show(v), used = [first(f), first(1.5)];

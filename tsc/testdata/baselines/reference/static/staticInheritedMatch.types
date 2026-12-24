@@ -36,9 +36,9 @@ match(
 
         console.log(v["constructor"], v["toString"], v["__proto__"], constructor, a, p, rest);
 >console.log(v["constructor"], v["toString"], v["__proto__"], constructor, a, p, rest) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >v["constructor"] : string | undefined
 >v : Dictionary
 >"constructor" : "constructor"
@@ -58,9 +58,9 @@ match(
 >v => console.log("other") : (v: Json | Error) => void
 >v : Json | Error
 >console.log("other") : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >"other" : "other"
 
 );
@@ -80,9 +80,9 @@ match(
 >v : { constructor: Json; }
 >constructor : Json
 >console.log("constructor", v.constructor) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >"constructor" : "constructor"
 >v.constructor : Json
 >v : { constructor: Json; }
@@ -93,18 +93,18 @@ match(
 >v : { __proto__: Json; }
 >__proto__ : Json
 >console.log("__proto__") : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >"__proto__" : "__proto__"
 
     v => console.log("other"),
 >v => console.log("other") : (v: Json | Error) => void
 >v : Json | Error
 >console.log("other") : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >"other" : "other"
 
 );
@@ -118,9 +118,9 @@ match(d(), ({ constructor }) => console.log(constructor));
 >({ constructor }) => console.log(constructor) : ({ constructor }: Dictionary) => void
 >constructor : string | undefined
 >console.log(constructor) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >constructor : string | undefined
 
 function d(): Dictionary { return {}; }
@@ -151,9 +151,9 @@ const byProperty = (v: A): string => match(v, (v: { constructor: string; }) => v
 
 console.log(byProperty({ constructor: "c" }), byProperty({ b: "b" }));
 >console.log(byProperty({ constructor: "c" }), byProperty({ b: "b" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >byProperty({ constructor: "c" }) : string
 >byProperty : (v: A) => string
 >{ constructor: "c" } : { constructor: string; }
@@ -194,9 +194,9 @@ const byContents = (v: B): string => match(v, (v: { toString: string; }) => v.to
 
 console.log(byContents({}), byContents({ toString: "s" }), byContents({ toString: () => "f" }));
 >console.log(byContents({}), byContents({ toString: "s" }), byContents({ toString: () => "f" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >byContents({}) : string
 >byContents : (v: B) => string
 >{} : {}
@@ -244,9 +244,9 @@ const byPart = (v: C): string => match(v, (v: { constructor: { z: string; }; }) 
 
 console.log(byPart({ y: "y" }), byPart({ constructor: { z: "z" } }), byPart({ constructor: { x: 1 }, y: "y" }));
 >console.log(byPart({ y: "y" }), byPart({ constructor: { z: "z" } }), byPart({ constructor: { x: 1 }, y: "y" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >byPart({ y: "y" }) : string
 >byPart : (v: C) => string
 >{ y: "y" } : { y: string; }
@@ -284,9 +284,9 @@ const undefinedPart = (v: { [key: string]: string | bigint; }): string => match(
 
     console.log(v);
 >console.log(v) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >v : { constructor: "b" | undefined; }
 
     return v.constructor ?? "missing";
@@ -303,9 +303,9 @@ const undefinedPart = (v: { [key: string]: string | bigint; }): string => match(
 
 console.log(undefinedPart({}), undefinedPart({ constructor: "b" }), undefinedPart({ constructor: 1 }));
 >console.log(undefinedPart({}), undefinedPart({ constructor: "b" }), undefinedPart({ constructor: 1 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >undefinedPart({}) : string
 >undefinedPart : (v: { [key: string]: string | bigint; }) => string
 >{} : {}
@@ -334,9 +334,9 @@ const convert = (v: { a: string; constructor?: string; b: bigint; }): { a: strin
 
 console.log(convert({ a: "a", b: 1 }), convert({ a: "a", constructor: "c", b: 1 }));
 >console.log(convert({ a: "a", b: 1 }), convert({ a: "a", constructor: "c", b: 1 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >convert({ a: "a", b: 1 }) : { a: string; constructor?: string; }
 >convert : (v: { a: string; constructor?: string; b: bigint; }) => { a: string; constructor?: string; }
 >{ a: "a", b: 1 } : { a: string; b: bigint; }
@@ -370,9 +370,9 @@ const choose = (v: { valueOf?: { p: string; q: string; } | null; z: string; }): 
 
 console.log(choose({ z: "z" }), choose({ valueOf: null, z: "z" }), choose({ valueOf: { p: "p", q: "q" }, z: "z" }));
 >console.log(choose({ z: "z" }), choose({ valueOf: null, z: "z" }), choose({ valueOf: { p: "p", q: "q" }, z: "z" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >choose({ z: "z" }) : { valueOf: { p: string; }; z: string; } | { valueOf?: null; }
 >choose : (v: { valueOf?: { p: string; q: string; } | null; z: string; }) => { valueOf: { p: string; }; z: string; } | { valueOf?: null; }
 >{ z: "z" } : { z: string; }
@@ -410,9 +410,9 @@ const prototype = (v: { __proto__?: { x: string; y: string; }; z: string; }): { 
 
 console.log(prototype({ z: "z" }), prototype({ __proto__: { x: "x", y: "y" }, z: "z" }).__proto__);
 >console.log(prototype({ z: "z" }), prototype({ __proto__: { x: "x", y: "y" }, z: "z" }).__proto__) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >prototype({ z: "z" }) : { __proto__?: { x: string; }; }
 >prototype : (v: { __proto__?: { x: string; y: string; }; z: string; }) => { __proto__?: { x: string; }; }
 >{ z: "z" } : { z: string; }

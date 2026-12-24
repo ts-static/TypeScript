@@ -9743,8 +9743,8 @@ func (c *Checker) inferTypeArguments(node *ast.Node, signature *Signature, args 
 	if !ast.IsDecorator(node) && !ast.IsBinaryExpression(node) {
 		skipBindingPatterns := core.Every(signature.TypeParameters(), func(p *Type) bool { return c.getDefaultFromTypeParameter(p) != nil })
 		contextualType := c.getContextualType(node, core.IfElse(skipBindingPatterns, ContextFlagsSkipBindingPatterns, ContextFlagsNone))
-		if c.static && contextualType == c.unknownType {
-			// Only `console.log` expects `unknown`, which says nothing about a type argument.
+		if c.static && (contextualType == c.unknownType || c.isPrintable(contextualType)) {
+			// `Printable`, which `console.log` expects, says as little about a type argument as `unknown`.
 			contextualType = nil
 		}
 		if contextualType != nil {
@@ -26719,6 +26719,10 @@ func (c *Checker) getWidenedLiteralLikeTypeForContextualType(t *Type, contextual
 }
 
 func (c *Checker) isLiteralOfContextualType(candidateType *Type, contextualType *Type) bool {
+	if c.static && c.isPrintable(contextualType) {
+		// `console.log([1.5, 2])` prints what a variable with this value holds.
+		return false
+	}
 	if contextualType != nil {
 		if contextualType.flags&TypeFlagsUnionOrIntersection != 0 {
 			return core.Some(contextualType.Types(), func(t *Type) bool {

@@ -9,7 +9,7 @@ const g: G = () => 1.5;
 const h: H = () => true;
 const say = (v: F | G | H) => {
     const w: F | (() => void) = v;
-    console.log(w());
+    console.log(match(w(), (s: string) => s, (u: undefined) => u));
 };
 
 // Contents tell the members apart, so their functions have no labels.
@@ -56,7 +56,7 @@ const mixed = (v: D) => {
     say(v.f);
     if (v.k === "b") {
         const w: G | (() => void) = v.f;
-        console.log(w());
+        console.log(match(w(), (d: double) => d, (u: undefined) => u));
     }
 };
 mixed({ k: "a", f });
@@ -70,7 +70,7 @@ const some = (v: E) => {
     say(v.f);
     if (v.x === 1.0) {
         const w: G | (() => void) = v.f;
-        console.log(w());
+        console.log(match(w(), (d: double) => d, (u: undefined) => u));
     }
 };
 some({ x: 1.0, f });
@@ -90,7 +90,7 @@ const pair = (v: [F, G], i: bigint) => {
 pair([f, g], 1);
 const array = (v: F[] | G[]) => {
     const w: F[] | (() => void)[] = v;
-    for (const x of w) console.log(x());
+    for (const x of w) console.log(match(x(), (s: string) => s, (u: undefined) => u));
     const x = v[0];
     if (x) say(x);
     const [y] = v;
@@ -115,7 +115,7 @@ const nested = (v: N) => {
     say(f);
     say(v.a.f);
     const w: { a: { f: F } } | { b: 1.0 } = v;
-    console.log(w);
+    console.log(match(w, ({ a: { f } }: { a: { f: F } }) => f(), rest => rest));
 };
 nested({ a: { f }, b: 1.0 });
 nested({ a: { f: g }, b: 1.0 });

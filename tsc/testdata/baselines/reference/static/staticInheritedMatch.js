@@ -57,11 +57,11 @@ export {};
 
 //// [staticInheritedMatch.js]
 // `match` and conversions don't mistake an inherited property for one of the value.
-import { Error as __Error, JSON as __JSON, decimal as __decimal } from "./ts-static-runtime.mjs";
+import { Error as __Error, JSON as __JSON, console as __console, decimal as __decimal } from "./ts-static-runtime.mjs";
 const parsed = __JSON.parse('{ "a": "1", "__proto__": "p" }');
 typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) && !(parsed instanceof __Error) && !(parsed instanceof __decimal) && Object.entries(parsed).every(([k, e]) => typeof e === "string") ? ((v) => {
     const { constructor, a, __proto__: p, ...rest } = __convert_1(v);
-    console.log(__get_1(v, "constructor"), __get_1(v, "toString"), __get_1(v, "__proto__"), constructor, a, p, rest);
+    __console.log(__get_1(v, "constructor"), __get_1(v, "toString"), __get_1(v, "__proto__"), constructor, a, p, rest);
 })(parsed) : (v => console.log("other"))(parsed);
 (v_1 => typeof v_1 === "object" && v_1 !== null && !Array.isArray(v_1) && !(v_1 instanceof __Error) && !(v_1 instanceof __decimal) && (__get_1(v_1, "constructor") === null || typeof __get_1(v_1, "constructor") === "string" || typeof __get_1(v_1, "constructor") === "boolean" || __get_1(v_1, "constructor") instanceof __decimal || Array.isArray(__get_1(v_1, "constructor")) || (typeof __get_1(v_1, "constructor") === "object" && __get_1(v_1, "constructor") !== null && !Array.isArray(__get_1(v_1, "constructor")) && !(__get_1(v_1, "constructor") instanceof __decimal))) ? ((v) => console.log("constructor", v.constructor))(__convert_2(v_1)) : typeof v_1 === "object" && v_1 !== null && !Array.isArray(v_1) && !(v_1 instanceof __Error) && !(v_1 instanceof __decimal) && (__get_1(v_1, "__proto__") === null || typeof __get_1(v_1, "__proto__") === "string" || typeof __get_1(v_1, "__proto__") === "boolean" || __get_1(v_1, "__proto__") instanceof __decimal || Array.isArray(__get_1(v_1, "__proto__")) || (typeof __get_1(v_1, "__proto__") === "object" && __get_1(v_1, "__proto__") !== null && !Array.isArray(__get_1(v_1, "__proto__")) && !(__get_1(v_1, "__proto__") instanceof __decimal))) ? ((v) => console.log("__proto__"))(__convert_3(v_1)) : (v => console.log("other"))(v_1))(__JSON.parse("{}"));
 // Handlers with a pattern
@@ -71,17 +71,17 @@ typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) && !(par
 })(v_2))(d());
 function d() { return {}; }
 const byProperty = (v) => Object.hasOwn(v, "constructor") ? ((v) => v.constructor)(v) : (({ b }) => b)(v);
-console.log(byProperty({ constructor: "c" }), byProperty({ b: "b" }));
+__console.log(byProperty({ constructor: "c" }), byProperty({ b: "b" }));
 const byContents = (v) => Object.hasOwn(v, "toString") && typeof __get_1(v, "toString") === "string" ? ((v) => v.toString)(v) : (v => __get_1(v, "toString")?.() ?? "missing")(v);
-console.log(byContents({}), byContents({ toString: "s" }), byContents({ toString: () => "f" }));
+__console.log(byContents({}), byContents({ toString: "s" }), byContents({ toString: () => "f" }));
 const byPart = (v) => !Object.hasOwn(v, "y") ? ((v) => v.constructor.z)(v) : (v => v.y)(v);
-console.log(byPart({ y: "y" }), byPart({ constructor: { z: "z" } }), byPart({ constructor: { x: 1n }, y: "y" }));
+__console.log(byPart({ y: "y" }), byPart({ constructor: { z: "z" } }), byPart({ constructor: { x: 1n }, y: "y" }));
 // A missing property fits `undefined`.
 const undefinedPart = (v) => __get_1(v, "constructor") === void 0 || __get_1(v, "constructor") === "b" ? ((v) => {
     console.log(v);
     return v.constructor ?? "missing";
 })(__convert_5(v)) : (v => "other")(v);
-console.log(undefinedPart({}), undefinedPart({ constructor: "b" }), undefinedPart({ constructor: 1n }));
+__console.log(undefinedPart({}), undefinedPart({ constructor: "b" }), undefinedPart({ constructor: 1n }));
 // Conversions
 const convert = (v) => __convert_6(v);
 console.log(convert({ a: "a", b: 1n }), convert({ a: "a", constructor: "c", b: 1n }));
@@ -186,6 +186,14 @@ export function splitText(text, pattern, length, parts) {
     });
     return result;
 }
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
 
 export const JSON = {
     parse(text) {

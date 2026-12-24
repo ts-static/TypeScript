@@ -37,9 +37,9 @@ const parameter = <T extends string>({ toUpperCase }: T): string => toUpperCase(
 
 console.log(read("abc")(), destructure("abc"), parameter("abc"));
 >console.log(read("abc")(), destructure("abc"), parameter("abc")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >read("abc")() : string
 >read("abc") : () => string
 >read : <T extends string>(v: T) => () => string
@@ -53,7 +53,7 @@ console.log(read("abc")(), destructure("abc"), parameter("abc"));
 
 const nested = <T extends { name: string; }>(v: T): string => {
 >nested : <T extends { name: string; }>(v: T) => string
-><T extends { name: string; }>(v: T): string => {    const { name: { toUpperCase }, ...rest } = v;    console.log(rest);    return toUpperCase() + v.name.toUpperCase();} : <T extends { name: string; }>(v: T) => string
+><T extends { name: string; }>(v: T): string => {    const { name: { toUpperCase }, ...rest } = v;    console.log(match(rest, ({ age }: { age: bigint }) => age, others => "others"));    return toUpperCase() + v.name.toUpperCase();} : <T extends { name: string; }>(v: T) => string
 >name : string
 >v : T
 
@@ -63,12 +63,21 @@ const nested = <T extends { name: string; }>(v: T): string => {
 >rest : Omit<T, "name">
 >v : T
 
-    console.log(rest);
->console.log(rest) : void
->console.log : (...values: readonly unknown[]) => void
+    console.log(match(rest, ({ age }: { age: bigint }) => age, others => "others"));
+>console.log(match(rest, ({ age }: { age: bigint }) => age, others => "others")) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>match(rest, ({ age }: { age: bigint }) => age, others => "others") : bigint | "others"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >rest : Omit<T, "name">
+>({ age }: { age: bigint }) => age : ({ age }: { age: bigint; }) => bigint
+>age : bigint
+>age : bigint
+>age : bigint
+>others => "others" : (others: Unmatched<Omit<T, "name">, { age: bigint; }>) => "others"
+>others : Unmatched<Omit<T, "name">, { age: bigint; }>
+>"others" : "others"
 
     return toUpperCase() + v.name.toUpperCase();
 >toUpperCase() + v.name.toUpperCase() : string
@@ -84,9 +93,9 @@ const nested = <T extends { name: string; }>(v: T): string => {
 };
 console.log(nested({ name: "abc", age: 3 }));
 >console.log(nested({ name: "abc", age: 3 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >nested({ name: "abc", age: 3 }) : string
 >nested : <T extends { name: string; }>(v: T) => string
 >{ name: "abc", age: 3 } : { name: string; age: bigint; }
@@ -113,9 +122,9 @@ const part = <T extends string>(v: { part: T; }): string => {
 };
 console.log(part({ part: "abc" }));
 >console.log(part({ part: "abc" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >part({ part: "abc" }) : string
 >part : <T extends string>(v: { part: T; }) => string
 >{ part: "abc" } : { part: "abc"; }
@@ -131,9 +140,9 @@ const loop = <T extends string[]>(v: T): void => {
 >toUpperCase : () => string
 >v : T
 >console.log(toUpperCase()) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >toUpperCase() : string
 >toUpperCase : () => string
 
@@ -156,9 +165,9 @@ const byKey = <K extends "toUpperCase">(key: K): string => "abc"[key]();
 
 console.log(byKey("toUpperCase"));
 >console.log(byKey("toUpperCase")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >byKey("toUpperCase") : string
 >byKey : <K extends "toUpperCase">(key: K) => string
 >"toUpperCase" : "toUpperCase"
@@ -173,9 +182,9 @@ const readByKey = <K extends "toUpperCase">(key: K) => "abc"[key];
 
 console.log(readByKey("toUpperCase")());
 >console.log(readByKey("toUpperCase")()) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >readByKey("toUpperCase")() : string
 >readByKey("toUpperCase") : () => string
 >readByKey : <K extends "toUpperCase">(key: K) => "abc"[K]
@@ -191,9 +200,9 @@ const length = <K extends "length">(key: K): bigint => "abc"[key];
 
 console.log(length("length"));
 >console.log(length("length")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >length("length") : bigint
 >length : <K extends "length">(key: K) => bigint
 >"length" : "length"

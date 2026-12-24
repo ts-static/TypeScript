@@ -24,9 +24,9 @@ const same = (x: N<double> | string) => match(x, (m: N<double>) => "N", rest => 
 
 console.log(same({ v: 1.0 }), same("a"));
 >console.log(same({ v: 1.0 }), same("a")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >same({ v: 1.0 }) : "N" | "rest"
 >same : (x: N<double> | string) => "N" | "rest"
 >{ v: 1.0 } : { v: double; }
@@ -49,11 +49,13 @@ const covered = (x: N<double> | string) => match(x, (s: string) => null, (m: N<d
 >m : N<double>
 >m : N<double>
 
-console.log(covered({ v: 1.0, n: { v: [2.0] } }), covered("a"));
->console.log(covered({ v: 1.0, n: { v: [2.0] } }), covered("a")) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(covered({ v: 1.0, n: { v: [2.0] } })?.n?.v, covered("a")?.v);
+>console.log(covered({ v: 1.0, n: { v: [2.0] } })?.n?.v, covered("a")?.v) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>covered({ v: 1.0, n: { v: [2.0] } })?.n?.v : double[] | undefined
+>covered({ v: 1.0, n: { v: [2.0] } })?.n : N<double[]> | undefined
 >covered({ v: 1.0, n: { v: [2.0] } }) : N<double> | null
 >covered : (x: N<double> | string) => N<double> | null
 >{ v: 1.0, n: { v: [2.0] } } : { v: double; n: { v: double[]; }; }
@@ -64,9 +66,13 @@ console.log(covered({ v: 1.0, n: { v: [2.0] } }), covered("a"));
 >v : double[]
 >[2.0] : double[]
 >2.0 : 2.0
+>n : N<double[]> | undefined
+>v : double[] | undefined
+>covered("a")?.v : double | undefined
 >covered("a") : N<double> | null
 >covered : (x: N<double> | string) => N<double> | null
 >"a" : "a"
+>v : double | undefined
 
 const unchanged = (x: N<double> | string) => match(x, (s: string) => null, rest => rest);
 >unchanged : (x: N<double> | string) => N<double> | null
@@ -81,11 +87,13 @@ const unchanged = (x: N<double> | string) => match(x, (s: string) => null, rest 
 >rest : N<double>
 >rest : N<double>
 
-console.log(unchanged({ v: 1.0, n: { v: [2.0] } }), unchanged("a"));
->console.log(unchanged({ v: 1.0, n: { v: [2.0] } }), unchanged("a")) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(unchanged({ v: 1.0, n: { v: [2.0] } })?.n?.v, unchanged("a")?.v);
+>console.log(unchanged({ v: 1.0, n: { v: [2.0] } })?.n?.v, unchanged("a")?.v) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>unchanged({ v: 1.0, n: { v: [2.0] } })?.n?.v : double[] | undefined
+>unchanged({ v: 1.0, n: { v: [2.0] } })?.n : N<double[]> | undefined
 >unchanged({ v: 1.0, n: { v: [2.0] } }) : N<double> | null
 >unchanged : (x: N<double> | string) => N<double> | null
 >{ v: 1.0, n: { v: [2.0] } } : { v: double; n: { v: double[]; }; }
@@ -96,9 +104,13 @@ console.log(unchanged({ v: 1.0, n: { v: [2.0] } }), unchanged("a"));
 >v : double[]
 >[2.0] : double[]
 >2.0 : 2.0
+>n : N<double[]> | undefined
+>v : double[] | undefined
+>unchanged("a")?.v : double | undefined
 >unchanged("a") : N<double> | null
 >unchanged : (x: N<double> | string) => N<double> | null
 >"a" : "a"
+>v : double | undefined
 
 // One property is enough to tell these apart.
 const byProperty = (x: N<double> | N<string>) => match(x, (m: N<double>) => "double", rest => "string");
@@ -117,9 +129,9 @@ const byProperty = (x: N<double> | N<string>) => match(x, (m: N<double>) => "dou
 
 console.log(byProperty({ v: 1.0 }), byProperty({ v: "a" }));
 >console.log(byProperty({ v: 1.0 }), byProperty({ v: "a" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >byProperty({ v: 1.0 }) : "double" | "string"
 >byProperty : (x: N<double> | N<string>) => "double" | "string"
 >{ v: 1.0 } : { v: double; }
@@ -150,9 +162,9 @@ const generic = <T>(x: { a: N<T> } | { a: string }) => match(x, (m: { a: N<T> })
 
 console.log(generic<double>({ a: { v: 1.0 } }), generic<double>({ a: "" }));
 >console.log(generic<double>({ a: { v: 1.0 } }), generic<double>({ a: "" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >generic<double>({ a: { v: 1.0 } }) : "N" | "rest"
 >generic : <T>(x: { a: N<T>; } | { a: string; }) => "N" | "rest"
 >{ a: { v: 1.0 } } : { a: { v: double; }; }

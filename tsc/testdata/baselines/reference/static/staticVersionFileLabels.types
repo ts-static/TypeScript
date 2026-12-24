@@ -57,9 +57,9 @@ const probe = (v: F | (() => F)): string => match(v, (f: F) => "F " + f(), (g: (
 
 console.log(probe(swap<F>(f)), probe(swap<F>(() => f)), probe(same<F>(f)), probe(same<F>(() => f)));
 >console.log(probe(swap<F>(f)), probe(swap<F>(() => f)), probe(same<F>(f)), probe(same<F>(() => f))) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >probe(swap<F>(f)) : string
 >probe : (v: F | (() => F)) => string
 >swap<F>(f) : F | (() => F)
@@ -83,15 +83,33 @@ console.log(probe(swap<F>(f)), probe(swap<F>(() => f)), probe(same<F>(f)), probe
 >() => f : () => F
 >f : F
 
-console.log(swap(1.5), same("s"));
->console.log(swap(1.5), same("s")) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(match(swap(1.5), (d: double) => d, f => f()), match(same("s"), (s: string) => s, f => f()));
+>console.log(match(swap(1.5), (d: double) => d, f => f()), match(same("s"), (s: string) => s, f => f())) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>match(swap(1.5), (d: double) => d, f => f()) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >swap(1.5) : 1.5 | (() => 1.5)
 >swap : <T>(v: (() => T) | T) => T | (() => T)
 >1.5 : 1.5
+>(d: double) => d : (d: double) => double
+>d : double
+>d : double
+>f => f() : (f: () => 1.5) => 1.5
+>f : () => 1.5
+>f() : 1.5
+>f : () => 1.5
+>match(same("s"), (s: string) => s, f => f()) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >same("s") : (() => "s") | "s"
 >same : <T>(v: (() => T) | T) => (() => T) | T
 >"s" : "s"
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>f => f() : (f: () => "s") => "s"
+>f : () => "s"
+>f() : "s"
+>f : () => "s"
 

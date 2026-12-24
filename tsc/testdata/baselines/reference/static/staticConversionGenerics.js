@@ -24,7 +24,7 @@ const kept = <T extends X>(v: T): { inner: T } => ({ inner: v });
 const maybe = <T>(v: T, other: T | undefined): T => other ?? v;
 
 console.log(toX(o), property({ a: o }), variable({ a: o }), shorthand({ a: o }), chain({ a: { b: o } }), renamed({ a: { b: o }, list: [o] }));
-console.log(result(() => o), nothing(() => "s"), narrowed({ k: "a", a: o }), kept(o), maybe(o, undefined));
+console.log(result(() => o), match(nothing(() => "s"), (u: undefined) => u), narrowed({ k: "a", a: o }), kept(o), maybe(o, undefined));
 elements([o]);
 
 export {};
@@ -50,7 +50,7 @@ const narrowed = (v) => v.k === "a" ? __convert_1(v.a) : undefined;
 const kept = (v) => ({ inner: v });
 const maybe = (v, other) => other ?? v;
 console.log(toX(o), property({ a: o }), variable({ a: o }), shorthand({ a: o }), chain({ a: { b: o } }), renamed({ a: { b: o }, list: [o] }));
-console.log(result(() => o), nothing(() => "s"), narrowed({ k: "a", a: o }), kept(o), maybe(o, undefined));
+console.log(result(() => o), (v_1 => ((u) => u)(v_1))(nothing(() => "s")), narrowed({ k: "a", a: o }), kept(o), maybe(o, undefined));
 elements([o]);
 function __convert_1(v) {
     return { x: v.x };

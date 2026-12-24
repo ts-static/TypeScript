@@ -27,9 +27,9 @@ const parentheses: double = (4);
 
 console.log(n, d, negative, zero, parentheses, 0x10, 1_000, -5, 1.0, 1e3);
 >console.log(n, d, negative, zero, parentheses, 0x10, 1_000, -5, 1.0, 1e3) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >n : 3
 >d : double
 >negative : double
@@ -57,9 +57,9 @@ const same: 9007199254740993 = large;
 
 console.log(large, exact, same, `${9007199254740993}`);
 >console.log(large, exact, same, `${9007199254740993}`) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >large : 9007199254740993
 >exact : double
 >same : 9007199254740993
@@ -111,9 +111,9 @@ const either = (b: boolean): double => b ? 1 : 2.5;
 
 console.log(record, tuple, list, either(true), either(false));
 >console.log(record, tuple, list, either(true), either(false)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >record : { x: double; y: { z: double; }[]; }
 >tuple : [double, bigint, double?]
 >list : double[]
@@ -177,9 +177,9 @@ const byKey: { [key: string]: double } = literals.y[0] === 1 ? { a: 1, b: n } : 
 
 console.log(literals, point, makeDouble(), some(1), some("s"), some(undefined), byKey);
 >console.log(literals, point, makeDouble(), some(1), some("s"), some(undefined), byKey) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >literals : { x: 1; y: readonly [1, 2]; }
 >point : { x: double; y: double[]; }
 >makeDouble() : double
@@ -232,9 +232,9 @@ const literalDouble: 1.0 | 2.0 = 1;
 
 console.log(doubleFirst, bigintFirst, literalFirst(1), literalFirst(2), kept, inRecord, literalDouble);
 >console.log(doubleFirst, bigintFirst, literalFirst(1), literalFirst(2), kept, inRecord, literalDouble) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >doubleFirst : double | bigint
 >bigintFirst : bigint | double
 >literalFirst(1) : 2 | double
@@ -249,9 +249,9 @@ console.log(doubleFirst, bigintFirst, literalFirst(1), literalFirst(2), kept, in
 
 console.log([1.5, 2]);
 >console.log([1.5, 2]) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >[1.5, 2] : (double | bigint)[]
 >1.5 : 1.5
 >2 : 2
@@ -319,9 +319,9 @@ const identical: double = identity(3);
 
 console.log(half(3), doubleOrString(3), isDouble(3), getX({ x: 3 }), getX(literals), identity(3), identical, add(1.5, 2));
 >console.log(half(3), doubleOrString(3), isDouble(3), getX({ x: 3 }), getX(literals), identity(3), identical, add(1.5, 2)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >half(3) : double
 >half : <T extends double>(v: T) => double
 >3 : 3
@@ -363,9 +363,9 @@ const times = (x: double): double => x * 2 + 1 - n;
 
 console.log(times(1.5), 1 / 2, n / 2, 7 - 3, 7 * n, 2 ** 3, 1 < 1.5, whole < 3.5, -n);
 >console.log(times(1.5), 1 / 2, n / 2, 7 - 3, 7 * n, 2 ** 3, 1 < 1.5, whole < 3.5, -n) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >times(1.5) : double
 >times : (x: double) => double
 >1.5 : 1.5
@@ -417,9 +417,9 @@ const compare = (x: double, m: 1 | 2): boolean[] => [x === 1, 1 === x, x !== 2, 
 
 console.log(compare(1.0, 1), compare(2.0, 2));
 >console.log(compare(1.0, 1), compare(2.0, 2)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >compare(1.0, 1) : boolean[]
 >compare : (x: double, m: 1 | 2) => boolean[]
 >1.0 : 1.0
@@ -463,11 +463,12 @@ const narrow = (v: { k: 1.0; a: string } | { k: 2.0; b: string } | { k: "s"; c: 
 >v : { k: "s"; c: string; }
 >c : string
 
-console.log(narrow({ k: 1, a: "a" }), narrow({ k: 2, b: "b" }), narrow({ k: "s", c: "c" }));
->console.log(narrow({ k: 1, a: "a" }), narrow({ k: 2, b: "b" }), narrow({ k: "s", c: "c" })) : void
->console.log : (...values: readonly unknown[]) => void
+console.log([narrow({ k: 1, a: "a" }), narrow({ k: 2, b: "b" }), narrow({ k: "s", c: "c" })]);
+>console.log([narrow({ k: 1, a: "a" }), narrow({ k: 2, b: "b" }), narrow({ k: "s", c: "c" })]) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>[narrow({ k: 1, a: "a" }), narrow({ k: 2, b: "b" }), narrow({ k: "s", c: "c" })] : string[]
 >narrow({ k: 1, a: "a" }) : string
 >narrow : (v: { k: 1; a: string; } | { k: 2; b: string; } | { k: "s"; c: string; }) => string
 >{ k: 1, a: "a" } : { k: 1; a: string; }
@@ -504,9 +505,9 @@ const compareUnion = (m: 1 | 2, x: double): 1 | 2 => m === x ? m : 1;
 
 console.log(compareUnion(2, 2));
 >console.log(compareUnion(2, 2)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >compareUnion(2, 2) : 1 | 2
 >compareUnion : (m: 1 | 2, x: double) => 1 | 2
 >2 : 2

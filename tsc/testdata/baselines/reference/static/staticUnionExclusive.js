@@ -23,8 +23,11 @@ const call = (f: ((x: double) => double) | null): double => f === null ? 0.0 : f
 
 const circle: Shape = { kind: "circle", radius: 1.0 };
 const square: Square = { kind: "square", side: 1.0 };
-console.log(area(circle), label(square), scale(circle), unwrap<Shape>(wrap(circle), square), reordered(square), longer(circle));
-console.log(inside({ shapes: [circle, square], get: () => circle }).get(), call(null), call(x => x));
+console.log(area(circle), label(square), scale(circle), unwrap<Shape>(wrap(circle), square), reordered(square));
+const print = (v: Input): void => match(v, (f: (x: double) => double) => {}, rest => console.log(rest));
+print(longer(circle));
+print(inside({ shapes: [circle, square], get: () => circle }).get());
+console.log(call(null), call(x => x));
 
 export {};
 
@@ -43,6 +46,9 @@ const inside = (v) => v;
 const call = (f) => f === null ? 0.0 : f(1.0);
 const circle = { kind: "circle", radius: 1.0 };
 const square = { kind: "square", side: 1.0 };
-console.log(area(circle), label(square), scale(circle), unwrap(wrap(circle), square), reordered(square), longer(circle));
-console.log(inside({ shapes: [circle, square], get: () => circle }).get(), call(null), call(x => x));
+console.log(area(circle), label(square), scale(circle), unwrap(wrap(circle), square), reordered(square));
+const print = (v) => typeof v === "function" ? ((f) => { })(v) : (rest => console.log(rest))(v);
+print(longer(circle));
+print(inside({ shapes: [circle, square], get: () => circle }).get());
+console.log(call(null), call(x => x));
 export {};

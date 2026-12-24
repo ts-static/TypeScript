@@ -126,6 +126,7 @@ export {};
 
 //// [staticMatchContents.js]
 // `match` judges data by its contents where the types don't decide.
+import { console as __console } from "./ts-static-runtime.mjs";
 // Records.
 const contents = (v) => v.x === 1n ? ((o) => o)(v) : (rest => rest.x + 1n)(v);
 console.log(contents({ x: 1n }), contents({ x: 2n }));
@@ -137,37 +138,37 @@ const deep = (v) => typeof v === "object" && typeof v.a.b === "number" ? ((o) =>
 console.log(deep({ a: { b: 1.5 }, c: 1n }), deep({ a: { b: "b" }, c: 1n }), deep({ a: { b: null }, c: 1n }), deep("s"));
 // A property of the wrong type isn't dropped, unlike one that isn't declared.
 const wrongOptional = (v) => typeof v === "object" && typeof v.y === "string" ? ((o) => o)(v) : (rest => rest)(v);
-console.log(wrongOptional({ x: 1n, y: "y" }), wrongOptional({ x: 1n, y: 2.0 }), wrongOptional("s"));
+__console.log(wrongOptional({ x: 1n, y: "y" }), wrongOptional({ x: 1n, y: 2.0 }), wrongOptional("s"));
 const nothingInCommon = (v) => typeof v === "object" ? ((o) => o)(__convert_3(v)) : (s => s)(v);
-console.log(nothingInCommon({ x: 1n }), nothingInCommon("s"));
+__console.log(nothingInCommon({ x: 1n }), nothingInCommon("s"));
 // A missing property is the same as `undefined`.
 const missing = (v) => typeof v === "object" ? ((o) => o)(__convert_4(v)) : (rest => rest)(v);
-console.log(missing({ y: 1n }), missing("s"));
+__console.log(missing({ y: 1n }), missing("s"));
 const maybeMissing = (v) => v.x === void 0 || typeof v.x === "string" ? ((o) => o)(__convert_5(v)) : (rest => rest)(v);
 console.log(maybeMissing({ y: 1n }), maybeMissing({ x: "x", y: 1n }), maybeMissing({ x: 1.0, y: 1n }));
 const isUndefined = (v) => v.x === void 0 || typeof v.x === "string" ? ((o) => o)(__convert_6(v)) : (rest => rest)(v);
 console.log(isUndefined({ x: undefined }), isUndefined({ x: "x" }), isUndefined({ x: 1.0 }));
 const required = (v) => typeof v.x === "string" ? ((o) => o.x)(v) : ((o) => "none")(v);
-console.log(required({}), required({ x: "x" }));
+__console.log(required({}), required({ x: "x" }));
 const shape = (v) => v !== null && typeof v.radius === "number" ? ((o) => o.radius)(__convert_7(v)) : v !== null && typeof v.name === "string" ? ((o) => o.name)(__convert_8(v)) : (rest => rest)(v);
-console.log(shape({ radius: 1.0, name: "circle" }), shape({ radius: "1", name: "text" }), shape({ side: 1.0, name: "square" }), shape({ side: 1.0, name: 2.0 }), shape(null));
+__console.log(shape({ radius: 1.0, name: "circle" }), shape({ radius: "1", name: "text" }), shape({ side: 1.0, name: "square" }), shape({ side: 1.0, name: 2.0 }), shape(null));
 // Arrays and tuples.
 const elements = (v) => v.every(e => typeof e === "string") ? ((list) => BigInt(list.length))(v) : (rest => rest)(v);
 console.log(elements([]), elements(["a", "b"]), elements(["a", 1.0]));
 const emptyFits = (v) => v.every(e => typeof e === "string") ? ((list) => "strings")(v) : (rest => rest)(v);
 console.log(emptyFits([]), emptyFits(["a"]), emptyFits([1.0]));
 const empty = (v) => v.length <= 0 ? ((list) => "empty")(v) : (([first, ...others]) => first)(v);
-console.log(empty([]), empty(["a"]), empty(["b", "c"]));
+__console.log(empty([]), empty(["a"]), empty(["b", "c"]));
 const notEmpty = (v) => v.length <= 0 ? ((list) => "empty")(v) : (rest => { const [first] = rest; return first; })(v);
-console.log(notEmpty([]), notEmpty(["a"]));
+__console.log(notEmpty([]), notEmpty(["a"]));
 const lastOne = (v) => v.length > 1 ? ((list) => "more")(v) : v.length > 0 ? ((list) => "one")(v) : (rest => rest)(v);
 console.log(lastOne([]), lastOne([1.0]), lastOne([1.0, 2.0]), lastOne([1.0, 2.0, 3.0]));
 const nonEmpty = (v) => v.length > 0 ? (([first]) => first)(v) : ((list) => "empty")(v);
-console.log(nonEmpty([]), nonEmpty(["a"]));
+__console.log(nonEmpty([]), nonEmpty(["a"]));
 const byLength = (v) => v.length > 1 && v.length <= 2 ? ((list) => "two")(v) : (rest => rest)(v);
 console.log(byLength([]), byLength(["a"]), byLength(["a", "b"]), byLength(["a", "b", "c"]));
 const pair = (v) => typeof v["0"] === "string" && typeof v["1"] === "number" ? (([a, b]) => a)(v) : (rest => "other")(v);
-console.log(pair(["a", 1.0]), pair(["a", "b"]), pair([1.0, 1.0]));
+__console.log(pair(["a", 1.0]), pair(["a", "b"]), pair([1.0, 1.0]));
 const records = (v) => v.every(e => typeof e.x === "number") ? ((list) => list)(__convert_9(v)) : (rest => "other")(v);
 console.log(records([{ x: 1.0, y: 1n }, { x: 2.0, y: 1n }]), records([{ x: 1.0, y: 1n }, { x: "x", y: 1n }]));
 const dictionary = (v) => Object.entries(v).every(([k, e]) => typeof e === "string") ? ((o) => "strings")(v) : typeof v.port === "number" && (v.host === void 0 || typeof v.host === "string") ? ((o) => o)(__convert_11(v)) : (rest => "other")(v);
@@ -180,16 +181,16 @@ const split = (v) => v.kind === "a" ? ((o) => "a")(__convert_13(v)) : v.kind ===
 const rest = split({ kind: "c", x: 1.0 });
 console.log(split({ kind: "a", x: 1.0 }), split({ kind: "b", x: 2.0 }), rest);
 const covered = (v) => typeof v.x === "string" ? ((o) => o.x)(v) : ((o) => o.x)(v);
-console.log(covered({ x: "x" }), covered({ x: 1.0 }));
+__console.log(covered({ x: "x" }), covered({ x: 1.0 }));
 const both = (v) => v !== null ? ((o) => o)(v) : (n => n)(v);
 console.log(both({ x: "x" }), both({ x: 1.0 }), both(null));
 const optional = (v) => typeof v.x === "string" ? ((o) => o.x)(__convert_14(v)) : (rest => rest)(v);
-console.log(optional({ x: "x", y: 1n }), optional({ y: 1n }));
+__console.log(optional({ x: "x", y: 1n }), optional({ y: 1n }));
 // A `bigint` literal isn't a `double`.
 const numbers = (v) => typeof v.x === "number" ? ((o) => o.x / 2)(v) : __convert_15((rest => rest.x)(v));
-console.log(numbers({ x: 1.5 }), numbers({ x: 3n }), numbers({ x: "x" }));
+__console.log(numbers({ x: 1.5 }), numbers({ x: 3n }), numbers({ x: "x" }));
 const eitherKind = (v) => typeof v === "bigint" ? ((n) => n)(v) : (rest => rest)(v);
-console.log(eitherKind(3n), eitherKind("s"));
+__console.log(eitherKind(3n), eitherKind("s"));
 const eitherRecord = (v) => ((o) => o)(v);
 console.log(eitherRecord({ x: 3n }));
 const manyNumbers = (v) => v.every(e => typeof e === "number") ? ((list) => list)(v) : (rest => rest)(v);
@@ -208,12 +209,12 @@ console.log(withFunction({ x: "x", f: () => 1.5 }), withFunction({ x: 2.5, f: ()
 const text = () => "text";
 const size = () => 2.5;
 const labels = (v) => v.f.label === 0 && typeof v.x === "string" ? ((o) => o.f() + o.x)(v) : v.f.label === 1 ? ((o) => o.f())(__convert_26(v)) : (rest => "other")(v);
-console.log(labels(__convert_27({ f: text, x: "x" })), labels(__convert_28({ f: size, x: "x" })), labels(__convert_29({ f: text, x: 1.0 })));
+__console.log(labels(__convert_27({ f: text, x: "x" })), labels(__convert_28({ f: size, x: "x" })), labels(__convert_29({ f: text, x: 1.0 })));
 // An array or a string isn't a record or another array, although TypeScript can assign it.
 const kinds = (v) => typeof v.x === "object" && !Array.isArray(v.x) ? ((o) => o)(__convert_30(v)) : Array.isArray(v.x) ? ((o) => "array")(v) : (rest => rest.x)(v);
-console.log(kinds({ x: { y: 1n } }), kinds({ x: ["x"] }), kinds({ x: "x" }));
+__console.log(kinds({ x: { y: 1n } }), kinds({ x: ["x"] }), kinds({ x: "x" }));
 const literalOrRecord = (v) => v === "a" || typeof v === "object" ? ((o) => "first")(__convert_32(v)) : (rest => rest)(v);
-console.log(literalOrRecord("a"), literalOrRecord({ y: 1n }), literalOrRecord("b"));
+__console.log(literalOrRecord("a"), literalOrRecord({ y: 1n }), literalOrRecord("b"));
 const absent = (v) => v.y === true ? ((o) => "first")(v) : (rest => "rest")(v);
 console.log(absent({ y: true }), absent({}));
 // The value is evaluated once.
@@ -326,4 +327,118 @@ function __convert_32(v) {
 function __convert_33(v) {
     return {};
 }
-export {};
+//// [ts-static-runtime.mjs]
+// The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
+
+// An expected failure. Unlike an error of JavaScript, it has no stack trace.
+export class Error {
+    constructor(message) {
+        this.message = message;
+    }
+}
+
+// An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
+// so equal numbers have equal fields.
+export class decimal {
+    constructor(digits, exponent) {
+        this.digits = digits;
+        this.exponent = exponent;
+    }
+    // Writes the number as JavaScript does, but with every digit.
+    toString() {
+        const sign = this.digits.startsWith("-") ? "-" : "";
+        const digits = this.digits.slice(sign.length);
+        const point = BigInt(digits.length) + this.exponent;
+        if (point <= -6n || point > 21n) {
+            const fraction = digits.length > 1 ? "." + digits.slice(1) : "";
+            return `${sign}${digits[0]}${fraction}e${point > 0n ? "+" : ""}${point - 1n}`;
+        }
+        const length = Number(point);
+        if (length <= 0) return `${sign}0.${"0".repeat(-length)}${digits}`;
+        return sign + (length < digits.length ? `${digits.slice(0, length)}.${digits.slice(length)}` : digits.padEnd(length, "0"));
+    }
+    [Symbol.for("nodejs.util.inspect.custom")](depth, options) {
+        return options.stylize(this.toString(), "number");
+    }
+}
+
+// Converts a `bigint`, a finite number or the text of a number, which can also be written as `+1`, `1.` or `.5`.
+export function toDecimal(value) {
+    const [, sign, whole, fraction = "", exponent = "0"] = /^\+?(-?)(\d*)(?:\.(\d*))?(?:[eE]([-+]?\d+))?$/.exec(String(value));
+    const digits = whole + fraction;
+    let start = 0, end = digits.length;
+    while (start < end && digits[start] === "0") start++;
+    while (end > start && digits[end - 1] === "0") end--;
+    if (start === end) return new decimal("0", 0n);
+    return new decimal(sign + digits.slice(start, end), BigInt(exponent) + BigInt(whole.length - end));
+}
+
+// Splits a text for an array pattern. `parts` has the index of a part for each group of the regular expression, and a function
+// that reads the part from its text.
+export function splitText(text, pattern, length, parts) {
+    const result = new Array(length).fill(undefined);
+    const groups = pattern.exec(text);
+    parts.forEach(([index, read], i) => {
+        const group = groups[i + 1];
+        if (group !== undefined) result[index] = read === undefined ? group : read(group);
+    });
+    return result;
+}
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
+
+export const JSON = {
+    parse(text) {
+        try {
+            return globalThis.JSON.parse(text, (key, value, context) => typeof value === "number" ? toDecimal(context.source) : value);
+        }
+        catch (error) {
+            // Everything else is a panic, such as valid JSON that is nested too deeply.
+            if (error instanceof SyntaxError) return new Error(error.message);
+            throw error;
+        }
+    },
+};
+
+export function toDouble(value) {
+    return Number(`${value.digits}e${value.exponent}`);
+}
+
+const maximumDigits = 1_000_000n;
+
+// The exponent can be so large that the result wouldn't fit into memory, so its size is checked first.
+export function toBigint(value) {
+    const sign = value.digits.startsWith("-") ? "-" : "";
+    const digits = value.digits.slice(sign.length);
+    const length = BigInt(digits.length) + value.exponent;
+    if (length > maximumDigits) return new Error(`A bigint can't be made from a number with more than ${maximumDigits} digits`);
+    if (length < 0n) return 0n;
+    const whole = digits.slice(0, Number(length)).padEnd(Number(length), "0");
+    const rounded = BigInt(whole) + (digits[Number(length)] >= "5" ? 1n : 0n);
+    return sign ? -rounded : rounded;
+}
+
+// Only Node.js has files and arguments. The rest of the runtime also works elsewhere.
+export const commandLineArguments = globalThis.process?.argv.slice(2) ?? [];
+
+export function readTextFile(path) {
+    let bytes;
+    try {
+        bytes = process.getBuiltinModule("node:fs").readFileSync(path);
+    }
+    catch (error) {
+        return new Error(error.message);
+    }
+    try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    }
+    catch {
+        return new Error(`'${path}' is not a UTF-8 text file, or it is too large`);
+    }
+}

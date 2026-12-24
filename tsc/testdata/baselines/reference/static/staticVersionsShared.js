@@ -15,24 +15,24 @@ console.log(isF(1.5), isF("s"), isF([1.5]));
 
 const id = <T>(v: T): T => v;
 const either = <T, U>(v: T, w: U, b: boolean): T | U => b ? v : w;
-console.log(id("s"), id(f)(), either(1.5, "s", true), either({ x: 1 }, f, true));
+console.log(id("s"), id(f)(), either(1.5, "s", true), match(either({ x: 1 }, f, true), (o: { x: bigint }) => o, f => f()));
 
 export {};
 
 
 //// [staticVersionsShared.js]
 // A generic function is emitted once if every type argument gives the same answers.
-import { Error as __Error, decimal as __decimal } from "./ts-static-runtime.mjs";
+import { Error as __Error, console as __console, decimal as __decimal } from "./ts-static-runtime.mjs";
 const test = (v) => typeof v === "string" ? ((s) => s)(v) : typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && !(v instanceof __decimal) && typeof v.x === "number" ? ((o) => "x")(__convert_1(v)) : (rest => "other")(v);
-console.log(test("s"), test(1.5), test({ x: 1.5 }), test([]));
+__console.log(test("s"), test(1.5), test({ x: 1.5 }), test([]));
 const deep = (v, n) => n === 0n ? test(v) : deep({ inner: v }, n - 1n);
 console.log(deep("s", 2n));
 const f = () => "f";
 const isF = (v) => (rest => "other")(v);
-console.log(isF(1.5), isF("s"), isF([1.5]));
+__console.log(isF(1.5), isF("s"), isF([1.5]));
 const id = (v) => v;
 const either = (v, w, b) => b ? v : w;
-console.log(id("s"), id(f)(), either(1.5, "s", true), either({ x: 1n }, f, true));
+console.log(id("s"), id(f)(), either(1.5, "s", true), (v_1 => typeof v_1 === "object" ? ((o) => o)(v_1) : (f => f())(v_1))(either({ x: 1n }, f, true)));
 function __convert_1(v) {
     return { x: v.x };
 }
@@ -93,6 +93,14 @@ export function splitText(text, pattern, length, parts) {
     });
     return result;
 }
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
 
 export const JSON = {
     parse(text) {

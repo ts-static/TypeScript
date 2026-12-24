@@ -35,9 +35,9 @@ const show = (v: X): X => { console.log(v); return v; };
 >(v: X): X => { console.log(v); return v; } : (v: X) => X
 >v : X
 >console.log(v) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >v : X
 >v : X
 
@@ -46,9 +46,9 @@ const showY = (v: Y): X => { console.log(v); return { x: 2.0 }; };
 >(v: Y): X => { console.log(v); return { x: 2.0 }; } : (v: Y) => X
 >v : Y
 >console.log(v) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >v : Y
 >{ x: 2.0 } : { x: double; }
 >x : double
@@ -64,9 +64,9 @@ const between = (a: double, h: S, b: double) => { h(o); console.log(a, b); };
 >h : S
 >o : { x: double; y: string; }
 >console.log(a, b) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >a : double
 >b : double
 
@@ -87,9 +87,9 @@ const optional = (h?: S, b?: double) => { h?.(o); console.log(b); };
 >h : S | undefined
 >o : { x: double; y: string; }
 >console.log(b) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >b : double | undefined
 
 optional();
@@ -147,9 +147,9 @@ const withDefault = (h: S = show, b = "b") => { h(o); console.log(b); };
 >h : S
 >o : { x: double; y: string; }
 >console.log(b) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >b : string
 
 withDefault();
@@ -192,9 +192,9 @@ const rest = (a: double, ...hs: S[]) => {
     }
     console.log(a);
 >console.log(a) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >a : double
 
 };
@@ -246,9 +246,9 @@ const destructured = ({ h, n }: { h: S; n: double }, b: double) => { h(o); conso
 >h : S
 >o : { x: double; y: string; }
 >console.log(n, b) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >n : double
 >b : double
 
@@ -347,9 +347,9 @@ const single: (h: Show, b: double) => void = (h: S, b: double) => { h(o); consol
 >h : S
 >o : { x: double; y: string; }
 >console.log(b) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >b : double
 
 single(show, 6.0);
@@ -498,19 +498,26 @@ and(false, show);
 >false : false
 >show : (v: X) => X
 
-console.log([show satisfies S, showY], { h: show satisfies S });
->console.log([show satisfies S, showY], { h: show satisfies S }) : void
->console.log : (...values: readonly unknown[]) => void
->console : Console
->log : (...values: readonly unknown[]) => void
+for (const h of [show satisfies S, showY]) h(o);
+>h : ((v: X) => X) | ((v: Y) => X)
 >[show satisfies S, showY] : (((v: X) => X) | ((v: Y) => X))[]
 >show satisfies S : (v: X) => X
 >show : (v: X) => X
 >showY : (v: Y) => X
+>h(o) : X
+>h : ((v: X) => X) | ((v: Y) => X)
+>o : { x: double; y: string; }
+
+({ h: show satisfies S }).h(o);
+>({ h: show satisfies S }).h(o) : X
+>({ h: show satisfies S }).h : (v: X) => X
+>({ h: show satisfies S }) : { h: (v: X) => X; }
 >{ h: show satisfies S } : { h: (v: X) => X; }
 >h : (v: X) => X
 >show satisfies S : (v: X) => X
 >show : (v: X) => X
+>h : (v: X) => X
+>o : { x: double; y: string; }
 
 export {};
 

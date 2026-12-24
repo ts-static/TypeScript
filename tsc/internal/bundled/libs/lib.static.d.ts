@@ -57,7 +57,7 @@ interface String {
     readonly [index: double]: string;
     /** Converts all letters to upper case. */
     toUpperCase(): string;
-    [Symbol.iterator](): Iterator<string, undefined, unknown>;
+    [Symbol.iterator](): Iterator<string, undefined, undefined>;
 }
 
 interface Array<T> {
@@ -71,7 +71,7 @@ interface Array<T> {
     filter(f: (value: T) => boolean): T[];
     /** Joins the strings of an array, with a separator between them. */
     join(this: string[], separator: string): string;
-    [Symbol.iterator](): Iterator<T, undefined, unknown>;
+    [Symbol.iterator](): Iterator<T, undefined, undefined>;
 }
 
 // Arrays are always immutable, so this is only another name for the same type.
@@ -176,9 +176,12 @@ type Unmatched<T, Q> = T extends Q ? never : T;
 
 // Output.
 
+/** Everything that can be printed: all values except functions, and records and arrays that contain functions. */
+type Printable = null | undefined | boolean | bigint | double | decimal | string | Error | Printable[] | { [key: string]: Printable; };
+
 interface Console {
-    /** Prints the values on one line, separated by spaces. */
-    log(...values: readonly unknown[]): void;
+    /** Prints the values on one line, separated by spaces. Texts are printed as they are: a `%` has no special meaning. */
+    log(...values: readonly Printable[]): void;
 }
 
 declare const console: Console;

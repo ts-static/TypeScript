@@ -22,9 +22,9 @@ const { constructor, a, ["toString"]: s } = d;
 
 console.log(constructor, a, s);
 >console.log(constructor, a, s) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >constructor : string | undefined
 >a : string | undefined
 >s : string | undefined
@@ -37,9 +37,9 @@ const { constructor: c1, ...others } = d;
 
 console.log(c1, others, others["toString"]);
 >console.log(c1, others, others["toString"]) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >c1 : string | undefined
 >others : { [key: string]: string; }
 >others["toString"] : string | undefined
@@ -54,9 +54,9 @@ const { valueOf: v1 = "default" } = d;
 
 console.log(v1);
 >console.log(v1) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >v1 : string
 
 const k = (name: string): string => name;
@@ -79,9 +79,9 @@ const { [k("constructor")]: c2 = "default", [k("a")]: a2 } = d;
 
 console.log(c2, a2);
 >console.log(c2, a2) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >c2 : string
 >a2 : string | undefined
 
@@ -116,9 +116,9 @@ const { [k("a")]: { constructor: c5 = "default" } = none, [k("b")]: { toString: 
 
 console.log(c5, s5);
 >console.log(c5, s5) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >c5 : string
 >s5 : string | undefined
 
@@ -135,9 +135,9 @@ const { [k("a")]: { toUpperCase } = "none" } = { ...d, a: "abc" };
 
 console.log(toUpperCase());
 >console.log(toUpperCase()) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >toUpperCase() : string
 >toUpperCase : () => string
 
@@ -160,12 +160,14 @@ const { toString: t1, name } = r;
 >name : string
 >r : Optional
 
-console.log(t1, name);
->console.log(t1, name) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(t1 === undefined, name);
+>console.log(t1 === undefined, name) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>t1 === undefined : boolean
 >t1 : (() => string) | undefined
+>undefined : undefined
 >name : string
 
 const { in: { constructor: c3 = "inner" } = {}, ...rest } = r;
@@ -177,13 +179,20 @@ const { in: { constructor: c3 = "inner" } = {}, ...rest } = r;
 >rest : { name: string; toString?: () => string; }
 >r : Optional
 
-console.log(c3, rest);
->console.log(c3, rest) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(c3, rest.name, rest.toString === undefined);
+>console.log(c3, rest.name, rest.toString === undefined) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >c3 : string
+>rest.name : string
 >rest : { name: string; toString?: () => string; }
+>name : string
+>rest.toString === undefined : boolean
+>rest.toString : (() => string) | undefined
+>rest : { name: string; toString?: () => string; }
+>toString : (() => string) | undefined
+>undefined : undefined
 
 // Parameters
 const parameter = ({ constructor = "default" }: { constructor?: string; }): string => constructor;
@@ -196,9 +205,9 @@ const parameter = ({ constructor = "default" }: { constructor?: string; }): stri
 
 console.log(parameter({}), parameter({ constructor: "c" }));
 >console.log(parameter({}), parameter({ constructor: "c" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >parameter({}) : string
 >parameter : ({ constructor }: { constructor?: string; }) => string
 >{} : {}
@@ -219,9 +228,9 @@ const withDefault = ({ constructor = "default" }: { constructor?: string; } = {}
 
 console.log(withDefault(), withDefault({ constructor: "c" }));
 >console.log(withDefault(), withDefault({ constructor: "c" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >withDefault() : string
 >withDefault : ({ constructor }?: { constructor?: string; }) => string
 >withDefault({ constructor: "c" }) : string
@@ -249,9 +258,9 @@ for (const { toString: f, name: n } of xs) console.log(f?.(), n);
 >n : string
 >xs : Optional[]
 >console.log(f?.(), n) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >f?.() : string | undefined
 >f : (() => string) | undefined
 >n : string
@@ -265,12 +274,14 @@ const [{ toString: t2 } = r, ...[{ toString: t3 } = r]] = xs;
 >r : Optional
 >xs : Optional[]
 
-console.log(t2, t3?.());
->console.log(t2, t3?.()) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(t2 === undefined, t3?.());
+>console.log(t2 === undefined, t3?.()) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>t2 === undefined : boolean
 >t2 : (() => string) | undefined
+>undefined : undefined
 >t3?.() : string | undefined
 >t3 : (() => string) | undefined
 
@@ -291,12 +302,14 @@ const { r: { toString: t4 } = r, constructor: { name: n2 } = r } = outer;
 >r : Optional
 >outer : { [key: string]: Optional; }
 
-console.log(t4, n2);
->console.log(t4, n2) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(t4 === undefined, n2);
+>console.log(t4 === undefined, n2) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>t4 === undefined : boolean
 >t4 : (() => string) | undefined
+>undefined : undefined
 >n2 : string
 
 // Unions
@@ -321,9 +334,9 @@ const union = (v: { kind: "a"; constructor: string; } | { kind: "b"; constructor
 };
 console.log(union({ kind: "a", constructor: "c" }), union({ kind: "b", other: "o" }));
 >console.log(union({ kind: "a", constructor: "c" }), union({ kind: "b", other: "o" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >union({ kind: "a", constructor: "c" }) : string | undefined
 >union : (v: { kind: "a"; constructor: string; } | { kind: "b"; constructor?: string; other: string; }) => string | undefined
 >{ kind: "a", constructor: "c" } : { kind: "a"; constructor: string; }
@@ -353,9 +366,9 @@ const { other } = d;
 
 console.log(c4, other);
 >console.log(c4, other) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >c4 : string
 >other : string | undefined
 
@@ -381,12 +394,14 @@ const { toString: f1, valueOf: f2 }: { toString?: Function1; valueOf?: Function1
 >valueOf : Function1 | undefined
 >functions : { toString?: () => string; valueOf: () => bigint; }
 
-console.log(f1, f2?.());
->console.log(f1, f2?.()) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(f1 === undefined, f2?.());
+>console.log(f1 === undefined, f2?.()) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>f1 === undefined : boolean
 >f1 : (() => string) | undefined
+>undefined : undefined
 >f2?.() : bigint
 >f2 : () => bigint
 

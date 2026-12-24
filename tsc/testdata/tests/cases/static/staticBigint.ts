@@ -59,7 +59,7 @@ const compare = (x: double, m: 1 | 2): boolean[] => [x === 1, 1 === x, x !== 2, 
 console.log(compare(1.0, 1), compare(2.0, 2));
 const narrow = (v: { k: 1.0; a: string } | { k: 2.0; b: string } | { k: "s"; c: string }): string =>
     v.k === 1 ? v.a : v.k === 2 ? v.b : v.c;
-console.log(narrow({ k: 1, a: "a" }), narrow({ k: 2, b: "b" }), narrow({ k: "s", c: "c" }));
+console.log([narrow({ k: 1, a: "a" }), narrow({ k: 2, b: "b" }), narrow({ k: "s", c: "c" })]);
 const compareUnion = (m: 1 | 2, x: double): 1 | 2 => m === x ? m : 1;
 console.log(compareUnion(2, 2));
 

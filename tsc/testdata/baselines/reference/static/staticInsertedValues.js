@@ -26,11 +26,11 @@ export {};
 
 //// [staticInsertedValues.js]
 // Only values with a text that says what they are can be inserted into a string.
-import { toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
+import { console as __console, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
 const price = __toDecimal(1.10);
-console.log(`${"a"} ${1n} ${1.5} ${price} ${true}`, "a" + 1n + 1.5 + price + false);
+__console.log(`${"a"} ${1n} ${1.5} ${price} ${true}`, "a" + 1n + 1.5 + price + false);
 const insert = (v) => `${v}` + v;
-console.log(insert("a"), insert(1n));
+__console.log(insert("a"), insert(1n));
 const errors = (v, optional, nothing, record, list, f, error) => [
     `${v}`,
     `Hello ${optional}`,
@@ -100,6 +100,14 @@ export function splitText(text, pattern, length, parts) {
     });
     return result;
 }
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
 
 export const JSON = {
     parse(text) {

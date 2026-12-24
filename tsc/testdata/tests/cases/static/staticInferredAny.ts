@@ -43,7 +43,7 @@ export const missingName = notDefined;
 import { missingName } from "./imported.js";
 console.log(missingName, missingName.x, [missingName]);
 
-// `unknown` from the library.
+// The types of the library contain no `unknown`.
 // @filename: library.ts
 type Parameters<F> = F extends (...values: infer A) => infer R ? A : never;
 const values: Parameters<typeof console.log> = [1];

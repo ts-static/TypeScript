@@ -49,12 +49,19 @@ Checked with `--strict`, for a field `b` that isn't assigned yet:
 - Kinds are told apart by name (`typeofKind` in `checker/conversions.go`), but two files can each declare a class `Email`. The declaration has to decide.
 - The `instanceof` test imports the class from the runtime. For a class of the program, it has to refer to the class in its file, and import it if `match` is used in another one.
 
+### What tickets 16 and 43 left for this ticket
+
+- `Printable` in `lib.static.d.ts` lists `Error` and `decimal` by name. The compiler has to accept every class of the program there, also inside records and arrays, and with fields that `Printable` wouldn't accept, such as functions.
+- `` `${email}` `` and `"" + email` have to stay errors (18247, `checkInsertedValue` in `checker/statictemplates.go`)
+- `nominalKinds` in `checker/nominal.go` is also used in `checker/fits.go` and `checker/conversions.go`, always by name
+- The playground's `run.worker.ts` prints values itself. It shows an object with a prototype as an `Error` if it has a `message`, and otherwise with `String(value)`, which gives `[object Object]` for a class of the program.
+
 ### Decided by the user on 2026-12-24
 
 - The constructor can assign a field only once. A second assignment, also in a loop, is an error.
-- `console.log` prints private fields, because it is for debugging
+- `console.log` prints private fields, because it is for debugging. Every class has to convert to `Printable` for this (ticket 16), although a class doesn't convert to a record.
 - All classes, including `Error` and `decimal`, share a hidden base class at runtime. The test for a record then is `!(v instanceof …)` with this class, so a file needs to know no other class of the program. Programs can't see or name it.
-- Order of the work: template strings (ticket 43), classes, structural `===` (ticket 08)
+- Order of the work: template strings (ticket 43, done), classes, structural `===` (ticket 08)
 
 ## Done when
 

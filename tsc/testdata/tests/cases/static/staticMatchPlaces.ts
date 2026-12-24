@@ -34,7 +34,7 @@ console.log(optional({ v: { x: 1.0 } }), optional({}), optional(undefined));
 
 // Results without a value, and handlers that don't return.
 const nothing = match(v, (s: string) => {}, rest => {});
-console.log(nothing);
+console.log(match(nothing, (u: undefined) => u));
 const panics = (v: string | undefined): string => match(v, (s: string) => s, rest => { throw "no value"; });
 console.log(panics("a").length);
 const returned = (v: string | double): void => match(v, (s: string) => { console.log(s); }, rest => console.log("rest"));

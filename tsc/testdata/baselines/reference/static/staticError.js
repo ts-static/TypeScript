@@ -66,19 +66,19 @@ export const read = (name) => name === "missing" ? new __Error("no such file") :
 export const load = (name) => name === "missing" ? new __Error("no such file") : { message: "x", name };
 export const describe = (v) => v instanceof __Error ? ((e) => "error " + e.message)(v) : ((c) => "config " + (c["message"] ?? "undefined"))(v);
 //// [main.js]
-import { Error as __Error_1, decimal as __decimal } from "./ts-static-runtime.mjs";
+import { Error as __Error_1, console as __console, decimal as __decimal } from "./ts-static-runtime.mjs";
 import { read, load, describe } from "./lib/files.js";
 const show = (v) => typeof v === "string" ? ((s) => s)(v) : (({ message }) => "error: " + message)(v);
-console.log(show(read("a")), show(read("missing")));
+__console.log(show(read("a")), show(read("missing")));
 // Another file created the error, or the test.
 console.log((v_1 => v_1 instanceof __Error_1 ? ((e) => e.message)(v_1) : ((c) => "config")(v_1))(load("missing")));
-console.log(describe(new __Error_1("local")), describe(load("a")), describe({ message: "y" }));
+__console.log(describe(new __Error_1("local")), describe(load("a")), describe({ message: "y" }));
 const recordFirst = (v) => !(v instanceof __Error_1) ? ((m) => "record " + m.message)(v) : (rest => "error " + rest.message)(v);
 const errorFirst = (v) => v instanceof __Error_1 ? ((e) => "error " + e.message)(v) : (rest => "record " + rest.message)(v);
 for (const v of [new __Error_1("a"), { message: "b" }])
-    console.log(recordFirst(v), errorFirst(v));
+    __console.log(recordFirst(v), errorFirst(v));
 const byPattern = (v) => v instanceof __Error_1 ? (({ message }) => message)(v) : (({ size }) => "size")(v);
-console.log(byPattern(new __Error_1("c")), byPattern({ size: 1.0 }));
+__console.log(byPattern(new __Error_1("c")), byPattern({ size: 1.0 }));
 const kind = (v) => v === null ? ((_) => "null")(v) : v === void 0 ? ((_) => "undefined")(v) : Array.isArray(v) ? ((_) => "array")(v) : v instanceof __Error_1 ? ((_) => "error")(v) : typeof v === "object" ? ((_) => "record")(v) : typeof v === "string" ? ((_) => "string")(v) : (_ => "other")(v);
 const values = [null, undefined, true, 1n, 1.5, "s", ["a"], new __Error_1("e"), { message: "r" }];
 console.log(BigInt(values.length), kind(null), kind(undefined), kind(true), kind(["a"]), kind(new __Error_1("e")), kind({ message: "r" }), kind("s"));
@@ -95,7 +95,7 @@ const isRecord = (v) => typeof v === "object" && v !== null && !Array.isArray(v)
 console.log(isError(new __Error_1("a")), isError({ message: "a" }), isError("a"), isError(null));
 console.log(isRecord(new __Error_1("a")), isRecord({ message: "a" }), isRecord("a"), isRecord(null));
 const orElse = (v, other) => v instanceof __Error_1 ? ((_) => other)(v) : (rest => rest)(v);
-console.log(orElse(new __Error_1("a"), "other"), orElse("value", "other"));
+__console.log(orElse(new __Error_1("a"), "other"), orElse("value", "other"));
 // The class is a value.
 const Failure = __Error_1;
 const classes = { Error: __Error_1, other: __Error_1 };
@@ -177,6 +177,14 @@ export function splitText(text, pattern, length, parts) {
     });
     return result;
 }
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
 
 export const JSON = {
     parse(text) {

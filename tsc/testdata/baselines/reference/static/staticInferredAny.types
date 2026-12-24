@@ -104,9 +104,9 @@ pair(1);
 
 console.log(unused());
 >console.log(unused()) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >unused() : double
 >unused : <T>() => double
 
@@ -130,9 +130,9 @@ const withDefault = <T = string>(v?: T): T | undefined => v;
 
 console.log(none(1), none<string>(), list<double>(), callback((x: double) => {}), pair(1, "s"), text);
 >console.log(none(1), none<string>(), list<double>(), callback((x: double) => {}), pair(1, "s"), text) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >none(1) : 1 | undefined
 >none : <T>(v?: T) => T | undefined
 >1 : 1
@@ -152,9 +152,9 @@ console.log(none(1), none<string>(), list<double>(), callback((x: double) => {})
 
 console.log(constrained(), withDefault());
 >console.log(constrained(), withDefault()) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >constrained() : { x: double; } | undefined
 >constrained : <T extends { x: double; }>(v?: T) => T | undefined
 >withDefault() : string | undefined
@@ -189,9 +189,9 @@ import { missingName } from "./imported.js";
 
 console.log(missingName, missingName.x, [missingName]);
 >console.log(missingName, missingName.x, [missingName]) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >missingName : any
 >missingName.x : any
 >missingName : any
@@ -199,35 +199,35 @@ console.log(missingName, missingName.x, [missingName]);
 >[missingName] : any[]
 >missingName : any
 
-// `unknown` from the library.
+// The types of the library contain no `unknown`.
 === library.ts ===
 type Parameters<F> = F extends (...values: infer A) => infer R ? A : never;
 >Parameters : Parameters<F>
 >values : A
 
 const values: Parameters<typeof console.log> = [1];
->values : unknown[]
->console.log : (...values: readonly unknown[]) => void
+>values : Printable[]
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >[1] : bigint[]
 >1 : 1
 
 const first = values[0];
->first : unknown
->values[0] : unknown
->values : unknown[]
+>first : Printable
+>values[0] : Printable
+>values : Printable[]
 >0 : 0
 
 const print = console.log;
->print : (...values: readonly unknown[]) => void
->console.log : (...values: readonly unknown[]) => void
+>print : (...values: readonly Printable[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 
 print(1);
 >print(1) : void
->print : (...values: readonly unknown[]) => void
+>print : (...values: readonly Printable[]) => void
 >1 : 1
 
 export {};

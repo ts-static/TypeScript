@@ -37,9 +37,9 @@ console.log(rest(o, o));
 
 // `void` is always undefined.
 const e: () => void = () => "s";
-console.log(e());
+console.log(match(e(), (u: undefined) => u));
 const discard = (f: () => void): void => f();
-console.log(discard(() => 1.0));
+console.log(match(discard(() => 1.0), (u: undefined) => u));
 
 // Generic functions.
 const identity = <T>(v: T): T => v;

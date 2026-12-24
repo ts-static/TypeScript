@@ -26,9 +26,9 @@ console.log(toUpperCase());
 type Optional = { name: string; toString?: () => string; in?: { constructor?: string; }; };
 const r: Optional = { name: "r" };
 const { toString: t1, name } = r;
-console.log(t1, name);
+console.log(t1 === undefined, name);
 const { in: { constructor: c3 = "inner" } = {}, ...rest } = r;
-console.log(c3, rest);
+console.log(c3, rest.name, rest.toString === undefined);
 
 // Parameters
 const parameter = ({ constructor = "default" }: { constructor?: string; }): string => constructor;
@@ -40,10 +40,10 @@ console.log(withDefault(), withDefault({ constructor: "c" }));
 const xs: Optional[] = [r, { name: "s", toString: () => "s" }];
 for (const { toString: f, name: n } of xs) console.log(f?.(), n);
 const [{ toString: t2 } = r, ...[{ toString: t3 } = r]] = xs;
-console.log(t2, t3?.());
+console.log(t2 === undefined, t3?.());
 const outer: { [key: string]: Optional; } = { r };
 const { r: { toString: t4 } = r, constructor: { name: n2 } = r } = outer;
-console.log(t4, n2);
+console.log(t4 === undefined, n2);
 
 // Unions
 const union = (v: { kind: "a"; constructor: string; } | { kind: "b"; constructor?: string; other: string; }): string | undefined => {
@@ -61,67 +61,68 @@ console.log(c4, other);
 type Function1 = (() => string) | (() => bigint);
 const functions: { toString?: () => string; valueOf: () => bigint; } = { valueOf: () => 1 };
 const { toString: f1, valueOf: f2 }: { toString?: Function1; valueOf?: Function1; } = functions;
-console.log(f1, f2?.());
+console.log(f1 === undefined, f2?.());
 
 export {};
 
 
 //// [staticInheritedPatterns.js]
 // A pattern gives `undefined` or the default value for a property that is missing, also if JavaScript objects inherit one.
+import { console as __console } from "./ts-static-runtime.mjs";
 const d = { a: "1" };
 const { constructor, a, ["toString"]: s } = __convert_1(d);
-console.log(constructor, a, s);
+__console.log(constructor, a, s);
 const { constructor: c1, ...others } = __convert_2(d);
-console.log(c1, others, __get_1(others, "toString"));
+__console.log(c1, others, __get_1(others, "toString"));
 const { valueOf: v1 = "default" } = __convert_3(d);
 console.log(v1);
 const k = (name) => name;
 const { [k("constructor")]: c2 = "default", [k("a")]: a2 } = __convert_4(d);
-console.log(c2, a2);
+__console.log(c2, a2);
 const dictionaries = { a: { b: "b" } };
 const none = {};
 const { [k("a")]: { constructor: c5 = "default" } = __convert_5(none), [k("b")]: { toString: s5 } = __convert_6(none) } = __convert_7(dictionaries);
-console.log(c5, s5);
+__console.log(c5, s5);
 const { [k("a")]: { toUpperCase } = __convert_9("none") } = __convert_10({ ...d, a: "abc" });
 console.log(toUpperCase());
 const r = { name: "r" };
 const { toString: t1, name } = __convert_12(r);
-console.log(t1, name);
+console.log(t1 === undefined, name);
 const { in: { constructor: c3 = "inner" } = __convert_13({}), ...rest } = __convert_14(r);
-console.log(c3, rest);
+__console.log(c3, rest.name, __get_1(rest, "toString") === undefined);
 // Parameters
 const parameter = (p_1) => {
     const { constructor = "default" } = __convert_16(p_1);
     return constructor;
 };
-console.log(parameter({}), parameter({ constructor: "c" }));
+__console.log(parameter({}), parameter({ constructor: "c" }));
 const withDefault = (p_2) => {
     const { constructor = "default" } = __convert_17(p_2 === void 0 ? {} : p_2);
     return constructor;
 };
-console.log(withDefault(), withDefault({ constructor: "c" }));
+__console.log(withDefault(), withDefault({ constructor: "c" }));
 // Within arrays, records and dictionaries
 const xs = [r, { name: "s", toString: () => "s" }];
 for (const { toString: f, name: n } of __convert_18(xs))
-    console.log(f?.(), n);
+    __console.log(f?.(), n);
 const [{ toString: t2 } = __convert_20(r), ...[{ toString: t3 } = __convert_21(r)]] = __convert_22(xs);
-console.log(t2, t3?.());
+console.log(t2 === undefined, t3?.());
 const outer = { r };
 const { r: { toString: t4 } = __convert_25(r), constructor: { name: n2 } = r } = __convert_26(outer);
-console.log(t4, n2);
+console.log(t4 === undefined, n2);
 // Unions
 const union = (v) => {
     const { kind, constructor } = __convert_28(v);
     return constructor;
 };
-console.log(union({ kind: "a", constructor: "c" }), union({ kind: "b", other: "o" }));
+__console.log(union({ kind: "a", constructor: "c" }), union({ kind: "b", other: "o" }));
 // Patterns that can't miss a property stay as they are.
 const { constructor: c4 } = { constructor: "c" };
 const { other } = d;
-console.log(c4, other);
+__console.log(c4, other);
 const functions = { valueOf: () => 1n };
 const { toString: f1, valueOf: f2 } = __convert_31(__convert_30(functions));
-console.log(f1, f2?.());
+console.log(f1 === undefined, f2?.());
 function __convert_1(v) {
     return { __proto__: null, ...(Object.hasOwn(v, "constructor") && { constructor: v.constructor }), ...(Object.hasOwn(v, "a") && { a: v.a }), ...(Object.hasOwn(v, "toString") && { toString: v.toString }) };
 }
@@ -227,4 +228,118 @@ function __label_1(f, label) {
 function __convert_31(v) {
     return { __proto__: null, ...(Object.hasOwn(v, "toString") && { toString: v.toString }), ...(Object.hasOwn(v, "valueOf") && { valueOf: v.valueOf }) };
 }
-export {};
+//// [ts-static-runtime.mjs]
+// The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
+
+// An expected failure. Unlike an error of JavaScript, it has no stack trace.
+export class Error {
+    constructor(message) {
+        this.message = message;
+    }
+}
+
+// An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
+// so equal numbers have equal fields.
+export class decimal {
+    constructor(digits, exponent) {
+        this.digits = digits;
+        this.exponent = exponent;
+    }
+    // Writes the number as JavaScript does, but with every digit.
+    toString() {
+        const sign = this.digits.startsWith("-") ? "-" : "";
+        const digits = this.digits.slice(sign.length);
+        const point = BigInt(digits.length) + this.exponent;
+        if (point <= -6n || point > 21n) {
+            const fraction = digits.length > 1 ? "." + digits.slice(1) : "";
+            return `${sign}${digits[0]}${fraction}e${point > 0n ? "+" : ""}${point - 1n}`;
+        }
+        const length = Number(point);
+        if (length <= 0) return `${sign}0.${"0".repeat(-length)}${digits}`;
+        return sign + (length < digits.length ? `${digits.slice(0, length)}.${digits.slice(length)}` : digits.padEnd(length, "0"));
+    }
+    [Symbol.for("nodejs.util.inspect.custom")](depth, options) {
+        return options.stylize(this.toString(), "number");
+    }
+}
+
+// Converts a `bigint`, a finite number or the text of a number, which can also be written as `+1`, `1.` or `.5`.
+export function toDecimal(value) {
+    const [, sign, whole, fraction = "", exponent = "0"] = /^\+?(-?)(\d*)(?:\.(\d*))?(?:[eE]([-+]?\d+))?$/.exec(String(value));
+    const digits = whole + fraction;
+    let start = 0, end = digits.length;
+    while (start < end && digits[start] === "0") start++;
+    while (end > start && digits[end - 1] === "0") end--;
+    if (start === end) return new decimal("0", 0n);
+    return new decimal(sign + digits.slice(start, end), BigInt(exponent) + BigInt(whole.length - end));
+}
+
+// Splits a text for an array pattern. `parts` has the index of a part for each group of the regular expression, and a function
+// that reads the part from its text.
+export function splitText(text, pattern, length, parts) {
+    const result = new Array(length).fill(undefined);
+    const groups = pattern.exec(text);
+    parts.forEach(([index, read], i) => {
+        const group = groups[i + 1];
+        if (group !== undefined) result[index] = read === undefined ? group : read(group);
+    });
+    return result;
+}
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
+
+export const JSON = {
+    parse(text) {
+        try {
+            return globalThis.JSON.parse(text, (key, value, context) => typeof value === "number" ? toDecimal(context.source) : value);
+        }
+        catch (error) {
+            // Everything else is a panic, such as valid JSON that is nested too deeply.
+            if (error instanceof SyntaxError) return new Error(error.message);
+            throw error;
+        }
+    },
+};
+
+export function toDouble(value) {
+    return Number(`${value.digits}e${value.exponent}`);
+}
+
+const maximumDigits = 1_000_000n;
+
+// The exponent can be so large that the result wouldn't fit into memory, so its size is checked first.
+export function toBigint(value) {
+    const sign = value.digits.startsWith("-") ? "-" : "";
+    const digits = value.digits.slice(sign.length);
+    const length = BigInt(digits.length) + value.exponent;
+    if (length > maximumDigits) return new Error(`A bigint can't be made from a number with more than ${maximumDigits} digits`);
+    if (length < 0n) return 0n;
+    const whole = digits.slice(0, Number(length)).padEnd(Number(length), "0");
+    const rounded = BigInt(whole) + (digits[Number(length)] >= "5" ? 1n : 0n);
+    return sign ? -rounded : rounded;
+}
+
+// Only Node.js has files and arguments. The rest of the runtime also works elsewhere.
+export const commandLineArguments = globalThis.process?.argv.slice(2) ?? [];
+
+export function readTextFile(path) {
+    let bytes;
+    try {
+        bytes = process.getBuiltinModule("node:fs").readFileSync(path);
+    }
+    catch (error) {
+        return new Error(error.message);
+    }
+    try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    }
+    catch {
+        return new Error(`'${path}' is not a UTF-8 text file, or it is too large`);
+    }
+}

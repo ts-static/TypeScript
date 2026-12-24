@@ -26,9 +26,9 @@ const makeX: () => X = make;
 
 console.log(makeX(), { y: 5.0, ...makeX() });
 >console.log(makeX(), { y: 5.0, ...makeX() }) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >makeX() : X
 >makeX : () => X
 >{ y: 5.0, ...makeX() } : { x: double; y: double; }
@@ -53,9 +53,9 @@ const spreadInside: (v: { x: double; y: string }) => { y: double } = (v: X) => (
 
 console.log(spreadInside(o));
 >console.log(spreadInside(o)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >spreadInside(o) : { y: double; }
 >spreadInside : (v: { x: double; y: string; }) => { y: double; }
 >o : { x: double; y: string; }
@@ -73,9 +73,9 @@ const table: { make: () => X; list: (() => X)[] } = { make, list: [make] };
 
 console.log(table.make(), table.list[0]?.());
 >console.log(table.make(), table.list[0]?.()) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >table.make() : X
 >table.make : () => X
 >table : { make: () => X; list: (() => X)[]; }
@@ -117,9 +117,9 @@ withCallback(v => console.log(v));
 >v => console.log(v) : (v: X) => void
 >v : X
 >console.log(v) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >v : X
 
 callsBack(v => console.log(v));
@@ -128,9 +128,9 @@ callsBack(v => console.log(v));
 >v => console.log(v) : (v: { x: double; }) => void
 >v : { x: double; }
 >console.log(v) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >v : { x: double; }
 
 // An optional parameter that was dropped can't come back with another type.
@@ -154,9 +154,9 @@ const wrong: (x: double, y: double) => string | undefined = without;
 
 console.log(wrong(1.0, 2.0));
 >console.log(wrong(1.0, 2.0)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >wrong(1.0, 2.0) : string | undefined
 >wrong : (x: double, y: double) => string | undefined
 >1.0 : 1.0
@@ -183,9 +183,9 @@ const extra: (value: string, other: double) => bigint = single;
 
 console.log(extra("a", 1.0));
 >console.log(extra("a", 1.0)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >extra("a", 1.0) : bigint
 >extra : (value: string, other: double) => bigint
 >"a" : "a"
@@ -203,9 +203,9 @@ const rest: (...values: { x: double; y: string }[]) => X[] = (...values: X[]) =>
 
 console.log(rest(o, o));
 >console.log(rest(o, o)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >rest(o, o) : X[]
 >rest : (...values: { x: double; y: string; }[]) => X[]
 >o : { x: double; y: string; }
@@ -217,13 +217,18 @@ const e: () => void = () => "s";
 >() => "s" : () => string
 >"s" : "s"
 
-console.log(e());
->console.log(e()) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(match(e(), (u: undefined) => u));
+>console.log(match(e(), (u: undefined) => u)) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>match(e(), (u: undefined) => u) : undefined
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >e() : void
 >e : () => void
+>(u: undefined) => u : (u: undefined) => undefined
+>u : undefined
+>u : undefined
 
 const discard = (f: () => void): void => f();
 >discard : (f: () => void) => void
@@ -232,15 +237,20 @@ const discard = (f: () => void): void => f();
 >f() : void
 >f : () => void
 
-console.log(discard(() => 1.0));
->console.log(discard(() => 1.0)) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(match(discard(() => 1.0), (u: undefined) => u));
+>console.log(match(discard(() => 1.0), (u: undefined) => u)) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>match(discard(() => 1.0), (u: undefined) => u) : undefined
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >discard(() => 1.0) : void
 >discard : (f: () => void) => void
 >() => 1.0 : () => double
 >1.0 : 1.0
+>(u: undefined) => u : (u: undefined) => undefined
+>u : undefined
+>u : undefined
 
 // Generic functions.
 const identity = <T>(v: T): T => v;
@@ -277,9 +287,9 @@ const less: <T>(v: T) => { value: T } = wrap;
 
 console.log(onX(o), less(o));
 >console.log(onX(o), less(o)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >onX(o) : X
 >onX : (v: { x: double; y: string; }) => X
 >o : { x: double; y: string; }
@@ -321,9 +331,9 @@ const stream: Stream = long;
 
 console.log(stream.head, stream.tail()?.head);
 >console.log(stream.head, stream.tail()?.head) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >stream.head : X
 >stream : Stream
 >head : X

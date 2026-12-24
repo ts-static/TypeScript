@@ -23,9 +23,9 @@ const test = <T>(v: T): string => match(v, (s: string) => s, (o: { x: double }) 
 
 console.log(test("s"), test(1.5), test({ x: 1.5 }), test([]));
 >console.log(test("s"), test(1.5), test({ x: 1.5 }), test([])) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >test("s") : string
 >test : <T>(v: T) => string
 >"s" : "s"
@@ -64,9 +64,9 @@ const deep = <T>(v: T, n: bigint): string => n === 0 ? test(v) : deep({ inner: v
 
 console.log(deep("s", 2));
 >console.log(deep("s", 2)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >deep("s", 2) : string
 >deep : <T>(v: T, n: bigint) => string
 >"s" : "s"
@@ -94,9 +94,9 @@ const isF = <T>(v: T): string => match(v, (f: () => string) => f(), rest => "oth
 
 console.log(isF(1.5), isF("s"), isF([1.5]));
 >console.log(isF(1.5), isF("s"), isF([1.5])) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >isF(1.5) : string
 >isF : <T>(v: T) => string
 >1.5 : 1.5
@@ -125,11 +125,11 @@ const either = <T, U>(v: T, w: U, b: boolean): T | U => b ? v : w;
 >v : T
 >w : U
 
-console.log(id("s"), id(f)(), either(1.5, "s", true), either({ x: 1 }, f, true));
->console.log(id("s"), id(f)(), either(1.5, "s", true), either({ x: 1 }, f, true)) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(id("s"), id(f)(), either(1.5, "s", true), match(either({ x: 1 }, f, true), (o: { x: bigint }) => o, f => f()));
+>console.log(id("s"), id(f)(), either(1.5, "s", true), match(either({ x: 1 }, f, true), (o: { x: bigint }) => o, f => f())) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >id("s") : "s"
 >id : <T>(v: T) => T
 >"s" : "s"
@@ -142,6 +142,8 @@ console.log(id("s"), id(f)(), either(1.5, "s", true), either({ x: 1 }, f, true))
 >1.5 : 1.5
 >"s" : "s"
 >true : true
+>match(either({ x: 1 }, f, true), (o: { x: bigint }) => o, f => f()) : string | { x: bigint; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >either({ x: 1 }, f, true) : { x: bigint; } | (() => string)
 >either : <T, U>(v: T, w: U, b: boolean) => T | U
 >{ x: 1 } : { x: bigint; }
@@ -149,6 +151,14 @@ console.log(id("s"), id(f)(), either(1.5, "s", true), either({ x: 1 }, f, true))
 >1 : 1
 >f : () => string
 >true : true
+>(o: { x: bigint }) => o : (o: { x: bigint; }) => { x: bigint; }
+>o : { x: bigint; }
+>x : bigint
+>o : { x: bigint; }
+>f => f() : (f: () => string) => string
+>f : () => string
+>f() : string
+>f : () => string
 
 export {};
 

@@ -163,7 +163,7 @@ export {};
 
 //// [staticTemplateParts.js]
 // An array pattern takes a text with a template literal type apart.
-import { decimal as __decimal, splitText as __splitText, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
+import { console as __console, decimal as __decimal, splitText as __splitText, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
 // In handlers, other functions, `const` and `for...of`.
 const read = (line) => /^\/users\/[^]*\/posts\/(?:[+-]?\d+)$/.test(line) ? ((p_1) => {
     const [user, post] = __convert_1(p_1);
@@ -172,36 +172,36 @@ const read = (line) => /^\/users\/[^]*\/posts\/(?:[+-]?\d+)$/.test(line) ? ((p_1
     const [user] = __convert_2(p_2);
     return `user ${user}`;
 })(line) : (rest => rest)(line);
-console.log(read("/users/ann/posts/7"), read("/users/ann/posts/x"), read("/"));
+__console.log(read("/users/ann/posts/7"), read("/users/ann/posts/x"), read("/"));
 const address = "localhost:8080";
 const [host, port] = __convert_3(address);
-console.log(host, port + 1n);
+__console.log(host, port + 1n);
 const addresses = ["a:1", "b:c:-02"];
 console.log(addresses.map((p_3) => {
     const [h, p] = __convert_4(p_3);
     return ({ h, p });
 }));
 for (const [h, p] of __convert_5(addresses))
-    console.log(h, p);
+    __console.log(h, p);
 const pairs = [[1n, "a:1"], [2n, "b:2"]];
 for (const [i, [h]] of __convert_7(pairs))
     console.log(i, h);
 // In records, optional properties, lists and default values.
 const connect = (p_4) => {
     const { from: [host, port], to: [toHost, toPort] = __convert_10("nowhere:0"), name } = __convert_11(p_4);
-    return console.log(host, port, toHost, toPort, name);
+    return __console.log(host, port, toHost, toPort, name);
 };
 connect({ from: "a:1", to: "b:2", name: "both" });
 connect({ from: "a:1", name: "one" });
 const firstOf = (p_5) => {
     const [[host] = __convert_14("none:0"), ...others] = __convert_15(p_5);
-    return console.log(host, others);
+    return __console.log(host, others);
 };
 firstOf(addresses);
 firstOf([]);
 const standard = (p_6) => {
     const [host, port] = __convert_17(p_6 === void 0 ? "default:80" : p_6);
-    return console.log(host, port);
+    return __console.log(host, port);
 };
 standard();
 standard("own:81");
@@ -222,7 +222,7 @@ const lazy = (value) => /^[^]*:(?:[+-]?\d+)$/.test(value.from) ? ((p_10) => {
     const { from: [host, port] } = __convert_21(p_10);
     return `${host}, ${port}`;
 })(value) : (rest => "none")(value);
-console.log(lazy({ from: "x:9" }), lazy({ from: "x" }));
+__console.log(lazy({ from: "x:9" }), lazy({ from: "x" }));
 const named = (address) => {
     const [host, port] = __convert_23(address);
     return { address, host, port };
@@ -304,7 +304,7 @@ const others = (s) => s === "light-red" ? ((_) => "the first")(s) : (rest => {
     const [light, color] = __convert_38(rest);
     return `${color} ${light}`;
 })(s);
-console.log(others("light-red"), others("dark-red"));
+__console.log(others("light-red"), others("dark-red"));
 const generic = (p_25) => {
     const [t, letter] = __convert_39(p_25);
     return ({ t, letter });
@@ -330,7 +330,7 @@ const optional = (p_29) => {
         return `${name} ${n}`;
     })(inner) : (rest => rest)(inner);
 };
-console.log(optional("w=5px"), optional("w=auto"));
+__console.log(optional("w=5px"), optional("w=auto"));
 const deep = (p_31) => {
     const [[[n], second], last] = __convert_46(p_31);
     return ({ n, second, last });
@@ -371,12 +371,12 @@ const decode = (v) => typeof v === "object" && v !== null && !Array.isArray(v) &
     const [n] = __convert_61(p_37);
     return n;
 }))(v) : (rest => "other")(v);
-console.log(decode({ at: "a:1" }), decode("5px"), decode(["5px", "6%"]), decode({ at: "a" }), decode(__toDecimal(1n)));
+__console.log(decode({ at: "a:1" }), decode("5px"), decode(["5px", "6%"]), decode({ at: "a" }), decode(__toDecimal(1n)));
 const mixed = (v) => typeof v === "string" ? ((p_38) => {
     const [host, port] = __convert_62(p_38);
     return host;
 })(v) : (n => n + 1n)(v);
-console.log(mixed("a:1"), mixed(1n));
+__console.log(mixed("a:1"), mixed(1n));
 const compared = (s) => {
     if (s === "light-red")
         return s;
@@ -391,7 +391,7 @@ const gathered = (...p_39) => {
 console.log(gathered("a:3", 4n));
 const byName = { x: "a:1" };
 const { x: [found] = __convert_66("none:0"), y: [missing] = __convert_67("none:0") } = __convert_68(byName);
-console.log(found, missing);
+__console.log(found, missing);
 // In generic code whose texts don't depend on the type parameter.
 const both = (p_40) => {
     const { at: [host], value } = __convert_71(p_40);
@@ -692,6 +692,14 @@ export function splitText(text, pattern, length, parts) {
     });
     return result;
 }
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
 
 export const JSON = {
     parse(text) {

@@ -11,6 +11,7 @@ Pitfalls:
 - Changing the static library or `tsc/internal/compiler/staticruntime.mjs` changes the baselines of the tests that use it, and can change `tsc/incremental/static-versions-across-files.js`.
 - Static tests with data files need `@noImplicitReferences: true`, or the data files are compiled.
 - One test has one `@programArguments` list.
+- A test with `@declaration: true` must not use the runtime, or it panics because the runtime has no `.d.ts` file. `console.log(text, …)` uses it if `text` can be any string.
 - The random models in `.scratch/ts-static/models` test the compiler. See the README there.
 
 ## Update the playground with every change

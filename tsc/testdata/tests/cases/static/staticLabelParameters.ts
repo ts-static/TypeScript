@@ -84,6 +84,7 @@ const and = (a: boolean, b: S) => {
 };
 and(true, show);
 and(false, show);
-console.log([show satisfies S, showY], { h: show satisfies S });
+for (const h of [show satisfies S, showY]) h(o);
+({ h: show satisfies S }).h(o);
 
 export {};

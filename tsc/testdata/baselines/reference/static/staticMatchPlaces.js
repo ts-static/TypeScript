@@ -35,7 +35,7 @@ console.log(optional({ v: { x: 1.0 } }), optional({}), optional(undefined));
 
 // Results without a value, and handlers that don't return.
 const nothing = match(v, (s: string) => {}, rest => {});
-console.log(nothing);
+console.log(match(nothing, (u: undefined) => u));
 const panics = (v: string | undefined): string => match(v, (s: string) => s, rest => { throw "no value"; });
 console.log(panics("a").length);
 const returned = (v: string | double): void => match(v, (s: string) => { console.log(s); }, rest => console.log("rest"));
@@ -69,10 +69,11 @@ console.log(narrowed(1.0, { x: 1.0 }));
 export const imported = "imported";
 export const get = (v) => v;
 //// [b.js]
+import { console as __console } from "./ts-static-runtime.mjs";
 import { get, imported } from "./a.js";
 const v = get("text");
 const id = (v) => v;
-console.log((rest => rest)(imported), (v_1 => typeof v_1 === "string" ? ((s) => imported)(v_1) : (d => d)(v_1))(get(1.5)));
+__console.log((rest => rest)(imported), (v_1 => typeof v_1 === "string" ? ((s) => imported)(v_1) : (d => d)(v_1))(get(1.5)));
 // The expected type of the call is that of the results.
 const f = typeof v === "string" ? ((s) => o => ({ x: o.x + o.y }))(v) : (rest => o => ({ x: 0.0 }))(v);
 console.log(f({ x: 1.0, y: 2.0 }));
@@ -86,16 +87,16 @@ console.log(mixed("s"), mixed(1.0));
 console.log(id(typeof v === "string" ? ((s) => ({ s }))(v) : (rest => ({ s: "rest" }))(v)), id(typeof v === "string" ? __convert_3(((s) => ({ x: 1.0, s }))(v)) : (rest => ({ x: rest }))(v)));
 const { s } = typeof v === "string" ? ((s) => ({ s }))(v) : (rest => ({ s: "rest" }))(v);
 const [first] = typeof v === "string" ? ((s) => [s, s])(v) : (rest => [])(v);
-console.log(s, first);
+__console.log(s, first);
 // Values.
 console.log((v_2 => v_2 === true ? ((yes) => "yes")(v_2) : (no => "no")(v_2))(v === "text"));
-console.log(typeof v === "string" ? ((s) => s)(v) : (rest => "rest")(v), (v_3 => typeof v_3 === "object" ? ((o) => o.x)(v_3) : (rest => 0.0)(v_3))(v ? { x: 1.0 } : undefined));
+__console.log(typeof v === "string" ? ((s) => s)(v) : (rest => "rest")(v), (v_3 => typeof v_3 === "object" ? ((o) => o.x)(v_3) : (rest => 0.0)(v_3))(v ? { x: 1.0 } : undefined));
 console.log((v_4 => ((f) => f(1.0))(v_4))((a) => a + 1.0), (v_5 => (([a, b]) => b)(v_5))([1.0, 2.0]));
 const optional = (o) => (v_6 => typeof v_6 === "object" ? (({ x }) => x)(v_6) : (rest => rest)(v_6))(o?.v);
 console.log(optional({ v: { x: 1.0 } }), optional({}), optional(undefined));
 // Results without a value, and handlers that don't return.
 const nothing = typeof v === "string" ? ((s) => { })(v) : (rest => { })(v);
-console.log(nothing);
+console.log(((u) => u)(nothing));
 const panics = (v) => typeof v === "string" ? ((s) => s)(v) : (rest => { throw "no value"; })(v);
 console.log(BigInt(panics("a").length));
 const returned = (v) => typeof v === "string" ? ((s) => { console.log(s); })(v) : (rest => console.log("rest"))(v);
@@ -104,7 +105,7 @@ returned("returned");
 const nested = (a, b) => typeof a === "string" ? 
 // The first one.
 ((a) => typeof b === "string" ? ((b) => a + b)(b) : (/* the rest */ b => a)(b))(a) : (a => typeof b === "string" ? ((b) => b)(b) : (b => "none")(b))(a);
-console.log(nested("a", "b"), nested("a", 1.0), nested(1.0, "b"), nested(1.0, 1.0));
+__console.log(nested("a", "b"), nested("a", 1.0), nested(1.0, "b"), nested(1.0, 1.0));
 if (typeof v === "string" ? ((s) => true)(v) : (rest => false)(v))
     console.log("if");
 for (const c of typeof v === "string" ? ((s) => [s])(v) : (rest => [])(v))
@@ -113,7 +114,7 @@ for (const item of ["a", 1.0]) {
     const text = typeof item === "string" ? ((s) => s)(item) : (d => "number")(item);
     if (text === "a")
         continue;
-    typeof item === "string" ? ((s) => { })(item) : (d => console.log(text, d))(item);
+    typeof item === "string" ? ((s) => { })(item) : (d => __console.log(text, d))(item);
 }
 const { length } = { length: typeof v === "string" ? ((s) => BigInt(s.length))(v) : (rest => 0n)(v) };
 console.log(length, `${typeof v === "string" ? ((s) => s)(v) : (rest => "rest")(v)}`, -(v_7 => (d => d)(v_7))(1.5));
@@ -132,4 +133,119 @@ function __convert_2(v) {
 }
 function __convert_3(v) {
     return { x: v.x };
+}
+//// [ts-static-runtime.mjs]
+// The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
+
+// An expected failure. Unlike an error of JavaScript, it has no stack trace.
+export class Error {
+    constructor(message) {
+        this.message = message;
+    }
+}
+
+// An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
+// so equal numbers have equal fields.
+export class decimal {
+    constructor(digits, exponent) {
+        this.digits = digits;
+        this.exponent = exponent;
+    }
+    // Writes the number as JavaScript does, but with every digit.
+    toString() {
+        const sign = this.digits.startsWith("-") ? "-" : "";
+        const digits = this.digits.slice(sign.length);
+        const point = BigInt(digits.length) + this.exponent;
+        if (point <= -6n || point > 21n) {
+            const fraction = digits.length > 1 ? "." + digits.slice(1) : "";
+            return `${sign}${digits[0]}${fraction}e${point > 0n ? "+" : ""}${point - 1n}`;
+        }
+        const length = Number(point);
+        if (length <= 0) return `${sign}0.${"0".repeat(-length)}${digits}`;
+        return sign + (length < digits.length ? `${digits.slice(0, length)}.${digits.slice(length)}` : digits.padEnd(length, "0"));
+    }
+    [Symbol.for("nodejs.util.inspect.custom")](depth, options) {
+        return options.stylize(this.toString(), "number");
+    }
+}
+
+// Converts a `bigint`, a finite number or the text of a number, which can also be written as `+1`, `1.` or `.5`.
+export function toDecimal(value) {
+    const [, sign, whole, fraction = "", exponent = "0"] = /^\+?(-?)(\d*)(?:\.(\d*))?(?:[eE]([-+]?\d+))?$/.exec(String(value));
+    const digits = whole + fraction;
+    let start = 0, end = digits.length;
+    while (start < end && digits[start] === "0") start++;
+    while (end > start && digits[end - 1] === "0") end--;
+    if (start === end) return new decimal("0", 0n);
+    return new decimal(sign + digits.slice(start, end), BigInt(exponent) + BigInt(whole.length - end));
+}
+
+// Splits a text for an array pattern. `parts` has the index of a part for each group of the regular expression, and a function
+// that reads the part from its text.
+export function splitText(text, pattern, length, parts) {
+    const result = new Array(length).fill(undefined);
+    const groups = pattern.exec(text);
+    parts.forEach(([index, read], i) => {
+        const group = groups[i + 1];
+        if (group !== undefined) result[index] = read === undefined ? group : read(group);
+    });
+    return result;
+}
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
+
+export const JSON = {
+    parse(text) {
+        try {
+            return globalThis.JSON.parse(text, (key, value, context) => typeof value === "number" ? toDecimal(context.source) : value);
+        }
+        catch (error) {
+            // Everything else is a panic, such as valid JSON that is nested too deeply.
+            if (error instanceof SyntaxError) return new Error(error.message);
+            throw error;
+        }
+    },
+};
+
+export function toDouble(value) {
+    return Number(`${value.digits}e${value.exponent}`);
+}
+
+const maximumDigits = 1_000_000n;
+
+// The exponent can be so large that the result wouldn't fit into memory, so its size is checked first.
+export function toBigint(value) {
+    const sign = value.digits.startsWith("-") ? "-" : "";
+    const digits = value.digits.slice(sign.length);
+    const length = BigInt(digits.length) + value.exponent;
+    if (length > maximumDigits) return new Error(`A bigint can't be made from a number with more than ${maximumDigits} digits`);
+    if (length < 0n) return 0n;
+    const whole = digits.slice(0, Number(length)).padEnd(Number(length), "0");
+    const rounded = BigInt(whole) + (digits[Number(length)] >= "5" ? 1n : 0n);
+    return sign ? -rounded : rounded;
+}
+
+// Only Node.js has files and arguments. The rest of the runtime also works elsewhere.
+export const commandLineArguments = globalThis.process?.argv.slice(2) ?? [];
+
+export function readTextFile(path) {
+    let bytes;
+    try {
+        bytes = process.getBuiltinModule("node:fs").readFileSync(path);
+    }
+    catch (error) {
+        return new Error(error.message);
+    }
+    try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    }
+    catch {
+        return new Error(`'${path}' is not a UTF-8 text file, or it is too large`);
+    }
 }

@@ -72,7 +72,7 @@ export {};
 
 //// [staticTemplates.js]
 // A text fits a template literal type if there is some way to split it into the fixed texts and the inserted values.
-import { decimal as __decimal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
+import { console as __console, decimal as __decimal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
 const px = (d) => `${d}px`;
 const isPx = (v) => /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|NaN|[+-]?Infinity)px$/.test(v) ? ((p) => true)(v) : (rest => false)(v);
 console.log("computed", isPx(px(1.5)), isPx(px(1e21)), isPx(px(-0.0)), isPx(px(0.0 / 0.0)), isPx(px(-1.0 / 0.0)));
@@ -85,7 +85,7 @@ console.log(date, signs);
 const literals = ["1.50px", "NaNpx", "-Infinitypx"];
 console.log(literals);
 const size = (v) => /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|NaN|[+-]?Infinity)px$/.test(v) || /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|NaN|[+-]?Infinity)%$/.test(v) ? ((s) => s)(v) : (rest => "none")(v);
-console.log(size("50%"), size("50px"), size("50"));
+__console.log(size("50%"), size("50px"), size("50"));
 const signed = "-1a";
 const powers = "1e21e5";
 const split = (v) => /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|NaN|[+-]?Infinity)e(?:[+-]?\d+)$/.test(v) ? ((s) => "power")(v) : /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|NaN|[+-]?Infinity)[^]*$/.test(v) ? ((s) => "number")(v) : (rest => "other")(v);
@@ -103,9 +103,9 @@ console.log(special("a.*[(/\\\r\n$^|?+{1}"), special("abb[(/\\$^|?+{1}"), specia
 const kind = (v) => typeof v === "string" && /^\/users\/[^]*$/.test(v) ? ((u) => "user")(v) : typeof v === "string" ? ((p) => "post")(v) : (rest => rest + 1n)(v);
 console.log(kind("/users/1"), kind("/posts/1"), kind(1n));
 const overlap = (v) => /^[^]*b$/.test(v) ? ((s) => "ends with b")(v) : (rest => rest)(v);
-console.log(overlap("ab"), overlap("ac"), overlap("cb"));
+__console.log(overlap("ab"), overlap("ac"), overlap("cb"));
 const mixed = (v) => v === void 0 || v === "none" || (typeof v === "string" && /^a[^]*$/.test(v)) ? ((s) => "yes")(v) : (rest => rest)(v);
-console.log(mixed("none"), mixed("ab"), mixed(undefined), mixed("b"));
+__console.log(mixed("none"), mixed("ab"), mixed(undefined), mixed("b"));
 const part = (v) => typeof v.x === "string" && /^a[^]*$/.test(v.x) && typeof v.x === "string" ? ((o) => "a")(v) : typeof v.x === "string" ? ((o) => "b")(v) : (rest => "record")(v);
 console.log(part({ x: "a1" }), part({ x: "b1" }), part({ x: { toString: 1n } }));
 const convertible = (v) => typeof v === "string" && /^a[^]*$/.test(v) ? ((s) => "a")(v) : typeof v === "string" ? ((s) => "b")(v) : (rest => "record")(v);
@@ -113,7 +113,7 @@ console.log(convertible("a1"), convertible("b1"), convertible({ toString: 1n }))
 const list = (v) => v.every(e => typeof e === "string" && /^(?:[+-]?\d+)$/.test(e)) ? ((xs) => "numbers")(v) : (rest => "other")(v);
 console.log(list(["1", "2"]), list(["1", 2n]), list(["1", "a"]), list([]));
 const json = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __decimal) && (typeof v.id === "string" && /^id-[^]*$/.test(v.id)) ? (({ id }) => id)(__convert_1(v)) : typeof v === "string" && /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|NaN|[+-]?Infinity)$/.test(v) ? ((s) => "number in a text")(v) : (rest => "other")(v);
-console.log(json({ id: "id-7" }), json({ id: "7" }), json({ id: __toDecimal(7n) }), json("1.0"), json(__toDecimal(1n)), json(null));
+__console.log(json({ id: "id-7" }), json({ id: "7" }), json({ id: __toDecimal(7n) }), json("1.0"), json(__toDecimal(1n)), json(null));
 const generic = (v) => typeof v === "string" && /^a[^]*$/.test(v) ? ((s) => "a")(v) : (rest => "other")(v);
 console.log(generic("ab"), generic("b"), generic(1n), generic({ x: "ab" }));
 const writtenOut = (s) => s;
@@ -180,6 +180,14 @@ export function splitText(text, pattern, length, parts) {
     });
     return result;
 }
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
 
 export const JSON = {
     parse(text) {

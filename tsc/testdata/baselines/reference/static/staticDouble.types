@@ -42,9 +42,9 @@ const double = (v: double) => v * 2.0;
 
 console.log(x, xs, byKey[1.5], half(x), double(x));
 >console.log(x, xs, byKey[1.5], half(x), double(x)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >x : double
 >xs : double[]
 >byKey[1.5] : string | undefined
@@ -99,9 +99,9 @@ for (const test of [first, last]) {
 
     console.log(test(x), test("s"), test(true), test(undefined));
 >console.log(test(x), test("s"), test(true), test(undefined)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >test(x) : double
 >test : (v: Mixed) => double
 >x : double
@@ -144,9 +144,9 @@ const combined = (v: Mixed, w: Mixed): double => match(v, (v: double) => match(w
 
 console.log(combined(1.5, 2.5), combined(1.5, "s"), combined("s", 1.5));
 >console.log(combined(1.5, 2.5), combined(1.5, "s"), combined("s", 1.5)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >combined(1.5, 2.5) : double
 >combined : (v: Mixed, w: Mixed) => double
 >1.5 : 1.5
@@ -202,11 +202,12 @@ const statement = (v: Mixed): string => match(v,
 >"undefined" : "undefined"
 
     });
-console.log(statement(x), statement("text"), statement(false), statement(undefined));
->console.log(statement(x), statement("text"), statement(false), statement(undefined)) : void
->console.log : (...values: readonly unknown[]) => void
+console.log([statement(x), statement("text"), statement(false), statement(undefined)]);
+>console.log([statement(x), statement("text"), statement(false), statement(undefined)]) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>[statement(x), statement("text"), statement(false), statement(undefined)] : string[]
 >statement(x) : string
 >statement : (v: Mixed) => string
 >x : double
@@ -319,11 +320,17 @@ const isDouble = <T extends Mixed>(v: T, result: boolean = match(v, (d: double) 
 >false : false
 >result : boolean
 
-console.log(nested({ value: x }), nested({ value: "s" }), nested(), isDouble(x), isDouble("s"));
->console.log(nested({ value: x }), nested({ value: "s" }), nested(), isDouble(x), isDouble("s")) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(isDouble(x), isDouble("s"), nested({ value: x }), nested({ value: "s" }), nested());
+>console.log(isDouble(x), isDouble("s"), nested({ value: x }), nested({ value: "s" }), nested()) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>isDouble(x) : boolean
+>isDouble : <T extends Mixed>(v: T, result?: boolean) => boolean
+>x : double
+>isDouble("s") : boolean
+>isDouble : <T extends Mixed>(v: T, result?: boolean) => boolean
+>"s" : "s"
 >nested({ value: x }) : string
 >nested : (o?: Box) => string
 >{ value: x } : { value: double; }
@@ -336,12 +343,6 @@ console.log(nested({ value: x }), nested({ value: "s" }), nested(), isDouble(x),
 >"s" : "s"
 >nested() : string
 >nested : (o?: Box) => string
->isDouble(x) : boolean
->isDouble : <T extends Mixed>(v: T, result?: boolean) => boolean
->x : double
->isDouble("s") : boolean
->isDouble : <T extends Mixed>(v: T, result?: boolean) => boolean
->"s" : "s"
 
 const inside = (v: Mixed, w: Mixed): boolean => match(match(v, (d: double) => w, rest => "double"), (d: double) => true, rest => false);
 >inside : (v: Mixed, w: Mixed) => boolean
@@ -368,9 +369,9 @@ const inside = (v: Mixed, w: Mixed): boolean => match(match(v, (d: double) => w,
 
 console.log(inside(x, x), inside(x, "s"), inside("s", x));
 >console.log(inside(x, x), inside(x, "s"), inside("s", x)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >inside(x, x) : boolean
 >inside : (v: Mixed, w: Mixed) => boolean
 >x : double
@@ -386,9 +387,9 @@ console.log(inside(x, x), inside(x, "s"), inside("s", x));
 
 console.log(property({ value: x }), property({ value: "s" }), discriminated({ kind: 1.5, a: "a" }), discriminated({ kind: "k", b: "b" }), converted);
 >console.log(property({ value: x }), property({ value: "s" }), discriminated({ kind: 1.5, a: "a" }), discriminated({ kind: "k", b: "b" }), converted) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >property({ value: x }) : double
 >property : (box: Box) => double
 >{ value: x } : { value: double; }

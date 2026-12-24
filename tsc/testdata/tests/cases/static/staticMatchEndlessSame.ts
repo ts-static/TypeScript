@@ -6,10 +6,10 @@ const same = (x: N<double> | string) => match(x, (m: N<double>) => "N", rest => 
 console.log(same({ v: 1.0 }), same("a"));
 
 const covered = (x: N<double> | string) => match(x, (s: string) => null, (m: N<double>) => m);
-console.log(covered({ v: 1.0, n: { v: [2.0] } }), covered("a"));
+console.log(covered({ v: 1.0, n: { v: [2.0] } })?.n?.v, covered("a")?.v);
 
 const unchanged = (x: N<double> | string) => match(x, (s: string) => null, rest => rest);
-console.log(unchanged({ v: 1.0, n: { v: [2.0] } }), unchanged("a"));
+console.log(unchanged({ v: 1.0, n: { v: [2.0] } })?.n?.v, unchanged("a")?.v);
 
 // One property is enough to tell these apart.
 const byProperty = (x: N<double> | N<string>) => match(x, (m: N<double>) => "double", rest => "string");

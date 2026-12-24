@@ -1,0 +1,56 @@
+staticConsoleErrors.ts(4,13): error TS2345: Argument of type '() => string' is not assignable to parameter of type 'Printable'.
+staticConsoleErrors.ts(5,18): error TS2345: Argument of type '{ f: () => string; }' is not assignable to parameter of type 'Printable'.
+  Types of property 'f' are incompatible.
+    Type '() => string' is not assignable to type 'Printable'.
+staticConsoleErrors.ts(8,13): error TS2345: Argument of type 'void' is not assignable to parameter of type 'Printable'.
+staticConsoleErrors.ts(9,82): error TS2345: Argument of type '{ name: string; show?: () => string; }' is not assignable to parameter of type 'Printable'.
+  Type '{ name: string; show?: () => string; }' is not assignable to type '{ [key: string]: Printable; }'.
+    Property 'show' is incompatible with index signature.
+      Type '() => string' is not assignable to type 'Printable'.
+staticConsoleErrors.ts(10,48): error TS2345: Argument of type 'T' is not assignable to parameter of type 'Printable'.
+  Type 'T' is not assignable to type '{ [key: string]: Printable; }'.
+staticConsoleErrors.ts(11,28): error TS2322: Type '() => string' is not assignable to type 'Printable'.
+staticConsoleErrors.ts(12,16): error TS2345: Argument of type '() => string' is not assignable to parameter of type 'Printable'.
+
+
+==== staticConsoleErrors.ts (7 errors) ====
+    // Functions can't be printed, and neither can values that may contain one.
+    
+    const f = (): string => "s";
+    console.log(f);
+                ~
+!!! error TS2345: Argument of type '() => string' is not assignable to parameter of type 'Printable'.
+!!! related TS6212 staticConsoleErrors.ts:4:13: Did you mean to call this expression?
+    console.log("f", { f }, [f]);
+                     ~~~~~
+!!! error TS2345: Argument of type '{ f: () => string; }' is not assignable to parameter of type 'Printable'.
+!!! error TS2345:   Types of property 'f' are incompatible.
+!!! error TS2345:     Type '() => string' is not assignable to type 'Printable'.
+    console.log(f());
+    const nothing = (): void => {};
+    console.log(nothing());
+                ~~~~~~~~~
+!!! error TS2345: Argument of type 'void' is not assignable to parameter of type 'Printable'.
+    const optional = (r: { name: string; show?: () => string }): void => console.log(r);
+                                                                                     ~
+!!! error TS2345: Argument of type '{ name: string; show?: () => string; }' is not assignable to parameter of type 'Printable'.
+!!! error TS2345:   Type '{ name: string; show?: () => string; }' is not assignable to type '{ [key: string]: Printable; }'.
+!!! error TS2345:     Property 'show' is incompatible with index signature.
+!!! error TS2345:       Type '() => string' is not assignable to type 'Printable'.
+    const generic = <T>(v: T): void => console.log(v);
+                                                   ~
+!!! error TS2345: Argument of type 'T' is not assignable to parameter of type 'Printable'.
+!!! error TS2345:   Type 'T' is not assignable to type '{ [key: string]: Printable; }'.
+!!! related TS2208 staticConsoleErrors.ts:10:18: This type parameter might need an `extends { [key: string]: Printable; }` constraint.
+!!! related TS2208 staticConsoleErrors.ts:10:18: This type parameter might need an `extends Printable` constraint.
+    const printed: Printable = f;
+                               ~
+!!! error TS2322: Type '() => string' is not assignable to type 'Printable'.
+!!! related TS6212 staticConsoleErrors.ts:11:28: Did you mean to call this expression?
+    console["log"](f);
+                   ~
+!!! error TS2345: Argument of type '() => string' is not assignable to parameter of type 'Printable'.
+!!! related TS6212 staticConsoleErrors.ts:12:16: Did you mean to call this expression?
+    
+    export {};
+    

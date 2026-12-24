@@ -15,7 +15,7 @@ console.log(byKey(["a", "b"], 1.0));
 
 const pattern = <T extends { a?: string; constructor?: string; }>(v: T): string | undefined => {
     const { constructor, ...rest } = v;
-    console.log(rest);
+    console.log(match(rest, ({ a }: { a: string }) => a, ({ b }: { b: string }) => b, others => "others"));
     return constructor;
 };
 console.log(pattern({ a: "a" }), pattern({ constructor: "c", b: "b" }));

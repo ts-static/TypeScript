@@ -1,0 +1,83 @@
+//// [tests/cases/static/staticConsoleErrors.ts] ////
+
+=== staticConsoleErrors.ts ===
+// Functions can't be printed, and neither can values that may contain one.
+
+const f = (): string => "s";
+>f : () => string
+>(): string => "s" : () => string
+>"s" : "s"
+
+console.log(f);
+>console.log(f) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>f : () => string
+
+console.log("f", { f }, [f]);
+>console.log("f", { f }, [f]) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"f" : "f"
+>{ f } : { f: () => string; }
+>f : () => string
+>[f] : (() => string)[]
+>f : () => string
+
+console.log(f());
+>console.log(f()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>f() : string
+>f : () => string
+
+const nothing = (): void => {};
+>nothing : () => void
+>(): void => {} : () => void
+
+console.log(nothing());
+>console.log(nothing()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>nothing() : void
+>nothing : () => void
+
+const optional = (r: { name: string; show?: () => string }): void => console.log(r);
+>optional : (r: { name: string; show?: () => string; }) => void
+>(r: { name: string; show?: () => string }): void => console.log(r) : (r: { name: string; show?: () => string; }) => void
+>r : { name: string; show?: () => string; }
+>name : string
+>show : (() => string) | undefined
+>console.log(r) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>r : { name: string; show?: () => string; }
+
+const generic = <T>(v: T): void => console.log(v);
+>generic : <T>(v: T) => void
+><T>(v: T): void => console.log(v) : <T>(v: T) => void
+>v : T
+>console.log(v) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>v : T
+
+const printed: Printable = f;
+>printed : Printable
+>f : () => string
+
+console["log"](f);
+>console["log"](f) : void
+>console["log"] : (...values: readonly Printable[]) => void
+>console : Console
+>"log" : "log"
+>f : () => string
+
+export {};
+

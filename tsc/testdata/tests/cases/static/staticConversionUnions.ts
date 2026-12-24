@@ -13,7 +13,8 @@ type Less = X | X[] | (() => X) | string | null | undefined;
 const o = { x: 1.0, y: "s" };
 const convert = (v: Value): Less => v;
 const f = convert(() => o);
-console.log(convert(o), convert([o]), match(f, (f: () => X) => f(), rest => rest), convert("text"), convert(null), convert(undefined));
+const called = (v: Less) => match(v, (f: () => X) => f(), rest => rest);
+console.log(called(convert(o)), called(convert([o])), called(f), called(convert("text")), called(convert(null)), called(convert(undefined)));
 
 // Discriminated by the kind of a property, and by nested properties.
 type Result = { ok: true; value: { x: double; y: string } } | { ok: false; error: string; code: double };

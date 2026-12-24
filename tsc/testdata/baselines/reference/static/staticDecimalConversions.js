@@ -43,7 +43,7 @@ console.log(functions.toDouble(1.5), functions.convert(1.5));
 
 //// [staticDecimalConversions.js]
 // A `decimal` becomes a `double` or a `bigint` only through a function.
-import { Error as __Error, JSON as __JSON, decimal as __decimal, toBigint as __toBigint, toDecimal as __toDecimal, toDouble as __toDouble } from "./ts-static-runtime.mjs";
+import { Error as __Error, JSON as __JSON, console as __console, decimal as __decimal, toBigint as __toBigint, toDecimal as __toDecimal, toDouble as __toDouble } from "./ts-static-runtime.mjs";
 const show = (v) => v instanceof __Error ? (({ message }) => "Error: " + message)(v) : ((n) => `${n}`)(v);
 const large = (v, expected) => v instanceof __Error ? ((_) => false)(v) : ((n) => n === expected)(v);
 // The nearest `double`
@@ -58,7 +58,7 @@ console.log(__toBigint(__toDecimal(-0.4)), __toBigint(__toDecimal(-0.5)), __toBi
 console.log(__toBigint(__toDecimal(0.05)), __toBigint(__toDecimal(0.09)), __toBigint(__toDecimal(-0.09)), __toBigint(__toDecimal("1e-999999999999999999999")), __toBigint(__toDecimal(12.5e-1)));
 // The limit is a million digits.
 console.log(large(__toBigint(__toDecimal("1e+999999")), 10n ** 999999n), large(__toBigint(__toDecimal("-1e+999999")), -(10n ** 999999n)));
-console.log(show(__toBigint(__toDecimal("1e+1000000"))), show(__toBigint(__toDecimal("-1e+999999999999999999999"))));
+__console.log(show(__toBigint(__toDecimal("1e+1000000"))), show(__toBigint(__toDecimal("-1e+999999999999999999999"))));
 // Numbers from JSON
 const convert = (text) => (v_1 => v_1 instanceof __decimal ? ((d) => ({ double: __toDouble(d), bigint: show(__toBigint(d)) }))(v_1) : (_ => "no number")(v_1))(__JSON.parse(text));
 console.log(["8080", "0.25", "-2.5", "1e2", "1e400", "1e999999999", "-0", "true"].map(convert));
@@ -128,6 +128,14 @@ export function splitText(text, pattern, length, parts) {
     });
     return result;
 }
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
 
 export const JSON = {
     parse(text) {

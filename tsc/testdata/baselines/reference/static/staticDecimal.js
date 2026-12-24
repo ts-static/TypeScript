@@ -103,7 +103,7 @@ console.log(lengthOf, byName({ digits: "a" }), byName(show(1.5)));
 
 //// [staticDecimal.js]
 // A literal converts to `decimal` with every digit, also one that a `double` would round.
-import { Error as __Error, decimal as __decimal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
+import { Error as __Error, console as __console, decimal as __decimal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
 const show = (d) => d;
 console.log(show(__toDecimal(3n)), show(__toDecimal(-3n)), show(__toDecimal(0x10n)), show(__toDecimal(1000n)), show(__toDecimal(9007199254740993n)), show(__toDecimal(-9007199254740993n)), show(__toDecimal(123456789012345678901234567890n)));
 console.log(show(__toDecimal(1.5)), show(__toDecimal(-1.5)), show(__toDecimal(.5)), show(__toDecimal(5.)), show(__toDecimal(1.50)), show(__toDecimal(10.25)), show(__toDecimal(0.1)), show(__toDecimal("0.10000000000000000001")), show(__toDecimal("-0.10000000000000000001")));
@@ -152,7 +152,7 @@ const afterBigint = [3n, __toDecimal(1.5)];
 const literalFirst = [3n, __toDecimal(4n)];
 console.log(doubleFirst, decimalFirst, beforeBigint, afterBigint, literalFirst);
 const keep = (v) => v;
-console.log(keep(3.0), keep(3), keep("a"));
+__console.log(keep(3.0), keep(3), keep("a"));
 const kind = (v) => v === null ? ((_) => "null")(v) : Array.isArray(v) ? ((_) => "array")(v) : v instanceof __Error ? ((_) => "error")(v) : v instanceof __decimal ? ((_) => "decimal")(v) : typeof v === "object" ? ((_) => "record")(v) : typeof v === "number" ? ((_) => "double")(v) : typeof v === "bigint" ? ((_) => "bigint")(v) : (_ => "other")(v);
 console.log(kind(null), kind(["a"]), kind(new __Error("e")), kind(show(__toDecimal(1n))), kind({ digits: "1" }), kind(1.5), kind(1n), kind("s"));
 const isDecimal = (v) => v instanceof __decimal ? ((_) => true)(v) : (_ => false)(v);
@@ -272,6 +272,14 @@ export function splitText(text, pattern, length, parts) {
     });
     return result;
 }
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
 
 export const JSON = {
     parse(text) {

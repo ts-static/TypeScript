@@ -58,42 +58,43 @@ export {};
 
 //// [staticMatchLabels.js]
 // Functions fit by their current type. Where only this type tells two members apart, the test looks at the label.
+import { console as __console } from "./ts-static-runtime.mjs";
 const f = () => "f";
 const g = () => 1.5;
 const h = () => true;
 const call = (v) => v.label === 0 ? ((s) => s() + "!")(v) : (d => d() + 1.0)(v);
-console.log(call(__label_1(f, 0)), call(__label_1(g, 1)));
+__console.log(call(__label_1(f, 0)), call(__label_1(g, 1)));
 const stored = () => 1.0;
 const fits = (v) => v.label === 1 ? ((d) => d())(v) : (rest => "other")(v);
 console.log(fits(__label_1(stored, 1)), fits(__label_1(f, 0)));
 // The handler for the rest may need other labels.
 const rest = (v) => v.label === 0 ? ((s) => s())(v) : (others => again(others))(__convert_1(v));
 const again = (v) => v.label === 1 ? ((b) => b())(v) : (d => d())(v);
-console.log(rest(__label_1(f, 0)), rest(__label_1(g, 1)), rest(__label_1(h, 2)));
+__console.log(rest(__label_1(f, 0)), rest(__label_1(g, 1)), rest(__label_1(h, 2)));
 const two = (v) => v.label === 1 || v.label === 2 ? ((gh) => again(__convert_2(gh)))(__convert_3(v)) : (s => s())(v);
-console.log(two(__label_1(f, 0)), two(__label_1(g, 1)), two(__label_1(h, 2)));
+__console.log(two(__label_1(f, 0)), two(__label_1(g, 1)), two(__label_1(h, 2)));
 // The results get labels too.
 const results = (v) => typeof v === "string" ? __label_1(((s) => f)(v), 0) : __label_1((d => g)(v), 1);
-console.log(call(results("s")), call(results(1.0)));
+__console.log(call(results("s")), call(results(1.0)));
 const named = (v) => v.label === 0 ? ((none) => none())(v) : (one => one("name"))(v);
-console.log(named(__label_1(() => "none", 0)), named(__label_1(name => name, 1)));
+__console.log(named(__label_1(() => "none", 0)), named(__label_1(name => name, 1)));
 const both = (v) => ((one) => one("name"))(v);
-console.log(both(__label_1(() => "none", 0)), both(__label_1(name => name, 1)));
+__console.log(both(__label_1(() => "none", 0)), both(__label_1(name => name, 1)));
 // The current type counts, not the type of the function itself.
 const one = (v) => v.label === 0 ? ((d) => "1.0")(v) : (rest => "double")(v);
 console.log(one(__label_1(() => 1.0, 0)), one(__label_1(stored, 1)));
 // Functions in records and arrays, where the contents decide about another property.
 const inRecord = (v) => v.f?.label === 0 ? ((o) => o.f() + "!")(__convert_4(v)) : (o => o.f() + 1.0)(v);
-console.log(inRecord(__convert_5({ x: 1n, f })), inRecord(__convert_6({ x: 1n, f: g })));
+__console.log(inRecord(__convert_5({ x: 1n, f })), inRecord(__convert_6({ x: 1n, f: g })));
 const sum = (l) => l.length <= 0 ? ((e) => 0.0)(l) : (([o, ...others]) => o.f() + o.k + sum(others))(l);
 const inArray = (v) => v.every(e => e.f.label === 1 && typeof e.k === "number") ? ((l) => sum(l))(v) : (rest => BigInt(rest.length))(v);
 console.log(inArray(__convert_7([{ f: g, k: 1.5 }])), inArray(__convert_11([__convert_9({ f: g, k: 1.5 }), __convert_10({ f, k: 1.5 })])), inArray(__convert_15([{ f: g, k: "k" }])), inArray([]));
 const namedInRecord = (v) => v.f.label === 0 && typeof v.k === "string" ? ((o) => o.f() + o.k)(v) : (rest => "other")(v);
-console.log(namedInRecord(__convert_17({ f: () => "none", k: "k" })), namedInRecord(__convert_18({ f: name => name, k: "k" })), namedInRecord(__convert_19({ f: () => "none", k: 1.5 })));
+__console.log(namedInRecord(__convert_17({ f: () => "none", k: "k" })), namedInRecord(__convert_18({ f: name => name, k: "k" })), namedInRecord(__convert_19({ f: () => "none", k: 1.5 })));
 // The rest goes to a function whose union has another order.
 const reversed = (v) => v === null ? ((n) => "null")(v) : v.f?.label === 1 ? ((o) => o.f() + 1.0)(v) : (o => o.f())(v);
 const restInRecord = (v) => v.f?.label === 0 ? ((o) => o.f())(v) : (others => reversed(__convert_20(others)))(__convert_23(v));
-console.log(restInRecord(__convert_26({ f })), restInRecord(__convert_27({ f: g })), restInRecord(__convert_28({ f: h })));
+__console.log(restInRecord(__convert_26({ f })), restInRecord(__convert_27({ f: g })), restInRecord(__convert_28({ f: h })));
 function __label_1(f, label) {
     const original = f.original ?? f;
     return Object.defineProperties((...a) => original(...a), { label: { value: label }, original: { value: original } });
@@ -182,4 +183,118 @@ function __convert_27(v) {
 function __convert_28(v) {
     return { f: __label_1(v.f, 2) };
 }
-export {};
+//// [ts-static-runtime.mjs]
+// The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
+
+// An expected failure. Unlike an error of JavaScript, it has no stack trace.
+export class Error {
+    constructor(message) {
+        this.message = message;
+    }
+}
+
+// An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
+// so equal numbers have equal fields.
+export class decimal {
+    constructor(digits, exponent) {
+        this.digits = digits;
+        this.exponent = exponent;
+    }
+    // Writes the number as JavaScript does, but with every digit.
+    toString() {
+        const sign = this.digits.startsWith("-") ? "-" : "";
+        const digits = this.digits.slice(sign.length);
+        const point = BigInt(digits.length) + this.exponent;
+        if (point <= -6n || point > 21n) {
+            const fraction = digits.length > 1 ? "." + digits.slice(1) : "";
+            return `${sign}${digits[0]}${fraction}e${point > 0n ? "+" : ""}${point - 1n}`;
+        }
+        const length = Number(point);
+        if (length <= 0) return `${sign}0.${"0".repeat(-length)}${digits}`;
+        return sign + (length < digits.length ? `${digits.slice(0, length)}.${digits.slice(length)}` : digits.padEnd(length, "0"));
+    }
+    [Symbol.for("nodejs.util.inspect.custom")](depth, options) {
+        return options.stylize(this.toString(), "number");
+    }
+}
+
+// Converts a `bigint`, a finite number or the text of a number, which can also be written as `+1`, `1.` or `.5`.
+export function toDecimal(value) {
+    const [, sign, whole, fraction = "", exponent = "0"] = /^\+?(-?)(\d*)(?:\.(\d*))?(?:[eE]([-+]?\d+))?$/.exec(String(value));
+    const digits = whole + fraction;
+    let start = 0, end = digits.length;
+    while (start < end && digits[start] === "0") start++;
+    while (end > start && digits[end - 1] === "0") end--;
+    if (start === end) return new decimal("0", 0n);
+    return new decimal(sign + digits.slice(start, end), BigInt(exponent) + BigInt(whole.length - end));
+}
+
+// Splits a text for an array pattern. `parts` has the index of a part for each group of the regular expression, and a function
+// that reads the part from its text.
+export function splitText(text, pattern, length, parts) {
+    const result = new Array(length).fill(undefined);
+    const groups = pattern.exec(text);
+    parts.forEach(([index, read], i) => {
+        const group = groups[i + 1];
+        if (group !== undefined) result[index] = read === undefined ? group : read(group);
+    });
+    return result;
+}
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
+
+export const JSON = {
+    parse(text) {
+        try {
+            return globalThis.JSON.parse(text, (key, value, context) => typeof value === "number" ? toDecimal(context.source) : value);
+        }
+        catch (error) {
+            // Everything else is a panic, such as valid JSON that is nested too deeply.
+            if (error instanceof SyntaxError) return new Error(error.message);
+            throw error;
+        }
+    },
+};
+
+export function toDouble(value) {
+    return Number(`${value.digits}e${value.exponent}`);
+}
+
+const maximumDigits = 1_000_000n;
+
+// The exponent can be so large that the result wouldn't fit into memory, so its size is checked first.
+export function toBigint(value) {
+    const sign = value.digits.startsWith("-") ? "-" : "";
+    const digits = value.digits.slice(sign.length);
+    const length = BigInt(digits.length) + value.exponent;
+    if (length > maximumDigits) return new Error(`A bigint can't be made from a number with more than ${maximumDigits} digits`);
+    if (length < 0n) return 0n;
+    const whole = digits.slice(0, Number(length)).padEnd(Number(length), "0");
+    const rounded = BigInt(whole) + (digits[Number(length)] >= "5" ? 1n : 0n);
+    return sign ? -rounded : rounded;
+}
+
+// Only Node.js has files and arguments. The rest of the runtime also works elsewhere.
+export const commandLineArguments = globalThis.process?.argv.slice(2) ?? [];
+
+export function readTextFile(path) {
+    let bytes;
+    try {
+        bytes = process.getBuiltinModule("node:fs").readFileSync(path);
+    }
+    catch (error) {
+        return new Error(error.message);
+    }
+    try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    }
+    catch {
+        return new Error(`'${path}' is not a UTF-8 text file, or it is too large`);
+    }
+}

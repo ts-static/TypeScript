@@ -23,9 +23,9 @@ console.log(toUpperCase());
 type Optional = { name: string; toString?: () => string; in?: { constructor?: string; }; };
 const r: Optional = { name: "r" };
 const { toString: t1, name } = r;
-console.log(t1, name);
+console.log(t1 === undefined, name);
 const { in: { constructor: c3 = "inner" } = {}, ...rest } = r;
-console.log(c3, rest);
+console.log(c3, rest.name, rest.toString === undefined);
 
 // Parameters
 const parameter = ({ constructor = "default" }: { constructor?: string; }): string => constructor;
@@ -37,10 +37,10 @@ console.log(withDefault(), withDefault({ constructor: "c" }));
 const xs: Optional[] = [r, { name: "s", toString: () => "s" }];
 for (const { toString: f, name: n } of xs) console.log(f?.(), n);
 const [{ toString: t2 } = r, ...[{ toString: t3 } = r]] = xs;
-console.log(t2, t3?.());
+console.log(t2 === undefined, t3?.());
 const outer: { [key: string]: Optional; } = { r };
 const { r: { toString: t4 } = r, constructor: { name: n2 } = r } = outer;
-console.log(t4, n2);
+console.log(t4 === undefined, n2);
 
 // Unions
 const union = (v: { kind: "a"; constructor: string; } | { kind: "b"; constructor?: string; other: string; }): string | undefined => {
@@ -58,6 +58,6 @@ console.log(c4, other);
 type Function1 = (() => string) | (() => bigint);
 const functions: { toString?: () => string; valueOf: () => bigint; } = { valueOf: () => 1 };
 const { toString: f1, valueOf: f2 }: { toString?: Function1; valueOf?: Function1; } = functions;
-console.log(f1, f2?.());
+console.log(f1 === undefined, f2?.());
 
 export {};

@@ -52,17 +52,41 @@ const drop = (v: { x: 1.0; f: F } | { x: 1.0; f: G }): { x: 1.0; f: G } | { x: 1
 >x : 1.0
 >v : { x: 1; f: F; } | { x: 1; f: G; }
 
-console.log(drop({ x: 1.0, f }), drop({ x: 1.0, f: g }));
->console.log(drop({ x: 1.0, f }), drop({ x: 1.0, f: g })) : void
->console.log : (...values: readonly unknown[]) => void
+const called = (v: { x: 1.0; f: G } | { x: 1.0 }) => match(v, ({ f }: { x: 1.0; f: G }) => f(), rest => rest);
+>called : (v: { x: 1; f: G; } | { x: 1; }) => double | { x: 1; }
+>(v: { x: 1.0; f: G } | { x: 1.0 }) => match(v, ({ f }: { x: 1.0; f: G }) => f(), rest => rest) : (v: { x: 1; f: G; } | { x: 1; }) => double | { x: 1; }
+>v : { x: 1; f: G; } | { x: 1; }
+>x : 1.0
+>f : G
+>x : 1.0
+>match(v, ({ f }: { x: 1.0; f: G }) => f(), rest => rest) : double | { x: 1; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: 1; f: G; } | { x: 1; }
+>({ f }: { x: 1.0; f: G }) => f() : ({ f }: { x: 1; f: G; }) => double
+>f : G
+>x : 1.0
+>f : G
+>f() : double
+>f : G
+>rest => rest : (rest: { x: 1; }) => { x: 1; }
+>rest : { x: 1; }
+>rest : { x: 1; }
+
+console.log(called(drop({ x: 1.0, f })), called(drop({ x: 1.0, f: g })));
+>console.log(called(drop({ x: 1.0, f })), called(drop({ x: 1.0, f: g }))) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>called(drop({ x: 1.0, f })) : double | { x: 1; }
+>called : (v: { x: 1; f: G; } | { x: 1; }) => double | { x: 1; }
 >drop({ x: 1.0, f }) : { x: 1; f: G; } | { x: 1; }
 >drop : (v: { x: 1; f: F; } | { x: 1; f: G; }) => { x: 1; f: G; } | { x: 1; }
 >{ x: 1.0, f } : { x: 1.0; f: F; }
 >x : 1.0
 >1.0 : 1.0
 >f : F
+>called(drop({ x: 1.0, f: g })) : double | { x: 1; }
+>called : (v: { x: 1; f: G; } | { x: 1; }) => double | { x: 1; }
 >drop({ x: 1.0, f: g }) : { x: 1; f: G; } | { x: 1; }
 >drop : (v: { x: 1; f: F; } | { x: 1; f: G; }) => { x: 1; f: G; } | { x: 1; }
 >{ x: 1.0, f: g } : { x: 1.0; f: G; }
@@ -84,16 +108,34 @@ const run = (v: F | (() => void)) => v();
 >v() : void | string
 >v : F | (() => void)
 
-console.log(run(toVoid(f)), run(toVoid(g)));
->console.log(run(toVoid(f)), run(toVoid(g))) : void
->console.log : (...values: readonly unknown[]) => void
+const result = (v: string | void) => match(v, (s: string) => s, (u: undefined) => u);
+>result : (v: string | void) => string | undefined
+>(v: string | void) => match(v, (s: string) => s, (u: undefined) => u) : (v: string | void) => string | undefined
+>v : void | string
+>match(v, (s: string) => s, (u: undefined) => u) : string | undefined
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : void | string
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>(u: undefined) => u : (u: undefined) => undefined
+>u : undefined
+>u : undefined
+
+console.log(result(run(toVoid(f))), result(run(toVoid(g))));
+>console.log(result(run(toVoid(f))), result(run(toVoid(g)))) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>result(run(toVoid(f))) : string | undefined
+>result : (v: string | void) => string | undefined
 >run(toVoid(f)) : void | string
 >run : (v: F | (() => void)) => void | string
 >toVoid(f) : F | (() => void)
 >toVoid : (v: FG) => F | (() => void)
 >f : F
+>result(run(toVoid(g))) : string | undefined
+>result : (v: string | void) => string | undefined
 >run(toVoid(g)) : void | string
 >run : (v: F | (() => void)) => void | string
 >toVoid(g) : F | (() => void)
@@ -122,9 +164,9 @@ const show = (v: X): X => { console.log(v); return v; };
 >(v: X): X => { console.log(v); return v; } : (v: X) => X
 >v : X
 >console.log(v) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >v : X
 >v : X
 
@@ -133,9 +175,9 @@ const showY = (v: Y): X => { console.log(v); return { x: 2.0 }; };
 >(v: Y): X => { console.log(v); return { x: 2.0 }; } : (v: Y) => X
 >v : Y
 >console.log(v) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >v : Y
 >{ x: 2.0 } : { x: double; }
 >x : double

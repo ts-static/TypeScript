@@ -79,6 +79,14 @@ export function splitText(text, pattern, length, parts) {
     return result;
 }
 
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
+
 export const JSON = {
     parse(text) {
         try {

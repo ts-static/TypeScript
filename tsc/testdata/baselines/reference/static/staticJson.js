@@ -56,7 +56,7 @@ console.log(shadowed({ parse: text => text + "!" }));
 
 //// [staticJson.js]
 // `JSON.parse` returns every number as an exact `decimal`, and an `Error` only for invalid JSON.
-import { Error as __Error, JSON as __JSON, decimal as __decimal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
+import { Error as __Error, JSON as __JSON, console as __console, decimal as __decimal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
 const show = (text) => console.log(__JSON.parse(text));
 // Data that looks like an error isn't one.
 const describe = (v) => v instanceof __Error ? ((e) => "error")(v) : ((j) => "json")(v);
@@ -72,7 +72,7 @@ show("[1e999999999, 1e-999999999, 1.5e99999999999999999999999999, 100e9999999999
 // Every member can be reached.
 const kind = (j) => j === null ? ((_) => "null")(j) : typeof j === "boolean" ? ((b) => b ? "true" : "false")(j) : j instanceof __decimal ? ((d) => "decimal")(j) : typeof j === "string" ? ((s) => "string " + s)(j) : Array.isArray(j) ? ((list) => list.length > 0 ? (([first]) => "array of " + kind(first))(list) : (rest => "empty array")(list))(j) : ((o) => "object")(j);
 const kindOf = (text) => (v_1 => v_1 instanceof __Error ? ((e) => "error")(v_1) : ((j) => kind(j))(v_1))(__JSON.parse(text));
-console.log(kindOf("null"), kindOf("true"), kindOf("false"), kindOf("1"), kindOf(`"a"`), kindOf("[]"), kindOf("[1.5]"), kindOf("[[null]]"), kindOf("{}"), kindOf(`{"digits":"1","exponent":0}`));
+__console.log(kindOf("null"), kindOf("true"), kindOf("false"), kindOf("1"), kindOf(`"a"`), kindOf("[]"), kindOf("[1.5]"), kindOf("[[null]]"), kindOf("{}"), kindOf(`{"digits":"1","exponent":0}`));
 const decode = (text) => (v_2 => v_2 instanceof __Error ? ((e) => e)(v_2) : typeof v_2 === "object" && v_2 !== null && !Array.isArray(v_2) && !(v_2 instanceof __decimal) && typeof v_2.host === "string" && v_2.port instanceof __decimal && (v_2.tags === void 0 || (Array.isArray(v_2.tags) && v_2.tags.every(e => typeof e === "string"))) ? ((s) => s)(__convert_1(v_2)) : (_ => new __Error("not a server"))(v_2))(__JSON.parse(text));
 console.log(decode(`{"host":"a","port":8080}`), decode(`{"host":"a","port":1,"tags":["x"]}`), decode(`{"host":"a","port":"1"}`), decode("[1]"));
 // Literals become `Json`.
@@ -84,11 +84,11 @@ console.log(fromKnown, kind(__toDecimal(1n)), kind([__toDecimal(2n)]));
 // Unusual text.
 show(`{"__proto__":1,"constructor":2,"a":3,"a":4}`);
 show(` [ "\\u0041" , 1 ] `);
-console.log(__JSON.parse("01"), __JSON.parse("NaN"), __JSON.parse("[1,]"));
+__console.log(__JSON.parse("01"), __JSON.parse("NaN"), __JSON.parse("[1,]"));
 // The object is a value, and a program can use its name.
 const other = { JSON: __JSON };
 const { parse } = __JSON;
-console.log(other.JSON.parse("1"), parse("2"));
+__console.log(other.JSON.parse("1"), parse("2"));
 const shadowed = (JSON) => JSON.parse("text");
 console.log(shadowed({ parse: text => text + "!" }));
 function __convert_1(v) {
@@ -157,6 +157,14 @@ export function splitText(text, pattern, length, parts) {
     });
     return result;
 }
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
 
 export const JSON = {
     parse(text) {

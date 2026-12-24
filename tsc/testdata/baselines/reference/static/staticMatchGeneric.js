@@ -92,9 +92,9 @@ export {};
 
 //// [staticMatchGeneric.js]
 // In generic code, the contents of a value decide, in the same way for every T.
-import { Error as __Error, decimal as __decimal } from "./ts-static-runtime.mjs";
+import { Error as __Error, console as __console, decimal as __decimal } from "./ts-static-runtime.mjs";
 const primitive = (v) => typeof v === "string" ? ((s) => "string " + s)(v) : typeof v === "number" ? ((d) => "double")(v) : v === null ? ((n) => "null")(v) : (rest => "other")(v);
-console.log(primitive("a"), primitive(1.5), primitive(null), primitive(3n), primitive(true), primitive([]), primitive(undefined));
+__console.log(primitive("a"), primitive(1.5), primitive(null), primitive(3n), primitive(true), primitive([]), primitive(undefined));
 const literals = (v) => v === true || v === "a" || v === 1n ? ((s) => "literal")(v) : (rest => "other")(v);
 console.log(literals("a"), literals(1n), literals(true), literals("b"), literals(1.0), literals(false));
 // A literal is converted where it is written, if the constraint asks for it.
@@ -121,7 +121,7 @@ console.log(list([{ x: "x", y: 1n }]), list([]), list([1.5]), list([1.5, "s"]), 
 const dictionary = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && !(v instanceof __decimal) && Object.entries(v).every(([k, e]) => e === void 0 || typeof e === "number") ? ((d) => d)(__convert_5(v)) : (rest => "other")(v);
 console.log(dictionary({ a: 1.5, b: 2.5 }), dictionary({ a: 1.5, b: "b" }), dictionary({}), dictionary([]));
 const choice = (v) => typeof v === "string" || (typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && !(v instanceof __decimal) && typeof v.a === "string") || (typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && !(v instanceof __decimal) && typeof v.b === "string") ? ((o) => o)(__convert_6(v)) : (rest => "other")(v);
-console.log(choice({ b: "b", c: 1n }), choice({ a: "a", b: "b" }), choice("s"), choice({ c: 1n }));
+__console.log(choice({ b: "b", c: 1n }), choice({ a: "a", b: "b" }), choice("s"), choice({ c: 1n }));
 const tree = (v) => __fits_1(v) ? ((t) => t)(__convert_9(v)) : (rest => "other")(v);
 console.log(tree({ value: 1.0, children: [{ value: 2.0, name: "dropped" }] }), tree({ value: 1.0, children: [{ value: "s" }] }));
 // A value can have properties that its constraint doesn't declare.
@@ -138,7 +138,7 @@ const joined = (v) => (v.x === void 0 || typeof v.x === "string") && (v.y === vo
 console.log(joined({ y: 1.5, x: 1n }), joined({ y: 1.5, z: 1n }), joined({ y: 1.5, x: "x" }));
 // Only a part of the value has type T.
 const beside = (v) => typeof v.k === "string" ? ((o) => o.k)(__convert_18(v)) : (rest => rest.k / 2)(v);
-console.log(beside({ a: 1n, k: "k" }), beside({ a: "a", k: 3.0 }));
+__console.log(beside({ a: 1n, k: "k" }), beside({ a: "a", k: 3.0 }));
 const inside = (v) => typeof v.x === "string" ? ((o) => o)(__convert_19(v)) : (rest => "other")(v);
 console.log(inside({ x: "x" }), inside({ x: 1n }), inside({ x: "x", y: "y" }));
 const part = (v) => typeof v.x === "string" ? ((o) => v)(v) : (rest => rest)(v);
@@ -156,10 +156,10 @@ const withDefault = (v, result = typeof v === "number" ? ((d) => true)(v) : (res
 console.log(withDefault(1.5), withDefault("s"));
 const call = (v) => v.label === 0 ? ((f) => f())(v) : (g => g() + 1.0)(v);
 const callKnown = (v) => (v_1 => typeof v_1 === "string" ? ((s) => s)(v_1) : (rest => call(rest))(v_1))(known(v));
-console.log(callKnown(__label_1(() => "f", 0)), callKnown(__label_1(() => 1.5, 1)), callKnown(null));
+__console.log(callKnown(__label_1(() => "f", 0)), callKnown(__label_1(() => 1.5, 1)), callKnown(null));
 const cut = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && !(v instanceof __decimal) && v.k === "a" ? ((o) => "a")(__convert_22(v)) : (rest => rest)(v);
 const callChanged = (v) => (v_2 => typeof v_2 === "string" ? ((s) => s)(v_2) : v_2.k === "a" && v_2.f?.label === 0 ? ((o) => "F")(v_2) : v_2.f?.label === 1 ? ((o) => `G ${o.f()}`)(__convert_23(v_2)) : ((o) => `H ${o.f()}`)(__convert_24(v_2)))(cut(v));
-console.log(callChanged(__convert_25({ k: "a", f: () => "f" })), callChanged(__convert_26({ k: "b", f: () => 1.5 })), callChanged(__convert_27({ k: "b", f: () => true })));
+__console.log(callChanged(__convert_25({ k: "a", f: () => "f" })), callChanged(__convert_26({ k: "b", f: () => 1.5 })), callChanged(__convert_27({ k: "b", f: () => true })));
 function __convert_1(v) {
     return { x: v.x, ...(Object.hasOwn(v, "in") && v.in !== void 0 && { in: __convert_2(v.in) }) };
 }
@@ -305,6 +305,14 @@ export function splitText(text, pattern, length, parts) {
     });
     return result;
 }
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
 
 export const JSON = {
     parse(text) {

@@ -14,7 +14,7 @@ console.log(read("abc")(), destructure("abc"), parameter("abc"));
 
 const nested = <T extends { name: string; }>(v: T): string => {
     const { name: { toUpperCase }, ...rest } = v;
-    console.log(rest);
+    console.log(match(rest, ({ age }: { age: bigint }) => age, others => "others"));
     return toUpperCase() + v.name.toUpperCase();
 };
 console.log(nested({ name: "abc", age: 3 }));

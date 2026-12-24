@@ -81,52 +81,52 @@ console.log(ofMessage());
 
 //// [staticMethods.js]
 // Reading a method without calling it gives a function bound to its value.
-import { Error as __Error } from "./ts-static-runtime.mjs";
+import { Error as __Error, console as __console } from "./ts-static-runtime.mjs";
 const s = "abc";
 const getName = () => { console.log("getName"); return "name"; };
 // Calls are emitted as they are.
-console.log(s.toUpperCase(), getName().toUpperCase(), (s.toUpperCase)(), s["toUpperCase"]());
+__console.log(s.toUpperCase(), getName().toUpperCase(), (s.toUpperCase)(), s["toUpperCase"]());
 // Properties
 const upper = __bind_1(s, "toUpperCase");
-console.log(upper(), upper());
+__console.log(upper(), upper());
 const once = __bind_1(getName(), "toUpperCase");
-console.log(once(), once());
+__console.log(once(), once());
 console.log(s.toUpperCase());
 console.log(BigInt([__bind_1(s, "toUpperCase"), __bind_1("x", "toUpperCase")].length));
 const run = (f) => f();
-console.log(run(__bind_1(s, "toUpperCase")), run(__bind_1(s, "toUpperCase")), run((__bind_1(s, "toUpperCase"))));
+__console.log(run(__bind_1(s, "toUpperCase")), run(__bind_1(s, "toUpperCase")), run((__bind_1(s, "toUpperCase"))));
 // Optional chains
 const maybe = (v) => (__bind_1(v, "toUpperCase") ?? (() => "none"))();
-console.log(maybe("abc"), maybe());
+__console.log(maybe("abc"), maybe());
 const nested = (r) => (__bind_1(r?.name, "toUpperCase") ?? (() => "none"))();
-console.log(nested({ name: "abc" }), nested());
+__console.log(nested({ name: "abc" }), nested());
 console.log(((v) => v?.toUpperCase())("abc"));
 // Variables
 const { toUpperCase } = __convert_1(s);
 const { toUpperCase: renamed } = __convert_2(getName());
-console.log(toUpperCase(), renamed());
+__console.log(toUpperCase(), renamed());
 const { "toUpperCase": quoted, "0": first = "none" } = __convert_3(s);
-console.log(quoted(), first);
+__console.log(quoted(), first);
 const { name: { toUpperCase: ofName }, age } = __convert_4({ name: "abc", age: 3n });
-console.log(ofName(), age);
+__console.log(ofName(), age);
 const { name: { toUpperCase: ofOther }, ...others } = __convert_6({ name: "abc", age: 3n, size: 1.5 });
-console.log(ofOther(), others);
+__console.log(ofOther(), others);
 const [{ toUpperCase: ofFirst }, second] = __convert_8(["abc", "def"]);
-console.log(ofFirst(), second);
+__console.log(ofFirst(), second);
 const names = ["abc", "def", "ghi"];
 const [{ toUpperCase: ofElement } = __convert_10("none"), other = "none", ...rest] = __convert_11(names);
-console.log(ofElement(), other, rest);
+__console.log(ofElement(), other, rest);
 const [{ toUpperCase: ofCharacter } = __convert_13("none"), character = "none"] = __convert_14([..."😀bc"]);
-console.log(ofCharacter(), character);
+__console.log(ofCharacter(), character);
 // Missing values and default values
 const withDefault = (p_1) => {
     const { name: { toUpperCase } = __convert_16("none") } = __convert_17(p_1);
     return toUpperCase();
 };
-console.log(withDefault({ name: "abc" }), withDefault({}));
+__console.log(withDefault({ name: "abc" }), withDefault({}));
 const dictionary = { a: "abc" };
 const { a: { toUpperCase: ofKey } = __convert_19("none"), b: { toUpperCase: ofMissing } = __convert_20("none"), c = "none" } = __convert_21(dictionary);
-console.log(ofKey(), ofMissing(), c);
+__console.log(ofKey(), ofMissing(), c);
 // Parameters
 const parameter = (p_2) => {
     const { toUpperCase } = __convert_24(p_2);
@@ -137,12 +137,12 @@ const parameterWithDefault = (p_3) => {
     return toUpperCase();
 };
 function declared(p_4) { const [{ toUpperCase }] = __convert_26(p_4); return toUpperCase(); }
-console.log(parameter("abc"), parameterWithDefault(), parameterWithDefault("abc"), declared(["abc"]));
+__console.log(parameter("abc"), parameterWithDefault(), parameterWithDefault("abc"), declared(["abc"]));
 const matched = (v) => v === null ? ((_) => "null")(v) : ((p_5) => {
     const { toUpperCase } = __convert_28(p_5);
     return toUpperCase();
 })(v);
-console.log(matched("abc"), matched(null));
+__console.log(matched("abc"), matched(null));
 // Loops
 for (const { toUpperCase } of __convert_29(names))
     console.log(toUpperCase());
@@ -150,7 +150,7 @@ for (const { toUpperCase } of __convert_31("ab"))
     console.log(toUpperCase());
 const pairs = [["abc", 1n]];
 for (const [{ toUpperCase }, n] of __convert_33(pairs))
-    console.log(toUpperCase(), n);
+    __console.log(toUpperCase(), n);
 // Keys
 const byKey = (v, key) => __bind_1(v, key);
 console.log(byKey("abc", "toUpperCase")());
@@ -334,6 +334,14 @@ export function splitText(text, pattern, length, parts) {
     });
     return result;
 }
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
 
 export const JSON = {
     parse(text) {

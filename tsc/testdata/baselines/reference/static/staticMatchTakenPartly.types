@@ -22,9 +22,9 @@ const literal = (v: string) => match(v, (o: "a" | "b") => 1, (o: "b" | "c") => 2
 
 console.log(literal("b"), literal("c"));
 >console.log(literal("b"), literal("c")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >literal("b") : 1 | 2 | 3
 >literal : (v: string) => 1 | 2 | 3
 >"b" : "b"
@@ -57,9 +57,9 @@ const wider = (v: { x: string; y: string }) => match(v, (o: { x: "a"; y: "b" }) 
 
 console.log(wider({ x: "a", y: "b" }), wider({ x: "a", y: "c" }));
 >console.log(wider({ x: "a", y: "b" }), wider({ x: "a", y: "c" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >wider({ x: "a", y: "b" }) : 1 | 2 | 3
 >wider : (v: { x: string; y: string; }) => 1 | 2 | 3
 >{ x: "a", y: "b" } : { x: string; y: string; }
@@ -105,9 +105,9 @@ const crossed = (v: { x: string; y: string }) => match(v, (o: { x: "a"; y: "a" }
 
 console.log(crossed({ x: "a", y: "a" }), crossed({ x: "b", y: "b" }), crossed({ x: "a", y: "b" }));
 >console.log(crossed({ x: "a", y: "a" }), crossed({ x: "b", y: "b" }), crossed({ x: "a", y: "b" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >crossed({ x: "a", y: "a" }) : 1 | 2 | 3 | 4
 >crossed : (v: { x: string; y: string; }) => 1 | 2 | 3 | 4
 >{ x: "a", y: "a" } : { x: string; y: string; }
@@ -155,9 +155,9 @@ const undeclared = (v: { x: string; y: string | double }) => match(v, (o: { x: "
 
 console.log(undeclared({ x: "a", y: "b" }), undeclared({ x: "a", y: 1.5 }));
 >console.log(undeclared({ x: "a", y: "b" }), undeclared({ x: "a", y: 1.5 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >undeclared({ x: "a", y: "b" }) : 1 | 2 | 3
 >undeclared : (v: { x: string; y: string | double; }) => 1 | 2 | 3
 >{ x: "a", y: "b" } : { x: string; y: string; }
@@ -200,9 +200,9 @@ const undeclaredInside = (v: { o: { x: string; y: string | double } }) => match(
 
 console.log(undeclaredInside({ o: { x: "a", y: "b" } }), undeclaredInside({ o: { x: "a", y: 1.5 } }));
 >console.log(undeclaredInside({ o: { x: "a", y: "b" } }), undeclaredInside({ o: { x: "a", y: 1.5 } })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >undeclaredInside({ o: { x: "a", y: "b" } }) : 1 | 2 | 3
 >undeclaredInside : (v: { o: { x: string; y: string | double; }; }) => 1 | 2 | 3
 >{ o: { x: "a", y: "b" } } : { o: { x: string; y: string; }; }
@@ -247,9 +247,9 @@ const missing = (v: { x: string; y?: string }) => match(v, (o: { x: "a"; y: stri
 
 console.log(missing({ x: "a", y: "b" }), missing({ x: "a" }));
 >console.log(missing({ x: "a", y: "b" }), missing({ x: "a" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >missing({ x: "a", y: "b" }) : 1 | 2 | 3
 >missing : (v: { x: string; y?: string; }) => 1 | 2 | 3
 >{ x: "a", y: "b" } : { x: string; y: string; }
@@ -282,9 +282,9 @@ const lengths = (v: string[]) => match(v, (o: ["a"]) => 1, (o: ["a", ...string[]
 
 console.log(lengths(["a"]), lengths(["a", "b"]));
 >console.log(lengths(["a"]), lengths(["a", "b"])) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >lengths(["a"]) : 1 | 2 | 3
 >lengths : (v: string[]) => 1 | 2 | 3
 >["a"] : string[]
@@ -321,9 +321,9 @@ const numbers = (v: { x: bigint | double; y: string }) => match(v, (o: { x: doub
 
 console.log(numbers({ x: 1.0, y: "a" }), numbers({ x: 1, y: "a" }));
 >console.log(numbers({ x: 1.0, y: "a" }), numbers({ x: 1, y: "a" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >numbers({ x: 1.0, y: "a" }) : 1 | 2 | 3
 >numbers : (v: { x: bigint | double; y: string; }) => 1 | 2 | 3
 >{ x: 1.0, y: "a" } : { x: double; y: string; }
@@ -382,9 +382,9 @@ const optional: Optional = { x: "a", f: (s?: string) => "f" };
 
 console.log(functions(optional));
 >console.log(functions(optional)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >functions(optional) : 1 | 2 | 3
 >functions : (v: Optional) => 1 | 2 | 3
 >optional : Optional
@@ -414,9 +414,9 @@ const pattern = (v: { kind: "a"; x: string } | { kind: string; y: string }) => m
 
 console.log(pattern({ kind: "b", y: "" }));
 >console.log(pattern({ kind: "b", y: "" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >pattern({ kind: "b", y: "" }) : 1 | 2 | 3
 >pattern : (v: { kind: "a"; x: string; } | { kind: string; y: string; }) => 1 | 2 | 3
 >{ kind: "b", y: "" } : { kind: string; y: string; }
@@ -444,9 +444,9 @@ const generic = <T extends string | double>(v: T) => match(v, (o: "a") => 1, (o:
 
 console.log(generic("a"), generic("b"), generic(1.5));
 >console.log(generic("a"), generic("b"), generic(1.5)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >generic("a") : 1 | 2 | 3
 >generic : <T extends string | double>(v: T) => 1 | 2 | 3
 >"a" : "a"

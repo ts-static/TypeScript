@@ -40,9 +40,9 @@ console.log(rest(o, o));
 
 // `void` is always undefined.
 const e: () => void = () => "s";
-console.log(e());
+console.log(match(e(), (u: undefined) => u));
 const discard = (f: () => void): void => f();
-console.log(discard(() => 1.0));
+console.log(match(discard(() => 1.0), (u: undefined) => u));
 
 // Generic functions.
 const identity = <T>(v: T): T => v;
@@ -91,9 +91,9 @@ const rest = __convert_15((...values) => values);
 console.log(rest(o, o));
 // `void` is always undefined.
 const e = __convert_17(() => "s");
-console.log(e());
+console.log((v_1 => ((u) => u)(v_1))(e()));
 const discard = (f) => f();
-console.log(discard(__convert_18(() => 1.0)));
+console.log((v_2 => ((u) => u)(v_2))(discard(__convert_18(() => 1.0))));
 // Generic functions.
 const identity = (v) => v;
 const onX = __convert_19(identity);

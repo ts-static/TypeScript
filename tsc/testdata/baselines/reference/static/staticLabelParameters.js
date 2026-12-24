@@ -87,7 +87,8 @@ const and = (a: boolean, b: S) => {
 };
 and(true, show);
 and(false, show);
-console.log([show satisfies S, showY], { h: show satisfies S });
+for (const h of [show satisfies S, showY]) h(o);
+({ h: show satisfies S }).h(o);
 
 export {};
 
@@ -166,7 +167,9 @@ const and = (a, b) => {
 };
 and(true, __label_1(show, 0));
 and(false, __label_1(show, 0));
-console.log([__label_1(show, 0), __label_1(showY, 1)], { h: show });
+for (const h of [__label_1(show, 0), __label_1(showY, 1)])
+    __convert_21(h)(o);
+({ h: show }).h(__convert_24(o));
 function __convert_1(v) {
     return v.label === 0 ? __convert_4(v) : __convert_2(v);
 }
@@ -230,5 +233,17 @@ function __convert_19(f) {
 }
 function __convert_20(f) {
     return a1 => f(__convert_5(a1));
+}
+function __convert_21(v) {
+    return v.label === 0 ? __convert_23(v) : __convert_22(v);
+}
+function __convert_22(f) {
+    return a1 => f(__convert_3(a1));
+}
+function __convert_23(f) {
+    return a1 => f(__convert_5(a1));
+}
+function __convert_24(v) {
+    return { x: v.x };
 }
 export {};

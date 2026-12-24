@@ -116,7 +116,8 @@ const text = match(value,
 
 ## Standard library
 
-- Strings, `double` and `bigint` maths, array functions, `console.log`. Its parameter types will later follow from its first string.
+- Strings, `double` and `bigint` maths, array functions
+- `console.log` prints values of the type `Printable`, which is everything except functions, and records and arrays that contain functions. A `%` in a text has no special meaning (ticket 16).
 - `Json`: `null`, booleans, `decimal`, strings, arrays and string-keyed objects
 - `JSON.parse` returns `Json | Error`. Numbers of any size and precision are kept exactly.
 - `divide(a, b)` on `bigint` returns `bigint | undefined`, or `bigint` when the divisor is proven not to be zero

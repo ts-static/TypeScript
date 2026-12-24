@@ -86,9 +86,9 @@ const show = (v: string | Error) => match(v, (s: string) => s, ({ message }: Err
 
 console.log(show(read("a")), show(read("missing")));
 >console.log(show(read("a")), show(read("missing"))) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >show(read("a")) : string
 >show : (v: string | Error) => string
 >read("a") : string | Error
@@ -103,9 +103,9 @@ console.log(show(read("a")), show(read("missing")));
 // Another file created the error, or the test.
 console.log(match(load("missing"), (e: Error) => e.message, (c: Config) => "config"));
 >console.log(match(load("missing"), (e: Error) => e.message, (c: Config) => "config")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >match(load("missing"), (e: Error) => e.message, (c: Config) => "config") : string
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >load("missing") : Config | Error
@@ -122,9 +122,9 @@ console.log(match(load("missing"), (e: Error) => e.message, (c: Config) => "conf
 
 console.log(describe(new Error("local")), describe(load("a")), describe({ message: "y" }));
 >console.log(describe(new Error("local")), describe(load("a")), describe({ message: "y" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >describe(new Error("local")) : string
 >describe : (v: Config | Error) => string
 >new Error("local") : Error
@@ -200,9 +200,9 @@ for (const v of [new Error("a"), { message: "b" }]) console.log(recordFirst(v), 
 >message : string
 >"b" : "b"
 >console.log(recordFirst(v), errorFirst(v)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >recordFirst(v) : string
 >recordFirst : (v: Message | Error) => string
 >v : Error | { message: string; }
@@ -227,9 +227,9 @@ const byPattern = (v: Error | { size: double }) => match(v, ({ message }) => mes
 
 console.log(byPattern(new Error("c")), byPattern({ size: 1.0 }));
 >console.log(byPattern(new Error("c")), byPattern({ size: 1.0 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >byPattern(new Error("c")) : string
 >byPattern : (v: Error | { size: double; }) => string
 >new Error("c") : Error
@@ -299,9 +299,9 @@ const values: Any[] = [null, undefined, true, 1, 1.5, "s", ["a"], new Error("e")
 
 console.log(values.length, kind(null), kind(undefined), kind(true), kind(["a"]), kind(new Error("e")), kind({ message: "r" }), kind("s"));
 >console.log(values.length, kind(null), kind(undefined), kind(true), kind(["a"]), kind(new Error("e")), kind({ message: "r" }), kind("s")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >values.length : bigint
 >values : Any[]
 >length : bigint
@@ -374,9 +374,9 @@ const inner: { v: { x: double } | Error; list: (Error | { x: double })[] } = (()
 })();
 console.log(inner);
 >console.log(inner) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >inner : { v: { x: double; } | Error; list: (Error | { x: double; })[]; }
 
 // In generic code, the contents decide.
@@ -410,9 +410,9 @@ const isRecord = <T,>(v: T) => match(v, (_: Message) => true, _ => false);
 
 console.log(isError(new Error("a")), isError({ message: "a" }), isError("a"), isError(null));
 >console.log(isError(new Error("a")), isError({ message: "a" }), isError("a"), isError(null)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >isError(new Error("a")) : boolean
 >isError : <T>(v: T) => boolean
 >new Error("a") : Error
@@ -431,9 +431,9 @@ console.log(isError(new Error("a")), isError({ message: "a" }), isError("a"), is
 
 console.log(isRecord(new Error("a")), isRecord({ message: "a" }), isRecord("a"), isRecord(null));
 >console.log(isRecord(new Error("a")), isRecord({ message: "a" }), isRecord("a"), isRecord(null)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >isRecord(new Error("a")) : boolean
 >isRecord : <T>(v: T) => boolean
 >new Error("a") : Error
@@ -467,9 +467,9 @@ const orElse = <T,>(v: T | Error, other: T): T => match(v, (_: Error) => other, 
 
 console.log(orElse<string>(new Error("a"), "other"), orElse<string>("value", "other"));
 >console.log(orElse<string>(new Error("a"), "other"), orElse<string>("value", "other")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >orElse<string>(new Error("a"), "other") : string
 >orElse : <T>(v: T | Error, other: T) => T
 >new Error("a") : Error
@@ -495,9 +495,9 @@ const classes = { Error, other: Error };
 
 console.log(new Failure("a"), new classes.Error("b"), new classes.other("c"));
 >console.log(new Failure("a"), new classes.Error("b"), new classes.other("c")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >new Failure("a") : Error
 >Failure : typeof Error
 >"a" : "a"
@@ -519,9 +519,9 @@ const __Error = "mine";
 
 console.log(__Error);
 >console.log(__Error) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >__Error : "mine"
 
 const shadowed = (Error: (text: string) => string) => Error("text");
@@ -535,9 +535,9 @@ const shadowed = (Error: (text: string) => string) => Error("text");
 
 console.log(shadowed(text => text));
 >console.log(shadowed(text => text)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >shadowed(text => text) : string
 >shadowed : (Error: (text: string) => string) => string
 >text => text : (text: string) => string

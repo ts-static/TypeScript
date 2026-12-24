@@ -11,4 +11,4 @@ type F = () => string;
 const f: F = () => "f";
 const probe = (v: F | (() => F)): string => match(v, (f: F) => "F " + f(), (g: () => F) => "G " + g()());
 console.log(probe(swap<F>(f)), probe(swap<F>(() => f)), probe(same<F>(f)), probe(same<F>(() => f)));
-console.log(swap(1.5), same("s"));
+console.log(match(swap(1.5), (d: double) => d, f => f()), match(same("s"), (s: string) => s, f => f()));

@@ -11,10 +11,12 @@ const g: G = () => 1.5;
 
 // Conversions that depend on the member.
 const drop = (v: { x: 1.0; f: F } | { x: 1.0; f: G }): { x: 1.0; f: G } | { x: 1.0 } => v;
-console.log(drop({ x: 1.0, f }), drop({ x: 1.0, f: g }));
+const called = (v: { x: 1.0; f: G } | { x: 1.0 }) => match(v, ({ f }: { x: 1.0; f: G }) => f(), rest => rest);
+console.log(called(drop({ x: 1.0, f })), called(drop({ x: 1.0, f: g })));
 const toVoid = (v: FG): F | (() => void) => v;
 const run = (v: F | (() => void)) => v();
-console.log(run(toVoid(f)), run(toVoid(g)));
+const result = (v: string | void) => match(v, (s: string) => s, (u: undefined) => u);
+console.log(result(run(toVoid(f))), result(run(toVoid(g))));
 
 // Calls pass exactly the properties that the called function declares.
 type Show = (v: X) => X;

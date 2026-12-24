@@ -12,6 +12,6 @@ console.log(isF(1.5), isF("s"), isF([1.5]));
 
 const id = <T>(v: T): T => v;
 const either = <T, U>(v: T, w: U, b: boolean): T | U => b ? v : w;
-console.log(id("s"), id(f)(), either(1.5, "s", true), either({ x: 1 }, f, true));
+console.log(id("s"), id(f)(), either(1.5, "s", true), match(either({ x: 1 }, f, true), (o: { x: bigint }) => o, f => f()));
 
 export {};

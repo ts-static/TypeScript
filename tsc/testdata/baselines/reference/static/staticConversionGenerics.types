@@ -131,9 +131,9 @@ const elements = <T extends X[]>(xs: T): void => { for (const v of xs) console.l
 >v : X
 >xs : T
 >console.log({ y: 5.0, ...v }) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >{ y: 5.0, ...v } : { x: double; y: double; }
 >y : double
 >5.0 : 5.0
@@ -178,9 +178,9 @@ const maybe = <T>(v: T, other: T | undefined): T => other ?? v;
 
 console.log(toX(o), property({ a: o }), variable({ a: o }), shorthand({ a: o }), chain({ a: { b: o } }), renamed({ a: { b: o }, list: [o] }));
 >console.log(toX(o), property({ a: o }), variable({ a: o }), shorthand({ a: o }), chain({ a: { b: o } }), renamed({ a: { b: o }, list: [o] })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >toX(o) : X
 >toX : <T extends X>(v: T) => X
 >o : { x: double; y: string; }
@@ -217,19 +217,24 @@ console.log(toX(o), property({ a: o }), variable({ a: o }), shorthand({ a: o }),
 >[o] : { x: double; y: string; }[]
 >o : { x: double; y: string; }
 
-console.log(result(() => o), nothing(() => "s"), narrowed({ k: "a", a: o }), kept(o), maybe(o, undefined));
->console.log(result(() => o), nothing(() => "s"), narrowed({ k: "a", a: o }), kept(o), maybe(o, undefined)) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(result(() => o), match(nothing(() => "s"), (u: undefined) => u), narrowed({ k: "a", a: o }), kept(o), maybe(o, undefined));
+>console.log(result(() => o), match(nothing(() => "s"), (u: undefined) => u), narrowed({ k: "a", a: o }), kept(o), maybe(o, undefined)) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >result(() => o) : { x: double; y: double; }
 >result : <T extends () => X>(f: T) => { x: double; y: double; }
 >() => o : () => { x: double; y: string; }
 >o : { x: double; y: string; }
+>match(nothing(() => "s"), (u: undefined) => u) : undefined
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >nothing(() => "s") : void
 >nothing : <T extends () => void>(f: T) => void
 >() => "s" : () => string
 >"s" : "s"
+>(u: undefined) => u : (u: undefined) => undefined
+>u : undefined
+>u : undefined
 >narrowed({ k: "a", a: o }) : X | undefined
 >narrowed : <T extends { k: "a"; a: X; } | { k: "b"; }>(v: T) => X | undefined
 >{ k: "a", a: o } : { k: "a"; a: { x: double; y: string; }; }

@@ -26,9 +26,9 @@ const contents = (v: { x: bigint }) => match(v, (o: { x: 1 }) => o, rest => rest
 
 console.log(contents({ x: 1 }), contents({ x: 2 }));
 >console.log(contents({ x: 1 }), contents({ x: 2 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >contents({ x: 1 }) : { x: 1; } | bigint
 >contents : (v: { x: bigint; }) => { x: 1; } | bigint
 >{ x: 1 } : { x: bigint; }
@@ -59,9 +59,9 @@ const staysPossible = (v: { x: bigint }) => match(v, (o: { x: 1 }) => "one", (o:
 
 console.log(staysPossible({ x: 1 }), staysPossible({ x: 2 }));
 >console.log(staysPossible({ x: 1 }), staysPossible({ x: 2 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >staysPossible({ x: 1 }) : "one" | "bigint"
 >staysPossible : (v: { x: bigint; }) => "one" | "bigint"
 >{ x: 1 } : { x: bigint; }
@@ -92,9 +92,9 @@ const drops = (v: { x: string | double; y: double }) => match(v, (o: { x: string
 
 console.log(drops({ x: "a", y: 1.0 }), drops({ x: 1.0, y: 1.0 }));
 >console.log(drops({ x: "a", y: 1.0 }), drops({ x: 1.0, y: 1.0 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >drops({ x: "a", y: 1.0 }) : { x: string; } | { x: double; y: double; }
 >drops : (v: { x: string | double; y: double; }) => { x: string; } | { x: double; y: double; }
 >{ x: "a", y: 1.0 } : { x: string; y: double; }
@@ -135,9 +135,9 @@ const deep = (v: { a: { b: string | double | null }; c: bigint } | string) => ma
 
 console.log(deep({ a: { b: 1.5 }, c: 1 }), deep({ a: { b: "b" }, c: 1 }), deep({ a: { b: null }, c: 1 }), deep("s"));
 >console.log(deep({ a: { b: 1.5 }, c: 1 }), deep({ a: { b: "b" }, c: 1 }), deep({ a: { b: null }, c: 1 }), deep("s")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >deep({ a: { b: 1.5 }, c: 1 }) : double | "other"
 >deep : (v: { a: { b: string | double | null; }; c: bigint; } | string) => double | "other"
 >{ a: { b: 1.5 }, c: 1 } : { a: { b: double; }; c: bigint; }
@@ -189,9 +189,9 @@ const wrongOptional = (v: { x: 1; y: string | double } | string) => match(v, (o:
 
 console.log(wrongOptional({ x: 1, y: "y" }), wrongOptional({ x: 1, y: 2.0 }), wrongOptional("s"));
 >console.log(wrongOptional({ x: 1, y: "y" }), wrongOptional({ x: 1, y: 2.0 }), wrongOptional("s")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >wrongOptional({ x: 1, y: "y" }) : string | { x: 1; y?: string; } | { x: 1; y: double; }
 >wrongOptional : (v: { x: 1; y: string | double; } | string) => string | { x: 1; y?: string; } | { x: 1; y: double; }
 >{ x: 1, y: "y" } : { x: 1; y: string; }
@@ -228,9 +228,9 @@ const nothingInCommon = (v: { x: 1 } | string) => match(v, (o: { y?: string }) =
 
 console.log(nothingInCommon({ x: 1 }), nothingInCommon("s"));
 >console.log(nothingInCommon({ x: 1 }), nothingInCommon("s")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >nothingInCommon({ x: 1 }) : string | { y?: string; }
 >nothingInCommon : (v: { x: 1; } | string) => string | { y?: string; }
 >{ x: 1 } : { x: 1; }
@@ -259,9 +259,9 @@ const missing = (v: { y: 1 } | string) => match(v, (o: { x: string | undefined }
 
 console.log(missing({ y: 1 }), missing("s"));
 >console.log(missing({ y: 1 }), missing("s")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >missing({ y: 1 }) : string | { x: string | undefined; }
 >missing : (v: { y: 1; } | string) => string | { x: string | undefined; }
 >{ y: 1 } : { y: 1; }
@@ -290,9 +290,9 @@ const maybeMissing = (v: { x?: string | double; y: 1 }) => match(v, (o: { x: str
 
 console.log(maybeMissing({ y: 1 }), maybeMissing({ x: "x", y: 1 }), maybeMissing({ x: 1.0, y: 1 }));
 >console.log(maybeMissing({ y: 1 }), maybeMissing({ x: "x", y: 1 }), maybeMissing({ x: 1.0, y: 1 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >maybeMissing({ y: 1 }) : { x: string | undefined; } | { x: double; y: 1; }
 >maybeMissing : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x: double; y: 1; }
 >{ y: 1 } : { y: 1; }
@@ -331,9 +331,9 @@ const isUndefined = (v: { x: string | double | undefined }) => match(v, (o: { x?
 
 console.log(isUndefined({ x: undefined }), isUndefined({ x: "x" }), isUndefined({ x: 1.0 }));
 >console.log(isUndefined({ x: undefined }), isUndefined({ x: "x" }), isUndefined({ x: 1.0 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >isUndefined({ x: undefined }) : { x?: string; } | { x: double; }
 >isUndefined : (v: { x: string | double | undefined; }) => { x?: string; } | { x: double; }
 >{ x: undefined } : { x: undefined; }
@@ -370,9 +370,9 @@ const required = (v: { x?: string }) => match(v, (o: { x: string }) => o.x, (o: 
 
 console.log(required({}), required({ x: "x" }));
 >console.log(required({}), required({ x: "x" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >required({}) : string
 >required : (v: { x?: string; }) => string
 >{} : {}
@@ -421,9 +421,9 @@ const shape = (v: Shape) => match(v,
 
 console.log(shape({ radius: 1.0, name: "circle" }), shape({ radius: "1", name: "text" }), shape({ side: 1.0, name: "square" }), shape({ side: 1.0, name: 2.0 }), shape(null));
 >console.log(shape({ radius: 1.0, name: "circle" }), shape({ radius: "1", name: "text" }), shape({ side: 1.0, name: "square" }), shape({ side: 1.0, name: 2.0 }), shape(null)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >shape({ radius: 1.0, name: "circle" }) : string | double | { side: double; name: double; } | null
 >shape : (v: Shape) => string | double | { side: double; name: double; } | null
 >{ radius: 1.0, name: "circle" } : { radius: double; name: string; }
@@ -474,9 +474,9 @@ const elements = (v: (string | double)[]) => match(v, (list: string[]) => list.l
 
 console.log(elements([]), elements(["a", "b"]), elements(["a", 1.0]));
 >console.log(elements([]), elements(["a", "b"]), elements(["a", 1.0])) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >elements([]) : bigint | (string | double)[]
 >elements : (v: (string | double)[]) => bigint | (string | double)[]
 >[] : never[]
@@ -507,9 +507,9 @@ const emptyFits = (v: string[] | double[]) => match(v, (list: string[]) => "stri
 
 console.log(emptyFits([]), emptyFits(["a"]), emptyFits([1.0]));
 >console.log(emptyFits([]), emptyFits(["a"]), emptyFits([1.0])) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >emptyFits([]) : "strings" | double[]
 >emptyFits : (v: string[] | double[]) => "strings" | double[]
 >[] : never[]
@@ -539,9 +539,9 @@ const empty = (v: string[]) => match(v, (list: []) => "empty", ([first, ...other
 
 console.log(empty([]), empty(["a"]), empty(["b", "c"]));
 >console.log(empty([]), empty(["a"]), empty(["b", "c"])) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >empty([]) : string
 >empty : (v: string[]) => string
 >[] : never[]
@@ -573,9 +573,9 @@ const notEmpty = (v: string[]) => match(v, (list: []) => "empty", rest => { cons
 
 console.log(notEmpty([]), notEmpty(["a"]));
 >console.log(notEmpty([]), notEmpty(["a"])) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >notEmpty([]) : string
 >notEmpty : (v: string[]) => string
 >[] : never[]
@@ -603,9 +603,9 @@ const lastOne = (v: double[]) => match(v, (list: [double, double, ...double[]]) 
 
 console.log(lastOne([]), lastOne([1.0]), lastOne([1.0, 2.0]), lastOne([1.0, 2.0, 3.0]));
 >console.log(lastOne([]), lastOne([1.0]), lastOne([1.0, 2.0]), lastOne([1.0, 2.0, 3.0])) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >lastOne([]) : "more" | "one" | []
 >lastOne : (v: double[]) => "more" | "one" | []
 >[] : never[]
@@ -641,9 +641,9 @@ const nonEmpty = (v: string[]) => match(v, ([first]: [string, ...string[]]) => f
 
 console.log(nonEmpty([]), nonEmpty(["a"]));
 >console.log(nonEmpty([]), nonEmpty(["a"])) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >nonEmpty([]) : string
 >nonEmpty : (v: string[]) => string
 >[] : never[]
@@ -668,9 +668,9 @@ const byLength = (v: string[]) => match(v, (list: [string, string]) => "two", re
 
 console.log(byLength([]), byLength(["a"]), byLength(["a", "b"]), byLength(["a", "b", "c"]));
 >console.log(byLength([]), byLength(["a"]), byLength(["a", "b"]), byLength(["a", "b", "c"])) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >byLength([]) : "two" | [string?] | [string, string, string, ...string[]]
 >byLength : (v: string[]) => "two" | [string?] | [string, string, string, ...string[]]
 >[] : never[]
@@ -707,9 +707,9 @@ const pair = (v: [string | double, string | double]) => match(v, ([a, b]: [strin
 
 console.log(pair(["a", 1.0]), pair(["a", "b"]), pair([1.0, 1.0]));
 >console.log(pair(["a", 1.0]), pair(["a", "b"]), pair([1.0, 1.0])) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >pair(["a", 1.0]) : string
 >pair : (v: [string | double, string | double]) => string
 >["a", 1.0] : [string, double]
@@ -745,9 +745,9 @@ const records = (v: { x: string | double; y: 1 }[]) => match(v, (list: { x: doub
 
 console.log(records([{ x: 1.0, y: 1 }, { x: 2.0, y: 1 }]), records([{ x: 1.0, y: 1 }, { x: "x", y: 1 }]));
 >console.log(records([{ x: 1.0, y: 1 }, { x: 2.0, y: 1 }]), records([{ x: 1.0, y: 1 }, { x: "x", y: 1 }])) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >records([{ x: 1.0, y: 1 }, { x: 2.0, y: 1 }]) : { x: double; }[] | "other"
 >records : (v: { x: string | double; y: 1; }[]) => { x: double; }[] | "other"
 >[{ x: 1.0, y: 1 }, { x: 2.0, y: 1 }] : { x: double; y: 1; }[]
@@ -802,9 +802,9 @@ const dictionary = (v: Dictionary) => match(v, (o: { [key: string]: string }) =>
 
 console.log(dictionary({}), dictionary({ a: "a" }), dictionary({ port: 1.0, a: "a" }), dictionary({ port: 1.0, host: "h" }), dictionary({ port: 1.0, host: 2.0 }), dictionary({ a: 1.0 }));
 >console.log(dictionary({}), dictionary({ a: "a" }), dictionary({ port: 1.0, a: "a" }), dictionary({ port: 1.0, host: "h" }), dictionary({ port: 1.0, host: 2.0 }), dictionary({ a: 1.0 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >dictionary({}) : "strings" | { port: double; host?: string; } | "other"
 >dictionary : (v: Dictionary) => "strings" | { port: double; host?: string; } | "other"
 >{} : {}
@@ -859,9 +859,9 @@ const toDictionary = (v: { x: string | double; y?: string }) => match(v, (o: { [
 
 console.log(toDictionary({ x: "x" }), toDictionary({ x: "x", y: "y" }), toDictionary({ x: 1.0, y: "y" }));
 >console.log(toDictionary({ x: "x" }), toDictionary({ x: "x", y: "y" }), toDictionary({ x: 1.0, y: "y" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >toDictionary({ x: "x" }) : { [key: string]: string; } | "other"
 >toDictionary : (v: { x: string | double; y?: string; }) => { [key: string]: string; } | "other"
 >{ x: "x" } : { x: string; }
@@ -900,9 +900,9 @@ const inherited = (v: { [key: string]: string }) => match(v, (o: { toString: str
 
 console.log(inherited({}), inherited({ toString: "s" }));
 >console.log(inherited({}), inherited({ toString: "s" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >inherited({}) : { toString: string; } | "other"
 >inherited : (v: { [key: string]: string; }) => { toString: string; } | "other"
 >{} : {}
@@ -954,9 +954,9 @@ const rest: "a" | "c" | double = split({ kind: "c", x: 1.0 });
 
 console.log(split({ kind: "a", x: 1.0 }), split({ kind: "b", x: 2.0 }), rest);
 >console.log(split({ kind: "a", x: 1.0 }), split({ kind: "b", x: 2.0 }), rest) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >split({ kind: "a", x: 1.0 }) : "a" | double | "c"
 >split : (v: Tagged) => "a" | double | "c"
 >{ kind: "a", x: 1.0 } : { kind: "a"; x: double; }
@@ -996,9 +996,9 @@ const covered = (v: { x: string | double }) => match(v, (o: { x: string }) => o.
 
 console.log(covered({ x: "x" }), covered({ x: 1.0 }));
 >console.log(covered({ x: "x" }), covered({ x: 1.0 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >covered({ x: "x" }) : string | double
 >covered : (v: { x: string | double; }) => string | double
 >{ x: "x" } : { x: string; }
@@ -1029,9 +1029,9 @@ const both = (v: { x: string | double } | null) => match(v, (o: { x: string } | 
 
 console.log(both({ x: "x" }), both({ x: 1.0 }), both(null));
 >console.log(both({ x: "x" }), both({ x: 1.0 }), both(null)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >both({ x: "x" }) : { x: string; } | { x: double; } | null
 >both : (v: { x: string | double; } | null) => { x: string; } | { x: double; } | null
 >{ x: "x" } : { x: string; }
@@ -1066,9 +1066,9 @@ const optional = (v: { x?: string; y: 1 }) => match(v, (o: { x: string }) => o.x
 
 console.log(optional({ x: "x", y: 1 }), optional({ y: 1 }));
 >console.log(optional({ x: "x", y: 1 }), optional({ y: 1 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >optional({ x: "x", y: 1 }) : string | { y: 1; }
 >optional : (v: { x?: string; y: 1; }) => string | { y: 1; }
 >{ x: "x", y: 1 } : { x: string; y: 1; }
@@ -1107,9 +1107,9 @@ const numbers = (v: { x: 3 | 1.5 | string }) => match(v, (o: { x: double }) => o
 
 console.log(numbers({ x: 1.5 }), numbers({ x: 3 }), numbers({ x: "x" }));
 >console.log(numbers({ x: 1.5 }), numbers({ x: 3 }), numbers({ x: "x" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >numbers({ x: 1.5 }) : string | double | 3
 >numbers : (v: { x: 3 | 1.5 | string; }) => string | double | 3
 >{ x: 1.5 } : { x: 1.5; }
@@ -1142,9 +1142,9 @@ const eitherKind = (v: 3 | string) => match(v, (n: double | bigint) => n, rest =
 
 console.log(eitherKind(3), eitherKind("s"));
 >console.log(eitherKind(3), eitherKind("s")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >eitherKind(3) : string | double | bigint
 >eitherKind : (v: 3 | string) => string | double | bigint
 >3 : 3
@@ -1168,9 +1168,9 @@ const eitherRecord = (v: { x: 3 }) => match(v, (o: { x: double | string } | { x:
 
 console.log(eitherRecord({ x: 3 }));
 >console.log(eitherRecord({ x: 3 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >eitherRecord({ x: 3 }) : { x: double | string; } | { x: bigint; }
 >eitherRecord : (v: { x: 3; }) => { x: double | string; } | { x: bigint; }
 >{ x: 3 } : { x: 3; }
@@ -1193,9 +1193,9 @@ const manyNumbers = (v: (3 | 4 | 1.5 | string)[]) => match(v, (list: double[]) =
 
 console.log(manyNumbers([3, 1.5, 4]), manyNumbers([3, "x"]));
 >console.log(manyNumbers([3, 1.5, 4]), manyNumbers([3, "x"])) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >manyNumbers([3, 1.5, 4]) : double[] | (string | 3 | 4 | 1.5)[]
 >manyNumbers : (v: (3 | 4 | 1.5 | string)[]) => double[] | (string | 3 | 4 | 1.5)[]
 >[3, 1.5, 4] : (3 | 1.5 | 4)[]
@@ -1228,9 +1228,9 @@ const eitherNumber = (v: { x: bigint | string }) => match(v, (o: { x: 1 | "x" })
 
 console.log(eitherNumber({ x: 1 }), eitherNumber({ x: "x" }), eitherNumber({ x: 2 }));
 >console.log(eitherNumber({ x: 1 }), eitherNumber({ x: "x" }), eitherNumber({ x: 2 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >eitherNumber({ x: 1 }) : 1 | "x" | "other"
 >eitherNumber : (v: { x: bigint | string; }) => 1 | "x" | "other"
 >{ x: 1 } : { x: bigint; }
@@ -1274,9 +1274,9 @@ const byTypes = (v: { x: string; y: double } | { x: string | double; y: string |
 
 console.log(byTypes({ x: "x", y: 1.0 }), byTypes({ x: "x", y: "y" }), byTypes({ x: 1.0, y: 1.0 }), byTypes({ x: 1.0, y: "y" }));
 >console.log(byTypes({ x: "x", y: 1.0 }), byTypes({ x: "x", y: "y" }), byTypes({ x: 1.0, y: 1.0 }), byTypes({ x: 1.0, y: "y" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >byTypes({ x: "x", y: 1.0 }) : Either | "other"
 >byTypes : (v: { x: string; y: double; } | { x: string | double; y: string | double; }) => Either | "other"
 >{ x: "x", y: 1.0 } : { x: string; y: double; }
@@ -1324,9 +1324,9 @@ const byContents = (v: { x: string | double; y: string | double }) => match(v, (
 
 console.log(byContents({ x: "x", y: 1.0 }), byContents({ x: 1.0, y: 1.0 }), byContents({ x: 1.0, y: "y" }));
 >console.log(byContents({ x: "x", y: 1.0 }), byContents({ x: 1.0, y: 1.0 }), byContents({ x: 1.0, y: "y" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >byContents({ x: "x", y: 1.0 }) : Either | "other"
 >byContents : (v: { x: string | double; y: string | double; }) => Either | "other"
 >{ x: "x", y: 1.0 } : { x: string; y: double; }
@@ -1369,9 +1369,9 @@ const inside = (v: { a: { x: string | double; y: string | double }[] }) => match
 
 console.log(inside({ a: [{ x: "x", y: 1.0 }, { x: 1.0, y: 1.0 }] }), inside({ a: [{ x: 1.0, y: "y" }] }));
 >console.log(inside({ a: [{ x: "x", y: 1.0 }, { x: 1.0, y: 1.0 }] }), inside({ a: [{ x: 1.0, y: "y" }] })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >inside({ a: [{ x: "x", y: 1.0 }, { x: 1.0, y: 1.0 }] }) : { a: Either[]; } | "other"
 >inside : (v: { a: { x: string | double; y: string | double; }[]; }) => { a: Either[]; } | "other"
 >{ a: [{ x: "x", y: 1.0 }, { x: 1.0, y: 1.0 }] } : { a: ({ x: string; y: double; } | { x: double; y: double; })[]; }
@@ -1424,9 +1424,9 @@ const withFunction = (v: { x: string | double; f: () => double }) => match(v, (o
 
 console.log(withFunction({ x: "x", f: () => 1.5 }), withFunction({ x: 2.5, f: () => 1.5 }));
 >console.log(withFunction({ x: "x", f: () => 1.5 }), withFunction({ x: 2.5, f: () => 1.5 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >withFunction({ x: "x", f: () => 1.5 }) : double
 >withFunction : (v: { x: string | double; f: () => double; }) => double
 >{ x: "x", f: () => 1.5 } : { x: string; f: () => double; }
@@ -1494,9 +1494,9 @@ const labels = (v: { f: Text | Size; x: string | double }) => match(v, (o: { f: 
 
 console.log(labels({ f: text, x: "x" }), labels({ f: size, x: "x" }), labels({ f: text, x: 1.0 }));
 >console.log(labels({ f: text, x: "x" }), labels({ f: size, x: "x" }), labels({ f: text, x: 1.0 })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >labels({ f: text, x: "x" }) : string | double
 >labels : (v: { f: Text | Size; x: string | double; }) => string | double
 >{ f: text, x: "x" } : { f: Text; x: string; }
@@ -1545,9 +1545,9 @@ const kinds = (v: { x: string | string[] | { y: 1 } }) => match(v, (o: { x: {} }
 
 console.log(kinds({ x: { y: 1 } }), kinds({ x: ["x"] }), kinds({ x: "x" }));
 >console.log(kinds({ x: { y: 1 } }), kinds({ x: ["x"] }), kinds({ x: "x" })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >kinds({ x: { y: 1 } }) : string | { x: {}; }
 >kinds : (v: { x: string | string[] | { y: 1; }; }) => string | { x: {}; }
 >{ x: { y: 1 } } : { x: { y: 1; }; }
@@ -1584,9 +1584,9 @@ const literalOrRecord = (v: string | { y: 1 }) => match(v, (o: "a" | {}) => "fir
 
 console.log(literalOrRecord("a"), literalOrRecord({ y: 1 }), literalOrRecord("b"));
 >console.log(literalOrRecord("a"), literalOrRecord({ y: 1 }), literalOrRecord("b")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >literalOrRecord("a") : string
 >literalOrRecord : (v: string | { y: 1; }) => string
 >"a" : "a"
@@ -1621,9 +1621,9 @@ const absent = (v: { y?: true }) => match(v, (o: { y: true } | { x: null; y?: st
 
 console.log(absent({ y: true }), absent({}));
 >console.log(absent({ y: true }), absent({})) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >absent({ y: true }) : "first" | "rest"
 >absent : (v: { y?: true; }) => "first" | "rest"
 >{ y: true } : { y: true; }
@@ -1639,9 +1639,9 @@ const read = (): { x: bigint } => { console.log("read"); return { x: 1 }; };
 >(): { x: bigint } => { console.log("read"); return { x: 1 }; } : () => { x: bigint; }
 >x : bigint
 >console.log("read") : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >"read" : "read"
 >{ x: 1 } : { x: bigint; }
 >x : bigint
@@ -1649,9 +1649,9 @@ const read = (): { x: bigint } => { console.log("read"); return { x: 1 }; };
 
 console.log(match(read(), (o: { x: 1 }) => "one", rest => "other"));
 >console.log(match(read(), (o: { x: 1 }) => "one", rest => "other")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >match(read(), (o: { x: 1 }) => "one", rest => "other") : "one" | "other"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >read() : { x: bigint; }

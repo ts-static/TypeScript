@@ -23,9 +23,9 @@ const names = ["a", "b", "c"];
 // Calls
 console.log(xs.map(x => x * 2.0), names.map(n => n.toUpperCase()), xs.map(_ => ({ x: 1 })));
 >console.log(xs.map(x => x * 2.0), names.map(n => n.toUpperCase()), xs.map(_ => ({ x: 1 }))) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >xs.map(x => x * 2.0) : double[]
 >xs.map : <R>(f: (value: double) => R) => R[]
 >xs : double[]
@@ -58,9 +58,9 @@ console.log(xs.map(x => x * 2.0), names.map(n => n.toUpperCase()), xs.map(_ => (
 
 console.log(xs.filter(x => x > 2.0), xs.filter(_ => false), names.filter(n => n !== "b"));
 >console.log(xs.filter(x => x > 2.0), xs.filter(_ => false), names.filter(n => n !== "b")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >xs.filter(x => x > 2.0) : double[]
 >xs.filter : (f: (value: double) => boolean) => double[]
 >xs : double[]
@@ -89,9 +89,9 @@ console.log(xs.filter(x => x > 2.0), xs.filter(_ => false), names.filter(n => n 
 
 console.log(names.join(", "), names.join(""), ["a"].join("-"), [].join("-"));
 >console.log(names.join(", "), names.join(""), ["a"].join("-"), [].join("-")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >names.join(", ") : string
 >names.join : (this: string[], separator: string) => string
 >names : string[]
@@ -120,9 +120,9 @@ const none: string[] = [];
 
 console.log(none.map(n => n), none.filter(_ => true), none.join("-") === "");
 >console.log(none.map(n => n), none.filter(_ => true), none.join("-") === "") : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >none.map(n => n) : string[]
 >none.map : <R>(f: (value: string) => R) => R[]
 >none : string[]
@@ -147,9 +147,9 @@ console.log(none.map(n => n), none.filter(_ => true), none.join("-") === "");
 
 console.log(xs.map((x): double | string => x > 2.0 ? x : "small"));
 >console.log(xs.map((x): double | string => x > 2.0 ? x : "small")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >xs.map((x): double | string => x > 2.0 ? x : "small") : (string | double)[]
 >xs.map : <R>(f: (value: double) => R) => R[]
 >xs : double[]
@@ -163,23 +163,34 @@ console.log(xs.map((x): double | string => x > 2.0 ? x : "small"));
 >x : double
 >"small" : "small"
 
-console.log(xs.map((_): void => {}));
->console.log(xs.map((_): void => {})) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(xs.map((_): void => {}).map(nothing => match(nothing, (u: undefined) => u)));
+>console.log(xs.map((_): void => {}).map(nothing => match(nothing, (u: undefined) => u))) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>xs.map((_): void => {}).map(nothing => match(nothing, (u: undefined) => u)) : undefined[]
+>xs.map((_): void => {}).map : <R>(f: (value: void) => R) => R[]
 >xs.map((_): void => {}) : void[]
 >xs.map : <R>(f: (value: double) => R) => R[]
 >xs : double[]
 >map : <R>(f: (value: double) => R) => R[]
 >(_): void => {} : (_: double) => void
 >_ : double
+>map : <R>(f: (value: void) => R) => R[]
+>nothing => match(nothing, (u: undefined) => u) : (nothing: void) => undefined
+>nothing : void
+>match(nothing, (u: undefined) => u) : undefined
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>nothing : void
+>(u: undefined) => u : (u: undefined) => undefined
+>u : undefined
+>u : undefined
 
 console.log(xs.map(x => [x]).map(([x]) => x));
 >console.log(xs.map(x => [x]).map(([x]) => x)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >xs.map(x => [x]).map(([x]) => x) : (double | undefined)[]
 >xs.map(x => [x]).map : <R>(f: (value: double[]) => R) => R[]
 >xs.map(x => [x]) : double[][]
@@ -204,9 +215,9 @@ const pair: [double, string] = [1.5, "a"];
 
 console.log(pair.map(v => match(v, (d: double) => "double", (s: string) => "string")), pair.filter(v => v !== "a"));
 >console.log(pair.map(v => match(v, (d: double) => "double", (s: string) => "string")), pair.filter(v => v !== "a")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >pair.map(v => match(v, (d: double) => "double", (s: string) => "string")) : ("double" | "string")[]
 >pair.map : <R>(f: (value: string | double) => R) => R[]
 >pair : [double, string]
@@ -240,9 +251,9 @@ const sizes: ("small" | "large")[] = ["small", "large"];
 
 console.log(sizes.join("+"), (["a", "b"] as const).join("+"));
 >console.log(sizes.join("+"), (["a", "b"] as const).join("+")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >sizes.join("+") : string
 >sizes.join : (this: string[], separator: string) => string
 >sizes : ("small" | "large")[]
@@ -302,9 +313,9 @@ const destructured = (...[v, s = "default"]: [double, string?]): string => s;
 
 console.log(xs.map(optional), xs.map(withDefault), xs.map(rest), xs.map(destructured));
 >console.log(xs.map(optional), xs.map(withDefault), xs.map(rest), xs.map(destructured)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >xs.map(optional) : string[]
 >xs.map : <R>(f: (value: double) => R) => R[]
 >xs : double[]
@@ -328,9 +339,9 @@ console.log(xs.map(optional), xs.map(withDefault), xs.map(rest), xs.map(destruct
 
 console.log(xs.filter((v, s: string = "default") => s === "default"));
 >console.log(xs.filter((v, s: string = "default") => s === "default")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >xs.filter((v, s: string = "default") => s === "default") : double[]
 >xs.filter : (f: (value: double) => boolean) => double[]
 >xs : double[]
@@ -350,9 +361,9 @@ const converted: (v: double) => string = optional;
 
 console.log(xs.map(converted));
 >console.log(xs.map(converted)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >xs.map(converted) : string[]
 >xs.map : <R>(f: (value: double) => R) => R[]
 >xs : double[]
@@ -367,9 +378,9 @@ const genericRest = <A extends readonly double[]>(...values: A): A => values;
 
 console.log(xs.map(genericRest), xs.map(genericRest<[double]>));
 >console.log(xs.map(genericRest), xs.map(genericRest<[double]>)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >xs.map(genericRest) : [value: double][]
 >xs.map : <R>(f: (value: double) => R) => R[]
 >xs : double[]
@@ -395,9 +406,9 @@ const byConstraint = <F extends (v: double) => string>(f: F): string[] => xs.map
 
 console.log(byConstraint(optional), byConstraint(withDefault));
 >console.log(byConstraint(optional), byConstraint(withDefault)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >byConstraint(optional) : string[]
 >byConstraint : <F extends (v: double) => string>(f: F) => string[]
 >optional : (v: double, s?: string) => string
@@ -429,9 +440,9 @@ const getX = (p: { x: double }) => p;
 
 console.log(points.map(getX), points.map<{ y: string }>(p => p));
 >console.log(points.map(getX), points.map<{ y: string }>(p => p)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >points.map(getX) : { x: double; }[]
 >points.map : <R>(f: (value: { x: double; y: string; }) => R) => R[]
 >points : { x: double; y: string; }[]
@@ -448,9 +459,9 @@ console.log(points.map(getX), points.map<{ y: string }>(p => p));
 
 console.log(points.filter((p: { x: double }) => p.x > 2.0));
 >console.log(points.filter((p: { x: double }) => p.x > 2.0)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >points.filter((p: { x: double }) => p.x > 2.0) : { x: double; y: string; }[]
 >points.filter : (f: (value: { x: double; y: string; }) => boolean) => { x: double; y: string; }[]
 >points : { x: double; y: string; }[]
@@ -485,9 +496,9 @@ const identity = <T,>(v: T): T => v;
 
 console.log(mapAll(xs, x => `${x}`), mapAll(points, getX), xs.map(identity));
 >console.log(mapAll(xs, x => `${x}`), mapAll(points, getX), xs.map(identity)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >mapAll(xs, x => `${x}`) : string[]
 >mapAll : <T, R>(values: T[], f: (v: T) => R) => R[]
 >xs : double[]
@@ -521,9 +532,9 @@ const present = <T,>(values: (T | undefined)[]): (T | undefined)[] => values.fil
 
 console.log(present(["a", undefined, "b"]));
 >console.log(present(["a", undefined, "b"])) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >present(["a", undefined, "b"]) : (string | undefined)[]
 >present : <T>(values: (T | undefined)[]) => (T | undefined)[]
 >["a", undefined, "b"] : (string | undefined)[]
@@ -543,9 +554,9 @@ const joined = <T extends string>(values: T[]): string => values.join("/");
 
 console.log(joined(sizes));
 >console.log(joined(sizes)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >joined(sizes) : string
 >joined : <T extends string>(values: T[]) => string
 >sizes : ("small" | "large")[]
@@ -577,9 +588,9 @@ const functions = xs.map((x): (() => string) | (() => double) => match(x > 2.0, 
 
 console.log(functions.map(f => match(f, (f: () => string) => "string " + f(), (f: () => double) => `double ${f()}`)));
 >console.log(functions.map(f => match(f, (f: () => string) => "string " + f(), (f: () => double) => `double ${f()}`))) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >functions.map(f => match(f, (f: () => string) => "string " + f(), (f: () => double) => `double ${f()}`)) : string[]
 >functions.map : <R>(f: (value: (() => string) | (() => double)) => R) => R[]
 >functions : ((() => string) | (() => double))[]
@@ -610,9 +621,9 @@ const { map, filter: { }, filter } = xs;
 
 console.log(map(x => x * 2.0), map(x => `${x}`), filter(x => x > 2.0));
 >console.log(map(x => x * 2.0), map(x => `${x}`), filter(x => x > 2.0)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >map(x => x * 2.0) : double[]
 >map : <R>(f: (value: double) => R) => R[]
 >x => x * 2.0 : (x: double) => double
@@ -636,9 +647,9 @@ console.log(map(x => x * 2.0), map(x => `${x}`), filter(x => x > 2.0));
 
 console.log(map(optional), map(genericRest));
 >console.log(map(optional), map(genericRest)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >map(optional) : string[]
 >map : <R>(f: (value: double) => R) => R[]
 >optional : (v: double, s?: string) => string
@@ -668,9 +679,9 @@ const special: (f: (value: double) => string) => string[] = xs.map;
 
 console.log(read(x => x), stored(x => [x]), special(optional));
 >console.log(read(x => x), stored(x => [x]), special(optional)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >read(x => x) : double[]
 >read : <R>(f: (value: double) => R) => R[]
 >x => x : (x: double) => double
@@ -700,9 +711,9 @@ const all = { map: names.map, filter: names.filter };
 
 console.log(all.map(n => n + "!"), all.filter(n => n === "a"));
 >console.log(all.map(n => n + "!"), all.filter(n => n === "a")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >all.map(n => n + "!") : string[]
 >all.map : <R>(f: (value: string) => R) => R[]
 >all : { map: <R>(f: (value: string) => R) => R[]; filter: (f: (value: string) => boolean) => string[]; }
@@ -739,9 +750,9 @@ const maybe = (values?: string[]) => values?.map(n => n.toUpperCase());
 
 console.log(maybe(names), maybe());
 >console.log(maybe(names), maybe()) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >maybe(names) : string[] | undefined
 >maybe : (values?: string[]) => string[] | undefined
 >names : string[]
@@ -798,9 +809,9 @@ const record = { filter: (f: (v: double) => boolean) => f(5.5) ? [5.5] : [] };
 
 console.log(callFilter(xs), callFilter(record), readFilter(xs), readFilter(record));
 >console.log(callFilter(xs), callFilter(record), readFilter(xs), readFilter(record)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >callFilter(xs) : double[]
 >callFilter : (v: Filters) => double[]
 >xs : double[]
@@ -839,9 +850,9 @@ const taking = (v: Taking) => v.filter((p: { x: double }) => { console.log(p); r
 >p : { x: double; }
 >x : double
 >console.log(p) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >p : { x: double; }
 >p.x > 2.0 : boolean
 >p.x : double
@@ -851,9 +862,9 @@ const taking = (v: Taking) => v.filter((p: { x: double }) => { console.log(p); r
 
 console.log(taking(points), taking({ filter: (f: (v: { x: double }) => boolean) => f({ x: 3.5 }) ? points : [] }));
 >console.log(taking(points), taking({ filter: (f: (v: { x: double }) => boolean) => f({ x: 3.5 }) ? points : [] })) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >taking(points) : Point[]
 >taking : (v: Taking) => Point[]
 >points : { x: double; y: string; }[]

@@ -509,7 +509,7 @@ func (r *staticRules) checkForAny(node *ast.Node) bool {
 	default:
 		return false
 	}
-	// The parameters of `console.log` are `unknown`, so only an expression that is itself `unknown` matters.
+	// Only an expression that is itself `unknown` matters. One that contains it has been explained elsewhere.
 	if t.flags&TypeFlagsUnknown == 0 && !r.containsAny(t, 0) {
 		return false
 	}

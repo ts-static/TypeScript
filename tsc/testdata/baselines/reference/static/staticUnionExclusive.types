@@ -153,11 +153,11 @@ const square: Square = { kind: "square", side: 1.0 };
 >side : double
 >1.0 : 1.0
 
-console.log(area(circle), label(square), scale(circle), unwrap<Shape>(wrap(circle), square), reordered(square), longer(circle));
->console.log(area(circle), label(square), scale(circle), unwrap<Shape>(wrap(circle), square), reordered(square), longer(circle)) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(area(circle), label(square), scale(circle), unwrap<Shape>(wrap(circle), square), reordered(square));
+>console.log(area(circle), label(square), scale(circle), unwrap<Shape>(wrap(circle), square), reordered(square)) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >area(circle) : double
 >area : (shape: Shape) => double
 >circle : Circle
@@ -176,15 +176,35 @@ console.log(area(circle), label(square), scale(circle), unwrap<Shape>(wrap(circl
 >reordered(square) : Square | Circle
 >reordered : (shape: Shape) => Square | Circle
 >square : Square
+
+const print = (v: Input): void => match(v, (f: (x: double) => double) => {}, rest => console.log(rest));
+>print : (v: Input) => void
+>(v: Input): void => match(v, (f: (x: double) => double) => {}, rest => console.log(rest)) : (v: Input) => void
+>v : Input
+>match(v, (f: (x: double) => double) => {}, rest => console.log(rest)) : void
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Input
+>(f: (x: double) => double) => {} : (f: (x: double) => double) => void
+>f : (x: double) => double
+>x : double
+>rest => console.log(rest) : (rest: string | double[] | Shape | null | undefined) => void
+>rest : string | double[] | Shape | null | undefined
+>console.log(rest) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>rest : string | double[] | Shape | null | undefined
+
+print(longer(circle));
+>print(longer(circle)) : void
+>print : (v: Input) => void
 >longer(circle) : Input
 >longer : (shape: Shape | undefined) => Input
 >circle : Circle
 
-console.log(inside({ shapes: [circle, square], get: () => circle }).get(), call(null), call(x => x));
->console.log(inside({ shapes: [circle, square], get: () => circle }).get(), call(null), call(x => x)) : void
->console.log : (...values: readonly unknown[]) => void
->console : Console
->log : (...values: readonly unknown[]) => void
+print(inside({ shapes: [circle, square], get: () => circle }).get());
+>print(inside({ shapes: [circle, square], get: () => circle }).get()) : void
+>print : (v: Input) => void
 >inside({ shapes: [circle, square], get: () => circle }).get() : Input
 >inside({ shapes: [circle, square], get: () => circle }).get : () => Input
 >inside({ shapes: [circle, square], get: () => circle }) : { shapes: (Square | Circle | null)[]; get: () => Input; }
@@ -198,6 +218,12 @@ console.log(inside({ shapes: [circle, square], get: () => circle }).get(), call(
 >() => circle : () => Circle
 >circle : Circle
 >get : () => Input
+
+console.log(call(null), call(x => x));
+>console.log(call(null), call(x => x)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
 >call(null) : double
 >call : (f: ((x: double) => double) | null) => double
 >call(x => x) : double

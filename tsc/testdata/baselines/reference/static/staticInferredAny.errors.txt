@@ -10,7 +10,7 @@ implicit.ts(8,1): error TS2349: This expression is not callable.
 implicit.ts(9,5): error TS2351: This expression is not constructable.
   Type 'BigInt' has no construct signatures.
 imported.ts(1,28): error TS2552: Cannot find name 'notDefined'. Did you mean 'undefined'?
-library.ts(3,15): error TS18213: This expression has type 'unknown', which cannot be used when option 'static' is enabled.
+importing.ts(2,41): error TS18196: Type 'any[]' cannot be converted to type 'Printable' because they are different kinds of values.
 nested.ts(1,10): error TS18213: This expression has type '({ prop, ...others }: { [x: string]: any; prop?: {} | undefined; }) => {}', which cannot be used when option 'static' is enabled.
 parameters.ts(6,1): error TS18212: Type parameter 'T' cannot be inferred. Write its type argument explicitly.
 parameters.ts(7,11): error TS18212: Type parameter 'T' cannot be inferred. Write its type argument explicitly.
@@ -90,17 +90,17 @@ parameters.ts(10,13): error TS18212: Type parameter 'T' cannot be inferred. Writ
     export const missingName = notDefined;
                                ~~~~~~~~~~
 !!! error TS2552: Cannot find name 'notDefined'. Did you mean 'undefined'?
-==== importing.ts (0 errors) ====
+==== importing.ts (1 errors) ====
     import { missingName } from "./imported.js";
     console.log(missingName, missingName.x, [missingName]);
+                                            ~~~~~~~~~~~~~
+!!! error TS18196: Type 'any[]' cannot be converted to type 'Printable' because they are different kinds of values.
     
-    // `unknown` from the library.
-==== library.ts (1 errors) ====
+    // The types of the library contain no `unknown`.
+==== library.ts (0 errors) ====
     type Parameters<F> = F extends (...values: infer A) => infer R ? A : never;
     const values: Parameters<typeof console.log> = [1];
     const first = values[0];
-                  ~~~~~~~~~
-!!! error TS18213: This expression has type 'unknown', which cannot be used when option 'static' is enabled.
     const print = console.log;
     print(1);
     export {};

@@ -30,20 +30,28 @@ const h: H = () => true;
 
 const say = (v: F | G | H) => {
 >say : (v: F | G | H) => void
->(v: F | G | H) => {    const w: F | (() => void) = v;    console.log(w());} : (v: F | G | H) => void
+>(v: F | G | H) => {    const w: F | (() => void) = v;    console.log(match(w(), (s: string) => s, (u: undefined) => u));} : (v: F | G | H) => void
 >v : F | G | H
 
     const w: F | (() => void) = v;
 >w : F | (() => void)
 >v : F | G | H
 
-    console.log(w());
->console.log(w()) : void
->console.log : (...values: readonly unknown[]) => void
+    console.log(match(w(), (s: string) => s, (u: undefined) => u));
+>console.log(match(w(), (s: string) => s, (u: undefined) => u)) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>match(w(), (s: string) => s, (u: undefined) => u) : string | undefined
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >w() : void | string
 >w : F | (() => void)
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>(u: undefined) => u : (u: undefined) => undefined
+>u : undefined
+>u : undefined
 
 };
 
@@ -273,7 +281,7 @@ type D = { k: "a"; f: F | G } | { k: "b"; f: G | H };
 
 const mixed = (v: D) => {
 >mixed : (v: D) => void
->(v: D) => {    say(v.f);    if (v.k === "b") {        const w: G | (() => void) = v.f;        console.log(w());    }} : (v: D) => void
+>(v: D) => {    say(v.f);    if (v.k === "b") {        const w: G | (() => void) = v.f;        console.log(match(w(), (d: double) => d, (u: undefined) => u));    }} : (v: D) => void
 >v : D
 
     say(v.f);
@@ -296,13 +304,21 @@ const mixed = (v: D) => {
 >v : { k: "b"; f: G | H; }
 >f : G | H
 
-        console.log(w());
->console.log(w()) : void
->console.log : (...values: readonly unknown[]) => void
+        console.log(match(w(), (d: double) => d, (u: undefined) => u));
+>console.log(match(w(), (d: double) => d, (u: undefined) => u)) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>match(w(), (d: double) => d, (u: undefined) => u) : double | undefined
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >w() : void | double
 >w : G | (() => void)
+>(d: double) => d : (d: double) => double
+>d : double
+>d : double
+>(u: undefined) => u : (u: undefined) => undefined
+>u : undefined
+>u : undefined
     }
 };
 mixed({ k: "a", f });
@@ -352,7 +368,7 @@ type E = { x: 1.0; f: F } | { x: 1.0; f: G } | { x: 2.0; f: H };
 
 const some = (v: E) => {
 >some : (v: E) => void
->(v: E) => {    say(v.f);    if (v.x === 1.0) {        const w: G | (() => void) = v.f;        console.log(w());    }} : (v: E) => void
+>(v: E) => {    say(v.f);    if (v.x === 1.0) {        const w: G | (() => void) = v.f;        console.log(match(w(), (d: double) => d, (u: undefined) => u));    }} : (v: E) => void
 >v : E
 
     say(v.f);
@@ -375,13 +391,21 @@ const some = (v: E) => {
 >v : { x: 1; f: F; } | { x: 1; f: G; }
 >f : F | G
 
-        console.log(w());
->console.log(w()) : void
->console.log : (...values: readonly unknown[]) => void
+        console.log(match(w(), (d: double) => d, (u: undefined) => u));
+>console.log(match(w(), (d: double) => d, (u: undefined) => u)) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>match(w(), (d: double) => d, (u: undefined) => u) : double | undefined
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >w() : void | double
 >w : G | (() => void)
+>(d: double) => d : (d: double) => double
+>d : double
+>d : double
+>(u: undefined) => u : (u: undefined) => undefined
+>u : undefined
+>u : undefined
     }
 };
 some({ x: 1.0, f });
@@ -473,22 +497,30 @@ pair([f, g], 1);
 
 const array = (v: F[] | G[]) => {
 >array : (v: F[] | G[]) => void
->(v: F[] | G[]) => {    const w: F[] | (() => void)[] = v;    for (const x of w) console.log(x());    const x = v[0];    if (x) say(x);    const [y] = v;    if (y) say(y);} : (v: F[] | G[]) => void
+>(v: F[] | G[]) => {    const w: F[] | (() => void)[] = v;    for (const x of w) console.log(match(x(), (s: string) => s, (u: undefined) => u));    const x = v[0];    if (x) say(x);    const [y] = v;    if (y) say(y);} : (v: F[] | G[]) => void
 >v : F[] | G[]
 
     const w: F[] | (() => void)[] = v;
 >w : F[] | (() => void)[]
 >v : F[] | G[]
 
-    for (const x of w) console.log(x());
+    for (const x of w) console.log(match(x(), (s: string) => s, (u: undefined) => u));
 >x : F | (() => void)
 >w : F[] | (() => void)[]
->console.log(x()) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log(match(x(), (s: string) => s, (u: undefined) => u)) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>match(x(), (s: string) => s, (u: undefined) => u) : string | undefined
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >x() : void | string
 >x : F | (() => void)
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>(u: undefined) => u : (u: undefined) => undefined
+>u : undefined
+>u : undefined
 
     const x = v[0];
 >x : F | G | undefined
@@ -591,7 +623,7 @@ type N = { a: { f: F }; b: 1.0 } | { a: { f: G }; b: 1.0 };
 
 const nested = (v: N) => {
 >nested : (v: N) => void
->(v: N) => {    const { a: { f } } = v;    say(f);    say(v.a.f);    const w: { a: { f: F } } | { b: 1.0 } = v;    console.log(w);} : (v: N) => void
+>(v: N) => {    const { a: { f } } = v;    say(f);    say(v.a.f);    const w: { a: { f: F } } | { b: 1.0 } = v;    console.log(match(w, ({ a: { f } }: { a: { f: F } }) => f(), rest => rest));} : (v: N) => void
 >v : N
 
     const { a: { f } } = v;
@@ -620,12 +652,24 @@ const nested = (v: N) => {
 >b : 1.0
 >v : N
 
-    console.log(w);
->console.log(w) : void
->console.log : (...values: readonly unknown[]) => void
+    console.log(match(w, ({ a: { f } }: { a: { f: F } }) => f(), rest => rest));
+>console.log(match(w, ({ a: { f } }: { a: { f: F } }) => f(), rest => rest)) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
+>match(w, ({ a: { f } }: { a: { f: F } }) => f(), rest => rest) : string | { b: 1; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >w : { a: { f: F; }; } | { b: 1; }
+>({ a: { f } }: { a: { f: F } }) => f() : ({ a: { f } }: { a: { f: F; }; }) => string
+>a : any
+>f : F
+>a : { f: F; }
+>f : F
+>f() : string
+>f : F
+>rest => rest : (rest: { b: 1; }) => { b: 1; }
+>rest : { b: 1; }
+>rest : { b: 1; }
 
 };
 nested({ a: { f }, b: 1.0 });
@@ -779,9 +823,9 @@ const later = ({ k, f: v }: C = { k: "b", f: g }, { w } = { w: v }, ...more: dou
 
     console.log(k, more.length);
 >console.log(k, more.length) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >k : "a" | "b"
 >more.length : bigint
 >more : double[]
@@ -817,9 +861,9 @@ const tuple: (...args: ["a", F] | ["b", G]) => void = (...[k, v]) => {
 
     console.log(k);
 >console.log(k) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >k : "a" | "b"
 
 };

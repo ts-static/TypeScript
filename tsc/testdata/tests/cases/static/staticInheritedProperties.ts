@@ -14,7 +14,7 @@ console.log(own["constructor"], own.constructor, own["__proto__"], read(own, "co
 type Optional = { toString?: () => string; valueOf?: { constructor?: string; }; };
 const r: Optional = {};
 const s: Optional = { toString: () => "s", valueOf: {} };
-console.log(r.toString, r.valueOf, r.toString?.(), r.valueOf?.constructor);
+console.log(r.toString === undefined, r.valueOf, r.toString?.(), r.valueOf?.constructor);
 console.log(s.toString?.(), s.valueOf?.constructor);
 
 // These can't be missing, and stay as they are.

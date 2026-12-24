@@ -47,7 +47,7 @@ log(f);
 log(g);
 const call = (v: F | G): string => match(v, (f: F) => `F ${f()}`, (g: G) => `G ${g()}`);
 const flip = (v: G | F): string => match(v, (g: G) => `G ${g()}`, (f: F) => `F ${f()}`);
-console.log(flip(orF(g, true)), flip(orF(g, false)), call(orF(f, false)), orF("s", true));
+console.log(flip(orF(g, true)), flip(orF(g, false)), call(orF(f, false)), match(orF("s", true), (s: string) => s, f => f()));
 console.log(renamed("s"), renamed(1.5));
 const nested = <T>(v: T): string => shown(v);
 const record = <T>(v: T): string => shown({ v });
@@ -79,6 +79,7 @@ export const show = () => { };
 export default function byDefault() { }
 export { quote as __1_quote, quote_ as __1_quote_ };
 //// [a.js]
+import { console as __console } from "./ts-static-runtime.mjs";
 import byDefault, { mark as show_1, show } from "./format.js";
 import * as format from "./format.js";
 const prefix = "> ";
@@ -94,10 +95,10 @@ export const orF = (v, b) => b ? v : f;
 const local = () => { };
 export { local as renamed, show as shown };
 export default show;
-console.log(helper("s"), helper_1(f));
+__console.log(helper("s"), helper_1(f));
 export { prefix as __prefix, show as __show, settled as __settled, show_1 as __show_1, format as __format, byDefault as __byDefault, f as __f };
 //// [b.js]
-import { Error as __Error } from "./ts-static-runtime.mjs";
+import { Error as __Error, console as __console } from "./ts-static-runtime.mjs";
 import other, { once, nest, declared as d, log, orF, renamed, shown } from "./a.js";
 import * as a from "./a.js";
 import { mark as mark_1, __1_quote as __1_quote, __1_quote_ as __1_quote_ } from "./format.js";
@@ -107,21 +108,21 @@ export * from "./a.js";
 const f = () => "f";
 const g = () => 1.5;
 const prefix = "wrong", __prefix = "wrong", helper = "wrong", helper_1 = "wrong";
-console.log(show_3("s"), show_4(f), show_2(g), show_4(f), show_4(f), show_2(1.5));
-console.log(once("s"), a.once(1.5));
-console.log(nest_1(f, 0n), nest_1(f, 2n), nest_3("s", 0n));
-console.log(declared_1(f), declared_2(g), declared_3("s"));
+__console.log(show_3("s"), show_4(f), show_2(g), show_4(f), show_4(f), show_2(1.5));
+__console.log(once("s"), a.once(1.5));
+__console.log(nest_1(f, 0n), nest_1(f, 2n), nest_3("s", 0n));
+__console.log(declared_1(f), declared_2(g), declared_3("s"));
 log_1(f);
 log_2(g);
 const call = (v) => v.label === 0 ? ((f) => `F ${f()}`)(v) : ((g) => `G ${g()}`)(v);
 const flip = (v) => v.label === 0 ? ((g) => `G ${g()}`)(v) : ((f) => `F ${f()}`)(v);
-console.log(flip(orF_1(g, true)), flip(orF_1(g, false)), call(__convert_1(orF(f, false))), orF("s", true));
-console.log(local_1("s"), local_2(1.5));
+__console.log(flip(orF_1(g, true)), flip(orF_1(g, false)), call(__convert_1(orF(f, false))), (v_1 => typeof v_1 === "string" ? ((s) => s)(v_1) : (f => f())(v_1))(orF("s", true)));
+__console.log(local_1("s"), local_2(1.5));
 const nested = (v) => show_4(v);
 const nested_1 = (v) => show_2(v);
 const record = (v) => show_2({ v });
 const map = (xs, convert) => xs.length <= 0 ? ((e) => [])(xs) : (([first, ...rest]) => [convert(first), ...map(rest, convert)])(xs);
-console.log(nested(f), nested_1(g), record(f), map([f], show_4), map([g], show_2));
+__console.log(nested(f), nested_1(g), record(f), map([f], show_4), map([g], show_2));
 console.log(prefix, __prefix, helper, helper_1);
 function show_2(v) { return (rest => "other")(v); }
 function show_3(v) { return (s => mark_1(s))(v); }
@@ -145,8 +146,8 @@ function declared_3(v, other = show_3(v)) {
     const console = { prefix: __prefix_1 };
     return helper_3(__settled(v)) + __show_1("a") + __format.mark("b") + other + console.prefix + byDefault_2(v);
 }
-function log_1(v) { console.log(helper_2(v), new __Error("e").message); }
-function log_2(v) { console.log(helper_3(v), new __Error("e").message); }
+function log_1(v) { __console.log(helper_2(v), new __Error("e").message); }
+function log_2(v) { __console.log(helper_3(v), new __Error("e").message); }
 function orF_1(v, b) { return b ? __label_1(v, 0) : __label_1(__f, 1); }
 function local_1(v) { const inner = w => typeof w === "string" ? (t => __prefix_1)(w) : (rest => "rest")(w); return inner(v) + inner("s"); }
 function local_2(v) { const inner = w => typeof w === "number" ? (t => __prefix_1)(w) : (rest => "rest")(w); return inner(v) + inner("s"); }
@@ -158,10 +159,11 @@ function __label_1(f, label) {
     return Object.defineProperties((...a) => original(...a), { label: { value: label }, original: { value: original } });
 }
 //// [shadows.js]
-const real = console;
+import { console as __console } from "./ts-static-runtime.mjs";
+const real = __console;
 export const print = (s) => real.log(s);
 //// [global.js]
-import { Error as __Error } from "./ts-static-runtime.mjs";
+import { Error as __Error, console as __console } from "./ts-static-runtime.mjs";
 import "./b.js";
 import { log } from "./a.js";
 import { print } from "./shadows.js";
@@ -169,7 +171,7 @@ import { __prefix as __prefix } from "./a.js";
 const console = { log: (s) => print("wrong " + s) };
 log_1(() => "f");
 console.log("local");
-function log_1(v) { globalThis.console.log(helper_1(v), new __Error("e").message); }
+function log_1(v) { __console.log(helper_1(v), new __Error("e").message); }
 function helper_1(v) { return (f => __prefix + f())(v); }
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
@@ -228,6 +230,14 @@ export function splitText(text, pattern, length, parts) {
     });
     return result;
 }
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
 
 export const JSON = {
     parse(text) {

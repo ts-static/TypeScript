@@ -184,9 +184,9 @@ export const log = <T>(v: T): void => { console.log(helper(v), new Error("e").me
 ><T>(v: T): void => { console.log(helper(v), new Error("e").message); } : <T>(v: T) => void
 >v : T
 >console.log(helper(v), new Error("e").message) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >helper(v) : string
 >helper : <T_1>(v: T_1) => string
 >v : T
@@ -249,9 +249,9 @@ export default show;
 
 console.log(helper("s"), helper(f));
 >console.log(helper("s"), helper(f)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >helper("s") : string
 >helper : <T>(v: T) => string
 >"s" : "s"
@@ -306,9 +306,9 @@ const prefix = "wrong", __prefix = "wrong", helper = "wrong", helper_1 = "wrong"
 
 console.log(shown("s"), shown(f), shown(g), other(f), a.shown(f), a.default(1.5));
 >console.log(shown("s"), shown(f), shown(g), other(f), a.shown(f), a.default(1.5)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >shown("s") : string
 >shown : <T>(v: T) => string
 >"s" : "s"
@@ -334,9 +334,9 @@ console.log(shown("s"), shown(f), shown(g), other(f), a.shown(f), a.default(1.5)
 
 console.log(once("s"), a.once(1.5));
 >console.log(once("s"), a.once(1.5)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >once("s") : string
 >once : <T>(v: T) => string
 >"s" : "s"
@@ -348,9 +348,9 @@ console.log(once("s"), a.once(1.5));
 
 console.log(nest(f, 0), nest(f, 2), nest("s", 0));
 >console.log(nest(f, 0), nest(f, 2), nest("s", 0)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >nest(f, 0) : string
 >nest : <T>(v: T, n: bigint) => string
 >f : F
@@ -366,9 +366,9 @@ console.log(nest(f, 0), nest(f, 2), nest("s", 0));
 
 console.log(d(f), d(g), d("s"));
 >console.log(d(f), d(g), d("s")) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >d(f) : string
 >d : <T>(v: T, other?: string) => string
 >f : F
@@ -425,11 +425,11 @@ const flip = (v: G | F): string => match(v, (g: G) => `G ${g()}`, (f: F) => `F $
 >f() : string
 >f : F
 
-console.log(flip(orF(g, true)), flip(orF(g, false)), call(orF(f, false)), orF("s", true));
->console.log(flip(orF(g, true)), flip(orF(g, false)), call(orF(f, false)), orF("s", true)) : void
->console.log : (...values: readonly unknown[]) => void
+console.log(flip(orF(g, true)), flip(orF(g, false)), call(orF(f, false)), match(orF("s", true), (s: string) => s, f => f()));
+>console.log(flip(orF(g, true)), flip(orF(g, false)), call(orF(f, false)), match(orF("s", true), (s: string) => s, f => f())) : void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >flip(orF(g, true)) : string
 >flip : (v: G | F) => string
 >orF(g, true) : G | (() => string)
@@ -448,16 +448,25 @@ console.log(flip(orF(g, true)), flip(orF(g, false)), call(orF(f, false)), orF("s
 >orF : <T>(v: T, b: boolean) => T | (() => string)
 >f : F
 >false : false
+>match(orF("s", true), (s: string) => s, f => f()) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >orF("s", true) : "s" | (() => string)
 >orF : <T>(v: T, b: boolean) => T | (() => string)
 >"s" : "s"
 >true : true
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>f => f() : (f: () => string) => string
+>f : () => string
+>f() : string
+>f : () => string
 
 console.log(renamed("s"), renamed(1.5));
 >console.log(renamed("s"), renamed(1.5)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >renamed("s") : string
 >renamed : <T>(v: T) => string
 >"s" : "s"
@@ -509,9 +518,9 @@ const map = <T, U>(xs: T[], convert: (v: T) => U): U[] => match(xs, (e: []) => [
 
 console.log(nested(f), nested(g), record(f), map([f], shown), map([g], a.shown));
 >console.log(nested(f), nested(g), record(f), map([f], shown), map([g], a.shown)) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >nested(f) : string
 >nested : <T>(v: T) => string
 >f : F
@@ -536,9 +545,9 @@ console.log(nested(f), nested(g), record(f), map([f], shown), map([g], a.shown))
 
 console.log(prefix, __prefix, helper, helper_1);
 >console.log(prefix, __prefix, helper, helper_1) : void
->console.log : (...values: readonly unknown[]) => void
+>console.log : (...values: readonly Printable[]) => void
 >console : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >prefix : "wrong"
 >__prefix : "wrong"
 >helper : "wrong"
@@ -558,9 +567,9 @@ export const print = (s: string): void => real.log(s);
 >(s: string): void => real.log(s) : (s: string) => void
 >s : string
 >real.log(s) : void
->real.log : (...values: readonly unknown[]) => void
+>real.log : (...values: readonly Printable[]) => void
 >real : Console
->log : (...values: readonly unknown[]) => void
+>log : (...values: readonly Printable[]) => void
 >s : string
 
 === global.ts ===

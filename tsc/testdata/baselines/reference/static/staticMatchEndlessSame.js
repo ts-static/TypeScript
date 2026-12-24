@@ -9,10 +9,10 @@ const same = (x: N<double> | string) => match(x, (m: N<double>) => "N", rest => 
 console.log(same({ v: 1.0 }), same("a"));
 
 const covered = (x: N<double> | string) => match(x, (s: string) => null, (m: N<double>) => m);
-console.log(covered({ v: 1.0, n: { v: [2.0] } }), covered("a"));
+console.log(covered({ v: 1.0, n: { v: [2.0] } })?.n?.v, covered("a")?.v);
 
 const unchanged = (x: N<double> | string) => match(x, (s: string) => null, rest => rest);
-console.log(unchanged({ v: 1.0, n: { v: [2.0] } }), unchanged("a"));
+console.log(unchanged({ v: 1.0, n: { v: [2.0] } })?.n?.v, unchanged("a")?.v);
 
 // One property is enough to tell these apart.
 const byProperty = (x: N<double> | N<string>) => match(x, (m: N<double>) => "double", rest => "string");
@@ -29,9 +29,9 @@ export {};
 const same = (x) => typeof x === "object" ? ((m) => "N")(x) : (rest => "rest")(x);
 console.log(same({ v: 1.0 }), same("a"));
 const covered = (x) => typeof x === "string" ? ((s) => null)(x) : ((m) => m)(x);
-console.log(covered({ v: 1.0, n: { v: [2.0] } }), covered("a"));
+console.log(covered({ v: 1.0, n: { v: [2.0] } })?.n?.v, covered("a")?.v);
 const unchanged = (x) => typeof x === "string" ? ((s) => null)(x) : (rest => rest)(x);
-console.log(unchanged({ v: 1.0, n: { v: [2.0] } }), unchanged("a"));
+console.log(unchanged({ v: 1.0, n: { v: [2.0] } })?.n?.v, unchanged("a")?.v);
 // One property is enough to tell these apart.
 const byProperty = (x) => typeof x.v === "number" ? ((m) => "double")(x) : (rest => "string")(x);
 console.log(byProperty({ v: 1.0 }), byProperty({ v: "a" }));

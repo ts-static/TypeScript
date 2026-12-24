@@ -31,7 +31,7 @@ const statement = (v: Mixed): string => match(v,
         const rest: boolean | undefined = other;
         return `rest ${rest ?? "undefined"}`;
     });
-console.log(statement(x), statement("text"), statement(false), statement(undefined));
+console.log([statement(x), statement("text"), statement(false), statement(undefined)]);
 
 // On properties, also of a discriminated union, and inside a value that is converted.
 type Box = { value: double | string };
@@ -41,7 +41,7 @@ const discriminated = (v: { kind: 1.5; a: string } | { kind: "k"; b: string }): 
 const converted: { found: boolean } = { found: match(property({ value: 1.5 }), (d: double) => true), ...{ other: x } };
 const nested = (o?: Box): string => `${match(o?.value, (d: double) => `double ${d}`, rest => "other")}`;
 const isDouble = <T extends Mixed>(v: T, result: boolean = match(v, (d: double) => true, rest => false)): boolean => result;
-console.log(nested({ value: x }), nested({ value: "s" }), nested(), isDouble(x), isDouble("s"));
+console.log(isDouble(x), isDouble("s"), nested({ value: x }), nested({ value: "s" }), nested());
 const inside = (v: Mixed, w: Mixed): boolean => match(match(v, (d: double) => w, rest => "double"), (d: double) => true, rest => false);
 console.log(inside(x, x), inside(x, "s"), inside("s", x));
 console.log(property({ value: x }), property({ value: "s" }), discriminated({ kind: 1.5, a: "a" }), discriminated({ kind: "k", b: "b" }), converted);
