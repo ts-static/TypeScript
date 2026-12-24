@@ -1,0 +1,90 @@
+//// [tests/cases/static/staticVersionModules.ts] ////
+
+=== lib/first.mts ===
+const prefix = "first ";
+>prefix : Symbol(prefix, Decl(first.mts, 0, 5))
+
+const plain = (): string => prefix;
+>plain : Symbol(plain, Decl(first.mts, 1, 5))
+>prefix : Symbol(prefix, Decl(first.mts, 0, 5))
+
+export const first = <T,>(v: T): string => match(v, (f: () => string) => plain() + prefix + f(), rest => plain());
+>first : Symbol(first, Decl(first.mts, 2, 12))
+>T : Symbol(T, Decl(first.mts, 2, 22))
+>v : Symbol(v, Decl(first.mts, 2, 26))
+>T : Symbol(T, Decl(first.mts, 2, 22))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(first.mts, 2, 26))
+>f : Symbol(f, Decl(first.mts, 2, 53))
+>plain : Symbol(plain, Decl(first.mts, 1, 5))
+>prefix : Symbol(prefix, Decl(first.mts, 0, 5))
+>f : Symbol(f, Decl(first.mts, 2, 53))
+>rest : Symbol(rest, Decl(first.mts, 2, 96))
+>plain : Symbol(plain, Decl(first.mts, 1, 5))
+
+=== second.cts ===
+import { first } from "./lib/first.mjs";
+>first : Symbol(first, Decl(second.cts, 0, 8))
+
+import * as all from "./lib/first.mjs";
+>all : Symbol(all, Decl(second.cts, 1, 6))
+
+const prefix = "second ";
+>prefix : Symbol(prefix, Decl(second.cts, 2, 5))
+
+function hoisted(): string { return prefix; }
+>hoisted : Symbol(hoisted, Decl(second.cts, 2, 25))
+>prefix : Symbol(prefix, Decl(second.cts, 2, 5))
+
+export const second = <T,>(v: T): string => match(v, (f: () => string) => hoisted() + prefix + f() + first(v), rest => prefix + all.first(v));
+>second : Symbol(second, Decl(second.cts, 4, 12))
+>T : Symbol(T, Decl(second.cts, 4, 23))
+>v : Symbol(v, Decl(second.cts, 4, 27))
+>T : Symbol(T, Decl(second.cts, 4, 23))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(second.cts, 4, 27))
+>f : Symbol(f, Decl(second.cts, 4, 54))
+>hoisted : Symbol(hoisted, Decl(second.cts, 2, 25))
+>prefix : Symbol(prefix, Decl(second.cts, 2, 5))
+>f : Symbol(f, Decl(second.cts, 4, 54))
+>first : Symbol(first, Decl(second.cts, 0, 8))
+>v : Symbol(v, Decl(second.cts, 4, 27))
+>rest : Symbol(rest, Decl(second.cts, 4, 110))
+>prefix : Symbol(prefix, Decl(second.cts, 2, 5))
+>all.first : Symbol(first, Decl(first.mts, 2, 12))
+>all : Symbol(all, Decl(second.cts, 1, 6))
+>first : Symbol(first, Decl(first.mts, 2, 12))
+>v : Symbol(v, Decl(second.cts, 4, 27))
+
+console.log(first(() => "f"), all.first("s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>first : Symbol(first, Decl(second.cts, 0, 8))
+>all.first : Symbol(first, Decl(first.mts, 2, 12))
+>all : Symbol(all, Decl(second.cts, 1, 6))
+>first : Symbol(first, Decl(first.mts, 2, 12))
+
+=== main.mts ===
+import { second } from "./second.cjs";
+>second : Symbol(second, Decl(main.mts, 0, 8))
+
+console.log(second(() => "f"), second("s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>second : Symbol(second, Decl(main.mts, 0, 8))
+>second : Symbol(second, Decl(main.mts, 0, 8))
+
+=== main.cts ===
+import "./main.mjs";
+import { second } from "./second.cjs";
+>second : Symbol(second, Decl(main.cts, 1, 8))
+
+console.log(second(() => "f"), second("s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>second : Symbol(second, Decl(main.cts, 1, 8))
+>second : Symbol(second, Decl(main.cts, 1, 8))
+

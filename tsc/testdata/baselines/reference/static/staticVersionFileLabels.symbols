@@ -1,0 +1,89 @@
+//// [tests/cases/static/staticVersionFileLabels.ts] ////
+
+=== swap.ts ===
+const inner = <T>(v: (() => T) | T): T | (() => T) => v;
+>inner : Symbol(inner, Decl(swap.ts, 0, 5))
+>T : Symbol(T, Decl(swap.ts, 0, 15))
+>v : Symbol(v, Decl(swap.ts, 0, 18))
+>T : Symbol(T, Decl(swap.ts, 0, 15))
+>T : Symbol(T, Decl(swap.ts, 0, 15))
+>T : Symbol(T, Decl(swap.ts, 0, 15))
+>T : Symbol(T, Decl(swap.ts, 0, 15))
+>v : Symbol(v, Decl(swap.ts, 0, 18))
+
+export const swap = <T>(v: (() => T) | T): T | (() => T) => inner<T>(v);
+>swap : Symbol(swap, Decl(swap.ts, 1, 12))
+>T : Symbol(T, Decl(swap.ts, 1, 21))
+>v : Symbol(v, Decl(swap.ts, 1, 24))
+>T : Symbol(T, Decl(swap.ts, 1, 21))
+>T : Symbol(T, Decl(swap.ts, 1, 21))
+>T : Symbol(T, Decl(swap.ts, 1, 21))
+>T : Symbol(T, Decl(swap.ts, 1, 21))
+>inner : Symbol(inner, Decl(swap.ts, 0, 5))
+>T : Symbol(T, Decl(swap.ts, 1, 21))
+>v : Symbol(v, Decl(swap.ts, 1, 24))
+
+export const same = <T>(v: (() => T) | T): (() => T) | T => v;
+>same : Symbol(same, Decl(swap.ts, 2, 12))
+>T : Symbol(T, Decl(swap.ts, 2, 21))
+>v : Symbol(v, Decl(swap.ts, 2, 24))
+>T : Symbol(T, Decl(swap.ts, 2, 21))
+>T : Symbol(T, Decl(swap.ts, 2, 21))
+>T : Symbol(T, Decl(swap.ts, 2, 21))
+>T : Symbol(T, Decl(swap.ts, 2, 21))
+>v : Symbol(v, Decl(swap.ts, 2, 24))
+
+=== main.ts ===
+import { swap, same } from "./swap.js";
+>swap : Symbol(swap, Decl(main.ts, 0, 8))
+>same : Symbol(same, Decl(main.ts, 0, 14))
+
+type F = () => string;
+>F : Symbol(F, Decl(main.ts, 0, 39))
+
+const f: F = () => "f";
+>f : Symbol(f, Decl(main.ts, 2, 5))
+>F : Symbol(F, Decl(main.ts, 0, 39))
+
+const probe = (v: F | (() => F)): string => match(v, (f: F) => "F " + f(), (g: () => F) => "G " + g()());
+>probe : Symbol(probe, Decl(main.ts, 3, 5))
+>v : Symbol(v, Decl(main.ts, 3, 15))
+>F : Symbol(F, Decl(main.ts, 0, 39))
+>F : Symbol(F, Decl(main.ts, 0, 39))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(main.ts, 3, 15))
+>f : Symbol(f, Decl(main.ts, 3, 54))
+>F : Symbol(F, Decl(main.ts, 0, 39))
+>f : Symbol(f, Decl(main.ts, 3, 54))
+>g : Symbol(g, Decl(main.ts, 3, 76))
+>F : Symbol(F, Decl(main.ts, 0, 39))
+>g : Symbol(g, Decl(main.ts, 3, 76))
+
+console.log(probe(swap<F>(f)), probe(swap<F>(() => f)), probe(same<F>(f)), probe(same<F>(() => f)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>probe : Symbol(probe, Decl(main.ts, 3, 5))
+>swap : Symbol(swap, Decl(main.ts, 0, 8))
+>F : Symbol(F, Decl(main.ts, 0, 39))
+>f : Symbol(f, Decl(main.ts, 2, 5))
+>probe : Symbol(probe, Decl(main.ts, 3, 5))
+>swap : Symbol(swap, Decl(main.ts, 0, 8))
+>F : Symbol(F, Decl(main.ts, 0, 39))
+>f : Symbol(f, Decl(main.ts, 2, 5))
+>probe : Symbol(probe, Decl(main.ts, 3, 5))
+>same : Symbol(same, Decl(main.ts, 0, 14))
+>F : Symbol(F, Decl(main.ts, 0, 39))
+>f : Symbol(f, Decl(main.ts, 2, 5))
+>probe : Symbol(probe, Decl(main.ts, 3, 5))
+>same : Symbol(same, Decl(main.ts, 0, 14))
+>F : Symbol(F, Decl(main.ts, 0, 39))
+>f : Symbol(f, Decl(main.ts, 2, 5))
+
+console.log(swap(1.5), same("s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>swap : Symbol(swap, Decl(main.ts, 0, 8))
+>same : Symbol(same, Decl(main.ts, 0, 14))
+

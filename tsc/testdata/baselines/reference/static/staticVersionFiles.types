@@ -1,20 +1,106 @@
 //// [tests/cases/static/staticVersionFiles.ts] ////
 
-=== a.ts ===
-export const show = <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other");
+=== format.ts ===
+const quote = "'";
+>quote : "'"
+>"'" : "'"
+
+const quote_ = "\"";
+>quote_ : "\""
+>"\"" : "\""
+
+export const __quote = "taken", __quote_ = "taken";
+>__quote : "taken"
+>"taken" : "taken"
+>__quote_ : "taken"
+>"taken" : "taken"
+
+export const mark = (s: string): string => quote + s + quote;
+>mark : (s: string) => string
+>(s: string): string => quote + s + quote : (s: string) => string
+>s : string
+>quote + s + quote : string
+>quote + s : string
+>quote : "'"
+>s : string
+>quote : "'"
+
+export const show = <T>(v: T): string => match(v, (s: string) => mark(s), (f: () => string) => quote + f() + quote_, rest => "other");
 >show : <T>(v: T) => string
-><T>(v: T): string => match(v, (f: () => string) => f(), rest => "other") : <T>(v: T) => string
+><T>(v: T): string => match(v, (s: string) => mark(s), (f: () => string) => quote + f() + quote_, rest => "other") : <T>(v: T) => string
 >v : T
->match(v, (f: () => string) => f(), rest => "other") : string
+>match(v, (s: string) => mark(s), (f: () => string) => quote + f() + quote_, rest => "other") : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => mark(s) : (s: string) => string
+>s : string
+>mark(s) : string
+>mark : (s: string) => string
+>s : string
+>(f: () => string) => quote + f() + quote_ : (f: () => string) => string
+>f : () => string
+>quote + f() + quote_ : string
+>quote + f() : string
+>quote : "'"
+>f() : string
+>f : () => string
+>quote_ : "\""
+>rest => "other" : (rest: Unmatched<T, string>) => "other"
+>rest : Unmatched<T, string>
+>"other" : "other"
+
+export default function byDefault<T>(v: T): string { return match(v, (f: () => string) => f(), rest => "default"); }
+>byDefault : <T>(v: T) => string
+>v : T
+>match(v, (f: () => string) => f(), rest => "default") : string
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(f: () => string) => f() : (f: () => string) => string
 >f : () => string
 >f() : string
 >f : () => string
->rest => "other" : (rest: T) => "other"
+>rest => "default" : (rest: T) => "default"
 >rest : T
+>"default" : "default"
+
+=== a.ts ===
+import byDefault, { mark as show_1, show } from "./format.js";
+>byDefault : <T>(v: T) => string
+>mark : (s: string) => string
+>show_1 : (s: string) => string
+>show : <T>(v: T) => string
+
+import * as format from "./format.js";
+>format : typeof format
+
+const prefix = "> ";
+>prefix : "> "
+>"> " : "> "
+
+const helper = <T>(v: T): string => match(v, (f: () => string) => prefix + f(), rest => prefix + "other");
+>helper : <T>(v: T) => string
+><T>(v: T): string => match(v, (f: () => string) => prefix + f(), rest => prefix + "other") : <T>(v: T) => string
+>v : T
+>match(v, (f: () => string) => prefix + f(), rest => prefix + "other") : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(f: () => string) => prefix + f() : (f: () => string) => string
+>f : () => string
+>prefix + f() : string
+>prefix : "> "
+>f() : string
+>f : () => string
+>rest => prefix + "other" : (rest: T) => string
+>rest : T
+>prefix + "other" : string
+>prefix : "> "
 >"other" : "other"
+
+const settled = <T>(v: T): T => v;
+>settled : <T>(v: T) => T
+><T>(v: T): T => v : <T>(v: T) => T
+>v : T
+>v : T
 
 export const once = <T>(v: T): string => match(v, (s: string) => s, rest => "other");
 >once : <T>(v: T) => string
@@ -30,80 +116,221 @@ export const once = <T>(v: T): string => match(v, (s: string) => s, rest => "oth
 >rest : Unmatched<T, string>
 >"other" : "other"
 
-export function declared<T>(v: T): string { return show(v); }
->declared : <T>(v: T) => string
+export const nest = <T>(v: T, n: bigint): string => n === 0 ? format.show(v) : nest({ inner: v }, n - 1);
+>nest : <T>(v: T, n: bigint) => string
+><T>(v: T, n: bigint): string => n === 0 ? format.show(v) : nest({ inner: v }, n - 1) : <T>(v: T, n: bigint) => string
 >v : T
+>n : bigint
+>n === 0 ? format.show(v) : nest({ inner: v }, n - 1) : string
+>n === 0 : boolean
+>n : bigint
+>0 : 0
+>format.show(v) : string
+>format.show : <T_1>(v: T_1) => string
+>format : typeof format
+>show : <T_1>(v: T_1) => string
+>v : T
+>nest({ inner: v }, n - 1) : string
+>nest : <T>(v: T, n: bigint) => string
+>{ inner: v } : { inner: T; }
+>inner : T
+>v : T
+>n - 1 : bigint
+>n : bigint
+>1 : 1
+
+export function declared<T>(v: T, other: string = show(v)): string {
+>declared : <T>(v: T, other?: string) => string
+>v : T
+>other : string
 >show(v) : string
 >show : <T_1>(v: T_1) => string
 >v : T
 
-export const unused = <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other");
->unused : <T>(v: T) => string
-><T>(v: T): string => match(v, (f: () => string) => f(), rest => "other") : <T>(v: T) => string
+    const console = { prefix };
+>console : { prefix: string; }
+>{ prefix } : { prefix: string; }
+>prefix : string
+
+    return helper(settled(v)) + show_1("a") + format.mark("b") + other + console.prefix + byDefault(v);
+>helper(settled(v)) + show_1("a") + format.mark("b") + other + console.prefix + byDefault(v) : string
+>helper(settled(v)) + show_1("a") + format.mark("b") + other + console.prefix : string
+>helper(settled(v)) + show_1("a") + format.mark("b") + other : string
+>helper(settled(v)) + show_1("a") + format.mark("b") : string
+>helper(settled(v)) + show_1("a") : string
+>helper(settled(v)) : string
+>helper : <T_1>(v: T_1) => string
+>settled(v) : T
+>settled : <T_1>(v: T_1) => T_1
 >v : T
->match(v, (f: () => string) => f(), rest => "other") : string
+>show_1("a") : string
+>show_1 : (s: string) => string
+>"a" : "a"
+>format.mark("b") : string
+>format.mark : (s: string) => string
+>format : typeof format
+>mark : (s: string) => string
+>"b" : "b"
+>other : string
+>console.prefix : string
+>console : { prefix: string; }
+>prefix : string
+>byDefault(v) : string
+>byDefault : <T_1>(v: T_1) => string
+>v : T
+}
+export const log = <T>(v: T): void => { console.log(helper(v), new Error("e").message); };
+>log : <T>(v: T) => void
+><T>(v: T): void => { console.log(helper(v), new Error("e").message); } : <T>(v: T) => void
+>v : T
+>console.log(helper(v), new Error("e").message) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>helper(v) : string
+>helper : <T_1>(v: T_1) => string
+>v : T
+>new Error("e").message : string
+>new Error("e") : Error
+>Error : typeof Error
+>"e" : "e"
+>message : string
+
+type F = () => string;
+>F : F
+
+const f: F = () => "f";
+>f : F
+>() => "f" : () => string
+>"f" : "f"
+
+export const orF = <T>(v: T, b: boolean): T | F => b ? v : f;
+>orF : <T>(v: T, b: boolean) => T | F
+><T>(v: T, b: boolean): T | F => b ? v : f : <T>(v: T, b: boolean) => T | F
+>v : T
+>b : boolean
+>b ? v : f : T | F
+>b : boolean
+>v : T
+>f : F
+
+const local = <T>(v: T): string => { const inner = <U>(w: U): string => match(w, (t: T) => prefix, rest => "rest"); return inner(v) + inner("s"); };
+>local : <T>(v: T) => string
+><T>(v: T): string => { const inner = <U>(w: U): string => match(w, (t: T) => prefix, rest => "rest"); return inner(v) + inner("s"); } : <T>(v: T) => string
+>v : T
+>inner : <U>(w: U) => string
+><U>(w: U): string => match(w, (t: T) => prefix, rest => "rest") : <U>(w: U) => string
+>w : U
+>match(w, (t: T) => prefix, rest => "rest") : "> " | "rest"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>w : U
+>(t: T) => prefix : (t: T) => "> "
+>t : T
+>prefix : "> "
+>rest => "rest" : (rest: U) => "rest"
+>rest : U
+>"rest" : "rest"
+>inner(v) + inner("s") : string
+>inner(v) : string
+>inner : <U>(w: U) => string
 >v : T
->(f: () => string) => f() : (f: () => string) => string
->f : () => string
->f() : string
->f : () => string
->rest => "other" : (rest: T) => "other"
->rest : T
->"other" : "other"
+>inner("s") : string
+>inner : <U>(w: U) => string
+>"s" : "s"
+
+export { local as renamed, show as shown };
+>local : <T>(v: T) => string
+>renamed : <T>(v: T) => string
+>show : <T>(v: T) => string
+>shown : <T>(v: T) => string
 
 export default show;
 >show : <T>(v: T) => string
 
-console.log(show(() => "s"), show("s"), declared(1.5));
->console.log(show(() => "s"), show("s"), declared(1.5)) : void
+console.log(helper("s"), helper(f));
+>console.log(helper("s"), helper(f)) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->show(() => "s") : string
->show : <T>(v: T) => string
->() => "s" : () => "s"
+>helper("s") : string
+>helper : <T>(v: T) => string
 >"s" : "s"
->show("s") : string
->show : <T>(v: T) => string
->"s" : "s"
->declared(1.5) : string
->declared : <T>(v: T) => string
->1.5 : 1.5
+>helper(f) : string
+>helper : <T>(v: T) => string
+>f : F
 
 === b.ts ===
-import other, { show, once, declared as renamed } from "./a.js";
+import other, { once, nest, declared as d, log, orF, renamed, shown } from "./a.js";
 >other : <T>(v: T) => string
->show : <T>(v: T) => string
 >once : <T>(v: T) => string
->declared : <T>(v: T) => string
+>nest : <T>(v: T, n: bigint) => string
+>declared : <T>(v: T, other?: string) => string
+>d : <T>(v: T, other?: string) => string
+>log : <T>(v: T) => void
+>orF : <T>(v: T, b: boolean) => T | (() => string)
 >renamed : <T>(v: T) => string
+>shown : <T>(v: T) => string
 
 import * as a from "./a.js";
 >a : typeof a
 
-export { show } from "./a.js";
->show : <T>(v: T) => string
+export { shown } from "./a.js";
+>shown : <T>(v: T) => string
 
-console.log(show("s"), renamed("s"), a.show("s"), other("s"));
->console.log(show("s"), renamed("s"), a.show("s"), other("s")) : void
+export * from "./a.js";
+type F = () => string;
+>F : F
+
+type G = () => double;
+>G : G
+
+const f: F = () => "f";
+>f : F
+>() => "f" : () => string
+>"f" : "f"
+
+const g: G = () => 1.5;
+>g : G
+>() => 1.5 : () => double
+>1.5 : 1.5
+
+const prefix = "wrong", __prefix = "wrong", helper = "wrong", helper_1 = "wrong";
+>prefix : "wrong"
+>"wrong" : "wrong"
+>__prefix : "wrong"
+>"wrong" : "wrong"
+>helper : "wrong"
+>"wrong" : "wrong"
+>helper_1 : "wrong"
+>"wrong" : "wrong"
+
+console.log(shown("s"), shown(f), shown(g), other(f), a.shown(f), a.default(1.5));
+>console.log(shown("s"), shown(f), shown(g), other(f), a.shown(f), a.default(1.5)) : void
 >console.log : (...values: readonly unknown[]) => void
 >console : Console
 >log : (...values: readonly unknown[]) => void
->show("s") : string
->show : <T>(v: T) => string
+>shown("s") : string
+>shown : <T>(v: T) => string
 >"s" : "s"
->renamed("s") : string
->renamed : <T>(v: T) => string
->"s" : "s"
->a.show("s") : string
->a.show : <T>(v: T) => string
->a : typeof a
->show : <T>(v: T) => string
->"s" : "s"
->other("s") : string
+>shown(f) : string
+>shown : <T>(v: T) => string
+>f : F
+>shown(g) : string
+>shown : <T>(v: T) => string
+>g : G
+>other(f) : string
 >other : <T>(v: T) => string
->"s" : "s"
+>f : F
+>a.shown(f) : string
+>a.shown : <T>(v: T) => string
+>a : typeof a
+>shown : <T>(v: T) => string
+>f : F
+>a.default(1.5) : string
+>a.default : <T>(v: T) => string
+>a : typeof a
+>default : <T>(v: T) => string
+>1.5 : 1.5
 
 console.log(once("s"), a.once(1.5));
 >console.log(once("s"), a.once(1.5)) : void
@@ -119,20 +346,253 @@ console.log(once("s"), a.once(1.5));
 >once : <T>(v: T) => string
 >1.5 : 1.5
 
-const nested = <T>(v: T) => show(v);
+console.log(nest(f, 0), nest(f, 2), nest("s", 0));
+>console.log(nest(f, 0), nest(f, 2), nest("s", 0)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>nest(f, 0) : string
+>nest : <T>(v: T, n: bigint) => string
+>f : F
+>0 : 0
+>nest(f, 2) : string
+>nest : <T>(v: T, n: bigint) => string
+>f : F
+>2 : 2
+>nest("s", 0) : string
+>nest : <T>(v: T, n: bigint) => string
+>"s" : "s"
+>0 : 0
+
+console.log(d(f), d(g), d("s"));
+>console.log(d(f), d(g), d("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>d(f) : string
+>d : <T>(v: T, other?: string) => string
+>f : F
+>d(g) : string
+>d : <T>(v: T, other?: string) => string
+>g : G
+>d("s") : string
+>d : <T>(v: T, other?: string) => string
+>"s" : "s"
+
+log(f);
+>log(f) : void
+>log : <T>(v: T) => void
+>f : F
+
+log(g);
+>log(g) : void
+>log : <T>(v: T) => void
+>g : G
+
+const call = (v: F | G): string => match(v, (f: F) => `F ${f()}`, (g: G) => `G ${g()}`);
+>call : (v: F | G) => string
+>(v: F | G): string => match(v, (f: F) => `F ${f()}`, (g: G) => `G ${g()}`) : (v: F | G) => string
+>v : F | G
+>match(v, (f: F) => `F ${f()}`, (g: G) => `G ${g()}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : F | G
+>(f: F) => `F ${f()}` : (f: F) => string
+>f : F
+>`F ${f()}` : string
+>f() : string
+>f : F
+>(g: G) => `G ${g()}` : (g: G) => string
+>g : G
+>`G ${g()}` : string
+>g() : double
+>g : G
+
+const flip = (v: G | F): string => match(v, (g: G) => `G ${g()}`, (f: F) => `F ${f()}`);
+>flip : (v: G | F) => string
+>(v: G | F): string => match(v, (g: G) => `G ${g()}`, (f: F) => `F ${f()}`) : (v: G | F) => string
+>v : G | F
+>match(v, (g: G) => `G ${g()}`, (f: F) => `F ${f()}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : G | F
+>(g: G) => `G ${g()}` : (g: G) => string
+>g : G
+>`G ${g()}` : string
+>g() : double
+>g : G
+>(f: F) => `F ${f()}` : (f: F) => string
+>f : F
+>`F ${f()}` : string
+>f() : string
+>f : F
+
+console.log(flip(orF(g, true)), flip(orF(g, false)), call(orF(f, false)), orF("s", true));
+>console.log(flip(orF(g, true)), flip(orF(g, false)), call(orF(f, false)), orF("s", true)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>flip(orF(g, true)) : string
+>flip : (v: G | F) => string
+>orF(g, true) : G | (() => string)
+>orF : <T>(v: T, b: boolean) => T | (() => string)
+>g : G
+>true : true
+>flip(orF(g, false)) : string
+>flip : (v: G | F) => string
+>orF(g, false) : G | (() => string)
+>orF : <T>(v: T, b: boolean) => T | (() => string)
+>g : G
+>false : false
+>call(orF(f, false)) : string
+>call : (v: F | G) => string
+>orF(f, false) : F | (() => string)
+>orF : <T>(v: T, b: boolean) => T | (() => string)
+>f : F
+>false : false
+>orF("s", true) : "s" | (() => string)
+>orF : <T>(v: T, b: boolean) => T | (() => string)
+>"s" : "s"
+>true : true
+
+console.log(renamed("s"), renamed(1.5));
+>console.log(renamed("s"), renamed(1.5)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>renamed("s") : string
+>renamed : <T>(v: T) => string
+>"s" : "s"
+>renamed(1.5) : string
+>renamed : <T>(v: T) => string
+>1.5 : 1.5
+
+const nested = <T>(v: T): string => shown(v);
 >nested : <T>(v: T) => string
-><T>(v: T) => show(v) : <T>(v: T) => string
+><T>(v: T): string => shown(v) : <T>(v: T) => string
 >v : T
->show(v) : string
->show : <T_1>(v: T_1) => string
+>shown(v) : string
+>shown : <T_1>(v: T_1) => string
 >v : T
 
-const record = <T>(v: T) => show({ v });
+const record = <T>(v: T): string => shown({ v });
 >record : <T>(v: T) => string
-><T>(v: T) => show({ v }) : <T>(v: T) => string
+><T>(v: T): string => shown({ v }) : <T>(v: T) => string
 >v : T
->show({ v }) : string
->show : <T_1>(v: T_1) => string
+>shown({ v }) : string
+>shown : <T_1>(v: T_1) => string
 >{ v } : { v: T; }
 >v : T
+
+const map = <T, U>(xs: T[], convert: (v: T) => U): U[] => match(xs, (e: []) => [], ([first, ...rest]: [T, ...T[]]) => [convert(first), ...map(rest, convert)]);
+>map : <T, U>(xs: T[], convert: (v: T) => U) => U[]
+><T, U>(xs: T[], convert: (v: T) => U): U[] => match(xs, (e: []) => [], ([first, ...rest]: [T, ...T[]]) => [convert(first), ...map(rest, convert)]) : <T, U>(xs: T[], convert: (v: T) => U) => U[]
+>xs : T[]
+>convert : (v: T) => U
+>v : T
+>match(xs, (e: []) => [], ([first, ...rest]: [T, ...T[]]) => [convert(first), ...map(rest, convert)]) : U[]
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>xs : T[]
+>(e: []) => [] : (e: []) => never[]
+>e : []
+>[] : never[]
+>([first, ...rest]: [T, ...T[]]) => [convert(first), ...map(rest, convert)] : ([first, ...rest]: [T, ...T[]]) => U[]
+>first : T
+>rest : T[]
+>[convert(first), ...map(rest, convert)] : U[]
+>convert(first) : U
+>convert : (v: T) => U
+>first : T
+>...map(rest, convert) : U
+>map(rest, convert) : U[]
+>map : <T, U>(xs: T[], convert: (v: T) => U) => U[]
+>rest : T[]
+>convert : (v: T) => U
+
+console.log(nested(f), nested(g), record(f), map([f], shown), map([g], a.shown));
+>console.log(nested(f), nested(g), record(f), map([f], shown), map([g], a.shown)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>nested(f) : string
+>nested : <T>(v: T) => string
+>f : F
+>nested(g) : string
+>nested : <T>(v: T) => string
+>g : G
+>record(f) : string
+>record : <T>(v: T) => string
+>f : F
+>map([f], shown) : string[]
+>map : <T, U>(xs: T[], convert: (v: T) => U) => U[]
+>[f] : F[]
+>f : F
+>shown : <T>(v: T) => string
+>map([g], a.shown) : string[]
+>map : <T, U>(xs: T[], convert: (v: T) => U) => U[]
+>[g] : G[]
+>g : G
+>a.shown : <T>(v: T) => string
+>a : typeof a
+>shown : <T>(v: T) => string
+
+console.log(prefix, __prefix, helper, helper_1);
+>console.log(prefix, __prefix, helper, helper_1) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>prefix : "wrong"
+>__prefix : "wrong"
+>helper : "wrong"
+>helper_1 : "wrong"
+
+=== shadows.ts ===
+// The copy of `log` still uses the global `console`.
+import { log } from "./a.js";
+>log : <T>(v: T) => void
+
+const real = console;
+>real : Console
+>console : Console
+
+export const print = (s: string): void => real.log(s);
+>print : (s: string) => void
+>(s: string): void => real.log(s) : (s: string) => void
+>s : string
+>real.log(s) : void
+>real.log : (...values: readonly unknown[]) => void
+>real : Console
+>log : (...values: readonly unknown[]) => void
+>s : string
+
+=== global.ts ===
+import "./b.js";
+import { log } from "./a.js";
+>log : <T>(v: T) => void
+
+import { print } from "./shadows.js";
+>print : (s: string) => void
+
+const console = { log: (s: string): void => print("wrong " + s) };
+>console : { log: (s: string) => void; }
+>{ log: (s: string): void => print("wrong " + s) } : { log: (s: string) => void; }
+>log : (s: string) => void
+>(s: string): void => print("wrong " + s) : (s: string) => void
+>s : string
+>print("wrong " + s) : void
+>print : (s: string) => void
+>"wrong " + s : string
+>"wrong " : "wrong "
+>s : string
+
+log(() => "f");
+>log(() => "f") : void
+>log : <T>(v: T) => void
+>() => "f" : () => "f"
+>"f" : "f"
+
+console.log("local");
+>console.log("local") : void
+>console.log : (s: string) => void
+>console : { log: (s: string) => void; }
+>log : (s: string) => void
+>"local" : "local"
 

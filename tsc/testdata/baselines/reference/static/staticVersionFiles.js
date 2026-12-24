@@ -1,36 +1,231 @@
 //// [tests/cases/static/staticVersionFiles.ts] ////
 
+//// [format.ts]
+const quote = "'";
+const quote_ = "\"";
+export const __quote = "taken", __quote_ = "taken";
+export const mark = (s: string): string => quote + s + quote;
+export const show = <T>(v: T): string => match(v, (s: string) => mark(s), (f: () => string) => quote + f() + quote_, rest => "other");
+export default function byDefault<T>(v: T): string { return match(v, (f: () => string) => f(), rest => "default"); }
+
 //// [a.ts]
-export const show = <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other");
+import byDefault, { mark as show_1, show } from "./format.js";
+import * as format from "./format.js";
+const prefix = "> ";
+const helper = <T>(v: T): string => match(v, (f: () => string) => prefix + f(), rest => prefix + "other");
+const settled = <T>(v: T): T => v;
 export const once = <T>(v: T): string => match(v, (s: string) => s, rest => "other");
-export function declared<T>(v: T): string { return show(v); }
-export const unused = <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other");
+export const nest = <T>(v: T, n: bigint): string => n === 0 ? format.show(v) : nest({ inner: v }, n - 1);
+export function declared<T>(v: T, other: string = show(v)): string {
+    const console = { prefix };
+    return helper(settled(v)) + show_1("a") + format.mark("b") + other + console.prefix + byDefault(v);
+}
+export const log = <T>(v: T): void => { console.log(helper(v), new Error("e").message); };
+type F = () => string;
+const f: F = () => "f";
+export const orF = <T>(v: T, b: boolean): T | F => b ? v : f;
+const local = <T>(v: T): string => { const inner = <U>(w: U): string => match(w, (t: T) => prefix, rest => "rest"); return inner(v) + inner("s"); };
+export { local as renamed, show as shown };
 export default show;
-console.log(show(() => "s"), show("s"), declared(1.5));
+console.log(helper("s"), helper(f));
 
 //// [b.ts]
-import other, { show, once, declared as renamed } from "./a.js";
+import other, { once, nest, declared as d, log, orF, renamed, shown } from "./a.js";
 import * as a from "./a.js";
-export { show } from "./a.js";
-console.log(show("s"), renamed("s"), a.show("s"), other("s"));
+export { shown } from "./a.js";
+export * from "./a.js";
+type F = () => string;
+type G = () => double;
+const f: F = () => "f";
+const g: G = () => 1.5;
+const prefix = "wrong", __prefix = "wrong", helper = "wrong", helper_1 = "wrong";
+console.log(shown("s"), shown(f), shown(g), other(f), a.shown(f), a.default(1.5));
 console.log(once("s"), a.once(1.5));
-const nested = <T>(v: T) => show(v);
-const record = <T>(v: T) => show({ v });
+console.log(nest(f, 0), nest(f, 2), nest("s", 0));
+console.log(d(f), d(g), d("s"));
+log(f);
+log(g);
+const call = (v: F | G): string => match(v, (f: F) => `F ${f()}`, (g: G) => `G ${g()}`);
+const flip = (v: G | F): string => match(v, (g: G) => `G ${g()}`, (f: F) => `F ${f()}`);
+console.log(flip(orF(g, true)), flip(orF(g, false)), call(orF(f, false)), orF("s", true));
+console.log(renamed("s"), renamed(1.5));
+const nested = <T>(v: T): string => shown(v);
+const record = <T>(v: T): string => shown({ v });
+const map = <T, U>(xs: T[], convert: (v: T) => U): U[] => match(xs, (e: []) => [], ([first, ...rest]: [T, ...T[]]) => [convert(first), ...map(rest, convert)]);
+console.log(nested(f), nested(g), record(f), map([f], shown), map([g], a.shown));
+console.log(prefix, __prefix, helper, helper_1);
+
+//// [shadows.ts]
+// The copy of `log` still uses the global `console`.
+import { log } from "./a.js";
+const real = console;
+export const print = (s: string): void => real.log(s);
+
+//// [global.ts]
+import "./b.js";
+import { log } from "./a.js";
+import { print } from "./shadows.js";
+const console = { log: (s: string): void => print("wrong " + s) };
+log(() => "f");
+console.log("local");
 
 
+//// [format.js]
+const quote = "'";
+const quote_ = "\"";
+export const __quote = "taken", __quote_ = "taken";
+export const mark = (s) => quote + s + quote;
+export const show = () => { };
+export default function byDefault() { }
+export { quote as __1_quote, quote_ as __1_quote_ };
 //// [a.js]
-export const show = (v) => ((f) => f())(v);
-const show_1 = (v) => (rest => "other")(v);
+import byDefault, { mark as show_1, show } from "./format.js";
+import * as format from "./format.js";
+const prefix = "> ";
+const helper = (v) => (rest => prefix + "other")(v);
+const helper_1 = (v) => ((f) => prefix + f())(v);
+const settled = (v) => v;
 export const once = (v) => typeof v === "string" ? ((s) => s)(v) : (rest => "other")(v);
-export function declared(v) { return show_1(v); }
-export const unused = () => { };
+export const nest = () => { };
+export function declared() { }
+export const log = () => { };
+const f = () => "f";
+export const orF = (v, b) => b ? v : f;
+const local = () => { };
+export { local as renamed, show as shown };
 export default show;
-console.log(show(() => "s"), show_1("s"), declared(1.5));
+console.log(helper("s"), helper_1(f));
+export { prefix as __prefix, show as __show, settled as __settled, show_1 as __show_1, format as __format, byDefault as __byDefault, f as __f };
 //// [b.js]
-import other, { show, once, declared as renamed } from "./a.js";
+import { Error as __Error } from "./ts-static-runtime.mjs";
+import other, { once, nest, declared as d, log, orF, renamed, shown } from "./a.js";
 import * as a from "./a.js";
-export { show } from "./a.js";
-console.log(show("s"), renamed("s"), a.show("s"), other("s"));
+import { mark as mark_1, __1_quote as __1_quote, __1_quote_ as __1_quote_ } from "./format.js";
+import { __prefix as __prefix_1, __settled as __settled, __show_1 as __show_1, __format as __format, __f as __f } from "./a.js";
+export { shown } from "./a.js";
+export * from "./a.js";
+const f = () => "f";
+const g = () => 1.5;
+const prefix = "wrong", __prefix = "wrong", helper = "wrong", helper_1 = "wrong";
+console.log(show_3("s"), show_4(f), show_2(g), show_4(f), show_4(f), show_2(1.5));
 console.log(once("s"), a.once(1.5));
-const nested = () => { };
-const record = (v) => show({ v });
+console.log(nest_1(f, 0n), nest_1(f, 2n), nest_3("s", 0n));
+console.log(declared_1(f), declared_2(g), declared_3("s"));
+log_1(f);
+log_2(g);
+const call = (v) => v.label === 0 ? ((f) => `F ${f()}`)(v) : ((g) => `G ${g()}`)(v);
+const flip = (v) => v.label === 0 ? ((g) => `G ${g()}`)(v) : ((f) => `F ${f()}`)(v);
+console.log(flip(orF_1(g, true)), flip(orF_1(g, false)), call(__convert_1(orF(f, false))), orF("s", true));
+console.log(local_1("s"), local_2(1.5));
+const nested = (v) => show_4(v);
+const nested_1 = (v) => show_2(v);
+const record = (v) => show_2({ v });
+const map = (xs, convert) => xs.length <= 0 ? ((e) => [])(xs) : (([first, ...rest]) => [convert(first), ...map(rest, convert)])(xs);
+console.log(nested(f), nested_1(g), record(f), map([f], show_4), map([g], show_2));
+console.log(prefix, __prefix, helper, helper_1);
+function show_2(v) { return (rest => "other")(v); }
+function show_3(v) { return (s => mark_1(s))(v); }
+function show_4(v) { return (f => __1_quote + f() + __1_quote_)(v); }
+function nest_1(v, n) { return n === 0n ? show_4(v) : nest_2({ inner: v }, n - 1n); }
+function nest_2(v, n) { return n === 0n ? show_2(v) : nest_2({ inner: v }, n - 1n); }
+function nest_3(v, n) { return n === 0n ? show_3(v) : nest_2({ inner: v }, n - 1n); }
+function declared_1(v, other = show_4(v)) {
+    const console = { prefix: __prefix_1 };
+    return helper_2(__settled(v)) + __show_1("a") + __format.mark("b") + other + console.prefix + byDefault_1(v);
+}
+function helper_2(v) { return (f => __prefix_1 + f())(v); }
+function byDefault_1(v) { return (f => f())(v); }
+function declared_2(v, other = show_2(v)) {
+    const console = { prefix: __prefix_1 };
+    return helper_3(__settled(v)) + __show_1("a") + __format.mark("b") + other + console.prefix + byDefault_2(v);
+}
+function helper_3(v) { return (rest => __prefix_1 + "other")(v); }
+function byDefault_2(v) { return (rest => "default")(v); }
+function declared_3(v, other = show_3(v)) {
+    const console = { prefix: __prefix_1 };
+    return helper_3(__settled(v)) + __show_1("a") + __format.mark("b") + other + console.prefix + byDefault_2(v);
+}
+function log_1(v) { console.log(helper_2(v), new __Error("e").message); }
+function log_2(v) { console.log(helper_3(v), new __Error("e").message); }
+function orF_1(v, b) { return b ? __label_1(v, 0) : __label_1(__f, 1); }
+function local_1(v) { const inner = w => typeof w === "string" ? (t => __prefix_1)(w) : (rest => "rest")(w); return inner(v) + inner("s"); }
+function local_2(v) { const inner = w => typeof w === "number" ? (t => __prefix_1)(w) : (rest => "rest")(w); return inner(v) + inner("s"); }
+function __convert_1(f) {
+    return __label_1(f, 0);
+}
+function __label_1(f, label) {
+    const original = f.original ?? f;
+    return Object.defineProperties((...a) => original(...a), { label: { value: label }, original: { value: original } });
+}
+//// [shadows.js]
+const real = console;
+export const print = (s) => real.log(s);
+//// [global.js]
+import { Error as __Error } from "./ts-static-runtime.mjs";
+import "./b.js";
+import { log } from "./a.js";
+import { print } from "./shadows.js";
+import { __prefix as __prefix } from "./a.js";
+const console = { log: (s) => print("wrong " + s) };
+log_1(() => "f");
+console.log("local");
+function log_1(v) { globalThis.console.log(helper_1(v), new __Error("e").message); }
+function helper_1(v) { return (f => __prefix + f())(v); }
+//// [ts-static-runtime.mjs]
+// The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
+
+// An expected failure. Unlike an error of JavaScript, it has no stack trace.
+export class Error {
+    constructor(message) {
+        this.message = message;
+    }
+}
+
+// An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
+// so equal numbers have equal fields.
+export class decimal {
+    constructor(digits, exponent) {
+        this.digits = digits;
+        this.exponent = exponent;
+    }
+    // Writes the number as JavaScript does, but with every digit.
+    toString() {
+        const sign = this.digits.startsWith("-") ? "-" : "";
+        const digits = this.digits.slice(sign.length);
+        const point = BigInt(digits.length) + this.exponent;
+        if (point <= -6n || point > 21n) {
+            const fraction = digits.length > 1 ? "." + digits.slice(1) : "";
+            return `${sign}${digits[0]}${fraction}e${point > 0n ? "+" : ""}${point - 1n}`;
+        }
+        const length = Number(point);
+        if (length <= 0) return `${sign}0.${"0".repeat(-length)}${digits}`;
+        return sign + (length < digits.length ? `${digits.slice(0, length)}.${digits.slice(length)}` : digits.padEnd(length, "0"));
+    }
+    [Symbol.for("nodejs.util.inspect.custom")](depth, options) {
+        return options.stylize(this.toString(), "number");
+    }
+}
+
+// Converts a `bigint`, a finite number or the text of a number.
+export function toDecimal(value) {
+    const [, sign, whole, fraction = "", exponent = "0"] = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([-+]?\d+))?$/.exec(String(value));
+    const digits = whole + fraction;
+    let start = 0, end = digits.length;
+    while (start < end && digits[start] === "0") start++;
+    while (end > start && digits[end - 1] === "0") end--;
+    if (start === end) return new decimal("0", 0n);
+    return new decimal(sign + digits.slice(start, end), BigInt(exponent) + BigInt(whole.length - end));
+}
+
+export const JSON = {
+    parse(text) {
+        try {
+            return globalThis.JSON.parse(text, (key, value, context) => typeof value === "number" ? toDecimal(context.source) : value);
+        }
+        catch (error) {
+            // Everything else is a panic, such as valid JSON that is nested too deeply.
+            if (error instanceof SyntaxError) return new Error(error.message);
+            throw error;
+        }
+    },
+};

@@ -1,105 +1,459 @@
 //// [tests/cases/static/staticVersionFiles.ts] ////
 
-=== a.ts ===
-export const show = <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other");
->show : Symbol(show, Decl(a.ts, 0, 12))
->T : Symbol(T, Decl(a.ts, 0, 21))
->v : Symbol(v, Decl(a.ts, 0, 24))
->T : Symbol(T, Decl(a.ts, 0, 21))
+=== format.ts ===
+const quote = "'";
+>quote : Symbol(quote, Decl(format.ts, 0, 5))
+
+const quote_ = "\"";
+>quote_ : Symbol(quote_, Decl(format.ts, 1, 5))
+
+export const __quote = "taken", __quote_ = "taken";
+>__quote : Symbol(__quote, Decl(format.ts, 2, 12))
+>__quote_ : Symbol(__quote_, Decl(format.ts, 2, 31))
+
+export const mark = (s: string): string => quote + s + quote;
+>mark : Symbol(mark, Decl(format.ts, 3, 12))
+>s : Symbol(s, Decl(format.ts, 3, 21))
+>quote : Symbol(quote, Decl(format.ts, 0, 5))
+>s : Symbol(s, Decl(format.ts, 3, 21))
+>quote : Symbol(quote, Decl(format.ts, 0, 5))
+
+export const show = <T>(v: T): string => match(v, (s: string) => mark(s), (f: () => string) => quote + f() + quote_, rest => "other");
+>show : Symbol(show, Decl(format.ts, 4, 12))
+>T : Symbol(T, Decl(format.ts, 4, 21))
+>v : Symbol(v, Decl(format.ts, 4, 24))
+>T : Symbol(T, Decl(format.ts, 4, 21))
 >match : Symbol(match, Decl(lib.static.d.ts, --, --))
->v : Symbol(v, Decl(a.ts, 0, 24))
->f : Symbol(f, Decl(a.ts, 0, 51))
->f : Symbol(f, Decl(a.ts, 0, 51))
->rest : Symbol(rest, Decl(a.ts, 0, 75))
+>v : Symbol(v, Decl(format.ts, 4, 24))
+>s : Symbol(s, Decl(format.ts, 4, 51))
+>mark : Symbol(mark, Decl(format.ts, 3, 12))
+>s : Symbol(s, Decl(format.ts, 4, 51))
+>f : Symbol(f, Decl(format.ts, 4, 75))
+>quote : Symbol(quote, Decl(format.ts, 0, 5))
+>f : Symbol(f, Decl(format.ts, 4, 75))
+>quote_ : Symbol(quote_, Decl(format.ts, 1, 5))
+>rest : Symbol(rest, Decl(format.ts, 4, 116))
+
+export default function byDefault<T>(v: T): string { return match(v, (f: () => string) => f(), rest => "default"); }
+>byDefault : Symbol(byDefault, Decl(format.ts, 4, 134))
+>T : Symbol(T, Decl(format.ts, 5, 34))
+>v : Symbol(v, Decl(format.ts, 5, 37))
+>T : Symbol(T, Decl(format.ts, 5, 34))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(format.ts, 5, 37))
+>f : Symbol(f, Decl(format.ts, 5, 70))
+>f : Symbol(f, Decl(format.ts, 5, 70))
+>rest : Symbol(rest, Decl(format.ts, 5, 94))
+
+=== a.ts ===
+import byDefault, { mark as show_1, show } from "./format.js";
+>byDefault : Symbol(byDefault, Decl(a.ts, 0, 6))
+>mark : Symbol(show_1, Decl(format.ts, 3, 12))
+>show_1 : Symbol(show_1, Decl(a.ts, 0, 19))
+>show : Symbol(show, Decl(a.ts, 0, 35))
+
+import * as format from "./format.js";
+>format : Symbol(format, Decl(a.ts, 1, 6))
+
+const prefix = "> ";
+>prefix : Symbol(prefix, Decl(a.ts, 2, 5))
+
+const helper = <T>(v: T): string => match(v, (f: () => string) => prefix + f(), rest => prefix + "other");
+>helper : Symbol(helper, Decl(a.ts, 3, 5))
+>T : Symbol(T, Decl(a.ts, 3, 16))
+>v : Symbol(v, Decl(a.ts, 3, 19))
+>T : Symbol(T, Decl(a.ts, 3, 16))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(a.ts, 3, 19))
+>f : Symbol(f, Decl(a.ts, 3, 46))
+>prefix : Symbol(prefix, Decl(a.ts, 2, 5))
+>f : Symbol(f, Decl(a.ts, 3, 46))
+>rest : Symbol(rest, Decl(a.ts, 3, 79))
+>prefix : Symbol(prefix, Decl(a.ts, 2, 5))
+
+const settled = <T>(v: T): T => v;
+>settled : Symbol(settled, Decl(a.ts, 4, 5))
+>T : Symbol(T, Decl(a.ts, 4, 17))
+>v : Symbol(v, Decl(a.ts, 4, 20))
+>T : Symbol(T, Decl(a.ts, 4, 17))
+>T : Symbol(T, Decl(a.ts, 4, 17))
+>v : Symbol(v, Decl(a.ts, 4, 20))
 
 export const once = <T>(v: T): string => match(v, (s: string) => s, rest => "other");
->once : Symbol(once, Decl(a.ts, 1, 12))
->T : Symbol(T, Decl(a.ts, 1, 21))
->v : Symbol(v, Decl(a.ts, 1, 24))
->T : Symbol(T, Decl(a.ts, 1, 21))
+>once : Symbol(once, Decl(a.ts, 5, 12))
+>T : Symbol(T, Decl(a.ts, 5, 21))
+>v : Symbol(v, Decl(a.ts, 5, 24))
+>T : Symbol(T, Decl(a.ts, 5, 21))
 >match : Symbol(match, Decl(lib.static.d.ts, --, --))
->v : Symbol(v, Decl(a.ts, 1, 24))
->s : Symbol(s, Decl(a.ts, 1, 51))
->s : Symbol(s, Decl(a.ts, 1, 51))
->rest : Symbol(rest, Decl(a.ts, 1, 67))
+>v : Symbol(v, Decl(a.ts, 5, 24))
+>s : Symbol(s, Decl(a.ts, 5, 51))
+>s : Symbol(s, Decl(a.ts, 5, 51))
+>rest : Symbol(rest, Decl(a.ts, 5, 67))
 
-export function declared<T>(v: T): string { return show(v); }
->declared : Symbol(declared, Decl(a.ts, 1, 85))
->T : Symbol(T, Decl(a.ts, 2, 25))
->v : Symbol(v, Decl(a.ts, 2, 28))
->T : Symbol(T, Decl(a.ts, 2, 25))
->show : Symbol(show, Decl(a.ts, 0, 12))
->v : Symbol(v, Decl(a.ts, 2, 28))
+export const nest = <T>(v: T, n: bigint): string => n === 0 ? format.show(v) : nest({ inner: v }, n - 1);
+>nest : Symbol(nest, Decl(a.ts, 6, 12))
+>T : Symbol(T, Decl(a.ts, 6, 21))
+>v : Symbol(v, Decl(a.ts, 6, 24))
+>T : Symbol(T, Decl(a.ts, 6, 21))
+>n : Symbol(n, Decl(a.ts, 6, 29))
+>n : Symbol(n, Decl(a.ts, 6, 29))
+>format.show : Symbol(show, Decl(format.ts, 4, 12))
+>format : Symbol(format, Decl(a.ts, 1, 6))
+>show : Symbol(show, Decl(format.ts, 4, 12))
+>v : Symbol(v, Decl(a.ts, 6, 24))
+>nest : Symbol(nest, Decl(a.ts, 6, 12))
+>inner : Symbol(inner, Decl(a.ts, 6, 85))
+>v : Symbol(v, Decl(a.ts, 6, 24))
+>n : Symbol(n, Decl(a.ts, 6, 29))
 
-export const unused = <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other");
->unused : Symbol(unused, Decl(a.ts, 3, 12))
->T : Symbol(T, Decl(a.ts, 3, 23))
->v : Symbol(v, Decl(a.ts, 3, 26))
->T : Symbol(T, Decl(a.ts, 3, 23))
->match : Symbol(match, Decl(lib.static.d.ts, --, --))
->v : Symbol(v, Decl(a.ts, 3, 26))
->f : Symbol(f, Decl(a.ts, 3, 53))
->f : Symbol(f, Decl(a.ts, 3, 53))
->rest : Symbol(rest, Decl(a.ts, 3, 77))
+export function declared<T>(v: T, other: string = show(v)): string {
+>declared : Symbol(declared, Decl(a.ts, 6, 105))
+>T : Symbol(T, Decl(a.ts, 7, 25))
+>v : Symbol(v, Decl(a.ts, 7, 28))
+>T : Symbol(T, Decl(a.ts, 7, 25))
+>other : Symbol(other, Decl(a.ts, 7, 33))
+>show : Symbol(show, Decl(a.ts, 0, 35))
+>v : Symbol(v, Decl(a.ts, 7, 28))
 
-export default show;
->show : Symbol(show, Decl(a.ts, 0, 12))
+    const console = { prefix };
+>console : Symbol(console, Decl(a.ts, 8, 9))
+>prefix : Symbol(prefix, Decl(a.ts, 8, 21))
 
-console.log(show(() => "s"), show("s"), declared(1.5));
+    return helper(settled(v)) + show_1("a") + format.mark("b") + other + console.prefix + byDefault(v);
+>helper : Symbol(helper, Decl(a.ts, 3, 5))
+>settled : Symbol(settled, Decl(a.ts, 4, 5))
+>v : Symbol(v, Decl(a.ts, 7, 28))
+>show_1 : Symbol(show_1, Decl(a.ts, 0, 19))
+>format.mark : Symbol(show_1, Decl(format.ts, 3, 12))
+>format : Symbol(format, Decl(a.ts, 1, 6))
+>mark : Symbol(show_1, Decl(format.ts, 3, 12))
+>other : Symbol(other, Decl(a.ts, 7, 33))
+>console.prefix : Symbol(prefix, Decl(a.ts, 8, 21))
+>console : Symbol(console, Decl(a.ts, 8, 9))
+>prefix : Symbol(prefix, Decl(a.ts, 8, 21))
+>byDefault : Symbol(byDefault, Decl(a.ts, 0, 6))
+>v : Symbol(v, Decl(a.ts, 7, 28))
+}
+export const log = <T>(v: T): void => { console.log(helper(v), new Error("e").message); };
+>log : Symbol(log, Decl(a.ts, 11, 12))
+>T : Symbol(T, Decl(a.ts, 11, 20))
+>v : Symbol(v, Decl(a.ts, 11, 23))
+>T : Symbol(T, Decl(a.ts, 11, 20))
 >console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
 >console : Symbol(console, Decl(lib.static.d.ts, --, --))
 >log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
->show : Symbol(show, Decl(a.ts, 0, 12))
->show : Symbol(show, Decl(a.ts, 0, 12))
->declared : Symbol(declared, Decl(a.ts, 1, 85))
+>helper : Symbol(helper, Decl(a.ts, 3, 5))
+>v : Symbol(v, Decl(a.ts, 11, 23))
+>new Error("e").message : Symbol(Error.message, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>message : Symbol(Error.message, Decl(lib.static.d.ts, --, --))
+
+type F = () => string;
+>F : Symbol(F, Decl(a.ts, 11, 90))
+
+const f: F = () => "f";
+>f : Symbol(f, Decl(a.ts, 13, 5))
+>F : Symbol(F, Decl(a.ts, 11, 90))
+
+export const orF = <T>(v: T, b: boolean): T | F => b ? v : f;
+>orF : Symbol(orF, Decl(a.ts, 14, 12))
+>T : Symbol(T, Decl(a.ts, 14, 20))
+>v : Symbol(v, Decl(a.ts, 14, 23))
+>T : Symbol(T, Decl(a.ts, 14, 20))
+>b : Symbol(b, Decl(a.ts, 14, 28))
+>T : Symbol(T, Decl(a.ts, 14, 20))
+>F : Symbol(F, Decl(a.ts, 11, 90))
+>b : Symbol(b, Decl(a.ts, 14, 28))
+>v : Symbol(v, Decl(a.ts, 14, 23))
+>f : Symbol(f, Decl(a.ts, 13, 5))
+
+const local = <T>(v: T): string => { const inner = <U>(w: U): string => match(w, (t: T) => prefix, rest => "rest"); return inner(v) + inner("s"); };
+>local : Symbol(local, Decl(a.ts, 15, 5))
+>T : Symbol(T, Decl(a.ts, 15, 15))
+>v : Symbol(v, Decl(a.ts, 15, 18))
+>T : Symbol(T, Decl(a.ts, 15, 15))
+>inner : Symbol(inner, Decl(a.ts, 15, 42))
+>U : Symbol(U, Decl(a.ts, 15, 52))
+>w : Symbol(w, Decl(a.ts, 15, 55))
+>U : Symbol(U, Decl(a.ts, 15, 52))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>w : Symbol(w, Decl(a.ts, 15, 55))
+>t : Symbol(t, Decl(a.ts, 15, 82))
+>T : Symbol(T, Decl(a.ts, 15, 15))
+>prefix : Symbol(prefix, Decl(a.ts, 2, 5))
+>rest : Symbol(rest, Decl(a.ts, 15, 98))
+>inner : Symbol(inner, Decl(a.ts, 15, 42))
+>v : Symbol(v, Decl(a.ts, 15, 18))
+>inner : Symbol(inner, Decl(a.ts, 15, 42))
+
+export { local as renamed, show as shown };
+>local : Symbol(local, Decl(a.ts, 15, 5))
+>renamed : Symbol(renamed, Decl(a.ts, 16, 8))
+>show : Symbol(show, Decl(a.ts, 0, 35))
+>shown : Symbol(shown, Decl(a.ts, 16, 26))
+
+export default show;
+>show : Symbol(show, Decl(a.ts, 0, 35))
+
+console.log(helper("s"), helper(f));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>helper : Symbol(helper, Decl(a.ts, 3, 5))
+>helper : Symbol(helper, Decl(a.ts, 3, 5))
+>f : Symbol(f, Decl(a.ts, 13, 5))
 
 === b.ts ===
-import other, { show, once, declared as renamed } from "./a.js";
+import other, { once, nest, declared as d, log, orF, renamed, shown } from "./a.js";
 >other : Symbol(other, Decl(b.ts, 0, 6))
->show : Symbol(show, Decl(b.ts, 0, 15))
->once : Symbol(once, Decl(b.ts, 0, 21))
->declared : Symbol(renamed, Decl(a.ts, 1, 85))
->renamed : Symbol(renamed, Decl(b.ts, 0, 27))
+>once : Symbol(once, Decl(b.ts, 0, 15))
+>nest : Symbol(nest, Decl(b.ts, 0, 21))
+>declared : Symbol(d, Decl(a.ts, 6, 105))
+>d : Symbol(d, Decl(b.ts, 0, 27))
+>log : Symbol(log, Decl(b.ts, 0, 42))
+>orF : Symbol(orF, Decl(b.ts, 0, 47))
+>renamed : Symbol(renamed, Decl(b.ts, 0, 52))
+>shown : Symbol(shown, Decl(b.ts, 0, 61))
 
 import * as a from "./a.js";
 >a : Symbol(a, Decl(b.ts, 1, 6))
 
-export { show } from "./a.js";
->show : Symbol(show, Decl(b.ts, 2, 8))
+export { shown } from "./a.js";
+>shown : Symbol(shown, Decl(b.ts, 2, 8))
 
-console.log(show("s"), renamed("s"), a.show("s"), other("s"));
+export * from "./a.js";
+type F = () => string;
+>F : Symbol(F, Decl(b.ts, 3, 23))
+
+type G = () => double;
+>G : Symbol(G, Decl(b.ts, 4, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const f: F = () => "f";
+>f : Symbol(f, Decl(b.ts, 6, 5))
+>F : Symbol(F, Decl(b.ts, 3, 23))
+
+const g: G = () => 1.5;
+>g : Symbol(g, Decl(b.ts, 7, 5))
+>G : Symbol(G, Decl(b.ts, 4, 22))
+
+const prefix = "wrong", __prefix = "wrong", helper = "wrong", helper_1 = "wrong";
+>prefix : Symbol(prefix, Decl(b.ts, 8, 5))
+>__prefix : Symbol(__prefix, Decl(b.ts, 8, 23))
+>helper : Symbol(helper, Decl(b.ts, 8, 43))
+>helper_1 : Symbol(helper_1, Decl(b.ts, 8, 61))
+
+console.log(shown("s"), shown(f), shown(g), other(f), a.shown(f), a.default(1.5));
 >console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
 >console : Symbol(console, Decl(lib.static.d.ts, --, --))
 >log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
->show : Symbol(show, Decl(b.ts, 0, 15))
->renamed : Symbol(renamed, Decl(b.ts, 0, 27))
->a.show : Symbol(other, Decl(a.ts, 0, 12))
->a : Symbol(a, Decl(b.ts, 1, 6))
->show : Symbol(other, Decl(a.ts, 0, 12))
+>shown : Symbol(shown, Decl(b.ts, 0, 61))
+>shown : Symbol(shown, Decl(b.ts, 0, 61))
+>f : Symbol(f, Decl(b.ts, 6, 5))
+>shown : Symbol(shown, Decl(b.ts, 0, 61))
+>g : Symbol(g, Decl(b.ts, 7, 5))
 >other : Symbol(other, Decl(b.ts, 0, 6))
+>f : Symbol(f, Decl(b.ts, 6, 5))
+>a.shown : Symbol(a.shown, Decl(a.ts, 16, 26))
+>a : Symbol(a, Decl(b.ts, 1, 6))
+>shown : Symbol(a.shown, Decl(a.ts, 16, 26))
+>f : Symbol(f, Decl(b.ts, 6, 5))
+>a.default : Symbol(a.default, Decl(a.ts, 16, 43))
+>a : Symbol(a, Decl(b.ts, 1, 6))
+>default : Symbol(a.default, Decl(a.ts, 16, 43))
 
 console.log(once("s"), a.once(1.5));
 >console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
 >console : Symbol(console, Decl(lib.static.d.ts, --, --))
 >log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
->once : Symbol(once, Decl(b.ts, 0, 21))
->a.once : Symbol(once, Decl(a.ts, 1, 12))
+>once : Symbol(once, Decl(b.ts, 0, 15))
+>a.once : Symbol(once, Decl(a.ts, 5, 12))
 >a : Symbol(a, Decl(b.ts, 1, 6))
->once : Symbol(once, Decl(a.ts, 1, 12))
+>once : Symbol(once, Decl(a.ts, 5, 12))
 
-const nested = <T>(v: T) => show(v);
->nested : Symbol(nested, Decl(b.ts, 5, 5))
->T : Symbol(T, Decl(b.ts, 5, 16))
->v : Symbol(v, Decl(b.ts, 5, 19))
->T : Symbol(T, Decl(b.ts, 5, 16))
->show : Symbol(show, Decl(b.ts, 0, 15))
->v : Symbol(v, Decl(b.ts, 5, 19))
+console.log(nest(f, 0), nest(f, 2), nest("s", 0));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>nest : Symbol(nest, Decl(b.ts, 0, 21))
+>f : Symbol(f, Decl(b.ts, 6, 5))
+>nest : Symbol(nest, Decl(b.ts, 0, 21))
+>f : Symbol(f, Decl(b.ts, 6, 5))
+>nest : Symbol(nest, Decl(b.ts, 0, 21))
 
-const record = <T>(v: T) => show({ v });
->record : Symbol(record, Decl(b.ts, 6, 5))
->T : Symbol(T, Decl(b.ts, 6, 16))
->v : Symbol(v, Decl(b.ts, 6, 19))
->T : Symbol(T, Decl(b.ts, 6, 16))
->show : Symbol(show, Decl(b.ts, 0, 15))
->v : Symbol(v, Decl(b.ts, 6, 34))
+console.log(d(f), d(g), d("s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>d : Symbol(d, Decl(b.ts, 0, 27))
+>f : Symbol(f, Decl(b.ts, 6, 5))
+>d : Symbol(d, Decl(b.ts, 0, 27))
+>g : Symbol(g, Decl(b.ts, 7, 5))
+>d : Symbol(d, Decl(b.ts, 0, 27))
+
+log(f);
+>log : Symbol(log, Decl(b.ts, 0, 42))
+>f : Symbol(f, Decl(b.ts, 6, 5))
+
+log(g);
+>log : Symbol(log, Decl(b.ts, 0, 42))
+>g : Symbol(g, Decl(b.ts, 7, 5))
+
+const call = (v: F | G): string => match(v, (f: F) => `F ${f()}`, (g: G) => `G ${g()}`);
+>call : Symbol(call, Decl(b.ts, 15, 5))
+>v : Symbol(v, Decl(b.ts, 15, 14))
+>F : Symbol(F, Decl(b.ts, 3, 23))
+>G : Symbol(G, Decl(b.ts, 4, 22))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 15, 14))
+>f : Symbol(f, Decl(b.ts, 15, 45))
+>F : Symbol(F, Decl(b.ts, 3, 23))
+>f : Symbol(f, Decl(b.ts, 15, 45))
+>g : Symbol(g, Decl(b.ts, 15, 67))
+>G : Symbol(G, Decl(b.ts, 4, 22))
+>g : Symbol(g, Decl(b.ts, 15, 67))
+
+const flip = (v: G | F): string => match(v, (g: G) => `G ${g()}`, (f: F) => `F ${f()}`);
+>flip : Symbol(flip, Decl(b.ts, 16, 5))
+>v : Symbol(v, Decl(b.ts, 16, 14))
+>G : Symbol(G, Decl(b.ts, 4, 22))
+>F : Symbol(F, Decl(b.ts, 3, 23))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(b.ts, 16, 14))
+>g : Symbol(g, Decl(b.ts, 16, 45))
+>G : Symbol(G, Decl(b.ts, 4, 22))
+>g : Symbol(g, Decl(b.ts, 16, 45))
+>f : Symbol(f, Decl(b.ts, 16, 67))
+>F : Symbol(F, Decl(b.ts, 3, 23))
+>f : Symbol(f, Decl(b.ts, 16, 67))
+
+console.log(flip(orF(g, true)), flip(orF(g, false)), call(orF(f, false)), orF("s", true));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>flip : Symbol(flip, Decl(b.ts, 16, 5))
+>orF : Symbol(orF, Decl(b.ts, 0, 47))
+>g : Symbol(g, Decl(b.ts, 7, 5))
+>flip : Symbol(flip, Decl(b.ts, 16, 5))
+>orF : Symbol(orF, Decl(b.ts, 0, 47))
+>g : Symbol(g, Decl(b.ts, 7, 5))
+>call : Symbol(call, Decl(b.ts, 15, 5))
+>orF : Symbol(orF, Decl(b.ts, 0, 47))
+>f : Symbol(f, Decl(b.ts, 6, 5))
+>orF : Symbol(orF, Decl(b.ts, 0, 47))
+
+console.log(renamed("s"), renamed(1.5));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>renamed : Symbol(renamed, Decl(b.ts, 0, 52))
+>renamed : Symbol(renamed, Decl(b.ts, 0, 52))
+
+const nested = <T>(v: T): string => shown(v);
+>nested : Symbol(nested, Decl(b.ts, 19, 5))
+>T : Symbol(T, Decl(b.ts, 19, 16))
+>v : Symbol(v, Decl(b.ts, 19, 19))
+>T : Symbol(T, Decl(b.ts, 19, 16))
+>shown : Symbol(shown, Decl(b.ts, 0, 61))
+>v : Symbol(v, Decl(b.ts, 19, 19))
+
+const record = <T>(v: T): string => shown({ v });
+>record : Symbol(record, Decl(b.ts, 20, 5))
+>T : Symbol(T, Decl(b.ts, 20, 16))
+>v : Symbol(v, Decl(b.ts, 20, 19))
+>T : Symbol(T, Decl(b.ts, 20, 16))
+>shown : Symbol(shown, Decl(b.ts, 0, 61))
+>v : Symbol(v, Decl(b.ts, 20, 43))
+
+const map = <T, U>(xs: T[], convert: (v: T) => U): U[] => match(xs, (e: []) => [], ([first, ...rest]: [T, ...T[]]) => [convert(first), ...map(rest, convert)]);
+>map : Symbol(map, Decl(b.ts, 21, 5))
+>T : Symbol(T, Decl(b.ts, 21, 13))
+>U : Symbol(U, Decl(b.ts, 21, 15))
+>xs : Symbol(xs, Decl(b.ts, 21, 19))
+>T : Symbol(T, Decl(b.ts, 21, 13))
+>convert : Symbol(convert, Decl(b.ts, 21, 27))
+>v : Symbol(v, Decl(b.ts, 21, 38))
+>T : Symbol(T, Decl(b.ts, 21, 13))
+>U : Symbol(U, Decl(b.ts, 21, 15))
+>U : Symbol(U, Decl(b.ts, 21, 15))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>xs : Symbol(xs, Decl(b.ts, 21, 19))
+>e : Symbol(e, Decl(b.ts, 21, 69))
+>first : Symbol(first, Decl(b.ts, 21, 85))
+>rest : Symbol(rest, Decl(b.ts, 21, 91))
+>T : Symbol(T, Decl(b.ts, 21, 13))
+>T : Symbol(T, Decl(b.ts, 21, 13))
+>convert : Symbol(convert, Decl(b.ts, 21, 27))
+>first : Symbol(first, Decl(b.ts, 21, 85))
+>map : Symbol(map, Decl(b.ts, 21, 5))
+>rest : Symbol(rest, Decl(b.ts, 21, 91))
+>convert : Symbol(convert, Decl(b.ts, 21, 27))
+
+console.log(nested(f), nested(g), record(f), map([f], shown), map([g], a.shown));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>nested : Symbol(nested, Decl(b.ts, 19, 5))
+>f : Symbol(f, Decl(b.ts, 6, 5))
+>nested : Symbol(nested, Decl(b.ts, 19, 5))
+>g : Symbol(g, Decl(b.ts, 7, 5))
+>record : Symbol(record, Decl(b.ts, 20, 5))
+>f : Symbol(f, Decl(b.ts, 6, 5))
+>map : Symbol(map, Decl(b.ts, 21, 5))
+>f : Symbol(f, Decl(b.ts, 6, 5))
+>shown : Symbol(shown, Decl(b.ts, 0, 61))
+>map : Symbol(map, Decl(b.ts, 21, 5))
+>g : Symbol(g, Decl(b.ts, 7, 5))
+>a.shown : Symbol(a.shown, Decl(a.ts, 16, 26))
+>a : Symbol(a, Decl(b.ts, 1, 6))
+>shown : Symbol(a.shown, Decl(a.ts, 16, 26))
+
+console.log(prefix, __prefix, helper, helper_1);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>prefix : Symbol(prefix, Decl(b.ts, 8, 5))
+>__prefix : Symbol(__prefix, Decl(b.ts, 8, 23))
+>helper : Symbol(helper, Decl(b.ts, 8, 43))
+>helper_1 : Symbol(helper_1, Decl(b.ts, 8, 61))
+
+=== shadows.ts ===
+// The copy of `log` still uses the global `console`.
+import { log } from "./a.js";
+>log : Symbol(log, Decl(shadows.ts, 1, 8))
+
+const real = console;
+>real : Symbol(real, Decl(shadows.ts, 2, 5))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+
+export const print = (s: string): void => real.log(s);
+>print : Symbol(print, Decl(shadows.ts, 3, 12))
+>s : Symbol(s, Decl(shadows.ts, 3, 22))
+>real.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>real : Symbol(real, Decl(shadows.ts, 2, 5))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(shadows.ts, 3, 22))
+
+=== global.ts ===
+import "./b.js";
+import { log } from "./a.js";
+>log : Symbol(log, Decl(global.ts, 1, 8))
+
+import { print } from "./shadows.js";
+>print : Symbol(print, Decl(global.ts, 2, 8))
+
+const console = { log: (s: string): void => print("wrong " + s) };
+>console : Symbol(console, Decl(global.ts, 3, 5))
+>log : Symbol(log, Decl(global.ts, 3, 17))
+>s : Symbol(s, Decl(global.ts, 3, 24))
+>print : Symbol(print, Decl(global.ts, 2, 8))
+>s : Symbol(s, Decl(global.ts, 3, 24))
+
+log(() => "f");
+>log : Symbol(log, Decl(global.ts, 1, 8))
+
+console.log("local");
+>console.log : Symbol(log, Decl(global.ts, 3, 17))
+>console : Symbol(console, Decl(global.ts, 3, 5))
+>log : Symbol(log, Decl(global.ts, 3, 17))
 

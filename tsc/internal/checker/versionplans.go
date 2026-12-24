@@ -51,6 +51,11 @@ func isNamedFunction(node *ast.Node) bool {
 
 // getNamedFunction returns the generic function that an expression refers to by its name, or nil.
 func (c *Checker) getNamedFunction(node *ast.Node) *genericFunction {
+	return c.getFunctionOfSymbol(c.getSymbolOfReference(node))
+}
+
+// getSymbolOfReference returns what a name in an expression refers to, or nil.
+func (c *Checker) getSymbolOfReference(node *ast.Node) *ast.Symbol {
 	var symbol *ast.Symbol
 	switch {
 	case ast.IsIdentifier(node):
@@ -66,10 +71,22 @@ func (c *Checker) getNamedFunction(node *ast.Node) *genericFunction {
 	if symbol == nil || symbol == c.unknownSymbol {
 		return nil
 	}
+	return c.skipAlias(symbol)
+}
+
+func (c *Checker) skipAlias(symbol *ast.Symbol) *ast.Symbol {
 	if symbol.Flags()&ast.SymbolFlagsAlias != 0 {
 		symbol = c.resolveAlias(symbol)
 	}
-	symbol = c.getExportSymbolOfValueSymbolIfExported(symbol)
+	return c.getExportSymbolOfValueSymbolIfExported(symbol)
+}
+
+// getFunctionOfSymbol returns the generic function that a symbol stands for, or nil.
+func (c *Checker) getFunctionOfSymbol(symbol *ast.Symbol) *genericFunction {
+	if symbol == nil {
+		return nil
+	}
+	symbol = c.skipAlias(symbol)
 	declaration := symbol.ValueDeclaration()
 	if declaration == nil {
 		return nil
@@ -103,6 +120,7 @@ func (w *conversionWalker) visitUse(node *ast.Node) {
 	}
 	target := c.getNamedFunction(node)
 	if target == nil {
+		w.visitModule(node)
 		return
 	}
 	use := &functionUse{node: node, target: target}
@@ -122,6 +140,31 @@ func (w *conversionWalker) visitUse(node *ast.Node) {
 	// The checker has reported a type argument that it can't infer.
 	use.reported = core.Some(use.arguments, func(t *Type) bool { return t.flags&TypeFlagsAnyOrUnknown != 0 })
 	w.function.uses = append(w.function.uses, use)
+}
+
+// visitModule records the functions of a module that is used as a value, as in `const { show } = module`.
+func (w *conversionWalker) visitModule(node *ast.Node) {
+	c := w.c
+	parent := ast.WalkUpParenthesizedExpressions(node.Parent)
+	if ast.IsPropertyAccessExpression(parent) && ast.SkipParentheses(parent.Expression()) == node || ast.IsExportAssignment(parent) {
+		return
+	}
+	seen := make(map[*ast.Symbol]bool)
+	var visit func(module *ast.Symbol, prefix string)
+	visit = func(module *ast.Symbol, prefix string) {
+		if module == nil || module.Flags()&ast.SymbolFlagsValueModule == 0 || seen[module] {
+			return
+		}
+		seen[module] = true
+		for name, symbol := range c.getExportsOfModule(module).All() {
+			if function := c.getFunctionOfSymbol(symbol); function != nil {
+				w.function.uses = append(w.function.uses, &functionUse{node: node, target: function, member: prefix + name})
+			} else {
+				visit(c.skipAlias(symbol), prefix+name+".")
+			}
+		}
+	}
+	visit(c.getSymbolOfReference(node), "")
 }
 
 // getTypeOfValueUse returns the type that a generic function has if it is used as a value of a type that isn't generic, or

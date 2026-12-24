@@ -25,6 +25,7 @@ type EmitContext struct {
 	varScopeStack core.Stack[*varScope]
 	letScopeStack core.Stack[*varScope]
 	emitHelpers   collections.OrderedSet[*EmitHelper]
+	copiedFiles   []*ast.SourceFile // Other files with code that is copied into this one
 }
 
 type environmentFlags int
@@ -494,7 +495,12 @@ func (c *EmitContext) IsFileLevelUniqueName(sourceFile *ast.SourceFile, name str
 		return false
 	}
 	sourceFile = c.MostOriginal(sourceFile.AsNode()).AsSourceFile()
-	return !sourceFile.HasIdentifier(name)
+	return !sourceFile.HasIdentifier(name) && !core.Some(c.copiedFiles, func(file *ast.SourceFile) bool { return file.HasIdentifier(name) })
+}
+
+// AddCopiedFile makes sure that no generated name is an identifier of another file, whose code is copied into this one.
+func (c *EmitContext) AddCopiedFile(file *ast.SourceFile) {
+	c.copiedFiles = core.AppendIfUnique(c.copiedFiles, file)
 }
 
 //

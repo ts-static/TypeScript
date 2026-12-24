@@ -93,6 +93,13 @@ type EmitResolver interface {
 	// ts-static: the versions of the generic functions in a file
 	GetVersions(file *ast.SourceFile) *FunctionVersion
 
+	// ts-static: the name under which the copies of a function in other files import what an identifier in it refers to, and
+	// whether it already is an ordinary export. The name is empty if the identifier refers to something local or global.
+	GetExportForCopies(node *ast.IdentifierNode) (name string, isExported bool)
+
+	// ts-static: whether an identifier refers to a declaration of the library
+	IsLibraryReference(node *ast.IdentifierNode) bool
+
 	// ts-static: the name in the runtime of the library's class that an identifier refers to, or an empty string
 	GetRuntimeName(node *ast.Node) string
 

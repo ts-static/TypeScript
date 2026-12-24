@@ -4056,7 +4056,7 @@ var A_function_that_is_still_generic_cannot_be_stored_or_passed_if_its_behavior_
 
 var X_0_would_need_versions_for_ever_larger_types_such_as_1 = &Message{code: 18242, category: CategoryError, key: "_0_would_need_versions_for_ever_larger_types_such_as_1_18242", text: "'{0}' would need versions for ever larger types, such as '{1}'."}
 
-var X_0_needs_several_versions_which_is_not_supported_yet_for_a_function_of_another_file = &Message{code: 18243, category: CategoryError, key: "_0_needs_several_versions_which_is_not_supported_yet_for_a_function_of_another_file_18243", text: "'{0}' needs several versions, which is not supported yet for a function of another file."}
+var X_0_cannot_be_used_as_a_value_because_its_function_1_is_still_generic_and_its_behavior_depends_on_the_type_arguments = &Message{code: 18243, category: CategoryError, key: "_0_cannot_be_used_as_a_value_because_its_function_1_is_still_generic_and_its_behavior_depends_on_the_18243", text: "'{0}' cannot be used as a value, because its function '{1}' is still generic and its behavior depends on the type arguments."}
 
 var With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce = &Message{code: 18244, category: CategoryError, key: "With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce_18244", text: "With these type arguments, type '{0}' becomes '{1}', which this generic function cannot produce."}
 
@@ -6630,7 +6630,7 @@ var allMessages = [...]**Message{
 	&After_the_spread_of_a_value_of_type_0_only_properties_with_known_names_that_are_never_missing_can_follow_because_the_value_can_have_the_same_property_with_another_type,
 	&A_function_that_is_still_generic_cannot_be_stored_or_passed_if_its_behavior_depends_on_the_type_arguments,
 	&X_0_would_need_versions_for_ever_larger_types_such_as_1,
-	&X_0_needs_several_versions_which_is_not_supported_yet_for_a_function_of_another_file,
+	&X_0_cannot_be_used_as_a_value_because_its_function_1_is_still_generic_and_its_behavior_depends_on_the_type_arguments,
 	&With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce,
 	&Type_0_cannot_be_converted_to_type_1_because_the_type_argument_can_have_an_optional_property_of_1_with_another_type,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,

@@ -1,0 +1,244 @@
+//// [tests/cases/static/staticVersionFileErrors.ts] ////
+
+=== a.ts ===
+export const show = <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other");
+>show : <T>(v: T) => string
+><T>(v: T): string => match(v, (f: () => string) => f(), rest => "other") : <T>(v: T) => string
+>v : T
+>match(v, (f: () => string) => f(), rest => "other") : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(f: () => string) => f() : (f: () => string) => string
+>f : () => string
+>f() : string
+>f : () => string
+>rest => "other" : (rest: T) => "other"
+>rest : T
+>"other" : "other"
+
+export const once = <T>(v: T): string => match(v, (s: string) => s, rest => "other");
+>once : <T>(v: T) => string
+><T>(v: T): string => match(v, (s: string) => s, rest => "other") : <T>(v: T) => string
+>v : T
+>match(v, (s: string) => s, rest => "other") : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>rest => "other" : (rest: Unmatched<T, string>) => "other"
+>rest : Unmatched<T, string>
+>"other" : "other"
+
+export const isT = <T>(v: string, w: T): string => match(v, (t: T) => "T", rest => "rest");
+>isT : <T>(v: string, w: T) => string
+><T>(v: string, w: T): string => match(v, (t: T) => "T", rest => "rest") : <T>(v: string, w: T) => string
+>v : string
+>w : T
+>match(v, (t: T) => "T", rest => "rest") : "T" | "rest"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+>(t: T) => "T" : (t: T) => "T"
+>t : T
+>"T" : "T"
+>rest => "rest" : (rest: string) => "rest"
+>rest : string
+>"rest" : "rest"
+
+export const count = <T>(j: Json, n: bigint): bigint => match(j, (x: T) => n, rest => count<{ inner: T }>(rest, n + 1));
+>count : <T>(j: Json, n: bigint) => bigint
+><T>(j: Json, n: bigint): bigint => match(j, (x: T) => n, rest => count<{ inner: T }>(rest, n + 1)) : <T>(j: Json, n: bigint) => bigint
+>j : Json
+>n : bigint
+>match(j, (x: T) => n, rest => count<{ inner: T }>(rest, n + 1)) : bigint
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>j : Json
+>(x: T) => n : (x: T) => bigint
+>x : T
+>n : bigint
+>rest => count<{ inner: T }>(rest, n + 1) : (rest: Json) => bigint
+>rest : Json
+>count<{ inner: T }>(rest, n + 1) : bigint
+>count : <T>(j: Json, n: bigint) => bigint
+>inner : T
+>rest : Json
+>n + 1 : bigint
+>n : bigint
+>1 : 1
+
+=== harmless.ts ===
+export const once = <T>(v: T): string => match(v, (s: string) => s, rest => "other");
+>once : <T>(v: T) => string
+><T>(v: T): string => match(v, (s: string) => s, rest => "other") : <T>(v: T) => string
+>v : T
+>match(v, (s: string) => s, rest => "other") : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>rest => "other" : (rest: Unmatched<T, string>) => "other"
+>rest : Unmatched<T, string>
+>"other" : "other"
+
+=== outer.ts ===
+export * as inner from "./a.js";
+>inner : typeof import("./a.js")
+
+=== b.ts ===
+import { show, once, isT, count } from "./a.js";
+>show : <T>(v: T) => string
+>once : <T>(v: T) => string
+>isT : <T>(v: string, w: T) => string
+>count : <T>(j: Json, n: bigint) => bigint
+
+import * as a from "./a.js";
+>a : typeof a
+
+import * as harmless from "./harmless.js";
+>harmless : typeof harmless
+
+import * as outer from "./outer.js";
+>outer : typeof outer
+
+// Stored while still generic.
+const tools = { show, once };
+>tools : { show: <T>(v: T) => string; once: <T>(v: T) => string; }
+>{ show, once } : { show: <T>(v: T) => string; once: <T>(v: T) => string; }
+>show : <T>(v: T) => string
+>once : <T>(v: T) => string
+
+const stored = a.show;
+>stored : <T>(v: T) => string
+>a.show : <T>(v: T) => string
+>a : typeof a
+>show : <T>(v: T) => string
+
+// A module that is used as a value stores its functions.
+const { show: taken } = a;
+>show : any
+>taken : <T>(v: T) => string
+>a : typeof a
+
+const all = a;
+>all : typeof a
+>a : typeof a
+
+console.log(a["show"]("s"));
+>console.log(a["show"]("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>a["show"]("s") : string
+>a["show"] : <T>(v: T) => string
+>a : typeof a
+>"show" : "show"
+>"s" : "s"
+
+const inner = outer.inner;
+>inner : typeof a
+>outer.inner : typeof a
+>outer : typeof outer
+>inner : typeof a
+
+const nested = outer;
+>nested : typeof outer
+>outer : typeof outer
+
+const { once: fine } = harmless;
+>once : any
+>fine : <T>(v: T) => string
+>harmless : typeof harmless
+
+console.log(fine("s"), outer.inner.show("s"));
+>console.log(fine("s"), outer.inner.show("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>fine("s") : string
+>fine : <T>(v: T) => string
+>"s" : "s"
+>outer.inner.show("s") : string
+>outer.inner.show : <T>(v: T) => string
+>outer.inner : typeof a
+>outer : typeof outer
+>inner : typeof a
+>show : <T>(v: T) => string
+>"s" : "s"
+
+// There is no test for this type argument.
+console.log(isT<`a${string}`>("s", "a"), isT("s", "a"));
+>console.log(isT<`a${string}`>("s", "a"), isT("s", "a")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>isT<`a${string}`>("s", "a") : string
+>isT : <T>(v: string, w: T) => string
+>"s" : "s"
+>"a" : "a"
+>isT("s", "a") : string
+>isT : <T>(v: string, w: T) => string
+>"s" : "s"
+>"a" : "a"
+
+// The file of `count` has the error.
+console.log(count<string>("s", 0));
+>console.log(count<string>("s", 0)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>count<string>("s", 0) : bigint
+>count : <T>(j: Json, n: bigint) => bigint
+>"s" : "s"
+>0 : 0
+
+const through = <T>(j: Json): bigint => count<T>(j, 0);
+>through : <T>(j: Json) => bigint
+><T>(j: Json): bigint => count<T>(j, 0) : <T>(j: Json) => bigint
+>j : Json
+>count<T>(j, 0) : bigint
+>count : <T_1>(j: Json, n: bigint) => bigint
+>j : Json
+>0 : 0
+
+=== ping.ts ===
+import { pong } from "./pong.js";
+>pong : <T>(j: Json) => string
+
+export const ping = <T>(j: Json): string => match(j, (x: T) => "ping", rest => pong<T[]>(rest));
+>ping : <T>(j: Json) => string
+><T>(j: Json): string => match(j, (x: T) => "ping", rest => pong<T[]>(rest)) : <T>(j: Json) => string
+>j : Json
+>match(j, (x: T) => "ping", rest => pong<T[]>(rest)) : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>j : Json
+>(x: T) => "ping" : (x: T) => "ping"
+>x : T
+>"ping" : "ping"
+>rest => pong<T[]>(rest) : (rest: Json) => string
+>rest : Json
+>pong<T[]>(rest) : string
+>pong : <T_1>(j: Json) => string
+>rest : Json
+
+=== pong.ts ===
+import { ping } from "./ping.js";
+>ping : <T>(j: Json) => string
+
+export const pong = <T>(j: Json): string => match(j, (x: T) => "pong", rest => ping<{ inner: T }>(rest));
+>pong : <T>(j: Json) => string
+><T>(j: Json): string => match(j, (x: T) => "pong", rest => ping<{ inner: T }>(rest)) : <T>(j: Json) => string
+>j : Json
+>match(j, (x: T) => "pong", rest => ping<{ inner: T }>(rest)) : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>j : Json
+>(x: T) => "pong" : (x: T) => "pong"
+>x : T
+>"pong" : "pong"
+>rest => ping<{ inner: T }>(rest) : (rest: Json) => string
+>rest : Json
+>ping<{ inner: T }>(rest) : string
+>ping : <T_1>(j: Json) => string
+>inner : T
+>rest : Json
+

@@ -7,6 +7,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
+	"github.com/microsoft/TypeScript/tsc/internal/outputpaths"
 	"github.com/microsoft/TypeScript/tsc/internal/tspath"
 )
 
@@ -34,9 +35,18 @@ func getStaticRuntimePath(host staticRuntimeHost) tspath.RootedFilePath {
 // useStaticRuntime returns the module specifier with which the emitted file imports the runtime.
 func (e *emitter) useStaticRuntime() string {
 	e.usesStaticRuntime = true
+	return e.getSpecifierOfOutput(getStaticRuntimePath(e.host))
+}
+
+// getModuleSpecifier returns the module specifier with which the emitted file imports another one.
+func (e *emitter) getModuleSpecifier(file *ast.SourceFile) string {
+	return e.getSpecifierOfOutput(outputpaths.GetOutputPathsFor(file, e.host.Options(), e.host, outputpaths.ForceEmitPaths{Js: true}).JsFilePath())
+}
+
+func (e *emitter) getSpecifierOfOutput(path tspath.RootedFilePath) string {
 	return tspath.EnsurePathIsNonModuleName(tspath.GetRelativePathFromDirectory(
 		e.paths.JsFilePath().Directory().AsString(),
-		getStaticRuntimePath(e.host).AsString(),
+		path.AsString(),
 		e.host.CaseSensitivity(),
 	))
 }

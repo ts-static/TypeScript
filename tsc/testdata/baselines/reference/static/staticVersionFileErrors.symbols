@@ -1,0 +1,203 @@
+//// [tests/cases/static/staticVersionFileErrors.ts] ////
+
+=== a.ts ===
+export const show = <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other");
+>show : Symbol(show, Decl(a.ts, 0, 12))
+>T : Symbol(T, Decl(a.ts, 0, 21))
+>v : Symbol(v, Decl(a.ts, 0, 24))
+>T : Symbol(T, Decl(a.ts, 0, 21))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(a.ts, 0, 24))
+>f : Symbol(f, Decl(a.ts, 0, 51))
+>f : Symbol(f, Decl(a.ts, 0, 51))
+>rest : Symbol(rest, Decl(a.ts, 0, 75))
+
+export const once = <T>(v: T): string => match(v, (s: string) => s, rest => "other");
+>once : Symbol(once, Decl(a.ts, 1, 12))
+>T : Symbol(T, Decl(a.ts, 1, 21))
+>v : Symbol(v, Decl(a.ts, 1, 24))
+>T : Symbol(T, Decl(a.ts, 1, 21))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(a.ts, 1, 24))
+>s : Symbol(s, Decl(a.ts, 1, 51))
+>s : Symbol(s, Decl(a.ts, 1, 51))
+>rest : Symbol(rest, Decl(a.ts, 1, 67))
+
+export const isT = <T>(v: string, w: T): string => match(v, (t: T) => "T", rest => "rest");
+>isT : Symbol(isT, Decl(a.ts, 2, 12))
+>T : Symbol(T, Decl(a.ts, 2, 20))
+>v : Symbol(v, Decl(a.ts, 2, 23))
+>w : Symbol(w, Decl(a.ts, 2, 33))
+>T : Symbol(T, Decl(a.ts, 2, 20))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(a.ts, 2, 23))
+>t : Symbol(t, Decl(a.ts, 2, 61))
+>T : Symbol(T, Decl(a.ts, 2, 20))
+>rest : Symbol(rest, Decl(a.ts, 2, 74))
+
+export const count = <T>(j: Json, n: bigint): bigint => match(j, (x: T) => n, rest => count<{ inner: T }>(rest, n + 1));
+>count : Symbol(count, Decl(a.ts, 3, 12))
+>T : Symbol(T, Decl(a.ts, 3, 22))
+>j : Symbol(j, Decl(a.ts, 3, 25))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(a.ts, 3, 33))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>j : Symbol(j, Decl(a.ts, 3, 25))
+>x : Symbol(x, Decl(a.ts, 3, 66))
+>T : Symbol(T, Decl(a.ts, 3, 22))
+>n : Symbol(n, Decl(a.ts, 3, 33))
+>rest : Symbol(rest, Decl(a.ts, 3, 77))
+>count : Symbol(count, Decl(a.ts, 3, 12))
+>inner : Symbol(inner, Decl(a.ts, 3, 93))
+>T : Symbol(T, Decl(a.ts, 3, 22))
+>rest : Symbol(rest, Decl(a.ts, 3, 77))
+>n : Symbol(n, Decl(a.ts, 3, 33))
+
+=== harmless.ts ===
+export const once = <T>(v: T): string => match(v, (s: string) => s, rest => "other");
+>once : Symbol(once, Decl(harmless.ts, 0, 12))
+>T : Symbol(T, Decl(harmless.ts, 0, 21))
+>v : Symbol(v, Decl(harmless.ts, 0, 24))
+>T : Symbol(T, Decl(harmless.ts, 0, 21))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(harmless.ts, 0, 24))
+>s : Symbol(s, Decl(harmless.ts, 0, 51))
+>s : Symbol(s, Decl(harmless.ts, 0, 51))
+>rest : Symbol(rest, Decl(harmless.ts, 0, 67))
+
+=== outer.ts ===
+export * as inner from "./a.js";
+>inner : Symbol(inner, Decl(outer.ts, 0, 6))
+
+=== b.ts ===
+import { show, once, isT, count } from "./a.js";
+>show : Symbol(show, Decl(b.ts, 0, 8))
+>once : Symbol(once, Decl(b.ts, 0, 14))
+>isT : Symbol(isT, Decl(b.ts, 0, 20))
+>count : Symbol(count, Decl(b.ts, 0, 25))
+
+import * as a from "./a.js";
+>a : Symbol(a, Decl(b.ts, 1, 6))
+
+import * as harmless from "./harmless.js";
+>harmless : Symbol(harmless, Decl(b.ts, 2, 6))
+
+import * as outer from "./outer.js";
+>outer : Symbol(outer, Decl(b.ts, 3, 6))
+
+// Stored while still generic.
+const tools = { show, once };
+>tools : Symbol(tools, Decl(b.ts, 6, 5))
+>show : Symbol(show, Decl(b.ts, 6, 15))
+>once : Symbol(once, Decl(b.ts, 6, 21))
+
+const stored = a.show;
+>stored : Symbol(stored, Decl(b.ts, 7, 5))
+>a.show : Symbol(show, Decl(a.ts, 0, 12))
+>a : Symbol(a, Decl(b.ts, 1, 6))
+>show : Symbol(show, Decl(a.ts, 0, 12))
+
+// A module that is used as a value stores its functions.
+const { show: taken } = a;
+>show : Symbol(show, Decl(a.ts, 0, 12))
+>taken : Symbol(taken, Decl(b.ts, 10, 7))
+>a : Symbol(a, Decl(b.ts, 1, 6))
+
+const all = a;
+>all : Symbol(all, Decl(b.ts, 11, 5))
+>a : Symbol(a, Decl(b.ts, 1, 6))
+
+console.log(a["show"]("s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(b.ts, 1, 6))
+>"show" : Symbol(show, Decl(a.ts, 0, 12))
+
+const inner = outer.inner;
+>inner : Symbol(inner, Decl(b.ts, 13, 5))
+>outer.inner : Symbol(outer.inner, Decl(outer.ts, 0, 6))
+>outer : Symbol(outer, Decl(b.ts, 3, 6))
+>inner : Symbol(outer.inner, Decl(outer.ts, 0, 6))
+
+const nested = outer;
+>nested : Symbol(nested, Decl(b.ts, 14, 5))
+>outer : Symbol(outer, Decl(b.ts, 3, 6))
+
+const { once: fine } = harmless;
+>once : Symbol(harmless.once, Decl(harmless.ts, 0, 12))
+>fine : Symbol(fine, Decl(b.ts, 15, 7))
+>harmless : Symbol(harmless, Decl(b.ts, 2, 6))
+
+console.log(fine("s"), outer.inner.show("s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>fine : Symbol(fine, Decl(b.ts, 15, 7))
+>outer.inner.show : Symbol(show, Decl(a.ts, 0, 12))
+>outer.inner : Symbol(outer.inner, Decl(outer.ts, 0, 6))
+>outer : Symbol(outer, Decl(b.ts, 3, 6))
+>inner : Symbol(outer.inner, Decl(outer.ts, 0, 6))
+>show : Symbol(show, Decl(a.ts, 0, 12))
+
+// There is no test for this type argument.
+console.log(isT<`a${string}`>("s", "a"), isT("s", "a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isT : Symbol(isT, Decl(b.ts, 0, 20))
+>isT : Symbol(isT, Decl(b.ts, 0, 20))
+
+// The file of `count` has the error.
+console.log(count<string>("s", 0));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>count : Symbol(count, Decl(b.ts, 0, 25))
+
+const through = <T>(j: Json): bigint => count<T>(j, 0);
+>through : Symbol(through, Decl(b.ts, 23, 5))
+>T : Symbol(T, Decl(b.ts, 23, 17))
+>j : Symbol(j, Decl(b.ts, 23, 20))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>count : Symbol(count, Decl(b.ts, 0, 25))
+>T : Symbol(T, Decl(b.ts, 23, 17))
+>j : Symbol(j, Decl(b.ts, 23, 20))
+
+=== ping.ts ===
+import { pong } from "./pong.js";
+>pong : Symbol(pong, Decl(ping.ts, 0, 8))
+
+export const ping = <T>(j: Json): string => match(j, (x: T) => "ping", rest => pong<T[]>(rest));
+>ping : Symbol(ping, Decl(ping.ts, 1, 12))
+>T : Symbol(T, Decl(ping.ts, 1, 21))
+>j : Symbol(j, Decl(ping.ts, 1, 24))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>j : Symbol(j, Decl(ping.ts, 1, 24))
+>x : Symbol(x, Decl(ping.ts, 1, 54))
+>T : Symbol(T, Decl(ping.ts, 1, 21))
+>rest : Symbol(rest, Decl(ping.ts, 1, 70))
+>pong : Symbol(pong, Decl(ping.ts, 0, 8))
+>T : Symbol(T, Decl(ping.ts, 1, 21))
+>rest : Symbol(rest, Decl(ping.ts, 1, 70))
+
+=== pong.ts ===
+import { ping } from "./ping.js";
+>ping : Symbol(ping, Decl(pong.ts, 0, 8))
+
+export const pong = <T>(j: Json): string => match(j, (x: T) => "pong", rest => ping<{ inner: T }>(rest));
+>pong : Symbol(pong, Decl(pong.ts, 1, 12))
+>T : Symbol(T, Decl(pong.ts, 1, 21))
+>j : Symbol(j, Decl(pong.ts, 1, 24))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>j : Symbol(j, Decl(pong.ts, 1, 24))
+>x : Symbol(x, Decl(pong.ts, 1, 54))
+>T : Symbol(T, Decl(pong.ts, 1, 21))
+>rest : Symbol(rest, Decl(pong.ts, 1, 70))
+>ping : Symbol(ping, Decl(pong.ts, 0, 8))
+>inner : Symbol(inner, Decl(pong.ts, 1, 85))
+>T : Symbol(T, Decl(pong.ts, 1, 21))
+>rest : Symbol(rest, Decl(pong.ts, 1, 70))
+

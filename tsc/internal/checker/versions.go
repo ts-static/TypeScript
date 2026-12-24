@@ -21,6 +21,10 @@ import (
 //     functions that are used in the body.
 //   - groupVersions finds out which versions behave in the same way.
 //
+// A file emits the versions of its own functions, and a copy of each version that it needs of a function from another file. So
+// what is emitted for a file never depends on the files that import it. The copies can refer to names that the other file
+// doesn't export. It exports them for this purpose, see versionexports.go.
+//
 // A step fails if it still depends on a type parameter. If no step of a function fails while its type parameters are open, one
 // version is right for every type argument. The same goes for a use such as `nest({ inner: v })`, whose type argument
 // `{ inner: T }` is only known in part. This is why endlessly many type arguments can share a version.
@@ -35,8 +39,6 @@ type genericFunction struct {
 	isNamed bool
 	steps   []*versionStep
 	uses    []*functionUse
-	// It needs ever more versions, which has been reported.
-	isEndless bool
 }
 
 // A versionStep is a place in a generic function for which the emitted code depends on the type arguments.
@@ -73,7 +75,9 @@ type functionUse struct {
 	// The type arguments, which can depend on the type parameters around the use. They are nil if the function is used as a
 	// value that is still generic.
 	arguments []*Type
-	reported  bool
+	// The node is a module that is used as a value, which stores this function of it.
+	member   string
+	reported bool
 }
 
 // A versionEnv says what the type parameters stand for in one version of a function.
@@ -89,7 +93,7 @@ type functionVersion struct {
 	outer    *versionEnv
 	env      *versionEnv
 	results  []versionResult
-	uses     []*functionVersion // In the order of function.uses. Nil for a function of another file.
+	uses     []*functionVersion // In the order of function.uses. Nil if the function is imported.
 	values   []*functionVersion // The generic functions inside of this one that aren't named
 	group    int
 	output   *printer.FunctionVersion
@@ -137,6 +141,12 @@ type versionFinder struct {
 	order []*functionVersion
 	// Whether one version is enough, by the key of a version and the type parameters that are open.
 	settled map[string]bool
+	// Functions that need ever more versions. This is not kept for other files, whose errors would depend on it.
+	endless map[*genericFunction]bool
+	// Functions of other files for which explore was called
+	explored map[*genericFunction]bool
+	// The result of canBeCopied
+	copied map[*genericFunction]bool
 }
 
 func (c *Checker) mentionsAny(t *Type, parameters []*Type) bool {
@@ -310,46 +320,82 @@ func (f *versionFinder) selectEnv(use *functionUse, function *genericFunction, e
 	return envs[len(envs)-1].env
 }
 
+type versionVisit struct {
+	function *genericFunction
+	env      *versionEnv
+	// The last use in this file that led here
+	use *functionUse
+}
+
 // explore finds the versions that a function needs while its own type parameters are open, and reports a use that needs ever
 // more of them.
 func (f *versionFinder) explore(function *genericFunction, env *versionEnv) {
+	endless := f.findEndless(function, env, func(*genericFunction) {})
+	if endless == nil {
+		return
+	}
+	involvesFile := f.isLocal(endless.function)
+	if !involvesFile {
+		// If only other files are involved, they have the error.
+		env := f.getOuterEnv(endless.function, endless.env).extend(f.c, endless.function.parameters, endless.function.parameters)
+		f.findEndless(endless.function, env, func(function *genericFunction) { involvesFile = involvesFile || f.isLocal(function) })
+	}
+	f.endless[endless.function] = true
+	if involvesFile && endless.use != nil {
+		f.reportEndless(endless.use, endless.function, endless.env)
+	}
+}
+
+// findEndless returns the first version that exceeds the limit, or nil. It calls visit for every function that is used.
+func (f *versionFinder) findEndless(function *genericFunction, env *versionEnv, visit func(function *genericFunction)) *versionVisit {
 	seen := make(map[string]bool)
 	counts := make(map[*genericFunction]int)
-	type visit struct {
-		function *genericFunction
-		env      *versionEnv
-		use      *functionUse
-	}
-	queue := []visit{{function: function, env: env}}
+	queue := []versionVisit{{function: function, env: env}}
 	for len(queue) != 0 {
 		current := queue[0]
 		queue = queue[1:]
 		key := versionKey(current.function, current.env)
-		if seen[key] || current.function.isEndless {
+		if seen[key] || f.endless[current.function] {
 			continue
 		}
 		seen[key] = true
+		visit(current.function)
 		counts[current.function]++
 		if counts[current.function] > maxVersions {
-			current.function.isEndless = true
-			f.reportEndless(current.use, current.env)
-			return
+			return &current
 		}
 		for _, use := range current.function.uses {
-			if use.arguments != nil && f.isLocal(use.target) {
-				queue = append(queue, visit{use.target, f.selectEnv(use, current.function, current.env), use})
+			if use.arguments != nil && f.isEmittedHere(use.target) {
+				queue = append(queue, versionVisit{use.target, f.selectEnv(use, current.function, current.env), core.IfElse(f.isLocal(current.function), use, current.use)})
 			}
 		}
 	}
+	return nil
 }
 
-func (f *versionFinder) reportEndless(use *functionUse, env *versionEnv) {
-	arguments := env.arguments[len(env.arguments)-len(use.target.parameters):]
+func (f *versionFinder) reportEndless(use *functionUse, function *genericFunction, env *versionEnv) {
+	arguments := env.arguments[len(env.arguments)-len(function.parameters):]
 	f.c.error(use.node, diagnostics.X_0_would_need_versions_for_ever_larger_types_such_as_1, scanner.GetTextOfNode(use.node), strings.Join(core.Map(arguments, f.c.TypeToString), ", "))
 }
 
 func (f *versionFinder) isLocal(function *genericFunction) bool {
 	return ast.GetSourceFileOfNode(function.node) == f.file.node.AsSourceFile()
+}
+
+// isForeign reports whether a function is declared by another file, and not by a function that is copied from there.
+func (f *versionFinder) isForeign(function *genericFunction) bool {
+	if f.isLocal(function) {
+		return false
+	}
+	// This finds the function around it, and its steps.
+	f.c.getConversionsOfFile(ast.GetSourceFileOfNode(function.node))
+	return ast.IsSourceFile(function.outer.node)
+}
+
+// isEmittedHere reports whether this file emits the versions of a function that it uses. It imports a function of another file
+// if one version is right for every type argument.
+func (f *versionFinder) isEmittedHere(function *genericFunction) bool {
+	return f.isLocal(function) || f.canBeCopied(function)
 }
 
 // checkFunction reports the errors that don't depend on the callers of a function.
@@ -362,13 +408,19 @@ func (f *versionFinder) checkFunction(function *genericFunction, outer *versionE
 	if !function.isNamed && len(function.parameters) != 0 && !isSettled(function, env) {
 		c.error(function.node, diagnostics.A_function_that_is_still_generic_cannot_be_stored_or_passed_if_its_behavior_depends_on_the_type_arguments)
 	}
+	var reportedModule *ast.Node
 	for _, use := range function.uses {
 		if use.arguments == nil && !isSettled(use.target, env) {
 			use.reported = true
+			if use.member != "" {
+				if use.node == reportedModule {
+					continue
+				}
+				reportedModule = use.node
+				c.error(use.node, diagnostics.X_0_cannot_be_used_as_a_value_because_its_function_1_is_still_generic_and_its_behavior_depends_on_the_type_arguments, scanner.GetTextOfNode(use.node), use.member)
+				continue
+			}
 			c.error(use.node, diagnostics.A_function_that_is_still_generic_cannot_be_stored_or_passed_if_its_behavior_depends_on_the_type_arguments)
-		} else if use.arguments != nil && !f.isLocal(use.target) && f.selectEnv(use, function, env) != f.getEnvsOfUse(&functionUse{target: use.target}, function, env)[0].env {
-			use.reported = true
-			f.reportForeign(use)
 		}
 	}
 	if len(function.parameters) != 0 {
@@ -377,10 +429,6 @@ func (f *versionFinder) checkFunction(function *genericFunction, outer *versionE
 	for _, inner := range function.inner {
 		f.checkFunction(inner, env)
 	}
-}
-
-func (f *versionFinder) reportForeign(use *functionUse) {
-	f.c.error(use.node, diagnostics.X_0_needs_several_versions_which_is_not_supported_yet_for_a_function_of_another_file, scanner.GetTextOfNode(use.node))
 }
 
 // create returns the version of a function for some type arguments. Its problems are reported at the use in the file that
@@ -395,10 +443,10 @@ func (f *versionFinder) create(function *genericFunction, outer *versionEnv, env
 	f.versions[key] = version
 	f.order = append(f.order, version)
 	if len(f.versions) > maxVersionsOfFile && root != nil {
-		function.isEndless = true
-		f.reportEndless(root, env)
+		f.endless[function] = true
+		f.reportEndless(root, function, env)
 	}
-	if function.isEndless {
+	if f.endless[function] {
 		return version
 	}
 	for _, step := range function.steps {
@@ -427,22 +475,24 @@ func (f *versionFinder) create(function *genericFunction, outer *versionEnv, env
 
 func (f *versionFinder) createForUse(use *functionUse, version *functionVersion, root *functionUse) *functionVersion {
 	c := f.c
+	target := use.target
+	open := f.getOuterEnv(target, version.env).extend(c, target.parameters, target.parameters)
+	if f.isForeign(target) && !f.explored[target] {
+		f.explored[target] = true
+		f.explore(target, open)
+	}
 	env := f.selectEnv(use, version.function, version.env)
 	if use.arguments != nil {
-		if instantiated, declared, isOmit := f.findChangedLabels(use.target, env); instantiated != nil && root != nil && !root.reported {
-			if isOmit {
-				root.reported = true
-				c.error(root.node, diagnostics.With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce, c.TypeToString(declared), c.TypeToString(instantiated))
-			} else if !f.isLocal(use.target) {
-				root.reported = true
-				f.reportForeign(root)
-			}
+		if instantiated, declared, isOmit := f.findChangedLabels(target, env); instantiated != nil && isOmit && root != nil && !root.reported {
+			root.reported = true
+			c.error(root.node, diagnostics.With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce, c.TypeToString(declared), c.TypeToString(instantiated))
 		}
 	}
-	if !f.isLocal(use.target) {
+	if f.isForeign(target) && (env == open || !f.canBeCopied(target)) {
+		// The function itself is right, and is imported.
 		return nil
 	}
-	return f.create(use.target, f.getOuterEnv(use.target, version.env), env, root)
+	return f.create(target, f.getOuterEnv(target, version.env), env, root)
 }
 
 // groupVersions gives the same number to all versions that behave in the same way. Two versions differ if one of their steps
@@ -494,12 +544,19 @@ func (c *Checker) getVersionsOfFile(file *ast.SourceFile) *printer.FunctionVersi
 	}
 	c.getConversionsOfFile(file)
 	function := c.genericFunctions[file.AsNode()]
-	f := &versionFinder{c: c, file: function, versions: make(map[string]*functionVersion), settled: make(map[string]bool)}
+	f := &versionFinder{c: c, file: function, versions: make(map[string]*functionVersion), settled: make(map[string]bool), endless: make(map[*genericFunction]bool), explored: make(map[*genericFunction]bool), copied: make(map[*genericFunction]bool)}
 	f.checkFunction(function, &versionEnv{})
 	root := f.create(function, &versionEnv{}, &versionEnv{}, nil)
 	f.groupVersions()
 
-	// The first version of a group is emitted for all of them.
+	// The first version of a group is emitted for all of them. Other files import the one that is right for every type argument,
+	// so it has to keep the name.
+	slices.SortStableFunc(f.order, func(a *functionVersion, b *functionVersion) int {
+		rank := func(version *functionVersion) int {
+			return core.IfElse(slices.Equal(version.env.parameters, version.env.arguments), 0, 1)
+		}
+		return rank(a) - rank(b)
+	})
 	type functionInEnv struct {
 		function *genericFunction
 		outer    string
@@ -511,6 +568,15 @@ func (c *Checker) getVersionsOfFile(file *ast.SourceFile) *printer.FunctionVersi
 		if index < 0 {
 			version.output = &printer.FunctionVersion{Index: len(versions[key])}
 			versions[key] = append(versions[key], version)
+			if len(version.function.parameters) != 0 && f.isForeign(version.function) {
+				version.output.IsCopy = true
+				node := version.function.node
+				name := node.Name()
+				if !ast.IsFunctionDeclaration(node) {
+					name = ast.WalkUpParenthesizedExpressions(node.Parent).Name()
+				}
+				root.output.Copies = append(root.output.Copies, printer.FunctionCopy{Function: node, Name: name, Version: version.output})
+			}
 		} else {
 			version.output = versions[key][index].output
 		}
@@ -540,6 +606,7 @@ func (c *Checker) getVersionsOfFile(file *ast.SourceFile) *printer.FunctionVersi
 			output.Versions[inner.node] = core.Map(versions[functionInEnv{inner, version.env.key}], func(version *functionVersion) *printer.FunctionVersion { return version.output })
 		}
 	}
+	root.output.Exports = f.getExportsForCopies()
 	if c.versionsOfFile == nil {
 		c.versionsOfFile = make(map[*ast.SourceFile]*printer.FunctionVersion)
 	}

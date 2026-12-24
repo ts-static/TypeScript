@@ -18,3 +18,34 @@ Two kinds of program type-check but are errors when versions are created:
 - a function calls itself with ever larger types, and each of them really needs another version
 
 Adding a function pattern to a generic function can therefore cause an error where that function is stored.
+
+## Versions across files
+
+A file emits its own copy of each version that it needs of a function from another file. So what is emitted for a file depends on the files that it imports, but never on those that import it, and checkers that work in parallel don't have to exchange types. A function for which one version is right is imported as usual.
+
+A copy can refer to something that the other file doesn't export. The other file exports it under a hidden name:
+
+```js
+// a.js
+const prefix = "f: ";
+export { prefix as __prefix };
+
+// b.js
+import { __prefix } from "./a.js";
+function show_1(v) { return (f => __prefix + f())(v); }
+```
+
+Whether a function can need copies follows from the function itself, so the file can decide what to export without knowing who imports it.
+
+### Considered Options
+
+- **A pass over the whole program**, which tells each file which versions the others need: emits every version only once, but a new call in one file changes the output of another, and types would have to pass between checkers
+- **Pass the tests and conversions as arguments**: keeps the body in one place, but needs a second way to emit every conversion, and each test becomes a call
+- **Emit every version where the function is defined**: impossible, because there can be endlessly many, as for a `match` against `T`
+
+### Consequences
+
+- Two files that need the same version each contain it, and source maps don't cover the copies
+- The hidden exports are visible to JavaScript that imports the file
+- A file depends on the bodies of the functions that it imports, not only on their types. After a change, an incremental build emits every file that imports the changed one, directly or indirectly.
+- A module can't be used as a value, as in `const { show } = module`, if it exports a function that needs several versions. This would store the function while it is still generic.

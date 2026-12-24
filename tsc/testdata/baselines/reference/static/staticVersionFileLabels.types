@@ -1,0 +1,97 @@
+//// [tests/cases/static/staticVersionFileLabels.ts] ////
+
+=== swap.ts ===
+const inner = <T>(v: (() => T) | T): T | (() => T) => v;
+>inner : <T>(v: (() => T) | T) => T | (() => T)
+><T>(v: (() => T) | T): T | (() => T) => v : <T>(v: (() => T) | T) => T | (() => T)
+>v : (() => T) | T
+>v : (() => T) | T
+
+export const swap = <T>(v: (() => T) | T): T | (() => T) => inner<T>(v);
+>swap : <T>(v: (() => T) | T) => T | (() => T)
+><T>(v: (() => T) | T): T | (() => T) => inner<T>(v) : <T>(v: (() => T) | T) => T | (() => T)
+>v : (() => T) | T
+>inner<T>(v) : T | (() => T)
+>inner : <T_1>(v: (() => T_1) | T_1) => T_1 | (() => T_1)
+>v : (() => T) | T
+
+export const same = <T>(v: (() => T) | T): (() => T) | T => v;
+>same : <T>(v: (() => T) | T) => (() => T) | T
+><T>(v: (() => T) | T): (() => T) | T => v : <T>(v: (() => T) | T) => (() => T) | T
+>v : (() => T) | T
+>v : (() => T) | T
+
+=== main.ts ===
+import { swap, same } from "./swap.js";
+>swap : <T>(v: (() => T) | T) => T | (() => T)
+>same : <T>(v: (() => T) | T) => (() => T) | T
+
+type F = () => string;
+>F : F
+
+const f: F = () => "f";
+>f : F
+>() => "f" : () => string
+>"f" : "f"
+
+const probe = (v: F | (() => F)): string => match(v, (f: F) => "F " + f(), (g: () => F) => "G " + g()());
+>probe : (v: F | (() => F)) => string
+>(v: F | (() => F)): string => match(v, (f: F) => "F " + f(), (g: () => F) => "G " + g()()) : (v: F | (() => F)) => string
+>v : F | (() => F)
+>match(v, (f: F) => "F " + f(), (g: () => F) => "G " + g()()) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : F | (() => F)
+>(f: F) => "F " + f() : (f: F) => string
+>f : F
+>"F " + f() : string
+>"F " : "F "
+>f() : string
+>f : F
+>(g: () => F) => "G " + g()() : (g: () => F) => string
+>g : () => F
+>"G " + g()() : string
+>"G " : "G "
+>g()() : string
+>g() : F
+>g : () => F
+
+console.log(probe(swap<F>(f)), probe(swap<F>(() => f)), probe(same<F>(f)), probe(same<F>(() => f)));
+>console.log(probe(swap<F>(f)), probe(swap<F>(() => f)), probe(same<F>(f)), probe(same<F>(() => f))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>probe(swap<F>(f)) : string
+>probe : (v: F | (() => F)) => string
+>swap<F>(f) : F | (() => F)
+>swap : <T>(v: (() => T) | T) => T | (() => T)
+>f : F
+>probe(swap<F>(() => f)) : string
+>probe : (v: F | (() => F)) => string
+>swap<F>(() => f) : F | (() => F)
+>swap : <T>(v: (() => T) | T) => T | (() => T)
+>() => f : () => F
+>f : F
+>probe(same<F>(f)) : string
+>probe : (v: F | (() => F)) => string
+>same<F>(f) : (() => F) | F
+>same : <T>(v: (() => T) | T) => (() => T) | T
+>f : F
+>probe(same<F>(() => f)) : string
+>probe : (v: F | (() => F)) => string
+>same<F>(() => f) : (() => F) | F
+>same : <T>(v: (() => T) | T) => (() => T) | T
+>() => f : () => F
+>f : F
+
+console.log(swap(1.5), same("s"));
+>console.log(swap(1.5), same("s")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>swap(1.5) : 1.5 | (() => 1.5)
+>swap : <T>(v: (() => T) | T) => T | (() => T)
+>1.5 : 1.5
+>same("s") : (() => "s") | "s"
+>same : <T>(v: (() => T) | T) => (() => T) | T
+>"s" : "s"
+

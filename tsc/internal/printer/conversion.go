@@ -129,4 +129,16 @@ type FunctionVersion struct {
 	Uses map[*ast.Node]*FunctionVersion
 	// The versions of the generic functions that are declared in this one, but not in another generic function inside of it
 	Versions map[*ast.Node][]*FunctionVersion
+	// The function belongs to another file, and this file has a copy of the version.
+	IsCopy bool
+	// Only for a file: the versions of functions from other files that it uses
+	Copies []FunctionCopy
+	// Only for a file: references to what it exports for the copies in other files, see GetExportForCopies
+	Exports []*ast.IdentifierNode
+}
+
+type FunctionCopy struct {
+	Function *ast.Node
+	Name     *ast.IdentifierNode
+	Version  *FunctionVersion
 }

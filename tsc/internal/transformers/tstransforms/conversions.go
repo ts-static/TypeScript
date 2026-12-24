@@ -35,10 +35,23 @@ type ConversionTransformer struct {
 	// The version of the innermost generic function or the file that is being emitted.
 	version      *printer.FunctionVersion
 	versionNames map[*printer.FunctionVersion]*ast.IdentifierNode
+	file         *ast.SourceFile
+	// The function of another file that is being copied, or nil
+	copied *ast.Node
+	// What the copies import from other files
+	copyImports []*copyImport
+	// Returns the module specifier of another file.
+	getModuleSpecifier func(file *ast.SourceFile) string
 }
 
-func NewConversionTransformer(opt *transformers.TransformOptions, useRuntime func() string) *transformers.Transformer {
-	tx := &ConversionTransformer{resolver: opt.EmitResolver, useRuntime: useRuntime}
+type copyImport struct {
+	file       *ast.SourceFile
+	names      map[string]*ast.IdentifierNode // By the name that the other file exports
+	specifiers []*ast.Node
+}
+
+func NewConversionTransformer(opt *transformers.TransformOptions, useRuntime func() string, getModuleSpecifier func(file *ast.SourceFile) string) *transformers.Transformer {
+	tx := &ConversionTransformer{resolver: opt.EmitResolver, useRuntime: useRuntime, getModuleSpecifier: getModuleSpecifier}
 	return tx.NewTransformer(tx.visit, opt.Context)
 }
 
@@ -65,19 +78,28 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 		if name := tx.getVersionName(node); name != nil {
 			return tx.convertAll(tx.getConversions(node), node, name)
 		}
+		if name := tx.getNameInCopy(node); name != nil {
+			return tx.convertAll(tx.getConversions(node), node, name)
+		}
 	case ast.KindPropertyAccessExpression:
 		if name := tx.getVersionName(node); name != nil {
 			return tx.convertAll(tx.getConversions(node), node, name)
 		}
 	case ast.KindShorthandPropertyAssignment:
-		conversions, runtimeName, versionName := tx.getConversions(node.Name()), tx.resolver.GetRuntimeName(node.Name()), tx.getVersionName(node.Name())
-		if len(conversions) != 0 || runtimeName != "" || versionName != nil {
+		conversions, runtimeName := tx.getConversions(node.Name()), tx.resolver.GetRuntimeName(node.Name())
+		var replacement *ast.Expression
+		if name := tx.getVersionName(node.Name()); name != nil {
+			replacement = name
+		} else if runtimeName == "" {
+			replacement = tx.getNameInCopy(node.Name())
+		}
+		if len(conversions) != 0 || runtimeName != "" || replacement != nil {
 			f := tx.Factory()
 			var value *ast.Expression
 			if runtimeName != "" {
 				value = tx.importFromRuntime(runtimeName)
-			} else if versionName != nil {
-				value = versionName
+			} else if replacement != nil {
+				value = replacement
 			} else {
 				value = f.NewIdentifier(node.Name().Text())
 				tx.EmitContext().SetOriginal(value, node.Name())
@@ -307,13 +329,79 @@ func (tx *ConversionTransformer) newVersionName(name *ast.Node, version *printer
 // one or the node is something else.
 func (tx *ConversionTransformer) getVersionName(node *ast.Node) *ast.IdentifierNode {
 	version := tx.version.Uses[node]
-	if version == nil || version.Index == 0 {
+	if version == nil || version.Index == 0 && !version.IsCopy {
 		return nil
 	}
 	if ast.IsPropertyAccessExpression(node) {
 		node = node.Name()
 	}
 	return tx.newVersionName(node, version)
+}
+
+// getNameInCopy returns what an identifier in the copy of a function from another file becomes, or nil if it stays as it is.
+func (tx *ConversionTransformer) getNameInCopy(node *ast.IdentifierNode) *ast.Expression {
+	if tx.copied == nil {
+		return nil
+	}
+	f := tx.Factory()
+	if name, _ := tx.resolver.GetExportForCopies(node); name != "" {
+		return tx.importForCopy(ast.GetSourceFileOfNode(node), name)
+	}
+	if ast.IsFunctionExpression(tx.copied) && tx.copied.Name() != nil && tx.copied.Name().Text() == node.Text() && tx.resolver.GetReferencedValueDeclaration(node) == tx.copied {
+		// The copy of a function expression with a name has another name.
+		return tx.versionNames[tx.version]
+	}
+	if _, ok := tx.file.Locals.Lookup(node.Text()); ok && tx.resolver.IsLibraryReference(node) {
+		// This file has a variable with the name of something global.
+		return f.NewPropertyAccessExpression(f.NewIdentifier("globalThis"), nil, f.NewIdentifier(node.Text()), ast.NodeFlagsNone)
+	}
+	return nil
+}
+
+// importForCopy returns the name under which this file imports something from another file.
+func (tx *ConversionTransformer) importForCopy(file *ast.SourceFile, name string) *ast.IdentifierNode {
+	index := slices.IndexFunc(tx.copyImports, func(copyImport *copyImport) bool { return copyImport.file == file })
+	if index < 0 {
+		index = len(tx.copyImports)
+		tx.copyImports = append(tx.copyImports, &copyImport{file: file, names: make(map[string]*ast.IdentifierNode)})
+	}
+	copyImport := tx.copyImports[index]
+	if copyImport.names[name] == nil {
+		specifier := tx.newImportSpecifier(name, name, printer.GeneratedIdentifierFlagsNone)
+		copyImport.names[name] = specifier.Name()
+		copyImport.specifiers = append(copyImport.specifiers, specifier)
+	}
+	return copyImport.names[name]
+}
+
+// emitCopy emits a version of a function from another file as a function declaration, which is hoisted.
+func (tx *ConversionTransformer) emitCopy(functionCopy printer.FunctionCopy) *ast.Node {
+	f := tx.Factory()
+	tx.copied = functionCopy.Function
+	defer func() { tx.copied = nil }()
+	visited := tx.emitVersion(functionCopy.Function, functionCopy.Version)
+	body := visited.Body()
+	if !ast.IsBlock(body) {
+		body = f.NewBlock(f.NewNodeList([]*ast.Node{f.NewReturnStatement(body)}), false /*multiLine*/)
+	}
+	var asterisk *ast.TokenNode
+	if data := visited.BodyData(); data != nil {
+		asterisk = data.AsteriskToken
+	}
+	// The positions belong to the other file.
+	return f.DeepCloneNode(f.NewFunctionDeclaration(nil, asterisk, tx.versionNames[functionCopy.Version], nil, visited.ParameterList(), nil, nil, body))
+}
+
+// newCopyExports emits `export { prefix as __prefix }` for what the copies in other files need.
+func (tx *ConversionTransformer) newCopyExports(references []*ast.IdentifierNode) *ast.Node {
+	f := tx.Factory()
+	specifiers := core.Map(references, func(reference *ast.IdentifierNode) *ast.Node {
+		name, _ := tx.resolver.GetExportForCopies(reference)
+		local := f.NewIdentifier(reference.Text())
+		tx.EmitContext().SetOriginal(local, reference)
+		return f.NewExportSpecifier(false /*isTypeOnly*/, local, f.NewIdentifier(name))
+	})
+	return f.NewExportDeclaration(nil, false /*isTypeOnly*/, f.NewNamedExports(f.NewNodeList(specifiers)), nil, nil)
 }
 
 // getConversions returns the conversions of a node in the current version.
@@ -437,16 +525,37 @@ func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node
 	tx.labelName = nil
 	tx.runtimeImports = make(map[string]*ast.Node)
 	tx.versionNames = make(map[*printer.FunctionVersion]*ast.IdentifierNode)
+	tx.file = file
+	tx.copyImports = nil
 	if tx.version = tx.resolver.GetVersions(file); tx.version == nil {
 		tx.version = &printer.FunctionVersion{}
 	}
 
+	for _, functionCopy := range tx.version.Copies {
+		tx.EmitContext().AddCopiedFile(ast.GetSourceFileOfNode(functionCopy.Function))
+		tx.newVersionName(functionCopy.Name, functionCopy.Version)
+	}
+
 	node := tx.Visitor().VisitEachChild(file.AsNode())
-	if len(tx.functions) == 0 && len(tx.runtimeImports) == 0 {
+	copies := core.Map(tx.version.Copies, tx.emitCopy)
+	if len(tx.functions) == 0 && len(tx.runtimeImports) == 0 && len(copies) == 0 && len(tx.version.Exports) == 0 {
 		return node
 	}
 	updated := node.AsSourceFile()
-	nodes := slices.Concat(updated.Statements.Nodes, tx.functions)
+	nodes := slices.Concat(updated.Statements.Nodes, copies, tx.functions)
+	if len(tx.version.Exports) != 0 {
+		nodes = append(nodes, tx.newCopyExports(tx.version.Exports))
+	}
+	if len(tx.copyImports) != 0 {
+		// The program's own imports come first, because their order decides which file runs first.
+		index := len(updated.Statements.Nodes)
+		for index > 0 && !ast.IsImportDeclaration(nodes[index-1]) {
+			index--
+		}
+		nodes = slices.Insert(nodes, index, core.Map(tx.copyImports, func(copyImport *copyImport) *ast.Node {
+			return tx.newImport(copyImport.specifiers, tx.getModuleSpecifier(copyImport.file))
+		})...)
+	}
 	if len(tx.runtimeImports) != 0 {
 		nodes = slices.Insert(nodes, 0, tx.newRuntimeImport())
 	}
@@ -459,26 +568,36 @@ func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node
 func (tx *ConversionTransformer) importFromRuntime(name string) *ast.IdentifierNode {
 	specifier := tx.runtimeImports[name]
 	if specifier == nil {
-		f := tx.Factory()
-		local := f.NewUniqueNameEx("__"+name, printer.AutoGenerateOptions{
-			Flags: printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsFileLevel | printer.GeneratedIdentifierFlagsAllowNameSubstitution,
-		})
-		specifier = f.NewImportSpecifier(false /*isTypeOnly*/, f.NewIdentifier(name), local)
-		tx.resolver.SetReferencedImportDeclaration(local, specifier)
+		specifier = tx.newImportSpecifier(name, "__"+name, printer.GeneratedIdentifierFlagsFileLevel)
 		tx.runtimeImports[name] = specifier
 	}
 	return specifier.Name()
 }
 
+// newImportSpecifier returns `name as localName`, where the local name is changed if the file already uses it.
+func (tx *ConversionTransformer) newImportSpecifier(name string, localName string, flags printer.GeneratedIdentifierFlags) *ast.Node {
+	f := tx.Factory()
+	local := f.NewUniqueNameEx(localName, printer.AutoGenerateOptions{
+		Flags: flags | printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsAllowNameSubstitution,
+	})
+	specifier := f.NewImportSpecifier(false /*isTypeOnly*/, f.NewIdentifier(name), local)
+	tx.resolver.SetReferencedImportDeclaration(local, specifier)
+	return specifier
+}
+
 // newRuntimeImport emits `import { Error as __Error } from "./ts-static-runtime.mjs"`.
 func (tx *ConversionTransformer) newRuntimeImport() *ast.Node {
-	f := tx.Factory()
 	var specifiers []*ast.Node
 	for _, name := range slices.Sorted(maps.Keys(tx.runtimeImports)) {
 		specifiers = append(specifiers, tx.runtimeImports[name])
 	}
+	return tx.newImport(specifiers, tx.useRuntime())
+}
+
+func (tx *ConversionTransformer) newImport(specifiers []*ast.Node, moduleSpecifier string) *ast.Node {
+	f := tx.Factory()
 	clause := f.NewImportClause(ast.KindUnknown, nil, f.NewNamedImports(f.NewNodeList(specifiers)))
-	declaration := f.NewImportDeclaration(nil, clause, f.NewStringLiteral(tx.useRuntime(), ast.TokenFlagsNone), nil)
+	declaration := f.NewImportDeclaration(nil, clause, f.NewStringLiteral(moduleSpecifier, ast.TokenFlagsNone), nil)
 	ast.SetParentInChildren(declaration)
 	return declaration
 }

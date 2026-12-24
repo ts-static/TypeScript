@@ -110,13 +110,19 @@ func (h *affectedFilesHandler) updateShapeSignature(file *ast.SourceFile, useFil
 	return update.signature != prevSignature
 }
 
+// isStatic reports whether a file depends on the bodies of the functions in the files that it imports. In ts-static, they decide
+// which versions of a generic function it needs, and it emits copies of them.
+func (h *affectedFilesHandler) isStatic() bool {
+	return h.program.snapshot.options.Static.IsTrue()
+}
+
 func (h *affectedFilesHandler) collectFilesAffectedBy(path tspath.PathKey, wg core.WorkGroup, result *collections.SyncSet[*ast.SourceFile]) {
 	file := h.program.program.GetSourceFileByPath(path)
 	if file == nil {
 		return
 	}
 
-	if !h.updateShapeSignature(file, false) {
+	if !h.updateShapeSignature(file, false) && !h.isStatic() {
 		result.Add(file)
 		return
 	}
@@ -130,7 +136,7 @@ func (h *affectedFilesHandler) collectFilesAffectedBy(path tspath.PathKey, wg co
 	}
 
 	result.Add(file)
-	if h.program.snapshot.options.IsolatedModules.IsTrue() {
+	if h.program.snapshot.options.IsolatedModules.IsTrue() && !h.isStatic() {
 		return
 	}
 
@@ -144,7 +150,7 @@ func (h *affectedFilesHandler) collectReferencingFiles(file *ast.SourceFile, wg 
 			continue
 		}
 		wg.Queue(func() {
-			if h.updateShapeSignature(currentFile, false) {
+			if h.updateShapeSignature(currentFile, false) || h.isStatic() {
 				h.collectReferencingFiles(currentFile, wg, result)
 			}
 		})

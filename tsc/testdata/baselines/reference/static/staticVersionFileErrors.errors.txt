@@ -1,0 +1,81 @@
+a.ts(4,87): error TS18242: 'count' would need versions for ever larger types, such as '{ inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: any; }; }; }; }; }; }; }; }; }; }; }'.
+b.ts(7,17): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+b.ts(8,16): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+b.ts(11,25): error TS18243: 'a' cannot be used as a value, because its function 'show' is still generic and its behavior depends on the type arguments.
+b.ts(12,13): error TS18243: 'a' cannot be used as a value, because its function 'show' is still generic and its behavior depends on the type arguments.
+b.ts(13,13): error TS18243: 'a' cannot be used as a value, because its function 'show' is still generic and its behavior depends on the type arguments.
+b.ts(14,15): error TS18243: 'outer.inner' cannot be used as a value, because its function 'show' is still generic and its behavior depends on the type arguments.
+b.ts(15,16): error TS18243: 'outer' cannot be used as a value, because its function 'inner.show' is still generic and its behavior depends on the type arguments.
+b.ts(20,13): error TS18232: Matching a value of type 'string' against type '`a${string}`' is not supported yet.
+ping.ts(2,80): error TS18242: 'pong' would need versions for ever larger types, such as '{ inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: any[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }'.
+pong.ts(2,80): error TS18242: 'ping' would need versions for ever larger types, such as '{ inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: any[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]'.
+
+
+==== a.ts (1 errors) ====
+    export const show = <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other");
+    export const once = <T>(v: T): string => match(v, (s: string) => s, rest => "other");
+    export const isT = <T>(v: string, w: T): string => match(v, (t: T) => "T", rest => "rest");
+    export const count = <T>(j: Json, n: bigint): bigint => match(j, (x: T) => n, rest => count<{ inner: T }>(rest, n + 1));
+                                                                                          ~~~~~
+!!! error TS18242: 'count' would need versions for ever larger types, such as '{ inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: any; }; }; }; }; }; }; }; }; }; }; }'.
+    
+==== harmless.ts (0 errors) ====
+    export const once = <T>(v: T): string => match(v, (s: string) => s, rest => "other");
+    
+==== outer.ts (0 errors) ====
+    export * as inner from "./a.js";
+    
+==== b.ts (8 errors) ====
+    import { show, once, isT, count } from "./a.js";
+    import * as a from "./a.js";
+    import * as harmless from "./harmless.js";
+    import * as outer from "./outer.js";
+    
+    // Stored while still generic.
+    const tools = { show, once };
+                    ~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+    const stored = a.show;
+                   ~~~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+    
+    // A module that is used as a value stores its functions.
+    const { show: taken } = a;
+                            ~
+!!! error TS18243: 'a' cannot be used as a value, because its function 'show' is still generic and its behavior depends on the type arguments.
+    const all = a;
+                ~
+!!! error TS18243: 'a' cannot be used as a value, because its function 'show' is still generic and its behavior depends on the type arguments.
+    console.log(a["show"]("s"));
+                ~
+!!! error TS18243: 'a' cannot be used as a value, because its function 'show' is still generic and its behavior depends on the type arguments.
+    const inner = outer.inner;
+                  ~~~~~~~~~~~
+!!! error TS18243: 'outer.inner' cannot be used as a value, because its function 'show' is still generic and its behavior depends on the type arguments.
+    const nested = outer;
+                   ~~~~~
+!!! error TS18243: 'outer' cannot be used as a value, because its function 'inner.show' is still generic and its behavior depends on the type arguments.
+    const { once: fine } = harmless;
+    console.log(fine("s"), outer.inner.show("s"));
+    
+    // There is no test for this type argument.
+    console.log(isT<`a${string}`>("s", "a"), isT("s", "a"));
+                ~~~
+!!! error TS18232: Matching a value of type 'string' against type '`a${string}`' is not supported yet.
+    
+    // The file of `count` has the error.
+    console.log(count<string>("s", 0));
+    const through = <T>(j: Json): bigint => count<T>(j, 0);
+    
+==== ping.ts (1 errors) ====
+    import { pong } from "./pong.js";
+    export const ping = <T>(j: Json): string => match(j, (x: T) => "ping", rest => pong<T[]>(rest));
+                                                                                   ~~~~
+!!! error TS18242: 'pong' would need versions for ever larger types, such as '{ inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: any[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }'.
+    
+==== pong.ts (1 errors) ====
+    import { ping } from "./ping.js";
+    export const pong = <T>(j: Json): string => match(j, (x: T) => "pong", rest => ping<{ inner: T }>(rest));
+                                                                                   ~~~~
+!!! error TS18242: 'ping' would need versions for ever larger types, such as '{ inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: { inner: any[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]; }[]'.
+    

@@ -2,10 +2,13 @@ package tsctests
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/microsoft/TypeScript/tsc/internal/bundled"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
 	"github.com/microsoft/TypeScript/tsc/internal/locale"
@@ -2676,6 +2679,39 @@ func TestTscIncremental(t *testing.T) {
 	for _, test := range testCases {
 		test.run(t, "incremental")
 	}
+}
+
+// In ts-static, a file emits copies of generic functions from other files. So it depends on their bodies, and on those of the
+// functions that they use.
+func TestTscIncrementalStaticVersions(t *testing.T) {
+	t.Parallel()
+	lib, err := os.ReadFile(filepath.Join(bundled.TestingLibPath(), "lib.static.d.ts"))
+	assert.NilError(t, err)
+	project := "/home/src/workspaces/project/"
+	showWith := func(handlers string) string {
+		return "export const show = <T>(v: T): string => match(v, " + handlers + ");"
+	}
+	changeShow := func(caption string, handlers string) *tscEdit {
+		return &tscEdit{caption: caption, edit: func(sys *TestSys) { sys.writeFileNoError(project+"show.ts", showWith(handlers)) }}
+	}
+	(&tscInput{
+		subScenario: "static versions across files",
+		files: FileMap{
+			project + "tsconfig.json":   `{"compilerOptions":{"static":true,"incremental":true,"module":"esnext","target":"esnext","outDir":"out"},"files":["main.ts","stored.ts"]}`,
+			project + "show.ts":         showWith(`rest => "same"`),
+			project + "through.ts":      "import { show } from \"./show.js\";\nexport const through = <T>(v: T): string => show(v);",
+			project + "main.ts":         "import { through } from \"./through.js\";\nconsole.log(through(() => \"f\"), through(\"s\"));",
+			project + "stored.ts":       "import { through } from \"./through.js\";\nexport const stored = { through };",
+			getTestLibPathFor("static"): string(lib),
+		},
+		edits: []*tscEdit{
+			changeShow("one version is still enough", `(s: string) => s, rest => "other"`),
+			changeShow("several versions are needed", `(f: () => string) => f(), rest => "other"`),
+			changeShow("only the body changes", `(f: () => string) => "new " + f(), rest => "other"`),
+			changeShow("one version is enough again", `rest => "same"`),
+			noChange,
+		},
+	}).run(t, "incremental")
 }
 
 func TestTscIncrementalDeletion(t *testing.T) {
