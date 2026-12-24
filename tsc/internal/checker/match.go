@@ -213,6 +213,24 @@ func (c *Checker) getMatch(node *ast.Node) *matchCall {
 		}
 		rest = c.filterType(rest, func(t *Type) bool { return !core.Some(h.whole, func(member *Type) bool { return member == t }) })
 	}
+	if !isUnknown && !m.failed {
+		// The types that are left only because the search for an answer was given up. The last handler for them gets the error.
+		var undecided *matchHandler
+		rest = c.filterType(rest, func(t *Type) bool {
+			index := core.FindLastIndex(m.handlers, func(h *matchHandler) bool {
+				return slices.Contains(h.uncertain, t) && p.getEndlessProblem(t, h.target) != nil
+			})
+			if index < 0 {
+				return true
+			}
+			undecided = m.handlers[index]
+			return false
+		})
+		if undecided != nil {
+			problem := p.getEndlessProblem(undecided.received, undecided.target)
+			m.fail(undecided.function.Parameters()[0], problem.message, problem.args...)
+		}
+	}
 	if !isUnknown && rest.flags&TypeFlagsNever == 0 {
 		m.fail(node.Expression(), diagnostics.No_handler_of_this_match_covers_type_0, c.TypeToString(rest))
 	}
@@ -279,6 +297,20 @@ func (p *conversionPlanner) getFit(member *Type, target *Type, union *Type) (mat
 	return matchFitContents, nil
 }
 
+// getEndlessProblem returns the problem that the parts of one of two types never end, or nil if they do.
+func (p *conversionPlanner) getEndlessProblem(source *Type, target *Type) *versionProblem {
+	isEndless := func(t *Type) bool {
+		return p.searchParts(t, true /*functions*/, true /*limit*/, func(*Type) bool { return false })
+	}
+	if !isEndless(source) && !isEndless(target) {
+		return nil
+	}
+	sourceName, targetName := p.c.getTypeNamesForErrorDisplay(source, target)
+	return &versionProblem{message: diagnostics.Converting_type_0_to_type_1_needs_ever_larger_types, args: []any{sourceName, targetName}}
+}
+
+// mentionsTypeParameter is also true for a type whose parts never end, because one of them could mention a type parameter. To
+// find out whether type arguments can change something, use mentionsAny.
 func (p *conversionPlanner) mentionsTypeParameter(t *Type) bool {
 	return p.searchParts(t, true /*functions*/, true /*limit*/, func(t *Type) bool { return t.flags&TypeFlagsUnion == 0 && p.isGeneric(t) })
 }
@@ -372,15 +404,17 @@ func (w *conversionWalker) visitMatch(node *ast.Node, m *matchCall) {
 		types = append(types, h.target)
 	}
 	match, failed, problem := c.getMatchOfCall(m, result)
-	if problem != nil && problem.isOpen || problem == nil && w.dependsOnLabels(types...) {
+	isOpen := problem != nil && problem.isOpen && w.dependsOnVersion(types...)
+	if isOpen || problem == nil && w.dependsOnLabels(types...) {
 		w.addStep(&versionStep{node: node, types: types, hasDefault: problem == nil, fallbackOf: match, run: func(env *versionEnv) versionResult {
 			found, reason := c.getMatchInVersion(env, m, result)
 			return versionResult{match: found, problem: reason}
 		}})
 	}
 	if problem != nil {
-		if !problem.isOpen {
+		if !isOpen {
 			c.error(failed, problem.message, problem.args...)
+			c.setMatchReported(node)
 		}
 		return
 	}
@@ -388,6 +422,14 @@ func (w *conversionWalker) visitMatch(node *ast.Node, m *matchCall) {
 		c.matches = make(map[*ast.Node]*printer.Match)
 	}
 	c.matches[node] = match
+}
+
+// setMatchReported records that there is an error which says why nothing can be emitted for a call of `match`.
+func (c *Checker) setMatchReported(node *ast.Node) {
+	if c.reportedMatches == nil {
+		c.reportedMatches = make(map[*ast.Node]bool)
+	}
+	c.reportedMatches[node] = true
 }
 
 // getMatchOfCall returns what to emit for a call of `match` if this is the same for every type argument, or else the node to
@@ -398,6 +440,10 @@ func (c *Checker) getMatchOfCall(m *matchCall, result *Type) (*printer.Match, *a
 		p := &conversionPlanner{c: c}
 		parameter := h.function.Parameters()[0]
 		if h.dependsOnVersion {
+			if problem := p.getEndlessProblem(h.received, h.target); problem != nil {
+				problem.isOpen = true
+				return nil, parameter, problem
+			}
 			return nil, parameter, &versionProblem{
 				message: diagnostics.Matching_a_value_of_type_0_against_type_1_depends_on_a_type_parameter_which_is_not_supported_yet,
 				args:    []any{c.TypeToString(h.received), c.TypeToString(h.target)}, isOpen: true,
@@ -414,10 +460,15 @@ func (c *Checker) getMatchOfCall(m *matchCall, result *Type) (*printer.Match, *a
 			ok = result == fitResultTest
 		}
 		if !ok {
+			isOpen := c.couldContainTypeVariables(h.received) || c.couldContainTypeVariables(h.target)
+			if problem := p.getEndlessProblem(h.received, h.target); problem != nil {
+				problem.isOpen = isOpen
+				return nil, parameter, problem
+			}
 			return nil, parameter, &versionProblem{
 				message: diagnostics.Matching_a_value_of_type_0_against_type_1_is_not_supported_yet,
 				args:    []any{c.TypeToString(c.getUnionType(append(append([]*Type{}, h.whole...), h.others...))), c.TypeToString(h.target)},
-				isOpen:  c.couldContainTypeVariables(h.received) || c.couldContainTypeVariables(h.target),
+				isOpen:  isOpen,
 			}
 		}
 		handler := printer.MatchHandler{Function: h.node, Test: test}
@@ -454,6 +505,10 @@ func (c *Checker) getMatchInVersion(env *versionEnv, m *matchCall, result *Type)
 			}
 		case fitResultUnsupported:
 			isOpen := c.couldContainTypeVariables(received) || c.couldContainTypeVariables(target)
+			if problem := p.getEndlessProblem(received, target); problem != nil {
+				problem.isOpen = isOpen
+				return nil, problem
+			}
 			return nil, &versionProblem{diagnostics.Matching_a_value_of_type_0_against_type_1_is_not_supported_yet, []any{c.TypeToString(received), c.TypeToString(target)}, isOpen}
 		}
 		handler.Test = test
@@ -555,7 +610,7 @@ func (p *conversionPlanner) getMatchTest(h *matchHandler, union *Type) (*printer
 	return combineConversionTests(printer.ConversionTestKindAny, tests), true
 }
 
-// GetMatch returns what to emit for a call of `match`, or nil for any other node.
+// GetMatch returns what to emit for a call of `match`, or nil for any other node, and after an error.
 func (r *EmitResolver) GetMatch(node *ast.Node) *printer.Match {
 	r.checkerMu.Lock()
 	defer r.checkerMu.Unlock()
@@ -564,5 +619,12 @@ func (r *EmitResolver) GetMatch(node *ast.Node) *printer.Match {
 		return nil
 	}
 	r.checker.getConversionsOfFile(file)
-	return r.checker.matches[node]
+	match := r.checker.matches[node]
+	if match == nil && !r.checker.reportedMatches[node] {
+		// The call would be emitted as it is, but there is no `match` at runtime.
+		if m := r.checker.getMatch(node); m != nil && !m.failed {
+			panic("A call of match can't be emitted, but there is no error")
+		}
+	}
+	return match
 }

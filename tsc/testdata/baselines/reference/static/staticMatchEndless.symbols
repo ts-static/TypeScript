@@ -1,0 +1,170 @@
+//// [tests/cases/static/staticMatchEndless.ts] ////
+
+=== staticMatchEndless.ts ===
+// The parts of these types never end. If the compiler can't find out which values fit, it must say so, and never emit a call of
+// `match`, which doesn't exist at runtime.
+
+interface N<T> { v: T; n?: N<T[]>; }
+>N : Symbol(N, Decl(staticMatchEndless.ts, 0, 0))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 3, 12))
+>v : Symbol(N.v, Decl(staticMatchEndless.ts, 3, 16))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 3, 12))
+>n : Symbol(N.n, Decl(staticMatchEndless.ts, 3, 22))
+>N : Symbol(N, Decl(staticMatchEndless.ts, 0, 0))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 3, 12))
+
+interface M<T> { v: T; more: bigint; n?: M<T[]>; }
+>M : Symbol(M, Decl(staticMatchEndless.ts, 3, 36))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 4, 12))
+>v : Symbol(M.v, Decl(staticMatchEndless.ts, 4, 16))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 4, 12))
+>more : Symbol(M.more, Decl(staticMatchEndless.ts, 4, 22))
+>n : Symbol(M.n, Decl(staticMatchEndless.ts, 4, 36))
+>M : Symbol(M, Decl(staticMatchEndless.ts, 3, 36))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 4, 12))
+
+const other = (x: M<double> | string) => match(x, (m: N<double>) => "m", rest => "rest");
+>other : Symbol(other, Decl(staticMatchEndless.ts, 6, 5))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 6, 15))
+>M : Symbol(M, Decl(staticMatchEndless.ts, 3, 36))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 6, 15))
+>m : Symbol(m, Decl(staticMatchEndless.ts, 6, 51))
+>N : Symbol(N, Decl(staticMatchEndless.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticMatchEndless.ts, 6, 72))
+
+const inRecord = (x: { a: M<double> } | { a: string }) => match(x, (m: { a: N<double> }) => "m", rest => "rest");
+>inRecord : Symbol(inRecord, Decl(staticMatchEndless.ts, 7, 5))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 7, 18))
+>a : Symbol(a, Decl(staticMatchEndless.ts, 7, 22))
+>M : Symbol(M, Decl(staticMatchEndless.ts, 3, 36))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticMatchEndless.ts, 7, 41))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 7, 18))
+>m : Symbol(m, Decl(staticMatchEndless.ts, 7, 68))
+>a : Symbol(a, Decl(staticMatchEndless.ts, 7, 72))
+>N : Symbol(N, Decl(staticMatchEndless.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticMatchEndless.ts, 7, 96))
+
+// The last handler might cover what is left, which can't be found out.
+const undecided = (x: M<double> | string) => match(x, (s: string) => "s", (m: N<double>) => "m");
+>undecided : Symbol(undecided, Decl(staticMatchEndless.ts, 10, 5))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 10, 19))
+>M : Symbol(M, Decl(staticMatchEndless.ts, 3, 36))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 10, 19))
+>s : Symbol(s, Decl(staticMatchEndless.ts, 10, 55))
+>m : Symbol(m, Decl(staticMatchEndless.ts, 10, 75))
+>N : Symbol(N, Decl(staticMatchEndless.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const undecidedGeneric = <T>(x: M<T> | string) => match(x, (s: string) => "s", (m: N<T>) => "m");
+>undecidedGeneric : Symbol(undecidedGeneric, Decl(staticMatchEndless.ts, 11, 5))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 11, 26))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 11, 29))
+>M : Symbol(M, Decl(staticMatchEndless.ts, 3, 36))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 11, 26))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 11, 29))
+>s : Symbol(s, Decl(staticMatchEndless.ts, 11, 60))
+>m : Symbol(m, Decl(staticMatchEndless.ts, 11, 80))
+>N : Symbol(N, Decl(staticMatchEndless.ts, 0, 0))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 11, 26))
+
+// Nothing covers `null` in any case.
+const uncovered = (x: M<double> | string | null) => match(x, (s: string) => "s", (m: N<double>) => "m");
+>uncovered : Symbol(uncovered, Decl(staticMatchEndless.ts, 13, 5))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 13, 19))
+>M : Symbol(M, Decl(staticMatchEndless.ts, 3, 36))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 13, 19))
+>s : Symbol(s, Decl(staticMatchEndless.ts, 13, 62))
+>m : Symbol(m, Decl(staticMatchEndless.ts, 13, 82))
+>N : Symbol(N, Decl(staticMatchEndless.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+// The type parameter has nothing to do with it, so this is an error without a use.
+export const unrelated = <T>(x: M<double> | string, y: T) => match(x, (m: N<double>) => y, rest => y);
+>unrelated : Symbol(unrelated, Decl(staticMatchEndless.ts, 16, 12))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 16, 26))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 16, 29))
+>M : Symbol(M, Decl(staticMatchEndless.ts, 3, 36))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticMatchEndless.ts, 16, 51))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 16, 26))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 16, 29))
+>m : Symbol(m, Decl(staticMatchEndless.ts, 16, 71))
+>N : Symbol(N, Decl(staticMatchEndless.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticMatchEndless.ts, 16, 51))
+>rest : Symbol(rest, Decl(staticMatchEndless.ts, 16, 90))
+>y : Symbol(y, Decl(staticMatchEndless.ts, 16, 51))
+
+// With a type argument, the error is at the use.
+const generic = <T>(x: { a: M<T> } | { a: string }) => match(x, (m: { a: N<T> }) => "m", rest => "rest");
+>generic : Symbol(generic, Decl(staticMatchEndless.ts, 19, 5))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 19, 17))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 19, 20))
+>a : Symbol(a, Decl(staticMatchEndless.ts, 19, 24))
+>M : Symbol(M, Decl(staticMatchEndless.ts, 3, 36))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 19, 17))
+>a : Symbol(a, Decl(staticMatchEndless.ts, 19, 38))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 19, 20))
+>m : Symbol(m, Decl(staticMatchEndless.ts, 19, 65))
+>a : Symbol(a, Decl(staticMatchEndless.ts, 19, 69))
+>N : Symbol(N, Decl(staticMatchEndless.ts, 0, 0))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 19, 17))
+>rest : Symbol(rest, Decl(staticMatchEndless.ts, 19, 88))
+
+generic<double>({ a: "" });
+>generic : Symbol(generic, Decl(staticMatchEndless.ts, 19, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticMatchEndless.ts, 20, 17))
+
+// Nothing uses this function, but it is emitted.
+export const caller = <T>(y: T) => { generic<string>({ a: "" }); return y; };
+>caller : Symbol(caller, Decl(staticMatchEndless.ts, 23, 12))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 23, 23))
+>y : Symbol(y, Decl(staticMatchEndless.ts, 23, 26))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 23, 23))
+>generic : Symbol(generic, Decl(staticMatchEndless.ts, 19, 5))
+>a : Symbol(a, Decl(staticMatchEndless.ts, 23, 54))
+>y : Symbol(y, Decl(staticMatchEndless.ts, 23, 26))
+
+// Only the labels of the functions tell these apart, which would have to be known in all parts.
+interface F<T> { f: () => T; n?: F<T[]>; }
+>F : Symbol(F, Decl(staticMatchEndless.ts, 23, 77))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 26, 12))
+>f : Symbol(F.f, Decl(staticMatchEndless.ts, 26, 16))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 26, 12))
+>n : Symbol(F.n, Decl(staticMatchEndless.ts, 26, 28))
+>F : Symbol(F, Decl(staticMatchEndless.ts, 23, 77))
+>T : Symbol(T, Decl(staticMatchEndless.ts, 26, 12))
+
+interface G { f: () => string; }
+>G : Symbol(G, Decl(staticMatchEndless.ts, 26, 42))
+>f : Symbol(G.f, Decl(staticMatchEndless.ts, 27, 13))
+
+const byLabel = (x: F<double> | G) => match(x, (m: F<double>) => "F", rest => "G");
+>byLabel : Symbol(byLabel, Decl(staticMatchEndless.ts, 28, 5))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 28, 17))
+>F : Symbol(F, Decl(staticMatchEndless.ts, 23, 77))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>G : Symbol(G, Decl(staticMatchEndless.ts, 26, 42))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticMatchEndless.ts, 28, 17))
+>m : Symbol(m, Decl(staticMatchEndless.ts, 28, 48))
+>F : Symbol(F, Decl(staticMatchEndless.ts, 23, 77))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticMatchEndless.ts, 28, 69))
+
+export {};
+

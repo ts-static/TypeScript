@@ -1,0 +1,13 @@
+b.ts(3,57): error TS18200: Converting type 'import("a").N<double>' to type 'N<double>' needs ever larger types.
+
+
+==== a.ts (0 errors) ====
+    export interface N<T> { v: T; more: string; n?: N<T[]>; }
+    
+==== b.ts (1 errors) ====
+    import { type N as Other } from "./a.js";
+    interface N<T> { v: T; n?: N<T[]>; }
+    export const convert = (x: Other<double>): N<double> => x;
+                                                            ~
+!!! error TS18200: Converting type 'import("a").N<double>' to type 'N<double>' needs ever larger types.
+    

@@ -248,7 +248,8 @@ func (p *conversionPlanner) getResult(plan *conversionPlan, source *Type, target
 		// Name the parts of the types that are to blame.
 		source, target = failed.source, failed.target
 	}
-	return versionResult{problem: &versionProblem{failed.problem, []any{p.c.TypeToString(source), p.c.TypeToString(target)}, isOpenProblem(failed.problem)}}
+	sourceName, targetName := p.c.getTypeNamesForErrorDisplay(source, target)
+	return versionResult{problem: &versionProblem{failed.problem, []any{sourceName, targetName}, isOpenProblem(failed.problem)}}
 }
 
 // convertInVersion converts a value whose type depends on type parameters.

@@ -147,6 +147,8 @@ type versionFinder struct {
 	explored map[*genericFunction]bool
 	// The result of canBeCopied
 	copied map[*genericFunction]bool
+	// There is an error because a function is used while it is still generic, so its open steps need no other error.
+	reportedOpen bool
 }
 
 func (c *Checker) mentionsAny(t *Type, parameters []*Type) bool {
@@ -154,6 +156,17 @@ func (c *Checker) mentionsAny(t *Type, parameters []*Type) bool {
 		return false
 	}
 	return c.instantiateType(t, newTypeMapper(parameters, core.Map(parameters, func(*Type) *Type { return c.neverType }))) != t
+}
+
+// mentionsOpenParameter reports whether some type still depends on a type parameter after the type arguments are filled in.
+func (c *Checker) mentionsOpenParameter(env *versionEnv, types []*Type) bool {
+	var parameters []*Type
+	for _, function := range c.genericFunctions {
+		if function != nil {
+			parameters = append(parameters, function.parameters...)
+		}
+	}
+	return core.Some(types, func(t *Type) bool { return c.mentionsAny(env.fill(c, t), parameters) })
 }
 
 func versionKey(function *genericFunction, env *versionEnv) string {
@@ -406,12 +419,14 @@ func (f *versionFinder) checkFunction(function *genericFunction, outer *versionE
 		return f.isSettled(function, f.getOuterEnv(function, env).extend(c, function.parameters, function.parameters), function.parameters)
 	}
 	if !function.isNamed && len(function.parameters) != 0 && !isSettled(function, env) {
+		f.reportedOpen = true
 		c.error(function.node, diagnostics.A_function_that_is_still_generic_cannot_be_stored_or_passed_if_its_behavior_depends_on_the_type_arguments)
 	}
 	var reportedModule *ast.Node
 	for _, use := range function.uses {
 		if use.arguments == nil && !isSettled(use.target, env) {
 			use.reported = true
+			f.reportedOpen = true
 			if use.member != "" {
 				if use.node == reportedModule {
 					continue
@@ -447,14 +462,25 @@ func (f *versionFinder) create(function *genericFunction, outer *versionEnv, env
 		f.reportEndless(root, function, env)
 	}
 	if f.endless[function] {
+		for _, step := range function.steps {
+			c.setMatchReported(step.node)
+		}
 		return version
 	}
 	for _, step := range function.steps {
 		result := f.runStep(step, env)
-		isOpen := result.problem != nil && result.problem.isOpen && core.Some(step.types, func(t *Type) bool { return (&conversionPlanner{c: c}).mentionsTypeParameter(env.fill(c, t)) })
-		if result.problem != nil && !isOpen && root != nil && !root.reported {
-			root.reported = true
-			c.error(root.node, result.problem.message, result.problem.args...)
+		isOpen := result.problem != nil && result.problem.isOpen && c.mentionsOpenParameter(env, step.types)
+		if result.problem != nil && (!isOpen || f.reportedOpen) {
+			c.setMatchReported(step.node)
+		}
+		if result.problem != nil && !isOpen {
+			if root == nil {
+				// The function is emitted although nothing in this file calls it.
+				c.error(step.node, result.problem.message, result.problem.args...)
+			} else if !root.reported {
+				root.reported = true
+				c.error(root.node, result.problem.message, result.problem.args...)
+			}
 		}
 		version.results = append(version.results, result)
 	}
@@ -468,7 +494,7 @@ func (f *versionFinder) create(function *genericFunction, outer *versionEnv, env
 		}
 	}
 	for _, use := range function.uses {
-		version.uses = append(version.uses, f.createForUse(use, version, core.IfElse(len(env.parameters) == 0, use, root)))
+		version.uses = append(version.uses, f.createForUse(use, version, core.IfElse(root == nil || len(env.parameters) == 0, use, root)))
 	}
 	return version
 }

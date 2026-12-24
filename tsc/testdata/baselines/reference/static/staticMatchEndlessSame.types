@@ -1,0 +1,169 @@
+//// [tests/cases/static/staticMatchEndlessSame.ts] ////
+
+=== staticMatchEndlessSame.ts ===
+// The parts of these types never end, but every value of a type fits this type.
+
+interface N<T> { v: T; n?: N<T[]>; }
+>v : T
+>n : N<T[]> | undefined
+
+const same = (x: N<double> | string) => match(x, (m: N<double>) => "N", rest => "rest");
+>same : (x: N<double> | string) => "N" | "rest"
+>(x: N<double> | string) => match(x, (m: N<double>) => "N", rest => "rest") : (x: N<double> | string) => "N" | "rest"
+>x : string | N<double>
+>match(x, (m: N<double>) => "N", rest => "rest") : "N" | "rest"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>x : string | N<double>
+>(m: N<double>) => "N" : (m: N<double>) => "N"
+>m : N<double>
+>"N" : "N"
+>rest => "rest" : (rest: string) => "rest"
+>rest : string
+>"rest" : "rest"
+
+console.log(same({ v: 1.0 }), same("a"));
+>console.log(same({ v: 1.0 }), same("a")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>same({ v: 1.0 }) : "N" | "rest"
+>same : (x: N<double> | string) => "N" | "rest"
+>{ v: 1.0 } : { v: double; }
+>v : double
+>1.0 : 1.0
+>same("a") : "N" | "rest"
+>same : (x: N<double> | string) => "N" | "rest"
+>"a" : "a"
+
+const covered = (x: N<double> | string) => match(x, (s: string) => null, (m: N<double>) => m);
+>covered : (x: N<double> | string) => N<double> | null
+>(x: N<double> | string) => match(x, (s: string) => null, (m: N<double>) => m) : (x: N<double> | string) => N<double> | null
+>x : string | N<double>
+>match(x, (s: string) => null, (m: N<double>) => m) : N<double> | null
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>x : string | N<double>
+>(s: string) => null : (s: string) => null
+>s : string
+>(m: N<double>) => m : (m: N<double>) => N<double>
+>m : N<double>
+>m : N<double>
+
+console.log(covered({ v: 1.0, n: { v: [2.0] } }), covered("a"));
+>console.log(covered({ v: 1.0, n: { v: [2.0] } }), covered("a")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>covered({ v: 1.0, n: { v: [2.0] } }) : N<double> | null
+>covered : (x: N<double> | string) => N<double> | null
+>{ v: 1.0, n: { v: [2.0] } } : { v: double; n: { v: double[]; }; }
+>v : double
+>1.0 : 1.0
+>n : { v: double[]; }
+>{ v: [2.0] } : { v: double[]; }
+>v : double[]
+>[2.0] : double[]
+>2.0 : 2.0
+>covered("a") : N<double> | null
+>covered : (x: N<double> | string) => N<double> | null
+>"a" : "a"
+
+const unchanged = (x: N<double> | string) => match(x, (s: string) => null, rest => rest);
+>unchanged : (x: N<double> | string) => N<double> | null
+>(x: N<double> | string) => match(x, (s: string) => null, rest => rest) : (x: N<double> | string) => N<double> | null
+>x : string | N<double>
+>match(x, (s: string) => null, rest => rest) : N<double> | null
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>x : string | N<double>
+>(s: string) => null : (s: string) => null
+>s : string
+>rest => rest : (rest: N<double>) => N<double>
+>rest : N<double>
+>rest : N<double>
+
+console.log(unchanged({ v: 1.0, n: { v: [2.0] } }), unchanged("a"));
+>console.log(unchanged({ v: 1.0, n: { v: [2.0] } }), unchanged("a")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>unchanged({ v: 1.0, n: { v: [2.0] } }) : N<double> | null
+>unchanged : (x: N<double> | string) => N<double> | null
+>{ v: 1.0, n: { v: [2.0] } } : { v: double; n: { v: double[]; }; }
+>v : double
+>1.0 : 1.0
+>n : { v: double[]; }
+>{ v: [2.0] } : { v: double[]; }
+>v : double[]
+>[2.0] : double[]
+>2.0 : 2.0
+>unchanged("a") : N<double> | null
+>unchanged : (x: N<double> | string) => N<double> | null
+>"a" : "a"
+
+// One property is enough to tell these apart.
+const byProperty = (x: N<double> | N<string>) => match(x, (m: N<double>) => "double", rest => "string");
+>byProperty : (x: N<double> | N<string>) => "double" | "string"
+>(x: N<double> | N<string>) => match(x, (m: N<double>) => "double", rest => "string") : (x: N<double> | N<string>) => "double" | "string"
+>x : N<double> | N<string>
+>match(x, (m: N<double>) => "double", rest => "string") : "double" | "string"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>x : N<double> | N<string>
+>(m: N<double>) => "double" : (m: N<double>) => "double"
+>m : N<double>
+>"double" : "double"
+>rest => "string" : (rest: N<string>) => "string"
+>rest : N<string>
+>"string" : "string"
+
+console.log(byProperty({ v: 1.0 }), byProperty({ v: "a" }));
+>console.log(byProperty({ v: 1.0 }), byProperty({ v: "a" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>byProperty({ v: 1.0 }) : "double" | "string"
+>byProperty : (x: N<double> | N<string>) => "double" | "string"
+>{ v: 1.0 } : { v: double; }
+>v : double
+>1.0 : 1.0
+>byProperty({ v: "a" }) : "double" | "string"
+>byProperty : (x: N<double> | N<string>) => "double" | "string"
+>{ v: "a" } : { v: string; }
+>v : string
+>"a" : "a"
+
+const generic = <T>(x: { a: N<T> } | { a: string }) => match(x, (m: { a: N<T> }) => "N", rest => "rest");
+>generic : <T>(x: { a: N<T>; } | { a: string; }) => "N" | "rest"
+><T>(x: { a: N<T> } | { a: string }) => match(x, (m: { a: N<T> }) => "N", rest => "rest") : <T>(x: { a: N<T>; } | { a: string; }) => "N" | "rest"
+>x : { a: N<T>; } | { a: string; }
+>a : N<T>
+>a : string
+>match(x, (m: { a: N<T> }) => "N", rest => "rest") : "N" | "rest"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>x : { a: N<T>; } | { a: string; }
+>(m: { a: N<T> }) => "N" : (m: { a: N<T>; }) => "N"
+>m : { a: N<T>; }
+>a : N<T>
+>"N" : "N"
+>rest => "rest" : (rest: { a: string; }) => "rest"
+>rest : { a: string; }
+>"rest" : "rest"
+
+console.log(generic<double>({ a: { v: 1.0 } }), generic<double>({ a: "" }));
+>console.log(generic<double>({ a: { v: 1.0 } }), generic<double>({ a: "" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>generic<double>({ a: { v: 1.0 } }) : "N" | "rest"
+>generic : <T>(x: { a: N<T>; } | { a: string; }) => "N" | "rest"
+>{ a: { v: 1.0 } } : { a: { v: double; }; }
+>a : { v: double; }
+>{ v: 1.0 } : { v: double; }
+>v : double
+>1.0 : 1.0
+>generic<double>({ a: "" }) : "N" | "rest"
+>generic : <T>(x: { a: N<T>; } | { a: string; }) => "N" | "rest"
+>{ a: "" } : { a: string; }
+>a : string
+>"" : ""
+
+export {};
+

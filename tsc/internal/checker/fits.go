@@ -176,7 +176,10 @@ func (p *conversionPlanner) relateOpenFit(source *Type, target *Type, open bool)
 	// Values are finite, so a recursive type may rely on the result for the values inside of it. The largest solution is
 	// therefore the right one.
 	relations := make(map[fitPair]fitRelation)
+	depths := make(map[fitPair]int)
 	var pairs []fitPair
+	depth := 0
+	isCut := false
 	relate := func(source *Type, target *Type, open bool) fitRelation {
 		pair := fitPair{source, target, open}
 		if relation, ok := c.fitRelations[pair]; ok {
@@ -184,9 +187,12 @@ func (p *conversionPlanner) relateOpenFit(source *Type, target *Type, open bool)
 		}
 		relation, ok := relations[pair]
 		if !ok {
-			if len(pairs) >= maxConversionPlans {
+			if depth > maxConversionDepth || len(pairs) >= maxConversionPlans {
+				// The types may grow without end, so nothing is known.
+				isCut = true
 				return fitRelation{}
 			}
+			depths[pair] = depth
 			relation = fitRelation{always: true, never: true}
 			relations[pair] = relation
 			pairs = append(pairs, pair)
@@ -198,7 +204,9 @@ func (p *conversionPlanner) relateOpenFit(source *Type, target *Type, open bool)
 		changed = false
 		// Pairs that are found on the way follow in the next round.
 		count := len(pairs)
-		for _, pair := range pairs {
+		// A pair depends on those that were found after it, so going backwards needs few rounds for deep types.
+		for _, pair := range slices.Backward(pairs) {
+			depth = depths[pair] + 1
 			if relation := p.computeFit(pair, relate); relation != relations[pair] {
 				relations[pair] = relation
 				changed = true
@@ -209,8 +217,14 @@ func (p *conversionPlanner) relateOpenFit(source *Type, target *Type, open bool)
 	if c.fitRelations == nil {
 		c.fitRelations = make(map[fitPair]fitRelation)
 	}
-	maps.Copy(c.fitRelations, relations)
-	return relations[fitPair{source, target, open}]
+	root := fitPair{source, target, open}
+	if isCut {
+		// More may be known about the inner pairs if the search starts there.
+		c.fitRelations[root] = relations[root]
+	} else {
+		maps.Copy(c.fitRelations, relations)
+	}
+	return relations[root]
 }
 
 // computeFit only looks at the assignability of primitives and functions. For data, it doesn't say enough: a `string` is
@@ -218,6 +232,10 @@ func (p *conversionPlanner) relateOpenFit(source *Type, target *Type, open bool)
 func (p *conversionPlanner) computeFit(pair fitPair, relateOpen func(source *Type, target *Type, open bool) fitRelation) fitRelation {
 	source, target := pair.source, pair.target
 	relate := func(source *Type, target *Type) fitRelation { return relateOpen(source, target, pair.open) }
+	if source == target && !pair.open && source.flags&TypeFlagsNever == 0 {
+		// This also holds if the parts of the type never end.
+		return fitRelation{always: true}
+	}
 	result := fitRelation{always: true, never: true}
 	add := func(relation fitRelation) {
 		result.always = result.always && relation.always
@@ -1203,6 +1221,9 @@ func (p *conversionPlanner) buildMemberFit(source *Type, tested *Type, target *T
 	key := conversionPlanKey{source: source, target: target, open: open, sourceUnion: p.getLabelledUnion(source, sourceUnion), targetUnion: p.getLabelledUnion(target, targetUnion), tested: p.getLabelledUnion(tested, sourceUnion)}
 	switch {
 	case len(members) == 0 || target.flags&TypeFlagsAnyOrUnknown != 0:
+		return nil
+	case source == target && source.flags&TypeFlagsUnion == 0 && !open && key.sourceUnion == key.targetUnion:
+		// As in buildIn, the value stays as it is. The parts of the type may never end.
 		return nil
 	case len(members) > 1:
 		return p.plan(key, func(plan *conversionPlan) {

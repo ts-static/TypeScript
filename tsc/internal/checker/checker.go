@@ -642,6 +642,7 @@ type Checker struct {
 	unionLabels                                 map[*Type]*unionLabels
 	matchCalls                                  map[*ast.Node]*matchCall
 	matches                                     map[*ast.Node]*printer.Match
+	reportedMatches                             map[*ast.Node]bool
 	holdsFunction                               map[*Type]bool
 	mayMentionLabels                            map[*Type]bool
 	canCollectSymbolAliasAccessibilityData      bool

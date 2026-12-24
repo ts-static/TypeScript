@@ -1,0 +1,65 @@
+staticMatchEndless.ts(7,52): error TS18200: Converting type 'string | M<double>' to type 'N<double>' needs ever larger types.
+staticMatchEndless.ts(8,69): error TS18200: Converting type '{ a: M<double>; } | { a: string; }' to type '{ a: N<double>; }' needs ever larger types.
+staticMatchEndless.ts(11,76): error TS18200: Converting type 'M<double>' to type 'N<double>' needs ever larger types.
+staticMatchEndless.ts(12,81): error TS18200: Converting type 'M<T>' to type 'N<T>' needs ever larger types.
+staticMatchEndless.ts(14,53): error TS18229: No handler of this 'match' covers type 'null'.
+staticMatchEndless.ts(14,83): error TS18200: Converting type 'M<double> | null' to type 'N<double>' needs ever larger types.
+staticMatchEndless.ts(17,62): error TS18200: Converting type 'string | M<double>' to type 'N<double>' needs ever larger types.
+staticMatchEndless.ts(21,1): error TS18200: Converting type '{ a: M<double>; } | { a: string; }' to type '{ a: N<double>; }' needs ever larger types.
+staticMatchEndless.ts(24,38): error TS18200: Converting type '{ a: M<string>; } | { a: string; }' to type '{ a: N<string>; }' needs ever larger types.
+staticMatchEndless.ts(29,49): error TS18200: Converting type 'F<double> | G' to type 'F<double>' needs ever larger types.
+
+
+==== staticMatchEndless.ts (10 errors) ====
+    // The parts of these types never end. If the compiler can't find out which values fit, it must say so, and never emit a call of
+    // `match`, which doesn't exist at runtime.
+    
+    interface N<T> { v: T; n?: N<T[]>; }
+    interface M<T> { v: T; more: bigint; n?: M<T[]>; }
+    
+    const other = (x: M<double> | string) => match(x, (m: N<double>) => "m", rest => "rest");
+                                                       ~~~~~~~~~~~~
+!!! error TS18200: Converting type 'string | M<double>' to type 'N<double>' needs ever larger types.
+    const inRecord = (x: { a: M<double> } | { a: string }) => match(x, (m: { a: N<double> }) => "m", rest => "rest");
+                                                                        ~~~~~~~~~~~~~~~~~~~
+!!! error TS18200: Converting type '{ a: M<double>; } | { a: string; }' to type '{ a: N<double>; }' needs ever larger types.
+    
+    // The last handler might cover what is left, which can't be found out.
+    const undecided = (x: M<double> | string) => match(x, (s: string) => "s", (m: N<double>) => "m");
+                                                                               ~~~~~~~~~~~~
+!!! error TS18200: Converting type 'M<double>' to type 'N<double>' needs ever larger types.
+    const undecidedGeneric = <T>(x: M<T> | string) => match(x, (s: string) => "s", (m: N<T>) => "m");
+                                                                                    ~~~~~~~
+!!! error TS18200: Converting type 'M<T>' to type 'N<T>' needs ever larger types.
+    // Nothing covers `null` in any case.
+    const uncovered = (x: M<double> | string | null) => match(x, (s: string) => "s", (m: N<double>) => "m");
+                                                        ~~~~~
+!!! error TS18229: No handler of this 'match' covers type 'null'.
+                                                                                      ~~~~~~~~~~~~
+!!! error TS18200: Converting type 'M<double> | null' to type 'N<double>' needs ever larger types.
+    
+    // The type parameter has nothing to do with it, so this is an error without a use.
+    export const unrelated = <T>(x: M<double> | string, y: T) => match(x, (m: N<double>) => y, rest => y);
+                                                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18200: Converting type 'string | M<double>' to type 'N<double>' needs ever larger types.
+    
+    // With a type argument, the error is at the use.
+    const generic = <T>(x: { a: M<T> } | { a: string }) => match(x, (m: { a: N<T> }) => "m", rest => "rest");
+    generic<double>({ a: "" });
+    ~~~~~~~
+!!! error TS18200: Converting type '{ a: M<double>; } | { a: string; }' to type '{ a: N<double>; }' needs ever larger types.
+    
+    // Nothing uses this function, but it is emitted.
+    export const caller = <T>(y: T) => { generic<string>({ a: "" }); return y; };
+                                         ~~~~~~~
+!!! error TS18200: Converting type '{ a: M<string>; } | { a: string; }' to type '{ a: N<string>; }' needs ever larger types.
+    
+    // Only the labels of the functions tell these apart, which would have to be known in all parts.
+    interface F<T> { f: () => T; n?: F<T[]>; }
+    interface G { f: () => string; }
+    const byLabel = (x: F<double> | G) => match(x, (m: F<double>) => "F", rest => "G");
+                                                    ~~~~~~~~~~~~
+!!! error TS18200: Converting type 'F<double> | G' to type 'F<double>' needs ever larger types.
+    
+    export {};
+    

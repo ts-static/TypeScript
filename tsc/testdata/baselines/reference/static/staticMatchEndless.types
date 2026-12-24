@@ -1,0 +1,167 @@
+//// [tests/cases/static/staticMatchEndless.ts] ////
+
+=== staticMatchEndless.ts ===
+// The parts of these types never end. If the compiler can't find out which values fit, it must say so, and never emit a call of
+// `match`, which doesn't exist at runtime.
+
+interface N<T> { v: T; n?: N<T[]>; }
+>v : T
+>n : N<T[]> | undefined
+
+interface M<T> { v: T; more: bigint; n?: M<T[]>; }
+>v : T
+>more : bigint
+>n : M<T[]> | undefined
+
+const other = (x: M<double> | string) => match(x, (m: N<double>) => "m", rest => "rest");
+>other : (x: M<double> | string) => "m" | "rest"
+>(x: M<double> | string) => match(x, (m: N<double>) => "m", rest => "rest") : (x: M<double> | string) => "m" | "rest"
+>x : string | M<double>
+>match(x, (m: N<double>) => "m", rest => "rest") : "m" | "rest"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>x : string | M<double>
+>(m: N<double>) => "m" : (m: N<double>) => "m"
+>m : N<double>
+>"m" : "m"
+>rest => "rest" : (rest: string | M<double>) => "rest"
+>rest : string | M<double>
+>"rest" : "rest"
+
+const inRecord = (x: { a: M<double> } | { a: string }) => match(x, (m: { a: N<double> }) => "m", rest => "rest");
+>inRecord : (x: { a: M<double>; } | { a: string; }) => "m" | "rest"
+>(x: { a: M<double> } | { a: string }) => match(x, (m: { a: N<double> }) => "m", rest => "rest") : (x: { a: M<double>; } | { a: string; }) => "m" | "rest"
+>x : { a: M<double>; } | { a: string; }
+>a : M<double>
+>a : string
+>match(x, (m: { a: N<double> }) => "m", rest => "rest") : "m" | "rest"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>x : { a: M<double>; } | { a: string; }
+>(m: { a: N<double> }) => "m" : (m: { a: N<double>; }) => "m"
+>m : { a: N<double>; }
+>a : N<double>
+>"m" : "m"
+>rest => "rest" : (rest: { a: M<double>; } | { a: string; }) => "rest"
+>rest : { a: M<double>; } | { a: string; }
+>"rest" : "rest"
+
+// The last handler might cover what is left, which can't be found out.
+const undecided = (x: M<double> | string) => match(x, (s: string) => "s", (m: N<double>) => "m");
+>undecided : (x: M<double> | string) => "s" | "m"
+>(x: M<double> | string) => match(x, (s: string) => "s", (m: N<double>) => "m") : (x: M<double> | string) => "s" | "m"
+>x : string | M<double>
+>match(x, (s: string) => "s", (m: N<double>) => "m") : "s" | "m"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>x : string | M<double>
+>(s: string) => "s" : (s: string) => "s"
+>s : string
+>"s" : "s"
+>(m: N<double>) => "m" : (m: N<double>) => "m"
+>m : N<double>
+>"m" : "m"
+
+const undecidedGeneric = <T>(x: M<T> | string) => match(x, (s: string) => "s", (m: N<T>) => "m");
+>undecidedGeneric : <T>(x: M<T> | string) => "s" | "m"
+><T>(x: M<T> | string) => match(x, (s: string) => "s", (m: N<T>) => "m") : <T>(x: M<T> | string) => "s" | "m"
+>x : string | M<T>
+>match(x, (s: string) => "s", (m: N<T>) => "m") : "s" | "m"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>x : string | M<T>
+>(s: string) => "s" : (s: string) => "s"
+>s : string
+>"s" : "s"
+>(m: N<T>) => "m" : (m: N<T>) => "m"
+>m : N<T>
+>"m" : "m"
+
+// Nothing covers `null` in any case.
+const uncovered = (x: M<double> | string | null) => match(x, (s: string) => "s", (m: N<double>) => "m");
+>uncovered : (x: M<double> | string | null) => "s" | "m"
+>(x: M<double> | string | null) => match(x, (s: string) => "s", (m: N<double>) => "m") : (x: M<double> | string | null) => "s" | "m"
+>x : string | M<double> | null
+>match(x, (s: string) => "s", (m: N<double>) => "m") : "s" | "m"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>x : string | M<double> | null
+>(s: string) => "s" : (s: string) => "s"
+>s : string
+>"s" : "s"
+>(m: N<double>) => "m" : (m: N<double>) => "m"
+>m : N<double>
+>"m" : "m"
+
+// The type parameter has nothing to do with it, so this is an error without a use.
+export const unrelated = <T>(x: M<double> | string, y: T) => match(x, (m: N<double>) => y, rest => y);
+>unrelated : <T>(x: M<double> | string, y: T) => T
+><T>(x: M<double> | string, y: T) => match(x, (m: N<double>) => y, rest => y) : <T>(x: M<double> | string, y: T) => T
+>x : string | M<double>
+>y : T
+>match(x, (m: N<double>) => y, rest => y) : T
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>x : string | M<double>
+>(m: N<double>) => y : (m: N<double>) => T
+>m : N<double>
+>y : T
+>rest => y : (rest: string | M<double>) => T
+>rest : string | M<double>
+>y : T
+
+// With a type argument, the error is at the use.
+const generic = <T>(x: { a: M<T> } | { a: string }) => match(x, (m: { a: N<T> }) => "m", rest => "rest");
+>generic : <T>(x: { a: M<T>; } | { a: string; }) => "m" | "rest"
+><T>(x: { a: M<T> } | { a: string }) => match(x, (m: { a: N<T> }) => "m", rest => "rest") : <T>(x: { a: M<T>; } | { a: string; }) => "m" | "rest"
+>x : { a: M<T>; } | { a: string; }
+>a : M<T>
+>a : string
+>match(x, (m: { a: N<T> }) => "m", rest => "rest") : "m" | "rest"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>x : { a: M<T>; } | { a: string; }
+>(m: { a: N<T> }) => "m" : (m: { a: N<T>; }) => "m"
+>m : { a: N<T>; }
+>a : N<T>
+>"m" : "m"
+>rest => "rest" : (rest: { a: M<T>; } | { a: string; }) => "rest"
+>rest : { a: M<T>; } | { a: string; }
+>"rest" : "rest"
+
+generic<double>({ a: "" });
+>generic<double>({ a: "" }) : "m" | "rest"
+>generic : <T>(x: { a: M<T>; } | { a: string; }) => "m" | "rest"
+>{ a: "" } : { a: string; }
+>a : string
+>"" : ""
+
+// Nothing uses this function, but it is emitted.
+export const caller = <T>(y: T) => { generic<string>({ a: "" }); return y; };
+>caller : <T>(y: T) => T
+><T>(y: T) => { generic<string>({ a: "" }); return y; } : <T>(y: T) => T
+>y : T
+>generic<string>({ a: "" }) : "m" | "rest"
+>generic : <T_1>(x: { a: M<T_1>; } | { a: string; }) => "m" | "rest"
+>{ a: "" } : { a: string; }
+>a : string
+>"" : ""
+>y : T
+
+// Only the labels of the functions tell these apart, which would have to be known in all parts.
+interface F<T> { f: () => T; n?: F<T[]>; }
+>f : () => T
+>n : F<T[]> | undefined
+
+interface G { f: () => string; }
+>f : () => string
+
+const byLabel = (x: F<double> | G) => match(x, (m: F<double>) => "F", rest => "G");
+>byLabel : (x: F<double> | G) => "F" | "G"
+>(x: F<double> | G) => match(x, (m: F<double>) => "F", rest => "G") : (x: F<double> | G) => "F" | "G"
+>x : F<double> | G
+>match(x, (m: F<double>) => "F", rest => "G") : "F" | "G"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>x : F<double> | G
+>(m: F<double>) => "F" : (m: F<double>) => "F"
+>m : F<double>
+>"F" : "F"
+>rest => "G" : (rest: G) => "G"
+>rest : G
+>"G" : "G"
+
+export {};
+
