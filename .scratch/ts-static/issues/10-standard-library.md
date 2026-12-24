@@ -33,7 +33,7 @@ Made by the user on 2026-12-24:
 - `toBigint(d)` rounds, and returns `bigint | Error`. It is an `Error` if the result would be too large.
 - Ticket 36 comes before 12
 
-Chosen while building, not yet confirmed: halves round away from zero, so `-2.5` becomes `-3`, and the limit is a million digits, which takes about 10 ms. `round` of ticket 24 should round in the same way.
+- `toBigint` stays as it was built (confirmed after ticket 12): halves round away from zero, so `-2.5` becomes `-3`, and the limit is a million digits, which takes about 10 ms. `round` of ticket 24 should round in the same way.
 
 ## Answer
 

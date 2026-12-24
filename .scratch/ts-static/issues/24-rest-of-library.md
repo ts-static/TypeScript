@@ -12,6 +12,7 @@ What ticket 10 leaves out:
 
 - The remaining functions for strings, maths and immutable arrays, including `reduce` and `includes`
 - `divide`, `parseDouble`, `parseBigint`, `toDouble` for a `bigint`; `round`, `floor`, `ceil` to `bigint`
+- `isFinite(x)` for a `double`. The names `Infinity` and `NaN` are ticket 06.
 - `range`, `indices`; `keys`, `values`, `entries` for string-keyed objects
 - `new Error(message, { cause })` with an optional typed `cause`, see below
 - `Omit`, and better messages for missing names such as `document` and `xs.push`, see the comments of tickets 01 to 03
@@ -28,8 +29,8 @@ Both replace the early returns that `match` doesn't have (ADR 0005), and are wri
   - `v` needs a type parameter of its own, because there is no `unknown`. TypeScript can't infer it when `T` is written out.
   - Should it narrow `v`? That is sound if it only removes members, as for the overloads of ticket 17: if false, those that convert to `T`, and if true, those that can't fit it. `v` then loses no properties. But the inferred overload would have to depend on `T`.
 - A function that continues only with a success, so that several steps that can fail don't nest:
-  `const then = <T, R>(v: T | Error, next: (v: T) => R): R | Error => match(v, (e: Error) => e, rest => next(rest));`
-  The program of ticket 12 defines it itself, as `andThen`, and also needs `all` for a list of results, see the comments there.
+  `const andThen = <T, R>(v: T | Error, next: (v: T) => R): R | Error => match(v, (e: Error) => e, rest => next(rest));`
+  The program of ticket 12 defines it itself, and also needs `all` for a list of results, see the comments there. Since `?.` will pass on an `Error` (ticket 37), it is only needed for functions that aren't methods, as in `andThen(readTextFile(path), JSON.parse)`. Whether the library should have it, and `all`, is open.
 
 ### Open: specific errors
 

@@ -47,4 +47,11 @@ Awkward spots found while writing the program:
 - A `decimal` can't be compared, neither with `<` nor with `===`. It must be converted first.
 - There is no name for `Infinity`, so the program tests for a weight that is too large with `w < 1e300`
 - There is no `reduce`, so a sum is a recursive function. Ticket 24 has it.
-- `import "./result"` without `.js` compiles with `module: esnext`, but Node.js can't load the output. TypeScript does the same.
+- `import "./result"` without `.js` compiles with `module: esnext`, but Node.js can't load the output. TypeScript does the same. `module: nodenext` reports it.
+
+Decided with the user on 2026-12-24:
+
+- `toBigint` stays as it is, and rounds
+- `?.` will pass on an `Error` (ticket 37). `andThen` and `all` stay open in ticket 24.
+- Decoding with a path is not built in. Ticket 39 reviews what the language needs to express it, as milestone 5. The optional milestone for `NaN` and `Infinity` is now the sixth.
+- `isFinite` is in ticket 24, and `<` for `decimal` is ticket 38

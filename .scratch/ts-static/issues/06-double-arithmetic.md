@@ -1,7 +1,7 @@
 # `NaN` and `Infinity` as union members
 
 Status: needs-triage
-Milestone: 5 (optional)
+Milestone: 6 (optional)
 Blocked by: 05
 
 Spec: `.scratch/ts-static/spec.md`

@@ -47,7 +47,7 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - In a union, a literal becomes the first member that it converts to: `3` is a `double` in `double | bigint`, and a `decimal` in `decimal | double`. `double | 3` and `decimal | 1.5` are errors.
 - `/` is always `double` division, so `1 / 2` is `0.5`
 - In arithmetic and `===`, a `bigint` literal next to a `double` converts
-- `decimal` holds every number that JSON can contain, exactly, and neither `NaN` nor `Infinity`. It never becomes a `double` or `bigint` by itself, also not in `match`: a function converts it.
+- `decimal` holds every number that JSON can contain, exactly, and neither `NaN` nor `Infinity`. It never becomes a `double` or `bigint` by itself, also not in `match`: a function converts it. `<` and `>` compare two of them, or one and a literal (ticket 38).
 - Array indexes and `length` are `bigint`. `xs[-1]` is `undefined`, like every index out of range.
 - The name of a property is a string: `{ 1: "a" }` and `record[1]` are errors
 - `double` includes `NaN` and `Infinity`, and arithmetic on `double` returns a `double`, as in JavaScript. Splitting them off is an optional later milestone.
@@ -85,6 +85,7 @@ const text = match(value,
 - Expected failures are returned as `T | Error`, or `T | undefined` when there is only one obvious cause
 - `Error` is a built-in immutable value with a `message` and an optional typed `cause`, created with `new Error(...)`. It compares by contents and has no stack trace.
 - If `T` already includes `undefined` or `Error`, a returned `T | undefined` or `T | Error` does not say which one occurred. This is accepted; wrap the value in an object when it matters.
+- `v?.x` continues only if `v` is neither `undefined`, `null` nor an `Error`. An `Error` ends the chain and is its result (ticket 37).
 - `throw` is a panic, and so are the exceptions of `bigint` operators. There is no `try`/`catch`.
 
 `Error` has its own kind because `Json | { kind: "error" }` would be ambiguous: parsed JSON can have that shape.
@@ -115,7 +116,7 @@ const text = match(value,
 - `JSON.parse` returns `Json | Error`. Numbers of any size and precision are kept exactly.
 - `divide(a, b)` on `bigint` returns `bigint | undefined`, or `bigint` when the divisor is proven not to be zero
 - `toDouble` and `toBigint` convert a `decimal`. The first gives `Infinity` for a number that is too large. The second rounds, and returns `bigint | Error`, because the result could be too large for memory.
-- `parseDouble`, `parseBigint`, `toDouble` for a `bigint`; `round`, `floor` and `ceil` to `bigint`
+- `parseDouble`, `parseBigint`, `toDouble` for a `bigint`; `round`, `floor` and `ceil` to `bigint`; `isFinite`
 - `range(a, b)`, `indices(xs)`
 - `keys`, `values`, `entries` for string-keyed objects
 - `readTextFile(path)`, returning `string | Error`, and `commandLineArguments`
@@ -126,11 +127,12 @@ const text = match(value,
 
    Order of the remaining tickets: 15, 28, 29, 30, 09, 32, 33, 14, 34, 26, 10, 36, 12. `match` comes first, because the others are used and tested through it.
 
-   **1b, right after it:** structural `===`, overloads, classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, and the gaps in ticket 35. Until then, `===` works only on primitives, and overloads are errors.
+   **1b, right after it:** structural `===`, `<` for `decimal`, `?.` for `Error`, overloads, classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, and the gaps in ticket 35. Until then, `===` works only on primitives, and overloads are errors.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.
-5. **Optional: `NaN` and `Infinity` as union members** (ticket 06), so that `double` is finite and the type of an operation shows that it can fail
+5. **Decoding in the language:** what a program needs to define a generic decode function that says where and why data doesn't fit (ticket 39). The review of what is missing comes before or with the design session of milestone 4.
+6. **Optional: `NaN` and `Infinity` as union members** (ticket 06), so that `double` is finite and the type of an operation shows that it can fail
 
 Until milestone 2, `xs[i]` is always `T | undefined`, and only `bigint` literal types convert to `double`.
 
