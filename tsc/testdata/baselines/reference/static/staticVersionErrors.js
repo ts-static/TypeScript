@@ -82,9 +82,10 @@ const labelled = box.orF(g);
 // The type argument can declare `y` with another type.
 const optional = (v) => v;
 // There is no test for some type arguments. The error is at the call that gives them.
-const isT = (v, w) => match(v, (t) => "T", rest => "rest");
+const isT = (v, w) => /^a[^]*$/.test(v) ? ((t) => "T")(v) : (rest => "rest")(v);
 const isT_1 = (v, w) => ((t) => "T")(v);
-const calls = (v) => isT("s", v);
+const isT_2 = (v, w) => /^b[^]*$/.test(v) ? ((t) => "T")(v) : (rest => "rest")(v);
+const calls = (v) => isT_2("s", v);
 const calls_1 = (v) => isT_1("s", v);
 console.log(isT("s", "a"), isT_1("s", "a"), calls("b"), calls_1("b"));
 export {};

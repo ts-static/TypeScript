@@ -812,6 +812,8 @@ func (tx *ConversionTransformer) getBody(conversion *printer.Conversion, value *
 		result = tx.convertDictionary(conversion, value)
 	case printer.ConversionKindArray:
 		result = tx.convertArray(conversion, value)
+	case printer.ConversionKindParts:
+		result = tx.splitText(conversion, value)
 	case printer.ConversionKindFunction:
 		result = tx.convertFunction(conversion, value)
 		if conversion.HasLabel {
@@ -839,6 +841,60 @@ func (tx *ConversionTransformer) getBody(conversion *printer.Conversion, value *
 		panic("Unhandled conversion")
 	}
 	return []*ast.Statement{f.NewReturnStatement(result)}
+}
+
+// splitText emits `__splitText(v, /^([+-]?\d+)(px|%)$/, 2, [[0, BigInt], [1]])`. Each group of the regular expression has the
+// index of its part, and a function that makes the part from its text, if it isn't the text itself.
+func (tx *ConversionTransformer) splitText(conversion *printer.Conversion, value *ast.Expression) *ast.Expression {
+	f := tx.Factory()
+	arrow := func(body func(text *ast.Expression) *ast.Expression) *ast.Expression {
+		name := f.NewIdentifier("t")
+		return tx.arrow([]*ast.Node{f.NewParameterDeclaration(nil, nil, name, nil, nil, nil)}, body(name))
+	}
+	slots := core.Map(conversion.Slots, func(slot printer.TextSlot) *ast.Node {
+		elements := []*ast.Node{tx.number(slot.Index)}
+		var read *ast.Expression
+		switch slot.Kind {
+		case printer.TextSlotKindDouble:
+			read = f.NewIdentifier("Number")
+		case printer.TextSlotKindBigInt:
+			read = f.NewIdentifier("BigInt")
+		case printer.TextSlotKindDecimal:
+			read = tx.importFromRuntime("toDecimal")
+		case printer.TextSlotKindBoolean:
+			read = arrow(func(text *ast.Expression) *ast.Expression {
+				return f.NewStrictEqualityExpression(text, f.NewStringLiteral("true", ast.TokenFlagsNone))
+			})
+		case printer.TextSlotKindUndefined:
+			read = arrow(func(*ast.Expression) *ast.Expression { return f.NewVoidZeroExpression() })
+		case printer.TextSlotKindNull:
+			read = arrow(func(*ast.Expression) *ast.Expression { return f.NewKeywordExpression(ast.KindNullKeyword) })
+		}
+		if converted := conversion.Elements[slot.Index]; converted != nil {
+			if read == nil && converted.Kind != printer.ConversionKindLabel && converted.Kind != printer.ConversionKindBind {
+				read = tx.getFunction(converted)
+			} else {
+				inner := read
+				read = arrow(func(text *ast.Expression) *ast.Expression {
+					if inner != nil {
+						text = tx.call(inner, text)
+					}
+					return tx.convert(converted, text)
+				})
+			}
+		}
+		if read != nil {
+			elements = append(elements, read)
+		}
+		return f.NewArrayLiteralExpression(f.NewNodeList(elements), false /*multiLine*/)
+	})
+	pattern := f.NewRegularExpressionLiteral("/"+conversion.Pattern+"/", ast.TokenFlagsNone)
+	result := tx.call(tx.importFromRuntime("splitText"), value, pattern, tx.number(len(conversion.Elements)), f.NewArrayLiteralExpression(f.NewNodeList(slots), false /*multiLine*/))
+	if conversion.KeepsRest {
+		isString := f.NewStrictEqualityExpression(f.NewTypeOfExpression(value), f.NewStringLiteral("string", ast.TokenFlagsNone))
+		return tx.conditional(isString, result, value)
+	}
+	return result
 }
 
 // convertRecord emits `{ a: v.a, ...(Object.hasOwn(v, "b") && { b: v.b }) }`. A result without a prototype starts with
@@ -1047,6 +1103,15 @@ func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.E
 		return f.NewStrictEqualityExpression(f.NewTypeOfExpression(value), f.NewStringLiteral(test.Text, ast.TokenFlagsNone))
 	case printer.ConversionTestKindEquals:
 		return f.NewStrictEqualityExpression(value, tx.literal(test.Value))
+	case printer.ConversionTestKindMatches:
+		pattern := f.NewRegularExpressionLiteral("/"+test.Text+"/", ast.TokenFlagsNone)
+		matches := f.NewMethodCall(pattern, f.NewIdentifier("test"), []*ast.Node{value})
+		if nested {
+			// JavaScript would turn any other value into a text.
+			isString := f.NewStrictEqualityExpression(f.NewTypeOfExpression(value), f.NewStringLiteral("string", ast.TokenFlagsNone))
+			return f.NewLogicalANDExpression(isString, matches)
+		}
+		return matches
 	case printer.ConversionTestKindLabel:
 		label := tx.access(value, "label")
 		if nested {

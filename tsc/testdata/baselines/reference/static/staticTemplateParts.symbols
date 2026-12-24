@@ -1,0 +1,924 @@
+//// [tests/cases/static/staticTemplateParts.ts] ////
+
+=== staticTemplateParts.ts ===
+// An array pattern takes a text with a template literal type apart.
+
+type Address = `${string}:${bigint}`;
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+
+type Connection = { from: Address; to?: Address; name: string };
+>Connection : Symbol(Connection, Decl(staticTemplateParts.ts, 2, 37))
+>from : Symbol(from, Decl(staticTemplateParts.ts, 3, 19))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>to : Symbol(to, Decl(staticTemplateParts.ts, 3, 34))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>name : Symbol(name, Decl(staticTemplateParts.ts, 3, 48))
+
+// In handlers, other functions, `const` and `for...of`.
+const read = (line: string) => match(line,
+>read : Symbol(read, Decl(staticTemplateParts.ts, 6, 5))
+>line : Symbol(line, Decl(staticTemplateParts.ts, 6, 14))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>line : Symbol(line, Decl(staticTemplateParts.ts, 6, 14))
+
+    ([user, post]: `/users/${string}/posts/${bigint}`) => `${user} wrote ${post + 1}`,
+>user : Symbol(user, Decl(staticTemplateParts.ts, 7, 6))
+>post : Symbol(post, Decl(staticTemplateParts.ts, 7, 11))
+>user : Symbol(user, Decl(staticTemplateParts.ts, 7, 6))
+>post : Symbol(post, Decl(staticTemplateParts.ts, 7, 11))
+
+    ([user]: `/users/${string}`) => `user ${user}`,
+>user : Symbol(user, Decl(staticTemplateParts.ts, 8, 6))
+>user : Symbol(user, Decl(staticTemplateParts.ts, 8, 6))
+
+    rest => rest);
+>rest : Symbol(rest, Decl(staticTemplateParts.ts, 8, 51))
+>rest : Symbol(rest, Decl(staticTemplateParts.ts, 8, 51))
+
+console.log(read("/users/ann/posts/7"), read("/users/ann/posts/x"), read("/"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>read : Symbol(read, Decl(staticTemplateParts.ts, 6, 5))
+>read : Symbol(read, Decl(staticTemplateParts.ts, 6, 5))
+>read : Symbol(read, Decl(staticTemplateParts.ts, 6, 5))
+
+const address: Address = "localhost:8080";
+>address : Symbol(address, Decl(staticTemplateParts.ts, 11, 5))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+
+const [host, port] = address;
+>host : Symbol(host, Decl(staticTemplateParts.ts, 12, 7))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 12, 12))
+>address : Symbol(address, Decl(staticTemplateParts.ts, 11, 5))
+
+console.log(host, port + 1);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 12, 7))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 12, 12))
+
+const addresses: Address[] = ["a:1", "b:c:-02"];
+>addresses : Symbol(addresses, Decl(staticTemplateParts.ts, 14, 5))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+
+console.log(addresses.map(([h, p]) => ({ h, p })));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>addresses.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>addresses : Symbol(addresses, Decl(staticTemplateParts.ts, 14, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>h : Symbol(h, Decl(staticTemplateParts.ts, 15, 28))
+>p : Symbol(p, Decl(staticTemplateParts.ts, 15, 30))
+>h : Symbol(h, Decl(staticTemplateParts.ts, 15, 40))
+>p : Symbol(p, Decl(staticTemplateParts.ts, 15, 43))
+
+for (const [h, p] of addresses) console.log(h, p);
+>h : Symbol(h, Decl(staticTemplateParts.ts, 16, 12))
+>p : Symbol(p, Decl(staticTemplateParts.ts, 16, 14))
+>addresses : Symbol(addresses, Decl(staticTemplateParts.ts, 14, 5))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>h : Symbol(h, Decl(staticTemplateParts.ts, 16, 12))
+>p : Symbol(p, Decl(staticTemplateParts.ts, 16, 14))
+
+const pairs: [bigint, Address][] = [[1, "a:1"], [2, "b:2"]];
+>pairs : Symbol(pairs, Decl(staticTemplateParts.ts, 17, 5))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+
+for (const [i, [h]] of pairs) console.log(i, h);
+>i : Symbol(i, Decl(staticTemplateParts.ts, 18, 12))
+>h : Symbol(h, Decl(staticTemplateParts.ts, 18, 16))
+>pairs : Symbol(pairs, Decl(staticTemplateParts.ts, 17, 5))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>i : Symbol(i, Decl(staticTemplateParts.ts, 18, 12))
+>h : Symbol(h, Decl(staticTemplateParts.ts, 18, 16))
+
+// In records, optional properties, lists and default values.
+const connect = ({ from: [host, port], to: [toHost, toPort] = "nowhere:0", name }: Connection) => console.log(host, port, toHost, toPort, name);
+>connect : Symbol(connect, Decl(staticTemplateParts.ts, 21, 5))
+>from : Symbol(from, Decl(staticTemplateParts.ts, 3, 19))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 21, 26))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 21, 31))
+>to : Symbol(to, Decl(staticTemplateParts.ts, 3, 34))
+>toHost : Symbol(toHost, Decl(staticTemplateParts.ts, 21, 44))
+>toPort : Symbol(toPort, Decl(staticTemplateParts.ts, 21, 51))
+>name : Symbol(name, Decl(staticTemplateParts.ts, 21, 74))
+>Connection : Symbol(Connection, Decl(staticTemplateParts.ts, 2, 37))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 21, 26))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 21, 31))
+>toHost : Symbol(toHost, Decl(staticTemplateParts.ts, 21, 44))
+>toPort : Symbol(toPort, Decl(staticTemplateParts.ts, 21, 51))
+>name : Symbol(name, Decl(staticTemplateParts.ts, 21, 74))
+
+connect({ from: "a:1", to: "b:2", name: "both" });
+>connect : Symbol(connect, Decl(staticTemplateParts.ts, 21, 5))
+>from : Symbol(from, Decl(staticTemplateParts.ts, 22, 9))
+>to : Symbol(to, Decl(staticTemplateParts.ts, 22, 22))
+>name : Symbol(name, Decl(staticTemplateParts.ts, 22, 33))
+
+connect({ from: "a:1", name: "one" });
+>connect : Symbol(connect, Decl(staticTemplateParts.ts, 21, 5))
+>from : Symbol(from, Decl(staticTemplateParts.ts, 23, 9))
+>name : Symbol(name, Decl(staticTemplateParts.ts, 23, 22))
+
+const firstOf = ([[host] = "none:0", ...others]: Address[]) => console.log(host, others);
+>firstOf : Symbol(firstOf, Decl(staticTemplateParts.ts, 24, 5))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 24, 19))
+>others : Symbol(others, Decl(staticTemplateParts.ts, 24, 36))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 24, 19))
+>others : Symbol(others, Decl(staticTemplateParts.ts, 24, 36))
+
+firstOf(addresses);
+>firstOf : Symbol(firstOf, Decl(staticTemplateParts.ts, 24, 5))
+>addresses : Symbol(addresses, Decl(staticTemplateParts.ts, 14, 5))
+
+firstOf([]);
+>firstOf : Symbol(firstOf, Decl(staticTemplateParts.ts, 24, 5))
+
+const standard = ([host, port]: Address = "default:80") => console.log(host, port);
+>standard : Symbol(standard, Decl(staticTemplateParts.ts, 27, 5))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 27, 19))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 27, 24))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 27, 19))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 27, 24))
+
+standard();
+>standard : Symbol(standard, Decl(staticTemplateParts.ts, 27, 5))
+
+standard("own:81");
+>standard : Symbol(standard, Decl(staticTemplateParts.ts, 27, 5))
+
+const skip = ([, port]: Address) => port;
+>skip : Symbol(skip, Decl(staticTemplateParts.ts, 30, 5))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 30, 16))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 30, 16))
+
+const all = ([...parts]: Address) => parts;
+>all : Symbol(all, Decl(staticTemplateParts.ts, 31, 5))
+>parts : Symbol(parts, Decl(staticTemplateParts.ts, 31, 14))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>parts : Symbol(parts, Decl(staticTemplateParts.ts, 31, 14))
+
+const tail = ([, ...parts]: Address) => parts;
+>tail : Symbol(tail, Decl(staticTemplateParts.ts, 32, 5))
+>parts : Symbol(parts, Decl(staticTemplateParts.ts, 32, 16))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>parts : Symbol(parts, Decl(staticTemplateParts.ts, 32, 16))
+
+console.log(skip("a:1"), all("a:1"), tail("a:1"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>skip : Symbol(skip, Decl(staticTemplateParts.ts, 30, 5))
+>all : Symbol(all, Decl(staticTemplateParts.ts, 31, 5))
+>tail : Symbol(tail, Decl(staticTemplateParts.ts, 32, 5))
+
+const lazy = (value: { from: string }) => match(value, ({ from: [host, port] }: { from: Address }) => `${host}, ${port}`, rest => "none");
+>lazy : Symbol(lazy, Decl(staticTemplateParts.ts, 34, 5))
+>value : Symbol(value, Decl(staticTemplateParts.ts, 34, 14))
+>from : Symbol(from, Decl(staticTemplateParts.ts, 34, 22))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>value : Symbol(value, Decl(staticTemplateParts.ts, 34, 14))
+>from : Symbol(from, Decl(staticTemplateParts.ts, 34, 81))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 34, 65))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 34, 70))
+>from : Symbol(from, Decl(staticTemplateParts.ts, 34, 81))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 34, 65))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 34, 70))
+>rest : Symbol(rest, Decl(staticTemplateParts.ts, 34, 121))
+
+console.log(lazy({ from: "x:9" }), lazy({ from: "x" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>lazy : Symbol(lazy, Decl(staticTemplateParts.ts, 34, 5))
+>from : Symbol(from, Decl(staticTemplateParts.ts, 35, 18))
+>lazy : Symbol(lazy, Decl(staticTemplateParts.ts, 34, 5))
+>from : Symbol(from, Decl(staticTemplateParts.ts, 35, 41))
+
+const named = (address: Address) => {
+>named : Symbol(named, Decl(staticTemplateParts.ts, 36, 5))
+>address : Symbol(address, Decl(staticTemplateParts.ts, 36, 15))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+
+    const [host, port] = address;
+>host : Symbol(host, Decl(staticTemplateParts.ts, 37, 11))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 37, 16))
+>address : Symbol(address, Decl(staticTemplateParts.ts, 36, 15))
+
+    return { address, host, port };
+>address : Symbol(address, Decl(staticTemplateParts.ts, 38, 12))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 38, 21))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 38, 27))
+
+};
+console.log(named("a:1"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>named : Symbol(named, Decl(staticTemplateParts.ts, 36, 5))
+
+// Each type of a part.
+const types = ([s, d, i, e, b, c, n]: `${string},${double},${bigint},${decimal},${boolean},${"x" | "y"},${1 | 2}`) => console.log([s, d, i, e, b, c, n], d / 2.0, i + 1, n + i);
+>types : Symbol(types, Decl(staticTemplateParts.ts, 43, 5))
+>s : Symbol(s, Decl(staticTemplateParts.ts, 43, 16))
+>d : Symbol(d, Decl(staticTemplateParts.ts, 43, 18))
+>i : Symbol(i, Decl(staticTemplateParts.ts, 43, 21))
+>e : Symbol(e, Decl(staticTemplateParts.ts, 43, 24))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 43, 27))
+>c : Symbol(c, Decl(staticTemplateParts.ts, 43, 30))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 43, 33))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticTemplateParts.ts, 43, 16))
+>d : Symbol(d, Decl(staticTemplateParts.ts, 43, 18))
+>i : Symbol(i, Decl(staticTemplateParts.ts, 43, 21))
+>e : Symbol(e, Decl(staticTemplateParts.ts, 43, 24))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 43, 27))
+>c : Symbol(c, Decl(staticTemplateParts.ts, 43, 30))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 43, 33))
+>d : Symbol(d, Decl(staticTemplateParts.ts, 43, 18))
+>i : Symbol(i, Decl(staticTemplateParts.ts, 43, 21))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 43, 33))
+>i : Symbol(i, Decl(staticTemplateParts.ts, 43, 21))
+
+types("text,1.50,007,0.10000000000000000001,true,y,2");
+>types : Symbol(types, Decl(staticTemplateParts.ts, 43, 5))
+
+types(",NaN,-3,+.5,false,x,1");
+>types : Symbol(types, Decl(staticTemplateParts.ts, 43, 5))
+
+types(",-Infinity,+3,5.e2,false,x,1");
+>types : Symbol(types, Decl(staticTemplateParts.ts, 43, 5))
+
+// Texts that can be split in several ways.
+const strings = ([a, b]: `${string}-${string}`) => [a, b];
+>strings : Symbol(strings, Decl(staticTemplateParts.ts, 49, 5))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 49, 18))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 49, 20))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 49, 18))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 49, 20))
+
+const numbers = ([n, rest]: `${bigint}${string}`) => ({ n, rest });
+>numbers : Symbol(numbers, Decl(staticTemplateParts.ts, 50, 5))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 50, 18))
+>rest : Symbol(rest, Decl(staticTemplateParts.ts, 50, 20))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 50, 55))
+>rest : Symbol(rest, Decl(staticTemplateParts.ts, 50, 58))
+
+const powers = ([n, rest]: `${double}${string}`) => ({ n, rest });
+>powers : Symbol(powers, Decl(staticTemplateParts.ts, 51, 5))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 51, 17))
+>rest : Symbol(rest, Decl(staticTemplateParts.ts, 51, 19))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 51, 54))
+>rest : Symbol(rest, Decl(staticTemplateParts.ts, 51, 57))
+
+const choice = ([a, b]: `${"a" | "ab"}${"bc" | "c"}`) => [a, b];
+>choice : Symbol(choice, Decl(staticTemplateParts.ts, 52, 5))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 52, 17))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 52, 19))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 52, 17))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 52, 19))
+
+const shortest = ([a, b]: `${string}${"a" | "ba"}`) => [a, b];
+>shortest : Symbol(shortest, Decl(staticTemplateParts.ts, 53, 5))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 53, 19))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 53, 21))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 53, 19))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 53, 21))
+
+const two = ([a, b, c]: `${string}${string}${bigint}`) => ({ a, b, c });
+>two : Symbol(two, Decl(staticTemplateParts.ts, 54, 5))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 54, 14))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 54, 16))
+>c : Symbol(c, Decl(staticTemplateParts.ts, 54, 19))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 54, 60))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 54, 63))
+>c : Symbol(c, Decl(staticTemplateParts.ts, 54, 66))
+
+console.log(strings("a-b-c"), numbers("12a"), numbers("-012"), powers("1.5e3e4"), powers("1e"), choice("abc"), shortest("xba"), shortest("xa"), two("ab12"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>strings : Symbol(strings, Decl(staticTemplateParts.ts, 49, 5))
+>numbers : Symbol(numbers, Decl(staticTemplateParts.ts, 50, 5))
+>numbers : Symbol(numbers, Decl(staticTemplateParts.ts, 50, 5))
+>powers : Symbol(powers, Decl(staticTemplateParts.ts, 51, 5))
+>powers : Symbol(powers, Decl(staticTemplateParts.ts, 51, 5))
+>choice : Symbol(choice, Decl(staticTemplateParts.ts, 52, 5))
+>shortest : Symbol(shortest, Decl(staticTemplateParts.ts, 53, 5))
+>shortest : Symbol(shortest, Decl(staticTemplateParts.ts, 53, 5))
+>two : Symbol(two, Decl(staticTemplateParts.ts, 54, 5))
+
+// Numbers with an exponent. A number beyond the range of `double` becomes `Infinity`, but a `decimal` is exact.
+const asDouble = (text: string) => match(text, ([n]: `${double}px`) => `${n}`, rest => "none");
+>asDouble : Symbol(asDouble, Decl(staticTemplateParts.ts, 58, 5))
+>text : Symbol(text, Decl(staticTemplateParts.ts, 58, 18))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>text : Symbol(text, Decl(staticTemplateParts.ts, 58, 18))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 58, 49))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 58, 49))
+>rest : Symbol(rest, Decl(staticTemplateParts.ts, 58, 78))
+
+const asDecimal = (text: string) => match(text, ([n]: `${decimal}px`) => `${n}`, rest => "none");
+>asDecimal : Symbol(asDecimal, Decl(staticTemplateParts.ts, 59, 5))
+>text : Symbol(text, Decl(staticTemplateParts.ts, 59, 19))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>text : Symbol(text, Decl(staticTemplateParts.ts, 59, 19))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 59, 50))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 59, 50))
+>rest : Symbol(rest, Decl(staticTemplateParts.ts, 59, 80))
+
+const asBigint = (text: string) => match(text, ([n]: `${bigint}px`) => `${n}`, rest => "none");
+>asBigint : Symbol(asBigint, Decl(staticTemplateParts.ts, 60, 5))
+>text : Symbol(text, Decl(staticTemplateParts.ts, 60, 18))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>text : Symbol(text, Decl(staticTemplateParts.ts, 60, 18))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 60, 49))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 60, 49))
+>rest : Symbol(rest, Decl(staticTemplateParts.ts, 60, 78))
+
+const exponents = ["1E3px", "1.50e-7px", "-2e+3px", "1e400px", "1epx", "1e1.5px"];
+>exponents : Symbol(exponents, Decl(staticTemplateParts.ts, 61, 5))
+
+console.log(exponents.map(asDouble), exponents.map(asDecimal), exponents.map(asBigint));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>exponents.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>exponents : Symbol(exponents, Decl(staticTemplateParts.ts, 61, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>asDouble : Symbol(asDouble, Decl(staticTemplateParts.ts, 58, 5))
+>exponents.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>exponents : Symbol(exponents, Decl(staticTemplateParts.ts, 61, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>asDecimal : Symbol(asDecimal, Decl(staticTemplateParts.ts, 59, 5))
+>exponents.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>exponents : Symbol(exponents, Decl(staticTemplateParts.ts, 61, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>asBigint : Symbol(asBigint, Decl(staticTemplateParts.ts, 60, 5))
+
+console.log(numbers("1e3"), powers("1.5e-3e4"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>numbers : Symbol(numbers, Decl(staticTemplateParts.ts, 50, 5))
+>powers : Symbol(powers, Decl(staticTemplateParts.ts, 51, 5))
+
+// Characters with a meaning in regular expressions, line breaks, and characters outside of the basic plane.
+const special = ([a, b]: `(${string})/${string}\n$`) => [a, b];
+>special : Symbol(special, Decl(staticTemplateParts.ts, 66, 5))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 66, 18))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 66, 20))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 66, 18))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 66, 20))
+
+console.log(special("(😀\n)/\\\n$"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>special : Symbol(special, Decl(staticTemplateParts.ts, 66, 5))
+
+// Unions: the first member that fits decides. A literal has no parts.
+const size = ([size, unit]: "auto" | `${double}px` | `${double} ${string}`) => ({ size, unit });
+>size : Symbol(size, Decl(staticTemplateParts.ts, 70, 5))
+>size : Symbol(size, Decl(staticTemplateParts.ts, 70, 15))
+>unit : Symbol(unit, Decl(staticTemplateParts.ts, 70, 20))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>size : Symbol(size, Decl(staticTemplateParts.ts, 70, 81))
+>unit : Symbol(unit, Decl(staticTemplateParts.ts, 70, 87))
+
+console.log(size("auto"), size("1.5px"), size("2 em"), size("2 px"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>size : Symbol(size, Decl(staticTemplateParts.ts, 70, 5))
+>size : Symbol(size, Decl(staticTemplateParts.ts, 70, 5))
+>size : Symbol(size, Decl(staticTemplateParts.ts, 70, 5))
+>size : Symbol(size, Decl(staticTemplateParts.ts, 70, 5))
+
+const either = ([a, b]: Address | bigint[]) => [a, b];
+>either : Symbol(either, Decl(staticTemplateParts.ts, 72, 5))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 72, 17))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 72, 19))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 72, 17))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 72, 19))
+
+console.log(either("a:1"), either([1, 2]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>either : Symbol(either, Decl(staticTemplateParts.ts, 72, 5))
+>either : Symbol(either, Decl(staticTemplateParts.ts, 72, 5))
+
+// Choices are parts, also after `match` has ruled some of them out, and if there is nothing else.
+type Shade = `${"light" | "dark"}-${"red" | "blue"}`;
+>Shade : Symbol(Shade, Decl(staticTemplateParts.ts, 73, 43))
+
+const shade = ([light, color]: Shade) => ({ light, color });
+>shade : Symbol(shade, Decl(staticTemplateParts.ts, 77, 5))
+>light : Symbol(light, Decl(staticTemplateParts.ts, 77, 16))
+>color : Symbol(color, Decl(staticTemplateParts.ts, 77, 22))
+>Shade : Symbol(Shade, Decl(staticTemplateParts.ts, 73, 43))
+>light : Symbol(light, Decl(staticTemplateParts.ts, 77, 43))
+>color : Symbol(color, Decl(staticTemplateParts.ts, 77, 50))
+
+console.log(shade("light-red"), shade("dark-blue"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>shade : Symbol(shade, Decl(staticTemplateParts.ts, 77, 5))
+>shade : Symbol(shade, Decl(staticTemplateParts.ts, 77, 5))
+
+const others = (s: Shade) => match(s, (_: "light-red") => "the first", rest => {
+>others : Symbol(others, Decl(staticTemplateParts.ts, 79, 5))
+>s : Symbol(s, Decl(staticTemplateParts.ts, 79, 16))
+>Shade : Symbol(Shade, Decl(staticTemplateParts.ts, 73, 43))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticTemplateParts.ts, 79, 16))
+>_ : Symbol(_, Decl(staticTemplateParts.ts, 79, 39))
+>rest : Symbol(rest, Decl(staticTemplateParts.ts, 79, 70))
+
+    const [light, color] = rest;
+>light : Symbol(light, Decl(staticTemplateParts.ts, 80, 11))
+>color : Symbol(color, Decl(staticTemplateParts.ts, 80, 17))
+>rest : Symbol(rest, Decl(staticTemplateParts.ts, 79, 70))
+
+    return `${color} ${light}`;
+>color : Symbol(color, Decl(staticTemplateParts.ts, 80, 17))
+>light : Symbol(light, Decl(staticTemplateParts.ts, 80, 11))
+
+});
+console.log(others("light-red"), others("dark-red"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>others : Symbol(others, Decl(staticTemplateParts.ts, 79, 5))
+>others : Symbol(others, Decl(staticTemplateParts.ts, 79, 5))
+
+type Of<T extends string> = `${T}!${"a" | "b"}`;
+>Of : Symbol(Of, Decl(staticTemplateParts.ts, 83, 53))
+>T : Symbol(T, Decl(staticTemplateParts.ts, 84, 8))
+>T : Symbol(T, Decl(staticTemplateParts.ts, 84, 8))
+
+const generic = ([t, letter]: Of<"x" | "y">) => ({ t, letter });
+>generic : Symbol(generic, Decl(staticTemplateParts.ts, 85, 5))
+>t : Symbol(t, Decl(staticTemplateParts.ts, 85, 18))
+>letter : Symbol(letter, Decl(staticTemplateParts.ts, 85, 20))
+>Of : Symbol(Of, Decl(staticTemplateParts.ts, 83, 53))
+>t : Symbol(t, Decl(staticTemplateParts.ts, 85, 50))
+>letter : Symbol(letter, Decl(staticTemplateParts.ts, 85, 53))
+
+console.log(generic("y!b"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>generic : Symbol(generic, Decl(staticTemplateParts.ts, 85, 5))
+
+// A template inside a template is one part.
+type Size = `${double}${"px" | "%"}`;
+>Size : Symbol(Size, Decl(staticTemplateParts.ts, 86, 28))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Pair = `${Size} ${Size}`;
+>Pair : Symbol(Pair, Decl(staticTemplateParts.ts, 89, 37))
+>Size : Symbol(Size, Decl(staticTemplateParts.ts, 86, 28))
+>Size : Symbol(Size, Decl(staticTemplateParts.ts, 86, 28))
+
+const inPixels = ([n, unit]: Size) => unit === "px" ? n : n * 10.0;
+>inPixels : Symbol(inPixels, Decl(staticTemplateParts.ts, 91, 5))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 91, 19))
+>unit : Symbol(unit, Decl(staticTemplateParts.ts, 91, 21))
+>Size : Symbol(Size, Decl(staticTemplateParts.ts, 86, 28))
+>unit : Symbol(unit, Decl(staticTemplateParts.ts, 91, 21))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 91, 19))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 91, 19))
+
+const area = ([width, height]: Pair) => inPixels(width) * inPixels(height);
+>area : Symbol(area, Decl(staticTemplateParts.ts, 92, 5))
+>width : Symbol(width, Decl(staticTemplateParts.ts, 92, 15))
+>height : Symbol(height, Decl(staticTemplateParts.ts, 92, 21))
+>Pair : Symbol(Pair, Decl(staticTemplateParts.ts, 89, 37))
+>inPixels : Symbol(inPixels, Decl(staticTemplateParts.ts, 91, 5))
+>width : Symbol(width, Decl(staticTemplateParts.ts, 92, 15))
+>inPixels : Symbol(inPixels, Decl(staticTemplateParts.ts, 91, 5))
+>height : Symbol(height, Decl(staticTemplateParts.ts, 92, 21))
+
+const nested = ([[w, unit], height]: Pair) => ({ w, unit, height });
+>nested : Symbol(nested, Decl(staticTemplateParts.ts, 93, 5))
+>w : Symbol(w, Decl(staticTemplateParts.ts, 93, 18))
+>unit : Symbol(unit, Decl(staticTemplateParts.ts, 93, 20))
+>height : Symbol(height, Decl(staticTemplateParts.ts, 93, 27))
+>Pair : Symbol(Pair, Decl(staticTemplateParts.ts, 89, 37))
+>w : Symbol(w, Decl(staticTemplateParts.ts, 93, 48))
+>unit : Symbol(unit, Decl(staticTemplateParts.ts, 93, 51))
+>height : Symbol(height, Decl(staticTemplateParts.ts, 93, 57))
+
+console.log(area("2px 3%"), nested("2.50% 3px"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>area : Symbol(area, Decl(staticTemplateParts.ts, 92, 5))
+>nested : Symbol(nested, Decl(staticTemplateParts.ts, 93, 5))
+
+const optional = ([name, inner]: `${string}=${Size | "auto"}`) => match(inner, ([n]: Size) => `${name} ${n}`, rest => rest);
+>optional : Symbol(optional, Decl(staticTemplateParts.ts, 95, 5))
+>name : Symbol(name, Decl(staticTemplateParts.ts, 95, 19))
+>inner : Symbol(inner, Decl(staticTemplateParts.ts, 95, 24))
+>Size : Symbol(Size, Decl(staticTemplateParts.ts, 86, 28))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>inner : Symbol(inner, Decl(staticTemplateParts.ts, 95, 24))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 95, 81))
+>Size : Symbol(Size, Decl(staticTemplateParts.ts, 86, 28))
+>name : Symbol(name, Decl(staticTemplateParts.ts, 95, 19))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 95, 81))
+>rest : Symbol(rest, Decl(staticTemplateParts.ts, 95, 109))
+>rest : Symbol(rest, Decl(staticTemplateParts.ts, 95, 109))
+
+console.log(optional("w=5px"), optional("w=auto"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>optional : Symbol(optional, Decl(staticTemplateParts.ts, 95, 5))
+>optional : Symbol(optional, Decl(staticTemplateParts.ts, 95, 5))
+
+const deep = ([[[n], second], last]: `${`${Size}/${string}`};${bigint}`) => ({ n, second, last });
+>deep : Symbol(deep, Decl(staticTemplateParts.ts, 97, 5))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 97, 17))
+>second : Symbol(second, Decl(staticTemplateParts.ts, 97, 20))
+>last : Symbol(last, Decl(staticTemplateParts.ts, 97, 29))
+>Size : Symbol(Size, Decl(staticTemplateParts.ts, 86, 28))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 97, 78))
+>second : Symbol(second, Decl(staticTemplateParts.ts, 97, 81))
+>last : Symbol(last, Decl(staticTemplateParts.ts, 97, 89))
+
+console.log(deep("1px/a/b;4"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>deep : Symbol(deep, Decl(staticTemplateParts.ts, 97, 5))
+
+type Inner = `${bigint}/${bigint}` | `${string}!`;
+>Inner : Symbol(Inner, Decl(staticTemplateParts.ts, 98, 31))
+
+const inner = ([a, b]: Inner) => ({ a, b });
+>inner : Symbol(inner, Decl(staticTemplateParts.ts, 100, 5))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 100, 16))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 100, 18))
+>Inner : Symbol(Inner, Decl(staticTemplateParts.ts, 98, 31))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 100, 35))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 100, 38))
+
+const outer = ([name, i]: `${string}=${Inner}`) => ({ name, i, parts: inner(i) });
+>outer : Symbol(outer, Decl(staticTemplateParts.ts, 101, 5))
+>name : Symbol(name, Decl(staticTemplateParts.ts, 101, 16))
+>i : Symbol(i, Decl(staticTemplateParts.ts, 101, 21))
+>Inner : Symbol(Inner, Decl(staticTemplateParts.ts, 98, 31))
+>name : Symbol(name, Decl(staticTemplateParts.ts, 101, 53))
+>i : Symbol(i, Decl(staticTemplateParts.ts, 101, 59))
+>parts : Symbol(parts, Decl(staticTemplateParts.ts, 101, 62))
+>inner : Symbol(inner, Decl(staticTemplateParts.ts, 100, 5))
+>i : Symbol(i, Decl(staticTemplateParts.ts, 101, 21))
+
+const apart = ([name, [a, b]]: `${string}=${Inner}`) => ({ name, a, b });
+>apart : Symbol(apart, Decl(staticTemplateParts.ts, 102, 5))
+>name : Symbol(name, Decl(staticTemplateParts.ts, 102, 16))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 102, 23))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 102, 25))
+>Inner : Symbol(Inner, Decl(staticTemplateParts.ts, 98, 31))
+>name : Symbol(name, Decl(staticTemplateParts.ts, 102, 58))
+>a : Symbol(a, Decl(staticTemplateParts.ts, 102, 64))
+>b : Symbol(b, Decl(staticTemplateParts.ts, 102, 67))
+
+console.log(outer("x=1/2"), outer("x=a!"), apart("x=1/2"), apart("x=a!"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>outer : Symbol(outer, Decl(staticTemplateParts.ts, 101, 5))
+>outer : Symbol(outer, Decl(staticTemplateParts.ts, 101, 5))
+>apart : Symbol(apart, Decl(staticTemplateParts.ts, 102, 5))
+>apart : Symbol(apart, Decl(staticTemplateParts.ts, 102, 5))
+
+// The static type decides how a text is split.
+const date: `${bigint}-${bigint}-${bigint}` = "2026-12-05";
+>date : Symbol(date, Decl(staticTemplateParts.ts, 106, 5))
+
+const [year, month, day] = date;
+>year : Symbol(year, Decl(staticTemplateParts.ts, 107, 7))
+>month : Symbol(month, Decl(staticTemplateParts.ts, 107, 12))
+>day : Symbol(day, Decl(staticTemplateParts.ts, 107, 19))
+>date : Symbol(date, Decl(staticTemplateParts.ts, 106, 5))
+
+const dashed: `${string}-${string}` = date;
+>dashed : Symbol(dashed, Decl(staticTemplateParts.ts, 108, 5))
+>date : Symbol(date, Decl(staticTemplateParts.ts, 106, 5))
+
+const [before, after] = dashed;
+>before : Symbol(before, Decl(staticTemplateParts.ts, 109, 7))
+>after : Symbol(after, Decl(staticTemplateParts.ts, 109, 14))
+>dashed : Symbol(dashed, Decl(staticTemplateParts.ts, 108, 5))
+
+console.log(year, month, day, before, after);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>year : Symbol(year, Decl(staticTemplateParts.ts, 107, 7))
+>month : Symbol(month, Decl(staticTemplateParts.ts, 107, 12))
+>day : Symbol(day, Decl(staticTemplateParts.ts, 107, 19))
+>before : Symbol(before, Decl(staticTemplateParts.ts, 109, 7))
+>after : Symbol(after, Decl(staticTemplateParts.ts, 109, 14))
+
+const writtenOut: `${double}px` | `${double}%` = "5%";
+>writtenOut : Symbol(writtenOut, Decl(staticTemplateParts.ts, 111, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const [five] = writtenOut;
+>five : Symbol(five, Decl(staticTemplateParts.ts, 112, 7))
+>writtenOut : Symbol(writtenOut, Decl(staticTemplateParts.ts, 111, 5))
+
+const choices: Size = writtenOut;
+>choices : Symbol(choices, Decl(staticTemplateParts.ts, 113, 5))
+>Size : Symbol(Size, Decl(staticTemplateParts.ts, 86, 28))
+>writtenOut : Symbol(writtenOut, Decl(staticTemplateParts.ts, 111, 5))
+
+const [, percent] = choices;
+>percent : Symbol(percent, Decl(staticTemplateParts.ts, 114, 8))
+>choices : Symbol(choices, Decl(staticTemplateParts.ts, 113, 5))
+
+console.log(five, percent);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>five : Symbol(five, Decl(staticTemplateParts.ts, 112, 7))
+>percent : Symbol(percent, Decl(staticTemplateParts.ts, 114, 8))
+
+// `Json`, unions with other values, `===` and rest parameters.
+const decode = (v: Json) => match(v,
+>decode : Symbol(decode, Decl(staticTemplateParts.ts, 118, 5))
+>v : Symbol(v, Decl(staticTemplateParts.ts, 118, 16))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticTemplateParts.ts, 118, 16))
+
+    ({ at: [host, port] }: { at: Address }) => `${host} at ${port}`,
+>at : Symbol(at, Decl(staticTemplateParts.ts, 119, 28))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 119, 12))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 119, 17))
+>at : Symbol(at, Decl(staticTemplateParts.ts, 119, 28))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 119, 12))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 119, 17))
+
+    ([n, unit]: Size) => `${n} ${unit}`,
+>n : Symbol(n, Decl(staticTemplateParts.ts, 120, 6))
+>unit : Symbol(unit, Decl(staticTemplateParts.ts, 120, 8))
+>Size : Symbol(Size, Decl(staticTemplateParts.ts, 86, 28))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 120, 6))
+>unit : Symbol(unit, Decl(staticTemplateParts.ts, 120, 8))
+
+    (sizes: Size[]) => sizes.map(([n]) => n),
+>sizes : Symbol(sizes, Decl(staticTemplateParts.ts, 121, 5))
+>Size : Symbol(Size, Decl(staticTemplateParts.ts, 86, 28))
+>sizes.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>sizes : Symbol(sizes, Decl(staticTemplateParts.ts, 121, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 121, 35))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 121, 35))
+
+    rest => "other");
+>rest : Symbol(rest, Decl(staticTemplateParts.ts, 121, 45))
+
+console.log(decode({ at: "a:1" }), decode("5px"), decode(["5px", "6%"]), decode({ at: "a" }), decode(1));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>decode : Symbol(decode, Decl(staticTemplateParts.ts, 118, 5))
+>at : Symbol(at, Decl(staticTemplateParts.ts, 123, 20))
+>decode : Symbol(decode, Decl(staticTemplateParts.ts, 118, 5))
+>decode : Symbol(decode, Decl(staticTemplateParts.ts, 118, 5))
+>decode : Symbol(decode, Decl(staticTemplateParts.ts, 118, 5))
+>at : Symbol(at, Decl(staticTemplateParts.ts, 123, 81))
+>decode : Symbol(decode, Decl(staticTemplateParts.ts, 118, 5))
+
+const mixed = (v: Address | bigint) => match(v, ([host, port]: Address) => host, n => n + 1);
+>mixed : Symbol(mixed, Decl(staticTemplateParts.ts, 124, 5))
+>v : Symbol(v, Decl(staticTemplateParts.ts, 124, 15))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticTemplateParts.ts, 124, 15))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 124, 50))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 124, 55))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 124, 50))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 124, 80))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 124, 80))
+
+console.log(mixed("a:1"), mixed(1));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>mixed : Symbol(mixed, Decl(staticTemplateParts.ts, 124, 5))
+>mixed : Symbol(mixed, Decl(staticTemplateParts.ts, 124, 5))
+
+const compared = (s: Shade) => {
+>compared : Symbol(compared, Decl(staticTemplateParts.ts, 126, 5))
+>s : Symbol(s, Decl(staticTemplateParts.ts, 126, 18))
+>Shade : Symbol(Shade, Decl(staticTemplateParts.ts, 73, 43))
+
+    if (s === "light-red") return s;
+>s : Symbol(s, Decl(staticTemplateParts.ts, 126, 18))
+>s : Symbol(s, Decl(staticTemplateParts.ts, 126, 18))
+
+    const [light, color] = s;
+>light : Symbol(light, Decl(staticTemplateParts.ts, 128, 11))
+>color : Symbol(color, Decl(staticTemplateParts.ts, 128, 17))
+>s : Symbol(s, Decl(staticTemplateParts.ts, 126, 18))
+
+    return { light, color };
+>light : Symbol(light, Decl(staticTemplateParts.ts, 129, 12))
+>color : Symbol(color, Decl(staticTemplateParts.ts, 129, 19))
+
+};
+console.log(compared("light-red"), compared("light-blue"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>compared : Symbol(compared, Decl(staticTemplateParts.ts, 126, 5))
+>compared : Symbol(compared, Decl(staticTemplateParts.ts, 126, 5))
+
+const gathered = (...[[host, port], n]: [Address, bigint]) => ({ host, port, n });
+>gathered : Symbol(gathered, Decl(staticTemplateParts.ts, 132, 5))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 132, 23))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 132, 28))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 132, 35))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 132, 64))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 132, 70))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 132, 76))
+
+console.log(gathered("a:3", 4));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>gathered : Symbol(gathered, Decl(staticTemplateParts.ts, 132, 5))
+
+const byName: { [key: string]: Address } = { x: "a:1" };
+>byName : Symbol(byName, Decl(staticTemplateParts.ts, 134, 5))
+>key : Symbol(key, Decl(staticTemplateParts.ts, 134, 17))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>x : Symbol(x, Decl(staticTemplateParts.ts, 134, 44))
+
+const { x: [found] = "none:0", y: [missing] = "none:0" } = byName;
+>found : Symbol(found, Decl(staticTemplateParts.ts, 135, 12))
+>missing : Symbol(missing, Decl(staticTemplateParts.ts, 135, 35))
+>byName : Symbol(byName, Decl(staticTemplateParts.ts, 134, 5))
+
+console.log(found, missing);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>found : Symbol(found, Decl(staticTemplateParts.ts, 135, 12))
+>missing : Symbol(missing, Decl(staticTemplateParts.ts, 135, 35))
+
+// In generic code whose texts don't depend on the type parameter.
+const both = <T>({ at: [host], value }: { at: Address; value: T }): [string, T] => [host, value];
+>both : Symbol(both, Decl(staticTemplateParts.ts, 139, 5))
+>T : Symbol(T, Decl(staticTemplateParts.ts, 139, 14))
+>at : Symbol(at, Decl(staticTemplateParts.ts, 139, 41))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 139, 24))
+>value : Symbol(value, Decl(staticTemplateParts.ts, 139, 30))
+>at : Symbol(at, Decl(staticTemplateParts.ts, 139, 41))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>value : Symbol(value, Decl(staticTemplateParts.ts, 139, 54))
+>T : Symbol(T, Decl(staticTemplateParts.ts, 139, 14))
+>T : Symbol(T, Decl(staticTemplateParts.ts, 139, 14))
+>host : Symbol(host, Decl(staticTemplateParts.ts, 139, 24))
+>value : Symbol(value, Decl(staticTemplateParts.ts, 139, 30))
+
+console.log(both({ at: "a:1", value: 2 }), both({ at: "b:1", value: "c" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>both : Symbol(both, Decl(staticTemplateParts.ts, 139, 5))
+>at : Symbol(at, Decl(staticTemplateParts.ts, 140, 18))
+>value : Symbol(value, Decl(staticTemplateParts.ts, 140, 29))
+>both : Symbol(both, Decl(staticTemplateParts.ts, 139, 5))
+>at : Symbol(at, Decl(staticTemplateParts.ts, 140, 49))
+>value : Symbol(value, Decl(staticTemplateParts.ts, 140, 60))
+
+// A part with a method, and a conversion after the split.
+const upper = ([{ toUpperCase }, port]: Address) => `${toUpperCase()} ${port}`;
+>upper : Symbol(upper, Decl(staticTemplateParts.ts, 143, 5))
+>toUpperCase : Symbol(toUpperCase, Decl(staticTemplateParts.ts, 143, 17))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 143, 32))
+>Address : Symbol(Address, Decl(staticTemplateParts.ts, 0, 0))
+>toUpperCase : Symbol(toUpperCase, Decl(staticTemplateParts.ts, 143, 17))
+>port : Symbol(port, Decl(staticTemplateParts.ts, 143, 32))
+
+console.log(upper("abc:1"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>upper : Symbol(upper, Decl(staticTemplateParts.ts, 143, 5))
+
+// `infer` gives a number as many digits as possible.
+type Split<T> = T extends `${infer N extends bigint}${infer R}` ? { n: N; r: R } : never;
+>Split : Symbol(Split, Decl(staticTemplateParts.ts, 144, 28))
+>T : Symbol(T, Decl(staticTemplateParts.ts, 147, 11))
+>T : Symbol(T, Decl(staticTemplateParts.ts, 147, 11))
+>N : Symbol(N, Decl(staticTemplateParts.ts, 147, 34))
+>R : Symbol(R, Decl(staticTemplateParts.ts, 147, 59))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 147, 67))
+>N : Symbol(N, Decl(staticTemplateParts.ts, 147, 34))
+>r : Symbol(r, Decl(staticTemplateParts.ts, 147, 73))
+>R : Symbol(R, Decl(staticTemplateParts.ts, 147, 59))
+
+const split: Split<"12a"> = { n: 12, r: "a" };
+>split : Symbol(split, Decl(staticTemplateParts.ts, 148, 5))
+>Split : Symbol(Split, Decl(staticTemplateParts.ts, 144, 28))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 148, 29))
+>r : Symbol(r, Decl(staticTemplateParts.ts, 148, 36))
+
+type Letters<T> = T extends `${infer A}${infer R}` ? [A, R] : never;
+>Letters : Symbol(Letters, Decl(staticTemplateParts.ts, 148, 46))
+>T : Symbol(T, Decl(staticTemplateParts.ts, 149, 13))
+>T : Symbol(T, Decl(staticTemplateParts.ts, 149, 13))
+>A : Symbol(A, Decl(staticTemplateParts.ts, 149, 36))
+>R : Symbol(R, Decl(staticTemplateParts.ts, 149, 46))
+>A : Symbol(A, Decl(staticTemplateParts.ts, 149, 36))
+>R : Symbol(R, Decl(staticTemplateParts.ts, 149, 46))
+
+const letters: Letters<"12a"> = ["1", "2a"];
+>letters : Symbol(letters, Decl(staticTemplateParts.ts, 150, 5))
+>Letters : Symbol(Letters, Decl(staticTemplateParts.ts, 148, 46))
+
+type Exact<T> = T extends `${infer N extends decimal}${infer R}` ? { n: N; r: R } : never;
+>Exact : Symbol(Exact, Decl(staticTemplateParts.ts, 150, 44))
+>T : Symbol(T, Decl(staticTemplateParts.ts, 151, 11))
+>T : Symbol(T, Decl(staticTemplateParts.ts, 151, 11))
+>N : Symbol(N, Decl(staticTemplateParts.ts, 151, 34))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>R : Symbol(R, Decl(staticTemplateParts.ts, 151, 60))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 151, 68))
+>N : Symbol(N, Decl(staticTemplateParts.ts, 151, 34))
+>r : Symbol(r, Decl(staticTemplateParts.ts, 151, 74))
+>R : Symbol(R, Decl(staticTemplateParts.ts, 151, 60))
+
+const exact: Exact<"1.50x"> = { n: 1.50, r: "x" };
+>exact : Symbol(exact, Decl(staticTemplateParts.ts, 152, 5))
+>Exact : Symbol(Exact, Decl(staticTemplateParts.ts, 150, 44))
+>n : Symbol(n, Decl(staticTemplateParts.ts, 152, 31))
+>r : Symbol(r, Decl(staticTemplateParts.ts, 152, 40))
+
+type Power<T> = T extends `${infer N extends double}${infer R}` ? R : never;
+>Power : Symbol(Power, Decl(staticTemplateParts.ts, 152, 50))
+>T : Symbol(T, Decl(staticTemplateParts.ts, 153, 11))
+>T : Symbol(T, Decl(staticTemplateParts.ts, 153, 11))
+>N : Symbol(N, Decl(staticTemplateParts.ts, 153, 34))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>R : Symbol(R, Decl(staticTemplateParts.ts, 153, 59))
+>R : Symbol(R, Decl(staticTemplateParts.ts, 153, 59))
+
+const power: Power<"1.5e-3e4x"> = "e4x";
+>power : Symbol(power, Decl(staticTemplateParts.ts, 154, 5))
+>Power : Symbol(Power, Decl(staticTemplateParts.ts, 152, 50))
+
+console.log(split, letters, exact, power);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>split : Symbol(split, Decl(staticTemplateParts.ts, 148, 5))
+>letters : Symbol(letters, Decl(staticTemplateParts.ts, 150, 5))
+>exact : Symbol(exact, Decl(staticTemplateParts.ts, 152, 5))
+>power : Symbol(power, Decl(staticTemplateParts.ts, 154, 5))
+
+export {};
+

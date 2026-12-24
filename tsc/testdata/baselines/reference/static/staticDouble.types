@@ -163,9 +163,9 @@ console.log(combined(1.5, 2.5), combined(1.5, "s"), combined("s", 1.5));
 // The last handler has the remaining members.
 const statement = (v: Mixed): string => match(v,
 >statement : (v: Mixed) => string
->(v: Mixed): string => match(v,    (d: double) => {        const inner: double = d;        return `double ${inner}`;    },    (s: string) => s,    other => {        const rest: boolean | undefined = other;        return `rest ${rest}`;    }) : (v: Mixed) => string
+>(v: Mixed): string => match(v,    (d: double) => {        const inner: double = d;        return `double ${inner}`;    },    (s: string) => s,    other => {        const rest: boolean | undefined = other;        return `rest ${rest ?? "undefined"}`;    }) : (v: Mixed) => string
 >v : Mixed
->match(v,    (d: double) => {        const inner: double = d;        return `double ${inner}`;    },    (s: string) => s,    other => {        const rest: boolean | undefined = other;        return `rest ${rest}`;    }) : string
+>match(v,    (d: double) => {        const inner: double = d;        return `double ${inner}`;    },    (s: string) => s,    other => {        const rest: boolean | undefined = other;        return `rest ${rest ?? "undefined"}`;    }) : string
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Mixed
 
@@ -188,16 +188,18 @@ const statement = (v: Mixed): string => match(v,
 >s : string
 
     other => {
->other => {        const rest: boolean | undefined = other;        return `rest ${rest}`;    } : (other: boolean | undefined) => string
+>other => {        const rest: boolean | undefined = other;        return `rest ${rest ?? "undefined"}`;    } : (other: boolean | undefined) => string
 >other : boolean | undefined
 
         const rest: boolean | undefined = other;
 >rest : boolean | undefined
 >other : boolean | undefined
 
-        return `rest ${rest}`;
->`rest ${rest}` : string
+        return `rest ${rest ?? "undefined"}`;
+>`rest ${rest ?? "undefined"}` : string
+>rest ?? "undefined" : boolean | "undefined"
 >rest : boolean | undefined
+>"undefined" : "undefined"
 
     });
 console.log(statement(x), statement("text"), statement(false), statement(undefined));

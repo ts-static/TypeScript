@@ -4,7 +4,7 @@
 export type Config = { [key: string]: string };
 export const read = (name: string): string | Error => name === "missing" ? new Error("no such file") : "text of " + name;
 export const load = (name: string): Config | Error => name === "missing" ? new Error("no such file") : { message: "x", name };
-export const describe = (v: Config | Error) => match(v, (e: Error) => "error " + e.message, (c: Config) => "config " + c["message"]);
+export const describe = (v: Config | Error) => match(v, (e: Error) => "error " + e.message, (c: Config) => "config " + (c["message"] ?? "undefined"));
 
 // @filename: /.src/main.ts
 import { read, load, describe, type Config } from "./lib/files.js";

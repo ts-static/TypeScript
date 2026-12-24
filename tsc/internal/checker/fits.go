@@ -429,7 +429,7 @@ func (part recordPart) relate(p *conversionPlanner, relate func(source *Type, ta
 func (p *conversionPlanner) getRecordParts(source *Type, target *Type, open bool) ([]recordPart, bool) {
 	sourceInfo, okSource := p.getSourceIndexInfo(source, open)
 	targetInfo, okTarget := p.getIndexInfoOfDictionary(target)
-	if !okSource || !okTarget || sourceInfo != nil && targetInfo != nil && sourceInfo.keyType != targetInfo.keyType {
+	if !okSource || !okTarget || sourceInfo != nil && targetInfo != nil && withoutParts(sourceInfo.keyType) != withoutParts(targetInfo.keyType) {
 		return nil, false
 	}
 	var parts []recordPart
@@ -942,16 +942,18 @@ func (p *conversionPlanner) testKind(kind string, sources []fitSource) (*printer
 func (p *conversionPlanner) testPrimitiveFit(sources []fitSource, target *Type) (*printer.ConversionTest, fitResult) {
 	kind := p.typeofKind(target)
 	isLiteral := target.flags&TypeFlagsLiteral != 0 && target.AsLiteralType().value != nil
+	pattern, isTemplate := p.c.getTemplatePattern(target)
 	hasKind, needsValue := false, false
 	var tests []*printer.ConversionTest
 	for _, source := range sources {
 		relation := p.relateOpenFit(source.t, target, source.open)
 		switch {
 		case isUnknownType(source.t):
-			if !isLiteral && target.flags&(TypeFlagsString|TypeFlagsNumber|TypeFlagsBigInt|TypeFlagsBoolean|TypeFlagsESSymbol|TypeFlagsVoidLike|TypeFlagsNull) == 0 {
+			if !isLiteral && !isTemplate && target.flags&(TypeFlagsString|TypeFlagsNumber|TypeFlagsBigInt|TypeFlagsBoolean|TypeFlagsESSymbol|TypeFlagsVoidLike|TypeFlagsNull) == 0 {
 				return nil, fitResultUnsupported
 			}
 			hasKind = true
+			needsValue = needsValue || isTemplate
 		case relation.never:
 			needsValue = needsValue || p.typeofKind(source.t) == kind
 		case p.typeofKind(source.t) != kind:
@@ -965,10 +967,17 @@ func (p *conversionPlanner) testPrimitiveFit(sources []fitSource, target *Type) 
 		tests = appendConversionTest(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindEquals, Value: target.AsLiteralType().value})
 	} else if hasKind {
 		test, ok := p.testKind(kind, sources)
-		if !ok || test == nil || needsValue {
+		if !ok || test == nil && !needsValue || needsValue && !isTemplate {
 			return nil, fitResultUnsupported
 		}
-		tests = appendConversionTest(tests, test)
+		var all []*printer.ConversionTest
+		if test != nil {
+			all = append(all, test)
+		}
+		if needsValue {
+			all = append(all, &printer.ConversionTest{Kind: printer.ConversionTestKindMatches, Text: pattern})
+		}
+		tests = appendConversionTest(tests, combineConversionTests(printer.ConversionTestKindAll, all))
 	}
 	return combineConversionTests(printer.ConversionTestKindAny, tests), fitResultTest
 }
@@ -1092,7 +1101,7 @@ func (p *conversionPlanner) testRecordFit(sources []fitSource, target *Type) ([]
 	var parts []fitSource
 	for _, source := range sources {
 		info, ok := p.getSourceIndexInfo(source.t, source.open)
-		if !ok || info != nil && info.keyType != targetInfo.keyType {
+		if !ok || info != nil && withoutParts(info.keyType) != withoutParts(targetInfo.keyType) {
 			return nil, fitResultUnsupported
 		}
 		if info != nil {

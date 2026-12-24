@@ -576,7 +576,10 @@ func (c *Checker) inferToConditionalType(n *InferenceState, source *Type, target
 }
 
 func (c *Checker) inferToTemplateLiteralType(n *InferenceState, source *Type, target *TemplateLiteralType) {
-	matches := c.inferTypesFromTemplateLiteralType(source, target, c.compareTypesAssignable)
+	matches := c.inferPartsOfText(n, source, target)
+	if matches == nil {
+		matches = c.inferTypesFromTemplateLiteralType(source, target, c.compareTypesAssignable)
+	}
 	types := target.types
 	// When the target template literal contains only placeholders (meaning that inference is intended to extract
 	// single characters and remainder strings) and inference fails to produce matches, we want to infer 'never' for
@@ -1232,7 +1235,7 @@ func (c *Checker) isTypeOrBaseIdenticalTo(s *Type, t *Type) bool {
 	if t == c.missingType {
 		return s == t
 	}
-	return c.isTypeIdenticalTo(s, t) ||
+	return c.isTypeIdenticalTo(s, t) || c.static && withoutParts(s) == withoutParts(t) ||
 		t.flags&TypeFlagsString != 0 && s.flags&TypeFlagsStringLiteral != 0 ||
 		t.flags&TypeFlagsNumber != 0 && s.flags&TypeFlagsNumberLiteral != 0
 }

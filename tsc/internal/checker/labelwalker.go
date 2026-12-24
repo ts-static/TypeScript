@@ -197,7 +197,7 @@ func (w *conversionWalker) getPatternReader(pattern *ast.Node) *valueReader {
 	p := &conversionPlanner{c: c}
 	elements := pattern.Elements()
 	if ast.IsArrayBindingPattern(pattern) {
-		return &valueReader{positions: getPositionsOfPattern(pattern), part: func(member *Type, key partKey, partType *Type) *valueReader {
+		return &valueReader{positions: getPositionsOfPattern(pattern), texts: c.getSplitTexts(pattern), part: func(member *Type, key partKey, partType *Type) *valueReader {
 			if !key.isElement {
 				return nil
 			}
@@ -252,6 +252,9 @@ func (w *conversionWalker) getPatternReader(pattern *ast.Node) *valueReader {
 
 // combineReaders returns a reader for a part that is read several times, or nil if it isn't read.
 func (p *conversionPlanner) combineReaders(t *Type, readers []*valueReader) *valueReader {
+	if core.Some(readers, func(reader *valueReader) bool { return reader != nil && reader.needsText }) || p.needTextAndParts(t, readers) {
+		return &valueReader{failed: true, needsText: true}
+	}
 	if core.Some(readers, func(reader *valueReader) bool { return reader != nil && reader.needsMethod }) || p.needWholeAndMethods(t, readers) {
 		return &valueReader{failed: true, needsMethod: true}
 	}
@@ -278,7 +281,7 @@ func (p *conversionPlanner) combineReaders(t *Type, readers []*valueReader) *val
 			inherits := func(member *Type) bool {
 				return firstInherits != nil && firstInherits(member) || secondInherits != nil && secondInherits(member)
 			}
-			result = &valueReader{names: names, inherits: inherits, positions: max(result.positions, reader.positions), part: func(member *Type, key partKey, partType *Type) *valueReader {
+			result = &valueReader{names: names, inherits: inherits, positions: max(result.positions, reader.positions), texts: core.OrElse(result.texts, reader.texts), part: func(member *Type, key partKey, partType *Type) *valueReader {
 				return p.combineReaders(partType, []*valueReader{first(member, key, partType), second(member, key, partType)})
 			}}
 		case p.mayMentionLabels(t) || result.union != nil && p.mayMentionLabels(result.union) || reader.union != nil && p.mayMentionLabels(reader.union):

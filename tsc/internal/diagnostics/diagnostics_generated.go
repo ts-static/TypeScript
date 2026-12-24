@@ -4064,6 +4064,16 @@ var Type_0_cannot_be_converted_to_type_1_because_the_type_argument_can_have_an_o
 
 var Destructuring_a_method_or_a_property_that_can_be_missing_from_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with_or_instead = &Message{code: 18246, category: CategoryError, key: "Destructuring_a_method_or_a_property_that_can_be_missing_from_a_value_of_type_0_is_not_supported_yet_18246", text: "Destructuring a method, or a property that can be missing, from a value of type '{0}' is not supported yet in this pattern. Read it with '.' or '[]' instead."}
 
+var A_value_of_type_0_cannot_be_inserted_into_a_string_when_option_static_is_enabled_Only_a_string_boolean_bigint_double_or_decimal_can = &Message{code: 18247, category: CategoryError, key: "A_value_of_type_0_cannot_be_inserted_into_a_string_when_option_static_is_enabled_Only_a_string_boole_18247", text: "A value of type '{0}' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can."}
+
+var An_array_pattern_cannot_read_a_text_of_type_0_because_it_can_be_any_string_Test_the_text_with_match_first_or_write_text_to_read_its_characters = &Message{code: 18248, category: CategoryError, key: "An_array_pattern_cannot_read_a_text_of_type_0_because_it_can_be_any_string_Test_the_text_with_match__18248", text: "An array pattern cannot read a text of type '{0}', because it can be any string. Test the text with 'match' first, or write '[...text]' to read its characters."}
+
+var An_array_pattern_on_a_text_whose_type_0_depends_on_a_type_parameter_is_not_supported_yet = &Message{code: 18249, category: CategoryError, key: "An_array_pattern_on_a_text_whose_type_0_depends_on_a_type_parameter_is_not_supported_yet_18249", text: "An array pattern on a text whose type '{0}' depends on a type parameter is not supported yet."}
+
+var This_pattern_reads_part_0_of_a_text_of_type_1_but_the_number_of_its_parts_is_2 = &Message{code: 18250, category: CategoryError, key: "This_pattern_reads_part_0_of_a_text_of_type_1_but_the_number_of_its_parts_is_2_18250", text: "This pattern reads part {0} of a text of type '{1}', but the number of its parts is {2}."}
+
+var A_text_that_is_read_both_whole_and_in_parts_by_one_pattern_is_not_supported_yet_Destructure_the_text_in_a_declaration_of_its_own = &Message{code: 18251, category: CategoryError, key: "A_text_that_is_read_both_whole_and_in_parts_by_one_pattern_is_not_supported_yet_Destructure_the_text_18251", text: "A text that is read both whole and in parts by one pattern is not supported yet. Destructure the text in a declaration of its own."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6636,6 +6646,11 @@ var allMessages = [...]**Message{
 	&With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce,
 	&Type_0_cannot_be_converted_to_type_1_because_the_type_argument_can_have_an_optional_property_of_1_with_another_type,
 	&Destructuring_a_method_or_a_property_that_can_be_missing_from_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with_or_instead,
+	&A_value_of_type_0_cannot_be_inserted_into_a_string_when_option_static_is_enabled_Only_a_string_boolean_bigint_double_or_decimal_can,
+	&An_array_pattern_cannot_read_a_text_of_type_0_because_it_can_be_any_string_Test_the_text_with_match_first_or_write_text_to_read_its_characters,
+	&An_array_pattern_on_a_text_whose_type_0_depends_on_a_type_parameter_is_not_supported_yet,
+	&This_pattern_reads_part_0_of_a_text_of_type_1_but_the_number_of_its_parts_is_2,
+	&A_text_that_is_read_both_whole_and_in_parts_by_one_pattern_is_not_supported_yet_Destructure_the_text_in_a_declaration_of_its_own,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

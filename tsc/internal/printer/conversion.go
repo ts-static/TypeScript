@@ -45,6 +45,11 @@ type Conversion struct {
 	// ConversionKindDecimal: the number, if the value of the literal is rounded
 	ExactNumber string
 
+	// ConversionKindParts: splits a text with the groups of a regular expression into Elements, which are converted after that.
+	Pattern   string
+	Slots     []TextSlot // One for each group
+	KeepsRest bool       // The value can also be an array, which stays as it is
+
 	// ConversionKindUnion: the first case whose test passes applies. The last case has no test.
 	Cases []ConversionCase
 }
@@ -64,7 +69,26 @@ const (
 	ConversionKindBigInt  // Turns a plain number into a `bigint`
 	ConversionKindBind    // Binds a method to the value that it is read from. This applies only to a property access.
 	ConversionKindGet     // Gives undefined for a property that is only inherited. This applies only to a property access.
+	ConversionKindParts   // Splits a text into its parts
 	ConversionKindVersion // Stands for a conversion that depends on the version of the function, see FunctionVersion
+)
+
+// A TextSlot says which part of a text a group of a regular expression matches, and how the part is made from its text.
+type TextSlot struct {
+	Index int
+	Kind  TextSlotKind
+}
+
+type TextSlotKind int32
+
+const (
+	TextSlotKindText TextSlotKind = iota
+	TextSlotKindDouble
+	TextSlotKindBigInt
+	TextSlotKindDecimal
+	TextSlotKindBoolean
+	TextSlotKindUndefined
+	TextSlotKindNull
 )
 
 type ConversionProperty struct {
@@ -83,7 +107,7 @@ type ConversionCase struct {
 type ConversionTest struct {
 	Kind     ConversionTestKind
 	Operands []*ConversionTest // ConversionTestKindAll, ConversionTestKindAny, ConversionTestKindProperty, ConversionTestKindEvery, ConversionTestKindEveryOther, ConversionTestKindKnown, ConversionTestKindFunction
-	Text     string            // The name of the property or class, or the expected result of typeof
+	Text     string            // The name of the property or class, the expected result of typeof, or the source of the regular expression
 	Value    any               // ConversionTestKindEquals: string | jsnum.Number | bool | jsnum.PseudoBigInt
 	Length   int               // ConversionTestKindLonger, ConversionTestKindNotLonger, ConversionTestKindEvery
 	Names    []string          // ConversionTestKindEveryOther
@@ -104,6 +128,7 @@ const (
 	ConversionTestKindNotLonger
 	ConversionTestKindTypeof
 	ConversionTestKindEquals
+	ConversionTestKindMatches // The text matches a regular expression
 	ConversionTestKindNull
 	ConversionTestKindNotNull
 	ConversionTestKindUndefined

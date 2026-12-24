@@ -31,7 +31,7 @@ const statement = (v: Mixed): string => match(v,
     (s: string) => s,
     other => {
         const rest: boolean | undefined = other;
-        return `rest ${rest}`;
+        return `rest ${rest ?? "undefined"}`;
     });
 console.log(statement(x), statement("text"), statement(false), statement(undefined));
 
@@ -76,7 +76,7 @@ const statement = (v) => typeof v === "number" ? ((d) => {
     return `double ${inner}`;
 })(v) : typeof v === "string" ? ((s) => s)(v) : (other => {
     const rest = other;
-    return `rest ${rest}`;
+    return `rest ${rest ?? "undefined"}`;
 })(v);
 console.log(statement(x), statement("text"), statement(false), statement(undefined));
 const property = (box) => (v_1 => typeof v_1 === "number" ? ((d) => d)(v_1) : (rest => -1.0)(v_1))(box.value);

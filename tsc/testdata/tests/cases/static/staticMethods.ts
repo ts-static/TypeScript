@@ -42,7 +42,7 @@ console.log(ofFirst(), second);
 const names: string[] = ["abc", "def", "ghi"];
 const [{ toUpperCase: ofElement } = "none", other = "none", ...rest] = names;
 console.log(ofElement(), other, rest);
-const [{ toUpperCase: ofCharacter } = "none", character = "none"] = "😀bc";
+const [{ toUpperCase: ofCharacter } = "none", character = "none"] = [..."😀bc"];
 console.log(ofCharacter(), character);
 
 // Missing values and default values

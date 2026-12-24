@@ -80,7 +80,7 @@ console.log(isT_1("s", "a"), isT_2("s", "a"));
 console.log(count_1("s", 0n));
 const through = () => { };
 function show_1(v) { return (rest => "other")(v); }
-function isT_1(v, w) { return match(v, t => "T", rest => "rest"); }
+function isT_1(v, w) { return /^a[^]*$/.test(v) ? (t => "T")(v) : (rest => "rest")(v); }
 function isT_2(v, w) { return (t => "T")(v); }
 function count_1(j, n) { return match(j, x => n, rest => count_2(rest, n + 1n)); }
 //// [pong.js]

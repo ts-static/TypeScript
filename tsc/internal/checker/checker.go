@@ -653,6 +653,7 @@ type Checker struct {
 	stringLiteralTypes                          map[string]*Type
 	numberLiteralTypes                          map[jsnum.Number]*Type
 	exactNumberLiteralTypes                     map[string]*Type
+	writtenTemplateTypes                        map[CacheHashKey]*Type
 	nanType                                     *Type
 	bigintLiteralTypes                          map[jsnum.PseudoBigInt]*Type
 	enumLiteralTypes                            map[EnumLiteralKey]*Type
@@ -883,6 +884,8 @@ type Checker struct {
 	assignableRelation                          *Relation
 	comparableRelation                          *Relation
 	identityRelation                            *Relation
+	identityWithoutPartsRelation                *Relation
+	partsOfTexts                                map[*Type]*Type
 	enumRelation                                map[EnumRelationKey]RelationComparisonResult
 	getGlobalESSymbolType                       func() *Type
 	getGlobalBigIntType                         func() *Type
@@ -3444,7 +3447,7 @@ func (c *Checker) checkTemplateLiteralType(node *ast.Node) {
 	for _, span := range node.AsTemplateLiteralTypeNode().TemplateSpans.Nodes {
 		c.checkSourceElement(span.Type())
 		t := c.getTypeFromTypeNode(span.Type())
-		c.checkTypeAssignableTo(t, c.templateConstraintType, span.Type(), nil)
+		c.checkTypeAssignableTo(t, c.getTemplateConstraint(t), span.Type(), nil)
 	}
 	c.getTypeFromTypeNode(node)
 }
@@ -6132,7 +6135,7 @@ func (c *Checker) checkVariableLikeDeclaration(node *ast.Node) {
 			// check the binding pattern with empty elements
 			if needCheckWidenedType {
 				if ast.IsArrayBindingPattern(name) {
-					c.checkIteratedTypeOrElementType(IterationUseDestructuring, widenedType, c.undefinedType, node)
+					c.checkIteratedTypeOrElementType(IterationUseDestructuring, c.getTypeOfParts(widenedType, name), c.undefinedType, node)
 				} else if c.strictNullChecks {
 					c.checkNonNullNonVoidType(widenedType, node)
 				}
@@ -8263,7 +8266,10 @@ func (c *Checker) checkTemplateExpression(node *ast.Node) *Type {
 			c.error(span.Expression(), diagnostics.Implicit_conversion_of_a_symbol_to_a_string_will_fail_at_runtime_Consider_wrapping_this_expression_in_String)
 		}
 		texts[i+1] = span.AsTemplateSpan().Literal.Text()
-		types[i] = core.IfElse(c.isTypeAssignableTo(t, c.templateConstraintType), t, c.stringType)
+		types[i] = core.IfElse(c.isTypeAssignableTo(t, c.getTemplateConstraint(t)), t, c.stringType)
+		if !ast.IsTaggedTemplateExpression(node.Parent) {
+			c.checkInsertedValue(span.Expression(), t)
+		}
 	}
 	var evaluated any
 	if !ast.IsTaggedTemplateExpression(node.Parent) {
@@ -12820,6 +12826,8 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 		} else if c.isTypeAssignableToKindEx(leftType, TypeFlagsStringLike, true /*strict*/) || c.isTypeAssignableToKindEx(rightType, TypeFlagsStringLike, true /*strict*/) {
 			// If one or both operands are of the String primitive type, the result is of the String primitive type.
 			resultType = c.stringType
+			c.checkInsertedValue(left, leftType)
+			c.checkInsertedValue(right, rightType)
 		} else if IsTypeAny(leftType) || IsTypeAny(rightType) {
 			// Otherwise, the result is of type Any.
 			// NOTE: unknown type here denotes error type. Old compiler treated this case as any type so do we.
@@ -13044,6 +13052,10 @@ func (c *Checker) checkObjectLiteralDestructuringPropertyAssignment(node *ast.No
 }
 
 func (c *Checker) checkArrayLiteralAssignment(node *ast.Node, sourceType *Type, checkMode CheckMode) *Type {
+	if c.static {
+		// An assignment to a pattern is an error anyway.
+		sourceType = c.getTypeOfParts(sourceType, nil)
+	}
 	elements := node.Elements()
 	// This elementType will be used if the specific property corresponding to this index is not
 	// present (aka the tuple element property). This call also checks that the parentType is in
@@ -18406,6 +18418,9 @@ func (c *Checker) getBindingElementTypeFromParentType(declaration *ast.Node, par
 			t = c.getFlowTypeOfDestructuring(declaration, declaredType)
 		}
 	case ast.KindArrayBindingPattern:
+		if parentType = c.getTypeOfParts(parentType, core.IfElse(noTupleBoundsCheck, nil, pattern)); c.isErrorType(parentType) {
+			return parentType
+		}
 		// This elementType will be used if the specific property corresponding to this index is not
 		// present (aka the tuple element property). This call also checks that the parentType is in
 		// fact an iterable or array (depending on target language).
@@ -20030,7 +20045,7 @@ func (c *Checker) createMemberLayout(t *Type, baseTypes []*Type) *MemberLayout {
 
 func findIndexInfo(indexInfos []*IndexInfo, keyType *Type) *IndexInfo {
 	for _, info := range indexInfos {
-		if info.keyType == keyType {
+		if withoutParts(info.keyType) == withoutParts(keyType) {
 			return info
 		}
 	}
@@ -20660,7 +20675,7 @@ func (c *Checker) isValidIndexKeyType(t *Type) bool {
 
 func (c *Checker) findIndexInfo(indexInfos []*IndexInfo, keyType *Type) *IndexInfo {
 	for _, info := range indexInfos {
-		if info.keyType == keyType {
+		if withoutParts(info.keyType) == withoutParts(keyType) {
 			return info
 		}
 	}
@@ -22222,7 +22237,7 @@ func (c *Checker) appendSignatures(signatures []*Signature, newSignatures []*Sig
 
 func (c *Checker) appendIndexInfo(indexInfos []*IndexInfo, newInfo *IndexInfo, union bool) []*IndexInfo {
 	for i, info := range indexInfos {
-		if info.keyType == newInfo.keyType {
+		if withoutParts(info.keyType) == withoutParts(newInfo.keyType) {
 			var valueType *Type
 			var isReadonly bool
 			if union {
@@ -23252,7 +23267,10 @@ func (c *Checker) instantiateTypeWorker(t *Type, m *TypeMapper, alias *TypeAlias
 		d := t.AsIndexedAccessType()
 		return c.getIndexedAccessTypeEx(c.instantiateType(d.objectType, m), c.instantiateType(d.indexType, m), d.accessFlags, nil /*accessNode*/, alias)
 	case flags&TypeFlagsTemplateLiteral != 0:
-		return c.getTemplateLiteralType(t.AsTemplateLiteralType().texts, c.instantiateTypes(t.AsTemplateLiteralType().types, m))
+		if alias == nil {
+			alias = c.instantiateTypeAlias(t.alias, m)
+		}
+		return c.withAlias(c.mapPlaceholders(t, func(t *Type) *Type { return c.instantiateType(t, m) }), alias)
 	case flags&TypeFlagsStringMapping != 0:
 		return c.getStringMappingType(t.symbol, c.instantiateType(t.AsStringMappingType().target, m))
 	case flags&TypeFlagsConditional != 0:
@@ -25359,7 +25377,7 @@ func (c *Checker) getTypeFromTemplateTypeNode(node *ast.Node) *Type {
 			texts[i+1] = span.AsTemplateLiteralTypeSpan().Literal.Text()
 			types[i] = c.getTypeFromTypeNode(span.Type())
 		}
-		links.resolvedType = c.getTemplateLiteralType(texts, types)
+		links.resolvedType = c.withAlias(c.getTemplateLiteralType(texts, types), c.getAliasForTypeNode(node))
 	}
 	return links.resolvedType
 }
@@ -26442,6 +26460,7 @@ func (c *Checker) getFreshTypeOfLiteralType(t *Type) *Type {
 			f.symbol = t.symbol
 			f.AsLiteralType().freshType = f
 			f.AsLiteralType().exactNumber = d.exactNumber
+			f.AsLiteralType().written = d.written
 			d.freshType = f
 		}
 		return d.freshType
@@ -26462,7 +26481,7 @@ func (c *Checker) getDiscriminantTypeForLiteralType(t *Type) *Type {
 	if t.flags&TypeFlagsNumberLiteral != 0 && t.AsLiteralType().exactNumber != "" {
 		return c.getNumberLiteralType(getNumberLiteralValue(t))
 	}
-	return c.getRegularTypeOfLiteralType(t)
+	return withoutParts(c.getRegularTypeOfLiteralType(t))
 }
 
 func isFreshLiteralType(t *Type) bool {
@@ -27048,8 +27067,9 @@ func (c *Checker) addTypesToUnion(sourceTypes []*Type, types []*Type) ([]*Type, 
 		slices.SortStableFunc(types, compareUnionMembers)
 		seen := make(map[*Type]struct{}, len(types))
 		types = slices.DeleteFunc(types, func(t *Type) bool {
-			_, found := seen[t]
-			seen[t] = struct{}{}
+			key := withoutParts(t)
+			_, found := seen[key]
+			seen[key] = struct{}{}
 			return found
 		})
 	} else if len(types) >= 2 {
@@ -27093,7 +27113,9 @@ func (c *Checker) removeRedundantLiteralTypes(types []*Type, includes TypeFlags,
 			flags&TypeFlagsBigIntLiteral != 0 && includes&TypeFlagsBigInt != 0 ||
 			flags&TypeFlagsUniqueESSymbol != 0 && includes&TypeFlagsESSymbol != 0 ||
 			reduceVoidUndefined && flags&TypeFlagsUndefined != 0 && includes&TypeFlagsVoid != 0 ||
-			isFreshLiteralType(t) && containsType(types, t.AsLiteralType().regularType)
+			isFreshLiteralType(t) && (containsType(types, t.AsLiteralType().regularType) || c.static && core.Some(types, func(other *Type) bool {
+				return !isFreshLiteralType(other) && withoutParts(other) == withoutParts(t.AsLiteralType().regularType)
+			}))
 		if remove {
 			types = slices.Delete(types, i, i+1)
 		}
@@ -27526,6 +27548,14 @@ func (c *Checker) addTypeToIntersection(typeSet *orderedSet[*Type], includes Typ
 				includes |= TypeFlagsIncludesMissingType
 				t = c.undefinedType
 			}
+			if c.static {
+				if existing := findSameText(typeSet.values, t); existing != nil {
+					if writtenTemplateOf(existing) == nil && existing != t {
+						typeSet.replace(existing, t)
+					}
+					return includes
+				}
+			}
 			if !typeSet.contains(t) {
 				if t.flags&TypeFlagsUnit != 0 && includes&TypeFlagsUnit != 0 {
 					// An enum member is a subtype of the plain literal with the same value.
@@ -27629,6 +27659,19 @@ func (c *Checker) intersectUnionsOfPrimitiveTypes(types []*Type) ([]*Type, bool)
 	var result []*Type
 	for _, u := range unionTypes {
 		for _, t := range u.Types() {
+			if c.static {
+				if findSameText(checked, t) != nil {
+					continue
+				}
+				if writtenTemplateOf(t) == nil {
+					for _, other := range unionTypes {
+						if same := findSameText(other.Types(), t); same != nil && writtenTemplateOf(same) != nil {
+							t = same
+							break
+						}
+					}
+				}
+			}
 			var inserted bool
 			if checked, inserted = insertType(checked, t); inserted {
 				if c.eachUnionContains(unionTypes, t) {
@@ -27665,7 +27708,7 @@ func (c *Checker) eachUnionContains(unionTypes []*Type, t *Type) bool {
 
 func (c *Checker) unionContainsType(union *Type, t *Type, matchSymbol bool) bool {
 	types := union.Types()
-	if containsType(types, t) {
+	if containsType(types, t) || c.static && matchSymbol && findSameText(types, t) != nil {
 		return true
 	}
 	if t == c.missingType {
@@ -27771,7 +27814,7 @@ func (c *Checker) isPatternLiteralPlaceholderType(t *Type) bool {
 		}
 		return seenPlaceholder
 	}
-	return t.flags&(TypeFlagsAny|TypeFlagsString|TypeFlagsNumber|TypeFlagsBigInt) != 0 || c.isPatternLiteralType(t)
+	return t.flags&(TypeFlagsAny|TypeFlagsString|TypeFlagsNumber|TypeFlagsBigInt) != 0 || c.isPatternLiteralType(t) || c.isDecimal(t)
 }
 
 func (c *Checker) isPatternLiteralType(t *Type) bool {
@@ -28889,18 +28932,7 @@ func (c *Checker) computeBaseConstraint(t *Type, stack []baseConstraintFrame) *T
 		}
 		return c.stringNumberSymbolType
 	case t.flags&TypeFlagsTemplateLiteral != 0:
-		types := t.Types()
-		constraints := make([]*Type, 0, len(types))
-		for _, s := range types {
-			constraint := c.getNextBaseConstraint(s, stack)
-			if constraint != nil {
-				constraints = append(constraints, constraint)
-			}
-		}
-		if len(constraints) == len(types) {
-			return c.getTemplateLiteralType(t.AsTemplateLiteralType().texts, constraints)
-		}
-		return c.stringType
+		return core.OrElse(c.mapPlaceholders(t, func(t *Type) *Type { return c.getNextBaseConstraint(t, stack) }), c.stringType)
 	case t.flags&TypeFlagsStringMapping != 0:
 		constraint := c.getNextBaseConstraint(t.Target(), stack)
 		if constraint != nil && constraint != t.Target() {
@@ -30529,7 +30561,7 @@ const (
 	maxTemplateLiteralTypeSpans  = 100_000
 )
 
-func (c *Checker) getTemplateLiteralType(texts []string, types []*Type) *Type {
+func (c *Checker) getFlatTemplateLiteralType(texts []string, types []*Type) *Type {
 	unionIndex := core.FindIndex(types, func(t *Type) bool {
 		return t.flags&(TypeFlagsNever|TypeFlagsUnion) != 0
 	})
@@ -30538,7 +30570,7 @@ func (c *Checker) getTemplateLiteralType(texts []string, types []*Type) *Type {
 			return c.errorType
 		}
 		return c.mapType(types[unionIndex], func(t *Type) *Type {
-			return c.getTemplateLiteralType(texts, core.ReplaceElement(types, unionIndex, t))
+			return c.getFlatTemplateLiteralType(texts, core.ReplaceElement(types, unionIndex, t))
 		})
 	}
 	if slices.Contains(types, c.wildcardType) {

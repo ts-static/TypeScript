@@ -13,7 +13,7 @@ const indexes: Equals<{ readonly [key: string]: double }, { [key: string]: doubl
 const mapped: Equals<{ readonly [K in "x"]: double }, { -readonly [K in "x"]: double }> = true;
 
 function sum(xs: double[]): string {
-    return `${xs[0]} ${xs[1]}`;
+    return `${xs[0] ?? 0.0} ${xs[1] ?? 0.0}`;
 }
 
 const fixed = [1.0, 2.0] as const;
@@ -45,7 +45,7 @@ const properties = true;
 const indexes = true;
 const mapped = true;
 function sum(xs) {
-    return `${xs[0]} ${xs[1]}`;
+    return `${xs[0] ?? 0.0} ${xs[1] ?? 0.0}`;
 }
 const fixed = [1.0, 2.0];
 const frozen = fixed;

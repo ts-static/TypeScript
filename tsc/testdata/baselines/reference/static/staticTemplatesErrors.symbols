@@ -1,0 +1,129 @@
+//// [tests/cases/static/staticTemplatesErrors.ts] ////
+
+=== staticTemplatesErrors.ts ===
+// Texts that don't fit, and handlers that are missing or never reached.
+
+const hex: `${double}` = "0x10";
+>hex : Symbol(hex, Decl(staticTemplatesErrors.ts, 2, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const spaces: `${double}` = " 1 ";
+>spaces : Symbol(spaces, Decl(staticTemplatesErrors.ts, 3, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const empty: `${double}` = "";
+>empty : Symbol(empty, Decl(staticTemplatesErrors.ts, 4, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const blank: `${double}` = " ";
+>blank : Symbol(blank, Decl(staticTemplatesErrors.ts, 5, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const fraction: `${bigint}` = "1.0";
+>fraction : Symbol(fraction, Decl(staticTemplatesErrors.ts, 6, 5))
+
+const hexInteger: `${bigint}` = "0x10";
+>hexInteger : Symbol(hexInteger, Decl(staticTemplatesErrors.ts, 7, 5))
+
+const exponent: `${bigint}` = "1e3";
+>exponent : Symbol(exponent, Decl(staticTemplatesErrors.ts, 8, 5))
+
+const noExponent: `${double}` = "1e";
+>noExponent : Symbol(noExponent, Decl(staticTemplatesErrors.ts, 9, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const notDecimal: `${decimal}` = "NaN";
+>notDecimal : Symbol(notDecimal, Decl(staticTemplatesErrors.ts, 10, 5))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+
+const taken = (v: string) => match(v, (s: `/users/${string}`) => 1, (s: `/users/${bigint}`) => 2, rest => 3);
+>taken : Symbol(taken, Decl(staticTemplatesErrors.ts, 12, 5))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 12, 15))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 12, 15))
+>s : Symbol(s, Decl(staticTemplatesErrors.ts, 12, 39))
+>s : Symbol(s, Decl(staticTemplatesErrors.ts, 12, 69))
+>rest : Symbol(rest, Decl(staticTemplatesErrors.ts, 12, 97))
+
+const never = (v: `/users/${string}`) => match(v, (s: `/posts/${string}`) => 1, rest => 2);
+>never : Symbol(never, Decl(staticTemplatesErrors.ts, 13, 5))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 13, 15))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 13, 15))
+>s : Symbol(s, Decl(staticTemplatesErrors.ts, 13, 51))
+>rest : Symbol(rest, Decl(staticTemplatesErrors.ts, 13, 79))
+
+const missing = (v: string) => match(v, (s: `a${string}`) => 1);
+>missing : Symbol(missing, Decl(staticTemplatesErrors.ts, 14, 5))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 14, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 14, 17))
+>s : Symbol(s, Decl(staticTemplatesErrors.ts, 14, 41))
+
+const missingMember = (v: `a${string}` | `b${string}`) => match(v, (s: `a${string}`) => 1);
+>missingMember : Symbol(missingMember, Decl(staticTemplatesErrors.ts, 15, 5))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 15, 23))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 15, 23))
+>s : Symbol(s, Decl(staticTemplatesErrors.ts, 15, 68))
+
+const sameNumbers = (v: `${double}px`) => match(v, (s: "0x10px") => 1, rest => 2);
+>sameNumbers : Symbol(sameNumbers, Decl(staticTemplatesErrors.ts, 16, 5))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 16, 21))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 16, 21))
+>s : Symbol(s, Decl(staticTemplatesErrors.ts, 16, 52))
+>rest : Symbol(rest, Decl(staticTemplatesErrors.ts, 16, 70))
+
+// Choices are covered one by one.
+type Size = `${double}${"px" | "%"}`;
+>Size : Symbol(Size, Decl(staticTemplatesErrors.ts, 16, 82))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Shade = `${"light" | "dark"}-${"red" | "blue"}`;
+>Shade : Symbol(Shade, Decl(staticTemplatesErrors.ts, 19, 37))
+
+const missingUnit = (v: Size) => match(v, (s: `${double}px`) => 1);
+>missingUnit : Symbol(missingUnit, Decl(staticTemplatesErrors.ts, 21, 5))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 21, 21))
+>Size : Symbol(Size, Decl(staticTemplatesErrors.ts, 16, 82))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 21, 21))
+>s : Symbol(s, Decl(staticTemplatesErrors.ts, 21, 43))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const missingShade = (v: Shade) => match(v, (s: `light-${string}`) => 1, (s: "dark-red") => 2);
+>missingShade : Symbol(missingShade, Decl(staticTemplatesErrors.ts, 22, 5))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 22, 22))
+>Shade : Symbol(Shade, Decl(staticTemplatesErrors.ts, 19, 37))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 22, 22))
+>s : Symbol(s, Decl(staticTemplatesErrors.ts, 22, 45))
+>s : Symbol(s, Decl(staticTemplatesErrors.ts, 22, 74))
+
+const covered = (v: Shade) => match(v, (s: `light-${string}`) => 1, (s: "dark-red") => 2, (s: "dark-blue") => 3, (s: "light-red") => 4);
+>covered : Symbol(covered, Decl(staticTemplatesErrors.ts, 23, 5))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 23, 17))
+>Shade : Symbol(Shade, Decl(staticTemplatesErrors.ts, 19, 37))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 23, 17))
+>s : Symbol(s, Decl(staticTemplatesErrors.ts, 23, 40))
+>s : Symbol(s, Decl(staticTemplatesErrors.ts, 23, 69))
+>s : Symbol(s, Decl(staticTemplatesErrors.ts, 23, 91))
+>s : Symbol(s, Decl(staticTemplatesErrors.ts, 23, 114))
+
+const disjoint = (v: Size) => match(v, (s: `${double}px`) => 1, (s: `${double}em`) => 2, rest => 3);
+>disjoint : Symbol(disjoint, Decl(staticTemplatesErrors.ts, 24, 5))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 24, 18))
+>Size : Symbol(Size, Decl(staticTemplatesErrors.ts, 16, 82))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticTemplatesErrors.ts, 24, 18))
+>s : Symbol(s, Decl(staticTemplatesErrors.ts, 24, 40))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticTemplatesErrors.ts, 24, 65))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticTemplatesErrors.ts, 24, 88))
+
+export {};
+

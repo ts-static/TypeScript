@@ -441,6 +441,10 @@ type valueReader struct {
 	inherits func(member *Type) bool
 	// With part: the number of elements that a pattern for an array reads one by one.
 	positions int
+	// With part: the texts that a pattern for an array splits, or nil if there are none.
+	texts *Type
+	// With failed: the same text is read both whole and in parts.
+	needsText bool
 }
 
 func (r *valueReader) keepsLabels() bool {
@@ -461,7 +465,7 @@ func (c *Checker) getReadPlan(t *Type, union *Type, reader *valueReader) *conver
 
 func (p *conversionPlanner) buildRead(t *Type, union *Type, reader *valueReader) *conversionPlan {
 	hasLabels := !p.onlyMethods && !everyType(t, isPrimitiveConversionType) && p.holdsFunction(t)
-	if reader.keepsLabels() || !hasLabels && reader.part == nil && !reader.needsMethod {
+	if reader.keepsLabels() || !hasLabels && reader.part == nil && !reader.needsMethod && !reader.needsText {
 		return nil
 	}
 	if reader.union != nil {
@@ -480,11 +484,17 @@ func (p *conversionPlanner) buildRead(t *Type, union *Type, reader *valueReader)
 	plan.targetUnion = plan.sourceUnion
 	p.plans = append(p.plans, plan)
 	switch {
+	case reader.needsText:
+		plan.fail(diagnostics.A_text_that_is_read_both_whole_and_in_parts_by_one_pattern_is_not_supported_yet_Destructure_the_text_in_a_declaration_of_its_own)
+		return plan
 	case reader.needsMethod:
 		plan.fail(diagnostics.Destructuring_a_method_or_a_property_that_can_be_missing_from_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with_or_instead)
 		return plan
 	case reader.failed:
 		plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
+		return plan
+	case reader.texts != nil && someType(t, p.c.isText):
+		p.fillReadOfTexts(plan, reader)
 		return plan
 	case t.flags&TypeFlagsUnion != 0:
 		plan.kind = conversionPlanKindUnion

@@ -1095,6 +1095,7 @@ type LiteralType struct {
 	regularType *Type // Regular version of type
 	// The exact number of a `double` literal in ts-static, if its value is rounded to another one. See staticnumbers.go.
 	exactNumber string
+	written     *writtenTemplate // See templateparts.go
 }
 
 func (t *LiteralType) Value() any {
@@ -1559,8 +1560,9 @@ func (t *IndexedAccessType) IndexType() *Type  { return t.indexType }
 
 type TemplateLiteralType struct {
 	ConstrainedType
-	texts []string // Always one element longer than types
-	types []*Type  // Always at least one element
+	texts   []string         // Always one element longer than types
+	types   []*Type          // Always at least one element
+	written *writtenTemplate // See templateparts.go
 }
 
 func (t *TemplateLiteralType) Texts() []string { return t.texts }

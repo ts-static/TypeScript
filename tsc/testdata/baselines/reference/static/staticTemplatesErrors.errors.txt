@@ -1,0 +1,85 @@
+staticTemplatesErrors.ts(3,7): error TS2322: Type '"0x10"' is not assignable to type '`${double}`'.
+staticTemplatesErrors.ts(4,7): error TS2322: Type '" 1 "' is not assignable to type '`${double}`'.
+staticTemplatesErrors.ts(5,7): error TS2322: Type '""' is not assignable to type '`${double}`'.
+staticTemplatesErrors.ts(6,7): error TS2322: Type '" "' is not assignable to type '`${double}`'.
+staticTemplatesErrors.ts(7,7): error TS2322: Type '"1.0"' is not assignable to type '`${bigint}`'.
+staticTemplatesErrors.ts(8,7): error TS2322: Type '"0x10"' is not assignable to type '`${bigint}`'.
+staticTemplatesErrors.ts(9,7): error TS2322: Type '"1e3"' is not assignable to type '`${bigint}`'.
+staticTemplatesErrors.ts(10,7): error TS2322: Type '"1e"' is not assignable to type '`${double}`'.
+staticTemplatesErrors.ts(11,7): error TS2322: Type '"NaN"' is not assignable to type '`${decimal}`'.
+staticTemplatesErrors.ts(13,73): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticTemplatesErrors.ts(14,55): error TS18230: This handler can never be reached, because the value has type '`/users/${string}`' here, which never fits type '`/posts/${string}`'.
+staticTemplatesErrors.ts(15,32): error TS18229: No handler of this 'match' covers type 'string'.
+staticTemplatesErrors.ts(16,59): error TS18229: No handler of this 'match' covers type '`b${string}`'.
+staticTemplatesErrors.ts(17,56): error TS18230: This handler can never be reached, because the value has type '`${double}px`' here, which never fits type '"0x10px"'.
+staticTemplatesErrors.ts(22,34): error TS18229: No handler of this 'match' covers type '`${double}%`'.
+staticTemplatesErrors.ts(23,36): error TS18229: No handler of this 'match' covers type '"dark-blue"'.
+staticTemplatesErrors.ts(24,115): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticTemplatesErrors.ts(25,69): error TS18230: This handler can never be reached, because the value has type '`${double}%`' here, which never fits type '`${double}em`'.
+
+
+==== staticTemplatesErrors.ts (18 errors) ====
+    // Texts that don't fit, and handlers that are missing or never reached.
+    
+    const hex: `${double}` = "0x10";
+          ~~~
+!!! error TS2322: Type '"0x10"' is not assignable to type '`${double}`'.
+    const spaces: `${double}` = " 1 ";
+          ~~~~~~
+!!! error TS2322: Type '" 1 "' is not assignable to type '`${double}`'.
+    const empty: `${double}` = "";
+          ~~~~~
+!!! error TS2322: Type '""' is not assignable to type '`${double}`'.
+    const blank: `${double}` = " ";
+          ~~~~~
+!!! error TS2322: Type '" "' is not assignable to type '`${double}`'.
+    const fraction: `${bigint}` = "1.0";
+          ~~~~~~~~
+!!! error TS2322: Type '"1.0"' is not assignable to type '`${bigint}`'.
+    const hexInteger: `${bigint}` = "0x10";
+          ~~~~~~~~~~
+!!! error TS2322: Type '"0x10"' is not assignable to type '`${bigint}`'.
+    const exponent: `${bigint}` = "1e3";
+          ~~~~~~~~
+!!! error TS2322: Type '"1e3"' is not assignable to type '`${bigint}`'.
+    const noExponent: `${double}` = "1e";
+          ~~~~~~~~~~
+!!! error TS2322: Type '"1e"' is not assignable to type '`${double}`'.
+    const notDecimal: `${decimal}` = "NaN";
+          ~~~~~~~~~~
+!!! error TS2322: Type '"NaN"' is not assignable to type '`${decimal}`'.
+    
+    const taken = (v: string) => match(v, (s: `/users/${string}`) => 1, (s: `/users/${bigint}`) => 2, rest => 3);
+                                                                            ~~~~~~~~~~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const never = (v: `/users/${string}`) => match(v, (s: `/posts/${string}`) => 1, rest => 2);
+                                                          ~~~~~~~~~~~~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type '`/users/${string}`' here, which never fits type '`/posts/${string}`'.
+    const missing = (v: string) => match(v, (s: `a${string}`) => 1);
+                                   ~~~~~
+!!! error TS18229: No handler of this 'match' covers type 'string'.
+    const missingMember = (v: `a${string}` | `b${string}`) => match(v, (s: `a${string}`) => 1);
+                                                              ~~~~~
+!!! error TS18229: No handler of this 'match' covers type '`b${string}`'.
+    const sameNumbers = (v: `${double}px`) => match(v, (s: "0x10px") => 1, rest => 2);
+                                                           ~~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type '`${double}px`' here, which never fits type '"0x10px"'.
+    
+    // Choices are covered one by one.
+    type Size = `${double}${"px" | "%"}`;
+    type Shade = `${"light" | "dark"}-${"red" | "blue"}`;
+    const missingUnit = (v: Size) => match(v, (s: `${double}px`) => 1);
+                                     ~~~~~
+!!! error TS18229: No handler of this 'match' covers type '`${double}%`'.
+    const missingShade = (v: Shade) => match(v, (s: `light-${string}`) => 1, (s: "dark-red") => 2);
+                                       ~~~~~
+!!! error TS18229: No handler of this 'match' covers type '"dark-blue"'.
+    const covered = (v: Shade) => match(v, (s: `light-${string}`) => 1, (s: "dark-red") => 2, (s: "dark-blue") => 3, (s: "light-red") => 4);
+                                                                                                                      ~~~~~~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const disjoint = (v: Size) => match(v, (s: `${double}px`) => 1, (s: `${double}em`) => 2, rest => 3);
+                                                                        ~~~~~~~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type '`${double}%`' here, which never fits type '`${double}em`'.
+    
+    export {};
+    

@@ -61,6 +61,7 @@ const (
 	conversionPlanKindChoice   // The source converts to one member of the target
 	conversionPlanKindFirstFit // The value becomes the first member of the target that it fits, see fits.go
 	conversionPlanKindBind     // A method is read from the value, see methods.go
+	conversionPlanKindParts    // A text is split for an array pattern, see templateparts.go
 	conversionPlanKindUnsupported
 )
 
@@ -190,7 +191,7 @@ func (p *conversionPlanner) buildIn(source *Type, target *Type, sourceUnion *Typ
 		(source == target || !someType(source, func(t *Type) bool { return p.c.getConvertedNumber(t, target) != nil })) {
 		return nil
 	}
-	if !open && key.sourceUnion == source && key.targetUnion == target && p.c.isTypeIdenticalTo(source, target) && !p.mayMentionLabels(source) &&
+	if !open && key.sourceUnion == source && key.targetUnion == target && p.c.isIdenticalWithoutParts(source, target) && !p.mayMentionLabels(source) &&
 		!p.searchParts(source, true /*functions*/, true /*limit*/, p.hidesArguments) {
 		return nil
 	}
@@ -839,6 +840,10 @@ func (p *conversionPlanner) mayFit(source *Type, target *Type, open bool, depth 
 		if c.isDecimal(target) {
 			return c.hasDecimal(source)
 		}
+		if c.static && source.flags&TypeFlagsTemplateLiteral != 0 && target.flags&TypeFlagsTemplateLiteral != 0 {
+			// Some texts can fit both, although neither type is assignable to the other.
+			return !c.templateLiteralTypesDefinitelyUnrelated(source.AsTemplateLiteralType(), target.AsTemplateLiteralType())
+		}
 		return isPrimitiveConversionType(source) && isPrimitiveConversionType(target) &&
 			(c.isTypeAssignableTo(source, target) || c.isTypeAssignableTo(target, source))
 	}
@@ -1010,7 +1015,8 @@ func combineConversionTests(kind printer.ConversionTestKind, tests []*printer.Co
 	if len(tests) == 1 {
 		return tests[0]
 	}
-	// A property can be read only after the tests that rule out null and undefined.
+	// A property can be read only after the tests that rule out null and undefined, and a regular expression turns
+	// anything but a string into a text.
 	slices.SortStableFunc(tests, func(a *printer.ConversionTest, b *printer.ConversionTest) int {
 		return core.IfElse(readsProperty(a), 1, 0) - core.IfElse(readsProperty(b), 1, 0)
 	})
@@ -1021,7 +1027,7 @@ func readsProperty(test *printer.ConversionTest) bool {
 	switch test.Kind {
 	case printer.ConversionTestKindProperty, printer.ConversionTestKindEvery, printer.ConversionTestKindEveryOther, printer.ConversionTestKindHas,
 		printer.ConversionTestKindHasNot, printer.ConversionTestKindLonger, printer.ConversionTestKindNotLonger, printer.ConversionTestKindLabel,
-		printer.ConversionTestKindFunction:
+		printer.ConversionTestKindFunction, printer.ConversionTestKindMatches:
 		return true
 	}
 	return core.Some(test.Operands, readsProperty)
@@ -1240,6 +1246,11 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 		output.DropResult = plan.dropResult
 		output.HasLabel = plan.label >= 0
 		output.Label = max(plan.label, 0)
+	case conversionPlanKindParts:
+		output.Kind = printer.ConversionKindParts
+		output.Pattern, output.Slots, _ = p.c.getSplitPattern(plan.members[0])
+		output.KeepsRest = plan.keepsOthers
+		output.Elements = core.Map(plan.elements, convert)
 	case conversionPlanKindVoid:
 		output.Kind = printer.ConversionKindVoid
 	case conversionPlanKindBind:
@@ -1567,6 +1578,9 @@ func (p *conversionPlanner) getOverlapTest(a *Type, b *Type, union *Type, depth 
 	if a.flags&TypeFlagsLiteral != 0 && a.AsLiteralType().value != nil && isPrimitiveConversionType(b) {
 		return &printer.ConversionTest{Kind: printer.ConversionTestKindEquals, Value: a.AsLiteralType().value}, true
 	}
+	if pattern, ok := p.c.getTemplatePattern(a); ok && isPrimitiveConversionType(b) {
+		return &printer.ConversionTest{Kind: printer.ConversionTestKindMatches, Text: pattern}, true
+	}
 	kind := p.kindOf(a)
 	if kind != p.kindOf(b) {
 		return nil, false
@@ -1686,7 +1700,7 @@ func (p *conversionPlanner) getRecordOverlapTest(a *Type, b *Type, union *Type, 
 	c := p.c
 	infoA, okA := p.getIndexInfoOfDictionary(a)
 	infoB, okB := p.getIndexInfoOfDictionary(b)
-	if !okA || !okB || infoA != nil && infoB != nil && infoA.keyType != infoB.keyType {
+	if !okA || !okB || infoA != nil && infoB != nil && withoutParts(infoA.keyType) != withoutParts(infoB.keyType) {
 		return nil, false
 	}
 	// The type of a property without its absence, or nil if the type doesn't declare the property.

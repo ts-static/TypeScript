@@ -277,6 +277,11 @@ func (p *conversionPlanner) getFit(member *Type, target *Type, union *Type) (mat
 			switch {
 			case p.isGeneric(t):
 				return matchFitGeneric, nil
+			case t.flags&TypeFlagsTemplateLiteral != 0:
+				if _, ok := p.c.getTemplatePattern(t); !ok {
+					return matchFitUnsupported, nil
+				}
+				return matchFitContents, nil
 			case t.flags&TypeFlagsLiteral == 0 || t.AsLiteralType().value == nil:
 				return matchFitUnsupported, nil
 			default:

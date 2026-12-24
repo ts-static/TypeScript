@@ -2018,6 +2018,10 @@ func (c *Checker) computeExhaustiveSwitchStatement(node *ast.Node) bool {
 }
 
 func (c *Checker) eachTypeContainedIn(source *Type, types []*Type) bool {
+	if c.static {
+		types = core.Map(types, withoutParts)
+		return everyType(source, func(t *Type) bool { return slices.Contains(types, withoutParts(t)) })
+	}
 	if source.flags&TypeFlagsUnion != 0 {
 		return !core.Some(source.AsUnionType().types, func(t *Type) bool {
 			return !slices.Contains(types, t)
@@ -2314,6 +2318,10 @@ func (c *Checker) getTypeOfInitializer(node *ast.Node) *Type {
 
 func (c *Checker) getInitialTypeOfBindingElement(node *ast.Node) *Type {
 	pattern := node.Parent
+	if c.getSplitTexts(pattern) != nil {
+		// The declared type decides how a text is split, not the text that is assigned.
+		return c.getBindingElementTypeFromParentType(node, c.getTypeForBindingElementParent(pattern.Parent, CheckModeNormal), true /*noTupleBoundsCheck*/)
+	}
 	parentType := c.getInitialType(pattern.Parent)
 	var t *Type
 	switch {

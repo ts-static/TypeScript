@@ -406,6 +406,10 @@ func (f *actualTypeFinder) getTypeOfVariable(declaration *ast.Node) *Type {
 		object = f.env.fill(c, object)
 	}
 	if ast.IsArrayBindingPattern(pattern) {
+		if c.getSplitTexts(pattern) != nil {
+			// The parts of a text don't depend on type parameters.
+			return nil
+		}
 		index := core.FindIndex(pattern.Elements(), func(element *ast.Node) bool { return element == declaration })
 		return f.getPart(object, func(member *Type) partKey {
 			if isTupleType(member) {

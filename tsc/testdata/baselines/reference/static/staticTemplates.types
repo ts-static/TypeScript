@@ -1,0 +1,722 @@
+//// [tests/cases/static/staticTemplates.ts] ////
+
+=== staticTemplates.ts ===
+// A text fits a template literal type if there is some way to split it into the fixed texts and the inserted values.
+
+type Px = `${double}px`;
+>Px : `${double}px`
+
+const px = (d: double): Px => `${d}px`;
+>px : (d: double) => Px
+>(d: double): Px => `${d}px` : (d: double) => Px
+>d : double
+>`${d}px` : `${double}px`
+>d : double
+
+const isPx = (v: string) => match(v, (p: Px) => true, rest => false);
+>isPx : (v: string) => boolean
+>(v: string) => match(v, (p: Px) => true, rest => false) : (v: string) => boolean
+>v : string
+>match(v, (p: Px) => true, rest => false) : boolean
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+>(p: Px) => true : (p: Px) => true
+>p : `${double}px`
+>true : true
+>rest => false : (rest: string) => false
+>rest : string
+>false : false
+
+console.log("computed", isPx(px(1.5)), isPx(px(1e21)), isPx(px(-0.0)), isPx(px(0.0 / 0.0)), isPx(px(-1.0 / 0.0)));
+>console.log("computed", isPx(px(1.5)), isPx(px(1e21)), isPx(px(-0.0)), isPx(px(0.0 / 0.0)), isPx(px(-1.0 / 0.0))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>"computed" : "computed"
+>isPx(px(1.5)) : boolean
+>isPx : (v: string) => boolean
+>px(1.5) : `${double}px`
+>px : (d: double) => Px
+>1.5 : 1.5
+>isPx(px(1e21)) : boolean
+>isPx : (v: string) => boolean
+>px(1e21) : `${double}px`
+>px : (d: double) => Px
+>1e21 : 1e+21
+>isPx(px(-0.0)) : boolean
+>isPx : (v: string) => boolean
+>px(-0.0) : `${double}px`
+>px : (d: double) => Px
+>-0.0 : 0.0
+>0.0 : 0.0
+>isPx(px(0.0 / 0.0)) : boolean
+>isPx : (v: string) => boolean
+>px(0.0 / 0.0) : `${double}px`
+>px : (d: double) => Px
+>0.0 / 0.0 : double
+>0.0 : 0.0
+>0.0 : 0.0
+>isPx(px(-1.0 / 0.0)) : boolean
+>isPx : (v: string) => boolean
+>px(-1.0 / 0.0) : `${double}px`
+>px : (d: double) => Px
+>-1.0 / 0.0 : double
+>-1.0 : -1.0
+>1.0 : 1.0
+>0.0 : 0.0
+
+console.log("written", isPx("1.50px"), isPx("007px"), isPx("+.5e-3px"), isPx("5.px"));
+>console.log("written", isPx("1.50px"), isPx("007px"), isPx("+.5e-3px"), isPx("5.px")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>"written" : "written"
+>isPx("1.50px") : boolean
+>isPx : (v: string) => boolean
+>"1.50px" : "1.50px"
+>isPx("007px") : boolean
+>isPx : (v: string) => boolean
+>"007px" : "007px"
+>isPx("+.5e-3px") : boolean
+>isPx : (v: string) => boolean
+>"+.5e-3px" : "+.5e-3px"
+>isPx("5.px") : boolean
+>isPx : (v: string) => boolean
+>"5.px" : "5.px"
+
+console.log("others", isPx("px"), isPx(" 1px"), isPx("0x10px"), isPx(".px"), isPx("1px "), isPx("1px\n"), isPx("1_0px"));
+>console.log("others", isPx("px"), isPx(" 1px"), isPx("0x10px"), isPx(".px"), isPx("1px "), isPx("1px\n"), isPx("1_0px")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>"others" : "others"
+>isPx("px") : boolean
+>isPx : (v: string) => boolean
+>"px" : "px"
+>isPx(" 1px") : boolean
+>isPx : (v: string) => boolean
+>" 1px" : " 1px"
+>isPx("0x10px") : boolean
+>isPx : (v: string) => boolean
+>"0x10px" : "0x10px"
+>isPx(".px") : boolean
+>isPx : (v: string) => boolean
+>".px" : ".px"
+>isPx("1px ") : boolean
+>isPx : (v: string) => boolean
+>"1px " : "1px "
+>isPx("1px\n") : boolean
+>isPx : (v: string) => boolean
+>"1px\n" : "1px\n"
+>isPx("1_0px") : boolean
+>isPx : (v: string) => boolean
+>"1_0px" : "1_0px"
+
+console.log("exponents", isPx("1E3px"), isPx("1.5e-7px"), isPx("2e+3px"), isPx("1e400px"), isPx("1epx"), isPx("1e1.5px"), isPx("e3px"));
+>console.log("exponents", isPx("1E3px"), isPx("1.5e-7px"), isPx("2e+3px"), isPx("1e400px"), isPx("1epx"), isPx("1e1.5px"), isPx("e3px")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>"exponents" : "exponents"
+>isPx("1E3px") : boolean
+>isPx : (v: string) => boolean
+>"1E3px" : "1E3px"
+>isPx("1.5e-7px") : boolean
+>isPx : (v: string) => boolean
+>"1.5e-7px" : "1.5e-7px"
+>isPx("2e+3px") : boolean
+>isPx : (v: string) => boolean
+>"2e+3px" : "2e+3px"
+>isPx("1e400px") : boolean
+>isPx : (v: string) => boolean
+>"1e400px" : "1e400px"
+>isPx("1epx") : boolean
+>isPx : (v: string) => boolean
+>"1epx" : "1epx"
+>isPx("1e1.5px") : boolean
+>isPx : (v: string) => boolean
+>"1e1.5px" : "1e1.5px"
+>isPx("e3px") : boolean
+>isPx : (v: string) => boolean
+>"e3px" : "e3px"
+
+const date: `${bigint}-${bigint}-${bigint}` = "2026-12-05";
+>date : `${bigint}-${bigint}-${bigint}`
+>"2026-12-05" : "2026-12-05"
+
+const signs: `${bigint}`[] = ["+7", "007", "-0"];
+>signs : `${bigint}`[]
+>["+7", "007", "-0"] : ("+7" | "007" | "-0")[]
+>"+7" : "+7"
+>"007" : "007"
+>"-0" : "-0"
+
+console.log(date, signs);
+>console.log(date, signs) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>date : `${bigint}-${bigint}-${bigint}`
+>signs : `${bigint}`[]
+
+const literals: Px[] = ["1.50px", "NaNpx", "-Infinitypx"];
+>literals : `${double}px`[]
+>["1.50px", "NaNpx", "-Infinitypx"] : ("1.50px" | "NaNpx" | "-Infinitypx")[]
+>"1.50px" : "1.50px"
+>"NaNpx" : "NaNpx"
+>"-Infinitypx" : "-Infinitypx"
+
+console.log(literals);
+>console.log(literals) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>literals : `${double}px`[]
+
+// Several parts, with more than one way to split the text.
+type Size = `${double}${"px" | "%"}`;
+>Size : Size
+
+const size = (v: string) => match(v, (s: Size) => s, rest => "none");
+>size : (v: string) => Size | "none"
+>(v: string) => match(v, (s: Size) => s, rest => "none") : (v: string) => Size | "none"
+>v : string
+>match(v, (s: Size) => s, rest => "none") : Size | "none"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+>(s: Size) => s : (s: Size) => Size
+>s : Size
+>s : Size
+>rest => "none" : (rest: string) => "none"
+>rest : string
+>"none" : "none"
+
+console.log(size("50%"), size("50px"), size("50"));
+>console.log(size("50%"), size("50px"), size("50")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>size("50%") : Size | "none"
+>size : (v: string) => Size | "none"
+>"50%" : "50%"
+>size("50px") : Size | "none"
+>size : (v: string) => Size | "none"
+>"50px" : "50px"
+>size("50") : Size | "none"
+>size : (v: string) => Size | "none"
+>"50" : "50"
+
+const signed: `${double}${string}` = "-1a";
+>signed : `${double}${string}`
+>"-1a" : "-1a"
+
+const powers: `${double}e${bigint}` = "1e21e5";
+>powers : `${double}e${bigint}`
+>"1e21e5" : "1e21e5"
+
+const split = (v: string) => match(v, (s: `${double}e${bigint}`) => "power", (s: `${double}${string}`) => "number", rest => "other");
+>split : (v: string) => "power" | "number" | "other"
+>(v: string) => match(v, (s: `${double}e${bigint}`) => "power", (s: `${double}${string}`) => "number", rest => "other") : (v: string) => "power" | "number" | "other"
+>v : string
+>match(v, (s: `${double}e${bigint}`) => "power", (s: `${double}${string}`) => "number", rest => "other") : "power" | "number" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+>(s: `${double}e${bigint}`) => "power" : (s: `${double}e${bigint}`) => "power"
+>s : `${double}e${bigint}`
+>"power" : "power"
+>(s: `${double}${string}`) => "number" : (s: `${double}${string}`) => "number"
+>s : `${double}${string}`
+>"number" : "number"
+>rest => "other" : (rest: string) => "other"
+>rest : string
+>"other" : "other"
+
+console.log(split(powers), split("1e5"), split(signed), split("a1"));
+>console.log(split(powers), split("1e5"), split(signed), split("a1")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>split(powers) : "power" | "number" | "other"
+>split : (v: string) => "power" | "number" | "other"
+>powers : `${double}e${bigint}`
+>split("1e5") : "power" | "number" | "other"
+>split : (v: string) => "power" | "number" | "other"
+>"1e5" : "1e5"
+>split(signed) : "power" | "number" | "other"
+>split : (v: string) => "power" | "number" | "other"
+>signed : `${double}${string}`
+>split("a1") : "power" | "number" | "other"
+>split : (v: string) => "power" | "number" | "other"
+>"a1" : "a1"
+
+const route = (v: string) => match(v,
+>route : (v: string) => "post" | "user" | "none"
+>(v: string) => match(v,    (post: `/users/${string}/posts/${bigint}`) => "post",    (user: `/users/${string}`) => "user",    rest => "none") : (v: string) => "post" | "user" | "none"
+>v : string
+>match(v,    (post: `/users/${string}/posts/${bigint}`) => "post",    (user: `/users/${string}`) => "user",    rest => "none") : "post" | "user" | "none"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+
+    (post: `/users/${string}/posts/${bigint}`) => "post",
+>(post: `/users/${string}/posts/${bigint}`) => "post" : (post: `/users/${string}/posts/${bigint}`) => "post"
+>post : `/users/${string}/posts/${bigint}`
+>"post" : "post"
+
+    (user: `/users/${string}`) => "user",
+>(user: `/users/${string}`) => "user" : (user: `/users/${string}`) => "user"
+>user : `/users/${string}`
+>"user" : "user"
+
+    rest => "none");
+>rest => "none" : (rest: string) => "none"
+>rest : string
+>"none" : "none"
+
+console.log(route("/users/1/posts/2"), route("/users/1/posts/x"), route("/users/"), route("/user"));
+>console.log(route("/users/1/posts/2"), route("/users/1/posts/x"), route("/users/"), route("/user")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>route("/users/1/posts/2") : "post" | "user" | "none"
+>route : (v: string) => "post" | "user" | "none"
+>"/users/1/posts/2" : "/users/1/posts/2"
+>route("/users/1/posts/x") : "post" | "user" | "none"
+>route : (v: string) => "post" | "user" | "none"
+>"/users/1/posts/x" : "/users/1/posts/x"
+>route("/users/") : "post" | "user" | "none"
+>route : (v: string) => "post" | "user" | "none"
+>"/users/" : "/users/"
+>route("/user") : "post" | "user" | "none"
+>route : (v: string) => "post" | "user" | "none"
+>"/user" : "/user"
+
+// The other types that can be inserted.
+const version = (v: string) => match(v, (n: `v${bigint}`) => "bigint", (d: `v${decimal}`) => "decimal", (d: `v${double}`) => "double", (b: `v${boolean}`) => "boolean", rest => "other");
+>version : (v: string) => "bigint" | "decimal" | "double" | "boolean" | "other"
+>(v: string) => match(v, (n: `v${bigint}`) => "bigint", (d: `v${decimal}`) => "decimal", (d: `v${double}`) => "double", (b: `v${boolean}`) => "boolean", rest => "other") : (v: string) => "bigint" | "decimal" | "double" | "boolean" | "other"
+>v : string
+>match(v, (n: `v${bigint}`) => "bigint", (d: `v${decimal}`) => "decimal", (d: `v${double}`) => "double", (b: `v${boolean}`) => "boolean", rest => "other") : "bigint" | "decimal" | "double" | "boolean" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+>(n: `v${bigint}`) => "bigint" : (n: `v${bigint}`) => "bigint"
+>n : `v${bigint}`
+>"bigint" : "bigint"
+>(d: `v${decimal}`) => "decimal" : (d: `v${decimal}`) => "decimal"
+>d : `v${decimal}`
+>"decimal" : "decimal"
+>(d: `v${double}`) => "double" : (d: `v${double}`) => "double"
+>d : `v${double}`
+>"double" : "double"
+>(b: `v${boolean}`) => "boolean" : (b: `v${boolean}`) => "boolean"
+>b : "vfalse" | "vtrue"
+>"boolean" : "boolean"
+>rest => "other" : (rest: string) => "other"
+>rest : string
+>"other" : "other"
+
+const price: decimal = 1.10;
+>price : decimal
+>1.10 : 1.1
+
+const priced: `v${decimal}` = `v${price}`;
+>priced : `v${decimal}`
+>`v${price}` : `v${decimal}`
+>price : decimal
+
+console.log(version("v1"), version(priced), version("vNaN"), version("vtrue"), version("vnull"));
+>console.log(version("v1"), version(priced), version("vNaN"), version("vtrue"), version("vnull")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>version("v1") : "bigint" | "decimal" | "double" | "boolean" | "other"
+>version : (v: string) => "bigint" | "decimal" | "double" | "boolean" | "other"
+>"v1" : "v1"
+>version(priced) : "bigint" | "decimal" | "double" | "boolean" | "other"
+>version : (v: string) => "bigint" | "decimal" | "double" | "boolean" | "other"
+>priced : `v${decimal}`
+>version("vNaN") : "bigint" | "decimal" | "double" | "boolean" | "other"
+>version : (v: string) => "bigint" | "decimal" | "double" | "boolean" | "other"
+>"vNaN" : "vNaN"
+>version("vtrue") : "bigint" | "decimal" | "double" | "boolean" | "other"
+>version : (v: string) => "bigint" | "decimal" | "double" | "boolean" | "other"
+>"vtrue" : "vtrue"
+>version("vnull") : "bigint" | "decimal" | "double" | "boolean" | "other"
+>version : (v: string) => "bigint" | "decimal" | "double" | "boolean" | "other"
+>"vnull" : "vnull"
+
+// Characters with a meaning in regular expressions, line breaks, and characters outside of the basic plane.
+const special = (v: string) => match(v, (s: `a.*[(/\\${string}$^|?+{1}`) => "special", (s: `😀\n${string}\u2028`) => "lines", rest => "other");
+>special : (v: string) => "special" | "lines" | "other"
+>(v: string) => match(v, (s: `a.*[(/\\${string}$^|?+{1}`) => "special", (s: `😀\n${string}\u2028`) => "lines", rest => "other") : (v: string) => "special" | "lines" | "other"
+>v : string
+>match(v, (s: `a.*[(/\\${string}$^|?+{1}`) => "special", (s: `😀\n${string}\u2028`) => "lines", rest => "other") : "special" | "lines" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+>(s: `a.*[(/\\${string}$^|?+{1}`) => "special" : (s: `a.*[(/\\${string}$^|?+{1}`) => "special"
+>s : `a.*[(/\\${string}$^|?+{1}`
+>"special" : "special"
+>(s: `😀\n${string}\u2028`) => "lines" : (s: `😀\n${string}\u2028`) => "lines"
+>s : `😀
+${string}\u2028`
+>"lines" : "lines"
+>rest => "other" : (rest: string) => "other"
+>rest : string
+>"other" : "other"
+
+console.log(special("a.*[(/\\\r\n$^|?+{1}"), special("abb[(/\\$^|?+{1}"), special("😀\n1\n2\u2028"));
+>console.log(special("a.*[(/\\\r\n$^|?+{1}"), special("abb[(/\\$^|?+{1}"), special("😀\n1\n2\u2028")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>special("a.*[(/\\\r\n$^|?+{1}") : "special" | "lines" | "other"
+>special : (v: string) => "special" | "lines" | "other"
+>"a.*[(/\\\r\n$^|?+{1}" : "a.*[(/\\\r\n$^|?+{1}"
+>special("abb[(/\\$^|?+{1}") : "special" | "lines" | "other"
+>special : (v: string) => "special" | "lines" | "other"
+>"abb[(/\\$^|?+{1}" : "abb[(/\\$^|?+{1}"
+>special("😀\n1\n2\u2028") : "special" | "lines" | "other"
+>special : (v: string) => "special" | "lines" | "other"
+>"😀\n1\n2\u2028" : "😀\n1\n2\u2028"
+
+// Members of unions, and parts of values.
+type Route = `/users/${string}` | `/posts/${bigint}`;
+>Route : Route
+
+const kind = (v: Route | bigint) => match(v, (u: `/users/${string}`) => "user", (p: `/posts/${bigint}`) => "post", rest => rest + 1);
+>kind : (v: Route | bigint) => "user" | "post" | bigint
+>(v: Route | bigint) => match(v, (u: `/users/${string}`) => "user", (p: `/posts/${bigint}`) => "post", rest => rest + 1) : (v: Route | bigint) => "user" | "post" | bigint
+>v : Route | bigint
+>match(v, (u: `/users/${string}`) => "user", (p: `/posts/${bigint}`) => "post", rest => rest + 1) : "user" | "post" | bigint
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Route | bigint
+>(u: `/users/${string}`) => "user" : (u: `/users/${string}`) => "user"
+>u : `/users/${string}`
+>"user" : "user"
+>(p: `/posts/${bigint}`) => "post" : (p: `/posts/${bigint}`) => "post"
+>p : `/posts/${bigint}`
+>"post" : "post"
+>rest => rest + 1 : (rest: bigint) => bigint
+>rest : bigint
+>rest + 1 : bigint
+>rest : bigint
+>1 : 1
+
+console.log(kind("/users/1"), kind("/posts/1"), kind(1));
+>console.log(kind("/users/1"), kind("/posts/1"), kind(1)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>kind("/users/1") : "user" | "post" | bigint
+>kind : (v: Route | bigint) => "user" | "post" | bigint
+>"/users/1" : "/users/1"
+>kind("/posts/1") : "user" | "post" | bigint
+>kind : (v: Route | bigint) => "user" | "post" | bigint
+>"/posts/1" : "/posts/1"
+>kind(1) : "user" | "post" | bigint
+>kind : (v: Route | bigint) => "user" | "post" | bigint
+>1 : 1
+
+const overlap = (v: `a${string}` | `${string}b`) => match(v, (s: `${string}b`) => "ends with b", rest => rest);
+>overlap : (v: `a${string}` | `${string}b`) => "ends with b" | `a${string}`
+>(v: `a${string}` | `${string}b`) => match(v, (s: `${string}b`) => "ends with b", rest => rest) : (v: `a${string}` | `${string}b`) => "ends with b" | `a${string}`
+>v : `a${string}` | `${string}b`
+>match(v, (s: `${string}b`) => "ends with b", rest => rest) : "ends with b" | `a${string}`
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : `a${string}` | `${string}b`
+>(s: `${string}b`) => "ends with b" : (s: `${string}b`) => "ends with b"
+>s : `${string}b`
+>"ends with b" : "ends with b"
+>rest => rest : (rest: `a${string}`) => `a${string}`
+>rest : `a${string}`
+>rest : `a${string}`
+
+console.log(overlap("ab"), overlap("ac"), overlap("cb"));
+>console.log(overlap("ab"), overlap("ac"), overlap("cb")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>overlap("ab") : "ends with b" | `a${string}`
+>overlap : (v: `a${string}` | `${string}b`) => "ends with b" | `a${string}`
+>"ab" : "ab"
+>overlap("ac") : "ends with b" | `a${string}`
+>overlap : (v: `a${string}` | `${string}b`) => "ends with b" | `a${string}`
+>"ac" : "ac"
+>overlap("cb") : "ends with b" | `a${string}`
+>overlap : (v: `a${string}` | `${string}b`) => "ends with b" | `a${string}`
+>"cb" : "cb"
+
+const mixed = (v: string | undefined) => match(v, (s: "none" | `a${string}` | undefined) => "yes", rest => rest);
+>mixed : (v: string | undefined) => string
+>(v: string | undefined) => match(v, (s: "none" | `a${string}` | undefined) => "yes", rest => rest) : (v: string | undefined) => string
+>v : string | undefined
+>match(v, (s: "none" | `a${string}` | undefined) => "yes", rest => rest) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | undefined
+>(s: "none" | `a${string}` | undefined) => "yes" : (s: "none" | `a${string}` | undefined) => "yes"
+>s : "none" | `a${string}` | undefined
+>"yes" : "yes"
+>rest => rest : (rest: string) => string
+>rest : string
+>rest : string
+
+console.log(mixed("none"), mixed("ab"), mixed(undefined), mixed("b"));
+>console.log(mixed("none"), mixed("ab"), mixed(undefined), mixed("b")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>mixed("none") : string
+>mixed : (v: string | undefined) => string
+>"none" : "none"
+>mixed("ab") : string
+>mixed : (v: string | undefined) => string
+>"ab" : "ab"
+>mixed(undefined) : string
+>mixed : (v: string | undefined) => string
+>undefined : undefined
+>mixed("b") : string
+>mixed : (v: string | undefined) => string
+>"b" : "b"
+
+const part = (v: { x: `a${string}` } | { x: `b${string}` } | { x: { toString: bigint } }) =>
+>part : (v: { x: `a${string}`; } | { x: `b${string}`; } | { x: { toString: bigint; }; }) => "a" | "b" | "record"
+>(v: { x: `a${string}` } | { x: `b${string}` } | { x: { toString: bigint } }) =>    match(v, (o: { x: `a${string}` }) => "a", (o: { x: `b${string}` }) => "b", rest => "record") : (v: { x: `a${string}`; } | { x: `b${string}`; } | { x: { toString: bigint; }; }) => "a" | "b" | "record"
+>v : { x: `a${string}`; } | { x: `b${string}`; } | { x: { toString: bigint; }; }
+>x : `a${string}`
+>x : `b${string}`
+>x : { toString: bigint; }
+>toString : bigint
+
+    match(v, (o: { x: `a${string}` }) => "a", (o: { x: `b${string}` }) => "b", rest => "record");
+>match(v, (o: { x: `a${string}` }) => "a", (o: { x: `b${string}` }) => "b", rest => "record") : "a" | "b" | "record"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: `a${string}`; } | { x: `b${string}`; } | { x: { toString: bigint; }; }
+>(o: { x: `a${string}` }) => "a" : (o: { x: `a${string}`; }) => "a"
+>o : { x: `a${string}`; }
+>x : `a${string}`
+>"a" : "a"
+>(o: { x: `b${string}` }) => "b" : (o: { x: `b${string}`; }) => "b"
+>o : { x: `b${string}`; }
+>x : `b${string}`
+>"b" : "b"
+>rest => "record" : (rest: { x: { toString: bigint; }; }) => "record"
+>rest : { x: { toString: bigint; }; }
+>"record" : "record"
+
+console.log(part({ x: "a1" }), part({ x: "b1" }), part({ x: { toString: 1 } }));
+>console.log(part({ x: "a1" }), part({ x: "b1" }), part({ x: { toString: 1 } })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>part({ x: "a1" }) : "a" | "b" | "record"
+>part : (v: { x: `a${string}`; } | { x: `b${string}`; } | { x: { toString: bigint; }; }) => "a" | "b" | "record"
+>{ x: "a1" } : { x: "a1"; }
+>x : "a1"
+>"a1" : "a1"
+>part({ x: "b1" }) : "a" | "b" | "record"
+>part : (v: { x: `a${string}`; } | { x: `b${string}`; } | { x: { toString: bigint; }; }) => "a" | "b" | "record"
+>{ x: "b1" } : { x: "b1"; }
+>x : "b1"
+>"b1" : "b1"
+>part({ x: { toString: 1 } }) : "a" | "b" | "record"
+>part : (v: { x: `a${string}`; } | { x: `b${string}`; } | { x: { toString: bigint; }; }) => "a" | "b" | "record"
+>{ x: { toString: 1 } } : { x: { toString: bigint; }; }
+>x : { toString: bigint; }
+>{ toString: 1 } : { toString: bigint; }
+>toString : bigint
+>1 : 1
+
+const convertible = (v: `a${string}` | `b${string}` | { toString: bigint }) => match(v, (s: `a${string}`) => "a", (s: `b${string}`) => "b", rest => "record");
+>convertible : (v: `a${string}` | `b${string}` | { toString: bigint; }) => "a" | "b" | "record"
+>(v: `a${string}` | `b${string}` | { toString: bigint }) => match(v, (s: `a${string}`) => "a", (s: `b${string}`) => "b", rest => "record") : (v: `a${string}` | `b${string}` | { toString: bigint; }) => "a" | "b" | "record"
+>v : `a${string}` | `b${string}` | { toString: bigint; }
+>toString : bigint
+>match(v, (s: `a${string}`) => "a", (s: `b${string}`) => "b", rest => "record") : "a" | "b" | "record"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : `a${string}` | `b${string}` | { toString: bigint; }
+>(s: `a${string}`) => "a" : (s: `a${string}`) => "a"
+>s : `a${string}`
+>"a" : "a"
+>(s: `b${string}`) => "b" : (s: `b${string}`) => "b"
+>s : `b${string}`
+>"b" : "b"
+>rest => "record" : (rest: { toString: bigint; }) => "record"
+>rest : { toString: bigint; }
+>"record" : "record"
+
+console.log(convertible("a1"), convertible("b1"), convertible({ toString: 1 }));
+>console.log(convertible("a1"), convertible("b1"), convertible({ toString: 1 })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>convertible("a1") : "a" | "b" | "record"
+>convertible : (v: `a${string}` | `b${string}` | { toString: bigint; }) => "a" | "b" | "record"
+>"a1" : "a1"
+>convertible("b1") : "a" | "b" | "record"
+>convertible : (v: `a${string}` | `b${string}` | { toString: bigint; }) => "a" | "b" | "record"
+>"b1" : "b1"
+>convertible({ toString: 1 }) : "a" | "b" | "record"
+>convertible : (v: `a${string}` | `b${string}` | { toString: bigint; }) => "a" | "b" | "record"
+>{ toString: 1 } : { toString: bigint; }
+>toString : bigint
+>1 : 1
+
+const list = (v: (string | bigint)[]) => match(v, (xs: `${bigint}`[]) => "numbers", rest => "other");
+>list : (v: (string | bigint)[]) => "numbers" | "other"
+>(v: (string | bigint)[]) => match(v, (xs: `${bigint}`[]) => "numbers", rest => "other") : (v: (string | bigint)[]) => "numbers" | "other"
+>v : (string | bigint)[]
+>match(v, (xs: `${bigint}`[]) => "numbers", rest => "other") : "numbers" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : (string | bigint)[]
+>(xs: `${bigint}`[]) => "numbers" : (xs: `${bigint}`[]) => "numbers"
+>xs : `${bigint}`[]
+>"numbers" : "numbers"
+>rest => "other" : (rest: (string | bigint)[]) => "other"
+>rest : (string | bigint)[]
+>"other" : "other"
+
+console.log(list(["1", "2"]), list(["1", 2]), list(["1", "a"]), list([]));
+>console.log(list(["1", "2"]), list(["1", 2]), list(["1", "a"]), list([])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>list(["1", "2"]) : "numbers" | "other"
+>list : (v: (string | bigint)[]) => "numbers" | "other"
+>["1", "2"] : string[]
+>"1" : "1"
+>"2" : "2"
+>list(["1", 2]) : "numbers" | "other"
+>list : (v: (string | bigint)[]) => "numbers" | "other"
+>["1", 2] : (string | bigint)[]
+>"1" : "1"
+>2 : 2
+>list(["1", "a"]) : "numbers" | "other"
+>list : (v: (string | bigint)[]) => "numbers" | "other"
+>["1", "a"] : string[]
+>"1" : "1"
+>"a" : "a"
+>list([]) : "numbers" | "other"
+>list : (v: (string | bigint)[]) => "numbers" | "other"
+>[] : never[]
+
+const json = (v: Json) => match(v, ({ id }: { id: `id-${string}` }) => id, (s: `${double}`) => "number in a text", rest => "other");
+>json : (v: Json) => `id-${string}` | "number in a text" | "other"
+>(v: Json) => match(v, ({ id }: { id: `id-${string}` }) => id, (s: `${double}`) => "number in a text", rest => "other") : (v: Json) => `id-${string}` | "number in a text" | "other"
+>v : Json
+>match(v, ({ id }: { id: `id-${string}` }) => id, (s: `${double}`) => "number in a text", rest => "other") : `id-${string}` | "number in a text" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Json
+>({ id }: { id: `id-${string}` }) => id : ({ id }: { id: `id-${string}`; }) => `id-${string}`
+>id : `id-${string}`
+>id : `id-${string}`
+>id : `id-${string}`
+>(s: `${double}`) => "number in a text" : (s: `${double}`) => "number in a text"
+>s : `${double}`
+>"number in a text" : "number in a text"
+>rest => "other" : (rest: Json) => "other"
+>rest : Json
+>"other" : "other"
+
+console.log(json({ id: "id-7" }), json({ id: "7" }), json({ id: 7 }), json("1.0"), json(1), json(null));
+>console.log(json({ id: "id-7" }), json({ id: "7" }), json({ id: 7 }), json("1.0"), json(1), json(null)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>json({ id: "id-7" }) : `id-${string}` | "number in a text" | "other"
+>json : (v: Json) => `id-${string}` | "number in a text" | "other"
+>{ id: "id-7" } : { id: string; }
+>id : string
+>"id-7" : "id-7"
+>json({ id: "7" }) : `id-${string}` | "number in a text" | "other"
+>json : (v: Json) => `id-${string}` | "number in a text" | "other"
+>{ id: "7" } : { id: string; }
+>id : string
+>"7" : "7"
+>json({ id: 7 }) : `id-${string}` | "number in a text" | "other"
+>json : (v: Json) => `id-${string}` | "number in a text" | "other"
+>{ id: 7 } : { id: 7; }
+>id : 7
+>7 : 7
+>json("1.0") : `id-${string}` | "number in a text" | "other"
+>json : (v: Json) => `id-${string}` | "number in a text" | "other"
+>"1.0" : "1.0"
+>json(1) : `id-${string}` | "number in a text" | "other"
+>json : (v: Json) => `id-${string}` | "number in a text" | "other"
+>1 : 1
+>json(null) : `id-${string}` | "number in a text" | "other"
+>json : (v: Json) => `id-${string}` | "number in a text" | "other"
+
+const generic = <T>(v: T) => match(v, (s: `a${string}`) => "a", rest => "other");
+>generic : <T>(v: T) => "a" | "other"
+><T>(v: T) => match(v, (s: `a${string}`) => "a", rest => "other") : <T>(v: T) => "a" | "other"
+>v : T
+>match(v, (s: `a${string}`) => "a", rest => "other") : "a" | "other"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: `a${string}`) => "a" : (s: `a${string}`) => "a"
+>s : `a${string}`
+>"a" : "a"
+>rest => "other" : (rest: Unmatched<T, `a${string}`>) => "other"
+>rest : Unmatched<T, `a${string}`>
+>"other" : "other"
+
+console.log(generic("ab"), generic("b"), generic(1), generic({ x: "ab" }));
+>console.log(generic("ab"), generic("b"), generic(1), generic({ x: "ab" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>generic("ab") : "a" | "other"
+>generic : <T>(v: T) => "a" | "other"
+>"ab" : "ab"
+>generic("b") : "a" | "other"
+>generic : <T>(v: T) => "a" | "other"
+>"b" : "b"
+>generic(1) : "a" | "other"
+>generic : <T>(v: T) => "a" | "other"
+>1 : 1
+>generic({ x: "ab" }) : "a" | "other"
+>generic : <T>(v: T) => "a" | "other"
+>{ x: "ab" } : { x: string; }
+>x : string
+>"ab" : "ab"
+
+// The same type written out converts in both directions.
+type Shade = `${"light" | "dark"}-${"red" | "blue"}`;
+>Shade : Shade
+
+const writtenOut = (s: Shade): "light-red" | "light-blue" | "dark-red" | "dark-blue" => s;
+>writtenOut : (s: Shade) => "light-red" | "light-blue" | "dark-red" | "dark-blue"
+>(s: Shade): "light-red" | "light-blue" | "dark-red" | "dark-blue" => s : (s: Shade) => "light-red" | "light-blue" | "dark-red" | "dark-blue"
+>s : Shade
+>s : Shade
+
+const withChoices = (s: "dark-red" | "dark-blue"): Shade => s;
+>withChoices : (s: "dark-red" | "dark-blue") => Shade
+>(s: "dark-red" | "dark-blue"): Shade => s : (s: "dark-red" | "dark-blue") => Shade
+>s : "dark-red" | "dark-blue"
+>s : "dark-red" | "dark-blue"
+
+const sizes = (xs: Size[]): (`${double}px` | `${double}%`)[] => xs;
+>sizes : (xs: Size[]) => (`${double}px` | `${double}%`)[]
+>(xs: Size[]): (`${double}px` | `${double}%`)[] => xs : (xs: Size[]) => (`${double}px` | `${double}%`)[]
+>xs : Size[]
+>xs : Size[]
+
+console.log(writtenOut("light-blue"), withChoices("dark-red"), sizes(["1px", "2%"]));
+>console.log(writtenOut("light-blue"), withChoices("dark-red"), sizes(["1px", "2%"])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>writtenOut("light-blue") : "light-red" | "light-blue" | "dark-red" | "dark-blue"
+>writtenOut : (s: Shade) => "light-red" | "light-blue" | "dark-red" | "dark-blue"
+>"light-blue" : "light-blue"
+>withChoices("dark-red") : Shade
+>withChoices : (s: "dark-red" | "dark-blue") => Shade
+>"dark-red" : "dark-red"
+>sizes(["1px", "2%"]) : (`${double}px` | `${double}%`)[]
+>sizes : (xs: Size[]) => (`${double}px` | `${double}%`)[]
+>["1px", "2%"] : ("1px" | "2%")[]
+>"1px" : "1px"
+>"2%" : "2%"
+
+export {};
+

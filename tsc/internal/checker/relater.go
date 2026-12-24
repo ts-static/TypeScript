@@ -174,6 +174,9 @@ func (c *Checker) isTypeRelatedTo(source *Type, target *Type, relation *Relation
 	if isFreshLiteralType(target) {
 		target = target.AsLiteralType().regularType
 	}
+	if c.static && (relation != c.identityRelation || relation == c.identityWithoutPartsRelation) {
+		source, target = withoutParts(source), withoutParts(target)
+	}
 	if source == target {
 		return true
 	}
@@ -1028,7 +1031,7 @@ func (c *Checker) getUnmatchedPropertiesWorker(source *Type, target *Type, requi
 				targetType := c.getTypeOfSymbol(targetProp)
 				if targetType.flags&TypeFlagsUnit != 0 {
 					sourceType := c.getTypeOfSymbol(sourceProp)
-					if !(sourceType.flags&TypeFlagsAny != 0 || c.getRegularTypeOfLiteralType(sourceType) == c.getRegularTypeOfLiteralType(targetType)) {
+					if !(sourceType.flags&TypeFlagsAny != 0 || withoutParts(c.getRegularTypeOfLiteralType(sourceType)) == withoutParts(c.getRegularTypeOfLiteralType(targetType))) {
 						if propsOut == nil {
 							return targetProp
 						}
@@ -2476,6 +2479,11 @@ func (c *Checker) isDefinitelyNotRelatedToTemplateLiteral(source *Type, target *
 }
 
 func (c *Checker) isTypeMatchedByTemplateLiteralType(source *Type, target *TemplateLiteralType, compareTypes TypeComparer) bool {
+	if source.flags&TypeFlagsStringLiteral != 0 {
+		if matches, ok := c.matchesStaticTemplate(getStringLiteralValue(source), target); ok {
+			return matches
+		}
+	}
 	inferences := c.inferTypesFromTemplateLiteralType(source, target, compareTypes)
 	if inferences != nil {
 		for i, inference := range inferences {
@@ -2773,6 +2781,9 @@ func (r *Relater) isRelatedToEx(originalSource *Type, originalTarget *Type, recu
 	// side) or the type variable (on the target side).
 	source := r.c.getNormalizedType(originalSource, false /*writing*/)
 	target := r.c.getNormalizedType(originalTarget, true /*writing*/)
+	if r.c.static && (r.relation != r.c.identityRelation || r.relation == r.c.identityWithoutPartsRelation) {
+		source, target = withoutParts(source), withoutParts(target)
+	}
 	if source == target {
 		return TernaryTrue
 	}
@@ -3147,7 +3158,7 @@ func (r *Relater) getUndefinedStrippedTargetIfNeeded(source *Type, target *Type)
 func (r *Relater) typeRelatedToSomeType(source *Type, target *Type, reportErrors bool, intersectionState IntersectionState) Ternary {
 	targetTypes := target.Types()
 	if target.flags&TypeFlagsUnion != 0 {
-		if containsType(targetTypes, source) {
+		if containsType(targetTypes, source) || r.c.static && r.relation != r.c.identityRelation && findSameText(targetTypes, source) != nil {
 			return TernaryTrue
 		}
 		if r.relation != r.c.comparableRelation && !(r.relation == r.c.assignableRelation && r.c.static && source.flags&TypeFlagsBigIntLiteral != 0) && target.objectFlags&ObjectFlagsPrimitiveUnion != 0 && source.flags&TypeFlagsEnumLiteral == 0 &&
@@ -3557,6 +3568,17 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 				}
 			}
 		case source.flags&TypeFlagsTemplateLiteral != 0:
+			if s, t := source.AsTemplateLiteralType().written, target.AsTemplateLiteralType().written; s != nil || t != nil {
+				if s == nil || t == nil || !slices.Equal(s.texts, t.texts) || !slices.Equal(s.isPart, t.isPart) {
+					return TernaryFalse
+				}
+				for i, sourceType := range s.types {
+					if r.isRelatedTo(sourceType, t.types[i], RecursionFlagsBoth, false /*reportErrors*/) == TernaryFalse {
+						return TernaryFalse
+					}
+				}
+				return TernaryTrue
+			}
 			if slices.Equal(source.AsTemplateLiteralType().texts, target.AsTemplateLiteralType().texts) {
 				result = TernaryTrue
 				for i, sourceType := range source.AsTemplateLiteralType().types {

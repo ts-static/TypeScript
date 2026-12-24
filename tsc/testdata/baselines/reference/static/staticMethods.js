@@ -44,7 +44,7 @@ console.log(ofFirst(), second);
 const names: string[] = ["abc", "def", "ghi"];
 const [{ toUpperCase: ofElement } = "none", other = "none", ...rest] = names;
 console.log(ofElement(), other, rest);
-const [{ toUpperCase: ofCharacter } = "none", character = "none"] = "😀bc";
+const [{ toUpperCase: ofCharacter } = "none", character = "none"] = [..."😀bc"];
 console.log(ofCharacter(), character);
 
 // Missing values and default values
@@ -116,7 +116,7 @@ console.log(ofFirst(), second);
 const names = ["abc", "def", "ghi"];
 const [{ toUpperCase: ofElement } = __convert_10("none"), other = "none", ...rest] = __convert_11(names);
 console.log(ofElement(), other, rest);
-const [{ toUpperCase: ofCharacter } = __convert_13("none"), character = "none"] = __convert_14("😀bc");
+const [{ toUpperCase: ofCharacter } = __convert_13("none"), character = "none"] = __convert_14([..."😀bc"]);
 console.log(ofCharacter(), character);
 // Missing values and default values
 const withDefault = (p_1) => {
@@ -203,7 +203,7 @@ function __convert_13(v) {
     return { toUpperCase: __bind_1(v, "toUpperCase") };
 }
 function __convert_14(v) {
-    return [...v].map((e, i) => i === 0 ? __convert_15(e) : e);
+    return v.map((e, i) => i === 0 ? __convert_15(e) : e);
 }
 function __convert_15(v) {
     return { toUpperCase: __bind_1(v, "toUpperCase") };
@@ -312,15 +312,27 @@ export class decimal {
     }
 }
 
-// Converts a `bigint`, a finite number or the text of a number.
+// Converts a `bigint`, a finite number or the text of a number, which can also be written as `+1`, `1.` or `.5`.
 export function toDecimal(value) {
-    const [, sign, whole, fraction = "", exponent = "0"] = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([-+]?\d+))?$/.exec(String(value));
+    const [, sign, whole, fraction = "", exponent = "0"] = /^\+?(-?)(\d*)(?:\.(\d*))?(?:[eE]([-+]?\d+))?$/.exec(String(value));
     const digits = whole + fraction;
     let start = 0, end = digits.length;
     while (start < end && digits[start] === "0") start++;
     while (end > start && digits[end - 1] === "0") end--;
     if (start === end) return new decimal("0", 0n);
     return new decimal(sign + digits.slice(start, end), BigInt(exponent) + BigInt(whole.length - end));
+}
+
+// Splits a text for an array pattern. `parts` has the index of a part for each group of the regular expression, and a function
+// that reads the part from its text.
+export function splitText(text, pattern, length, parts) {
+    const result = new Array(length).fill(undefined);
+    const groups = pattern.exec(text);
+    parts.forEach(([index, read], i) => {
+        const group = groups[i + 1];
+        if (group !== undefined) result[index] = read === undefined ? group : read(group);
+    });
+    return result;
 }
 
 export const JSON = {

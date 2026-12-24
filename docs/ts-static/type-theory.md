@@ -46,6 +46,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 **Fit**, `v fits T`, means that `v` could be converted to a member of `T`, going by its contents:
 
 - a literal fits itself and its base type. The `bigint` `3` doesn't fit `double`: it converts to one, but as another value, `3.0`. No literal fits `decimal`, for the same reason.
+- a string fits a template literal type such as `` `${double}px` `` when it can be split, in at least one way, into the fixed texts and a text for each placeholder. `string` accepts every text, `bigint` digits with an optional sign, `decimal` every number in decimal notation, and `double` also `NaN` and the infinities. This covers every text that a template string of this type can have.
 - a record fits a record type when each declared property is present and fits, or is optional and missing. Undeclared properties don't matter. A missing property and one set to `undefined` are the same.
 - an array fits `T[]` when each element fits `T`, and a tuple type when the length also agrees
 - a value fits a nominal type `N` when it was created as an `N`. JavaScript can see this.
@@ -60,6 +61,8 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 | literal to itself or its base type | always | the same value |
 | `bigint` literal to `double`, or to a `double` literal | `double` has exactly this value | the `double` with this value |
 | `bigint` or `double` literal to `decimal` | always | the `decimal` with exactly the number that was written |
+| literal string to a template literal type | the string fits it | the same value |
+| template literal type to `string` | always | the same value |
 | nominal type to itself | always | the same value |
 | record `A` to record `B` | each required property of `B` is required in `A`, and each property declared by both satisfies `A.p ≤ B.p` | the properties that `B` declares, each converted |
 | `S[]` to `T[]` | `S ≤ T` | each element converted |
@@ -144,7 +147,35 @@ An argument can still *convert* to several of them: `{ x: 1, y: 2 }` to both `{ 
 - Every member must be ruled out by the last handler, or be taken by one without a type annotation.
 - A handler that no remaining member could fit is an error, and so is one for which every value that fits also fits an earlier handler. After `"a" | "b"`, a `string` is still a `string`, but a handler for `"a"` is never reached. `(() => string) | ((name: string) => string)` must be matched with `() => string` first, because a function with fewer parameters also fits the other type.
 
+- Two template literal types can have texts in common, such as `` `a${string}` `` and `` `${string}b` ``. The first handler takes them. The compiler only rules a template out if the fixed texts at its start or end differ from those of the handler, so an unreachable handler can go unnoticed, such as one for `` `a${string}` `` when the value is a `` `${bigint}` ``.
+
 **Matching is sound.** A value that fits `Qᵢ` converts to a value of type `Qᵢ`. A value that doesn't fit `Qᵢ` can't belong to a member whose values all fit it, so it has the type that remains.
+
+## Parts of texts
+
+An array pattern on a text with a template literal type `T` reads the **parts** of the text: `[a, b]` reads the first and the second placeholder of `T`. A part whose placeholder is a number type, `boolean` or a number literal is converted to it. A part that is a `string`, a string literal or an inner template stays a text.
+
+If there are several ways to split the text, the parts are decided from left to right, and the first decision that lets the rest fit wins:
+
+- a `string` is as short as possible
+- a number is as long as possible
+- of several literals or inner templates, the one that is written first is taken
+- an inner template is split by the same rules, as a part of the whole text. Splitting its text again on its own gives the same parts.
+
+`"a-b-c"` as `` `${string}-${string}` `` gives `"a"` and `"b-c"`, and `"12a"` as `` `${bigint}${string}` `` gives `12` and `"a"`.
+
+The type of the pattern decides, not the type that the value had before. If it is a union, the first member that the text fits is split. The type of a part is the union of the types at its position, with `undefined` if a member has no such part. A literal such as `"auto"` has no parts.
+
+**Which types have parts.** TypeScript expands `` `${double}${"px" | "%"}` `` to `` `${double}px` | `${double}%` ``, and forgets that the unit was a choice. In ts-static, each member of this union remembers the template that it comes from, as a literal of `double` remembers the number that was written. The memory plays no role in `≤`, fit or `match`: types with the same texts convert to each other, and the value stays the same. Only patterns use it. So:
+
+- Members that come from templates with the same fixed texts are split as one template with choices
+- When two members of a union have the same texts, the first one stays, with its parts. The same happens when a type argument is inferred from several values.
+- As in TypeScript, a literal disappears from a union if a template in it accepts the literal, as in `` "light-red" | `${string}-red` ``. The parts of the template count then.
+- A type that the compiler writes out, such as in a `.d.ts` file, has lost the memory, unless it is written with the name of an alias
+
+`infer` splits a text by the same rules if one of the placeholders is a number type. Otherwise it works as in TypeScript, and gives one character to a placeholder that is followed directly by another one.
+
+**Splitting is sound.** The compiler only allows the pattern if every value of the type is a text that fits one of the members, or something else that the pattern can read, such as an array. The emitted code tries all ways to split the text, so it finds one, and each part is a text that its placeholder accepts.
 
 ## Generic code
 

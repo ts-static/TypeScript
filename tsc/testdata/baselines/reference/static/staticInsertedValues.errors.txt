@@ -1,0 +1,55 @@
+staticInsertedValues.ts(9,8): error TS18247: A value of type 'T' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+staticInsertedValues.ts(10,14): error TS18247: A value of type 'string | undefined' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+staticInsertedValues.ts(11,8): error TS18247: A value of type 'null' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+staticInsertedValues.ts(12,8): error TS18247: A value of type '{ x: bigint; }' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+staticInsertedValues.ts(13,8): error TS18247: A value of type 'bigint[]' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+staticInsertedValues.ts(14,8): error TS18247: A value of type '() => bigint' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+staticInsertedValues.ts(15,8): error TS18247: A value of type 'Error' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+staticInsertedValues.ts(16,16): error TS18247: A value of type 'string | undefined' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+staticInsertedValues.ts(17,5): error TS18247: A value of type '{ x: bigint; }' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+staticInsertedValues.ts(18,8): error TS2304: Cannot find name 'missing'.
+
+
+==== staticInsertedValues.ts (10 errors) ====
+    // Only values with a text that says what they are can be inserted into a string.
+    
+    const price: decimal = 1.10;
+    console.log(`${"a"} ${1} ${1.5} ${price} ${true}`, "a" + 1 + 1.5 + price + false);
+    const insert = <T extends string | bigint>(v: T) => `${v}` + v;
+    console.log(insert("a"), insert(1));
+    
+    const errors = <T>(v: T, optional: string | undefined, nothing: null, record: { x: bigint }, list: bigint[], f: () => bigint, error: Error) => [
+        `${v}`,
+           ~
+!!! error TS18247: A value of type 'T' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+        `Hello ${optional}`,
+                 ~~~~~~~~
+!!! error TS18247: A value of type 'string | undefined' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+        `${nothing}`,
+           ~~~~~~~
+!!! error TS18247: A value of type 'null' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+        `${record}`,
+           ~~~~~~
+!!! error TS18247: A value of type '{ x: bigint; }' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+        `${list}`,
+           ~~~~
+!!! error TS18247: A value of type 'bigint[]' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+        `${f}`,
+           ~
+!!! error TS18247: A value of type '() => bigint' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+        `${error}`,
+           ~~~~~
+!!! error TS18247: A value of type 'Error' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+        "Hello " + optional,
+                   ~~~~~~~~
+!!! error TS18247: A value of type 'string | undefined' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+        record + "",
+        ~~~~~~
+!!! error TS18247: A value of type '{ x: bigint; }' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+        `${missing}`,
+           ~~~~~~~
+!!! error TS2304: Cannot find name 'missing'.
+    ];
+    
+    export {};
+    

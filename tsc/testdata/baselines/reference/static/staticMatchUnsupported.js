@@ -19,7 +19,7 @@ export {};
 
 //// [staticMatchUnsupported.js]
 // These need labels or versions of generic functions, which is no error, or test something that has no test yet.
-const template = (v) => match(v, (s) => "a", rest => "other");
+const template = (v) => /^a[^]*$/.test(v) ? ((s) => "a")(v) : (rest => "other")(v);
 const parameter = () => { };
 const inFunction = () => { };
 // `T` can be `undefined`, which is the same as a missing property.

@@ -1,0 +1,179 @@
+//// [tests/cases/static/staticTemplatesErrors.ts] ////
+
+=== staticTemplatesErrors.ts ===
+// Texts that don't fit, and handlers that are missing or never reached.
+
+const hex: `${double}` = "0x10";
+>hex : `${double}`
+>"0x10" : "0x10"
+
+const spaces: `${double}` = " 1 ";
+>spaces : `${double}`
+>" 1 " : " 1 "
+
+const empty: `${double}` = "";
+>empty : `${double}`
+>"" : ""
+
+const blank: `${double}` = " ";
+>blank : `${double}`
+>" " : " "
+
+const fraction: `${bigint}` = "1.0";
+>fraction : `${bigint}`
+>"1.0" : "1.0"
+
+const hexInteger: `${bigint}` = "0x10";
+>hexInteger : `${bigint}`
+>"0x10" : "0x10"
+
+const exponent: `${bigint}` = "1e3";
+>exponent : `${bigint}`
+>"1e3" : "1e3"
+
+const noExponent: `${double}` = "1e";
+>noExponent : `${double}`
+>"1e" : "1e"
+
+const notDecimal: `${decimal}` = "NaN";
+>notDecimal : `${decimal}`
+>"NaN" : "NaN"
+
+const taken = (v: string) => match(v, (s: `/users/${string}`) => 1, (s: `/users/${bigint}`) => 2, rest => 3);
+>taken : (v: string) => 1 | 2 | 3
+>(v: string) => match(v, (s: `/users/${string}`) => 1, (s: `/users/${bigint}`) => 2, rest => 3) : (v: string) => 1 | 2 | 3
+>v : string
+>match(v, (s: `/users/${string}`) => 1, (s: `/users/${bigint}`) => 2, rest => 3) : 1 | 2 | 3
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+>(s: `/users/${string}`) => 1 : (s: `/users/${string}`) => 1
+>s : `/users/${string}`
+>1 : 1
+>(s: `/users/${bigint}`) => 2 : (s: `/users/${bigint}`) => 2
+>s : `/users/${bigint}`
+>2 : 2
+>rest => 3 : (rest: string) => 3
+>rest : string
+>3 : 3
+
+const never = (v: `/users/${string}`) => match(v, (s: `/posts/${string}`) => 1, rest => 2);
+>never : (v: `/users/${string}`) => 1 | 2
+>(v: `/users/${string}`) => match(v, (s: `/posts/${string}`) => 1, rest => 2) : (v: `/users/${string}`) => 1 | 2
+>v : `/users/${string}`
+>match(v, (s: `/posts/${string}`) => 1, rest => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : `/users/${string}`
+>(s: `/posts/${string}`) => 1 : (s: `/posts/${string}`) => 1
+>s : `/posts/${string}`
+>1 : 1
+>rest => 2 : (rest: `/users/${string}`) => 2
+>rest : `/users/${string}`
+>2 : 2
+
+const missing = (v: string) => match(v, (s: `a${string}`) => 1);
+>missing : (v: string) => 1
+>(v: string) => match(v, (s: `a${string}`) => 1) : (v: string) => 1
+>v : string
+>match(v, (s: `a${string}`) => 1) : 1
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+>(s: `a${string}`) => 1 : (s: `a${string}`) => 1
+>s : `a${string}`
+>1 : 1
+
+const missingMember = (v: `a${string}` | `b${string}`) => match(v, (s: `a${string}`) => 1);
+>missingMember : (v: `a${string}` | `b${string}`) => 1
+>(v: `a${string}` | `b${string}`) => match(v, (s: `a${string}`) => 1) : (v: `a${string}` | `b${string}`) => 1
+>v : `a${string}` | `b${string}`
+>match(v, (s: `a${string}`) => 1) : 1
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : `a${string}` | `b${string}`
+>(s: `a${string}`) => 1 : (s: `a${string}`) => 1
+>s : `a${string}`
+>1 : 1
+
+const sameNumbers = (v: `${double}px`) => match(v, (s: "0x10px") => 1, rest => 2);
+>sameNumbers : (v: `${double}px`) => 1 | 2
+>(v: `${double}px`) => match(v, (s: "0x10px") => 1, rest => 2) : (v: `${double}px`) => 1 | 2
+>v : `${double}px`
+>match(v, (s: "0x10px") => 1, rest => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : `${double}px`
+>(s: "0x10px") => 1 : (s: "0x10px") => 1
+>s : "0x10px"
+>1 : 1
+>rest => 2 : (rest: `${double}px`) => 2
+>rest : `${double}px`
+>2 : 2
+
+// Choices are covered one by one.
+type Size = `${double}${"px" | "%"}`;
+>Size : Size
+
+type Shade = `${"light" | "dark"}-${"red" | "blue"}`;
+>Shade : Shade
+
+const missingUnit = (v: Size) => match(v, (s: `${double}px`) => 1);
+>missingUnit : (v: Size) => 1
+>(v: Size) => match(v, (s: `${double}px`) => 1) : (v: Size) => 1
+>v : Size
+>match(v, (s: `${double}px`) => 1) : 1
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Size
+>(s: `${double}px`) => 1 : (s: `${double}px`) => 1
+>s : `${double}px`
+>1 : 1
+
+const missingShade = (v: Shade) => match(v, (s: `light-${string}`) => 1, (s: "dark-red") => 2);
+>missingShade : (v: Shade) => 1 | 2
+>(v: Shade) => match(v, (s: `light-${string}`) => 1, (s: "dark-red") => 2) : (v: Shade) => 1 | 2
+>v : Shade
+>match(v, (s: `light-${string}`) => 1, (s: "dark-red") => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Shade
+>(s: `light-${string}`) => 1 : (s: `light-${string}`) => 1
+>s : `light-${string}`
+>1 : 1
+>(s: "dark-red") => 2 : (s: "dark-red") => 2
+>s : "dark-red"
+>2 : 2
+
+const covered = (v: Shade) => match(v, (s: `light-${string}`) => 1, (s: "dark-red") => 2, (s: "dark-blue") => 3, (s: "light-red") => 4);
+>covered : (v: Shade) => 1 | 2 | 3 | 4
+>(v: Shade) => match(v, (s: `light-${string}`) => 1, (s: "dark-red") => 2, (s: "dark-blue") => 3, (s: "light-red") => 4) : (v: Shade) => 1 | 2 | 3 | 4
+>v : Shade
+>match(v, (s: `light-${string}`) => 1, (s: "dark-red") => 2, (s: "dark-blue") => 3, (s: "light-red") => 4) : 1 | 2 | 3 | 4
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Shade
+>(s: `light-${string}`) => 1 : (s: `light-${string}`) => 1
+>s : `light-${string}`
+>1 : 1
+>(s: "dark-red") => 2 : (s: "dark-red") => 2
+>s : "dark-red"
+>2 : 2
+>(s: "dark-blue") => 3 : (s: "dark-blue") => 3
+>s : "dark-blue"
+>3 : 3
+>(s: "light-red") => 4 : (s: "light-red") => 4
+>s : "light-red"
+>4 : 4
+
+const disjoint = (v: Size) => match(v, (s: `${double}px`) => 1, (s: `${double}em`) => 2, rest => 3);
+>disjoint : (v: Size) => 1 | 2 | 3
+>(v: Size) => match(v, (s: `${double}px`) => 1, (s: `${double}em`) => 2, rest => 3) : (v: Size) => 1 | 2 | 3
+>v : Size
+>match(v, (s: `${double}px`) => 1, (s: `${double}em`) => 2, rest => 3) : 1 | 2 | 3
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Size
+>(s: `${double}px`) => 1 : (s: `${double}px`) => 1
+>s : `${double}px`
+>1 : 1
+>(s: `${double}em`) => 2 : (s: `${double}em`) => 2
+>s : `${double}em`
+>2 : 2
+>rest => 3 : (rest: `${double}%`) => 3
+>rest : `${double}%`
+>3 : 3
+
+export {};
+

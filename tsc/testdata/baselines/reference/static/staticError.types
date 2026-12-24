@@ -36,11 +36,11 @@ export const load = (name: string): Config | Error => name === "missing" ? new E
 >"x" : "x"
 >name : string
 
-export const describe = (v: Config | Error) => match(v, (e: Error) => "error " + e.message, (c: Config) => "config " + c["message"]);
+export const describe = (v: Config | Error) => match(v, (e: Error) => "error " + e.message, (c: Config) => "config " + (c["message"] ?? "undefined"));
 >describe : (v: Config | Error) => string
->(v: Config | Error) => match(v, (e: Error) => "error " + e.message, (c: Config) => "config " + c["message"]) : (v: Config | Error) => string
+>(v: Config | Error) => match(v, (e: Error) => "error " + e.message, (c: Config) => "config " + (c["message"] ?? "undefined")) : (v: Config | Error) => string
 >v : Config | Error
->match(v, (e: Error) => "error " + e.message, (c: Config) => "config " + c["message"]) : string
+>match(v, (e: Error) => "error " + e.message, (c: Config) => "config " + (c["message"] ?? "undefined")) : string
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Config | Error
 >(e: Error) => "error " + e.message : (e: Error) => string
@@ -50,13 +50,16 @@ export const describe = (v: Config | Error) => match(v, (e: Error) => "error " +
 >e.message : string
 >e : Error
 >message : string
->(c: Config) => "config " + c["message"] : (c: Config) => string
+>(c: Config) => "config " + (c["message"] ?? "undefined") : (c: Config) => string
 >c : Config
->"config " + c["message"] : string
+>"config " + (c["message"] ?? "undefined") : string
 >"config " : "config "
+>(c["message"] ?? "undefined") : string
+>c["message"] ?? "undefined" : string
 >c["message"] : string | undefined
 >c : Config
 >"message" : "message"
+>"undefined" : "undefined"
 
 === main.ts ===
 import { read, load, describe, type Config } from "./lib/files.js";

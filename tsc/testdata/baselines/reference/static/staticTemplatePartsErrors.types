@@ -1,0 +1,198 @@
+//// [tests/cases/static/staticTemplatePartsErrors.ts] ////
+
+=== staticTemplatePartsErrors.ts ===
+type Address = `${string}:${bigint}`;
+>Address : `${string}:${bigint}`
+
+type Size = `${double}${"px" | "%"}`;
+>Size : Size
+
+// Parts that no member has.
+const three = ([host, port, more]: Address) => more;
+>three : ([host, port, more]: Address) => any
+>([host, port, more]: Address) => more : ([host, port, more]: Address) => any
+>host : any
+>port : any
+>more : any
+>more : any
+
+const literal = ([a]: "auto") => a;
+>literal : ([a]: "auto") => any
+>([a]: "auto") => a : ([a]: "auto") => any
+>a : any
+>a : any
+
+const none = ([a]: "auto" | "none") => a;
+>none : ([a]: "auto" | "none") => any
+>([a]: "auto" | "none") => a : ([a]: "auto" | "none") => any
+>a : any
+>a : any
+
+const nested = ([[n, unit, more]]: `${Size}!`) => more;
+>nested : ([[n, unit, more]]: `${Size}!`) => undefined
+>([[n, unit, more]]: `${Size}!`) => more : ([[n, unit, more]]: `${Size}!`) => undefined
+>n : any
+>unit : any
+>more : any
+>more : undefined
+
+const single = ([a, b]: `${"fixed"}-${string}`) => b;
+>single : ([a, b]: `${"fixed"}-${string}`) => any
+>([a, b]: `${"fixed"}-${string}`) => b : ([a, b]: `${"fixed"}-${string}`) => any
+>a : any
+>b : any
+>b : any
+
+const defaulted = ([host, port, more = "x"]: Address) => more;
+>defaulted : ([host, port, more]: Address) => any
+>([host, port, more = "x"]: Address) => more : ([host, port, more]: Address) => any
+>host : any
+>port : any
+>more : any
+>"x" : "x"
+>more : any
+
+// Any string.
+const letters = (text: string) => {
+>letters : (text: string) => any
+>(text: string) => {    const [a, b] = text;    return a;} : (text: string) => any
+>text : string
+
+    const [a, b] = text;
+>a : any
+>b : any
+>text : string
+
+    return a;
+>a : any
+
+};
+const union = ([a]: string | Address) => a;
+>union : ([a]: string | Address) => any
+>([a]: string | Address) => a : ([a]: string | Address) => any
+>a : any
+>a : any
+
+const empty = ([]: string) => 1;
+>empty : ([]: string) => bigint
+>([]: string) => 1 : ([]: string) => bigint
+>1 : 1
+
+const inRecord = ({ text: [a] }: { text: string }) => a;
+>inRecord : ({ text: [a] }: { text: string; }) => any
+>({ text: [a] }: { text: string }) => a : ({ text: [a] }: { text: string; }) => any
+>text : any
+>a : any
+>text : string
+>a : any
+
+const list = (texts: string[]) => texts.map(([a]) => a);
+>list : (texts: string[]) => any[]
+>(texts: string[]) => texts.map(([a]) => a) : (texts: string[]) => any[]
+>texts : string[]
+>texts.map(([a]) => a) : any[]
+>texts.map : <R>(f: (value: string) => R) => R[]
+>texts : string[]
+>map : <R>(f: (value: string) => R) => R[]
+>([a]) => a : ([a]: string) => any
+>a : any
+>a : any
+
+const written = `${1}:${2}`;
+>written : "1:2"
+>`${1}:${2}` : "1:2"
+>1 : 1
+>2 : 2
+
+const [x] = written;
+>x : any
+>written : "1:2"
+
+// Texts that depend on a type parameter.
+const generic = <T extends Address>(t: T) => {
+>generic : <T extends Address>(t: T) => any
+><T extends Address>(t: T) => {    const [a] = t;    return a;} : <T extends Address>(t: T) => any
+>t : T
+
+    const [a] = t;
+>a : any
+>t : T
+
+    return a;
+>a : any
+
+};
+const partly = <T extends string>([a]: `${T}:${bigint}`) => a;
+>partly : <T extends string>([a]: `${T}:${bigint}`) => any
+><T extends string>([a]: `${T}:${bigint}`) => a : <T extends string>([a]: `${T}:${bigint}`) => any
+>a : any
+>a : any
+
+// Undefined, and the types of parts.
+const missing = ([a]: Address | undefined) => a;
+>missing : ([a]: Address | undefined) => any
+>([a]: Address | undefined) => a : ([a]: Address | undefined) => any
+>a : any
+>a : any
+
+const types = ([size, unit]: "auto" | Size) => {
+>types : ([size, unit]: "auto" | Size) => void
+>([size, unit]: "auto" | Size) => {    const a: double = size;    const b: "px" | "%" = unit;    const [c, d]: Address = "a:1";    const e: bigint = c;} : ([size, unit]: "auto" | Size) => void
+>size : double | undefined
+>unit : "px" | "%" | undefined
+
+    const a: double = size;
+>a : double
+>size : double | undefined
+
+    const b: "px" | "%" = unit;
+>b : "px" | "%"
+>unit : "px" | "%" | undefined
+
+    const [c, d]: Address = "a:1";
+>c : string
+>d : bigint
+>"a:1" : "a:1"
+
+    const e: bigint = c;
+>e : bigint
+>c : string
+
+};
+const initial = () => {
+>initial : () => void
+>() => {    const [n, text]: `${double}px` | `${double} ${string}` = "5px";    const all: string = text;} : () => void
+
+    const [n, text]: `${double}px` | `${double} ${string}` = "5px";
+>n : double
+>text : string | undefined
+>"5px" : "5px"
+
+    const all: string = text;
+>all : string
+>text : string | undefined
+
+};
+
+// The same text whole and in parts.
+const whole = ({ from, from: [host] }: { from: Address }) => host;
+>whole : ({ from, from: [host] }: { from: Address; }) => string
+>({ from, from: [host] }: { from: Address }) => host : ({ from, from: [host] }: { from: Address; }) => string
+>from : `${string}:${bigint}`
+>from : any
+>host : string
+>from : `${string}:${bigint}`
+>host : string
+
+// `infer`
+type Split<T> = T extends `${infer N extends bigint}${infer R}` ? [N, R] : never;
+>Split : Split<T>
+
+const split: Split<"12a"> = [1, "2a"];
+>split : [12, "a"]
+>[1, "2a"] : [1, "2a"]
+>1 : 1
+>"2a" : "2a"
+
+export {};
+

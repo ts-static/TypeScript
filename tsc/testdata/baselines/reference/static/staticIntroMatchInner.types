@@ -1,0 +1,65 @@
+//// [tests/cases/static/staticIntroMatchInner.ts] ////
+
+=== staticIntroMatchInner.ts ===
+// The playground's introduction shows this program.
+
+type Size = `${double}${"px" | "%"}`;
+>Size : Size
+
+const pixels = ([value, unit]: Size, whole: double) => match(unit,
+>pixels : ([value, unit]: Size, whole: double) => double
+>([value, unit]: Size, whole: double) => match(unit,    (_: "px") => value,    (_: "%") => value * whole / 100.0) : ([value, unit]: Size, whole: double) => double
+>value : double
+>unit : "px" | "%"
+>whole : double
+>match(unit,    (_: "px") => value,    (_: "%") => value * whole / 100.0) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>unit : "px" | "%"
+
+    (_: "px") => value,
+>(_: "px") => value : (_: "px") => double
+>_ : "px"
+>value : double
+
+    (_: "%") => value * whole / 100.0);
+>(_: "%") => value * whole / 100.0 : (_: "%") => double
+>_ : "%"
+>value * whole / 100.0 : double
+>value * whole : double
+>value : double
+>whole : double
+>100.0 : 100.0
+
+const area = ([width, height]: `${Size} x ${Size}`) => pixels(width, 800.0) * pixels(height, 600.0);
+>area : ([width, height]: `${Size} x ${Size}`) => double
+>([width, height]: `${Size} x ${Size}`) => pixels(width, 800.0) * pixels(height, 600.0) : ([width, height]: `${Size} x ${Size}`) => double
+>width : `${double}px` | `${double}%`
+>height : `${double}px` | `${double}%`
+>pixels(width, 800.0) * pixels(height, 600.0) : double
+>pixels(width, 800.0) : double
+>pixels : ([value, unit]: Size, whole: double) => double
+>width : `${double}px` | `${double}%`
+>800.0 : 800.0
+>pixels(height, 600.0) : double
+>pixels : ([value, unit]: Size, whole: double) => double
+>height : `${double}px` | `${double}%`
+>600.0 : 600.0
+
+console.log(area("20px x 30px"));
+>console.log(area("20px x 30px")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>area("20px x 30px") : double
+>area : ([width, height]: `${Size} x ${Size}`) => double
+>"20px x 30px" : "20px x 30px"
+
+console.log(area("50% x 10.5px"));
+>console.log(area("50% x 10.5px")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>area("50% x 10.5px") : double
+>area : ([width, height]: `${Size} x ${Size}`) => double
+>"50% x 10.5px" : "50% x 10.5px"
+

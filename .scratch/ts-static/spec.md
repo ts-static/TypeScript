@@ -49,6 +49,7 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - In arithmetic and `===`, a `bigint` literal next to a `double` converts
 - `decimal` holds every number that JSON can contain, exactly, and neither `NaN` nor `Infinity`. It never becomes a `double` or `bigint` by itself, also not in `match`: a function converts it. `<` and `>` compare two of them, or one and a literal (ticket 38).
 - Array indexes and `length` are `bigint`. `xs[-1]` is `undefined`, like every index out of range.
+- Only a `string`, `boolean`, `bigint`, `double` or `decimal` can be inserted into a string, with `${…}` or `+`. `undefined` and `null` are errors, because they usually hide a mistake, and so is everything without a meaningful text (ticket 43).
 - The name of a property is a string: `{ 1: "a" }` and `record[1]` are errors
 - `double` includes `NaN` and `Infinity`, and arithmetic on `double` returns a `double`, as in JavaScript. Splitting them off is an optional later milestone.
 - On `bigint`, `%` by zero and `**` with a negative exponent are panics: JavaScript throws, and the type is a plain `bigint`
@@ -75,6 +76,8 @@ const text = match(value,
 - Data fits by its contents: `{ x: 1 }` fits `{ x: bigint }` and `{ x: 1; y?: string }`, but `{ x: 1, y: 2 }` doesn't fit the latter. Missing and `undefined` properties are the same.
 - A value fits a nominal type when it is of that kind. A pattern can also read its public members, as in `({ message }: Error) => …`.
 - A function fits by its current type, the type it was last converted to. In a union in which only this type tells two members apart, its index is stored with the function as a label (ADR 0007).
+- A text fits a template literal type such as `` `${double}px` `` if there is some way to split it into the fixed texts and texts that can be read as the inserted types. Numbers are read in decimal notation, so `"1.50px"` fits and `"0x10px"` doesn't (ticket 43).
+- An array pattern on such a text reads its parts, in handlers and everywhere else: ``([size, unit]: `${double}${"px" | "%"}`) => …`` receives a `double` and `"px" | "%"`. A template inside a template is one part, which a nested pattern can take apart. In a union, the first member that the text fits decides, and a part that some member doesn't have can be `undefined`. On a text that can be any `string`, such a pattern is an error; `[...text]` gives its characters. `docs/ts-static/type-theory.md` has the rules for texts that can be split in several ways.
 - The type doesn't have to be a member of the union, so `match` can decode `Json`
 - A handler is a function written in the call, with one parameter. `match` itself is no value: it can only be called.
 - Every member must be covered, and a handler that can never be reached is an error. A last handler without a type annotation takes whatever is left.
@@ -125,11 +128,9 @@ const text = match(value,
 
 ## Milestones
 
-1. **End to end:** decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, comparisons, `match`, versions of generic functions, conversions, and the test suite.
+1. **End to end** (completed 2026-12-24): decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, comparisons, `match`, versions of generic functions, conversions, and the test suite.
 
-   Order of the remaining tickets: 15, 28, 29, 30, 09, 32, 33, 14, 34, 26, 10, 36, 12. `match` comes first, because the others are used and tested through it.
-
-   **1b, right after it:** structural `===`, `<` for `decimal`, `?.` for `Error`, overloads, classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, and the gaps in ticket 35. Until then, `===` works only on primitives, and overloads are errors.
+   **1b, in progress:** structural `===`, `<` for `decimal`, `?.` for `Error`, overloads, classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, and the gaps in ticket 35. Until then, `===` works only on primitives, and overloads are errors. Template strings (ticket 43) are done. The order of the others is: classes, structural `===`, then the rest.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.

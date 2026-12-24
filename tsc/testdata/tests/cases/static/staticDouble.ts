@@ -29,7 +29,7 @@ const statement = (v: Mixed): string => match(v,
     (s: string) => s,
     other => {
         const rest: boolean | undefined = other;
-        return `rest ${rest}`;
+        return `rest ${rest ?? "undefined"}`;
     });
 console.log(statement(x), statement("text"), statement(false), statement(undefined));
 

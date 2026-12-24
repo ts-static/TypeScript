@@ -4,7 +4,7 @@ for (const n of [1, 2]) console.log(n);
 for (const c of "añ😀") console.log(c);
 console.log([...[1, 2], ...[3]], [..."añ😀"]);
 const [first, ...rest] = [1, 2, 3];
-const [letter] = "xyz";
+const [letter] = [..."xyz"];
 console.log(first, rest, letter);
 
 export {};
