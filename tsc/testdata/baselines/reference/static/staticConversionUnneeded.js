@@ -3,20 +3,20 @@
 //// [staticConversionUnneeded.ts]
 // Nothing is emitted when no property would be dropped.
 
-interface Point {
+type Point = {
     x: double;
     y?: double;
-}
+};
 
-interface List {
+type List = {
     value: double;
     next: List | undefined;
-}
+};
 
-interface SameList {
+type SameList = {
     value: double;
     next: SameList | undefined;
-}
+};
 
 type Shape = { kind: "circle"; radius: double } | { kind: "square"; side: double };
 

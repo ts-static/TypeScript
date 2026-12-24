@@ -91,7 +91,8 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 	case ast.KindFunctionDeclaration, ast.KindMethodSignature, ast.KindCallSignature:
 		r.checkOverloads(node)
 	case ast.KindInterfaceDeclaration:
-		r.checkInterface(node)
+		// What it contains is still checked, because it stays the same in a `type`.
+		r.replaceKeyword(node, "interface", "type")
 
 	case ast.KindVariableDeclarationList:
 		if flags := node.Flags & ast.NodeFlagsBlockScoped; flags != ast.NodeFlagsConst {
@@ -254,13 +255,22 @@ func (c *Checker) containsArray(t *Type) bool {
 	return c.hasBaseType(t, c.globalArrayType) || c.hasBaseType(t, c.globalReadonlyArrayType)
 }
 
-// reportKeyword reports a declaration at its keyword, which follows the modifiers.
+// reportKeyword reports a declaration at its keyword.
 func (r *staticRules) reportKeyword(node *ast.Node, name string) {
-	pos := node.Pos()
+	r.reportToken(keywordPos(node), diagnostics.X_0_cannot_be_used_when_option_static_is_enabled, name)
+}
+
+// replaceKeyword reports a declaration at its keyword, and suggests another one.
+func (r *staticRules) replaceKeyword(node *ast.Node, name string, replacement string) {
+	r.reportToken(keywordPos(node), diagnostics.X_0_cannot_be_used_when_option_static_is_enabled_Use_1_instead, name, replacement)
+}
+
+// keywordPos returns the position of the keyword of a declaration, which follows the modifiers.
+func keywordPos(node *ast.Node) int {
 	if modifiers := node.Modifiers(); modifiers != nil {
-		pos = modifiers.End()
+		return modifiers.End()
 	}
-	r.reportToken(pos, diagnostics.X_0_cannot_be_used_when_option_static_is_enabled, name)
+	return node.Pos()
 }
 
 func (r *staticRules) checkOperator(node *ast.Node) {
@@ -366,21 +376,6 @@ func (c *Checker) isUseOfLibraryValue(node *ast.Node, name string) bool {
 
 func (c *Checker) isLibrarySymbol(symbol *ast.Symbol, name string) bool {
 	return symbol != nil && symbol == c.globals.Get(name) && c.isDeclaredInLibrary(symbol)
-}
-
-func (r *staticRules) checkInterface(node *ast.Node) {
-	c := r.c
-	symbol := c.getSymbolOfDeclaration(node)
-	// Inherited signatures are overloads too.
-	own := 0
-	for _, declaration := range symbol.Declarations() {
-		if ast.IsInterfaceDeclaration(declaration) {
-			own += core.CountWhere(declaration.Members(), ast.IsCallSignatureDeclaration)
-		}
-	}
-	if own <= 1 && r.isOverloaded(c.getDeclaredTypeOfSymbol(symbol)) {
-		c.error(node.Name(), diagnostics.Overloads_are_not_supported_yet_when_option_static_is_enabled)
-	}
 }
 
 func (r *staticRules) isOverloaded(t *Type) bool {

@@ -3,8 +3,8 @@
 //// [staticHoles.ts]
 // Programs that TypeScript accepts although a type becomes false. Other tests cover the holes that are not here.
 
-interface Animal { name: string; }
-interface Dog { name: string; bark: string; }
+type Animal = { name: string };
+type Dog = { name: string; bark: string };
 
 // Writing through a wider type
 const dogs: Dog[] = [{ name: "Rex", bark: "woof" }];

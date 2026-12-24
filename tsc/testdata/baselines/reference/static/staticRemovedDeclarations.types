@@ -54,7 +54,9 @@ function wrong(x: string | double): string | double { return match(x, (s: string
 >d : double
 >"s" : "s"
 
-interface Methods {
+type Methods = {
+>Methods : Methods
+
     f(x: string): string;
 >f : { (x: string): string; (x: double): double; }
 >x : string
@@ -62,31 +64,29 @@ interface Methods {
     f(x: double): double;
 >f : { (x: string): string; (x: double): double; }
 >x : double
-}
-interface Calls {
+
+};
+type Calls = {
+>Calls : Calls
+
     (x: string): string;
 >x : string
 
     (x: double): double;
 >x : double
-}
+
+};
 type Literal = { (x: string): string; (x: double): double };
 >Literal : Literal
 >x : string
 >x : double
 
-interface One { (x: string): string; }
+type One = { (x: string): string };
+>One : One
 >x : string
 
-interface Merged { f(x: string): string; }
->f : { (x: string): string; (x: double): double; }
->x : string
-
-interface Merged { f(x: double): double; }
->f : { (x: string): string; (x: double): double; }
->x : double
-
-interface Inherited extends One { (x: double): double; }
+type Inherited = One & { (x: double): double };
+>Inherited : Inherited
 >x : double
 
 type ToString = (x: string) => string;
@@ -125,14 +125,17 @@ const counter = {
 >v : double
 
 };
-interface Getter {
+type Getter = {
+>Getter : Getter
+
     get value(): double;
 >value : double
 
     set value(v: double);
 >value : double
 >v : double
-}
+
+};
 
 // `declare` claims a type or value without proof.
 declare const claimed: double;
@@ -159,16 +162,16 @@ declare global { interface String { foo: double; } }
 >global : any
 >foo : double
 
-// These are not overloads, and merging interfaces is fine.
-interface Whole { a: double; }
+// These are not overloads.
+type Whole = { a: double; b: string; f: (x: string) => string };
+>Whole : Whole
 >a : double
-
-interface Whole { b: string; f: (x: string) => string; }
 >b : string
 >f : (x: string) => string
 >x : string
 
-interface Part extends Whole { c: double; }
+type Part = Whole & { c: double };
+>Part : Part
 >c : double
 
 type Objects = { a: double } & { b: string };

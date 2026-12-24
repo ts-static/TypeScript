@@ -19,7 +19,7 @@ const viaGlobal = globalThis.Symbol;
 
 // An iterable of the program's own
 const own = { [Symbol.iterator]: () => 1 };
-interface Own { [Symbol.iterator]: () => bigint; }
+type Own = { [Symbol.iterator]: () => bigint };
 
 // The name itself is free.
 const shadowed = (Symbol: { iterator: string }): string => Symbol.iterator;

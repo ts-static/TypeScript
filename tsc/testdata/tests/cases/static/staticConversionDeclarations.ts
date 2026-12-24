@@ -9,26 +9,26 @@ const spread: { x: double; y: double } = { y: 5.0, ...p };
 console.log(o, p, q, spread);
 
 // Properties are converted in turn, and optional ones only when they are present.
-interface Inner {
+type Inner = {
     a: double;
     b?: string;
-}
+};
 const nested = { inner: { a: 1.0, b: "b", c: true }, other: { a: 2.0, c: false }, extra: 1.0 };
 const outer: { inner: Inner; other: Inner; missing?: string } = nested;
 console.log(outer);
 
 // Recursive types end where the value does.
-interface Tree {
+type Tree = {
     value: double;
     left?: Tree;
     right: Tree | undefined;
-}
-interface NamedTree {
+};
+type NamedTree = {
     value: double;
     name: string;
     left?: NamedTree;
     right: NamedTree | undefined;
-}
+};
 const named: NamedTree = { value: 1.0, name: "root", right: { value: 2.0, name: "leaf", right: undefined } };
 const tree: Tree = named;
 console.log(tree);

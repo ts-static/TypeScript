@@ -1,10 +1,10 @@
 // The members of a union keep the order in which they are written, and a value becomes the first member that its
 // type converts to: see docs/ts-static/type-theory.md.
 
-interface X { x: double; }
-interface Y { y: string; }
-interface Dog { name: string; bark: string; }
-interface Animal { name: string; }
+type X = { x: double };
+type Y = { y: string };
+type Dog = { name: string; bark: string };
+type Animal = { name: string };
 const o = { x: 1.0, y: "s" };
 
 // The written order decides.
@@ -16,10 +16,10 @@ const inArrayReversed = (v: { x: double; y: string }[]): Y[] | X[] => v;
 console.log(xy, yx, keepsMore, inArray([o]), inArrayReversed([o]));
 
 // Names make no difference.
-interface A1 { x: double; }
-interface Z1 { y: string; }
-interface Z2 { x: double; }
-interface A2 { y: string; }
+type A1 = { x: double };
+type Z1 = { y: string };
+type Z2 = { x: double };
+type A2 = { y: string };
 const named: A1 | Z1 = o;
 const renamed: Z2 | A2 = o;
 console.log(named, renamed);
@@ -56,7 +56,7 @@ const excludedReversed: Exclude<X | W | Y, W> = o;
 type Choose<K> = K extends "x" ? X : Y;
 const chosen: Choose<"y" | "x"> = o;
 const chosenReversed: Choose<"x" | "y"> = o;
-interface Both { b: X; a: Y; }
+type Both = { b: X; a: Y };
 const indexed: Both["b" | "a"] = o;
 const indexedReversed: Both["a" | "b"] = o;
 const values: Both[keyof Both] = o;

@@ -1,6 +1,6 @@
 // Expressions that claim a type without proof, or need features that ts-static doesn't have.
 
-interface X { x: double; }
+type X = { x: double };
 const text: string | double = "s";
 
 const a = text as string;

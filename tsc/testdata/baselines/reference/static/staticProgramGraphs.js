@@ -3,10 +3,10 @@
 //// [staticProgramGraphs.ts]
 // Hard with immutable values: data that refers to itself. A value can't contain itself, but a function in it can return it.
 
-interface Person {
+type Person = {
     name: string;
     friends: () => Person[];
-}
+};
 const ann: Person = { name: "Ann", friends: () => [bob, cem] };
 const bob: Person = { name: "Bob", friends: () => [ann] };
 const cem: Person = { name: "Cem", friends: () => [bob] };

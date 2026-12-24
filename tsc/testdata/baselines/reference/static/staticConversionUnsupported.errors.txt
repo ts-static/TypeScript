@@ -11,7 +11,7 @@ staticConversionUnsupported.ts(33,48): error TS18200: Converting type 'Longer<st
 ==== staticConversionUnsupported.ts (8 errors) ====
     // Conversions that are errors for now. Those that depend on a type parameter need versions of the function, if there is a use.
     
-    interface X { x: double; }
+    type X = { x: double };
     
     const o = { x: 1.0, y: "s" };
     
@@ -53,8 +53,8 @@ staticConversionUnsupported.ts(33,48): error TS18200: Converting type 'Longer<st
 !!! error TS18196: Type '() => double' cannot be converted to type '{}' because they are different kinds of values.
     
     // Types that grow without end.
-    interface Grow<T> { value: T; next?: Grow<{ inner: T }>; }
-    interface Longer<T> { value: T; more: string; next?: Longer<{ inner: T }>; }
+    type Grow<T> = { value: T; next?: Grow<{ inner: T }> };
+    type Longer<T> = { value: T; more: string; next?: Longer<{ inner: T }> };
     const m = (v: Longer<string>): Grow<string> => v;
                                                    ~
 !!! error TS18200: Converting type 'Longer<string>' to type 'Grow<string>' needs ever larger types.

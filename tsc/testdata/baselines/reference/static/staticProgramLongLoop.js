@@ -23,13 +23,13 @@ const loop = <S, R>(start: S, step: (state: S) => Step<S, R>): R =>
         },
     );
 
-interface Sum {
+type Sum = {
     n: bigint;
     total: bigint;
-}
+};
 console.log(loop<Sum, bigint>({ n: 1, total: 0 }, ({ n, total }) => n > 100000 ? { done: total } : { next: { n: n + 1, total: total + n } }));
 
-// The greatest common divisor, and the steps of the Collatz sequence
+// The greatest common divisor
 const gcd = (a: bigint, b: bigint): bigint => loop<[bigint, bigint], bigint>([a, b], ([a, b]) => b === 0 ? { done: a } : { next: [b, a % b] });
 console.log(gcd(1071, 462));
 
@@ -44,7 +44,7 @@ const loop = (start, step) => (v_1 => Object.hasOwn(v_1, "done") ? (({ done }) =
     throw new __Error("the loop didn't end");
 })(v_1))(advance(64n, { next: start }, step));
 console.log(loop({ n: 1n, total: 0n }, __convert_1(({ n, total }) => n > 100000n ? { done: total } : { next: { n: n + 1n, total: total + n } })));
-// The greatest common divisor, and the steps of the Collatz sequence
+// The greatest common divisor
 const gcd = (a, b) => loop([a, b], __convert_5(([a, b]) => b === 0n ? { done: a } : { next: [b, a % b] }));
 console.log(gcd(1071n, 462n));
 function __convert_1(f) {

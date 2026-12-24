@@ -4,9 +4,9 @@
 // A later member of a written union must not convert to an earlier one, because it would lose its own values:
 // see docs/ts-static/type-theory.md.
 
-interface Animal { name: string; }
-interface Dog { name: string; bark: string; }
-interface Cat { name: string; purr: string; }
+type Animal = { name: string };
+type Dog = { name: string; bark: string };
+type Cat = { name: string; purr: string };
 
 // Errors.
 type A1 = Animal | Dog;
@@ -19,7 +19,7 @@ type A7 = Animal[] | Dog[];
 type A8 = { pet: Animal } | { pet: Dog };
 type A9 = { [key: string]: double } | { x: double };
 const a10 = (v: Animal | Dog): (Animal | Dog)[] => [v];
-interface A11 { pet: Animal | Dog; }
+type A11 = { pet: Animal | Dog };
 
 // Aliases, which are reported where they are written.
 type V = Cat | Animal;

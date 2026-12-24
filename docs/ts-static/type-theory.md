@@ -142,7 +142,7 @@ An argument can still *convert* to several of them: `{ x: 1, y: 2 }` to both `{ 
 - A pattern without a type annotation, such as `({ radius }) => …`, takes the records among the remaining members that declare all of its properties.
 - A value that is not matched is unchanged, so the later handlers see it whole.
 - Every member must be ruled out by the last handler, or be taken by one without a type annotation.
-- A handler that no remaining member could fit is an error. `(() => string) | ((name: string) => string)` must be matched with `() => string` first, because a function with fewer parameters also fits the other type.
+- A handler that no remaining member could fit is an error, and so is one for which every value that fits also fits an earlier handler. After `"a" | "b"`, a `string` is still a `string`, but a handler for `"a"` is never reached. `(() => string) | ((name: string) => string)` must be matched with `() => string` first, because a function with fewer parameters also fits the other type.
 
 **Matching is sound.** A value that fits `Qᵢ` converts to a value of type `Qᵢ`. A value that doesn't fit `Qᵢ` can't belong to a member whose values all fit it, so it has the type that remains.
 
@@ -225,9 +225,9 @@ A type can refer to itself, as `Json` does, also in the parameter of a function.
 **Conversion** (`≤`) can't be defined by induction, because types don't end. Call a set `R` of pairs of types **consistent** when every pair in it is allowed by a rule under "Conversion" whose own conditions are again pairs in `R`. Then `S ≤ T` when some consistent set contains `(S, T)`. In other words, `≤` is the largest consistent set, and a pair may rely on itself:
 
 ```ts
-interface Tree { value: double; label: string; kids: Tree[]; visit: (t: Bare) => Tree; }
-interface Slim { value: double; kids: Slim[]; visit: (t: Tree) => Slim; }
-interface Bare { value: double; kids: Bare[]; }
+type Tree = { value: double; label: string; kids: Tree[]; visit: (t: Bare) => Tree };
+type Slim = { value: double; kids: Slim[]; visit: (t: Tree) => Slim };
+type Bare = { value: double; kids: Bare[] };
 ```
 
 `Tree ≤ Slim` holds because of the consistent set with the pairs `Tree ≤ Slim`, `Tree[] ≤ Slim[]`, `Tree ≤ Bare`, `Tree[] ≤ Bare[]`, the two function types, and `double ≤ double`. The largest set exists, because no rule requires that a pair is *not* in `R`: the union of consistent sets is consistent. Parameters turn a pair around, but still require it. Which member a value becomes ("the first") does depend on what isn't in `≤`, so it is defined afterwards, with `≤` fixed.
@@ -268,13 +268,13 @@ By induction on the number of steps the program has made, not on types or values
 
 This is why a type may refer to itself in a parameter, as in `type Self = (f: Self) => bigint`: nothing is defined by what a function returns. Such a type allows programs that never end, also without a function that calls itself. The theorem says nothing about them, except that they never produce a false value.
 
-A type without values, such as `interface Loop { next: Loop; }`, does no harm either. More conversions from it are allowed than seem reasonable, but there is nothing to convert.
+A type without values, such as `type Loop = { next: Loop }`, does no harm either. More conversions from it are allowed than seem reasonable, but there is nothing to convert.
 
 ### What the compiler has to do
 
 If a type has finitely many different parts, there are finitely many pairs. The compiler assumes the pair it is checking, follows the rules, and drops the assumption if a condition fails. What remains is a consistent set.
 
-A generic type can have endlessly many parts, as `interface N<T> { v: T; n?: N<T[]>; }`. The theorems still hold, but the search for a set may not end. Then the compiler must report an error (18200). It must never accept a pair because it is tired of looking: the set wouldn't be consistent, and a value could have a false type at the depth where the search stopped.
+A generic type can have endlessly many parts, as `type N<T> = { v: T; n?: N<T[]> }`. The theorems still hold, but the search for a set may not end. Then the compiler must report an error (18200). It must never accept a pair because it is tired of looking: the set wouldn't be consistent, and a value could have a false type at the depth where the search stopped.
 
 ### What this doesn't show
 

@@ -4,7 +4,7 @@
 // Every place where a value meets an expected type converts it, and so do the places where TypeScript only
 // forgets properties.
 
-interface X { x: double; }
+type X = { x: double };
 
 const o = { x: 1.0, y: "s" };
 const p: X = o;
@@ -75,7 +75,7 @@ const pick = ({ c = longer }: { c?: { x: double; y: string } }): X => c;
 console.log(a, partial({ b: o }), partial({}), pick({ c: o }), inner({}));
 
 // Dictionaries. Reading by a computed name can reach a declared property.
-interface Named { [key: string]: X; special: { x: double; y: string }; }
+type Named = { [key: string]: X; special: { x: double; y: string } };
 const named: Named = { special: o, other: p };
 const read = (key: string): X | undefined => named[key];
 const plain: { [key: string]: X } = named;

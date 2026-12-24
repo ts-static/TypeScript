@@ -3,44 +3,46 @@
 === staticProgramMiddleware.ts ===
 // Functions as values: a web application without the web. Each middleware wraps a handler.
 
-interface Request {
+type Request = {
 >Request : Symbol(Request, Decl(staticProgramMiddleware.ts, 0, 0))
 
     path: string;
->path : Symbol(Request.path, Decl(staticProgramMiddleware.ts, 2, 19))
+>path : Symbol(path, Decl(staticProgramMiddleware.ts, 2, 16))
 
     user?: string;
->user : Symbol(Request.user, Decl(staticProgramMiddleware.ts, 3, 17))
-}
-interface Response {
->Response : Symbol(Response, Decl(staticProgramMiddleware.ts, 5, 1))
+>user : Symbol(user, Decl(staticProgramMiddleware.ts, 3, 17))
+
+};
+type Response = {
+>Response : Symbol(Response, Decl(staticProgramMiddleware.ts, 5, 2))
 
     status: bigint;
->status : Symbol(Response.status, Decl(staticProgramMiddleware.ts, 6, 20))
+>status : Symbol(status, Decl(staticProgramMiddleware.ts, 6, 17))
 
     body: string;
->body : Symbol(Response.body, Decl(staticProgramMiddleware.ts, 7, 19))
-}
+>body : Symbol(body, Decl(staticProgramMiddleware.ts, 7, 19))
+
+};
 type Handler = (request: Request) => Response;
->Handler : Symbol(Handler, Decl(staticProgramMiddleware.ts, 9, 1))
+>Handler : Symbol(Handler, Decl(staticProgramMiddleware.ts, 9, 2))
 >request : Symbol(request, Decl(staticProgramMiddleware.ts, 10, 16))
 >Request : Symbol(Request, Decl(staticProgramMiddleware.ts, 0, 0))
->Response : Symbol(Response, Decl(staticProgramMiddleware.ts, 5, 1))
+>Response : Symbol(Response, Decl(staticProgramMiddleware.ts, 5, 2))
 
 type Middleware = (next: Handler) => Handler;
 >Middleware : Symbol(Middleware, Decl(staticProgramMiddleware.ts, 10, 46))
 >next : Symbol(next, Decl(staticProgramMiddleware.ts, 11, 19))
->Handler : Symbol(Handler, Decl(staticProgramMiddleware.ts, 9, 1))
->Handler : Symbol(Handler, Decl(staticProgramMiddleware.ts, 9, 1))
+>Handler : Symbol(Handler, Decl(staticProgramMiddleware.ts, 9, 2))
+>Handler : Symbol(Handler, Decl(staticProgramMiddleware.ts, 9, 2))
 
 const authenticated: Middleware = next => request => request.user === undefined ? { status: 401, body: "Who are you?" } : next(request);
 >authenticated : Symbol(authenticated, Decl(staticProgramMiddleware.ts, 13, 5))
 >Middleware : Symbol(Middleware, Decl(staticProgramMiddleware.ts, 10, 46))
 >next : Symbol(next, Decl(staticProgramMiddleware.ts, 13, 33))
 >request : Symbol(request, Decl(staticProgramMiddleware.ts, 13, 41))
->request.user : Symbol(Request.user, Decl(staticProgramMiddleware.ts, 3, 17))
+>request.user : Symbol(user, Decl(staticProgramMiddleware.ts, 3, 17))
 >request : Symbol(request, Decl(staticProgramMiddleware.ts, 13, 41))
->user : Symbol(Request.user, Decl(staticProgramMiddleware.ts, 3, 17))
+>user : Symbol(user, Decl(staticProgramMiddleware.ts, 3, 17))
 >undefined : Symbol(undefined)
 >status : Symbol(status, Decl(staticProgramMiddleware.ts, 13, 83))
 >body : Symbol(body, Decl(staticProgramMiddleware.ts, 13, 96))
@@ -62,12 +64,12 @@ const logged: Middleware = next => request => {
 >console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
 >console : Symbol(console, Decl(lib.static.d.ts, --, --))
 >log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
->request.path : Symbol(Request.path, Decl(staticProgramMiddleware.ts, 2, 19))
+>request.path : Symbol(path, Decl(staticProgramMiddleware.ts, 2, 16))
 >request : Symbol(request, Decl(staticProgramMiddleware.ts, 14, 34))
->path : Symbol(Request.path, Decl(staticProgramMiddleware.ts, 2, 19))
->response.status : Symbol(Response.status, Decl(staticProgramMiddleware.ts, 6, 20))
+>path : Symbol(path, Decl(staticProgramMiddleware.ts, 2, 16))
+>response.status : Symbol(status, Decl(staticProgramMiddleware.ts, 6, 17))
 >response : Symbol(response, Decl(staticProgramMiddleware.ts, 15, 9))
->status : Symbol(Response.status, Decl(staticProgramMiddleware.ts, 6, 20))
+>status : Symbol(status, Decl(staticProgramMiddleware.ts, 6, 17))
 
     return response;
 >response : Symbol(response, Decl(staticProgramMiddleware.ts, 15, 9))
@@ -77,7 +79,7 @@ const logged: Middleware = next => request => {
 const routes: { [path: string]: Handler; } = {
 >routes : Symbol(routes, Decl(staticProgramMiddleware.ts, 20, 5))
 >path : Symbol(path, Decl(staticProgramMiddleware.ts, 20, 17))
->Handler : Symbol(Handler, Decl(staticProgramMiddleware.ts, 9, 1))
+>Handler : Symbol(Handler, Decl(staticProgramMiddleware.ts, 9, 2))
 
     "/": _ => ({ status: 200, body: "Welcome" }),
 >"/" : Symbol("/", Decl(staticProgramMiddleware.ts, 20, 46))
@@ -102,9 +104,9 @@ const app = logged(request => {
     const route = routes[request.path];
 >route : Symbol(route, Decl(staticProgramMiddleware.ts, 25, 9))
 >routes : Symbol(routes, Decl(staticProgramMiddleware.ts, 20, 5))
->request.path : Symbol(Request.path, Decl(staticProgramMiddleware.ts, 2, 19))
+>request.path : Symbol(path, Decl(staticProgramMiddleware.ts, 2, 16))
 >request : Symbol(request, Decl(staticProgramMiddleware.ts, 24, 19))
->path : Symbol(Request.path, Decl(staticProgramMiddleware.ts, 2, 19))
+>path : Symbol(path, Decl(staticProgramMiddleware.ts, 2, 16))
 
     return route === undefined ? { status: 404, body: "Not found" } : route(request);
 >route : Symbol(route, Decl(staticProgramMiddleware.ts, 25, 9))
@@ -128,9 +130,9 @@ for (const request of [{ path: "/" }, { path: "/me" }, { path: "/me", user: "Ann
 >console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
 >console : Symbol(console, Decl(lib.static.d.ts, --, --))
 >log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
->app(request).body : Symbol(Response.body, Decl(staticProgramMiddleware.ts, 7, 19))
+>app(request).body : Symbol(body, Decl(staticProgramMiddleware.ts, 7, 19))
 >app : Symbol(app, Decl(staticProgramMiddleware.ts, 24, 5))
 >request : Symbol(request, Decl(staticProgramMiddleware.ts, 29, 10))
->body : Symbol(Response.body, Decl(staticProgramMiddleware.ts, 7, 19))
+>body : Symbol(body, Decl(staticProgramMiddleware.ts, 7, 19))
 }
 

@@ -3,8 +3,8 @@
 //// [staticLabelParameters.ts]
 // Functions with labels as arguments and results. Labels don't change the parameters of a function.
 
-interface X { x: double; }
-interface Y { y: string; }
+type X = { x: double };
+type Y = { y: string };
 type Show = (v: X) => X;
 type ShowY = (v: Y) => X;
 type S = Show | ShowY;

@@ -3,17 +3,17 @@
 === staticLabels.ts ===
 // A function gets a label when it enters a union in which only its type tells two members apart.
 
-interface X { x: double; }
+type X = { x: double };
 >X : Symbol(X, Decl(staticLabels.ts, 0, 0))
->x : Symbol(X.x, Decl(staticLabels.ts, 2, 13))
+>x : Symbol(x, Decl(staticLabels.ts, 2, 10))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
 
-interface Y { y: string; }
->Y : Symbol(Y, Decl(staticLabels.ts, 2, 26))
->y : Symbol(Y.y, Decl(staticLabels.ts, 3, 13))
+type Y = { y: string };
+>Y : Symbol(Y, Decl(staticLabels.ts, 2, 23))
+>y : Symbol(y, Decl(staticLabels.ts, 3, 10))
 
 type F = () => string;
->F : Symbol(F, Decl(staticLabels.ts, 3, 26))
+>F : Symbol(F, Decl(staticLabels.ts, 3, 23))
 
 type G = () => double;
 >G : Symbol(G, Decl(staticLabels.ts, 4, 22))
@@ -21,7 +21,7 @@ type G = () => double;
 
 type FG = F | G;
 >FG : Symbol(FG, Decl(staticLabels.ts, 5, 22))
->F : Symbol(F, Decl(staticLabels.ts, 3, 26))
+>F : Symbol(F, Decl(staticLabels.ts, 3, 23))
 >G : Symbol(G, Decl(staticLabels.ts, 4, 22))
 
 const o = { x: 1.0, y: "s" };
@@ -31,7 +31,7 @@ const o = { x: 1.0, y: "s" };
 
 const f: F = () => "s";
 >f : Symbol(f, Decl(staticLabels.ts, 8, 5))
->F : Symbol(F, Decl(staticLabels.ts, 3, 26))
+>F : Symbol(F, Decl(staticLabels.ts, 3, 23))
 
 const g: G = () => 1.5;
 >g : Symbol(g, Decl(staticLabels.ts, 9, 5))
@@ -43,7 +43,7 @@ const drop = (v: { x: 1.0; f: F } | { x: 1.0; f: G }): { x: 1.0; f: G } | { x: 1
 >v : Symbol(v, Decl(staticLabels.ts, 12, 14))
 >x : Symbol(x, Decl(staticLabels.ts, 12, 18))
 >f : Symbol(f, Decl(staticLabels.ts, 12, 26))
->F : Symbol(F, Decl(staticLabels.ts, 3, 26))
+>F : Symbol(F, Decl(staticLabels.ts, 3, 23))
 >x : Symbol(x, Decl(staticLabels.ts, 12, 37))
 >f : Symbol(f, Decl(staticLabels.ts, 12, 45))
 >G : Symbol(G, Decl(staticLabels.ts, 4, 22))
@@ -69,13 +69,13 @@ const toVoid = (v: FG): F | (() => void) => v;
 >toVoid : Symbol(toVoid, Decl(staticLabels.ts, 14, 5))
 >v : Symbol(v, Decl(staticLabels.ts, 14, 16))
 >FG : Symbol(FG, Decl(staticLabels.ts, 5, 22))
->F : Symbol(F, Decl(staticLabels.ts, 3, 26))
+>F : Symbol(F, Decl(staticLabels.ts, 3, 23))
 >v : Symbol(v, Decl(staticLabels.ts, 14, 16))
 
 const run = (v: F | (() => void)) => v();
 >run : Symbol(run, Decl(staticLabels.ts, 15, 5))
 >v : Symbol(v, Decl(staticLabels.ts, 15, 13))
->F : Symbol(F, Decl(staticLabels.ts, 3, 26))
+>F : Symbol(F, Decl(staticLabels.ts, 3, 23))
 >v : Symbol(v, Decl(staticLabels.ts, 15, 13))
 
 console.log(run(toVoid(f)), run(toVoid(g)));
@@ -99,7 +99,7 @@ type Show = (v: X) => X;
 type ShowY = (v: Y) => X;
 >ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
 >v : Symbol(v, Decl(staticLabels.ts, 20, 14))
->Y : Symbol(Y, Decl(staticLabels.ts, 2, 26))
+>Y : Symbol(Y, Decl(staticLabels.ts, 2, 23))
 >X : Symbol(X, Decl(staticLabels.ts, 0, 0))
 
 const call = (h: Show | ShowY) => h(o);
@@ -124,7 +124,7 @@ const show = (v: X): X => { console.log(v); return v; };
 const showY = (v: Y): X => { console.log(v); return { x: 2.0 }; };
 >showY : Symbol(showY, Decl(staticLabels.ts, 23, 5))
 >v : Symbol(v, Decl(staticLabels.ts, 23, 15))
->Y : Symbol(Y, Decl(staticLabels.ts, 2, 26))
+>Y : Symbol(Y, Decl(staticLabels.ts, 2, 23))
 >X : Symbol(X, Decl(staticLabels.ts, 0, 0))
 >console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
 >console : Symbol(console, Decl(lib.static.d.ts, --, --))
@@ -296,12 +296,12 @@ for (const h of inside.list) {
 }
 
 // Properties and elements.
-interface Tool { h: Show | ShowY; next?: Tool; }
+type Tool = { h: Show | ShowY; next?: Tool };
 >Tool : Symbol(Tool, Decl(staticLabels.ts, 56, 1))
->h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
+>h : Symbol(h, Decl(staticLabels.ts, 59, 13))
 >Show : Symbol(Show, Decl(staticLabels.ts, 16, 44))
 >ShowY : Symbol(ShowY, Decl(staticLabels.ts, 19, 24))
->next : Symbol(Tool.next, Decl(staticLabels.ts, 59, 33))
+>next : Symbol(next, Decl(staticLabels.ts, 59, 30))
 >Tool : Symbol(Tool, Decl(staticLabels.ts, 56, 1))
 
 const tool: Tool = { h: show, next: { h: showY } };
@@ -314,35 +314,35 @@ const tool: Tool = { h: show, next: { h: showY } };
 >showY : Symbol(showY, Decl(staticLabels.ts, 23, 5))
 
 tool.h(o);
->tool.h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
+>tool.h : Symbol(h, Decl(staticLabels.ts, 59, 13))
 >tool : Symbol(tool, Decl(staticLabels.ts, 60, 5))
->h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
+>h : Symbol(h, Decl(staticLabels.ts, 59, 13))
 >o : Symbol(o, Decl(staticLabels.ts, 7, 5))
 
 tool.next?.h(o);
->tool.next?.h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
->tool.next : Symbol(Tool.next, Decl(staticLabels.ts, 59, 33))
+>tool.next?.h : Symbol(h, Decl(staticLabels.ts, 59, 13))
+>tool.next : Symbol(next, Decl(staticLabels.ts, 59, 30))
 >tool : Symbol(tool, Decl(staticLabels.ts, 60, 5))
->next : Symbol(Tool.next, Decl(staticLabels.ts, 59, 33))
->h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
+>next : Symbol(next, Decl(staticLabels.ts, 59, 30))
+>h : Symbol(h, Decl(staticLabels.ts, 59, 13))
 >o : Symbol(o, Decl(staticLabels.ts, 7, 5))
 
 if (tool.next !== undefined) {
->tool.next : Symbol(Tool.next, Decl(staticLabels.ts, 59, 33))
+>tool.next : Symbol(next, Decl(staticLabels.ts, 59, 30))
 >tool : Symbol(tool, Decl(staticLabels.ts, 60, 5))
->next : Symbol(Tool.next, Decl(staticLabels.ts, 59, 33))
+>next : Symbol(next, Decl(staticLabels.ts, 59, 30))
 >undefined : Symbol(undefined)
 
     tool.next.h(o);
->tool.next.h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
->tool.next : Symbol(Tool.next, Decl(staticLabels.ts, 59, 33))
+>tool.next.h : Symbol(h, Decl(staticLabels.ts, 59, 13))
+>tool.next : Symbol(next, Decl(staticLabels.ts, 59, 30))
 >tool : Symbol(tool, Decl(staticLabels.ts, 60, 5))
->next : Symbol(Tool.next, Decl(staticLabels.ts, 59, 33))
->h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
+>next : Symbol(next, Decl(staticLabels.ts, 59, 30))
+>h : Symbol(h, Decl(staticLabels.ts, 59, 13))
 >o : Symbol(o, Decl(staticLabels.ts, 7, 5))
 }
 const { h: h1, next } = tool;
->h : Symbol(Tool.h, Decl(staticLabels.ts, 59, 16))
+>h : Symbol(h, Decl(staticLabels.ts, 59, 13))
 >h1 : Symbol(h1, Decl(staticLabels.ts, 66, 7))
 >next : Symbol(next, Decl(staticLabels.ts, 66, 14))
 >tool : Symbol(tool, Decl(staticLabels.ts, 60, 5))

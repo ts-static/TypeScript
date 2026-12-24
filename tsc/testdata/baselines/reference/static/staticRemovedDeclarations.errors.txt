@@ -12,26 +12,25 @@ declarations.ts(12,10): error TS18209: Overloads are not supported yet when opti
 declarations.ts(16,5): error TS18209: Overloads are not supported yet when option 'static' is enabled.
 declarations.ts(20,5): error TS18209: Overloads are not supported yet when option 'static' is enabled.
 declarations.ts(22,39): error TS18209: Overloads are not supported yet when option 'static' is enabled.
-declarations.ts(25,20): error TS18209: Overloads are not supported yet when option 'static' is enabled.
-declarations.ts(26,11): error TS18209: Overloads are not supported yet when option 'static' is enabled.
-declarations.ts(29,13): error TS18209: Overloads are not supported yet when option 'static' is enabled.
-declarations.ts(31,18): error TS18209: Overloads are not supported yet when option 'static' is enabled.
-declarations.ts(35,5): error TS18202: 'get' cannot be used when option 'static' is enabled.
-declarations.ts(36,5): error TS18202: 'set' cannot be used when option 'static' is enabled.
-declarations.ts(39,5): error TS18202: 'get' cannot be used when option 'static' is enabled.
-declarations.ts(40,5): error TS18202: 'set' cannot be used when option 'static' is enabled.
-declarations.ts(44,1): error TS18202: 'declare' cannot be used when option 'static' is enabled.
+declarations.ts(24,18): error TS18209: Overloads are not supported yet when option 'static' is enabled.
+declarations.ts(27,13): error TS18209: Overloads are not supported yet when option 'static' is enabled.
+declarations.ts(29,18): error TS18209: Overloads are not supported yet when option 'static' is enabled.
+declarations.ts(33,5): error TS18202: 'get' cannot be used when option 'static' is enabled.
+declarations.ts(34,5): error TS18202: 'set' cannot be used when option 'static' is enabled.
+declarations.ts(37,5): error TS18202: 'get' cannot be used when option 'static' is enabled.
+declarations.ts(38,5): error TS18202: 'set' cannot be used when option 'static' is enabled.
+declarations.ts(42,1): error TS18202: 'declare' cannot be used when option 'static' is enabled.
+declarations.ts(43,1): error TS18202: 'declare' cannot be used when option 'static' is enabled.
+declarations.ts(44,8): error TS18202: 'declare' cannot be used when option 'static' is enabled.
 declarations.ts(45,1): error TS18202: 'declare' cannot be used when option 'static' is enabled.
-declarations.ts(46,8): error TS18202: 'declare' cannot be used when option 'static' is enabled.
+declarations.ts(46,1): error TS18202: 'declare' cannot be used when option 'static' is enabled.
 declarations.ts(47,1): error TS18202: 'declare' cannot be used when option 'static' is enabled.
 declarations.ts(48,1): error TS18202: 'declare' cannot be used when option 'static' is enabled.
+declarations.ts(48,16): error TS2664: Invalid module name in augmentation, module 'other' cannot be found.
 declarations.ts(49,1): error TS18202: 'declare' cannot be used when option 'static' is enabled.
-declarations.ts(50,1): error TS18202: 'declare' cannot be used when option 'static' is enabled.
-declarations.ts(50,16): error TS2664: Invalid module name in augmentation, module 'other' cannot be found.
-declarations.ts(51,1): error TS18202: 'declare' cannot be used when option 'static' is enabled.
 
 
-==== declarations.ts (31 errors) ====
+==== declarations.ts (30 errors) ====
     export class Point { x = 1; }
            ~~~~~
 !!! error TS18202: 'class' cannot be used when option 'static' is enabled.
@@ -67,28 +66,24 @@ declarations.ts(51,1): error TS18202: 'declare' cannot be used when option 'stat
              ~~~~~
 !!! error TS18209: Overloads are not supported yet when option 'static' is enabled.
     
-    interface Methods {
+    type Methods = {
         f(x: string): string;
         f(x: double): double;
         ~~~~~~~~~~~~~~~~~~~~~
 !!! error TS18209: Overloads are not supported yet when option 'static' is enabled.
-    }
-    interface Calls {
+    };
+    type Calls = {
         (x: string): string;
         (x: double): double;
         ~~~~~~~~~~~~~~~~~~~~
 !!! error TS18209: Overloads are not supported yet when option 'static' is enabled.
-    }
+    };
     type Literal = { (x: string): string; (x: double): double };
                                           ~~~~~~~~~~~~~~~~~~~
 !!! error TS18209: Overloads are not supported yet when option 'static' is enabled.
-    interface One { (x: string): string; }
-    interface Merged { f(x: string): string; }
-    interface Merged { f(x: double): double; }
-                       ~~~~~~~~~~~~~~~~~~~~~
-!!! error TS18209: Overloads are not supported yet when option 'static' is enabled.
-    interface Inherited extends One { (x: double): double; }
-              ~~~~~~~~~
+    type One = { (x: string): string };
+    type Inherited = One & { (x: double): double };
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 !!! error TS18209: Overloads are not supported yet when option 'static' is enabled.
     type ToString = (x: string) => string;
     type ToNumber = (x: double) => double;
@@ -109,14 +104,14 @@ declarations.ts(51,1): error TS18202: 'declare' cannot be used when option 'stat
         ~~~
 !!! error TS18202: 'set' cannot be used when option 'static' is enabled.
     };
-    interface Getter {
+    type Getter = {
         get value(): double;
         ~~~
 !!! error TS18202: 'get' cannot be used when option 'static' is enabled.
         set value(v: double);
         ~~~
 !!! error TS18202: 'set' cannot be used when option 'static' is enabled.
-    }
+    };
     
     // `declare` claims a type or value without proof.
     declare const claimed: double;
@@ -146,9 +141,8 @@ declarations.ts(51,1): error TS18202: 'declare' cannot be used when option 'stat
     ~~~~~~~
 !!! error TS18202: 'declare' cannot be used when option 'static' is enabled.
     
-    // These are not overloads, and merging interfaces is fine.
-    interface Whole { a: double; }
-    interface Whole { b: string; f: (x: string) => string; }
-    interface Part extends Whole { c: double; }
+    // These are not overloads.
+    type Whole = { a: double; b: string; f: (x: string) => string };
+    type Part = Whole & { c: double };
     type Objects = { a: double } & { b: string };
     

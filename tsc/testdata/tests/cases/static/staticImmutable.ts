@@ -1,13 +1,13 @@
 // Objects and arrays can't be modified, whether or not their types say `readonly`.
 
-interface Point {
+type Point = {
     x: double;
     y?: double;
-}
+};
 
-interface Dictionary {
+type Dictionary = {
     [key: string]: double;
-}
+};
 
 function modify(p: Point, q: { readonly x: double }, xs: double[], ys: readonly double[], pair: [double, string], d: Dictionary) {
     p.x = 2.0;

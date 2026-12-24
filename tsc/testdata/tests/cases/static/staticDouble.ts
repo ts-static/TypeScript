@@ -34,7 +34,7 @@ const statement = (v: Mixed): string => match(v,
 console.log(statement(x), statement("text"), statement(false), statement(undefined));
 
 // On properties, also of a discriminated union, and inside a value that is converted.
-interface Box { value: double | string; }
+type Box = { value: double | string };
 const property = (box: Box): double => match(box.value, (d: double) => d, rest => -1.0);
 const discriminated = (v: { kind: 1.5; a: string } | { kind: "k"; b: string }): string =>
     match(v, ({ a }: { kind: double; a: string }) => a, ({ b }: { kind: "k"; b: string }) => b);

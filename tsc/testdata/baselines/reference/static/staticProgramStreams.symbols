@@ -3,19 +3,20 @@
 === staticProgramStreams.ts ===
 // Hard without laziness in the language: endless lists. The rest of a list is a function, which is called only when needed.
 
-interface Stream<T> {
+type Stream<T> = {
 >Stream : Symbol(Stream, Decl(staticProgramStreams.ts, 0, 0))
->T : Symbol(T, Decl(staticProgramStreams.ts, 2, 17))
+>T : Symbol(T, Decl(staticProgramStreams.ts, 2, 12))
 
     first: T;
->first : Symbol(Stream.first, Decl(staticProgramStreams.ts, 2, 21))
->T : Symbol(T, Decl(staticProgramStreams.ts, 2, 17))
+>first : Symbol(first, Decl(staticProgramStreams.ts, 2, 18))
+>T : Symbol(T, Decl(staticProgramStreams.ts, 2, 12))
 
     rest: () => Stream<T>;
->rest : Symbol(Stream.rest, Decl(staticProgramStreams.ts, 3, 13))
+>rest : Symbol(rest, Decl(staticProgramStreams.ts, 3, 13))
 >Stream : Symbol(Stream, Decl(staticProgramStreams.ts, 0, 0))
->T : Symbol(T, Decl(staticProgramStreams.ts, 2, 17))
-}
+>T : Symbol(T, Decl(staticProgramStreams.ts, 2, 12))
+
+};
 
 const from = (n: bigint): Stream<bigint> => ({ first: n, rest: () => from(n + 1) });
 >from : Symbol(from, Decl(staticProgramStreams.ts, 7, 5))
@@ -36,13 +37,13 @@ const take = <T>(stream: Stream<T>, count: bigint): T[] => count === 0 ? [] : [s
 >count : Symbol(count, Decl(staticProgramStreams.ts, 8, 35))
 >T : Symbol(T, Decl(staticProgramStreams.ts, 8, 14))
 >count : Symbol(count, Decl(staticProgramStreams.ts, 8, 35))
->stream.first : Symbol(Stream.first, Decl(staticProgramStreams.ts, 2, 21))
+>stream.first : Symbol(first, Decl(staticProgramStreams.ts, 2, 18))
 >stream : Symbol(stream, Decl(staticProgramStreams.ts, 8, 17))
->first : Symbol(Stream.first, Decl(staticProgramStreams.ts, 2, 21))
+>first : Symbol(first, Decl(staticProgramStreams.ts, 2, 18))
 >take : Symbol(take, Decl(staticProgramStreams.ts, 8, 5))
->stream.rest : Symbol(Stream.rest, Decl(staticProgramStreams.ts, 3, 13))
+>stream.rest : Symbol(rest, Decl(staticProgramStreams.ts, 3, 13))
 >stream : Symbol(stream, Decl(staticProgramStreams.ts, 8, 17))
->rest : Symbol(Stream.rest, Decl(staticProgramStreams.ts, 3, 13))
+>rest : Symbol(rest, Decl(staticProgramStreams.ts, 3, 13))
 >count : Symbol(count, Decl(staticProgramStreams.ts, 8, 35))
 
 const filter = <T>(stream: Stream<T>, test: (value: T) => boolean): Stream<T> => test(stream.first) ? { first: stream.first, rest: () => filter(stream.rest(), test) } : filter(stream.rest(), test);
@@ -57,23 +58,23 @@ const filter = <T>(stream: Stream<T>, test: (value: T) => boolean): Stream<T> =>
 >Stream : Symbol(Stream, Decl(staticProgramStreams.ts, 0, 0))
 >T : Symbol(T, Decl(staticProgramStreams.ts, 9, 16))
 >test : Symbol(test, Decl(staticProgramStreams.ts, 9, 37))
->stream.first : Symbol(Stream.first, Decl(staticProgramStreams.ts, 2, 21))
+>stream.first : Symbol(first, Decl(staticProgramStreams.ts, 2, 18))
 >stream : Symbol(stream, Decl(staticProgramStreams.ts, 9, 19))
->first : Symbol(Stream.first, Decl(staticProgramStreams.ts, 2, 21))
+>first : Symbol(first, Decl(staticProgramStreams.ts, 2, 18))
 >first : Symbol(first, Decl(staticProgramStreams.ts, 9, 103))
->stream.first : Symbol(Stream.first, Decl(staticProgramStreams.ts, 2, 21))
+>stream.first : Symbol(first, Decl(staticProgramStreams.ts, 2, 18))
 >stream : Symbol(stream, Decl(staticProgramStreams.ts, 9, 19))
->first : Symbol(Stream.first, Decl(staticProgramStreams.ts, 2, 21))
+>first : Symbol(first, Decl(staticProgramStreams.ts, 2, 18))
 >rest : Symbol(rest, Decl(staticProgramStreams.ts, 9, 124))
 >filter : Symbol(filter, Decl(staticProgramStreams.ts, 9, 5))
->stream.rest : Symbol(Stream.rest, Decl(staticProgramStreams.ts, 3, 13))
+>stream.rest : Symbol(rest, Decl(staticProgramStreams.ts, 3, 13))
 >stream : Symbol(stream, Decl(staticProgramStreams.ts, 9, 19))
->rest : Symbol(Stream.rest, Decl(staticProgramStreams.ts, 3, 13))
+>rest : Symbol(rest, Decl(staticProgramStreams.ts, 3, 13))
 >test : Symbol(test, Decl(staticProgramStreams.ts, 9, 37))
 >filter : Symbol(filter, Decl(staticProgramStreams.ts, 9, 5))
->stream.rest : Symbol(Stream.rest, Decl(staticProgramStreams.ts, 3, 13))
+>stream.rest : Symbol(rest, Decl(staticProgramStreams.ts, 3, 13))
 >stream : Symbol(stream, Decl(staticProgramStreams.ts, 9, 19))
->rest : Symbol(Stream.rest, Decl(staticProgramStreams.ts, 3, 13))
+>rest : Symbol(rest, Decl(staticProgramStreams.ts, 3, 13))
 >test : Symbol(test, Decl(staticProgramStreams.ts, 9, 37))
 
 const sieve = ({ first, rest }: Stream<bigint>): Stream<bigint> => ({ first, rest: () => sieve(filter(rest(), n => n % first !== 0)) });

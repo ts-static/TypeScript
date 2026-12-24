@@ -43,13 +43,16 @@ console.log(o, p, q, spread);
 >spread : { x: double; y: double; }
 
 // Properties are converted in turn, and optional ones only when they are present.
-interface Inner {
+type Inner = {
+>Inner : Inner
+
     a: double;
 >a : double
 
     b?: string;
 >b : string | undefined
-}
+
+};
 const nested = { inner: { a: 1.0, b: "b", c: true }, other: { a: 2.0, c: false }, extra: 1.0 };
 >nested : { inner: { a: double; b: string; c: boolean; }; other: { a: double; c: boolean; }; extra: double; }
 >{ inner: { a: 1.0, b: "b", c: true }, other: { a: 2.0, c: false }, extra: 1.0 } : { inner: { a: double; b: string; c: boolean; }; other: { a: double; c: boolean; }; extra: double; }
@@ -85,7 +88,9 @@ console.log(outer);
 >outer : { inner: Inner; other: Inner; missing?: string; }
 
 // Recursive types end where the value does.
-interface Tree {
+type Tree = {
+>Tree : Tree
+
     value: double;
 >value : double
 
@@ -94,8 +99,11 @@ interface Tree {
 
     right: Tree | undefined;
 >right : Tree | undefined
-}
-interface NamedTree {
+
+};
+type NamedTree = {
+>NamedTree : NamedTree
+
     value: double;
 >value : double
 
@@ -107,7 +115,8 @@ interface NamedTree {
 
     right: NamedTree | undefined;
 >right : NamedTree | undefined
-}
+
+};
 const named: NamedTree = { value: 1.0, name: "root", right: { value: 2.0, name: "leaf", right: undefined } };
 >named : NamedTree
 >{ value: 1.0, name: "root", right: { value: 2.0, name: "leaf", right: undefined } } : { value: double; name: string; right: { value: double; name: string; right: undefined; }; }

@@ -1,9 +1,9 @@
 // Hard without variables: state that changes. Every function returns the next state along with its result.
 
 // Random numbers: the generator is a value, so the same one always gives the same number.
-interface Random {
+type Random = {
     seed: bigint;
-}
+};
 const roll = ({ seed }: Random): [bigint, Random] => {
     const next = (seed * 1103515245 + 12345) % 2147483648;
     return [next % 6 + 1, { seed: next }];
@@ -30,9 +30,9 @@ const fibonacci = (n: bigint, known: Known): [bigint, Known] => {
 console.log(fibonacci(100, {})[0]);
 
 // An object that changes: each click returns the next object.
-interface Counter {
+type Counter = {
     count: bigint;
     click: () => Counter;
-}
+};
 const counter = (count: bigint): Counter => ({ count, click: () => counter(count + 1) });
 console.log(counter(0).click().click().count);

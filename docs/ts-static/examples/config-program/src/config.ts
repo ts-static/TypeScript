@@ -4,31 +4,31 @@ import {
 } from "./result.js";
 
 // What the file contains.
-interface ServerData {
+type ServerData = {
     host: string;
     port?: decimal;
     weight?: decimal;
     tags?: string[];
-}
-interface ConfigData {
+};
+type ConfigData = {
     name: string;
     servers: Json[];
     labels?: { [name: string]: string; };
-}
+};
 
 // What the program works with.
-export interface Server {
+export type Server = {
     host: string;
     port: bigint;
     weight: double;
     tags: string[];
-}
-export interface Config {
+};
+export type Config = {
     name: string;
     servers: Server[];
     owner: string | undefined;
     team: string | undefined;
-}
+};
 
 const decodePort = (port: decimal): bigint | Error =>
     andThen(toBigint(port), n =>

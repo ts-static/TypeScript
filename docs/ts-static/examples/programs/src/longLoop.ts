@@ -20,12 +20,12 @@ const loop = <S, R>(start: S, step: (state: S) => Step<S, R>): R =>
         },
     );
 
-interface Sum {
+type Sum = {
     n: bigint;
     total: bigint;
-}
+};
 console.log(loop<Sum, bigint>({ n: 1, total: 0 }, ({ n, total }) => n > 100000 ? { done: total } : { next: { n: n + 1, total: total + n } }));
 
-// The greatest common divisor, and the steps of the Collatz sequence
+// The greatest common divisor
 const gcd = (a: bigint, b: bigint): bigint => loop<[bigint, bigint], bigint>([a, b], ([a, b]) => b === 0 ? { done: a } : { next: [b, a % b] });
 console.log(gcd(1071, 462));

@@ -1,0 +1,77 @@
+staticMatchTaken.ts(4,66): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchTaken.ts(5,75): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchTaken.ts(6,102): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchTaken.ts(7,76): error TS18230: This handler can never be reached, because the value has type 'Unmatched<T, { x: "a"; y: string; }>' here, which never fits type '{ x: "a"; y: "b"; }'.
+staticMatchTaken.ts(9,59): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchTaken.ts(10,61): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchTaken.ts(12,76): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchTaken.ts(13,116): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchTaken.ts(14,81): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchTaken.ts(16,64): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchTaken.ts(17,77): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchTaken.ts(18,91): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchTaken.ts(20,68): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchTaken.ts(22,57): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchTaken.ts(22,72): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticMatchTaken.ts(23,113): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+
+
+==== staticMatchTaken.ts (16 errors) ====
+    // A handler is unreachable if earlier handlers take every value that fits it, also where the type of the value can't say
+    // which values are taken.
+    
+    const literal = (v: string) => match(v, (o: "a" | "b") => 1, (o: "a") => 2, rest => 3);
+                                                                     ~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const property = (v: { x: string }) => match(v, (o: { x: "a" }) => 1, (o: { x: "a" }) => 2, rest => 3);
+                                                                              ~~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const twoProperties = (v: { x: string; y: string }) => match(v, (o: { x: "a"; y: string }) => 1, (o: { x: "a"; y: "b" }) => 2, rest => 3);
+                                                                                                         ~~~~~~~~~~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const generic = <T>(v: T) => match(v, (o: { x: "a"; y: string }) => 1, (o: { x: "a"; y: "b" }) => 2, rest => 3);
+                                                                               ~~~~~~~~~~~~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'Unmatched<T, { x: "a"; y: string; }>' here, which never fits type '{ x: "a"; y: "b"; }'.
+    
+    const double = (v: double) => match(v, (o: 1.5) => 1, (o: 1.5) => 2, rest => 3);
+                                                              ~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const bigint = (v: bigint) => match(v, (o: 1 | 2) => 1, (o: 2) => 2, rest => 3);
+                                                                ~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    // Several handlers together.
+    const together = (v: string) => match(v, (o: "a") => 1, (o: "b") => 2, (o: "a" | "b") => 3, rest => 4);
+                                                                               ~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const propertyTogether = (v: { x: string; y: string }) => match(v, (o: { x: "a" }) => 1, (o: { x: "b" }) => 2, (o: { x: "a" | "b"; y: "c" }) => 3, rest => 4);
+                                                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const genericTogether = <T>(v: T) => match(v, (o: "a") => 1, (o: "b") => 2, (o: "a" | "b") => 3, rest => 4);
+                                                                                    ~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    // The value is never a `double`, so this doesn't make the handler reachable.
+    const otherMember = (v: string) => match(v, (o: "a") => 1, (o: "a" | double) => 2, rest => 3);
+                                                                   ~~~~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const element = (v: string[]) => match(v, (o: ["a", ...string[]]) => 1, (o: ["a", "b"]) => 2, rest => 3);
+                                                                                ~~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const nested = (v: { o: { x: string }[] }) => match(v, (o: { o: { x: "a" }[] }) => 1, (o: { o: [{ x: "a" }] }) => 2, rest => 3);
+                                                                                              ~~~~~~~~~~~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    type Json = string | double | boolean | null | Json[] | { [key: string]: Json };
+    const json = (v: Json) => match(v, (o: { port: double }) => 1, (o: { port: double; host: string }) => 2, rest => 3);
+                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    // Every handler that is unreachable gets an error.
+    const each = (v: string) => match(v, (o: "a") => 1, (o: "a") => 2, (o: "a") => 3, rest => 4);
+                                                            ~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+                                                                           ~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const withFunction = (v: { x: string; f: () => string }) => match(v, (o: { x: "a"; f: () => string }) => 1, (o: { x: "a"; f: () => string }) => 2, rest => 3);
+                                                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    
+    export {};
+    

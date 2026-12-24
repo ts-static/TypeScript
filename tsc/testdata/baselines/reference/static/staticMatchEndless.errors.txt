@@ -14,8 +14,8 @@ staticMatchEndless.ts(29,49): error TS18200: Converting type 'F<double> | G' to 
     // The parts of these types never end. If the compiler can't find out which values fit, it must say so, and never emit a call of
     // `match`, which doesn't exist at runtime.
     
-    interface N<T> { v: T; n?: N<T[]>; }
-    interface M<T> { v: T; more: bigint; n?: M<T[]>; }
+    type N<T> = { v: T; n?: N<T[]> };
+    type M<T> = { v: T; more: bigint; n?: M<T[]> };
     
     const other = (x: M<double> | string) => match(x, (m: N<double>) => "m", rest => "rest");
                                                        ~~~~~~~~~~~~
@@ -55,8 +55,8 @@ staticMatchEndless.ts(29,49): error TS18200: Converting type 'F<double> | G' to 
 !!! error TS18200: Converting type '{ a: M<string>; } | { a: string; }' to type '{ a: N<string>; }' needs ever larger types.
     
     // Only the labels of the functions tell these apart, which would have to be known in all parts.
-    interface F<T> { f: () => T; n?: F<T[]>; }
-    interface G { f: () => string; }
+    type F<T> = { f: () => T; n?: F<T[]> };
+    type G = { f: () => string };
     const byLabel = (x: F<double> | G) => match(x, (m: F<double>) => "F", rest => "G");
                                                     ~~~~~~~~~~~~
 !!! error TS18200: Converting type 'F<double> | G' to type 'F<double>' needs ever larger types.

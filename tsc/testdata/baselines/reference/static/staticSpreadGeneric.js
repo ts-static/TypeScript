@@ -3,7 +3,7 @@
 //// [staticSpreadGeneric.ts]
 // In generic code, a spread of a `T` keeps its properties, and those that follow replace them.
 
-interface X { x: 1; }
+type X = { x: 1 };
 
 const withY = <T extends X>(v: T) => ({ ...v, y: 2.0 });
 const o = withY({ x: 1, y: "s", z: true });

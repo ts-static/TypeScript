@@ -7,7 +7,8 @@ type Json = string | double | boolean | null | Json[] | { [key: string]: Json };
 >Json : Json
 >key : string
 
-interface Config { host: string; port: double; tags?: string[]; tls?: { cert: string } | null; }
+type Config = { host: string; port: double; tags?: string[]; tls?: { cert: string } | null };
+>Config : Config
 >host : string
 >port : double
 >tags : string[] | undefined
@@ -132,7 +133,8 @@ console.log(parse([]), parse(null), parse("s"));
 >"s" : "s"
 
 // A recursive type.
-interface Tree { value: double; children?: Tree[]; }
+type Tree = { value: double; children?: Tree[] };
+>Tree : Tree
 >value : double
 >children : Tree[] | undefined
 
@@ -264,10 +266,12 @@ console.log(match(tree({ value: 1.0, children: [{ value: 2.0 }] }), (s: string) 
 >t : Tree
 
 // Types that contain each other.
-interface A { b?: B; }
+type A = { b?: B };
+>A : A
 >b : B | undefined
 
-interface B { a: A | null; }
+type B = { a: A | null };
+>B : B
 >a : A | null
 
 const mutual = (v: Json) => match(v, (b: B) => "b", rest => "other");

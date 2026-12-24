@@ -3,10 +3,10 @@
 //// [staticProgramStreams.ts]
 // Hard without laziness in the language: endless lists. The rest of a list is a function, which is called only when needed.
 
-interface Stream<T> {
+type Stream<T> = {
     first: T;
     rest: () => Stream<T>;
-}
+};
 
 const from = (n: bigint): Stream<bigint> => ({ first: n, rest: () => from(n + 1) });
 const take = <T>(stream: Stream<T>, count: bigint): T[] => count === 0 ? [] : [stream.first, ...take(stream.rest(), count - 1)];

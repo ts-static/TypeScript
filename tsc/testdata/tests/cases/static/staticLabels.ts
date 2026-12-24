@@ -1,7 +1,7 @@
 // A function gets a label when it enters a union in which only its type tells two members apart.
 
-interface X { x: double; }
-interface Y { y: string; }
+type X = { x: double };
+type Y = { y: string };
 type F = () => string;
 type G = () => double;
 type FG = F | G;
@@ -57,7 +57,7 @@ for (const h of inside.list) {
 }
 
 // Properties and elements.
-interface Tool { h: Show | ShowY; next?: Tool; }
+type Tool = { h: Show | ShowY; next?: Tool };
 const tool: Tool = { h: show, next: { h: showY } };
 tool.h(o);
 tool.next?.h(o);

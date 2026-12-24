@@ -38,7 +38,7 @@ const s = either<FG, G | F>(f, g, true);
 
 // The type argument is given without a call, or a union is a property of a generic type.
 const t = orF<G>;
-interface Box<T> { v: T | F; }
+type Box<T> = { v: T | F };
 const unbox = <T>(v: Box<T>): T | F => v.v;
 const box: Box<G> = { v: g };
 const u = unbox(box);

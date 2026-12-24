@@ -3,7 +3,7 @@
 //// [staticMatchEndlessSame.ts]
 // The parts of these types never end, but every value of a type fits this type.
 
-interface N<T> { v: T; n?: N<T[]>; }
+type N<T> = { v: T; n?: N<T[]> };
 
 const same = (x: N<double> | string) => match(x, (m: N<double>) => "N", rest => "rest");
 console.log(same({ v: 1.0 }), same("a"));

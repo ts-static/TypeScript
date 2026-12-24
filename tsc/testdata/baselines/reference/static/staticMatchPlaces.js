@@ -5,7 +5,7 @@ export const imported: string | double = "imported";
 export const get = (v: string | double) => v;
 //// [b.ts]
 import { get, imported } from "./a.js";
-interface X { x: double; }
+type X = { x: double };
 const v = get("text");
 const id = <T>(v: T): T => v;
 

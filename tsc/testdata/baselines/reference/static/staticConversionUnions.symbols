@@ -3,13 +3,13 @@
 === staticConversionUnions.ts ===
 // Members that exclude each other are told apart by a difference that JavaScript can observe.
 
-interface X { x: double; }
+type X = { x: double };
 >X : Symbol(X, Decl(staticConversionUnions.ts, 0, 0))
->x : Symbol(X.x, Decl(staticConversionUnions.ts, 2, 13))
+>x : Symbol(x, Decl(staticConversionUnions.ts, 2, 10))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
 
 type Shape = { kind: "circle"; radius: double; id: double } | { kind: "square"; side: double; id: double } | { kind: "point" };
->Shape : Symbol(Shape, Decl(staticConversionUnions.ts, 2, 26))
+>Shape : Symbol(Shape, Decl(staticConversionUnions.ts, 2, 23))
 >kind : Symbol(kind, Decl(staticConversionUnions.ts, 3, 14))
 >radius : Symbol(radius, Decl(staticConversionUnions.ts, 3, 30))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
@@ -34,7 +34,7 @@ type Plain = { kind: "circle"; radius: double } | { kind: "square"; side: double
 
 const shapes: Shape[] = [{ kind: "circle", radius: 1.0, id: 1.0 }, { kind: "square", side: 2.0, id: 2.0 }, { kind: "point" }];
 >shapes : Symbol(shapes, Decl(staticConversionUnions.ts, 6, 5))
->Shape : Symbol(Shape, Decl(staticConversionUnions.ts, 2, 26))
+>Shape : Symbol(Shape, Decl(staticConversionUnions.ts, 2, 23))
 >kind : Symbol(kind, Decl(staticConversionUnions.ts, 6, 26))
 >radius : Symbol(radius, Decl(staticConversionUnions.ts, 6, 42))
 >id : Symbol(id, Decl(staticConversionUnions.ts, 6, 55))
@@ -254,26 +254,26 @@ either("b");
 >either : Symbol(either, Decl(staticConversionUnions.ts, 30, 5))
 
 // All members convert in the same way, or one member keeps everything.
-interface Dog { name: string; bark: string; }
+type Dog = { name: string; bark: string };
 >Dog : Symbol(Dog, Decl(staticConversionUnions.ts, 36, 12))
->name : Symbol(Dog.name, Decl(staticConversionUnions.ts, 39, 15))
->bark : Symbol(Dog.bark, Decl(staticConversionUnions.ts, 39, 29))
+>name : Symbol(name, Decl(staticConversionUnions.ts, 39, 12))
+>bark : Symbol(bark, Decl(staticConversionUnions.ts, 39, 26))
 
-interface Cat { name: string; purr: string; }
->Cat : Symbol(Cat, Decl(staticConversionUnions.ts, 39, 45))
->name : Symbol(Cat.name, Decl(staticConversionUnions.ts, 40, 15))
->purr : Symbol(Cat.purr, Decl(staticConversionUnions.ts, 40, 29))
+type Cat = { name: string; purr: string };
+>Cat : Symbol(Cat, Decl(staticConversionUnions.ts, 39, 42))
+>name : Symbol(name, Decl(staticConversionUnions.ts, 40, 12))
+>purr : Symbol(purr, Decl(staticConversionUnions.ts, 40, 26))
 
-interface Animal { name: string; }
->Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
->name : Symbol(Animal.name, Decl(staticConversionUnions.ts, 41, 18))
+type Animal = { name: string };
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 42))
+>name : Symbol(name, Decl(staticConversionUnions.ts, 41, 15))
 
 const toAnimal = (v: Dog | Cat): Animal => v;
 >toAnimal : Symbol(toAnimal, Decl(staticConversionUnions.ts, 42, 5))
 >v : Symbol(v, Decl(staticConversionUnions.ts, 42, 18))
 >Dog : Symbol(Dog, Decl(staticConversionUnions.ts, 36, 12))
->Cat : Symbol(Cat, Decl(staticConversionUnions.ts, 39, 45))
->Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
+>Cat : Symbol(Cat, Decl(staticConversionUnions.ts, 39, 42))
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 42))
 >v : Symbol(v, Decl(staticConversionUnions.ts, 42, 18))
 
 const rex: Dog = { name: "Rex", bark: "woof" };
@@ -285,7 +285,7 @@ const rex: Dog = { name: "Rex", bark: "woof" };
 const kept: Dog | Animal = rex;
 >kept : Symbol(kept, Decl(staticConversionUnions.ts, 44, 5))
 >Dog : Symbol(Dog, Decl(staticConversionUnions.ts, 36, 12))
->Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 42))
 >rex : Symbol(rex, Decl(staticConversionUnions.ts, 43, 5))
 
 console.log(toAnimal(rex), kept);
@@ -301,8 +301,8 @@ const widen = (v: Dog | Animal): Animal => v;
 >widen : Symbol(widen, Decl(staticConversionUnions.ts, 48, 5))
 >v : Symbol(v, Decl(staticConversionUnions.ts, 48, 15))
 >Dog : Symbol(Dog, Decl(staticConversionUnions.ts, 36, 12))
->Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
->Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 42))
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 42))
 >v : Symbol(v, Decl(staticConversionUnions.ts, 48, 15))
 
 const nested = (v: { pet: Dog | undefined; age: double } | { pet: Animal | undefined }): { pet: Animal | undefined } => v;
@@ -313,9 +313,9 @@ const nested = (v: { pet: Dog | undefined; age: double } | { pet: Animal | undef
 >age : Symbol(age, Decl(staticConversionUnions.ts, 49, 42))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
 >pet : Symbol(pet, Decl(staticConversionUnions.ts, 49, 60))
->Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 42))
 >pet : Symbol(pet, Decl(staticConversionUnions.ts, 49, 90))
->Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 42))
 >v : Symbol(v, Decl(staticConversionUnions.ts, 49, 16))
 
 const optional = (v: { name?: string; id: double } | Dog): { name?: string } => v;
@@ -358,13 +358,13 @@ const older = { name: "Rex", bark: "woof", age: 3.0 };
 const dog: Dog | Animal = older;
 >dog : Symbol(dog, Decl(staticConversionUnions.ts, 55, 5))
 >Dog : Symbol(Dog, Decl(staticConversionUnions.ts, 36, 12))
->Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 42))
 >older : Symbol(older, Decl(staticConversionUnions.ts, 54, 5))
 
 const dogs: (Dog | Animal)[] | undefined = [older];
 >dogs : Symbol(dogs, Decl(staticConversionUnions.ts, 56, 5))
 >Dog : Symbol(Dog, Decl(staticConversionUnions.ts, 36, 12))
->Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 45))
+>Animal : Symbol(Animal, Decl(staticConversionUnions.ts, 40, 42))
 >older : Symbol(older, Decl(staticConversionUnions.ts, 54, 5))
 
 const three: { x: double; y: string; z: double } | { x: double; y: string } | X = { ...o, w: 1.0 };

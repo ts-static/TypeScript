@@ -40,14 +40,14 @@ const both = <A, B, R>(a: Decoder<A>, b: Decoder<B>, combine: (a: A, b: B) => R)
         first => match(b(json, path), (e: Error) => e, second => combine(first, second)),
     );
 
-interface Item {
+type Item = {
     name: string;
     amount: double;
-}
-interface Order {
+};
+type Order = {
     customer: string;
     items: Item[];
-}
+};
 const item: Decoder<Item> = both(field("name", text), field("amount", number), (name, amount) => ({ name, amount }));
 const order: Decoder<Order> = both(field("customer", text), field("items", list(item)), (customer, items) => ({ customer, items }));
 

@@ -10,14 +10,14 @@ type Json = string | double | boolean | null | Json[] | { [key: string]: Json };
 >key : Symbol(key, Decl(staticMatchJson.ts, 2, 59))
 >Json : Symbol(Json, Decl(staticMatchJson.ts, 0, 0))
 
-interface Config { host: string; port: double; tags?: string[]; tls?: { cert: string } | null; }
+type Config = { host: string; port: double; tags?: string[]; tls?: { cert: string } | null };
 >Config : Symbol(Config, Decl(staticMatchJson.ts, 2, 80))
->host : Symbol(Config.host, Decl(staticMatchJson.ts, 4, 18))
->port : Symbol(Config.port, Decl(staticMatchJson.ts, 4, 32))
+>host : Symbol(host, Decl(staticMatchJson.ts, 4, 15))
+>port : Symbol(port, Decl(staticMatchJson.ts, 4, 29))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
->tags : Symbol(Config.tags, Decl(staticMatchJson.ts, 4, 46))
->tls : Symbol(Config.tls, Decl(staticMatchJson.ts, 4, 63))
->cert : Symbol(cert, Decl(staticMatchJson.ts, 4, 71))
+>tags : Symbol(tags, Decl(staticMatchJson.ts, 4, 43))
+>tls : Symbol(tls, Decl(staticMatchJson.ts, 4, 60))
+>cert : Symbol(cert, Decl(staticMatchJson.ts, 4, 68))
 
 const parse = (v: Json) => match(v, (config: Config) => config, rest => "not a config");
 >parse : Symbol(parse, Decl(staticMatchJson.ts, 5, 5))
@@ -87,11 +87,11 @@ console.log(parse([]), parse(null), parse("s"));
 >parse : Symbol(parse, Decl(staticMatchJson.ts, 5, 5))
 
 // A recursive type.
-interface Tree { value: double; children?: Tree[]; }
+type Tree = { value: double; children?: Tree[] };
 >Tree : Symbol(Tree, Decl(staticMatchJson.ts, 10, 48))
->value : Symbol(Tree.value, Decl(staticMatchJson.ts, 13, 16))
+>value : Symbol(value, Decl(staticMatchJson.ts, 13, 13))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
->children : Symbol(Tree.children, Decl(staticMatchJson.ts, 13, 31))
+>children : Symbol(children, Decl(staticMatchJson.ts, 13, 28))
 >Tree : Symbol(Tree, Decl(staticMatchJson.ts, 10, 48))
 
 const sum = (tree: Tree): double => tree.value + sumAll(tree.children ?? []);
@@ -99,13 +99,13 @@ const sum = (tree: Tree): double => tree.value + sumAll(tree.children ?? []);
 >tree : Symbol(tree, Decl(staticMatchJson.ts, 14, 13))
 >Tree : Symbol(Tree, Decl(staticMatchJson.ts, 10, 48))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
->tree.value : Symbol(Tree.value, Decl(staticMatchJson.ts, 13, 16))
+>tree.value : Symbol(value, Decl(staticMatchJson.ts, 13, 13))
 >tree : Symbol(tree, Decl(staticMatchJson.ts, 14, 13))
->value : Symbol(Tree.value, Decl(staticMatchJson.ts, 13, 16))
+>value : Symbol(value, Decl(staticMatchJson.ts, 13, 13))
 >sumAll : Symbol(sumAll, Decl(staticMatchJson.ts, 15, 5))
->tree.children : Symbol(Tree.children, Decl(staticMatchJson.ts, 13, 31))
+>tree.children : Symbol(children, Decl(staticMatchJson.ts, 13, 28))
 >tree : Symbol(tree, Decl(staticMatchJson.ts, 14, 13))
->children : Symbol(Tree.children, Decl(staticMatchJson.ts, 13, 31))
+>children : Symbol(children, Decl(staticMatchJson.ts, 13, 28))
 
 const sumAll = (trees: Tree[]): double => match(trees, ([first, ...others]: [Tree, ...Tree[]]) => sum(first) + sumAll(others), none => 0.0);
 >sumAll : Symbol(sumAll, Decl(staticMatchJson.ts, 15, 5))
@@ -176,14 +176,14 @@ console.log(match(tree({ value: 1.0, children: [{ value: 2.0 }] }), (s: string) 
 >t : Symbol(t, Decl(staticMatchJson.ts, 19, 85))
 
 // Types that contain each other.
-interface A { b?: B; }
+type A = { b?: B };
 >A : Symbol(A, Decl(staticMatchJson.ts, 19, 100))
->b : Symbol(A.b, Decl(staticMatchJson.ts, 22, 13))
->B : Symbol(B, Decl(staticMatchJson.ts, 22, 22))
+>b : Symbol(b, Decl(staticMatchJson.ts, 22, 10))
+>B : Symbol(B, Decl(staticMatchJson.ts, 22, 19))
 
-interface B { a: A | null; }
->B : Symbol(B, Decl(staticMatchJson.ts, 22, 22))
->a : Symbol(B.a, Decl(staticMatchJson.ts, 23, 13))
+type B = { a: A | null };
+>B : Symbol(B, Decl(staticMatchJson.ts, 22, 19))
+>a : Symbol(a, Decl(staticMatchJson.ts, 23, 10))
 >A : Symbol(A, Decl(staticMatchJson.ts, 19, 100))
 
 const mutual = (v: Json) => match(v, (b: B) => "b", rest => "other");
@@ -193,7 +193,7 @@ const mutual = (v: Json) => match(v, (b: B) => "b", rest => "other");
 >match : Symbol(match, Decl(lib.static.d.ts, --, --))
 >v : Symbol(v, Decl(staticMatchJson.ts, 24, 16))
 >b : Symbol(b, Decl(staticMatchJson.ts, 24, 38))
->B : Symbol(B, Decl(staticMatchJson.ts, 22, 22))
+>B : Symbol(B, Decl(staticMatchJson.ts, 22, 19))
 >rest : Symbol(rest, Decl(staticMatchJson.ts, 24, 51))
 
 console.log(mutual({ a: null }), mutual({ a: {} }), mutual({ a: { b: { a: null } } }), mutual({ a: { b: { a: 1.0 } } }));

@@ -1,6 +1,6 @@
 // Values reached through the constraint of a type parameter can have undeclared properties.
 
-interface X { x: double; }
+type X = { x: double };
 
 const o = { x: 1.0, y: "s" };
 

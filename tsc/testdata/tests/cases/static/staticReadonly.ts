@@ -20,9 +20,9 @@ const pair: [double, double] = fixed;
 console.log(arrays, arrayNames, tuples, properties, indexes, mapped, sum(plain), sum(pair));
 
 // Properties never change, so a condition can be tested later, as with `readonly`.
-interface Box {
+type Box = {
     value: string | undefined;
-}
+};
 
 function describe(box: Box): string {
     const isEmpty = box.value === undefined;

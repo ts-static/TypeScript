@@ -586,6 +586,35 @@ func (p *conversionPlanner) removeFittingPart(source partSource, target partTarg
 	return &left
 }
 
+// isTaken reports whether every value that fits the type of a handler also fits one of the earlier handlers. The members that
+// are left don't always say so: after `"a"`, a `string` is still a `string`, and a record stays whole if several properties
+// decide. The union is the type of the value.
+func (p *conversionPlanner) isTaken(members []*Type, target *Type, earlier []*Type, union *Type) bool {
+	// The type of a function, or a type argument, can fit the target and not an earlier type to which the target converts.
+	isData := func(t *Type) bool { return !p.holdsFunction(t) && !p.mentionsTypeParameter(t) }
+	var data []*Type
+	for _, t := range earlier {
+		data = append(data, core.Filter(t.Distributed(), isData)...)
+	}
+	taken := p.c.getUnionType(data)
+	for _, t := range target.Distributed() {
+		if !core.Some(members, func(member *Type) bool {
+			fit, _ := p.getFit(member, t, union)
+			return fit != matchFitNever
+		}) {
+			continue
+		}
+		isSame := core.Some(earlier, func(other *Type) bool {
+			return someType(other, func(other *Type) bool { return p.c.isTypeIdenticalTo(t, other) })
+		})
+		// The value can have properties that the target doesn't declare, and an earlier type can restrict them.
+		if !isSame && !(isData(t) && p.relateOpenFit(t, taken, true /*open*/).always) {
+			return false
+		}
+	}
+	return true
+}
+
 func (p *conversionPlanner) splitRecord(source *Type, target *Type, depth int) []*Type {
 	c := p.c
 	unchanged := []*Type{source}

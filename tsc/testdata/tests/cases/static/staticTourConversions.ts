@@ -1,6 +1,6 @@
 // The playground's tour shows this program in its chapter about conversions.
 
-interface User { name: string; }
+type User = { name: string };
 
 const account = { name: "Ada", password: "secret" };
 const user: User = account;

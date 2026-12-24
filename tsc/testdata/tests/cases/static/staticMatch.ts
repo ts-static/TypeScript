@@ -33,8 +33,8 @@ const some = (v: string | double | bigint | boolean) => match(v,
 console.log(some(""), some(0.0), some(0), some(false), some(-1.5), some(-1), some("s"), some(5.0), some(5), some(true));
 
 // Records, arrays and functions that the types tell apart.
-interface Circle { kind: "circle"; radius: double; }
-interface Square { kind: "square"; side: double; name?: string; }
+type Circle = { kind: "circle"; radius: double };
+type Square = { kind: "square"; side: double; name?: string };
 type Shape = Circle | Square | undefined;
 const area = (shape: Shape) => match(shape,
     ({ radius }: Circle) => radius * radius * 3.0,
@@ -52,8 +52,8 @@ const noDiscriminant = (v: { x: double } | { y: string }) => match(v, ({ x }: { 
 console.log(noDiscriminant({ x: 1.0 }), noDiscriminant({ y: "y" }));
 const tuples = (v: [string, double] | [string]) => match(v, ([s]: [string]) => s, ([s, d]: [string, double]) => d);
 console.log(tuples(["a", 1.0]), tuples(["a"]));
-interface Dog { name: string; bark: string; }
-interface Animal { name: string; }
+type Dog = { name: string; bark: string };
+type Animal = { name: string };
 const pet = (v: Dog | Animal) => match(v, (dog: Dog) => dog.bark, animal => animal);
 console.log(pet({ name: "Rex", bark: "woof" }), pet({ name: "Tom" }));
 const partly = (v: { k: "a" | "b"; x: double } | { k: "c" } | "a" | null) => match(v,
@@ -63,7 +63,7 @@ const partly = (v: { k: "a" | "b"; x: double } | { k: "c" } | "a" | null) => mat
 console.log(partly({ k: "a", x: 1.0 }), partly({ k: "c" }), partly("a"), partly(null));
 
 // The value is converted to the type of the handler, and stays as it is for the later ones.
-interface X { x: double; }
+type X = { x: double };
 const convert = (v: { x: double; y: string } | double[] | string) => match(v, (s: string) => s, (o: X) => o, list => list);
 console.log(convert({ x: 1.0, y: "s" }), convert([1.0]), convert("s"));
 const wider = match({ x: 1.0, y: "s" }, (o: X) => o);

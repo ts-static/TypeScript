@@ -109,6 +109,7 @@ const text = match(value,
 - **`{}`** accepts only records and drops all their properties. **`void`** is always `undefined`; converting a function to return `void` drops its result.
 - **Overloads** are intersections of function types. Their parameter types must be exclusive, and the implementation is checked against every signature. A call uses the first signature that its argument converts to, and a signature whose parameter type converts to an earlier one is an error. A function that returns a `boolean` for a union gets an inferred overload, such as `((x: undefined) => false) & ((x: string) => true)`, so testing its result narrows the argument. This replaces type predicates.
 - **Removed:** getters and setters, `this` outside classes, `any`, `unknown`, `object`, `Function`, other uses of `as`, `!`, `enum`, `namespace`, intersections with primitives
+- **`type` only:** `interface` is an error that suggests `type`. `A & { … }` replaces `extends`, and declarations with the same name never merge (ticket 42).
 
 ## Standard library
 

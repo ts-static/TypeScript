@@ -79,8 +79,8 @@ const shadows = <T>(v: T): string => { const show_1 = "s"; return show(v); };
 console.log(used, tools.show(f), tools.first(f), byDefault(f), byDefault(1.5), shadows(f), shadows(1.5));
 
 // `Dog` converts to `Animal`, but not to a type parameter.
-interface Animal { name: string; }
-interface Dog { name: string; bark: string; }
+type Animal = { name: string };
+type Dog = { name: string; bark: string };
 const dog: Dog = { name: "d", bark: "w" };
 const animal: Animal = { name: "a" };
 const pick = <T, U>(t: T, u: U, b: boolean): T | U => b ? t : u;

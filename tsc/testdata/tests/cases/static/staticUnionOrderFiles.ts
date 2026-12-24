@@ -1,8 +1,8 @@
 // The order of a union is the same in every file, whichever file is checked first.
 
 // @filename: types.ts
-export interface A { x: double; }
-export interface B { y: string; }
+export type A = { x: double };
+export type B = { y: string };
 export type AB = A | B;
 export type BA = B | A;
 export const o = { x: 1.0, y: "s" };

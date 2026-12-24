@@ -1,7 +1,7 @@
 // A program whose unions have only exclusive members emits nothing for them: no test, copy or label.
 
-interface Circle { kind: "circle"; radius: double; }
-interface Square { kind: "square"; side: double; label?: string; }
+type Circle = { kind: "circle"; radius: double };
+type Square = { kind: "square"; side: double; label?: string };
 type Shape = Circle | Square;
 type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 type Input = string | double[] | Shape | ((x: double) => double) | null | undefined;

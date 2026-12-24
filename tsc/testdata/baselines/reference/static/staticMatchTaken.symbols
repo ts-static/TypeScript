@@ -1,0 +1,200 @@
+//// [tests/cases/static/staticMatchTaken.ts] ////
+
+=== staticMatchTaken.ts ===
+// A handler is unreachable if earlier handlers take every value that fits it, also where the type of the value can't say
+// which values are taken.
+
+const literal = (v: string) => match(v, (o: "a" | "b") => 1, (o: "a") => 2, rest => 3);
+>literal : Symbol(literal, Decl(staticMatchTaken.ts, 3, 5))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 3, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 3, 17))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 3, 41))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 3, 62))
+>rest : Symbol(rest, Decl(staticMatchTaken.ts, 3, 75))
+
+const property = (v: { x: string }) => match(v, (o: { x: "a" }) => 1, (o: { x: "a" }) => 2, rest => 3);
+>property : Symbol(property, Decl(staticMatchTaken.ts, 4, 5))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 4, 18))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 4, 22))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 4, 18))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 4, 49))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 4, 53))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 4, 71))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 4, 75))
+>rest : Symbol(rest, Decl(staticMatchTaken.ts, 4, 91))
+
+const twoProperties = (v: { x: string; y: string }) => match(v, (o: { x: "a"; y: string }) => 1, (o: { x: "a"; y: "b" }) => 2, rest => 3);
+>twoProperties : Symbol(twoProperties, Decl(staticMatchTaken.ts, 5, 5))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 5, 23))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 5, 27))
+>y : Symbol(y, Decl(staticMatchTaken.ts, 5, 38))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 5, 23))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 5, 65))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 5, 69))
+>y : Symbol(y, Decl(staticMatchTaken.ts, 5, 77))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 5, 98))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 5, 102))
+>y : Symbol(y, Decl(staticMatchTaken.ts, 5, 110))
+>rest : Symbol(rest, Decl(staticMatchTaken.ts, 5, 126))
+
+const generic = <T>(v: T) => match(v, (o: { x: "a"; y: string }) => 1, (o: { x: "a"; y: "b" }) => 2, rest => 3);
+>generic : Symbol(generic, Decl(staticMatchTaken.ts, 6, 5))
+>T : Symbol(T, Decl(staticMatchTaken.ts, 6, 17))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 6, 20))
+>T : Symbol(T, Decl(staticMatchTaken.ts, 6, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 6, 20))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 6, 39))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 6, 43))
+>y : Symbol(y, Decl(staticMatchTaken.ts, 6, 51))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 6, 72))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 6, 76))
+>y : Symbol(y, Decl(staticMatchTaken.ts, 6, 84))
+>rest : Symbol(rest, Decl(staticMatchTaken.ts, 6, 100))
+
+const double = (v: double) => match(v, (o: 1.5) => 1, (o: 1.5) => 2, rest => 3);
+>double : Symbol(double, Decl(staticMatchTaken.ts, 8, 5))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 8, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 8, 16))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 8, 40))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 8, 55))
+>rest : Symbol(rest, Decl(staticMatchTaken.ts, 8, 68))
+
+const bigint = (v: bigint) => match(v, (o: 1 | 2) => 1, (o: 2) => 2, rest => 3);
+>bigint : Symbol(bigint, Decl(staticMatchTaken.ts, 9, 5))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 9, 16))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 9, 16))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 9, 40))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 9, 57))
+>rest : Symbol(rest, Decl(staticMatchTaken.ts, 9, 68))
+
+// Several handlers together.
+const together = (v: string) => match(v, (o: "a") => 1, (o: "b") => 2, (o: "a" | "b") => 3, rest => 4);
+>together : Symbol(together, Decl(staticMatchTaken.ts, 11, 5))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 11, 18))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 11, 18))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 11, 42))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 11, 57))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 11, 72))
+>rest : Symbol(rest, Decl(staticMatchTaken.ts, 11, 91))
+
+const propertyTogether = (v: { x: string; y: string }) => match(v, (o: { x: "a" }) => 1, (o: { x: "b" }) => 2, (o: { x: "a" | "b"; y: "c" }) => 3, rest => 4);
+>propertyTogether : Symbol(propertyTogether, Decl(staticMatchTaken.ts, 12, 5))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 12, 26))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 12, 30))
+>y : Symbol(y, Decl(staticMatchTaken.ts, 12, 41))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 12, 26))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 12, 68))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 12, 72))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 12, 90))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 12, 94))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 12, 112))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 12, 116))
+>y : Symbol(y, Decl(staticMatchTaken.ts, 12, 130))
+>rest : Symbol(rest, Decl(staticMatchTaken.ts, 12, 146))
+
+const genericTogether = <T>(v: T) => match(v, (o: "a") => 1, (o: "b") => 2, (o: "a" | "b") => 3, rest => 4);
+>genericTogether : Symbol(genericTogether, Decl(staticMatchTaken.ts, 13, 5))
+>T : Symbol(T, Decl(staticMatchTaken.ts, 13, 25))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 13, 28))
+>T : Symbol(T, Decl(staticMatchTaken.ts, 13, 25))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 13, 28))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 13, 47))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 13, 62))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 13, 77))
+>rest : Symbol(rest, Decl(staticMatchTaken.ts, 13, 96))
+
+// The value is never a `double`, so this doesn't make the handler reachable.
+const otherMember = (v: string) => match(v, (o: "a") => 1, (o: "a" | double) => 2, rest => 3);
+>otherMember : Symbol(otherMember, Decl(staticMatchTaken.ts, 15, 5))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 15, 21))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 15, 21))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 15, 45))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 15, 60))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticMatchTaken.ts, 15, 82))
+
+const element = (v: string[]) => match(v, (o: ["a", ...string[]]) => 1, (o: ["a", "b"]) => 2, rest => 3);
+>element : Symbol(element, Decl(staticMatchTaken.ts, 16, 5))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 16, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 16, 17))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 16, 43))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 16, 73))
+>rest : Symbol(rest, Decl(staticMatchTaken.ts, 16, 93))
+
+const nested = (v: { o: { x: string }[] }) => match(v, (o: { o: { x: "a" }[] }) => 1, (o: { o: [{ x: "a" }] }) => 2, rest => 3);
+>nested : Symbol(nested, Decl(staticMatchTaken.ts, 17, 5))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 17, 16))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 17, 20))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 17, 25))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 17, 16))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 17, 56))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 17, 60))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 17, 65))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 17, 87))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 17, 91))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 17, 97))
+>rest : Symbol(rest, Decl(staticMatchTaken.ts, 17, 116))
+
+type Json = string | double | boolean | null | Json[] | { [key: string]: Json };
+>Json : Symbol(Json, Decl(staticMatchTaken.ts, 17, 128))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Json : Symbol(Json, Decl(staticMatchTaken.ts, 17, 128))
+>key : Symbol(key, Decl(staticMatchTaken.ts, 18, 59))
+>Json : Symbol(Json, Decl(staticMatchTaken.ts, 17, 128))
+
+const json = (v: Json) => match(v, (o: { port: double }) => 1, (o: { port: double; host: string }) => 2, rest => 3);
+>json : Symbol(json, Decl(staticMatchTaken.ts, 19, 5))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 19, 14))
+>Json : Symbol(Json, Decl(staticMatchTaken.ts, 17, 128))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 19, 14))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 19, 36))
+>port : Symbol(port, Decl(staticMatchTaken.ts, 19, 40))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 19, 64))
+>port : Symbol(port, Decl(staticMatchTaken.ts, 19, 68))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>host : Symbol(host, Decl(staticMatchTaken.ts, 19, 82))
+>rest : Symbol(rest, Decl(staticMatchTaken.ts, 19, 104))
+
+// Every handler that is unreachable gets an error.
+const each = (v: string) => match(v, (o: "a") => 1, (o: "a") => 2, (o: "a") => 3, rest => 4);
+>each : Symbol(each, Decl(staticMatchTaken.ts, 21, 5))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 21, 14))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 21, 14))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 21, 38))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 21, 53))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 21, 68))
+>rest : Symbol(rest, Decl(staticMatchTaken.ts, 21, 81))
+
+const withFunction = (v: { x: string; f: () => string }) => match(v, (o: { x: "a"; f: () => string }) => 1, (o: { x: "a"; f: () => string }) => 2, rest => 3);
+>withFunction : Symbol(withFunction, Decl(staticMatchTaken.ts, 22, 5))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 22, 22))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 22, 26))
+>f : Symbol(f, Decl(staticMatchTaken.ts, 22, 37))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchTaken.ts, 22, 22))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 22, 70))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 22, 74))
+>f : Symbol(f, Decl(staticMatchTaken.ts, 22, 82))
+>o : Symbol(o, Decl(staticMatchTaken.ts, 22, 109))
+>x : Symbol(x, Decl(staticMatchTaken.ts, 22, 113))
+>f : Symbol(f, Decl(staticMatchTaken.ts, 22, 121))
+>rest : Symbol(rest, Decl(staticMatchTaken.ts, 22, 146))
+
+export {};
+

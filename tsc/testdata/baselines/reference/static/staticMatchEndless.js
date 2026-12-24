@@ -4,8 +4,8 @@
 // The parts of these types never end. If the compiler can't find out which values fit, it must say so, and never emit a call of
 // `match`, which doesn't exist at runtime.
 
-interface N<T> { v: T; n?: N<T[]>; }
-interface M<T> { v: T; more: bigint; n?: M<T[]>; }
+type N<T> = { v: T; n?: N<T[]> };
+type M<T> = { v: T; more: bigint; n?: M<T[]> };
 
 const other = (x: M<double> | string) => match(x, (m: N<double>) => "m", rest => "rest");
 const inRecord = (x: { a: M<double> } | { a: string }) => match(x, (m: { a: N<double> }) => "m", rest => "rest");
@@ -27,8 +27,8 @@ generic<double>({ a: "" });
 export const caller = <T>(y: T) => { generic<string>({ a: "" }); return y; };
 
 // Only the labels of the functions tell these apart, which would have to be known in all parts.
-interface F<T> { f: () => T; n?: F<T[]>; }
-interface G { f: () => string; }
+type F<T> = { f: () => T; n?: F<T[]> };
+type G = { f: () => string };
 const byLabel = (x: F<double> | G) => match(x, (m: F<double>) => "F", rest => "G");
 
 export {};

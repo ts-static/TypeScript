@@ -5,9 +5,9 @@
 // apart like records, by their contents.
 
 type D<T> = { [key: string]: T };
-interface X { x: double; }
-interface XY { x: double; y: string; }
-interface XZ { x: double; z: string; }
+type X = { x: double };
+type XY = { x: double; y: string };
+type XZ = { x: double; z: string };
 const xy: XY = { x: 1.0, y: "s" };
 const xz: XZ = { x: 1.0, z: "s" };
 const x: X = { x: 1.0 };

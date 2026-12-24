@@ -3,14 +3,14 @@
 //// [staticProgramMiddleware.ts]
 // Functions as values: a web application without the web. Each middleware wraps a handler.
 
-interface Request {
+type Request = {
     path: string;
     user?: string;
-}
-interface Response {
+};
+type Response = {
     status: bigint;
     body: string;
-}
+};
 type Handler = (request: Request) => Response;
 type Middleware = (next: Handler) => Handler;
 

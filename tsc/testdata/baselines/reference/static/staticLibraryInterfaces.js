@@ -1,10 +1,10 @@
 //// [tests/cases/static/staticLibraryInterfaces.ts] ////
 
 //// [other.ts]
-interface String { foo: double; }
-interface Array<T> { first: T; }
-interface Error { code: string; }
-interface Own { a: double; }
+type String = { foo: double };
+type Array<T> = { first: T };
+type Error = { code: string };
+type Own = { a: double };
 
 //// [global.ts]
 declare global {
@@ -12,8 +12,8 @@ declare global {
 }
 
 //// [main.ts]
-interface Number { ownNumber: double; }
-interface Error { message: string; }
+type Number = { ownNumber: double };
+type Error = { message: string };
 const n: Number = { ownNumber: 1.0 };
 const e: Error = { message: "a record" };
 const own: Own = { a: 1.0 };

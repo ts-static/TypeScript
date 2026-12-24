@@ -1,0 +1,69 @@
+errors.ts(1,1): error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+errors.ts(2,1): error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+errors.ts(3,1): error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+errors.ts(4,8): error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+errors.ts(5,16): error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+errors.ts(8,1): error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+errors.ts(9,1): error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+errors.ts(12,1): error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+errors.ts(12,24): error TS18202: 'any' cannot be used when option 'static' is enabled.
+errors.ts(12,51): error TS18209: Overloads are not supported yet when option 'static' is enabled.
+errors.ts(15,5): error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+
+
+==== errors.ts (11 errors) ====
+    interface Animal { name: string; }
+    ~~~~~~~~~
+!!! error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+    interface Dog extends Animal { bark: string; }
+    ~~~~~~~~~
+!!! error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+    interface Box<T> { value: T; next?: Box<T>; }
+    ~~~~~~~~~
+!!! error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+    export interface Exported { x: double; }
+           ~~~~~~~~~
+!!! error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+    export default interface Default { x: double; }
+                   ~~~~~~~~~
+!!! error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+    
+    // Two declarations don't become one type.
+    interface Merged { a: double; }
+    ~~~~~~~~~
+!!! error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+    interface Merged { b: string; }
+    ~~~~~~~~~
+!!! error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+    
+    // What an interface contains is still checked.
+    interface Content { x: any; f(x: string): string; f(x: double): double; }
+    ~~~~~~~~~
+!!! error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+                           ~~~
+!!! error TS18202: 'any' cannot be used when option 'static' is enabled.
+                                                      ~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18209: Overloads are not supported yet when option 'static' is enabled.
+    
+    const local = () => {
+        interface Local { x: double; }
+        ~~~~~~~~~
+!!! error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
+        const v: Local = { x: 1.0 };
+        return v.x;
+    };
+    
+==== types.ts (0 errors) ====
+    type Animal = { name: string };
+    type Dog = Animal & { bark: string };
+    type Box<T> = { value: T; next?: Box<T> };
+    type Greet = { (name: string): string };
+    
+    // The word can still be a name.
+    const interface_ = { interface: "a" };
+    const dog: Dog = { name: "Rex", bark: "woof" };
+    const animal: Animal = dog;
+    const box: Box<double> = { value: 1.0, next: { value: 2.0 } };
+    const greet: Greet = name => `Hello ${name}`;
+    console.log(animal, box, greet(interface_.interface));
+    

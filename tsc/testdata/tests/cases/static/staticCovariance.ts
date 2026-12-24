@@ -1,18 +1,18 @@
 // Data that can't change is covariant.
 
-interface Animal {
+type Animal = {
     name: string;
-}
+};
 
-interface Dog extends Animal {
+type Dog = Animal & {
     bark: string;
-}
+};
 
-interface Kennel<T> {
+type Kennel<T> = {
     main: T;
     others: T[];
     find: (name: string) => T | undefined;
-}
+};
 
 const dogs: Dog[] = [{ name: "Rex", bark: "woof" }, { name: "Fido", bark: "arf" }];
 const animals: Animal[] = dogs;

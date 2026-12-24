@@ -32,7 +32,7 @@ const dictionary = <T>(v: T) => match(v, (d: { [key: string]: double }) => d, re
 console.log(dictionary({ a: 1.5, b: 2.5 }), dictionary({ a: 1.5, b: "b" }), dictionary({}), dictionary([]));
 const choice = <T>(v: T) => match(v, (o: { a: string } | { b: string } | string) => o, rest => "other");
 console.log(choice({ b: "b", c: 1 }), choice({ a: "a", b: "b" }), choice("s"), choice({ c: 1 }));
-interface Tree { value: double; children?: Tree[]; }
+type Tree = { value: double; children?: Tree[] };
 const tree = <T>(v: T) => match(v, (t: Tree) => t, rest => "other");
 console.log(tree({ value: 1.0, children: [{ value: 2.0, name: "dropped" }] }), tree({ value: 1.0, children: [{ value: "s" }] }));
 

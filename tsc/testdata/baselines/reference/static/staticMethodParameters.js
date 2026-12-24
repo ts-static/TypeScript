@@ -3,29 +3,29 @@
 //// [staticMethodParameters.ts]
 // Method parameters are compared contravariantly, like those of other functions.
 
-interface Animal {
+type Animal = {
     name: string;
-}
+};
 
-interface Dog extends Animal {
+type Dog = Animal & {
     bark: string;
-}
+};
 
-interface MethodHandler<T> {
+type MethodHandler<T> = {
     handle(value: T): void;
-}
+};
 
-interface PropertyHandler<T> {
+type PropertyHandler<T> = {
     handle: (value: T) => void;
-}
+};
 
-interface CallbackHandler<T> {
+type CallbackHandler<T> = {
     handle(callback: (value: T) => void): void;
-}
+};
 
-interface GenericHandler<T> {
+type GenericHandler<T> = {
     handle<U extends T>(value: U): void;
-}
+};
 
 const dogGeneric: GenericHandler<Dog> = { handle: value => console.log(value.bark) };
 const animalGeneric: GenericHandler<Animal> = { handle: value => console.log(value.name) };

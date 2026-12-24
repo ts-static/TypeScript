@@ -64,7 +64,7 @@ const inherited = (v: { [key: string]: string }) => match(v, (o: { toString: str
 console.log(inherited({}), inherited({ toString: "s" }));
 
 // A record with several literals is split, so that the handlers can cover it one by one.
-interface Tagged { kind: "a" | "b" | "c"; x: double; }
+type Tagged = { kind: "a" | "b" | "c"; x: double };
 const split = (v: Tagged) => match(v, (o: { kind: "a" }) => "a", (o: { kind: "b"; x: double }) => o.x, rest => rest.kind);
 const rest: "a" | "c" | double = split({ kind: "c", x: 1.0 });
 console.log(split({ kind: "a", x: 1.0 }), split({ kind: "b", x: 2.0 }), rest);

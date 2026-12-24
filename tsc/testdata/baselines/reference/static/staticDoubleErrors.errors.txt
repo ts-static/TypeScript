@@ -3,10 +3,11 @@ imports.ts(1,24): error TS2438: Import name cannot be 'double'.
 imports.ts(2,24): error TS2438: Import name cannot be 'number'.
 imports.ts(3,14): error TS2322: Type 'double' is not assignable to type 'Point'.
 names.ts(2,13): error TS2457: Type alias name cannot be 'double'.
-names.ts(3,26): error TS2368: Type parameter name cannot be 'double'.
+names.ts(3,21): error TS2368: Type parameter name cannot be 'double'.
 names.ts(4,25): error TS2368: Type parameter name cannot be 'double'.
 names.ts(5,41): error TS2368: Type parameter name cannot be 'double'.
-names.ts(7,15): error TS2427: Interface name cannot be 'double'.
+names.ts(7,10): error TS2457: Type alias name cannot be 'double'.
+names.ts(11,16): error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
 types.ts(1,10): error TS18203: 'number' cannot be used when option 'static' is enabled. Use 'double' instead.
 types.ts(2,10): error TS18203: 'number' cannot be used when option 'static' is enabled. Use 'double' instead.
 types.ts(3,20): error TS18203: 'number' cannot be used when option 'static' is enabled. Use 'double' instead.
@@ -30,10 +31,11 @@ types.ts(24,11): error TS2304: Cannot find name 'number'.
 types.ts(25,11): error TS2693: 'double' only refers to a type, but is being used as a value here.
 types.ts(26,10): error TS2552: Cannot find name 'nunber'. Did you mean 'Number'?
 types.ts(27,10): error TS2552: Cannot find name 'duble'. Did you mean 'double'?
+types.ts(28,1): error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
 types.ts(28,21): error TS2552: Cannot find name 'number'. Did you mean 'Number'?
 
 
-==== types.ts (24 errors) ====
+==== types.ts (25 errors) ====
     const a: number = 1.5;
              ~~~~~~
 !!! error TS18203: 'number' cannot be used when option 'static' is enabled. Use 'double' instead.
@@ -109,17 +111,19 @@ types.ts(28,21): error TS2552: Cannot find name 'number'. Did you mean 'Number'?
              ~~~~~
 !!! error TS2552: Cannot find name 'duble'. Did you mean 'double'?
     interface S extends number {}
+    ~~~~~~~~~
+!!! error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
                         ~~~~~~
 !!! error TS2552: Cannot find name 'number'. Did you mean 'Number'?
     export {};
     
-==== names.ts (5 errors) ====
-    export interface Point { x: double; }
+==== names.ts (6 errors) ====
+    export type Point = { x: double };
     export type double = string;
                 ~~~~~~
 !!! error TS2457: Type alias name cannot be 'double'.
-    export interface Generic<double> { x: double; }
-                             ~~~~~~
+    export type Generic<double> = { x: double };
+                        ~~~~~~
 !!! error TS2368: Type parameter name cannot be 'double'.
     export const generic = <double>(v: double) => v;
                             ~~~~~~
@@ -128,13 +132,15 @@ types.ts(28,21): error TS2552: Cannot find name 'number'. Did you mean 'Number'?
                                             ~~~~~~
 !!! error TS2368: Type parameter name cannot be 'double'.
     export function local() {
-        interface double { x: string; }
-                  ~~~~~~
-!!! error TS2427: Interface name cannot be 'double'.
+        type double = { x: string };
+             ~~~~~~
+!!! error TS2457: Type alias name cannot be 'double'.
         return "s";
     }
     
     export default interface Default { x: string; }
+                   ~~~~~~~~~
+!!! error TS18203: 'interface' cannot be used when option 'static' is enabled. Use 'type' instead.
     export const one = 1.5;
     
 ==== imports.ts (3 errors) ====

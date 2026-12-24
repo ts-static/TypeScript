@@ -12,8 +12,7 @@ for (const tag of point.tags) {
     console.log(tag);
 }
 
-interface Named { name: string; }
-interface Named { age?: double; }
+type Named = { name: string; age?: double };
 type Person = Named & { id: double };
 const person: Person = { name: "Ada", id: 1.0 };
 const keys = <T extends { [key: string]: double }, K extends keyof T & string>(v: T, k: K): T[K] => v[k];

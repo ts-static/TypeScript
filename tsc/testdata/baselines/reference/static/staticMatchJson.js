@@ -5,7 +5,7 @@
 
 type Json = string | double | boolean | null | Json[] | { [key: string]: Json };
 
-interface Config { host: string; port: double; tags?: string[]; tls?: { cert: string } | null; }
+type Config = { host: string; port: double; tags?: string[]; tls?: { cert: string } | null };
 const parse = (v: Json) => match(v, (config: Config) => config, rest => "not a config");
 console.log(parse({ host: "h", port: 80.0 }));
 console.log(parse({ host: "h", port: 80.0, tags: ["a"], tls: { cert: "c", other: 1.0 }, other: true }));
@@ -14,7 +14,7 @@ console.log(parse({ host: "h", port: "80" }), parse({ host: "h" }), parse({ host
 console.log(parse([]), parse(null), parse("s"));
 
 // A recursive type.
-interface Tree { value: double; children?: Tree[]; }
+type Tree = { value: double; children?: Tree[] };
 const sum = (tree: Tree): double => tree.value + sumAll(tree.children ?? []);
 const sumAll = (trees: Tree[]): double => match(trees, ([first, ...others]: [Tree, ...Tree[]]) => sum(first) + sumAll(others), none => 0.0);
 const tree = (v: Json) => match(v, (tree: Tree) => tree, rest => "not a tree");
@@ -23,8 +23,8 @@ console.log(tree({ value: 1.0, children: [{ value: 2.0 }, { value: "3" }] }), tr
 console.log(match(tree({ value: 1.0, children: [{ value: 2.0 }] }), (s: string) => s, t => sum(t)));
 
 // Types that contain each other.
-interface A { b?: B; }
-interface B { a: A | null; }
+type A = { b?: B };
+type B = { a: A | null };
 const mutual = (v: Json) => match(v, (b: B) => "b", rest => "other");
 console.log(mutual({ a: null }), mutual({ a: {} }), mutual({ a: { b: { a: null } } }), mutual({ a: { b: { a: 1.0 } } }));
 

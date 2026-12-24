@@ -31,10 +31,10 @@ console.log(entries(before).map(([word, n]) => `${word} ${n}`).join(", "));
 console.log(entries(after).map(([word, n]) => `${word} ${n}`).join(", "));
 
 // The same tree with another type of key, and another order
-interface Point {
+type Point = {
     x: double;
     y: double;
-}
+};
 const byPosition: Less<Point> = (a, b) => a.x < b.x || a.x <= b.x && a.y < b.y;
 const names = set(set(set<Point, string>(undefined, { x: 2.0, y: 1.0 }, "b", byPosition), { x: 2.0, y: 0.5 }, "a", byPosition), { x: 2.0, y: 1.0 }, "c", byPosition);
 console.log(entries(names));

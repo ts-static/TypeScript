@@ -1,0 +1,136 @@
+//// [tests/cases/static/staticInterfaceErrors.ts] ////
+
+=== errors.ts ===
+interface Animal { name: string; }
+>Animal : Symbol(Animal, Decl(errors.ts, 0, 0))
+>name : Symbol(Animal.name, Decl(errors.ts, 0, 18))
+
+interface Dog extends Animal { bark: string; }
+>Dog : Symbol(Dog, Decl(errors.ts, 0, 34))
+>Animal : Symbol(Animal, Decl(errors.ts, 0, 0))
+>bark : Symbol(Dog.bark, Decl(errors.ts, 1, 30))
+
+interface Box<T> { value: T; next?: Box<T>; }
+>Box : Symbol(Box, Decl(errors.ts, 1, 46))
+>T : Symbol(T, Decl(errors.ts, 2, 14))
+>value : Symbol(Box.value, Decl(errors.ts, 2, 18))
+>T : Symbol(T, Decl(errors.ts, 2, 14))
+>next : Symbol(Box.next, Decl(errors.ts, 2, 28))
+>Box : Symbol(Box, Decl(errors.ts, 1, 46))
+>T : Symbol(T, Decl(errors.ts, 2, 14))
+
+export interface Exported { x: double; }
+>Exported : Symbol(Exported, Decl(errors.ts, 2, 45))
+>x : Symbol(Exported.x, Decl(errors.ts, 3, 27))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+export default interface Default { x: double; }
+>Default : Symbol(Default, Decl(errors.ts, 3, 40))
+>x : Symbol(Default.x, Decl(errors.ts, 4, 34))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+// Two declarations don't become one type.
+interface Merged { a: double; }
+>Merged : Symbol(Merged, Decl(errors.ts, 4, 47), Decl(errors.ts, 7, 31))
+>a : Symbol(Merged.a, Decl(errors.ts, 7, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+interface Merged { b: string; }
+>Merged : Symbol(Merged, Decl(errors.ts, 4, 47), Decl(errors.ts, 7, 31))
+>b : Symbol(Merged.b, Decl(errors.ts, 8, 18))
+
+// What an interface contains is still checked.
+interface Content { x: any; f(x: string): string; f(x: double): double; }
+>Content : Symbol(Content, Decl(errors.ts, 8, 31))
+>x : Symbol(Content.x, Decl(errors.ts, 11, 19))
+>f : Symbol(Content.f, Decl(errors.ts, 11, 27), Decl(errors.ts, 11, 49))
+>x : Symbol(x, Decl(errors.ts, 11, 30))
+>f : Symbol(Content.f, Decl(errors.ts, 11, 27), Decl(errors.ts, 11, 49))
+>x : Symbol(x, Decl(errors.ts, 11, 52))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const local = () => {
+>local : Symbol(local, Decl(errors.ts, 13, 5))
+
+    interface Local { x: double; }
+>Local : Symbol(Local, Decl(errors.ts, 13, 21))
+>x : Symbol(Local.x, Decl(errors.ts, 14, 21))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    const v: Local = { x: 1.0 };
+>v : Symbol(v, Decl(errors.ts, 15, 9))
+>Local : Symbol(Local, Decl(errors.ts, 13, 21))
+>x : Symbol(x, Decl(errors.ts, 15, 22))
+
+    return v.x;
+>v.x : Symbol(Local.x, Decl(errors.ts, 14, 21))
+>v : Symbol(v, Decl(errors.ts, 15, 9))
+>x : Symbol(Local.x, Decl(errors.ts, 14, 21))
+
+};
+
+=== types.ts ===
+type Animal = { name: string };
+>Animal : Symbol(Animal, Decl(types.ts, 0, 0))
+>name : Symbol(name, Decl(types.ts, 0, 15))
+
+type Dog = Animal & { bark: string };
+>Dog : Symbol(Dog, Decl(types.ts, 0, 31))
+>Animal : Symbol(Animal, Decl(types.ts, 0, 0))
+>bark : Symbol(bark, Decl(types.ts, 1, 21))
+
+type Box<T> = { value: T; next?: Box<T> };
+>Box : Symbol(Box, Decl(types.ts, 1, 37))
+>T : Symbol(T, Decl(types.ts, 2, 9))
+>value : Symbol(value, Decl(types.ts, 2, 15))
+>T : Symbol(T, Decl(types.ts, 2, 9))
+>next : Symbol(next, Decl(types.ts, 2, 25))
+>Box : Symbol(Box, Decl(types.ts, 1, 37))
+>T : Symbol(T, Decl(types.ts, 2, 9))
+
+type Greet = { (name: string): string };
+>Greet : Symbol(Greet, Decl(types.ts, 2, 42))
+>name : Symbol(name, Decl(types.ts, 3, 16))
+
+// The word can still be a name.
+const interface_ = { interface: "a" };
+>interface_ : Symbol(interface_, Decl(types.ts, 6, 5))
+>interface : Symbol(interface, Decl(types.ts, 6, 20))
+
+const dog: Dog = { name: "Rex", bark: "woof" };
+>dog : Symbol(dog, Decl(types.ts, 7, 5))
+>Dog : Symbol(Dog, Decl(types.ts, 0, 31))
+>name : Symbol(name, Decl(types.ts, 7, 18))
+>bark : Symbol(bark, Decl(types.ts, 7, 31))
+
+const animal: Animal = dog;
+>animal : Symbol(animal, Decl(types.ts, 8, 5))
+>Animal : Symbol(Animal, Decl(types.ts, 0, 0))
+>dog : Symbol(dog, Decl(types.ts, 7, 5))
+
+const box: Box<double> = { value: 1.0, next: { value: 2.0 } };
+>box : Symbol(box, Decl(types.ts, 9, 5))
+>Box : Symbol(Box, Decl(types.ts, 1, 37))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>value : Symbol(value, Decl(types.ts, 9, 26))
+>next : Symbol(next, Decl(types.ts, 9, 38))
+>value : Symbol(value, Decl(types.ts, 9, 46))
+
+const greet: Greet = name => `Hello ${name}`;
+>greet : Symbol(greet, Decl(types.ts, 10, 5))
+>Greet : Symbol(Greet, Decl(types.ts, 2, 42))
+>name : Symbol(name, Decl(types.ts, 10, 20))
+>name : Symbol(name, Decl(types.ts, 10, 20))
+
+console.log(animal, box, greet(interface_.interface));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>animal : Symbol(animal, Decl(types.ts, 8, 5))
+>box : Symbol(box, Decl(types.ts, 9, 5))
+>greet : Symbol(greet, Decl(types.ts, 10, 5))
+>interface_.interface : Symbol(interface, Decl(types.ts, 6, 20))
+>interface_ : Symbol(interface_, Decl(types.ts, 6, 5))
+>interface : Symbol(interface, Decl(types.ts, 6, 20))
+

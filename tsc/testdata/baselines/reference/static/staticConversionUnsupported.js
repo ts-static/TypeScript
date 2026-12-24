@@ -3,7 +3,7 @@
 //// [staticConversionUnsupported.ts]
 // Conversions that are errors for now. Those that depend on a type parameter need versions of the function, if there is a use.
 
-interface X { x: double; }
+type X = { x: double };
 
 const o = { x: 1.0, y: "s" };
 
@@ -31,8 +31,8 @@ const k: { length: bigint } = [1.0];
 const l: {} = () => 1.0;
 
 // Types that grow without end.
-interface Grow<T> { value: T; next?: Grow<{ inner: T }>; }
-interface Longer<T> { value: T; more: string; next?: Longer<{ inner: T }>; }
+type Grow<T> = { value: T; next?: Grow<{ inner: T }> };
+type Longer<T> = { value: T; more: string; next?: Longer<{ inner: T }> };
 const m = (v: Longer<string>): Grow<string> => v;
 
 export {};

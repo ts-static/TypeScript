@@ -4,14 +4,14 @@
 // Hard without `any` or `unknown`: a list of widgets, each with a state of another type. A widget doesn't show its state.
 // It only accepts functions that work for every type of state.
 
-interface Parts<S> {
+type Parts<S> = {
     state: S;
     draw: (state: S) => string;
     click: (state: S) => S;
-}
-interface Widget {
+};
+type Widget = {
     use: <R>(f: <S>(parts: Parts<S>) => R) => R;
-}
+};
 
 const widget = <S>(parts: Parts<S>): Widget => ({ use: f => f(parts) });
 const click = (w: Widget): Widget => w.use(({ state, draw, click }) => widget({ state: click(state), draw, click }));

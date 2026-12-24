@@ -32,13 +32,13 @@ interface S extends number {}
 export {};
 
 // @filename: names.ts
-export interface Point { x: double; }
+export type Point = { x: double };
 export type double = string;
-export interface Generic<double> { x: double; }
+export type Generic<double> = { x: double };
 export const generic = <double>(v: double) => v;
 export type Infer<T> = T extends (infer double)[] ? double : never;
 export function local() {
-    interface double { x: string; }
+    type double = { x: string };
     return "s";
 }
 

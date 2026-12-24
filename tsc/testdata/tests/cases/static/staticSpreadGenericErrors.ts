@@ -1,6 +1,6 @@
 // A type parameter can stand for a string or an array, and can have properties that nobody mentions.
 
-interface X { x: 1; }
+type X = { x: 1 };
 
 // The constraint doesn't prove that the value is a record.
 const a = <T>(v: T): T => ({ ...v });
@@ -38,7 +38,7 @@ const labels = <T extends { k: string }>(v: T) => ({ ...v, k: "c" });
 const x = labels<L>({ k: "a", x: 1, f: () => "s" });
 
 // Other properties of a dictionary have the same type.
-interface D { x: string; [key: string]: string; }
+type D = { x: string; [key: string]: string };
 const y = <T extends { x: string }>(v: T) => ({ ...v, y: 2.0 });
 const z = y<D>({ x: "x" });
 

@@ -1,0 +1,316 @@
+//// [tests/cases/static/staticMatchTaken.ts] ////
+
+=== staticMatchTaken.ts ===
+// A handler is unreachable if earlier handlers take every value that fits it, also where the type of the value can't say
+// which values are taken.
+
+const literal = (v: string) => match(v, (o: "a" | "b") => 1, (o: "a") => 2, rest => 3);
+>literal : (v: string) => 1 | 2 | 3
+>(v: string) => match(v, (o: "a" | "b") => 1, (o: "a") => 2, rest => 3) : (v: string) => 1 | 2 | 3
+>v : string
+>match(v, (o: "a" | "b") => 1, (o: "a") => 2, rest => 3) : 1 | 2 | 3
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+>(o: "a" | "b") => 1 : (o: "a" | "b") => 1
+>o : "a" | "b"
+>1 : 1
+>(o: "a") => 2 : (o: "a") => 2
+>o : "a"
+>2 : 2
+>rest => 3 : (rest: string) => 3
+>rest : string
+>3 : 3
+
+const property = (v: { x: string }) => match(v, (o: { x: "a" }) => 1, (o: { x: "a" }) => 2, rest => 3);
+>property : (v: { x: string; }) => 1 | 2 | 3
+>(v: { x: string }) => match(v, (o: { x: "a" }) => 1, (o: { x: "a" }) => 2, rest => 3) : (v: { x: string; }) => 1 | 2 | 3
+>v : { x: string; }
+>x : string
+>match(v, (o: { x: "a" }) => 1, (o: { x: "a" }) => 2, rest => 3) : 1 | 2 | 3
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: string; }
+>(o: { x: "a" }) => 1 : (o: { x: "a"; }) => 1
+>o : { x: "a"; }
+>x : "a"
+>1 : 1
+>(o: { x: "a" }) => 2 : (o: { x: "a"; }) => 2
+>o : { x: "a"; }
+>x : "a"
+>2 : 2
+>rest => 3 : (rest: { x: string; }) => 3
+>rest : { x: string; }
+>3 : 3
+
+const twoProperties = (v: { x: string; y: string }) => match(v, (o: { x: "a"; y: string }) => 1, (o: { x: "a"; y: "b" }) => 2, rest => 3);
+>twoProperties : (v: { x: string; y: string; }) => 1 | 2 | 3
+>(v: { x: string; y: string }) => match(v, (o: { x: "a"; y: string }) => 1, (o: { x: "a"; y: "b" }) => 2, rest => 3) : (v: { x: string; y: string; }) => 1 | 2 | 3
+>v : { x: string; y: string; }
+>x : string
+>y : string
+>match(v, (o: { x: "a"; y: string }) => 1, (o: { x: "a"; y: "b" }) => 2, rest => 3) : 1 | 2 | 3
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: string; y: string; }
+>(o: { x: "a"; y: string }) => 1 : (o: { x: "a"; y: string; }) => 1
+>o : { x: "a"; y: string; }
+>x : "a"
+>y : string
+>1 : 1
+>(o: { x: "a"; y: "b" }) => 2 : (o: { x: "a"; y: "b"; }) => 2
+>o : { x: "a"; y: "b"; }
+>x : "a"
+>y : "b"
+>2 : 2
+>rest => 3 : (rest: { x: string; y: string; }) => 3
+>rest : { x: string; y: string; }
+>3 : 3
+
+const generic = <T>(v: T) => match(v, (o: { x: "a"; y: string }) => 1, (o: { x: "a"; y: "b" }) => 2, rest => 3);
+>generic : <T>(v: T) => 1 | 2 | 3
+><T>(v: T) => match(v, (o: { x: "a"; y: string }) => 1, (o: { x: "a"; y: "b" }) => 2, rest => 3) : <T>(v: T) => 1 | 2 | 3
+>v : T
+>match(v, (o: { x: "a"; y: string }) => 1, (o: { x: "a"; y: "b" }) => 2, rest => 3) : 1 | 2 | 3
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(o: { x: "a"; y: string }) => 1 : (o: { x: "a"; y: string; }) => 1
+>o : { x: "a"; y: string; }
+>x : "a"
+>y : string
+>1 : 1
+>(o: { x: "a"; y: "b" }) => 2 : (o: { x: "a"; y: "b"; }) => 2
+>o : { x: "a"; y: "b"; }
+>x : "a"
+>y : "b"
+>2 : 2
+>rest => 3 : (rest: Unmatched<T, { x: "a"; y: string; }>) => 3
+>rest : Unmatched<T, { x: "a"; y: string; }>
+>3 : 3
+
+const double = (v: double) => match(v, (o: 1.5) => 1, (o: 1.5) => 2, rest => 3);
+>double : (v: double) => 1 | 2 | 3
+>(v: double) => match(v, (o: 1.5) => 1, (o: 1.5) => 2, rest => 3) : (v: double) => 1 | 2 | 3
+>v : double
+>match(v, (o: 1.5) => 1, (o: 1.5) => 2, rest => 3) : 1 | 2 | 3
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : double
+>(o: 1.5) => 1 : (o: 1.5) => 1
+>o : 1.5
+>1 : 1
+>(o: 1.5) => 2 : (o: 1.5) => 2
+>o : 1.5
+>2 : 2
+>rest => 3 : (rest: double) => 3
+>rest : double
+>3 : 3
+
+const bigint = (v: bigint) => match(v, (o: 1 | 2) => 1, (o: 2) => 2, rest => 3);
+>bigint : (v: bigint) => 1 | 2 | 3
+>(v: bigint) => match(v, (o: 1 | 2) => 1, (o: 2) => 2, rest => 3) : (v: bigint) => 1 | 2 | 3
+>v : bigint
+>match(v, (o: 1 | 2) => 1, (o: 2) => 2, rest => 3) : 1 | 2 | 3
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : bigint
+>(o: 1 | 2) => 1 : (o: 1 | 2) => 1
+>o : 1 | 2
+>1 : 1
+>(o: 2) => 2 : (o: 2) => 2
+>o : 2
+>2 : 2
+>rest => 3 : (rest: bigint) => 3
+>rest : bigint
+>3 : 3
+
+// Several handlers together.
+const together = (v: string) => match(v, (o: "a") => 1, (o: "b") => 2, (o: "a" | "b") => 3, rest => 4);
+>together : (v: string) => 1 | 2 | 3 | 4
+>(v: string) => match(v, (o: "a") => 1, (o: "b") => 2, (o: "a" | "b") => 3, rest => 4) : (v: string) => 1 | 2 | 3 | 4
+>v : string
+>match(v, (o: "a") => 1, (o: "b") => 2, (o: "a" | "b") => 3, rest => 4) : 1 | 2 | 3 | 4
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+>(o: "a") => 1 : (o: "a") => 1
+>o : "a"
+>1 : 1
+>(o: "b") => 2 : (o: "b") => 2
+>o : "b"
+>2 : 2
+>(o: "a" | "b") => 3 : (o: "a" | "b") => 3
+>o : "a" | "b"
+>3 : 3
+>rest => 4 : (rest: string) => 4
+>rest : string
+>4 : 4
+
+const propertyTogether = (v: { x: string; y: string }) => match(v, (o: { x: "a" }) => 1, (o: { x: "b" }) => 2, (o: { x: "a" | "b"; y: "c" }) => 3, rest => 4);
+>propertyTogether : (v: { x: string; y: string; }) => 1 | 2 | 3 | 4
+>(v: { x: string; y: string }) => match(v, (o: { x: "a" }) => 1, (o: { x: "b" }) => 2, (o: { x: "a" | "b"; y: "c" }) => 3, rest => 4) : (v: { x: string; y: string; }) => 1 | 2 | 3 | 4
+>v : { x: string; y: string; }
+>x : string
+>y : string
+>match(v, (o: { x: "a" }) => 1, (o: { x: "b" }) => 2, (o: { x: "a" | "b"; y: "c" }) => 3, rest => 4) : 1 | 2 | 3 | 4
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: string; y: string; }
+>(o: { x: "a" }) => 1 : (o: { x: "a"; }) => 1
+>o : { x: "a"; }
+>x : "a"
+>1 : 1
+>(o: { x: "b" }) => 2 : (o: { x: "b"; }) => 2
+>o : { x: "b"; }
+>x : "b"
+>2 : 2
+>(o: { x: "a" | "b"; y: "c" }) => 3 : (o: { x: "a" | "b"; y: "c"; }) => 3
+>o : { x: "a" | "b"; y: "c"; }
+>x : "a" | "b"
+>y : "c"
+>3 : 3
+>rest => 4 : (rest: { x: string; y: string; }) => 4
+>rest : { x: string; y: string; }
+>4 : 4
+
+const genericTogether = <T>(v: T) => match(v, (o: "a") => 1, (o: "b") => 2, (o: "a" | "b") => 3, rest => 4);
+>genericTogether : <T>(v: T) => 1 | 2 | 3 | 4
+><T>(v: T) => match(v, (o: "a") => 1, (o: "b") => 2, (o: "a" | "b") => 3, rest => 4) : <T>(v: T) => 1 | 2 | 3 | 4
+>v : T
+>match(v, (o: "a") => 1, (o: "b") => 2, (o: "a" | "b") => 3, rest => 4) : 1 | 2 | 3 | 4
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(o: "a") => 1 : (o: "a") => 1
+>o : "a"
+>1 : 1
+>(o: "b") => 2 : (o: "b") => 2
+>o : "b"
+>2 : 2
+>(o: "a" | "b") => 3 : (o: "a" | "b") => 3
+>o : "a" | "b"
+>3 : 3
+>rest => 4 : (rest: Unmatched<Unmatched<T, "a">, "b">) => 4
+>rest : Unmatched<Unmatched<T, "a">, "b">
+>4 : 4
+
+// The value is never a `double`, so this doesn't make the handler reachable.
+const otherMember = (v: string) => match(v, (o: "a") => 1, (o: "a" | double) => 2, rest => 3);
+>otherMember : (v: string) => 1 | 2 | 3
+>(v: string) => match(v, (o: "a") => 1, (o: "a" | double) => 2, rest => 3) : (v: string) => 1 | 2 | 3
+>v : string
+>match(v, (o: "a") => 1, (o: "a" | double) => 2, rest => 3) : 1 | 2 | 3
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+>(o: "a") => 1 : (o: "a") => 1
+>o : "a"
+>1 : 1
+>(o: "a" | double) => 2 : (o: "a" | double) => 2
+>o : "a" | double
+>2 : 2
+>rest => 3 : (rest: string) => 3
+>rest : string
+>3 : 3
+
+const element = (v: string[]) => match(v, (o: ["a", ...string[]]) => 1, (o: ["a", "b"]) => 2, rest => 3);
+>element : (v: string[]) => 1 | 2 | 3
+>(v: string[]) => match(v, (o: ["a", ...string[]]) => 1, (o: ["a", "b"]) => 2, rest => 3) : (v: string[]) => 1 | 2 | 3
+>v : string[]
+>match(v, (o: ["a", ...string[]]) => 1, (o: ["a", "b"]) => 2, rest => 3) : 1 | 2 | 3
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string[]
+>(o: ["a", ...string[]]) => 1 : (o: ["a", ...string[]]) => 1
+>o : ["a", ...string[]]
+>1 : 1
+>(o: ["a", "b"]) => 2 : (o: ["a", "b"]) => 2
+>o : ["a", "b"]
+>2 : 2
+>rest => 3 : (rest: string[]) => 3
+>rest : string[]
+>3 : 3
+
+const nested = (v: { o: { x: string }[] }) => match(v, (o: { o: { x: "a" }[] }) => 1, (o: { o: [{ x: "a" }] }) => 2, rest => 3);
+>nested : (v: { o: { x: string; }[]; }) => 1 | 2 | 3
+>(v: { o: { x: string }[] }) => match(v, (o: { o: { x: "a" }[] }) => 1, (o: { o: [{ x: "a" }] }) => 2, rest => 3) : (v: { o: { x: string; }[]; }) => 1 | 2 | 3
+>v : { o: { x: string; }[]; }
+>o : { x: string; }[]
+>x : string
+>match(v, (o: { o: { x: "a" }[] }) => 1, (o: { o: [{ x: "a" }] }) => 2, rest => 3) : 1 | 2 | 3
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { o: { x: string; }[]; }
+>(o: { o: { x: "a" }[] }) => 1 : (o: { o: { x: "a"; }[]; }) => 1
+>o : { o: { x: "a"; }[]; }
+>o : { x: "a"; }[]
+>x : "a"
+>1 : 1
+>(o: { o: [{ x: "a" }] }) => 2 : (o: { o: [{ x: "a"; }]; }) => 2
+>o : { o: [{ x: "a"; }]; }
+>o : [{ x: "a"; }]
+>x : "a"
+>2 : 2
+>rest => 3 : (rest: { o: { x: string; }[]; }) => 3
+>rest : { o: { x: string; }[]; }
+>3 : 3
+
+type Json = string | double | boolean | null | Json[] | { [key: string]: Json };
+>Json : Json
+>key : string
+
+const json = (v: Json) => match(v, (o: { port: double }) => 1, (o: { port: double; host: string }) => 2, rest => 3);
+>json : (v: Json) => 1 | 2 | 3
+>(v: Json) => match(v, (o: { port: double }) => 1, (o: { port: double; host: string }) => 2, rest => 3) : (v: Json) => 1 | 2 | 3
+>v : Json
+>match(v, (o: { port: double }) => 1, (o: { port: double; host: string }) => 2, rest => 3) : 1 | 2 | 3
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Json
+>(o: { port: double }) => 1 : (o: { port: double; }) => 1
+>o : { port: double; }
+>port : double
+>1 : 1
+>(o: { port: double; host: string }) => 2 : (o: { port: double; host: string; }) => 2
+>o : { port: double; host: string; }
+>port : double
+>host : string
+>2 : 2
+>rest => 3 : (rest: Json) => 3
+>rest : Json
+>3 : 3
+
+// Every handler that is unreachable gets an error.
+const each = (v: string) => match(v, (o: "a") => 1, (o: "a") => 2, (o: "a") => 3, rest => 4);
+>each : (v: string) => 1 | 2 | 3 | 4
+>(v: string) => match(v, (o: "a") => 1, (o: "a") => 2, (o: "a") => 3, rest => 4) : (v: string) => 1 | 2 | 3 | 4
+>v : string
+>match(v, (o: "a") => 1, (o: "a") => 2, (o: "a") => 3, rest => 4) : 1 | 2 | 3 | 4
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+>(o: "a") => 1 : (o: "a") => 1
+>o : "a"
+>1 : 1
+>(o: "a") => 2 : (o: "a") => 2
+>o : "a"
+>2 : 2
+>(o: "a") => 3 : (o: "a") => 3
+>o : "a"
+>3 : 3
+>rest => 4 : (rest: string) => 4
+>rest : string
+>4 : 4
+
+const withFunction = (v: { x: string; f: () => string }) => match(v, (o: { x: "a"; f: () => string }) => 1, (o: { x: "a"; f: () => string }) => 2, rest => 3);
+>withFunction : (v: { x: string; f: () => string; }) => 1 | 2 | 3
+>(v: { x: string; f: () => string }) => match(v, (o: { x: "a"; f: () => string }) => 1, (o: { x: "a"; f: () => string }) => 2, rest => 3) : (v: { x: string; f: () => string; }) => 1 | 2 | 3
+>v : { x: string; f: () => string; }
+>x : string
+>f : () => string
+>match(v, (o: { x: "a"; f: () => string }) => 1, (o: { x: "a"; f: () => string }) => 2, rest => 3) : 1 | 2 | 3
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: string; f: () => string; }
+>(o: { x: "a"; f: () => string }) => 1 : (o: { x: "a"; f: () => string; }) => 1
+>o : { x: "a"; f: () => string; }
+>x : "a"
+>f : () => string
+>1 : 1
+>(o: { x: "a"; f: () => string }) => 2 : (o: { x: "a"; f: () => string; }) => 2
+>o : { x: "a"; f: () => string; }
+>x : "a"
+>f : () => string
+>2 : 2
+>rest => 3 : (rest: { x: string; f: () => string; }) => 3
+>rest : { x: string; f: () => string; }
+>3 : 3
+
+export {};
+

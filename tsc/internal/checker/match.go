@@ -108,6 +108,8 @@ func (c *Checker) getMatch(node *ast.Node) *matchCall {
 	isUnknown := m.value.flags&TypeFlagsAnyOrUnknown != 0
 	m.failed = isUnknown
 	rest := m.value
+	// The annotated types of the earlier handlers.
+	var earlier []*Type
 	for _, argument := range arguments[1:] {
 		h := &matchHandler{node: argument, function: ast.SkipParentheses(argument)}
 		m.handlers = append(m.handlers, h)
@@ -194,9 +196,14 @@ func (c *Checker) getMatch(node *ast.Node) *matchCall {
 					break
 				}
 			}
-			if len(h.whole) == 0 && len(h.literals) == 0 && len(h.uncertain) == 0 && len(members) != 0 && !m.failed {
-				m.fail(parameter.Type(), diagnostics.This_handler_can_never_be_reached_because_the_value_has_type_0_here_which_never_fits_type_1, c.TypeToString(rest), c.TypeToString(h.target))
+			if len(h.whole) == 0 && len(h.literals) == 0 && len(h.uncertain) == 0 {
+				if len(members) != 0 && !m.failed {
+					m.fail(parameter.Type(), diagnostics.This_handler_can_never_be_reached_because_the_value_has_type_0_here_which_never_fits_type_1, c.TypeToString(rest), c.TypeToString(h.target))
+				}
+			} else if p.isTaken(members, h.target, earlier, m.value) {
+				m.fail(parameter.Type(), diagnostics.This_handler_can_never_be_reached_because_the_earlier_handlers_cover_every_value)
 			}
+			earlier = append(earlier, h.target)
 		}
 		if len(members) == 0 {
 			m.fail(parameter, diagnostics.This_handler_can_never_be_reached_because_the_earlier_handlers_cover_every_value)

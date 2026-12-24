@@ -3,7 +3,7 @@
 //// [staticConversionFunctions.ts]
 // A converted function converts its arguments and its result, and passes on only the declared arguments.
 
-interface X { x: double; }
+type X = { x: double };
 
 const o = { x: 1.0, y: "s" };
 
@@ -52,8 +52,8 @@ const less: <T>(v: T) => { value: T } = wrap;
 console.log(onX(o), less(o));
 
 // Recursive function types.
-interface Stream { head: X; tail: () => Stream | undefined; }
-interface LongStream { head: { x: double; y: string }; tail: () => LongStream | undefined; }
+type Stream = { head: X; tail: () => Stream | undefined };
+type LongStream = { head: { x: double; y: string }; tail: () => LongStream | undefined };
 const long: LongStream = { head: o, tail: () => ({ head: o, tail: () => undefined }) };
 const stream: Stream = long;
 console.log(stream.head, stream.tail()?.head);

@@ -2,8 +2,8 @@
 
 //// [shapes.ts]
 import { origin } from "./main.js";
-export interface Point { x: double; y: double; }
-export interface Named extends Point { name: string; }
+export type Point = { x: double; y: double };
+export type Named = Point & { name: string };
 export const start: Named = { x: 1.0, y: 2.0, name: "start" };
 export const toPoint = (): Point => start;
 export const later = (): Point => origin();

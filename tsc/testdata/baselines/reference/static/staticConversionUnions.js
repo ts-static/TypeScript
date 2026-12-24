@@ -3,7 +3,7 @@
 //// [staticConversionUnions.ts]
 // Members that exclude each other are told apart by a difference that JavaScript can observe.
 
-interface X { x: double; }
+type X = { x: double };
 type Shape = { kind: "circle"; radius: double; id: double } | { kind: "square"; side: double; id: double } | { kind: "point" };
 type Plain = { kind: "circle"; radius: double } | { kind: "square"; side: double } | { kind: "point" };
 
@@ -40,9 +40,9 @@ either("a");
 either("b");
 
 // All members convert in the same way, or one member keeps everything.
-interface Dog { name: string; bark: string; }
-interface Cat { name: string; purr: string; }
-interface Animal { name: string; }
+type Dog = { name: string; bark: string };
+type Cat = { name: string; purr: string };
+type Animal = { name: string };
 const toAnimal = (v: Dog | Cat): Animal => v;
 const rex: Dog = { name: "Rex", bark: "woof" };
 const kept: Dog | Animal = rex;
