@@ -1,0 +1,148 @@
+//// [tests/cases/static/staticHoles.ts] ////
+
+=== staticHoles.ts ===
+// Programs that TypeScript accepts although a type becomes false. Other tests cover the holes that are not here.
+
+interface Animal { name: string; }
+>Animal : Symbol(Animal, Decl(staticHoles.ts, 0, 0))
+>name : Symbol(Animal.name, Decl(staticHoles.ts, 2, 18))
+
+interface Dog { name: string; bark: string; }
+>Dog : Symbol(Dog, Decl(staticHoles.ts, 2, 34))
+>name : Symbol(Dog.name, Decl(staticHoles.ts, 3, 15))
+>bark : Symbol(Dog.bark, Decl(staticHoles.ts, 3, 29))
+
+// Writing through a wider type
+const dogs: Dog[] = [{ name: "Rex", bark: "woof" }];
+>dogs : Symbol(dogs, Decl(staticHoles.ts, 6, 5))
+>Dog : Symbol(Dog, Decl(staticHoles.ts, 2, 34))
+>name : Symbol(name, Decl(staticHoles.ts, 6, 22))
+>bark : Symbol(bark, Decl(staticHoles.ts, 6, 35))
+
+const animals: Animal[] = dogs;
+>animals : Symbol(animals, Decl(staticHoles.ts, 7, 5))
+>Animal : Symbol(Animal, Decl(staticHoles.ts, 0, 0))
+>dogs : Symbol(dogs, Decl(staticHoles.ts, 6, 5))
+
+animals.push({ name: "Tom" });
+>animals : Symbol(animals, Decl(staticHoles.ts, 7, 5))
+>name : Symbol(name, Decl(staticHoles.ts, 8, 14))
+
+animals[0] = { name: "Tom" };
+>animals : Symbol(animals, Decl(staticHoles.ts, 7, 5))
+>name : Symbol(name, Decl(staticHoles.ts, 9, 14))
+
+const box: { value: double } = { value: 1.0 };
+>box : Symbol(box, Decl(staticHoles.ts, 11, 5))
+>value : Symbol(value, Decl(staticHoles.ts, 11, 12))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>value : Symbol(value, Decl(staticHoles.ts, 11, 32))
+
+const wider: { value: double | string } = box;
+>wider : Symbol(wider, Decl(staticHoles.ts, 12, 5))
+>value : Symbol(value, Decl(staticHoles.ts, 12, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>box : Symbol(box, Decl(staticHoles.ts, 11, 5))
+
+wider.value = "s";
+>wider.value : Symbol(value, Decl(staticHoles.ts, 12, 14))
+>wider : Symbol(wider, Decl(staticHoles.ts, 12, 5))
+>value : Symbol(value, Decl(staticHoles.ts, 12, 14))
+
+const fixed: { readonly value: double } = box;
+>fixed : Symbol(fixed, Decl(staticHoles.ts, 15, 5))
+>value : Symbol(value, Decl(staticHoles.ts, 15, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>box : Symbol(box, Decl(staticHoles.ts, 11, 5))
+
+const writable: { value: double } = fixed;
+>writable : Symbol(writable, Decl(staticHoles.ts, 16, 5))
+>value : Symbol(value, Decl(staticHoles.ts, 16, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>fixed : Symbol(fixed, Decl(staticHoles.ts, 15, 5))
+
+writable.value = 2.0;
+>writable.value : Symbol(value, Decl(staticHoles.ts, 16, 17))
+>writable : Symbol(writable, Decl(staticHoles.ts, 16, 5))
+>value : Symbol(value, Decl(staticHoles.ts, 16, 17))
+
+const pair: [double, double] = [1.0, 2.0];
+>pair : Symbol(pair, Decl(staticHoles.ts, 19, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const elements: (double | string)[] = pair;
+>elements : Symbol(elements, Decl(staticHoles.ts, 20, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>pair : Symbol(pair, Decl(staticHoles.ts, 19, 5))
+
+elements[0] = "s";
+>elements : Symbol(elements, Decl(staticHoles.ts, 20, 5))
+
+// A function call that invalidates narrowing
+const state: { value: string | undefined } = { value: "s" };
+>state : Symbol(state, Decl(staticHoles.ts, 24, 5))
+>value : Symbol(value, Decl(staticHoles.ts, 24, 14))
+>value : Symbol(value, Decl(staticHoles.ts, 24, 46))
+
+const clear = () => { state.value = undefined; };
+>clear : Symbol(clear, Decl(staticHoles.ts, 25, 5))
+>state.value : Symbol(value, Decl(staticHoles.ts, 24, 14))
+>state : Symbol(state, Decl(staticHoles.ts, 24, 5))
+>value : Symbol(value, Decl(staticHoles.ts, 24, 14))
+>undefined : Symbol(undefined)
+
+const length = (): bigint => {
+>length : Symbol(length, Decl(staticHoles.ts, 26, 5))
+
+    if (state.value === undefined) return 0;
+>state.value : Symbol(value, Decl(staticHoles.ts, 24, 14))
+>state : Symbol(state, Decl(staticHoles.ts, 24, 5))
+>value : Symbol(value, Decl(staticHoles.ts, 24, 14))
+>undefined : Symbol(undefined)
+
+    clear();
+>clear : Symbol(clear, Decl(staticHoles.ts, 25, 5))
+
+    return state.value.length;
+>state.value.length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>state.value : Symbol(value, Decl(staticHoles.ts, 24, 14))
+>state : Symbol(state, Decl(staticHoles.ts, 24, 5))
+>value : Symbol(value, Decl(staticHoles.ts, 24, 14))
+>length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+
+};
+
+let variable: string | undefined = "s";
+>variable : Symbol(variable, Decl(staticHoles.ts, 32, 3))
+
+const clearVariable = () => { variable = undefined; };
+>clearVariable : Symbol(clearVariable, Decl(staticHoles.ts, 33, 5))
+>variable : Symbol(variable, Decl(staticHoles.ts, 32, 3))
+>undefined : Symbol(undefined)
+
+const variableLength = (): bigint => {
+>variableLength : Symbol(variableLength, Decl(staticHoles.ts, 34, 5))
+
+    if (variable === undefined) return 0;
+>variable : Symbol(variable, Decl(staticHoles.ts, 32, 3))
+>undefined : Symbol(undefined)
+
+    clearVariable();
+>clearVariable : Symbol(clearVariable, Decl(staticHoles.ts, 33, 5))
+
+    return variable.length;
+>variable.length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>variable : Symbol(variable, Decl(staticHoles.ts, 32, 3))
+>length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+
+};
+console.log(length(), variableLength());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>length : Symbol(length, Decl(staticHoles.ts, 26, 5))
+>variableLength : Symbol(variableLength, Decl(staticHoles.ts, 34, 5))
+
+export {};
+

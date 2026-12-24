@@ -1,0 +1,37 @@
+{
+    "folders": [{ "path": "." }],
+    "settings": {
+        "js/ts.experimental.useTsgo": true,
+        // The compiler of this repository, which knows the "static" option. `npx hereby build` builds it.
+        "js/ts.tsdk.path": "../../../built/local",
+        "js/ts.tsc.autoDetect": "off"
+    },
+    "extensions": {
+        "recommendations": ["TypeScriptTeam.native-preview"]
+    },
+    // Each example has its own two tasks.
+    "tasks": {
+        "version": "2.0.0",
+        "tasks": [
+            {
+                "label": "Build config-program",
+                "type": "process",
+                "command": "${workspaceFolder}/../../../built/local/tsc",
+                "args": ["--pretty", "false", "-p", "config-program"],
+                "options": { "cwd": "${workspaceFolder}" },
+                "problemMatcher": "$tsc",
+                "group": "build"
+            },
+            {
+                "label": "Run config-program",
+                "type": "process",
+                "command": "node",
+                "args": ["../out/main.js", "config.json", "minimal.json", "missing.json", "syntax.txt", "port-type.json"],
+                "options": { "cwd": "${workspaceFolder}/config-program/configs" },
+                "dependsOn": "Build config-program",
+                "problemMatcher": [],
+                "group": "test"
+            }
+        ]
+    }
+}

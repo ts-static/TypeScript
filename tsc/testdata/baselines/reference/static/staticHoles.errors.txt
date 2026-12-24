@@ -1,0 +1,70 @@
+staticHoles.ts(9,9): error TS2339: Property 'push' does not exist on type 'Animal[]'.
+staticHoles.ts(10,1): error TS2542: Index signature in type 'Animal[]' only permits reading.
+staticHoles.ts(14,7): error TS2540: Cannot assign to 'value' because it is a read-only property.
+staticHoles.ts(18,10): error TS2540: Cannot assign to 'value' because it is a read-only property.
+staticHoles.ts(22,1): error TS2542: Index signature in type '(string | double)[]' only permits reading.
+staticHoles.ts(26,29): error TS2540: Cannot assign to 'value' because it is a read-only property.
+staticHoles.ts(33,1): error TS18203: 'let' cannot be used when option 'static' is enabled. Use 'const' instead.
+staticHoles.ts(34,40): error TS18204: Assignments cannot be used when option 'static' is enabled. Variables and values never change.
+
+
+==== staticHoles.ts (8 errors) ====
+    // Programs that TypeScript accepts although a type becomes false. Other tests cover the holes that are not here.
+    
+    interface Animal { name: string; }
+    interface Dog { name: string; bark: string; }
+    
+    // Writing through a wider type
+    const dogs: Dog[] = [{ name: "Rex", bark: "woof" }];
+    const animals: Animal[] = dogs;
+    animals.push({ name: "Tom" });
+            ~~~~
+!!! error TS2339: Property 'push' does not exist on type 'Animal[]'.
+    animals[0] = { name: "Tom" };
+    ~~~~~~~~~~
+!!! error TS2542: Index signature in type 'Animal[]' only permits reading.
+    
+    const box: { value: double } = { value: 1.0 };
+    const wider: { value: double | string } = box;
+    wider.value = "s";
+          ~~~~~
+!!! error TS2540: Cannot assign to 'value' because it is a read-only property.
+    
+    const fixed: { readonly value: double } = box;
+    const writable: { value: double } = fixed;
+    writable.value = 2.0;
+             ~~~~~
+!!! error TS2540: Cannot assign to 'value' because it is a read-only property.
+    
+    const pair: [double, double] = [1.0, 2.0];
+    const elements: (double | string)[] = pair;
+    elements[0] = "s";
+    ~~~~~~~~~~~
+!!! error TS2542: Index signature in type '(string | double)[]' only permits reading.
+    
+    // A function call that invalidates narrowing
+    const state: { value: string | undefined } = { value: "s" };
+    const clear = () => { state.value = undefined; };
+                                ~~~~~
+!!! error TS2540: Cannot assign to 'value' because it is a read-only property.
+    const length = (): bigint => {
+        if (state.value === undefined) return 0;
+        clear();
+        return state.value.length;
+    };
+    
+    let variable: string | undefined = "s";
+    ~~~
+!!! error TS18203: 'let' cannot be used when option 'static' is enabled. Use 'const' instead.
+    const clearVariable = () => { variable = undefined; };
+                                           ~
+!!! error TS18204: Assignments cannot be used when option 'static' is enabled. Variables and values never change.
+    const variableLength = (): bigint => {
+        if (variable === undefined) return 0;
+        clearVariable();
+        return variable.length;
+    };
+    console.log(length(), variableLength());
+    
+    export {};
+    

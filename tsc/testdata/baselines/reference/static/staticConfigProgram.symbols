@@ -1,0 +1,398 @@
+//// [tests/cases/static/staticConfigProgram.ts] ////
+
+=== main.ts ===
+import { readConfig, type Config, type Server } from "./config.js";
+>readConfig : Symbol(readConfig, Decl(main.ts, 0, 8))
+>Config : Symbol(Config, Decl(main.ts, 0, 20))
+>Server : Symbol(Server, Decl(main.ts, 0, 33))
+
+const sum = (values: double[]): double => match(values,
+>sum : Symbol(sum, Decl(main.ts, 2, 5))
+>values : Symbol(values, Decl(main.ts, 2, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>values : Symbol(values, Decl(main.ts, 2, 13))
+
+    ([first, ...others]: [double, ...double[]]) => first + sum(others),
+>first : Symbol(first, Decl(main.ts, 3, 6))
+>others : Symbol(others, Decl(main.ts, 3, 12))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>first : Symbol(first, Decl(main.ts, 3, 6))
+>sum : Symbol(sum, Decl(main.ts, 2, 5))
+>others : Symbol(others, Decl(main.ts, 3, 12))
+
+    _ => 0.0);
+>_ : Symbol(_, Decl(main.ts, 3, 71))
+
+const describe = ({ name, servers, owner, team }: Config): string => {
+>describe : Symbol(describe, Decl(main.ts, 6, 5))
+>name : Symbol(name, Decl(main.ts, 6, 19))
+>servers : Symbol(servers, Decl(main.ts, 6, 25))
+>owner : Symbol(owner, Decl(main.ts, 6, 34))
+>team : Symbol(team, Decl(main.ts, 6, 41))
+>Config : Symbol(Config, Decl(main.ts, 0, 20))
+
+    const total = sum(servers.map(s => s.weight));
+>total : Symbol(total, Decl(main.ts, 7, 9))
+>sum : Symbol(sum, Decl(main.ts, 2, 5))
+>servers.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>servers : Symbol(servers, Decl(main.ts, 6, 25))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(main.ts, 7, 34))
+>s.weight : Symbol(Server.weight, Decl(config.ts, 18, 17))
+>s : Symbol(s, Decl(main.ts, 7, 34))
+>weight : Symbol(Server.weight, Decl(config.ts, 18, 17))
+
+    const line = ({ host, port, weight, tags }: Server) =>
+>line : Symbol(line, Decl(main.ts, 8, 9))
+>host : Symbol(host, Decl(main.ts, 8, 19))
+>port : Symbol(port, Decl(main.ts, 8, 25))
+>weight : Symbol(weight, Decl(main.ts, 8, 31))
+>tags : Symbol(tags, Decl(main.ts, 8, 39))
+>Server : Symbol(Server, Decl(main.ts, 0, 33))
+
+        `  ${host.toUpperCase()}:${port} gets ${weight / total * 100}%${tags.length === 0 ? "" : ` (${tags.join(", ")})`}`;
+>host.toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>host : Symbol(host, Decl(main.ts, 8, 19))
+>toUpperCase : Symbol(String.toUpperCase, Decl(lib.static.d.ts, --, --))
+>port : Symbol(port, Decl(main.ts, 8, 25))
+>weight : Symbol(weight, Decl(main.ts, 8, 31))
+>total : Symbol(total, Decl(main.ts, 7, 9))
+>tags.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>tags : Symbol(tags, Decl(main.ts, 8, 39))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>tags.join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>tags : Symbol(tags, Decl(main.ts, 8, 39))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+    return [
+>[        `${name}: ${servers.length} servers, owned by ${owner ?? "nobody"} of ${team ?? "no team"}`,        ...servers.map(line),    ].join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+        `${name}: ${servers.length} servers, owned by ${owner ?? "nobody"} of ${team ?? "no team"}`,
+>name : Symbol(name, Decl(main.ts, 6, 19))
+>servers.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>servers : Symbol(servers, Decl(main.ts, 6, 25))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>owner : Symbol(owner, Decl(main.ts, 6, 34))
+>team : Symbol(team, Decl(main.ts, 6, 41))
+
+        ...servers.map(line),
+>servers.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>servers : Symbol(servers, Decl(main.ts, 6, 25))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>line : Symbol(line, Decl(main.ts, 8, 9))
+
+    ].join("\n");
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+};
+
+const run = (path: string): string => match(readConfig(path),
+>run : Symbol(run, Decl(main.ts, 16, 5))
+>path : Symbol(path, Decl(main.ts, 16, 13))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>readConfig : Symbol(readConfig, Decl(main.ts, 0, 8))
+>path : Symbol(path, Decl(main.ts, 16, 13))
+
+    ({ message }: Error) => `${path}: ${message}`,
+>message : Symbol(message, Decl(main.ts, 17, 6))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>path : Symbol(path, Decl(main.ts, 16, 13))
+>message : Symbol(message, Decl(main.ts, 17, 6))
+
+    (config: Config) => describe(config));
+>config : Symbol(config, Decl(main.ts, 18, 5))
+>Config : Symbol(Config, Decl(main.ts, 0, 20))
+>describe : Symbol(describe, Decl(main.ts, 6, 5))
+>config : Symbol(config, Decl(main.ts, 18, 5))
+
+const main = (paths: string[]): string => paths.length === 0 ? "Usage: main <config.json>..." : paths.map(run).join("\n");
+>main : Symbol(main, Decl(main.ts, 20, 5))
+>paths : Symbol(paths, Decl(main.ts, 20, 14))
+>paths.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>paths : Symbol(paths, Decl(main.ts, 20, 14))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>paths.map(run).join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>paths.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>paths : Symbol(paths, Decl(main.ts, 20, 14))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>run : Symbol(run, Decl(main.ts, 16, 5))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+console.log(main(commandLineArguments));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>main : Symbol(main, Decl(main.ts, 20, 5))
+>commandLineArguments : Symbol(commandLineArguments, Decl(lib.static.d.ts, --, --))
+
+console.log(main([]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>main : Symbol(main, Decl(main.ts, 20, 5))
+
+=== result.ts ===
+/** Continues with a success, and passes on a failure. */
+export const andThen = <T, R>(v: T | Error, next: (v: T) => R): R | Error => match(v, (e: Error) => e, rest => next(rest));
+>andThen : Symbol(andThen, Decl(result.ts, 1, 12))
+>T : Symbol(T, Decl(result.ts, 1, 24))
+>R : Symbol(R, Decl(result.ts, 1, 26))
+>v : Symbol(v, Decl(result.ts, 1, 30))
+>T : Symbol(T, Decl(result.ts, 1, 24))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>next : Symbol(next, Decl(result.ts, 1, 43))
+>v : Symbol(v, Decl(result.ts, 1, 51))
+>T : Symbol(T, Decl(result.ts, 1, 24))
+>R : Symbol(R, Decl(result.ts, 1, 26))
+>R : Symbol(R, Decl(result.ts, 1, 26))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(result.ts, 1, 30))
+>e : Symbol(e, Decl(result.ts, 1, 87))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(result.ts, 1, 87))
+>rest : Symbol(rest, Decl(result.ts, 1, 102))
+>next : Symbol(next, Decl(result.ts, 1, 43))
+>rest : Symbol(rest, Decl(result.ts, 1, 102))
+
+/** The first failure, or else every success. */
+export const all = <T>(results: (T | Error)[]): T[] | Error => match(results,
+>all : Symbol(all, Decl(result.ts, 4, 12))
+>T : Symbol(T, Decl(result.ts, 4, 20))
+>results : Symbol(results, Decl(result.ts, 4, 23))
+>T : Symbol(T, Decl(result.ts, 4, 20))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(result.ts, 4, 20))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>results : Symbol(results, Decl(result.ts, 4, 23))
+
+    ([first, ...others]: [T | Error, ...(T | Error)[]]) => andThen(first, v => andThen(all(others), vs => [v, ...vs])),
+>first : Symbol(first, Decl(result.ts, 5, 6))
+>others : Symbol(others, Decl(result.ts, 5, 12))
+>T : Symbol(T, Decl(result.ts, 4, 20))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(result.ts, 4, 20))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>andThen : Symbol(andThen, Decl(result.ts, 1, 12))
+>first : Symbol(first, Decl(result.ts, 5, 6))
+>v : Symbol(v, Decl(result.ts, 5, 73))
+>andThen : Symbol(andThen, Decl(result.ts, 1, 12))
+>all : Symbol(all, Decl(result.ts, 4, 12))
+>others : Symbol(others, Decl(result.ts, 5, 12))
+>vs : Symbol(vs, Decl(result.ts, 5, 99))
+>v : Symbol(v, Decl(result.ts, 5, 73))
+>vs : Symbol(vs, Decl(result.ts, 5, 99))
+
+    _ => []);
+>_ : Symbol(_, Decl(result.ts, 5, 119))
+
+=== config.ts ===
+import { all, andThen } from "./result.js";
+>all : Symbol(all, Decl(config.ts, 0, 8))
+>andThen : Symbol(andThen, Decl(config.ts, 0, 13))
+
+// What the file contains.
+interface ServerData {
+>ServerData : Symbol(ServerData, Decl(config.ts, 0, 43))
+
+    host: string;
+>host : Symbol(ServerData.host, Decl(config.ts, 3, 22))
+
+    port?: decimal;
+>port : Symbol(ServerData.port, Decl(config.ts, 4, 17))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+
+    weight?: decimal;
+>weight : Symbol(ServerData.weight, Decl(config.ts, 5, 19))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+
+    tags?: string[];
+>tags : Symbol(ServerData.tags, Decl(config.ts, 6, 21))
+}
+interface ConfigData {
+>ConfigData : Symbol(ConfigData, Decl(config.ts, 8, 1))
+
+    name: string;
+>name : Symbol(ConfigData.name, Decl(config.ts, 9, 22))
+
+    servers: Json[];
+>servers : Symbol(ConfigData.servers, Decl(config.ts, 10, 17))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+
+    labels?: { [name: string]: string };
+>labels : Symbol(ConfigData.labels, Decl(config.ts, 11, 20))
+>name : Symbol(name, Decl(config.ts, 12, 16))
+}
+
+// What the program works with.
+export interface Server {
+>Server : Symbol(Server, Decl(config.ts, 13, 1))
+
+    host: string;
+>host : Symbol(Server.host, Decl(config.ts, 16, 25))
+
+    port: bigint;
+>port : Symbol(Server.port, Decl(config.ts, 17, 17))
+
+    weight: double;
+>weight : Symbol(Server.weight, Decl(config.ts, 18, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    tags: string[];
+>tags : Symbol(Server.tags, Decl(config.ts, 19, 19))
+}
+export interface Config {
+>Config : Symbol(Config, Decl(config.ts, 21, 1))
+
+    name: string;
+>name : Symbol(Config.name, Decl(config.ts, 22, 25))
+
+    servers: Server[];
+>servers : Symbol(Config.servers, Decl(config.ts, 23, 17))
+>Server : Symbol(Server, Decl(config.ts, 13, 1))
+
+    owner: string | undefined;
+>owner : Symbol(Config.owner, Decl(config.ts, 24, 22))
+
+    team: string | undefined;
+>team : Symbol(Config.team, Decl(config.ts, 25, 30))
+}
+
+const decodePort = (port: decimal): bigint | Error =>
+>decodePort : Symbol(decodePort, Decl(config.ts, 29, 5))
+>port : Symbol(port, Decl(config.ts, 29, 20))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+    andThen(toBigint(port), n =>
+>andThen : Symbol(andThen, Decl(config.ts, 0, 13))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>port : Symbol(port, Decl(config.ts, 29, 20))
+>n : Symbol(n, Decl(config.ts, 30, 27))
+
+        n < 1 || n > 65535 ? new Error(`the port ${port} is out of range`)
+>n : Symbol(n, Decl(config.ts, 30, 27))
+>n : Symbol(n, Decl(config.ts, 30, 27))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>port : Symbol(port, Decl(config.ts, 29, 20))
+
+            : `${n}` !== `${port}` ? new Error(`the port ${port} is not a whole number`)
+>n : Symbol(n, Decl(config.ts, 30, 27))
+>port : Symbol(port, Decl(config.ts, 29, 20))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>port : Symbol(port, Decl(config.ts, 29, 20))
+
+            : n);
+>n : Symbol(n, Decl(config.ts, 30, 27))
+
+const decodeWeight = (weight: decimal): double | Error => {
+>decodeWeight : Symbol(decodeWeight, Decl(config.ts, 35, 5))
+>weight : Symbol(weight, Decl(config.ts, 35, 22))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+    const w = toDouble(weight);
+>w : Symbol(w, Decl(config.ts, 36, 9))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+>weight : Symbol(weight, Decl(config.ts, 35, 22))
+
+    return w > 0.0 && w < 1e300 ? w : new Error(`the weight ${weight} is out of range`);
+>w : Symbol(w, Decl(config.ts, 36, 9))
+>w : Symbol(w, Decl(config.ts, 36, 9))
+>w : Symbol(w, Decl(config.ts, 36, 9))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>weight : Symbol(weight, Decl(config.ts, 35, 22))
+
+};
+
+const decodeServer = (json: Json): Server | Error => match(json,
+>decodeServer : Symbol(decodeServer, Decl(config.ts, 40, 5))
+>json : Symbol(json, Decl(config.ts, 40, 22))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>Server : Symbol(Server, Decl(config.ts, 13, 1))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>json : Symbol(json, Decl(config.ts, 40, 22))
+
+    ({ host, port = 80, weight = 1, tags = [] }: ServerData) =>
+>host : Symbol(host, Decl(config.ts, 41, 6))
+>port : Symbol(port, Decl(config.ts, 41, 12))
+>weight : Symbol(weight, Decl(config.ts, 41, 23))
+>tags : Symbol(tags, Decl(config.ts, 41, 35))
+>ServerData : Symbol(ServerData, Decl(config.ts, 0, 43))
+
+        andThen(decodePort(port), port => andThen(decodeWeight(weight), weight => ({ host, port, weight, tags }))),
+>andThen : Symbol(andThen, Decl(config.ts, 0, 13))
+>decodePort : Symbol(decodePort, Decl(config.ts, 29, 5))
+>port : Symbol(port, Decl(config.ts, 41, 12))
+>port : Symbol(port, Decl(config.ts, 42, 33))
+>andThen : Symbol(andThen, Decl(config.ts, 0, 13))
+>decodeWeight : Symbol(decodeWeight, Decl(config.ts, 35, 5))
+>weight : Symbol(weight, Decl(config.ts, 41, 23))
+>weight : Symbol(weight, Decl(config.ts, 42, 71))
+>host : Symbol(host, Decl(config.ts, 42, 84))
+>port : Symbol(port, Decl(config.ts, 42, 90))
+>weight : Symbol(weight, Decl(config.ts, 42, 96))
+>tags : Symbol(tags, Decl(config.ts, 42, 104))
+
+    _ => new Error("a server needs a host, and its port, weight and tags must have the right types"));
+>_ : Symbol(_, Decl(config.ts, 42, 115))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+const decodeConfig = (json: Json): Config | Error => match(json,
+>decodeConfig : Symbol(decodeConfig, Decl(config.ts, 45, 5))
+>json : Symbol(json, Decl(config.ts, 45, 22))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>Config : Symbol(Config, Decl(config.ts, 21, 1))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>json : Symbol(json, Decl(config.ts, 45, 22))
+
+    ({ name, servers, labels = {} }: ConfigData) =>
+>name : Symbol(name, Decl(config.ts, 46, 6))
+>servers : Symbol(servers, Decl(config.ts, 46, 12))
+>labels : Symbol(labels, Decl(config.ts, 46, 21))
+>ConfigData : Symbol(ConfigData, Decl(config.ts, 8, 1))
+
+        andThen(all(servers.map(decodeServer)), servers => ({ name, servers, owner: labels.owner, team: labels["constructor"] })),
+>andThen : Symbol(andThen, Decl(config.ts, 0, 13))
+>all : Symbol(all, Decl(config.ts, 0, 8))
+>servers.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>servers : Symbol(servers, Decl(config.ts, 46, 12))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>decodeServer : Symbol(decodeServer, Decl(config.ts, 40, 5))
+>servers : Symbol(servers, Decl(config.ts, 47, 47))
+>name : Symbol(name, Decl(config.ts, 47, 61))
+>servers : Symbol(servers, Decl(config.ts, 47, 67))
+>owner : Symbol(owner, Decl(config.ts, 47, 76))
+>labels.owner : Symbol(__index, Decl(config.ts, 12, 14))
+>labels : Symbol(labels, Decl(config.ts, 46, 21))
+>owner : Symbol(__index, Decl(config.ts, 12, 14))
+>team : Symbol(team, Decl(config.ts, 47, 97))
+>labels : Symbol(labels, Decl(config.ts, 46, 21))
+
+    _ => new Error("a config needs a name and a list of servers"));
+>_ : Symbol(_, Decl(config.ts, 47, 130))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+export const readConfig = (path: string): Config | Error =>
+>readConfig : Symbol(readConfig, Decl(config.ts, 50, 12))
+>path : Symbol(path, Decl(config.ts, 50, 27))
+>Config : Symbol(Config, Decl(config.ts, 21, 1))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+    andThen(andThen(readTextFile(path), JSON.parse), decodeConfig);
+>andThen : Symbol(andThen, Decl(config.ts, 0, 13))
+>andThen : Symbol(andThen, Decl(config.ts, 0, 13))
+>readTextFile : Symbol(readTextFile, Decl(lib.static.d.ts, --, --))
+>path : Symbol(path, Decl(config.ts, 50, 27))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>decodeConfig : Symbol(decodeConfig, Decl(config.ts, 45, 5))
+

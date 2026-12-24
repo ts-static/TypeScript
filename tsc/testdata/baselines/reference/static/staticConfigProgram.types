@@ -1,0 +1,479 @@
+//// [tests/cases/static/staticConfigProgram.ts] ////
+
+=== main.ts ===
+import { readConfig, type Config, type Server } from "./config.js";
+>readConfig : (path: string) => Config | Error
+>Config : any
+>Server : any
+
+const sum = (values: double[]): double => match(values,
+>sum : (values: double[]) => double
+>(values: double[]): double => match(values,    ([first, ...others]: [double, ...double[]]) => first + sum(others),    _ => 0.0) : (values: double[]) => double
+>values : double[]
+>match(values,    ([first, ...others]: [double, ...double[]]) => first + sum(others),    _ => 0.0) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>values : double[]
+
+    ([first, ...others]: [double, ...double[]]) => first + sum(others),
+>([first, ...others]: [double, ...double[]]) => first + sum(others) : ([first, ...others]: [double, ...double[]]) => double
+>first : double
+>others : double[]
+>first + sum(others) : double
+>first : double
+>sum(others) : double
+>sum : (values: double[]) => double
+>others : double[]
+
+    _ => 0.0);
+>_ => 0.0 : (_: []) => 0.0
+>_ : []
+>0.0 : 0.0
+
+const describe = ({ name, servers, owner, team }: Config): string => {
+>describe : ({ name, servers, owner, team }: Config) => string
+>({ name, servers, owner, team }: Config): string => {    const total = sum(servers.map(s => s.weight));    const line = ({ host, port, weight, tags }: Server) =>        `  ${host.toUpperCase()}:${port} gets ${weight / total * 100}%${tags.length === 0 ? "" : ` (${tags.join(", ")})`}`;    return [        `${name}: ${servers.length} servers, owned by ${owner ?? "nobody"} of ${team ?? "no team"}`,        ...servers.map(line),    ].join("\n");} : ({ name, servers, owner, team }: Config) => string
+>name : string
+>servers : Server[]
+>owner : string | undefined
+>team : string | undefined
+
+    const total = sum(servers.map(s => s.weight));
+>total : double
+>sum(servers.map(s => s.weight)) : double
+>sum : (values: double[]) => double
+>servers.map(s => s.weight) : double[]
+>servers.map : <R>(f: (value: Server) => R) => R[]
+>servers : Server[]
+>map : <R>(f: (value: Server) => R) => R[]
+>s => s.weight : (s: Server) => double
+>s : Server
+>s.weight : double
+>s : Server
+>weight : double
+
+    const line = ({ host, port, weight, tags }: Server) =>
+>line : ({ host, port, weight, tags }: Server) => string
+>({ host, port, weight, tags }: Server) =>        `  ${host.toUpperCase()}:${port} gets ${weight / total * 100}%${tags.length === 0 ? "" : ` (${tags.join(", ")})`}` : ({ host, port, weight, tags }: Server) => string
+>host : string
+>port : bigint
+>weight : double
+>tags : string[]
+
+        `  ${host.toUpperCase()}:${port} gets ${weight / total * 100}%${tags.length === 0 ? "" : ` (${tags.join(", ")})`}`;
+>`  ${host.toUpperCase()}:${port} gets ${weight / total * 100}%${tags.length === 0 ? "" : ` (${tags.join(", ")})`}` : string
+>host.toUpperCase() : string
+>host.toUpperCase : () => string
+>host : string
+>toUpperCase : () => string
+>port : bigint
+>weight / total * 100 : double
+>weight / total : double
+>weight : double
+>total : double
+>100 : 100
+>tags.length === 0 ? "" : ` (${tags.join(", ")})` : string
+>tags.length === 0 : boolean
+>tags.length : bigint
+>tags : string[]
+>length : bigint
+>0 : 0
+>"" : ""
+>` (${tags.join(", ")})` : string
+>tags.join(", ") : string
+>tags.join : (this: string[], separator: string) => string
+>tags : string[]
+>join : (this: string[], separator: string) => string
+>", " : ", "
+
+    return [
+>[        `${name}: ${servers.length} servers, owned by ${owner ?? "nobody"} of ${team ?? "no team"}`,        ...servers.map(line),    ].join("\n") : string
+>[        `${name}: ${servers.length} servers, owned by ${owner ?? "nobody"} of ${team ?? "no team"}`,        ...servers.map(line),    ].join : (this: string[], separator: string) => string
+>[        `${name}: ${servers.length} servers, owned by ${owner ?? "nobody"} of ${team ?? "no team"}`,        ...servers.map(line),    ] : string[]
+
+        `${name}: ${servers.length} servers, owned by ${owner ?? "nobody"} of ${team ?? "no team"}`,
+>`${name}: ${servers.length} servers, owned by ${owner ?? "nobody"} of ${team ?? "no team"}` : string
+>name : string
+>servers.length : bigint
+>servers : Server[]
+>length : bigint
+>owner ?? "nobody" : string
+>owner : string | undefined
+>"nobody" : "nobody"
+>team ?? "no team" : string
+>team : string | undefined
+>"no team" : "no team"
+
+        ...servers.map(line),
+>...servers.map(line) : string
+>servers.map(line) : string[]
+>servers.map : <R>(f: (value: Server) => R) => R[]
+>servers : Server[]
+>map : <R>(f: (value: Server) => R) => R[]
+>line : ({ host, port, weight, tags }: Server) => string
+
+    ].join("\n");
+>join : (this: string[], separator: string) => string
+>"\n" : "\n"
+
+};
+
+const run = (path: string): string => match(readConfig(path),
+>run : (path: string) => string
+>(path: string): string => match(readConfig(path),    ({ message }: Error) => `${path}: ${message}`,    (config: Config) => describe(config)) : (path: string) => string
+>path : string
+>match(readConfig(path),    ({ message }: Error) => `${path}: ${message}`,    (config: Config) => describe(config)) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>readConfig(path) : Config | Error
+>readConfig : (path: string) => Config | Error
+>path : string
+
+    ({ message }: Error) => `${path}: ${message}`,
+>({ message }: Error) => `${path}: ${message}` : ({ message }: Error) => string
+>message : string
+>`${path}: ${message}` : string
+>path : string
+>message : string
+
+    (config: Config) => describe(config));
+>(config: Config) => describe(config) : (config: Config) => string
+>config : Config
+>describe(config) : string
+>describe : ({ name, servers, owner, team }: Config) => string
+>config : Config
+
+const main = (paths: string[]): string => paths.length === 0 ? "Usage: main <config.json>..." : paths.map(run).join("\n");
+>main : (paths: string[]) => string
+>(paths: string[]): string => paths.length === 0 ? "Usage: main <config.json>..." : paths.map(run).join("\n") : (paths: string[]) => string
+>paths : string[]
+>paths.length === 0 ? "Usage: main <config.json>..." : paths.map(run).join("\n") : string
+>paths.length === 0 : boolean
+>paths.length : bigint
+>paths : string[]
+>length : bigint
+>0 : 0
+>"Usage: main <config.json>..." : "Usage: main <config.json>..."
+>paths.map(run).join("\n") : string
+>paths.map(run).join : (this: string[], separator: string) => string
+>paths.map(run) : string[]
+>paths.map : <R>(f: (value: string) => R) => R[]
+>paths : string[]
+>map : <R>(f: (value: string) => R) => R[]
+>run : (path: string) => string
+>join : (this: string[], separator: string) => string
+>"\n" : "\n"
+
+console.log(main(commandLineArguments));
+>console.log(main(commandLineArguments)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>main(commandLineArguments) : string
+>main : (paths: string[]) => string
+>commandLineArguments : string[]
+
+console.log(main([]));
+>console.log(main([])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>main([]) : string
+>main : (paths: string[]) => string
+>[] : never[]
+
+=== result.ts ===
+/** Continues with a success, and passes on a failure. */
+export const andThen = <T, R>(v: T | Error, next: (v: T) => R): R | Error => match(v, (e: Error) => e, rest => next(rest));
+>andThen : <T, R>(v: T | Error, next: (v: T) => R) => R | Error
+><T, R>(v: T | Error, next: (v: T) => R): R | Error => match(v, (e: Error) => e, rest => next(rest)) : <T, R>(v: T | Error, next: (v: T) => R) => R | Error
+>v : T | Error
+>next : (v: T) => R
+>v : T
+>match(v, (e: Error) => e, rest => next(rest)) : Error | R
+>match : <T_1, R_1>(value: T_1, ...handlers: readonly ((value: never) => R_1)[]) => R_1
+>v : T | Error
+>(e: Error) => e : (e: Error) => Error
+>e : Error
+>e : Error
+>rest => next(rest) : (rest: Unmatched<T, Error>) => R
+>rest : Unmatched<T, Error>
+>next(rest) : R
+>next : (v: T) => R
+>rest : Unmatched<T, Error>
+
+/** The first failure, or else every success. */
+export const all = <T>(results: (T | Error)[]): T[] | Error => match(results,
+>all : <T>(results: (T | Error)[]) => T[] | Error
+><T>(results: (T | Error)[]): T[] | Error => match(results,    ([first, ...others]: [T | Error, ...(T | Error)[]]) => andThen(first, v => andThen(all(others), vs => [v, ...vs])),    _ => []) : <T>(results: (T | Error)[]) => T[] | Error
+>results : (T | Error)[]
+>match(results,    ([first, ...others]: [T | Error, ...(T | Error)[]]) => andThen(first, v => andThen(all(others), vs => [v, ...vs])),    _ => []) : T[] | Error
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>results : (T | Error)[]
+
+    ([first, ...others]: [T | Error, ...(T | Error)[]]) => andThen(first, v => andThen(all(others), vs => [v, ...vs])),
+>([first, ...others]: [T | Error, ...(T | Error)[]]) => andThen(first, v => andThen(all(others), vs => [v, ...vs])) : ([first, ...others]: [T | Error, ...(T | Error)[]]) => T[] | Error
+>first : T | Error
+>others : (T | Error)[]
+>andThen(first, v => andThen(all(others), vs => [v, ...vs])) : T[] | Error
+>andThen : <T_1, R>(v: T_1 | Error, next: (v: T_1) => R) => R | Error
+>first : T | Error
+>v => andThen(all(others), vs => [v, ...vs]) : (v: T) => T[] | Error
+>v : T
+>andThen(all(others), vs => [v, ...vs]) : T[] | Error
+>andThen : <T_1, R>(v: T_1 | Error, next: (v: T_1) => R) => R | Error
+>all(others) : T[] | Error
+>all : <T>(results: (T | Error)[]) => T[] | Error
+>others : (T | Error)[]
+>vs => [v, ...vs] : (vs: T[]) => T[]
+>vs : T[]
+>[v, ...vs] : T[]
+>v : T
+>...vs : T
+>vs : T[]
+
+    _ => []);
+>_ => [] : (_: []) => never[]
+>_ : []
+>[] : never[]
+
+=== config.ts ===
+import { all, andThen } from "./result.js";
+>all : <T>(results: (T | Error)[]) => T[] | Error
+>andThen : <T, R>(v: T | Error, next: (v: T) => R) => R | Error
+
+// What the file contains.
+interface ServerData {
+    host: string;
+>host : string
+
+    port?: decimal;
+>port : decimal | undefined
+
+    weight?: decimal;
+>weight : decimal | undefined
+
+    tags?: string[];
+>tags : string[] | undefined
+}
+interface ConfigData {
+    name: string;
+>name : string
+
+    servers: Json[];
+>servers : Json[]
+
+    labels?: { [name: string]: string };
+>labels : { [name: string]: string; } | undefined
+>name : string
+}
+
+// What the program works with.
+export interface Server {
+    host: string;
+>host : string
+
+    port: bigint;
+>port : bigint
+
+    weight: double;
+>weight : double
+
+    tags: string[];
+>tags : string[]
+}
+export interface Config {
+    name: string;
+>name : string
+
+    servers: Server[];
+>servers : Server[]
+
+    owner: string | undefined;
+>owner : string | undefined
+
+    team: string | undefined;
+>team : string | undefined
+}
+
+const decodePort = (port: decimal): bigint | Error =>
+>decodePort : (port: decimal) => bigint | Error
+>(port: decimal): bigint | Error =>    andThen(toBigint(port), n =>        n < 1 || n > 65535 ? new Error(`the port ${port} is out of range`)            : `${n}` !== `${port}` ? new Error(`the port ${port} is not a whole number`)            : n) : (port: decimal) => bigint | Error
+>port : decimal
+
+    andThen(toBigint(port), n =>
+>andThen(toBigint(port), n =>        n < 1 || n > 65535 ? new Error(`the port ${port} is out of range`)            : `${n}` !== `${port}` ? new Error(`the port ${port} is not a whole number`)            : n) : Error | bigint
+>andThen : <T, R>(v: T | Error, next: (v: T) => R) => R | Error
+>toBigint(port) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>port : decimal
+>n =>        n < 1 || n > 65535 ? new Error(`the port ${port} is out of range`)            : `${n}` !== `${port}` ? new Error(`the port ${port} is not a whole number`)            : n : (n: bigint) => Error | bigint
+>n : bigint
+
+        n < 1 || n > 65535 ? new Error(`the port ${port} is out of range`)
+>n < 1 || n > 65535 ? new Error(`the port ${port} is out of range`)            : `${n}` !== `${port}` ? new Error(`the port ${port} is not a whole number`)            : n : Error | bigint
+>n < 1 || n > 65535 : boolean
+>n < 1 : boolean
+>n : bigint
+>1 : 1
+>n > 65535 : boolean
+>n : bigint
+>65535 : 65535
+>new Error(`the port ${port} is out of range`) : Error
+>Error : typeof Error
+>`the port ${port} is out of range` : string
+>port : decimal
+
+            : `${n}` !== `${port}` ? new Error(`the port ${port} is not a whole number`)
+>`${n}` !== `${port}` ? new Error(`the port ${port} is not a whole number`)            : n : Error | bigint
+>`${n}` !== `${port}` : boolean
+>`${n}` : string
+>n : bigint
+>`${port}` : string
+>port : decimal
+>new Error(`the port ${port} is not a whole number`) : Error
+>Error : typeof Error
+>`the port ${port} is not a whole number` : string
+>port : decimal
+
+            : n);
+>n : bigint
+
+const decodeWeight = (weight: decimal): double | Error => {
+>decodeWeight : (weight: decimal) => double | Error
+>(weight: decimal): double | Error => {    const w = toDouble(weight);    return w > 0.0 && w < 1e300 ? w : new Error(`the weight ${weight} is out of range`);} : (weight: decimal) => double | Error
+>weight : decimal
+
+    const w = toDouble(weight);
+>w : double
+>toDouble(weight) : double
+>toDouble : (value: decimal) => double
+>weight : decimal
+
+    return w > 0.0 && w < 1e300 ? w : new Error(`the weight ${weight} is out of range`);
+>w > 0.0 && w < 1e300 ? w : new Error(`the weight ${weight} is out of range`) : double | Error
+>w > 0.0 && w < 1e300 : boolean
+>w > 0.0 : boolean
+>w : double
+>0.0 : 0.0
+>w < 1e300 : boolean
+>w : double
+>1e300 : 1e+300
+>w : double
+>new Error(`the weight ${weight} is out of range`) : Error
+>Error : typeof Error
+>`the weight ${weight} is out of range` : string
+>weight : decimal
+
+};
+
+const decodeServer = (json: Json): Server | Error => match(json,
+>decodeServer : (json: Json) => Server | Error
+>(json: Json): Server | Error => match(json,    ({ host, port = 80, weight = 1, tags = [] }: ServerData) =>        andThen(decodePort(port), port => andThen(decodeWeight(weight), weight => ({ host, port, weight, tags }))),    _ => new Error("a server needs a host, and its port, weight and tags must have the right types")) : (json: Json) => Server | Error
+>json : Json
+>match(json,    ({ host, port = 80, weight = 1, tags = [] }: ServerData) =>        andThen(decodePort(port), port => andThen(decodeWeight(weight), weight => ({ host, port, weight, tags }))),    _ => new Error("a server needs a host, and its port, weight and tags must have the right types")) : { host: string; port: bigint; weight: double; tags: string[]; } | Error
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>json : Json
+
+    ({ host, port = 80, weight = 1, tags = [] }: ServerData) =>
+>({ host, port = 80, weight = 1, tags = [] }: ServerData) =>        andThen(decodePort(port), port => andThen(decodeWeight(weight), weight => ({ host, port, weight, tags }))) : ({ host, port, weight, tags }: ServerData) => { host: string; port: bigint; weight: double; tags: string[]; } | Error
+>host : string
+>port : decimal
+>80 : 80
+>weight : decimal
+>1 : 1
+>tags : string[]
+>[] : never[]
+
+        andThen(decodePort(port), port => andThen(decodeWeight(weight), weight => ({ host, port, weight, tags }))),
+>andThen(decodePort(port), port => andThen(decodeWeight(weight), weight => ({ host, port, weight, tags }))) : { host: string; port: bigint; weight: double; tags: string[]; } | Error
+>andThen : <T, R>(v: T | Error, next: (v: T) => R) => R | Error
+>decodePort(port) : bigint | Error
+>decodePort : (port: decimal) => bigint | Error
+>port : decimal
+>port => andThen(decodeWeight(weight), weight => ({ host, port, weight, tags })) : (port: bigint) => { host: string; port: bigint; weight: double; tags: string[]; } | Error
+>port : bigint
+>andThen(decodeWeight(weight), weight => ({ host, port, weight, tags })) : { host: string; port: bigint; weight: double; tags: string[]; } | Error
+>andThen : <T, R>(v: T | Error, next: (v: T) => R) => R | Error
+>decodeWeight(weight) : double | Error
+>decodeWeight : (weight: decimal) => double | Error
+>weight : decimal
+>weight => ({ host, port, weight, tags }) : (weight: double) => { host: string; port: bigint; weight: double; tags: string[]; }
+>weight : double
+>({ host, port, weight, tags }) : { host: string; port: bigint; weight: double; tags: string[]; }
+>{ host, port, weight, tags } : { host: string; port: bigint; weight: double; tags: string[]; }
+>host : string
+>port : bigint
+>weight : double
+>tags : string[]
+
+    _ => new Error("a server needs a host, and its port, weight and tags must have the right types"));
+>_ => new Error("a server needs a host, and its port, weight and tags must have the right types") : (_: Json) => Error
+>_ : Json
+>new Error("a server needs a host, and its port, weight and tags must have the right types") : Error
+>Error : typeof Error
+>"a server needs a host, and its port, weight and tags must have the right types" : "a server needs a host, and its port, weight and tags must have the right types"
+
+const decodeConfig = (json: Json): Config | Error => match(json,
+>decodeConfig : (json: Json) => Config | Error
+>(json: Json): Config | Error => match(json,    ({ name, servers, labels = {} }: ConfigData) =>        andThen(all(servers.map(decodeServer)), servers => ({ name, servers, owner: labels.owner, team: labels["constructor"] })),    _ => new Error("a config needs a name and a list of servers")) : (json: Json) => Config | Error
+>json : Json
+>match(json,    ({ name, servers, labels = {} }: ConfigData) =>        andThen(all(servers.map(decodeServer)), servers => ({ name, servers, owner: labels.owner, team: labels["constructor"] })),    _ => new Error("a config needs a name and a list of servers")) : { name: string; servers: Server[]; owner: string | undefined; team: string | undefined; } | Error
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>json : Json
+
+    ({ name, servers, labels = {} }: ConfigData) =>
+>({ name, servers, labels = {} }: ConfigData) =>        andThen(all(servers.map(decodeServer)), servers => ({ name, servers, owner: labels.owner, team: labels["constructor"] })) : ({ name, servers, labels }: ConfigData) => { name: string; servers: Server[]; owner: string | undefined; team: string | undefined; } | Error
+>name : string
+>servers : Json[]
+>labels : { [name: string]: string; }
+>{} : {}
+
+        andThen(all(servers.map(decodeServer)), servers => ({ name, servers, owner: labels.owner, team: labels["constructor"] })),
+>andThen(all(servers.map(decodeServer)), servers => ({ name, servers, owner: labels.owner, team: labels["constructor"] })) : { name: string; servers: Server[]; owner: string | undefined; team: string | undefined; } | Error
+>andThen : <T, R>(v: T | Error, next: (v: T) => R) => R | Error
+>all(servers.map(decodeServer)) : Server[] | Error
+>all : <T>(results: (T | Error)[]) => T[] | Error
+>servers.map(decodeServer) : (Server | Error)[]
+>servers.map : <R>(f: (value: Json) => R) => R[]
+>servers : Json[]
+>map : <R>(f: (value: Json) => R) => R[]
+>decodeServer : (json: Json) => Server | Error
+>servers => ({ name, servers, owner: labels.owner, team: labels["constructor"] }) : (servers: Server[]) => { name: string; servers: Server[]; owner: string | undefined; team: string | undefined; }
+>servers : Server[]
+>({ name, servers, owner: labels.owner, team: labels["constructor"] }) : { name: string; servers: Server[]; owner: string | undefined; team: string | undefined; }
+>{ name, servers, owner: labels.owner, team: labels["constructor"] } : { name: string; servers: Server[]; owner: string | undefined; team: string | undefined; }
+>name : string
+>servers : Server[]
+>owner : string | undefined
+>labels.owner : string | undefined
+>labels : { [name: string]: string; }
+>owner : string | undefined
+>team : string | undefined
+>labels["constructor"] : string | undefined
+>labels : { [name: string]: string; }
+>"constructor" : "constructor"
+
+    _ => new Error("a config needs a name and a list of servers"));
+>_ => new Error("a config needs a name and a list of servers") : (_: Json) => Error
+>_ : Json
+>new Error("a config needs a name and a list of servers") : Error
+>Error : typeof Error
+>"a config needs a name and a list of servers" : "a config needs a name and a list of servers"
+
+export const readConfig = (path: string): Config | Error =>
+>readConfig : (path: string) => Config | Error
+>(path: string): Config | Error =>    andThen(andThen(readTextFile(path), JSON.parse), decodeConfig) : (path: string) => Config | Error
+>path : string
+
+    andThen(andThen(readTextFile(path), JSON.parse), decodeConfig);
+>andThen(andThen(readTextFile(path), JSON.parse), decodeConfig) : Config | Error
+>andThen : <T, R>(v: T | Error, next: (v: T) => R) => R | Error
+>andThen(readTextFile(path), JSON.parse) : Json | Error
+>andThen : <T, R>(v: T | Error, next: (v: T) => R) => R | Error
+>readTextFile(path) : string | Error
+>readTextFile : (path: string) => string | Error
+>path : string
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>decodeConfig : (json: Json) => Config | Error
+

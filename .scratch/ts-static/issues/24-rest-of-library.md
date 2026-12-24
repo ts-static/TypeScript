@@ -29,7 +29,7 @@ Both replace the early returns that `match` doesn't have (ADR 0005), and are wri
   - Should it narrow `v`? That is sound if it only removes members, as for the overloads of ticket 17: if false, those that convert to `T`, and if true, those that can't fit it. `v` then loses no properties. But the inferred overload would have to depend on `T`.
 - A function that continues only with a success, so that several steps that can fail don't nest:
   `const then = <T, R>(v: T | Error, next: (v: T) => R): R | Error => match(v, (e: Error) => e, rest => next(rest));`
-  Ticket 12 shows whether it is needed earlier.
+  The program of ticket 12 defines it itself, as `andThen`, and also needs `all` for a list of results, see the comments there.
 
 ### Open: specific errors
 

@@ -1,0 +1,182 @@
+//// [tests/cases/static/staticHoles.ts] ////
+
+=== staticHoles.ts ===
+// Programs that TypeScript accepts although a type becomes false. Other tests cover the holes that are not here.
+
+interface Animal { name: string; }
+>name : string
+
+interface Dog { name: string; bark: string; }
+>name : string
+>bark : string
+
+// Writing through a wider type
+const dogs: Dog[] = [{ name: "Rex", bark: "woof" }];
+>dogs : Dog[]
+>[{ name: "Rex", bark: "woof" }] : { name: string; bark: string; }[]
+>{ name: "Rex", bark: "woof" } : { name: string; bark: string; }
+>name : string
+>"Rex" : "Rex"
+>bark : string
+>"woof" : "woof"
+
+const animals: Animal[] = dogs;
+>animals : Animal[]
+>dogs : Dog[]
+
+animals.push({ name: "Tom" });
+>animals.push({ name: "Tom" }) : any
+>animals.push : any
+>animals : Animal[]
+>push : any
+>{ name: "Tom" } : { name: string; }
+>name : string
+>"Tom" : "Tom"
+
+animals[0] = { name: "Tom" };
+>animals[0] = { name: "Tom" } : { name: string; }
+>animals[0] : Animal
+>animals : Animal[]
+>0 : 0
+>{ name: "Tom" } : { name: string; }
+>name : string
+>"Tom" : "Tom"
+
+const box: { value: double } = { value: 1.0 };
+>box : { value: double; }
+>value : double
+>{ value: 1.0 } : { value: double; }
+>value : double
+>1.0 : 1.0
+
+const wider: { value: double | string } = box;
+>wider : { value: double | string; }
+>value : string | double
+>box : { value: double; }
+
+wider.value = "s";
+>wider.value = "s" : "s"
+>wider.value : any
+>wider : { value: double | string; }
+>value : any
+>"s" : "s"
+
+const fixed: { readonly value: double } = box;
+>fixed : { value: double; }
+>value : double
+>box : { value: double; }
+
+const writable: { value: double } = fixed;
+>writable : { value: double; }
+>value : double
+>fixed : { value: double; }
+
+writable.value = 2.0;
+>writable.value = 2.0 : 2.0
+>writable.value : any
+>writable : { value: double; }
+>value : any
+>2.0 : 2.0
+
+const pair: [double, double] = [1.0, 2.0];
+>pair : [double, double]
+>[1.0, 2.0] : [double, double]
+>1.0 : 1.0
+>2.0 : 2.0
+
+const elements: (double | string)[] = pair;
+>elements : (string | double)[]
+>pair : [double, double]
+
+elements[0] = "s";
+>elements[0] = "s" : "s"
+>elements[0] : string | double
+>elements : (string | double)[]
+>0 : 0
+>"s" : "s"
+
+// A function call that invalidates narrowing
+const state: { value: string | undefined } = { value: "s" };
+>state : { value: string | undefined; }
+>value : string | undefined
+>{ value: "s" } : { value: string; }
+>value : string
+>"s" : "s"
+
+const clear = () => { state.value = undefined; };
+>clear : () => void
+>() => { state.value = undefined; } : () => void
+>state.value = undefined : undefined
+>state.value : any
+>state : { value: string | undefined; }
+>value : any
+>undefined : undefined
+
+const length = (): bigint => {
+>length : () => bigint
+>(): bigint => {    if (state.value === undefined) return 0;    clear();    return state.value.length;} : () => bigint
+
+    if (state.value === undefined) return 0;
+>state.value === undefined : boolean
+>state.value : string | undefined
+>state : { value: string | undefined; }
+>value : string | undefined
+>undefined : undefined
+>0 : 0
+
+    clear();
+>clear() : void
+>clear : () => void
+
+    return state.value.length;
+>state.value.length : bigint
+>state.value : string
+>state : { value: string | undefined; }
+>value : string
+>length : bigint
+
+};
+
+let variable: string | undefined = "s";
+>variable : string | undefined
+>"s" : "s"
+
+const clearVariable = () => { variable = undefined; };
+>clearVariable : () => void
+>() => { variable = undefined; } : () => void
+>variable = undefined : undefined
+>variable : string | undefined
+>undefined : undefined
+
+const variableLength = (): bigint => {
+>variableLength : () => bigint
+>(): bigint => {    if (variable === undefined) return 0;    clearVariable();    return variable.length;} : () => bigint
+
+    if (variable === undefined) return 0;
+>variable === undefined : boolean
+>variable : string | undefined
+>undefined : undefined
+>0 : 0
+
+    clearVariable();
+>clearVariable() : void
+>clearVariable : () => void
+
+    return variable.length;
+>variable.length : bigint
+>variable : string
+>length : bigint
+
+};
+console.log(length(), variableLength());
+>console.log(length(), variableLength()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>length() : bigint
+>length : () => bigint
+>variableLength() : bigint
+>variableLength : () => bigint
+
+export {};
+
