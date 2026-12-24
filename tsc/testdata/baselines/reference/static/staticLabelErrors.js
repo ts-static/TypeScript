@@ -19,8 +19,6 @@ const b = identity(list);
 const c = identity({ h: list });
 const d = apply(list, v => "s");
 const e: (v: FG) => FG = identity;
-const q = list[Symbol.iterator]();
-const r = [f][Symbol.iterator]();
 console.log(list.length, "s", 1.0);
 
 // Not ambiguous, so no label is needed.
@@ -59,8 +57,8 @@ const y = <T extends { h: FG }>(v: T): { h: FG } => v;
 const z: (...args: ["a", F] | ["b", G]) => void = (k, h) => { h(); }; // Error
 
 // A method of the library has to be called on its object.
-const iterators = (b: boolean) => b ? [f][Symbol.iterator]() : [g][Symbol.iterator]();
-const next = iterators(true).next(); // Error
+const lists = (b: boolean): F[] | G[] => b ? [f] : [g];
+const filtered = lists(true).filter(v => true); // Error
 
 export {};
 
@@ -79,8 +77,6 @@ const b = identity(list);
 const c = identity({ h: list });
 const d = apply(list, v => "s");
 const e = identity;
-const q = list[Symbol.iterator]();
-const r = [f][Symbol.iterator]();
 console.log(BigInt(list.length), "s", 1.0);
 // Not ambiguous, so no label is needed.
 const i = identity(f);
@@ -115,8 +111,8 @@ const y = () => { };
 // The label of one argument depends on another one.
 const z = (k, h) => { h(); }; // Error
 // A method of the library has to be called on its object.
-const iterators = (b) => b ? [f][Symbol.iterator]() : [g][Symbol.iterator]();
-const next = iterators(true).next(); // Error
+const lists = (b) => b ? __convert_4([f]) : __convert_6([g]);
+const filtered = lists(true).filter(v => true); // Error
 function __label_1(f, label) {
     const original = f.original ?? f;
     return Object.defineProperties((...a) => original(...a), { label: { value: label }, original: { value: original } });
@@ -129,5 +125,17 @@ function __convert_2(v) {
 }
 function __convert_3(v) {
     return { x: v.x, h: __label_1(v.h, 0) };
+}
+function __convert_4(v) {
+    return v.map(__convert_5);
+}
+function __convert_5(f) {
+    return __label_1(f, 0);
+}
+function __convert_6(v) {
+    return v.map(__convert_7);
+}
+function __convert_7(f) {
+    return __label_1(f, 1);
 }
 export {};

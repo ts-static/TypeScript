@@ -1,0 +1,62 @@
+staticSymbolErrors.ts(4,32): error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+staticSymbolErrors.ts(7,23): error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+staticSymbolErrors.ts(10,11): error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+staticSymbolErrors.ts(11,22): error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+staticSymbolErrors.ts(12,18): error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+staticSymbolErrors.ts(13,10): error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+staticSymbolErrors.ts(13,39): error TS18199: Converting type 'bigint[]' to type 'bigint[]' is not supported yet.
+staticSymbolErrors.ts(14,19): error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+staticSymbolErrors.ts(15,30): error TS2339: Property 'Symbol' does not exist on type 'typeof globalThis'.
+staticSymbolErrors.ts(18,16): error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+staticSymbolErrors.ts(19,18): error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+
+
+==== staticSymbolErrors.ts (11 errors) ====
+    // The iterator of an array or string changes with every call of `next`, but values never change. So a program can't get one.
+    
+    const makeCounter = (): () => bigint | undefined => {
+        const iterator = [1, 2, 3][Symbol.iterator]();
+                                   ~~~~~~
+!!! error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+        return () => iterator.next().value;
+    };
+    const letters = "abc"[Symbol.iterator]();
+                          ~~~~~~
+!!! error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+    
+    // Other ways to the same symbol
+    const S = Symbol;
+              ~~~~~~
+!!! error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+    const { iterator } = Symbol;
+                         ~~~~~~
+!!! error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+    const record = { Symbol };
+                     ~~~~~~
+!!! error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+    const { [Symbol.iterator]: method } = [1];
+             ~~~~~~
+!!! error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+                                          ~~~
+!!! error TS18199: Converting type 'bigint[]' to type 'bigint[]' is not supported yet.
+    type Key = typeof Symbol.iterator;
+                      ~~~~~~
+!!! error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+    const viaGlobal = globalThis.Symbol;
+                                 ~~~~~~
+!!! error TS2339: Property 'Symbol' does not exist on type 'typeof globalThis'.
+    
+    // An iterable of the program's own
+    const own = { [Symbol.iterator]: () => 1 };
+                   ~~~~~~
+!!! error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+    interface Own { [Symbol.iterator]: () => bigint; }
+                     ~~~~~~
+!!! error TS18203: 'Symbol' cannot be used when option 'static' is enabled. Use 'for...of' instead.
+    
+    // The name itself is free.
+    const shadowed = (Symbol: { iterator: string }): string => Symbol.iterator;
+    const property = { Symbol: "p" }.Symbol;
+    
+    export {};
+    

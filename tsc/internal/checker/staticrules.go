@@ -153,6 +153,10 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 		r.checkMatch(node)
 	case ast.KindIdentifier:
 		r.checkMatch(node)
+		// It leads to the iterators of JavaScript, which change with every call of `next`.
+		if c.isUseOfLibraryValue(node, "Symbol") {
+			r.replaced(node, "Symbol", "for...of")
+		}
 
 	case ast.KindAnyKeyword:
 		r.removed(node, "any")
@@ -342,6 +346,26 @@ func (c *Checker) isDeclaredInLibrary(symbol *ast.Symbol) bool {
 		file := ast.GetSourceFileOfNode(declaration)
 		return file != nil && c.program.IsSourceFileDefaultLibrary(file.PathKey())
 	})
+}
+
+// isLibraryValue reports whether an identifier in an expression refers to the value of the library with this name.
+func (c *Checker) isLibraryValue(node *ast.Node, name string) bool {
+	if !c.static || !ast.IsIdentifier(node) || node.Text() != name {
+		return false
+	}
+	return c.isLibrarySymbol(c.getResolvedSymbol(node), name)
+}
+
+// isUseOfLibraryValue is like isLibraryValue, but accepts any identifier, also in `{ name }`.
+func (c *Checker) isUseOfLibraryValue(node *ast.Node, name string) bool {
+	if parent := node.Parent; ast.IsShorthandPropertyAssignment(parent) && parent.Name() == node {
+		return c.static && node.Text() == name && c.isLibrarySymbol(c.GetShorthandAssignmentValueSymbol(parent), name)
+	}
+	return ast.IsExpressionNode(node) && !ast.IsRightSideOfQualifiedNameOrPropertyAccess(node) && c.isLibraryValue(node, name)
+}
+
+func (c *Checker) isLibrarySymbol(symbol *ast.Symbol, name string) bool {
+	return symbol != nil && symbol == c.globals.Get(name) && c.isDeclaredInLibrary(symbol)
 }
 
 func (r *staticRules) checkInterface(node *ast.Node) {

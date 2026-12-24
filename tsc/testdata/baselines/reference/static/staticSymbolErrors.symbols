@@ -1,0 +1,89 @@
+//// [tests/cases/static/staticSymbolErrors.ts] ////
+
+=== staticSymbolErrors.ts ===
+// The iterator of an array or string changes with every call of `next`, but values never change. So a program can't get one.
+
+const makeCounter = (): () => bigint | undefined => {
+>makeCounter : Symbol(makeCounter, Decl(staticSymbolErrors.ts, 2, 5))
+
+    const iterator = [1, 2, 3][Symbol.iterator]();
+>iterator : Symbol(iterator, Decl(staticSymbolErrors.ts, 3, 9))
+>Symbol.iterator : Symbol(SymbolConstructor.iterator, Decl(lib.static.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>iterator : Symbol(SymbolConstructor.iterator, Decl(lib.static.d.ts, --, --))
+
+    return () => iterator.next().value;
+>iterator.next().value : Symbol(value, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>iterator.next : Symbol(Iterator.next, Decl(lib.static.d.ts, --, --))
+>iterator : Symbol(iterator, Decl(staticSymbolErrors.ts, 3, 9))
+>next : Symbol(Iterator.next, Decl(lib.static.d.ts, --, --))
+>value : Symbol(value, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+
+};
+const letters = "abc"[Symbol.iterator]();
+>letters : Symbol(letters, Decl(staticSymbolErrors.ts, 6, 5))
+>Symbol.iterator : Symbol(SymbolConstructor.iterator, Decl(lib.static.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>iterator : Symbol(SymbolConstructor.iterator, Decl(lib.static.d.ts, --, --))
+
+// Other ways to the same symbol
+const S = Symbol;
+>S : Symbol(S, Decl(staticSymbolErrors.ts, 9, 5))
+>Symbol : Symbol(Symbol, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+
+const { iterator } = Symbol;
+>iterator : Symbol(iterator, Decl(staticSymbolErrors.ts, 10, 7))
+>Symbol : Symbol(Symbol, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+
+const record = { Symbol };
+>record : Symbol(record, Decl(staticSymbolErrors.ts, 11, 5))
+>Symbol : Symbol(Symbol, Decl(staticSymbolErrors.ts, 11, 16))
+
+const { [Symbol.iterator]: method } = [1];
+>Symbol.iterator : Symbol(SymbolConstructor.iterator, Decl(lib.static.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>iterator : Symbol(SymbolConstructor.iterator, Decl(lib.static.d.ts, --, --))
+>method : Symbol(method, Decl(staticSymbolErrors.ts, 12, 7))
+
+type Key = typeof Symbol.iterator;
+>Key : Symbol(Key, Decl(staticSymbolErrors.ts, 12, 42))
+>Symbol.iterator : Symbol(SymbolConstructor.iterator, Decl(lib.static.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>iterator : Symbol(SymbolConstructor.iterator, Decl(lib.static.d.ts, --, --))
+
+const viaGlobal = globalThis.Symbol;
+>viaGlobal : Symbol(viaGlobal, Decl(staticSymbolErrors.ts, 14, 5))
+>globalThis : Symbol(globalThis)
+
+// An iterable of the program's own
+const own = { [Symbol.iterator]: () => 1 };
+>own : Symbol(own, Decl(staticSymbolErrors.ts, 17, 5))
+>[Symbol.iterator] : Symbol([Symbol.iterator], Decl(staticSymbolErrors.ts, 17, 13))
+>Symbol.iterator : Symbol(SymbolConstructor.iterator, Decl(lib.static.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>iterator : Symbol(SymbolConstructor.iterator, Decl(lib.static.d.ts, --, --))
+
+interface Own { [Symbol.iterator]: () => bigint; }
+>Own : Symbol(Own, Decl(staticSymbolErrors.ts, 17, 43))
+>[Symbol.iterator] : Symbol(Own[Symbol.iterator], Decl(staticSymbolErrors.ts, 18, 15))
+>Symbol.iterator : Symbol(SymbolConstructor.iterator, Decl(lib.static.d.ts, --, --))
+>Symbol : Symbol(Symbol, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>iterator : Symbol(SymbolConstructor.iterator, Decl(lib.static.d.ts, --, --))
+
+// The name itself is free.
+const shadowed = (Symbol: { iterator: string }): string => Symbol.iterator;
+>shadowed : Symbol(shadowed, Decl(staticSymbolErrors.ts, 21, 5))
+>Symbol : Symbol(Symbol, Decl(staticSymbolErrors.ts, 21, 18))
+>iterator : Symbol(iterator, Decl(staticSymbolErrors.ts, 21, 27))
+>Symbol.iterator : Symbol(iterator, Decl(staticSymbolErrors.ts, 21, 27))
+>Symbol : Symbol(Symbol, Decl(staticSymbolErrors.ts, 21, 18))
+>iterator : Symbol(iterator, Decl(staticSymbolErrors.ts, 21, 27))
+
+const property = { Symbol: "p" }.Symbol;
+>property : Symbol(property, Decl(staticSymbolErrors.ts, 22, 5))
+>{ Symbol: "p" }.Symbol : Symbol(Symbol, Decl(staticSymbolErrors.ts, 22, 18))
+>Symbol : Symbol(Symbol, Decl(staticSymbolErrors.ts, 22, 18))
+>Symbol : Symbol(Symbol, Decl(staticSymbolErrors.ts, 22, 18))
+
+export {};
+

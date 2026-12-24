@@ -1,0 +1,111 @@
+//// [tests/cases/static/staticSymbolErrors.ts] ////
+
+=== staticSymbolErrors.ts ===
+// The iterator of an array or string changes with every call of `next`, but values never change. So a program can't get one.
+
+const makeCounter = (): () => bigint | undefined => {
+>makeCounter : () => () => bigint | undefined
+>(): () => bigint | undefined => {    const iterator = [1, 2, 3][Symbol.iterator]();    return () => iterator.next().value;} : () => () => bigint | undefined
+
+    const iterator = [1, 2, 3][Symbol.iterator]();
+>iterator : Iterator<bigint, undefined, unknown>
+>[1, 2, 3][Symbol.iterator]() : Iterator<bigint, undefined, unknown>
+>[1, 2, 3][Symbol.iterator] : () => Iterator<bigint, undefined, unknown>
+>[1, 2, 3] : bigint[]
+>1 : 1
+>2 : 2
+>3 : 3
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+
+    return () => iterator.next().value;
+>() => iterator.next().value : () => bigint | undefined
+>iterator.next().value : bigint | undefined
+>iterator.next() : IteratorResult<bigint, undefined>
+>iterator.next : (...value: [] | [unknown]) => IteratorResult<bigint, undefined>
+>iterator : Iterator<bigint, undefined, unknown>
+>next : (...value: [] | [unknown]) => IteratorResult<bigint, undefined>
+>value : bigint | undefined
+
+};
+const letters = "abc"[Symbol.iterator]();
+>letters : Iterator<string, undefined, unknown>
+>"abc"[Symbol.iterator]() : Iterator<string, undefined, unknown>
+>"abc"[Symbol.iterator] : () => Iterator<string, undefined, unknown>
+>"abc" : "abc"
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+
+// Other ways to the same symbol
+const S = Symbol;
+>S : SymbolConstructor
+>Symbol : SymbolConstructor
+
+const { iterator } = Symbol;
+>iterator : symbol
+>Symbol : SymbolConstructor
+
+const record = { Symbol };
+>record : { Symbol: SymbolConstructor; }
+>{ Symbol } : { Symbol: SymbolConstructor; }
+>Symbol : SymbolConstructor
+
+const { [Symbol.iterator]: method } = [1];
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+>method : () => Iterator<bigint, undefined, unknown>
+>[1] : bigint[]
+>1 : 1
+
+type Key = typeof Symbol.iterator;
+>Key : unique symbol
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+
+const viaGlobal = globalThis.Symbol;
+>viaGlobal : any
+>globalThis.Symbol : any
+>globalThis : typeof globalThis
+>Symbol : any
+
+// An iterable of the program's own
+const own = { [Symbol.iterator]: () => 1 };
+>own : { [SymbolConstructor.iterator]: () => bigint; }
+>{ [Symbol.iterator]: () => 1 } : { [SymbolConstructor.iterator]: () => bigint; }
+>[Symbol.iterator] : () => bigint
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+>() => 1 : () => bigint
+>1 : 1
+
+interface Own { [Symbol.iterator]: () => bigint; }
+>[Symbol.iterator] : () => bigint
+>Symbol.iterator : unique symbol
+>Symbol : SymbolConstructor
+>iterator : unique symbol
+
+// The name itself is free.
+const shadowed = (Symbol: { iterator: string }): string => Symbol.iterator;
+>shadowed : (Symbol: { iterator: string; }) => string
+>(Symbol: { iterator: string }): string => Symbol.iterator : (Symbol: { iterator: string; }) => string
+>Symbol : { iterator: string; }
+>iterator : string
+>Symbol.iterator : string
+>Symbol : { iterator: string; }
+>iterator : string
+
+const property = { Symbol: "p" }.Symbol;
+>property : string
+>{ Symbol: "p" }.Symbol : string
+>{ Symbol: "p" } : { Symbol: string; }
+>Symbol : string
+>"p" : "p"
+>Symbol : string
+
+export {};
+

@@ -97,6 +97,7 @@ const text = match(value,
 ## Control flow
 
 - `for...of`, library functions and recursion. No `while`, `for (;;)` or `switch`.
+- `Symbol` is an error, so a program can't get an iterator, which would change with every call of `next`
 - A function's tail calls to itself compile to loops, including those in `match` handlers
 - Side effects are allowed and not tracked
 - No `async` or `Promise`

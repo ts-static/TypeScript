@@ -63,11 +63,7 @@ func (m *matchCall) fail(node *ast.Node, message *diagnostics.Message, args ...a
 
 // isLibraryMatch reports whether an identifier in an expression refers to the `match` of the library.
 func (c *Checker) isLibraryMatch(node *ast.Node) bool {
-	if !c.static || !ast.IsIdentifier(node) || node.Text() != "match" {
-		return false
-	}
-	symbol := c.getResolvedSymbol(node)
-	return symbol != nil && symbol == c.globals.Get("match") && c.isDeclaredInLibrary(symbol)
+	return c.isLibraryValue(node, "match")
 }
 
 // isMatchCall reports whether a node is a call of the library's `match` in the only form that is allowed.
@@ -379,13 +375,9 @@ func (r *staticRules) checkMatch(node *ast.Node) {
 	if node.Text() != "match" {
 		return
 	}
-	isUse := false
-	if parent := node.Parent; ast.IsShorthandPropertyAssignment(parent) && parent.Name() == node {
-		symbol := c.GetShorthandAssignmentValueSymbol(parent)
-		isUse = symbol != nil && symbol == c.globals.Get("match") && c.isDeclaredInLibrary(symbol)
-	} else if ast.IsExpressionNode(node) && !ast.IsRightSideOfQualifiedNameOrPropertyAccess(node) {
-		isUse = c.isLibraryMatch(node) && !(ast.IsCallExpression(parent) && parent.Expression() == node && (c.isMatchCall(parent) || len(parent.Arguments()) == 0))
-	}
+	parent := node.Parent
+	isUse := c.isUseOfLibraryValue(node, "match") &&
+		!(ast.IsCallExpression(parent) && parent.Expression() == node && (c.isMatchCall(parent) || len(parent.Arguments()) == 0))
 	if isUse {
 		c.error(node, diagnostics.X_match_can_only_be_called_directly_when_option_static_is_enabled_as_in_match_value_s_Colon_string_s_rest)
 	}

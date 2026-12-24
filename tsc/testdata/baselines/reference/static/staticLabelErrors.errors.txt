@@ -1,8 +1,9 @@
-staticLabelErrors.ts(56,51): error TS18199: Converting type '(k: "a" | "b", h: F | G) => void' to type '(...args: ["a", F] | ["b", G]) => void' is not supported yet.
-staticLabelErrors.ts(60,14): error TS18199: Converting type '((...value: [] | [unknown]) => IteratorResult<F, undefined>) | ((...value: [] | [unknown]) => IteratorResult<G, undefined>)' to type '(...value: [] | [unknown]) => IteratorYieldResult<F> | IteratorReturnResult<undefined> | IteratorYieldResult<G>' is not supported yet.
+staticLabelErrors.ts(54,51): error TS18199: Converting type '(k: "a" | "b", h: F | G) => void' to type '(...args: ["a", F] | ["b", G]) => void' is not supported yet.
+staticLabelErrors.ts(58,18): error TS18199: Converting type '((f: (value: F) => boolean) => F[]) | ((f: (value: G) => boolean) => G[])' to type '(f: ((value: F) => boolean) & ((value: G) => boolean)) => F[] | G[]' is not supported yet.
+staticLabelErrors.ts(58,37): error TS18199: Converting type '(v: F | G) => true' to type '((value: F) => boolean) & ((value: G) => boolean)' is not supported yet.
 
 
-==== staticLabelErrors.ts (2 errors) ====
+==== staticLabelErrors.ts (3 errors) ====
     // If type arguments create a union in which only functions tell members apart, a generic function needs a version that
     // labels them. The remaining errors are about functions that can't get a label.
     
@@ -21,8 +22,6 @@ staticLabelErrors.ts(60,14): error TS18199: Converting type '((...value: [] | [u
     const c = identity({ h: list });
     const d = apply(list, v => "s");
     const e: (v: FG) => FG = identity;
-    const q = list[Symbol.iterator]();
-    const r = [f][Symbol.iterator]();
     console.log(list.length, "s", 1.0);
     
     // Not ambiguous, so no label is needed.
@@ -63,10 +62,12 @@ staticLabelErrors.ts(60,14): error TS18199: Converting type '((...value: [] | [u
 !!! error TS18199: Converting type '(k: "a" | "b", h: F | G) => void' to type '(...args: ["a", F] | ["b", G]) => void' is not supported yet.
     
     // A method of the library has to be called on its object.
-    const iterators = (b: boolean) => b ? [f][Symbol.iterator]() : [g][Symbol.iterator]();
-    const next = iterators(true).next(); // Error
-                 ~~~~~~~~~~~~~~~~~~~~
-!!! error TS18199: Converting type '((...value: [] | [unknown]) => IteratorResult<F, undefined>) | ((...value: [] | [unknown]) => IteratorResult<G, undefined>)' to type '(...value: [] | [unknown]) => IteratorYieldResult<F> | IteratorReturnResult<undefined> | IteratorYieldResult<G>' is not supported yet.
+    const lists = (b: boolean): F[] | G[] => b ? [f] : [g];
+    const filtered = lists(true).filter(v => true); // Error
+                     ~~~~~~~~~~~~~~~~~~
+!!! error TS18199: Converting type '((f: (value: F) => boolean) => F[]) | ((f: (value: G) => boolean) => G[])' to type '(f: ((value: F) => boolean) & ((value: G) => boolean)) => F[] | G[]' is not supported yet.
+                                        ~~~~~~~~~
+!!! error TS18199: Converting type '(v: F | G) => true' to type '((value: F) => boolean) & ((value: G) => boolean)' is not supported yet.
     
     export {};
     
