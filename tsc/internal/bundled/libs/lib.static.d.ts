@@ -63,6 +63,14 @@ interface String {
 interface Array<T> {
     readonly length: bigint;
     readonly [index: double]: T;
+    // JavaScript also passes the index and the array to a callback. It doesn't see them, because a function that accepts
+    // more arguments than its type mentions gets a wrapper when it is converted to that type.
+    /** Returns an array with the result of a function for each element. */
+    map<R>(f: (value: T) => R): R[];
+    /** Returns an array of the elements for which a function returns `true`. */
+    filter(f: (value: T) => boolean): T[];
+    /** Joins the strings of an array, with a separator between them. */
+    join(this: string[], separator: string): string;
     [Symbol.iterator](): Iterator<T, undefined, unknown>;
 }
 
@@ -119,8 +127,28 @@ interface JSON {
     parse(text: string): Json | Error;
 }
 
-// Like the classes, it is in compiler/staticruntime.mjs.
+// Like the classes, it is in compiler/staticruntime.mjs. So are the functions below. The checker knows their names, see
+// checker/nominal.go.
 declare const JSON: JSON;
+
+// Conversions of exact numbers.
+
+/** Converts to the nearest `double`. A number that is too large becomes `Infinity` or `-Infinity`. */
+declare const toDouble: (value: decimal) => double;
+
+/**
+ * Rounds to the nearest whole number, and halves away from zero: `2.5` becomes `3`, and `-2.5` becomes `-3`. The result is an
+ * `Error` only if it would have more than a million digits.
+ */
+declare const toBigint: (value: decimal) => bigint | Error;
+
+// Input.
+
+/** The arguments of the program, without the names of Node.js and the program itself. */
+declare const commandLineArguments: string[];
+
+/** Reads a UTF-8 file. The result is an `Error` if this fails, or if the file contains anything else. */
+declare const readTextFile: (path: string) => string | Error;
 
 // Records in generic code.
 

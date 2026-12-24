@@ -1,0 +1,88 @@
+staticArrayFunctionsErrors.ts(7,1): error TS18212: Type parameter 'R' cannot be inferred. Write its type argument explicitly.
+staticArrayFunctionsErrors.ts(7,8): error TS2345: Argument of type '(x: any, i: any) => any' is not assignable to parameter of type '(value: double) => any'.
+  Target signature provides too few arguments. Expected 2 or more, but got 1.
+staticArrayFunctionsErrors.ts(7,9): error TS7006: Parameter 'x' implicitly has an 'any' type.
+staticArrayFunctionsErrors.ts(7,12): error TS7006: Parameter 'i' implicitly has an 'any' type.
+staticArrayFunctionsErrors.ts(8,11): error TS2345: Argument of type '(x: any, i: any, all: any) => boolean' is not assignable to parameter of type '(value: double) => boolean'.
+  Target signature provides too few arguments. Expected 3 or more, but got 1.
+staticArrayFunctionsErrors.ts(8,12): error TS7006: Parameter 'x' implicitly has an 'any' type.
+staticArrayFunctionsErrors.ts(8,15): error TS7006: Parameter 'i' implicitly has an 'any' type.
+staticArrayFunctionsErrors.ts(8,18): error TS7006: Parameter 'all' implicitly has an 'any' type.
+staticArrayFunctionsErrors.ts(11,19): error TS2322: Type 'string' is not assignable to type 'boolean'.
+staticArrayFunctionsErrors.ts(14,1): error TS2684: The 'this' context of type 'double[]' is not assignable to method's 'this' of type 'string[]'.
+  Type 'double' is not assignable to type 'string'.
+staticArrayFunctionsErrors.ts(15,7): error TS2554: Expected 1 arguments, but got 0.
+staticArrayFunctionsErrors.ts(19,1): error TS2684: The 'this' context of type 'void' is not assignable to method's 'this' of type 'string[]'.
+staticArrayFunctionsErrors.ts(22,7): error TS2339: Property 'push' does not exist on type 'string[]'.
+staticArrayFunctionsErrors.ts(25,50): error TS18199: Converting type '(e: string | double) => double' to type '((value: string) => double) & ((value: double) => double)' is not supported yet.
+staticArrayFunctionsErrors.ts(29,31): error TS2684: The 'this' context of type 'Joined' is not assignable to method's 'this' of type 'string[]'.
+  Type '{ join: (separator: string) => string; }' is missing the following properties from type 'string[]': length, map, filter, [Symbol.iterator]
+
+
+==== staticArrayFunctionsErrors.ts (15 errors) ====
+    export {};
+    
+    const xs: double[] = [1.5, 2.5];
+    const names = ["a", "b"];
+    
+    // The index and the array are not passed.
+    xs.map((x, i) => x);
+    ~~~~~~
+!!! error TS18212: Type parameter 'R' cannot be inferred. Write its type argument explicitly.
+           ~~~~~~~~~~~
+!!! error TS2345: Argument of type '(x: any, i: any) => any' is not assignable to parameter of type '(value: double) => any'.
+!!! error TS2345:   Target signature provides too few arguments. Expected 2 or more, but got 1.
+            ~
+!!! error TS7006: Parameter 'x' implicitly has an 'any' type.
+               ~
+!!! error TS7006: Parameter 'i' implicitly has an 'any' type.
+    xs.filter((x, i, all) => true);
+              ~~~~~~~~~~~~~~~~~~~
+!!! error TS2345: Argument of type '(x: any, i: any, all: any) => boolean' is not assignable to parameter of type '(value: double) => boolean'.
+!!! error TS2345:   Target signature provides too few arguments. Expected 3 or more, but got 1.
+               ~
+!!! error TS7006: Parameter 'x' implicitly has an 'any' type.
+                  ~
+!!! error TS7006: Parameter 'i' implicitly has an 'any' type.
+                     ~~~
+!!! error TS7006: Parameter 'all' implicitly has an 'any' type.
+    
+    // Every result is a `boolean`.
+    names.filter(n => n);
+                      ~
+!!! error TS2322: Type 'string' is not assignable to type 'boolean'.
+!!! related TS6502 lib.static.d.ts:--:--: The expected type comes from the return type of this signature.
+    
+    // Only strings can be joined, and always with a separator.
+    xs.join(", ");
+    ~~
+!!! error TS2684: The 'this' context of type 'double[]' is not assignable to method's 'this' of type 'string[]'.
+!!! error TS2684:   Type 'double' is not assignable to type 'string'.
+    names.join();
+          ~~~~
+!!! error TS2554: Expected 1 arguments, but got 0.
+!!! related TS6210 lib.static.d.ts:--:--: An argument for 'separator' was not provided.
+    
+    // `join` has to be called on its array.
+    const { join } = names;
+    join(", ");
+    ~~~~~~~~~~
+!!! error TS2684: The 'this' context of type 'void' is not assignable to method's 'this' of type 'string[]'.
+    
+    // Arrays are immutable, and not every function of JavaScript exists.
+    names.push("c");
+          ~~~~
+!!! error TS2339: Property 'push' does not exist on type 'string[]'.
+    
+    // Every member would get a callback of another type.
+    const either = (v: string[] | double[]) => v.map(e => 1.5);
+                                                     ~~~~~~~~
+!!! error TS18199: Converting type '(e: string | double) => double' to type '((value: string) => double) & ((value: double) => double)' is not supported yet.
+    
+    // A record's function can't stand in for the `this` of `join`.
+    type Joined = string[] | { join: (separator: string) => string };
+    const joined = (v: Joined) => v.join("+");
+                                  ~
+!!! error TS2684: The 'this' context of type 'Joined' is not assignable to method's 'this' of type 'string[]'.
+!!! error TS2684:   Type '{ join: (separator: string) => string; }' is missing the following properties from type 'string[]': length, map, filter, [Symbol.iterator]
+    

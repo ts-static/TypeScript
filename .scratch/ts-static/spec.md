@@ -114,18 +114,19 @@ const text = match(value,
 - `Json`: `null`, booleans, `decimal`, strings, arrays and string-keyed objects
 - `JSON.parse` returns `Json | Error`. Numbers of any size and precision are kept exactly.
 - `divide(a, b)` on `bigint` returns `bigint | undefined`, or `bigint` when the divisor is proven not to be zero
-- `parseDouble`, `parseBigint`, `toDouble`; `round`, `floor` and `ceil` to `bigint`
+- `toDouble` and `toBigint` convert a `decimal`. The first gives `Infinity` for a number that is too large. The second rounds, and returns `bigint | Error`, because the result could be too large for memory.
+- `parseDouble`, `parseBigint`, `toDouble` for a `bigint`; `round`, `floor` and `ceil` to `bigint`
 - `range(a, b)`, `indices(xs)`
 - `keys`, `values`, `entries` for string-keyed objects
-- `readTextFile(path)`, returning `string | Error`, and the command-line arguments
+- `readTextFile(path)`, returning `string | Error`, and `commandLineArguments`
 
 ## Milestones
 
 1. **End to end:** decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, comparisons, `match`, versions of generic functions, conversions, and the test suite.
 
-   Order of the remaining tickets: 15, 28, 29, 30, 09, 32, 33, 14, 34, 26, 10, 12. `match` comes first, because the others are used and tested through it.
+   Order of the remaining tickets: 15, 28, 29, 30, 09, 32, 33, 14, 34, 26, 10, 36, 12. `match` comes first, because the others are used and tested through it.
 
-   **1b, right after it:** structural `===`, overloads, classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, and the gaps in tickets 35 and 36. Until then, `===` works only on primitives, and overloads are errors.
+   **1b, right after it:** structural `===`, overloads, classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, and the gaps in ticket 35. Until then, `===` works only on primitives, and overloads are errors.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.

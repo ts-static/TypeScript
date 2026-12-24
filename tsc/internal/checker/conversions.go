@@ -189,7 +189,8 @@ func (p *conversionPlanner) buildIn(source *Type, target *Type, sourceUnion *Typ
 		(source == target || !someType(source, func(t *Type) bool { return p.c.getConvertedNumber(t, target) != nil })) {
 		return nil
 	}
-	if !open && key.sourceUnion == source && key.targetUnion == target && p.c.isTypeIdenticalTo(source, target) && !p.mayMentionLabels(source) {
+	if !open && key.sourceUnion == source && key.targetUnion == target && p.c.isTypeIdenticalTo(source, target) && !p.mayMentionLabels(source) &&
+		!p.searchParts(source, true /*functions*/, true /*limit*/, p.hidesArguments) {
 		return nil
 	}
 	return p.plan(key, func(plan *conversionPlan) {
@@ -654,6 +655,28 @@ func (p *conversionPlanner) fillArray(plan *conversionPlan) {
 	plan.rest = convertElement(fixedLength, false /*partial*/)
 }
 
+// hadRestParameter reports whether a signature comes from a generic function that accepts any number of arguments, such as
+// `<A extends double[]>(...a: A) => A`. With `A = [double]`, its type mentions only one, but the function still sees all.
+//
+// The type of such a function can be identical to one without this property. Only the signature remembers it.
+func (p *conversionPlanner) hadRestParameter(signature *Signature) bool {
+	for ; signature != nil; signature = signature.target {
+		if len(signature.TypeParameters()) != 0 && p.c.hasEffectiveRestParameter(signature) {
+			return true
+		}
+	}
+	return false
+}
+
+// hidesArguments reports whether a function would see arguments that its type doesn't mention.
+func (p *conversionPlanner) hidesArguments(t *Type) bool {
+	if p.kindOf(t) != valueKindFunction {
+		return false
+	}
+	signature := p.getSingleSignature(t)
+	return signature != nil && !p.c.hasEffectiveRestParameter(signature) && p.hadRestParameter(signature)
+}
+
 func (p *conversionPlanner) fillFunction(plan *conversionPlan) {
 	c := p.c
 	plan.label = p.getLabelIn(p.fill(plan.target), plan.targetUnion)
@@ -720,7 +743,7 @@ func (p *conversionPlanner) fillFunction(plan *conversionPlan) {
 		targetHasRest = false
 		targetCount += maxLength - 1
 	}
-	if !targetHasRest && (sourceHasRest || sourceCount > targetCount) {
+	if !targetHasRest && (sourceHasRest || sourceCount > targetCount || p.hadRestParameter(sourceSignature)) {
 		// Without a wrapper, a later conversion could pass arguments of other types to these parameters.
 		plan.drops = true
 	}

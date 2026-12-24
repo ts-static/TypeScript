@@ -1,0 +1,876 @@
+//// [tests/cases/static/staticArrayFunctions.ts] ////
+
+=== staticArrayFunctions.ts ===
+// A callback sees only the arguments that its type mentions, although JavaScript also passes the index and the array.
+
+
+export {};
+
+const xs: double[] = [1.5, 2.5, 3.5];
+>xs : double[]
+>[1.5, 2.5, 3.5] : double[]
+>1.5 : 1.5
+>2.5 : 2.5
+>3.5 : 3.5
+
+const names = ["a", "b", "c"];
+>names : string[]
+>["a", "b", "c"] : string[]
+>"a" : "a"
+>"b" : "b"
+>"c" : "c"
+
+// Calls
+console.log(xs.map(x => x * 2.0), names.map(n => n.toUpperCase()), xs.map(_ => ({ x: 1 })));
+>console.log(xs.map(x => x * 2.0), names.map(n => n.toUpperCase()), xs.map(_ => ({ x: 1 }))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>xs.map(x => x * 2.0) : double[]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>x => x * 2.0 : (x: double) => double
+>x : double
+>x * 2.0 : double
+>x : double
+>2.0 : 2.0
+>names.map(n => n.toUpperCase()) : string[]
+>names.map : <R>(f: (value: string) => R) => R[]
+>names : string[]
+>map : <R>(f: (value: string) => R) => R[]
+>n => n.toUpperCase() : (n: string) => string
+>n : string
+>n.toUpperCase() : string
+>n.toUpperCase : () => string
+>n : string
+>toUpperCase : () => string
+>xs.map(_ => ({ x: 1 })) : { x: bigint; }[]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>_ => ({ x: 1 }) : (_: double) => { x: bigint; }
+>_ : double
+>({ x: 1 }) : { x: bigint; }
+>{ x: 1 } : { x: bigint; }
+>x : bigint
+>1 : 1
+
+console.log(xs.filter(x => x > 2.0), xs.filter(_ => false), names.filter(n => n !== "b"));
+>console.log(xs.filter(x => x > 2.0), xs.filter(_ => false), names.filter(n => n !== "b")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>xs.filter(x => x > 2.0) : double[]
+>xs.filter : (f: (value: double) => boolean) => double[]
+>xs : double[]
+>filter : (f: (value: double) => boolean) => double[]
+>x => x > 2.0 : (x: double) => boolean
+>x : double
+>x > 2.0 : boolean
+>x : double
+>2.0 : 2.0
+>xs.filter(_ => false) : double[]
+>xs.filter : (f: (value: double) => boolean) => double[]
+>xs : double[]
+>filter : (f: (value: double) => boolean) => double[]
+>_ => false : (_: double) => false
+>_ : double
+>false : false
+>names.filter(n => n !== "b") : string[]
+>names.filter : (f: (value: string) => boolean) => string[]
+>names : string[]
+>filter : (f: (value: string) => boolean) => string[]
+>n => n !== "b" : (n: string) => boolean
+>n : string
+>n !== "b" : boolean
+>n : string
+>"b" : "b"
+
+console.log(names.join(", "), names.join(""), ["a"].join("-"), [].join("-"));
+>console.log(names.join(", "), names.join(""), ["a"].join("-"), [].join("-")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>names.join(", ") : string
+>names.join : (this: string[], separator: string) => string
+>names : string[]
+>join : (this: string[], separator: string) => string
+>", " : ", "
+>names.join("") : string
+>names.join : (this: string[], separator: string) => string
+>names : string[]
+>join : (this: string[], separator: string) => string
+>"" : ""
+>["a"].join("-") : string
+>["a"].join : (this: string[], separator: string) => string
+>["a"] : string[]
+>"a" : "a"
+>join : (this: string[], separator: string) => string
+>"-" : "-"
+>[].join("-") : string
+>[].join : (this: string[], separator: string) => string
+>[] : never[]
+>join : (this: string[], separator: string) => string
+>"-" : "-"
+
+const none: string[] = [];
+>none : string[]
+>[] : never[]
+
+console.log(none.map(n => n), none.filter(_ => true), none.join("-") === "");
+>console.log(none.map(n => n), none.filter(_ => true), none.join("-") === "") : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>none.map(n => n) : string[]
+>none.map : <R>(f: (value: string) => R) => R[]
+>none : string[]
+>map : <R>(f: (value: string) => R) => R[]
+>n => n : (n: string) => string
+>n : string
+>n : string
+>none.filter(_ => true) : string[]
+>none.filter : (f: (value: string) => boolean) => string[]
+>none : string[]
+>filter : (f: (value: string) => boolean) => string[]
+>_ => true : (_: string) => true
+>_ : string
+>true : true
+>none.join("-") === "" : boolean
+>none.join("-") : string
+>none.join : (this: string[], separator: string) => string
+>none : string[]
+>join : (this: string[], separator: string) => string
+>"-" : "-"
+>"" : ""
+
+console.log(xs.map((x): double | string => x > 2.0 ? x : "small"));
+>console.log(xs.map((x): double | string => x > 2.0 ? x : "small")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>xs.map((x): double | string => x > 2.0 ? x : "small") : (string | double)[]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>(x): double | string => x > 2.0 ? x : "small" : (x: double) => double | string
+>x : double
+>x > 2.0 ? x : "small" : double | "small"
+>x > 2.0 : boolean
+>x : double
+>2.0 : 2.0
+>x : double
+>"small" : "small"
+
+console.log(xs.map((_): void => {}));
+>console.log(xs.map((_): void => {})) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>xs.map((_): void => {}) : void[]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>(_): void => {} : (_: double) => void
+>_ : double
+
+console.log(xs.map(x => [x]).map(([x]) => x));
+>console.log(xs.map(x => [x]).map(([x]) => x)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>xs.map(x => [x]).map(([x]) => x) : (double | undefined)[]
+>xs.map(x => [x]).map : <R>(f: (value: double[]) => R) => R[]
+>xs.map(x => [x]) : double[][]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>x => [x] : (x: double) => double[]
+>x : double
+>[x] : double[]
+>x : double
+>map : <R>(f: (value: double[]) => R) => R[]
+>([x]) => x : ([x]: double[]) => double | undefined
+>x : double | undefined
+>x : double | undefined
+
+// Tuples and literals
+const pair: [double, string] = [1.5, "a"];
+>pair : [double, string]
+>[1.5, "a"] : [double, string]
+>1.5 : 1.5
+>"a" : "a"
+
+console.log(pair.map(v => match(v, (d: double) => "double", (s: string) => "string")), pair.filter(v => v !== "a"));
+>console.log(pair.map(v => match(v, (d: double) => "double", (s: string) => "string")), pair.filter(v => v !== "a")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>pair.map(v => match(v, (d: double) => "double", (s: string) => "string")) : ("double" | "string")[]
+>pair.map : <R>(f: (value: string | double) => R) => R[]
+>pair : [double, string]
+>map : <R>(f: (value: string | double) => R) => R[]
+>v => match(v, (d: double) => "double", (s: string) => "string") : (v: string | double) => "double" | "string"
+>v : string | double
+>match(v, (d: double) => "double", (s: string) => "string") : "double" | "string"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double
+>(d: double) => "double" : (d: double) => "double"
+>d : double
+>"double" : "double"
+>(s: string) => "string" : (s: string) => "string"
+>s : string
+>"string" : "string"
+>pair.filter(v => v !== "a") : (string | double)[]
+>pair.filter : (f: (value: string | double) => boolean) => (string | double)[]
+>pair : [double, string]
+>filter : (f: (value: string | double) => boolean) => (string | double)[]
+>v => v !== "a" : (v: string | double) => boolean
+>v : string | double
+>v !== "a" : boolean
+>v : string | double
+>"a" : "a"
+
+const sizes: ("small" | "large")[] = ["small", "large"];
+>sizes : ("small" | "large")[]
+>["small", "large"] : ("small" | "large")[]
+>"small" : "small"
+>"large" : "large"
+
+console.log(sizes.join("+"), (["a", "b"] as const).join("+"));
+>console.log(sizes.join("+"), (["a", "b"] as const).join("+")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>sizes.join("+") : string
+>sizes.join : (this: string[], separator: string) => string
+>sizes : ("small" | "large")[]
+>join : (this: string[], separator: string) => string
+>"+" : "+"
+>(["a", "b"] as const).join("+") : string
+>(["a", "b"] as const).join : (this: string[], separator: string) => string
+>(["a", "b"] as const) : ["a", "b"]
+>["a", "b"] as const : ["a", "b"]
+>["a", "b"] : ["a", "b"]
+>"a" : "a"
+>"b" : "b"
+>join : (this: string[], separator: string) => string
+>"+" : "+"
+
+// Further parameters of a callback are never passed.
+const optional = (v: double, s?: string): string => match(s, (_: undefined) => "none", (s: string) => "wrong " + s);
+>optional : (v: double, s?: string) => string
+>(v: double, s?: string): string => match(s, (_: undefined) => "none", (s: string) => "wrong " + s) : (v: double, s?: string) => string
+>v : double
+>s : string | undefined
+>match(s, (_: undefined) => "none", (s: string) => "wrong " + s) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>s : string | undefined
+>(_: undefined) => "none" : (_: undefined) => "none"
+>_ : undefined
+>"none" : "none"
+>(s: string) => "wrong " + s : (s: string) => string
+>s : string
+>"wrong " + s : string
+>"wrong " : "wrong "
+>s : string
+
+const withDefault = (v: double, s: string = "default"): string => s;
+>withDefault : (v: double, s?: string) => string
+>(v: double, s: string = "default"): string => s : (v: double, s?: string) => string
+>v : double
+>s : string
+>"default" : "default"
+>s : string
+
+const rest = (...values: double[]): bigint => values.length;
+>rest : (...values: double[]) => bigint
+>(...values: double[]): bigint => values.length : (...values: double[]) => bigint
+>values : double[]
+>values.length : bigint
+>values : double[]
+>length : bigint
+
+const destructured = (...[v, s = "default"]: [double, string?]): string => s;
+>destructured : (v: double, s?: string | undefined) => string
+>(...[v, s = "default"]: [double, string?]): string => s : (v: double, s?: string | undefined) => string
+>v : double
+>s : string
+>"default" : "default"
+>s : string
+
+console.log(xs.map(optional), xs.map(withDefault), xs.map(rest), xs.map(destructured));
+>console.log(xs.map(optional), xs.map(withDefault), xs.map(rest), xs.map(destructured)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>xs.map(optional) : string[]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>optional : (v: double, s?: string) => string
+>xs.map(withDefault) : string[]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>withDefault : (v: double, s?: string) => string
+>xs.map(rest) : bigint[]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>rest : (...values: double[]) => bigint
+>xs.map(destructured) : string[]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>destructured : (v: double, s?: string | undefined) => string
+
+console.log(xs.filter((v, s: string = "default") => s === "default"));
+>console.log(xs.filter((v, s: string = "default") => s === "default")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>xs.filter((v, s: string = "default") => s === "default") : double[]
+>xs.filter : (f: (value: double) => boolean) => double[]
+>xs : double[]
+>filter : (f: (value: double) => boolean) => double[]
+>(v, s: string = "default") => s === "default" : (v: double, s?: string) => boolean
+>v : double
+>s : string
+>"default" : "default"
+>s === "default" : boolean
+>s : string
+>"default" : "default"
+
+const converted: (v: double) => string = optional;
+>converted : (v: double) => string
+>v : double
+>optional : (v: double, s?: string) => string
+
+console.log(xs.map(converted));
+>console.log(xs.map(converted)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>xs.map(converted) : string[]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>converted : (v: double) => string
+
+const genericRest = <A extends readonly double[]>(...values: A): A => values;
+>genericRest : <A extends readonly double[]>(...values: A) => A
+><A extends readonly double[]>(...values: A): A => values : <A extends readonly double[]>(...values: A) => A
+>values : A
+>values : A
+
+console.log(xs.map(genericRest), xs.map(genericRest<[double]>));
+>console.log(xs.map(genericRest), xs.map(genericRest<[double]>)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>xs.map(genericRest) : [value: double][]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>genericRest : <A extends readonly double[]>(...values: A) => A
+>xs.map(genericRest<[double]>) : [double][]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>genericRest<[double]> : (values_0: double) => [double]
+>genericRest : <A extends readonly double[]>(...values: A) => A
+
+const byConstraint = <F extends (v: double) => string>(f: F): string[] => xs.map(f);
+>byConstraint : <F extends (v: double) => string>(f: F) => string[]
+><F extends (v: double) => string>(f: F): string[] => xs.map(f) : <F extends (v: double) => string>(f: F) => string[]
+>v : double
+>f : F
+>xs.map(f) : string[]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>f : F
+
+console.log(byConstraint(optional), byConstraint(withDefault));
+>console.log(byConstraint(optional), byConstraint(withDefault)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>byConstraint(optional) : string[]
+>byConstraint : <F extends (v: double) => string>(f: F) => string[]
+>optional : (v: double, s?: string) => string
+>byConstraint(withDefault) : string[]
+>byConstraint : <F extends (v: double) => string>(f: F) => string[]
+>withDefault : (v: double, s?: string) => string
+
+// Results and arguments have exactly the properties of their types.
+const points = [{ x: 1.5, y: "a" }, { x: 2.5, y: "b" }];
+>points : { x: double; y: string; }[]
+>[{ x: 1.5, y: "a" }, { x: 2.5, y: "b" }] : { x: double; y: string; }[]
+>{ x: 1.5, y: "a" } : { x: double; y: string; }
+>x : double
+>1.5 : 1.5
+>y : string
+>"a" : "a"
+>{ x: 2.5, y: "b" } : { x: double; y: string; }
+>x : double
+>2.5 : 2.5
+>y : string
+>"b" : "b"
+
+const getX = (p: { x: double }) => p;
+>getX : (p: { x: double; }) => { x: double; }
+>(p: { x: double }) => p : (p: { x: double; }) => { x: double; }
+>p : { x: double; }
+>x : double
+>p : { x: double; }
+
+console.log(points.map(getX), points.map<{ y: string }>(p => p));
+>console.log(points.map(getX), points.map<{ y: string }>(p => p)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>points.map(getX) : { x: double; }[]
+>points.map : <R>(f: (value: { x: double; y: string; }) => R) => R[]
+>points : { x: double; y: string; }[]
+>map : <R>(f: (value: { x: double; y: string; }) => R) => R[]
+>getX : (p: { x: double; }) => { x: double; }
+>points.map<{ y: string }>(p => p) : { y: string; }[]
+>points.map : <R>(f: (value: { x: double; y: string; }) => R) => R[]
+>points : { x: double; y: string; }[]
+>map : <R>(f: (value: { x: double; y: string; }) => R) => R[]
+>y : string
+>p => p : (p: { x: double; y: string; }) => { x: double; y: string; }
+>p : { x: double; y: string; }
+>p : { x: double; y: string; }
+
+console.log(points.filter((p: { x: double }) => p.x > 2.0));
+>console.log(points.filter((p: { x: double }) => p.x > 2.0)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>points.filter((p: { x: double }) => p.x > 2.0) : { x: double; y: string; }[]
+>points.filter : (f: (value: { x: double; y: string; }) => boolean) => { x: double; y: string; }[]
+>points : { x: double; y: string; }[]
+>filter : (f: (value: { x: double; y: string; }) => boolean) => { x: double; y: string; }[]
+>(p: { x: double }) => p.x > 2.0 : (p: { x: double; }) => boolean
+>p : { x: double; }
+>x : double
+>p.x > 2.0 : boolean
+>p.x : double
+>p : { x: double; }
+>x : double
+>2.0 : 2.0
+
+// Generic code
+const mapAll = <T, R>(values: T[], f: (v: T) => R): R[] => values.map(f);
+>mapAll : <T, R>(values: T[], f: (v: T) => R) => R[]
+><T, R>(values: T[], f: (v: T) => R): R[] => values.map(f) : <T, R>(values: T[], f: (v: T) => R) => R[]
+>values : T[]
+>f : (v: T) => R
+>v : T
+>values.map(f) : R[]
+>values.map : <R_1>(f: (value: T) => R_1) => R_1[]
+>values : T[]
+>map : <R_1>(f: (value: T) => R_1) => R_1[]
+>f : (v: T) => R
+
+const identity = <T,>(v: T): T => v;
+>identity : <T>(v: T) => T
+><T,>(v: T): T => v : <T>(v: T) => T
+>v : T
+>v : T
+
+console.log(mapAll(xs, x => `${x}`), mapAll(points, getX), xs.map(identity));
+>console.log(mapAll(xs, x => `${x}`), mapAll(points, getX), xs.map(identity)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>mapAll(xs, x => `${x}`) : string[]
+>mapAll : <T, R>(values: T[], f: (v: T) => R) => R[]
+>xs : double[]
+>x => `${x}` : (x: double) => string
+>x : double
+>`${x}` : string
+>x : double
+>mapAll(points, getX) : { x: double; }[]
+>mapAll : <T, R>(values: T[], f: (v: T) => R) => R[]
+>points : { x: double; y: string; }[]
+>getX : (p: { x: double; }) => { x: double; }
+>xs.map(identity) : double[]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>identity : <T>(v: T) => T
+
+const present = <T,>(values: (T | undefined)[]): (T | undefined)[] => values.filter(v => v !== undefined);
+>present : <T>(values: (T | undefined)[]) => (T | undefined)[]
+><T,>(values: (T | undefined)[]): (T | undefined)[] => values.filter(v => v !== undefined) : <T>(values: (T | undefined)[]) => (T | undefined)[]
+>values : (T | undefined)[]
+>values.filter(v => v !== undefined) : (T | undefined)[]
+>values.filter : (f: (value: T | undefined) => boolean) => (T | undefined)[]
+>values : (T | undefined)[]
+>filter : (f: (value: T | undefined) => boolean) => (T | undefined)[]
+>v => v !== undefined : (v: T | undefined) => boolean
+>v : T | undefined
+>v !== undefined : boolean
+>v : T | undefined
+>undefined : undefined
+
+console.log(present(["a", undefined, "b"]));
+>console.log(present(["a", undefined, "b"])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>present(["a", undefined, "b"]) : (string | undefined)[]
+>present : <T>(values: (T | undefined)[]) => (T | undefined)[]
+>["a", undefined, "b"] : (string | undefined)[]
+>"a" : "a"
+>undefined : undefined
+>"b" : "b"
+
+const joined = <T extends string>(values: T[]): string => values.join("/");
+>joined : <T extends string>(values: T[]) => string
+><T extends string>(values: T[]): string => values.join("/") : <T extends string>(values: T[]) => string
+>values : T[]
+>values.join("/") : string
+>values.join : (this: string[], separator: string) => string
+>values : T[]
+>join : (this: string[], separator: string) => string
+>"/" : "/"
+
+console.log(joined(sizes));
+>console.log(joined(sizes)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>joined(sizes) : string
+>joined : <T extends string>(values: T[]) => string
+>sizes : ("small" | "large")[]
+
+// Functions in the result have labels.
+const functions = xs.map((x): (() => string) | (() => double) => match(x > 2.0, (_: true) => () => x, (_: false) => () => "small"));
+>functions : ((() => string) | (() => double))[]
+>xs.map((x): (() => string) | (() => double) => match(x > 2.0, (_: true) => () => x, (_: false) => () => "small")) : ((() => string) | (() => double))[]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>(x): (() => string) | (() => double) => match(x > 2.0, (_: true) => () => x, (_: false) => () => "small") : (x: double) => (() => string) | (() => double)
+>x : double
+>match(x > 2.0, (_: true) => () => x, (_: false) => () => "small") : (() => double) | (() => string)
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>x > 2.0 : boolean
+>x : double
+>2.0 : 2.0
+>(_: true) => () => x : (_: true) => () => double
+>_ : true
+>true : true
+>() => x : () => double
+>x : double
+>(_: false) => () => "small" : (_: false) => () => string
+>_ : false
+>false : false
+>() => "small" : () => string
+>"small" : "small"
+
+console.log(functions.map(f => match(f, (f: () => string) => "string " + f(), (f: () => double) => `double ${f()}`)));
+>console.log(functions.map(f => match(f, (f: () => string) => "string " + f(), (f: () => double) => `double ${f()}`))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>functions.map(f => match(f, (f: () => string) => "string " + f(), (f: () => double) => `double ${f()}`)) : string[]
+>functions.map : <R>(f: (value: (() => string) | (() => double)) => R) => R[]
+>functions : ((() => string) | (() => double))[]
+>map : <R>(f: (value: (() => string) | (() => double)) => R) => R[]
+>f => match(f, (f: () => string) => "string " + f(), (f: () => double) => `double ${f()}`) : (f: (() => string) | (() => double)) => string
+>f : (() => string) | (() => double)
+>match(f, (f: () => string) => "string " + f(), (f: () => double) => `double ${f()}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>f : (() => string) | (() => double)
+>(f: () => string) => "string " + f() : (f: () => string) => string
+>f : () => string
+>"string " + f() : string
+>"string " : "string "
+>f() : string
+>f : () => string
+>(f: () => double) => `double ${f()}` : (f: () => double) => string
+>f : () => double
+>`double ${f()}` : string
+>f() : double
+>f : () => double
+
+// Reading a method binds it, also if it is generic.
+const { map, filter: { }, filter } = xs;
+>map : <R>(f: (value: double) => R) => R[]
+>filter : any
+>filter : (f: (value: double) => boolean) => double[]
+>xs : double[]
+
+console.log(map(x => x * 2.0), map(x => `${x}`), filter(x => x > 2.0));
+>console.log(map(x => x * 2.0), map(x => `${x}`), filter(x => x > 2.0)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>map(x => x * 2.0) : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>x => x * 2.0 : (x: double) => double
+>x : double
+>x * 2.0 : double
+>x : double
+>2.0 : 2.0
+>map(x => `${x}`) : string[]
+>map : <R>(f: (value: double) => R) => R[]
+>x => `${x}` : (x: double) => string
+>x : double
+>`${x}` : string
+>x : double
+>filter(x => x > 2.0) : double[]
+>filter : (f: (value: double) => boolean) => double[]
+>x => x > 2.0 : (x: double) => boolean
+>x : double
+>x > 2.0 : boolean
+>x : double
+>2.0 : 2.0
+
+console.log(map(optional), map(genericRest));
+>console.log(map(optional), map(genericRest)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>map(optional) : string[]
+>map : <R>(f: (value: double) => R) => R[]
+>optional : (v: double, s?: string) => string
+>map(genericRest) : [value: double][]
+>map : <R>(f: (value: double) => R) => R[]
+>genericRest : <A extends readonly double[]>(...values: A) => A
+
+const read = xs.map;
+>read : <R>(f: (value: double) => R) => R[]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+
+const stored: <R>(f: (value: double) => R) => R[] = read;
+>stored : <R>(f: (value: double) => R) => R[]
+>f : (value: double) => R
+>value : double
+>read : <R>(f: (value: double) => R) => R[]
+
+const special: (f: (value: double) => string) => string[] = xs.map;
+>special : (f: (value: double) => string) => string[]
+>f : (value: double) => string
+>value : double
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+
+console.log(read(x => x), stored(x => [x]), special(optional));
+>console.log(read(x => x), stored(x => [x]), special(optional)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>read(x => x) : double[]
+>read : <R>(f: (value: double) => R) => R[]
+>x => x : (x: double) => double
+>x : double
+>x : double
+>stored(x => [x]) : double[][]
+>stored : <R>(f: (value: double) => R) => R[]
+>x => [x] : (x: double) => double[]
+>x : double
+>[x] : double[]
+>x : double
+>special(optional) : string[]
+>special : (f: (value: double) => string) => string[]
+>optional : (v: double, s?: string) => string
+
+const all = { map: names.map, filter: names.filter };
+>all : { map: <R>(f: (value: string) => R) => R[]; filter: (f: (value: string) => boolean) => string[]; }
+>{ map: names.map, filter: names.filter } : { map: <R>(f: (value: string) => R) => R[]; filter: (f: (value: string) => boolean) => string[]; }
+>map : <R>(f: (value: string) => R) => R[]
+>names.map : <R>(f: (value: string) => R) => R[]
+>names : string[]
+>map : <R>(f: (value: string) => R) => R[]
+>filter : (f: (value: string) => boolean) => string[]
+>names.filter : (f: (value: string) => boolean) => string[]
+>names : string[]
+>filter : (f: (value: string) => boolean) => string[]
+
+console.log(all.map(n => n + "!"), all.filter(n => n === "a"));
+>console.log(all.map(n => n + "!"), all.filter(n => n === "a")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>all.map(n => n + "!") : string[]
+>all.map : <R>(f: (value: string) => R) => R[]
+>all : { map: <R>(f: (value: string) => R) => R[]; filter: (f: (value: string) => boolean) => string[]; }
+>map : <R>(f: (value: string) => R) => R[]
+>n => n + "!" : (n: string) => string
+>n : string
+>n + "!" : string
+>n : string
+>"!" : "!"
+>all.filter(n => n === "a") : string[]
+>all.filter : (f: (value: string) => boolean) => string[]
+>all : { map: <R>(f: (value: string) => R) => R[]; filter: (f: (value: string) => boolean) => string[]; }
+>filter : (f: (value: string) => boolean) => string[]
+>n => n === "a" : (n: string) => boolean
+>n : string
+>n === "a" : boolean
+>n : string
+>"a" : "a"
+
+const maybe = (values?: string[]) => values?.map(n => n.toUpperCase());
+>maybe : (values?: string[]) => string[] | undefined
+>(values?: string[]) => values?.map(n => n.toUpperCase()) : (values?: string[]) => string[] | undefined
+>values : string[] | undefined
+>values?.map(n => n.toUpperCase()) : string[] | undefined
+>values?.map : (<R>(f: (value: string) => R) => R[]) | undefined
+>values : string[] | undefined
+>map : (<R>(f: (value: string) => R) => R[]) | undefined
+>n => n.toUpperCase() : (n: string) => string
+>n : string
+>n.toUpperCase() : string
+>n.toUpperCase : () => string
+>n : string
+>toUpperCase : () => string
+
+console.log(maybe(names), maybe());
+>console.log(maybe(names), maybe()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>maybe(names) : string[] | undefined
+>maybe : (values?: string[]) => string[] | undefined
+>names : string[]
+>maybe() : string[] | undefined
+>maybe : (values?: string[]) => string[] | undefined
+
+// A function in a record isn't a method.
+type Filters = double[] | { filter: (f: (v: double) => boolean) => double[] };
+>Filters : Filters
+>filter : (f: (v: double) => boolean) => double[]
+>f : (v: double) => boolean
+>v : double
+
+const callFilter = (v: Filters) => v.filter(x => x > 2.0);
+>callFilter : (v: Filters) => double[]
+>(v: Filters) => v.filter(x => x > 2.0) : (v: Filters) => double[]
+>v : Filters
+>v.filter(x => x > 2.0) : double[]
+>v.filter : ((f: (value: double) => boolean) => double[]) | ((f: (v: double) => boolean) => double[])
+>v : Filters
+>filter : ((f: (value: double) => boolean) => double[]) | ((f: (v: double) => boolean) => double[])
+>x => x > 2.0 : (x: double) => boolean
+>x : double
+>x > 2.0 : boolean
+>x : double
+>2.0 : 2.0
+
+const readFilter = ({ filter }: Filters) => filter(x => x > 2.0);
+>readFilter : ({ filter }: Filters) => double[]
+>({ filter }: Filters) => filter(x => x > 2.0) : ({ filter }: Filters) => double[]
+>filter : ((f: (value: double) => boolean) => double[]) | ((f: (v: double) => boolean) => double[])
+>filter(x => x > 2.0) : double[]
+>filter : ((f: (value: double) => boolean) => double[]) | ((f: (v: double) => boolean) => double[])
+>x => x > 2.0 : (x: double) => boolean
+>x : double
+>x > 2.0 : boolean
+>x : double
+>2.0 : 2.0
+
+const record = { filter: (f: (v: double) => boolean) => f(5.5) ? [5.5] : [] };
+>record : { filter: (f: (v: double) => boolean) => double[]; }
+>{ filter: (f: (v: double) => boolean) => f(5.5) ? [5.5] : [] } : { filter: (f: (v: double) => boolean) => double[]; }
+>filter : (f: (v: double) => boolean) => double[]
+>(f: (v: double) => boolean) => f(5.5) ? [5.5] : [] : (f: (v: double) => boolean) => double[]
+>f : (v: double) => boolean
+>v : double
+>f(5.5) ? [5.5] : [] : double[]
+>f(5.5) : boolean
+>f : (v: double) => boolean
+>5.5 : 5.5
+>[5.5] : double[]
+>5.5 : 5.5
+>[] : never[]
+
+console.log(callFilter(xs), callFilter(record), readFilter(xs), readFilter(record));
+>console.log(callFilter(xs), callFilter(record), readFilter(xs), readFilter(record)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>callFilter(xs) : double[]
+>callFilter : (v: Filters) => double[]
+>xs : double[]
+>callFilter(record) : double[]
+>callFilter : (v: Filters) => double[]
+>record : { filter: (f: (v: double) => boolean) => double[]; }
+>readFilter(xs) : double[]
+>readFilter : ({ filter }: Filters) => double[]
+>xs : double[]
+>readFilter(record) : double[]
+>readFilter : ({ filter }: Filters) => double[]
+>record : { filter: (f: (v: double) => boolean) => double[]; }
+
+// The function of the record declares fewer properties than the array has, and each callback sees only `x`.
+type Point = { x: double; y: string };
+>Point : Point
+>x : double
+>y : string
+
+type Taking = Point[] | { filter: (f: (v: { x: double }) => boolean) => Point[] };
+>Taking : Taking
+>filter : (f: (v: { x: double; }) => boolean) => Point[]
+>f : (v: { x: double; }) => boolean
+>v : { x: double; }
+>x : double
+
+const taking = (v: Taking) => v.filter((p: { x: double }) => { console.log(p); return p.x > 2.0; });
+>taking : (v: Taking) => Point[]
+>(v: Taking) => v.filter((p: { x: double }) => { console.log(p); return p.x > 2.0; }) : (v: Taking) => Point[]
+>v : Taking
+>v.filter((p: { x: double }) => { console.log(p); return p.x > 2.0; }) : Point[]
+>v.filter : ((f: (value: Point) => boolean) => Point[]) | ((f: (v: { x: double; }) => boolean) => Point[])
+>v : Taking
+>filter : ((f: (value: Point) => boolean) => Point[]) | ((f: (v: { x: double; }) => boolean) => Point[])
+>(p: { x: double }) => { console.log(p); return p.x > 2.0; } : (p: { x: double; }) => boolean
+>p : { x: double; }
+>x : double
+>console.log(p) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>p : { x: double; }
+>p.x > 2.0 : boolean
+>p.x : double
+>p : { x: double; }
+>x : double
+>2.0 : 2.0
+
+console.log(taking(points), taking({ filter: (f: (v: { x: double }) => boolean) => f({ x: 3.5 }) ? points : [] }));
+>console.log(taking(points), taking({ filter: (f: (v: { x: double }) => boolean) => f({ x: 3.5 }) ? points : [] })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>taking(points) : Point[]
+>taking : (v: Taking) => Point[]
+>points : { x: double; y: string; }[]
+>taking({ filter: (f: (v: { x: double }) => boolean) => f({ x: 3.5 }) ? points : [] }) : Point[]
+>taking : (v: Taking) => Point[]
+>{ filter: (f: (v: { x: double }) => boolean) => f({ x: 3.5 }) ? points : [] } : { filter: (f: (v: { x: double; }) => boolean) => { x: double; y: string; }[]; }
+>filter : (f: (v: { x: double; }) => boolean) => { x: double; y: string; }[]
+>(f: (v: { x: double }) => boolean) => f({ x: 3.5 }) ? points : [] : (f: (v: { x: double; }) => boolean) => { x: double; y: string; }[]
+>f : (v: { x: double; }) => boolean
+>v : { x: double; }
+>x : double
+>f({ x: 3.5 }) ? points : [] : { x: double; y: string; }[]
+>f({ x: 3.5 }) : boolean
+>f : (v: { x: double; }) => boolean
+>{ x: 3.5 } : { x: double; }
+>x : double
+>3.5 : 3.5
+>points : { x: double; y: string; }[]
+>[] : never[]
+

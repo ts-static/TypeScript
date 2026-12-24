@@ -96,3 +96,40 @@ export const JSON = {
         }
     },
 };
+
+export function toDouble(value) {
+    return Number(`${value.digits}e${value.exponent}`);
+}
+
+const maximumDigits = 1_000_000n;
+
+// The exponent can be so large that the result wouldn't fit into memory, so its size is checked first.
+export function toBigint(value) {
+    const sign = value.digits.startsWith("-") ? "-" : "";
+    const digits = value.digits.slice(sign.length);
+    const length = BigInt(digits.length) + value.exponent;
+    if (length > maximumDigits) return new Error(`A bigint can't be made from a number with more than ${maximumDigits} digits`);
+    if (length < 0n) return 0n;
+    const whole = digits.slice(0, Number(length)).padEnd(Number(length), "0");
+    const rounded = BigInt(whole) + (digits[Number(length)] >= "5" ? 1n : 0n);
+    return sign ? -rounded : rounded;
+}
+
+// Only Node.js has files and arguments. The rest of the runtime also works elsewhere.
+export const commandLineArguments = globalThis.process?.argv.slice(2) ?? [];
+
+export function readTextFile(path) {
+    let bytes;
+    try {
+        bytes = process.getBuiltinModule("node:fs").readFileSync(path);
+    }
+    catch (error) {
+        return new Error(error.message);
+    }
+    try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    }
+    catch {
+        return new Error(`'${path}' is not a UTF-8 text file, or it is too large`);
+    }
+}

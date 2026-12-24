@@ -1,7 +1,7 @@
 # Properties that JavaScript objects inherit
 
 Status: ready-for-agent
-Milestone: 1b
+Milestone: 1
 Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
@@ -18,7 +18,7 @@ const r: { toString?: () => string } = {};
 r.toString; // a function, but should be undefined
 ```
 
-This gives a false type, also for objects that come from `JSON.parse`. Destructuring has the same problem.
+This gives a false type, also for objects that come from `JSON.parse`: matched as a dictionary, `d["constructor"]` is a function (tried on 2026-12-24). So this ticket comes before 12. Destructuring has the same problem.
 
 ## What to build
 

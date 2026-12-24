@@ -1,0 +1,206 @@
+//// [tests/cases/static/staticDecimalConversions.ts] ////
+
+=== staticDecimalConversions.ts ===
+// A `decimal` becomes a `double` or a `bigint` only through a function.
+
+
+export {};
+
+const show = (v: bigint | Error): string => match(v, ({ message }: Error) => "Error: " + message, (n: bigint) => `${n}`);
+>show : Symbol(show, Decl(staticDecimalConversions.ts, 5, 5))
+>v : Symbol(v, Decl(staticDecimalConversions.ts, 5, 14))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticDecimalConversions.ts, 5, 14))
+>message : Symbol(message, Decl(staticDecimalConversions.ts, 5, 55))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>message : Symbol(message, Decl(staticDecimalConversions.ts, 5, 55))
+>n : Symbol(n, Decl(staticDecimalConversions.ts, 5, 99))
+>n : Symbol(n, Decl(staticDecimalConversions.ts, 5, 99))
+
+const large = (v: bigint | Error, expected: bigint): boolean => match(v, (_: Error) => false, (n: bigint) => n === expected);
+>large : Symbol(large, Decl(staticDecimalConversions.ts, 6, 5))
+>v : Symbol(v, Decl(staticDecimalConversions.ts, 6, 15))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>expected : Symbol(expected, Decl(staticDecimalConversions.ts, 6, 33))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticDecimalConversions.ts, 6, 15))
+>_ : Symbol(_, Decl(staticDecimalConversions.ts, 6, 74))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticDecimalConversions.ts, 6, 95))
+>n : Symbol(n, Decl(staticDecimalConversions.ts, 6, 95))
+>expected : Symbol(expected, Decl(staticDecimalConversions.ts, 6, 33))
+
+// The nearest `double`
+console.log(toDouble(3), toDouble(-1.5), toDouble(0), toDouble(0.1), toDouble(0.10000000000000000001), toDouble(1e21));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+
+console.log(toDouble(9007199254740993), toDouble(1.7976931348623157e308), toDouble(5e-324));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+
+console.log(toDouble(1e400), toDouble(-1e400), toDouble(1e999999999999999999999), toDouble(1e-400), toDouble(1e-999999999999999999999));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+
+// Whole numbers
+console.log(toBigint(0), toBigint(7), toBigint(-7), toBigint(100), toBigint(-1e3), toBigint(9007199254740993), toBigint(123456789012345678901234567890));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+
+// Halves are rounded away from zero.
+console.log(toBigint(0.4), toBigint(0.5), toBigint(1.5), toBigint(2.5), toBigint(2.49999999999999999999), toBigint(9.5), toBigint(99.99));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+
+console.log(toBigint(-0.4), toBigint(-0.5), toBigint(-1.5), toBigint(-2.5), toBigint(-2.49999999999999999999));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+
+console.log(toBigint(0.05), toBigint(0.09), toBigint(-0.09), toBigint(1e-999999999999999999999), toBigint(12.5e-1));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+
+// The limit is a million digits.
+console.log(large(toBigint(1e999999), 10 ** 999999), large(toBigint(-1e999999), -(10 ** 999999)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>large : Symbol(large, Decl(staticDecimalConversions.ts, 6, 5))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>large : Symbol(large, Decl(staticDecimalConversions.ts, 6, 5))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+
+console.log(show(toBigint(1e1000000)), show(toBigint(-1e999999999999999999999)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(staticDecimalConversions.ts, 5, 5))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(staticDecimalConversions.ts, 5, 5))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+
+// Numbers from JSON
+const convert = (text: string) => match(JSON.parse(text), (d: decimal) => ({ double: toDouble(d), bigint: show(toBigint(d)) }), _ => "no number");
+>convert : Symbol(convert, Decl(staticDecimalConversions.ts, 26, 5))
+>text : Symbol(text, Decl(staticDecimalConversions.ts, 26, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>text : Symbol(text, Decl(staticDecimalConversions.ts, 26, 17))
+>d : Symbol(d, Decl(staticDecimalConversions.ts, 26, 59))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(staticDecimalConversions.ts, 26, 76))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+>d : Symbol(d, Decl(staticDecimalConversions.ts, 26, 59))
+>bigint : Symbol(bigint, Decl(staticDecimalConversions.ts, 26, 97))
+>show : Symbol(show, Decl(staticDecimalConversions.ts, 5, 5))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>d : Symbol(d, Decl(staticDecimalConversions.ts, 26, 59))
+>_ : Symbol(_, Decl(staticDecimalConversions.ts, 26, 127))
+
+console.log(["8080", "0.25", "-2.5", "1e2", "1e400", "1e999999999", "-0", "true"].map(convert));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>["8080", "0.25", "-2.5", "1e2", "1e400", "1e999999999", "-0", "true"].map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>convert : Symbol(convert, Decl(staticDecimalConversions.ts, 26, 5))
+
+// They are ordinary values.
+const prices: decimal[] = [1.25, 2.5, 3];
+>prices : Symbol(prices, Decl(staticDecimalConversions.ts, 30, 5))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+
+console.log(prices.map(toDouble), prices.map(toBigint).map(show));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>prices.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>prices : Symbol(prices, Decl(staticDecimalConversions.ts, 30, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+>prices.map(toBigint).map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>prices.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>prices : Symbol(prices, Decl(staticDecimalConversions.ts, 30, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(staticDecimalConversions.ts, 5, 5))
+
+const functions = { toDouble, convert: toBigint };
+>functions : Symbol(functions, Decl(staticDecimalConversions.ts, 32, 5))
+>toDouble : Symbol(toDouble, Decl(staticDecimalConversions.ts, 32, 19))
+>convert : Symbol(convert, Decl(staticDecimalConversions.ts, 32, 29))
+>toBigint : Symbol(toBigint, Decl(lib.static.d.ts, --, --))
+
+console.log(functions.toDouble(1.5), functions.convert(1.5));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>functions.toDouble : Symbol(toDouble, Decl(staticDecimalConversions.ts, 32, 19))
+>functions : Symbol(functions, Decl(staticDecimalConversions.ts, 32, 5))
+>toDouble : Symbol(toDouble, Decl(staticDecimalConversions.ts, 32, 19))
+>functions.convert : Symbol(convert, Decl(staticDecimalConversions.ts, 32, 29))
+>functions : Symbol(functions, Decl(staticDecimalConversions.ts, 32, 5))
+>convert : Symbol(convert, Decl(staticDecimalConversions.ts, 32, 29))
+{
+    const toDouble = (s: string) => s;
+>toDouble : Symbol(toDouble, Decl(staticDecimalConversions.ts, 35, 9))
+>s : Symbol(s, Decl(staticDecimalConversions.ts, 35, 22))
+>s : Symbol(s, Decl(staticDecimalConversions.ts, 35, 22))
+
+    console.log(toDouble("another function"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(staticDecimalConversions.ts, 35, 9))
+}
+

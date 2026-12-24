@@ -1,0 +1,84 @@
+//// [tests/cases/static/staticArrayFunctionsErrors.ts] ////
+
+=== staticArrayFunctionsErrors.ts ===
+export {};
+
+const xs: double[] = [1.5, 2.5];
+>xs : Symbol(xs, Decl(staticArrayFunctionsErrors.ts, 2, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const names = ["a", "b"];
+>names : Symbol(names, Decl(staticArrayFunctionsErrors.ts, 3, 5))
+
+// The index and the array are not passed.
+xs.map((x, i) => x);
+>xs.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>xs : Symbol(xs, Decl(staticArrayFunctionsErrors.ts, 2, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticArrayFunctionsErrors.ts, 6, 8))
+>i : Symbol(i, Decl(staticArrayFunctionsErrors.ts, 6, 10))
+>x : Symbol(x, Decl(staticArrayFunctionsErrors.ts, 6, 8))
+
+xs.filter((x, i, all) => true);
+>xs.filter : Symbol(Array.filter, Decl(lib.static.d.ts, --, --))
+>xs : Symbol(xs, Decl(staticArrayFunctionsErrors.ts, 2, 5))
+>filter : Symbol(Array.filter, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticArrayFunctionsErrors.ts, 7, 11))
+>i : Symbol(i, Decl(staticArrayFunctionsErrors.ts, 7, 13))
+>all : Symbol(all, Decl(staticArrayFunctionsErrors.ts, 7, 16))
+
+// Every result is a `boolean`.
+names.filter(n => n);
+>names.filter : Symbol(Array.filter, Decl(lib.static.d.ts, --, --))
+>names : Symbol(names, Decl(staticArrayFunctionsErrors.ts, 3, 5))
+>filter : Symbol(Array.filter, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticArrayFunctionsErrors.ts, 10, 13))
+>n : Symbol(n, Decl(staticArrayFunctionsErrors.ts, 10, 13))
+
+// Only strings can be joined, and always with a separator.
+xs.join(", ");
+>xs.join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>xs : Symbol(xs, Decl(staticArrayFunctionsErrors.ts, 2, 5))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+names.join();
+>names.join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>names : Symbol(names, Decl(staticArrayFunctionsErrors.ts, 3, 5))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+// `join` has to be called on its array.
+const { join } = names;
+>join : Symbol(join, Decl(staticArrayFunctionsErrors.ts, 17, 7))
+>names : Symbol(names, Decl(staticArrayFunctionsErrors.ts, 3, 5))
+
+join(", ");
+>join : Symbol(join, Decl(staticArrayFunctionsErrors.ts, 17, 7))
+
+// Arrays are immutable, and not every function of JavaScript exists.
+names.push("c");
+>names : Symbol(names, Decl(staticArrayFunctionsErrors.ts, 3, 5))
+
+// Every member would get a callback of another type.
+const either = (v: string[] | double[]) => v.map(e => 1.5);
+>either : Symbol(either, Decl(staticArrayFunctionsErrors.ts, 24, 5))
+>v : Symbol(v, Decl(staticArrayFunctionsErrors.ts, 24, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticArrayFunctionsErrors.ts, 24, 16))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticArrayFunctionsErrors.ts, 24, 49))
+
+// A record's function can't stand in for the `this` of `join`.
+type Joined = string[] | { join: (separator: string) => string };
+>Joined : Symbol(Joined, Decl(staticArrayFunctionsErrors.ts, 24, 59))
+>join : Symbol(join, Decl(staticArrayFunctionsErrors.ts, 27, 26))
+>separator : Symbol(separator, Decl(staticArrayFunctionsErrors.ts, 27, 34))
+
+const joined = (v: Joined) => v.join("+");
+>joined : Symbol(joined, Decl(staticArrayFunctionsErrors.ts, 28, 5))
+>v : Symbol(v, Decl(staticArrayFunctionsErrors.ts, 28, 16))
+>Joined : Symbol(Joined, Decl(staticArrayFunctionsErrors.ts, 24, 59))
+>v.join : Symbol(join, Decl(lib.static.d.ts, --, --), Decl(staticArrayFunctionsErrors.ts, 27, 26))
+>v : Symbol(v, Decl(staticArrayFunctionsErrors.ts, 28, 16))
+>join : Symbol(join, Decl(lib.static.d.ts, --, --), Decl(staticArrayFunctionsErrors.ts, 27, 26))
+

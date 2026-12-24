@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -56,11 +57,18 @@ func (c *compilerTest) runProgram(t *testing.T) string {
 	for file := range c.result.JS.Values() {
 		write(relativeName(file.UnitName), file.Content)
 	}
+	// The other files of the test are data that the program can read, and so is one that isn't valid UTF-8.
+	for _, file := range slices.Concat(c.toBeCompiled, c.otherFiles) {
+		if !tspath.HasTSFileExtension(file.UnitName) {
+			write(relativeName(file.UnitName), file.Content)
+		}
+	}
+	write("invalid-utf8.txt", "a\xffb")
 	entryPoint := c.toBeCompiled[len(c.toBeCompiled)-1]
 	output := c.result.GetOutput(entryPoint.UnitName, "js")
 	assert.Assert(t, output != nil, "%s has no JavaScript output", entryPoint.UnitName)
 
-	result, err := jstest.RunNodeProgram(t, filepath.Join(dir, filepath.FromSlash(relativeName(output.UnitName))))
+	result, err := jstest.RunNodeProgram(t, filepath.Join(dir, filepath.FromSlash(relativeName(output.UnitName))), strings.Fields(c.harnessOptions.ProgramArguments)...)
 	assert.NilError(t, err)
 	if result.ExitCode == 0 {
 		assert.Equal(t, result.Stderr, "")

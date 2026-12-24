@@ -1,10 +1,17 @@
 package checker
 
-import "github.com/microsoft/TypeScript/tsc/internal/ast"
+import (
+	"slices"
+
+	"github.com/microsoft/TypeScript/tsc/internal/ast"
+)
 
 // The classes of the library. Each one is a kind of its own, and an instance of the class with the same name in the runtime
 // (compiler/staticruntime.mjs).
 var nominalKinds = []string{"Error", "decimal"}
+
+// The functions and objects of the library that are in the runtime too.
+var runtimeValues = []string{"JSON", "commandLineArguments", "readTextFile", "toBigint", "toDouble"}
 
 // isNominalType reports whether a type is an object that is told apart by its declaration instead of its members, which is an
 // instance of a class. Programs can't declare classes yet.
@@ -22,7 +29,7 @@ func (c *Checker) maybeDecimal(t *Type) bool {
 	return c.static && someType(c.getBaseConstraintOrType(t), c.isDecimal)
 }
 
-// GetRuntimeName returns the name in the runtime of the library's class or object that an identifier refers to, or an empty
+// GetRuntimeName returns the name in the runtime of the library's class, function or object that an identifier refers to, or an empty
 // string.
 func (r *EmitResolver) GetRuntimeName(node *ast.Node) string {
 	if !r.checker.static || !ast.IsParseTreeNode(node) {
@@ -38,7 +45,7 @@ func (r *EmitResolver) GetRuntimeName(node *ast.Node) string {
 	case ast.IsExpressionNode(node) && !ast.IsRightSideOfQualifiedNameOrPropertyAccess(node):
 		symbol = c.getResolvedSymbol(node)
 	}
-	if symbol == nil || symbol.Flags()&ast.SymbolFlagsClass == 0 && symbol.Name() != "JSON" || !c.isDeclaredInLibrary(symbol) {
+	if symbol == nil || symbol.Flags()&ast.SymbolFlagsClass == 0 && !slices.Contains(runtimeValues, symbol.Name()) || !c.isDeclaredInLibrary(symbol) {
 		return ""
 	}
 	return symbol.Name()

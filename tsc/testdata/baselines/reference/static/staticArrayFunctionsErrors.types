@@ -1,0 +1,110 @@
+//// [tests/cases/static/staticArrayFunctionsErrors.ts] ////
+
+=== staticArrayFunctionsErrors.ts ===
+export {};
+
+const xs: double[] = [1.5, 2.5];
+>xs : double[]
+>[1.5, 2.5] : double[]
+>1.5 : 1.5
+>2.5 : 2.5
+
+const names = ["a", "b"];
+>names : string[]
+>["a", "b"] : string[]
+>"a" : "a"
+>"b" : "b"
+
+// The index and the array are not passed.
+xs.map((x, i) => x);
+>xs.map((x, i) => x) : unknown[]
+>xs.map : <R>(f: (value: double) => R) => R[]
+>xs : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>(x, i) => x : (x: any, i: any) => any
+>x : any
+>i : any
+>x : any
+
+xs.filter((x, i, all) => true);
+>xs.filter((x, i, all) => true) : double[]
+>xs.filter : (f: (value: double) => boolean) => double[]
+>xs : double[]
+>filter : (f: (value: double) => boolean) => double[]
+>(x, i, all) => true : (x: any, i: any, all: any) => boolean
+>x : any
+>i : any
+>all : any
+>true : true
+
+// Every result is a `boolean`.
+names.filter(n => n);
+>names.filter(n => n) : string[]
+>names.filter : (f: (value: string) => boolean) => string[]
+>names : string[]
+>filter : (f: (value: string) => boolean) => string[]
+>n => n : (n: string) => string
+>n : string
+>n : string
+
+// Only strings can be joined, and always with a separator.
+xs.join(", ");
+>xs.join(", ") : string
+>xs.join : (this: string[], separator: string) => string
+>xs : double[]
+>join : (this: string[], separator: string) => string
+>", " : ", "
+
+names.join();
+>names.join() : string
+>names.join : (this: string[], separator: string) => string
+>names : string[]
+>join : (this: string[], separator: string) => string
+
+// `join` has to be called on its array.
+const { join } = names;
+>join : (this: string[], separator: string) => string
+>names : string[]
+
+join(", ");
+>join(", ") : string
+>join : (this: string[], separator: string) => string
+>", " : ", "
+
+// Arrays are immutable, and not every function of JavaScript exists.
+names.push("c");
+>names.push("c") : any
+>names.push : any
+>names : string[]
+>push : any
+>"c" : "c"
+
+// Every member would get a callback of another type.
+const either = (v: string[] | double[]) => v.map(e => 1.5);
+>either : (v: string[] | double[]) => double[]
+>(v: string[] | double[]) => v.map(e => 1.5) : (v: string[] | double[]) => double[]
+>v : string[] | double[]
+>v.map(e => 1.5) : double[]
+>v.map : (<R>(f: (value: string) => R) => R[]) | (<R>(f: (value: double) => R) => R[])
+>v : string[] | double[]
+>map : (<R>(f: (value: string) => R) => R[]) | (<R>(f: (value: double) => R) => R[])
+>e => 1.5 : (e: string | double) => double
+>e : string | double
+>1.5 : 1.5
+
+// A record's function can't stand in for the `this` of `join`.
+type Joined = string[] | { join: (separator: string) => string };
+>Joined : Joined
+>join : (separator: string) => string
+>separator : string
+
+const joined = (v: Joined) => v.join("+");
+>joined : (v: Joined) => string
+>(v: Joined) => v.join("+") : (v: Joined) => string
+>v : Joined
+>v.join("+") : string
+>v.join : ((this: string[], separator: string) => string) | ((separator: string) => string)
+>v : Joined
+>join : ((this: string[], separator: string) => string) | ((separator: string) => string)
+>"+" : "+"
+

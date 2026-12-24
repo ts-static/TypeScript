@@ -1,6 +1,6 @@
 # Library for the config program
 
-Status: ready-for-agent
+Status: resolved
 Milestone: 1
 Blocked by: 26, 32
 
@@ -23,4 +23,26 @@ Labels are stored with functions (ADR 0007), so built-in JavaScript functions su
 
 ## Done when
 
-- [ ] Every function has a test with printed output, including its failure cases
+- [x] Every function has a test with printed output, including its failure cases
+
+## Decisions
+
+Made by the user on 2026-12-24:
+
+- `toDouble(d)` returns a `double`. A number that is too large becomes `Infinity`.
+- `toBigint(d)` rounds, and returns `bigint | Error`. It is an `Error` if the result would be too large.
+- Ticket 36 comes before 12
+
+Chosen while building, not yet confirmed: halves round away from zero, so `-2.5` becomes `-3`, and the limit is a million digits, which takes about 10 ms. `round` of ticket 24 should round in the same way.
+
+## Answer
+
+- Arrays have `map`, `filter` and `join`. Calls are emitted as plain JavaScript. They need no wrappers of their own: a function that accepts more arguments than its type mentions already gets one when it is converted to that type.
+- One kind of function didn't: `<A extends double[]>(...a: A) => A` used as `(v: double) => [double]` saw every argument, also without `map`. It now gets a wrapper too (`hidesArguments` in `checker/conversions.go`).
+- `join` is declared with `this: string[]`, so that it exists only on arrays of strings. After `const { join } = xs`, calling `join` is an error, and so is calling it on a union of an array and a record. As a value of type `(separator: string) => string`, it works.
+- `v.map(f)` and `v.filter(f)` on `string[] | double[]` are errors, because `f` would need the type of an overload (ticket 17)
+- `commandLineArguments` and `readTextFile` need Node.js. A file that isn't valid UTF-8 is an `Error`.
+- The case that ticket 26 left untested is right, and covered by `staticArrayFunctions`
+- Tests can have `@programArguments` and data files, which the program finds next to it
+- A draft of the program of ticket 12 needed nothing else
+- `staticArrayFunctions`, `staticHiddenArguments`, `staticDecimalConversions`, `staticReadTextFile` and the tests of their errors cover this

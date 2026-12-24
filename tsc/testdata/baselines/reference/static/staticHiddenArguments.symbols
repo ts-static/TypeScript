@@ -1,0 +1,221 @@
+//// [tests/cases/static/staticHiddenArguments.ts] ////
+
+=== staticHiddenArguments.ts ===
+// With `A = [double]`, the type of `all` mentions one argument, but it would return every argument that it gets. So it gets
+// a wrapper when it becomes a value of a type with one parameter, because a later type can have more.
+
+
+export {};
+
+type One = (v: double) => [double];
+>One : Symbol(One, Decl(staticHiddenArguments.ts, 4, 10))
+>v : Symbol(v, Decl(staticHiddenArguments.ts, 6, 12))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Two = (v: double, s: string) => [double];
+>Two : Symbol(Two, Decl(staticHiddenArguments.ts, 6, 35))
+>v : Symbol(v, Decl(staticHiddenArguments.ts, 7, 12))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticHiddenArguments.ts, 7, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const all = <A extends readonly double[]>(...values: A): A => values;
+>all : Symbol(all, Decl(staticHiddenArguments.ts, 9, 5))
+>A : Symbol(A, Decl(staticHiddenArguments.ts, 9, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>values : Symbol(values, Decl(staticHiddenArguments.ts, 9, 42))
+>A : Symbol(A, Decl(staticHiddenArguments.ts, 9, 13))
+>A : Symbol(A, Decl(staticHiddenArguments.ts, 9, 13))
+>values : Symbol(values, Decl(staticHiddenArguments.ts, 9, 42))
+
+const callWithTwo = (f: One): [double] => { const g: Two = f; return g(1.5, "hidden"); };
+>callWithTwo : Symbol(callWithTwo, Decl(staticHiddenArguments.ts, 10, 5))
+>f : Symbol(f, Decl(staticHiddenArguments.ts, 10, 21))
+>One : Symbol(One, Decl(staticHiddenArguments.ts, 4, 10))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>g : Symbol(g, Decl(staticHiddenArguments.ts, 10, 49))
+>Two : Symbol(Two, Decl(staticHiddenArguments.ts, 6, 35))
+>f : Symbol(f, Decl(staticHiddenArguments.ts, 10, 21))
+>g : Symbol(g, Decl(staticHiddenArguments.ts, 10, 49))
+
+const f: One = all;
+>f : Symbol(f, Decl(staticHiddenArguments.ts, 12, 5))
+>One : Symbol(One, Decl(staticHiddenArguments.ts, 4, 10))
+>all : Symbol(all, Decl(staticHiddenArguments.ts, 9, 5))
+
+const instantiated = all<[double]>;
+>instantiated : Symbol(instantiated, Decl(staticHiddenArguments.ts, 13, 5))
+>all : Symbol(all, Decl(staticHiddenArguments.ts, 9, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+console.log(callWithTwo(f), callWithTwo(all), callWithTwo((all)), callWithTwo(all<[double]>), callWithTwo(instantiated));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>callWithTwo : Symbol(callWithTwo, Decl(staticHiddenArguments.ts, 10, 5))
+>f : Symbol(f, Decl(staticHiddenArguments.ts, 12, 5))
+>callWithTwo : Symbol(callWithTwo, Decl(staticHiddenArguments.ts, 10, 5))
+>all : Symbol(all, Decl(staticHiddenArguments.ts, 9, 5))
+>callWithTwo : Symbol(callWithTwo, Decl(staticHiddenArguments.ts, 10, 5))
+>all : Symbol(all, Decl(staticHiddenArguments.ts, 9, 5))
+>callWithTwo : Symbol(callWithTwo, Decl(staticHiddenArguments.ts, 10, 5))
+>all : Symbol(all, Decl(staticHiddenArguments.ts, 9, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>callWithTwo : Symbol(callWithTwo, Decl(staticHiddenArguments.ts, 10, 5))
+>instantiated : Symbol(instantiated, Decl(staticHiddenArguments.ts, 13, 5))
+
+// Inside other values
+const record: { f: One } = { f: all };
+>record : Symbol(record, Decl(staticHiddenArguments.ts, 17, 5))
+>f : Symbol(f, Decl(staticHiddenArguments.ts, 17, 15))
+>One : Symbol(One, Decl(staticHiddenArguments.ts, 4, 10))
+>f : Symbol(f, Decl(staticHiddenArguments.ts, 17, 28))
+>all : Symbol(all, Decl(staticHiddenArguments.ts, 9, 5))
+
+const inferred = { f: instantiated };
+>inferred : Symbol(inferred, Decl(staticHiddenArguments.ts, 18, 5))
+>f : Symbol(f, Decl(staticHiddenArguments.ts, 18, 18))
+>instantiated : Symbol(instantiated, Decl(staticHiddenArguments.ts, 13, 5))
+
+const fromInferred: { f: One } = inferred;
+>fromInferred : Symbol(fromInferred, Decl(staticHiddenArguments.ts, 19, 5))
+>f : Symbol(f, Decl(staticHiddenArguments.ts, 19, 21))
+>One : Symbol(One, Decl(staticHiddenArguments.ts, 4, 10))
+>inferred : Symbol(inferred, Decl(staticHiddenArguments.ts, 18, 5))
+
+const list: One[] = [all, instantiated];
+>list : Symbol(list, Decl(staticHiddenArguments.ts, 20, 5))
+>One : Symbol(One, Decl(staticHiddenArguments.ts, 4, 10))
+>all : Symbol(all, Decl(staticHiddenArguments.ts, 9, 5))
+>instantiated : Symbol(instantiated, Decl(staticHiddenArguments.ts, 13, 5))
+
+console.log(callWithTwo(record.f), callWithTwo(fromInferred.f), list.map(callWithTwo));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>callWithTwo : Symbol(callWithTwo, Decl(staticHiddenArguments.ts, 10, 5))
+>record.f : Symbol(f, Decl(staticHiddenArguments.ts, 17, 15))
+>record : Symbol(record, Decl(staticHiddenArguments.ts, 17, 5))
+>f : Symbol(f, Decl(staticHiddenArguments.ts, 17, 15))
+>callWithTwo : Symbol(callWithTwo, Decl(staticHiddenArguments.ts, 10, 5))
+>fromInferred.f : Symbol(f, Decl(staticHiddenArguments.ts, 19, 21))
+>fromInferred : Symbol(fromInferred, Decl(staticHiddenArguments.ts, 19, 5))
+>f : Symbol(f, Decl(staticHiddenArguments.ts, 19, 21))
+>list.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>list : Symbol(list, Decl(staticHiddenArguments.ts, 20, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>callWithTwo : Symbol(callWithTwo, Decl(staticHiddenArguments.ts, 10, 5))
+
+// Through generic functions
+const identity = <T,>(v: T): T => v;
+>identity : Symbol(identity, Decl(staticHiddenArguments.ts, 24, 5))
+>T : Symbol(T, Decl(staticHiddenArguments.ts, 24, 18))
+>v : Symbol(v, Decl(staticHiddenArguments.ts, 24, 22))
+>T : Symbol(T, Decl(staticHiddenArguments.ts, 24, 18))
+>T : Symbol(T, Decl(staticHiddenArguments.ts, 24, 18))
+>v : Symbol(v, Decl(staticHiddenArguments.ts, 24, 22))
+
+console.log(callWithTwo(identity<One>(all)), callWithTwo(identity(instantiated)), callWithTwo(identity<{ f: One }>({ f: all }).f));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>callWithTwo : Symbol(callWithTwo, Decl(staticHiddenArguments.ts, 10, 5))
+>identity : Symbol(identity, Decl(staticHiddenArguments.ts, 24, 5))
+>One : Symbol(One, Decl(staticHiddenArguments.ts, 4, 10))
+>all : Symbol(all, Decl(staticHiddenArguments.ts, 9, 5))
+>callWithTwo : Symbol(callWithTwo, Decl(staticHiddenArguments.ts, 10, 5))
+>identity : Symbol(identity, Decl(staticHiddenArguments.ts, 24, 5))
+>instantiated : Symbol(instantiated, Decl(staticHiddenArguments.ts, 13, 5))
+>callWithTwo : Symbol(callWithTwo, Decl(staticHiddenArguments.ts, 10, 5))
+>identity<{ f: One }>({ f: all }).f : Symbol(f, Decl(staticHiddenArguments.ts, 25, 104))
+>identity : Symbol(identity, Decl(staticHiddenArguments.ts, 24, 5))
+>f : Symbol(f, Decl(staticHiddenArguments.ts, 25, 104))
+>One : Symbol(One, Decl(staticHiddenArguments.ts, 4, 10))
+>f : Symbol(f, Decl(staticHiddenArguments.ts, 25, 116))
+>all : Symbol(all, Decl(staticHiddenArguments.ts, 9, 5))
+>f : Symbol(f, Decl(staticHiddenArguments.ts, 25, 104))
+
+const callGeneric = <T,>(v: T, f: (v: T) => [T]): [T] => { const g: (v: T, s: string) => [T] = f; return g(v, "hidden"); };
+>callGeneric : Symbol(callGeneric, Decl(staticHiddenArguments.ts, 26, 5))
+>T : Symbol(T, Decl(staticHiddenArguments.ts, 26, 21))
+>v : Symbol(v, Decl(staticHiddenArguments.ts, 26, 25))
+>T : Symbol(T, Decl(staticHiddenArguments.ts, 26, 21))
+>f : Symbol(f, Decl(staticHiddenArguments.ts, 26, 30))
+>v : Symbol(v, Decl(staticHiddenArguments.ts, 26, 35))
+>T : Symbol(T, Decl(staticHiddenArguments.ts, 26, 21))
+>T : Symbol(T, Decl(staticHiddenArguments.ts, 26, 21))
+>T : Symbol(T, Decl(staticHiddenArguments.ts, 26, 21))
+>g : Symbol(g, Decl(staticHiddenArguments.ts, 26, 64))
+>v : Symbol(v, Decl(staticHiddenArguments.ts, 26, 69))
+>T : Symbol(T, Decl(staticHiddenArguments.ts, 26, 21))
+>s : Symbol(s, Decl(staticHiddenArguments.ts, 26, 74))
+>T : Symbol(T, Decl(staticHiddenArguments.ts, 26, 21))
+>f : Symbol(f, Decl(staticHiddenArguments.ts, 26, 30))
+>g : Symbol(g, Decl(staticHiddenArguments.ts, 26, 64))
+>v : Symbol(v, Decl(staticHiddenArguments.ts, 26, 25))
+
+console.log(callGeneric(1.5, all), callGeneric(1.5, instantiated));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>callGeneric : Symbol(callGeneric, Decl(staticHiddenArguments.ts, 26, 5))
+>all : Symbol(all, Decl(staticHiddenArguments.ts, 9, 5))
+>callGeneric : Symbol(callGeneric, Decl(staticHiddenArguments.ts, 26, 5))
+>instantiated : Symbol(instantiated, Decl(staticHiddenArguments.ts, 13, 5))
+
+const others = <A extends readonly double[]>(first: double, ...values: A): A => values;
+>others : Symbol(others, Decl(staticHiddenArguments.ts, 28, 5))
+>A : Symbol(A, Decl(staticHiddenArguments.ts, 28, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>first : Symbol(first, Decl(staticHiddenArguments.ts, 28, 45))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>values : Symbol(values, Decl(staticHiddenArguments.ts, 28, 59))
+>A : Symbol(A, Decl(staticHiddenArguments.ts, 28, 16))
+>A : Symbol(A, Decl(staticHiddenArguments.ts, 28, 16))
+>values : Symbol(values, Decl(staticHiddenArguments.ts, 28, 59))
+
+const noOthers: (v: double) => [] = others;
+>noOthers : Symbol(noOthers, Decl(staticHiddenArguments.ts, 29, 5))
+>v : Symbol(v, Decl(staticHiddenArguments.ts, 29, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>others : Symbol(others, Decl(staticHiddenArguments.ts, 28, 5))
+
+const noOthersWithTwo: (v: double, s: string) => [] = noOthers;
+>noOthersWithTwo : Symbol(noOthersWithTwo, Decl(staticHiddenArguments.ts, 30, 5))
+>v : Symbol(v, Decl(staticHiddenArguments.ts, 30, 24))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticHiddenArguments.ts, 30, 34))
+>noOthers : Symbol(noOthers, Decl(staticHiddenArguments.ts, 29, 5))
+
+console.log(noOthersWithTwo(1.5, "hidden"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>noOthersWithTwo : Symbol(noOthersWithTwo, Decl(staticHiddenArguments.ts, 30, 5))
+
+// No wrapper is needed as long as the function stays generic.
+const same: <A extends readonly double[]>(...values: A) => A = all;
+>same : Symbol(same, Decl(staticHiddenArguments.ts, 34, 5))
+>A : Symbol(A, Decl(staticHiddenArguments.ts, 34, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>values : Symbol(values, Decl(staticHiddenArguments.ts, 34, 42))
+>A : Symbol(A, Decl(staticHiddenArguments.ts, 34, 13))
+>A : Symbol(A, Decl(staticHiddenArguments.ts, 34, 13))
+>all : Symbol(all, Decl(staticHiddenArguments.ts, 9, 5))
+
+const variadic: (...values: double[]) => double[] = all;
+>variadic : Symbol(variadic, Decl(staticHiddenArguments.ts, 35, 5))
+>values : Symbol(values, Decl(staticHiddenArguments.ts, 35, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>all : Symbol(all, Decl(staticHiddenArguments.ts, 9, 5))
+
+console.log(all(1.5, 2.5), same(1.5, 2.5), variadic(1.5, 2.5));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>all : Symbol(all, Decl(staticHiddenArguments.ts, 9, 5))
+>same : Symbol(same, Decl(staticHiddenArguments.ts, 34, 5))
+>variadic : Symbol(variadic, Decl(staticHiddenArguments.ts, 35, 5))
+

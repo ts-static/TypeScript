@@ -1,0 +1,370 @@
+//// [tests/cases/static/staticDecimalConversions.ts] ////
+
+=== staticDecimalConversions.ts ===
+// A `decimal` becomes a `double` or a `bigint` only through a function.
+
+
+export {};
+
+const show = (v: bigint | Error): string => match(v, ({ message }: Error) => "Error: " + message, (n: bigint) => `${n}`);
+>show : (v: bigint | Error) => string
+>(v: bigint | Error): string => match(v, ({ message }: Error) => "Error: " + message, (n: bigint) => `${n}`) : (v: bigint | Error) => string
+>v : bigint | Error
+>match(v, ({ message }: Error) => "Error: " + message, (n: bigint) => `${n}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : bigint | Error
+>({ message }: Error) => "Error: " + message : ({ message }: Error) => string
+>message : string
+>"Error: " + message : string
+>"Error: " : "Error: "
+>message : string
+>(n: bigint) => `${n}` : (n: bigint) => string
+>n : bigint
+>`${n}` : string
+>n : bigint
+
+const large = (v: bigint | Error, expected: bigint): boolean => match(v, (_: Error) => false, (n: bigint) => n === expected);
+>large : (v: bigint | Error, expected: bigint) => boolean
+>(v: bigint | Error, expected: bigint): boolean => match(v, (_: Error) => false, (n: bigint) => n === expected) : (v: bigint | Error, expected: bigint) => boolean
+>v : bigint | Error
+>expected : bigint
+>match(v, (_: Error) => false, (n: bigint) => n === expected) : boolean
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : bigint | Error
+>(_: Error) => false : (_: Error) => false
+>_ : Error
+>false : false
+>(n: bigint) => n === expected : (n: bigint) => boolean
+>n : bigint
+>n === expected : boolean
+>n : bigint
+>expected : bigint
+
+// The nearest `double`
+console.log(toDouble(3), toDouble(-1.5), toDouble(0), toDouble(0.1), toDouble(0.10000000000000000001), toDouble(1e21));
+>console.log(toDouble(3), toDouble(-1.5), toDouble(0), toDouble(0.1), toDouble(0.10000000000000000001), toDouble(1e21)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toDouble(3) : double
+>toDouble : (value: decimal) => double
+>3 : 3
+>toDouble(-1.5) : double
+>toDouble : (value: decimal) => double
+>-1.5 : -1.5
+>1.5 : 1.5
+>toDouble(0) : double
+>toDouble : (value: decimal) => double
+>0 : 0
+>toDouble(0.1) : double
+>toDouble : (value: decimal) => double
+>0.1 : 0.1
+>toDouble(0.10000000000000000001) : double
+>toDouble : (value: decimal) => double
+>0.10000000000000000001 : 0.10000000000000000001
+>toDouble(1e21) : double
+>toDouble : (value: decimal) => double
+>1e21 : 1e+21
+
+console.log(toDouble(9007199254740993), toDouble(1.7976931348623157e308), toDouble(5e-324));
+>console.log(toDouble(9007199254740993), toDouble(1.7976931348623157e308), toDouble(5e-324)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toDouble(9007199254740993) : double
+>toDouble : (value: decimal) => double
+>9007199254740993 : 9007199254740993
+>toDouble(1.7976931348623157e308) : double
+>toDouble : (value: decimal) => double
+>1.7976931348623157e308 : 1.7976931348623157e+308
+>toDouble(5e-324) : double
+>toDouble : (value: decimal) => double
+>5e-324 : 5e-324
+
+console.log(toDouble(1e400), toDouble(-1e400), toDouble(1e999999999999999999999), toDouble(1e-400), toDouble(1e-999999999999999999999));
+>console.log(toDouble(1e400), toDouble(-1e400), toDouble(1e999999999999999999999), toDouble(1e-400), toDouble(1e-999999999999999999999)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toDouble(1e400) : double
+>toDouble : (value: decimal) => double
+>1e400 : 1e+400
+>toDouble(-1e400) : double
+>toDouble : (value: decimal) => double
+>-1e400 : -1e+400
+>1e400 : 1e+400
+>toDouble(1e999999999999999999999) : double
+>toDouble : (value: decimal) => double
+>1e999999999999999999999 : 1e+999999999999999999999
+>toDouble(1e-400) : double
+>toDouble : (value: decimal) => double
+>1e-400 : 1e-400
+>toDouble(1e-999999999999999999999) : double
+>toDouble : (value: decimal) => double
+>1e-999999999999999999999 : 1e-999999999999999999999
+
+// Whole numbers
+console.log(toBigint(0), toBigint(7), toBigint(-7), toBigint(100), toBigint(-1e3), toBigint(9007199254740993), toBigint(123456789012345678901234567890));
+>console.log(toBigint(0), toBigint(7), toBigint(-7), toBigint(100), toBigint(-1e3), toBigint(9007199254740993), toBigint(123456789012345678901234567890)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toBigint(0) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>0 : 0
+>toBigint(7) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>7 : 7
+>toBigint(-7) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>-7 : -7
+>7 : 7
+>toBigint(100) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>100 : 100
+>toBigint(-1e3) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>-1e3 : -1000.0
+>1e3 : 1000.0
+>toBigint(9007199254740993) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>9007199254740993 : 9007199254740993
+>toBigint(123456789012345678901234567890) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>123456789012345678901234567890 : 123456789012345678901234567890
+
+// Halves are rounded away from zero.
+console.log(toBigint(0.4), toBigint(0.5), toBigint(1.5), toBigint(2.5), toBigint(2.49999999999999999999), toBigint(9.5), toBigint(99.99));
+>console.log(toBigint(0.4), toBigint(0.5), toBigint(1.5), toBigint(2.5), toBigint(2.49999999999999999999), toBigint(9.5), toBigint(99.99)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toBigint(0.4) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>0.4 : 0.4
+>toBigint(0.5) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>0.5 : 0.5
+>toBigint(1.5) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>1.5 : 1.5
+>toBigint(2.5) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>2.5 : 2.5
+>toBigint(2.49999999999999999999) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>2.49999999999999999999 : 2.49999999999999999999
+>toBigint(9.5) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>9.5 : 9.5
+>toBigint(99.99) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>99.99 : 99.99
+
+console.log(toBigint(-0.4), toBigint(-0.5), toBigint(-1.5), toBigint(-2.5), toBigint(-2.49999999999999999999));
+>console.log(toBigint(-0.4), toBigint(-0.5), toBigint(-1.5), toBigint(-2.5), toBigint(-2.49999999999999999999)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toBigint(-0.4) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>-0.4 : -0.4
+>0.4 : 0.4
+>toBigint(-0.5) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>-0.5 : -0.5
+>0.5 : 0.5
+>toBigint(-1.5) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>-1.5 : -1.5
+>1.5 : 1.5
+>toBigint(-2.5) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>-2.5 : -2.5
+>2.5 : 2.5
+>toBigint(-2.49999999999999999999) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>-2.49999999999999999999 : -2.49999999999999999999
+>2.49999999999999999999 : 2.49999999999999999999
+
+console.log(toBigint(0.05), toBigint(0.09), toBigint(-0.09), toBigint(1e-999999999999999999999), toBigint(12.5e-1));
+>console.log(toBigint(0.05), toBigint(0.09), toBigint(-0.09), toBigint(1e-999999999999999999999), toBigint(12.5e-1)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toBigint(0.05) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>0.05 : 0.05
+>toBigint(0.09) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>0.09 : 0.09
+>toBigint(-0.09) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>-0.09 : -0.09
+>0.09 : 0.09
+>toBigint(1e-999999999999999999999) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>1e-999999999999999999999 : 1e-999999999999999999999
+>toBigint(12.5e-1) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>12.5e-1 : 1.25
+
+// The limit is a million digits.
+console.log(large(toBigint(1e999999), 10 ** 999999), large(toBigint(-1e999999), -(10 ** 999999)));
+>console.log(large(toBigint(1e999999), 10 ** 999999), large(toBigint(-1e999999), -(10 ** 999999))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>large(toBigint(1e999999), 10 ** 999999) : boolean
+>large : (v: bigint | Error, expected: bigint) => boolean
+>toBigint(1e999999) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>1e999999 : 1e+999999
+>10 ** 999999 : bigint
+>10 : 10
+>999999 : 999999
+>large(toBigint(-1e999999), -(10 ** 999999)) : boolean
+>large : (v: bigint | Error, expected: bigint) => boolean
+>toBigint(-1e999999) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>-1e999999 : -1e+999999
+>1e999999 : 1e+999999
+>-(10 ** 999999) : bigint
+>(10 ** 999999) : bigint
+>10 ** 999999 : bigint
+>10 : 10
+>999999 : 999999
+
+console.log(show(toBigint(1e1000000)), show(toBigint(-1e999999999999999999999)));
+>console.log(show(toBigint(1e1000000)), show(toBigint(-1e999999999999999999999))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>show(toBigint(1e1000000)) : string
+>show : (v: bigint | Error) => string
+>toBigint(1e1000000) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>1e1000000 : 1e+1000000
+>show(toBigint(-1e999999999999999999999)) : string
+>show : (v: bigint | Error) => string
+>toBigint(-1e999999999999999999999) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>-1e999999999999999999999 : -1e+999999999999999999999
+>1e999999999999999999999 : 1e+999999999999999999999
+
+// Numbers from JSON
+const convert = (text: string) => match(JSON.parse(text), (d: decimal) => ({ double: toDouble(d), bigint: show(toBigint(d)) }), _ => "no number");
+>convert : (text: string) => { double: double; bigint: string; } | "no number"
+>(text: string) => match(JSON.parse(text), (d: decimal) => ({ double: toDouble(d), bigint: show(toBigint(d)) }), _ => "no number") : (text: string) => { double: double; bigint: string; } | "no number"
+>text : string
+>match(JSON.parse(text), (d: decimal) => ({ double: toDouble(d), bigint: show(toBigint(d)) }), _ => "no number") : { double: double; bigint: string; } | "no number"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>JSON.parse(text) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>text : string
+>(d: decimal) => ({ double: toDouble(d), bigint: show(toBigint(d)) }) : (d: decimal) => { double: double; bigint: string; }
+>d : decimal
+>({ double: toDouble(d), bigint: show(toBigint(d)) }) : { double: double; bigint: string; }
+>{ double: toDouble(d), bigint: show(toBigint(d)) } : { double: double; bigint: string; }
+>double : double
+>toDouble(d) : double
+>toDouble : (value: decimal) => double
+>d : decimal
+>bigint : string
+>show(toBigint(d)) : string
+>show : (v: bigint | Error) => string
+>toBigint(d) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>d : decimal
+>_ => "no number" : (_: string | boolean | Json[] | { [key: string]: Json; } | Error | null) => "no number"
+>_ : string | boolean | Json[] | { [key: string]: Json; } | Error | null
+>"no number" : "no number"
+
+console.log(["8080", "0.25", "-2.5", "1e2", "1e400", "1e999999999", "-0", "true"].map(convert));
+>console.log(["8080", "0.25", "-2.5", "1e2", "1e400", "1e999999999", "-0", "true"].map(convert)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>["8080", "0.25", "-2.5", "1e2", "1e400", "1e999999999", "-0", "true"].map(convert) : ({ double: double; bigint: string; } | "no number")[]
+>["8080", "0.25", "-2.5", "1e2", "1e400", "1e999999999", "-0", "true"].map : <R>(f: (value: string) => R) => R[]
+>["8080", "0.25", "-2.5", "1e2", "1e400", "1e999999999", "-0", "true"] : string[]
+>"8080" : "8080"
+>"0.25" : "0.25"
+>"-2.5" : "-2.5"
+>"1e2" : "1e2"
+>"1e400" : "1e400"
+>"1e999999999" : "1e999999999"
+>"-0" : "-0"
+>"true" : "true"
+>map : <R>(f: (value: string) => R) => R[]
+>convert : (text: string) => { double: double; bigint: string; } | "no number"
+
+// They are ordinary values.
+const prices: decimal[] = [1.25, 2.5, 3];
+>prices : decimal[]
+>[1.25, 2.5, 3] : (1.25 | 2.5 | 3)[]
+>1.25 : 1.25
+>2.5 : 2.5
+>3 : 3
+
+console.log(prices.map(toDouble), prices.map(toBigint).map(show));
+>console.log(prices.map(toDouble), prices.map(toBigint).map(show)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>prices.map(toDouble) : double[]
+>prices.map : <R>(f: (value: decimal) => R) => R[]
+>prices : decimal[]
+>map : <R>(f: (value: decimal) => R) => R[]
+>toDouble : (value: decimal) => double
+>prices.map(toBigint).map(show) : string[]
+>prices.map(toBigint).map : <R>(f: (value: bigint | Error) => R) => R[]
+>prices.map(toBigint) : (bigint | Error)[]
+>prices.map : <R>(f: (value: decimal) => R) => R[]
+>prices : decimal[]
+>map : <R>(f: (value: decimal) => R) => R[]
+>toBigint : (value: decimal) => bigint | Error
+>map : <R>(f: (value: bigint | Error) => R) => R[]
+>show : (v: bigint | Error) => string
+
+const functions = { toDouble, convert: toBigint };
+>functions : { toDouble: (value: decimal) => double; convert: (value: decimal) => bigint | Error; }
+>{ toDouble, convert: toBigint } : { toDouble: (value: decimal) => double; convert: (value: decimal) => bigint | Error; }
+>toDouble : (value: decimal) => double
+>convert : (value: decimal) => bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+
+console.log(functions.toDouble(1.5), functions.convert(1.5));
+>console.log(functions.toDouble(1.5), functions.convert(1.5)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>functions.toDouble(1.5) : double
+>functions.toDouble : (value: decimal) => double
+>functions : { toDouble: (value: decimal) => double; convert: (value: decimal) => bigint | Error; }
+>toDouble : (value: decimal) => double
+>1.5 : 1.5
+>functions.convert(1.5) : bigint | Error
+>functions.convert : (value: decimal) => bigint | Error
+>functions : { toDouble: (value: decimal) => double; convert: (value: decimal) => bigint | Error; }
+>convert : (value: decimal) => bigint | Error
+>1.5 : 1.5
+{
+    const toDouble = (s: string) => s;
+>toDouble : (s: string) => string
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+
+    console.log(toDouble("another function"));
+>console.log(toDouble("another function")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toDouble("another function") : string
+>toDouble : (s: string) => string
+>"another function" : "another function"
+}
+

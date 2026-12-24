@@ -1,0 +1,232 @@
+//// [tests/cases/static/staticHiddenArguments.ts] ////
+
+=== staticHiddenArguments.ts ===
+// With `A = [double]`, the type of `all` mentions one argument, but it would return every argument that it gets. So it gets
+// a wrapper when it becomes a value of a type with one parameter, because a later type can have more.
+
+
+export {};
+
+type One = (v: double) => [double];
+>One : One
+>v : double
+
+type Two = (v: double, s: string) => [double];
+>Two : Two
+>v : double
+>s : string
+
+const all = <A extends readonly double[]>(...values: A): A => values;
+>all : <A extends readonly double[]>(...values: A) => A
+><A extends readonly double[]>(...values: A): A => values : <A extends readonly double[]>(...values: A) => A
+>values : A
+>values : A
+
+const callWithTwo = (f: One): [double] => { const g: Two = f; return g(1.5, "hidden"); };
+>callWithTwo : (f: One) => [double]
+>(f: One): [double] => { const g: Two = f; return g(1.5, "hidden"); } : (f: One) => [double]
+>f : One
+>g : Two
+>f : One
+>g(1.5, "hidden") : [double]
+>g : Two
+>1.5 : 1.5
+>"hidden" : "hidden"
+
+const f: One = all;
+>f : One
+>all : <A extends readonly double[]>(...values: A) => A
+
+const instantiated = all<[double]>;
+>instantiated : (values_0: double) => [double]
+>all<[double]> : (values_0: double) => [double]
+>all : <A extends readonly double[]>(...values: A) => A
+
+console.log(callWithTwo(f), callWithTwo(all), callWithTwo((all)), callWithTwo(all<[double]>), callWithTwo(instantiated));
+>console.log(callWithTwo(f), callWithTwo(all), callWithTwo((all)), callWithTwo(all<[double]>), callWithTwo(instantiated)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>callWithTwo(f) : [double]
+>callWithTwo : (f: One) => [double]
+>f : One
+>callWithTwo(all) : [double]
+>callWithTwo : (f: One) => [double]
+>all : <A extends readonly double[]>(...values: A) => A
+>callWithTwo((all)) : [double]
+>callWithTwo : (f: One) => [double]
+>(all) : <A extends readonly double[]>(...values: A) => A
+>all : <A extends readonly double[]>(...values: A) => A
+>callWithTwo(all<[double]>) : [double]
+>callWithTwo : (f: One) => [double]
+>all<[double]> : (values_0: double) => [double]
+>all : <A extends readonly double[]>(...values: A) => A
+>callWithTwo(instantiated) : [double]
+>callWithTwo : (f: One) => [double]
+>instantiated : (values_0: double) => [double]
+
+// Inside other values
+const record: { f: One } = { f: all };
+>record : { f: One; }
+>f : One
+>{ f: all } : { f: <A extends readonly double[]>(...values: A) => A; }
+>f : <A extends readonly double[]>(...values: A) => A
+>all : <A extends readonly double[]>(...values: A) => A
+
+const inferred = { f: instantiated };
+>inferred : { f: (values_0: double) => [double]; }
+>{ f: instantiated } : { f: (values_0: double) => [double]; }
+>f : (values_0: double) => [double]
+>instantiated : (values_0: double) => [double]
+
+const fromInferred: { f: One } = inferred;
+>fromInferred : { f: One; }
+>f : One
+>inferred : { f: (values_0: double) => [double]; }
+
+const list: One[] = [all, instantiated];
+>list : One[]
+>[all, instantiated] : ((<A extends readonly double[]>(...values: A) => A) | ((values_0: double) => [double]))[]
+>all : <A extends readonly double[]>(...values: A) => A
+>instantiated : (values_0: double) => [double]
+
+console.log(callWithTwo(record.f), callWithTwo(fromInferred.f), list.map(callWithTwo));
+>console.log(callWithTwo(record.f), callWithTwo(fromInferred.f), list.map(callWithTwo)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>callWithTwo(record.f) : [double]
+>callWithTwo : (f: One) => [double]
+>record.f : One
+>record : { f: One; }
+>f : One
+>callWithTwo(fromInferred.f) : [double]
+>callWithTwo : (f: One) => [double]
+>fromInferred.f : One
+>fromInferred : { f: One; }
+>f : One
+>list.map(callWithTwo) : [double][]
+>list.map : <R>(f: (value: One) => R) => R[]
+>list : One[]
+>map : <R>(f: (value: One) => R) => R[]
+>callWithTwo : (f: One) => [double]
+
+// Through generic functions
+const identity = <T,>(v: T): T => v;
+>identity : <T>(v: T) => T
+><T,>(v: T): T => v : <T>(v: T) => T
+>v : T
+>v : T
+
+console.log(callWithTwo(identity<One>(all)), callWithTwo(identity(instantiated)), callWithTwo(identity<{ f: One }>({ f: all }).f));
+>console.log(callWithTwo(identity<One>(all)), callWithTwo(identity(instantiated)), callWithTwo(identity<{ f: One }>({ f: all }).f)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>callWithTwo(identity<One>(all)) : [double]
+>callWithTwo : (f: One) => [double]
+>identity<One>(all) : One
+>identity : <T>(v: T) => T
+>all : <A extends readonly double[]>(...values: A) => A
+>callWithTwo(identity(instantiated)) : [double]
+>callWithTwo : (f: One) => [double]
+>identity(instantiated) : (values_0: double) => [double]
+>identity : <T>(v: T) => T
+>instantiated : (values_0: double) => [double]
+>callWithTwo(identity<{ f: One }>({ f: all }).f) : [double]
+>callWithTwo : (f: One) => [double]
+>identity<{ f: One }>({ f: all }).f : One
+>identity<{ f: One }>({ f: all }) : { f: One; }
+>identity : <T>(v: T) => T
+>f : One
+>{ f: all } : { f: <A extends readonly double[]>(...values: A) => A; }
+>f : <A extends readonly double[]>(...values: A) => A
+>all : <A extends readonly double[]>(...values: A) => A
+>f : One
+
+const callGeneric = <T,>(v: T, f: (v: T) => [T]): [T] => { const g: (v: T, s: string) => [T] = f; return g(v, "hidden"); };
+>callGeneric : <T>(v: T, f: (v: T) => [T]) => [T]
+><T,>(v: T, f: (v: T) => [T]): [T] => { const g: (v: T, s: string) => [T] = f; return g(v, "hidden"); } : <T>(v: T, f: (v: T) => [T]) => [T]
+>v : T
+>f : (v: T) => [T]
+>v : T
+>g : (v: T, s: string) => [T]
+>v : T
+>s : string
+>f : (v: T) => [T]
+>g(v, "hidden") : [T]
+>g : (v: T, s: string) => [T]
+>v : T
+>"hidden" : "hidden"
+
+console.log(callGeneric(1.5, all), callGeneric(1.5, instantiated));
+>console.log(callGeneric(1.5, all), callGeneric(1.5, instantiated)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>callGeneric(1.5, all) : [double]
+>callGeneric : <T>(v: T, f: (v: T) => [T]) => [T]
+>1.5 : 1.5
+>all : <A extends readonly double[]>(...values: A) => A
+>callGeneric(1.5, instantiated) : [double]
+>callGeneric : <T>(v: T, f: (v: T) => [T]) => [T]
+>1.5 : 1.5
+>instantiated : (values_0: double) => [double]
+
+const others = <A extends readonly double[]>(first: double, ...values: A): A => values;
+>others : <A extends readonly double[]>(first: double, ...values: A) => A
+><A extends readonly double[]>(first: double, ...values: A): A => values : <A extends readonly double[]>(first: double, ...values: A) => A
+>first : double
+>values : A
+>values : A
+
+const noOthers: (v: double) => [] = others;
+>noOthers : (v: double) => []
+>v : double
+>others : <A extends readonly double[]>(first: double, ...values: A) => A
+
+const noOthersWithTwo: (v: double, s: string) => [] = noOthers;
+>noOthersWithTwo : (v: double, s: string) => []
+>v : double
+>s : string
+>noOthers : (v: double) => []
+
+console.log(noOthersWithTwo(1.5, "hidden"));
+>console.log(noOthersWithTwo(1.5, "hidden")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>noOthersWithTwo(1.5, "hidden") : []
+>noOthersWithTwo : (v: double, s: string) => []
+>1.5 : 1.5
+>"hidden" : "hidden"
+
+// No wrapper is needed as long as the function stays generic.
+const same: <A extends readonly double[]>(...values: A) => A = all;
+>same : <A extends readonly double[]>(...values: A) => A
+>values : A
+>all : <A extends readonly double[]>(...values: A) => A
+
+const variadic: (...values: double[]) => double[] = all;
+>variadic : (...values: double[]) => double[]
+>values : double[]
+>all : <A extends readonly double[]>(...values: A) => A
+
+console.log(all(1.5, 2.5), same(1.5, 2.5), variadic(1.5, 2.5));
+>console.log(all(1.5, 2.5), same(1.5, 2.5), variadic(1.5, 2.5)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>all(1.5, 2.5) : [1.5, 2.5]
+>all : <A extends readonly double[]>(...values: A) => A
+>1.5 : 1.5
+>2.5 : 2.5
+>same(1.5, 2.5) : [1.5, 2.5]
+>same : <A extends readonly double[]>(...values: A) => A
+>1.5 : 1.5
+>2.5 : 2.5
+>variadic(1.5, 2.5) : double[]
+>variadic : (...values: double[]) => double[]
+>1.5 : 1.5
+>2.5 : 2.5
+

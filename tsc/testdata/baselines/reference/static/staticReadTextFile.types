@@ -1,0 +1,107 @@
+//// [tests/cases/static/staticReadTextFile.ts] ////
+
+=== program.ts ===
+export {};
+
+const show = (path: string): string => match(readTextFile(path), ({ message }: Error) => "Error: " + message, (text: string) => "Text: " + text);
+>show : (path: string) => string
+>(path: string): string => match(readTextFile(path), ({ message }: Error) => "Error: " + message, (text: string) => "Text: " + text) : (path: string) => string
+>path : string
+>match(readTextFile(path), ({ message }: Error) => "Error: " + message, (text: string) => "Text: " + text) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>readTextFile(path) : string | Error
+>readTextFile : (path: string) => string | Error
+>path : string
+>({ message }: Error) => "Error: " + message : ({ message }: Error) => string
+>message : string
+>"Error: " + message : string
+>"Error: " : "Error: "
+>message : string
+>(text: string) => "Text: " + text : (text: string) => string
+>text : string
+>"Text: " + text : string
+>"Text: " : "Text: "
+>text : string
+
+console.log(commandLineArguments);
+>console.log(commandLineArguments) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>commandLineArguments : string[]
+
+console.log(commandLineArguments.map(show).join("\n"));
+>console.log(commandLineArguments.map(show).join("\n")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>commandLineArguments.map(show).join("\n") : string
+>commandLineArguments.map(show).join : (this: string[], separator: string) => string
+>commandLineArguments.map(show) : string[]
+>commandLineArguments.map : <R>(f: (value: string) => R) => R[]
+>commandLineArguments : string[]
+>map : <R>(f: (value: string) => R) => R[]
+>show : (path: string) => string
+>join : (this: string[], separator: string) => string
+>"\n" : "\n"
+
+// Failures
+console.log(["missing.json", ".", "", "a\0b", "invalid-utf8.txt"].map(show).join("\n"));
+>console.log(["missing.json", ".", "", "a\0b", "invalid-utf8.txt"].map(show).join("\n")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>["missing.json", ".", "", "a\0b", "invalid-utf8.txt"].map(show).join("\n") : string
+>["missing.json", ".", "", "a\0b", "invalid-utf8.txt"].map(show).join : (this: string[], separator: string) => string
+>["missing.json", ".", "", "a\0b", "invalid-utf8.txt"].map(show) : string[]
+>["missing.json", ".", "", "a\0b", "invalid-utf8.txt"].map : <R>(f: (value: string) => R) => R[]
+>["missing.json", ".", "", "a\0b", "invalid-utf8.txt"] : string[]
+>"missing.json" : "missing.json"
+>"." : "."
+>"" : ""
+>"a\0b" : "a\0b"
+>"invalid-utf8.txt" : "invalid-utf8.txt"
+>map : <R>(f: (value: string) => R) => R[]
+>show : (path: string) => string
+>join : (this: string[], separator: string) => string
+>"\n" : "\n"
+
+// Decoding
+const name = (text: string): string => match(JSON.parse(text), ({ name }: { name: string }) => name, _ => "no name");
+>name : (text: string) => string
+>(text: string): string => match(JSON.parse(text), ({ name }: { name: string }) => name, _ => "no name") : (text: string) => string
+>text : string
+>match(JSON.parse(text), ({ name }: { name: string }) => name, _ => "no name") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>JSON.parse(text) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>text : string
+>({ name }: { name: string }) => name : ({ name }: { name: string; }) => string
+>name : string
+>name : string
+>name : string
+>_ => "no name" : (_: Json | Error) => "no name"
+>_ : Json | Error
+>"no name" : "no name"
+
+console.log(match(readTextFile("config.json"), (_: Error) => "no file", (text: string) => name(text)));
+>console.log(match(readTextFile("config.json"), (_: Error) => "no file", (text: string) => name(text))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(readTextFile("config.json"), (_: Error) => "no file", (text: string) => name(text)) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>readTextFile("config.json") : string | Error
+>readTextFile : (path: string) => string | Error
+>"config.json" : "config.json"
+>(_: Error) => "no file" : (_: Error) => "no file"
+>_ : Error
+>"no file" : "no file"
+>(text: string) => name(text) : (text: string) => string
+>text : string
+>name(text) : string
+>name : (text: string) => string
+>text : string
+

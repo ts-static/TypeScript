@@ -76,6 +76,7 @@ type HarnessOptions struct {
 	FullEmitPaths        bool
 	ReportDiagnostics    bool
 	CaptureSuggestions   bool
+	ProgramArguments     string
 	TypescriptVersion    string
 	CheckOrder           string
 }
@@ -367,6 +368,11 @@ var harnessCommandLineOptions = []*tsoptions.CommandLineOption{
 		Name: "captureSuggestions",
 		Kind: tsoptions.CommandLineOptionTypeBoolean,
 	},
+	// The command-line arguments of the program that a `static` test runs, separated by spaces
+	{
+		Name: "programArguments",
+		Kind: tsoptions.CommandLineOptionTypeString,
+	},
 	// Changes the order in which the checker is queried; see checkOrders
 	{
 		Name: "checkOrder",
@@ -436,6 +442,8 @@ func parseHarnessOption(t *testing.T, key string, value any, harnessOptions *Har
 		harnessOptions.ReportDiagnostics = value.(bool)
 	case "captureSuggestions":
 		harnessOptions.CaptureSuggestions = value.(bool)
+	case "programArguments":
+		harnessOptions.ProgramArguments = value.(string)
 	case "typescriptVersion":
 		harnessOptions.TypescriptVersion = value.(string)
 	case "checkOrder":
