@@ -49,15 +49,16 @@ Checked with `--strict`, for a field `b` that isn't assigned yet:
 - Kinds are told apart by name (`typeofKind` in `checker/conversions.go`), but two files can each declare a class `Email`. The declaration has to decide.
 - The `instanceof` test imports the class from the runtime. For a class of the program, it has to refer to the class in its file, and import it if `match` is used in another one.
 
-### Open
+### Decided by the user on 2026-12-24
 
-- Can the constructor assign a field twice? It is harmless, but the language has no reassignment elsewhere.
-- What does `console.log` print for private fields?
-- How does the test for a record recognise that a value of type `T` isn't an instance of some class? For `Error`, ticket 09 adds `!(v instanceof __Error)`, but the file doesn't know every class of the program.
+- The constructor can assign a field only once. A second assignment, also in a loop, is an error.
+- `console.log` prints private fields, because it is for debugging
+- All classes, including `Error` and `decimal`, share a hidden base class at runtime. The test for a record then is `!(v instanceof …)` with this class, so a file needs to know no other class of the program. Programs can't see or name it.
+- Order of the work: template strings (ticket 43), classes, structural `===` (ticket 08)
 
 ## Done when
 
 - [ ] Every allowed and every forbidden feature has a test
-- [ ] Each row of the table is an error
+- [ ] Each row of the table is an error, and so is assigning a field twice
 - [ ] Two classes with the same members don't convert to each other, and `match` tells them apart in a union
 - [ ] A union of a class and a record or dictionary with the same members works with conversions and `match`

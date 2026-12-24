@@ -116,6 +116,12 @@ What is missing is a theorem. We don't know whether it can be decided that finit
 
 Each of these is small. What is most distinctive is the combination: exact values, ordered unions and no runtime types, in a language that parses as TypeScript.
 
+## Extending this comparison
+
+- Include Elixir's set-theoretic type system (Castagna, Duboc and Valim, see "Sources"). It has unions, negation (`a and not list()`), narrowing by patterns, and checks for unreachable and missing branches, which is close to `match`.
+- Read the papers themselves, not only search results. If a tool can't read a PDF, convert it to text first, on macOS for example with a small Swift script that uses PDFKit.
+- Where a language is installed, such as Go or Swift, run the question in it. That was more reliable than its documentation.
+
 ## Sources
 
 **Papers**

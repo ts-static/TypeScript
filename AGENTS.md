@@ -176,3 +176,7 @@ The five default roles, recorded on each issue's `Status:` line. See `docs/agent
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### ts-static
+
+Every ts-static change also updates the playground's examples in the neighbouring repository `ts-static-playground`. See `docs/agents/ts-static.md` for the steps, the test commands and baseline pitfalls. When comparing with other languages or type theory, see "Extending this comparison" in `docs/ts-static/prior-art.md`.
