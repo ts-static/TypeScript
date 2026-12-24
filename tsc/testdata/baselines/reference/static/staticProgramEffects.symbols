@@ -1,0 +1,214 @@
+//// [tests/cases/static/staticProgramEffects.ts] ////
+
+=== staticProgramEffects.ts ===
+// Hard without `async`: a program that waits for answers. It is a value that says what to do next, so another function decides
+// where the answers come from. Here they come from a list, as in a test.
+
+type Program<T> =
+>Program : Symbol(Program, Decl(staticProgramEffects.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramEffects.ts, 3, 13))
+
+    | { kind: "done"; result: T; }
+>kind : Symbol(kind, Decl(staticProgramEffects.ts, 4, 7))
+>result : Symbol(result, Decl(staticProgramEffects.ts, 4, 21))
+>T : Symbol(T, Decl(staticProgramEffects.ts, 3, 13))
+
+    | { kind: "say"; text: string; next: () => Program<T>; }
+>kind : Symbol(kind, Decl(staticProgramEffects.ts, 5, 7))
+>text : Symbol(text, Decl(staticProgramEffects.ts, 5, 20))
+>next : Symbol(next, Decl(staticProgramEffects.ts, 5, 34))
+>Program : Symbol(Program, Decl(staticProgramEffects.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramEffects.ts, 3, 13))
+
+    | { kind: "ask"; question: string; next: (answer: string) => Program<T>; };
+>kind : Symbol(kind, Decl(staticProgramEffects.ts, 6, 7))
+>question : Symbol(question, Decl(staticProgramEffects.ts, 6, 20))
+>next : Symbol(next, Decl(staticProgramEffects.ts, 6, 38))
+>answer : Symbol(answer, Decl(staticProgramEffects.ts, 6, 46))
+>Program : Symbol(Program, Decl(staticProgramEffects.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramEffects.ts, 3, 13))
+
+const askUntil = (question: string, accepts: (answer: string) => boolean): Program<string> => ({
+>askUntil : Symbol(askUntil, Decl(staticProgramEffects.ts, 8, 5))
+>question : Symbol(question, Decl(staticProgramEffects.ts, 8, 18))
+>accepts : Symbol(accepts, Decl(staticProgramEffects.ts, 8, 35))
+>answer : Symbol(answer, Decl(staticProgramEffects.ts, 8, 46))
+>Program : Symbol(Program, Decl(staticProgramEffects.ts, 0, 0))
+
+    kind: "ask",
+>kind : Symbol(kind, Decl(staticProgramEffects.ts, 8, 96))
+
+    question,
+>question : Symbol(question, Decl(staticProgramEffects.ts, 9, 16))
+
+    next: answer => accepts(answer) ? { kind: "done", result: answer } : { kind: "say", text: `Not '${answer}'.`, next: () => askUntil(question, accepts) },
+>next : Symbol(next, Decl(staticProgramEffects.ts, 10, 13))
+>answer : Symbol(answer, Decl(staticProgramEffects.ts, 11, 9))
+>accepts : Symbol(accepts, Decl(staticProgramEffects.ts, 8, 35))
+>answer : Symbol(answer, Decl(staticProgramEffects.ts, 11, 9))
+>kind : Symbol(kind, Decl(staticProgramEffects.ts, 11, 39))
+>result : Symbol(result, Decl(staticProgramEffects.ts, 11, 53))
+>answer : Symbol(answer, Decl(staticProgramEffects.ts, 11, 9))
+>kind : Symbol(kind, Decl(staticProgramEffects.ts, 11, 74))
+>text : Symbol(text, Decl(staticProgramEffects.ts, 11, 87))
+>answer : Symbol(answer, Decl(staticProgramEffects.ts, 11, 9))
+>next : Symbol(next, Decl(staticProgramEffects.ts, 11, 113))
+>askUntil : Symbol(askUntil, Decl(staticProgramEffects.ts, 8, 5))
+>question : Symbol(question, Decl(staticProgramEffects.ts, 8, 18))
+>accepts : Symbol(accepts, Decl(staticProgramEffects.ts, 8, 35))
+
+});
+
+/** Runs a second program with the result of the first. */
+const chain = <A, B>(first: Program<A>, second: (result: A) => Program<B>): Program<B> => {
+>chain : Symbol(chain, Decl(staticProgramEffects.ts, 15, 5))
+>A : Symbol(A, Decl(staticProgramEffects.ts, 15, 15))
+>B : Symbol(B, Decl(staticProgramEffects.ts, 15, 17))
+>first : Symbol(first, Decl(staticProgramEffects.ts, 15, 21))
+>Program : Symbol(Program, Decl(staticProgramEffects.ts, 0, 0))
+>A : Symbol(A, Decl(staticProgramEffects.ts, 15, 15))
+>second : Symbol(second, Decl(staticProgramEffects.ts, 15, 39))
+>result : Symbol(result, Decl(staticProgramEffects.ts, 15, 49))
+>A : Symbol(A, Decl(staticProgramEffects.ts, 15, 15))
+>Program : Symbol(Program, Decl(staticProgramEffects.ts, 0, 0))
+>B : Symbol(B, Decl(staticProgramEffects.ts, 15, 17))
+>Program : Symbol(Program, Decl(staticProgramEffects.ts, 0, 0))
+>B : Symbol(B, Decl(staticProgramEffects.ts, 15, 17))
+
+    if (first.kind === "done") return second(first.result);
+>first.kind : Symbol(kind, Decl(staticProgramEffects.ts, 4, 7), Decl(staticProgramEffects.ts, 5, 7), Decl(staticProgramEffects.ts, 6, 7))
+>first : Symbol(first, Decl(staticProgramEffects.ts, 15, 21))
+>kind : Symbol(kind, Decl(staticProgramEffects.ts, 4, 7), Decl(staticProgramEffects.ts, 5, 7), Decl(staticProgramEffects.ts, 6, 7))
+>second : Symbol(second, Decl(staticProgramEffects.ts, 15, 39))
+>first.result : Symbol(result, Decl(staticProgramEffects.ts, 4, 21))
+>first : Symbol(first, Decl(staticProgramEffects.ts, 15, 21))
+>result : Symbol(result, Decl(staticProgramEffects.ts, 4, 21))
+
+    if (first.kind === "say") return { ...first, next: () => chain(first.next(), second) };
+>first.kind : Symbol(kind, Decl(staticProgramEffects.ts, 5, 7), Decl(staticProgramEffects.ts, 6, 7))
+>first : Symbol(first, Decl(staticProgramEffects.ts, 15, 21))
+>kind : Symbol(kind, Decl(staticProgramEffects.ts, 5, 7), Decl(staticProgramEffects.ts, 6, 7))
+>first : Symbol(first, Decl(staticProgramEffects.ts, 15, 21))
+>next : Symbol(next, Decl(staticProgramEffects.ts, 17, 48))
+>chain : Symbol(chain, Decl(staticProgramEffects.ts, 15, 5))
+>first.next : Symbol(next, Decl(staticProgramEffects.ts, 5, 34))
+>first : Symbol(first, Decl(staticProgramEffects.ts, 15, 21))
+>next : Symbol(next, Decl(staticProgramEffects.ts, 5, 34))
+>second : Symbol(second, Decl(staticProgramEffects.ts, 15, 39))
+
+    return { ...first, next: answer => chain(first.next(answer), second) };
+>first : Symbol(first, Decl(staticProgramEffects.ts, 15, 21))
+>next : Symbol(next, Decl(staticProgramEffects.ts, 18, 22))
+>answer : Symbol(answer, Decl(staticProgramEffects.ts, 18, 28))
+>chain : Symbol(chain, Decl(staticProgramEffects.ts, 15, 5))
+>first.next : Symbol(next, Decl(staticProgramEffects.ts, 6, 38))
+>first : Symbol(first, Decl(staticProgramEffects.ts, 15, 21))
+>next : Symbol(next, Decl(staticProgramEffects.ts, 6, 38))
+>answer : Symbol(answer, Decl(staticProgramEffects.ts, 18, 28))
+>second : Symbol(second, Decl(staticProgramEffects.ts, 15, 39))
+
+};
+
+const order: Program<{ drink: string; size: string; }> = chain(
+>order : Symbol(order, Decl(staticProgramEffects.ts, 21, 5))
+>Program : Symbol(Program, Decl(staticProgramEffects.ts, 0, 0))
+>drink : Symbol(drink, Decl(staticProgramEffects.ts, 21, 22))
+>size : Symbol(size, Decl(staticProgramEffects.ts, 21, 37))
+>chain : Symbol(chain, Decl(staticProgramEffects.ts, 15, 5))
+
+    askUntil("Tea or coffee?", a => a === "tea" || a === "coffee"),
+>askUntil : Symbol(askUntil, Decl(staticProgramEffects.ts, 8, 5))
+>a : Symbol(a, Decl(staticProgramEffects.ts, 22, 30))
+>a : Symbol(a, Decl(staticProgramEffects.ts, 22, 30))
+>a : Symbol(a, Decl(staticProgramEffects.ts, 22, 30))
+
+    drink => chain(askUntil("Small or large?", a => a === "small" || a === "large"), size => ({ kind: "done", result: { drink, size } })),
+>drink : Symbol(drink, Decl(staticProgramEffects.ts, 22, 67))
+>chain : Symbol(chain, Decl(staticProgramEffects.ts, 15, 5))
+>askUntil : Symbol(askUntil, Decl(staticProgramEffects.ts, 8, 5))
+>a : Symbol(a, Decl(staticProgramEffects.ts, 23, 46))
+>a : Symbol(a, Decl(staticProgramEffects.ts, 23, 46))
+>a : Symbol(a, Decl(staticProgramEffects.ts, 23, 46))
+>size : Symbol(size, Decl(staticProgramEffects.ts, 23, 84))
+>kind : Symbol(kind, Decl(staticProgramEffects.ts, 23, 95))
+>result : Symbol(result, Decl(staticProgramEffects.ts, 23, 109))
+>drink : Symbol(drink, Decl(staticProgramEffects.ts, 23, 119))
+>size : Symbol(size, Decl(staticProgramEffects.ts, 23, 126))
+
+);
+
+const run = <T>(program: Program<T>, answers: string[]): T | Error => {
+>run : Symbol(run, Decl(staticProgramEffects.ts, 26, 5))
+>T : Symbol(T, Decl(staticProgramEffects.ts, 26, 13))
+>program : Symbol(program, Decl(staticProgramEffects.ts, 26, 16))
+>Program : Symbol(Program, Decl(staticProgramEffects.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramEffects.ts, 26, 13))
+>answers : Symbol(answers, Decl(staticProgramEffects.ts, 26, 36))
+>T : Symbol(T, Decl(staticProgramEffects.ts, 26, 13))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+    if (program.kind === "done") return program.result;
+>program.kind : Symbol(kind, Decl(staticProgramEffects.ts, 4, 7), Decl(staticProgramEffects.ts, 5, 7), Decl(staticProgramEffects.ts, 6, 7))
+>program : Symbol(program, Decl(staticProgramEffects.ts, 26, 16))
+>kind : Symbol(kind, Decl(staticProgramEffects.ts, 4, 7), Decl(staticProgramEffects.ts, 5, 7), Decl(staticProgramEffects.ts, 6, 7))
+>program.result : Symbol(result, Decl(staticProgramEffects.ts, 4, 21))
+>program : Symbol(program, Decl(staticProgramEffects.ts, 26, 16))
+>result : Symbol(result, Decl(staticProgramEffects.ts, 4, 21))
+
+    if (program.kind === "say") {
+>program.kind : Symbol(kind, Decl(staticProgramEffects.ts, 5, 7), Decl(staticProgramEffects.ts, 6, 7))
+>program : Symbol(program, Decl(staticProgramEffects.ts, 26, 16))
+>kind : Symbol(kind, Decl(staticProgramEffects.ts, 5, 7), Decl(staticProgramEffects.ts, 6, 7))
+
+        console.log(program.text);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>program.text : Symbol(text, Decl(staticProgramEffects.ts, 5, 20))
+>program : Symbol(program, Decl(staticProgramEffects.ts, 26, 16))
+>text : Symbol(text, Decl(staticProgramEffects.ts, 5, 20))
+
+        return run(program.next(), answers);
+>run : Symbol(run, Decl(staticProgramEffects.ts, 26, 5))
+>program.next : Symbol(next, Decl(staticProgramEffects.ts, 5, 34))
+>program : Symbol(program, Decl(staticProgramEffects.ts, 26, 16))
+>next : Symbol(next, Decl(staticProgramEffects.ts, 5, 34))
+>answers : Symbol(answers, Decl(staticProgramEffects.ts, 26, 36))
+    }
+    console.log(program.question);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>program.question : Symbol(question, Decl(staticProgramEffects.ts, 6, 20))
+>program : Symbol(program, Decl(staticProgramEffects.ts, 26, 16))
+>question : Symbol(question, Decl(staticProgramEffects.ts, 6, 20))
+
+    return match(answers, ([first, ...rest]: [string, ...string[]]) => run(program.next(first), rest), _ => new Error("no more answers"));
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>answers : Symbol(answers, Decl(staticProgramEffects.ts, 26, 36))
+>first : Symbol(first, Decl(staticProgramEffects.ts, 33, 28))
+>rest : Symbol(rest, Decl(staticProgramEffects.ts, 33, 34))
+>run : Symbol(run, Decl(staticProgramEffects.ts, 26, 5))
+>program.next : Symbol(next, Decl(staticProgramEffects.ts, 6, 38))
+>program : Symbol(program, Decl(staticProgramEffects.ts, 26, 16))
+>next : Symbol(next, Decl(staticProgramEffects.ts, 6, 38))
+>first : Symbol(first, Decl(staticProgramEffects.ts, 33, 28))
+>rest : Symbol(rest, Decl(staticProgramEffects.ts, 33, 34))
+>_ : Symbol(_, Decl(staticProgramEffects.ts, 33, 102))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+};
+console.log(run(order, ["water", "tea", "large"]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>run : Symbol(run, Decl(staticProgramEffects.ts, 26, 5))
+>order : Symbol(order, Decl(staticProgramEffects.ts, 21, 5))
+
+console.log(run(order, ["coffee"]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>run : Symbol(run, Decl(staticProgramEffects.ts, 26, 5))
+>order : Symbol(order, Decl(staticProgramEffects.ts, 21, 5))
+

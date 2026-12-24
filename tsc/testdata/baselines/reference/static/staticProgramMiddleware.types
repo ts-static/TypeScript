@@ -1,0 +1,173 @@
+//// [tests/cases/static/staticProgramMiddleware.ts] ////
+
+=== staticProgramMiddleware.ts ===
+// Functions as values: a web application without the web. Each middleware wraps a handler.
+
+interface Request {
+    path: string;
+>path : string
+
+    user?: string;
+>user : string | undefined
+}
+interface Response {
+    status: bigint;
+>status : bigint
+
+    body: string;
+>body : string
+}
+type Handler = (request: Request) => Response;
+>Handler : Handler
+>request : Request
+
+type Middleware = (next: Handler) => Handler;
+>Middleware : Middleware
+>next : Handler
+
+const authenticated: Middleware = next => request => request.user === undefined ? { status: 401, body: "Who are you?" } : next(request);
+>authenticated : Middleware
+>next => request => request.user === undefined ? { status: 401, body: "Who are you?" } : next(request) : (next: Handler) => (request: Request) => { status: bigint; body: string; }
+>next : Handler
+>request => request.user === undefined ? { status: 401, body: "Who are you?" } : next(request) : (request: Request) => { status: bigint; body: string; }
+>request : Request
+>request.user === undefined ? { status: 401, body: "Who are you?" } : next(request) : { status: bigint; body: string; }
+>request.user === undefined : boolean
+>request.user : string | undefined
+>request : Request
+>user : string | undefined
+>undefined : undefined
+>{ status: 401, body: "Who are you?" } : { status: bigint; body: string; }
+>status : bigint
+>401 : 401
+>body : string
+>"Who are you?" : "Who are you?"
+>next(request) : Response
+>next : Handler
+>request : Request
+
+const logged: Middleware = next => request => {
+>logged : Middleware
+>next => request => {    const response = next(request);    console.log(`${request.path}: ${response.status}`);    return response;} : (next: Handler) => (request: Request) => Response
+>next : Handler
+>request => {    const response = next(request);    console.log(`${request.path}: ${response.status}`);    return response;} : (request: Request) => Response
+>request : Request
+
+    const response = next(request);
+>response : Response
+>next(request) : Response
+>next : Handler
+>request : Request
+
+    console.log(`${request.path}: ${response.status}`);
+>console.log(`${request.path}: ${response.status}`) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>`${request.path}: ${response.status}` : string
+>request.path : string
+>request : Request
+>path : string
+>response.status : bigint
+>response : Response
+>status : bigint
+
+    return response;
+>response : Response
+
+};
+
+const routes: { [path: string]: Handler; } = {
+>routes : { [path: string]: Handler; }
+>path : string
+>{    "/": _ => ({ status: 200, body: "Welcome" }),    "/me": authenticated(({ user }) => ({ status: 200, body: `You are ${user ?? "nobody"}` })),} : { "/": (_: Request) => { status: bigint; body: string; }; "/me": Handler; }
+
+    "/": _ => ({ status: 200, body: "Welcome" }),
+>"/" : (_: Request) => { status: bigint; body: string; }
+>_ => ({ status: 200, body: "Welcome" }) : (_: Request) => { status: bigint; body: string; }
+>_ : Request
+>({ status: 200, body: "Welcome" }) : { status: bigint; body: string; }
+>{ status: 200, body: "Welcome" } : { status: bigint; body: string; }
+>status : bigint
+>200 : 200
+>body : string
+>"Welcome" : "Welcome"
+
+    "/me": authenticated(({ user }) => ({ status: 200, body: `You are ${user ?? "nobody"}` })),
+>"/me" : Handler
+>authenticated(({ user }) => ({ status: 200, body: `You are ${user ?? "nobody"}` })) : Handler
+>authenticated : Middleware
+>({ user }) => ({ status: 200, body: `You are ${user ?? "nobody"}` }) : ({ user }: Request) => { status: bigint; body: string; }
+>user : string | undefined
+>({ status: 200, body: `You are ${user ?? "nobody"}` }) : { status: bigint; body: string; }
+>{ status: 200, body: `You are ${user ?? "nobody"}` } : { status: bigint; body: string; }
+>status : bigint
+>200 : 200
+>body : string
+>`You are ${user ?? "nobody"}` : string
+>user ?? "nobody" : string
+>user : string | undefined
+>"nobody" : "nobody"
+
+};
+const app = logged(request => {
+>app : Handler
+>logged(request => {    const route = routes[request.path];    return route === undefined ? { status: 404, body: "Not found" } : route(request);}) : Handler
+>logged : Middleware
+>request => {    const route = routes[request.path];    return route === undefined ? { status: 404, body: "Not found" } : route(request);} : (request: Request) => { status: bigint; body: string; }
+>request : Request
+
+    const route = routes[request.path];
+>route : Handler | undefined
+>routes[request.path] : Handler | undefined
+>routes : { [path: string]: Handler; }
+>request.path : string
+>request : Request
+>path : string
+
+    return route === undefined ? { status: 404, body: "Not found" } : route(request);
+>route === undefined ? { status: 404, body: "Not found" } : route(request) : { status: bigint; body: string; }
+>route === undefined : boolean
+>route : Handler | undefined
+>undefined : undefined
+>{ status: 404, body: "Not found" } : { status: bigint; body: string; }
+>status : bigint
+>404 : 404
+>body : string
+>"Not found" : "Not found"
+>route(request) : Response
+>route : Handler
+>request : Request
+
+});
+
+for (const request of [{ path: "/" }, { path: "/me" }, { path: "/me", user: "Ann" }, { path: "/constructor" }]) {
+>request : { path: string; user?: never; } | { path: string; user: string; }
+>[{ path: "/" }, { path: "/me" }, { path: "/me", user: "Ann" }, { path: "/constructor" }] : ({ path: string; } | { path: string; user: string; })[]
+>{ path: "/" } : { path: string; }
+>path : string
+>"/" : "/"
+>{ path: "/me" } : { path: string; }
+>path : string
+>"/me" : "/me"
+>{ path: "/me", user: "Ann" } : { path: string; user: string; }
+>path : string
+>"/me" : "/me"
+>user : string
+>"Ann" : "Ann"
+>{ path: "/constructor" } : { path: string; }
+>path : string
+>"/constructor" : "/constructor"
+
+    console.log(app(request).body);
+>console.log(app(request).body) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>app(request).body : string
+>app(request) : Response
+>app : Handler
+>request : { path: string; user?: never; } | { path: string; user: string; }
+>body : string
+}
+

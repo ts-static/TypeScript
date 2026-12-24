@@ -1,0 +1,199 @@
+//// [tests/cases/static/staticProgramTypedExpressions.ts] ////
+
+=== staticProgramTypedExpressions.ts ===
+// Hard without type assertions: expressions whose type says what they evaluate to. TypeScript can't conclude from the kind
+// `add` that `T` is `bigint`. So each such expression contains a function that proves it, by converting its result to `T`.
+
+type Expression<T> =
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 3, 16))
+
+    | { kind: "constant"; value: T; }
+>kind : Symbol(kind, Decl(staticProgramTypedExpressions.ts, 4, 7))
+>value : Symbol(value, Decl(staticProgramTypedExpressions.ts, 4, 25))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 3, 16))
+
+    | { kind: "add"; left: Expression<bigint>; right: Expression<bigint>; prove: (result: bigint) => T; }
+>kind : Symbol(kind, Decl(staticProgramTypedExpressions.ts, 5, 7))
+>left : Symbol(left, Decl(staticProgramTypedExpressions.ts, 5, 20))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>right : Symbol(right, Decl(staticProgramTypedExpressions.ts, 5, 46))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>prove : Symbol(prove, Decl(staticProgramTypedExpressions.ts, 5, 73))
+>result : Symbol(result, Decl(staticProgramTypedExpressions.ts, 5, 82))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 3, 16))
+
+    | { kind: "less"; left: Expression<bigint>; right: Expression<bigint>; prove: (result: boolean) => T; }
+>kind : Symbol(kind, Decl(staticProgramTypedExpressions.ts, 6, 7))
+>left : Symbol(left, Decl(staticProgramTypedExpressions.ts, 6, 21))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>right : Symbol(right, Decl(staticProgramTypedExpressions.ts, 6, 47))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>prove : Symbol(prove, Decl(staticProgramTypedExpressions.ts, 6, 74))
+>result : Symbol(result, Decl(staticProgramTypedExpressions.ts, 6, 83))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 3, 16))
+
+    | { kind: "if"; condition: Expression<boolean>; yes: Expression<T>; no: Expression<T>; };
+>kind : Symbol(kind, Decl(staticProgramTypedExpressions.ts, 7, 7))
+>condition : Symbol(condition, Decl(staticProgramTypedExpressions.ts, 7, 19))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>yes : Symbol(yes, Decl(staticProgramTypedExpressions.ts, 7, 51))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 3, 16))
+>no : Symbol(no, Decl(staticProgramTypedExpressions.ts, 7, 71))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 3, 16))
+
+const constant = <T>(value: T): Expression<T> => ({ kind: "constant", value });
+>constant : Symbol(constant, Decl(staticProgramTypedExpressions.ts, 9, 5))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 9, 18))
+>value : Symbol(value, Decl(staticProgramTypedExpressions.ts, 9, 21))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 9, 18))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 9, 18))
+>kind : Symbol(kind, Decl(staticProgramTypedExpressions.ts, 9, 51))
+>value : Symbol(value, Decl(staticProgramTypedExpressions.ts, 9, 69))
+
+const add = (left: Expression<bigint>, right: Expression<bigint>): Expression<bigint> => ({ kind: "add", left, right, prove: n => n });
+>add : Symbol(add, Decl(staticProgramTypedExpressions.ts, 10, 5))
+>left : Symbol(left, Decl(staticProgramTypedExpressions.ts, 10, 13))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>right : Symbol(right, Decl(staticProgramTypedExpressions.ts, 10, 38))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>kind : Symbol(kind, Decl(staticProgramTypedExpressions.ts, 10, 91))
+>left : Symbol(left, Decl(staticProgramTypedExpressions.ts, 10, 104))
+>right : Symbol(right, Decl(staticProgramTypedExpressions.ts, 10, 110))
+>prove : Symbol(prove, Decl(staticProgramTypedExpressions.ts, 10, 117))
+>n : Symbol(n, Decl(staticProgramTypedExpressions.ts, 10, 124))
+>n : Symbol(n, Decl(staticProgramTypedExpressions.ts, 10, 124))
+
+const less = (left: Expression<bigint>, right: Expression<bigint>): Expression<boolean> => ({ kind: "less", left, right, prove: b => b });
+>less : Symbol(less, Decl(staticProgramTypedExpressions.ts, 11, 5))
+>left : Symbol(left, Decl(staticProgramTypedExpressions.ts, 11, 14))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>right : Symbol(right, Decl(staticProgramTypedExpressions.ts, 11, 39))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>kind : Symbol(kind, Decl(staticProgramTypedExpressions.ts, 11, 93))
+>left : Symbol(left, Decl(staticProgramTypedExpressions.ts, 11, 107))
+>right : Symbol(right, Decl(staticProgramTypedExpressions.ts, 11, 113))
+>prove : Symbol(prove, Decl(staticProgramTypedExpressions.ts, 11, 120))
+>b : Symbol(b, Decl(staticProgramTypedExpressions.ts, 11, 127))
+>b : Symbol(b, Decl(staticProgramTypedExpressions.ts, 11, 127))
+
+const when = <T>(condition: Expression<boolean>, yes: Expression<T>, no: Expression<T>): Expression<T> => ({ kind: "if", condition, yes, no });
+>when : Symbol(when, Decl(staticProgramTypedExpressions.ts, 12, 5))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 12, 14))
+>condition : Symbol(condition, Decl(staticProgramTypedExpressions.ts, 12, 17))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>yes : Symbol(yes, Decl(staticProgramTypedExpressions.ts, 12, 48))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 12, 14))
+>no : Symbol(no, Decl(staticProgramTypedExpressions.ts, 12, 68))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 12, 14))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 12, 14))
+>kind : Symbol(kind, Decl(staticProgramTypedExpressions.ts, 12, 108))
+>condition : Symbol(condition, Decl(staticProgramTypedExpressions.ts, 12, 120))
+>yes : Symbol(yes, Decl(staticProgramTypedExpressions.ts, 12, 131))
+>no : Symbol(no, Decl(staticProgramTypedExpressions.ts, 12, 136))
+
+const evaluate = <T>(e: Expression<T>): T => {
+>evaluate : Symbol(evaluate, Decl(staticProgramTypedExpressions.ts, 14, 5))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 14, 18))
+>e : Symbol(e, Decl(staticProgramTypedExpressions.ts, 14, 21))
+>Expression : Symbol(Expression, Decl(staticProgramTypedExpressions.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 14, 18))
+>T : Symbol(T, Decl(staticProgramTypedExpressions.ts, 14, 18))
+
+    if (e.kind === "constant") return e.value;
+>e.kind : Symbol(kind, Decl(staticProgramTypedExpressions.ts, 4, 7), Decl(staticProgramTypedExpressions.ts, 5, 7), Decl(staticProgramTypedExpressions.ts, 6, 7), Decl(staticProgramTypedExpressions.ts, 7, 7))
+>e : Symbol(e, Decl(staticProgramTypedExpressions.ts, 14, 21))
+>kind : Symbol(kind, Decl(staticProgramTypedExpressions.ts, 4, 7), Decl(staticProgramTypedExpressions.ts, 5, 7), Decl(staticProgramTypedExpressions.ts, 6, 7), Decl(staticProgramTypedExpressions.ts, 7, 7))
+>e.value : Symbol(value, Decl(staticProgramTypedExpressions.ts, 4, 25))
+>e : Symbol(e, Decl(staticProgramTypedExpressions.ts, 14, 21))
+>value : Symbol(value, Decl(staticProgramTypedExpressions.ts, 4, 25))
+
+    if (e.kind === "add") return e.prove(evaluate(e.left) + evaluate(e.right));
+>e.kind : Symbol(kind, Decl(staticProgramTypedExpressions.ts, 5, 7), Decl(staticProgramTypedExpressions.ts, 6, 7), Decl(staticProgramTypedExpressions.ts, 7, 7))
+>e : Symbol(e, Decl(staticProgramTypedExpressions.ts, 14, 21))
+>kind : Symbol(kind, Decl(staticProgramTypedExpressions.ts, 5, 7), Decl(staticProgramTypedExpressions.ts, 6, 7), Decl(staticProgramTypedExpressions.ts, 7, 7))
+>e.prove : Symbol(prove, Decl(staticProgramTypedExpressions.ts, 5, 73))
+>e : Symbol(e, Decl(staticProgramTypedExpressions.ts, 14, 21))
+>prove : Symbol(prove, Decl(staticProgramTypedExpressions.ts, 5, 73))
+>evaluate : Symbol(evaluate, Decl(staticProgramTypedExpressions.ts, 14, 5))
+>e.left : Symbol(left, Decl(staticProgramTypedExpressions.ts, 5, 20))
+>e : Symbol(e, Decl(staticProgramTypedExpressions.ts, 14, 21))
+>left : Symbol(left, Decl(staticProgramTypedExpressions.ts, 5, 20))
+>evaluate : Symbol(evaluate, Decl(staticProgramTypedExpressions.ts, 14, 5))
+>e.right : Symbol(right, Decl(staticProgramTypedExpressions.ts, 5, 46))
+>e : Symbol(e, Decl(staticProgramTypedExpressions.ts, 14, 21))
+>right : Symbol(right, Decl(staticProgramTypedExpressions.ts, 5, 46))
+
+    if (e.kind === "less") return e.prove(evaluate(e.left) < evaluate(e.right));
+>e.kind : Symbol(kind, Decl(staticProgramTypedExpressions.ts, 6, 7), Decl(staticProgramTypedExpressions.ts, 7, 7))
+>e : Symbol(e, Decl(staticProgramTypedExpressions.ts, 14, 21))
+>kind : Symbol(kind, Decl(staticProgramTypedExpressions.ts, 6, 7), Decl(staticProgramTypedExpressions.ts, 7, 7))
+>e.prove : Symbol(prove, Decl(staticProgramTypedExpressions.ts, 6, 74))
+>e : Symbol(e, Decl(staticProgramTypedExpressions.ts, 14, 21))
+>prove : Symbol(prove, Decl(staticProgramTypedExpressions.ts, 6, 74))
+>evaluate : Symbol(evaluate, Decl(staticProgramTypedExpressions.ts, 14, 5))
+>e.left : Symbol(left, Decl(staticProgramTypedExpressions.ts, 6, 21))
+>e : Symbol(e, Decl(staticProgramTypedExpressions.ts, 14, 21))
+>left : Symbol(left, Decl(staticProgramTypedExpressions.ts, 6, 21))
+>evaluate : Symbol(evaluate, Decl(staticProgramTypedExpressions.ts, 14, 5))
+>e.right : Symbol(right, Decl(staticProgramTypedExpressions.ts, 6, 47))
+>e : Symbol(e, Decl(staticProgramTypedExpressions.ts, 14, 21))
+>right : Symbol(right, Decl(staticProgramTypedExpressions.ts, 6, 47))
+
+    return evaluate(evaluate(e.condition) ? e.yes : e.no);
+>evaluate : Symbol(evaluate, Decl(staticProgramTypedExpressions.ts, 14, 5))
+>evaluate : Symbol(evaluate, Decl(staticProgramTypedExpressions.ts, 14, 5))
+>e.condition : Symbol(condition, Decl(staticProgramTypedExpressions.ts, 7, 19))
+>e : Symbol(e, Decl(staticProgramTypedExpressions.ts, 14, 21))
+>condition : Symbol(condition, Decl(staticProgramTypedExpressions.ts, 7, 19))
+>e.yes : Symbol(yes, Decl(staticProgramTypedExpressions.ts, 7, 51))
+>e : Symbol(e, Decl(staticProgramTypedExpressions.ts, 14, 21))
+>yes : Symbol(yes, Decl(staticProgramTypedExpressions.ts, 7, 51))
+>e.no : Symbol(no, Decl(staticProgramTypedExpressions.ts, 7, 71))
+>e : Symbol(e, Decl(staticProgramTypedExpressions.ts, 14, 21))
+>no : Symbol(no, Decl(staticProgramTypedExpressions.ts, 7, 71))
+
+};
+
+const two = constant<bigint>(2);
+>two : Symbol(two, Decl(staticProgramTypedExpressions.ts, 21, 5))
+>constant : Symbol(constant, Decl(staticProgramTypedExpressions.ts, 9, 5))
+
+const three = add(two, constant<bigint>(1));
+>three : Symbol(three, Decl(staticProgramTypedExpressions.ts, 22, 5))
+>add : Symbol(add, Decl(staticProgramTypedExpressions.ts, 10, 5))
+>two : Symbol(two, Decl(staticProgramTypedExpressions.ts, 21, 5))
+>constant : Symbol(constant, Decl(staticProgramTypedExpressions.ts, 9, 5))
+
+const text: string = evaluate(when(less(two, three), constant<string>("less"), constant<string>("not less")));
+>text : Symbol(text, Decl(staticProgramTypedExpressions.ts, 23, 5))
+>evaluate : Symbol(evaluate, Decl(staticProgramTypedExpressions.ts, 14, 5))
+>when : Symbol(when, Decl(staticProgramTypedExpressions.ts, 12, 5))
+>less : Symbol(less, Decl(staticProgramTypedExpressions.ts, 11, 5))
+>two : Symbol(two, Decl(staticProgramTypedExpressions.ts, 21, 5))
+>three : Symbol(three, Decl(staticProgramTypedExpressions.ts, 22, 5))
+>constant : Symbol(constant, Decl(staticProgramTypedExpressions.ts, 9, 5))
+>constant : Symbol(constant, Decl(staticProgramTypedExpressions.ts, 9, 5))
+
+console.log(evaluate(three), evaluate(less(three, two)), text);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>evaluate : Symbol(evaluate, Decl(staticProgramTypedExpressions.ts, 14, 5))
+>three : Symbol(three, Decl(staticProgramTypedExpressions.ts, 22, 5))
+>evaluate : Symbol(evaluate, Decl(staticProgramTypedExpressions.ts, 14, 5))
+>less : Symbol(less, Decl(staticProgramTypedExpressions.ts, 11, 5))
+>three : Symbol(three, Decl(staticProgramTypedExpressions.ts, 22, 5))
+>two : Symbol(two, Decl(staticProgramTypedExpressions.ts, 21, 5))
+>text : Symbol(text, Decl(staticProgramTypedExpressions.ts, 23, 5))
+
+// `add(two, less(two, three))` is an error.
+

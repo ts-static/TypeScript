@@ -1,0 +1,461 @@
+//// [tests/cases/static/staticProgramCalculator.ts] ////
+
+=== staticProgramCalculator.ts ===
+// A parser and an evaluator for arithmetic. A position in the text is passed on instead of being advanced.
+
+type Operator = "+" | "-" | "*";
+>Operator : Operator
+
+type Expression =
+>Expression : Expression
+
+    | { kind: "number"; value: bigint; }
+>kind : "number"
+>value : bigint
+
+    | { kind: "operation"; operator: Operator; left: Expression; right: Expression; };
+>kind : "operation"
+>operator : Operator
+>left : Expression
+>right : Expression
+
+interface Parsed<T> {
+    value: T;
+>value : T
+
+    next: bigint;
+>next : bigint
+}
+
+const digits: { [digit: string]: bigint; } = { "0": 0, "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9 };
+>digits : { [digit: string]: bigint; }
+>digit : string
+>{ "0": 0, "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9 } : { "0": bigint; "1": bigint; "2": bigint; "3": bigint; "4": bigint; "5": bigint; "6": bigint; "7": bigint; "8": bigint; "9": bigint; }
+>"0" : bigint
+>0 : 0
+>"1" : bigint
+>1 : 1
+>"2" : bigint
+>2 : 2
+>"3" : bigint
+>3 : 3
+>"4" : bigint
+>4 : 4
+>"5" : bigint
+>5 : 5
+>"6" : bigint
+>6 : 6
+>"7" : bigint
+>7 : 7
+>"8" : bigint
+>8 : 8
+>"9" : bigint
+>9 : 9
+
+const parseDigits = (text: string, at: bigint, value: bigint): Parsed<bigint> => {
+>parseDigits : (text: string, at: bigint, value: bigint) => Parsed<bigint>
+>(text: string, at: bigint, value: bigint): Parsed<bigint> => {    const digit = digits[text[at] ?? ""];    return digit === undefined ? { value, next: at } : parseDigits(text, at + 1, value * 10 + digit);} : (text: string, at: bigint, value: bigint) => Parsed<bigint>
+>text : string
+>at : bigint
+>value : bigint
+
+    const digit = digits[text[at] ?? ""];
+>digit : bigint | undefined
+>digits[text[at] ?? ""] : bigint | undefined
+>digits : { [digit: string]: bigint; }
+>text[at] ?? "" : string
+>text[at] : string | undefined
+>text : string
+>at : bigint
+>"" : ""
+
+    return digit === undefined ? { value, next: at } : parseDigits(text, at + 1, value * 10 + digit);
+>digit === undefined ? { value, next: at } : parseDigits(text, at + 1, value * 10 + digit) : { value: bigint; next: bigint; }
+>digit === undefined : boolean
+>digit : bigint | undefined
+>undefined : undefined
+>{ value, next: at } : { value: bigint; next: bigint; }
+>value : bigint
+>next : bigint
+>at : bigint
+>parseDigits(text, at + 1, value * 10 + digit) : Parsed<bigint>
+>parseDigits : (text: string, at: bigint, value: bigint) => Parsed<bigint>
+>text : string
+>at + 1 : bigint
+>at : bigint
+>1 : 1
+>value * 10 + digit : bigint
+>value * 10 : bigint
+>value : bigint
+>10 : 10
+>digit : bigint
+
+};
+
+const parseAtom = (text: string, at: bigint): Parsed<Expression> | Error => {
+>parseAtom : (text: string, at: bigint) => Parsed<Expression> | Error
+>(text: string, at: bigint): Parsed<Expression> | Error => {    if (text[at] === "(") {        return match(            parseSum(text, at + 1),            (e: Error) => e,            ({ value, next }) => text[next] === ")" ? { value, next: next + 1 } : new Error(`expected ')' at ${next}`),        );    }    const { value, next } = parseDigits(text, at, 0);    return next === at ? new Error(`expected a number at ${at}`) : { value: { kind: "number", value }, next };} : (text: string, at: bigint) => Parsed<Expression> | Error
+>text : string
+>at : bigint
+
+    if (text[at] === "(") {
+>text[at] === "(" : boolean
+>text[at] : string | undefined
+>text : string
+>at : bigint
+>"(" : "("
+
+        return match(
+>match(            parseSum(text, at + 1),            (e: Error) => e,            ({ value, next }) => text[next] === ")" ? { value, next: next + 1 } : new Error(`expected ')' at ${next}`),        ) : Error | { value: Expression; next: bigint; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+
+            parseSum(text, at + 1),
+>parseSum(text, at + 1) : Parsed<Expression> | Error
+>parseSum : (text: string, at: bigint) => Parsed<Expression> | Error
+>text : string
+>at + 1 : bigint
+>at : bigint
+>1 : 1
+
+            (e: Error) => e,
+>(e: Error) => e : (e: Error) => Error
+>e : Error
+>e : Error
+
+            ({ value, next }) => text[next] === ")" ? { value, next: next + 1 } : new Error(`expected ')' at ${next}`),
+>({ value, next }) => text[next] === ")" ? { value, next: next + 1 } : new Error(`expected ')' at ${next}`) : ({ value, next }: Parsed<Expression>) => { value: Expression; next: bigint; } | Error
+>value : Expression
+>next : bigint
+>text[next] === ")" ? { value, next: next + 1 } : new Error(`expected ')' at ${next}`) : { value: Expression; next: bigint; } | Error
+>text[next] === ")" : boolean
+>text[next] : string | undefined
+>text : string
+>next : bigint
+>")" : ")"
+>{ value, next: next + 1 } : { value: Expression; next: bigint; }
+>value : Expression
+>next : bigint
+>next + 1 : bigint
+>next : bigint
+>1 : 1
+>new Error(`expected ')' at ${next}`) : Error
+>Error : typeof Error
+>`expected ')' at ${next}` : string
+>next : bigint
+
+        );
+    }
+    const { value, next } = parseDigits(text, at, 0);
+>value : bigint
+>next : bigint
+>parseDigits(text, at, 0) : Parsed<bigint>
+>parseDigits : (text: string, at: bigint, value: bigint) => Parsed<bigint>
+>text : string
+>at : bigint
+>0 : 0
+
+    return next === at ? new Error(`expected a number at ${at}`) : { value: { kind: "number", value }, next };
+>next === at ? new Error(`expected a number at ${at}`) : { value: { kind: "number", value }, next } : Error | { value: { kind: "number"; value: bigint; }; next: bigint; }
+>next === at : boolean
+>next : bigint
+>at : bigint
+>new Error(`expected a number at ${at}`) : Error
+>Error : typeof Error
+>`expected a number at ${at}` : string
+>at : bigint
+>{ value: { kind: "number", value }, next } : { value: { kind: "number"; value: bigint; }; next: bigint; }
+>value : { kind: "number"; value: bigint; }
+>{ kind: "number", value } : { kind: "number"; value: bigint; }
+>kind : "number"
+>"number" : "number"
+>value : bigint
+>next : bigint
+
+};
+
+/** Continues with every operator that `accepts` allows, from left to right. */
+const parseRest = (
+>parseRest : (text: string, left: Parsed<Expression>, accepts: (operator: Operator) => boolean, parseRight: (text: string, at: bigint) => Parsed<Expression> | Error) => Parsed<Expression> | Error
+>(    text: string,    left: Parsed<Expression>,    accepts: (operator: Operator) => boolean,    parseRight: (text: string, at: bigint) => Parsed<Expression> | Error,): Parsed<Expression> | Error => {    const operator = text[left.next];    if (operator !== "+" && operator !== "-" && operator !== "*") return left;    if (!accepts(operator)) return left;    return match(        parseRight(text, left.next + 1),        (e: Error) => e,        right => parseRest(text, { value: { kind: "operation", operator, left: left.value, right: right.value }, next: right.next }, accepts, parseRight),    );} : (text: string, left: Parsed<Expression>, accepts: (operator: Operator) => boolean, parseRight: (text: string, at: bigint) => Parsed<Expression> | Error) => Parsed<Expression> | Error
+
+    text: string,
+>text : string
+
+    left: Parsed<Expression>,
+>left : Parsed<Expression>
+
+    accepts: (operator: Operator) => boolean,
+>accepts : (operator: Operator) => boolean
+>operator : Operator
+
+    parseRight: (text: string, at: bigint) => Parsed<Expression> | Error,
+>parseRight : (text: string, at: bigint) => Parsed<Expression> | Error
+>text : string
+>at : bigint
+
+): Parsed<Expression> | Error => {
+    const operator = text[left.next];
+>operator : string | undefined
+>text[left.next] : string | undefined
+>text : string
+>left.next : bigint
+>left : Parsed<Expression>
+>next : bigint
+
+    if (operator !== "+" && operator !== "-" && operator !== "*") return left;
+>operator !== "+" && operator !== "-" && operator !== "*" : boolean
+>operator !== "+" && operator !== "-" : boolean
+>operator !== "+" : boolean
+>operator : string | undefined
+>"+" : "+"
+>operator !== "-" : boolean
+>operator : string | undefined
+>"-" : "-"
+>operator !== "*" : boolean
+>operator : string | undefined
+>"*" : "*"
+>left : Parsed<Expression>
+
+    if (!accepts(operator)) return left;
+>!accepts(operator) : boolean
+>accepts(operator) : boolean
+>accepts : (operator: Operator) => boolean
+>operator : "+" | "-" | "*"
+>left : Parsed<Expression>
+
+    return match(
+>match(        parseRight(text, left.next + 1),        (e: Error) => e,        right => parseRest(text, { value: { kind: "operation", operator, left: left.value, right: right.value }, next: right.next }, accepts, parseRight),    ) : Error | Parsed<Expression>
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+
+        parseRight(text, left.next + 1),
+>parseRight(text, left.next + 1) : Parsed<Expression> | Error
+>parseRight : (text: string, at: bigint) => Parsed<Expression> | Error
+>text : string
+>left.next + 1 : bigint
+>left.next : bigint
+>left : Parsed<Expression>
+>next : bigint
+>1 : 1
+
+        (e: Error) => e,
+>(e: Error) => e : (e: Error) => Error
+>e : Error
+>e : Error
+
+        right => parseRest(text, { value: { kind: "operation", operator, left: left.value, right: right.value }, next: right.next }, accepts, parseRight),
+>right => parseRest(text, { value: { kind: "operation", operator, left: left.value, right: right.value }, next: right.next }, accepts, parseRight) : (right: Parsed<Expression>) => Parsed<Expression> | Error
+>right : Parsed<Expression>
+>parseRest(text, { value: { kind: "operation", operator, left: left.value, right: right.value }, next: right.next }, accepts, parseRight) : Parsed<Expression> | Error
+>parseRest : (text: string, left: Parsed<Expression>, accepts: (operator: Operator) => boolean, parseRight: (text: string, at: bigint) => Parsed<Expression> | Error) => Parsed<Expression> | Error
+>text : string
+>{ value: { kind: "operation", operator, left: left.value, right: right.value }, next: right.next } : { value: { kind: "operation"; operator: "+" | "-" | "*"; left: Expression; right: Expression; }; next: bigint; }
+>value : { kind: "operation"; operator: "+" | "-" | "*"; left: Expression; right: Expression; }
+>{ kind: "operation", operator, left: left.value, right: right.value } : { kind: "operation"; operator: "+" | "-" | "*"; left: Expression; right: Expression; }
+>kind : "operation"
+>"operation" : "operation"
+>operator : "+" | "-" | "*"
+>left : Expression
+>left.value : Expression
+>left : Parsed<Expression>
+>value : Expression
+>right : Expression
+>right.value : Expression
+>right : Parsed<Expression>
+>value : Expression
+>next : bigint
+>right.next : bigint
+>right : Parsed<Expression>
+>next : bigint
+>accepts : (operator: Operator) => boolean
+>parseRight : (text: string, at: bigint) => Parsed<Expression> | Error
+
+    );
+};
+
+const parseProduct = (text: string, at: bigint): Parsed<Expression> | Error => match(parseAtom(text, at), (e: Error) => e, left => parseRest(text, left, o => o === "*", parseAtom));
+>parseProduct : (text: string, at: bigint) => Parsed<Expression> | Error
+>(text: string, at: bigint): Parsed<Expression> | Error => match(parseAtom(text, at), (e: Error) => e, left => parseRest(text, left, o => o === "*", parseAtom)) : (text: string, at: bigint) => Parsed<Expression> | Error
+>text : string
+>at : bigint
+>match(parseAtom(text, at), (e: Error) => e, left => parseRest(text, left, o => o === "*", parseAtom)) : Error | Parsed<Expression>
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>parseAtom(text, at) : Parsed<Expression> | Error
+>parseAtom : (text: string, at: bigint) => Parsed<Expression> | Error
+>text : string
+>at : bigint
+>(e: Error) => e : (e: Error) => Error
+>e : Error
+>e : Error
+>left => parseRest(text, left, o => o === "*", parseAtom) : (left: Parsed<Expression>) => Parsed<Expression> | Error
+>left : Parsed<Expression>
+>parseRest(text, left, o => o === "*", parseAtom) : Parsed<Expression> | Error
+>parseRest : (text: string, left: Parsed<Expression>, accepts: (operator: Operator) => boolean, parseRight: (text: string, at: bigint) => Parsed<Expression> | Error) => Parsed<Expression> | Error
+>text : string
+>left : Parsed<Expression>
+>o => o === "*" : (o: Operator) => boolean
+>o : Operator
+>o === "*" : boolean
+>o : Operator
+>"*" : "*"
+>parseAtom : (text: string, at: bigint) => Parsed<Expression> | Error
+
+const parseSum = (text: string, at: bigint): Parsed<Expression> | Error => match(parseProduct(text, at), (e: Error) => e, left => parseRest(text, left, o => o !== "*", parseProduct));
+>parseSum : (text: string, at: bigint) => Parsed<Expression> | Error
+>(text: string, at: bigint): Parsed<Expression> | Error => match(parseProduct(text, at), (e: Error) => e, left => parseRest(text, left, o => o !== "*", parseProduct)) : (text: string, at: bigint) => Parsed<Expression> | Error
+>text : string
+>at : bigint
+>match(parseProduct(text, at), (e: Error) => e, left => parseRest(text, left, o => o !== "*", parseProduct)) : Error | Parsed<Expression>
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>parseProduct(text, at) : Parsed<Expression> | Error
+>parseProduct : (text: string, at: bigint) => Parsed<Expression> | Error
+>text : string
+>at : bigint
+>(e: Error) => e : (e: Error) => Error
+>e : Error
+>e : Error
+>left => parseRest(text, left, o => o !== "*", parseProduct) : (left: Parsed<Expression>) => Parsed<Expression> | Error
+>left : Parsed<Expression>
+>parseRest(text, left, o => o !== "*", parseProduct) : Parsed<Expression> | Error
+>parseRest : (text: string, left: Parsed<Expression>, accepts: (operator: Operator) => boolean, parseRight: (text: string, at: bigint) => Parsed<Expression> | Error) => Parsed<Expression> | Error
+>text : string
+>left : Parsed<Expression>
+>o => o !== "*" : (o: Operator) => boolean
+>o : Operator
+>o !== "*" : boolean
+>o : Operator
+>"*" : "*"
+>parseProduct : (text: string, at: bigint) => Parsed<Expression> | Error
+
+const parse = (text: string): Expression | Error =>
+>parse : (text: string) => Expression | Error
+>(text: string): Expression | Error =>    match(        parseSum(text, 0),        (e: Error) => e,        ({ value, next }) => next === text.length ? value : new Error(`unexpected '${text[next] ?? ""}' at ${next}`),    ) : (text: string) => Expression | Error
+>text : string
+
+    match(
+>match(        parseSum(text, 0),        (e: Error) => e,        ({ value, next }) => next === text.length ? value : new Error(`unexpected '${text[next] ?? ""}' at ${next}`),    ) : Error | Expression
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+
+        parseSum(text, 0),
+>parseSum(text, 0) : Parsed<Expression> | Error
+>parseSum : (text: string, at: bigint) => Parsed<Expression> | Error
+>text : string
+>0 : 0
+
+        (e: Error) => e,
+>(e: Error) => e : (e: Error) => Error
+>e : Error
+>e : Error
+
+        ({ value, next }) => next === text.length ? value : new Error(`unexpected '${text[next] ?? ""}' at ${next}`),
+>({ value, next }) => next === text.length ? value : new Error(`unexpected '${text[next] ?? ""}' at ${next}`) : ({ value, next }: Parsed<Expression>) => Expression | Error
+>value : Expression
+>next : bigint
+>next === text.length ? value : new Error(`unexpected '${text[next] ?? ""}' at ${next}`) : Expression | Error
+>next === text.length : boolean
+>next : bigint
+>text.length : bigint
+>text : string
+>length : bigint
+>value : Expression
+>new Error(`unexpected '${text[next] ?? ""}' at ${next}`) : Error
+>Error : typeof Error
+>`unexpected '${text[next] ?? ""}' at ${next}` : string
+>text[next] ?? "" : string
+>text[next] : string | undefined
+>text : string
+>next : bigint
+>"" : ""
+>next : bigint
+
+    );
+
+const evaluate = (e: Expression): bigint =>
+>evaluate : (e: Expression) => bigint
+>(e: Expression): bigint =>    match(        e,        ({ value }) => value,        ({ operator, left, right }) => {            const l = evaluate(left);            const r = evaluate(right);            return operator === "+" ? l + r : operator === "-" ? l - r : l * r;        },    ) : (e: Expression) => bigint
+>e : Expression
+
+    match(
+>match(        e,        ({ value }) => value,        ({ operator, left, right }) => {            const l = evaluate(left);            const r = evaluate(right);            return operator === "+" ? l + r : operator === "-" ? l - r : l * r;        },    ) : bigint
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+
+        e,
+>e : Expression
+
+        ({ value }) => value,
+>({ value }) => value : ({ value }: { kind: "number"; value: bigint; }) => bigint
+>value : bigint
+>value : bigint
+
+        ({ operator, left, right }) => {
+>({ operator, left, right }) => {            const l = evaluate(left);            const r = evaluate(right);            return operator === "+" ? l + r : operator === "-" ? l - r : l * r;        } : ({ operator, left, right }: { kind: "operation"; operator: Operator; left: Expression; right: Expression; }) => bigint
+>operator : Operator
+>left : Expression
+>right : Expression
+
+            const l = evaluate(left);
+>l : bigint
+>evaluate(left) : bigint
+>evaluate : (e: Expression) => bigint
+>left : Expression
+
+            const r = evaluate(right);
+>r : bigint
+>evaluate(right) : bigint
+>evaluate : (e: Expression) => bigint
+>right : Expression
+
+            return operator === "+" ? l + r : operator === "-" ? l - r : l * r;
+>operator === "+" ? l + r : operator === "-" ? l - r : l * r : bigint
+>operator === "+" : boolean
+>operator : Operator
+>"+" : "+"
+>l + r : bigint
+>l : bigint
+>r : bigint
+>operator === "-" ? l - r : l * r : bigint
+>operator === "-" : boolean
+>operator : "-" | "*"
+>"-" : "-"
+>l - r : bigint
+>l : bigint
+>r : bigint
+>l * r : bigint
+>l : bigint
+>r : bigint
+
+        },
+    );
+
+for (const text of ["1+2*3", "2*(3+4)-5", "10-3-2", "2*(3", "2x", ""]) {
+>text : string
+>["1+2*3", "2*(3+4)-5", "10-3-2", "2*(3", "2x", ""] : string[]
+>"1+2*3" : "1+2*3"
+>"2*(3+4)-5" : "2*(3+4)-5"
+>"10-3-2" : "10-3-2"
+>"2*(3" : "2*(3"
+>"2x" : "2x"
+>"" : ""
+
+    console.log(`${text} = ${match(parse(text), ({ message }: Error) => message, e => `${evaluate(e)}`)}`);
+>console.log(`${text} = ${match(parse(text), ({ message }: Error) => message, e => `${evaluate(e)}`)}`) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>`${text} = ${match(parse(text), ({ message }: Error) => message, e => `${evaluate(e)}`)}` : string
+>text : string
+>match(parse(text), ({ message }: Error) => message, e => `${evaluate(e)}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>parse(text) : Expression | Error
+>parse : (text: string) => Expression | Error
+>text : string
+>({ message }: Error) => message : ({ message }: Error) => string
+>message : string
+>message : string
+>e => `${evaluate(e)}` : (e: Expression) => string
+>e : Expression
+>`${evaluate(e)}` : string
+>evaluate(e) : bigint
+>evaluate : (e: Expression) => bigint
+>e : Expression
+}
+

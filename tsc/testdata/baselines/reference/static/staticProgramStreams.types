@@ -1,0 +1,179 @@
+//// [tests/cases/static/staticProgramStreams.ts] ////
+
+=== staticProgramStreams.ts ===
+// Hard without laziness in the language: endless lists. The rest of a list is a function, which is called only when needed.
+
+interface Stream<T> {
+    first: T;
+>first : T
+
+    rest: () => Stream<T>;
+>rest : () => Stream<T>
+}
+
+const from = (n: bigint): Stream<bigint> => ({ first: n, rest: () => from(n + 1) });
+>from : (n: bigint) => Stream<bigint>
+>(n: bigint): Stream<bigint> => ({ first: n, rest: () => from(n + 1) }) : (n: bigint) => Stream<bigint>
+>n : bigint
+>({ first: n, rest: () => from(n + 1) }) : { first: bigint; rest: () => Stream<bigint>; }
+>{ first: n, rest: () => from(n + 1) } : { first: bigint; rest: () => Stream<bigint>; }
+>first : bigint
+>n : bigint
+>rest : () => Stream<bigint>
+>() => from(n + 1) : () => Stream<bigint>
+>from(n + 1) : Stream<bigint>
+>from : (n: bigint) => Stream<bigint>
+>n + 1 : bigint
+>n : bigint
+>1 : 1
+
+const take = <T>(stream: Stream<T>, count: bigint): T[] => count === 0 ? [] : [stream.first, ...take(stream.rest(), count - 1)];
+>take : <T>(stream: Stream<T>, count: bigint) => T[]
+><T>(stream: Stream<T>, count: bigint): T[] => count === 0 ? [] : [stream.first, ...take(stream.rest(), count - 1)] : <T>(stream: Stream<T>, count: bigint) => T[]
+>stream : Stream<T>
+>count : bigint
+>count === 0 ? [] : [stream.first, ...take(stream.rest(), count - 1)] : T[]
+>count === 0 : boolean
+>count : bigint
+>0 : 0
+>[] : never[]
+>[stream.first, ...take(stream.rest(), count - 1)] : T[]
+>stream.first : T
+>stream : Stream<T>
+>first : T
+>...take(stream.rest(), count - 1) : T
+>take(stream.rest(), count - 1) : T[]
+>take : <T>(stream: Stream<T>, count: bigint) => T[]
+>stream.rest() : Stream<T>
+>stream.rest : () => Stream<T>
+>stream : Stream<T>
+>rest : () => Stream<T>
+>count - 1 : bigint
+>count : bigint
+>1 : 1
+
+const filter = <T>(stream: Stream<T>, test: (value: T) => boolean): Stream<T> => test(stream.first) ? { first: stream.first, rest: () => filter(stream.rest(), test) } : filter(stream.rest(), test);
+>filter : <T>(stream: Stream<T>, test: (value: T) => boolean) => Stream<T>
+><T>(stream: Stream<T>, test: (value: T) => boolean): Stream<T> => test(stream.first) ? { first: stream.first, rest: () => filter(stream.rest(), test) } : filter(stream.rest(), test) : <T>(stream: Stream<T>, test: (value: T) => boolean) => Stream<T>
+>stream : Stream<T>
+>test : (value: T) => boolean
+>value : T
+>test(stream.first) ? { first: stream.first, rest: () => filter(stream.rest(), test) } : filter(stream.rest(), test) : { first: T; rest: () => Stream<T>; }
+>test(stream.first) : boolean
+>test : (value: T) => boolean
+>stream.first : T
+>stream : Stream<T>
+>first : T
+>{ first: stream.first, rest: () => filter(stream.rest(), test) } : { first: T; rest: () => Stream<T>; }
+>first : T
+>stream.first : T
+>stream : Stream<T>
+>first : T
+>rest : () => Stream<T>
+>() => filter(stream.rest(), test) : () => Stream<T>
+>filter(stream.rest(), test) : Stream<T>
+>filter : <T>(stream: Stream<T>, test: (value: T) => boolean) => Stream<T>
+>stream.rest() : Stream<T>
+>stream.rest : () => Stream<T>
+>stream : Stream<T>
+>rest : () => Stream<T>
+>test : (value: T) => boolean
+>filter(stream.rest(), test) : Stream<T>
+>filter : <T>(stream: Stream<T>, test: (value: T) => boolean) => Stream<T>
+>stream.rest() : Stream<T>
+>stream.rest : () => Stream<T>
+>stream : Stream<T>
+>rest : () => Stream<T>
+>test : (value: T) => boolean
+
+const sieve = ({ first, rest }: Stream<bigint>): Stream<bigint> => ({ first, rest: () => sieve(filter(rest(), n => n % first !== 0)) });
+>sieve : ({ first, rest }: Stream<bigint>) => Stream<bigint>
+>({ first, rest }: Stream<bigint>): Stream<bigint> => ({ first, rest: () => sieve(filter(rest(), n => n % first !== 0)) }) : ({ first, rest }: Stream<bigint>) => Stream<bigint>
+>first : bigint
+>rest : () => Stream<bigint>
+>({ first, rest: () => sieve(filter(rest(), n => n % first !== 0)) }) : { first: bigint; rest: () => Stream<bigint>; }
+>{ first, rest: () => sieve(filter(rest(), n => n % first !== 0)) } : { first: bigint; rest: () => Stream<bigint>; }
+>first : bigint
+>rest : () => Stream<bigint>
+>() => sieve(filter(rest(), n => n % first !== 0)) : () => Stream<bigint>
+>sieve(filter(rest(), n => n % first !== 0)) : Stream<bigint>
+>sieve : ({ first, rest }: Stream<bigint>) => Stream<bigint>
+>filter(rest(), n => n % first !== 0) : Stream<bigint>
+>filter : <T>(stream: Stream<T>, test: (value: T) => boolean) => Stream<T>
+>rest() : Stream<bigint>
+>rest : () => Stream<bigint>
+>n => n % first !== 0 : (n: bigint) => boolean
+>n : bigint
+>n % first !== 0 : boolean
+>n % first : bigint
+>n : bigint
+>first : bigint
+>0 : 0
+
+console.log(take(sieve(from(2)), 15).map(n => `${n}`).join(" "));
+>console.log(take(sieve(from(2)), 15).map(n => `${n}`).join(" ")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>take(sieve(from(2)), 15).map(n => `${n}`).join(" ") : string
+>take(sieve(from(2)), 15).map(n => `${n}`).join : (this: string[], separator: string) => string
+>take(sieve(from(2)), 15).map(n => `${n}`) : string[]
+>take(sieve(from(2)), 15).map : <R>(f: (value: bigint) => R) => R[]
+>take(sieve(from(2)), 15) : bigint[]
+>take : <T>(stream: Stream<T>, count: bigint) => T[]
+>sieve(from(2)) : Stream<bigint>
+>sieve : ({ first, rest }: Stream<bigint>) => Stream<bigint>
+>from(2) : Stream<bigint>
+>from : (n: bigint) => Stream<bigint>
+>2 : 2
+>15 : 15
+>map : <R>(f: (value: bigint) => R) => R[]
+>n => `${n}` : (n: bigint) => string
+>n : bigint
+>`${n}` : string
+>n : bigint
+>join : (this: string[], separator: string) => string
+>" " : " "
+
+const fibonacci = (a: bigint, b: bigint): Stream<bigint> => ({ first: a, rest: () => fibonacci(b, a + b) });
+>fibonacci : (a: bigint, b: bigint) => Stream<bigint>
+>(a: bigint, b: bigint): Stream<bigint> => ({ first: a, rest: () => fibonacci(b, a + b) }) : (a: bigint, b: bigint) => Stream<bigint>
+>a : bigint
+>b : bigint
+>({ first: a, rest: () => fibonacci(b, a + b) }) : { first: bigint; rest: () => Stream<bigint>; }
+>{ first: a, rest: () => fibonacci(b, a + b) } : { first: bigint; rest: () => Stream<bigint>; }
+>first : bigint
+>a : bigint
+>rest : () => Stream<bigint>
+>() => fibonacci(b, a + b) : () => Stream<bigint>
+>fibonacci(b, a + b) : Stream<bigint>
+>fibonacci : (a: bigint, b: bigint) => Stream<bigint>
+>b : bigint
+>a + b : bigint
+>a : bigint
+>b : bigint
+
+console.log(take(fibonacci(0, 1), 15).map(n => `${n}`).join(" "));
+>console.log(take(fibonacci(0, 1), 15).map(n => `${n}`).join(" ")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>take(fibonacci(0, 1), 15).map(n => `${n}`).join(" ") : string
+>take(fibonacci(0, 1), 15).map(n => `${n}`).join : (this: string[], separator: string) => string
+>take(fibonacci(0, 1), 15).map(n => `${n}`) : string[]
+>take(fibonacci(0, 1), 15).map : <R>(f: (value: bigint) => R) => R[]
+>take(fibonacci(0, 1), 15) : bigint[]
+>take : <T>(stream: Stream<T>, count: bigint) => T[]
+>fibonacci(0, 1) : Stream<bigint>
+>fibonacci : (a: bigint, b: bigint) => Stream<bigint>
+>0 : 0
+>1 : 1
+>15 : 15
+>map : <R>(f: (value: bigint) => R) => R[]
+>n => `${n}` : (n: bigint) => string
+>n : bigint
+>`${n}` : string
+>n : bigint
+>join : (this: string[], separator: string) => string
+>" " : " "
+

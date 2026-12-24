@@ -1,0 +1,175 @@
+//// [tests/cases/static/staticProgramLongLoop.ts] ////
+
+=== staticProgramLongLoop.ts ===
+// Hard without `while`: a loop with many steps. Until tail calls compile to loops, a function that calls itself for each step
+// overflows the stack after some thousand steps. Here the calls nest only 64 deep, whatever the number of steps is.
+
+type Step<S, R> = { next: S; } | { done: R; };
+>Step : Step<S, R>
+>next : S
+>done : R
+
+/** Takes up to two to the power of `depth` steps. */
+const advance = <S, R>(depth: bigint, state: Step<S, R>, step: (state: S) => Step<S, R>): Step<S, R> =>
+>advance : <S, R>(depth: bigint, state: Step<S, R>, step: (state: S) => Step<S, R>) => Step<S, R>
+><S, R>(depth: bigint, state: Step<S, R>, step: (state: S) => Step<S, R>): Step<S, R> =>    match(        state,        ({ next }) => depth === 0 ? step(next) : advance(depth - 1, advance(depth - 1, state, step), step),        done => done,    ) : <S, R>(depth: bigint, state: Step<S, R>, step: (state: S) => Step<S, R>) => Step<S, R>
+>depth : bigint
+>state : Step<S, R>
+>step : (state: S) => Step<S, R>
+>state : S
+
+    match(
+>match(        state,        ({ next }) => depth === 0 ? step(next) : advance(depth - 1, advance(depth - 1, state, step), step),        done => done,    ) : Step<S, R>
+>match : <T, R_1>(value: T, ...handlers: readonly ((value: never) => R_1)[]) => R_1
+
+        state,
+>state : Step<S, R>
+
+        ({ next }) => depth === 0 ? step(next) : advance(depth - 1, advance(depth - 1, state, step), step),
+>({ next }) => depth === 0 ? step(next) : advance(depth - 1, advance(depth - 1, state, step), step) : ({ next }: { next: S; }) => Step<S, R>
+>next : S
+>depth === 0 ? step(next) : advance(depth - 1, advance(depth - 1, state, step), step) : Step<S, R>
+>depth === 0 : boolean
+>depth : bigint
+>0 : 0
+>step(next) : Step<S, R>
+>step : (state: S) => Step<S, R>
+>next : S
+>advance(depth - 1, advance(depth - 1, state, step), step) : Step<S, R>
+>advance : <S, R>(depth: bigint, state: Step<S, R>, step: (state: S) => Step<S, R>) => Step<S, R>
+>depth - 1 : bigint
+>depth : bigint
+>1 : 1
+>advance(depth - 1, state, step) : Step<S, R>
+>advance : <S, R>(depth: bigint, state: Step<S, R>, step: (state: S) => Step<S, R>) => Step<S, R>
+>depth - 1 : bigint
+>depth : bigint
+>1 : 1
+>state : Step<S, R>
+>step : (state: S) => Step<S, R>
+>step : (state: S) => Step<S, R>
+
+        done => done,
+>done => done : (done: { done: R; }) => { done: R; }
+>done : { done: R; }
+>done : { done: R; }
+
+    );
+
+const loop = <S, R>(start: S, step: (state: S) => Step<S, R>): R =>
+>loop : <S, R>(start: S, step: (state: S) => Step<S, R>) => R
+><S, R>(start: S, step: (state: S) => Step<S, R>): R =>    match(        advance(64, { next: start }, step),        ({ done }) => done,        _ => {            throw new Error("the loop didn't end");        },    ) : <S, R>(start: S, step: (state: S) => Step<S, R>) => R
+>start : S
+>step : (state: S) => Step<S, R>
+>state : S
+
+    match(
+>match(        advance(64, { next: start }, step),        ({ done }) => done,        _ => {            throw new Error("the loop didn't end");        },    ) : R
+>match : <T, R_1>(value: T, ...handlers: readonly ((value: never) => R_1)[]) => R_1
+
+        advance(64, { next: start }, step),
+>advance(64, { next: start }, step) : Step<S, R>
+>advance : <S_1, R_1>(depth: bigint, state: Step<S_1, R_1>, step: (state: S_1) => Step<S_1, R_1>) => Step<S_1, R_1>
+>64 : 64
+>{ next: start } : { next: S; }
+>next : S
+>start : S
+>step : (state: S) => Step<S, R>
+
+        ({ done }) => done,
+>({ done }) => done : ({ done }: { done: R; }) => R
+>done : R
+>done : R
+
+        _ => {
+>_ => {            throw new Error("the loop didn't end");        } : (_: { next: S; }) => never
+>_ : { next: S; }
+
+            throw new Error("the loop didn't end");
+>new Error("the loop didn't end") : Error
+>Error : typeof Error
+>"the loop didn't end" : "the loop didn't end"
+
+        },
+    );
+
+interface Sum {
+    n: bigint;
+>n : bigint
+
+    total: bigint;
+>total : bigint
+}
+console.log(loop<Sum, bigint>({ n: 1, total: 0 }, ({ n, total }) => n > 100000 ? { done: total } : { next: { n: n + 1, total: total + n } }));
+>console.log(loop<Sum, bigint>({ n: 1, total: 0 }, ({ n, total }) => n > 100000 ? { done: total } : { next: { n: n + 1, total: total + n } })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>loop<Sum, bigint>({ n: 1, total: 0 }, ({ n, total }) => n > 100000 ? { done: total } : { next: { n: n + 1, total: total + n } }) : bigint
+>loop : <S, R>(start: S, step: (state: S) => Step<S, R>) => R
+>{ n: 1, total: 0 } : { n: bigint; total: bigint; }
+>n : bigint
+>1 : 1
+>total : bigint
+>0 : 0
+>({ n, total }) => n > 100000 ? { done: total } : { next: { n: n + 1, total: total + n } } : ({ n, total }: Sum) => { done: bigint; next?: never; } | { done?: never; next: { n: bigint; total: bigint; }; }
+>n : bigint
+>total : bigint
+>n > 100000 ? { done: total } : { next: { n: n + 1, total: total + n } } : { done: bigint; } | { next: { n: bigint; total: bigint; }; }
+>n > 100000 : boolean
+>n : bigint
+>100000 : 100000
+>{ done: total } : { done: bigint; }
+>done : bigint
+>total : bigint
+>{ next: { n: n + 1, total: total + n } } : { next: { n: bigint; total: bigint; }; }
+>next : { n: bigint; total: bigint; }
+>{ n: n + 1, total: total + n } : { n: bigint; total: bigint; }
+>n : bigint
+>n + 1 : bigint
+>n : bigint
+>1 : 1
+>total : bigint
+>total + n : bigint
+>total : bigint
+>n : bigint
+
+// The greatest common divisor, and the steps of the Collatz sequence
+const gcd = (a: bigint, b: bigint): bigint => loop<[bigint, bigint], bigint>([a, b], ([a, b]) => b === 0 ? { done: a } : { next: [b, a % b] });
+>gcd : (a: bigint, b: bigint) => bigint
+>(a: bigint, b: bigint): bigint => loop<[bigint, bigint], bigint>([a, b], ([a, b]) => b === 0 ? { done: a } : { next: [b, a % b] }) : (a: bigint, b: bigint) => bigint
+>a : bigint
+>b : bigint
+>loop<[bigint, bigint], bigint>([a, b], ([a, b]) => b === 0 ? { done: a } : { next: [b, a % b] }) : bigint
+>loop : <S, R>(start: S, step: (state: S) => Step<S, R>) => R
+>[a, b] : [bigint, bigint]
+>a : bigint
+>b : bigint
+>([a, b]) => b === 0 ? { done: a } : { next: [b, a % b] } : ([a, b]: [bigint, bigint]) => { done: bigint; next?: never; } | { done?: never; next: [bigint, bigint]; }
+>a : bigint
+>b : bigint
+>b === 0 ? { done: a } : { next: [b, a % b] } : { done: bigint; } | { next: [bigint, bigint]; }
+>b === 0 : boolean
+>b : bigint
+>0 : 0
+>{ done: a } : { done: bigint; }
+>done : bigint
+>a : bigint
+>{ next: [b, a % b] } : { next: [bigint, bigint]; }
+>next : [bigint, bigint]
+>[b, a % b] : [bigint, bigint]
+>b : bigint
+>a % b : bigint
+>a : bigint
+>b : bigint
+
+console.log(gcd(1071, 462));
+>console.log(gcd(1071, 462)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>gcd(1071, 462) : bigint
+>gcd : (a: bigint, b: bigint) => bigint
+>1071 : 1071
+>462 : 462
+

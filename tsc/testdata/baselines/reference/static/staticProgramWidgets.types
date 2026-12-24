@@ -1,0 +1,193 @@
+//// [tests/cases/static/staticProgramWidgets.ts] ////
+
+=== staticProgramWidgets.ts ===
+// Hard without `any` or `unknown`: a list of widgets, each with a state of another type. A widget doesn't show its state.
+// It only accepts functions that work for every type of state.
+
+interface Parts<S> {
+    state: S;
+>state : S
+
+    draw: (state: S) => string;
+>draw : (state: S) => string
+>state : S
+
+    click: (state: S) => S;
+>click : (state: S) => S
+>state : S
+}
+interface Widget {
+    use: <R>(f: <S>(parts: Parts<S>) => R) => R;
+>use : <R>(f: <S>(parts: Parts<S>) => R) => R
+>f : <S>(parts: Parts<S>) => R
+>parts : Parts<S>
+}
+
+const widget = <S>(parts: Parts<S>): Widget => ({ use: f => f(parts) });
+>widget : <S>(parts: Parts<S>) => Widget
+><S>(parts: Parts<S>): Widget => ({ use: f => f(parts) }) : <S>(parts: Parts<S>) => Widget
+>parts : Parts<S>
+>({ use: f => f(parts) }) : { use: <R>(f: <S_1>(parts: Parts<S_1>) => R) => R; }
+>{ use: f => f(parts) } : { use: <R>(f: <S_1>(parts: Parts<S_1>) => R) => R; }
+>use : <R>(f: <S_1>(parts: Parts<S_1>) => R) => R
+>f => f(parts) : <R>(f: <S_1>(parts: Parts<S_1>) => R) => R
+>f : <S_1>(parts: Parts<S_1>) => R
+>f(parts) : R
+>f : <S_1>(parts: Parts<S_1>) => R
+>parts : Parts<S>
+
+const click = (w: Widget): Widget => w.use(({ state, draw, click }) => widget({ state: click(state), draw, click }));
+>click : (w: Widget) => Widget
+>(w: Widget): Widget => w.use(({ state, draw, click }) => widget({ state: click(state), draw, click })) : (w: Widget) => Widget
+>w : Widget
+>w.use(({ state, draw, click }) => widget({ state: click(state), draw, click })) : Widget
+>w.use : <R>(f: <S>(parts: Parts<S>) => R) => R
+>w : Widget
+>use : <R>(f: <S>(parts: Parts<S>) => R) => R
+>({ state, draw, click }) => widget({ state: click(state), draw, click }) : <S>({ state, draw, click }: Parts<S>) => Widget
+>state : S
+>draw : (state: S) => string
+>click : (state: S) => S
+>widget({ state: click(state), draw, click }) : Widget
+>widget : <S>(parts: Parts<S>) => Widget
+>{ state: click(state), draw, click } : { state: S; draw: (state: S) => string; click: (state: S) => S; }
+>state : S
+>click(state) : S
+>click : (state: S) => S
+>state : S
+>draw : (state: S) => string
+>click : (state: S) => S
+
+const draw = (w: Widget): string => w.use(({ state, draw }) => draw(state));
+>draw : (w: Widget) => string
+>(w: Widget): string => w.use(({ state, draw }) => draw(state)) : (w: Widget) => string
+>w : Widget
+>w.use(({ state, draw }) => draw(state)) : string
+>w.use : <R>(f: <S>(parts: Parts<S>) => R) => R
+>w : Widget
+>use : <R>(f: <S>(parts: Parts<S>) => R) => R
+>({ state, draw }) => draw(state) : <S>({ state, draw }: Parts<S>) => string
+>state : S
+>draw : (state: S) => string
+>draw(state) : string
+>draw : (state: S) => string
+>state : S
+
+const widgets: Widget[] = [
+>widgets : Widget[]
+>[    widget<bigint>({ state: 0, draw: n => `clicked ${n} times`, click: n => n + 1 }),    widget<boolean>({ state: false, draw: on => on ? "[x]" : "[ ]", click: on => !on }),    widget<string[]>({ state: [], draw: lines => `(${lines.join("")})`, click: lines => [...lines, "*"] }),] : Widget[]
+
+    widget<bigint>({ state: 0, draw: n => `clicked ${n} times`, click: n => n + 1 }),
+>widget<bigint>({ state: 0, draw: n => `clicked ${n} times`, click: n => n + 1 }) : Widget
+>widget : <S>(parts: Parts<S>) => Widget
+>{ state: 0, draw: n => `clicked ${n} times`, click: n => n + 1 } : { state: bigint; draw: (n: bigint) => string; click: (n: bigint) => bigint; }
+>state : bigint
+>0 : 0
+>draw : (n: bigint) => string
+>n => `clicked ${n} times` : (n: bigint) => string
+>n : bigint
+>`clicked ${n} times` : string
+>n : bigint
+>click : (n: bigint) => bigint
+>n => n + 1 : (n: bigint) => bigint
+>n : bigint
+>n + 1 : bigint
+>n : bigint
+>1 : 1
+
+    widget<boolean>({ state: false, draw: on => on ? "[x]" : "[ ]", click: on => !on }),
+>widget<boolean>({ state: false, draw: on => on ? "[x]" : "[ ]", click: on => !on }) : Widget
+>widget : <S>(parts: Parts<S>) => Widget
+>{ state: false, draw: on => on ? "[x]" : "[ ]", click: on => !on } : { state: false; draw: (on: boolean) => "[x]" | "[ ]"; click: (on: boolean) => boolean; }
+>state : false
+>false : false
+>draw : (on: boolean) => "[x]" | "[ ]"
+>on => on ? "[x]" : "[ ]" : (on: boolean) => "[x]" | "[ ]"
+>on : boolean
+>on ? "[x]" : "[ ]" : "[x]" | "[ ]"
+>on : boolean
+>"[x]" : "[x]"
+>"[ ]" : "[ ]"
+>click : (on: boolean) => boolean
+>on => !on : (on: boolean) => boolean
+>on : boolean
+>!on : boolean
+>on : boolean
+
+    widget<string[]>({ state: [], draw: lines => `(${lines.join("")})`, click: lines => [...lines, "*"] }),
+>widget<string[]>({ state: [], draw: lines => `(${lines.join("")})`, click: lines => [...lines, "*"] }) : Widget
+>widget : <S>(parts: Parts<S>) => Widget
+>{ state: [], draw: lines => `(${lines.join("")})`, click: lines => [...lines, "*"] } : { state: never[]; draw: (lines: string[]) => string; click: (lines: string[]) => string[]; }
+>state : never[]
+>[] : never[]
+>draw : (lines: string[]) => string
+>lines => `(${lines.join("")})` : (lines: string[]) => string
+>lines : string[]
+>`(${lines.join("")})` : string
+>lines.join("") : string
+>lines.join : (this: string[], separator: string) => string
+>lines : string[]
+>join : (this: string[], separator: string) => string
+>"" : ""
+>click : (lines: string[]) => string[]
+>lines => [...lines, "*"] : (lines: string[]) => string[]
+>lines : string[]
+>[...lines, "*"] : string[]
+>...lines : string
+>lines : string[]
+>"*" : "*"
+
+];
+const show = (widgets: Widget[]): string => widgets.map(draw).join(" ");
+>show : (widgets: Widget[]) => string
+>(widgets: Widget[]): string => widgets.map(draw).join(" ") : (widgets: Widget[]) => string
+>widgets : Widget[]
+>widgets.map(draw).join(" ") : string
+>widgets.map(draw).join : (this: string[], separator: string) => string
+>widgets.map(draw) : string[]
+>widgets.map : <R>(f: (value: Widget) => R) => R[]
+>widgets : Widget[]
+>map : <R>(f: (value: Widget) => R) => R[]
+>draw : (w: Widget) => string
+>join : (this: string[], separator: string) => string
+>" " : " "
+
+console.log(show(widgets));
+>console.log(show(widgets)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>show(widgets) : string
+>show : (widgets: Widget[]) => string
+>widgets : Widget[]
+
+console.log(show(widgets.map(click)));
+>console.log(show(widgets.map(click))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>show(widgets.map(click)) : string
+>show : (widgets: Widget[]) => string
+>widgets.map(click) : Widget[]
+>widgets.map : <R>(f: (value: Widget) => R) => R[]
+>widgets : Widget[]
+>map : <R>(f: (value: Widget) => R) => R[]
+>click : (w: Widget) => Widget
+
+console.log(show(widgets.map(click).map(click)));
+>console.log(show(widgets.map(click).map(click))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>show(widgets.map(click).map(click)) : string
+>show : (widgets: Widget[]) => string
+>widgets.map(click).map(click) : Widget[]
+>widgets.map(click).map : <R>(f: (value: Widget) => R) => R[]
+>widgets.map(click) : Widget[]
+>widgets.map : <R>(f: (value: Widget) => R) => R[]
+>widgets : Widget[]
+>map : <R>(f: (value: Widget) => R) => R[]
+>click : (w: Widget) => Widget
+>map : <R>(f: (value: Widget) => R) => R[]
+>click : (w: Widget) => Widget
+

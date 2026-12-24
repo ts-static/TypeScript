@@ -1,0 +1,216 @@
+//// [tests/cases/static/staticProgramTypedExpressions.ts] ////
+
+=== staticProgramTypedExpressions.ts ===
+// Hard without type assertions: expressions whose type says what they evaluate to. TypeScript can't conclude from the kind
+// `add` that `T` is `bigint`. So each such expression contains a function that proves it, by converting its result to `T`.
+
+type Expression<T> =
+>Expression : Expression<T>
+
+    | { kind: "constant"; value: T; }
+>kind : "constant"
+>value : T
+
+    | { kind: "add"; left: Expression<bigint>; right: Expression<bigint>; prove: (result: bigint) => T; }
+>kind : "add"
+>left : Expression<bigint>
+>right : Expression<bigint>
+>prove : (result: bigint) => T
+>result : bigint
+
+    | { kind: "less"; left: Expression<bigint>; right: Expression<bigint>; prove: (result: boolean) => T; }
+>kind : "less"
+>left : Expression<bigint>
+>right : Expression<bigint>
+>prove : (result: boolean) => T
+>result : boolean
+
+    | { kind: "if"; condition: Expression<boolean>; yes: Expression<T>; no: Expression<T>; };
+>kind : "if"
+>condition : Expression<boolean>
+>yes : Expression<T>
+>no : Expression<T>
+
+const constant = <T>(value: T): Expression<T> => ({ kind: "constant", value });
+>constant : <T>(value: T) => Expression<T>
+><T>(value: T): Expression<T> => ({ kind: "constant", value }) : <T>(value: T) => Expression<T>
+>value : T
+>({ kind: "constant", value }) : { kind: "constant"; value: T; }
+>{ kind: "constant", value } : { kind: "constant"; value: T; }
+>kind : "constant"
+>"constant" : "constant"
+>value : T
+
+const add = (left: Expression<bigint>, right: Expression<bigint>): Expression<bigint> => ({ kind: "add", left, right, prove: n => n });
+>add : (left: Expression<bigint>, right: Expression<bigint>) => Expression<bigint>
+>(left: Expression<bigint>, right: Expression<bigint>): Expression<bigint> => ({ kind: "add", left, right, prove: n => n }) : (left: Expression<bigint>, right: Expression<bigint>) => Expression<bigint>
+>left : Expression<bigint>
+>right : Expression<bigint>
+>({ kind: "add", left, right, prove: n => n }) : { kind: "add"; left: Expression<bigint>; right: Expression<bigint>; prove: (n: bigint) => bigint; }
+>{ kind: "add", left, right, prove: n => n } : { kind: "add"; left: Expression<bigint>; right: Expression<bigint>; prove: (n: bigint) => bigint; }
+>kind : "add"
+>"add" : "add"
+>left : Expression<bigint>
+>right : Expression<bigint>
+>prove : (n: bigint) => bigint
+>n => n : (n: bigint) => bigint
+>n : bigint
+>n : bigint
+
+const less = (left: Expression<bigint>, right: Expression<bigint>): Expression<boolean> => ({ kind: "less", left, right, prove: b => b });
+>less : (left: Expression<bigint>, right: Expression<bigint>) => Expression<boolean>
+>(left: Expression<bigint>, right: Expression<bigint>): Expression<boolean> => ({ kind: "less", left, right, prove: b => b }) : (left: Expression<bigint>, right: Expression<bigint>) => Expression<boolean>
+>left : Expression<bigint>
+>right : Expression<bigint>
+>({ kind: "less", left, right, prove: b => b }) : { kind: "less"; left: Expression<bigint>; right: Expression<bigint>; prove: (b: boolean) => boolean; }
+>{ kind: "less", left, right, prove: b => b } : { kind: "less"; left: Expression<bigint>; right: Expression<bigint>; prove: (b: boolean) => boolean; }
+>kind : "less"
+>"less" : "less"
+>left : Expression<bigint>
+>right : Expression<bigint>
+>prove : (b: boolean) => boolean
+>b => b : (b: boolean) => boolean
+>b : boolean
+>b : boolean
+
+const when = <T>(condition: Expression<boolean>, yes: Expression<T>, no: Expression<T>): Expression<T> => ({ kind: "if", condition, yes, no });
+>when : <T>(condition: Expression<boolean>, yes: Expression<T>, no: Expression<T>) => Expression<T>
+><T>(condition: Expression<boolean>, yes: Expression<T>, no: Expression<T>): Expression<T> => ({ kind: "if", condition, yes, no }) : <T>(condition: Expression<boolean>, yes: Expression<T>, no: Expression<T>) => Expression<T>
+>condition : Expression<boolean>
+>yes : Expression<T>
+>no : Expression<T>
+>({ kind: "if", condition, yes, no }) : { kind: "if"; condition: Expression<boolean>; yes: Expression<T>; no: Expression<T>; }
+>{ kind: "if", condition, yes, no } : { kind: "if"; condition: Expression<boolean>; yes: Expression<T>; no: Expression<T>; }
+>kind : "if"
+>"if" : "if"
+>condition : Expression<boolean>
+>yes : Expression<T>
+>no : Expression<T>
+
+const evaluate = <T>(e: Expression<T>): T => {
+>evaluate : <T>(e: Expression<T>) => T
+><T>(e: Expression<T>): T => {    if (e.kind === "constant") return e.value;    if (e.kind === "add") return e.prove(evaluate(e.left) + evaluate(e.right));    if (e.kind === "less") return e.prove(evaluate(e.left) < evaluate(e.right));    return evaluate(evaluate(e.condition) ? e.yes : e.no);} : <T>(e: Expression<T>) => T
+>e : Expression<T>
+
+    if (e.kind === "constant") return e.value;
+>e.kind === "constant" : boolean
+>e.kind : "constant" | "add" | "less" | "if"
+>e : Expression<T>
+>kind : "constant" | "add" | "less" | "if"
+>"constant" : "constant"
+>e.value : T
+>e : { kind: "constant"; value: T; }
+>value : T
+
+    if (e.kind === "add") return e.prove(evaluate(e.left) + evaluate(e.right));
+>e.kind === "add" : boolean
+>e.kind : "add" | "less" | "if"
+>e : { kind: "add"; left: Expression<bigint>; right: Expression<bigint>; prove: (result: bigint) => T; } | { kind: "less"; left: Expression<bigint>; right: Expression<bigint>; prove: (result: boolean) => T; } | { kind: "if"; condition: Expression<boolean>; yes: Expression<T>; no: Expression<T>; }
+>kind : "add" | "less" | "if"
+>"add" : "add"
+>e.prove(evaluate(e.left) + evaluate(e.right)) : T
+>e.prove : (result: bigint) => T
+>e : { kind: "add"; left: Expression<bigint>; right: Expression<bigint>; prove: (result: bigint) => T; }
+>prove : (result: bigint) => T
+>evaluate(e.left) + evaluate(e.right) : bigint
+>evaluate(e.left) : bigint
+>evaluate : <T>(e: Expression<T>) => T
+>e.left : Expression<bigint>
+>e : { kind: "add"; left: Expression<bigint>; right: Expression<bigint>; prove: (result: bigint) => T; }
+>left : Expression<bigint>
+>evaluate(e.right) : bigint
+>evaluate : <T>(e: Expression<T>) => T
+>e.right : Expression<bigint>
+>e : { kind: "add"; left: Expression<bigint>; right: Expression<bigint>; prove: (result: bigint) => T; }
+>right : Expression<bigint>
+
+    if (e.kind === "less") return e.prove(evaluate(e.left) < evaluate(e.right));
+>e.kind === "less" : boolean
+>e.kind : "less" | "if"
+>e : { kind: "less"; left: Expression<bigint>; right: Expression<bigint>; prove: (result: boolean) => T; } | { kind: "if"; condition: Expression<boolean>; yes: Expression<T>; no: Expression<T>; }
+>kind : "less" | "if"
+>"less" : "less"
+>e.prove(evaluate(e.left) < evaluate(e.right)) : T
+>e.prove : (result: boolean) => T
+>e : { kind: "less"; left: Expression<bigint>; right: Expression<bigint>; prove: (result: boolean) => T; }
+>prove : (result: boolean) => T
+>evaluate(e.left) < evaluate(e.right) : boolean
+>evaluate(e.left) : bigint
+>evaluate : <T>(e: Expression<T>) => T
+>e.left : Expression<bigint>
+>e : { kind: "less"; left: Expression<bigint>; right: Expression<bigint>; prove: (result: boolean) => T; }
+>left : Expression<bigint>
+>evaluate(e.right) : bigint
+>evaluate : <T>(e: Expression<T>) => T
+>e.right : Expression<bigint>
+>e : { kind: "less"; left: Expression<bigint>; right: Expression<bigint>; prove: (result: boolean) => T; }
+>right : Expression<bigint>
+
+    return evaluate(evaluate(e.condition) ? e.yes : e.no);
+>evaluate(evaluate(e.condition) ? e.yes : e.no) : T
+>evaluate : <T>(e: Expression<T>) => T
+>evaluate(e.condition) ? e.yes : e.no : Expression<T>
+>evaluate(e.condition) : boolean
+>evaluate : <T>(e: Expression<T>) => T
+>e.condition : Expression<boolean>
+>e : { kind: "if"; condition: Expression<boolean>; yes: Expression<T>; no: Expression<T>; }
+>condition : Expression<boolean>
+>e.yes : Expression<T>
+>e : { kind: "if"; condition: Expression<boolean>; yes: Expression<T>; no: Expression<T>; }
+>yes : Expression<T>
+>e.no : Expression<T>
+>e : { kind: "if"; condition: Expression<boolean>; yes: Expression<T>; no: Expression<T>; }
+>no : Expression<T>
+
+};
+
+const two = constant<bigint>(2);
+>two : Expression<bigint>
+>constant<bigint>(2) : Expression<bigint>
+>constant : <T>(value: T) => Expression<T>
+>2 : 2
+
+const three = add(two, constant<bigint>(1));
+>three : Expression<bigint>
+>add(two, constant<bigint>(1)) : Expression<bigint>
+>add : (left: Expression<bigint>, right: Expression<bigint>) => Expression<bigint>
+>two : Expression<bigint>
+>constant<bigint>(1) : Expression<bigint>
+>constant : <T>(value: T) => Expression<T>
+>1 : 1
+
+const text: string = evaluate(when(less(two, three), constant<string>("less"), constant<string>("not less")));
+>text : string
+>evaluate(when(less(two, three), constant<string>("less"), constant<string>("not less"))) : string
+>evaluate : <T>(e: Expression<T>) => T
+>when(less(two, three), constant<string>("less"), constant<string>("not less")) : Expression<string>
+>when : <T>(condition: Expression<boolean>, yes: Expression<T>, no: Expression<T>) => Expression<T>
+>less(two, three) : Expression<boolean>
+>less : (left: Expression<bigint>, right: Expression<bigint>) => Expression<boolean>
+>two : Expression<bigint>
+>three : Expression<bigint>
+>constant<string>("less") : Expression<string>
+>constant : <T>(value: T) => Expression<T>
+>"less" : "less"
+>constant<string>("not less") : Expression<string>
+>constant : <T>(value: T) => Expression<T>
+>"not less" : "not less"
+
+console.log(evaluate(three), evaluate(less(three, two)), text);
+>console.log(evaluate(three), evaluate(less(three, two)), text) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>evaluate(three) : bigint
+>evaluate : <T>(e: Expression<T>) => T
+>three : Expression<bigint>
+>evaluate(less(three, two)) : boolean
+>evaluate : <T>(e: Expression<T>) => T
+>less(three, two) : Expression<boolean>
+>less : (left: Expression<bigint>, right: Expression<bigint>) => Expression<boolean>
+>three : Expression<bigint>
+>two : Expression<bigint>
+>text : string
+
+// `add(two, less(two, three))` is an error.
+

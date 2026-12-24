@@ -1,0 +1,270 @@
+//// [tests/cases/static/staticProgramEffects.ts] ////
+
+=== staticProgramEffects.ts ===
+// Hard without `async`: a program that waits for answers. It is a value that says what to do next, so another function decides
+// where the answers come from. Here they come from a list, as in a test.
+
+type Program<T> =
+>Program : Program<T>
+
+    | { kind: "done"; result: T; }
+>kind : "done"
+>result : T
+
+    | { kind: "say"; text: string; next: () => Program<T>; }
+>kind : "say"
+>text : string
+>next : () => Program<T>
+
+    | { kind: "ask"; question: string; next: (answer: string) => Program<T>; };
+>kind : "ask"
+>question : string
+>next : (answer: string) => Program<T>
+>answer : string
+
+const askUntil = (question: string, accepts: (answer: string) => boolean): Program<string> => ({
+>askUntil : (question: string, accepts: (answer: string) => boolean) => Program<string>
+>(question: string, accepts: (answer: string) => boolean): Program<string> => ({    kind: "ask",    question,    next: answer => accepts(answer) ? { kind: "done", result: answer } : { kind: "say", text: `Not '${answer}'.`, next: () => askUntil(question, accepts) },}) : (question: string, accepts: (answer: string) => boolean) => Program<string>
+>question : string
+>accepts : (answer: string) => boolean
+>answer : string
+>({    kind: "ask",    question,    next: answer => accepts(answer) ? { kind: "done", result: answer } : { kind: "say", text: `Not '${answer}'.`, next: () => askUntil(question, accepts) },}) : { kind: "ask"; question: string; next: (answer: string) => { kind: "done"; result: string; text?: never; next?: never; } | { result?: never; kind: "say"; text: string; next: () => Program<string>; }; }
+>{    kind: "ask",    question,    next: answer => accepts(answer) ? { kind: "done", result: answer } : { kind: "say", text: `Not '${answer}'.`, next: () => askUntil(question, accepts) },} : { kind: "ask"; question: string; next: (answer: string) => { kind: "done"; result: string; text?: never; next?: never; } | { result?: never; kind: "say"; text: string; next: () => Program<string>; }; }
+
+    kind: "ask",
+>kind : "ask"
+>"ask" : "ask"
+
+    question,
+>question : string
+
+    next: answer => accepts(answer) ? { kind: "done", result: answer } : { kind: "say", text: `Not '${answer}'.`, next: () => askUntil(question, accepts) },
+>next : (answer: string) => { kind: "done"; result: string; text?: never; next?: never; } | { result?: never; kind: "say"; text: string; next: () => Program<string>; }
+>answer => accepts(answer) ? { kind: "done", result: answer } : { kind: "say", text: `Not '${answer}'.`, next: () => askUntil(question, accepts) } : (answer: string) => { kind: "done"; result: string; text?: never; next?: never; } | { result?: never; kind: "say"; text: string; next: () => Program<string>; }
+>answer : string
+>accepts(answer) ? { kind: "done", result: answer } : { kind: "say", text: `Not '${answer}'.`, next: () => askUntil(question, accepts) } : { kind: "done"; result: string; } | { kind: "say"; text: string; next: () => Program<string>; }
+>accepts(answer) : boolean
+>accepts : (answer: string) => boolean
+>answer : string
+>{ kind: "done", result: answer } : { kind: "done"; result: string; }
+>kind : "done"
+>"done" : "done"
+>result : string
+>answer : string
+>{ kind: "say", text: `Not '${answer}'.`, next: () => askUntil(question, accepts) } : { kind: "say"; text: string; next: () => Program<string>; }
+>kind : "say"
+>"say" : "say"
+>text : string
+>`Not '${answer}'.` : string
+>answer : string
+>next : () => Program<string>
+>() => askUntil(question, accepts) : () => Program<string>
+>askUntil(question, accepts) : Program<string>
+>askUntil : (question: string, accepts: (answer: string) => boolean) => Program<string>
+>question : string
+>accepts : (answer: string) => boolean
+
+});
+
+/** Runs a second program with the result of the first. */
+const chain = <A, B>(first: Program<A>, second: (result: A) => Program<B>): Program<B> => {
+>chain : <A, B>(first: Program<A>, second: (result: A) => Program<B>) => Program<B>
+><A, B>(first: Program<A>, second: (result: A) => Program<B>): Program<B> => {    if (first.kind === "done") return second(first.result);    if (first.kind === "say") return { ...first, next: () => chain(first.next(), second) };    return { ...first, next: answer => chain(first.next(answer), second) };} : <A, B>(first: Program<A>, second: (result: A) => Program<B>) => Program<B>
+>first : Program<A>
+>second : (result: A) => Program<B>
+>result : A
+
+    if (first.kind === "done") return second(first.result);
+>first.kind === "done" : boolean
+>first.kind : "done" | "say" | "ask"
+>first : Program<A>
+>kind : "done" | "say" | "ask"
+>"done" : "done"
+>second(first.result) : Program<B>
+>second : (result: A) => Program<B>
+>first.result : A
+>first : { kind: "done"; result: A; }
+>result : A
+
+    if (first.kind === "say") return { ...first, next: () => chain(first.next(), second) };
+>first.kind === "say" : boolean
+>first.kind : "say" | "ask"
+>first : { kind: "say"; text: string; next: () => Program<A>; } | { kind: "ask"; question: string; next: (answer: string) => Program<A>; }
+>kind : "say" | "ask"
+>"say" : "say"
+>{ ...first, next: () => chain(first.next(), second) } : { kind: "say"; text: string; next: () => Program<B>; }
+>first : { kind: "say"; text: string; next: () => Program<A>; }
+>next : () => Program<B>
+>() => chain(first.next(), second) : () => Program<B>
+>chain(first.next(), second) : Program<B>
+>chain : <A, B>(first: Program<A>, second: (result: A) => Program<B>) => Program<B>
+>first.next() : Program<A>
+>first.next : () => Program<A>
+>first : { kind: "say"; text: string; next: () => Program<A>; }
+>next : () => Program<A>
+>second : (result: A) => Program<B>
+
+    return { ...first, next: answer => chain(first.next(answer), second) };
+>{ ...first, next: answer => chain(first.next(answer), second) } : { kind: "ask"; question: string; next: (answer: string) => Program<B>; }
+>first : { kind: "ask"; question: string; next: (answer: string) => Program<A>; }
+>next : (answer: string) => Program<B>
+>answer => chain(first.next(answer), second) : (answer: string) => Program<B>
+>answer : string
+>chain(first.next(answer), second) : Program<B>
+>chain : <A, B>(first: Program<A>, second: (result: A) => Program<B>) => Program<B>
+>first.next(answer) : Program<A>
+>first.next : (answer: string) => Program<A>
+>first : { kind: "ask"; question: string; next: (answer: string) => Program<A>; }
+>next : (answer: string) => Program<A>
+>answer : string
+>second : (result: A) => Program<B>
+
+};
+
+const order: Program<{ drink: string; size: string; }> = chain(
+>order : Program<{ drink: string; size: string; }>
+>drink : string
+>size : string
+>chain(    askUntil("Tea or coffee?", a => a === "tea" || a === "coffee"),    drink => chain(askUntil("Small or large?", a => a === "small" || a === "large"), size => ({ kind: "done", result: { drink, size } })),) : Program<{ drink: string; size: string; }>
+>chain : <A, B>(first: Program<A>, second: (result: A) => Program<B>) => Program<B>
+
+    askUntil("Tea or coffee?", a => a === "tea" || a === "coffee"),
+>askUntil("Tea or coffee?", a => a === "tea" || a === "coffee") : Program<string>
+>askUntil : (question: string, accepts: (answer: string) => boolean) => Program<string>
+>"Tea or coffee?" : "Tea or coffee?"
+>a => a === "tea" || a === "coffee" : (a: string) => boolean
+>a : string
+>a === "tea" || a === "coffee" : boolean
+>a === "tea" : boolean
+>a : string
+>"tea" : "tea"
+>a === "coffee" : boolean
+>a : string
+>"coffee" : "coffee"
+
+    drink => chain(askUntil("Small or large?", a => a === "small" || a === "large"), size => ({ kind: "done", result: { drink, size } })),
+>drink => chain(askUntil("Small or large?", a => a === "small" || a === "large"), size => ({ kind: "done", result: { drink, size } })) : (drink: string) => Program<{ drink: string; size: string; }>
+>drink : string
+>chain(askUntil("Small or large?", a => a === "small" || a === "large"), size => ({ kind: "done", result: { drink, size } })) : Program<{ drink: string; size: string; }>
+>chain : <A, B>(first: Program<A>, second: (result: A) => Program<B>) => Program<B>
+>askUntil("Small or large?", a => a === "small" || a === "large") : Program<string>
+>askUntil : (question: string, accepts: (answer: string) => boolean) => Program<string>
+>"Small or large?" : "Small or large?"
+>a => a === "small" || a === "large" : (a: string) => boolean
+>a : string
+>a === "small" || a === "large" : boolean
+>a === "small" : boolean
+>a : string
+>"small" : "small"
+>a === "large" : boolean
+>a : string
+>"large" : "large"
+>size => ({ kind: "done", result: { drink, size } }) : (size: string) => { kind: "done"; result: { drink: string; size: string; }; }
+>size : string
+>({ kind: "done", result: { drink, size } }) : { kind: "done"; result: { drink: string; size: string; }; }
+>{ kind: "done", result: { drink, size } } : { kind: "done"; result: { drink: string; size: string; }; }
+>kind : "done"
+>"done" : "done"
+>result : { drink: string; size: string; }
+>{ drink, size } : { drink: string; size: string; }
+>drink : string
+>size : string
+
+);
+
+const run = <T>(program: Program<T>, answers: string[]): T | Error => {
+>run : <T>(program: Program<T>, answers: string[]) => T | Error
+><T>(program: Program<T>, answers: string[]): T | Error => {    if (program.kind === "done") return program.result;    if (program.kind === "say") {        console.log(program.text);        return run(program.next(), answers);    }    console.log(program.question);    return match(answers, ([first, ...rest]: [string, ...string[]]) => run(program.next(first), rest), _ => new Error("no more answers"));} : <T>(program: Program<T>, answers: string[]) => T | Error
+>program : Program<T>
+>answers : string[]
+
+    if (program.kind === "done") return program.result;
+>program.kind === "done" : boolean
+>program.kind : "done" | "say" | "ask"
+>program : Program<T>
+>kind : "done" | "say" | "ask"
+>"done" : "done"
+>program.result : T
+>program : { kind: "done"; result: T; }
+>result : T
+
+    if (program.kind === "say") {
+>program.kind === "say" : boolean
+>program.kind : "say" | "ask"
+>program : { kind: "say"; text: string; next: () => Program<T>; } | { kind: "ask"; question: string; next: (answer: string) => Program<T>; }
+>kind : "say" | "ask"
+>"say" : "say"
+
+        console.log(program.text);
+>console.log(program.text) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>program.text : string
+>program : { kind: "say"; text: string; next: () => Program<T>; }
+>text : string
+
+        return run(program.next(), answers);
+>run(program.next(), answers) : T | Error
+>run : <T>(program: Program<T>, answers: string[]) => T | Error
+>program.next() : Program<T>
+>program.next : () => Program<T>
+>program : { kind: "say"; text: string; next: () => Program<T>; }
+>next : () => Program<T>
+>answers : string[]
+    }
+    console.log(program.question);
+>console.log(program.question) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>program.question : string
+>program : { kind: "ask"; question: string; next: (answer: string) => Program<T>; }
+>question : string
+
+    return match(answers, ([first, ...rest]: [string, ...string[]]) => run(program.next(first), rest), _ => new Error("no more answers"));
+>match(answers, ([first, ...rest]: [string, ...string[]]) => run(program.next(first), rest), _ => new Error("no more answers")) : T | Error
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>answers : string[]
+>([first, ...rest]: [string, ...string[]]) => run(program.next(first), rest) : ([first, ...rest]: [string, ...string[]]) => T | Error
+>first : string
+>rest : string[]
+>run(program.next(first), rest) : T | Error
+>run : <T>(program: Program<T>, answers: string[]) => T | Error
+>program.next(first) : Program<T>
+>program.next : (answer: string) => Program<T>
+>program : { kind: "ask"; question: string; next: (answer: string) => Program<T>; }
+>next : (answer: string) => Program<T>
+>first : string
+>rest : string[]
+>_ => new Error("no more answers") : (_: []) => Error
+>_ : []
+>new Error("no more answers") : Error
+>Error : typeof Error
+>"no more answers" : "no more answers"
+
+};
+console.log(run(order, ["water", "tea", "large"]));
+>console.log(run(order, ["water", "tea", "large"])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>run(order, ["water", "tea", "large"]) : { drink: string; size: string; } | Error
+>run : <T>(program: Program<T>, answers: string[]) => T | Error
+>order : Program<{ drink: string; size: string; }>
+>["water", "tea", "large"] : string[]
+>"water" : "water"
+>"tea" : "tea"
+>"large" : "large"
+
+console.log(run(order, ["coffee"]));
+>console.log(run(order, ["coffee"])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>run(order, ["coffee"]) : { drink: string; size: string; } | Error
+>run : <T>(program: Program<T>, answers: string[]) => T | Error
+>order : Program<{ drink: string; size: string; }>
+>["coffee"] : string[]
+>"coffee" : "coffee"
+

@@ -1,0 +1,363 @@
+//// [tests/cases/static/staticProgramDecoder.ts] ////
+
+=== staticProgramDecoder.ts ===
+// Decoding that says where data doesn't fit. Decoders are functions, and larger ones are made from smaller ones.
+
+type Decoder<T> = (json: Json, path: string) => T | Error;
+>Decoder : Decoder<T>
+>json : Json
+>path : string
+
+const expected = (what: string, path: string): Error => new Error(`${path}: expected ${what}`);
+>expected : (what: string, path: string) => Error
+>(what: string, path: string): Error => new Error(`${path}: expected ${what}`) : (what: string, path: string) => Error
+>what : string
+>path : string
+>new Error(`${path}: expected ${what}`) : Error
+>Error : typeof Error
+>`${path}: expected ${what}` : string
+>path : string
+>what : string
+
+const text: Decoder<string> = (json, path) => match(json, (s: string) => s, _ => expected("a string", path));
+>text : Decoder<string>
+>(json, path) => match(json, (s: string) => s, _ => expected("a string", path)) : (json: Json, path: string) => string | Error
+>json : Json
+>path : string
+>match(json, (s: string) => s, _ => expected("a string", path)) : string | Error
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>json : Json
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>_ => expected("a string", path) : (_: boolean | decimal | Json[] | { [key: string]: Json; } | null) => Error
+>_ : boolean | decimal | Json[] | { [key: string]: Json; } | null
+>expected("a string", path) : Error
+>expected : (what: string, path: string) => Error
+>"a string" : "a string"
+>path : string
+
+const number: Decoder<double> = (json, path) => match(json, (d: decimal) => toDouble(d), _ => expected("a number", path));
+>number : Decoder<double>
+>(json, path) => match(json, (d: decimal) => toDouble(d), _ => expected("a number", path)) : (json: Json, path: string) => double | Error
+>json : Json
+>path : string
+>match(json, (d: decimal) => toDouble(d), _ => expected("a number", path)) : double | Error
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>json : Json
+>(d: decimal) => toDouble(d) : (d: decimal) => double
+>d : decimal
+>toDouble(d) : double
+>toDouble : (value: decimal) => double
+>d : decimal
+>_ => expected("a number", path) : (_: string | boolean | Json[] | { [key: string]: Json; } | null) => Error
+>_ : string | boolean | Json[] | { [key: string]: Json; } | null
+>expected("a number", path) : Error
+>expected : (what: string, path: string) => Error
+>"a number" : "a number"
+>path : string
+
+const list = <T>(element: Decoder<T>): Decoder<T[]> => {
+>list : <T>(element: Decoder<T>) => Decoder<T[]>
+><T>(element: Decoder<T>): Decoder<T[]> => {    const decodeFrom = (items: Json[], index: bigint, path: string): T[] | Error =>        match(            items,            ([first, ...rest]: [Json, ...Json[]]) =>                match(                    element(first, `${path}[${index}]`),                    (e: Error) => e,                    v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]),                ),            _ => [],        );    return (json, path) => match(json, (items: Json[]) => decodeFrom(items, 0, path), _ => expected("a list", path));} : <T>(element: Decoder<T>) => Decoder<T[]>
+>element : Decoder<T>
+
+    const decodeFrom = (items: Json[], index: bigint, path: string): T[] | Error =>
+>decodeFrom : (items: Json[], index: bigint, path: string) => T[] | Error
+>(items: Json[], index: bigint, path: string): T[] | Error =>        match(            items,            ([first, ...rest]: [Json, ...Json[]]) =>                match(                    element(first, `${path}[${index}]`),                    (e: Error) => e,                    v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]),                ),            _ => [],        ) : (items: Json[], index: bigint, path: string) => T[] | Error
+>items : Json[]
+>index : bigint
+>path : string
+
+        match(
+>match(            items,            ([first, ...rest]: [Json, ...Json[]]) =>                match(                    element(first, `${path}[${index}]`),                    (e: Error) => e,                    v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]),                ),            _ => [],        ) : Error | T[]
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+
+            items,
+>items : Json[]
+
+            ([first, ...rest]: [Json, ...Json[]]) =>
+>([first, ...rest]: [Json, ...Json[]]) =>                match(                    element(first, `${path}[${index}]`),                    (e: Error) => e,                    v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]),                ) : ([first, ...rest]: [Json, ...Json[]]) => Error | T[]
+>first : Json
+>rest : Json[]
+
+                match(
+>match(                    element(first, `${path}[${index}]`),                    (e: Error) => e,                    v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]),                ) : Error | T[]
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+
+                    element(first, `${path}[${index}]`),
+>element(first, `${path}[${index}]`) : T | Error
+>element : Decoder<T>
+>first : Json
+>`${path}[${index}]` : string
+>path : string
+>index : bigint
+
+                    (e: Error) => e,
+>(e: Error) => e : (e: Error) => Error
+>e : Error
+>e : Error
+
+                    v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]),
+>v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]) : (v: Unmatched<T, Error>) => Error | T[]
+>v : Unmatched<T, Error>
+>match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]) : Error | T[]
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>decodeFrom(rest, index + 1, path) : T[] | Error
+>decodeFrom : (items: Json[], index: bigint, path: string) => T[] | Error
+>rest : Json[]
+>index + 1 : bigint
+>index : bigint
+>1 : 1
+>path : string
+>(e: Error) => e : (e: Error) => Error
+>e : Error
+>e : Error
+>vs => [v, ...vs] : (vs: T[]) => T[]
+>vs : T[]
+>[v, ...vs] : T[]
+>v : Unmatched<T, Error>
+>...vs : T
+>vs : T[]
+
+                ),
+            _ => [],
+>_ => [] : (_: []) => never[]
+>_ : []
+>[] : never[]
+
+        );
+    return (json, path) => match(json, (items: Json[]) => decodeFrom(items, 0, path), _ => expected("a list", path));
+>(json, path) => match(json, (items: Json[]) => decodeFrom(items, 0, path), _ => expected("a list", path)) : (json: Json, path: string) => T[] | Error
+>json : Json
+>path : string
+>match(json, (items: Json[]) => decodeFrom(items, 0, path), _ => expected("a list", path)) : T[] | Error
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>json : Json
+>(items: Json[]) => decodeFrom(items, 0, path) : (items: Json[]) => T[] | Error
+>items : Json[]
+>decodeFrom(items, 0, path) : T[] | Error
+>decodeFrom : (items: Json[], index: bigint, path: string) => T[] | Error
+>items : Json[]
+>0 : 0
+>path : string
+>_ => expected("a list", path) : (_: string | boolean | decimal | { [key: string]: Json; } | null) => Error
+>_ : string | boolean | decimal | { [key: string]: Json; } | null
+>expected("a list", path) : Error
+>expected : (what: string, path: string) => Error
+>"a list" : "a list"
+>path : string
+
+};
+
+const field = <T>(name: string, decoder: Decoder<T>): Decoder<T> => (json, path) =>
+>field : <T>(name: string, decoder: Decoder<T>) => Decoder<T>
+><T>(name: string, decoder: Decoder<T>): Decoder<T> => (json, path) =>    match(        json,        (record: { [name: string]: Json; }) => match(record[name], (_: undefined) => new Error(`${path}: '${name}' is missing`), (value: Json) => decoder(value, `${path}.${name}`)),        _ => expected("an object", path),    ) : <T>(name: string, decoder: Decoder<T>) => Decoder<T>
+>name : string
+>decoder : Decoder<T>
+>(json, path) =>    match(        json,        (record: { [name: string]: Json; }) => match(record[name], (_: undefined) => new Error(`${path}: '${name}' is missing`), (value: Json) => decoder(value, `${path}.${name}`)),        _ => expected("an object", path),    ) : (json: Json, path: string) => Error | T
+>json : Json
+>path : string
+
+    match(
+>match(        json,        (record: { [name: string]: Json; }) => match(record[name], (_: undefined) => new Error(`${path}: '${name}' is missing`), (value: Json) => decoder(value, `${path}.${name}`)),        _ => expected("an object", path),    ) : Error | T
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+
+        json,
+>json : Json
+
+        (record: { [name: string]: Json; }) => match(record[name], (_: undefined) => new Error(`${path}: '${name}' is missing`), (value: Json) => decoder(value, `${path}.${name}`)),
+>(record: { [name: string]: Json; }) => match(record[name], (_: undefined) => new Error(`${path}: '${name}' is missing`), (value: Json) => decoder(value, `${path}.${name}`)) : (record: { [name: string]: Json; }) => Error | T
+>record : { [name: string]: Json; }
+>name : string
+>match(record[name], (_: undefined) => new Error(`${path}: '${name}' is missing`), (value: Json) => decoder(value, `${path}.${name}`)) : Error | T
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>record[name] : Json | undefined
+>record : { [name: string]: Json; }
+>name : string
+>(_: undefined) => new Error(`${path}: '${name}' is missing`) : (_: undefined) => Error
+>_ : undefined
+>new Error(`${path}: '${name}' is missing`) : Error
+>Error : typeof Error
+>`${path}: '${name}' is missing` : string
+>path : string
+>name : string
+>(value: Json) => decoder(value, `${path}.${name}`) : (value: Json) => T | Error
+>value : Json
+>decoder(value, `${path}.${name}`) : T | Error
+>decoder : Decoder<T>
+>value : Json
+>`${path}.${name}` : string
+>path : string
+>name : string
+
+        _ => expected("an object", path),
+>_ => expected("an object", path) : (_: string | boolean | decimal | Json[] | null) => Error
+>_ : string | boolean | decimal | Json[] | null
+>expected("an object", path) : Error
+>expected : (what: string, path: string) => Error
+>"an object" : "an object"
+>path : string
+
+    );
+
+// `object({ name: text, amount: number })` can't be written yet: its result is a mapped type. Fields are combined in pairs.
+const both = <A, B, R>(a: Decoder<A>, b: Decoder<B>, combine: (a: A, b: B) => R): Decoder<R> => (json, path) =>
+>both : <A, B, R>(a: Decoder<A>, b: Decoder<B>, combine: (a: A, b: B) => R) => Decoder<R>
+><A, B, R>(a: Decoder<A>, b: Decoder<B>, combine: (a: A, b: B) => R): Decoder<R> => (json, path) =>    match(        a(json, path),        (e: Error) => e,        first => match(b(json, path), (e: Error) => e, second => combine(first, second)),    ) : <A, B, R>(a: Decoder<A>, b: Decoder<B>, combine: (a: A, b: B) => R) => Decoder<R>
+>a : Decoder<A>
+>b : Decoder<B>
+>combine : (a: A, b: B) => R
+>a : A
+>b : B
+>(json, path) =>    match(        a(json, path),        (e: Error) => e,        first => match(b(json, path), (e: Error) => e, second => combine(first, second)),    ) : (json: Json, path: string) => Error | R
+>json : Json
+>path : string
+
+    match(
+>match(        a(json, path),        (e: Error) => e,        first => match(b(json, path), (e: Error) => e, second => combine(first, second)),    ) : Error | R
+>match : <T, R_1>(value: T, ...handlers: readonly ((value: never) => R_1)[]) => R_1
+
+        a(json, path),
+>a(json, path) : A | Error
+>a : Decoder<A>
+>json : Json
+>path : string
+
+        (e: Error) => e,
+>(e: Error) => e : (e: Error) => Error
+>e : Error
+>e : Error
+
+        first => match(b(json, path), (e: Error) => e, second => combine(first, second)),
+>first => match(b(json, path), (e: Error) => e, second => combine(first, second)) : (first: Unmatched<A, Error>) => Error | R
+>first : Unmatched<A, Error>
+>match(b(json, path), (e: Error) => e, second => combine(first, second)) : Error | R
+>match : <T, R_1>(value: T, ...handlers: readonly ((value: never) => R_1)[]) => R_1
+>b(json, path) : B | Error
+>b : Decoder<B>
+>json : Json
+>path : string
+>(e: Error) => e : (e: Error) => Error
+>e : Error
+>e : Error
+>second => combine(first, second) : (second: Unmatched<B, Error>) => R
+>second : Unmatched<B, Error>
+>combine(first, second) : R
+>combine : (a: A, b: B) => R
+>first : Unmatched<A, Error>
+>second : Unmatched<B, Error>
+
+    );
+
+interface Item {
+    name: string;
+>name : string
+
+    amount: double;
+>amount : double
+}
+interface Order {
+    customer: string;
+>customer : string
+
+    items: Item[];
+>items : Item[]
+}
+const item: Decoder<Item> = both(field("name", text), field("amount", number), (name, amount) => ({ name, amount }));
+>item : Decoder<Item>
+>both(field("name", text), field("amount", number), (name, amount) => ({ name, amount })) : Decoder<{ name: string; amount: double; }>
+>both : <A, B, R>(a: Decoder<A>, b: Decoder<B>, combine: (a: A, b: B) => R) => Decoder<R>
+>field("name", text) : Decoder<string>
+>field : <T>(name: string, decoder: Decoder<T>) => Decoder<T>
+>"name" : "name"
+>text : Decoder<string>
+>field("amount", number) : Decoder<double>
+>field : <T>(name: string, decoder: Decoder<T>) => Decoder<T>
+>"amount" : "amount"
+>number : Decoder<double>
+>(name, amount) => ({ name, amount }) : (name: string, amount: double) => { name: string; amount: double; }
+>name : string
+>amount : double
+>({ name, amount }) : { name: string; amount: double; }
+>{ name, amount } : { name: string; amount: double; }
+>name : string
+>amount : double
+
+const order: Decoder<Order> = both(field("customer", text), field("items", list(item)), (customer, items) => ({ customer, items }));
+>order : Decoder<Order>
+>both(field("customer", text), field("items", list(item)), (customer, items) => ({ customer, items })) : Decoder<{ customer: string; items: Item[]; }>
+>both : <A, B, R>(a: Decoder<A>, b: Decoder<B>, combine: (a: A, b: B) => R) => Decoder<R>
+>field("customer", text) : Decoder<string>
+>field : <T>(name: string, decoder: Decoder<T>) => Decoder<T>
+>"customer" : "customer"
+>text : Decoder<string>
+>field("items", list(item)) : Decoder<Item[]>
+>field : <T>(name: string, decoder: Decoder<T>) => Decoder<T>
+>"items" : "items"
+>list(item) : Decoder<Item[]>
+>list : <T>(element: Decoder<T>) => Decoder<T[]>
+>item : Decoder<Item>
+>(customer, items) => ({ customer, items }) : (customer: string, items: Item[]) => { customer: string; items: Item[]; }
+>customer : string
+>items : Item[]
+>({ customer, items }) : { customer: string; items: Item[]; }
+>{ customer, items } : { customer: string; items: Item[]; }
+>customer : string
+>items : Item[]
+
+const examples = [
+>examples : string[]
+>[    `{ "customer": "Ann", "items": [{ "name": "tea", "amount": 1.5 }] }`,    `{ "customer": "Ann", "items": [{ "name": "tea", "amount": 1.5 }, { "name": "milk", "amount": "2" }] }`,    `{ "customer": "Ann", "items": [{ "amount": 1.5 }] }`,    `{ "customer": null }`,    `[`,] : string[]
+
+    `{ "customer": "Ann", "items": [{ "name": "tea", "amount": 1.5 }] }`,
+>`{ "customer": "Ann", "items": [{ "name": "tea", "amount": 1.5 }] }` : "{ \"customer\": \"Ann\", \"items\": [{ \"name\": \"tea\", \"amount\": 1.5 }] }"
+
+    `{ "customer": "Ann", "items": [{ "name": "tea", "amount": 1.5 }, { "name": "milk", "amount": "2" }] }`,
+>`{ "customer": "Ann", "items": [{ "name": "tea", "amount": 1.5 }, { "name": "milk", "amount": "2" }] }` : "{ \"customer\": \"Ann\", \"items\": [{ \"name\": \"tea\", \"amount\": 1.5 }, { \"name\": \"milk\", \"amount\": \"2\" }] }"
+
+    `{ "customer": "Ann", "items": [{ "amount": 1.5 }] }`,
+>`{ "customer": "Ann", "items": [{ "amount": 1.5 }] }` : "{ \"customer\": \"Ann\", \"items\": [{ \"amount\": 1.5 }] }"
+
+    `{ "customer": null }`,
+>`{ "customer": null }` : "{ \"customer\": null }"
+
+    `[`,
+>`[` : "["
+
+];
+for (const example of examples) {
+>example : string
+>examples : string[]
+
+    console.log(match(JSON.parse(example), (_: Error) => "invalid JSON", json => match(order(json, "order"), ({ message }: Error) => message, o => o)));
+>console.log(match(JSON.parse(example), (_: Error) => "invalid JSON", json => match(order(json, "order"), ({ message }: Error) => message, o => o))) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(JSON.parse(example), (_: Error) => "invalid JSON", json => match(order(json, "order"), ({ message }: Error) => message, o => o)) : string | Order
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>JSON.parse(example) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>example : string
+>(_: Error) => "invalid JSON" : (_: Error) => "invalid JSON"
+>_ : Error
+>"invalid JSON" : "invalid JSON"
+>json => match(order(json, "order"), ({ message }: Error) => message, o => o) : (json: Json) => string | Order
+>json : Json
+>match(order(json, "order"), ({ message }: Error) => message, o => o) : string | Order
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>order(json, "order") : Order | Error
+>order : Decoder<Order>
+>json : Json
+>"order" : "order"
+>({ message }: Error) => message : ({ message }: Error) => string
+>message : string
+>message : string
+>o => o : (o: Order) => Order
+>o : Order
+>o : Order
+}
+

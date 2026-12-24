@@ -1,0 +1,160 @@
+//// [tests/cases/static/staticProgramWidgets.ts] ////
+
+=== staticProgramWidgets.ts ===
+// Hard without `any` or `unknown`: a list of widgets, each with a state of another type. A widget doesn't show its state.
+// It only accepts functions that work for every type of state.
+
+interface Parts<S> {
+>Parts : Symbol(Parts, Decl(staticProgramWidgets.ts, 0, 0))
+>S : Symbol(S, Decl(staticProgramWidgets.ts, 3, 16))
+
+    state: S;
+>state : Symbol(Parts.state, Decl(staticProgramWidgets.ts, 3, 20))
+>S : Symbol(S, Decl(staticProgramWidgets.ts, 3, 16))
+
+    draw: (state: S) => string;
+>draw : Symbol(Parts.draw, Decl(staticProgramWidgets.ts, 4, 13))
+>state : Symbol(state, Decl(staticProgramWidgets.ts, 5, 11))
+>S : Symbol(S, Decl(staticProgramWidgets.ts, 3, 16))
+
+    click: (state: S) => S;
+>click : Symbol(Parts.click, Decl(staticProgramWidgets.ts, 5, 31))
+>state : Symbol(state, Decl(staticProgramWidgets.ts, 6, 12))
+>S : Symbol(S, Decl(staticProgramWidgets.ts, 3, 16))
+>S : Symbol(S, Decl(staticProgramWidgets.ts, 3, 16))
+}
+interface Widget {
+>Widget : Symbol(Widget, Decl(staticProgramWidgets.ts, 7, 1))
+
+    use: <R>(f: <S>(parts: Parts<S>) => R) => R;
+>use : Symbol(Widget.use, Decl(staticProgramWidgets.ts, 8, 18))
+>R : Symbol(R, Decl(staticProgramWidgets.ts, 9, 10))
+>f : Symbol(f, Decl(staticProgramWidgets.ts, 9, 13))
+>S : Symbol(S, Decl(staticProgramWidgets.ts, 9, 17))
+>parts : Symbol(parts, Decl(staticProgramWidgets.ts, 9, 20))
+>Parts : Symbol(Parts, Decl(staticProgramWidgets.ts, 0, 0))
+>S : Symbol(S, Decl(staticProgramWidgets.ts, 9, 17))
+>R : Symbol(R, Decl(staticProgramWidgets.ts, 9, 10))
+>R : Symbol(R, Decl(staticProgramWidgets.ts, 9, 10))
+}
+
+const widget = <S>(parts: Parts<S>): Widget => ({ use: f => f(parts) });
+>widget : Symbol(widget, Decl(staticProgramWidgets.ts, 12, 5))
+>S : Symbol(S, Decl(staticProgramWidgets.ts, 12, 16))
+>parts : Symbol(parts, Decl(staticProgramWidgets.ts, 12, 19))
+>Parts : Symbol(Parts, Decl(staticProgramWidgets.ts, 0, 0))
+>S : Symbol(S, Decl(staticProgramWidgets.ts, 12, 16))
+>Widget : Symbol(Widget, Decl(staticProgramWidgets.ts, 7, 1))
+>use : Symbol(use, Decl(staticProgramWidgets.ts, 12, 49))
+>f : Symbol(f, Decl(staticProgramWidgets.ts, 12, 54))
+>f : Symbol(f, Decl(staticProgramWidgets.ts, 12, 54))
+>parts : Symbol(parts, Decl(staticProgramWidgets.ts, 12, 19))
+
+const click = (w: Widget): Widget => w.use(({ state, draw, click }) => widget({ state: click(state), draw, click }));
+>click : Symbol(click, Decl(staticProgramWidgets.ts, 13, 5))
+>w : Symbol(w, Decl(staticProgramWidgets.ts, 13, 15))
+>Widget : Symbol(Widget, Decl(staticProgramWidgets.ts, 7, 1))
+>Widget : Symbol(Widget, Decl(staticProgramWidgets.ts, 7, 1))
+>w.use : Symbol(Widget.use, Decl(staticProgramWidgets.ts, 8, 18))
+>w : Symbol(w, Decl(staticProgramWidgets.ts, 13, 15))
+>use : Symbol(Widget.use, Decl(staticProgramWidgets.ts, 8, 18))
+>state : Symbol(state, Decl(staticProgramWidgets.ts, 13, 45))
+>draw : Symbol(draw, Decl(staticProgramWidgets.ts, 13, 52))
+>click : Symbol(click, Decl(staticProgramWidgets.ts, 13, 58))
+>widget : Symbol(widget, Decl(staticProgramWidgets.ts, 12, 5))
+>state : Symbol(state, Decl(staticProgramWidgets.ts, 13, 79))
+>click : Symbol(click, Decl(staticProgramWidgets.ts, 13, 58))
+>state : Symbol(state, Decl(staticProgramWidgets.ts, 13, 45))
+>draw : Symbol(draw, Decl(staticProgramWidgets.ts, 13, 100))
+>click : Symbol(click, Decl(staticProgramWidgets.ts, 13, 106))
+
+const draw = (w: Widget): string => w.use(({ state, draw }) => draw(state));
+>draw : Symbol(draw, Decl(staticProgramWidgets.ts, 14, 5))
+>w : Symbol(w, Decl(staticProgramWidgets.ts, 14, 14))
+>Widget : Symbol(Widget, Decl(staticProgramWidgets.ts, 7, 1))
+>w.use : Symbol(Widget.use, Decl(staticProgramWidgets.ts, 8, 18))
+>w : Symbol(w, Decl(staticProgramWidgets.ts, 14, 14))
+>use : Symbol(Widget.use, Decl(staticProgramWidgets.ts, 8, 18))
+>state : Symbol(state, Decl(staticProgramWidgets.ts, 14, 44))
+>draw : Symbol(draw, Decl(staticProgramWidgets.ts, 14, 51))
+>draw : Symbol(draw, Decl(staticProgramWidgets.ts, 14, 51))
+>state : Symbol(state, Decl(staticProgramWidgets.ts, 14, 44))
+
+const widgets: Widget[] = [
+>widgets : Symbol(widgets, Decl(staticProgramWidgets.ts, 16, 5))
+>Widget : Symbol(Widget, Decl(staticProgramWidgets.ts, 7, 1))
+
+    widget<bigint>({ state: 0, draw: n => `clicked ${n} times`, click: n => n + 1 }),
+>widget : Symbol(widget, Decl(staticProgramWidgets.ts, 12, 5))
+>state : Symbol(state, Decl(staticProgramWidgets.ts, 17, 20))
+>draw : Symbol(draw, Decl(staticProgramWidgets.ts, 17, 30))
+>n : Symbol(n, Decl(staticProgramWidgets.ts, 17, 36))
+>n : Symbol(n, Decl(staticProgramWidgets.ts, 17, 36))
+>click : Symbol(click, Decl(staticProgramWidgets.ts, 17, 63))
+>n : Symbol(n, Decl(staticProgramWidgets.ts, 17, 70))
+>n : Symbol(n, Decl(staticProgramWidgets.ts, 17, 70))
+
+    widget<boolean>({ state: false, draw: on => on ? "[x]" : "[ ]", click: on => !on }),
+>widget : Symbol(widget, Decl(staticProgramWidgets.ts, 12, 5))
+>state : Symbol(state, Decl(staticProgramWidgets.ts, 18, 21))
+>draw : Symbol(draw, Decl(staticProgramWidgets.ts, 18, 35))
+>on : Symbol(on, Decl(staticProgramWidgets.ts, 18, 41))
+>on : Symbol(on, Decl(staticProgramWidgets.ts, 18, 41))
+>click : Symbol(click, Decl(staticProgramWidgets.ts, 18, 67))
+>on : Symbol(on, Decl(staticProgramWidgets.ts, 18, 74))
+>on : Symbol(on, Decl(staticProgramWidgets.ts, 18, 74))
+
+    widget<string[]>({ state: [], draw: lines => `(${lines.join("")})`, click: lines => [...lines, "*"] }),
+>widget : Symbol(widget, Decl(staticProgramWidgets.ts, 12, 5))
+>state : Symbol(state, Decl(staticProgramWidgets.ts, 19, 22))
+>draw : Symbol(draw, Decl(staticProgramWidgets.ts, 19, 33))
+>lines : Symbol(lines, Decl(staticProgramWidgets.ts, 19, 39))
+>lines.join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>lines : Symbol(lines, Decl(staticProgramWidgets.ts, 19, 39))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>click : Symbol(click, Decl(staticProgramWidgets.ts, 19, 71))
+>lines : Symbol(lines, Decl(staticProgramWidgets.ts, 19, 78))
+>lines : Symbol(lines, Decl(staticProgramWidgets.ts, 19, 78))
+
+];
+const show = (widgets: Widget[]): string => widgets.map(draw).join(" ");
+>show : Symbol(show, Decl(staticProgramWidgets.ts, 21, 5))
+>widgets : Symbol(widgets, Decl(staticProgramWidgets.ts, 21, 14))
+>Widget : Symbol(Widget, Decl(staticProgramWidgets.ts, 7, 1))
+>widgets.map(draw).join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>widgets.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>widgets : Symbol(widgets, Decl(staticProgramWidgets.ts, 21, 14))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>draw : Symbol(draw, Decl(staticProgramWidgets.ts, 14, 5))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+console.log(show(widgets));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(staticProgramWidgets.ts, 21, 5))
+>widgets : Symbol(widgets, Decl(staticProgramWidgets.ts, 16, 5))
+
+console.log(show(widgets.map(click)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(staticProgramWidgets.ts, 21, 5))
+>widgets.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>widgets : Symbol(widgets, Decl(staticProgramWidgets.ts, 16, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>click : Symbol(click, Decl(staticProgramWidgets.ts, 13, 5))
+
+console.log(show(widgets.map(click).map(click)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(staticProgramWidgets.ts, 21, 5))
+>widgets.map(click).map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>widgets.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>widgets : Symbol(widgets, Decl(staticProgramWidgets.ts, 16, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>click : Symbol(click, Decl(staticProgramWidgets.ts, 13, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>click : Symbol(click, Decl(staticProgramWidgets.ts, 13, 5))
+

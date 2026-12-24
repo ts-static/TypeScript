@@ -1,0 +1,370 @@
+//// [tests/cases/static/staticProgramSearchTree.ts] ////
+
+=== staticProgramSearchTree.ts ===
+// An immutable search tree with any type of key. Changing it copies only the path to the change, and older trees stay valid.
+
+type Tree<K, V> = undefined | { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; };
+>Tree : Tree<K, V>
+>key : K
+>value : V
+>left : Tree<K, V>
+>right : Tree<K, V>
+
+type Less<K> = (a: K, b: K) => boolean;
+>Less : Less<K>
+>a : K
+>b : K
+
+const set = <K, V>(tree: Tree<K, V>, key: K, value: V, less: Less<K>): Tree<K, V> =>
+>set : <K, V>(tree: Tree<K, V>, key: K, value: V, less: Less<K>) => Tree<K, V>
+><K, V>(tree: Tree<K, V>, key: K, value: V, less: Less<K>): Tree<K, V> =>    tree === undefined ? { key, value, left: undefined, right: undefined }        : less(key, tree.key) ? { ...tree, left: set(tree.left, key, value, less) }        : less(tree.key, key) ? { ...tree, right: set(tree.right, key, value, less) }        : { ...tree, value } : <K, V>(tree: Tree<K, V>, key: K, value: V, less: Less<K>) => Tree<K, V>
+>tree : Tree<K, V>
+>key : K
+>value : V
+>less : Less<K>
+
+    tree === undefined ? { key, value, left: undefined, right: undefined }
+>tree === undefined ? { key, value, left: undefined, right: undefined }        : less(key, tree.key) ? { ...tree, left: set(tree.left, key, value, less) }        : less(tree.key, key) ? { ...tree, right: set(tree.right, key, value, less) }        : { ...tree, value } : { key: K; value: V; right: Tree<K, V>; left: Tree<K, V>; }
+>tree === undefined : boolean
+>tree : Tree<K, V>
+>undefined : undefined
+>{ key, value, left: undefined, right: undefined } : { key: K; value: V; left: undefined; right: undefined; }
+>key : K
+>value : V
+>left : undefined
+>undefined : undefined
+>right : undefined
+>undefined : undefined
+
+        : less(key, tree.key) ? { ...tree, left: set(tree.left, key, value, less) }
+>less(key, tree.key) ? { ...tree, left: set(tree.left, key, value, less) }        : less(tree.key, key) ? { ...tree, right: set(tree.right, key, value, less) }        : { ...tree, value } : { key: K; value: V; right: Tree<K, V>; left: Tree<K, V>; }
+>less(key, tree.key) : boolean
+>less : Less<K>
+>key : K
+>tree.key : K
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>key : K
+>{ ...tree, left: set(tree.left, key, value, less) } : { key: K; value: V; right: Tree<K, V>; left: Tree<K, V>; }
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>left : Tree<K, V>
+>set(tree.left, key, value, less) : Tree<K, V>
+>set : <K, V>(tree: Tree<K, V>, key: K, value: V, less: Less<K>) => Tree<K, V>
+>tree.left : Tree<K, V>
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>left : Tree<K, V>
+>key : K
+>value : V
+>less : Less<K>
+
+        : less(tree.key, key) ? { ...tree, right: set(tree.right, key, value, less) }
+>less(tree.key, key) ? { ...tree, right: set(tree.right, key, value, less) }        : { ...tree, value } : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>less(tree.key, key) : boolean
+>less : Less<K>
+>tree.key : K
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>key : K
+>key : K
+>{ ...tree, right: set(tree.right, key, value, less) } : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>right : Tree<K, V>
+>set(tree.right, key, value, less) : Tree<K, V>
+>set : <K, V>(tree: Tree<K, V>, key: K, value: V, less: Less<K>) => Tree<K, V>
+>tree.right : Tree<K, V>
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>right : Tree<K, V>
+>key : K
+>value : V
+>less : Less<K>
+
+        : { ...tree, value };
+>{ ...tree, value } : { key: K; left: Tree<K, V>; right: Tree<K, V>; value: V; }
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>value : V
+
+const get = <K, V>(tree: Tree<K, V>, key: K, less: Less<K>): V | undefined =>
+>get : <K, V>(tree: Tree<K, V>, key: K, less: Less<K>) => V | undefined
+><K, V>(tree: Tree<K, V>, key: K, less: Less<K>): V | undefined =>    tree === undefined ? undefined        : less(key, tree.key) ? get(tree.left, key, less)        : less(tree.key, key) ? get(tree.right, key, less)        : tree.value : <K, V>(tree: Tree<K, V>, key: K, less: Less<K>) => V | undefined
+>tree : Tree<K, V>
+>key : K
+>less : Less<K>
+
+    tree === undefined ? undefined
+>tree === undefined ? undefined        : less(key, tree.key) ? get(tree.left, key, less)        : less(tree.key, key) ? get(tree.right, key, less)        : tree.value : V | undefined
+>tree === undefined : boolean
+>tree : Tree<K, V>
+>undefined : undefined
+>undefined : undefined
+
+        : less(key, tree.key) ? get(tree.left, key, less)
+>less(key, tree.key) ? get(tree.left, key, less)        : less(tree.key, key) ? get(tree.right, key, less)        : tree.value : V | undefined
+>less(key, tree.key) : boolean
+>less : Less<K>
+>key : K
+>tree.key : K
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>key : K
+>get(tree.left, key, less) : V | undefined
+>get : <K, V>(tree: Tree<K, V>, key: K, less: Less<K>) => V | undefined
+>tree.left : Tree<K, V>
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>left : Tree<K, V>
+>key : K
+>less : Less<K>
+
+        : less(tree.key, key) ? get(tree.right, key, less)
+>less(tree.key, key) ? get(tree.right, key, less)        : tree.value : V | undefined
+>less(tree.key, key) : boolean
+>less : Less<K>
+>tree.key : K
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>key : K
+>key : K
+>get(tree.right, key, less) : V | undefined
+>get : <K, V>(tree: Tree<K, V>, key: K, less: Less<K>) => V | undefined
+>tree.right : Tree<K, V>
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>right : Tree<K, V>
+>key : K
+>less : Less<K>
+
+        : tree.value;
+>tree.value : V
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>value : V
+
+const entries = <K, V>(tree: Tree<K, V>): [K, V][] => tree === undefined ? [] : [...entries(tree.left), [tree.key, tree.value], ...entries(tree.right)];
+>entries : <K, V>(tree: Tree<K, V>) => [K, V][]
+><K, V>(tree: Tree<K, V>): [K, V][] => tree === undefined ? [] : [...entries(tree.left), [tree.key, tree.value], ...entries(tree.right)] : <K, V>(tree: Tree<K, V>) => [K, V][]
+>tree : Tree<K, V>
+>tree === undefined ? [] : [...entries(tree.left), [tree.key, tree.value], ...entries(tree.right)] : [K, V][]
+>tree === undefined : boolean
+>tree : Tree<K, V>
+>undefined : undefined
+>[] : never[]
+>[...entries(tree.left), [tree.key, tree.value], ...entries(tree.right)] : [K, V][]
+>...entries(tree.left) : [K, V]
+>entries(tree.left) : [K, V][]
+>entries : <K, V>(tree: Tree<K, V>) => [K, V][]
+>tree.left : Tree<K, V>
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>left : Tree<K, V>
+>[tree.key, tree.value] : [K, V]
+>tree.key : K
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>key : K
+>tree.value : V
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>value : V
+>...entries(tree.right) : [K, V]
+>entries(tree.right) : [K, V][]
+>entries : <K, V>(tree: Tree<K, V>) => [K, V][]
+>tree.right : Tree<K, V>
+>tree : { key: K; value: V; left: Tree<K, V>; right: Tree<K, V>; }
+>right : Tree<K, V>
+
+const fold = <T, R>(values: T[], start: R, f: (result: R, value: T) => R): R => match(values, ([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f), _ => start);
+>fold : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
+><T, R>(values: T[], start: R, f: (result: R, value: T) => R): R => match(values, ([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f), _ => start) : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
+>values : T[]
+>start : R
+>f : (result: R, value: T) => R
+>result : R
+>value : T
+>match(values, ([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f), _ => start) : R
+>match : <T_1, R_1>(value: T_1, ...handlers: readonly ((value: never) => R_1)[]) => R_1
+>values : T[]
+>([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f) : ([first, ...rest]: [T, ...T[]]) => R
+>first : T
+>rest : T[]
+>fold(rest, f(start, first), f) : R
+>fold : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
+>rest : T[]
+>f(start, first) : R
+>f : (result: R, value: T) => R
+>start : R
+>first : T
+>f : (result: R, value: T) => R
+>_ => start : (_: []) => R
+>_ : []
+>start : R
+
+const byText: Less<string> = (a, b) => a < b;
+>byText : Less<string>
+>(a, b) => a < b : (a: string, b: string) => boolean
+>a : string
+>b : string
+>a < b : boolean
+>a : string
+>b : string
+
+const count = (words: string[], counts: Tree<string, bigint>): Tree<string, bigint> => fold(words, counts, (counts, word) => set(counts, word, (get(counts, word, byText) ?? 0) + 1, byText));
+>count : (words: string[], counts: Tree<string, bigint>) => Tree<string, bigint>
+>(words: string[], counts: Tree<string, bigint>): Tree<string, bigint> => fold(words, counts, (counts, word) => set(counts, word, (get(counts, word, byText) ?? 0) + 1, byText)) : (words: string[], counts: Tree<string, bigint>) => Tree<string, bigint>
+>words : string[]
+>counts : Tree<string, bigint>
+>fold(words, counts, (counts, word) => set(counts, word, (get(counts, word, byText) ?? 0) + 1, byText)) : Tree<string, bigint>
+>fold : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
+>words : string[]
+>counts : Tree<string, bigint>
+>(counts, word) => set(counts, word, (get(counts, word, byText) ?? 0) + 1, byText) : (counts: Tree<string, bigint>, word: string) => Tree<string, bigint>
+>counts : Tree<string, bigint>
+>word : string
+>set(counts, word, (get(counts, word, byText) ?? 0) + 1, byText) : Tree<string, bigint>
+>set : <K, V>(tree: Tree<K, V>, key: K, value: V, less: Less<K>) => Tree<K, V>
+>counts : Tree<string, bigint>
+>word : string
+>(get(counts, word, byText) ?? 0) + 1 : bigint
+>(get(counts, word, byText) ?? 0) : bigint
+>get(counts, word, byText) ?? 0 : bigint
+>get(counts, word, byText) : bigint | undefined
+>get : <K, V>(tree: Tree<K, V>, key: K, less: Less<K>) => V | undefined
+>counts : Tree<string, bigint>
+>word : string
+>byText : Less<string>
+>0 : 0
+>1 : 1
+>byText : Less<string>
+
+const before = count(["to", "be", "or", "not", "to", "be"], undefined);
+>before : Tree<string, bigint>
+>count(["to", "be", "or", "not", "to", "be"], undefined) : Tree<string, bigint>
+>count : (words: string[], counts: Tree<string, bigint>) => Tree<string, bigint>
+>["to", "be", "or", "not", "to", "be"] : string[]
+>"to" : "to"
+>"be" : "be"
+>"or" : "or"
+>"not" : "not"
+>"to" : "to"
+>"be" : "be"
+>undefined : undefined
+
+const after = count(["to", "do"], before);
+>after : Tree<string, bigint>
+>count(["to", "do"], before) : Tree<string, bigint>
+>count : (words: string[], counts: Tree<string, bigint>) => Tree<string, bigint>
+>["to", "do"] : string[]
+>"to" : "to"
+>"do" : "do"
+>before : Tree<string, bigint>
+
+console.log(entries(before).map(([word, n]) => `${word} ${n}`).join(", "));
+>console.log(entries(before).map(([word, n]) => `${word} ${n}`).join(", ")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>entries(before).map(([word, n]) => `${word} ${n}`).join(", ") : string
+>entries(before).map(([word, n]) => `${word} ${n}`).join : (this: string[], separator: string) => string
+>entries(before).map(([word, n]) => `${word} ${n}`) : string[]
+>entries(before).map : <R>(f: (value: [string, bigint]) => R) => R[]
+>entries(before) : [string, bigint][]
+>entries : <K, V>(tree: Tree<K, V>) => [K, V][]
+>before : Tree<string, bigint>
+>map : <R>(f: (value: [string, bigint]) => R) => R[]
+>([word, n]) => `${word} ${n}` : ([word, n]: [string, bigint]) => string
+>word : string
+>n : bigint
+>`${word} ${n}` : string
+>word : string
+>n : bigint
+>join : (this: string[], separator: string) => string
+>", " : ", "
+
+console.log(entries(after).map(([word, n]) => `${word} ${n}`).join(", "));
+>console.log(entries(after).map(([word, n]) => `${word} ${n}`).join(", ")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>entries(after).map(([word, n]) => `${word} ${n}`).join(", ") : string
+>entries(after).map(([word, n]) => `${word} ${n}`).join : (this: string[], separator: string) => string
+>entries(after).map(([word, n]) => `${word} ${n}`) : string[]
+>entries(after).map : <R>(f: (value: [string, bigint]) => R) => R[]
+>entries(after) : [string, bigint][]
+>entries : <K, V>(tree: Tree<K, V>) => [K, V][]
+>after : Tree<string, bigint>
+>map : <R>(f: (value: [string, bigint]) => R) => R[]
+>([word, n]) => `${word} ${n}` : ([word, n]: [string, bigint]) => string
+>word : string
+>n : bigint
+>`${word} ${n}` : string
+>word : string
+>n : bigint
+>join : (this: string[], separator: string) => string
+>", " : ", "
+
+// The same tree with another type of key, and another order
+interface Point {
+    x: double;
+>x : double
+
+    y: double;
+>y : double
+}
+const byPosition: Less<Point> = (a, b) => a.x < b.x || a.x <= b.x && a.y < b.y;
+>byPosition : Less<Point>
+>(a, b) => a.x < b.x || a.x <= b.x && a.y < b.y : (a: Point, b: Point) => boolean
+>a : Point
+>b : Point
+>a.x < b.x || a.x <= b.x && a.y < b.y : boolean
+>a.x < b.x : boolean
+>a.x : double
+>a : Point
+>x : double
+>b.x : double
+>b : Point
+>x : double
+>a.x <= b.x && a.y < b.y : boolean
+>a.x <= b.x : boolean
+>a.x : double
+>a : Point
+>x : double
+>b.x : double
+>b : Point
+>x : double
+>a.y < b.y : boolean
+>a.y : double
+>a : Point
+>y : double
+>b.y : double
+>b : Point
+>y : double
+
+const names = set(set(set<Point, string>(undefined, { x: 2.0, y: 1.0 }, "b", byPosition), { x: 2.0, y: 0.5 }, "a", byPosition), { x: 2.0, y: 1.0 }, "c", byPosition);
+>names : Tree<{ x: double; y: double; }, string>
+>set(set(set<Point, string>(undefined, { x: 2.0, y: 1.0 }, "b", byPosition), { x: 2.0, y: 0.5 }, "a", byPosition), { x: 2.0, y: 1.0 }, "c", byPosition) : Tree<{ x: double; y: double; }, string>
+>set : <K, V>(tree: Tree<K, V>, key: K, value: V, less: Less<K>) => Tree<K, V>
+>set(set<Point, string>(undefined, { x: 2.0, y: 1.0 }, "b", byPosition), { x: 2.0, y: 0.5 }, "a", byPosition) : Tree<{ x: double; y: double; }, string>
+>set : <K, V>(tree: Tree<K, V>, key: K, value: V, less: Less<K>) => Tree<K, V>
+>set<Point, string>(undefined, { x: 2.0, y: 1.0 }, "b", byPosition) : Tree<Point, string>
+>set : <K, V>(tree: Tree<K, V>, key: K, value: V, less: Less<K>) => Tree<K, V>
+>undefined : undefined
+>{ x: 2.0, y: 1.0 } : { x: double; y: double; }
+>x : double
+>2.0 : 2.0
+>y : double
+>1.0 : 1.0
+>"b" : "b"
+>byPosition : Less<Point>
+>{ x: 2.0, y: 0.5 } : { x: double; y: double; }
+>x : double
+>2.0 : 2.0
+>y : double
+>0.5 : 0.5
+>"a" : "a"
+>byPosition : Less<Point>
+>{ x: 2.0, y: 1.0 } : { x: double; y: double; }
+>x : double
+>2.0 : 2.0
+>y : double
+>1.0 : 1.0
+>"c" : "c"
+>byPosition : Less<Point>
+
+console.log(entries(names));
+>console.log(entries(names)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>entries(names) : [{ x: double; y: double; }, string][]
+>entries : <K, V>(tree: Tree<K, V>) => [K, V][]
+>names : Tree<{ x: double; y: double; }, string>
+

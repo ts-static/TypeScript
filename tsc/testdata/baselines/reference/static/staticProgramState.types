@@ -1,0 +1,226 @@
+//// [tests/cases/static/staticProgramState.ts] ////
+
+=== staticProgramState.ts ===
+// Hard without variables: state that changes. Every function returns the next state along with its result.
+
+// Random numbers: the generator is a value, so the same one always gives the same number.
+interface Random {
+    seed: bigint;
+>seed : bigint
+}
+const roll = ({ seed }: Random): [bigint, Random] => {
+>roll : ({ seed }: Random) => [bigint, Random]
+>({ seed }: Random): [bigint, Random] => {    const next = (seed * 1103515245 + 12345) % 2147483648;    return [next % 6 + 1, { seed: next }];} : ({ seed }: Random) => [bigint, Random]
+>seed : bigint
+
+    const next = (seed * 1103515245 + 12345) % 2147483648;
+>next : bigint
+>(seed * 1103515245 + 12345) % 2147483648 : bigint
+>(seed * 1103515245 + 12345) : bigint
+>seed * 1103515245 + 12345 : bigint
+>seed * 1103515245 : bigint
+>seed : bigint
+>1103515245 : 1103515245
+>12345 : 12345
+>2147483648 : 2147483648
+
+    return [next % 6 + 1, { seed: next }];
+>[next % 6 + 1, { seed: next }] : [bigint, { seed: bigint; }]
+>next % 6 + 1 : bigint
+>next % 6 : bigint
+>next : bigint
+>6 : 6
+>1 : 1
+>{ seed: next } : { seed: bigint; }
+>seed : bigint
+>next : bigint
+
+};
+const rolls = (count: bigint, random: Random): [bigint[], Random] => {
+>rolls : (count: bigint, random: Random) => [bigint[], Random]
+>(count: bigint, random: Random): [bigint[], Random] => {    if (count === 0) return [[], random];    const [first, afterFirst] = roll(random);    const [others, afterAll] = rolls(count - 1, afterFirst);    return [[first, ...others], afterAll];} : (count: bigint, random: Random) => [bigint[], Random]
+>count : bigint
+>random : Random
+
+    if (count === 0) return [[], random];
+>count === 0 : boolean
+>count : bigint
+>0 : 0
+>[[], random] : [never[], Random]
+>[] : never[]
+>random : Random
+
+    const [first, afterFirst] = roll(random);
+>first : bigint
+>afterFirst : Random
+>roll(random) : [bigint, Random]
+>roll : ({ seed }: Random) => [bigint, Random]
+>random : Random
+
+    const [others, afterAll] = rolls(count - 1, afterFirst);
+>others : bigint[]
+>afterAll : Random
+>rolls(count - 1, afterFirst) : [bigint[], Random]
+>rolls : (count: bigint, random: Random) => [bigint[], Random]
+>count - 1 : bigint
+>count : bigint
+>1 : 1
+>afterFirst : Random
+
+    return [[first, ...others], afterAll];
+>[[first, ...others], afterAll] : [bigint[], Random]
+>[first, ...others] : bigint[]
+>first : bigint
+>...others : bigint
+>others : bigint[]
+>afterAll : Random
+
+};
+const [dice] = rolls(8, { seed: 42 });
+>dice : bigint[]
+>rolls(8, { seed: 42 }) : [bigint[], Random]
+>rolls : (count: bigint, random: Random) => [bigint[], Random]
+>8 : 8
+>{ seed: 42 } : { seed: bigint; }
+>seed : bigint
+>42 : 42
+
+console.log(dice.map(n => `${n}`).join(" "));
+>console.log(dice.map(n => `${n}`).join(" ")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>dice.map(n => `${n}`).join(" ") : string
+>dice.map(n => `${n}`).join : (this: string[], separator: string) => string
+>dice.map(n => `${n}`) : string[]
+>dice.map : <R>(f: (value: bigint) => R) => R[]
+>dice : bigint[]
+>map : <R>(f: (value: bigint) => R) => R[]
+>n => `${n}` : (n: bigint) => string
+>n : bigint
+>`${n}` : string
+>n : bigint
+>join : (this: string[], separator: string) => string
+>" " : " "
+
+// Results that are remembered: without them, this would take more than 10^20 calls.
+type Known = { [n: string]: bigint; };
+>Known : Known
+>n : string
+
+const fibonacci = (n: bigint, known: Known): [bigint, Known] => {
+>fibonacci : (n: bigint, known: Known) => [bigint, Known]
+>(n: bigint, known: Known): [bigint, Known] => {    if (n < 2) return [n, known];    const result = known[`${n}`];    if (result !== undefined) return [result, known];    const [a, afterA] = fibonacci(n - 1, known);    const [b, afterB] = fibonacci(n - 2, afterA);    return [a + b, { ...afterB, [`${n}`]: a + b }];} : (n: bigint, known: Known) => [bigint, Known]
+>n : bigint
+>known : Known
+
+    if (n < 2) return [n, known];
+>n < 2 : boolean
+>n : bigint
+>2 : 2
+>[n, known] : [bigint, Known]
+>n : bigint
+>known : Known
+
+    const result = known[`${n}`];
+>result : bigint | undefined
+>known[`${n}`] : bigint | undefined
+>known : Known
+>`${n}` : `${bigint}`
+>n : bigint
+
+    if (result !== undefined) return [result, known];
+>result !== undefined : boolean
+>result : bigint | undefined
+>undefined : undefined
+>[result, known] : [bigint, Known]
+>result : bigint
+>known : Known
+
+    const [a, afterA] = fibonacci(n - 1, known);
+>a : bigint
+>afterA : Known
+>fibonacci(n - 1, known) : [bigint, Known]
+>fibonacci : (n: bigint, known: Known) => [bigint, Known]
+>n - 1 : bigint
+>n : bigint
+>1 : 1
+>known : Known
+
+    const [b, afterB] = fibonacci(n - 2, afterA);
+>b : bigint
+>afterB : Known
+>fibonacci(n - 2, afterA) : [bigint, Known]
+>fibonacci : (n: bigint, known: Known) => [bigint, Known]
+>n - 2 : bigint
+>n : bigint
+>2 : 2
+>afterA : Known
+
+    return [a + b, { ...afterB, [`${n}`]: a + b }];
+>[a + b, { ...afterB, [`${n}`]: a + b }] : [bigint, { [x: string]: bigint; }]
+>a + b : bigint
+>a : bigint
+>b : bigint
+>{ ...afterB, [`${n}`]: a + b } : { [x: string]: bigint; }
+>afterB : Known
+>[`${n}`] : bigint
+>`${n}` : string
+>n : bigint
+>a + b : bigint
+>a : bigint
+>b : bigint
+
+};
+console.log(fibonacci(100, {})[0]);
+>console.log(fibonacci(100, {})[0]) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>fibonacci(100, {})[0] : bigint
+>fibonacci(100, {}) : [bigint, Known]
+>fibonacci : (n: bigint, known: Known) => [bigint, Known]
+>100 : 100
+>{} : {}
+>0 : 0
+
+// An object that changes: each click returns the next object.
+interface Counter {
+    count: bigint;
+>count : bigint
+
+    click: () => Counter;
+>click : () => Counter
+}
+const counter = (count: bigint): Counter => ({ count, click: () => counter(count + 1) });
+>counter : (count: bigint) => Counter
+>(count: bigint): Counter => ({ count, click: () => counter(count + 1) }) : (count: bigint) => Counter
+>count : bigint
+>({ count, click: () => counter(count + 1) }) : { count: bigint; click: () => Counter; }
+>{ count, click: () => counter(count + 1) } : { count: bigint; click: () => Counter; }
+>count : bigint
+>click : () => Counter
+>() => counter(count + 1) : () => Counter
+>counter(count + 1) : Counter
+>counter : (count: bigint) => Counter
+>count + 1 : bigint
+>count : bigint
+>1 : 1
+
+console.log(counter(0).click().click().count);
+>console.log(counter(0).click().click().count) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>counter(0).click().click().count : bigint
+>counter(0).click().click() : Counter
+>counter(0).click().click : () => Counter
+>counter(0).click() : Counter
+>counter(0).click : () => Counter
+>counter(0) : Counter
+>counter : (count: bigint) => Counter
+>0 : 0
+>click : () => Counter
+>click : () => Counter
+>count : bigint
+

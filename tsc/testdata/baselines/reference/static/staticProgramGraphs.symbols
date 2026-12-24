@@ -1,0 +1,147 @@
+//// [tests/cases/static/staticProgramGraphs.ts] ////
+
+=== staticProgramGraphs.ts ===
+// Hard with immutable values: data that refers to itself. A value can't contain itself, but a function in it can return it.
+
+interface Person {
+>Person : Symbol(Person, Decl(staticProgramGraphs.ts, 0, 0))
+
+    name: string;
+>name : Symbol(Person.name, Decl(staticProgramGraphs.ts, 2, 18))
+
+    friends: () => Person[];
+>friends : Symbol(Person.friends, Decl(staticProgramGraphs.ts, 3, 17))
+>Person : Symbol(Person, Decl(staticProgramGraphs.ts, 0, 0))
+}
+const ann: Person = { name: "Ann", friends: () => [bob, cem] };
+>ann : Symbol(ann, Decl(staticProgramGraphs.ts, 6, 5))
+>Person : Symbol(Person, Decl(staticProgramGraphs.ts, 0, 0))
+>name : Symbol(name, Decl(staticProgramGraphs.ts, 6, 21))
+>friends : Symbol(friends, Decl(staticProgramGraphs.ts, 6, 34))
+>bob : Symbol(bob, Decl(staticProgramGraphs.ts, 7, 5))
+>cem : Symbol(cem, Decl(staticProgramGraphs.ts, 8, 5))
+
+const bob: Person = { name: "Bob", friends: () => [ann] };
+>bob : Symbol(bob, Decl(staticProgramGraphs.ts, 7, 5))
+>Person : Symbol(Person, Decl(staticProgramGraphs.ts, 0, 0))
+>name : Symbol(name, Decl(staticProgramGraphs.ts, 7, 21))
+>friends : Symbol(friends, Decl(staticProgramGraphs.ts, 7, 34))
+>ann : Symbol(ann, Decl(staticProgramGraphs.ts, 6, 5))
+
+const cem: Person = { name: "Cem", friends: () => [bob] };
+>cem : Symbol(cem, Decl(staticProgramGraphs.ts, 8, 5))
+>Person : Symbol(Person, Decl(staticProgramGraphs.ts, 0, 0))
+>name : Symbol(name, Decl(staticProgramGraphs.ts, 8, 21))
+>friends : Symbol(friends, Decl(staticProgramGraphs.ts, 8, 34))
+>bob : Symbol(bob, Decl(staticProgramGraphs.ts, 7, 5))
+
+console.log(ann.friends().map(f => `${f.name} knows ${f.friends().map(g => g.name).join(", ")}`).join("; "));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>ann.friends().map(f => `${f.name} knows ${f.friends().map(g => g.name).join(", ")}`).join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>ann.friends().map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>ann.friends : Symbol(Person.friends, Decl(staticProgramGraphs.ts, 3, 17))
+>ann : Symbol(ann, Decl(staticProgramGraphs.ts, 6, 5))
+>friends : Symbol(Person.friends, Decl(staticProgramGraphs.ts, 3, 17))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticProgramGraphs.ts, 9, 30))
+>f.name : Symbol(Person.name, Decl(staticProgramGraphs.ts, 2, 18))
+>f : Symbol(f, Decl(staticProgramGraphs.ts, 9, 30))
+>name : Symbol(Person.name, Decl(staticProgramGraphs.ts, 2, 18))
+>f.friends().map(g => g.name).join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>f.friends().map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>f.friends : Symbol(Person.friends, Decl(staticProgramGraphs.ts, 3, 17))
+>f : Symbol(f, Decl(staticProgramGraphs.ts, 9, 30))
+>friends : Symbol(Person.friends, Decl(staticProgramGraphs.ts, 3, 17))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>g : Symbol(g, Decl(staticProgramGraphs.ts, 9, 70))
+>g.name : Symbol(Person.name, Decl(staticProgramGraphs.ts, 2, 18))
+>g : Symbol(g, Decl(staticProgramGraphs.ts, 9, 70))
+>name : Symbol(Person.name, Decl(staticProgramGraphs.ts, 2, 18))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+// Persons have no identity, so nothing tells whether one was already visited. A graph that is searched needs names for its nodes.
+type Graph = { [node: string]: string[]; };
+>Graph : Symbol(Graph, Decl(staticProgramGraphs.ts, 9, 109))
+>node : Symbol(node, Decl(staticProgramGraphs.ts, 12, 16))
+
+const includes = (nodes: string[], node: string): boolean => nodes.filter(n => n === node).length > 0;
+>includes : Symbol(includes, Decl(staticProgramGraphs.ts, 14, 5))
+>nodes : Symbol(nodes, Decl(staticProgramGraphs.ts, 14, 18))
+>node : Symbol(node, Decl(staticProgramGraphs.ts, 14, 34))
+>nodes.filter(n => n === node).length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>nodes.filter : Symbol(Array.filter, Decl(lib.static.d.ts, --, --))
+>nodes : Symbol(nodes, Decl(staticProgramGraphs.ts, 14, 18))
+>filter : Symbol(Array.filter, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticProgramGraphs.ts, 14, 74))
+>n : Symbol(n, Decl(staticProgramGraphs.ts, 14, 74))
+>node : Symbol(node, Decl(staticProgramGraphs.ts, 14, 34))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+
+const visit = (graph: Graph, visited: string[], node: string): string[] => includes(visited, node) ? visited : visitAll(graph, [...visited, node], graph[node] ?? []);
+>visit : Symbol(visit, Decl(staticProgramGraphs.ts, 15, 5))
+>graph : Symbol(graph, Decl(staticProgramGraphs.ts, 15, 15))
+>Graph : Symbol(Graph, Decl(staticProgramGraphs.ts, 9, 109))
+>visited : Symbol(visited, Decl(staticProgramGraphs.ts, 15, 28))
+>node : Symbol(node, Decl(staticProgramGraphs.ts, 15, 47))
+>includes : Symbol(includes, Decl(staticProgramGraphs.ts, 14, 5))
+>visited : Symbol(visited, Decl(staticProgramGraphs.ts, 15, 28))
+>node : Symbol(node, Decl(staticProgramGraphs.ts, 15, 47))
+>visited : Symbol(visited, Decl(staticProgramGraphs.ts, 15, 28))
+>visitAll : Symbol(visitAll, Decl(staticProgramGraphs.ts, 16, 5))
+>graph : Symbol(graph, Decl(staticProgramGraphs.ts, 15, 15))
+>visited : Symbol(visited, Decl(staticProgramGraphs.ts, 15, 28))
+>node : Symbol(node, Decl(staticProgramGraphs.ts, 15, 47))
+>graph : Symbol(graph, Decl(staticProgramGraphs.ts, 15, 15))
+>node : Symbol(node, Decl(staticProgramGraphs.ts, 15, 47))
+
+const visitAll = (graph: Graph, visited: string[], nodes: string[]): string[] =>
+>visitAll : Symbol(visitAll, Decl(staticProgramGraphs.ts, 16, 5))
+>graph : Symbol(graph, Decl(staticProgramGraphs.ts, 16, 18))
+>Graph : Symbol(Graph, Decl(staticProgramGraphs.ts, 9, 109))
+>visited : Symbol(visited, Decl(staticProgramGraphs.ts, 16, 31))
+>nodes : Symbol(nodes, Decl(staticProgramGraphs.ts, 16, 50))
+
+    match(
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+
+        nodes,
+>nodes : Symbol(nodes, Decl(staticProgramGraphs.ts, 16, 50))
+
+        ([first, ...rest]: [string, ...string[]]) => visitAll(graph, visit(graph, visited, first), rest),
+>first : Symbol(first, Decl(staticProgramGraphs.ts, 19, 10))
+>rest : Symbol(rest, Decl(staticProgramGraphs.ts, 19, 16))
+>visitAll : Symbol(visitAll, Decl(staticProgramGraphs.ts, 16, 5))
+>graph : Symbol(graph, Decl(staticProgramGraphs.ts, 16, 18))
+>visit : Symbol(visit, Decl(staticProgramGraphs.ts, 15, 5))
+>graph : Symbol(graph, Decl(staticProgramGraphs.ts, 16, 18))
+>visited : Symbol(visited, Decl(staticProgramGraphs.ts, 16, 31))
+>first : Symbol(first, Decl(staticProgramGraphs.ts, 19, 10))
+>rest : Symbol(rest, Decl(staticProgramGraphs.ts, 19, 16))
+
+        _ => visited,
+>_ : Symbol(_, Decl(staticProgramGraphs.ts, 19, 105))
+>visited : Symbol(visited, Decl(staticProgramGraphs.ts, 16, 31))
+
+    );
+
+const roads: Graph = { Graz: ["Wien", "Linz"], Wien: ["Linz"], Linz: ["Salzburg"], Salzburg: ["Graz"], Bregenz: [] };
+>roads : Symbol(roads, Decl(staticProgramGraphs.ts, 23, 5))
+>Graph : Symbol(Graph, Decl(staticProgramGraphs.ts, 9, 109))
+>Graz : Symbol(Graz, Decl(staticProgramGraphs.ts, 23, 22))
+>Wien : Symbol(Wien, Decl(staticProgramGraphs.ts, 23, 46))
+>Linz : Symbol(Linz, Decl(staticProgramGraphs.ts, 23, 62))
+>Salzburg : Symbol(Salzburg, Decl(staticProgramGraphs.ts, 23, 82))
+>Bregenz : Symbol(Bregenz, Decl(staticProgramGraphs.ts, 23, 102))
+
+console.log(visit(roads, [], "Wien").join(" -> "));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>visit(roads, [], "Wien").join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>visit : Symbol(visit, Decl(staticProgramGraphs.ts, 15, 5))
+>roads : Symbol(roads, Decl(staticProgramGraphs.ts, 23, 5))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+

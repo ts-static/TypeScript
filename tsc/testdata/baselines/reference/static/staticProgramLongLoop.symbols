@@ -1,0 +1,149 @@
+//// [tests/cases/static/staticProgramLongLoop.ts] ////
+
+=== staticProgramLongLoop.ts ===
+// Hard without `while`: a loop with many steps. Until tail calls compile to loops, a function that calls itself for each step
+// overflows the stack after some thousand steps. Here the calls nest only 64 deep, whatever the number of steps is.
+
+type Step<S, R> = { next: S; } | { done: R; };
+>Step : Symbol(Step, Decl(staticProgramLongLoop.ts, 0, 0))
+>S : Symbol(S, Decl(staticProgramLongLoop.ts, 3, 10))
+>R : Symbol(R, Decl(staticProgramLongLoop.ts, 3, 12))
+>next : Symbol(next, Decl(staticProgramLongLoop.ts, 3, 19))
+>S : Symbol(S, Decl(staticProgramLongLoop.ts, 3, 10))
+>done : Symbol(done, Decl(staticProgramLongLoop.ts, 3, 34))
+>R : Symbol(R, Decl(staticProgramLongLoop.ts, 3, 12))
+
+/** Takes up to two to the power of `depth` steps. */
+const advance = <S, R>(depth: bigint, state: Step<S, R>, step: (state: S) => Step<S, R>): Step<S, R> =>
+>advance : Symbol(advance, Decl(staticProgramLongLoop.ts, 6, 5))
+>S : Symbol(S, Decl(staticProgramLongLoop.ts, 6, 17))
+>R : Symbol(R, Decl(staticProgramLongLoop.ts, 6, 19))
+>depth : Symbol(depth, Decl(staticProgramLongLoop.ts, 6, 23))
+>state : Symbol(state, Decl(staticProgramLongLoop.ts, 6, 37))
+>Step : Symbol(Step, Decl(staticProgramLongLoop.ts, 0, 0))
+>S : Symbol(S, Decl(staticProgramLongLoop.ts, 6, 17))
+>R : Symbol(R, Decl(staticProgramLongLoop.ts, 6, 19))
+>step : Symbol(step, Decl(staticProgramLongLoop.ts, 6, 56))
+>state : Symbol(state, Decl(staticProgramLongLoop.ts, 6, 64))
+>S : Symbol(S, Decl(staticProgramLongLoop.ts, 6, 17))
+>Step : Symbol(Step, Decl(staticProgramLongLoop.ts, 0, 0))
+>S : Symbol(S, Decl(staticProgramLongLoop.ts, 6, 17))
+>R : Symbol(R, Decl(staticProgramLongLoop.ts, 6, 19))
+>Step : Symbol(Step, Decl(staticProgramLongLoop.ts, 0, 0))
+>S : Symbol(S, Decl(staticProgramLongLoop.ts, 6, 17))
+>R : Symbol(R, Decl(staticProgramLongLoop.ts, 6, 19))
+
+    match(
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+
+        state,
+>state : Symbol(state, Decl(staticProgramLongLoop.ts, 6, 37))
+
+        ({ next }) => depth === 0 ? step(next) : advance(depth - 1, advance(depth - 1, state, step), step),
+>next : Symbol(next, Decl(staticProgramLongLoop.ts, 9, 10))
+>depth : Symbol(depth, Decl(staticProgramLongLoop.ts, 6, 23))
+>step : Symbol(step, Decl(staticProgramLongLoop.ts, 6, 56))
+>next : Symbol(next, Decl(staticProgramLongLoop.ts, 9, 10))
+>advance : Symbol(advance, Decl(staticProgramLongLoop.ts, 6, 5))
+>depth : Symbol(depth, Decl(staticProgramLongLoop.ts, 6, 23))
+>advance : Symbol(advance, Decl(staticProgramLongLoop.ts, 6, 5))
+>depth : Symbol(depth, Decl(staticProgramLongLoop.ts, 6, 23))
+>state : Symbol(state, Decl(staticProgramLongLoop.ts, 6, 37))
+>step : Symbol(step, Decl(staticProgramLongLoop.ts, 6, 56))
+>step : Symbol(step, Decl(staticProgramLongLoop.ts, 6, 56))
+
+        done => done,
+>done : Symbol(done, Decl(staticProgramLongLoop.ts, 9, 107))
+>done : Symbol(done, Decl(staticProgramLongLoop.ts, 9, 107))
+
+    );
+
+const loop = <S, R>(start: S, step: (state: S) => Step<S, R>): R =>
+>loop : Symbol(loop, Decl(staticProgramLongLoop.ts, 13, 5))
+>S : Symbol(S, Decl(staticProgramLongLoop.ts, 13, 14))
+>R : Symbol(R, Decl(staticProgramLongLoop.ts, 13, 16))
+>start : Symbol(start, Decl(staticProgramLongLoop.ts, 13, 20))
+>S : Symbol(S, Decl(staticProgramLongLoop.ts, 13, 14))
+>step : Symbol(step, Decl(staticProgramLongLoop.ts, 13, 29))
+>state : Symbol(state, Decl(staticProgramLongLoop.ts, 13, 37))
+>S : Symbol(S, Decl(staticProgramLongLoop.ts, 13, 14))
+>Step : Symbol(Step, Decl(staticProgramLongLoop.ts, 0, 0))
+>S : Symbol(S, Decl(staticProgramLongLoop.ts, 13, 14))
+>R : Symbol(R, Decl(staticProgramLongLoop.ts, 13, 16))
+>R : Symbol(R, Decl(staticProgramLongLoop.ts, 13, 16))
+
+    match(
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+
+        advance(64, { next: start }, step),
+>advance : Symbol(advance, Decl(staticProgramLongLoop.ts, 6, 5))
+>next : Symbol(next, Decl(staticProgramLongLoop.ts, 15, 21))
+>start : Symbol(start, Decl(staticProgramLongLoop.ts, 13, 20))
+>step : Symbol(step, Decl(staticProgramLongLoop.ts, 13, 29))
+
+        ({ done }) => done,
+>done : Symbol(done, Decl(staticProgramLongLoop.ts, 16, 10))
+>done : Symbol(done, Decl(staticProgramLongLoop.ts, 16, 10))
+
+        _ => {
+>_ : Symbol(_, Decl(staticProgramLongLoop.ts, 16, 27))
+
+            throw new Error("the loop didn't end");
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+        },
+    );
+
+interface Sum {
+>Sum : Symbol(Sum, Decl(staticProgramLongLoop.ts, 20, 6))
+
+    n: bigint;
+>n : Symbol(Sum.n, Decl(staticProgramLongLoop.ts, 22, 15))
+
+    total: bigint;
+>total : Symbol(Sum.total, Decl(staticProgramLongLoop.ts, 23, 14))
+}
+console.log(loop<Sum, bigint>({ n: 1, total: 0 }, ({ n, total }) => n > 100000 ? { done: total } : { next: { n: n + 1, total: total + n } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>loop : Symbol(loop, Decl(staticProgramLongLoop.ts, 13, 5))
+>Sum : Symbol(Sum, Decl(staticProgramLongLoop.ts, 20, 6))
+>n : Symbol(n, Decl(staticProgramLongLoop.ts, 26, 31))
+>total : Symbol(total, Decl(staticProgramLongLoop.ts, 26, 37))
+>n : Symbol(n, Decl(staticProgramLongLoop.ts, 26, 52))
+>total : Symbol(total, Decl(staticProgramLongLoop.ts, 26, 55))
+>n : Symbol(n, Decl(staticProgramLongLoop.ts, 26, 52))
+>done : Symbol(done, Decl(staticProgramLongLoop.ts, 26, 82))
+>total : Symbol(total, Decl(staticProgramLongLoop.ts, 26, 55))
+>next : Symbol(next, Decl(staticProgramLongLoop.ts, 26, 100))
+>n : Symbol(n, Decl(staticProgramLongLoop.ts, 26, 108))
+>n : Symbol(n, Decl(staticProgramLongLoop.ts, 26, 52))
+>total : Symbol(total, Decl(staticProgramLongLoop.ts, 26, 118))
+>total : Symbol(total, Decl(staticProgramLongLoop.ts, 26, 55))
+>n : Symbol(n, Decl(staticProgramLongLoop.ts, 26, 52))
+
+// The greatest common divisor, and the steps of the Collatz sequence
+const gcd = (a: bigint, b: bigint): bigint => loop<[bigint, bigint], bigint>([a, b], ([a, b]) => b === 0 ? { done: a } : { next: [b, a % b] });
+>gcd : Symbol(gcd, Decl(staticProgramLongLoop.ts, 29, 5))
+>a : Symbol(a, Decl(staticProgramLongLoop.ts, 29, 13))
+>b : Symbol(b, Decl(staticProgramLongLoop.ts, 29, 23))
+>loop : Symbol(loop, Decl(staticProgramLongLoop.ts, 13, 5))
+>a : Symbol(a, Decl(staticProgramLongLoop.ts, 29, 13))
+>b : Symbol(b, Decl(staticProgramLongLoop.ts, 29, 23))
+>a : Symbol(a, Decl(staticProgramLongLoop.ts, 29, 87))
+>b : Symbol(b, Decl(staticProgramLongLoop.ts, 29, 89))
+>b : Symbol(b, Decl(staticProgramLongLoop.ts, 29, 89))
+>done : Symbol(done, Decl(staticProgramLongLoop.ts, 29, 108))
+>a : Symbol(a, Decl(staticProgramLongLoop.ts, 29, 87))
+>next : Symbol(next, Decl(staticProgramLongLoop.ts, 29, 122))
+>b : Symbol(b, Decl(staticProgramLongLoop.ts, 29, 89))
+>a : Symbol(a, Decl(staticProgramLongLoop.ts, 29, 87))
+>b : Symbol(b, Decl(staticProgramLongLoop.ts, 29, 89))
+
+console.log(gcd(1071, 462));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>gcd : Symbol(gcd, Decl(staticProgramLongLoop.ts, 29, 5))
+

@@ -1,0 +1,310 @@
+//// [tests/cases/static/staticProgramDecoder.ts] ////
+
+=== staticProgramDecoder.ts ===
+// Decoding that says where data doesn't fit. Decoders are functions, and larger ones are made from smaller ones.
+
+type Decoder<T> = (json: Json, path: string) => T | Error;
+>Decoder : Symbol(Decoder, Decl(staticProgramDecoder.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramDecoder.ts, 2, 13))
+>json : Symbol(json, Decl(staticProgramDecoder.ts, 2, 19))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 2, 30))
+>T : Symbol(T, Decl(staticProgramDecoder.ts, 2, 13))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+const expected = (what: string, path: string): Error => new Error(`${path}: expected ${what}`);
+>expected : Symbol(expected, Decl(staticProgramDecoder.ts, 4, 5))
+>what : Symbol(what, Decl(staticProgramDecoder.ts, 4, 18))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 4, 31))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 4, 31))
+>what : Symbol(what, Decl(staticProgramDecoder.ts, 4, 18))
+
+const text: Decoder<string> = (json, path) => match(json, (s: string) => s, _ => expected("a string", path));
+>text : Symbol(text, Decl(staticProgramDecoder.ts, 6, 5))
+>Decoder : Symbol(Decoder, Decl(staticProgramDecoder.ts, 0, 0))
+>json : Symbol(json, Decl(staticProgramDecoder.ts, 6, 31))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 6, 36))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>json : Symbol(json, Decl(staticProgramDecoder.ts, 6, 31))
+>s : Symbol(s, Decl(staticProgramDecoder.ts, 6, 59))
+>s : Symbol(s, Decl(staticProgramDecoder.ts, 6, 59))
+>_ : Symbol(_, Decl(staticProgramDecoder.ts, 6, 75))
+>expected : Symbol(expected, Decl(staticProgramDecoder.ts, 4, 5))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 6, 36))
+
+const number: Decoder<double> = (json, path) => match(json, (d: decimal) => toDouble(d), _ => expected("a number", path));
+>number : Symbol(number, Decl(staticProgramDecoder.ts, 7, 5))
+>Decoder : Symbol(Decoder, Decl(staticProgramDecoder.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>json : Symbol(json, Decl(staticProgramDecoder.ts, 7, 33))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 7, 38))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>json : Symbol(json, Decl(staticProgramDecoder.ts, 7, 33))
+>d : Symbol(d, Decl(staticProgramDecoder.ts, 7, 61))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>toDouble : Symbol(toDouble, Decl(lib.static.d.ts, --, --))
+>d : Symbol(d, Decl(staticProgramDecoder.ts, 7, 61))
+>_ : Symbol(_, Decl(staticProgramDecoder.ts, 7, 88))
+>expected : Symbol(expected, Decl(staticProgramDecoder.ts, 4, 5))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 7, 38))
+
+const list = <T>(element: Decoder<T>): Decoder<T[]> => {
+>list : Symbol(list, Decl(staticProgramDecoder.ts, 9, 5))
+>T : Symbol(T, Decl(staticProgramDecoder.ts, 9, 14))
+>element : Symbol(element, Decl(staticProgramDecoder.ts, 9, 17))
+>Decoder : Symbol(Decoder, Decl(staticProgramDecoder.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramDecoder.ts, 9, 14))
+>Decoder : Symbol(Decoder, Decl(staticProgramDecoder.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramDecoder.ts, 9, 14))
+
+    const decodeFrom = (items: Json[], index: bigint, path: string): T[] | Error =>
+>decodeFrom : Symbol(decodeFrom, Decl(staticProgramDecoder.ts, 10, 9))
+>items : Symbol(items, Decl(staticProgramDecoder.ts, 10, 24))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>index : Symbol(index, Decl(staticProgramDecoder.ts, 10, 38))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 10, 53))
+>T : Symbol(T, Decl(staticProgramDecoder.ts, 9, 14))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+        match(
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+
+            items,
+>items : Symbol(items, Decl(staticProgramDecoder.ts, 10, 24))
+
+            ([first, ...rest]: [Json, ...Json[]]) =>
+>first : Symbol(first, Decl(staticProgramDecoder.ts, 13, 14))
+>rest : Symbol(rest, Decl(staticProgramDecoder.ts, 13, 20))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+
+                match(
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+
+                    element(first, `${path}[${index}]`),
+>element : Symbol(element, Decl(staticProgramDecoder.ts, 9, 17))
+>first : Symbol(first, Decl(staticProgramDecoder.ts, 13, 14))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 10, 53))
+>index : Symbol(index, Decl(staticProgramDecoder.ts, 10, 38))
+
+                    (e: Error) => e,
+>e : Symbol(e, Decl(staticProgramDecoder.ts, 16, 21))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticProgramDecoder.ts, 16, 21))
+
+                    v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]),
+>v : Symbol(v, Decl(staticProgramDecoder.ts, 16, 36))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>decodeFrom : Symbol(decodeFrom, Decl(staticProgramDecoder.ts, 10, 9))
+>rest : Symbol(rest, Decl(staticProgramDecoder.ts, 13, 20))
+>index : Symbol(index, Decl(staticProgramDecoder.ts, 10, 38))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 10, 53))
+>e : Symbol(e, Decl(staticProgramDecoder.ts, 17, 67))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticProgramDecoder.ts, 17, 67))
+>vs : Symbol(vs, Decl(staticProgramDecoder.ts, 17, 82))
+>v : Symbol(v, Decl(staticProgramDecoder.ts, 16, 36))
+>vs : Symbol(vs, Decl(staticProgramDecoder.ts, 17, 82))
+
+                ),
+            _ => [],
+>_ : Symbol(_, Decl(staticProgramDecoder.ts, 18, 18))
+
+        );
+    return (json, path) => match(json, (items: Json[]) => decodeFrom(items, 0, path), _ => expected("a list", path));
+>json : Symbol(json, Decl(staticProgramDecoder.ts, 21, 12))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 21, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>json : Symbol(json, Decl(staticProgramDecoder.ts, 21, 12))
+>items : Symbol(items, Decl(staticProgramDecoder.ts, 21, 40))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>decodeFrom : Symbol(decodeFrom, Decl(staticProgramDecoder.ts, 10, 9))
+>items : Symbol(items, Decl(staticProgramDecoder.ts, 21, 40))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 21, 17))
+>_ : Symbol(_, Decl(staticProgramDecoder.ts, 21, 85))
+>expected : Symbol(expected, Decl(staticProgramDecoder.ts, 4, 5))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 21, 17))
+
+};
+
+const field = <T>(name: string, decoder: Decoder<T>): Decoder<T> => (json, path) =>
+>field : Symbol(field, Decl(staticProgramDecoder.ts, 24, 5))
+>T : Symbol(T, Decl(staticProgramDecoder.ts, 24, 15))
+>name : Symbol(name, Decl(staticProgramDecoder.ts, 24, 18))
+>decoder : Symbol(decoder, Decl(staticProgramDecoder.ts, 24, 31))
+>Decoder : Symbol(Decoder, Decl(staticProgramDecoder.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramDecoder.ts, 24, 15))
+>Decoder : Symbol(Decoder, Decl(staticProgramDecoder.ts, 0, 0))
+>T : Symbol(T, Decl(staticProgramDecoder.ts, 24, 15))
+>json : Symbol(json, Decl(staticProgramDecoder.ts, 24, 69))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 24, 74))
+
+    match(
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+
+        json,
+>json : Symbol(json, Decl(staticProgramDecoder.ts, 24, 69))
+
+        (record: { [name: string]: Json; }) => match(record[name], (_: undefined) => new Error(`${path}: '${name}' is missing`), (value: Json) => decoder(value, `${path}.${name}`)),
+>record : Symbol(record, Decl(staticProgramDecoder.ts, 27, 9))
+>name : Symbol(name, Decl(staticProgramDecoder.ts, 27, 20))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>record : Symbol(record, Decl(staticProgramDecoder.ts, 27, 9))
+>name : Symbol(name, Decl(staticProgramDecoder.ts, 24, 18))
+>_ : Symbol(_, Decl(staticProgramDecoder.ts, 27, 68))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 24, 74))
+>name : Symbol(name, Decl(staticProgramDecoder.ts, 24, 18))
+>value : Symbol(value, Decl(staticProgramDecoder.ts, 27, 130))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>decoder : Symbol(decoder, Decl(staticProgramDecoder.ts, 24, 31))
+>value : Symbol(value, Decl(staticProgramDecoder.ts, 27, 130))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 24, 74))
+>name : Symbol(name, Decl(staticProgramDecoder.ts, 24, 18))
+
+        _ => expected("an object", path),
+>_ : Symbol(_, Decl(staticProgramDecoder.ts, 27, 181))
+>expected : Symbol(expected, Decl(staticProgramDecoder.ts, 4, 5))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 24, 74))
+
+    );
+
+// `object({ name: text, amount: number })` can't be written yet: its result is a mapped type. Fields are combined in pairs.
+const both = <A, B, R>(a: Decoder<A>, b: Decoder<B>, combine: (a: A, b: B) => R): Decoder<R> => (json, path) =>
+>both : Symbol(both, Decl(staticProgramDecoder.ts, 32, 5))
+>A : Symbol(A, Decl(staticProgramDecoder.ts, 32, 14))
+>B : Symbol(B, Decl(staticProgramDecoder.ts, 32, 16))
+>R : Symbol(R, Decl(staticProgramDecoder.ts, 32, 19))
+>a : Symbol(a, Decl(staticProgramDecoder.ts, 32, 23))
+>Decoder : Symbol(Decoder, Decl(staticProgramDecoder.ts, 0, 0))
+>A : Symbol(A, Decl(staticProgramDecoder.ts, 32, 14))
+>b : Symbol(b, Decl(staticProgramDecoder.ts, 32, 37))
+>Decoder : Symbol(Decoder, Decl(staticProgramDecoder.ts, 0, 0))
+>B : Symbol(B, Decl(staticProgramDecoder.ts, 32, 16))
+>combine : Symbol(combine, Decl(staticProgramDecoder.ts, 32, 52))
+>a : Symbol(a, Decl(staticProgramDecoder.ts, 32, 63))
+>A : Symbol(A, Decl(staticProgramDecoder.ts, 32, 14))
+>b : Symbol(b, Decl(staticProgramDecoder.ts, 32, 68))
+>B : Symbol(B, Decl(staticProgramDecoder.ts, 32, 16))
+>R : Symbol(R, Decl(staticProgramDecoder.ts, 32, 19))
+>Decoder : Symbol(Decoder, Decl(staticProgramDecoder.ts, 0, 0))
+>R : Symbol(R, Decl(staticProgramDecoder.ts, 32, 19))
+>json : Symbol(json, Decl(staticProgramDecoder.ts, 32, 97))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 32, 102))
+
+    match(
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+
+        a(json, path),
+>a : Symbol(a, Decl(staticProgramDecoder.ts, 32, 23))
+>json : Symbol(json, Decl(staticProgramDecoder.ts, 32, 97))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 32, 102))
+
+        (e: Error) => e,
+>e : Symbol(e, Decl(staticProgramDecoder.ts, 35, 9))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticProgramDecoder.ts, 35, 9))
+
+        first => match(b(json, path), (e: Error) => e, second => combine(first, second)),
+>first : Symbol(first, Decl(staticProgramDecoder.ts, 35, 24))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticProgramDecoder.ts, 32, 37))
+>json : Symbol(json, Decl(staticProgramDecoder.ts, 32, 97))
+>path : Symbol(path, Decl(staticProgramDecoder.ts, 32, 102))
+>e : Symbol(e, Decl(staticProgramDecoder.ts, 36, 39))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticProgramDecoder.ts, 36, 39))
+>second : Symbol(second, Decl(staticProgramDecoder.ts, 36, 54))
+>combine : Symbol(combine, Decl(staticProgramDecoder.ts, 32, 52))
+>first : Symbol(first, Decl(staticProgramDecoder.ts, 35, 24))
+>second : Symbol(second, Decl(staticProgramDecoder.ts, 36, 54))
+
+    );
+
+interface Item {
+>Item : Symbol(Item, Decl(staticProgramDecoder.ts, 37, 6))
+
+    name: string;
+>name : Symbol(Item.name, Decl(staticProgramDecoder.ts, 39, 16))
+
+    amount: double;
+>amount : Symbol(Item.amount, Decl(staticProgramDecoder.ts, 40, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+}
+interface Order {
+>Order : Symbol(Order, Decl(staticProgramDecoder.ts, 42, 1))
+
+    customer: string;
+>customer : Symbol(Order.customer, Decl(staticProgramDecoder.ts, 43, 17))
+
+    items: Item[];
+>items : Symbol(Order.items, Decl(staticProgramDecoder.ts, 44, 21))
+>Item : Symbol(Item, Decl(staticProgramDecoder.ts, 37, 6))
+}
+const item: Decoder<Item> = both(field("name", text), field("amount", number), (name, amount) => ({ name, amount }));
+>item : Symbol(item, Decl(staticProgramDecoder.ts, 47, 5))
+>Decoder : Symbol(Decoder, Decl(staticProgramDecoder.ts, 0, 0))
+>Item : Symbol(Item, Decl(staticProgramDecoder.ts, 37, 6))
+>both : Symbol(both, Decl(staticProgramDecoder.ts, 32, 5))
+>field : Symbol(field, Decl(staticProgramDecoder.ts, 24, 5))
+>text : Symbol(text, Decl(staticProgramDecoder.ts, 6, 5))
+>field : Symbol(field, Decl(staticProgramDecoder.ts, 24, 5))
+>number : Symbol(number, Decl(staticProgramDecoder.ts, 7, 5))
+>name : Symbol(name, Decl(staticProgramDecoder.ts, 47, 80))
+>amount : Symbol(amount, Decl(staticProgramDecoder.ts, 47, 85))
+>name : Symbol(name, Decl(staticProgramDecoder.ts, 47, 99))
+>amount : Symbol(amount, Decl(staticProgramDecoder.ts, 47, 105))
+
+const order: Decoder<Order> = both(field("customer", text), field("items", list(item)), (customer, items) => ({ customer, items }));
+>order : Symbol(order, Decl(staticProgramDecoder.ts, 48, 5))
+>Decoder : Symbol(Decoder, Decl(staticProgramDecoder.ts, 0, 0))
+>Order : Symbol(Order, Decl(staticProgramDecoder.ts, 42, 1))
+>both : Symbol(both, Decl(staticProgramDecoder.ts, 32, 5))
+>field : Symbol(field, Decl(staticProgramDecoder.ts, 24, 5))
+>text : Symbol(text, Decl(staticProgramDecoder.ts, 6, 5))
+>field : Symbol(field, Decl(staticProgramDecoder.ts, 24, 5))
+>list : Symbol(list, Decl(staticProgramDecoder.ts, 9, 5))
+>item : Symbol(item, Decl(staticProgramDecoder.ts, 47, 5))
+>customer : Symbol(customer, Decl(staticProgramDecoder.ts, 48, 89))
+>items : Symbol(items, Decl(staticProgramDecoder.ts, 48, 98))
+>customer : Symbol(customer, Decl(staticProgramDecoder.ts, 48, 111))
+>items : Symbol(items, Decl(staticProgramDecoder.ts, 48, 121))
+
+const examples = [
+>examples : Symbol(examples, Decl(staticProgramDecoder.ts, 50, 5))
+
+    `{ "customer": "Ann", "items": [{ "name": "tea", "amount": 1.5 }] }`,
+    `{ "customer": "Ann", "items": [{ "name": "tea", "amount": 1.5 }, { "name": "milk", "amount": "2" }] }`,
+    `{ "customer": "Ann", "items": [{ "amount": 1.5 }] }`,
+    `{ "customer": null }`,
+    `[`,
+];
+for (const example of examples) {
+>example : Symbol(example, Decl(staticProgramDecoder.ts, 57, 10))
+>examples : Symbol(examples, Decl(staticProgramDecoder.ts, 50, 5))
+
+    console.log(match(JSON.parse(example), (_: Error) => "invalid JSON", json => match(order(json, "order"), ({ message }: Error) => message, o => o)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>JSON.parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>JSON : Symbol(JSON, Decl(lib.static.d.ts, --, --), Decl(lib.static.d.ts, --, --))
+>parse : Symbol(JSON.parse, Decl(lib.static.d.ts, --, --))
+>example : Symbol(example, Decl(staticProgramDecoder.ts, 57, 10))
+>_ : Symbol(_, Decl(staticProgramDecoder.ts, 58, 44))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>json : Symbol(json, Decl(staticProgramDecoder.ts, 58, 72))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>order : Symbol(order, Decl(staticProgramDecoder.ts, 48, 5))
+>json : Symbol(json, Decl(staticProgramDecoder.ts, 58, 72))
+>message : Symbol(message, Decl(staticProgramDecoder.ts, 58, 111))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>message : Symbol(message, Decl(staticProgramDecoder.ts, 58, 111))
+>o : Symbol(o, Decl(staticProgramDecoder.ts, 58, 141))
+>o : Symbol(o, Decl(staticProgramDecoder.ts, 58, 141))
+}
+

@@ -1,0 +1,200 @@
+//// [tests/cases/static/staticProgramGraphs.ts] ////
+
+=== staticProgramGraphs.ts ===
+// Hard with immutable values: data that refers to itself. A value can't contain itself, but a function in it can return it.
+
+interface Person {
+    name: string;
+>name : string
+
+    friends: () => Person[];
+>friends : () => Person[]
+}
+const ann: Person = { name: "Ann", friends: () => [bob, cem] };
+>ann : Person
+>{ name: "Ann", friends: () => [bob, cem] } : { name: string; friends: () => Person[]; }
+>name : string
+>"Ann" : "Ann"
+>friends : () => Person[]
+>() => [bob, cem] : () => Person[]
+>[bob, cem] : Person[]
+>bob : Person
+>cem : Person
+
+const bob: Person = { name: "Bob", friends: () => [ann] };
+>bob : Person
+>{ name: "Bob", friends: () => [ann] } : { name: string; friends: () => Person[]; }
+>name : string
+>"Bob" : "Bob"
+>friends : () => Person[]
+>() => [ann] : () => Person[]
+>[ann] : Person[]
+>ann : Person
+
+const cem: Person = { name: "Cem", friends: () => [bob] };
+>cem : Person
+>{ name: "Cem", friends: () => [bob] } : { name: string; friends: () => Person[]; }
+>name : string
+>"Cem" : "Cem"
+>friends : () => Person[]
+>() => [bob] : () => Person[]
+>[bob] : Person[]
+>bob : Person
+
+console.log(ann.friends().map(f => `${f.name} knows ${f.friends().map(g => g.name).join(", ")}`).join("; "));
+>console.log(ann.friends().map(f => `${f.name} knows ${f.friends().map(g => g.name).join(", ")}`).join("; ")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>ann.friends().map(f => `${f.name} knows ${f.friends().map(g => g.name).join(", ")}`).join("; ") : string
+>ann.friends().map(f => `${f.name} knows ${f.friends().map(g => g.name).join(", ")}`).join : (this: string[], separator: string) => string
+>ann.friends().map(f => `${f.name} knows ${f.friends().map(g => g.name).join(", ")}`) : string[]
+>ann.friends().map : <R>(f: (value: Person) => R) => R[]
+>ann.friends() : Person[]
+>ann.friends : () => Person[]
+>ann : Person
+>friends : () => Person[]
+>map : <R>(f: (value: Person) => R) => R[]
+>f => `${f.name} knows ${f.friends().map(g => g.name).join(", ")}` : (f: Person) => string
+>f : Person
+>`${f.name} knows ${f.friends().map(g => g.name).join(", ")}` : string
+>f.name : string
+>f : Person
+>name : string
+>f.friends().map(g => g.name).join(", ") : string
+>f.friends().map(g => g.name).join : (this: string[], separator: string) => string
+>f.friends().map(g => g.name) : string[]
+>f.friends().map : <R>(f: (value: Person) => R) => R[]
+>f.friends() : Person[]
+>f.friends : () => Person[]
+>f : Person
+>friends : () => Person[]
+>map : <R>(f: (value: Person) => R) => R[]
+>g => g.name : (g: Person) => string
+>g : Person
+>g.name : string
+>g : Person
+>name : string
+>join : (this: string[], separator: string) => string
+>", " : ", "
+>join : (this: string[], separator: string) => string
+>"; " : "; "
+
+// Persons have no identity, so nothing tells whether one was already visited. A graph that is searched needs names for its nodes.
+type Graph = { [node: string]: string[]; };
+>Graph : Graph
+>node : string
+
+const includes = (nodes: string[], node: string): boolean => nodes.filter(n => n === node).length > 0;
+>includes : (nodes: string[], node: string) => boolean
+>(nodes: string[], node: string): boolean => nodes.filter(n => n === node).length > 0 : (nodes: string[], node: string) => boolean
+>nodes : string[]
+>node : string
+>nodes.filter(n => n === node).length > 0 : boolean
+>nodes.filter(n => n === node).length : bigint
+>nodes.filter(n => n === node) : string[]
+>nodes.filter : (f: (value: string) => boolean) => string[]
+>nodes : string[]
+>filter : (f: (value: string) => boolean) => string[]
+>n => n === node : (n: string) => boolean
+>n : string
+>n === node : boolean
+>n : string
+>node : string
+>length : bigint
+>0 : 0
+
+const visit = (graph: Graph, visited: string[], node: string): string[] => includes(visited, node) ? visited : visitAll(graph, [...visited, node], graph[node] ?? []);
+>visit : (graph: Graph, visited: string[], node: string) => string[]
+>(graph: Graph, visited: string[], node: string): string[] => includes(visited, node) ? visited : visitAll(graph, [...visited, node], graph[node] ?? []) : (graph: Graph, visited: string[], node: string) => string[]
+>graph : Graph
+>visited : string[]
+>node : string
+>includes(visited, node) ? visited : visitAll(graph, [...visited, node], graph[node] ?? []) : string[]
+>includes(visited, node) : boolean
+>includes : (nodes: string[], node: string) => boolean
+>visited : string[]
+>node : string
+>visited : string[]
+>visitAll(graph, [...visited, node], graph[node] ?? []) : string[]
+>visitAll : (graph: Graph, visited: string[], nodes: string[]) => string[]
+>graph : Graph
+>[...visited, node] : string[]
+>...visited : string
+>visited : string[]
+>node : string
+>graph[node] ?? [] : string[]
+>graph[node] : string[] | undefined
+>graph : Graph
+>node : string
+>[] : never[]
+
+const visitAll = (graph: Graph, visited: string[], nodes: string[]): string[] =>
+>visitAll : (graph: Graph, visited: string[], nodes: string[]) => string[]
+>(graph: Graph, visited: string[], nodes: string[]): string[] =>    match(        nodes,        ([first, ...rest]: [string, ...string[]]) => visitAll(graph, visit(graph, visited, first), rest),        _ => visited,    ) : (graph: Graph, visited: string[], nodes: string[]) => string[]
+>graph : Graph
+>visited : string[]
+>nodes : string[]
+
+    match(
+>match(        nodes,        ([first, ...rest]: [string, ...string[]]) => visitAll(graph, visit(graph, visited, first), rest),        _ => visited,    ) : string[]
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+
+        nodes,
+>nodes : string[]
+
+        ([first, ...rest]: [string, ...string[]]) => visitAll(graph, visit(graph, visited, first), rest),
+>([first, ...rest]: [string, ...string[]]) => visitAll(graph, visit(graph, visited, first), rest) : ([first, ...rest]: [string, ...string[]]) => string[]
+>first : string
+>rest : string[]
+>visitAll(graph, visit(graph, visited, first), rest) : string[]
+>visitAll : (graph: Graph, visited: string[], nodes: string[]) => string[]
+>graph : Graph
+>visit(graph, visited, first) : string[]
+>visit : (graph: Graph, visited: string[], node: string) => string[]
+>graph : Graph
+>visited : string[]
+>first : string
+>rest : string[]
+
+        _ => visited,
+>_ => visited : (_: []) => string[]
+>_ : []
+>visited : string[]
+
+    );
+
+const roads: Graph = { Graz: ["Wien", "Linz"], Wien: ["Linz"], Linz: ["Salzburg"], Salzburg: ["Graz"], Bregenz: [] };
+>roads : Graph
+>{ Graz: ["Wien", "Linz"], Wien: ["Linz"], Linz: ["Salzburg"], Salzburg: ["Graz"], Bregenz: [] } : { Graz: string[]; Wien: string[]; Linz: string[]; Salzburg: string[]; Bregenz: never[]; }
+>Graz : string[]
+>["Wien", "Linz"] : string[]
+>"Wien" : "Wien"
+>"Linz" : "Linz"
+>Wien : string[]
+>["Linz"] : string[]
+>"Linz" : "Linz"
+>Linz : string[]
+>["Salzburg"] : string[]
+>"Salzburg" : "Salzburg"
+>Salzburg : string[]
+>["Graz"] : string[]
+>"Graz" : "Graz"
+>Bregenz : never[]
+>[] : never[]
+
+console.log(visit(roads, [], "Wien").join(" -> "));
+>console.log(visit(roads, [], "Wien").join(" -> ")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>visit(roads, [], "Wien").join(" -> ") : string
+>visit(roads, [], "Wien").join : (this: string[], separator: string) => string
+>visit(roads, [], "Wien") : string[]
+>visit : (graph: Graph, visited: string[], node: string) => string[]
+>roads : Graph
+>[] : never[]
+>"Wien" : "Wien"
+>join : (this: string[], separator: string) => string
+>" -> " : " -> "
+

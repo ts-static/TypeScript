@@ -31,6 +31,33 @@
                 "dependsOn": "Build config-program",
                 "problemMatcher": [],
                 "group": "test"
+            },
+            {
+                "label": "Build programs",
+                "type": "process",
+                "command": "${workspaceFolder}/../../../built/local/tsc",
+                "args": ["--pretty", "false", "-p", "programs"],
+                "options": { "cwd": "${workspaceFolder}" },
+                "problemMatcher": "$tsc",
+                "group": "build"
+            },
+            {
+                "label": "Run one of the programs",
+                "type": "process",
+                "command": "node",
+                "args": ["out/${input:program}.js"],
+                "options": { "cwd": "${workspaceFolder}/programs" },
+                "dependsOn": "Build programs",
+                "problemMatcher": [],
+                "group": "test"
+            }
+        ],
+        "inputs": [
+            {
+                "id": "program",
+                "type": "pickString",
+                "description": "Which program?",
+                "options": ["calculator", "decoder", "effects", "graphs", "longLoop", "middleware", "queens", "searchTree", "state", "statistics", "streams", "typedExpressions", "widgets"]
             }
         ]
     }

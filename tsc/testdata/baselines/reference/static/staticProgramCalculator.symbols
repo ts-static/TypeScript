@@ -1,0 +1,361 @@
+//// [tests/cases/static/staticProgramCalculator.ts] ////
+
+=== staticProgramCalculator.ts ===
+// A parser and an evaluator for arithmetic. A position in the text is passed on instead of being advanced.
+
+type Operator = "+" | "-" | "*";
+>Operator : Symbol(Operator, Decl(staticProgramCalculator.ts, 0, 0))
+
+type Expression =
+>Expression : Symbol(Expression, Decl(staticProgramCalculator.ts, 2, 32))
+
+    | { kind: "number"; value: bigint; }
+>kind : Symbol(kind, Decl(staticProgramCalculator.ts, 4, 7))
+>value : Symbol(value, Decl(staticProgramCalculator.ts, 4, 23))
+
+    | { kind: "operation"; operator: Operator; left: Expression; right: Expression; };
+>kind : Symbol(kind, Decl(staticProgramCalculator.ts, 5, 7))
+>operator : Symbol(operator, Decl(staticProgramCalculator.ts, 5, 26))
+>Operator : Symbol(Operator, Decl(staticProgramCalculator.ts, 0, 0))
+>left : Symbol(left, Decl(staticProgramCalculator.ts, 5, 46))
+>Expression : Symbol(Expression, Decl(staticProgramCalculator.ts, 2, 32))
+>right : Symbol(right, Decl(staticProgramCalculator.ts, 5, 64))
+>Expression : Symbol(Expression, Decl(staticProgramCalculator.ts, 2, 32))
+
+interface Parsed<T> {
+>Parsed : Symbol(Parsed, Decl(staticProgramCalculator.ts, 5, 86))
+>T : Symbol(T, Decl(staticProgramCalculator.ts, 7, 17))
+
+    value: T;
+>value : Symbol(Parsed.value, Decl(staticProgramCalculator.ts, 7, 21))
+>T : Symbol(T, Decl(staticProgramCalculator.ts, 7, 17))
+
+    next: bigint;
+>next : Symbol(Parsed.next, Decl(staticProgramCalculator.ts, 8, 13))
+}
+
+const digits: { [digit: string]: bigint; } = { "0": 0, "1": 1, "2": 2, "3": 3, "4": 4, "5": 5, "6": 6, "7": 7, "8": 8, "9": 9 };
+>digits : Symbol(digits, Decl(staticProgramCalculator.ts, 12, 5))
+>digit : Symbol(digit, Decl(staticProgramCalculator.ts, 12, 17))
+>"0" : Symbol("0", Decl(staticProgramCalculator.ts, 12, 46))
+>"1" : Symbol("1", Decl(staticProgramCalculator.ts, 12, 54))
+>"2" : Symbol("2", Decl(staticProgramCalculator.ts, 12, 62))
+>"3" : Symbol("3", Decl(staticProgramCalculator.ts, 12, 70))
+>"4" : Symbol("4", Decl(staticProgramCalculator.ts, 12, 78))
+>"5" : Symbol("5", Decl(staticProgramCalculator.ts, 12, 86))
+>"6" : Symbol("6", Decl(staticProgramCalculator.ts, 12, 94))
+>"7" : Symbol("7", Decl(staticProgramCalculator.ts, 12, 102))
+>"8" : Symbol("8", Decl(staticProgramCalculator.ts, 12, 110))
+>"9" : Symbol("9", Decl(staticProgramCalculator.ts, 12, 118))
+
+const parseDigits = (text: string, at: bigint, value: bigint): Parsed<bigint> => {
+>parseDigits : Symbol(parseDigits, Decl(staticProgramCalculator.ts, 14, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 14, 21))
+>at : Symbol(at, Decl(staticProgramCalculator.ts, 14, 34))
+>value : Symbol(value, Decl(staticProgramCalculator.ts, 14, 46))
+>Parsed : Symbol(Parsed, Decl(staticProgramCalculator.ts, 5, 86))
+
+    const digit = digits[text[at] ?? ""];
+>digit : Symbol(digit, Decl(staticProgramCalculator.ts, 15, 9))
+>digits : Symbol(digits, Decl(staticProgramCalculator.ts, 12, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 14, 21))
+>at : Symbol(at, Decl(staticProgramCalculator.ts, 14, 34))
+
+    return digit === undefined ? { value, next: at } : parseDigits(text, at + 1, value * 10 + digit);
+>digit : Symbol(digit, Decl(staticProgramCalculator.ts, 15, 9))
+>undefined : Symbol(undefined)
+>value : Symbol(value, Decl(staticProgramCalculator.ts, 16, 34))
+>next : Symbol(next, Decl(staticProgramCalculator.ts, 16, 41))
+>at : Symbol(at, Decl(staticProgramCalculator.ts, 14, 34))
+>parseDigits : Symbol(parseDigits, Decl(staticProgramCalculator.ts, 14, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 14, 21))
+>at : Symbol(at, Decl(staticProgramCalculator.ts, 14, 34))
+>value : Symbol(value, Decl(staticProgramCalculator.ts, 14, 46))
+>digit : Symbol(digit, Decl(staticProgramCalculator.ts, 15, 9))
+
+};
+
+const parseAtom = (text: string, at: bigint): Parsed<Expression> | Error => {
+>parseAtom : Symbol(parseAtom, Decl(staticProgramCalculator.ts, 19, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 19, 19))
+>at : Symbol(at, Decl(staticProgramCalculator.ts, 19, 32))
+>Parsed : Symbol(Parsed, Decl(staticProgramCalculator.ts, 5, 86))
+>Expression : Symbol(Expression, Decl(staticProgramCalculator.ts, 2, 32))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+    if (text[at] === "(") {
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 19, 19))
+>at : Symbol(at, Decl(staticProgramCalculator.ts, 19, 32))
+
+        return match(
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+
+            parseSum(text, at + 1),
+>parseSum : Symbol(parseSum, Decl(staticProgramCalculator.ts, 50, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 19, 19))
+>at : Symbol(at, Decl(staticProgramCalculator.ts, 19, 32))
+
+            (e: Error) => e,
+>e : Symbol(e, Decl(staticProgramCalculator.ts, 23, 13))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticProgramCalculator.ts, 23, 13))
+
+            ({ value, next }) => text[next] === ")" ? { value, next: next + 1 } : new Error(`expected ')' at ${next}`),
+>value : Symbol(value, Decl(staticProgramCalculator.ts, 24, 14))
+>next : Symbol(next, Decl(staticProgramCalculator.ts, 24, 21))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 19, 19))
+>next : Symbol(next, Decl(staticProgramCalculator.ts, 24, 21))
+>value : Symbol(value, Decl(staticProgramCalculator.ts, 24, 55))
+>next : Symbol(next, Decl(staticProgramCalculator.ts, 24, 62))
+>next : Symbol(next, Decl(staticProgramCalculator.ts, 24, 21))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>next : Symbol(next, Decl(staticProgramCalculator.ts, 24, 21))
+
+        );
+    }
+    const { value, next } = parseDigits(text, at, 0);
+>value : Symbol(value, Decl(staticProgramCalculator.ts, 27, 11))
+>next : Symbol(next, Decl(staticProgramCalculator.ts, 27, 18))
+>parseDigits : Symbol(parseDigits, Decl(staticProgramCalculator.ts, 14, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 19, 19))
+>at : Symbol(at, Decl(staticProgramCalculator.ts, 19, 32))
+
+    return next === at ? new Error(`expected a number at ${at}`) : { value: { kind: "number", value }, next };
+>next : Symbol(next, Decl(staticProgramCalculator.ts, 27, 18))
+>at : Symbol(at, Decl(staticProgramCalculator.ts, 19, 32))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>at : Symbol(at, Decl(staticProgramCalculator.ts, 19, 32))
+>value : Symbol(value, Decl(staticProgramCalculator.ts, 28, 68))
+>kind : Symbol(kind, Decl(staticProgramCalculator.ts, 28, 77))
+>value : Symbol(value, Decl(staticProgramCalculator.ts, 28, 93))
+>next : Symbol(next, Decl(staticProgramCalculator.ts, 28, 102))
+
+};
+
+/** Continues with every operator that `accepts` allows, from left to right. */
+const parseRest = (
+>parseRest : Symbol(parseRest, Decl(staticProgramCalculator.ts, 32, 5))
+
+    text: string,
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 32, 19))
+
+    left: Parsed<Expression>,
+>left : Symbol(left, Decl(staticProgramCalculator.ts, 33, 17))
+>Parsed : Symbol(Parsed, Decl(staticProgramCalculator.ts, 5, 86))
+>Expression : Symbol(Expression, Decl(staticProgramCalculator.ts, 2, 32))
+
+    accepts: (operator: Operator) => boolean,
+>accepts : Symbol(accepts, Decl(staticProgramCalculator.ts, 34, 29))
+>operator : Symbol(operator, Decl(staticProgramCalculator.ts, 35, 14))
+>Operator : Symbol(Operator, Decl(staticProgramCalculator.ts, 0, 0))
+
+    parseRight: (text: string, at: bigint) => Parsed<Expression> | Error,
+>parseRight : Symbol(parseRight, Decl(staticProgramCalculator.ts, 35, 45))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 36, 17))
+>at : Symbol(at, Decl(staticProgramCalculator.ts, 36, 30))
+>Parsed : Symbol(Parsed, Decl(staticProgramCalculator.ts, 5, 86))
+>Expression : Symbol(Expression, Decl(staticProgramCalculator.ts, 2, 32))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+): Parsed<Expression> | Error => {
+>Parsed : Symbol(Parsed, Decl(staticProgramCalculator.ts, 5, 86))
+>Expression : Symbol(Expression, Decl(staticProgramCalculator.ts, 2, 32))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+    const operator = text[left.next];
+>operator : Symbol(operator, Decl(staticProgramCalculator.ts, 38, 9))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 32, 19))
+>left.next : Symbol(Parsed.next, Decl(staticProgramCalculator.ts, 8, 13))
+>left : Symbol(left, Decl(staticProgramCalculator.ts, 33, 17))
+>next : Symbol(Parsed.next, Decl(staticProgramCalculator.ts, 8, 13))
+
+    if (operator !== "+" && operator !== "-" && operator !== "*") return left;
+>operator : Symbol(operator, Decl(staticProgramCalculator.ts, 38, 9))
+>operator : Symbol(operator, Decl(staticProgramCalculator.ts, 38, 9))
+>operator : Symbol(operator, Decl(staticProgramCalculator.ts, 38, 9))
+>left : Symbol(left, Decl(staticProgramCalculator.ts, 33, 17))
+
+    if (!accepts(operator)) return left;
+>accepts : Symbol(accepts, Decl(staticProgramCalculator.ts, 34, 29))
+>operator : Symbol(operator, Decl(staticProgramCalculator.ts, 38, 9))
+>left : Symbol(left, Decl(staticProgramCalculator.ts, 33, 17))
+
+    return match(
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+
+        parseRight(text, left.next + 1),
+>parseRight : Symbol(parseRight, Decl(staticProgramCalculator.ts, 35, 45))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 32, 19))
+>left.next : Symbol(Parsed.next, Decl(staticProgramCalculator.ts, 8, 13))
+>left : Symbol(left, Decl(staticProgramCalculator.ts, 33, 17))
+>next : Symbol(Parsed.next, Decl(staticProgramCalculator.ts, 8, 13))
+
+        (e: Error) => e,
+>e : Symbol(e, Decl(staticProgramCalculator.ts, 43, 9))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticProgramCalculator.ts, 43, 9))
+
+        right => parseRest(text, { value: { kind: "operation", operator, left: left.value, right: right.value }, next: right.next }, accepts, parseRight),
+>right : Symbol(right, Decl(staticProgramCalculator.ts, 43, 24))
+>parseRest : Symbol(parseRest, Decl(staticProgramCalculator.ts, 32, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 32, 19))
+>value : Symbol(value, Decl(staticProgramCalculator.ts, 44, 34))
+>kind : Symbol(kind, Decl(staticProgramCalculator.ts, 44, 43))
+>operator : Symbol(operator, Decl(staticProgramCalculator.ts, 44, 62))
+>left : Symbol(left, Decl(staticProgramCalculator.ts, 44, 72))
+>left.value : Symbol(Parsed.value, Decl(staticProgramCalculator.ts, 7, 21))
+>left : Symbol(left, Decl(staticProgramCalculator.ts, 33, 17))
+>value : Symbol(Parsed.value, Decl(staticProgramCalculator.ts, 7, 21))
+>right : Symbol(right, Decl(staticProgramCalculator.ts, 44, 90))
+>right.value : Symbol(Parsed.value, Decl(staticProgramCalculator.ts, 7, 21))
+>right : Symbol(right, Decl(staticProgramCalculator.ts, 43, 24))
+>value : Symbol(Parsed.value, Decl(staticProgramCalculator.ts, 7, 21))
+>next : Symbol(next, Decl(staticProgramCalculator.ts, 44, 112))
+>right.next : Symbol(Parsed.next, Decl(staticProgramCalculator.ts, 8, 13))
+>right : Symbol(right, Decl(staticProgramCalculator.ts, 43, 24))
+>next : Symbol(Parsed.next, Decl(staticProgramCalculator.ts, 8, 13))
+>accepts : Symbol(accepts, Decl(staticProgramCalculator.ts, 34, 29))
+>parseRight : Symbol(parseRight, Decl(staticProgramCalculator.ts, 35, 45))
+
+    );
+};
+
+const parseProduct = (text: string, at: bigint): Parsed<Expression> | Error => match(parseAtom(text, at), (e: Error) => e, left => parseRest(text, left, o => o === "*", parseAtom));
+>parseProduct : Symbol(parseProduct, Decl(staticProgramCalculator.ts, 48, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 48, 22))
+>at : Symbol(at, Decl(staticProgramCalculator.ts, 48, 35))
+>Parsed : Symbol(Parsed, Decl(staticProgramCalculator.ts, 5, 86))
+>Expression : Symbol(Expression, Decl(staticProgramCalculator.ts, 2, 32))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>parseAtom : Symbol(parseAtom, Decl(staticProgramCalculator.ts, 19, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 48, 22))
+>at : Symbol(at, Decl(staticProgramCalculator.ts, 48, 35))
+>e : Symbol(e, Decl(staticProgramCalculator.ts, 48, 107))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticProgramCalculator.ts, 48, 107))
+>left : Symbol(left, Decl(staticProgramCalculator.ts, 48, 122))
+>parseRest : Symbol(parseRest, Decl(staticProgramCalculator.ts, 32, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 48, 22))
+>left : Symbol(left, Decl(staticProgramCalculator.ts, 48, 122))
+>o : Symbol(o, Decl(staticProgramCalculator.ts, 48, 152))
+>o : Symbol(o, Decl(staticProgramCalculator.ts, 48, 152))
+>parseAtom : Symbol(parseAtom, Decl(staticProgramCalculator.ts, 19, 5))
+
+const parseSum = (text: string, at: bigint): Parsed<Expression> | Error => match(parseProduct(text, at), (e: Error) => e, left => parseRest(text, left, o => o !== "*", parseProduct));
+>parseSum : Symbol(parseSum, Decl(staticProgramCalculator.ts, 50, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 50, 18))
+>at : Symbol(at, Decl(staticProgramCalculator.ts, 50, 31))
+>Parsed : Symbol(Parsed, Decl(staticProgramCalculator.ts, 5, 86))
+>Expression : Symbol(Expression, Decl(staticProgramCalculator.ts, 2, 32))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>parseProduct : Symbol(parseProduct, Decl(staticProgramCalculator.ts, 48, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 50, 18))
+>at : Symbol(at, Decl(staticProgramCalculator.ts, 50, 31))
+>e : Symbol(e, Decl(staticProgramCalculator.ts, 50, 106))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticProgramCalculator.ts, 50, 106))
+>left : Symbol(left, Decl(staticProgramCalculator.ts, 50, 121))
+>parseRest : Symbol(parseRest, Decl(staticProgramCalculator.ts, 32, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 50, 18))
+>left : Symbol(left, Decl(staticProgramCalculator.ts, 50, 121))
+>o : Symbol(o, Decl(staticProgramCalculator.ts, 50, 151))
+>o : Symbol(o, Decl(staticProgramCalculator.ts, 50, 151))
+>parseProduct : Symbol(parseProduct, Decl(staticProgramCalculator.ts, 48, 5))
+
+const parse = (text: string): Expression | Error =>
+>parse : Symbol(parse, Decl(staticProgramCalculator.ts, 52, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 52, 15))
+>Expression : Symbol(Expression, Decl(staticProgramCalculator.ts, 2, 32))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+    match(
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+
+        parseSum(text, 0),
+>parseSum : Symbol(parseSum, Decl(staticProgramCalculator.ts, 50, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 52, 15))
+
+        (e: Error) => e,
+>e : Symbol(e, Decl(staticProgramCalculator.ts, 55, 9))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>e : Symbol(e, Decl(staticProgramCalculator.ts, 55, 9))
+
+        ({ value, next }) => next === text.length ? value : new Error(`unexpected '${text[next] ?? ""}' at ${next}`),
+>value : Symbol(value, Decl(staticProgramCalculator.ts, 56, 10))
+>next : Symbol(next, Decl(staticProgramCalculator.ts, 56, 17))
+>next : Symbol(next, Decl(staticProgramCalculator.ts, 56, 17))
+>text.length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 52, 15))
+>length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>value : Symbol(value, Decl(staticProgramCalculator.ts, 56, 10))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 52, 15))
+>next : Symbol(next, Decl(staticProgramCalculator.ts, 56, 17))
+>next : Symbol(next, Decl(staticProgramCalculator.ts, 56, 17))
+
+    );
+
+const evaluate = (e: Expression): bigint =>
+>evaluate : Symbol(evaluate, Decl(staticProgramCalculator.ts, 59, 5))
+>e : Symbol(e, Decl(staticProgramCalculator.ts, 59, 18))
+>Expression : Symbol(Expression, Decl(staticProgramCalculator.ts, 2, 32))
+
+    match(
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+
+        e,
+>e : Symbol(e, Decl(staticProgramCalculator.ts, 59, 18))
+
+        ({ value }) => value,
+>value : Symbol(value, Decl(staticProgramCalculator.ts, 62, 10))
+>value : Symbol(value, Decl(staticProgramCalculator.ts, 62, 10))
+
+        ({ operator, left, right }) => {
+>operator : Symbol(operator, Decl(staticProgramCalculator.ts, 63, 10))
+>left : Symbol(left, Decl(staticProgramCalculator.ts, 63, 20))
+>right : Symbol(right, Decl(staticProgramCalculator.ts, 63, 26))
+
+            const l = evaluate(left);
+>l : Symbol(l, Decl(staticProgramCalculator.ts, 64, 17))
+>evaluate : Symbol(evaluate, Decl(staticProgramCalculator.ts, 59, 5))
+>left : Symbol(left, Decl(staticProgramCalculator.ts, 63, 20))
+
+            const r = evaluate(right);
+>r : Symbol(r, Decl(staticProgramCalculator.ts, 65, 17))
+>evaluate : Symbol(evaluate, Decl(staticProgramCalculator.ts, 59, 5))
+>right : Symbol(right, Decl(staticProgramCalculator.ts, 63, 26))
+
+            return operator === "+" ? l + r : operator === "-" ? l - r : l * r;
+>operator : Symbol(operator, Decl(staticProgramCalculator.ts, 63, 10))
+>l : Symbol(l, Decl(staticProgramCalculator.ts, 64, 17))
+>r : Symbol(r, Decl(staticProgramCalculator.ts, 65, 17))
+>operator : Symbol(operator, Decl(staticProgramCalculator.ts, 63, 10))
+>l : Symbol(l, Decl(staticProgramCalculator.ts, 64, 17))
+>r : Symbol(r, Decl(staticProgramCalculator.ts, 65, 17))
+>l : Symbol(l, Decl(staticProgramCalculator.ts, 64, 17))
+>r : Symbol(r, Decl(staticProgramCalculator.ts, 65, 17))
+
+        },
+    );
+
+for (const text of ["1+2*3", "2*(3+4)-5", "10-3-2", "2*(3", "2x", ""]) {
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 70, 10))
+
+    console.log(`${text} = ${match(parse(text), ({ message }: Error) => message, e => `${evaluate(e)}`)}`);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 70, 10))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>parse : Symbol(parse, Decl(staticProgramCalculator.ts, 52, 5))
+>text : Symbol(text, Decl(staticProgramCalculator.ts, 70, 10))
+>message : Symbol(message, Decl(staticProgramCalculator.ts, 71, 50))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>message : Symbol(message, Decl(staticProgramCalculator.ts, 71, 50))
+>e : Symbol(e, Decl(staticProgramCalculator.ts, 71, 80))
+>evaluate : Symbol(evaluate, Decl(staticProgramCalculator.ts, 59, 5))
+>e : Symbol(e, Decl(staticProgramCalculator.ts, 71, 80))
+}
+

@@ -1,0 +1,166 @@
+//// [tests/cases/static/staticProgramState.ts] ////
+
+=== staticProgramState.ts ===
+// Hard without variables: state that changes. Every function returns the next state along with its result.
+
+// Random numbers: the generator is a value, so the same one always gives the same number.
+interface Random {
+>Random : Symbol(Random, Decl(staticProgramState.ts, 0, 0))
+
+    seed: bigint;
+>seed : Symbol(Random.seed, Decl(staticProgramState.ts, 3, 18))
+}
+const roll = ({ seed }: Random): [bigint, Random] => {
+>roll : Symbol(roll, Decl(staticProgramState.ts, 6, 5))
+>seed : Symbol(seed, Decl(staticProgramState.ts, 6, 15))
+>Random : Symbol(Random, Decl(staticProgramState.ts, 0, 0))
+>Random : Symbol(Random, Decl(staticProgramState.ts, 0, 0))
+
+    const next = (seed * 1103515245 + 12345) % 2147483648;
+>next : Symbol(next, Decl(staticProgramState.ts, 7, 9))
+>seed : Symbol(seed, Decl(staticProgramState.ts, 6, 15))
+
+    return [next % 6 + 1, { seed: next }];
+>next : Symbol(next, Decl(staticProgramState.ts, 7, 9))
+>seed : Symbol(seed, Decl(staticProgramState.ts, 8, 27))
+>next : Symbol(next, Decl(staticProgramState.ts, 7, 9))
+
+};
+const rolls = (count: bigint, random: Random): [bigint[], Random] => {
+>rolls : Symbol(rolls, Decl(staticProgramState.ts, 10, 5))
+>count : Symbol(count, Decl(staticProgramState.ts, 10, 15))
+>random : Symbol(random, Decl(staticProgramState.ts, 10, 29))
+>Random : Symbol(Random, Decl(staticProgramState.ts, 0, 0))
+>Random : Symbol(Random, Decl(staticProgramState.ts, 0, 0))
+
+    if (count === 0) return [[], random];
+>count : Symbol(count, Decl(staticProgramState.ts, 10, 15))
+>random : Symbol(random, Decl(staticProgramState.ts, 10, 29))
+
+    const [first, afterFirst] = roll(random);
+>first : Symbol(first, Decl(staticProgramState.ts, 12, 11))
+>afterFirst : Symbol(afterFirst, Decl(staticProgramState.ts, 12, 17))
+>roll : Symbol(roll, Decl(staticProgramState.ts, 6, 5))
+>random : Symbol(random, Decl(staticProgramState.ts, 10, 29))
+
+    const [others, afterAll] = rolls(count - 1, afterFirst);
+>others : Symbol(others, Decl(staticProgramState.ts, 13, 11))
+>afterAll : Symbol(afterAll, Decl(staticProgramState.ts, 13, 18))
+>rolls : Symbol(rolls, Decl(staticProgramState.ts, 10, 5))
+>count : Symbol(count, Decl(staticProgramState.ts, 10, 15))
+>afterFirst : Symbol(afterFirst, Decl(staticProgramState.ts, 12, 17))
+
+    return [[first, ...others], afterAll];
+>first : Symbol(first, Decl(staticProgramState.ts, 12, 11))
+>others : Symbol(others, Decl(staticProgramState.ts, 13, 11))
+>afterAll : Symbol(afterAll, Decl(staticProgramState.ts, 13, 18))
+
+};
+const [dice] = rolls(8, { seed: 42 });
+>dice : Symbol(dice, Decl(staticProgramState.ts, 16, 7))
+>rolls : Symbol(rolls, Decl(staticProgramState.ts, 10, 5))
+>seed : Symbol(seed, Decl(staticProgramState.ts, 16, 25))
+
+console.log(dice.map(n => `${n}`).join(" "));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>dice.map(n => `${n}`).join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>dice.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>dice : Symbol(dice, Decl(staticProgramState.ts, 16, 7))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticProgramState.ts, 17, 21))
+>n : Symbol(n, Decl(staticProgramState.ts, 17, 21))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+// Results that are remembered: without them, this would take more than 10^20 calls.
+type Known = { [n: string]: bigint; };
+>Known : Symbol(Known, Decl(staticProgramState.ts, 17, 45))
+>n : Symbol(n, Decl(staticProgramState.ts, 20, 16))
+
+const fibonacci = (n: bigint, known: Known): [bigint, Known] => {
+>fibonacci : Symbol(fibonacci, Decl(staticProgramState.ts, 21, 5))
+>n : Symbol(n, Decl(staticProgramState.ts, 21, 19))
+>known : Symbol(known, Decl(staticProgramState.ts, 21, 29))
+>Known : Symbol(Known, Decl(staticProgramState.ts, 17, 45))
+>Known : Symbol(Known, Decl(staticProgramState.ts, 17, 45))
+
+    if (n < 2) return [n, known];
+>n : Symbol(n, Decl(staticProgramState.ts, 21, 19))
+>n : Symbol(n, Decl(staticProgramState.ts, 21, 19))
+>known : Symbol(known, Decl(staticProgramState.ts, 21, 29))
+
+    const result = known[`${n}`];
+>result : Symbol(result, Decl(staticProgramState.ts, 23, 9))
+>known : Symbol(known, Decl(staticProgramState.ts, 21, 29))
+>n : Symbol(n, Decl(staticProgramState.ts, 21, 19))
+
+    if (result !== undefined) return [result, known];
+>result : Symbol(result, Decl(staticProgramState.ts, 23, 9))
+>undefined : Symbol(undefined)
+>result : Symbol(result, Decl(staticProgramState.ts, 23, 9))
+>known : Symbol(known, Decl(staticProgramState.ts, 21, 29))
+
+    const [a, afterA] = fibonacci(n - 1, known);
+>a : Symbol(a, Decl(staticProgramState.ts, 25, 11))
+>afterA : Symbol(afterA, Decl(staticProgramState.ts, 25, 13))
+>fibonacci : Symbol(fibonacci, Decl(staticProgramState.ts, 21, 5))
+>n : Symbol(n, Decl(staticProgramState.ts, 21, 19))
+>known : Symbol(known, Decl(staticProgramState.ts, 21, 29))
+
+    const [b, afterB] = fibonacci(n - 2, afterA);
+>b : Symbol(b, Decl(staticProgramState.ts, 26, 11))
+>afterB : Symbol(afterB, Decl(staticProgramState.ts, 26, 13))
+>fibonacci : Symbol(fibonacci, Decl(staticProgramState.ts, 21, 5))
+>n : Symbol(n, Decl(staticProgramState.ts, 21, 19))
+>afterA : Symbol(afterA, Decl(staticProgramState.ts, 25, 13))
+
+    return [a + b, { ...afterB, [`${n}`]: a + b }];
+>a : Symbol(a, Decl(staticProgramState.ts, 25, 11))
+>b : Symbol(b, Decl(staticProgramState.ts, 26, 11))
+>afterB : Symbol(afterB, Decl(staticProgramState.ts, 26, 13))
+>[`${n}`] : Symbol([`${n}`], Decl(staticProgramState.ts, 27, 31))
+>n : Symbol(n, Decl(staticProgramState.ts, 21, 19))
+>a : Symbol(a, Decl(staticProgramState.ts, 25, 11))
+>b : Symbol(b, Decl(staticProgramState.ts, 26, 11))
+
+};
+console.log(fibonacci(100, {})[0]);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>fibonacci : Symbol(fibonacci, Decl(staticProgramState.ts, 21, 5))
+>0 : Symbol(0)
+
+// An object that changes: each click returns the next object.
+interface Counter {
+>Counter : Symbol(Counter, Decl(staticProgramState.ts, 29, 35))
+
+    count: bigint;
+>count : Symbol(Counter.count, Decl(staticProgramState.ts, 32, 19))
+
+    click: () => Counter;
+>click : Symbol(Counter.click, Decl(staticProgramState.ts, 33, 18))
+>Counter : Symbol(Counter, Decl(staticProgramState.ts, 29, 35))
+}
+const counter = (count: bigint): Counter => ({ count, click: () => counter(count + 1) });
+>counter : Symbol(counter, Decl(staticProgramState.ts, 36, 5))
+>count : Symbol(count, Decl(staticProgramState.ts, 36, 17))
+>Counter : Symbol(Counter, Decl(staticProgramState.ts, 29, 35))
+>count : Symbol(count, Decl(staticProgramState.ts, 36, 46))
+>click : Symbol(click, Decl(staticProgramState.ts, 36, 53))
+>counter : Symbol(counter, Decl(staticProgramState.ts, 36, 5))
+>count : Symbol(count, Decl(staticProgramState.ts, 36, 17))
+
+console.log(counter(0).click().click().count);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>counter(0).click().click().count : Symbol(Counter.count, Decl(staticProgramState.ts, 32, 19))
+>counter(0).click().click : Symbol(Counter.click, Decl(staticProgramState.ts, 33, 18))
+>counter(0).click : Symbol(Counter.click, Decl(staticProgramState.ts, 33, 18))
+>counter : Symbol(counter, Decl(staticProgramState.ts, 36, 5))
+>click : Symbol(Counter.click, Decl(staticProgramState.ts, 33, 18))
+>click : Symbol(Counter.click, Decl(staticProgramState.ts, 33, 18))
+>count : Symbol(Counter.count, Decl(staticProgramState.ts, 32, 19))
+

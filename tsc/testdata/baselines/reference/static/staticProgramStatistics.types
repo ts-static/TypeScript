@@ -1,0 +1,256 @@
+//// [tests/cases/static/staticProgramStatistics.ts] ////
+
+=== staticProgramStatistics.ts ===
+// Hard while the library is small: arithmetic that mixes `bigint` and `double`. The only way from one to the other goes through
+// `JSON.parse`, which gives a `decimal`. Ticket 24 adds functions for this.
+
+const toNumber = (n: bigint): double => match(JSON.parse(`${n}`), (d: decimal) => toDouble(d), _ => 0.0);
+>toNumber : (n: bigint) => double
+>(n: bigint): double => match(JSON.parse(`${n}`), (d: decimal) => toDouble(d), _ => 0.0) : (n: bigint) => double
+>n : bigint
+>match(JSON.parse(`${n}`), (d: decimal) => toDouble(d), _ => 0.0) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>JSON.parse(`${n}`) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>`${n}` : string
+>n : bigint
+>(d: decimal) => toDouble(d) : (d: decimal) => double
+>d : decimal
+>toDouble(d) : double
+>toDouble : (value: decimal) => double
+>d : decimal
+>_ => 0.0 : (_: string | boolean | Json[] | { [key: string]: Json; } | Error | null) => 0.0
+>_ : string | boolean | Json[] | { [key: string]: Json; } | Error | null
+>0.0 : 0.0
+
+const round = (n: double): bigint | Error => match(JSON.parse(`${n}`), (d: decimal) => toBigint(d), _ => new Error(`${n} can't be rounded`));
+>round : (n: double) => bigint | Error
+>(n: double): bigint | Error => match(JSON.parse(`${n}`), (d: decimal) => toBigint(d), _ => new Error(`${n} can't be rounded`)) : (n: double) => bigint | Error
+>n : double
+>match(JSON.parse(`${n}`), (d: decimal) => toBigint(d), _ => new Error(`${n} can't be rounded`)) : bigint | Error
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>JSON.parse(`${n}`) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>`${n}` : string
+>n : double
+>(d: decimal) => toBigint(d) : (d: decimal) => bigint | Error
+>d : decimal
+>toBigint(d) : bigint | Error
+>toBigint : (value: decimal) => bigint | Error
+>d : decimal
+>_ => new Error(`${n} can't be rounded`) : (_: string | boolean | Json[] | { [key: string]: Json; } | Error | null) => Error
+>_ : string | boolean | Json[] | { [key: string]: Json; } | Error | null
+>new Error(`${n} can't be rounded`) : Error
+>Error : typeof Error
+>`${n} can't be rounded` : string
+>n : double
+
+const sum = (values: double[]): double => match(values, ([first, ...rest]: [double, ...double[]]) => first + sum(rest), _ => 0.0);
+>sum : (values: double[]) => double
+>(values: double[]): double => match(values, ([first, ...rest]: [double, ...double[]]) => first + sum(rest), _ => 0.0) : (values: double[]) => double
+>values : double[]
+>match(values, ([first, ...rest]: [double, ...double[]]) => first + sum(rest), _ => 0.0) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>values : double[]
+>([first, ...rest]: [double, ...double[]]) => first + sum(rest) : ([first, ...rest]: [double, ...double[]]) => double
+>first : double
+>rest : double[]
+>first + sum(rest) : double
+>first : double
+>sum(rest) : double
+>sum : (values: double[]) => double
+>rest : double[]
+>_ => 0.0 : (_: []) => 0.0
+>_ : []
+>0.0 : 0.0
+
+const average = (values: double[]): double | undefined => values.length === 0 ? undefined : sum(values) / toNumber(values.length);
+>average : (values: double[]) => double | undefined
+>(values: double[]): double | undefined => values.length === 0 ? undefined : sum(values) / toNumber(values.length) : (values: double[]) => double | undefined
+>values : double[]
+>values.length === 0 ? undefined : sum(values) / toNumber(values.length) : double | undefined
+>values.length === 0 : boolean
+>values.length : bigint
+>values : double[]
+>length : bigint
+>0 : 0
+>undefined : undefined
+>sum(values) / toNumber(values.length) : double
+>sum(values) : double
+>sum : (values: double[]) => double
+>values : double[]
+>toNumber(values.length) : double
+>toNumber : (n: bigint) => double
+>values.length : bigint
+>values : double[]
+>length : bigint
+
+/** Newton's method */
+const squareRoot = (n: double, guess: double, steps: bigint): double => steps === 0 ? guess : squareRoot(n, (guess + n / guess) / 2.0, steps - 1);
+>squareRoot : (n: double, guess: double, steps: bigint) => double
+>(n: double, guess: double, steps: bigint): double => steps === 0 ? guess : squareRoot(n, (guess + n / guess) / 2.0, steps - 1) : (n: double, guess: double, steps: bigint) => double
+>n : double
+>guess : double
+>steps : bigint
+>steps === 0 ? guess : squareRoot(n, (guess + n / guess) / 2.0, steps - 1) : double
+>steps === 0 : boolean
+>steps : bigint
+>0 : 0
+>guess : double
+>squareRoot(n, (guess + n / guess) / 2.0, steps - 1) : double
+>squareRoot : (n: double, guess: double, steps: bigint) => double
+>n : double
+>(guess + n / guess) / 2.0 : double
+>(guess + n / guess) : double
+>guess + n / guess : double
+>guess : double
+>n / guess : double
+>n : double
+>guess : double
+>2.0 : 2.0
+>steps - 1 : bigint
+>steps : bigint
+>1 : 1
+
+const deviation = (values: double[]): double | undefined => {
+>deviation : (values: double[]) => double | undefined
+>(values: double[]): double | undefined => {    const mean = average(values);    if (mean === undefined) return undefined;    const variance = average(values.map(v => (v - mean) * (v - mean)));    return variance === undefined ? undefined : squareRoot(variance, 1.0, 20);} : (values: double[]) => double | undefined
+>values : double[]
+
+    const mean = average(values);
+>mean : double | undefined
+>average(values) : double | undefined
+>average : (values: double[]) => double | undefined
+>values : double[]
+
+    if (mean === undefined) return undefined;
+>mean === undefined : boolean
+>mean : double | undefined
+>undefined : undefined
+>undefined : undefined
+
+    const variance = average(values.map(v => (v - mean) * (v - mean)));
+>variance : double | undefined
+>average(values.map(v => (v - mean) * (v - mean))) : double | undefined
+>average : (values: double[]) => double | undefined
+>values.map(v => (v - mean) * (v - mean)) : double[]
+>values.map : <R>(f: (value: double) => R) => R[]
+>values : double[]
+>map : <R>(f: (value: double) => R) => R[]
+>v => (v - mean) * (v - mean) : (v: double) => double
+>v : double
+>(v - mean) * (v - mean) : double
+>(v - mean) : double
+>v - mean : double
+>v : double
+>mean : double
+>(v - mean) : double
+>v - mean : double
+>v : double
+>mean : double
+
+    return variance === undefined ? undefined : squareRoot(variance, 1.0, 20);
+>variance === undefined ? undefined : squareRoot(variance, 1.0, 20) : double | undefined
+>variance === undefined : boolean
+>variance : double | undefined
+>undefined : undefined
+>undefined : undefined
+>squareRoot(variance, 1.0, 20) : double
+>squareRoot : (n: double, guess: double, steps: bigint) => double
+>variance : double
+>1.0 : 1.0
+>20 : 20
+
+};
+
+/** Division of positive whole numbers. `/` would give a `double`. */
+const divide = (a: bigint, b: bigint): bigint => {
+>divide : (a: bigint, b: bigint) => bigint
+>(a: bigint, b: bigint): bigint => {    if (a < b) return 0;    const half = divide(a, b * 2) * 2;    return a - half * b < b ? half : half + 1;} : (a: bigint, b: bigint) => bigint
+>a : bigint
+>b : bigint
+
+    if (a < b) return 0;
+>a < b : boolean
+>a : bigint
+>b : bigint
+>0 : 0
+
+    const half = divide(a, b * 2) * 2;
+>half : bigint
+>divide(a, b * 2) * 2 : bigint
+>divide(a, b * 2) : bigint
+>divide : (a: bigint, b: bigint) => bigint
+>a : bigint
+>b * 2 : bigint
+>b : bigint
+>2 : 2
+>2 : 2
+
+    return a - half * b < b ? half : half + 1;
+>a - half * b < b ? half : half + 1 : bigint
+>a - half * b < b : boolean
+>a - half * b : bigint
+>a : bigint
+>half * b : bigint
+>half : bigint
+>b : bigint
+>b : bigint
+>half : bigint
+>half + 1 : bigint
+>half : bigint
+>1 : 1
+
+};
+
+const values = [2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0];
+>values : double[]
+>[2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0] : double[]
+>2.0 : 2.0
+>4.0 : 4.0
+>4.0 : 4.0
+>4.0 : 4.0
+>5.0 : 5.0
+>5.0 : 5.0
+>7.0 : 7.0
+>9.0 : 9.0
+
+console.log(average(values), deviation(values), average([]));
+>console.log(average(values), deviation(values), average([])) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>average(values) : double | undefined
+>average : (values: double[]) => double | undefined
+>values : double[]
+>deviation(values) : double | undefined
+>deviation : (values: double[]) => double | undefined
+>values : double[]
+>average([]) : double | undefined
+>average : (values: double[]) => double | undefined
+>[] : never[]
+
+console.log(round(2.5), round(0.0 / 0.0), divide(10n ** 30n, 7));
+>console.log(round(2.5), round(0.0 / 0.0), divide(10n ** 30n, 7)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>round(2.5) : bigint | Error
+>round : (n: double) => bigint | Error
+>2.5 : 2.5
+>round(0.0 / 0.0) : bigint | Error
+>round : (n: double) => bigint | Error
+>0.0 / 0.0 : double
+>0.0 : 0.0
+>0.0 : 0.0
+>divide(10n ** 30n, 7) : bigint
+>divide : (a: bigint, b: bigint) => bigint
+>10n ** 30n : bigint
+>10n : 10
+>30n : 30
+>7 : 7
+

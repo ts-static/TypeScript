@@ -1,0 +1,218 @@
+//// [tests/cases/static/staticProgramQueens.ts] ////
+
+=== staticProgramQueens.ts ===
+// Backtracking: every way to place queens on a chessboard so that none attacks another.
+
+const range = (from: bigint, to: bigint): bigint[] => from >= to ? [] : [from, ...range(from + 1, to)];
+>range : (from: bigint, to: bigint) => bigint[]
+>(from: bigint, to: bigint): bigint[] => from >= to ? [] : [from, ...range(from + 1, to)] : (from: bigint, to: bigint) => bigint[]
+>from : bigint
+>to : bigint
+>from >= to ? [] : [from, ...range(from + 1, to)] : bigint[]
+>from >= to : boolean
+>from : bigint
+>to : bigint
+>[] : never[]
+>[from, ...range(from + 1, to)] : bigint[]
+>from : bigint
+>...range(from + 1, to) : bigint
+>range(from + 1, to) : bigint[]
+>range : (from: bigint, to: bigint) => bigint[]
+>from + 1 : bigint
+>from : bigint
+>1 : 1
+>to : bigint
+
+const flatten = <T>(lists: T[][]): T[] => match(lists, ([first, ...rest]: [T[], ...T[][]]) => [...first, ...flatten(rest)], _ => []);
+>flatten : <T>(lists: T[][]) => T[]
+><T>(lists: T[][]): T[] => match(lists, ([first, ...rest]: [T[], ...T[][]]) => [...first, ...flatten(rest)], _ => []) : <T>(lists: T[][]) => T[]
+>lists : T[][]
+>match(lists, ([first, ...rest]: [T[], ...T[][]]) => [...first, ...flatten(rest)], _ => []) : T[]
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>lists : T[][]
+>([first, ...rest]: [T[], ...T[][]]) => [...first, ...flatten(rest)] : ([first, ...rest]: [T[], ...T[][]]) => T[]
+>first : T[]
+>rest : T[][]
+>[...first, ...flatten(rest)] : T[]
+>...first : T
+>first : T[]
+>...flatten(rest) : T
+>flatten(rest) : T[]
+>flatten : <T>(lists: T[][]) => T[]
+>rest : T[][]
+>_ => [] : (_: []) => never[]
+>_ : []
+>[] : never[]
+
+/** Whether a queen in `column` is safe from the queens in the rows after it. */
+const isSafe = (column: bigint, queens: bigint[], distance: bigint): boolean =>
+>isSafe : (column: bigint, queens: bigint[], distance: bigint) => boolean
+>(column: bigint, queens: bigint[], distance: bigint): boolean =>    match(        queens,        ([first, ...rest]: [bigint, ...bigint[]]) => first !== column && first - column !== distance && column - first !== distance && isSafe(column, rest, distance + 1),        _ => true,    ) : (column: bigint, queens: bigint[], distance: bigint) => boolean
+>column : bigint
+>queens : bigint[]
+>distance : bigint
+
+    match(
+>match(        queens,        ([first, ...rest]: [bigint, ...bigint[]]) => first !== column && first - column !== distance && column - first !== distance && isSafe(column, rest, distance + 1),        _ => true,    ) : boolean
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+
+        queens,
+>queens : bigint[]
+
+        ([first, ...rest]: [bigint, ...bigint[]]) => first !== column && first - column !== distance && column - first !== distance && isSafe(column, rest, distance + 1),
+>([first, ...rest]: [bigint, ...bigint[]]) => first !== column && first - column !== distance && column - first !== distance && isSafe(column, rest, distance + 1) : ([first, ...rest]: [bigint, ...bigint[]]) => boolean
+>first : bigint
+>rest : bigint[]
+>first !== column && first - column !== distance && column - first !== distance && isSafe(column, rest, distance + 1) : boolean
+>first !== column && first - column !== distance && column - first !== distance : boolean
+>first !== column && first - column !== distance : boolean
+>first !== column : boolean
+>first : bigint
+>column : bigint
+>first - column !== distance : boolean
+>first - column : bigint
+>first : bigint
+>column : bigint
+>distance : bigint
+>column - first !== distance : boolean
+>column - first : bigint
+>column : bigint
+>first : bigint
+>distance : bigint
+>isSafe(column, rest, distance + 1) : boolean
+>isSafe : (column: bigint, queens: bigint[], distance: bigint) => boolean
+>column : bigint
+>rest : bigint[]
+>distance + 1 : bigint
+>distance : bigint
+>1 : 1
+
+        _ => true,
+>_ => true : (_: []) => true
+>_ : []
+>true : true
+
+    );
+
+const solve = (rows: bigint, size: bigint): bigint[][] =>
+>solve : (rows: bigint, size: bigint) => bigint[][]
+>(rows: bigint, size: bigint): bigint[][] =>    rows === 0 ? [[]]        : flatten(solve(rows - 1, size).map(queens => range(0, size).filter(c => isSafe(c, queens, 1)).map(c => [c, ...queens]))) : (rows: bigint, size: bigint) => bigint[][]
+>rows : bigint
+>size : bigint
+
+    rows === 0 ? [[]]
+>rows === 0 ? [[]]        : flatten(solve(rows - 1, size).map(queens => range(0, size).filter(c => isSafe(c, queens, 1)).map(c => [c, ...queens]))) : bigint[][]
+>rows === 0 : boolean
+>rows : bigint
+>0 : 0
+>[[]] : never[][]
+>[] : never[]
+
+        : flatten(solve(rows - 1, size).map(queens => range(0, size).filter(c => isSafe(c, queens, 1)).map(c => [c, ...queens])));
+>flatten(solve(rows - 1, size).map(queens => range(0, size).filter(c => isSafe(c, queens, 1)).map(c => [c, ...queens]))) : bigint[][]
+>flatten : <T>(lists: T[][]) => T[]
+>solve(rows - 1, size).map(queens => range(0, size).filter(c => isSafe(c, queens, 1)).map(c => [c, ...queens])) : bigint[][][]
+>solve(rows - 1, size).map : <R>(f: (value: bigint[]) => R) => R[]
+>solve(rows - 1, size) : bigint[][]
+>solve : (rows: bigint, size: bigint) => bigint[][]
+>rows - 1 : bigint
+>rows : bigint
+>1 : 1
+>size : bigint
+>map : <R>(f: (value: bigint[]) => R) => R[]
+>queens => range(0, size).filter(c => isSafe(c, queens, 1)).map(c => [c, ...queens]) : (queens: bigint[]) => bigint[][]
+>queens : bigint[]
+>range(0, size).filter(c => isSafe(c, queens, 1)).map(c => [c, ...queens]) : bigint[][]
+>range(0, size).filter(c => isSafe(c, queens, 1)).map : <R>(f: (value: bigint) => R) => R[]
+>range(0, size).filter(c => isSafe(c, queens, 1)) : bigint[]
+>range(0, size).filter : (f: (value: bigint) => boolean) => bigint[]
+>range(0, size) : bigint[]
+>range : (from: bigint, to: bigint) => bigint[]
+>0 : 0
+>size : bigint
+>filter : (f: (value: bigint) => boolean) => bigint[]
+>c => isSafe(c, queens, 1) : (c: bigint) => boolean
+>c : bigint
+>isSafe(c, queens, 1) : boolean
+>isSafe : (column: bigint, queens: bigint[], distance: bigint) => boolean
+>c : bigint
+>queens : bigint[]
+>1 : 1
+>map : <R>(f: (value: bigint) => R) => R[]
+>c => [c, ...queens] : (c: bigint) => bigint[]
+>c : bigint
+>[c, ...queens] : bigint[]
+>c : bigint
+>...queens : bigint
+>queens : bigint[]
+
+const draw = (queens: bigint[]): string => queens.map(q => range(0, queens.length).map(c => c === q ? "Q" : ".").join(" ")).join("\n");
+>draw : (queens: bigint[]) => string
+>(queens: bigint[]): string => queens.map(q => range(0, queens.length).map(c => c === q ? "Q" : ".").join(" ")).join("\n") : (queens: bigint[]) => string
+>queens : bigint[]
+>queens.map(q => range(0, queens.length).map(c => c === q ? "Q" : ".").join(" ")).join("\n") : string
+>queens.map(q => range(0, queens.length).map(c => c === q ? "Q" : ".").join(" ")).join : (this: string[], separator: string) => string
+>queens.map(q => range(0, queens.length).map(c => c === q ? "Q" : ".").join(" ")) : string[]
+>queens.map : <R>(f: (value: bigint) => R) => R[]
+>queens : bigint[]
+>map : <R>(f: (value: bigint) => R) => R[]
+>q => range(0, queens.length).map(c => c === q ? "Q" : ".").join(" ") : (q: bigint) => string
+>q : bigint
+>range(0, queens.length).map(c => c === q ? "Q" : ".").join(" ") : string
+>range(0, queens.length).map(c => c === q ? "Q" : ".").join : (this: string[], separator: string) => string
+>range(0, queens.length).map(c => c === q ? "Q" : ".") : ("Q" | ".")[]
+>range(0, queens.length).map : <R>(f: (value: bigint) => R) => R[]
+>range(0, queens.length) : bigint[]
+>range : (from: bigint, to: bigint) => bigint[]
+>0 : 0
+>queens.length : bigint
+>queens : bigint[]
+>length : bigint
+>map : <R>(f: (value: bigint) => R) => R[]
+>c => c === q ? "Q" : "." : (c: bigint) => "Q" | "."
+>c : bigint
+>c === q ? "Q" : "." : "Q" | "."
+>c === q : boolean
+>c : bigint
+>q : bigint
+>"Q" : "Q"
+>"." : "."
+>join : (this: string[], separator: string) => string
+>" " : " "
+>join : (this: string[], separator: string) => string
+>"\n" : "\n"
+
+const solutions = solve(8, 8);
+>solutions : bigint[][]
+>solve(8, 8) : bigint[][]
+>solve : (rows: bigint, size: bigint) => bigint[][]
+>8 : 8
+>8 : 8
+
+console.log(solutions.length);
+>console.log(solutions.length) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>solutions.length : bigint
+>solutions : bigint[][]
+>length : bigint
+
+console.log(match(solutions, ([first, ...rest]: [bigint[], ...bigint[][]]) => draw(first), _ => "none"));
+>console.log(match(solutions, ([first, ...rest]: [bigint[], ...bigint[][]]) => draw(first), _ => "none")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>match(solutions, ([first, ...rest]: [bigint[], ...bigint[][]]) => draw(first), _ => "none") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>solutions : bigint[][]
+>([first, ...rest]: [bigint[], ...bigint[][]]) => draw(first) : ([first, ...rest]: [bigint[], ...bigint[][]]) => string
+>first : bigint[]
+>rest : bigint[][]
+>draw(first) : string
+>draw : (queens: bigint[]) => string
+>first : bigint[]
+>_ => "none" : (_: []) => "none"
+>_ : []
+>"none" : "none"
+
