@@ -1,0 +1,482 @@
+//// [tests/cases/static/staticInheritedProperties.ts] ////
+
+=== staticInheritedProperties.ts ===
+// A property that is missing is `undefined`, also if JavaScript objects inherit one with this name.
+
+type Dictionary = { [key: string]: string; };
+>Dictionary : Dictionary
+>key : string
+
+const d: Dictionary = { a: "1" };
+>d : Dictionary
+>{ a: "1" } : { a: string; }
+>a : string
+>"1" : "1"
+
+const own: Dictionary = { constructor: "2", ["__proto__"]: "3" };
+>own : Dictionary
+>{ constructor: "2", ["__proto__"]: "3" } : { constructor: string; __proto__: string; }
+>constructor : string
+>"2" : "2"
+>["__proto__"] : string
+>"__proto__" : "__proto__"
+>"3" : "3"
+
+// Accesses
+const read = (v: Dictionary, k: string): string | undefined => v[k];
+>read : (v: Dictionary, k: string) => string | undefined
+>(v: Dictionary, k: string): string | undefined => v[k] : (v: Dictionary, k: string) => string | undefined
+>v : Dictionary
+>k : string
+>v[k] : string | undefined
+>v : Dictionary
+>k : string
+
+console.log(d["constructor"], d.toString, d["__proto__"], d.hasOwnProperty);
+>console.log(d["constructor"], d.toString, d["__proto__"], d.hasOwnProperty) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>d["constructor"] : string | undefined
+>d : Dictionary
+>"constructor" : "constructor"
+>d.toString : string | undefined
+>d : Dictionary
+>toString : string | undefined
+>d["__proto__"] : string | undefined
+>d : Dictionary
+>"__proto__" : "__proto__"
+>d.hasOwnProperty : string | undefined
+>d : Dictionary
+>hasOwnProperty : string | undefined
+
+console.log(read(d, "constructor"), read(d, "__proto__"), read(d, "a"));
+>console.log(read(d, "constructor"), read(d, "__proto__"), read(d, "a")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>read(d, "constructor") : string | undefined
+>read : (v: Dictionary, k: string) => string | undefined
+>d : Dictionary
+>"constructor" : "constructor"
+>read(d, "__proto__") : string | undefined
+>read : (v: Dictionary, k: string) => string | undefined
+>d : Dictionary
+>"__proto__" : "__proto__"
+>read(d, "a") : string | undefined
+>read : (v: Dictionary, k: string) => string | undefined
+>d : Dictionary
+>"a" : "a"
+
+console.log(own["constructor"], own.constructor, own["__proto__"], read(own, "constructor"), read(own, "__proto__"));
+>console.log(own["constructor"], own.constructor, own["__proto__"], read(own, "constructor"), read(own, "__proto__")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>own["constructor"] : string | undefined
+>own : Dictionary
+>"constructor" : "constructor"
+>own.constructor : string | undefined
+>own : Dictionary
+>constructor : string | undefined
+>own["__proto__"] : string | undefined
+>own : Dictionary
+>"__proto__" : "__proto__"
+>read(own, "constructor") : string | undefined
+>read : (v: Dictionary, k: string) => string | undefined
+>own : Dictionary
+>"constructor" : "constructor"
+>read(own, "__proto__") : string | undefined
+>read : (v: Dictionary, k: string) => string | undefined
+>own : Dictionary
+>"__proto__" : "__proto__"
+
+type Optional = { toString?: () => string; valueOf?: { constructor?: string; }; };
+>Optional : Optional
+>toString : (() => string) | undefined
+>valueOf : { constructor?: string; } | undefined
+>constructor : string | undefined
+
+const r: Optional = {};
+>r : Optional
+>{} : {}
+
+const s: Optional = { toString: () => "s", valueOf: {} };
+>s : Optional
+>{ toString: () => "s", valueOf: {} } : { toString: () => string; valueOf: {}; }
+>toString : () => string
+>() => "s" : () => string
+>"s" : "s"
+>valueOf : {}
+>{} : {}
+
+console.log(r.toString, r.valueOf, r.toString?.(), r.valueOf?.constructor);
+>console.log(r.toString, r.valueOf, r.toString?.(), r.valueOf?.constructor) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>r.toString : (() => string) | undefined
+>r : Optional
+>toString : (() => string) | undefined
+>r.valueOf : { constructor?: string; } | undefined
+>r : Optional
+>valueOf : { constructor?: string; } | undefined
+>r.toString?.() : string | undefined
+>r.toString : (() => string) | undefined
+>r : Optional
+>toString : (() => string) | undefined
+>r.valueOf?.constructor : string | undefined
+>r.valueOf : { constructor?: string; } | undefined
+>r : Optional
+>valueOf : { constructor?: string; } | undefined
+>constructor : string | undefined
+
+console.log(s.toString?.(), s.valueOf?.constructor);
+>console.log(s.toString?.(), s.valueOf?.constructor) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>s.toString?.() : string | undefined
+>s.toString : (() => string) | undefined
+>s : Optional
+>toString : (() => string) | undefined
+>s.valueOf?.constructor : string | undefined
+>s.valueOf : { constructor?: string; } | undefined
+>s : Optional
+>valueOf : { constructor?: string; } | undefined
+>constructor : string | undefined
+
+// These can't be missing, and stay as they are.
+const required = (v: { constructor: string; name?: string; }): string => v.constructor + (v.name ?? "");
+>required : (v: { constructor: string; name?: string; }) => string
+>(v: { constructor: string; name?: string; }): string => v.constructor + (v.name ?? "") : (v: { constructor: string; name?: string; }) => string
+>v : { constructor: string; name?: string; }
+>constructor : string
+>name : string | undefined
+>v.constructor + (v.name ?? "") : string
+>v.constructor : string
+>v : { constructor: string; name?: string; }
+>constructor : string
+>(v.name ?? "") : string
+>v.name ?? "" : string
+>v.name : string | undefined
+>v : { constructor: string; name?: string; }
+>name : string | undefined
+>"" : ""
+
+console.log(required({ constructor: "c" }));
+>console.log(required({ constructor: "c" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>required({ constructor: "c" }) : string
+>required : (v: { constructor: string; name?: string; }) => string
+>{ constructor: "c" } : { constructor: string; }
+>constructor : string
+>"c" : "c"
+
+const either = (v: { constructor: string; }, k: "constructor"): string => v[k];
+>either : (v: { constructor: string; }, k: "constructor") => string
+>(v: { constructor: string; }, k: "constructor"): string => v[k] : (v: { constructor: string; }, k: "constructor") => string
+>v : { constructor: string; }
+>constructor : string
+>k : "constructor"
+>v[k] : string
+>v : { constructor: string; }
+>k : "constructor"
+
+console.log(either({ constructor: "c" }, "constructor"));
+>console.log(either({ constructor: "c" }, "constructor")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>either({ constructor: "c" }, "constructor") : string
+>either : (v: { constructor: string; }, k: "constructor") => string
+>{ constructor: "c" } : { constructor: string; }
+>constructor : string
+>"c" : "c"
+>"constructor" : "constructor"
+
+const byName = (v: { a: string; constructor?: string; }, k: "a" | "constructor"): string | undefined => v[k];
+>byName : (v: { a: string; constructor?: string; }, k: "a" | "constructor") => string | undefined
+>(v: { a: string; constructor?: string; }, k: "a" | "constructor"): string | undefined => v[k] : (v: { a: string; constructor?: string; }, k: "a" | "constructor") => string | undefined
+>v : { a: string; constructor?: string; }
+>a : string
+>constructor : string | undefined
+>k : "a" | "constructor"
+>v[k] : string | undefined
+>v : { a: string; constructor?: string; }
+>k : "a" | "constructor"
+
+console.log(byName({ a: "a" }, "a"), byName({ a: "a" }, "constructor"));
+>console.log(byName({ a: "a" }, "a"), byName({ a: "a" }, "constructor")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>byName({ a: "a" }, "a") : string | undefined
+>byName : (v: { a: string; constructor?: string; }, k: "a" | "constructor") => string | undefined
+>{ a: "a" } : { a: string; }
+>a : string
+>"a" : "a"
+>"a" : "a"
+>byName({ a: "a" }, "constructor") : string | undefined
+>byName : (v: { a: string; constructor?: string; }, k: "a" | "constructor") => string | undefined
+>{ a: "a" } : { a: string; }
+>a : string
+>"a" : "a"
+>"constructor" : "constructor"
+
+const byNumber = (v: { [key: double]: string; }, k: double): string | undefined => v[k];
+>byNumber : (v: { [key: double]: string; }, k: double) => string | undefined
+>(v: { [key: double]: string; }, k: double): string | undefined => v[k] : (v: { [key: double]: string; }, k: double) => string | undefined
+>v : { [key: double]: string; }
+>key : double
+>k : double
+>v[k] : string | undefined
+>v : { [key: double]: string; }
+>k : double
+
+console.log(byNumber({ "1": "one" }, 1.0), byNumber({ "1": "one" }, 2.0));
+>console.log(byNumber({ "1": "one" }, 1.0), byNumber({ "1": "one" }, 2.0)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>byNumber({ "1": "one" }, 1.0) : string | undefined
+>byNumber : (v: { [key: double]: string; }, k: double) => string | undefined
+>{ "1": "one" } : { "1": string; }
+>"1" : string
+>"one" : "one"
+>1.0 : 1.0
+>byNumber({ "1": "one" }, 2.0) : string | undefined
+>byNumber : (v: { [key: double]: string; }, k: double) => string | undefined
+>{ "1": "one" } : { "1": string; }
+>"1" : string
+>"one" : "one"
+>2.0 : 2.0
+
+// Optional chains
+const key = (k: string): string => {
+>key : (k: string) => string
+>(k: string): string => {    console.log("key", k);    return k;} : (k: string) => string
+>k : string
+
+    console.log("key", k);
+>console.log("key", k) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>"key" : "key"
+>k : string
+
+    return k;
+>k : string
+
+};
+const chain = (v: Dictionary | undefined, k: string): string | undefined => v?.[key(k)];
+>chain : (v: Dictionary | undefined, k: string) => string | undefined
+>(v: Dictionary | undefined, k: string): string | undefined => v?.[key(k)] : (v: Dictionary | undefined, k: string) => string | undefined
+>v : Dictionary | undefined
+>k : string
+>v?.[key(k)] : string | undefined
+>v : Dictionary | undefined
+>key(k) : string
+>key : (k: string) => string
+>k : string
+
+console.log(chain(undefined, "constructor"), chain(d, "constructor"), chain(d, "a"));
+>console.log(chain(undefined, "constructor"), chain(d, "constructor"), chain(d, "a")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>chain(undefined, "constructor") : string | undefined
+>chain : (v: Dictionary | undefined, k: string) => string | undefined
+>undefined : undefined
+>"constructor" : "constructor"
+>chain(d, "constructor") : string | undefined
+>chain : (v: Dictionary | undefined, k: string) => string | undefined
+>d : Dictionary
+>"constructor" : "constructor"
+>chain(d, "a") : string | undefined
+>chain : (v: Dictionary | undefined, k: string) => string | undefined
+>d : Dictionary
+>"a" : "a"
+
+type Nested = { [key: string]: { [key: string]: Dictionary; }; };
+>Nested : Nested
+>key : string
+>key : string
+
+const nested = (v: Nested | undefined): string | undefined => v?.["constructor"]?.["toString"]?.["valueOf"];
+>nested : (v: Nested | undefined) => string | undefined
+>(v: Nested | undefined): string | undefined => v?.["constructor"]?.["toString"]?.["valueOf"] : (v: Nested | undefined) => string | undefined
+>v : Nested | undefined
+>v?.["constructor"]?.["toString"]?.["valueOf"] : string | undefined
+>v?.["constructor"]?.["toString"] : Dictionary | undefined
+>v?.["constructor"] : { [key: string]: Dictionary; } | undefined
+>v : Nested | undefined
+>"constructor" : "constructor"
+>"toString" : "toString"
+>"valueOf" : "valueOf"
+
+console.log(nested(undefined), nested({}), nested({ constructor: {} }), nested({ constructor: { toString: { valueOf: "v" } } }));
+>console.log(nested(undefined), nested({}), nested({ constructor: {} }), nested({ constructor: { toString: { valueOf: "v" } } })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>nested(undefined) : string | undefined
+>nested : (v: Nested | undefined) => string | undefined
+>undefined : undefined
+>nested({}) : string | undefined
+>nested : (v: Nested | undefined) => string | undefined
+>{} : {}
+>nested({ constructor: {} }) : string | undefined
+>nested : (v: Nested | undefined) => string | undefined
+>{ constructor: {} } : { constructor: {}; }
+>constructor : {}
+>{} : {}
+>nested({ constructor: { toString: { valueOf: "v" } } }) : string | undefined
+>nested : (v: Nested | undefined) => string | undefined
+>{ constructor: { toString: { valueOf: "v" } } } : { constructor: { toString: { valueOf: string; }; }; }
+>constructor : { toString: { valueOf: string; }; }
+>{ toString: { valueOf: "v" } } : { toString: { valueOf: string; }; }
+>toString : { valueOf: string; }
+>{ valueOf: "v" } : { valueOf: string; }
+>valueOf : string
+>"v" : "v"
+
+const restarted = (v: { p?: { constructor?: { name: string; }; }; }): string | undefined => v.p?.constructor?.name;
+>restarted : (v: { p?: { constructor?: { name: string; }; }; }) => string | undefined
+>(v: { p?: { constructor?: { name: string; }; }; }): string | undefined => v.p?.constructor?.name : (v: { p?: { constructor?: { name: string; }; }; }) => string | undefined
+>v : { p?: { constructor?: { name: string; }; }; }
+>p : { constructor?: { name: string; }; } | undefined
+>constructor : { name: string; } | undefined
+>name : string
+>v.p?.constructor?.name : string | undefined
+>v.p?.constructor : { name: string; } | undefined
+>v.p : { constructor?: { name: string; }; } | undefined
+>v : { p?: { constructor?: { name: string; }; }; }
+>p : { constructor?: { name: string; }; } | undefined
+>constructor : { name: string; } | undefined
+>name : string | undefined
+
+console.log(restarted({}), restarted({ p: {} }), restarted({ p: { constructor: { name: "n" } } }));
+>console.log(restarted({}), restarted({ p: {} }), restarted({ p: { constructor: { name: "n" } } })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>restarted({}) : string | undefined
+>restarted : (v: { p?: { constructor?: { name: string; }; }; }) => string | undefined
+>{} : {}
+>restarted({ p: {} }) : string | undefined
+>restarted : (v: { p?: { constructor?: { name: string; }; }; }) => string | undefined
+>{ p: {} } : { p: {}; }
+>p : {}
+>{} : {}
+>restarted({ p: { constructor: { name: "n" } } }) : string | undefined
+>restarted : (v: { p?: { constructor?: { name: string; }; }; }) => string | undefined
+>{ p: { constructor: { name: "n" } } } : { p: { constructor: { name: string; }; }; }
+>p : { constructor: { name: string; }; }
+>{ constructor: { name: "n" } } : { constructor: { name: string; }; }
+>constructor : { name: string; }
+>{ name: "n" } : { name: string; }
+>name : string
+>"n" : "n"
+
+// Object literals
+const __proto__ = "p";
+>__proto__ : "p"
+>"p" : "p"
+
+const named: { __proto__: string; } = { __proto__: "p" };
+>named : { __proto__: string; }
+>__proto__ : string
+>{ __proto__: "p" } : { __proto__: string; }
+>__proto__ : string
+>"p" : "p"
+
+const quoted: Dictionary = { "__proto__": "p", b: "b" };
+>quoted : Dictionary
+>{ "__proto__": "p", b: "b" } : { __proto__: string; b: string; }
+>"__proto__" : string
+>"p" : "p"
+>b : string
+>"b" : "b"
+
+const shorthand: Dictionary = { __proto__ };
+>shorthand : Dictionary
+>{ __proto__ } : { __proto__: string; }
+>__proto__ : string
+
+console.log(named.__proto__, quoted["__proto__"], shorthand["__proto__"], { ...quoted }["__proto__"]);
+>console.log(named.__proto__, quoted["__proto__"], shorthand["__proto__"], { ...quoted }["__proto__"]) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>named.__proto__ : string
+>named : { __proto__: string; }
+>__proto__ : string
+>quoted["__proto__"] : string | undefined
+>quoted : Dictionary
+>"__proto__" : "__proto__"
+>shorthand["__proto__"] : string | undefined
+>shorthand : Dictionary
+>"__proto__" : "__proto__"
+>{ ...quoted }["__proto__"] : string | undefined
+>{ ...quoted } : { [key: string]: string; }
+>quoted : Dictionary
+>"__proto__" : "__proto__"
+
+const converted: { __proto__: { x: string; }; } = (() => {
+>converted : { __proto__: { x: string; }; }
+>__proto__ : { x: string; }
+>x : string
+>(() => {    const wide = { __proto__: { x: "x", y: "y" }, z: "z" };    return wide;})() : { __proto__: { x: string; y: string; }; z: string; }
+>(() => {    const wide = { __proto__: { x: "x", y: "y" }, z: "z" };    return wide;}) : () => { __proto__: { x: string; y: string; }; z: string; }
+>() => {    const wide = { __proto__: { x: "x", y: "y" }, z: "z" };    return wide;} : () => { __proto__: { x: string; y: string; }; z: string; }
+
+    const wide = { __proto__: { x: "x", y: "y" }, z: "z" };
+>wide : { __proto__: { x: string; y: string; }; z: string; }
+>{ __proto__: { x: "x", y: "y" }, z: "z" } : { __proto__: { x: string; y: string; }; z: string; }
+>__proto__ : { x: string; y: string; }
+>{ x: "x", y: "y" } : { x: string; y: string; }
+>x : string
+>"x" : "x"
+>y : string
+>"y" : "y"
+>z : string
+>"z" : "z"
+
+    return wide;
+>wide : { __proto__: { x: string; y: string; }; z: string; }
+
+})();
+console.log(converted.__proto__);
+>console.log(converted.__proto__) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>converted.__proto__ : { x: string; }
+>converted : { __proto__: { x: string; }; }
+>__proto__ : { x: string; }
+
+const objects = { __proto__: { inherited: "i" } };
+>objects : { __proto__: { inherited: string; }; }
+>{ __proto__: { inherited: "i" } } : { __proto__: { inherited: string; }; }
+>__proto__ : { inherited: string; }
+>{ inherited: "i" } : { inherited: string; }
+>inherited : string
+>"i" : "i"
+
+console.log(objects.__proto__.inherited);
+>console.log(objects.__proto__.inherited) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>objects.__proto__.inherited : string
+>objects.__proto__ : { inherited: string; }
+>objects : { __proto__: { inherited: string; }; }
+>__proto__ : { inherited: string; }
+>inherited : string
+
+export {};
+

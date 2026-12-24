@@ -97,6 +97,7 @@ type conversionPlan struct {
 	label          int    // The label of the resulting function, or -1
 	isRead         bool   // This plan is for the parts that are read from a value, see getReadPlan
 	keepsOthers    bool   // A record keeps the properties that aren't listed
+	noPrototype    bool   // A record or dictionary is copied to an object without a prototype, see inherited.go
 	isString       bool   // The elements are the characters of a string
 	omitsUndefined bool   // A dictionary loses the properties that are undefined
 	exactNumber    string // The `decimal`, if the value of the literal is rounded
@@ -1107,7 +1108,7 @@ func isSameConversion(a *conversionPlan, b *conversionPlan, assumed map[[2]*conv
 	}
 	if a == nil || b == nil || a.kind != b.kind || a.problem != nil || b.problem != nil ||
 		len(a.properties) != len(b.properties) || len(a.elements) != len(b.elements) || !slices.Equal(a.members, b.members) ||
-		a.hasRest != b.hasRest || a.exactNumber != b.exactNumber || a.omitsUndefined != b.omitsUndefined || a.keepsOthers != b.keepsOthers || a.isString != b.isString ||
+		a.hasRest != b.hasRest || a.exactNumber != b.exactNumber || a.omitsUndefined != b.omitsUndefined || a.keepsOthers != b.keepsOthers || a.noPrototype != b.noPrototype || a.isString != b.isString ||
 		a.kind == conversionPlanKindFirstFit && a.tested != b.tested || a.dropResult != b.dropResult || a.label != b.label {
 		return false
 	}
@@ -1220,6 +1221,7 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 		output.Rest = convert(plan.rest)
 		output.OmitsUndefined = plan.omitsUndefined
 		output.KeepsOthers = plan.keepsOthers
+		output.NoPrototype = plan.noPrototype
 	case conversionPlanKindArray:
 		output.Kind = printer.ConversionKindArray
 		output.IsString = plan.isString

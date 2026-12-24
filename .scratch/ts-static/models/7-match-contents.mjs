@@ -5,7 +5,8 @@
 // be the same. It also checks that `Unmatched<S, Q>` contains every value of S that doesn't fit Q.
 // Covers records, dictionaries, arrays, tuples, primitives and two recursive types. Not covered: functions, `bigint`
 // literals, and which member of a handler's union a value becomes.
-// Usage: node 7-match-contents.mjs <tsc binary> [seed] [rounds of 150 programs] [generic]
+// Usage: node 7-match-contents.mjs <tsc binary> [seed] [rounds of 150 programs] [generic|inherited]
+// With "inherited", the properties have names such as `constructor`, which JavaScript objects inherit.
 // The binary is built with: go -C tsc build -o <tsc binary> ./cmd/tsc
 import { spawnSync } from "node:child_process";
 import {
@@ -20,8 +21,13 @@ import {
 } from "node:path";
 import { inspect } from "node:util";
 const [, , binary, seed0 = "1", rounds0 = "20", mode] = process.argv;
-if (!binary) throw new Error("Usage: node 7-match-contents.mjs <tsc binary> [seed] [rounds] [generic]");
+if (!binary) throw new Error("Usage: node 7-match-contents.mjs <tsc binary> [seed] [rounds] [generic|inherited]");
 const generic = mode === "generic";
+// With "inherited", the compiled code has names that JavaScript objects inherit.
+const inheritedNames = mode === "inherited" ? { x: "constructor", y: "__proto__", z: "toString", w: "valueOf" } : {};
+const originalNames = Object.fromEntries(Object.entries(inheritedNames).map(([n, inherited]) => [inherited, n]));
+const nameOf = n => inheritedNames[n] ?? n;
+const rename = (v, names) => Array.isArray(v) ? v.map(e => rename(e, names)) : v && Object.getPrototypeOf(v) === Object.prototype ? Object.fromEntries(Object.entries(v).map(([n, e]) => [Object.hasOwn(names, n) ? names[n] : n, rename(e, names)])) : v;
 const tsc = resolve(binary), rounds = +rounds0, N = 150;
 const dir = mkdtempSync(join(tmpdir(), "match-contents-"));
 process.on("exit", () => rmSync(dir, { recursive: true }));
@@ -86,7 +92,7 @@ const show = t => {
         case "array":
             return `(${show(t.t)})[]`;
         case "rec":
-            return `{ ${t.ps.map(([n, p, o]) => `${n}${o ? "?" : ""}: ${show(p)}`).join("; ")} }`;
+            return `{ ${t.ps.map(([n, p, o]) => `${nameOf(n)}${o ? "?" : ""}: ${show(p)}`).join("; ")} }`;
         case "tuple":
             return `[${[...t.es.map(([e, o]) => `(${show(e)})${o ? "?" : ""}`), ...(t.rest ? [`...(${show(t.rest)})[]`] : [])].join(", ")}]`;
         case "dict":
@@ -111,7 +117,7 @@ function header(s) {
     hole = undefined;
     return `<T>(v: ${text})`;
 }
-const literal = v => typeof v === "bigint" || typeof v === "number" && !Number.isInteger(v) ? String(v) : typeof v === "number" ? v + ".0" : v === undefined ? "undefined" : Array.isArray(v) ? `[${v.map(literal).join(", ")}]` : isRec(v) ? `{ ${Object.entries(v).map(([n, e]) => `${n}: ${literal(e)}`).join(", ")} }` : JSON.stringify(v);
+const literal = v => typeof v === "bigint" || typeof v === "number" && !Number.isInteger(v) ? String(v) : typeof v === "number" ? v + ".0" : v === undefined ? "undefined" : Array.isArray(v) ? `[${v.map(literal).join(", ")}]` : isRec(v) ? `{ ${Object.entries(v).map(([n, e]) => `${nameOf(n)}: ${literal(e)}`).join(", ")} }` : JSON.stringify(v);
 function value(t, d = 4) {
     switch (t.k) {
         case "string":
@@ -269,7 +275,7 @@ for (let round = 0; round < rounds; round++) {
             const expected = first < 0 ? "rest" : `h${first}`;
             let r;
             try {
-                r = code[`f${c.i}`](v);
+                r = rename(code[`f${c.i}`](rename(v, inheritedNames)), originalNames);
             }
             catch (e) {
                 report("throws " + e.message, c, v);

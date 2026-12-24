@@ -28,6 +28,7 @@ type ConversionTransformer struct {
 	functions []*ast.Statement
 	labelName *ast.IdentifierNode // The function that gives a function a label, if it is used
 	bindName  *ast.IdentifierNode // The function that reads a method, if it is used
+	getName   *ast.IdentifierNode // The function that reads a property which can be missing, if it is used
 	// Returns the module specifier of the runtime, which is then written.
 	useRuntime     func() string
 	runtimeImports map[string]*ast.Node // The import specifiers of the file by the name in the runtime
@@ -105,9 +106,15 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 				value = f.NewIdentifier(node.Name().Text())
 				tx.EmitContext().SetOriginal(value, node.Name())
 			}
-			return f.NewPropertyAssignment(nil, node.Name(), nil, nil, tx.convertAll(conversions, node.Name(), value))
+			return f.NewPropertyAssignment(nil, tx.ownPropertyName(node.Name()), nil, nil, tx.convertAll(conversions, node.Name(), value))
 		}
 		return tx.Visitor().VisitEachChild(node)
+	case ast.KindPropertyAssignment:
+		visited := tx.Visitor().VisitEachChild(node)
+		if name := tx.ownPropertyName(node.Name()); name != node.Name() {
+			return tx.Factory().UpdatePropertyAssignment(visited.AsPropertyAssignment(), nil, name, nil, nil, visited.Initializer())
+		}
+		return visited
 	case ast.KindFunctionDeclaration:
 		return tx.visitFunctionDeclaration(node)
 	case ast.KindVariableStatement:
@@ -525,6 +532,7 @@ func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node
 	tx.functions = nil
 	tx.labelName = nil
 	tx.bindName = nil
+	tx.getName = nil
 	tx.runtimeImports = make(map[string]*ast.Node)
 	tx.versionNames = make(map[*printer.FunctionVersion]*ast.IdentifierNode)
 	tx.file = file
@@ -615,6 +623,9 @@ func (tx *ConversionTransformer) convert(conversion *printer.Conversion, value *
 	if conversion.Kind == printer.ConversionKindBind {
 		return tx.bind(conversion, value)
 	}
+	if conversion.Kind == printer.ConversionKindGet {
+		return tx.callWithAccess(tx.getGetFunction(), value)
+	}
 	if conversion.Kind == printer.ConversionKindBigInt {
 		return tx.call(tx.Factory().NewIdentifier("BigInt"), value)
 	}
@@ -663,18 +674,64 @@ func (tx *ConversionTransformer) getLabelFunction() *ast.IdentifierNode {
 
 // bind emits `__bind(v, "a")` for `v.a`, and gives the function a label if it needs one.
 func (tx *ConversionTransformer) bind(conversion *printer.Conversion, access *ast.Expression) *ast.Expression {
-	f := tx.Factory()
-	var key *ast.Expression
-	if ast.IsPropertyAccessExpression(access) {
-		key = f.NewStringLiteral(access.Name().Text(), ast.TokenFlagsNone)
-	} else {
-		key = access.AsElementAccessExpression().ArgumentExpression
-	}
-	result := tx.call(tx.getBindFunction(), access.Expression(), key)
+	result := tx.callWithAccess(tx.getBindFunction(), access)
 	if conversion.HasLabel {
 		result = tx.call(tx.getLabelFunction(), result, tx.number(conversion.Label))
 	}
 	return result
+}
+
+// callWithAccess emits `f(v, "a")` for `v.a`. In an optional chain, a key that isn't a variable or literal is evaluated only
+// if the value isn't null or undefined.
+func (tx *ConversionTransformer) callWithAccess(function *ast.IdentifierNode, access *ast.Expression) *ast.Expression {
+	f := tx.Factory()
+	if ast.IsPropertyAccessExpression(access) {
+		return tx.call(function, access.Expression(), f.NewStringLiteral(access.Name().Text(), ast.TokenFlagsNone))
+	}
+	key := access.AsElementAccessExpression().ArgumentExpression
+	if !ast.IsOptionalChain(access) || ast.IsIdentifier(key) || ast.IsLiteralExpression(key) {
+		return tx.call(function, access.Expression(), key)
+	}
+	value := f.NewUniqueName("v")
+	isMissing := f.NewBinaryExpression(nil, value, nil, f.NewToken(ast.KindEqualsEqualsToken), f.NewKeywordExpression(ast.KindNullKeyword))
+	parameter := f.NewParameterDeclaration(nil, nil, value, nil, nil, nil)
+	return tx.call(tx.arrow([]*ast.Node{parameter}, tx.conditional(isMissing, f.NewVoidZeroExpression(), tx.call(function, value, key))), access.Expression())
+}
+
+// getProperty emits `__get(v, "constructor")` for a property that is only inherited if it is missing.
+func (tx *ConversionTransformer) getProperty(value *ast.Expression, name string) *ast.Expression {
+	return tx.call(tx.getGetFunction(), value, tx.Factory().NewStringLiteral(name, ast.TokenFlagsNone))
+}
+
+// getGetFunction returns the name of a function that reads a property which can be missing. The value can also be undefined at
+// the end of an optional chain. Values that aren't records inherit only what their types mention.
+//
+//	function __get(v, name) {
+//	    const p = v?.[name];
+//	    return p === undefined || Object.hasOwn(v, name) || Object.getPrototypeOf(v) !== Object.prototype ? p : undefined;
+//	}
+func (tx *ConversionTransformer) getGetFunction() *ast.IdentifierNode {
+	if tx.getName != nil {
+		return tx.getName
+	}
+	f := tx.Factory()
+	tx.getName = f.NewUniqueName(strings.Replace(tx.baseName, "convert", "get", 1))
+	value, name, property := f.NewIdentifier("v"), f.NewIdentifier("name"), f.NewIdentifier("p")
+	access := f.NewElementAccessExpression(value, f.NewToken(ast.KindQuestionDotToken), name, ast.NodeFlagsOptionalChain)
+	variable := f.NewVariableDeclaration(property, nil, nil, access)
+	isRight := f.NewLogicalORExpression(
+		f.NewLogicalORExpression(
+			f.NewStrictEqualityExpression(property, f.NewVoidZeroExpression()),
+			f.NewGlobalMethodCall("Object", "hasOwn", []*ast.Node{value, name})),
+		f.NewStrictInequalityExpression(
+			f.NewGlobalMethodCall("Object", "getPrototypeOf", []*ast.Node{value}),
+			tx.access(f.NewIdentifier("Object"), "prototype")))
+	body := f.NewBlock(f.NewNodeList([]*ast.Node{
+		f.NewVariableStatement(nil, f.NewVariableDeclarationList(f.NewNodeList([]*ast.Node{variable}), ast.NodeFlagsConst)),
+		f.NewReturnStatement(tx.conditional(isRight, property, f.NewVoidZeroExpression())),
+	}), true /*multiLine*/)
+	tx.functions = append(tx.functions, f.NewFunctionDeclaration(nil, nil, tx.getName, nil, tx.parameters("v", "name"), nil, nil, body))
+	return tx.getName
 }
 
 // getBindFunction returns the name of a function that reads a method without calling it. The value can also be undefined at
@@ -784,15 +841,24 @@ func (tx *ConversionTransformer) getBody(conversion *printer.Conversion, value *
 	return []*ast.Statement{f.NewReturnStatement(result)}
 }
 
-// convertRecord emits `{ a: v.a, ...(Object.hasOwn(v, "b") && { b: v.b }) }`.
+// convertRecord emits `{ a: v.a, ...(Object.hasOwn(v, "b") && { b: v.b }) }`. A result without a prototype starts with
+// `__proto__: null`.
 func (tx *ConversionTransformer) convertRecord(conversion *printer.Conversion, value *ast.Expression) *ast.Expression {
 	f := tx.Factory()
 	var properties []*ast.Node
+	if conversion.NoPrototype {
+		properties = append(properties, tx.noPrototype())
+	}
 	if conversion.KeepsOthers {
 		properties = append(properties, f.NewSpreadAssignment(value))
 	}
 	for _, property := range conversion.Properties {
-		assignment := f.NewPropertyAssignment(nil, tx.propertyName(property.Name), nil, nil, tx.convert(property.Conversion, tx.access(value, property.Name)))
+		access := tx.access(value, property.Name)
+		if !property.Optional && printer.IsInheritedProperty(property.Name) {
+			// It can still be missing if the result has it with the value undefined.
+			access = tx.getProperty(value, property.Name)
+		}
+		assignment := f.NewPropertyAssignment(nil, tx.propertyName(property.Name), nil, nil, tx.convert(property.Conversion, access))
 		if !property.Optional && !property.OmitsUndefined {
 			properties = append(properties, assignment)
 			continue
@@ -802,7 +868,7 @@ func (tx *ConversionTransformer) convertRecord(conversion *printer.Conversion, v
 			isPresent = tx.hasOwn(value, property.Name)
 		}
 		if property.OmitsUndefined {
-			isDefined := f.NewStrictInequalityExpression(tx.access(value, property.Name), f.NewVoidZeroExpression())
+			isDefined := f.NewStrictInequalityExpression(access, f.NewVoidZeroExpression())
 			if isPresent == nil {
 				isPresent = isDefined
 			} else {
@@ -815,14 +881,29 @@ func (tx *ConversionTransformer) convertRecord(conversion *printer.Conversion, v
 	return f.NewObjectLiteralExpression(f.NewNodeList(properties), false)
 }
 
+// noPrototype emits `__proto__: null`, which makes an object literal inherit nothing.
+func (tx *ConversionTransformer) noPrototype() *ast.Node {
+	f := tx.Factory()
+	return f.NewPropertyAssignment(nil, f.NewIdentifier("__proto__"), nil, nil, f.NewKeywordExpression(ast.KindNullKeyword))
+}
+
 func (tx *ConversionTransformer) hasOwn(value *ast.Expression, name string) *ast.Expression {
 	f := tx.Factory()
 	return f.NewGlobalMethodCall("Object", "hasOwn", []*ast.Node{value, f.NewStringLiteral(name, ast.TokenFlagsNone)})
 }
 
-// convertDictionary emits `Object.fromEntries(Object.entries(v).map(([k, e]) => [k, convert(e)]))`.
+// convertDictionary emits `Object.fromEntries(Object.entries(v).map(([k, e]) => [k, convert(e)]))`. A result without a
+// prototype is `{ __proto__: null, ...v }`, where v is converted only if something changes.
 func (tx *ConversionTransformer) convertDictionary(conversion *printer.Conversion, value *ast.Expression) *ast.Expression {
 	f := tx.Factory()
+	if conversion.NoPrototype {
+		if conversion.OmitsUndefined || conversion.Rest != nil || core.Some(conversion.Properties, func(property printer.ConversionProperty) bool { return property.Conversion != nil }) {
+			inner := *conversion
+			inner.NoPrototype = false
+			value = tx.convertDictionary(&inner, value)
+		}
+		return f.NewObjectLiteralExpression(f.NewNodeList([]*ast.Node{tx.noPrototype(), f.NewSpreadAssignment(value)}), false)
+	}
 	key, element := f.NewIdentifier("k"), f.NewIdentifier("e")
 	result := tx.convert(conversion.Rest, element)
 	for _, property := range slices.Backward(conversion.Properties) {
@@ -927,7 +1008,9 @@ func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.E
 		return tx.call(tx.getTestFunction(test), value)
 	case printer.ConversionTestKindProperty:
 		access := tx.access(value, test.Text)
-		if nested {
+		if printer.IsInheritedProperty(test.Text) {
+			access = tx.getProperty(value, test.Text)
+		} else if nested {
 			access = tx.optionalAccess(value, test.Text)
 		}
 		return tx.test(test.Operands[0], access, true /*nested*/)
@@ -1099,6 +1182,15 @@ func (tx *ConversionTransformer) accessEx(value *ast.Expression, questionDotToke
 		return f.NewPropertyAccessExpression(value, questionDotToken, f.NewIdentifier(name), flags)
 	}
 	return f.NewElementAccessExpression(value, questionDotToken, f.NewStringLiteral(name, ast.TokenFlagsNone), flags)
+}
+
+// ownPropertyName returns the name to use for a property of an object literal in the program, which is another one for
+// `{ __proto__: … }`.
+func (tx *ConversionTransformer) ownPropertyName(name *ast.Node) *ast.Node {
+	if (ast.IsIdentifier(name) || ast.IsStringLiteralLike(name)) && name.Text() == "__proto__" {
+		return tx.propertyName(name.Text())
+	}
+	return name
 }
 
 func (tx *ConversionTransformer) propertyName(name string) *ast.Node {

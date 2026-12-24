@@ -1,0 +1,73 @@
+//// [tests/cases/static/staticInheritedPatternsErrors.ts] ////
+
+=== staticInheritedPatternsErrors.ts ===
+// A pattern that needs a value both as it is and for a property that can be missing isn't supported.
+
+type Optional = { in: { constructor?: string; }; };
+>Optional : Symbol(Optional, Decl(staticInheritedPatternsErrors.ts, 0, 0))
+>in : Symbol(in, Decl(staticInheritedPatternsErrors.ts, 2, 17))
+>constructor : Symbol(constructor, Decl(staticInheritedPatternsErrors.ts, 2, 23))
+
+const r: Optional = { in: {} };
+>r : Symbol(r, Decl(staticInheritedPatternsErrors.ts, 3, 5))
+>Optional : Symbol(Optional, Decl(staticInheritedPatternsErrors.ts, 0, 0))
+>in : Symbol(in, Decl(staticInheritedPatternsErrors.ts, 3, 21))
+
+const { in: whole, in: { constructor } } = r;
+>in : Symbol(in, Decl(staticInheritedPatternsErrors.ts, 2, 17))
+>whole : Symbol(whole, Decl(staticInheritedPatternsErrors.ts, 4, 7))
+>in : Symbol(in, Decl(staticInheritedPatternsErrors.ts, 2, 17))
+>constructor : Symbol(constructor, Decl(staticInheritedPatternsErrors.ts, 4, 24))
+>r : Symbol(r, Decl(staticInheritedPatternsErrors.ts, 3, 5))
+
+const { in: { constructor: { toString: x } = { x: "" } }, in: { constructor: c3 }, in: { ...c4 } }: { in: { constructor?: { x: string; toString?: string; }; }; } = { in: {} };
+>in : Symbol(in, Decl(staticInheritedPatternsErrors.ts, 5, 101))
+>constructor : Symbol(constructor, Decl(staticInheritedPatternsErrors.ts, 5, 107))
+>toString : Symbol(toString, Decl(staticInheritedPatternsErrors.ts, 5, 134))
+>x : Symbol(x, Decl(staticInheritedPatternsErrors.ts, 5, 28))
+>x : Symbol(x, Decl(staticInheritedPatternsErrors.ts, 5, 46))
+>in : Symbol(in, Decl(staticInheritedPatternsErrors.ts, 5, 101))
+>constructor : Symbol(constructor, Decl(staticInheritedPatternsErrors.ts, 5, 107))
+>c3 : Symbol(c3, Decl(staticInheritedPatternsErrors.ts, 5, 63))
+>in : Symbol(in, Decl(staticInheritedPatternsErrors.ts, 5, 101))
+>c4 : Symbol(c4, Decl(staticInheritedPatternsErrors.ts, 5, 88))
+>in : Symbol(in, Decl(staticInheritedPatternsErrors.ts, 5, 101))
+>constructor : Symbol(constructor, Decl(staticInheritedPatternsErrors.ts, 5, 107))
+>x : Symbol(x, Decl(staticInheritedPatternsErrors.ts, 5, 123))
+>toString : Symbol(toString, Decl(staticInheritedPatternsErrors.ts, 5, 134))
+>in : Symbol(in, Decl(staticInheritedPatternsErrors.ts, 5, 165))
+
+const { in: {}, in: again, in: { constructor: c2 } } = r;
+>in : Symbol(in, Decl(staticInheritedPatternsErrors.ts, 2, 17))
+>in : Symbol(in, Decl(staticInheritedPatternsErrors.ts, 2, 17))
+>again : Symbol(again, Decl(staticInheritedPatternsErrors.ts, 6, 15))
+>in : Symbol(in, Decl(staticInheritedPatternsErrors.ts, 2, 17))
+>constructor : Symbol(constructor, Decl(staticInheritedPatternsErrors.ts, 2, 23))
+>c2 : Symbol(c2, Decl(staticInheritedPatternsErrors.ts, 6, 32))
+>r : Symbol(r, Decl(staticInheritedPatternsErrors.ts, 3, 5))
+
+// Nothing is known about the value, not even whether it can be copied.
+const computed = <T, K extends keyof T>(v: T, k: K): T[K] => {
+>computed : Symbol(computed, Decl(staticInheritedPatternsErrors.ts, 9, 5))
+>T : Symbol(T, Decl(staticInheritedPatternsErrors.ts, 9, 18))
+>K : Symbol(K, Decl(staticInheritedPatternsErrors.ts, 9, 20))
+>T : Symbol(T, Decl(staticInheritedPatternsErrors.ts, 9, 18))
+>v : Symbol(v, Decl(staticInheritedPatternsErrors.ts, 9, 40))
+>T : Symbol(T, Decl(staticInheritedPatternsErrors.ts, 9, 18))
+>k : Symbol(k, Decl(staticInheritedPatternsErrors.ts, 9, 45))
+>K : Symbol(K, Decl(staticInheritedPatternsErrors.ts, 9, 20))
+>T : Symbol(T, Decl(staticInheritedPatternsErrors.ts, 9, 18))
+>K : Symbol(K, Decl(staticInheritedPatternsErrors.ts, 9, 20))
+
+    const { [k]: value } = v;
+>k : Symbol(k, Decl(staticInheritedPatternsErrors.ts, 9, 45))
+>value : Symbol(value, Decl(staticInheritedPatternsErrors.ts, 10, 11))
+>v : Symbol(v, Decl(staticInheritedPatternsErrors.ts, 9, 40))
+
+    return value;
+>value : Symbol(value, Decl(staticInheritedPatternsErrors.ts, 10, 11))
+
+};
+
+export {};
+

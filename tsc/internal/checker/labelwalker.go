@@ -181,12 +181,23 @@ func (w *conversionWalker) getVariableReader(declaration *ast.Node) *valueReader
 	return &valueReader{union: w.typeOfVariable(declaration)}
 }
 
+// getPositionsOfPattern returns the number of elements that a pattern for an array reads one by one, also in `...[a, b]`.
+func getPositionsOfPattern(pattern *ast.Node) int {
+	elements := pattern.Elements()
+	if len(elements) != 0 {
+		if last := elements[len(elements)-1]; hasDotDotDotToken(last) && ast.IsArrayBindingPattern(last.Name()) {
+			return len(elements) - 1 + getPositionsOfPattern(last.Name())
+		}
+	}
+	return len(elements)
+}
+
 func (w *conversionWalker) getPatternReader(pattern *ast.Node) *valueReader {
 	c := w.c
 	p := &conversionPlanner{c: c}
 	elements := pattern.Elements()
 	if ast.IsArrayBindingPattern(pattern) {
-		return &valueReader{positions: len(elements), part: func(member *Type, key partKey, partType *Type) *valueReader {
+		return &valueReader{positions: getPositionsOfPattern(pattern), part: func(member *Type, key partKey, partType *Type) *valueReader {
 			if !key.isElement {
 				return nil
 			}
@@ -206,7 +217,8 @@ func (w *conversionWalker) getPatternReader(pattern *ast.Node) *valueReader {
 			return p.combineReaders(partType, readers)
 		}}
 	}
-	return &valueReader{names: w.getAllNamesOfPattern(pattern), part: func(member *Type, key partKey, partType *Type) *valueReader {
+	inherits := func(member *Type) bool { return w.patternInherits(pattern, member) }
+	return &valueReader{names: w.getAllNamesOfPattern(pattern), inherits: inherits, part: func(member *Type, key partKey, partType *Type) *valueReader {
 		var readers []*valueReader
 		var names []string
 		for _, element := range elements {
@@ -218,10 +230,13 @@ func (w *conversionWalker) getPatternReader(pattern *ast.Node) *valueReader {
 			}
 			nameType := c.getLiteralTypeFromPropertyName(element.PropertyNameOrName())
 			if !isTypeUsableAsPropertyName(nameType) {
-				if key.isRest || !p.holdsFunction(partType) {
-					readers = append(readers, &valueReader{})
-				} else {
+				switch {
+				case !key.isRest && p.holdsFunction(partType):
 					readers = append(readers, &valueReader{failed: true})
+				case ast.IsBindingPattern(element.Name()):
+					readers = append(readers, w.getPatternReader(element.Name()))
+				default:
+					readers = append(readers, &valueReader{})
 				}
 				continue
 			}
@@ -237,11 +252,11 @@ func (w *conversionWalker) getPatternReader(pattern *ast.Node) *valueReader {
 
 // combineReaders returns a reader for a part that is read several times, or nil if it isn't read.
 func (p *conversionPlanner) combineReaders(t *Type, readers []*valueReader) *valueReader {
+	if core.Some(readers, func(reader *valueReader) bool { return reader != nil && reader.needsMethod }) || p.needWholeAndMethods(t, readers) {
+		return &valueReader{failed: true, needsMethod: true}
+	}
 	var result *valueReader
 	for _, reader := range readers {
-		if reader != nil && result != nil && (p.needsWholeAndMethods(t, result, reader) || p.needsWholeAndMethods(t, reader, result)) {
-			return &valueReader{failed: true, needsMethod: true}
-		}
 		if reader == nil || result != nil && reader.keepsLabels() {
 			continue
 		}
@@ -255,11 +270,15 @@ func (p *conversionPlanner) combineReaders(t *Type, readers []*valueReader) *val
 			continue
 		case result.part != nil && reader.part != nil:
 			first, second := result.part, reader.part
+			firstInherits, secondInherits := result.inherits, reader.inherits
 			var names []string
 			if result.names != nil && reader.names != nil {
 				names = slices.Concat(result.names, reader.names)
 			}
-			result = &valueReader{names: names, positions: max(result.positions, reader.positions), part: func(member *Type, key partKey, partType *Type) *valueReader {
+			inherits := func(member *Type) bool {
+				return firstInherits != nil && firstInherits(member) || secondInherits != nil && secondInherits(member)
+			}
+			result = &valueReader{names: names, inherits: inherits, positions: max(result.positions, reader.positions), part: func(member *Type, key partKey, partType *Type) *valueReader {
 				return p.combineReaders(partType, []*valueReader{first(member, key, partType), second(member, key, partType)})
 			}}
 		case p.mayMentionLabels(t) || result.union != nil && p.mayMentionLabels(result.union) || reader.union != nil && p.mayMentionLabels(reader.union):
@@ -281,6 +300,9 @@ func (w *conversionWalker) getRestReader(element *ast.Node, member *Type, key pa
 	}
 	if key.isElement {
 		key.index -= start
+	}
+	if ast.IsBindingPattern(element.Name()) {
+		return w.getPatternReader(element.Name()).part(member, key, partType)
 	}
 	return w.getMovedReader(w.typeOfVariable(element), key, partType)
 }

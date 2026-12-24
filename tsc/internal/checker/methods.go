@@ -142,7 +142,7 @@ func (p *conversionPlanner) buildMethodRead(t *Type, reader *valueReader) *conve
 		constraint = p.c.getApparentType(constraint)
 	}
 	if p.isGeneric(constraint) || constraint.flags&TypeFlagsUnknown != 0 {
-		return nil
+		return p.buildReadOfUnknown(t, reader)
 	}
 	outer := p.onlyMethods
 	p.onlyMethods = true
@@ -150,7 +150,8 @@ func (p *conversionPlanner) buildMethodRead(t *Type, reader *valueReader) *conve
 	return p.buildRead(p.normalize(constraint), constraint, reader)
 }
 
-// bindsMethods reports whether a reader needs methods or their labels from a value of a type.
+// bindsMethods reports whether a reader needs methods or their labels from a value of a type, or properties that can be
+// missing, see inherited.go.
 func (p *conversionPlanner) bindsMethods(t *Type, reader *valueReader) bool {
 	planner := &conversionPlanner{c: p.c, onlyMethods: true}
 	plan := planner.buildRead(planner.normalize(planner.constraintOf(t)), t, reader)
@@ -158,9 +159,13 @@ func (p *conversionPlanner) bindsMethods(t *Type, reader *valueReader) bool {
 	return isNeeded(plan)
 }
 
-// needsWholeAndMethods reports whether one reader needs a value for its methods, and the other one needs it as it is.
-func (p *conversionPlanner) needsWholeAndMethods(t *Type, methods *valueReader, whole *valueReader) bool {
-	return methods.part != nil && whole.part == nil && !whole.failed && p.bindsMethods(t, methods)
+// needWholeAndMethods reports whether one reader needs a value for its methods, or for a property that can be missing, and
+// another one needs it as it is.
+func (p *conversionPlanner) needWholeAndMethods(t *Type, readers []*valueReader) bool {
+	return core.Some(readers, func(reader *valueReader) bool { return reader != nil && reader.part == nil && !reader.failed }) &&
+		core.Some(readers, func(reader *valueReader) bool {
+			return reader != nil && reader.part != nil && p.bindsMethods(t, reader)
+		})
 }
 
 // getMethodReads returns the methods that are read from a string, an array or a value of a nominal type.
@@ -185,7 +190,7 @@ func (p *conversionPlanner) getMethodReads(t *Type, reader *valueReader) []conve
 		plan := &conversionPlan{kind: conversionPlanKindBind, label: label, drops: true, isRead: true}
 		plan.source, plan.target, plan.sourceUnion, plan.targetUnion = method, method, method, method
 		if methodReader.failed {
-			plan.fail(diagnostics.Destructuring_a_method_from_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_the_method_with_instead)
+			plan.fail(diagnostics.Destructuring_a_method_or_a_property_that_can_be_missing_from_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with_or_instead)
 		}
 		p.plans = append(p.plans, plan)
 		methods = append(methods, conversionPlanProperty{name: prop.Name(), plan: plan})
@@ -198,7 +203,7 @@ func (p *conversionPlanner) fillReadOfNominal(plan *conversionPlan, reader *valu
 	c := p.c
 	t := plan.source
 	fail := func() {
-		plan.fail(diagnostics.Destructuring_a_method_from_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_the_method_with_instead)
+		plan.fail(diagnostics.Destructuring_a_method_or_a_property_that_can_be_missing_from_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with_or_instead)
 	}
 	plan.kind = conversionPlanKindRecord
 	plan.properties = p.getMethodReads(t, reader)

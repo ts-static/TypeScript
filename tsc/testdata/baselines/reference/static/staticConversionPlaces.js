@@ -153,7 +153,7 @@ const inner = ({ c = __convert_19(longer) }) => c;
 const pick = ({ c = __convert_20(longer) }) => __convert_21(c);
 console.log(a, partial({ b: o }), partial({}), pick({ c: o }), inner({}));
 const named = { special: o, other: p };
-const read = (key) => __convert_22(named[key]);
+const read = (key) => __convert_22(__get_1(named, key));
 const plain = __convert_24(named);
 const empty = __convert_25(computed);
 console.log(read("special"), named.special, plain, empty);
@@ -219,6 +219,10 @@ function __convert_20(v) {
 }
 function __convert_21(v) {
     return { x: v.x };
+}
+function __get_1(v, name) {
+    const p = v?.[name];
+    return p === void 0 || Object.hasOwn(v, name) || Object.getPrototypeOf(v) !== Object.prototype ? p : void 0;
 }
 function __convert_22(v) {
     return typeof v === "object" ? __convert_23(v) : v;

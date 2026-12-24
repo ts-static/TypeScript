@@ -251,7 +251,7 @@ array(__convert_50([f]));
 array(__convert_52([g]));
 array([]);
 const dictionary = (v, k) => {
-    const w = v[k];
+    const w = __get_1(v, k);
     if (w)
         say(w);
     const x = v.a;
@@ -462,6 +462,10 @@ function __convert_52(v) {
 }
 function __convert_53(f) {
     return __label_1(f, 1);
+}
+function __get_1(v, name) {
+    const p = v?.[name];
+    return p === void 0 || Object.hasOwn(v, name) || Object.getPrototypeOf(v) !== Object.prototype ? p : void 0;
 }
 function __convert_54(v) {
     return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "a" ? __label_1(e, 0) : e]));

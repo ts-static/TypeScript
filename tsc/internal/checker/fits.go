@@ -992,12 +992,6 @@ func (p *conversionPlanner) testFunctionFit(sources []fitSource, target *Type) (
 	return []*printer.ConversionTest{test}, fitResultTest
 }
 
-// Every object inherits these from JavaScript, so reading them doesn't show that they are missing.
-var inheritedNames = []string{
-	"constructor", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable", "toLocaleString", "toString", "valueOf",
-	"__proto__", "__defineGetter__", "__defineSetter__", "__lookupGetter__", "__lookupSetter__",
-}
-
 func knownTest(test *printer.ConversionTest) *printer.ConversionTest {
 	return &printer.ConversionTest{Kind: printer.ConversionTestKindKnown, Operands: []*printer.ConversionTest{test}}
 }
@@ -1027,10 +1021,9 @@ func (p *conversionPlanner) testRecordFit(sources []fitSource, target *Type) ([]
 			return nil, fitResultUnsupported
 		}
 		var parts []fitSource
-		absent, maybeUndefined := false, false
+		maybeUndefined := false
 		for _, source := range sources {
 			part, declared := p.getSourceProperty(source.t, name, source.open)
-			absent = absent || part.absent
 			maybeUndefined = maybeUndefined || part.maybeUndefined()
 			if declared {
 				parts = append(parts, fitSource{part.t, p.getFitUnion(source, part.t, propertyKey(name)), source.open})
@@ -1044,16 +1037,7 @@ func (p *conversionPlanner) testRecordFit(sources []fitSource, target *Type) ([]
 		case fitResultNever, fitResultUnsupported:
 			return nil, result
 		}
-		test = propertyTest(name, knownTest(test))
-		if absent && slices.Contains(inheritedNames, name) {
-			if p.maybeUndefined(targetPart) {
-				isMissing := &printer.ConversionTest{Kind: printer.ConversionTestKindHasNot, Text: name}
-				test = &printer.ConversionTest{Kind: printer.ConversionTestKindAny, Operands: []*printer.ConversionTest{isMissing, test}}
-			} else {
-				tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindHas, Text: name})
-			}
-		}
-		tests = append(tests, test)
+		tests = append(tests, propertyTest(name, knownTest(test)))
 	}
 	if targetInfo == nil {
 		return tests, fitResultTest
@@ -1330,7 +1314,7 @@ func (p *conversionPlanner) fillFittingRecord(plan *conversionPlan) {
 			plan.drops = plan.drops || property.omitsUndefined
 		} else if part.absent && p.acceptsUndefined(targetPart.t) {
 			// The result has the property, with the value `undefined`.
-			if targetInfo != nil || slices.Contains(inheritedNames, name) {
+			if targetInfo != nil {
 				plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
 				return
 			}

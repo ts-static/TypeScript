@@ -49,7 +49,7 @@ const h = (p, q) => p === q;
 const i = (p, q) => p === q;
 const j = (p, q) => p === q;
 const k = (p, q) => p === q;
-const l = (p, key) => p[key] === p[key];
+const l = (p, key) => __get_1(p, key) === __get_1(p, key);
 const m = (p, q) => p === q;
 // A literal can equal a `double` and a `bigint`.
 const n = (v) => v === 3n;
@@ -63,4 +63,8 @@ const u = (v) => v === 3n;
 // Only one error is reported.
 const v = (p, q) => p === q;
 const w = (p, q) => p == q;
+function __get_1(v, name) {
+    const p = v?.[name];
+    return p === void 0 || Object.hasOwn(v, name) || Object.getPrototypeOf(v) !== Object.prototype ? p : void 0;
+}
 export {};

@@ -18,6 +18,9 @@ type Conversion struct {
 	// ConversionKindRecord: the other properties are copied as they are.
 	KeepsOthers bool
 
+	// ConversionKindRecord, ConversionKindDictionary: the result inherits nothing. It is only destructured.
+	NoPrototype bool
+
 	// ConversionKindArray: the value can also be a string, whose characters are the elements.
 	IsString bool
 
@@ -60,6 +63,7 @@ const (
 	ConversionKindDecimal // Turns a `bigint` or a plain number into a `decimal`
 	ConversionKindBigInt  // Turns a plain number into a `bigint`
 	ConversionKindBind    // Binds a method to the value that it is read from. This applies only to a property access.
+	ConversionKindGet     // Gives undefined for a property that is only inherited. This applies only to a property access.
 	ConversionKindVersion // Stands for a conversion that depends on the version of the function, see FunctionVersion
 )
 
@@ -148,4 +152,14 @@ type FunctionCopy struct {
 	Function *ast.Node
 	Name     *ast.IdentifierNode
 	Version  *FunctionVersion
+}
+
+// IsInheritedProperty reports whether every object of JavaScript inherits a property with this name.
+func IsInheritedProperty(name string) bool {
+	switch name {
+	case "constructor", "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable", "toLocaleString", "toString", "valueOf",
+		"__defineGetter__", "__defineSetter__", "__lookupGetter__", "__lookupSetter__", "__proto__":
+		return true
+	}
+	return false
 }

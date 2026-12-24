@@ -430,12 +430,15 @@ type valueReader struct {
 	part func(member *Type, key partKey, partType *Type) *valueReader
 	// The labels can't be found.
 	failed bool
-	// With failed: the value is also needed for its methods, so this is a problem without any labels, too.
+	// With failed: the value is also needed for its methods or a missing property, so this is a problem without any labels, too.
 	needsMethod bool
 	// With union: this is a property access, which binds a method itself. Only a missing label is added.
 	isAccess bool
 	// With part: the only properties that are read, or nil if they aren't known.
 	names []string
+	// With part: reports whether a property that is read can be missing, and inherited instead, in a value of a type, see
+	// inherited.go. Nil if it never is.
+	inherits func(member *Type) bool
 	// With part: the number of elements that a pattern for an array reads one by one.
 	positions int
 }
@@ -478,7 +481,7 @@ func (p *conversionPlanner) buildRead(t *Type, union *Type, reader *valueReader)
 	p.plans = append(p.plans, plan)
 	switch {
 	case reader.needsMethod:
-		plan.fail(diagnostics.Destructuring_a_method_from_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_the_method_with_instead)
+		plan.fail(diagnostics.Destructuring_a_method_or_a_property_that_can_be_missing_from_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with_or_instead)
 		return plan
 	case reader.failed:
 		plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
@@ -537,6 +540,8 @@ func (p *conversionPlanner) buildRead(t *Type, union *Type, reader *valueReader)
 	plan.kind = conversionPlanKindRecord
 	// The type of an open value doesn't mention all of its properties.
 	plan.keepsOthers = p.onlyMethods && reader.names == nil
+	plan.noPrototype = reader.inherits != nil && reader.inherits(t)
+	plan.drops = plan.noPrototype
 	if reader.names != nil {
 		for _, name := range reader.names {
 			if p.c.getPropertyOfType(t, name) != nil || slices.ContainsFunc(plan.properties, func(property conversionPlanProperty) bool { return property.name == name }) {

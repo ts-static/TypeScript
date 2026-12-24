@@ -1,0 +1,232 @@
+//// [tests/cases/static/staticInheritedGeneric.ts] ////
+
+=== staticInheritedGeneric.ts ===
+// Generic functions also give `undefined` for a property that is missing.
+
+type Dictionary = { [key: string]: string; };
+>Dictionary : Dictionary
+>key : string
+
+const read = <T extends Dictionary>(v: T): string | undefined => v["constructor"];
+>read : <T extends Dictionary>(v: T) => string | undefined
+><T extends Dictionary>(v: T): string | undefined => v["constructor"] : <T extends Dictionary>(v: T) => string | undefined
+>v : T
+>v["constructor"] : string | undefined
+>v : T
+>"constructor" : "constructor"
+
+const readByKey = <T extends Dictionary>(v: T, k: string): string | undefined => v[k];
+>readByKey : <T extends Dictionary>(v: T, k: string) => string | undefined
+><T extends Dictionary>(v: T, k: string): string | undefined => v[k] : <T extends Dictionary>(v: T, k: string) => string | undefined
+>v : T
+>k : string
+>v[k] : string | undefined
+>v : T
+>k : string
+
+console.log(read({}), read({ constructor: "c" }), readByKey({}, "toString"), readByKey({ toString: "s" }, "toString"));
+>console.log(read({}), read({ constructor: "c" }), readByKey({}, "toString"), readByKey({ toString: "s" }, "toString")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>read({}) : string | undefined
+>read : <T extends Dictionary>(v: T) => string | undefined
+>{} : {}
+>read({ constructor: "c" }) : string | undefined
+>read : <T extends Dictionary>(v: T) => string | undefined
+>{ constructor: "c" } : { constructor: string; }
+>constructor : string
+>"c" : "c"
+>readByKey({}, "toString") : string | undefined
+>readByKey : <T extends Dictionary>(v: T, k: string) => string | undefined
+>{} : {}
+>"toString" : "toString"
+>readByKey({ toString: "s" }, "toString") : string | undefined
+>readByKey : <T extends Dictionary>(v: T, k: string) => string | undefined
+>{ toString: "s" } : { toString: string; }
+>toString : string
+>"s" : "s"
+>"toString" : "toString"
+
+const optional = <T extends { constructor?: string; }>(v: T): string | undefined => v.constructor;
+>optional : <T extends { constructor?: string; }>(v: T) => string | undefined
+><T extends { constructor?: string; }>(v: T): string | undefined => v.constructor : <T extends { constructor?: string; }>(v: T) => string | undefined
+>constructor : string | undefined
+>v : T
+>v.constructor : string | undefined
+>v : T
+>constructor : string | undefined
+
+console.log(optional({}), optional({ constructor: "c" }));
+>console.log(optional({}), optional({ constructor: "c" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>optional({}) : string | undefined
+>optional : <T extends { constructor?: string; }>(v: T) => string | undefined
+>{} : {}
+>optional({ constructor: "c" }) : string | undefined
+>optional : <T extends { constructor?: string; }>(v: T) => string | undefined
+>{ constructor: "c" } : { constructor: string; }
+>constructor : string
+>"c" : "c"
+
+const byKey = <T, K extends keyof T>(v: T, k: K): T[K] => v[k];
+>byKey : <T, K extends keyof T>(v: T, k: K) => T[K]
+><T, K extends keyof T>(v: T, k: K): T[K] => v[k] : <T, K extends keyof T>(v: T, k: K) => T[K]
+>v : T
+>k : K
+>v[k] : T[K]
+>v : T
+>k : K
+
+console.log(byKey<{ constructor?: string; }, "constructor">({}, "constructor"), byKey({ constructor: "c" }, "constructor"));
+>console.log(byKey<{ constructor?: string; }, "constructor">({}, "constructor"), byKey({ constructor: "c" }, "constructor")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>byKey<{ constructor?: string; }, "constructor">({}, "constructor") : string | undefined
+>byKey : <T, K extends keyof T>(v: T, k: K) => T[K]
+>constructor : string | undefined
+>{} : {}
+>"constructor" : "constructor"
+>byKey({ constructor: "c" }, "constructor") : string
+>byKey : <T, K extends keyof T>(v: T, k: K) => T[K]
+>{ constructor: "c" } : { constructor: string; }
+>constructor : string
+>"c" : "c"
+>"constructor" : "constructor"
+
+console.log(byKey(["a", "b"], 1.0));
+>console.log(byKey(["a", "b"], 1.0)) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>byKey(["a", "b"], 1.0) : string
+>byKey : <T, K extends keyof T>(v: T, k: K) => T[K]
+>["a", "b"] : string[]
+>"a" : "a"
+>"b" : "b"
+>1.0 : 1.0
+
+const pattern = <T extends { a?: string; constructor?: string; }>(v: T): string | undefined => {
+>pattern : <T extends { a?: string; constructor?: string; }>(v: T) => string | undefined
+><T extends { a?: string; constructor?: string; }>(v: T): string | undefined => {    const { constructor, ...rest } = v;    console.log(rest);    return constructor;} : <T extends { a?: string; constructor?: string; }>(v: T) => string | undefined
+>a : string | undefined
+>constructor : string | undefined
+>v : T
+
+    const { constructor, ...rest } = v;
+>constructor : string | undefined
+>rest : Omit<T, "constructor">
+>v : T
+
+    console.log(rest);
+>console.log(rest) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>rest : Omit<T, "constructor">
+
+    return constructor;
+>constructor : string | undefined
+
+};
+console.log(pattern({ a: "a" }), pattern({ constructor: "c", b: "b" }));
+>console.log(pattern({ a: "a" }), pattern({ constructor: "c", b: "b" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>pattern({ a: "a" }) : string | undefined
+>pattern : <T extends { a?: string; constructor?: string; }>(v: T) => string | undefined
+>{ a: "a" } : { a: string; }
+>a : string
+>"a" : "a"
+>pattern({ constructor: "c", b: "b" }) : string | undefined
+>pattern : <T extends { a?: string; constructor?: string; }>(v: T) => string | undefined
+>{ constructor: "c", b: "b" } : { constructor: string; b: string; }
+>constructor : string
+>"c" : "c"
+>b : string
+>"b" : "b"
+
+const parameter = <T extends { constructor?: string; }>({ constructor = "default" }: T): string => constructor;
+>parameter : <T extends { constructor?: string; }>({ constructor }: T) => string
+><T extends { constructor?: string; }>({ constructor = "default" }: T): string => constructor : <T extends { constructor?: string; }>({ constructor }: T) => string
+>constructor : string | undefined
+>constructor : string
+>"default" : "default"
+>constructor : string
+
+console.log(parameter({}), parameter({ constructor: "c" }));
+>console.log(parameter({}), parameter({ constructor: "c" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>parameter({}) : string
+>parameter : <T extends { constructor?: string; }>({ constructor }: T) => string
+>{} : {}
+>parameter({ constructor: "c" }) : string
+>parameter : <T extends { constructor?: string; }>({ constructor }: T) => string
+>{ constructor: "c" } : { constructor: string; }
+>constructor : string
+>"c" : "c"
+
+const computed = <T extends Dictionary>(v: T, k: string): string | undefined => {
+>computed : <T extends Dictionary>(v: T, k: string) => string | undefined
+><T extends Dictionary>(v: T, k: string): string | undefined => {    const { [k]: value } = v;    return value;} : <T extends Dictionary>(v: T, k: string) => string | undefined
+>v : T
+>k : string
+
+    const { [k]: value } = v;
+>k : string
+>value : string | undefined
+>v : T
+
+    return value;
+>value : string | undefined
+
+};
+console.log(computed({}, "constructor"), computed({ constructor: "c" }, "constructor"));
+>console.log(computed({}, "constructor"), computed({ constructor: "c" }, "constructor")) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>computed({}, "constructor") : string | undefined
+>computed : <T extends Dictionary>(v: T, k: string) => string | undefined
+>{} : {}
+>"constructor" : "constructor"
+>computed({ constructor: "c" }, "constructor") : string | undefined
+>computed : <T extends Dictionary>(v: T, k: string) => string | undefined
+>{ constructor: "c" } : { constructor: string; }
+>constructor : string
+>"c" : "c"
+>"constructor" : "constructor"
+
+const loop = <T extends { toString?: string; }>(vs: T[]): void => {
+>loop : <T extends { toString?: string; }>(vs: T[]) => void
+><T extends { toString?: string; }>(vs: T[]): void => {    for (const { toString } of vs) console.log(toString);} : <T extends { toString?: string; }>(vs: T[]) => void
+>toString : string | undefined
+>vs : T[]
+
+    for (const { toString } of vs) console.log(toString);
+>toString : string | undefined
+>vs : T[]
+>console.log(toString) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toString : string | undefined
+
+};
+loop([{}, { toString: "s" }]);
+>loop([{}, { toString: "s" }]) : void
+>loop : <T extends { toString?: string; }>(vs: T[]) => void
+>[{}, { toString: "s" }] : ({} | { toString: string; })[]
+>{} : {}
+>{ toString: "s" } : { toString: string; }
+>toString : string
+>"s" : "s"
+
+export {};
+

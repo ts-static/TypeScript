@@ -297,6 +297,9 @@ func (w *conversionWalker) visitNode(node *ast.Node) bool {
 	if ast.IsAccessExpression(node) {
 		w.visitNumbersOfAccess(node)
 		w.visitMethodOfAccess(node)
+		if !ast.IsAssignmentTarget(node) && !ast.IsDeleteExpression(ast.WalkUpParenthesizedExpressions(node.Parent)) {
+			w.visitInheritedOfAccess(node)
+		}
 	}
 	if ast.IsExpression(node) && !w.skipped[node] {
 		w.close(node)

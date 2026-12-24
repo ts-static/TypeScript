@@ -1,0 +1,394 @@
+//// [tests/cases/static/staticInheritedPatterns.ts] ////
+
+=== staticInheritedPatterns.ts ===
+// A pattern gives `undefined` or the default value for a property that is missing, also if JavaScript objects inherit one.
+
+type Dictionary = { [key: string]: string; };
+>Dictionary : Dictionary
+>key : string
+
+const d: Dictionary = { a: "1" };
+>d : Dictionary
+>{ a: "1" } : { a: string; }
+>a : string
+>"1" : "1"
+
+const { constructor, a, ["toString"]: s } = d;
+>constructor : string | undefined
+>a : string | undefined
+>"toString" : "toString"
+>s : string | undefined
+>d : Dictionary
+
+console.log(constructor, a, s);
+>console.log(constructor, a, s) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>constructor : string | undefined
+>a : string | undefined
+>s : string | undefined
+
+const { constructor: c1, ...others } = d;
+>constructor : any
+>c1 : string | undefined
+>others : { [key: string]: string; }
+>d : Dictionary
+
+console.log(c1, others, others["toString"]);
+>console.log(c1, others, others["toString"]) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>c1 : string | undefined
+>others : { [key: string]: string; }
+>others["toString"] : string | undefined
+>others : { [key: string]: string; }
+>"toString" : "toString"
+
+const { valueOf: v1 = "default" } = d;
+>valueOf : any
+>v1 : string
+>"default" : "default"
+>d : Dictionary
+
+console.log(v1);
+>console.log(v1) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>v1 : string
+
+const k = (name: string): string => name;
+>k : (name: string) => string
+>(name: string): string => name : (name: string) => string
+>name : string
+>name : string
+
+const { [k("constructor")]: c2 = "default", [k("a")]: a2 } = d;
+>k("constructor") : string
+>k : (name: string) => string
+>"constructor" : "constructor"
+>c2 : string
+>"default" : "default"
+>k("a") : string
+>k : (name: string) => string
+>"a" : "a"
+>a2 : string | undefined
+>d : Dictionary
+
+console.log(c2, a2);
+>console.log(c2, a2) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>c2 : string
+>a2 : string | undefined
+
+const dictionaries: { [key: string]: Dictionary; } = { a: { b: "b" } };
+>dictionaries : { [key: string]: Dictionary; }
+>key : string
+>{ a: { b: "b" } } : { a: { b: string; }; }
+>a : { b: string; }
+>{ b: "b" } : { b: string; }
+>b : string
+>"b" : "b"
+
+const none: Dictionary = {};
+>none : Dictionary
+>{} : {}
+
+const { [k("a")]: { constructor: c5 = "default" } = none, [k("b")]: { toString: s5 } = none } = dictionaries;
+>k("a") : string
+>k : (name: string) => string
+>"a" : "a"
+>constructor : any
+>c5 : string
+>"default" : "default"
+>none : Dictionary
+>k("b") : string
+>k : (name: string) => string
+>"b" : "b"
+>toString : any
+>s5 : string | undefined
+>none : Dictionary
+>dictionaries : { [key: string]: Dictionary; }
+
+console.log(c5, s5);
+>console.log(c5, s5) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>c5 : string
+>s5 : string | undefined
+
+const { [k("a")]: { toUpperCase } = "none" } = { ...d, a: "abc" };
+>k("a") : string
+>k : (name: string) => string
+>"a" : "a"
+>toUpperCase : () => string
+>"none" : "none"
+>{ ...d, a: "abc" } : { a: string; }
+>d : Dictionary
+>a : string
+>"abc" : "abc"
+
+console.log(toUpperCase());
+>console.log(toUpperCase()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>toUpperCase() : string
+>toUpperCase : () => string
+
+type Optional = { name: string; toString?: () => string; in?: { constructor?: string; }; };
+>Optional : Optional
+>name : string
+>toString : (() => string) | undefined
+>in : { constructor?: string; } | undefined
+>constructor : string | undefined
+
+const r: Optional = { name: "r" };
+>r : Optional
+>{ name: "r" } : { name: string; }
+>name : string
+>"r" : "r"
+
+const { toString: t1, name } = r;
+>toString : any
+>t1 : (() => string) | undefined
+>name : string
+>r : Optional
+
+console.log(t1, name);
+>console.log(t1, name) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>t1 : (() => string) | undefined
+>name : string
+
+const { in: { constructor: c3 = "inner" } = {}, ...rest } = r;
+>in : any
+>constructor : any
+>c3 : string
+>"inner" : "inner"
+>{} : {}
+>rest : { name: string; toString?: () => string; }
+>r : Optional
+
+console.log(c3, rest);
+>console.log(c3, rest) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>c3 : string
+>rest : { name: string; toString?: () => string; }
+
+// Parameters
+const parameter = ({ constructor = "default" }: { constructor?: string; }): string => constructor;
+>parameter : ({ constructor }: { constructor?: string; }) => string
+>({ constructor = "default" }: { constructor?: string; }): string => constructor : ({ constructor }: { constructor?: string; }) => string
+>constructor : string
+>"default" : "default"
+>constructor : string | undefined
+>constructor : string
+
+console.log(parameter({}), parameter({ constructor: "c" }));
+>console.log(parameter({}), parameter({ constructor: "c" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>parameter({}) : string
+>parameter : ({ constructor }: { constructor?: string; }) => string
+>{} : {}
+>parameter({ constructor: "c" }) : string
+>parameter : ({ constructor }: { constructor?: string; }) => string
+>{ constructor: "c" } : { constructor: string; }
+>constructor : string
+>"c" : "c"
+
+const withDefault = ({ constructor = "default" }: { constructor?: string; } = {}): string => constructor;
+>withDefault : ({ constructor }?: { constructor?: string; }) => string
+>({ constructor = "default" }: { constructor?: string; } = {}): string => constructor : ({ constructor }?: { constructor?: string; }) => string
+>constructor : string
+>"default" : "default"
+>constructor : string | undefined
+>{} : {}
+>constructor : string
+
+console.log(withDefault(), withDefault({ constructor: "c" }));
+>console.log(withDefault(), withDefault({ constructor: "c" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>withDefault() : string
+>withDefault : ({ constructor }?: { constructor?: string; }) => string
+>withDefault({ constructor: "c" }) : string
+>withDefault : ({ constructor }?: { constructor?: string; }) => string
+>{ constructor: "c" } : { constructor: string; }
+>constructor : string
+>"c" : "c"
+
+// Within arrays, records and dictionaries
+const xs: Optional[] = [r, { name: "s", toString: () => "s" }];
+>xs : Optional[]
+>[r, { name: "s", toString: () => "s" }] : Optional[]
+>r : Optional
+>{ name: "s", toString: () => "s" } : { name: string; toString: () => string; }
+>name : string
+>"s" : "s"
+>toString : () => string
+>() => "s" : () => string
+>"s" : "s"
+
+for (const { toString: f, name: n } of xs) console.log(f?.(), n);
+>toString : any
+>f : (() => string) | undefined
+>name : any
+>n : string
+>xs : Optional[]
+>console.log(f?.(), n) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>f?.() : string | undefined
+>f : (() => string) | undefined
+>n : string
+
+const [{ toString: t2 } = r, ...[{ toString: t3 } = r]] = xs;
+>toString : any
+>t2 : (() => string) | undefined
+>r : Optional
+>toString : any
+>t3 : (() => string) | undefined
+>r : Optional
+>xs : Optional[]
+
+console.log(t2, t3?.());
+>console.log(t2, t3?.()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>t2 : (() => string) | undefined
+>t3?.() : string | undefined
+>t3 : (() => string) | undefined
+
+const outer: { [key: string]: Optional; } = { r };
+>outer : { [key: string]: Optional; }
+>key : string
+>{ r } : { r: Optional; }
+>r : Optional
+
+const { r: { toString: t4 } = r, constructor: { name: n2 } = r } = outer;
+>r : any
+>toString : any
+>t4 : (() => string) | undefined
+>r : Optional
+>constructor : any
+>name : any
+>n2 : string
+>r : Optional
+>outer : { [key: string]: Optional; }
+
+console.log(t4, n2);
+>console.log(t4, n2) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>t4 : (() => string) | undefined
+>n2 : string
+
+// Unions
+const union = (v: { kind: "a"; constructor: string; } | { kind: "b"; constructor?: string; other: string; }): string | undefined => {
+>union : (v: { kind: "a"; constructor: string; } | { kind: "b"; constructor?: string; other: string; }) => string | undefined
+>(v: { kind: "a"; constructor: string; } | { kind: "b"; constructor?: string; other: string; }): string | undefined => {    const { kind, constructor } = v;    return constructor;} : (v: { kind: "a"; constructor: string; } | { kind: "b"; constructor?: string; other: string; }) => string | undefined
+>v : { kind: "a"; constructor: string; } | { kind: "b"; constructor?: string; other: string; }
+>kind : "a"
+>constructor : string
+>kind : "b"
+>constructor : string | undefined
+>other : string
+
+    const { kind, constructor } = v;
+>kind : "a" | "b"
+>constructor : string | undefined
+>v : { kind: "a"; constructor: string; } | { kind: "b"; constructor?: string; other: string; }
+
+    return constructor;
+>constructor : string | undefined
+
+};
+console.log(union({ kind: "a", constructor: "c" }), union({ kind: "b", other: "o" }));
+>console.log(union({ kind: "a", constructor: "c" }), union({ kind: "b", other: "o" })) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>union({ kind: "a", constructor: "c" }) : string | undefined
+>union : (v: { kind: "a"; constructor: string; } | { kind: "b"; constructor?: string; other: string; }) => string | undefined
+>{ kind: "a", constructor: "c" } : { kind: "a"; constructor: string; }
+>kind : "a"
+>"a" : "a"
+>constructor : string
+>"c" : "c"
+>union({ kind: "b", other: "o" }) : string | undefined
+>union : (v: { kind: "a"; constructor: string; } | { kind: "b"; constructor?: string; other: string; }) => string | undefined
+>{ kind: "b", other: "o" } : { kind: "b"; other: string; }
+>kind : "b"
+>"b" : "b"
+>other : string
+>"o" : "o"
+
+// Patterns that can't miss a property stay as they are.
+const { constructor: c4 } = { constructor: "c" };
+>constructor : any
+>c4 : string
+>{ constructor: "c" } : { constructor: string; }
+>constructor : string
+>"c" : "c"
+
+const { other } = d;
+>other : string | undefined
+>d : Dictionary
+
+console.log(c4, other);
+>console.log(c4, other) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>c4 : string
+>other : string | undefined
+
+// Functions in the value get the labels of the variable, too.
+type Function1 = (() => string) | (() => bigint);
+>Function1 : Function1
+
+const functions: { toString?: () => string; valueOf: () => bigint; } = { valueOf: () => 1 };
+>functions : { toString?: () => string; valueOf: () => bigint; }
+>toString : (() => string) | undefined
+>valueOf : () => bigint
+>{ valueOf: () => 1 } : { valueOf: () => bigint; }
+>valueOf : () => bigint
+>() => 1 : () => bigint
+>1 : 1
+
+const { toString: f1, valueOf: f2 }: { toString?: Function1; valueOf?: Function1; } = functions;
+>toString : any
+>f1 : Function1 | undefined
+>valueOf : any
+>f2 : Function1 | undefined
+>toString : Function1 | undefined
+>valueOf : Function1 | undefined
+>functions : { toString?: () => string; valueOf: () => bigint; }
+
+console.log(f1, f2?.());
+>console.log(f1, f2?.()) : void
+>console.log : (...values: readonly unknown[]) => void
+>console : Console
+>log : (...values: readonly unknown[]) => void
+>f1 : (() => string) | undefined
+>f2?.() : bigint
+>f2 : () => bigint
+
+export {};
+

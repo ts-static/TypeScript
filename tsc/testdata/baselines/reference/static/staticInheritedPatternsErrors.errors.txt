@@ -1,0 +1,31 @@
+staticInheritedPatternsErrors.ts(5,44): error TS18246: Destructuring a method, or a property that can be missing, from a value of type 'Optional' is not supported yet in this pattern. Read it with '.' or '[]' instead.
+staticInheritedPatternsErrors.ts(6,165): error TS18246: Destructuring a method, or a property that can be missing, from a value of type '{ in: { constructor?: { x: string; toString?: string; }; }; }' is not supported yet in this pattern. Read it with '.' or '[]' instead.
+staticInheritedPatternsErrors.ts(7,56): error TS18246: Destructuring a method, or a property that can be missing, from a value of type 'Optional' is not supported yet in this pattern. Read it with '.' or '[]' instead.
+staticInheritedPatternsErrors.ts(11,28): error TS18246: Destructuring a method, or a property that can be missing, from a value of type 'T' is not supported yet in this pattern. Read it with '.' or '[]' instead.
+
+
+==== staticInheritedPatternsErrors.ts (4 errors) ====
+    // A pattern that needs a value both as it is and for a property that can be missing isn't supported.
+    
+    type Optional = { in: { constructor?: string; }; };
+    const r: Optional = { in: {} };
+    const { in: whole, in: { constructor } } = r;
+                                               ~
+!!! error TS18246: Destructuring a method, or a property that can be missing, from a value of type 'Optional' is not supported yet in this pattern. Read it with '.' or '[]' instead.
+    const { in: { constructor: { toString: x } = { x: "" } }, in: { constructor: c3 }, in: { ...c4 } }: { in: { constructor?: { x: string; toString?: string; }; }; } = { in: {} };
+                                                                                                                                                                        ~~~~~~~~~~
+!!! error TS18246: Destructuring a method, or a property that can be missing, from a value of type '{ in: { constructor?: { x: string; toString?: string; }; }; }' is not supported yet in this pattern. Read it with '.' or '[]' instead.
+    const { in: {}, in: again, in: { constructor: c2 } } = r;
+                                                           ~
+!!! error TS18246: Destructuring a method, or a property that can be missing, from a value of type 'Optional' is not supported yet in this pattern. Read it with '.' or '[]' instead.
+    
+    // Nothing is known about the value, not even whether it can be copied.
+    const computed = <T, K extends keyof T>(v: T, k: K): T[K] => {
+        const { [k]: value } = v;
+                               ~
+!!! error TS18246: Destructuring a method, or a property that can be missing, from a value of type 'T' is not supported yet in this pattern. Read it with '.' or '[]' instead.
+        return value;
+    };
+    
+    export {};
+    

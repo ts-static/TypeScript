@@ -174,7 +174,7 @@ const dictionary = (v) => Object.entries(v).every(([k, e]) => typeof e === "stri
 console.log(dictionary({}), dictionary({ a: "a" }), dictionary({ port: 1.0, a: "a" }), dictionary({ port: 1.0, host: "h" }), dictionary({ port: 1.0, host: 2.0 }), dictionary({ a: 1.0 }));
 const toDictionary = (v) => typeof v.x === "string" ? ((o) => o)(v) : (rest => "other")(v);
 console.log(toDictionary({ x: "x" }), toDictionary({ x: "x", y: "y" }), toDictionary({ x: 1.0, y: "y" }));
-const inherited = (v) => Object.hasOwn(v, "toString") && typeof v.toString === "string" ? ((o) => o)(__convert_12(v)) : (rest => "other")(v);
+const inherited = (v) => typeof __get_1(v, "toString") === "string" ? ((o) => o)(__convert_12(v)) : (rest => "other")(v);
 console.log(inherited({}), inherited({ toString: "s" }));
 const split = (v) => v.kind === "a" ? ((o) => "a")(__convert_13(v)) : v.kind === "b" ? ((o) => o.x)(v) : (rest => rest.kind)(v);
 const rest = split({ kind: "c", x: 1.0 });
@@ -253,7 +253,11 @@ function __convert_11(v) {
     return { port: v.port, ...(Object.hasOwn(v, "host") && { host: v.host }) };
 }
 function __convert_12(v) {
-    return { toString: v.toString };
+    return { toString: __get_1(v, "toString") };
+}
+function __get_1(v, name) {
+    const p = v?.[name];
+    return p === void 0 || Object.hasOwn(v, name) || Object.getPrototypeOf(v) !== Object.prototype ? p : void 0;
 }
 function __convert_13(v) {
     return { kind: v.kind };

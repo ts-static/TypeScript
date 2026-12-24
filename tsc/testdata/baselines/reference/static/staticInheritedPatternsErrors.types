@@ -1,0 +1,72 @@
+//// [tests/cases/static/staticInheritedPatternsErrors.ts] ////
+
+=== staticInheritedPatternsErrors.ts ===
+// A pattern that needs a value both as it is and for a property that can be missing isn't supported.
+
+type Optional = { in: { constructor?: string; }; };
+>Optional : Optional
+>in : { constructor?: string; }
+>constructor : string | undefined
+
+const r: Optional = { in: {} };
+>r : Optional
+>{ in: {} } : { in: {}; }
+>in : {}
+>{} : {}
+
+const { in: whole, in: { constructor } } = r;
+>in : any
+>whole : { constructor?: string; }
+>in : any
+>constructor : string | undefined
+>r : Optional
+
+const { in: { constructor: { toString: x } = { x: "" } }, in: { constructor: c3 }, in: { ...c4 } }: { in: { constructor?: { x: string; toString?: string; }; }; } = { in: {} };
+>in : any
+>constructor : any
+>toString : any
+>x : string | undefined
+>{ x: "" } : { x: string; }
+>x : string
+>"" : ""
+>in : any
+>constructor : any
+>c3 : { x: string; toString?: string; } | undefined
+>in : any
+>c4 : { constructor?: { x: string; toString?: string; }; }
+>in : { constructor?: { x: string; toString?: string; }; }
+>constructor : { x: string; toString?: string; } | undefined
+>x : string
+>toString : string | undefined
+>{ in: {} } : { in: {}; }
+>in : {}
+>{} : {}
+
+const { in: {}, in: again, in: { constructor: c2 } } = r;
+>in : any
+>in : any
+>again : { constructor?: string; }
+>in : any
+>constructor : any
+>c2 : string | undefined
+>r : Optional
+
+// Nothing is known about the value, not even whether it can be copied.
+const computed = <T, K extends keyof T>(v: T, k: K): T[K] => {
+>computed : <T, K extends keyof T>(v: T, k: K) => T[K]
+><T, K extends keyof T>(v: T, k: K): T[K] => {    const { [k]: value } = v;    return value;} : <T, K extends keyof T>(v: T, k: K) => T[K]
+>v : T
+>k : K
+
+    const { [k]: value } = v;
+>k : K
+>value : T[K]
+>v : T
+
+    return value;
+>value : T[K]
+
+};
+
+export {};
+

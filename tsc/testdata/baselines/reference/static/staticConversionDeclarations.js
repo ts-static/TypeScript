@@ -84,7 +84,11 @@ function __convert_6(v) {
     return typeof v === "object" ? __convert_5(v) : v;
 }
 function __convert_7(v) {
-    return { "a-b": v["a-b"], ["__proto__"]: v.__proto__ };
+    return { "a-b": v["a-b"], ["__proto__"]: __get_1(v, "__proto__") };
+}
+function __get_1(v, name) {
+    const p = v?.[name];
+    return p === void 0 || Object.hasOwn(v, name) || Object.getPrototypeOf(v) !== Object.prototype ? p : void 0;
 }
 function __convert_8(v) {
     return {};

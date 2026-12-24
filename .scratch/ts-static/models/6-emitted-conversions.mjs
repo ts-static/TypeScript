@@ -8,7 +8,8 @@
 // { k: "tup", e: [{ o: optional, t: type }], r?: type of all further elements }, { k: "lit", v: value },
 // { k: "fn", r: result } and primitives. In the model, the value of a function is { fn: its current type, v: its result }.
 // An array is a tuple without e. The value of a literal is a JavaScript string, bigint (`1`) or number (`1.0`).
-// Usage: node 6-emitted-conversions.mjs <tsc binary> [seed] [cases] [functions]
+// With "inherited", the properties have names such as `constructor`, which JavaScript objects inherit.
+// Usage: node 6-emitted-conversions.mjs <tsc binary> [seed] [cases] [functions|inherited]
 // The binary is built with: go -C tsc build -o <tsc binary> ./cmd/tsc
 import { execFileSync } from "node:child_process";
 import {
@@ -22,8 +23,13 @@ import {
     resolve,
 } from "node:path";
 const [, , binary, seed0 = "1", N = "1500", mode] = process.argv;
-if (!binary) throw new Error("Usage: node 6-emitted-conversions.mjs <tsc binary> [seed] [cases] [functions]");
+if (!binary) throw new Error("Usage: node 6-emitted-conversions.mjs <tsc binary> [seed] [cases] [functions|inherited]");
 const functions = mode === "functions";
+// With "inherited", the compiled code has names that JavaScript objects inherit.
+const inheritedNames = mode === "inherited" ? { p: "constructor", q: "__proto__", r: "toString", s: "valueOf" } : {};
+const originalNames = Object.fromEntries(Object.entries(inheritedNames).map(([n, inherited]) => [inherited, n]));
+const nameOf = n => inheritedNames[n] ?? n;
+const rename = (v, names) => Array.isArray(v) ? v.map(e => rename(e, names)) : v && Object.getPrototypeOf(v) === Object.prototype ? Object.fromEntries(Object.entries(v).map(([n, e]) => [Object.hasOwn(names, n) ? names[n] : n, rename(e, names)])) : v;
 const tsc = resolve(binary);
 let seed = +seed0 * 7919 + 13;
 const rnd = n => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff, (seed >> 8) % n);
@@ -55,7 +61,7 @@ const max = t => t.r ? Infinity : t.e.length;
 const el = (t, i) => i < t.e.length ? t.e[i].t : t.r;
 const literal = v => typeof v === "bigint" ? String(v) : typeof v === "number" ? Number.isInteger(v) ? v + ".0" : String(v) : v instanceof Dec ? v.text : v === undefined ? "undefined" : JSON.stringify(v);
 const paren = t => t.k === "fn" ? "(" + show(t) + ")" : show(t);
-const show = t => t.k === "fn" ? "() => " + show(t.r) : t.k === "un" ? t.m.map(paren).join(" | ") : t.k === "rec" ? "{ " + [...Object.entries(t.f).map(([p, d]) => p + (d.o ? "?" : "") + ": " + show(d.t)), ...t.i ? ["[key: string]: " + show(t.i)] : []].join("; ") + " }" : t.k === "tup" ? isArr(t) ? "(" + show(t.r) + ")[]" : "[" + [...t.e.map(d => d.o ? "(" + show(d.t) + ")?" : paren(d.t)), ...t.r ? ["...(" + show(t.r) + ")[]"] : []].join(", ") + "]" : t.k === "lit" ? literal(t.v) : t.k === "big" ? "bigint" : t.k === "str" ? "string" : t.k === "num" ? "double" : t.k === "dec" ? "decimal" : t.k === "nul" ? "null" : "undefined";
+const show = t => t.k === "fn" ? "() => " + show(t.r) : t.k === "un" ? t.m.map(paren).join(" | ") : t.k === "rec" ? "{ " + [...Object.entries(t.f).map(([p, d]) => nameOf(p) + (d.o ? "?" : "") + ": " + show(d.t)), ...t.i ? ["[key: string]: " + show(t.i)] : []].join("; ") + " }" : t.k === "tup" ? isArr(t) ? "(" + show(t.r) + ")[]" : "[" + [...t.e.map(d => d.o ? "(" + show(d.t) + ")?" : paren(d.t)), ...t.r ? ["...(" + show(t.r) + ")[]"] : []].join(", ") + "]" : t.k === "lit" ? literal(t.v) : t.k === "big" ? "bigint" : t.k === "str" ? "string" : t.k === "num" ? "double" : t.k === "dec" ? "decimal" : t.k === "nul" ? "null" : "undefined";
 // TypeScript rejects a conversion to a record whose properties are all optional if the source has none of them.
 const weak = (a, b) => Object.keys(a.f).length > 0 && Object.keys(b.f).length > 0 && !b.i && Object.entries(b.f).every(([p, d]) => d.o && !a.f[p]);
 // TypeScript takes an optional element to be `undefined` where the target has a rest element.
@@ -285,8 +291,8 @@ for (const i of live) {
             e = "model: " + x.message;
         }
         try {
-            const result = js["c" + i](functions ? js[`s${i}_${n}`] : real(v));
-            a = j(functions ? [result, js["d" + i](result)] : result);
+            const result = js["c" + i](functions ? js[`s${i}_${n}`] : rename(real(v), inheritedNames));
+            a = j(functions ? [result, js["d" + i](result)] : rename(result, originalNames));
         }
         catch (x) {
             a = "threw " + x.message;

@@ -658,7 +658,7 @@ func (w *resultWriter) writeConversion(conversion *printer.Conversion) {
 	if !w.enter(conversion) {
 		return
 	}
-	fmt.Fprintf(&w.text, "(%d %t %t %t %t %t %t %d %q", conversion.Kind, conversion.OmitsUndefined, conversion.KeepsOthers, conversion.IsString, conversion.HasRest, conversion.DropResult, conversion.HasLabel, conversion.Label, conversion.ExactNumber)
+	fmt.Fprintf(&w.text, "(%d %t %t %t %t %t %t %t %d %q", conversion.Kind, conversion.OmitsUndefined, conversion.KeepsOthers, conversion.NoPrototype, conversion.IsString, conversion.HasRest, conversion.DropResult, conversion.HasLabel, conversion.Label, conversion.ExactNumber)
 	for _, property := range conversion.Properties {
 		fmt.Fprintf(&w.text, "%q %t %t", property.Name, property.Optional, property.OmitsUndefined)
 		w.writeConversion(property.Conversion)
