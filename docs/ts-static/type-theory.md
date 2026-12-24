@@ -1,6 +1,6 @@
 # Values, conversions and unions in ts-static
 
-This defines what a value of each type is, when properties are dropped, and why types stay true. `GLOSSARY.md` defines the terms, and ADRs 0004 to 0008 give the reasons. The rules describe behaviour: emitted JavaScript may do less work when the difference can't be observed.
+This defines what a value of each type is, when properties are dropped, and why types stay true. `GLOSSARY.md` defines the terms, and ADRs 0004 to 0008 give the reasons. `prior-art.md` compares the rules with the literature. The rules describe behaviour: emitted JavaScript may do less work when the difference can't be observed.
 
 The rules cover literals, records, arrays, functions, nominal types and unions. Tuples behave like records with numbered properties, and a dictionary type (`{ [key: string]: T }`) like a record that declares every key as optional.
 
@@ -19,7 +19,7 @@ if (c.y === 2) {
 
 So a union value is an ordinary JavaScript value, and narrowing works as in TypeScript, also for variables from one destructuring.
 
-The order of the members only matters for a value that fits several of them. For a union whose members are exclusive, such as one discriminated by a `kind`, it never does.
+The order of the members only matters for a value that fits several of them. For a union discriminated by a `kind` it never does.
 
 ## Types and values
 
@@ -95,7 +95,7 @@ A written union is an error when a later member converts to an earlier one, unle
 
 So **a value whose type is a member of the union always stays whole**: no earlier member could take it. Two properties follow for unions that are allowed:
 
-- Adding a member at the end never changes the result of a conversion that was possible before.
+- Adding a member at the end never changes the result for a value whose plain type some member took whole before. If the type had to be split, the new member can take it whole: a `{ kind: "a" | "b"; x: double }` becomes `{ kind: "a" }` or `{ kind: "b" }` in the union of these two, but keeps `x` once the union ends with `{ kind: "a" | "b"; x: double }`.
 - Converting a union to a longer one that starts with the same members leaves every value unchanged.
 
 It isn't enough to report members that no value can reach. In `{ x: 1; y?: string } | { x: 1; z: 2 }` the second can be reached by a value whose `y` isn't a string, but a plain `{ x: 1, z: 2 }` would become the first and lose `z`.
@@ -119,11 +119,13 @@ An overloaded function has several types at once. A union value belongs to one o
 const isDefined: ((x: undefined) => false) & ((x: string) => true) = x => x !== undefined;
 ```
 
-The parameter types must be pairwise exclusive, as defined below. So an argument of a plain type fits at most one signature, their order doesn't matter, and one JavaScript function is enough. For several parameters, one position has to be exclusive.
+The parameter types must be pairwise exclusive, as defined below. So a value belongs to the parameter type of at most one signature, and one JavaScript function is enough. For several parameters, one position has to be exclusive.
+
+An argument can still *convert* to several of them: `{ x: 1, y: 2 }` to both `{ x: 1 }` and `{ y: 2 }`, and the literal `3` to both `bigint` and `double`. As in a union, the first one is chosen, so the order of the signatures matters. For the same reason as there, a signature is an error when its parameter type converts to that of an earlier one: with `{ x: 1 }` before `{ x: 1; y: 2 }`, no argument would ever reach the second.
 
 - **Creating:** a function has type `F₁ & … & Fₙ` when its body is right for each `Fᵢ`. At every `return`, the result must convert to the result type of every signature whose parameters are still possible there.
-- **Calling** with an argument of type `P₁ | … | Pₘ`: each `Pⱼ` must convert to the parameter of some signature. The type of the call is the union of the results of those signatures.
-- **Converting:** `S ≤ F₁ & F₂` when `S ≤ F₁` and `S ≤ F₂`. `F₁ & F₂ ≤ T` when `F₁ ≤ T` or `F₂ ≤ T`, and also when `T` accepts a union whose members the signatures accept one by one.
+- **Calling** with an argument of type `P₁ | … | Pₘ`: each `Pⱼ` must convert to the parameter of some signature, and the first such signature is its signature. The type of the call is the union of the results of these signatures.
+- **Converting:** `S ≤ F₁ & F₂` when `S ≤ F₁` and `S ≤ F₂`. `F₁ & F₂ ≤ T` when `F₁ ≤ T` or `F₂ ≤ T`, where the first one that converts is used, and also when `T` accepts a union whose members the signatures accept one by one.
 - **Narrowing:** after a test on the result of `f(v)`, a member `Pⱼ` of `v` is removed when the result of its signature can't give that outcome.
 
 **Narrowing is sound.** The value that was passed belongs to a member whose signature produced the result, so that member is never removed. Unlike a predicate `x is T`, the type says separately what each outcome proves: `((x: undefined) => false) & ((x: string) => boolean)` proves `string` when true and nothing when false.
@@ -191,7 +193,7 @@ Each call tests `j` against a deeper type, and some `Json` value tells any two o
 
 ## Why types stay true
 
-**Conversions are sound.** If `v : S` and `S ≤ T`, then the result has type `T`. The value belongs to some `Pᵢ`, which converts to at least one `Qⱼ`. Converting to a plain type gives exactly its declared properties, each with the right type by induction.
+**Conversions are sound.** If `v : S` and `S ≤ T`, then the result has type `T`. The value belongs to some `Pᵢ`, which converts to at least one `Qⱼ`. Converting to a plain type gives exactly its declared properties, each with the right type by induction. "Recursive types" below says on what.
 
 **Reads are sound.** The value belongs to one member, so the property has the type that this member declares, or is missing where it is optional.
 
@@ -207,6 +209,80 @@ Two plain types are **exclusive** when no value belongs to both:
 - they are records, and one requires a property `p` that the other doesn't declare, or declares with a type whose members are all exclusive with those of its own
 
 Two function types are never exclusive for JavaScript, because it can't see their types.
+
+## Recursive types
+
+A type can refer to itself, as `Json` does, also in the parameter of a function. A name means the same as its definition, so such a type is an infinite tree. This section says what the rules above mean for these trees, and why they are still sound. Three facts are enough:
+
+1. **Definitions are guarded.** Following names leads to a literal, record, array, function or nominal type, or a union of them, after finitely many steps. `type A = A | string` is an error.
+2. **Data is finite.** A value can only contain values that existed before it, because it can't be changed and `this` can't be used as a whole while a value is created. `const a: Loop = { next: a }` is an error, and reaching `a` early through a function is a panic. A function counts as a leaf of size 1: what it refers to isn't part of it.
+3. **A function carries its current type.** Whether a function has a type is decided by comparing two types, never by looking into the function.
+
+### Definitions
+
+**Typing** (`v : T`) and **fit** are defined by induction on the size of `v`. Each rule goes from a record or array to its parts, or compares types at a leaf, and by fact 1 it meets only finitely many names in between.
+
+**Conversion** (`≤`) can't be defined by induction, because types don't end. Call a set `R` of pairs of types **consistent** when every pair in it is allowed by a rule under "Conversion" whose own conditions are again pairs in `R`. Then `S ≤ T` when some consistent set contains `(S, T)`. In other words, `≤` is the largest consistent set, and a pair may rely on itself:
+
+```ts
+interface Tree { value: double; label: string; kids: Tree[]; visit: (t: Bare) => Tree; }
+interface Slim { value: double; kids: Slim[]; visit: (t: Tree) => Slim; }
+interface Bare { value: double; kids: Bare[]; }
+```
+
+`Tree ≤ Slim` holds because of the consistent set with the pairs `Tree ≤ Slim`, `Tree[] ≤ Slim[]`, `Tree ≤ Bare`, `Tree[] ≤ Bare[]`, the two function types, and `double ≤ double`. The largest set exists, because no rule requires that a pair is *not* in `R`: the union of consistent sets is consistent. Parameters turn a pair around, but still require it. Which member a value becomes ("the first") does depend on what isn't in `≤`, so it is defined afterwards, with `≤` fixed.
+
+Two types are the same, two types are exclusive, and all values of `P` fit `Q`, in the same way: by the largest relation that the rules allow.
+
+**The result of a conversion** is defined by induction on the size of `v`. A record or array converts its parts, and a function becomes a leaf that remembers the conversion for later. So every conversion ends, also between types that never do.
+
+### Conversions are sound
+
+> If `v : S` and `S ≤ T`, then converting `v` ends, and the result has type `T`.
+
+By induction on the size of `v`. It belongs to a first member `P` of `S`, or to a part of `P` if `P` is split. As `≤` is consistent, some member of `T` takes this member or part. Let `Q` be the first one.
+
+- **Literals and nominal types:** the table under "Conversion" gives a value of type `Q`.
+- **Records:** the result has exactly the properties that `Q` declares and `v` has. A property that `Q` requires is required in `P`, so `v` has it. Each has type `P.p` with `P.p ≤ Q.p`, and is smaller than `v`, so its result has type `Q.p`.
+- **Arrays:** the same for each element.
+- **Functions:** the result has the current type `Q`, so it has type `Q`. That it keeps the promise of this type is shown next.
+
+The proof uses only that `≤` is consistent, not that it is the largest such set. So a compiler may accept fewer pairs, as long as every pair it accepts relies only on accepted pairs.
+
+### Programs are sound
+
+A function has type `(T₁) => T₂` by definition, so this has to be worth something. Call a function **honest** when it is
+
+- written in the program, and its body was checked: with a parameter of type `T₁`, every `return` gives a `T₂`; or
+- the result of converting an honest function of type `(S₁) => S₂`, with `T₁ ≤ S₁` and `S₂ ≤ T₂`; or
+- part of the library, which we trust.
+
+> In a running program, every value has the type of its expression and every function is honest. So if a call of a function of type `(T₁) => T₂` returns, the result has type `T₂`.
+
+By induction on the number of steps the program has made, not on types or values. Each step keeps both statements true:
+
+- **Creating** a function, or converting one, gives an honest one by definition.
+- **Calling a written function** continues with its body, which was checked for every `T₁`. The constants it refers to have their declared types, or reading them is a panic.
+- **Calling a converted function** with `a : T₁` makes three steps. Converting `a` gives an `S₁`. The original is honest, so if it returns, it gives an `S₂`. Converting that gives a `T₂`. Both conversions are sound by the first theorem.
+- **Reading, comparing and matching** are covered by "Why types stay true" and "Matching". Their arguments go by induction on `v`, so they hold for recursive types as well.
+
+This is why a type may refer to itself in a parameter, as in `type Self = (f: Self) => bigint`: nothing is defined by what a function returns. Such a type allows programs that never end, also without a function that calls itself. The theorem says nothing about them, except that they never produce a false value.
+
+A type without values, such as `interface Loop { next: Loop; }`, does no harm either. More conversions from it are allowed than seem reasonable, but there is nothing to convert.
+
+### What the compiler has to do
+
+If a type has finitely many different parts, there are finitely many pairs. The compiler assumes the pair it is checking, follows the rules, and drops the assumption if a condition fails. What remains is a consistent set.
+
+A generic type can have endlessly many parts, as `interface N<T> { v: T; n?: N<T[]>; }`. The theorems still hold, but the search for a set may not end. Then the compiler must report an error (18200). It must never accept a pair because it is tired of looking: the set wouldn't be consistent, and a value could have a false type at the depth where the search stopped.
+
+### What this doesn't show
+
+- It is a proof on paper for the rules, not for the compiler, and it isn't mechanised.
+- Generic code is covered as if its type arguments were written out. That sharing versions keeps this is a separate claim.
+- Running out of memory or stack is a panic. It can happen in a conversion of very deep data.
+
+Model 10 tests both theorems and fit on random recursive types with functions. It found no false type in 3.6 million conversions, 1.1 million calls and 8 million matched values. With pairs accepted after one level, it fails at once.
 
 ## Consequences for the compiler
 

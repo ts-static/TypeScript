@@ -13,7 +13,7 @@ This is the same rule as for `match`, which takes the first handler that fits an
 
 ## Consequences
 
-Union values are ordinary JavaScript values, and narrowing works as in TypeScript. Adding a member at the end never changes a result, but reordering a union can, for values that fit several members. The compiler has to keep the order in which a union was written, which TypeScript doesn't.
+Union values are ordinary JavaScript values, and narrowing works as in TypeScript. Adding a member at the end never changes the result for a value whose type some member took whole before. It can if the type was split by a union of literals, because the new member may take it whole. Reordering a union can change results for values that fit several members. The compiler has to keep the order in which a union was written, which TypeScript doesn't.
 
 The member is chosen with the types known where the conversion is written. So `Dog` becomes an `Animal` in `OrDog<Animal>` (with `type OrDog<T> = T | Dog`), but stays a `Dog` in a generic function that returns it as `T | Dog`, because a `Dog` doesn't convert to `T`, not even with `T extends Animal`.
 
