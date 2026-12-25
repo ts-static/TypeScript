@@ -1,7 +1,7 @@
 # Compare all generic code with code written for one type
 
 Status: ready-for-agent
-Priority: high, after tickets 48 to 50 and 11
+Priority: high, after tickets 48, 50 and 57
 Milestone: 1b
 Blocked by: none
 

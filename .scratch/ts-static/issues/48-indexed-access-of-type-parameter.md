@@ -1,7 +1,7 @@
 # Values of type `T["a"]` in generic code
 
 Status: ready-for-agent
-Priority: high, after ticket 11 and before tickets 51 and 52
+Priority: high, before tickets 51 and 52
 Milestone: 1b
 Blocked by: none
 
