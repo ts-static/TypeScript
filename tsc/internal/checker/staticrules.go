@@ -195,6 +195,8 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 		if isStaticTypeNode(node) {
 			r.checkTypeNode(node)
 		}
+	case ast.KindTypeLiteral, ast.KindMappedType:
+		r.checkKnownKeys(node)
 	case ast.KindUnionType:
 		r.checkUnion(node)
 
@@ -394,6 +396,9 @@ func (r *staticRules) checkTypeNode(node *ast.Node) {
 		r.removed(node, "Function")
 		return
 	}
+	if ast.IsIntersectionTypeNode(node) && r.checkKnownKeys(node) || r.checkKnownKeysOfReference(node, t) {
+		return
+	}
 	for _, member := range t.Distributed() {
 		if r.checkIntersection(node, member) {
 			return
@@ -481,6 +486,9 @@ func (r *staticRules) checkCall(node *ast.Node) {
 				c.error(ast.GetInvokedExpression(node), diagnostics.Type_parameter_0_cannot_be_inferred_Write_its_type_argument_explicitly, c.TypeToString(parameter))
 			}
 		}
+	}
+	if r.checkKnownKeysOfCall(node, signature) {
+		return
 	}
 	for _, member := range c.getReturnTypeOfSignature(signature).Distributed() {
 		if r.checkIntersection(node, member) {

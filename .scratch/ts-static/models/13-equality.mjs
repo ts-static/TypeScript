@@ -50,7 +50,7 @@ const showMember = m =>
         : m.name ? m.name
         : m.item ? `(${show(m.item)})[]`
         : m.items ? `[${m.items.map(show).join(", ")}]`
-        : m.values ? `{ [key: string]: ${show(m.values)} }`
+        : m.values ? `{ ${m.known.map(p => `${p.name}: ${show(p.type)}; `).join("")}[key: string]: ${show(m.values)} }`
         : `{ ${m.props.map(p => `${p.name}${p.optional ? "?" : ""}: ${show(p.type)}${p.optional ? " | undefined" : ""}`).join("; ")} }`;
 
 const makeTypes = random => {
@@ -61,9 +61,11 @@ const makeTypes = random => {
         if (kind < 6) return { name: pick(names) };
         if (kind === 6) return { item: makeType(depth - 1) };
         if (kind === 7) return { items: Array.from({ length: 1 + random(2) }, () => makeType(depth - 1)) };
-        if (kind === 8 && random(2)) return { values: makeType(depth - 1) };
+        if (kind === 8 && random(2)) return makeDictionary(makeType(depth - 1));
         return { props: ["k", "x", "y"].filter(() => random(2)).map(name => ({ name, optional: random(4) === 0, type: makeType(depth - 1) })) };
     };
+    // Known keys have the type of the entries or a member of it.
+    const makeDictionary = values => ({ values, known: ["k", "x"].filter(() => random(4) === 0).map(name => ({ name, type: random(2) ? values : [pick(values)] })) });
     // The compiler wants literals before the types that they convert to.
     const rank = m => m.lit === "bigint" ? 0 : m.lit ? 1 : 2;
     const normalize = members => {
@@ -82,7 +84,7 @@ const makeTypes = random => {
             if (random(3) === 0 && isNumber(m)) return pick([...literals.filter(isNumber), { name: "double" }, { name: "bigint" }, { name: "decimal" }]);
             if (m.item) return random(8) ? { item: change(m.item, depth - 1) } : { items: [change(m.item, depth - 1)] };
             if (m.items) return { items: m.items.map(t => change(t, depth - 1)) };
-            if (m.values) return { values: change(m.values, depth - 1) };
+            if (m.values) return makeDictionary(change(m.values, depth - 1));
             if (m.props) return { props: m.props.filter(() => random(20)).map(p => ({ ...p, optional: random(8) ? p.optional : !p.optional, type: change(p.type, depth - 1) })) };
             return m;
         });
@@ -91,6 +93,8 @@ const makeTypes = random => {
     };
     return { makeType, change };
 };
+
+const isKnown = (m, name) => m.known.some(p => p.name === name);
 
 // A value knows its member. Its text gives it exactly this type.
 const makeValue = (random, type) => {
@@ -129,7 +133,7 @@ const makeValue = (random, type) => {
         const items = m.items ? m.items.map(part) : Array.from({ length: random(3) }, () => part(m.item));
         return { ...value, kind: "array", items, text: `[${items.map(v => v.text).join(", ")}]` };
     }
-    const entries = m.values ? ["k", "x", "z"].filter(() => random(2)).map(name => [name, part(m.values)])
+    const entries = m.values ? ["k", "x", "z"].filter(name => isKnown(m, name) || random(2)).map(name => [name, part(typeOfPart(m, name))])
         : m.props.filter(p => !p.optional || random(2)).map(p => [p.name, part(p.type)]);
     return { ...value, kind: "record", entries: new Map(entries), text: `{ ${entries.map(([name, v]) => `${name}: ${v.text}`).join(", ")} }` };
 };
@@ -139,7 +143,7 @@ const undefinedType = [{ name: "undefined" }];
 const typeOfPart = (member, key) => {
     if (member.item) return member.item;
     if (member.items) return member.items[key];
-    if (member.values) return member.values;
+    if (member.values) return member.known.find(p => p.name === key)?.type ?? member.values;
     const prop = member.props.find(p => p.name === key);
     return prop === undefined ? undefinedType : prop.optional && !prop.type.some(m => m.name === "undefined") ? [...prop.type, ...undefinedType] : prop.type;
 };
@@ -169,7 +173,7 @@ const fits = (v, m) => {
     if (m.name) return isNumber(m) ? isNumber({ lit: v.kind }) : v.kind === m.name;
     if (m.items || m.item) return v.kind === "array" && (m.item || v.items.length === m.items.length) && v.items.every((w, i) => typeOfPart(m, i).some(n => fits(w, n)));
     if (v.kind !== "record") return false;
-    if (m.values) return [...v.entries.values()].every(w => m.values.some(n => fits(w, n)));
+    if (m.values) return m.known.every(p => v.entries.has(p.name)) && [...v.entries].every(([key, w]) => typeOfPart(m, key).some(n => fits(w, n)));
     return m.props.every(p => typeOfPart(m, p.name).some(n => fits(v.entries.get(p.name) ?? missing, n)));
 };
 const isAmbiguous = (v, type) =>

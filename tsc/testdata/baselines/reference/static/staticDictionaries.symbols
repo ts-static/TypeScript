@@ -1,0 +1,1419 @@
+//// [tests/cases/static/staticDictionaries.ts] ////
+
+=== staticDictionaries.ts ===
+// Dictionaries, and the keys that they certainly have. An object literal with a computed key or the spread of a dictionary is a
+// dictionary.
+type D = { [key: string]: string };
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>key : Symbol(key, Decl(staticDictionaries.ts, 2, 12))
+
+type Known = { a: string; [key: string]: string };
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>a : Symbol(a, Decl(staticDictionaries.ts, 3, 14))
+>key : Symbol(key, Decl(staticDictionaries.ts, 3, 27))
+
+type Other = { b: string; a: string; [key: string]: string };
+>Other : Symbol(Other, Decl(staticDictionaries.ts, 3, 50))
+>b : Symbol(b, Decl(staticDictionaries.ts, 4, 14))
+>a : Symbol(a, Decl(staticDictionaries.ts, 4, 25))
+>key : Symbol(key, Decl(staticDictionaries.ts, 4, 38))
+
+const key = (k: string): string => k;
+>key : Symbol(key, Decl(staticDictionaries.ts, 5, 5))
+>k : Symbol(k, Decl(staticDictionaries.ts, 5, 13))
+>k : Symbol(k, Decl(staticDictionaries.ts, 5, 13))
+
+// A known key has its own type, and every other key may be missing
+const known: Known = { a: "x", b: "y" };
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>a : Symbol(a, Decl(staticDictionaries.ts, 8, 22))
+>b : Symbol(b, Decl(staticDictionaries.ts, 8, 30))
+
+const certain: string = known.a;
+>certain : Symbol(certain, Decl(staticDictionaries.ts, 9, 5))
+>known.a : Symbol(a, Decl(staticDictionaries.ts, 3, 14))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 3, 14))
+
+const uncertain: string | undefined = known.b;
+>uncertain : Symbol(uncertain, Decl(staticDictionaries.ts, 10, 5))
+>known.b : Symbol(__index, Decl(staticDictionaries.ts, 3, 25))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+>b : Symbol(__index, Decl(staticDictionaries.ts, 3, 25))
+
+const read = (v: Known, k: string): string | undefined => v[k];
+>read : Symbol(read, Decl(staticDictionaries.ts, 11, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 11, 14))
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>k : Symbol(k, Decl(staticDictionaries.ts, 11, 23))
+>v : Symbol(v, Decl(staticDictionaries.ts, 11, 14))
+>k : Symbol(k, Decl(staticDictionaries.ts, 11, 23))
+
+console.log(certain, uncertain, known.c, read(known, "a"), read(known, "z")); // x y undefined x undefined
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>certain : Symbol(certain, Decl(staticDictionaries.ts, 9, 5))
+>uncertain : Symbol(uncertain, Decl(staticDictionaries.ts, 10, 5))
+>known.c : Symbol(__index, Decl(staticDictionaries.ts, 3, 25))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+>c : Symbol(__index, Decl(staticDictionaries.ts, 3, 25))
+>read : Symbol(read, Decl(staticDictionaries.ts, 11, 5))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+>read : Symbol(read, Decl(staticDictionaries.ts, 11, 5))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+
+// Conversions between dictionaries and records
+const toRecord = (v: Known): { a: string } => v;
+>toRecord : Symbol(toRecord, Decl(staticDictionaries.ts, 15, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 15, 18))
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>a : Symbol(a, Decl(staticDictionaries.ts, 15, 30))
+>v : Symbol(v, Decl(staticDictionaries.ts, 15, 18))
+
+const forget = (v: Known): D => v;
+>forget : Symbol(forget, Decl(staticDictionaries.ts, 16, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 16, 16))
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>v : Symbol(v, Decl(staticDictionaries.ts, 16, 16))
+
+const learn = (v: { a: string; c: string }): Known => v;
+>learn : Symbol(learn, Decl(staticDictionaries.ts, 17, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 17, 15))
+>a : Symbol(a, Decl(staticDictionaries.ts, 17, 19))
+>c : Symbol(c, Decl(staticDictionaries.ts, 17, 30))
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>v : Symbol(v, Decl(staticDictionaries.ts, 17, 15))
+
+const reorder = (v: Other): Known => v;
+>reorder : Symbol(reorder, Decl(staticDictionaries.ts, 18, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 18, 17))
+>Other : Symbol(Other, Decl(staticDictionaries.ts, 3, 50))
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>v : Symbol(v, Decl(staticDictionaries.ts, 18, 17))
+
+const empty = (v: D): {} => v;
+>empty : Symbol(empty, Decl(staticDictionaries.ts, 19, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 19, 15))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>v : Symbol(v, Decl(staticDictionaries.ts, 19, 15))
+
+console.log(toRecord(known), forget(known), learn({ a: "1", c: "2" }), reorder({ b: "1", a: "2", c: "3" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>toRecord : Symbol(toRecord, Decl(staticDictionaries.ts, 15, 5))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+>forget : Symbol(forget, Decl(staticDictionaries.ts, 16, 5))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+>learn : Symbol(learn, Decl(staticDictionaries.ts, 17, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 20, 51))
+>c : Symbol(c, Decl(staticDictionaries.ts, 20, 59))
+>reorder : Symbol(reorder, Decl(staticDictionaries.ts, 18, 5))
+>b : Symbol(b, Decl(staticDictionaries.ts, 20, 80))
+>a : Symbol(a, Decl(staticDictionaries.ts, 20, 88))
+>c : Symbol(c, Decl(staticDictionaries.ts, 20, 96))
+
+console.log(empty({ a: "x" }), empty(known), empty(known) === {}); // {} {} true
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>empty : Symbol(empty, Decl(staticDictionaries.ts, 19, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 21, 19))
+>empty : Symbol(empty, Decl(staticDictionaries.ts, 19, 5))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+>empty : Symbol(empty, Decl(staticDictionaries.ts, 19, 5))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+
+// A known key whose type is smaller than that of the entries is converted by reads that may find it
+type Small = { a: { x: bigint; y: bigint }; [key: string]: { x: bigint } };
+>Small : Symbol(Small, Decl(staticDictionaries.ts, 21, 66))
+>a : Symbol(a, Decl(staticDictionaries.ts, 24, 14))
+>x : Symbol(x, Decl(staticDictionaries.ts, 24, 19))
+>y : Symbol(y, Decl(staticDictionaries.ts, 24, 30))
+>key : Symbol(key, Decl(staticDictionaries.ts, 24, 45))
+>x : Symbol(x, Decl(staticDictionaries.ts, 24, 60))
+
+const small: Small = { a: { x: 1, y: 2 }, b: { x: 3 } };
+>small : Symbol(small, Decl(staticDictionaries.ts, 25, 5))
+>Small : Symbol(Small, Decl(staticDictionaries.ts, 21, 66))
+>a : Symbol(a, Decl(staticDictionaries.ts, 25, 22))
+>x : Symbol(x, Decl(staticDictionaries.ts, 25, 27))
+>y : Symbol(y, Decl(staticDictionaries.ts, 25, 33))
+>b : Symbol(b, Decl(staticDictionaries.ts, 25, 41))
+>x : Symbol(x, Decl(staticDictionaries.ts, 25, 46))
+
+const readSmall = (v: Small, k: string): { x: bigint } | undefined => v[k];
+>readSmall : Symbol(readSmall, Decl(staticDictionaries.ts, 26, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 26, 19))
+>Small : Symbol(Small, Decl(staticDictionaries.ts, 21, 66))
+>k : Symbol(k, Decl(staticDictionaries.ts, 26, 28))
+>x : Symbol(x, Decl(staticDictionaries.ts, 26, 42))
+>v : Symbol(v, Decl(staticDictionaries.ts, 26, 19))
+>k : Symbol(k, Decl(staticDictionaries.ts, 26, 28))
+
+console.log(small.a, readSmall(small, "a"), readSmall(small, "b")); // { x: 1n, y: 2n } { x: 1n } { x: 3n }
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>small.a : Symbol(a, Decl(staticDictionaries.ts, 24, 14))
+>small : Symbol(small, Decl(staticDictionaries.ts, 25, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 24, 14))
+>readSmall : Symbol(readSmall, Decl(staticDictionaries.ts, 26, 5))
+>small : Symbol(small, Decl(staticDictionaries.ts, 25, 5))
+>readSmall : Symbol(readSmall, Decl(staticDictionaries.ts, 26, 5))
+>small : Symbol(small, Decl(staticDictionaries.ts, 25, 5))
+
+type One = { a: 1; [key: string]: double };
+>One : Symbol(One, Decl(staticDictionaries.ts, 27, 67))
+>a : Symbol(a, Decl(staticDictionaries.ts, 28, 12))
+>key : Symbol(key, Decl(staticDictionaries.ts, 28, 20))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const one: One = { a: 1, b: 2 };
+>one : Symbol(one, Decl(staticDictionaries.ts, 29, 5))
+>One : Symbol(One, Decl(staticDictionaries.ts, 27, 67))
+>a : Symbol(a, Decl(staticDictionaries.ts, 29, 18))
+>b : Symbol(b, Decl(staticDictionaries.ts, 29, 24))
+
+const readOne = (v: One, k: string): double | undefined => v[k];
+>readOne : Symbol(readOne, Decl(staticDictionaries.ts, 30, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 30, 17))
+>One : Symbol(One, Decl(staticDictionaries.ts, 27, 67))
+>k : Symbol(k, Decl(staticDictionaries.ts, 30, 24))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticDictionaries.ts, 30, 17))
+>k : Symbol(k, Decl(staticDictionaries.ts, 30, 24))
+
+const orZero = (v: One, k: string): double => v[k] ?? 0;
+>orZero : Symbol(orZero, Decl(staticDictionaries.ts, 31, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 31, 16))
+>One : Symbol(One, Decl(staticDictionaries.ts, 27, 67))
+>k : Symbol(k, Decl(staticDictionaries.ts, 31, 23))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticDictionaries.ts, 31, 16))
+>k : Symbol(k, Decl(staticDictionaries.ts, 31, 23))
+
+const half = (v: One, k: string): double => (v[k] ?? 0.0) / 2.0;
+>half : Symbol(half, Decl(staticDictionaries.ts, 32, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 32, 14))
+>One : Symbol(One, Decl(staticDictionaries.ts, 27, 67))
+>k : Symbol(k, Decl(staticDictionaries.ts, 32, 21))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticDictionaries.ts, 32, 14))
+>k : Symbol(k, Decl(staticDictionaries.ts, 32, 21))
+
+const isOne = (v: One, k: string): boolean => v[k] === 1.0;
+>isOne : Symbol(isOne, Decl(staticDictionaries.ts, 33, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 33, 15))
+>One : Symbol(One, Decl(staticDictionaries.ts, 27, 67))
+>k : Symbol(k, Decl(staticDictionaries.ts, 33, 22))
+>v : Symbol(v, Decl(staticDictionaries.ts, 33, 15))
+>k : Symbol(k, Decl(staticDictionaries.ts, 33, 22))
+
+const isX = (v: Small, k: string): boolean => v[k] === { x: 1 };
+>isX : Symbol(isX, Decl(staticDictionaries.ts, 34, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 34, 13))
+>Small : Symbol(Small, Decl(staticDictionaries.ts, 21, 66))
+>k : Symbol(k, Decl(staticDictionaries.ts, 34, 22))
+>v : Symbol(v, Decl(staticDictionaries.ts, 34, 13))
+>k : Symbol(k, Decl(staticDictionaries.ts, 34, 22))
+>x : Symbol(x, Decl(staticDictionaries.ts, 34, 56))
+
+const byPattern = (v: Known, k: string): string | undefined => {
+>byPattern : Symbol(byPattern, Decl(staticDictionaries.ts, 35, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 35, 19))
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>k : Symbol(k, Decl(staticDictionaries.ts, 35, 28))
+
+    const { [k]: x } = v;
+>k : Symbol(k, Decl(staticDictionaries.ts, 35, 28))
+>x : Symbol(x, Decl(staticDictionaries.ts, 36, 11))
+>v : Symbol(v, Decl(staticDictionaries.ts, 35, 19))
+
+    return x;
+>x : Symbol(x, Decl(staticDictionaries.ts, 36, 11))
+
+};
+console.log(one, readOne(one, "a"), readOne(one, "b")); // { a: 1n, b: 2 } 1 2
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>one : Symbol(one, Decl(staticDictionaries.ts, 29, 5))
+>readOne : Symbol(readOne, Decl(staticDictionaries.ts, 30, 5))
+>one : Symbol(one, Decl(staticDictionaries.ts, 29, 5))
+>readOne : Symbol(readOne, Decl(staticDictionaries.ts, 30, 5))
+>one : Symbol(one, Decl(staticDictionaries.ts, 29, 5))
+
+console.log(orZero(one, "a"), orZero(one, "z"), half(one, "a"), isOne(one, "a"), isX(small, "a"), byPattern(known, "a")); // 1 0 0.5 true true x
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>orZero : Symbol(orZero, Decl(staticDictionaries.ts, 31, 5))
+>one : Symbol(one, Decl(staticDictionaries.ts, 29, 5))
+>orZero : Symbol(orZero, Decl(staticDictionaries.ts, 31, 5))
+>one : Symbol(one, Decl(staticDictionaries.ts, 29, 5))
+>half : Symbol(half, Decl(staticDictionaries.ts, 32, 5))
+>one : Symbol(one, Decl(staticDictionaries.ts, 29, 5))
+>isOne : Symbol(isOne, Decl(staticDictionaries.ts, 33, 5))
+>one : Symbol(one, Decl(staticDictionaries.ts, 29, 5))
+>isX : Symbol(isX, Decl(staticDictionaries.ts, 34, 5))
+>small : Symbol(small, Decl(staticDictionaries.ts, 25, 5))
+>byPattern : Symbol(byPattern, Decl(staticDictionaries.ts, 35, 5))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+
+// Spreads: the last certain part gives the type of a key
+const f = (d: D) => ({ ...d, a: 1 });
+>f : Symbol(f, Decl(staticDictionaries.ts, 43, 5))
+>d : Symbol(d, Decl(staticDictionaries.ts, 43, 11))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>d : Symbol(d, Decl(staticDictionaries.ts, 43, 11))
+>a : Symbol(a, Decl(staticDictionaries.ts, 43, 28))
+
+const fa: bigint = f({ a: "x" }).a;
+>fa : Symbol(fa, Decl(staticDictionaries.ts, 44, 5))
+>f({ a: "x" }).a : Symbol(a, Decl(staticDictionaries.ts, 43, 28))
+>f : Symbol(f, Decl(staticDictionaries.ts, 43, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 44, 22))
+>a : Symbol(a, Decl(staticDictionaries.ts, 43, 28))
+
+const fb: string | bigint | undefined = f({ b: "x" }).b;
+>fb : Symbol(fb, Decl(staticDictionaries.ts, 45, 5))
+>f : Symbol(f, Decl(staticDictionaries.ts, 43, 5))
+>b : Symbol(b, Decl(staticDictionaries.ts, 45, 43))
+
+console.log(f({ a: "x", b: "y" }), fa, fb); // { a: 1n, b: 'y' } 1n x
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticDictionaries.ts, 43, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 46, 15))
+>b : Symbol(b, Decl(staticDictionaries.ts, 46, 23))
+>fa : Symbol(fa, Decl(staticDictionaries.ts, 44, 5))
+>fb : Symbol(fb, Decl(staticDictionaries.ts, 45, 5))
+
+const g = (d: D) => ({ a: 1, ...d });
+>g : Symbol(g, Decl(staticDictionaries.ts, 47, 5))
+>d : Symbol(d, Decl(staticDictionaries.ts, 47, 11))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>a : Symbol(a, Decl(staticDictionaries.ts, 47, 22))
+>d : Symbol(d, Decl(staticDictionaries.ts, 47, 11))
+
+const ga: string | bigint = g({}).a;
+>ga : Symbol(ga, Decl(staticDictionaries.ts, 48, 5))
+>g({}).a : Symbol(a, Decl(staticDictionaries.ts, 47, 22))
+>g : Symbol(g, Decl(staticDictionaries.ts, 47, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 47, 22))
+
+console.log(ga, g({ a: "x" }).a, g({ b: "x" })); // 1n x { a: 1n, b: 'x' }
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>ga : Symbol(ga, Decl(staticDictionaries.ts, 48, 5))
+>g({ a: "x" }).a : Symbol(a, Decl(staticDictionaries.ts, 47, 22))
+>g : Symbol(g, Decl(staticDictionaries.ts, 47, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 49, 19))
+>a : Symbol(a, Decl(staticDictionaries.ts, 47, 22))
+>g : Symbol(g, Decl(staticDictionaries.ts, 47, 5))
+>b : Symbol(b, Decl(staticDictionaries.ts, 49, 36))
+
+const h = (d: D, o: { a?: bigint; b: bigint }) => ({ ...d, ...o });
+>h : Symbol(h, Decl(staticDictionaries.ts, 50, 5))
+>d : Symbol(d, Decl(staticDictionaries.ts, 50, 11))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>o : Symbol(o, Decl(staticDictionaries.ts, 50, 16))
+>a : Symbol(a, Decl(staticDictionaries.ts, 50, 21))
+>b : Symbol(b, Decl(staticDictionaries.ts, 50, 33))
+>d : Symbol(d, Decl(staticDictionaries.ts, 50, 11))
+>o : Symbol(o, Decl(staticDictionaries.ts, 50, 16))
+
+const ha: string | bigint | undefined = h({ a: "x" }, { b: 2 }).a;
+>ha : Symbol(ha, Decl(staticDictionaries.ts, 51, 5))
+>h : Symbol(h, Decl(staticDictionaries.ts, 50, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 51, 43))
+>b : Symbol(b, Decl(staticDictionaries.ts, 51, 55))
+
+const hb: bigint = h({ b: "x" }, { b: 2 }).b;
+>hb : Symbol(hb, Decl(staticDictionaries.ts, 52, 5))
+>h({ b: "x" }, { b: 2 }).b : Symbol(b, Decl(staticDictionaries.ts, 50, 33))
+>h : Symbol(h, Decl(staticDictionaries.ts, 50, 5))
+>b : Symbol(b, Decl(staticDictionaries.ts, 52, 22))
+>b : Symbol(b, Decl(staticDictionaries.ts, 52, 34))
+>b : Symbol(b, Decl(staticDictionaries.ts, 50, 33))
+
+console.log(ha, hb, h({}, { a: 1, b: 2 }).a); // x 2n 1n
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>ha : Symbol(ha, Decl(staticDictionaries.ts, 51, 5))
+>hb : Symbol(hb, Decl(staticDictionaries.ts, 52, 5))
+>h : Symbol(h, Decl(staticDictionaries.ts, 50, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 53, 27))
+>b : Symbol(b, Decl(staticDictionaries.ts, 53, 33))
+
+const both = (v: Known, o: { a?: bigint }) => ({ ...v, ...o });
+>both : Symbol(both, Decl(staticDictionaries.ts, 54, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 54, 14))
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>o : Symbol(o, Decl(staticDictionaries.ts, 54, 23))
+>a : Symbol(a, Decl(staticDictionaries.ts, 54, 28))
+>v : Symbol(v, Decl(staticDictionaries.ts, 54, 14))
+>o : Symbol(o, Decl(staticDictionaries.ts, 54, 23))
+
+const bothA: string | bigint = both(known, {}).a;
+>bothA : Symbol(bothA, Decl(staticDictionaries.ts, 55, 5))
+>both(known, {}).a : Symbol(a, Decl(staticDictionaries.ts, 3, 14))
+>both : Symbol(both, Decl(staticDictionaries.ts, 54, 5))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 3, 14))
+
+console.log(bothA, both(known, { a: 1 }).a); // x 1n
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>bothA : Symbol(bothA, Decl(staticDictionaries.ts, 55, 5))
+>both(known, { a: 1 }).a : Symbol(a, Decl(staticDictionaries.ts, 3, 14))
+>both : Symbol(both, Decl(staticDictionaries.ts, 54, 5))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 56, 32))
+>a : Symbol(a, Decl(staticDictionaries.ts, 3, 14))
+
+const knownBoth = (v: Known, w: { b: string; [key: string]: string }) => ({ ...v, ...w });
+>knownBoth : Symbol(knownBoth, Decl(staticDictionaries.ts, 57, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 57, 19))
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>w : Symbol(w, Decl(staticDictionaries.ts, 57, 28))
+>b : Symbol(b, Decl(staticDictionaries.ts, 57, 33))
+>key : Symbol(key, Decl(staticDictionaries.ts, 57, 46))
+>v : Symbol(v, Decl(staticDictionaries.ts, 57, 19))
+>w : Symbol(w, Decl(staticDictionaries.ts, 57, 28))
+
+const needs = (v: { a: string; b: string }): string => v.a + v.b;
+>needs : Symbol(needs, Decl(staticDictionaries.ts, 58, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 58, 15))
+>a : Symbol(a, Decl(staticDictionaries.ts, 58, 19))
+>b : Symbol(b, Decl(staticDictionaries.ts, 58, 30))
+>v.a : Symbol(a, Decl(staticDictionaries.ts, 58, 19))
+>v : Symbol(v, Decl(staticDictionaries.ts, 58, 15))
+>a : Symbol(a, Decl(staticDictionaries.ts, 58, 19))
+>v.b : Symbol(b, Decl(staticDictionaries.ts, 58, 30))
+>v : Symbol(v, Decl(staticDictionaries.ts, 58, 15))
+>b : Symbol(b, Decl(staticDictionaries.ts, 58, 30))
+
+console.log(needs(knownBoth(known, { b: "B" })), needs(knownBoth(known, { a: "A", b: "B" }))); // xB AB
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>needs : Symbol(needs, Decl(staticDictionaries.ts, 58, 5))
+>knownBoth : Symbol(knownBoth, Decl(staticDictionaries.ts, 57, 5))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+>b : Symbol(b, Decl(staticDictionaries.ts, 59, 36))
+>needs : Symbol(needs, Decl(staticDictionaries.ts, 58, 5))
+>knownBoth : Symbol(knownBoth, Decl(staticDictionaries.ts, 57, 5))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 59, 73))
+>b : Symbol(b, Decl(staticDictionaries.ts, 59, 81))
+
+const union = (v: D | { a: bigint } | null) => ({ b: true, ...v, c: 1.5 });
+>union : Symbol(union, Decl(staticDictionaries.ts, 60, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 60, 15))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>a : Symbol(a, Decl(staticDictionaries.ts, 60, 23))
+>b : Symbol(b, Decl(staticDictionaries.ts, 60, 49))
+>v : Symbol(v, Decl(staticDictionaries.ts, 60, 15))
+>c : Symbol(c, Decl(staticDictionaries.ts, 60, 64))
+
+console.log(union({ a: "x", b: "y" }), union({ a: 1 }), union(null), union(null).c);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>union : Symbol(union, Decl(staticDictionaries.ts, 60, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 61, 19))
+>b : Symbol(b, Decl(staticDictionaries.ts, 61, 27))
+>union : Symbol(union, Decl(staticDictionaries.ts, 60, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 61, 46))
+>union : Symbol(union, Decl(staticDictionaries.ts, 60, 5))
+>union(null).c : Symbol(c, Decl(staticDictionaries.ts, 60, 64))
+>union : Symbol(union, Decl(staticDictionaries.ts, 60, 5))
+>c : Symbol(c, Decl(staticDictionaries.ts, 60, 64))
+
+// Computed keys: a property that follows is certain, and one before may be replaced
+const after = (k: string) => ({ [k]: "x", b: 1 });
+>after : Symbol(after, Decl(staticDictionaries.ts, 64, 5))
+>k : Symbol(k, Decl(staticDictionaries.ts, 64, 15))
+>[k] : Symbol([k], Decl(staticDictionaries.ts, 64, 31))
+>k : Symbol(k, Decl(staticDictionaries.ts, 64, 15))
+>b : Symbol(b, Decl(staticDictionaries.ts, 64, 41))
+
+const afterB: bigint = after("b").b;
+>afterB : Symbol(afterB, Decl(staticDictionaries.ts, 65, 5))
+>after("b").b : Symbol(b, Decl(staticDictionaries.ts, 64, 41))
+>after : Symbol(after, Decl(staticDictionaries.ts, 64, 5))
+>b : Symbol(b, Decl(staticDictionaries.ts, 64, 41))
+
+console.log(after("b"), after("a"), afterB); // { b: 1n } { a: 'x', b: 1n } 1n
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>after : Symbol(after, Decl(staticDictionaries.ts, 64, 5))
+>after : Symbol(after, Decl(staticDictionaries.ts, 64, 5))
+>afterB : Symbol(afterB, Decl(staticDictionaries.ts, 65, 5))
+
+const before = (k: string) => ({ b: 1, [k]: "x" });
+>before : Symbol(before, Decl(staticDictionaries.ts, 67, 5))
+>k : Symbol(k, Decl(staticDictionaries.ts, 67, 16))
+>b : Symbol(b, Decl(staticDictionaries.ts, 67, 32))
+>[k] : Symbol([k], Decl(staticDictionaries.ts, 67, 38))
+>k : Symbol(k, Decl(staticDictionaries.ts, 67, 16))
+
+const beforeB: bigint | string = before("b").b;
+>beforeB : Symbol(beforeB, Decl(staticDictionaries.ts, 68, 5))
+>before("b").b : Symbol(b, Decl(staticDictionaries.ts, 67, 32))
+>before : Symbol(before, Decl(staticDictionaries.ts, 67, 5))
+>b : Symbol(b, Decl(staticDictionaries.ts, 67, 32))
+
+console.log(beforeB, before("a").b); // x 1n
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>beforeB : Symbol(beforeB, Decl(staticDictionaries.ts, 68, 5))
+>before("a").b : Symbol(b, Decl(staticDictionaries.ts, 67, 32))
+>before : Symbol(before, Decl(staticDictionaries.ts, 67, 5))
+>b : Symbol(b, Decl(staticDictionaries.ts, 67, 32))
+
+const between = (k: string) => ({ a: true, [k]: "x", b: 1, [k]: null, c: 2.5 });
+>between : Symbol(between, Decl(staticDictionaries.ts, 70, 5))
+>k : Symbol(k, Decl(staticDictionaries.ts, 70, 17))
+>a : Symbol(a, Decl(staticDictionaries.ts, 70, 33))
+>[k] : Symbol([k], Decl(staticDictionaries.ts, 70, 42))
+>k : Symbol(k, Decl(staticDictionaries.ts, 70, 17))
+>b : Symbol(b, Decl(staticDictionaries.ts, 70, 52))
+>[k] : Symbol([k], Decl(staticDictionaries.ts, 70, 58))
+>k : Symbol(k, Decl(staticDictionaries.ts, 70, 17))
+>c : Symbol(c, Decl(staticDictionaries.ts, 70, 69))
+
+const betweenA: boolean | string | null = between("a").a;
+>betweenA : Symbol(betweenA, Decl(staticDictionaries.ts, 71, 5))
+>between("a").a : Symbol(a, Decl(staticDictionaries.ts, 70, 33))
+>between : Symbol(between, Decl(staticDictionaries.ts, 70, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 70, 33))
+
+const betweenB: bigint | null = between("a").b;
+>betweenB : Symbol(betweenB, Decl(staticDictionaries.ts, 72, 5))
+>between("a").b : Symbol(b, Decl(staticDictionaries.ts, 70, 52))
+>between : Symbol(between, Decl(staticDictionaries.ts, 70, 5))
+>b : Symbol(b, Decl(staticDictionaries.ts, 70, 52))
+
+const betweenC: double = between("c").c;
+>betweenC : Symbol(betweenC, Decl(staticDictionaries.ts, 73, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>between("c").c : Symbol(c, Decl(staticDictionaries.ts, 70, 69))
+>between : Symbol(between, Decl(staticDictionaries.ts, 70, 5))
+>c : Symbol(c, Decl(staticDictionaries.ts, 70, 69))
+
+console.log(betweenA, betweenB, betweenC, between("d")); // null 1n 2.5
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>betweenA : Symbol(betweenA, Decl(staticDictionaries.ts, 71, 5))
+>betweenB : Symbol(betweenB, Decl(staticDictionaries.ts, 72, 5))
+>betweenC : Symbol(betweenC, Decl(staticDictionaries.ts, 73, 5))
+>between : Symbol(between, Decl(staticDictionaries.ts, 70, 5))
+
+const spreadAfter = (k: string): { b: bigint } => ({ [k]: "x", ...{ b: 1 } });
+>spreadAfter : Symbol(spreadAfter, Decl(staticDictionaries.ts, 75, 5))
+>k : Symbol(k, Decl(staticDictionaries.ts, 75, 21))
+>b : Symbol(b, Decl(staticDictionaries.ts, 75, 34))
+>[k] : Symbol([k], Decl(staticDictionaries.ts, 75, 52))
+>k : Symbol(k, Decl(staticDictionaries.ts, 75, 21))
+>b : Symbol(b, Decl(staticDictionaries.ts, 75, 67))
+
+console.log(spreadAfter("a")); // { b: 1n }
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>spreadAfter : Symbol(spreadAfter, Decl(staticDictionaries.ts, 75, 5))
+
+const choice = (k: "a" | "b"): bigint | string => ({ a: 1, [k]: "x" }).a;
+>choice : Symbol(choice, Decl(staticDictionaries.ts, 77, 5))
+>k : Symbol(k, Decl(staticDictionaries.ts, 77, 16))
+>({ a: 1, [k]: "x" }).a : Symbol(a, Decl(staticDictionaries.ts, 77, 52))
+>a : Symbol(a, Decl(staticDictionaries.ts, 77, 52))
+>[k] : Symbol([k], Decl(staticDictionaries.ts, 77, 58))
+>k : Symbol(k, Decl(staticDictionaries.ts, 77, 16))
+>a : Symbol(a, Decl(staticDictionaries.ts, 77, 52))
+
+console.log(choice("a"), choice("b")); // x 1n
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>choice : Symbol(choice, Decl(staticDictionaries.ts, 77, 5))
+>choice : Symbol(choice, Decl(staticDictionaries.ts, 77, 5))
+
+const generic = <K extends string>(k: K): bigint | string => ({ a: 1, [k]: "x" }).a;
+>generic : Symbol(generic, Decl(staticDictionaries.ts, 79, 5))
+>K : Symbol(K, Decl(staticDictionaries.ts, 79, 17))
+>k : Symbol(k, Decl(staticDictionaries.ts, 79, 35))
+>K : Symbol(K, Decl(staticDictionaries.ts, 79, 17))
+>({ a: 1, [k]: "x" }).a : Symbol(a, Decl(staticDictionaries.ts, 79, 63))
+>a : Symbol(a, Decl(staticDictionaries.ts, 79, 63))
+>[k] : Symbol([k], Decl(staticDictionaries.ts, 79, 69))
+>k : Symbol(k, Decl(staticDictionaries.ts, 79, 35))
+>a : Symbol(a, Decl(staticDictionaries.ts, 79, 63))
+
+console.log(generic("a"), generic("b")); // x 1n
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>generic : Symbol(generic, Decl(staticDictionaries.ts, 79, 5))
+>generic : Symbol(generic, Decl(staticDictionaries.ts, 79, 5))
+
+const template = (k: string): bigint | string => ({ ab: 1, [`a${k}` as const]: "x" }).ab;
+>template : Symbol(template, Decl(staticDictionaries.ts, 81, 5))
+>k : Symbol(k, Decl(staticDictionaries.ts, 81, 18))
+>({ ab: 1, [`a${k}` as const]: "x" }).ab : Symbol(ab, Decl(staticDictionaries.ts, 81, 51))
+>ab : Symbol(ab, Decl(staticDictionaries.ts, 81, 51))
+>[`a${k}` as const] : Symbol([`a${k}` as const], Decl(staticDictionaries.ts, 81, 58))
+>k : Symbol(k, Decl(staticDictionaries.ts, 81, 18))
+>const : Symbol(const)
+>ab : Symbol(ab, Decl(staticDictionaries.ts, 81, 51))
+
+console.log(template("b"), template("c")); // x 1n
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>template : Symbol(template, Decl(staticDictionaries.ts, 81, 5))
+>template : Symbol(template, Decl(staticDictionaries.ts, 81, 5))
+
+const literalKey = { ["a"]: 1, b: 2 };
+>literalKey : Symbol(literalKey, Decl(staticDictionaries.ts, 83, 5))
+>["a"] : Symbol(["a"], Decl(staticDictionaries.ts, 83, 20))
+>"a" : Symbol(["a"], Decl(staticDictionaries.ts, 83, 20))
+>b : Symbol(b, Decl(staticDictionaries.ts, 83, 30))
+
+const exact: { a: bigint; b: bigint } = literalKey;
+>exact : Symbol(exact, Decl(staticDictionaries.ts, 84, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 84, 14))
+>b : Symbol(b, Decl(staticDictionaries.ts, 84, 25))
+>literalKey : Symbol(literalKey, Decl(staticDictionaries.ts, 83, 5))
+
+console.log(exact);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>exact : Symbol(exact, Decl(staticDictionaries.ts, 84, 5))
+
+// The entries that a record forgets don't come back
+const r: { a: bigint } = f({ b: "x" });
+>r : Symbol(r, Decl(staticDictionaries.ts, 88, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 88, 10))
+>f : Symbol(f, Decl(staticDictionaries.ts, 43, 5))
+>b : Symbol(b, Decl(staticDictionaries.ts, 88, 28))
+
+const s: { a: bigint; b?: bigint } = r;
+>s : Symbol(s, Decl(staticDictionaries.ts, 89, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 89, 10))
+>b : Symbol(b, Decl(staticDictionaries.ts, 89, 21))
+>r : Symbol(r, Decl(staticDictionaries.ts, 88, 5))
+
+console.log(r, r === { a: 1 }, s.b); // { a: 1n } true undefined
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>r : Symbol(r, Decl(staticDictionaries.ts, 88, 5))
+>r : Symbol(r, Decl(staticDictionaries.ts, 88, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 90, 22))
+>s.b : Symbol(b, Decl(staticDictionaries.ts, 89, 21))
+>s : Symbol(s, Decl(staticDictionaries.ts, 89, 5))
+>b : Symbol(b, Decl(staticDictionaries.ts, 89, 21))
+
+// Numbers are converted to the type of the entries
+const n1: { [key: string]: double } = { a: 1, [key("b")]: 2 };
+>n1 : Symbol(n1, Decl(staticDictionaries.ts, 93, 5))
+>key : Symbol(key, Decl(staticDictionaries.ts, 93, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticDictionaries.ts, 93, 39))
+>[key("b")] : Symbol([key("b")], Decl(staticDictionaries.ts, 93, 45))
+>key : Symbol(key, Decl(staticDictionaries.ts, 5, 5))
+
+const n2: { [key: string]: bigint | double } = { a: 1, [key("b")]: 2.0, ...n1, c: 3 };
+>n2 : Symbol(n2, Decl(staticDictionaries.ts, 94, 5))
+>key : Symbol(key, Decl(staticDictionaries.ts, 94, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticDictionaries.ts, 94, 48))
+>[key("b")] : Symbol([key("b")], Decl(staticDictionaries.ts, 94, 54))
+>key : Symbol(key, Decl(staticDictionaries.ts, 5, 5))
+>n1 : Symbol(n1, Decl(staticDictionaries.ts, 93, 5))
+>c : Symbol(c, Decl(staticDictionaries.ts, 94, 78))
+
+const n3: Json = { a: 1, [key("b")]: 2.5, ...{ e: 3 }, c: "s", d: null };
+>n3 : Symbol(n3, Decl(staticDictionaries.ts, 95, 5))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticDictionaries.ts, 95, 18))
+>[key("b")] : Symbol([key("b")], Decl(staticDictionaries.ts, 95, 24))
+>key : Symbol(key, Decl(staticDictionaries.ts, 5, 5))
+>e : Symbol(e, Decl(staticDictionaries.ts, 95, 46))
+>c : Symbol(c, Decl(staticDictionaries.ts, 95, 54))
+>d : Symbol(d, Decl(staticDictionaries.ts, 95, 62))
+
+const n4: { a: double; [key: string]: double } = { a: 1, ...n1 };
+>n4 : Symbol(n4, Decl(staticDictionaries.ts, 96, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 96, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>key : Symbol(key, Decl(staticDictionaries.ts, 96, 24))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticDictionaries.ts, 96, 50))
+>n1 : Symbol(n1, Decl(staticDictionaries.ts, 93, 5))
+
+console.log(n1, n2, n3, n4);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>n1 : Symbol(n1, Decl(staticDictionaries.ts, 93, 5))
+>n2 : Symbol(n2, Decl(staticDictionaries.ts, 94, 5))
+>n3 : Symbol(n3, Decl(staticDictionaries.ts, 95, 5))
+>n4 : Symbol(n4, Decl(staticDictionaries.ts, 96, 5))
+
+// Entries and known keys that can be `undefined`
+type U = { [key: string]: string | undefined };
+>U : Symbol(U, Decl(staticDictionaries.ts, 97, 28))
+>key : Symbol(key, Decl(staticDictionaries.ts, 100, 12))
+
+const u1: { a: undefined; [key: string]: string | undefined } = { a: undefined, b: "x" };
+>u1 : Symbol(u1, Decl(staticDictionaries.ts, 101, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 101, 11))
+>key : Symbol(key, Decl(staticDictionaries.ts, 101, 27))
+>a : Symbol(a, Decl(staticDictionaries.ts, 101, 65))
+>undefined : Symbol(undefined)
+>b : Symbol(b, Decl(staticDictionaries.ts, 101, 79))
+
+const u2 = (o: { a?: bigint }, d: D) => ({ ...d, ...o, b: undefined });
+>u2 : Symbol(u2, Decl(staticDictionaries.ts, 102, 5))
+>o : Symbol(o, Decl(staticDictionaries.ts, 102, 12))
+>a : Symbol(a, Decl(staticDictionaries.ts, 102, 16))
+>d : Symbol(d, Decl(staticDictionaries.ts, 102, 30))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>d : Symbol(d, Decl(staticDictionaries.ts, 102, 30))
+>o : Symbol(o, Decl(staticDictionaries.ts, 102, 12))
+>b : Symbol(b, Decl(staticDictionaries.ts, 102, 54))
+>undefined : Symbol(undefined)
+
+const u3: U = u1;
+>u3 : Symbol(u3, Decl(staticDictionaries.ts, 103, 5))
+>U : Symbol(U, Decl(staticDictionaries.ts, 97, 28))
+>u1 : Symbol(u1, Decl(staticDictionaries.ts, 101, 5))
+
+console.log(u1, u2({}, { a: "x", b: "y" }), u3); // { a: undefined, b: 'x' } { a: 'x', b: undefined } { a: undefined, b: 'x' }
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>u1 : Symbol(u1, Decl(staticDictionaries.ts, 101, 5))
+>u2 : Symbol(u2, Decl(staticDictionaries.ts, 102, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 104, 24))
+>b : Symbol(b, Decl(staticDictionaries.ts, 104, 32))
+>u3 : Symbol(u3, Decl(staticDictionaries.ts, 103, 5))
+
+// Constraints: the argument becomes a dictionary that knows its keys, at any depth
+const same = <T extends D>(v: T): T => v;
+>same : Symbol(same, Decl(staticDictionaries.ts, 107, 5))
+>T : Symbol(T, Decl(staticDictionaries.ts, 107, 14))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>v : Symbol(v, Decl(staticDictionaries.ts, 107, 27))
+>T : Symbol(T, Decl(staticDictionaries.ts, 107, 14))
+>T : Symbol(T, Decl(staticDictionaries.ts, 107, 14))
+>v : Symbol(v, Decl(staticDictionaries.ts, 107, 27))
+
+const sameA: string = same({ a: "x" }).a;
+>sameA : Symbol(sameA, Decl(staticDictionaries.ts, 108, 5))
+>same({ a: "x" }).a : Symbol(a, Decl(staticDictionaries.ts, 108, 28))
+>same : Symbol(same, Decl(staticDictionaries.ts, 107, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 108, 28))
+>a : Symbol(a, Decl(staticDictionaries.ts, 108, 28))
+
+const sameB: string | undefined = same({ a: "x" }).b;
+>sameB : Symbol(sameB, Decl(staticDictionaries.ts, 109, 5))
+>same({ a: "x" }).b : Symbol(__index, Decl(staticDictionaries.ts, 2, 10))
+>same : Symbol(same, Decl(staticDictionaries.ts, 107, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 109, 40))
+>b : Symbol(__index, Decl(staticDictionaries.ts, 2, 10))
+
+const json = <T extends Json>(v: T): T => v;
+>json : Symbol(json, Decl(staticDictionaries.ts, 110, 5))
+>T : Symbol(T, Decl(staticDictionaries.ts, 110, 14))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticDictionaries.ts, 110, 30))
+>T : Symbol(T, Decl(staticDictionaries.ts, 110, 14))
+>T : Symbol(T, Decl(staticDictionaries.ts, 110, 14))
+>v : Symbol(v, Decl(staticDictionaries.ts, 110, 30))
+
+const jsonA: string = json({ a: "s", b: { c: [{ d: "e" }] } }).a;
+>jsonA : Symbol(jsonA, Decl(staticDictionaries.ts, 111, 5))
+>json({ a: "s", b: { c: [{ d: "e" }] } }).a : Symbol(a, Decl(staticDictionaries.ts, 111, 28))
+>json : Symbol(json, Decl(staticDictionaries.ts, 110, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 111, 28))
+>b : Symbol(b, Decl(staticDictionaries.ts, 111, 36))
+>c : Symbol(c, Decl(staticDictionaries.ts, 111, 41))
+>d : Symbol(d, Decl(staticDictionaries.ts, 111, 47))
+>a : Symbol(a, Decl(staticDictionaries.ts, 111, 28))
+
+const jsonD: string | undefined = json({ a: "s", b: { c: [{ d: "e" }] } }).b.c[0]?.d;
+>jsonD : Symbol(jsonD, Decl(staticDictionaries.ts, 112, 5))
+>json({ a: "s", b: { c: [{ d: "e" }] } }).b.c[0]?.d : Symbol(d, Decl(staticDictionaries.ts, 112, 59))
+>json({ a: "s", b: { c: [{ d: "e" }] } }).b.c : Symbol(c, Decl(staticDictionaries.ts, 112, 53))
+>json({ a: "s", b: { c: [{ d: "e" }] } }).b : Symbol(b, Decl(staticDictionaries.ts, 112, 48))
+>json : Symbol(json, Decl(staticDictionaries.ts, 110, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 112, 40))
+>b : Symbol(b, Decl(staticDictionaries.ts, 112, 48))
+>c : Symbol(c, Decl(staticDictionaries.ts, 112, 53))
+>d : Symbol(d, Decl(staticDictionaries.ts, 112, 59))
+>b : Symbol(b, Decl(staticDictionaries.ts, 112, 48))
+>c : Symbol(c, Decl(staticDictionaries.ts, 112, 53))
+>d : Symbol(d, Decl(staticDictionaries.ts, 112, 59))
+
+const inner = <T extends { d: D }>(v: T): T => v;
+>inner : Symbol(inner, Decl(staticDictionaries.ts, 113, 5))
+>T : Symbol(T, Decl(staticDictionaries.ts, 113, 15))
+>d : Symbol(d, Decl(staticDictionaries.ts, 113, 26))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>v : Symbol(v, Decl(staticDictionaries.ts, 113, 35))
+>T : Symbol(T, Decl(staticDictionaries.ts, 113, 15))
+>T : Symbol(T, Decl(staticDictionaries.ts, 113, 15))
+>v : Symbol(v, Decl(staticDictionaries.ts, 113, 35))
+
+const innerA: string = inner({ d: { a: "x" } }).d.a;
+>innerA : Symbol(innerA, Decl(staticDictionaries.ts, 114, 5))
+>inner({ d: { a: "x" } }).d.a : Symbol(a, Decl(staticDictionaries.ts, 114, 35))
+>inner({ d: { a: "x" } }).d : Symbol(d, Decl(staticDictionaries.ts, 114, 30))
+>inner : Symbol(inner, Decl(staticDictionaries.ts, 113, 5))
+>d : Symbol(d, Decl(staticDictionaries.ts, 114, 30))
+>a : Symbol(a, Decl(staticDictionaries.ts, 114, 35))
+>d : Symbol(d, Decl(staticDictionaries.ts, 114, 30))
+>a : Symbol(a, Decl(staticDictionaries.ts, 114, 35))
+
+const innerRecord = { d: { a: "x" } };
+>innerRecord : Symbol(innerRecord, Decl(staticDictionaries.ts, 115, 5))
+>d : Symbol(d, Decl(staticDictionaries.ts, 115, 21))
+>a : Symbol(a, Decl(staticDictionaries.ts, 115, 26))
+
+const innerB: string = inner(innerRecord).d.a;
+>innerB : Symbol(innerB, Decl(staticDictionaries.ts, 116, 5))
+>inner(innerRecord).d.a : Symbol(a, Decl(staticDictionaries.ts, 115, 26))
+>inner(innerRecord).d : Symbol(d, Decl(staticDictionaries.ts, 115, 21))
+>inner : Symbol(inner, Decl(staticDictionaries.ts, 113, 5))
+>innerRecord : Symbol(innerRecord, Decl(staticDictionaries.ts, 115, 5))
+>d : Symbol(d, Decl(staticDictionaries.ts, 115, 21))
+>a : Symbol(a, Decl(staticDictionaries.ts, 115, 26))
+
+const list = <T extends D[]>(v: T): T => v;
+>list : Symbol(list, Decl(staticDictionaries.ts, 117, 5))
+>T : Symbol(T, Decl(staticDictionaries.ts, 117, 14))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>v : Symbol(v, Decl(staticDictionaries.ts, 117, 29))
+>T : Symbol(T, Decl(staticDictionaries.ts, 117, 14))
+>T : Symbol(T, Decl(staticDictionaries.ts, 117, 14))
+>v : Symbol(v, Decl(staticDictionaries.ts, 117, 29))
+
+const listA: string | undefined = list([{ a: "x" }, { a: "y" }])[0]?.a;
+>listA : Symbol(listA, Decl(staticDictionaries.ts, 118, 5))
+>list([{ a: "x" }, { a: "y" }])[0]?.a : Symbol(a, Decl(staticDictionaries.ts, 118, 41))
+>list : Symbol(list, Decl(staticDictionaries.ts, 117, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 118, 41))
+>a : Symbol(a, Decl(staticDictionaries.ts, 118, 53))
+>a : Symbol(a, Decl(staticDictionaries.ts, 118, 41))
+
+const explicit: string = same<Known>({ a: "x", b: "y" }).a;
+>explicit : Symbol(explicit, Decl(staticDictionaries.ts, 119, 5))
+>same<Known>({ a: "x", b: "y" }).a : Symbol(a, Decl(staticDictionaries.ts, 3, 14))
+>same : Symbol(same, Decl(staticDictionaries.ts, 107, 5))
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>a : Symbol(a, Decl(staticDictionaries.ts, 119, 38))
+>b : Symbol(b, Decl(staticDictionaries.ts, 119, 46))
+>a : Symbol(a, Decl(staticDictionaries.ts, 3, 14))
+
+console.log(sameA, sameB, jsonA, jsonD, innerA, innerB, listA, explicit); // x undefined s e x x x x
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>sameA : Symbol(sameA, Decl(staticDictionaries.ts, 108, 5))
+>sameB : Symbol(sameB, Decl(staticDictionaries.ts, 109, 5))
+>jsonA : Symbol(jsonA, Decl(staticDictionaries.ts, 111, 5))
+>jsonD : Symbol(jsonD, Decl(staticDictionaries.ts, 112, 5))
+>innerA : Symbol(innerA, Decl(staticDictionaries.ts, 114, 5))
+>innerB : Symbol(innerB, Decl(staticDictionaries.ts, 116, 5))
+>listA : Symbol(listA, Decl(staticDictionaries.ts, 118, 5))
+>explicit : Symbol(explicit, Decl(staticDictionaries.ts, 119, 5))
+
+const add = <T extends D>(v: T, k: string): D => ({ ...forgetful(v), [k]: "new" });
+>add : Symbol(add, Decl(staticDictionaries.ts, 121, 5))
+>T : Symbol(T, Decl(staticDictionaries.ts, 121, 13))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>v : Symbol(v, Decl(staticDictionaries.ts, 121, 26))
+>T : Symbol(T, Decl(staticDictionaries.ts, 121, 13))
+>k : Symbol(k, Decl(staticDictionaries.ts, 121, 31))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>forgetful : Symbol(forgetful, Decl(staticDictionaries.ts, 122, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 121, 26))
+>[k] : Symbol([k], Decl(staticDictionaries.ts, 121, 68))
+>k : Symbol(k, Decl(staticDictionaries.ts, 121, 31))
+
+const forgetful = (d: D): D => d;
+>forgetful : Symbol(forgetful, Decl(staticDictionaries.ts, 122, 5))
+>d : Symbol(d, Decl(staticDictionaries.ts, 122, 19))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>d : Symbol(d, Decl(staticDictionaries.ts, 122, 19))
+
+console.log(add({ a: "x" }, "b"), add({ a: "x" }, "a")); // { a: 'x', b: 'new' } { a: 'new' }
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>add : Symbol(add, Decl(staticDictionaries.ts, 121, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 123, 17))
+>add : Symbol(add, Decl(staticDictionaries.ts, 121, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 123, 39))
+
+// Intersections
+type I = { a: string } & D;
+>I : Symbol(I, Decl(staticDictionaries.ts, 123, 56))
+>a : Symbol(a, Decl(staticDictionaries.ts, 126, 10))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+
+const i1: I = { a: "x", b: "y" };
+>i1 : Symbol(i1, Decl(staticDictionaries.ts, 127, 5))
+>I : Symbol(I, Decl(staticDictionaries.ts, 123, 56))
+>a : Symbol(a, Decl(staticDictionaries.ts, 127, 15))
+>b : Symbol(b, Decl(staticDictionaries.ts, 127, 23))
+
+const i2: Known = i1;
+>i2 : Symbol(i2, Decl(staticDictionaries.ts, 128, 5))
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>i1 : Symbol(i1, Decl(staticDictionaries.ts, 127, 5))
+
+const i3: I = known;
+>i3 : Symbol(i3, Decl(staticDictionaries.ts, 129, 5))
+>I : Symbol(I, Decl(staticDictionaries.ts, 123, 56))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+
+const i4: { a: string } = i1;
+>i4 : Symbol(i4, Decl(staticDictionaries.ts, 130, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 130, 11))
+>i1 : Symbol(i1, Decl(staticDictionaries.ts, 127, 5))
+
+const withDictionary = <T>(v: T & D): T => v;
+>withDictionary : Symbol(withDictionary, Decl(staticDictionaries.ts, 131, 5))
+>T : Symbol(T, Decl(staticDictionaries.ts, 131, 24))
+>v : Symbol(v, Decl(staticDictionaries.ts, 131, 27))
+>T : Symbol(T, Decl(staticDictionaries.ts, 131, 24))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>T : Symbol(T, Decl(staticDictionaries.ts, 131, 24))
+>v : Symbol(v, Decl(staticDictionaries.ts, 131, 27))
+
+console.log(i2, i3, i4, withDictionary<{ a: string }>({ a: "x", b: "y" })); // … { a: 'x' }
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>i2 : Symbol(i2, Decl(staticDictionaries.ts, 128, 5))
+>i3 : Symbol(i3, Decl(staticDictionaries.ts, 129, 5))
+>i4 : Symbol(i4, Decl(staticDictionaries.ts, 130, 5))
+>withDictionary : Symbol(withDictionary, Decl(staticDictionaries.ts, 131, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 132, 40))
+>a : Symbol(a, Decl(staticDictionaries.ts, 132, 55))
+>b : Symbol(b, Decl(staticDictionaries.ts, 132, 63))
+
+// Mapped types
+type M<T> = { [Q in keyof T]: T[Q] };
+>M : Symbol(M, Decl(staticDictionaries.ts, 132, 75))
+>T : Symbol(T, Decl(staticDictionaries.ts, 135, 7))
+>Q : Symbol(Q, Decl(staticDictionaries.ts, 135, 15))
+>T : Symbol(T, Decl(staticDictionaries.ts, 135, 7))
+>T : Symbol(T, Decl(staticDictionaries.ts, 135, 7))
+>Q : Symbol(Q, Decl(staticDictionaries.ts, 135, 15))
+
+const mapped = (v: D): M<D> => v;
+>mapped : Symbol(mapped, Decl(staticDictionaries.ts, 136, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 136, 16))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>M : Symbol(M, Decl(staticDictionaries.ts, 132, 75))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>v : Symbol(v, Decl(staticDictionaries.ts, 136, 16))
+
+const template2: { [Q in "b" | `a${string}`]: bigint } = { b: 1, a1: 2 };
+>template2 : Symbol(template2, Decl(staticDictionaries.ts, 137, 5))
+>Q : Symbol(Q, Decl(staticDictionaries.ts, 137, 20))
+>b : Symbol(b, Decl(staticDictionaries.ts, 137, 58))
+>a1 : Symbol(a1, Decl(staticDictionaries.ts, 137, 64))
+
+console.log(mapped({ a: "x" }), template2.b, template2.a1, template2.a2); // { a: 'x' } 1n 2n undefined
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>mapped : Symbol(mapped, Decl(staticDictionaries.ts, 136, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 138, 20))
+>template2.b : Symbol(b)
+>template2 : Symbol(template2, Decl(staticDictionaries.ts, 137, 5))
+>b : Symbol(b)
+>template2 : Symbol(template2, Decl(staticDictionaries.ts, 137, 5))
+>template2 : Symbol(template2, Decl(staticDictionaries.ts, 137, 5))
+
+// Recursive dictionaries
+type T = { [key: string]: T };
+>T : Symbol(T, Decl(staticDictionaries.ts, 138, 73))
+>key : Symbol(key, Decl(staticDictionaries.ts, 141, 12))
+>T : Symbol(T, Decl(staticDictionaries.ts, 138, 73))
+
+const grow = (t: T, k: string): T => ({ ...t, [k]: { [k]: {} } });
+>grow : Symbol(grow, Decl(staticDictionaries.ts, 142, 5))
+>t : Symbol(t, Decl(staticDictionaries.ts, 142, 14))
+>T : Symbol(T, Decl(staticDictionaries.ts, 138, 73))
+>k : Symbol(k, Decl(staticDictionaries.ts, 142, 19))
+>T : Symbol(T, Decl(staticDictionaries.ts, 138, 73))
+>t : Symbol(t, Decl(staticDictionaries.ts, 142, 14))
+>[k] : Symbol([k], Decl(staticDictionaries.ts, 142, 45))
+>k : Symbol(k, Decl(staticDictionaries.ts, 142, 19))
+>[k] : Symbol([k], Decl(staticDictionaries.ts, 142, 52))
+>k : Symbol(k, Decl(staticDictionaries.ts, 142, 19))
+
+console.log(grow({ a: {} }, "b"), grow({}, "c") === { c: { c: {} } }); // … true
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>grow : Symbol(grow, Decl(staticDictionaries.ts, 142, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 143, 18))
+>grow : Symbol(grow, Decl(staticDictionaries.ts, 142, 5))
+>c : Symbol(c, Decl(staticDictionaries.ts, 143, 53))
+>c : Symbol(c, Decl(staticDictionaries.ts, 143, 58))
+
+type Names = { root: Names | null; [key: string]: Names | null };
+>Names : Symbol(Names, Decl(staticDictionaries.ts, 143, 70))
+>root : Symbol(root, Decl(staticDictionaries.ts, 144, 14))
+>Names : Symbol(Names, Decl(staticDictionaries.ts, 143, 70))
+>key : Symbol(key, Decl(staticDictionaries.ts, 144, 36))
+>Names : Symbol(Names, Decl(staticDictionaries.ts, 143, 70))
+
+const names: Names = { root: { root: null, x: null }, y: null };
+>names : Symbol(names, Decl(staticDictionaries.ts, 145, 5))
+>Names : Symbol(Names, Decl(staticDictionaries.ts, 143, 70))
+>root : Symbol(root, Decl(staticDictionaries.ts, 145, 22))
+>root : Symbol(root, Decl(staticDictionaries.ts, 145, 30))
+>x : Symbol(x, Decl(staticDictionaries.ts, 145, 42))
+>y : Symbol(y, Decl(staticDictionaries.ts, 145, 53))
+
+const root: Names | null = names.root;
+>root : Symbol(root, Decl(staticDictionaries.ts, 146, 5))
+>Names : Symbol(Names, Decl(staticDictionaries.ts, 143, 70))
+>names.root : Symbol(root, Decl(staticDictionaries.ts, 144, 14))
+>names : Symbol(names, Decl(staticDictionaries.ts, 145, 5))
+>root : Symbol(root, Decl(staticDictionaries.ts, 144, 14))
+
+console.log(names, root);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>names : Symbol(names, Decl(staticDictionaries.ts, 145, 5))
+>root : Symbol(root, Decl(staticDictionaries.ts, 146, 5))
+
+// Unions of a record and a dictionary, and their order
+const which = (v: { a: bigint } | D): string => match(v, (r: { a: bigint }) => `record ${r.a}`, (d: D) => "dictionary");
+>which : Symbol(which, Decl(staticDictionaries.ts, 150, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 150, 15))
+>a : Symbol(a, Decl(staticDictionaries.ts, 150, 19))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticDictionaries.ts, 150, 15))
+>r : Symbol(r, Decl(staticDictionaries.ts, 150, 58))
+>a : Symbol(a, Decl(staticDictionaries.ts, 150, 62))
+>r.a : Symbol(a, Decl(staticDictionaries.ts, 150, 62))
+>r : Symbol(r, Decl(staticDictionaries.ts, 150, 58))
+>a : Symbol(a, Decl(staticDictionaries.ts, 150, 62))
+>d : Symbol(d, Decl(staticDictionaries.ts, 150, 97))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+
+console.log(which({ a: 1 }), which({ a: "x" }), which({})); // record 1 dictionary dictionary
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>which : Symbol(which, Decl(staticDictionaries.ts, 150, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 151, 19))
+>which : Symbol(which, Decl(staticDictionaries.ts, 150, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 151, 36))
+>which : Symbol(which, Decl(staticDictionaries.ts, 150, 5))
+
+const keep = (v: { a: string; k?: true } | D): { a: string } | D => v;
+>keep : Symbol(keep, Decl(staticDictionaries.ts, 152, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 152, 14))
+>a : Symbol(a, Decl(staticDictionaries.ts, 152, 18))
+>k : Symbol(k, Decl(staticDictionaries.ts, 152, 29))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>a : Symbol(a, Decl(staticDictionaries.ts, 152, 48))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>v : Symbol(v, Decl(staticDictionaries.ts, 152, 14))
+
+console.log(keep(forget(known)), keep({ a: "x" }), keep({ b: "x" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>keep : Symbol(keep, Decl(staticDictionaries.ts, 152, 5))
+>forget : Symbol(forget, Decl(staticDictionaries.ts, 16, 5))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+>keep : Symbol(keep, Decl(staticDictionaries.ts, 152, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 153, 39))
+>keep : Symbol(keep, Decl(staticDictionaries.ts, 152, 5))
+>b : Symbol(b, Decl(staticDictionaries.ts, 153, 57))
+
+// `match` finds records and known keys in the contents of a dictionary
+const find = (d: D): string => match(d, (r: { a: string }) => r.a, d => "none");
+>find : Symbol(find, Decl(staticDictionaries.ts, 156, 5))
+>d : Symbol(d, Decl(staticDictionaries.ts, 156, 14))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>d : Symbol(d, Decl(staticDictionaries.ts, 156, 14))
+>r : Symbol(r, Decl(staticDictionaries.ts, 156, 41))
+>a : Symbol(a, Decl(staticDictionaries.ts, 156, 45))
+>r.a : Symbol(a, Decl(staticDictionaries.ts, 156, 45))
+>r : Symbol(r, Decl(staticDictionaries.ts, 156, 41))
+>a : Symbol(a, Decl(staticDictionaries.ts, 156, 45))
+>d : Symbol(d, Decl(staticDictionaries.ts, 156, 66))
+
+const findKnown = (d: D): string => match(d, (v: Known) => v.a, d => "none");
+>findKnown : Symbol(findKnown, Decl(staticDictionaries.ts, 157, 5))
+>d : Symbol(d, Decl(staticDictionaries.ts, 157, 19))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>d : Symbol(d, Decl(staticDictionaries.ts, 157, 19))
+>v : Symbol(v, Decl(staticDictionaries.ts, 157, 46))
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>v.a : Symbol(a, Decl(staticDictionaries.ts, 3, 14))
+>v : Symbol(v, Decl(staticDictionaries.ts, 157, 46))
+>a : Symbol(a, Decl(staticDictionaries.ts, 3, 14))
+>d : Symbol(d, Decl(staticDictionaries.ts, 157, 63))
+
+console.log(find({ a: "x" }), find({}), findKnown({ a: "x", b: "y" }), findKnown({ b: "y" })); // x none x none
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>find : Symbol(find, Decl(staticDictionaries.ts, 156, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 158, 18))
+>find : Symbol(find, Decl(staticDictionaries.ts, 156, 5))
+>findKnown : Symbol(findKnown, Decl(staticDictionaries.ts, 157, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 158, 51))
+>b : Symbol(b, Decl(staticDictionaries.ts, 158, 59))
+>findKnown : Symbol(findKnown, Decl(staticDictionaries.ts, 157, 5))
+>b : Symbol(b, Decl(staticDictionaries.ts, 158, 82))
+
+// Equality
+const d: D = { a: "x" };
+>d : Symbol(d, Decl(staticDictionaries.ts, 161, 5))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>a : Symbol(a, Decl(staticDictionaries.ts, 161, 14))
+
+console.log({ ...d, b: 1 } === { a: "x", b: 1 }, d === { a: "x" }, { [key("a")]: "x" } === d, learn({ a: "x", c: "y" }) === { a: "x", c: "y" }); // all true
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>d : Symbol(d, Decl(staticDictionaries.ts, 161, 5))
+>b : Symbol(b, Decl(staticDictionaries.ts, 162, 19))
+>a : Symbol(a, Decl(staticDictionaries.ts, 162, 32))
+>b : Symbol(b, Decl(staticDictionaries.ts, 162, 40))
+>d : Symbol(d, Decl(staticDictionaries.ts, 161, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 162, 56))
+>[key("a")] : Symbol([key("a")], Decl(staticDictionaries.ts, 162, 68))
+>key : Symbol(key, Decl(staticDictionaries.ts, 5, 5))
+>d : Symbol(d, Decl(staticDictionaries.ts, 161, 5))
+>learn : Symbol(learn, Decl(staticDictionaries.ts, 17, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 162, 101))
+>c : Symbol(c, Decl(staticDictionaries.ts, 162, 109))
+>a : Symbol(a, Decl(staticDictionaries.ts, 162, 125))
+>c : Symbol(c, Decl(staticDictionaries.ts, 162, 133))
+
+// Patterns
+const { a: pa, ...rest } = f({ a: "x", b: "y" });
+>a : Symbol(a, Decl(staticDictionaries.ts, 43, 28))
+>pa : Symbol(pa, Decl(staticDictionaries.ts, 165, 7))
+>rest : Symbol(rest, Decl(staticDictionaries.ts, 165, 14))
+>f : Symbol(f, Decl(staticDictionaries.ts, 43, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 165, 30))
+>b : Symbol(b, Decl(staticDictionaries.ts, 165, 38))
+
+const pattern: bigint = pa;
+>pattern : Symbol(pattern, Decl(staticDictionaries.ts, 166, 5))
+>pa : Symbol(pa, Decl(staticDictionaries.ts, 165, 7))
+
+const { a: ka, z: kz } = known;
+>a : Symbol(a, Decl(staticDictionaries.ts, 3, 14))
+>ka : Symbol(ka, Decl(staticDictionaries.ts, 167, 7))
+>kz : Symbol(kz, Decl(staticDictionaries.ts, 167, 14))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+
+const kaString: string = ka;
+>kaString : Symbol(kaString, Decl(staticDictionaries.ts, 168, 5))
+>ka : Symbol(ka, Decl(staticDictionaries.ts, 167, 7))
+
+console.log(pattern, rest, kaString, kz); // 1n { b: 'y' } x undefined
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>pattern : Symbol(pattern, Decl(staticDictionaries.ts, 166, 5))
+>rest : Symbol(rest, Decl(staticDictionaries.ts, 165, 14))
+>kaString : Symbol(kaString, Decl(staticDictionaries.ts, 168, 5))
+>kz : Symbol(kz, Decl(staticDictionaries.ts, 167, 14))
+
+// The rest of a dictionary
+const without = <T extends { a: string }>(v: T) => { const { a, ...rest } = v; return rest; };
+>without : Symbol(without, Decl(staticDictionaries.ts, 172, 5))
+>T : Symbol(T, Decl(staticDictionaries.ts, 172, 17))
+>a : Symbol(a, Decl(staticDictionaries.ts, 172, 28))
+>v : Symbol(v, Decl(staticDictionaries.ts, 172, 42))
+>T : Symbol(T, Decl(staticDictionaries.ts, 172, 17))
+>a : Symbol(a, Decl(staticDictionaries.ts, 172, 60))
+>rest : Symbol(rest, Decl(staticDictionaries.ts, 172, 63))
+>v : Symbol(v, Decl(staticDictionaries.ts, 172, 42))
+>rest : Symbol(rest, Decl(staticDictionaries.ts, 172, 63))
+
+const withoutA: string | undefined = without<Known>({ a: "x", b: "y" }).b;
+>withoutA : Symbol(withoutA, Decl(staticDictionaries.ts, 173, 5))
+>without : Symbol(without, Decl(staticDictionaries.ts, 172, 5))
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>a : Symbol(a, Decl(staticDictionaries.ts, 173, 53))
+>b : Symbol(b, Decl(staticDictionaries.ts, 173, 61))
+
+console.log(without<Known>({ a: "x", b: "y" }), withoutA); // { b: 'y' } y
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>without : Symbol(without, Decl(staticDictionaries.ts, 172, 5))
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>a : Symbol(a, Decl(staticDictionaries.ts, 174, 28))
+>b : Symbol(b, Decl(staticDictionaries.ts, 174, 36))
+>withoutA : Symbol(withoutA, Decl(staticDictionaries.ts, 173, 5))
+
+// `T | D` with a record and with a dictionary for `T`
+const orD = <T>(v: T | D): T | D => v;
+>orD : Symbol(orD, Decl(staticDictionaries.ts, 177, 5))
+>T : Symbol(T, Decl(staticDictionaries.ts, 177, 13))
+>v : Symbol(v, Decl(staticDictionaries.ts, 177, 16))
+>T : Symbol(T, Decl(staticDictionaries.ts, 177, 13))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>T : Symbol(T, Decl(staticDictionaries.ts, 177, 13))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>v : Symbol(v, Decl(staticDictionaries.ts, 177, 16))
+
+const orRecord = (v: { a: bigint } | D): string => match(v, (r: { a: bigint }) => `record ${r.a}`, d => "dictionary");
+>orRecord : Symbol(orRecord, Decl(staticDictionaries.ts, 178, 5))
+>v : Symbol(v, Decl(staticDictionaries.ts, 178, 18))
+>a : Symbol(a, Decl(staticDictionaries.ts, 178, 22))
+>D : Symbol(D, Decl(staticDictionaries.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticDictionaries.ts, 178, 18))
+>r : Symbol(r, Decl(staticDictionaries.ts, 178, 61))
+>a : Symbol(a, Decl(staticDictionaries.ts, 178, 65))
+>r.a : Symbol(a, Decl(staticDictionaries.ts, 178, 65))
+>r : Symbol(r, Decl(staticDictionaries.ts, 178, 61))
+>a : Symbol(a, Decl(staticDictionaries.ts, 178, 65))
+>d : Symbol(d, Decl(staticDictionaries.ts, 178, 98))
+
+console.log(orRecord(orD<{ a: bigint }>({ a: 1 })), orRecord(orD<{ a: bigint }>({ a: "x" })), orD<{ a: string }>({ a: "x", b: "y" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>orRecord : Symbol(orRecord, Decl(staticDictionaries.ts, 178, 5))
+>orD : Symbol(orD, Decl(staticDictionaries.ts, 177, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 179, 26))
+>a : Symbol(a, Decl(staticDictionaries.ts, 179, 41))
+>orRecord : Symbol(orRecord, Decl(staticDictionaries.ts, 178, 5))
+>orD : Symbol(orD, Decl(staticDictionaries.ts, 177, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 179, 66))
+>a : Symbol(a, Decl(staticDictionaries.ts, 179, 81))
+>orD : Symbol(orD, Decl(staticDictionaries.ts, 177, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 179, 99))
+>a : Symbol(a, Decl(staticDictionaries.ts, 179, 114))
+>b : Symbol(b, Decl(staticDictionaries.ts, 179, 122))
+
+console.log(orD<Known>({ b: "y" }), orD<{ a: string }>(forget(known)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>orD : Symbol(orD, Decl(staticDictionaries.ts, 177, 5))
+>Known : Symbol(Known, Decl(staticDictionaries.ts, 2, 35))
+>b : Symbol(b, Decl(staticDictionaries.ts, 180, 24))
+>orD : Symbol(orD, Decl(staticDictionaries.ts, 177, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 180, 41))
+>forget : Symbol(forget, Decl(staticDictionaries.ts, 16, 5))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+
+// Literals whose expected type is a union with a dictionary, or `{}`
+const e1: { x: double } | { [key: string]: double } = { x: 1, [key("y")]: 2 };
+>e1 : Symbol(e1, Decl(staticDictionaries.ts, 183, 5))
+>x : Symbol(x, Decl(staticDictionaries.ts, 183, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>key : Symbol(key, Decl(staticDictionaries.ts, 183, 29))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticDictionaries.ts, 183, 55))
+>[key("y")] : Symbol([key("y")], Decl(staticDictionaries.ts, 183, 61))
+>key : Symbol(key, Decl(staticDictionaries.ts, 5, 5))
+
+const e2: { x: bigint } | { [key: string]: string } = { ...known, x: "z" };
+>e2 : Symbol(e2, Decl(staticDictionaries.ts, 184, 5))
+>x : Symbol(x, Decl(staticDictionaries.ts, 184, 11))
+>key : Symbol(key, Decl(staticDictionaries.ts, 184, 29))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+>x : Symbol(x, Decl(staticDictionaries.ts, 184, 65))
+
+const e3: bigint | { [key: string]: Json } | null = { a: 1, [key("b")]: { [key("c")]: null } };
+>e3 : Symbol(e3, Decl(staticDictionaries.ts, 185, 5))
+>key : Symbol(key, Decl(staticDictionaries.ts, 185, 22))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticDictionaries.ts, 185, 53))
+>[key("b")] : Symbol([key("b")], Decl(staticDictionaries.ts, 185, 59))
+>key : Symbol(key, Decl(staticDictionaries.ts, 5, 5))
+>[key("c")] : Symbol([key("c")], Decl(staticDictionaries.ts, 185, 73))
+>key : Symbol(key, Decl(staticDictionaries.ts, 5, 5))
+
+const e4: {} = { a: 1, [key("b")]: 2 };
+>e4 : Symbol(e4, Decl(staticDictionaries.ts, 186, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 186, 16))
+>[key("b")] : Symbol([key("b")], Decl(staticDictionaries.ts, 186, 22))
+>key : Symbol(key, Decl(staticDictionaries.ts, 5, 5))
+
+const e5: Json = { ...known, [key("d")]: [{ ...known }] };
+>e5 : Symbol(e5, Decl(staticDictionaries.ts, 187, 5))
+>Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+>[key("d")] : Symbol([key("d")], Decl(staticDictionaries.ts, 187, 28))
+>key : Symbol(key, Decl(staticDictionaries.ts, 5, 5))
+>known : Symbol(known, Decl(staticDictionaries.ts, 8, 5))
+
+console.log(e1, e2, e3, e4, e5);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>e1 : Symbol(e1, Decl(staticDictionaries.ts, 183, 5))
+>e2 : Symbol(e2, Decl(staticDictionaries.ts, 184, 5))
+>e3 : Symbol(e3, Decl(staticDictionaries.ts, 185, 5))
+>e4 : Symbol(e4, Decl(staticDictionaries.ts, 186, 5))
+>e5 : Symbol(e5, Decl(staticDictionaries.ts, 187, 5))
+
+// Records in the entries lose the properties that aren't declared
+const xy = { x: 1, y: 2 };
+>xy : Symbol(xy, Decl(staticDictionaries.ts, 191, 5))
+>x : Symbol(x, Decl(staticDictionaries.ts, 191, 12))
+>y : Symbol(y, Decl(staticDictionaries.ts, 191, 18))
+
+const entries: { [key: string]: { x: bigint } } = { a: xy, [key("b")]: xy, ...{ c: xy } };
+>entries : Symbol(entries, Decl(staticDictionaries.ts, 192, 5))
+>key : Symbol(key, Decl(staticDictionaries.ts, 192, 18))
+>x : Symbol(x, Decl(staticDictionaries.ts, 192, 33))
+>a : Symbol(a, Decl(staticDictionaries.ts, 192, 51))
+>xy : Symbol(xy, Decl(staticDictionaries.ts, 191, 5))
+>[key("b")] : Symbol([key("b")], Decl(staticDictionaries.ts, 192, 58))
+>key : Symbol(key, Decl(staticDictionaries.ts, 5, 5))
+>xy : Symbol(xy, Decl(staticDictionaries.ts, 191, 5))
+>c : Symbol(c, Decl(staticDictionaries.ts, 192, 79))
+>xy : Symbol(xy, Decl(staticDictionaries.ts, 191, 5))
+
+const own = { [key("b")]: { x: 3 }, a: xy };
+>own : Symbol(own, Decl(staticDictionaries.ts, 193, 5))
+>[key("b")] : Symbol([key("b")], Decl(staticDictionaries.ts, 193, 13))
+>key : Symbol(key, Decl(staticDictionaries.ts, 5, 5))
+>x : Symbol(x, Decl(staticDictionaries.ts, 193, 27))
+>a : Symbol(a, Decl(staticDictionaries.ts, 193, 35))
+>xy : Symbol(xy, Decl(staticDictionaries.ts, 191, 5))
+
+const ownY: bigint = own.a.y;
+>ownY : Symbol(ownY, Decl(staticDictionaries.ts, 194, 5))
+>own.a.y : Symbol(y, Decl(staticDictionaries.ts, 191, 18))
+>own.a : Symbol(a, Decl(staticDictionaries.ts, 193, 35))
+>own : Symbol(own, Decl(staticDictionaries.ts, 193, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 193, 35))
+>y : Symbol(y, Decl(staticDictionaries.ts, 191, 18))
+
+console.log(entries, own, ownY);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>entries : Symbol(entries, Decl(staticDictionaries.ts, 192, 5))
+>own : Symbol(own, Decl(staticDictionaries.ts, 193, 5))
+>ownY : Symbol(ownY, Decl(staticDictionaries.ts, 194, 5))
+
+// Versions of generic functions
+const v1 = <T>(d: { [key: string]: T } | null, v: T) => ({ ...d, v });
+>v1 : Symbol(v1, Decl(staticDictionaries.ts, 198, 5))
+>T : Symbol(T, Decl(staticDictionaries.ts, 198, 12))
+>d : Symbol(d, Decl(staticDictionaries.ts, 198, 15))
+>key : Symbol(key, Decl(staticDictionaries.ts, 198, 21))
+>T : Symbol(T, Decl(staticDictionaries.ts, 198, 12))
+>v : Symbol(v, Decl(staticDictionaries.ts, 198, 46))
+>T : Symbol(T, Decl(staticDictionaries.ts, 198, 12))
+>d : Symbol(d, Decl(staticDictionaries.ts, 198, 15))
+>v : Symbol(v, Decl(staticDictionaries.ts, 198, 64))
+
+console.log(v1({ a: { x: 1, y: 1 } }, { x: 1, y: 3 }).v.y, v1<{ x: bigint }>({ a: { x: 1 } }, { x: 1 }), v1(null, 1));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>v1({ a: { x: 1, y: 1 } }, { x: 1, y: 3 }).v.y : Symbol(y, Decl(staticDictionaries.ts, 199, 27))
+>v1({ a: { x: 1, y: 1 } }, { x: 1, y: 3 }).v : Symbol(v, Decl(staticDictionaries.ts, 198, 64))
+>v1 : Symbol(v1, Decl(staticDictionaries.ts, 198, 5))
+>a : Symbol(a, Decl(staticDictionaries.ts, 199, 16))
+>x : Symbol(x, Decl(staticDictionaries.ts, 199, 21))
+>y : Symbol(y, Decl(staticDictionaries.ts, 199, 27))
+>x : Symbol(x, Decl(staticDictionaries.ts, 199, 39))
+>y : Symbol(y, Decl(staticDictionaries.ts, 199, 45))
+>v : Symbol(v, Decl(staticDictionaries.ts, 198, 64))
+>y : Symbol(y, Decl(staticDictionaries.ts, 199, 27))
+>v1 : Symbol(v1, Decl(staticDictionaries.ts, 198, 5))
+>x : Symbol(x, Decl(staticDictionaries.ts, 199, 63))
+>a : Symbol(a, Decl(staticDictionaries.ts, 199, 78))
+>x : Symbol(x, Decl(staticDictionaries.ts, 199, 83))
+>x : Symbol(x, Decl(staticDictionaries.ts, 199, 95))
+>v1 : Symbol(v1, Decl(staticDictionaries.ts, 198, 5))
+
+const v2 = <T extends { x: bigint }>(v: T, k: string) => ({ [k]: v, z: { x: 1, y: 2 } });
+>v2 : Symbol(v2, Decl(staticDictionaries.ts, 200, 5))
+>T : Symbol(T, Decl(staticDictionaries.ts, 200, 12))
+>x : Symbol(x, Decl(staticDictionaries.ts, 200, 23))
+>v : Symbol(v, Decl(staticDictionaries.ts, 200, 37))
+>T : Symbol(T, Decl(staticDictionaries.ts, 200, 12))
+>k : Symbol(k, Decl(staticDictionaries.ts, 200, 42))
+>[k] : Symbol([k], Decl(staticDictionaries.ts, 200, 59))
+>k : Symbol(k, Decl(staticDictionaries.ts, 200, 42))
+>v : Symbol(v, Decl(staticDictionaries.ts, 200, 37))
+>z : Symbol(z, Decl(staticDictionaries.ts, 200, 67))
+>x : Symbol(x, Decl(staticDictionaries.ts, 200, 72))
+>y : Symbol(y, Decl(staticDictionaries.ts, 200, 78))
+
+console.log(v2({ x: 1, y: "s" }, "a"), v2({ x: 1, y: "s" }, "z").z.y); // { a: { x: 1n, y: 's' }, z: … } 2n
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>v2 : Symbol(v2, Decl(staticDictionaries.ts, 200, 5))
+>x : Symbol(x, Decl(staticDictionaries.ts, 201, 16))
+>y : Symbol(y, Decl(staticDictionaries.ts, 201, 22))
+>v2({ x: 1, y: "s" }, "z").z.y : Symbol(y, Decl(staticDictionaries.ts, 200, 78))
+>v2({ x: 1, y: "s" }, "z").z : Symbol(z, Decl(staticDictionaries.ts, 200, 67))
+>v2 : Symbol(v2, Decl(staticDictionaries.ts, 200, 5))
+>x : Symbol(x, Decl(staticDictionaries.ts, 201, 43))
+>y : Symbol(y, Decl(staticDictionaries.ts, 201, 49))
+>z : Symbol(z, Decl(staticDictionaries.ts, 200, 67))
+>y : Symbol(y, Decl(staticDictionaries.ts, 200, 78))
+
+// Numbers as keys
+const byNumber = (k: double) => ({ [k]: "a", ["2"]: "b" });
+>byNumber : Symbol(byNumber, Decl(staticDictionaries.ts, 204, 5))
+>k : Symbol(k, Decl(staticDictionaries.ts, 204, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>[k] : Symbol([k], Decl(staticDictionaries.ts, 204, 34))
+>k : Symbol(k, Decl(staticDictionaries.ts, 204, 18))
+>["2"] : Symbol(["2"], Decl(staticDictionaries.ts, 204, 44))
+>"2" : Symbol(["2"], Decl(staticDictionaries.ts, 204, 44))
+
+console.log(byNumber(1.0), byNumber(1.0)[1.0]); // { '1': 'a', '2': 'b' } a
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>byNumber : Symbol(byNumber, Decl(staticDictionaries.ts, 204, 5))
+>byNumber : Symbol(byNumber, Decl(staticDictionaries.ts, 204, 5))
+
+export {};
+

@@ -1,0 +1,1677 @@
+//// [tests/cases/static/staticKnownKeys.ts] ////
+
+=== staticKnownKeys.ts ===
+// A comparison such as `d.a !== undefined` makes `a` a known key in the type of the dictionary, and of every record around it.
+type D = { [key: string]: string };
+>D : D
+>key : string
+
+type Known = { a: string; [key: string]: string };
+>Known : Known
+>a : string
+>key : string
+
+const needs = (r: { a: string }): string => r.a;
+>needs : (r: { a: string; }) => string
+>(r: { a: string }): string => r.a : (r: { a: string; }) => string
+>r : { a: string; }
+>a : string
+>r.a : string
+>r : { a: string; }
+>a : string
+
+const needsBoth = (r: { a: string; b: string }): string => r.a + r.b;
+>needsBoth : (r: { a: string; b: string; }) => string
+>(r: { a: string; b: string }): string => r.a + r.b : (r: { a: string; b: string; }) => string
+>r : { a: string; b: string; }
+>a : string
+>b : string
+>r.a + r.b : string
+>r.a : string
+>r : { a: string; b: string; }
+>a : string
+>r.b : string
+>r : { a: string; b: string; }
+>b : string
+
+const x: D = { a: "x" };
+>x : D
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+
+const xy: D = { a: "x", b: "y" };
+>xy : D
+>{ a: "x", b: "y" } : { a: string; b: string; }
+>a : string
+>"x" : "x"
+>b : string
+>"y" : "y"
+
+// Both operators and branches, and both ways to write the key
+const branch = (d: D): string => d.a !== undefined ? needs(d) : "none";
+>branch : (d: D) => string
+>(d: D): string => d.a !== undefined ? needs(d) : "none" : (d: D) => string
+>d : D
+>d.a !== undefined ? needs(d) : "none" : string
+>d.a !== undefined : boolean
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>undefined : undefined
+>needs(d) : string
+>needs : (r: { a: string; }) => string
+>d : { [key: string]: string; a: string; }
+>"none" : "none"
+
+const other = (d: D): string => d["a"] === undefined ? "none" : needs(d);
+>other : (d: D) => string
+>(d: D): string => d["a"] === undefined ? "none" : needs(d) : (d: D) => string
+>d : D
+>d["a"] === undefined ? "none" : needs(d) : string
+>d["a"] === undefined : boolean
+>d["a"] : string | undefined
+>d : D
+>"a" : "a"
+>undefined : undefined
+>"none" : "none"
+>needs(d) : string
+>needs : (r: { a: string; }) => string
+>d : { [key: string]: string; a: string; }
+
+const swapped = (d: D): string => undefined !== d.a ? needs(d) : "none";
+>swapped : (d: D) => string
+>(d: D): string => undefined !== d.a ? needs(d) : "none" : (d: D) => string
+>d : D
+>undefined !== d.a ? needs(d) : "none" : string
+>undefined !== d.a : boolean
+>undefined : undefined
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>needs(d) : string
+>needs : (r: { a: string; }) => string
+>d : { [key: string]: string; a: string; }
+>"none" : "none"
+
+const early = (d: D): string => {
+>early : (d: D) => string
+>(d: D): string => {    if (d.a === undefined) {        return "none";    }    return needs(d);} : (d: D) => string
+>d : D
+
+    if (d.a === undefined) {
+>d.a === undefined : boolean
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>undefined : undefined
+
+        return "none";
+>"none" : "none"
+    }
+    return needs(d);
+>needs(d) : string
+>needs : (r: { a: string; }) => string
+>d : { [key: string]: string; a: string; }
+
+};
+console.log(branch(x), branch({}), other(x), other({}), swapped(x), swapped({}), early(x), early({})); // x none x none …
+>console.log(branch(x), branch({}), other(x), other({}), swapped(x), swapped({}), early(x), early({})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>branch(x) : string
+>branch : (d: D) => string
+>x : D
+>branch({}) : string
+>branch : (d: D) => string
+>{} : {}
+>other(x) : string
+>other : (d: D) => string
+>x : D
+>other({}) : string
+>other : (d: D) => string
+>{} : {}
+>swapped(x) : string
+>swapped : (d: D) => string
+>x : D
+>swapped({}) : string
+>swapped : (d: D) => string
+>{} : {}
+>early(x) : string
+>early : (d: D) => string
+>x : D
+>early({}) : string
+>early : (d: D) => string
+>{} : {}
+
+// Several checks
+const and = (d: D): string => d.a !== undefined && d.b !== undefined ? needsBoth(d) : "none";
+>and : (d: D) => string
+>(d: D): string => d.a !== undefined && d.b !== undefined ? needsBoth(d) : "none" : (d: D) => string
+>d : D
+>d.a !== undefined && d.b !== undefined ? needsBoth(d) : "none" : string
+>d.a !== undefined && d.b !== undefined : boolean
+>d.a !== undefined : boolean
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>undefined : undefined
+>d.b !== undefined : boolean
+>d.b : string | undefined
+>d : { [key: string]: string; a: string; }
+>b : string | undefined
+>undefined : undefined
+>needsBoth(d) : string
+>needsBoth : (r: { a: string; b: string; }) => string
+>d : { [key: string]: string; a: string; b: string; }
+>"none" : "none"
+
+const or = (d: D): string => d.a === undefined || d.b === undefined ? "none" : needsBoth(d);
+>or : (d: D) => string
+>(d: D): string => d.a === undefined || d.b === undefined ? "none" : needsBoth(d) : (d: D) => string
+>d : D
+>d.a === undefined || d.b === undefined ? "none" : needsBoth(d) : string
+>d.a === undefined || d.b === undefined : boolean
+>d.a === undefined : boolean
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>undefined : undefined
+>d.b === undefined : boolean
+>d.b : string | undefined
+>d : { [key: string]: string; a: string; }
+>b : string | undefined
+>undefined : undefined
+>"none" : "none"
+>needsBoth(d) : string
+>needsBoth : (r: { a: string; b: string; }) => string
+>d : { [key: string]: string; a: string; b: string; }
+
+const nestedIf = (d: D): string => {
+>nestedIf : (d: D) => string
+>(d: D): string => {    if (d.b !== undefined) {        if (d.a !== undefined) {            return needsBoth(d);        }        return d.b;    }    return "none";} : (d: D) => string
+>d : D
+
+    if (d.b !== undefined) {
+>d.b !== undefined : boolean
+>d.b : string | undefined
+>d : D
+>b : string | undefined
+>undefined : undefined
+
+        if (d.a !== undefined) {
+>d.a !== undefined : boolean
+>d.a : string | undefined
+>d : { [key: string]: string; b: string; }
+>a : string | undefined
+>undefined : undefined
+
+            return needsBoth(d);
+>needsBoth(d) : string
+>needsBoth : (r: { a: string; b: string; }) => string
+>d : { [key: string]: string; a: string; b: string; }
+        }
+        return d.b;
+>d.b : string
+>d : { [key: string]: string; b: string; }
+>b : string
+    }
+    return "none";
+>"none" : "none"
+
+};
+console.log(and(xy), and(x), or(xy), or(x), nestedIf(xy), nestedIf({ b: "y" }), nestedIf(x)); // xy none xy none xy y none
+>console.log(and(xy), and(x), or(xy), or(x), nestedIf(xy), nestedIf({ b: "y" }), nestedIf(x)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>and(xy) : string
+>and : (d: D) => string
+>xy : D
+>and(x) : string
+>and : (d: D) => string
+>x : D
+>or(xy) : string
+>or : (d: D) => string
+>xy : D
+>or(x) : string
+>or : (d: D) => string
+>x : D
+>nestedIf(xy) : string
+>nestedIf : (d: D) => string
+>xy : D
+>nestedIf({ b: "y" }) : string
+>nestedIf : (d: D) => string
+>{ b: "y" } : { b: string; }
+>b : string
+>"y" : "y"
+>nestedIf(x) : string
+>nestedIf : (d: D) => string
+>x : D
+
+// Where branches meet, the dictionary has its declared type again
+const meet = (d: D): D => {
+>meet : (d: D) => D
+>(d: D): D => {    if (d.a !== undefined) {        console.log(needs(d));    }    const e = d;    return e;} : (d: D) => D
+>d : D
+
+    if (d.a !== undefined) {
+>d.a !== undefined : boolean
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>undefined : undefined
+
+        console.log(needs(d));
+>console.log(needs(d)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>needs(d) : string
+>needs : (r: { a: string; }) => string
+>d : { [key: string]: string; a: string; }
+    }
+    const e = d;
+>e : D
+>d : D
+
+    return e;
+>e : D
+
+};
+const meetNullable = (d: D | null): D | null => {
+>meetNullable : (d: D | null) => D | null
+>(d: D | null): D | null => {    if (d !== null) {        if (d.a !== undefined) {            console.log(needs(d));        }        const e = d;        return e;    }    return d;} : (d: D | null) => D | null
+>d : D | null
+
+    if (d !== null) {
+>d !== null : boolean
+>d : D | null
+
+        if (d.a !== undefined) {
+>d.a !== undefined : boolean
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>undefined : undefined
+
+            console.log(needs(d));
+>console.log(needs(d)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>needs(d) : string
+>needs : (r: { a: string; }) => string
+>d : { [key: string]: string; a: string; }
+        }
+        const e = d;
+>e : D
+>d : D
+
+        return e;
+>e : D
+    }
+    return d;
+>d : null
+
+};
+const eitherOne = (d: D): string => {
+>eitherOne : (d: D) => string
+>(d: D): string => {    if (d.a === undefined && d.b === undefined) {        return "none";    }    const e = d;    return e.a ?? e.b ?? "?";} : (d: D) => string
+>d : D
+
+    if (d.a === undefined && d.b === undefined) {
+>d.a === undefined && d.b === undefined : boolean
+>d.a === undefined : boolean
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>undefined : undefined
+>d.b === undefined : boolean
+>d.b : string | undefined
+>d : D
+>b : string | undefined
+>undefined : undefined
+
+        return "none";
+>"none" : "none"
+    }
+    const e = d;
+>e : D
+>d : D
+
+    return e.a ?? e.b ?? "?";
+>e.a ?? e.b ?? "?" : string
+>e.a ?? e.b : string | undefined
+>e.a : string | undefined
+>e : D
+>a : string | undefined
+>e.b : string | undefined
+>e : D
+>b : string | undefined
+>"?" : "?"
+
+};
+console.log(meet(x), meetNullable(x), meetNullable(null), eitherOne(x), eitherOne({ b: "y" }), eitherOne({}));
+>console.log(meet(x), meetNullable(x), meetNullable(null), eitherOne(x), eitherOne({ b: "y" }), eitherOne({})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>meet(x) : D
+>meet : (d: D) => D
+>x : D
+>meetNullable(x) : D | null
+>meetNullable : (d: D | null) => D | null
+>x : D
+>meetNullable(null) : D | null
+>meetNullable : (d: D | null) => D | null
+>eitherOne(x) : string
+>eitherOne : (d: D) => string
+>x : D
+>eitherOne({ b: "y" }) : string
+>eitherOne : (d: D) => string
+>{ b: "y" } : { b: string; }
+>b : string
+>"y" : "y"
+>eitherOne({}) : string
+>eitherOne : (d: D) => string
+>{} : {}
+
+// The key stays known in copies, closures, results, spreads, patterns and type arguments
+const copy = (d: D): string => {
+>copy : (d: D) => string
+>(d: D): string => {    if (d.a === undefined) return "none";    const e = d;    const a: string = e.a;    const read = (): string => needs(d);    const { a: b } = d;    const c: string = b;    return a + read() + c;} : (d: D) => string
+>d : D
+
+    if (d.a === undefined) return "none";
+>d.a === undefined : boolean
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>undefined : undefined
+>"none" : "none"
+
+    const e = d;
+>e : { [key: string]: string; a: string; }
+>d : { [key: string]: string; a: string; }
+
+    const a: string = e.a;
+>a : string
+>e.a : string
+>e : { [key: string]: string; a: string; }
+>a : string
+
+    const read = (): string => needs(d);
+>read : () => string
+>(): string => needs(d) : () => string
+>needs(d) : string
+>needs : (r: { a: string; }) => string
+>d : { [key: string]: string; a: string; }
+
+    const { a: b } = d;
+>a : any
+>b : string
+>d : { [key: string]: string; a: string; }
+
+    const c: string = b;
+>c : string
+>b : string
+
+    return a + read() + c;
+>a + read() + c : string
+>a + read() : string
+>a : string
+>read() : string
+>read : () => string
+>c : string
+
+};
+const result = (d: D) => d.a !== undefined ? d : null;
+>result : (d: D) => { [key: string]: string; a: string; } | null
+>(d: D) => d.a !== undefined ? d : null : (d: D) => { [key: string]: string; a: string; } | null
+>d : D
+>d.a !== undefined ? d : null : { [key: string]: string; a: string; } | null
+>d.a !== undefined : boolean
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>undefined : undefined
+>d : { [key: string]: string; a: string; }
+
+const spread = (d: D) => d.a !== undefined ? { ...d, b: 1 } : null;
+>spread : (d: D) => { [x: string]: string | bigint; b: bigint; a: string; } | null
+>(d: D) => d.a !== undefined ? { ...d, b: 1 } : null : (d: D) => { [x: string]: string | bigint; b: bigint; a: string; } | null
+>d : D
+>d.a !== undefined ? { ...d, b: 1 } : null : { [x: string]: string | bigint; b: bigint; a: string; } | null
+>d.a !== undefined : boolean
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>undefined : undefined
+>{ ...d, b: 1 } : { [x: string]: string | bigint; b: bigint; a: string; }
+>d : { [key: string]: string; a: string; }
+>b : bigint
+>1 : 1
+
+const same = <T extends { [key: string]: string }>(v: T): T => v;
+>same : <T extends { [key: string]: string; }>(v: T) => T
+><T extends { [key: string]: string }>(v: T): T => v : <T extends { [key: string]: string; }>(v: T) => T
+>key : string
+>v : T
+>v : T
+
+const argument = (d: D): string => d.a !== undefined ? same(d).a : "none";
+>argument : (d: D) => string
+>(d: D): string => d.a !== undefined ? same(d).a : "none" : (d: D) => string
+>d : D
+>d.a !== undefined ? same(d).a : "none" : string
+>d.a !== undefined : boolean
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>undefined : undefined
+>same(d).a : string
+>same(d) : { [key: string]: string; a: string; }
+>same : <T extends { [key: string]: string; }>(v: T) => T
+>d : { [key: string]: string; a: string; }
+>a : string
+>"none" : "none"
+
+const strict = <T extends Known>(v: T): string => v.a;
+>strict : <T extends Known>(v: T) => string
+><T extends Known>(v: T): string => v.a : <T extends Known>(v: T) => string
+>v : T
+>v.a : string
+>v : T
+>a : string
+
+const constraint = (d: D): string => d.a !== undefined ? strict(d) : "none";
+>constraint : (d: D) => string
+>(d: D): string => d.a !== undefined ? strict(d) : "none" : (d: D) => string
+>d : D
+>d.a !== undefined ? strict(d) : "none" : string
+>d.a !== undefined : boolean
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>undefined : undefined
+>strict(d) : string
+>strict : <T extends Known>(v: T) => string
+>d : { [key: string]: string; a: string; }
+>"none" : "none"
+
+console.log(copy(x), copy({}), result(xy)?.a, result({}), spread(xy)?.a, argument(x), constraint(x)); // xxx none x null x x x
+>console.log(copy(x), copy({}), result(xy)?.a, result({}), spread(xy)?.a, argument(x), constraint(x)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>copy(x) : string
+>copy : (d: D) => string
+>x : D
+>copy({}) : string
+>copy : (d: D) => string
+>{} : {}
+>result(xy)?.a : string | undefined
+>result(xy) : { [key: string]: string; a: string; } | null
+>result : (d: D) => { [key: string]: string; a: string; } | null
+>xy : D
+>a : string | undefined
+>result({}) : { [key: string]: string; a: string; } | null
+>result : (d: D) => { [key: string]: string; a: string; } | null
+>{} : {}
+>spread(xy)?.a : string | undefined
+>spread(xy) : { [x: string]: string | bigint; b: bigint; a: string; } | null
+>spread : (d: D) => { [x: string]: string | bigint; b: bigint; a: string; } | null
+>xy : D
+>a : string | undefined
+>argument(x) : string
+>argument : (d: D) => string
+>x : D
+>constraint(x) : string
+>constraint : (d: D) => string
+>x : D
+
+// A condition with a name
+const alias = (d: D): string => {
+>alias : (d: D) => string
+>(d: D): string => {    const has = d.a !== undefined;    return has ? needs(d) : "none";} : (d: D) => string
+>d : D
+
+    const has = d.a !== undefined;
+>has : boolean
+>d.a !== undefined : boolean
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>undefined : undefined
+
+    return has ? needs(d) : "none";
+>has ? needs(d) : "none" : string
+>has : boolean
+>needs(d) : string
+>needs : (r: { a: string; }) => string
+>d : { [key: string]: string; a: string; }
+>"none" : "none"
+
+};
+const aliasOfRead = (d: D): string => {
+>aliasOfRead : (d: D) => string
+>(d: D): string => {    const a = d.a;    return a !== undefined ? needs(d) : "none";} : (d: D) => string
+>d : D
+
+    const a = d.a;
+>a : string | undefined
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+
+    return a !== undefined ? needs(d) : "none";
+>a !== undefined ? needs(d) : "none" : string
+>a !== undefined : boolean
+>a : string | undefined
+>undefined : undefined
+>needs(d) : string
+>needs : (r: { a: string; }) => string
+>d : { [key: string]: string; a: string; }
+>"none" : "none"
+
+};
+const aliasOfPattern = (d: D): string => {
+>aliasOfPattern : (d: D) => string
+>(d: D): string => {    const { a } = d;    return a !== undefined ? needs(d) : "none";} : (d: D) => string
+>d : D
+
+    const { a } = d;
+>a : string | undefined
+>d : D
+
+    return a !== undefined ? needs(d) : "none";
+>a !== undefined ? needs(d) : "none" : string
+>a !== undefined : boolean
+>a : string | undefined
+>undefined : undefined
+>needs(d) : string
+>needs : (r: { a: string; }) => string
+>d : { [key: string]: string; a: string; }
+>"none" : "none"
+
+};
+console.log(alias(x), alias({}), aliasOfRead(x), aliasOfRead({}), aliasOfPattern(x), aliasOfPattern({}));
+>console.log(alias(x), alias({}), aliasOfRead(x), aliasOfRead({}), aliasOfPattern(x), aliasOfPattern({})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>alias(x) : string
+>alias : (d: D) => string
+>x : D
+>alias({}) : string
+>alias : (d: D) => string
+>{} : {}
+>aliasOfRead(x) : string
+>aliasOfRead : (d: D) => string
+>x : D
+>aliasOfRead({}) : string
+>aliasOfRead : (d: D) => string
+>{} : {}
+>aliasOfPattern(x) : string
+>aliasOfPattern : (d: D) => string
+>x : D
+>aliasOfPattern({}) : string
+>aliasOfPattern : (d: D) => string
+>{} : {}
+
+// Literals
+type Kinds = { [key: string]: "x" | "y" | bigint };
+>Kinds : Kinds
+>key : string
+
+const literal = (d: D): { a: "x" } | null => d.a === "x" ? d : null;
+>literal : (d: D) => { a: "x"; } | null
+>(d: D): { a: "x" } | null => d.a === "x" ? d : null : (d: D) => { a: "x"; } | null
+>d : D
+>a : "x"
+>d.a === "x" ? d : null : { [key: string]: string; a: "x"; } | null
+>d.a === "x" : boolean
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>"x" : "x"
+>d : { [key: string]: string; a: "x"; }
+
+const literals = (d: Kinds): { a: "x" | "y" } | null => d.a === "x" || d.a === "y" ? d : null;
+>literals : (d: Kinds) => { a: "x" | "y"; } | null
+>(d: Kinds): { a: "x" | "y" } | null => d.a === "x" || d.a === "y" ? d : null : (d: Kinds) => { a: "x" | "y"; } | null
+>d : Kinds
+>a : "x" | "y"
+>d.a === "x" || d.a === "y" ? d : null : { [key: string]: "x" | "y" | bigint; a: "x" | "y"; } | null
+>d.a === "x" || d.a === "y" : boolean
+>d.a === "x" : boolean
+>d.a : "x" | "y" | bigint | undefined
+>d : Kinds
+>a : "x" | "y" | bigint | undefined
+>"x" : "x"
+>d.a === "y" : boolean
+>d.a : "y" | bigint | undefined
+>d : Kinds
+>a : "y" | bigint | undefined
+>"y" : "y"
+>d : { [key: string]: "x" | "y" | bigint; a: "x" | "y"; }
+
+const notLiteral = (d: Kinds): bigint | "y" | undefined => d.a !== "x" ? d.a : undefined;
+>notLiteral : (d: Kinds) => bigint | "y" | undefined
+>(d: Kinds): bigint | "y" | undefined => d.a !== "x" ? d.a : undefined : (d: Kinds) => bigint | "y" | undefined
+>d : Kinds
+>d.a !== "x" ? d.a : undefined : "y" | bigint | undefined
+>d.a !== "x" : boolean
+>d.a : "x" | "y" | bigint | undefined
+>d : Kinds
+>a : "x" | "y" | bigint | undefined
+>"x" : "x"
+>d.a : "y" | bigint | undefined
+>d : Kinds
+>a : "y" | bigint | undefined
+>undefined : undefined
+
+console.log(literal(x), literal({ a: "z" }), literals({ a: "y" }), literals({ a: 1 }), notLiteral({ a: 1 }), notLiteral({}));
+>console.log(literal(x), literal({ a: "z" }), literals({ a: "y" }), literals({ a: 1 }), notLiteral({ a: 1 }), notLiteral({})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>literal(x) : { a: "x"; } | null
+>literal : (d: D) => { a: "x"; } | null
+>x : D
+>literal({ a: "z" }) : { a: "x"; } | null
+>literal : (d: D) => { a: "x"; } | null
+>{ a: "z" } : { a: string; }
+>a : string
+>"z" : "z"
+>literals({ a: "y" }) : { a: "x" | "y"; } | null
+>literals : (d: Kinds) => { a: "x" | "y"; } | null
+>{ a: "y" } : { a: "y"; }
+>a : "y"
+>"y" : "y"
+>literals({ a: 1 }) : { a: "x" | "y"; } | null
+>literals : (d: Kinds) => { a: "x" | "y"; } | null
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>notLiteral({ a: 1 }) : bigint | "y" | undefined
+>notLiteral : (d: Kinds) => bigint | "y" | undefined
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>notLiteral({}) : bigint | "y" | undefined
+>notLiteral : (d: Kinds) => bigint | "y" | undefined
+>{} : {}
+
+const nullable = (d: { [key: string]: string | null }): string => d.a !== undefined ? d.a !== null ? needs(d) : "null" : "none";
+>nullable : (d: { [key: string]: string | null; }) => string
+>(d: { [key: string]: string | null }): string => d.a !== undefined ? d.a !== null ? needs(d) : "null" : "none" : (d: { [key: string]: string | null; }) => string
+>d : { [key: string]: string | null; }
+>key : string
+>d.a !== undefined ? d.a !== null ? needs(d) : "null" : "none" : string
+>d.a !== undefined : boolean
+>d.a : string | null | undefined
+>d : { [key: string]: string | null; }
+>a : string | null | undefined
+>undefined : undefined
+>d.a !== null ? needs(d) : "null" : string
+>d.a !== null : boolean
+>d.a : string | null
+>d : { [key: string]: string | null; a: string | null; }
+>a : string | null
+>needs(d) : string
+>needs : (r: { a: string; }) => string
+>d : { [key: string]: string | null; a: string; }
+>"null" : "null"
+>"none" : "none"
+
+console.log(nullable({ a: "x" }), nullable({ a: null }), nullable({})); // x null none
+>console.log(nullable({ a: "x" }), nullable({ a: null }), nullable({})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>nullable({ a: "x" }) : string
+>nullable : (d: { [key: string]: string | null; }) => string
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+>nullable({ a: null }) : string
+>nullable : (d: { [key: string]: string | null; }) => string
+>{ a: null } : { a: null; }
+>a : null
+>nullable({}) : string
+>nullable : (d: { [key: string]: string | null; }) => string
+>{} : {}
+
+// Entries that can be `undefined`
+type U = { [key: string]: string | undefined };
+>U : U
+>key : string
+
+const maybe = (d: U): string => d.a !== undefined ? needs(d) : "none";
+>maybe : (d: U) => string
+>(d: U): string => d.a !== undefined ? needs(d) : "none" : (d: U) => string
+>d : U
+>d.a !== undefined ? needs(d) : "none" : string
+>d.a !== undefined : boolean
+>d.a : string | undefined
+>d : U
+>a : string | undefined
+>undefined : undefined
+>needs(d) : string
+>needs : (r: { a: string; }) => string
+>d : { [key: string]: string | undefined; a: string; }
+>"none" : "none"
+
+const known = (d: U): { a: string; [key: string]: string | undefined } | null => d.a !== undefined ? d : null;
+>known : (d: U) => { a: string; [key: string]: string | undefined; } | null
+>(d: U): { a: string; [key: string]: string | undefined } | null => d.a !== undefined ? d : null : (d: U) => { a: string; [key: string]: string | undefined; } | null
+>d : U
+>a : string
+>key : string
+>d.a !== undefined ? d : null : { [key: string]: string | undefined; a: string; } | null
+>d.a !== undefined : boolean
+>d.a : string | undefined
+>d : U
+>a : string | undefined
+>undefined : undefined
+>d : { [key: string]: string | undefined; a: string; }
+
+console.log(maybe({ a: "x" }), maybe({ a: undefined }), known({ a: "x", b: undefined }), known({})); // x none { a: 'x', b: undefined } null
+>console.log(maybe({ a: "x" }), maybe({ a: undefined }), known({ a: "x", b: undefined }), known({})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>maybe({ a: "x" }) : string
+>maybe : (d: U) => string
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+>maybe({ a: undefined }) : string
+>maybe : (d: U) => string
+>{ a: undefined } : { a: undefined; }
+>a : undefined
+>undefined : undefined
+>known({ a: "x", b: undefined }) : { [key: string]: string | undefined; a: string; } | null
+>known : (d: U) => { a: string; [key: string]: string | undefined; } | null
+>{ a: "x", b: undefined } : { a: string; b: undefined; }
+>a : string
+>"x" : "x"
+>b : undefined
+>undefined : undefined
+>known({}) : { [key: string]: string | undefined; a: string; } | null
+>known : (d: U) => { a: string; [key: string]: string | undefined; } | null
+>{} : {}
+
+// A key that isn't a literal narrows only the read
+const dynamic = (d: D, k: string): string => d[k] !== undefined ? d[k] : "none";
+>dynamic : (d: D, k: string) => string
+>(d: D, k: string): string => d[k] !== undefined ? d[k] : "none" : (d: D, k: string) => string
+>d : D
+>k : string
+>d[k] !== undefined ? d[k] : "none" : string
+>d[k] !== undefined : boolean
+>d[k] : string | undefined
+>d : D
+>k : string
+>undefined : undefined
+>d[k] : string
+>d : D
+>k : string
+>"none" : "none"
+
+const constantKey = (d: D): string => {
+>constantKey : (d: D) => string
+>(d: D): string => {    const k = "a";    return d[k] !== undefined ? needs(d) : "none";} : (d: D) => string
+>d : D
+
+    const k = "a";
+>k : "a"
+>"a" : "a"
+
+    return d[k] !== undefined ? needs(d) : "none";
+>d[k] !== undefined ? needs(d) : "none" : string
+>d[k] !== undefined : boolean
+>d[k] : string | undefined
+>d : D
+>k : "a"
+>undefined : undefined
+>needs(d) : string
+>needs : (r: { a: string; }) => string
+>d : { [key: string]: string; a: string; }
+>"none" : "none"
+
+};
+console.log(dynamic(x, "a"), dynamic(x, "b"), constantKey(x), constantKey({})); // x none x none
+>console.log(dynamic(x, "a"), dynamic(x, "b"), constantKey(x), constantKey({})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>dynamic(x, "a") : string
+>dynamic : (d: D, k: string) => string
+>x : D
+>"a" : "a"
+>dynamic(x, "b") : string
+>dynamic : (d: D, k: string) => string
+>x : D
+>"b" : "b"
+>constantKey(x) : string
+>constantKey : (d: D) => string
+>x : D
+>constantKey({}) : string
+>constantKey : (d: D) => string
+>{} : {}
+
+// Nested reads
+type V = { id: string; d: D };
+>V : V
+>id : string
+>d : D
+
+const needsV = (v: { d: { a: string } }): string => v.d.a;
+>needsV : (v: { d: { a: string; }; }) => string
+>(v: { d: { a: string } }): string => v.d.a : (v: { d: { a: string; }; }) => string
+>v : { d: { a: string; }; }
+>d : { a: string; }
+>a : string
+>v.d.a : string
+>v.d : { a: string; }
+>v : { d: { a: string; }; }
+>d : { a: string; }
+>a : string
+
+const nested = (v: V): string => v.d.a !== undefined ? needs(v.d) + needsV(v) : "none";
+>nested : (v: V) => string
+>(v: V): string => v.d.a !== undefined ? needs(v.d) + needsV(v) : "none" : (v: V) => string
+>v : V
+>v.d.a !== undefined ? needs(v.d) + needsV(v) : "none" : string
+>v.d.a !== undefined : boolean
+>v.d.a : string | undefined
+>v.d : D
+>v : V
+>d : D
+>a : string | undefined
+>undefined : undefined
+>needs(v.d) + needsV(v) : string
+>needs(v.d) : string
+>needs : (r: { a: string; }) => string
+>v.d : { [key: string]: string; a: string; }
+>v : { id: string; d: { [key: string]: string; a: string; }; }
+>d : { [key: string]: string; a: string; }
+>needsV(v) : string
+>needsV : (v: { d: { a: string; }; }) => string
+>v : { id: string; d: { [key: string]: string; a: string; }; }
+>"none" : "none"
+
+const nestedCopy = (v: V): string => {
+>nestedCopy : (v: V) => string
+>(v: V): string => {    if (v.d.a === undefined) return "none";    const w = v;    const read = (): string => needsV(v);    return v.id + w.id + needsV(w) + read();} : (v: V) => string
+>v : V
+
+    if (v.d.a === undefined) return "none";
+>v.d.a === undefined : boolean
+>v.d.a : string | undefined
+>v.d : D
+>v : V
+>d : D
+>a : string | undefined
+>undefined : undefined
+>"none" : "none"
+
+    const w = v;
+>w : { id: string; d: { [key: string]: string; a: string; }; }
+>v : { id: string; d: { [key: string]: string; a: string; }; }
+
+    const read = (): string => needsV(v);
+>read : () => string
+>(): string => needsV(v) : () => string
+>needsV(v) : string
+>needsV : (v: { d: { a: string; }; }) => string
+>v : { id: string; d: { [key: string]: string; a: string; }; }
+
+    return v.id + w.id + needsV(w) + read();
+>v.id + w.id + needsV(w) + read() : string
+>v.id + w.id + needsV(w) : string
+>v.id + w.id : string
+>v.id : string
+>v : { id: string; d: { [key: string]: string; a: string; }; }
+>id : string
+>w.id : string
+>w : { id: string; d: { [key: string]: string; a: string; }; }
+>id : string
+>needsV(w) : string
+>needsV : (v: { d: { a: string; }; }) => string
+>w : { id: string; d: { [key: string]: string; a: string; }; }
+>read() : string
+>read : () => string
+
+};
+const deep = (v: { v: V; w: bigint }): { v: { d: { a: string } } } | null => v.v.d.a !== undefined ? v : null;
+>deep : (v: { v: V; w: bigint; }) => { v: { d: { a: string; }; }; } | null
+>(v: { v: V; w: bigint }): { v: { d: { a: string } } } | null => v.v.d.a !== undefined ? v : null : (v: { v: V; w: bigint; }) => { v: { d: { a: string; }; }; } | null
+>v : { v: V; w: bigint; }
+>v : V
+>w : bigint
+>v : { d: { a: string; }; }
+>d : { a: string; }
+>a : string
+>v.v.d.a !== undefined ? v : null : { v: { id: string; d: { [key: string]: string; a: string; }; }; w: bigint; } | null
+>v.v.d.a !== undefined : boolean
+>v.v.d.a : string | undefined
+>v.v.d : D
+>v.v : V
+>v : { v: V; w: bigint; }
+>v : V
+>d : D
+>a : string | undefined
+>undefined : undefined
+>v : { v: { id: string; d: { [key: string]: string; a: string; }; }; w: bigint; }
+
+const twice = (v: { d: D; e: D }): { d: { a: string }; e: { b: string } } | null => v.d.a !== undefined && v.e.b !== undefined ? v : null;
+>twice : (v: { d: D; e: D; }) => { d: { a: string; }; e: { b: string; }; } | null
+>(v: { d: D; e: D }): { d: { a: string }; e: { b: string } } | null => v.d.a !== undefined && v.e.b !== undefined ? v : null : (v: { d: D; e: D; }) => { d: { a: string; }; e: { b: string; }; } | null
+>v : { d: D; e: D; }
+>d : D
+>e : D
+>d : { a: string; }
+>a : string
+>e : { b: string; }
+>b : string
+>v.d.a !== undefined && v.e.b !== undefined ? v : null : { d: { [key: string]: string; a: string; }; e: { [key: string]: string; b: string; }; } | null
+>v.d.a !== undefined && v.e.b !== undefined : boolean
+>v.d.a !== undefined : boolean
+>v.d.a : string | undefined
+>v.d : D
+>v : { d: D; e: D; }
+>d : D
+>a : string | undefined
+>undefined : undefined
+>v.e.b !== undefined : boolean
+>v.e.b : string | undefined
+>v.e : D
+>v : { d: { [key: string]: string; a: string; }; e: D; }
+>e : D
+>b : string | undefined
+>undefined : undefined
+>v : { d: { [key: string]: string; a: string; }; e: { [key: string]: string; b: string; }; }
+
+console.log(nested({ id: "i", d: x }), nested({ id: "i", d: {} }), nestedCopy({ id: "i", d: x })); // xx none iixx
+>console.log(nested({ id: "i", d: x }), nested({ id: "i", d: {} }), nestedCopy({ id: "i", d: x })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>nested({ id: "i", d: x }) : string
+>nested : (v: V) => string
+>{ id: "i", d: x } : { id: string; d: D; }
+>id : string
+>"i" : "i"
+>d : D
+>x : D
+>nested({ id: "i", d: {} }) : string
+>nested : (v: V) => string
+>{ id: "i", d: {} } : { id: string; d: {}; }
+>id : string
+>"i" : "i"
+>d : {}
+>{} : {}
+>nestedCopy({ id: "i", d: x }) : string
+>nestedCopy : (v: V) => string
+>{ id: "i", d: x } : { id: string; d: D; }
+>id : string
+>"i" : "i"
+>d : D
+>x : D
+
+console.log(deep({ v: { id: "i", d: xy }, w: 1 }), deep({ v: { id: "i", d: {} }, w: 1 }), twice({ d: x, e: xy })); // { v: { d: { a: 'x' } } } null …
+>console.log(deep({ v: { id: "i", d: xy }, w: 1 }), deep({ v: { id: "i", d: {} }, w: 1 }), twice({ d: x, e: xy })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>deep({ v: { id: "i", d: xy }, w: 1 }) : { v: { d: { a: string; }; }; } | null
+>deep : (v: { v: V; w: bigint; }) => { v: { d: { a: string; }; }; } | null
+>{ v: { id: "i", d: xy }, w: 1 } : { v: { id: string; d: D; }; w: bigint; }
+>v : { id: string; d: D; }
+>{ id: "i", d: xy } : { id: string; d: D; }
+>id : string
+>"i" : "i"
+>d : D
+>xy : D
+>w : bigint
+>1 : 1
+>deep({ v: { id: "i", d: {} }, w: 1 }) : { v: { d: { a: string; }; }; } | null
+>deep : (v: { v: V; w: bigint; }) => { v: { d: { a: string; }; }; } | null
+>{ v: { id: "i", d: {} }, w: 1 } : { v: { id: string; d: {}; }; w: bigint; }
+>v : { id: string; d: {}; }
+>{ id: "i", d: {} } : { id: string; d: {}; }
+>id : string
+>"i" : "i"
+>d : {}
+>{} : {}
+>w : bigint
+>1 : 1
+>twice({ d: x, e: xy }) : { d: { a: string; }; e: { b: string; }; } | null
+>twice : (v: { d: D; e: D; }) => { d: { a: string; }; e: { b: string; }; } | null
+>{ d: x, e: xy } : { d: D; e: D; }
+>d : D
+>x : D
+>e : D
+>xy : D
+
+type Tree = { [key: string]: Tree };
+>Tree : Tree
+>key : string
+
+const path = (t: Tree): { a: { b: {} } } | null => t.a?.b !== undefined ? t : null;
+>path : (t: Tree) => { a: { b: {}; }; } | null
+>(t: Tree): { a: { b: {} } } | null => t.a?.b !== undefined ? t : null : (t: Tree) => { a: { b: {}; }; } | null
+>t : Tree
+>a : { b: {}; }
+>b : {}
+>t.a?.b !== undefined ? t : null : { [key: string]: Tree; a: { [key: string]: Tree; b: Tree; }; } | null
+>t.a?.b !== undefined : boolean
+>t.a?.b : Tree | undefined
+>t.a : Tree | undefined
+>t : Tree
+>a : Tree | undefined
+>b : Tree | undefined
+>undefined : undefined
+>t : { [key: string]: Tree; a: { [key: string]: Tree; b: Tree; }; }
+
+console.log(path({ a: { b: { c: {} } } }), path({ a: {} }), path({})); // { a: { b: {} } } null null
+>console.log(path({ a: { b: { c: {} } } }), path({ a: {} }), path({})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>path({ a: { b: { c: {} } } }) : { a: { b: {}; }; } | null
+>path : (t: Tree) => { a: { b: {}; }; } | null
+>{ a: { b: { c: {} } } } : { a: { b: { c: {}; }; }; }
+>a : { b: { c: {}; }; }
+>{ b: { c: {} } } : { b: { c: {}; }; }
+>b : { c: {}; }
+>{ c: {} } : { c: {}; }
+>c : {}
+>{} : {}
+>path({ a: {} }) : { a: { b: {}; }; } | null
+>path : (t: Tree) => { a: { b: {}; }; } | null
+>{ a: {} } : { a: {}; }
+>a : {}
+>{} : {}
+>path({}) : { a: { b: {}; }; } | null
+>path : (t: Tree) => { a: { b: {}; }; } | null
+>{} : {}
+
+const optional = (v: { d?: D | null }): { d: { a: string } } | null => v.d?.a !== undefined ? v : null;
+>optional : (v: { d?: D | null; }) => { d: { a: string; }; } | null
+>(v: { d?: D | null }): { d: { a: string } } | null => v.d?.a !== undefined ? v : null : (v: { d?: D | null; }) => { d: { a: string; }; } | null
+>v : { d?: D | null; }
+>d : D | null | undefined
+>d : { a: string; }
+>a : string
+>v.d?.a !== undefined ? v : null : { d: { [key: string]: string; a: string; }; } | null
+>v.d?.a !== undefined : boolean
+>v.d?.a : string | undefined
+>v.d : D | null | undefined
+>v : { d?: D | null; }
+>d : D | null | undefined
+>a : string | undefined
+>undefined : undefined
+>v : { d: { [key: string]: string; a: string; }; }
+
+const optionalFirst = (v: { d?: D }): { d: { a: string } } | null => v.d !== undefined && v.d.a !== undefined ? v : null;
+>optionalFirst : (v: { d?: D; }) => { d: { a: string; }; } | null
+>(v: { d?: D }): { d: { a: string } } | null => v.d !== undefined && v.d.a !== undefined ? v : null : (v: { d?: D; }) => { d: { a: string; }; } | null
+>v : { d?: D; }
+>d : D | undefined
+>d : { a: string; }
+>a : string
+>v.d !== undefined && v.d.a !== undefined ? v : null : { d: { [key: string]: string; a: string; }; } | null
+>v.d !== undefined && v.d.a !== undefined : boolean
+>v.d !== undefined : boolean
+>v.d : D | undefined
+>v : { d?: D; }
+>d : D | undefined
+>undefined : undefined
+>v.d.a !== undefined : boolean
+>v.d.a : string | undefined
+>v.d : D
+>v : { d?: D; }
+>d : D
+>a : string | undefined
+>undefined : undefined
+>v : { d: { [key: string]: string; a: string; }; }
+
+console.log(optional({ d: x }), optional({ d: null }), optional({}), optionalFirst({ d: x }), optionalFirst({})); // { d: { a: 'x' } } null null …
+>console.log(optional({ d: x }), optional({ d: null }), optional({}), optionalFirst({ d: x }), optionalFirst({})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>optional({ d: x }) : { d: { a: string; }; } | null
+>optional : (v: { d?: D | null; }) => { d: { a: string; }; } | null
+>{ d: x } : { d: D; }
+>d : D
+>x : D
+>optional({ d: null }) : { d: { a: string; }; } | null
+>optional : (v: { d?: D | null; }) => { d: { a: string; }; } | null
+>{ d: null } : { d: null; }
+>d : null
+>optional({}) : { d: { a: string; }; } | null
+>optional : (v: { d?: D | null; }) => { d: { a: string; }; } | null
+>{} : {}
+>optionalFirst({ d: x }) : { d: { a: string; }; } | null
+>optionalFirst : (v: { d?: D; }) => { d: { a: string; }; } | null
+>{ d: x } : { d: D; }
+>d : D
+>x : D
+>optionalFirst({}) : { d: { a: string; }; } | null
+>optionalFirst : (v: { d?: D; }) => { d: { a: string; }; } | null
+>{} : {}
+
+// Unions
+const inUnion = (v: { kind: "d"; d: D } | { kind: "e"; e: bigint }): { d: { a: string } } | null => v.kind === "d" && v.d.a !== undefined ? v : null;
+>inUnion : (v: { kind: "d"; d: D; } | { kind: "e"; e: bigint; }) => { d: { a: string; }; } | null
+>(v: { kind: "d"; d: D } | { kind: "e"; e: bigint }): { d: { a: string } } | null => v.kind === "d" && v.d.a !== undefined ? v : null : (v: { kind: "d"; d: D; } | { kind: "e"; e: bigint; }) => { d: { a: string; }; } | null
+>v : { kind: "d"; d: D; } | { kind: "e"; e: bigint; }
+>kind : "d"
+>d : D
+>kind : "e"
+>e : bigint
+>d : { a: string; }
+>a : string
+>v.kind === "d" && v.d.a !== undefined ? v : null : { kind: "d"; d: { [key: string]: string; a: string; }; } | null
+>v.kind === "d" && v.d.a !== undefined : boolean
+>v.kind === "d" : boolean
+>v.kind : "d" | "e"
+>v : { kind: "d"; d: D; } | { kind: "e"; e: bigint; }
+>kind : "d" | "e"
+>"d" : "d"
+>v.d.a !== undefined : boolean
+>v.d.a : string | undefined
+>v.d : D
+>v : { kind: "d"; d: D; }
+>d : D
+>a : string | undefined
+>undefined : undefined
+>v : { kind: "d"; d: { [key: string]: string; a: string; }; }
+
+console.log(inUnion({ kind: "d", d: x }), inUnion({ kind: "d", d: {} }), inUnion({ kind: "e", e: 1 }));
+>console.log(inUnion({ kind: "d", d: x }), inUnion({ kind: "d", d: {} }), inUnion({ kind: "e", e: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>inUnion({ kind: "d", d: x }) : { d: { a: string; }; } | null
+>inUnion : (v: { kind: "d"; d: D; } | { kind: "e"; e: bigint; }) => { d: { a: string; }; } | null
+>{ kind: "d", d: x } : { kind: "d"; d: D; }
+>kind : "d"
+>"d" : "d"
+>d : D
+>x : D
+>inUnion({ kind: "d", d: {} }) : { d: { a: string; }; } | null
+>inUnion : (v: { kind: "d"; d: D; } | { kind: "e"; e: bigint; }) => { d: { a: string; }; } | null
+>{ kind: "d", d: {} } : { kind: "d"; d: {}; }
+>kind : "d"
+>"d" : "d"
+>d : {}
+>{} : {}
+>inUnion({ kind: "e", e: 1 }) : { d: { a: string; }; } | null
+>inUnion : (v: { kind: "d"; d: D; } | { kind: "e"; e: bigint; }) => { d: { a: string; }; } | null
+>{ kind: "e", e: 1 } : { kind: "e"; e: bigint; }
+>kind : "e"
+>"e" : "e"
+>e : bigint
+>1 : 1
+
+// Generic code
+const list = <T>(d: { [key: string]: T[] }): { a: T[] } | null => d.a !== undefined ? d : null;
+>list : <T>(d: { [key: string]: T[]; }) => { a: T[]; } | null
+><T>(d: { [key: string]: T[] }): { a: T[] } | null => d.a !== undefined ? d : null : <T>(d: { [key: string]: T[]; }) => { a: T[]; } | null
+>d : { [key: string]: T[]; }
+>key : string
+>a : T[]
+>d.a !== undefined ? d : null : { [key: string]: T[]; a: T[]; } | null
+>d.a !== undefined : boolean
+>d.a : T[] | undefined
+>d : { [key: string]: T[]; }
+>a : T[] | undefined
+>undefined : undefined
+>d : { [key: string]: T[]; a: T[]; }
+
+console.log(list({ a: [1, 2] }), list<bigint>({}));
+>console.log(list({ a: [1, 2] }), list<bigint>({})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>list({ a: [1, 2] }) : { a: bigint[]; } | null
+>list : <T>(d: { [key: string]: T[]; }) => { a: T[]; } | null
+>{ a: [1, 2] } : { a: bigint[]; }
+>a : bigint[]
+>[1, 2] : bigint[]
+>1 : 1
+>2 : 2
+>list<bigint>({}) : { a: bigint[]; } | null
+>list : <T>(d: { [key: string]: T[]; }) => { a: T[]; } | null
+>{} : {}
+
+// The fields of a class
+class Box {
+>Box : Box
+
+    readonly d: D;
+>d : D
+
+    constructor(d: D) {
+>d : D
+
+        this.d = d;
+>this.d = d : D
+>this.d : D
+>this : Box
+>d : D
+>d : D
+    }
+    get(): string {
+>get : () => string
+
+        return this.d.a !== undefined ? needs(this.d) : "none";
+>this.d.a !== undefined ? needs(this.d) : "none" : string
+>this.d.a !== undefined : boolean
+>this.d.a : string | undefined
+>this.d : D
+>this : Box
+>d : D
+>a : string | undefined
+>undefined : undefined
+>needs(this.d) : string
+>needs : (r: { a: string; }) => string
+>this.d : { [key: string]: string; a: string; }
+>this : Box
+>d : { [key: string]: string; a: string; }
+>"none" : "none"
+    }
+}
+const field = (b: Box): string => b.d.a !== undefined ? needs(b.d) + b.get() : b.get();
+>field : (b: Box) => string
+>(b: Box): string => b.d.a !== undefined ? needs(b.d) + b.get() : b.get() : (b: Box) => string
+>b : Box
+>b.d.a !== undefined ? needs(b.d) + b.get() : b.get() : string
+>b.d.a !== undefined : boolean
+>b.d.a : string | undefined
+>b.d : D
+>b : Box
+>d : D
+>a : string | undefined
+>undefined : undefined
+>needs(b.d) + b.get() : string
+>needs(b.d) : string
+>needs : (r: { a: string; }) => string
+>b.d : { [key: string]: string; a: string; }
+>b : Box
+>d : { [key: string]: string; a: string; }
+>b.get() : string
+>b.get : () => string
+>b : Box
+>get : () => string
+>b.get() : string
+>b.get : () => string
+>b : Box
+>get : () => string
+
+console.log(field(new Box(x)), field(new Box({}))); // xx none
+>console.log(field(new Box(x)), field(new Box({}))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>field(new Box(x)) : string
+>field : (b: Box) => string
+>new Box(x) : Box
+>Box : typeof Box
+>x : D
+>field(new Box({})) : string
+>field : (b: Box) => string
+>new Box({}) : Box
+>Box : typeof Box
+>{} : {}
+
+// The value that is narrowed can have entries of other types than the target
+const drop = (d: { [key: string]: { x: bigint; y: bigint } }): { a: { x: bigint } } | null => d.a !== undefined ? d : null;
+>drop : (d: { [key: string]: { x: bigint; y: bigint; }; }) => { a: { x: bigint; }; } | null
+>(d: { [key: string]: { x: bigint; y: bigint } }): { a: { x: bigint } } | null => d.a !== undefined ? d : null : (d: { [key: string]: { x: bigint; y: bigint; }; }) => { a: { x: bigint; }; } | null
+>d : { [key: string]: { x: bigint; y: bigint; }; }
+>key : string
+>x : bigint
+>y : bigint
+>a : { x: bigint; }
+>x : bigint
+>d.a !== undefined ? d : null : { [key: string]: { x: bigint; y: bigint; }; a: { x: bigint; y: bigint; }; } | null
+>d.a !== undefined : boolean
+>d.a : { x: bigint; y: bigint; } | undefined
+>d : { [key: string]: { x: bigint; y: bigint; }; }
+>a : { x: bigint; y: bigint; } | undefined
+>undefined : undefined
+>d : { [key: string]: { x: bigint; y: bigint; }; a: { x: bigint; y: bigint; }; }
+
+console.log(drop({ a: { x: 1, y: 2 }, b: { x: 3, y: 4 } })); // { a: { x: 1n } }
+>console.log(drop({ a: { x: 1, y: 2 }, b: { x: 3, y: 4 } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>drop({ a: { x: 1, y: 2 }, b: { x: 3, y: 4 } }) : { a: { x: bigint; }; } | null
+>drop : (d: { [key: string]: { x: bigint; y: bigint; }; }) => { a: { x: bigint; }; } | null
+>{ a: { x: 1, y: 2 }, b: { x: 3, y: 4 } } : { a: { x: bigint; y: bigint; }; b: { x: bigint; y: bigint; }; }
+>a : { x: bigint; y: bigint; }
+>{ x: 1, y: 2 } : { x: bigint; y: bigint; }
+>x : bigint
+>1 : 1
+>y : bigint
+>2 : 2
+>b : { x: bigint; y: bigint; }
+>{ x: 3, y: 4 } : { x: bigint; y: bigint; }
+>x : bigint
+>3 : 3
+>y : bigint
+>4 : 4
+
+type G<T> = { [key: string]: T };
+>G : G<T>
+>key : string
+
+// The key is known in one member of a union
+const u1 = (d: G<string>, e: G<string>) => d.a !== undefined ? d : e;
+>u1 : (d: G<string>, e: G<string>) => G<string>
+>(d: G<string>, e: G<string>) => d.a !== undefined ? d : e : (d: G<string>, e: G<string>) => G<string>
+>d : G<string>
+>e : G<string>
+>d.a !== undefined ? d : e : G<string>
+>d.a !== undefined : boolean
+>d.a : string | undefined
+>d : G<string>
+>a : string | undefined
+>undefined : undefined
+>d : { [key: string]: string; a: string; }
+>e : G<string>
+
+const u1a: string | undefined = u1({ a: "x" }, {}).a;
+>u1a : string | undefined
+>u1({ a: "x" }, {}).a : string | undefined
+>u1({ a: "x" }, {}) : G<string>
+>u1 : (d: G<string>, e: G<string>) => G<string>
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+>{} : {}
+>a : string | undefined
+
+const u2 = (d: G<string>, e: G<string>) => d.a !== undefined ? e : d;
+>u2 : (d: G<string>, e: G<string>) => G<string>
+>(d: G<string>, e: G<string>) => d.a !== undefined ? e : d : (d: G<string>, e: G<string>) => G<string>
+>d : G<string>
+>e : G<string>
+>d.a !== undefined ? e : d : G<string>
+>d.a !== undefined : boolean
+>d.a : string | undefined
+>d : G<string>
+>a : string | undefined
+>undefined : undefined
+>e : G<string>
+>d : G<string>
+
+console.log(u1a, u1({}, { a: "e" }).a, u2({ a: "x" }, {}).a, u2({}, { a: "z" }).a);
+>console.log(u1a, u1({}, { a: "e" }).a, u2({ a: "x" }, {}).a, u2({}, { a: "z" }).a) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>u1a : string | undefined
+>u1({}, { a: "e" }).a : string | undefined
+>u1({}, { a: "e" }) : G<string>
+>u1 : (d: G<string>, e: G<string>) => G<string>
+>{} : {}
+>{ a: "e" } : { a: string; }
+>a : string
+>"e" : "e"
+>a : string | undefined
+>u2({ a: "x" }, {}).a : string | undefined
+>u2({ a: "x" }, {}) : G<string>
+>u2 : (d: G<string>, e: G<string>) => G<string>
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+>{} : {}
+>a : string | undefined
+>u2({}, { a: "z" }).a : string | undefined
+>u2({}, { a: "z" }) : G<string>
+>u2 : (d: G<string>, e: G<string>) => G<string>
+>{} : {}
+>{ a: "z" } : { a: string; }
+>a : string
+>"z" : "z"
+>a : string | undefined
+
+// A record around it that converts to a dictionary
+const r1 = (v: { d: G<string> }): G<G<string>> | null => v.d.a !== undefined ? v : null;
+>r1 : (v: { d: G<string>; }) => G<G<string>> | null
+>(v: { d: G<string> }): G<G<string>> | null => v.d.a !== undefined ? v : null : (v: { d: G<string>; }) => G<G<string>> | null
+>v : { d: G<string>; }
+>d : G<string>
+>v.d.a !== undefined ? v : null : { d: { [key: string]: string; a: string; }; } | null
+>v.d.a !== undefined : boolean
+>v.d.a : string | undefined
+>v.d : G<string>
+>v : { d: G<string>; }
+>d : G<string>
+>a : string | undefined
+>undefined : undefined
+>v : { d: { [key: string]: string; a: string; }; }
+
+const r2 = (v: { d: G<string> }) => v.d.a !== undefined ? { ...v, e: 1 } : null;
+>r2 : (v: { d: G<string>; }) => { d: { [key: string]: string; a: string; }; e: bigint; } | null
+>(v: { d: G<string> }) => v.d.a !== undefined ? { ...v, e: 1 } : null : (v: { d: G<string>; }) => { d: { [key: string]: string; a: string; }; e: bigint; } | null
+>v : { d: G<string>; }
+>d : G<string>
+>v.d.a !== undefined ? { ...v, e: 1 } : null : { d: { [key: string]: string; a: string; }; e: bigint; } | null
+>v.d.a !== undefined : boolean
+>v.d.a : string | undefined
+>v.d : G<string>
+>v : { d: G<string>; }
+>d : G<string>
+>a : string | undefined
+>undefined : undefined
+>{ ...v, e: 1 } : { d: { [key: string]: string; a: string; }; e: bigint; }
+>v : { d: { [key: string]: string; a: string; }; }
+>e : bigint
+>1 : 1
+
+const r3: string | undefined = r2({ d: { a: "x" } })?.d.a;
+>r3 : string | undefined
+>r2({ d: { a: "x" } })?.d.a : string | undefined
+>r2({ d: { a: "x" } })?.d : { [key: string]: string; a: string; } | undefined
+>r2({ d: { a: "x" } }) : { d: { [key: string]: string; a: string; }; e: bigint; } | null
+>r2 : (v: { d: G<string>; }) => { d: { [key: string]: string; a: string; }; e: bigint; } | null
+>{ d: { a: "x" } } : { d: { a: string; }; }
+>d : { a: string; }
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+>d : { [key: string]: string; a: string; } | undefined
+>a : string | undefined
+
+const sameNested = <T extends G<G<string>>>(v: T): T => v;
+>sameNested : <T extends G<G<string>>>(v: T) => T
+><T extends G<G<string>>>(v: T): T => v : <T extends G<G<string>>>(v: T) => T
+>v : T
+>v : T
+
+const r4 = (v: { d: G<string> }): string => v.d.a !== undefined ? sameNested(v).d.a : "no";
+>r4 : (v: { d: G<string>; }) => string
+>(v: { d: G<string> }): string => v.d.a !== undefined ? sameNested(v).d.a : "no" : (v: { d: G<string>; }) => string
+>v : { d: G<string>; }
+>d : G<string>
+>v.d.a !== undefined ? sameNested(v).d.a : "no" : string
+>v.d.a !== undefined : boolean
+>v.d.a : string | undefined
+>v.d : G<string>
+>v : { d: G<string>; }
+>d : G<string>
+>a : string | undefined
+>undefined : undefined
+>sameNested(v).d.a : string
+>sameNested(v).d : { [key: string]: string; a: string; }
+>sameNested(v) : { [key: string]: G<string>; d: { [key: string]: string; a: string; }; }
+>sameNested : <T extends G<G<string>>>(v: T) => T
+>v : { d: { [key: string]: string; a: string; }; }
+>d : { [key: string]: string; a: string; }
+>a : string
+>"no" : "no"
+
+console.log(r1({ d: { a: "x" } }), r3, r4({ d: { a: "x" } }));
+>console.log(r1({ d: { a: "x" } }), r3, r4({ d: { a: "x" } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>r1({ d: { a: "x" } }) : G<G<string>> | null
+>r1 : (v: { d: G<string>; }) => G<G<string>> | null
+>{ d: { a: "x" } } : { d: { a: string; }; }
+>d : { a: string; }
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+>r3 : string | undefined
+>r4({ d: { a: "x" } }) : string
+>r4 : (v: { d: G<string>; }) => string
+>{ d: { a: "x" } } : { d: { a: string; }; }
+>d : { a: string; }
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+
+// An inferred type argument in generic code
+const j = <T extends G<string>>(v: T): T => v;
+>j : <T extends G<string>>(v: T) => T
+><T extends G<string>>(v: T): T => v : <T extends G<string>>(v: T) => T
+>v : T
+>v : T
+
+const j1 = <U extends string>(u: U): U => j({ a: u }).a;
+>j1 : <U extends string>(u: U) => U
+><U extends string>(u: U): U => j({ a: u }).a : <U extends string>(u: U) => U
+>u : U
+>j({ a: u }).a : U
+>j({ a: u }) : { [key: string]: string; a: U; }
+>j : <T extends G<string>>(v: T) => T
+>{ a: u } : { a: U; }
+>a : U
+>u : U
+>a : U
+
+console.log(j1("q"));
+>console.log(j1("q")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>j1("q") : "q"
+>j1 : <U extends string>(u: U) => U
+>"q" : "q"
+
+// Numbers
+const m1 = (d: G<double>): { a: double } | null => d.a === 1 ? d : null;
+>m1 : (d: G<double>) => { a: double; } | null
+>(d: G<double>): { a: double } | null => d.a === 1 ? d : null : (d: G<double>) => { a: double; } | null
+>d : G<double>
+>a : double
+>d.a === 1 ? d : null : { [key: string]: double; a: 1.0; } | null
+>d.a === 1 : boolean
+>d.a : double | undefined
+>d : G<double>
+>a : double | undefined
+>1 : 1
+>d : { [key: string]: double; a: 1.0; }
+
+const m2 = (d: G<double | "x">): { a: "x" | double } | null => d.a !== "x" && d.a !== undefined ? d : null;
+>m2 : (d: G<double | "x">) => { a: "x" | double; } | null
+>(d: G<double | "x">): { a: "x" | double } | null => d.a !== "x" && d.a !== undefined ? d : null : (d: G<double | "x">) => { a: "x" | double; } | null
+>d : G<double | "x">
+>a : "x" | double
+>d.a !== "x" && d.a !== undefined ? d : null : { [key: string]: double | "x"; a: double | "x"; } | null
+>d.a !== "x" && d.a !== undefined : boolean
+>d.a !== "x" : boolean
+>d.a : double | "x" | undefined
+>d : G<double | "x">
+>a : double | "x" | undefined
+>"x" : "x"
+>d.a !== undefined : boolean
+>d.a : double | undefined
+>d : G<double | "x">
+>a : double | undefined
+>undefined : undefined
+>d : { [key: string]: double | "x"; a: double | "x"; }
+
+console.log(m1({ a: 1.0 }), m1({}), m2({ a: 2.0 }), m2({ a: "x" }));
+>console.log(m1({ a: 1.0 }), m1({}), m2({ a: 2.0 }), m2({ a: "x" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>m1({ a: 1.0 }) : { a: double; } | null
+>m1 : (d: G<double>) => { a: double; } | null
+>{ a: 1.0 } : { a: double; }
+>a : double
+>1.0 : 1.0
+>m1({}) : { a: double; } | null
+>m1 : (d: G<double>) => { a: double; } | null
+>{} : {}
+>m2({ a: 2.0 }) : { a: "x" | double; } | null
+>m2 : (d: G<double | "x">) => { a: "x" | double; } | null
+>{ a: 2.0 } : { a: double; }
+>a : double
+>2.0 : 2.0
+>m2({ a: "x" }) : { a: "x" | double; } | null
+>m2 : (d: G<double | "x">) => { a: "x" | double; } | null
+>{ a: "x" } : { a: "x"; }
+>a : "x"
+>"x" : "x"
+
+// The type of an array around it stays the same
+const a1 = (v: { xs: G<string>[] }): string => v.xs[0]?.a !== undefined ? v.xs[0].a : "none";
+>a1 : (v: { xs: G<string>[]; }) => string
+>(v: { xs: G<string>[] }): string => v.xs[0]?.a !== undefined ? v.xs[0].a : "none" : (v: { xs: G<string>[]; }) => string
+>v : { xs: G<string>[]; }
+>xs : G<string>[]
+>v.xs[0]?.a !== undefined ? v.xs[0].a : "none" : string
+>v.xs[0]?.a !== undefined : boolean
+>v.xs[0]?.a : string | undefined
+>v.xs[0] : G<string> | undefined
+>v.xs : G<string>[]
+>v : { xs: G<string>[]; }
+>xs : G<string>[]
+>0 : 0
+>a : string | undefined
+>undefined : undefined
+>v.xs[0].a : string
+>v.xs[0] : { [key: string]: string; a: string; }
+>v.xs : G<string>[]
+>v : { xs: G<string>[]; }
+>xs : G<string>[]
+>0 : 0
+>a : string
+>"none" : "none"
+
+console.log(a1({ xs: [{ a: "x" }] }), a1({ xs: [] }));
+>console.log(a1({ xs: [{ a: "x" }] }), a1({ xs: [] })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>a1({ xs: [{ a: "x" }] }) : string
+>a1 : (v: { xs: G<string>[]; }) => string
+>{ xs: [{ a: "x" }] } : { xs: { a: string; }[]; }
+>xs : { a: string; }[]
+>[{ a: "x" }] : { a: string; }[]
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+>a1({ xs: [] }) : string
+>a1 : (v: { xs: G<string>[]; }) => string
+>{ xs: [] } : { xs: never[]; }
+>xs : never[]
+>[] : never[]
+
+export {};
+

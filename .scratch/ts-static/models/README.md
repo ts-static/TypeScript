@@ -21,6 +21,8 @@ Throwaway random models behind `docs/ts-static/type-theory.md`. Run one with `no
 
 `seeds.json` has runs that found a bug which isn't fixed yet. `check.mjs` adds them, and repeats them until they have a ticket, see "Tests" in `docs/agents/ts-static.md`. A seed gives other cases when the generator of its model changes, so only a compiler test covers a bug for good.
 
+Since ticket 70, models 6, 7 and 13 also generate dictionaries with known keys, and model 14 rejects a record for a constraint with a dictionary. With these, 1,900 conversions with 20,000 values, 988 programs with `match`, 2,400 pairs of types for `===` and 800 constraints gave no difference.
+
 Until ticket 21, the random numbers of all models repeated after about 10,000. Models 3, 4, 5 and 6 were run again after that was fixed. The results of models 1 and 2 are from before.
 
 Models 1 to 4 describe earlier versions of the rules, in which a value kept one view for every member it matched. Model 4 still shows that functions can be matched by their current type.

@@ -118,6 +118,12 @@ func (p *conversionPlanner) getGroupIn(t *Type, union *Type) []*Type {
 			return groups[member]
 		}
 	}
+	for _, before := range p.c.getTypesBefore(t)[1:] {
+		// A comparison narrowed the type, but the value still has the labels of the declared one.
+		if group := p.getGroupIn(before, union); group != nil {
+			return group
+		}
+	}
 	return nil
 }
 
@@ -290,16 +296,27 @@ func (p *conversionPlanner) someSignaturePart(signature *Signature, f func(part 
 // searchParts reports whether f is true for a type or a part of it. With functions, it also looks at the parameters and
 // results of functions. A type with too many parts gives the value of limit.
 func (p *conversionPlanner) searchParts(t *Type, functions bool, limit bool, f func(t *Type) bool) bool {
+	return p.searchNestedParts(t, functions, limit, 0 /*maxNested*/, f)
+}
+
+// searchNestedParts is searchParts that also gives the value of limit for parts of a type that contains ever larger versions of
+// itself, after this many levels.
+func (p *conversionPlanner) searchNestedParts(t *Type, functions bool, limit bool, maxNested int, f func(t *Type) bool) bool {
+	var stack []*Type
 	visited := make(map[*Type]bool)
 	var visit func(t *Type) bool
 	visit = func(t *Type) bool {
 		if isPrimitiveConversionType(t) || visited[t] {
 			return false
 		}
-		if len(visited) > maxConversionPlans {
+		if len(visited) > maxConversionPlans || maxNested != 0 && p.c.isDeeplyNestedType(t, stack, maxNested) {
 			return limit
 		}
 		visited[t] = true
+		if maxNested != 0 {
+			stack = append(stack, t)
+			defer func() { stack = stack[:len(stack)-1] }()
+		}
 		if f(t) {
 			return true
 		}

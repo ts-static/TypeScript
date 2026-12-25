@@ -25,7 +25,10 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - No reassignment: `const` only. No `let`, `var`, `++` or compound assignment.
 - Records, arrays and functions have structural types. Primitives, `Error` and classes are nominal, see Nominal types.
 - A conversion yields exactly the target type's properties. It reaches inside arrays, and wraps functions so that arguments and results are converted. The compiler skips the work when nothing would be dropped.
-- An optional property accepts `undefined`, and is left out then. So it never contains `undefined`, and `y?: T | undefined` means the same as `y?: T`. The entries of a dictionary work the same way, unless its type mentions `undefined`. A required property must be present, also if its type allows `undefined` (ticket 47).
+- An optional property accepts `undefined`, and is left out then. So it never contains `undefined`, and `y?: T | undefined` means the same as `y?: T`. An entry of a dictionary that is `undefined` is left out too, unless its type mentions `undefined`. A required property must be present, also if its type allows `undefined` (ticket 47).
+- A type with an index signature is a dictionary, and any other object type is a record. `{ a: string; [key: string]: string }` is a dictionary with the known key `a`, which is always present. A record converts to a dictionary. A dictionary converts to a record only if it knows all of its properties, also the optional ones (ticket 70).
+- A comparison such as `d.a !== undefined` makes `a` known in the type of `d`, and of every record around it
+- An object literal with a computed key or the spread of a dictionary is a dictionary, which knows the keys that it certainly has
 - A union value belongs to exactly one member, the first that its type converts to. So `{ x, y, z }` to `{ x } | { y }` gives `{ x }`. A union in which a later member converts to an earlier one is an error: `Dog | Animal` is allowed, `Animal | Dog` is not.
 - `===` compares contents, see Equality. `==` is removed.
 
@@ -128,8 +131,8 @@ const text = match(value,
 ## Type system
 
 - **Kept:** generics, unions, literal types, `keyof`, conditional types, `infer`, mapped types, template literal types, recursive types, object intersections, `satisfies`, `as const`
-- **Generics** behave as if specialised for each concrete type, but are checked once for every possible `T`. The compiler emits several versions only where behaviour differs. A function that needs several can't be stored while still generic, or call itself with types that need ever more versions (ADR 0006). A type parameter that can't be inferred, and has no constraint or default, is an error.
-- **`{}`** accepts only records and drops all their properties. **`void`** is always `undefined`; converting a function to return `void` drops its result.
+- **Generics** behave as if specialised for each concrete type, but are checked once for every possible `T`. The compiler emits several versions only where behaviour differs. A function that needs several can't be stored while still generic, or call itself with types that need ever more versions (ADR 0006). A type parameter that can't be inferred, and has no constraint or default, is an error. A record is no type argument for a constraint that is or contains a dictionary, such as `Json`; an inferred one becomes a dictionary that knows its keys.
+- **`{}`** accepts only records and dictionaries, and drops all their properties and entries. **`void`** is always `undefined`; converting a function to return `void` drops its result.
 - **Overloads** are intersections of function types. Their parameter types must be exclusive, and the implementation is checked against every signature. A call uses the first signature that its argument converts to, and a signature whose parameter type converts to an earlier one is an error. A function that returns a `boolean` for a union gets an inferred overload, such as `((x: undefined) => false) & ((x: string) => true)`, so testing its result narrows the argument. This replaces type predicates.
 - **Removed:** getters and setters, `this` outside classes, `any`, `unknown`, `object`, `Function`, other uses of `as`, `!`, `enum`, `namespace`, intersections with primitives
 - **`type` only:** `interface` is an error that suggests `type`. `A & { … }` replaces `extends`, and declarations with the same name never merge (ticket 42).
@@ -153,7 +156,7 @@ const text = match(value,
 
    **1b, in progress:** `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, `boolean` conditions (ticket 45), and the gaps in ticket 35. Until then, overloads are errors. Template strings (ticket 43), classes (ticket 27) and structural `===` (ticket 08) are done.
 
-   Known false types and wrong results come before new features: tickets 49, 50 and 45, and tickets 55 to 68 from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Ticket 70, which separates dictionaries from records, comes before 49 and 64. Tickets 48 and 57 are postponed. Then the tests that should find the others: tickets 11, 51 and 52.
+   Known false types and wrong results come before new features: tickets 50 and 45, and tickets 55 to 68 from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, are done. Tickets 48 and 57 are postponed. Then the tests that should find the others: tickets 11, 51 and 52.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.

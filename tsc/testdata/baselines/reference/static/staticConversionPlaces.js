@@ -79,8 +79,8 @@ type Named = { [key: string]: X; special: { x: double; y: string } };
 const named: Named = { special: o, other: p };
 const read = (key: string): X | undefined => named[key];
 const plain: { [key: string]: X } = named;
-const empty: { x?: X } = computed;
-console.log(read("special"), named.special, plain, empty);
+const known: { special?: X } = named;
+console.log(read("special"), named.special, plain, known);
 
 export {};
 
@@ -155,8 +155,8 @@ console.log(a, partial({ b: o }), partial({}), pick({ c: o }), inner({}));
 const named = { special: o, other: p };
 const read = (key) => __convert_22(__get_1(named, key));
 const plain = __convert_24(named);
-const empty = __convert_25(computed);
-console.log(read("special"), named.special, plain, empty);
+const known = __convert_25(named);
+console.log(read("special"), named.special, plain, known);
 function __convert_1(v) {
     return { x: v.x };
 }
@@ -234,6 +234,6 @@ function __convert_24(v) {
     return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "special" ? __convert_23(e) : e]));
 }
 function __convert_25(v) {
-    return { ...(Object.hasOwn(v, "x") && { x: v.x }) };
+    return { special: __convert_23(v.special) };
 }
 export {};

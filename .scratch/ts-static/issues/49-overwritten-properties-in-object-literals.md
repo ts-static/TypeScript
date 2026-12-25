@@ -1,6 +1,6 @@
 # Properties that a later part of an object literal overwrites
 
-Status: ready-for-agent
+Status: done
 Priority: high, before new features
 Milestone: 1b
 Blocked by: 70
@@ -34,7 +34,7 @@ Ticket 64 is about the opposite order, in which the dictionary comes first. Deci
 
 ## Decided
 
-By the user on 2026-12-25: a literal with a computed key or the spread of a dictionary is a dictionary, see ticket 70. The whole literal is then a dictionary, so `.a` has type `bigint | string | undefined`, and program 3 is an error.
+By the user on 2026-12-25: a literal with a computed key or the spread of a dictionary is a dictionary that keeps the keys it certainly has, see "Known keys" in ticket 70. So `.a` has type `bigint | string`, because a later part can replace it, and all four programs are errors.
 
 ## Rejected
 
@@ -44,6 +44,6 @@ By the user on 2026-12-25: a literal with a computed key or the spread of a dict
 
 ## Done when
 
-- [ ] The four programs can't produce a false type
-- [ ] Tests cover a key of type `string`, of a union of literals and of a type parameter, and dictionaries inside a union
-- [ ] A part before the property still works, with printed output
+- [x] The four programs can't produce a false type
+- [x] Tests cover a key of type `string`, of a union of literals and of a type parameter, and dictionaries inside a union
+- [x] A part before the property still works, with printed output

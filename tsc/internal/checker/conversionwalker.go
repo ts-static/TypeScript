@@ -152,7 +152,9 @@ func (w *conversionWalker) convertNumbers(node *ast.Node, plan *conversionPlan, 
 	if plan == nil {
 		return
 	}
-	t := c.getRegularTypeOfLiteralType(w.typeOf(node))
+	// A read with a key that isn't known can also find a known key, whose type can be a literal.
+	valueType, _ := w.getSource(node)
+	t := c.getRegularTypeOfLiteralType(valueType)
 	becomesDecimal := plan.some(make(map[*conversionPlan]bool), func(plan *conversionPlan) bool { return plan.kind == conversionPlanKindDecimal })
 	converted := TypeFlagsBigIntLike | core.IfElse(becomesDecimal, TypeFlagsNumberLike, 0)
 	if everyType(t, func(t *Type) bool { return isPrimitiveConversionType(t) && t.flags&converted == 0 }) {
@@ -174,10 +176,11 @@ func (w *conversionWalker) convertNumbers(node *ast.Node, plan *conversionPlan, 
 		return
 	case ast.KindBinaryExpression:
 		binary := node.AsBinaryExpression()
-		if (binary.OperatorToken.Kind == ast.KindQuestionQuestionToken || binary.OperatorToken.Kind == ast.KindBarBarToken) &&
-			!c.maybeTypeOfKind(w.typeOf(binary.Left), converted|TypeFlagsObject) {
-			w.convertNumbers(binary.Right, plan, source, target)
-			return
+		if binary.OperatorToken.Kind == ast.KindQuestionQuestionToken || binary.OperatorToken.Kind == ast.KindBarBarToken {
+			if left, _ := w.getSource(binary.Left); !c.maybeTypeOfKind(left, converted|TypeFlagsObject) {
+				w.convertNumbers(binary.Right, plan, source, target)
+				return
+			}
 		}
 	case ast.KindObjectLiteralExpression:
 		if (plan.kind == conversionPlanKindRecord || plan.kind == conversionPlanKindDictionary) && core.Every(node.Properties(), func(property *ast.Node) bool {
@@ -455,6 +458,7 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 			w.convert(initializer, c.getTypeOfSymbol(c.getSymbolOfDeclaration(node)))
 		}
 	case ast.KindBindingElement:
+		w.checkComputedPattern(node)
 		if initializer := node.Initializer(); initializer != nil {
 			if ast.IsIdentifier(node.Name()) {
 				w.convert(initializer, c.getTypeOfSymbol(c.getSymbolOfDeclaration(node)))
@@ -474,6 +478,8 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 		}
 	case ast.KindArrayLiteralExpression:
 		w.visitArrayLiteral(node)
+	case ast.KindObjectLiteralExpression:
+		w.visitDictionaryLiteral(node)
 	case ast.KindCallExpression, ast.KindNewExpression:
 		w.visitCall(node)
 	case ast.KindConditionalExpression:
@@ -518,6 +524,32 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 	}
 }
 
+// checkComputedPattern reports `const { [k]: x } = d` if the value would have to be converted when `k` is a known key of the
+// dictionary. An access such as `d[k]` does that, see getIndexedType.
+func (w *conversionWalker) checkComputedPattern(element *ast.Node) {
+	c := w.c
+	name := element.PropertyName()
+	if name == nil || !ast.IsComputedPropertyName(name) || everyType(c.getTypeOfExpression(name.Expression()), isTypeUsableAsPropertyName) {
+		return
+	}
+	t := c.getTypeForBindingElementParent(element.Parent.Parent, CheckModeNormal)
+	if t == nil {
+		return
+	}
+	for _, member := range w.env.fill(c, t).Distributed() {
+		if !c.isDictionary(member) {
+			continue
+		}
+		for _, prop := range c.getPropertiesOfType(member) {
+			info := c.getApplicableIndexInfoForName(member, prop.Name())
+			if info != nil && c.getConversionPlan(c.getTypeOfSymbol(prop), info.valueType, false /*open*/) != nil {
+				c.error(element, diagnostics.Converting_type_0_to_type_1_is_not_supported_yet, c.TypeToString(c.getTypeOfSymbol(prop)), c.TypeToString(info.valueType))
+				return
+			}
+		}
+	}
+}
+
 func (w *conversionWalker) convertResult(expression *ast.Node, function *ast.Node) {
 	if function == nil || ast.GetFunctionFlags(function)&^ast.FunctionFlagsNormal != 0 {
 		return
@@ -543,6 +575,80 @@ func (w *conversionWalker) visitArrayLiteral(node *ast.Node) {
 			}
 		case !ast.IsOmittedExpression(element):
 			w.convert(element, w.getPartTarget(w.typeOf(element), elementType, declared))
+		}
+	}
+}
+
+// visitDictionaryLiteral gives the functions in an object literal with a computed key or the spread of a dictionary the labels of
+// the union of all entries. Nothing else changes, because the type of each entry is a member of this union. Spreads are read by
+// getSpreadReader, unless their labels depend on a type parameter.
+func (w *conversionWalker) visitDictionaryLiteral(node *ast.Node) {
+	c := w.c
+	literalType := w.typeOf(node)
+	if ast.IsAssignmentTarget(node) || !someType(literalType, c.isDictionary) {
+		return
+	}
+	dependsOnLabels := w.dependsOnLabels(literalType)
+	fail := func(errorNode *ast.Node, t *Type) {
+		c.error(errorNode, diagnostics.Converting_type_0_to_type_1_is_not_supported_yet, c.TypeToString(t), c.TypeToString(literalType))
+	}
+	// Returns the type to which an entry has to be converted, which is its own if nothing changes.
+	getTarget := func(property *ast.Node, t *Type) *Type {
+		p := &conversionPlanner{c: c}
+		if !p.holdsFunction(t) {
+			return t
+		}
+		key := partKey{isRest: true}
+		if name := c.getLiteralTypeFromPropertyName(property.Name()); isTypeUsableAsPropertyName(name) {
+			key = propertyKey(getPropertyNameFromType(name))
+		}
+		if dependsOnLabels && c.isDictionary(literalType) {
+			return p.getPart(literalType, key)
+		}
+		reader := w.getMovedReader(literalType, key, t)
+		if reader.failed || dependsOnLabels {
+			fail(property.Name(), t)
+			return t
+		}
+		return core.OrElse(reader.union, t)
+	}
+	for _, property := range node.Properties() {
+		switch property.Kind {
+		case ast.KindPropertyAssignment, ast.KindShorthandPropertyAssignment:
+			value := property.Name()
+			if ast.IsPropertyAssignment(property) {
+				value = property.Initializer()
+			}
+			t := w.typeOf(value)
+			if target := getTarget(property, t); target != t {
+				w.convert(value, target)
+			}
+		case ast.KindMethodDeclaration:
+			if t := w.env.fill(c, c.getTypeOfSymbol(c.getSymbolOfDeclaration(property))); getTarget(property, t) != t {
+				fail(property.Name(), t)
+			}
+		case ast.KindSpreadAssignment:
+			if !dependsOnLabels {
+				continue
+			}
+			t := w.typeOf(property.Expression())
+			if !c.isDictionary(literalType) {
+				fail(property, t)
+				continue
+			}
+			w.convert(property.Expression(), c.mapType(t, func(t *Type) *Type {
+				if isPrimitiveConversionType(t) {
+					return t
+				}
+				// The spread doesn't have the known keys of the other parts.
+				members := ast.NewSymbolTable()
+				for _, prop := range c.getPropertiesOfType(literalType) {
+					if own := c.getPropertyOfType(t, prop.Name()); own != nil && own.Flags()&ast.SymbolFlagsOptional == 0 && c.isTypeAssignableTo(c.getTypeOfSymbol(own), c.getTypeOfSymbol(prop)) {
+						members.Set(prop.Name(), prop)
+					}
+				}
+				return c.newAnonymousType(node.Symbol(), members, nil, nil, c.getIndexInfosOfType(literalType))
+			}))
 		}
 	}
 }
@@ -758,6 +864,12 @@ func (w *conversionWalker) visitBinary(node *ast.Node) {
 			}
 			if compared := c.getComparedType(right, left); compared != right {
 				w.convert(binary.Right, compared)
+			}
+			for _, operand := range []*ast.Node{binary.Left, binary.Right} {
+				if source, open := w.getSource(operand); !open && source != w.typeOf(operand) {
+					// The comparison relies on the type of the operand, not on that of a known key which it can find.
+					w.convert(operand, w.typeOf(operand))
+				}
 			}
 			result := c.getEqualityOfNode(node)
 			if result.isOpen {

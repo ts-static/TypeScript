@@ -25,7 +25,7 @@ A nominal type that a program declares with `class`. It can hide members, and ha
 _Avoid_: Opaque type, object type
 
 **Comparison**:
-A test with `===` or `!==` against `null`, `undefined` or a literal, also of a discriminant property. It narrows a variable in `if` and conditional expressions. Every other question about a type is a match.
+A test with `===` or `!==` against `null`, `undefined` or a literal, also of a discriminant property. It narrows a variable in `if` and conditional expressions, and can make a key of a dictionary known. Every other question about a type is a match.
 _Avoid_: Kind test, type guard, type predicate
 
 **Equality**:
@@ -55,6 +55,18 @@ _Avoid_: Reference, instance
 **Conversion**:
 Using a value where a different type is expected, which yields a new value with exactly the properties of that type.
 _Avoid_: Cast, coercion, upcast
+
+**Record**:
+A type that declares every property its values can have, by name, or a value of such a type.
+_Avoid_: Object, struct
+
+**Dictionary**:
+A type with an index signature, whose values can have entries under any key, or a value of such a type. Only the types tell dictionaries and records apart, and no value shows the difference.
+_Avoid_: Map, index signature, hash
+
+**Known key**:
+A key that every value of a dictionary type certainly has, such as `a` in `{ a: string; [key: string]: string }`. It is never optional.
+_Avoid_: Required property, named property
 
 **Member**:
 One of the types in a union, in the order in which they are written. A value belongs to the first member that its type converts to, and has exactly the properties of that member.

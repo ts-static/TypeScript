@@ -104,7 +104,7 @@ function converts(s, t, levels) {
         }
         return false;
     }
-    if (t.kind === "dictionary" && s.kind === "record") return all(Object.values(s.properties).map(p => () => converts(p.type, t.value, levels)));
+    // A record converts to a dictionary, but it isn't a type argument for one.
     if (t.kind === "array" && s.kind === "tuple") return all(s.elements.map(element => () => converts(element, t.element, levels)));
     if (s.kind !== t.kind) return false;
     switch (s.kind) {

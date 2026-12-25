@@ -3,8 +3,7 @@
 //// [staticUncheckedParts.ts]
 // Conversions that TypeScript allows although some values don't match the target.
 
-// A value whose properties are declared by an index signature can have any of them, so all optional properties of the
-// target must accept them.
+// A dictionary can have any key, so it converts to a record only if all properties of the record are known keys.
 
 type D<T> = { [key: string]: T };
 const texts: D<string> = { x: "text" };
@@ -13,8 +12,9 @@ const wrong: { x?: double } = texts;
 const wrongPart = (v: { a: string; [key: string]: string }): { a: string; x?: double } => v;
 const wrongInside = (v: { d: D<string>[] }): { d: { x?: double }[] } => v;
 
-const right: { x?: string; y?: string | double } = texts;
-const member: { x?: double } | { x?: string } = texts;
+const known: { x: string; [key: string]: string } = { x: "text", y: "other" };
+const right: { x?: string | double } = known;
+const member: { x?: double } | { x?: string } = known;
 
 const read = <T extends { x?: double }>(v: T): double | undefined => v.x;
 read(texts);
@@ -37,8 +37,9 @@ const texts = { x: "text" };
 const wrong = texts;
 const wrongPart = (v) => v;
 const wrongInside = (v) => v;
-const right = __convert_1(texts);
-const member = __convert_2(texts);
+const known = { x: "text", y: "other" };
+const right = __convert_1(known);
+const member = __convert_2(known);
 const read = (v) => v.x;
 read(texts);
 // The elements of an array can be at any position of a tuple with a rest element.
@@ -49,9 +50,9 @@ const second = (v) => v[1];
 second(numbers);
 const rightTuple = numbers;
 function __convert_1(v) {
-    return { ...(Object.hasOwn(v, "x") && { x: v.x }), ...(Object.hasOwn(v, "y") && { y: v.y }) };
+    return { x: v.x };
 }
 function __convert_2(v) {
-    return { ...(Object.hasOwn(v, "x") && { x: v.x }) };
+    return { x: v.x };
 }
 export {};

@@ -637,6 +637,8 @@ type Checker struct {
 	versionEnvs                                 map[string]*versionEnv
 	versionResults                              map[versionStepKey]versionResult
 	conversionPlans                             map[conversionPlanKey]*conversionPlan
+	derivedTypes                                map[derivedType]*Type // See staticdictionaries.go
+	derivations                                 map[*Type]derivedType
 	fitRelations                                map[fitPair]fitRelation
 	fitRemainders                               map[fitPair][]*Type
 	fitTests                                    map[string]*fitTest
@@ -13633,6 +13635,11 @@ func (c *Checker) checkObjectLiteral(node *ast.Node, checkMode CheckMode) *Type 
 	createObjectLiteralType := func() *Type {
 		var indexInfos []*IndexInfo
 		isReadonly := c.isConstContext(node)
+		if c.static && !inDestructuringPattern && (hasComputedStringProperty || hasComputedNumberProperty) {
+			result := c.getTypeOfComputedLiteral(node.Symbol(), propertiesArray[offset:], propertiesTable, !hasComputedStringProperty, isReadonly)
+			result.objectFlags |= objectFlags | ObjectFlagsObjectLiteral | ObjectFlagsContainsObjectOrArrayLiteral
+			return result
+		}
 		if hasComputedStringProperty {
 			indexInfos = append(indexInfos, c.getObjectLiteralIndexInfo(isReadonly, propertiesArray[offset:], c.stringType))
 		}
@@ -13889,10 +13896,15 @@ func (c *Checker) getSpreadType(left *Type, right *Type, symbol *ast.Symbol, obj
 		}
 		return c.getIntersectionType([]*Type{left, right})
 	}
+	if c.static && left != c.emptyObjectType && (c.isDictionary(left) || c.isDictionary(right)) {
+		return c.getSpreadOfDictionary(left, right, symbol, objectFlags, readonly)
+	}
 	members := ast.NewSymbolTable()
 	var skippedPrivateMembers collections.Set[string]
 	var indexInfos []*IndexInfo
-	if left == c.emptyObjectType {
+	if c.static && c.containsArray(right) {
+		// This is reported. The elements don't make the result a dictionary.
+	} else if left == c.emptyObjectType {
 		indexInfos = c.getIndexInfosOfType(right)
 	} else {
 		indexInfos = c.getUnionIndexInfos([]*Type{left, right})
@@ -23218,6 +23230,7 @@ func (c *Checker) couldContainTypeVariablesWorker(t *Type) bool {
 		t.flags&TypeFlagsObject != 0 && !c.isNonGenericTopLevelType(t) && (objectFlags&ObjectFlagsReference != 0 && (t.AsTypeReference().node != nil || core.Some(c.getTypeArguments(t), c.couldContainTypeVariables)) ||
 			objectFlags&ObjectFlagsAnonymous != 0 && t.symbol != nil && t.symbol.Flags()&(ast.SymbolFlagsFunction|ast.SymbolFlagsMethod|ast.SymbolFlagsClass|ast.SymbolFlagsTypeLiteral|ast.SymbolFlagsObjectLiteral) != 0 && t.symbol.Declarations() != nil && !isModuleWrapperSymbol(t.symbol) ||
 			objectFlags&(ObjectFlagsMapped|ObjectFlagsReverseMapped|ObjectFlagsObjectRestType|ObjectFlagsInstantiationExpressionType) != 0) ||
+		t.symbol == nil && c.isGenericDerivedType(t) ||
 		t.flags&TypeFlagsUnionOrIntersection != 0 && t.flags&TypeFlagsEnumLiteral == 0 && !c.isNonGenericTopLevelType(t) && core.Some(t.Types(), c.couldContainTypeVariables)
 	t.objectFlags |= ObjectFlagsCouldContainTypeVariablesComputed | core.IfElse(result, ObjectFlagsCouldContainTypeVariables, 0)
 	return result
@@ -23260,6 +23273,11 @@ func (c *Checker) instantiateTypeWorker(t *Type, m *TypeMapper, alias *TypeAlias
 			}
 			if objectFlags&ObjectFlagsReverseMapped != 0 {
 				return c.instantiateReverseMappedType(t, m)
+			}
+			if t.symbol == nil {
+				if derivation, ok := c.derivations[t]; ok {
+					return c.instantiateDerivedType(t, derivation, m)
+				}
 			}
 			return c.getObjectTypeInstantiation(t, m, alias)
 		}

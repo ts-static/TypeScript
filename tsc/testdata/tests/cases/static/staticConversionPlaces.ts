@@ -76,7 +76,7 @@ type Named = { [key: string]: X; special: { x: double; y: string } };
 const named: Named = { special: o, other: p };
 const read = (key: string): X | undefined => named[key];
 const plain: { [key: string]: X } = named;
-const empty: { x?: X } = computed;
-console.log(read("special"), named.special, plain, empty);
+const known: { special?: X } = named;
+console.log(read("special"), named.special, plain, known);
 
 export {};

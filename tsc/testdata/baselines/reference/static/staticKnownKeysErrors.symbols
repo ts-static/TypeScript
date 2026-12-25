@@ -1,0 +1,220 @@
+//// [tests/cases/static/staticKnownKeysErrors.ts] ////
+
+=== staticKnownKeysErrors.ts ===
+// Where a comparison doesn't make a key of a dictionary known
+type D = { [key: string]: string };
+>D : Symbol(D, Decl(staticKnownKeysErrors.ts, 0, 0))
+>key : Symbol(key, Decl(staticKnownKeysErrors.ts, 1, 12))
+
+const needs = (r: { a: string }): string => r.a;
+>needs : Symbol(needs, Decl(staticKnownKeysErrors.ts, 2, 5))
+>r : Symbol(r, Decl(staticKnownKeysErrors.ts, 2, 15))
+>a : Symbol(a, Decl(staticKnownKeysErrors.ts, 2, 19))
+>r.a : Symbol(a, Decl(staticKnownKeysErrors.ts, 2, 19))
+>r : Symbol(r, Decl(staticKnownKeysErrors.ts, 2, 15))
+>a : Symbol(a, Decl(staticKnownKeysErrors.ts, 2, 19))
+
+const x: D = { a: "x" };
+>x : Symbol(x, Decl(staticKnownKeysErrors.ts, 3, 5))
+>D : Symbol(D, Decl(staticKnownKeysErrors.ts, 0, 0))
+>a : Symbol(a, Decl(staticKnownKeysErrors.ts, 3, 14))
+
+const unchecked = (d: D): string => needs(d);
+>unchecked : Symbol(unchecked, Decl(staticKnownKeysErrors.ts, 5, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 5, 19))
+>D : Symbol(D, Decl(staticKnownKeysErrors.ts, 0, 0))
+>needs : Symbol(needs, Decl(staticKnownKeysErrors.ts, 2, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 5, 19))
+
+const wrongBranch = (d: D): string => d.a === undefined ? needs(d) : "";
+>wrongBranch : Symbol(wrongBranch, Decl(staticKnownKeysErrors.ts, 6, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 6, 21))
+>D : Symbol(D, Decl(staticKnownKeysErrors.ts, 0, 0))
+>d.a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 6, 21))
+>a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>undefined : Symbol(undefined)
+>needs : Symbol(needs, Decl(staticKnownKeysErrors.ts, 2, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 6, 21))
+
+const wrongKey = (d: D): string => d.b !== undefined ? needs(d) : "";
+>wrongKey : Symbol(wrongKey, Decl(staticKnownKeysErrors.ts, 7, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 7, 18))
+>D : Symbol(D, Decl(staticKnownKeysErrors.ts, 0, 0))
+>d.b : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 7, 18))
+>b : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>undefined : Symbol(undefined)
+>needs : Symbol(needs, Decl(staticKnownKeysErrors.ts, 2, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 7, 18))
+
+const dynamic = (d: D, k: "a" | "b"): string => d[k] !== undefined ? needs(d) : "";
+>dynamic : Symbol(dynamic, Decl(staticKnownKeysErrors.ts, 8, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 8, 17))
+>D : Symbol(D, Decl(staticKnownKeysErrors.ts, 0, 0))
+>k : Symbol(k, Decl(staticKnownKeysErrors.ts, 8, 22))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 8, 17))
+>k : Symbol(k, Decl(staticKnownKeysErrors.ts, 8, 22))
+>undefined : Symbol(undefined)
+>needs : Symbol(needs, Decl(staticKnownKeysErrors.ts, 2, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 8, 17))
+
+const afterwards = (d: D): string => {
+>afterwards : Symbol(afterwards, Decl(staticKnownKeysErrors.ts, 9, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 9, 20))
+>D : Symbol(D, Decl(staticKnownKeysErrors.ts, 0, 0))
+
+    if (d.a !== undefined) {
+>d.a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 9, 20))
+>a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>undefined : Symbol(undefined)
+
+        console.log(needs(d));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>needs : Symbol(needs, Decl(staticKnownKeysErrors.ts, 2, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 9, 20))
+    }
+    return needs(d);
+>needs : Symbol(needs, Decl(staticKnownKeysErrors.ts, 2, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 9, 20))
+
+};
+const either = (d: D): string => d.a !== undefined || d.b !== undefined ? needs(d) : "";
+>either : Symbol(either, Decl(staticKnownKeysErrors.ts, 15, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 15, 16))
+>D : Symbol(D, Decl(staticKnownKeysErrors.ts, 0, 0))
+>d.a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 15, 16))
+>a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>undefined : Symbol(undefined)
+>d.b : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 15, 16))
+>b : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>undefined : Symbol(undefined)
+>needs : Symbol(needs, Decl(staticKnownKeysErrors.ts, 2, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 15, 16))
+
+const wrongLiteral = (d: D): string => d.a !== "x" ? needs(d) : "";
+>wrongLiteral : Symbol(wrongLiteral, Decl(staticKnownKeysErrors.ts, 16, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 16, 22))
+>D : Symbol(D, Decl(staticKnownKeysErrors.ts, 0, 0))
+>d.a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 16, 22))
+>a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>needs : Symbol(needs, Decl(staticKnownKeysErrors.ts, 2, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 16, 22))
+
+const wrongType = (d: D): string => {
+>wrongType : Symbol(wrongType, Decl(staticKnownKeysErrors.ts, 17, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 17, 19))
+>D : Symbol(D, Decl(staticKnownKeysErrors.ts, 0, 0))
+
+    const f = (r: { a: "x" }): "x" => r.a;
+>f : Symbol(f, Decl(staticKnownKeysErrors.ts, 18, 9))
+>r : Symbol(r, Decl(staticKnownKeysErrors.ts, 18, 15))
+>a : Symbol(a, Decl(staticKnownKeysErrors.ts, 18, 19))
+>r.a : Symbol(a, Decl(staticKnownKeysErrors.ts, 18, 19))
+>r : Symbol(r, Decl(staticKnownKeysErrors.ts, 18, 15))
+>a : Symbol(a, Decl(staticKnownKeysErrors.ts, 18, 19))
+
+    return d.a !== undefined ? f(d) : "";
+>d.a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 17, 19))
+>a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>undefined : Symbol(undefined)
+>f : Symbol(f, Decl(staticKnownKeysErrors.ts, 18, 9))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 17, 19))
+
+};
+const nullIsNoAbsence = (d: { [key: string]: string | null }): string => d.a !== undefined ? needs(d) : "";
+>nullIsNoAbsence : Symbol(nullIsNoAbsence, Decl(staticKnownKeysErrors.ts, 21, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 21, 25))
+>key : Symbol(key, Decl(staticKnownKeysErrors.ts, 21, 31))
+>d.a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 21, 29))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 21, 25))
+>a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 21, 29))
+>undefined : Symbol(undefined)
+>needs : Symbol(needs, Decl(staticKnownKeysErrors.ts, 2, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 21, 25))
+
+const optionalStays = (d: D): { a: string; b?: string } | null => d.a !== undefined ? d : null;
+>optionalStays : Symbol(optionalStays, Decl(staticKnownKeysErrors.ts, 22, 5))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 22, 23))
+>D : Symbol(D, Decl(staticKnownKeysErrors.ts, 0, 0))
+>a : Symbol(a, Decl(staticKnownKeysErrors.ts, 22, 31))
+>b : Symbol(b, Decl(staticKnownKeysErrors.ts, 22, 42))
+>d.a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 22, 23))
+>a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>undefined : Symbol(undefined)
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 22, 23))
+
+// The type of a record that isn't around the dictionary, and of a class, stays the same
+const sibling = (v: { d: D; e: D }): string => v.d.a !== undefined ? needs(v.e) : "";
+>sibling : Symbol(sibling, Decl(staticKnownKeysErrors.ts, 25, 5))
+>v : Symbol(v, Decl(staticKnownKeysErrors.ts, 25, 17))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 25, 21))
+>D : Symbol(D, Decl(staticKnownKeysErrors.ts, 0, 0))
+>e : Symbol(e, Decl(staticKnownKeysErrors.ts, 25, 27))
+>D : Symbol(D, Decl(staticKnownKeysErrors.ts, 0, 0))
+>v.d.a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>v.d : Symbol(d, Decl(staticKnownKeysErrors.ts, 25, 21))
+>v : Symbol(v, Decl(staticKnownKeysErrors.ts, 25, 17))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 25, 21))
+>a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>undefined : Symbol(undefined)
+>needs : Symbol(needs, Decl(staticKnownKeysErrors.ts, 2, 5))
+>v.e : Symbol(e, Decl(staticKnownKeysErrors.ts, 25, 27))
+>v : Symbol(v, Decl(staticKnownKeysErrors.ts, 25, 17))
+>e : Symbol(e, Decl(staticKnownKeysErrors.ts, 25, 27))
+
+class Box {
+>Box : Symbol(Box, Decl(staticKnownKeysErrors.ts, 25, 85))
+
+    readonly d: D;
+>d : Symbol(Box.d, Decl(staticKnownKeysErrors.ts, 26, 11))
+>D : Symbol(D, Decl(staticKnownKeysErrors.ts, 0, 0))
+
+    constructor(d: D) {
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 28, 16))
+>D : Symbol(D, Decl(staticKnownKeysErrors.ts, 0, 0))
+
+        this.d = d;
+>this.d : Symbol(Box.d, Decl(staticKnownKeysErrors.ts, 26, 11))
+>this : Symbol(Box, Decl(staticKnownKeysErrors.ts, 25, 85))
+>d : Symbol(Box.d, Decl(staticKnownKeysErrors.ts, 26, 11))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 28, 16))
+    }
+}
+const field = (v: { b: Box }): { b: { d: { a: string } } } | null => v.b.d.a !== undefined ? v : null;
+>field : Symbol(field, Decl(staticKnownKeysErrors.ts, 32, 5))
+>v : Symbol(v, Decl(staticKnownKeysErrors.ts, 32, 15))
+>b : Symbol(b, Decl(staticKnownKeysErrors.ts, 32, 19))
+>Box : Symbol(Box, Decl(staticKnownKeysErrors.ts, 25, 85))
+>b : Symbol(b, Decl(staticKnownKeysErrors.ts, 32, 32))
+>d : Symbol(d, Decl(staticKnownKeysErrors.ts, 32, 37))
+>a : Symbol(a, Decl(staticKnownKeysErrors.ts, 32, 42))
+>v.b.d.a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>v.b.d : Symbol(Box.d, Decl(staticKnownKeysErrors.ts, 26, 11))
+>v.b : Symbol(b, Decl(staticKnownKeysErrors.ts, 32, 19))
+>v : Symbol(v, Decl(staticKnownKeysErrors.ts, 32, 15))
+>b : Symbol(b, Decl(staticKnownKeysErrors.ts, 32, 19))
+>d : Symbol(Box.d, Decl(staticKnownKeysErrors.ts, 26, 11))
+>a : Symbol(__index, Decl(staticKnownKeysErrors.ts, 1, 10))
+>undefined : Symbol(undefined)
+>v : Symbol(v, Decl(staticKnownKeysErrors.ts, 32, 15))
+
+console.log(field({ b: new Box(x) }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>field : Symbol(field, Decl(staticKnownKeysErrors.ts, 32, 5))
+>b : Symbol(b, Decl(staticKnownKeysErrors.ts, 33, 19))
+>Box : Symbol(Box, Decl(staticKnownKeysErrors.ts, 25, 85))
+>x : Symbol(x, Decl(staticKnownKeysErrors.ts, 3, 5))
+
+export {};
+

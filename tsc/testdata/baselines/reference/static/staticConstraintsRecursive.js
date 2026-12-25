@@ -44,7 +44,7 @@ type Each<T> = T extends [infer H, ...infer R] ? { v: H; n: Each<R> } : null;
 const fifth = <T extends Each<[1, 2, 3, 4, bigint]>>(t: T): bigint => t.n.n.n.n.v;
 console.log(fifth<Each<[1, 2, 3, 4, 5]>>({ v: 1, n: { v: 2, n: { v: 3, n: { v: 4, n: { v: 5, n: null } } } } }));
 const json = <T extends Json>(t: T): T => t;
-console.log(json<{ a: string; b: (string | null)[] }>({ a: "x", b: ["y", null] }));
+console.log(json({ a: "x", b: ["y", null] }), json<{ [key: string]: string | (string | null)[] }>({ a: "x", b: ["y", null] }));
 
 
 //// [staticConstraintsRecursive.js]
@@ -74,7 +74,7 @@ console.log(swap({ a: "a", n: { a: 1n } }));
 const fifth = (t) => t.n.n.n.n.v;
 console.log(fifth({ v: 1n, n: { v: 2n, n: { v: 3n, n: { v: 4n, n: { v: 5n, n: null } } } } }));
 const json = (t) => t;
-console.log(json({ a: "x", b: ["y", null] }));
+console.log(json({ a: "x", b: ["y", null] }), json({ a: "x", b: ["y", null] }));
 function __convert_1(v) {
     return { kind: v.kind };
 }

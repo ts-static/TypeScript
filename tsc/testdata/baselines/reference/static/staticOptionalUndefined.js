@@ -43,8 +43,8 @@ const entries = (v: { a: double | undefined; b?: double }): Doubles => v;
 console.log(entries({ a: undefined }), entries({ a: 1.5, b: 2.5 }));
 const all = (v: { [key: string]: double | undefined }): Doubles => v;
 console.log(all({ a: undefined, b: 1.5 }));
-const entry = (v: { [key: string]: double | undefined }): { a?: double } => v;
-console.log(entry({ a: undefined }), entry({ a: 1.5, b: 1.5 }), entry({}));
+const entry = (v: { a: double | undefined; [key: string]: double | undefined }): { a?: double } => v;
+console.log(entry({ a: undefined }), entry({ a: 1.5, b: 1.5 }));
 const keeps = (v: { a: double | undefined }): { [key: string]: double | undefined } => v;
 console.log(keeps({ a: undefined }), { a: undefined });
 
@@ -109,7 +109,7 @@ console.log(entries({ a: undefined }), entries({ a: 1.5, b: 2.5 }));
 const all = (v) => __convert_22(v);
 console.log(all({ a: undefined, b: 1.5 }));
 const entry = (v) => __convert_23(v);
-console.log(entry({ a: undefined }), entry({ a: 1.5, b: 1.5 }), entry({}));
+console.log(entry({ a: undefined }), entry({ a: 1.5, b: 1.5 }));
 const keeps = (v) => v;
 console.log(keeps({ a: undefined }), { a: undefined });
 const box = (v) => __convert_24(({ y: v }));
@@ -199,7 +199,7 @@ function __convert_22(v) {
     return Object.fromEntries(Object.entries(v).filter(([k, e]) => e !== void 0).map(([k, e]) => [k, e]));
 }
 function __convert_23(v) {
-    return { ...(Object.hasOwn(v, "a") && v.a !== void 0 && { a: v.a }) };
+    return { ...(v.a !== void 0 && { a: v.a }) };
 }
 function __convert_24(v) {
     return { ...(v.y !== void 0 && { y: v.y }) };

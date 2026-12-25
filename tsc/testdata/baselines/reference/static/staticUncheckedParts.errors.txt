@@ -1,18 +1,14 @@
-staticUncheckedParts.ts(9,7): error TS2322: Type 'D<string>' is not assignable to type '{ x?: double; }'.
-  Types of property 'x' are incompatible.
-    Type 'string' is not assignable to type 'double'.
-staticUncheckedParts.ts(10,91): error TS2322: Type '{ [key: string]: string; a: string; }' is not assignable to type '{ a: string; x?: double; }'.
-  Types of property 'x' are incompatible.
-    Type 'string' is not assignable to type 'double'.
-staticUncheckedParts.ts(11,73): error TS2322: Type '{ d: D<string>[]; }' is not assignable to type '{ d: { x?: double; }[]; }'.
+staticUncheckedParts.ts(8,7): error TS2322: Type 'D<string>' is not assignable to type '{ x?: double; }'.
+  Type 'D<string>' is a dictionary, which may or may not have the key 'x'. Compare it with 'undefined' before converting to the record type '{ x?: double; }', or use 'match'.
+staticUncheckedParts.ts(9,91): error TS2322: Type '{ [key: string]: string; a: string; }' is not assignable to type '{ a: string; x?: double; }'.
+  Type '{ [key: string]: string; a: string; }' is a dictionary, which may or may not have the key 'x'. Compare it with 'undefined' before converting to the record type '{ a: string; x?: double; }', or use 'match'.
+staticUncheckedParts.ts(10,73): error TS2322: Type '{ d: D<string>[]; }' is not assignable to type '{ d: { x?: double; }[]; }'.
   Types of property 'd' are incompatible.
     Type 'D<string>[]' is not assignable to type '{ x?: double; }[]'.
       Type 'D<string>' is not assignable to type '{ x?: double; }'.
-        Types of property 'x' are incompatible.
-          Type 'string' is not assignable to type 'double'.
+        Type 'D<string>' is a dictionary, which may or may not have the key 'x'. Compare it with 'undefined' before converting to the record type '{ x?: double; }', or use 'match'.
 staticUncheckedParts.ts(17,6): error TS2345: Argument of type 'D<string>' is not assignable to parameter of type '{ x?: double; }'.
-  Types of property 'x' are incompatible.
-    Type 'string' is not assignable to type 'double'.
+  Type 'D<string>' is a dictionary, which may or may not have the key 'x'. Compare it with 'undefined' before converting to the record type '{ x?: double; }', or use 'match'.
 staticUncheckedParts.ts(21,7): error TS2322: Type 'double[]' is not assignable to type '[double?, ...string[]]'.
   Type at position 0 in source is not compatible with type at position 1 in target.
     Type 'double' is not assignable to type 'string'.
@@ -27,8 +23,7 @@ staticUncheckedParts.ts(24,8): error TS2345: Argument of type 'double[]' is not 
 ==== staticUncheckedParts.ts (7 errors) ====
     // Conversions that TypeScript allows although some values don't match the target.
     
-    // A value whose properties are declared by an index signature can have any of them, so all optional properties of the
-    // target must accept them.
+    // A dictionary can have any key, so it converts to a record only if all properties of the record are known keys.
     
     type D<T> = { [key: string]: T };
     const texts: D<string> = { x: "text" };
@@ -36,31 +31,28 @@ staticUncheckedParts.ts(24,8): error TS2345: Argument of type 'double[]' is not 
     const wrong: { x?: double } = texts;
           ~~~~~
 !!! error TS2322: Type 'D<string>' is not assignable to type '{ x?: double; }'.
-!!! error TS2322:   Types of property 'x' are incompatible.
-!!! error TS2322:     Type 'string' is not assignable to type 'double'.
+!!! error TS2322:   Type 'D<string>' is a dictionary, which may or may not have the key 'x'. Compare it with 'undefined' before converting to the record type '{ x?: double; }', or use 'match'.
     const wrongPart = (v: { a: string; [key: string]: string }): { a: string; x?: double } => v;
                                                                                               ~
 !!! error TS2322: Type '{ [key: string]: string; a: string; }' is not assignable to type '{ a: string; x?: double; }'.
-!!! error TS2322:   Types of property 'x' are incompatible.
-!!! error TS2322:     Type 'string' is not assignable to type 'double'.
+!!! error TS2322:   Type '{ [key: string]: string; a: string; }' is a dictionary, which may or may not have the key 'x'. Compare it with 'undefined' before converting to the record type '{ a: string; x?: double; }', or use 'match'.
     const wrongInside = (v: { d: D<string>[] }): { d: { x?: double }[] } => v;
                                                                             ~
 !!! error TS2322: Type '{ d: D<string>[]; }' is not assignable to type '{ d: { x?: double; }[]; }'.
 !!! error TS2322:   Types of property 'd' are incompatible.
 !!! error TS2322:     Type 'D<string>[]' is not assignable to type '{ x?: double; }[]'.
 !!! error TS2322:       Type 'D<string>' is not assignable to type '{ x?: double; }'.
-!!! error TS2322:         Types of property 'x' are incompatible.
-!!! error TS2322:           Type 'string' is not assignable to type 'double'.
+!!! error TS2322:         Type 'D<string>' is a dictionary, which may or may not have the key 'x'. Compare it with 'undefined' before converting to the record type '{ x?: double; }', or use 'match'.
     
-    const right: { x?: string; y?: string | double } = texts;
-    const member: { x?: double } | { x?: string } = texts;
+    const known: { x: string; [key: string]: string } = { x: "text", y: "other" };
+    const right: { x?: string | double } = known;
+    const member: { x?: double } | { x?: string } = known;
     
     const read = <T extends { x?: double }>(v: T): double | undefined => v.x;
     read(texts);
          ~~~~~
 !!! error TS2345: Argument of type 'D<string>' is not assignable to parameter of type '{ x?: double; }'.
-!!! error TS2345:   Types of property 'x' are incompatible.
-!!! error TS2345:     Type 'string' is not assignable to type 'double'.
+!!! error TS2345:   Type 'D<string>' is a dictionary, which may or may not have the key 'x'. Compare it with 'undefined' before converting to the record type '{ x?: double; }', or use 'match'.
     
     // The elements of an array can be at any position of a tuple with a rest element.
     const numbers: double[] = [1.0, 2.0];

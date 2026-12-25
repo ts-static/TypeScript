@@ -4478,6 +4478,14 @@ func (r *Relater) propertiesRelatedTo(source *Type, target *Type, reportErrors b
 	if r.relation == r.c.identityRelation {
 		return r.propertiesIdenticalTo(source, target, excludedProperties)
 	}
+	if r.c.static && r.c.isDictionary(source) && r.c.isRecord(target) {
+		if missing := r.c.getMissingKey(source, target); missing != nil {
+			if reportErrors {
+				r.reportError(diagnostics.Type_0_is_a_dictionary_which_may_or_may_not_have_the_key_1_Compare_it_with_undefined_before_converting_to_the_record_type_2_or_use_match, r.c.TypeToString(source), r.c.symbolToString(missing), r.c.TypeToString(target))
+			}
+			return TernaryFalse
+		}
+	}
 	result := TernaryTrue
 	if isTupleType(target) {
 		if r.c.isArrayOrTupleType(source) {
@@ -4653,7 +4661,7 @@ func (r *Relater) propertiesRelatedTo(source *Type, target *Type, reportErrors b
 				}
 				result &= related
 			} else if sourceProp == nil && r.c.static && targetProp.Flags()&ast.SymbolFlagsOptional != 0 {
-				// Properties that only an index signature declares can be present.
+				// The elements of an array can be at the position of an optional element of a tuple.
 				if info := r.c.getApplicableIndexInfoForName(source, name); info != nil {
 					related := r.isRelatedToEx(r.withoutUndefined(info.valueType), r.c.getNonMissingTypeOfSymbol(targetProp), RecursionFlagsBoth, reportErrors, nil /*headMessage*/, intersectionState)
 					if related == TernaryFalse {
@@ -4999,7 +5007,7 @@ func (r *Relater) indexSignaturesRelatedTo(source *Type, target *Type, sourceIsP
 		case r.c.isGenericMappedType(source) && targetHasStringIndex:
 			related = r.isRelatedTo(r.c.getTemplateTypeFromMappedType(source), targetInfo.valueType, RecursionFlagsBoth, reportErrors)
 		default:
-			related = r.typeRelatedToIndexInfo(source, targetInfo, reportErrors, intersectionState)
+			related = r.typeRelatedToIndexInfo(source, target, targetInfo, reportErrors, intersectionState)
 		}
 		if related == TernaryFalse {
 			return TernaryFalse
@@ -5009,7 +5017,7 @@ func (r *Relater) indexSignaturesRelatedTo(source *Type, target *Type, sourceIsP
 	return result
 }
 
-func (r *Relater) typeRelatedToIndexInfo(source *Type, targetInfo *IndexInfo, reportErrors bool, intersectionState IntersectionState) Ternary {
+func (r *Relater) typeRelatedToIndexInfo(source *Type, target *Type, targetInfo *IndexInfo, reportErrors bool, intersectionState IntersectionState) Ternary {
 	sourceInfo := r.c.getApplicableIndexInfo(source, targetInfo.keyType)
 	if sourceInfo != nil {
 		return r.indexInfoRelatedTo(sourceInfo, targetInfo, reportErrors, intersectionState)
@@ -5018,7 +5026,7 @@ func (r *Relater) typeRelatedToIndexInfo(source *Type, targetInfo *IndexInfo, re
 	// only fresh object literals are considered to have inferred index signatures. This ensures { [x: string]: xxx } <: {} but
 	// not vice-versa. Without this rule, those types would be mutual strict subtypes.
 	if intersectionState&IntersectionStateSource == 0 && (r.relation != r.c.strictSubtypeRelation || source.objectFlags&ObjectFlagsFreshLiteral != 0) && r.c.isObjectTypeWithInferableIndex(source) {
-		return r.membersRelatedToIndexInfo(source, targetInfo, reportErrors, intersectionState)
+		return r.membersRelatedToIndexInfo(source, target, targetInfo, reportErrors, intersectionState)
 	}
 	if reportErrors {
 		r.reportError(diagnostics.Index_signature_for_type_0_is_missing_in_type_1, r.c.TypeToString(targetInfo.keyType), r.c.TypeToString(source))
@@ -5034,13 +5042,16 @@ func (c *Checker) isObjectTypeWithInferableIndex(t *Type) bool {
 	if t.flags&TypeFlagsIntersection != 0 {
 		return core.Every(t.Types(), c.isObjectTypeWithInferableIndex)
 	}
+	if derivation, ok := c.derivations[t]; ok {
+		return c.isObjectTypeWithInferableIndex(derivation.base)
+	}
 	return t.symbol != nil &&
 		t.symbol.Flags()&(ast.SymbolFlagsObjectLiteral|ast.SymbolFlagsTypeLiteral|ast.SymbolFlagsEnum|ast.SymbolFlagsValueModule) != 0 && t.symbol.Flags()&ast.SymbolFlagsClass == 0 && !c.typeHasCallOrConstructSignatures(t) ||
 		t.objectFlags&(ObjectFlagsJSLiteral|ObjectFlagsObjectRestType) != 0 ||
 		t.objectFlags&ObjectFlagsReverseMapped != 0 && c.isObjectTypeWithInferableIndex(t.AsReverseMappedType().source)
 }
 
-func (r *Relater) membersRelatedToIndexInfo(source *Type, targetInfo *IndexInfo, reportErrors bool, intersectionState IntersectionState) Ternary {
+func (r *Relater) membersRelatedToIndexInfo(source *Type, target *Type, targetInfo *IndexInfo, reportErrors bool, intersectionState IntersectionState) Ternary {
 	result := TernaryTrue
 	keyType := targetInfo.keyType
 	var props []*ast.Symbol
@@ -5052,6 +5063,10 @@ func (r *Relater) membersRelatedToIndexInfo(source *Type, targetInfo *IndexInfo,
 	for _, prop := range props {
 		// Skip over ignored JSX and symbol-named members
 		if isIgnoredJsxProperty(source, prop) {
+			continue
+		}
+		if r.c.static && r.c.getPropertyOfType(target, prop.Name()) != nil {
+			// It is a known key of the target, whose own type counts.
 			continue
 		}
 		if r.c.isApplicableIndexType(r.c.getLiteralTypeFromProperty(prop, TypeFlagsStringOrNumberLiteralOrUnique, false), keyType) {

@@ -3,8 +3,7 @@
 === staticUncheckedParts.ts ===
 // Conversions that TypeScript allows although some values don't match the target.
 
-// A value whose properties are declared by an index signature can have any of them, so all optional properties of the
-// target must accept them.
+// A dictionary can have any key, so it converts to a record only if all properties of the record are known keys.
 
 type D<T> = { [key: string]: T };
 >D : D<T>
@@ -40,17 +39,26 @@ const wrongInside = (v: { d: D<string>[] }): { d: { x?: double }[] } => v;
 >x : double | undefined
 >v : { d: D<string>[]; }
 
-const right: { x?: string; y?: string | double } = texts;
->right : { x?: string; y?: string | double; }
->x : string | undefined
->y : string | double | undefined
->texts : D<string>
+const known: { x: string; [key: string]: string } = { x: "text", y: "other" };
+>known : { [key: string]: string; x: string; }
+>x : string
+>key : string
+>{ x: "text", y: "other" } : { x: string; y: string; }
+>x : string
+>"text" : "text"
+>y : string
+>"other" : "other"
 
-const member: { x?: double } | { x?: string } = texts;
+const right: { x?: string | double } = known;
+>right : { x?: string | double; }
+>x : string | double | undefined
+>known : { [key: string]: string; x: string; }
+
+const member: { x?: double } | { x?: string } = known;
 >member : { x?: double; } | { x?: string; }
 >x : double | undefined
 >x : string | undefined
->texts : D<string>
+>known : { [key: string]: string; x: string; }
 
 const read = <T extends { x?: double }>(v: T): double | undefined => v.x;
 >read : <T extends { x?: double; }>(v: T) => double | undefined

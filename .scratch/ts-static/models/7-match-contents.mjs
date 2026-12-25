@@ -43,10 +43,12 @@ const int = n => Math.floor(rnd() * n), pick = a => a[int(a.length)];
 const L = v => ({ k: "lit", v });
 const prims = [{ k: "string" }, { k: "double" }, { k: "bigint" }, { k: "null" }, L("a"), L("b"), L(1.5), L(true), { k: "boolean" }];
 const named = {};
-named.Json = { k: "union", ts: [{ k: "string" }, { k: "double" }, { k: "null" }, { k: "array", t: { k: "ref", n: "Json" } }, { k: "dict", t: { k: "ref", n: "Json" } }] };
+named.Json = { k: "union", ts: [{ k: "string" }, { k: "double" }, { k: "null" }, { k: "array", t: { k: "ref", n: "Json" } }, { k: "dict", t: { k: "ref", n: "Json" }, ps: [] }] };
 named.Tree = { k: "rec", ps: [["x", { k: "double" }, false], ["y", { k: "array", t: { k: "ref", n: "Tree" } }, true]] };
 named.Chain = { k: "rec", ps: [["x", { k: "union", ts: [{ k: "null" }, { k: "ref", n: "Chain" }] }, false], ["y", { k: "union", ts: [{ k: "string" }, { k: "double" }] }, true]] };
 const names = ["x", "y", "z"];
+// A dictionary, sometimes with known keys. Their types are the one of the entries or a member of it.
+const dict = t => ({ k: "dict", t, ps: ["x", "z"].filter(() => rnd() < 0.25).map(n => [n, t.k === "union" && rnd() < 0.7 ? pick(t.ts) : t, false]) });
 function type(d, inUnion) {
     const r = rnd();
     if (!inUnion && r < 0.4) {
@@ -77,7 +79,7 @@ function type(d, inUnion) {
         }
         return { k: "tuple", es, rest: rnd() < 0.4 ? type(d - 1) : undefined };
     }
-    if (q < 0.93) return { k: "dict", t: type(d - 1) };
+    if (q < 0.93) return dict(type(d - 1));
     return { k: "ref", n: pick(Object.keys(named)) };
 }
 // The part of a type that is written as T.
@@ -96,7 +98,7 @@ const show = t => {
         case "tuple":
             return `[${[...t.es.map(([e, o]) => `(${show(e)})${o ? "?" : ""}`), ...(t.rest ? [`...(${show(t.rest)})[]`] : [])].join(", ")}]`;
         case "dict":
-            return `{ [key: string]: ${show(t.t)} }`;
+            return `{ ${t.ps.map(([n, p]) => `${nameOf(n)}: ${show(p)}; `).join("")}[key: string]: ${show(t.t)} }`;
         case "ref":
             return t.n;
         default:
@@ -104,7 +106,7 @@ const show = t => {
     }
 };
 // All parts of a type, without those of named types.
-const parts = t => [t, ...(t.k === "union" ? t.ts : t.k === "rec" ? t.ps.map(p => p[1]) : t.k === "tuple" ? [...t.es.map(e => e[0]), ...(t.rest ? [t.rest] : [])] : t.k === "array" || t.k === "dict" ? [t.t] : []).flatMap(parts)];
+const parts = t => [t, ...(t.k === "union" ? t.ts : t.k === "rec" ? t.ps.map(p => p[1]) : t.k === "tuple" ? [...t.es.map(e => e[0]), ...(t.rest ? [t.rest] : [])] : t.k === "array" ? [t.t] : t.k === "dict" ? [t.t, ...t.ps.map(p => p[1])] : []).flatMap(parts)];
 // A constraint that a type satisfies.
 const weaken = t => t.k === "union" ? { k: "union", ts: t.ts.map(weaken) } : t.k === "rec" ? { k: "rec", ps: t.ps.filter(() => rnd() < 0.6).map(([n, p, o]) => [n, weaken(p), o]) } : t.k === "array" ? { k: "array", t: weaken(t.t) } : t.k === "lit" && typeof t.v === "string" ? { k: "string" } : t;
 function header(s) {
@@ -154,7 +156,7 @@ function value(t, d = 4) {
             return a;
         }
         case "dict":
-            return d <= 0 ? {} : Object.fromEntries(["x", "y", "w"].filter(() => rnd() < 0.5).map(n => [n, value(t.t, d - 1)]));
+            return Object.fromEntries([...t.ps.map(([n, p]) => [n, value(p, d - 1)]), ...d <= 0 ? [] : ["x", "y", "w"].filter(n => !t.ps.some(p => p[0] === n) && rnd() < 0.5).map(n => [n, value(t.t, d - 1)])]);
         case "ref":
             return value(named[t.n], d);
     }
@@ -193,7 +195,7 @@ function fits(v, t, exact) {
             if (exact) return Object.keys(v).every(k => t.ps.some(p => p[0] === k)) && t.ps.every(([n, p, o]) => Object.hasOwn(v, n) ? !(o && v[n] === undefined) && f(v[n], p) : o);
             return t.ps.every(([n, p, o]) => v[n] === undefined && o || Object.hasOwn(v, n) && f(v[n], p));
         case "dict":
-            return isRec(v) && Object.values(v).every(e => !exact && e === undefined || f(e, t.t));
+            return isRec(v) && t.ps.every(([n, p]) => Object.hasOwn(v, n) && f(v[n], p)) && Object.values(v).every(e => !exact && e === undefined || f(e, t.t));
     }
 }
 // Every part of the result must come from the value.
@@ -209,7 +211,7 @@ for (let round = 0; round < rounds; round++) {
     for (let i = 0; i < N; i++) {
         const s = type(3), hs = [];
         for (let j = 1 + int(3); j--;) { // Often a variation of the type itself.
-            const mutate = t => rnd() < 0.15 ? type(1) : t.k === "union" ? (rnd() < 0.5 ? mutate(pick(t.ts)) : { k: "union", ts: t.ts.map(mutate) }) : t.k === "string" && rnd() < 0.3 ? L("a") : t.k === "rec" ? { k: "rec", ps: t.ps.filter(() => rnd() < 0.8).map(([n, p, o]) => [n, mutate(p), rnd() < 0.2 ? !o : o]) } : t.k === "array" ? (rnd() < 0.3 ? { k: "tuple", es: rnd() < 0.5 ? [] : [[mutate(t.t), false]], rest: rnd() < 0.6 ? t.t : undefined } : { k: "array", t: mutate(t.t) }) : t.k === "tuple" ? { k: "tuple", es: t.es.map(([e, o]) => [mutate(e), o]), rest: t.rest && mutate(t.rest) } : t.k === "dict" ? { k: "dict", t: mutate(t.t) } : t.k === "ref" && rnd() < 0.5 ? { k: "ref", n: pick(Object.keys(named)) } : t;
+            const mutate = t => rnd() < 0.15 ? type(1) : t.k === "union" ? (rnd() < 0.5 ? mutate(pick(t.ts)) : { k: "union", ts: t.ts.map(mutate) }) : t.k === "string" && rnd() < 0.3 ? L("a") : t.k === "rec" ? { k: "rec", ps: t.ps.filter(() => rnd() < 0.8).map(([n, p, o]) => [n, mutate(p), rnd() < 0.2 ? !o : o]) } : t.k === "array" ? (rnd() < 0.3 ? { k: "tuple", es: rnd() < 0.5 ? [] : [[mutate(t.t), false]], rest: rnd() < 0.6 ? t.t : undefined } : { k: "array", t: mutate(t.t) }) : t.k === "tuple" ? { k: "tuple", es: t.es.map(([e, o]) => [mutate(e), o]), rest: t.rest && mutate(t.rest) } : t.k === "dict" ? (rnd() < 0.3 ? { k: "rec", ps: t.ps.map(([n, p]) => [n, p, rnd() < 0.3]) } : dict(mutate(t.t))) : t.k === "ref" && rnd() < 0.5 ? { k: "ref", n: pick(Object.keys(named)) } : t;
             hs.push(mutate(s));
         }
         cases.push({ s, hs, i, text: `export const f${i} = ${header(s)} => match(v, ${hs.map((h, j) => `(a: ${show(h)}) => ({ h${j}: a })`).join(", ")}, rest => ({ rest }));` });

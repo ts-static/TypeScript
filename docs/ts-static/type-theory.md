@@ -2,7 +2,7 @@
 
 This defines what a value of each type is, when properties are dropped, and why types stay true. `GLOSSARY.md` defines the terms, and ADRs 0004 to 0008 give the reasons. `prior-art.md` compares the rules with the literature. The rules describe behaviour: emitted JavaScript may do less work when the difference can't be observed.
 
-The rules cover literals, records, arrays, functions, nominal types and unions. Tuples behave like records with numbered properties, and a dictionary type (`{ [key: string]: T }`) like a record that declares every key as optional.
+The rules cover literals, records, dictionaries, arrays, functions, nominal types and unions. Tuples behave like records with numbered properties.
 
 ## The idea
 
@@ -24,7 +24,7 @@ The order of the members only matters for a value that fits several of them. For
 ## Types and values
 
 ```
-P ::= literal | N | { p: T, q?: T } | T[] | (T) => T                       plain types
+P ::= literal | N | { p: T, q?: T } | { p: T, [key]: T } | T[] | (T) => T  plain types
 N ::= string | double | … | Error | class                                  nominal types
 T ::= P₁ | … | Pₙ                                                          n ≥ 1, in this order
 
@@ -36,6 +36,7 @@ A function has a **current type**, which is the type it was last converted to.
 **Typing**:
 
 - `v : { … }` when every required property is present, every present property is declared, and each has its declared type. A record has no undeclared properties, and an optional property is never present with the value `undefined`. So `y?: T | undefined` means the same as `y?: T`.
+- `v : { p: T; [key: string]: E }`, a **dictionary** type, when each **known key** `p` is present and has its declared type, and the value under every key has type `E`. Any other key may be missing, so reading it gives `E | undefined`. A known key is never optional, and its type converts to `E`.
 - `v : T[]` when every element has type `T`.
 - `v : N` when `v` was created as an `N`. Its members don't matter, so two classes with the same members have no value in common. Every class of a program is such an `N`, told apart by its declaration.
 - a function has a function type when that is its current type.
@@ -47,7 +48,8 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 
 - a literal fits itself and its base type. The `bigint` `3` doesn't fit `double`: it converts to one, but as another value, `3.0`. No literal fits `decimal`, for the same reason.
 - a string fits a template literal type such as `` `${double}px` `` when it can be split, in at least one way, into the fixed texts and a text for each placeholder. `string` accepts every text, `bigint` digits with an optional sign, `decimal` every number in decimal notation, and `double` also `NaN` and the infinities. This covers every text that a template string of this type can have.
-- a record fits a record type when each declared property is present and fits, or is optional and missing or `undefined`. Undeclared properties don't matter. So `{ x: 1 }` fits `{ y?: T }` for every `T`, but not `{ y: undefined }`, because it has no `y`. An `undefined` entry fits every dictionary.
+- a record fits a record type when each declared property is present and fits, or is optional and missing or `undefined`. Undeclared properties don't matter. So `{ x: 1 }` fits `{ y?: T }` for every `T`, but not `{ y: undefined }`, because it has no `y`. So a record type can also fit the value of a dictionary, which is how `match` finds records in `Json`.
+- a record fits a dictionary type when each known key is present and fits, and every entry fits the type of the entries or is `undefined`
 - an array fits `T[]` when each element fits `T`, and a tuple type when the length also agrees
 - a value fits a nominal type `N` when it was created as an `N`. JavaScript can see this.
 - a function fits `Q` when its current type converts to `Q`. The compiler knows both types, so it decides this at compile time.
@@ -65,6 +67,9 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 | template literal type to `string` | always | the same value |
 | nominal type to itself | always | the same value |
 | record `A` to record `B` | each required property of `B` is required in `A`, and each property declared by both satisfies `A.p ≤ B.p`, where `undefined` is also accepted if `B.p` is optional | the properties that `B` declares, each converted. An optional one that is `undefined` is left out. |
+| record `A` to dictionary `D` | each known key of `D` is required in `A`, and each property of `A` converts to the type that `D` has for its name | every property, converted. One that is `undefined` is left out, unless `D` mentions `undefined` for it. |
+| dictionary `C` to dictionary `D` | the same for the known keys of `C`, and the type of its entries converts to that of `D` | every entry, converted in the same way |
+| dictionary `C` to record `B` | every property of `B`, also an optional one, is a known key of `C`, and converts | the properties that `B` declares, each converted |
 | `S[]` to `T[]` | `S ≤ T` | each element converted |
 | `(S₁) => S₂` to `(T₁) => T₂` | `T₁ ≤ S₁` and `S₂ ≤ T₂` | a function that converts its argument, calls the original and converts its result |
 | `P₁ \| … \| Pₙ` to `Q₁ \| … \| Qₘ` | every `Pᵢ` converts to at least one `Qⱼ` | for the first `Pᵢ` that the value belongs to, the value converted to the first `Qⱼ` with `Pᵢ ≤ Qⱼ` |
@@ -77,7 +82,9 @@ Notes:
 - The value of a class is never converted, so its fields keep the types that the class declares. Assigning a field in the constructor is an ordinary conversion to the type of the field.
 - A class value is only used once it is complete: while it is being created, `this` can't be passed on, captured or used to call a method. So `v : N` implies that every field has its declared type.
 - An optional property of `B` that `A` doesn't declare is absent from the result. It can't be present in the value, because a value has only declared properties.
-- A dictionary treats its entries like optional properties, so an `undefined` entry is left out. If its type mentions `undefined`, as in `{ [key: string]: double | undefined }`, the entries are kept.
+- `{ [key: string]: string }` doesn't convert to `{ a?: string }`, although no type would be false: the type doesn't say whether there is an `a`, so the entry would silently come or go. The program has to ask, with a comparison (see "Using a union value") or `match`. `{}` declares nothing that could be missing, so every dictionary converts to it and loses its entries.
+- Records and dictionaries differ only in their types. At runtime both are objects, so `===`, JSON and `match` treat them alike.
+- An intersection of a record and a dictionary, also one that arises when a type argument is filled in, is a dictionary with known keys. It is an error if a property is optional or doesn't convert to the type of the entries.
 - An optional element of a tuple doesn't accept `undefined`, because the elements after it would move. The fields of a class aren't converted, so an optional field doesn't accept it either, unless its type mentions `undefined`.
 - A record whose property has a union of literals, such as `{ kind: "a" | "b" }`, is split into one record type per literal if no member takes it whole. This is what TypeScript does for discriminated unions. So `{ kind: "a" } | { kind: "a" | "b"; x: double }` is allowed, and a value of the second type stays whole.
 - An optional property is split in the same way, and that it is missing is a part of its own, different from `undefined`. So `{ y?: true }` doesn't convert to `{ y: true } | { x: null; y?: string }`, because no member takes `{}`.
@@ -115,8 +122,20 @@ A union that depends on a type parameter is only checked where it is declared. W
 
 - **Reading** a property gives the property of the value, or `undefined`. Its type is the union of the members' property types.
 - **Comparisons** test what was read. In each branch, the compiler removes the members that no value with this outcome can belong to.
+- **Comparisons make keys known.** After `d.a !== undefined`, a dictionary `d` has the known key `a`, so it converts to `{ a: string }`. Every record around it changes with it: after `v.d.a !== undefined`, `v` has the type `{ d: { a: string; [key: string]: string } }`. A comparison with a literal gives the key this type. `d[k]` narrows only what was read, unless `k` has a single literal type, because the type has no name for the key. A type parameter, an array and a class keep their type: for `d: T` with `T extends { [key: string]: string }`, only `d.a` is narrowed, and `xs[0]?.a !== undefined` doesn't change the type of `xs`.
 - **Calling** a union of functions first converts it to the single function type that TypeScript computes for the call. It takes the intersection of the parameters and returns the union of the results.
 - **`===`** compares contents, whichever members the two values belong to. See "Equality".
+
+## Literals with keys that aren't known
+
+An object literal with a computed key, or with the spread of a dictionary, is a dictionary. A key whose type is a single literal has a known name and doesn't count as computed. The entries have the types of all parts of the literal. It keeps the keys that it certainly has, with the types that their values can have:
+
+```ts
+const f = (d: { [key: string]: string }) => ({ ...d, a: 1 }); // { a: bigint; [key: string]: string | bigint }
+const g = (d: { [key: string]: string }) => ({ a: 1, ...d }); // { a: string | bigint; [key: string]: string | bigint }
+```
+
+The last part that certainly has a key decides its type, together with every later part that may have it. So nothing that is still in the value is missing in its type, and no later part can replace a property unnoticed.
 
 ## Equality
 
@@ -216,7 +235,9 @@ A generic function behaves as if its type arguments were written out, except tha
 const f = <T>(v: T): T => match(v, (s: string) => "x", rest => rest); // false for T = "a"
 ```
 
-A type argument must satisfy its constraint without turning a literal into a `double` or `decimal`, because the body uses the value as it is. So `3` is no type argument for `T extends double`: in `f(3)`, `T` is `double` and the argument is converted. For the same reason, an array doesn't satisfy `T extends { length: bigint }`, as its `length` is a plain number in JavaScript, and `{ y: double | undefined }` doesn't satisfy `T extends { y?: double }`, as `y` can be present with the value `undefined`.
+A type argument must satisfy its constraint without turning a literal into a `double` or `decimal`, because the body uses the value as it is. So `3` is no type argument for `T extends double`: in `f(3)`, `T` is `double` and the argument is converted. Nor does a record satisfy a constraint that is or contains a dictionary, such as `T extends Json`, at any depth. For `same({ a: "x" })`, the inferred `T` is `{ a: string; [key: string]: string }`: a dictionary that knows all keys of the argument, so nothing is forgotten.
+
+For the same reason as with numbers, an array doesn't satisfy `T extends { length: bigint }`, as its `length` is a plain number in JavaScript, and `{ y: double | undefined }` doesn't satisfy `T extends { y?: double }`, as `y` can be present with the value `undefined`.
 
 A spread of a `T` keeps the properties of `T` that aren't replaced: for `v: T`, `{ ...v, y: 2.0 }` has type `Omit<T, "y"> & { y: double }`. The constraint has to prove that `T` is a record, as `T extends { x: 1 }` does, because the spread of a string or an array is neither. Nothing can stand before `...v`, and what follows must always be present. Otherwise the type would have to say which properties `T` doesn't have.
 
@@ -258,6 +279,8 @@ Each call tests `j` against a deeper type, and some `Json` value tells any two o
 **Conversions are sound.** If `v : S` and `S ≤ T`, then the result has type `T`. The value belongs to some `Pᵢ`, which converts to at least one `Qⱼ`. Converting to a plain type gives exactly its declared properties, each with the right type by induction. "Recursive types" below says on what.
 
 **Reads are sound.** The value belongs to one member, so the property has the type that this member declares, or is missing where it is optional.
+
+**Known keys are sound.** A value under a key is only `undefined` if the key is missing, or if the type of the entries mentions `undefined`. So after `d.a !== undefined`, the key `a` is present and its value isn't `undefined`, which is what the narrowed type of `d` says. Values never change, so this stays true in closures and copies. The value is the same one, also for a record around `d`.
 
 **Narrowing is sound**, also for other variables. A test never removes the member that the value belongs to, because that member has a value with this outcome: the value itself. In `const { x, y } = c`, both variables come from the same member, so a test on `y` may narrow `x`. The same applies to parameters typed by a union of tuples.
 
@@ -306,6 +329,7 @@ By induction on the size of `v`. It belongs to a first member `P` of `S`, or to 
 
 - **Literals and nominal types:** the table under "Conversion" gives a value of type `Q`.
 - **Records:** the result has exactly the properties that `Q` declares and `v` has. A property that `Q` requires is required in `P`, so `v` has it. Each has type `P.p` with `P.p ≤ Q.p`, and is smaller than `v`, so its result has type `Q.p`.
+- **Dictionaries:** a known key that `Q` requires is required or known in `P`, so `v` has it. A record only takes known keys of a dictionary, which `v` has as well. The value under every other key has the type of the entries in `P`, or of a property of `P`, which converts to the type of the entries in `Q`.
 - **Arrays:** the same for each element.
 - **Functions:** the result has the current type `Q`, so it has type `Q`. That it keeps the promise of this type is shown next.
 

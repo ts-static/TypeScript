@@ -1406,6 +1406,9 @@ func (c *Checker) getInferredType(n *InferenceContext, index int) *Type {
 					}
 					return t
 				})
+				if n.flags&InferenceFlagsNoConstraintChecks == 0 {
+					inferredType = c.keepKeysAsDictionary(inferredType, instantiatedConstraint)
+				}
 				if n.flags&InferenceFlagsNoConstraintChecks == 0 && !c.satisfiesWithoutConversion(inferredType, instantiatedConstraint) {
 					inferredType = nil
 				}

@@ -192,7 +192,7 @@ func (c *Checker) numberToSource(t *Type) string {
 // satisfiesWithoutConversion reports whether a type argument has the numbers that its constraint promises. Generic code
 // uses the value as it is, so `3` is no type argument for `T extends double`, and an array, whose `length` is a plain number
 // in JavaScript, is none for `T extends { length: bigint }`. Neither is a type with a property that can be `undefined` where the
-// constraint has an optional one, which never contains `undefined`.
+// constraint has an optional one, which never contains `undefined`, or a record where the constraint has a dictionary.
 func (c *Checker) satisfiesWithoutConversion(source *Type, constraint *Type) bool {
 	constraint = c.withoutData(constraint)
 	if !c.static || source == constraint || !c.isTypeAssignableTo(source, constraint) {
@@ -203,5 +203,5 @@ func (c *Checker) satisfiesWithoutConversion(source *Type, constraint *Type) boo
 		return false
 	}
 	plan := c.getConversionPlan(source, constraint, false /*open*/)
-	return !plan.convertsNumbers() && !plan.omitsAnyUndefined()
+	return !plan.convertsNumbers() && !plan.omitsAnyUndefined() && !c.turnsRecordsIntoDictionaries(source, constraint)
 }

@@ -1,6 +1,6 @@
 # Entries of a dictionary that a later part of an object literal hides
 
-Status: ready-for-agent
+Status: done
 Priority: high, before new features
 Milestone: 1b
 Blocked by: 70
@@ -31,7 +31,7 @@ Found by the review of TypeScript's rules (ticket 53) on 2026-12-25 at 45269b19c
 
 ## Decided
 
-By the user on 2026-12-25: a literal with a computed key or the spread of a dictionary is a dictionary, see ticket 70. The whole literal is then a dictionary, with the types of all its parts. `r` and `t` are errors, and `g` returns `bigint | string | undefined`, which is an error too.
+By the user on 2026-12-25: a literal with a computed key or the spread of a dictionary is a dictionary that keeps the keys it certainly has, see "Known keys" in ticket 70. In `f` and `h`, the last part is certain, so `r` is `{ a: 1 }` and `t` is `{ b: 1 }`: the conversion to a record drops the other entries, and `s.b` is `undefined`. In `g`, `a` isn't certain, so it returns `bigint | string | undefined`, which is an error.
 
 ## Rejected
 
@@ -42,5 +42,5 @@ By the user on 2026-12-25: a literal with a computed key or the spread of a dict
 
 ## Done when
 
-- [ ] None of the programs gives a false type or leaves an undeclared property in the value
-- [ ] Tests cover dictionaries and computed keys, before and after records with required and optional properties, and in unions
+- [x] None of the programs gives a false type or leaves an undeclared property in the value
+- [x] Tests cover dictionaries and computed keys, before and after records with required and optional properties, and in unions

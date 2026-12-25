@@ -34,6 +34,8 @@ In `tsc/internal/checker`:
 | Labels of functions in ambiguous unions | `labels.go` (`getUnionLabels`), `labelwalker.go` (`getLabelUnion`) |
 | Versions of generic functions | `versions.go`, `versionplans.go`; copies for other files in `versionexports.go` |
 | `===`: errors, literals, `Data`, narrowing | `equality.go` (`checkStaticEquality`, `getComparison`) |
+| Dictionaries: literals, type arguments, conversions to records | `staticdictionaries.go`, `visitDictionaryLiteral` in `conversionwalker.go` |
+| Comparisons that make a key of a dictionary known | `staticknownkeys.go` (`narrowTypeByKnownKey`) |
 | Optional properties and `undefined` | `staticoptional.go`, `splitUndefined` in `conversions.go` |
 | Nominal types and classes | `nominal.go`, `staticclasses.go` |
 | Methods that are read without a call; inherited properties | `methods.go`, `inherited.go` |

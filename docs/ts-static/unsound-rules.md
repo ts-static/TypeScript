@@ -19,7 +19,7 @@ For each rule, small programs were compiled with `static` and run, about 300 in 
 
 ## Summary
 
-Of the rules below, 14 new ones are open: tickets 55 to 68. Tickets 35, 45, 48 and 49 were known before. Tickets 58, 61 and 62 are done. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
+Of the rules below, 14 new ones are open: tickets 55 to 68. Tickets 35, 45, 48 and 49 were known before. Tickets 49, 58, 61, 62 and 64 are done. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
 
 ## Claims without proof
 
@@ -41,7 +41,7 @@ Of the rules below, 14 new ones are open: tickets 55 to 68. Tickets 35, 45, 48 a
 | `readonly` values convert to ones that can be changed | bans the change | `staticReadonly` |
 | Undeclared properties stay in the value, and come back with another type | fixes | `staticConversionDeclarations`, `staticConversionFunctions` |
 | The same for `Pick`, `Omit` and `T & { … }` in generic code | fixes | `Rules` |
-| A dictionary converts to optional properties of another type | bans | `staticUncheckedParts`, `RulesErrors` |
+| A dictionary converts to optional properties of another type | bans, also for the same type | `staticUncheckedParts`, `staticDictionariesErrors`, `RulesErrors` |
 | An optional property and one that is `undefined` count as the same | fixes | `staticOptionalUndefined`, `staticOptionalUndefinedErrors` |
 | A union accepts a record that fits none of its members when a property is missing | bans | `staticUnionMissing`, `staticUnionMissingErrors` |
 | Types that grow endlessly are accepted at some depth | bans, unless their declarations show that it is right | `staticEndlessNames`, `staticMatchEndless`, `staticConstraintsRecursiveErrors`, model 14 |
@@ -81,8 +81,8 @@ Of the rules below, 14 new ones are open: tickets 55 to 68. Tickets 35, 45, 48 a
 | --- | --- | --- |
 | An array spread into an object has a `length` | bans | `staticSpreadErrors` |
 | `{ ...t, ...u }` has type `T & U` | bans | `staticSpreadGenericErrors` |
-| A computed key or a dictionary overwrites an earlier property | **open** | ticket 49 |
-| A later part of the literal hides that the entries of a dictionary are still there | **open** | ticket 64 |
+| A computed key or a dictionary overwrites an earlier property | fixes, the type has both | `staticDictionaries`, `staticDictionariesErrors` |
+| A later part of the literal hides that the entries of a dictionary are still there | fixes, the literal is a dictionary | `staticDictionaries`, `staticDictionariesErrors` |
 | A rest pattern after a computed key claims that all possible keys are gone | **open** | ticket 65 |
 | A hole in an array is skipped by `map` and `filter` | **open** | ticket 56 |
 | Elements move when an optional one before them is missing, and a required one follows | fixes | `Rules` |

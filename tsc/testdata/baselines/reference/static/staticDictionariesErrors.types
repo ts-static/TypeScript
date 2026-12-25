@@ -1,0 +1,386 @@
+//// [tests/cases/static/staticDictionariesErrors.ts] ////
+
+=== staticDictionariesErrors.ts ===
+// Dictionaries and records are different types, and a known key of a dictionary is never optional
+type D = { [key: string]: string };
+>D : D
+>key : string
+
+type Known = { a: string; [key: string]: string };
+>Known : Known
+>a : string
+>key : string
+
+type Numbers = { [key: string]: bigint };
+>Numbers : Numbers
+>key : string
+
+// Known keys
+type Optional = { a?: string; [key: string]: string };
+>Optional : Optional
+>a : string | undefined
+>key : string
+
+type Conflict = { a: bigint; [key: string]: string };
+>Conflict : Conflict
+>a : bigint
+>key : string
+
+type OptionalPart = { a?: string } & D;
+>OptionalPart : OptionalPart
+>a : string | undefined
+
+type ConflictPart = { a: bigint } & D;
+>ConflictPart : ConflictPart
+>a : bigint
+
+type With<T> = T & D;
+>With : With<T>
+
+type Filled = With<{ a?: string }>;
+>Filled : Filled
+>a : string | undefined
+
+type FilledRight = With<{ a: string }>;
+>FilledRight : FilledRight
+>a : string
+
+type Part<T> = { [K in keyof T]?: T[K] };
+>Part : Part<T>
+
+type Partly = Part<Known>;
+>Partly : Part<Known>
+
+const withD = <T>(v: T & D): T => v;
+>withD : <T>(v: T & D) => T
+><T>(v: T & D): T => v : <T>(v: T & D) => T
+>v : T & D
+>v : T & D
+
+withD<{ a?: string }>({});
+>withD<{ a?: string }>({}) : { a?: string; }
+>withD : <T>(v: T & D) => T
+>a : string | undefined
+>{} : {}
+
+const withResult = <T extends { a?: bigint }>(v: T): { v: T & D }[] => [];
+>withResult : <T extends { a?: bigint; }>(v: T) => { v: T & D; }[]
+><T extends { a?: bigint }>(v: T): { v: T & D }[] => [] : <T extends { a?: bigint; }>(v: T) => { v: T & D; }[]
+>a : bigint | undefined
+>v : T
+>v : T & D
+>[] : never[]
+
+withResult<{ a: bigint }>({ a: 1 });
+>withResult<{ a: bigint }>({ a: 1 }) : { v: { a: bigint; } & D; }[]
+>withResult : <T extends { a?: bigint; }>(v: T) => { v: T & D; }[]
+>a : bigint
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+
+// A dictionary doesn't convert to a record, unless it certainly has all of its properties
+const h = (d: D): { a?: string } => d;
+>h : (d: D) => { a?: string; }
+>(d: D): { a?: string } => d : (d: D) => { a?: string; }
+>d : D
+>a : string | undefined
+>d : D
+
+const j = (v: Known): { a: string; b?: string } => v;
+>j : (v: Known) => { a: string; b?: string; }
+>(v: Known): { a: string; b?: string } => v : (v: Known) => { a: string; b?: string; }
+>v : Known
+>a : string
+>b : string | undefined
+>v : Known
+
+const missing = (d: D): { a: string } => d;
+>missing : (d: D) => { a: string; }
+>(d: D): { a: string } => d : (d: D) => { a: string; }
+>d : D
+>a : string
+>d : D
+
+const missingKnown = (d: D): Known => d;
+>missingKnown : (d: D) => Known
+>(d: D): Known => d : (d: D) => Known
+>d : D
+>d : D
+
+const deep = (v: { d: D }[]): { d: { a?: string } }[] => v;
+>deep : (v: { d: D; }[]) => { d: { a?: string; }; }[]
+>(v: { d: D }[]): { d: { a?: string } }[] => v : (v: { d: D; }[]) => { d: { a?: string; }; }[]
+>v : { d: D; }[]
+>d : D
+>d : { a?: string; }
+>a : string | undefined
+>v : { d: D; }[]
+
+const parameter = (f: (r: { a: string }) => string): (d: D) => string => f;
+>parameter : (f: (r: { a: string; }) => string) => (d: D) => string
+>(f: (r: { a: string }) => string): (d: D) => string => f : (f: (r: { a: string; }) => string) => (d: D) => string
+>f : (r: { a: string; }) => string
+>r : { a: string; }
+>a : string
+>d : D
+>f : (r: { a: string; }) => string
+
+const generic = <T extends Numbers>(v: T): { a?: bigint } => v;
+>generic : <T extends Numbers>(v: T) => { a?: bigint; }
+><T extends Numbers>(v: T): { a?: bigint } => v : <T extends Numbers>(v: T) => { a?: bigint; }
+>v : T
+>a : bigint | undefined
+>v : T
+
+const wrongEntry = (v: { a: string; b: bigint }): Known => v;
+>wrongEntry : (v: { a: string; b: bigint; }) => Known
+>(v: { a: string; b: bigint }): Known => v : (v: { a: string; b: bigint; }) => Known
+>v : { a: string; b: bigint; }
+>a : string
+>b : bigint
+>v : { a: string; b: bigint; }
+
+// A pattern can't convert the value of a known key yet
+const computed = (v: { a: 1; [key: string]: double }, k: string): double | undefined => {
+>computed : (v: { a: 1; [key: string]: double; }, k: string) => double | undefined
+>(v: { a: 1; [key: string]: double }, k: string): double | undefined => {    const { [k]: x } = v;    return x;} : (v: { a: 1; [key: string]: double; }, k: string) => double | undefined
+>v : { [key: string]: double; a: 1; }
+>a : 1
+>key : string
+>k : string
+
+    const { [k]: x } = v;
+>k : string
+>x : double | undefined
+>v : { [key: string]: double; a: 1; }
+
+    return x;
+>x : double | undefined
+
+};
+
+// Later parts of a literal can replace a property
+const k1 = (k: string): bigint => ({ a: 1, [k]: "x" }).a;
+>k1 : (k: string) => bigint
+>(k: string): bigint => ({ a: 1, [k]: "x" }).a : (k: string) => bigint
+>k : string
+>({ a: 1, [k]: "x" }).a : string | bigint
+>({ a: 1, [k]: "x" }) : { [x: string]: string | bigint; a: string | bigint; }
+>{ a: 1, [k]: "x" } : { [x: string]: string | bigint; a: string | bigint; }
+>a : bigint
+>1 : 1
+>[k] : string
+>k : string
+>"x" : "x"
+>a : string | bigint
+
+const k2 = (k: "a" | "b"): bigint => ({ a: 1, [k]: "x" }).a;
+>k2 : (k: "a" | "b") => bigint
+>(k: "a" | "b"): bigint => ({ a: 1, [k]: "x" }).a : (k: "a" | "b") => bigint
+>k : "a" | "b"
+>({ a: 1, [k]: "x" }).a : string | bigint
+>({ a: 1, [k]: "x" }) : { [x: string]: string | bigint; a: string | bigint; }
+>{ a: 1, [k]: "x" } : { [x: string]: string | bigint; a: string | bigint; }
+>a : bigint
+>1 : 1
+>[k] : string
+>k : "a" | "b"
+>"x" : "x"
+>a : string | bigint
+
+const k3 = <K extends string>(k: K): { a: bigint } => ({ a: 1, [k]: "x" });
+>k3 : <K extends string>(k: K) => { a: bigint; }
+><K extends string>(k: K): { a: bigint } => ({ a: 1, [k]: "x" }) : <K extends string>(k: K) => { a: bigint; }
+>k : K
+>a : bigint
+>({ a: 1, [k]: "x" }) : { [x: string]: string | bigint; a: string | bigint; }
+>{ a: 1, [k]: "x" } : { [x: string]: string | bigint; a: string | bigint; }
+>a : bigint
+>1 : 1
+>[k] : string
+>k : K
+>"x" : "x"
+
+const k4 = (k: string): bigint => ({ ab: 1, [`a${k}` as const]: "x" }).ab;
+>k4 : (k: string) => bigint
+>(k: string): bigint => ({ ab: 1, [`a${k}` as const]: "x" }).ab : (k: string) => bigint
+>k : string
+>({ ab: 1, [`a${k}` as const]: "x" }).ab : string | bigint
+>({ ab: 1, [`a${k}` as const]: "x" }) : { [x: string]: string | bigint; ab: string | bigint; }
+>{ ab: 1, [`a${k}` as const]: "x" } : { [x: string]: string | bigint; ab: string | bigint; }
+>ab : bigint
+>1 : 1
+>[`a${k}` as const] : string
+>`a${k}` as const : `a${string}`
+>`a${k}` : `a${string}`
+>k : string
+>"x" : "x"
+>ab : string | bigint
+
+const s1 = (d: D): { a: bigint } => ({ a: 1, ...d });
+>s1 : (d: D) => { a: bigint; }
+>(d: D): { a: bigint } => ({ a: 1, ...d }) : (d: D) => { a: bigint; }
+>d : D
+>a : bigint
+>({ a: 1, ...d }) : { [x: string]: string | bigint; a: string | bigint; }
+>{ a: 1, ...d } : { [x: string]: string | bigint; a: string | bigint; }
+>a : bigint
+>1 : 1
+>d : D
+
+const s2 = (d: { b: string } | D): { a: bigint } => ({ a: 1, ...d });
+>s2 : (d: { b: string; } | D) => { a: bigint; }
+>(d: { b: string } | D): { a: bigint } => ({ a: 1, ...d }) : (d: { b: string; } | D) => { a: bigint; }
+>d : { b: string; } | D
+>b : string
+>a : bigint
+>({ a: 1, ...d }) : { b: string; a: bigint; } | { [x: string]: string | bigint; a: string | bigint; }
+>{ a: 1, ...d } : { b: string; a: bigint; } | { [x: string]: string | bigint; a: string | bigint; }
+>a : bigint
+>1 : 1
+>d : { b: string; } | D
+
+// The entries of an earlier part are still there
+const e1 = (d: D): { a: bigint; b?: bigint } => ({ ...d, a: 1 });
+>e1 : (d: D) => { a: bigint; b?: bigint; }
+>(d: D): { a: bigint; b?: bigint } => ({ ...d, a: 1 }) : (d: D) => { a: bigint; b?: bigint; }
+>d : D
+>a : bigint
+>b : bigint | undefined
+>({ ...d, a: 1 }) : { [x: string]: string | bigint; a: bigint; }
+>{ ...d, a: 1 } : { [x: string]: string | bigint; a: bigint; }
+>d : D
+>a : bigint
+>1 : 1
+
+const e2 = (d: D, o: { a?: bigint }): bigint | undefined => ({ ...d, ...o }).a;
+>e2 : (d: D, o: { a?: bigint; }) => bigint | undefined
+>(d: D, o: { a?: bigint }): bigint | undefined => ({ ...d, ...o }).a : (d: D, o: { a?: bigint; }) => bigint | undefined
+>d : D
+>o : { a?: bigint; }
+>a : bigint | undefined
+>({ ...d, ...o }).a : string | bigint | undefined
+>({ ...d, ...o }) : { [x: string]: string | bigint; }
+>{ ...d, ...o } : { [x: string]: string | bigint; }
+>d : D
+>o : { a?: bigint; }
+>a : string | bigint | undefined
+
+const e3 = (k: string): { b: bigint; a?: bigint } => ({ [k]: "x", ...{ b: 1 } });
+>e3 : (k: string) => { b: bigint; a?: bigint; }
+>(k: string): { b: bigint; a?: bigint } => ({ [k]: "x", ...{ b: 1 } }) : (k: string) => { b: bigint; a?: bigint; }
+>k : string
+>b : bigint
+>a : bigint | undefined
+>({ [k]: "x", ...{ b: 1 } }) : { [x: string]: string | bigint; b: bigint; }
+>{ [k]: "x", ...{ b: 1 } } : { [x: string]: string | bigint; b: bigint; }
+>[k] : string
+>k : string
+>"x" : "x"
+>{ b: 1 } : { b: bigint; }
+>b : bigint
+>1 : 1
+
+const e4 = (d: D, k: string): string | undefined => ({ ...d, a: 1 })[k];
+>e4 : (d: D, k: string) => string | undefined
+>(d: D, k: string): string | undefined => ({ ...d, a: 1 })[k] : (d: D, k: string) => string | undefined
+>d : D
+>k : string
+>({ ...d, a: 1 })[k] : string | bigint | undefined
+>({ ...d, a: 1 }) : { [x: string]: string | bigint; a: bigint; }
+>{ ...d, a: 1 } : { [x: string]: string | bigint; a: bigint; }
+>d : D
+>a : bigint
+>1 : 1
+>k : string
+
+// A record doesn't satisfy a constraint that is or contains a dictionary
+const same = <T extends Json>(v: T): T => v;
+>same : <T extends Json>(v: T) => T
+><T extends Json>(v: T): T => v : <T extends Json>(v: T) => T
+>v : T
+>v : T
+
+same<{ a: string }>({ a: "s" });
+>same<{ a: string }>({ a: "s" }) : { a: string; }
+>same : <T extends Json>(v: T) => T
+>a : string
+>{ a: "s" } : { a: string; }
+>a : string
+>"s" : "s"
+
+const inner = <T extends { d: D }>(v: T): T => v;
+>inner : <T extends { d: D; }>(v: T) => T
+><T extends { d: D }>(v: T): T => v : <T extends { d: D; }>(v: T) => T
+>d : D
+>v : T
+>v : T
+
+inner<{ d: { a: string } }>({ d: { a: "s" } });
+>inner<{ d: { a: string } }>({ d: { a: "s" } }) : { d: { a: string; }; }
+>inner : <T extends { d: D; }>(v: T) => T
+>d : { a: string; }
+>a : string
+>{ d: { a: "s" } } : { d: { a: string; }; }
+>d : { a: string; }
+>{ a: "s" } : { a: string; }
+>a : string
+>"s" : "s"
+
+inner<{ d: Known }>({ d: { a: "s" } }).d.a;
+>inner<{ d: Known }>({ d: { a: "s" } }).d.a : string
+>inner<{ d: Known }>({ d: { a: "s" } }).d : Known
+>inner<{ d: Known }>({ d: { a: "s" } }) : { d: Known; }
+>inner : <T extends { d: D; }>(v: T) => T
+>d : Known
+>{ d: { a: "s" } } : { d: { a: string; }; }
+>d : { a: string; }
+>{ a: "s" } : { a: string; }
+>a : string
+>"s" : "s"
+>d : Known
+>a : string
+
+const pass = <U extends { a: string }>(u: U) => same(u);
+>pass : <U extends { a: string; }>(u: U) => Json
+><U extends { a: string }>(u: U) => same(u) : <U extends { a: string; }>(u: U) => Json
+>a : string
+>u : U
+>same(u) : Json
+>same : <T extends Json>(v: T) => T
+>u : U
+
+pass<{ a: string; f: () => string }>({ a: "s", f: () => "f" });
+>pass<{ a: string; f: () => string }>({ a: "s", f: () => "f" }) : Json
+>pass : <U extends { a: string; }>(u: U) => Json
+>a : string
+>f : () => string
+>{ a: "s", f: () => "f" } : { a: string; f: () => string; }
+>a : string
+>"s" : "s"
+>f : () => string
+>() => "f" : () => string
+>"f" : "f"
+
+// A method can't get the label that it would need
+const key = (k: string): string => k;
+>key : (k: string) => string
+>(k: string): string => k : (k: string) => string
+>k : string
+>k : string
+
+const method = { m(): bigint { return 1; }, [key("a")]: (): string => "s" };
+>method : { [x: string]: (() => bigint) | (() => string); m: (() => bigint) | (() => string); }
+>{ m(): bigint { return 1; }, [key("a")]: (): string => "s" } : { [x: string]: (() => bigint) | (() => string); m: (() => bigint) | (() => string); }
+>m : () => bigint
+>1 : 1
+>[key("a")] : () => string
+>key("a") : string
+>key : (k: string) => string
+>"a" : "a"
+>(): string => "s" : () => string
+>"s" : "s"
+
+export {};
+

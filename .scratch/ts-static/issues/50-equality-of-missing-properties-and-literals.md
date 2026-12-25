@@ -19,7 +19,7 @@ const g = (a: [{ k: undefined }, 2], b: [{}, 2.0]): boolean => a === b; // error
 
 A missing property equals `undefined`, and `2` widens to `2.0`. Each of the two alone gives `true`. In a union with another member there is no error, and the result is wrong.
 
-Found by model 13 on 2026-12-25, seed 641830, and still there at 15673808b3. The seed is in `models/seeds.json`.
+Found by model 13 on 2026-12-25, seed 641830, and still there at 15673808b3. Since ticket 70, model 13 generates other types, so this seed no longer gives the program.
 
 ## Where to look
 
@@ -29,4 +29,3 @@ The cause isn't known. Error 2367 also appears for `{ x: { k: 2.0; x: undefined 
 
 - [ ] Both programs compile and give `true`
 - [ ] A test covers them for records, tuples, arrays and dictionaries
-- [ ] The seed passes, and its entry in `models/seeds.json` is removed
