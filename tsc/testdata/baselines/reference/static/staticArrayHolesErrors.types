@@ -1,0 +1,69 @@
+//// [tests/cases/static/staticArrayHolesErrors.ts] ////
+
+=== staticArrayHolesErrors.ts ===
+// A hole in an array literal means the same as `undefined`, which isn't left out of a tuple.
+const optional: [string?, bigint?] = [, 1];
+>optional : [string?, bigint?]
+>[, 1] : [undefined, bigint]
+>1 : 1
+
+const written: [string?, bigint?] = [undefined, 1];
+>written : [string?, bigint?]
+>[undefined, 1] : [undefined, bigint]
+>undefined : undefined
+>1 : 1
+
+const last: [string?, string?] = ["a", ,];
+>last : [string?, string?]
+>["a", ,] : [string, undefined]
+>"a" : "a"
+
+const required: [string, bigint] = [, 1];
+>required : [string, bigint]
+>[, 1] : [undefined, bigint]
+>1 : 1
+
+const elements: bigint[] = [1, , 2];
+>elements : bigint[]
+>[1, , 2] : (bigint | undefined)[]
+>1 : 1
+>2 : 2
+
+const result = (): string[] => [, "a"];
+>result : () => string[]
+>(): string[] => [, "a"] : () => string[]
+>[, "a"] : (string | undefined)[]
+>"a" : "a"
+
+const inferred: bigint | string = [, 1][1];
+>inferred : string | bigint
+>[, 1][1] : bigint | undefined
+>[, 1] : (bigint | undefined)[]
+>1 : 1
+>1 : 1
+
+class Pair {
+>Pair : Pair
+
+    first: string;
+>first : string
+
+    second: string;
+>second : string
+
+    constructor(values: [string, string, string]) {
+>values : [string, string, string]
+
+        [this.first, , this.second] = values;
+>[this.first, , this.second] = values : [string, string, string]
+>[this.first, , this.second] : [string, never?, string?]
+>this.first : string
+>this : Pair
+>first : string
+>this.second : string
+>this : Pair
+>second : string
+>values : [string, string, string]
+    }
+}
+

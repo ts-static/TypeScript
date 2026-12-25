@@ -1,0 +1,69 @@
+staticArrayHolesErrors.ts(2,7): error TS2322: Type '[undefined, bigint]' is not assignable to type '[string?, bigint?]'.
+  Type at position 0 in source is not compatible with type at position 0 in target.
+    Type 'undefined' is not assignable to type 'string'.
+staticArrayHolesErrors.ts(3,7): error TS2322: Type '[undefined, bigint]' is not assignable to type '[string?, bigint?]'.
+  Type at position 0 in source is not compatible with type at position 0 in target.
+    Type 'undefined' is not assignable to type 'string'.
+staticArrayHolesErrors.ts(4,7): error TS2322: Type '[string, undefined]' is not assignable to type '[string?, string?]'.
+  Type at position 1 in source is not compatible with type at position 1 in target.
+    Type 'undefined' is not assignable to type 'string'.
+staticArrayHolesErrors.ts(5,7): error TS2322: Type '[undefined, bigint]' is not assignable to type '[string, bigint]'.
+  Type at position 0 in source is not compatible with type at position 0 in target.
+    Type 'undefined' is not assignable to type 'string'.
+staticArrayHolesErrors.ts(6,7): error TS2322: Type '(bigint | undefined)[]' is not assignable to type 'bigint[]'.
+  Type 'bigint | undefined' is not assignable to type 'bigint'.
+    Type 'undefined' is not assignable to type 'bigint'.
+staticArrayHolesErrors.ts(7,32): error TS2322: Type '(string | undefined)[]' is not assignable to type 'string[]'.
+  Type 'string | undefined' is not assignable to type 'string'.
+    Type 'undefined' is not assignable to type 'string'.
+staticArrayHolesErrors.ts(8,7): error TS2322: Type 'bigint | undefined' is not assignable to type 'string | bigint'.
+  Type 'undefined' is not assignable to type 'string | bigint'.
+staticArrayHolesErrors.ts(13,37): error TS18204: Assignments cannot be used when option 'static' is enabled. Variables and values never change.
+
+
+==== staticArrayHolesErrors.ts (8 errors) ====
+    // A hole in an array literal means the same as `undefined`, which isn't left out of a tuple.
+    const optional: [string?, bigint?] = [, 1];
+          ~~~~~~~~
+!!! error TS2322: Type '[undefined, bigint]' is not assignable to type '[string?, bigint?]'.
+!!! error TS2322:   Type at position 0 in source is not compatible with type at position 0 in target.
+!!! error TS2322:     Type 'undefined' is not assignable to type 'string'.
+    const written: [string?, bigint?] = [undefined, 1];
+          ~~~~~~~
+!!! error TS2322: Type '[undefined, bigint]' is not assignable to type '[string?, bigint?]'.
+!!! error TS2322:   Type at position 0 in source is not compatible with type at position 0 in target.
+!!! error TS2322:     Type 'undefined' is not assignable to type 'string'.
+    const last: [string?, string?] = ["a", ,];
+          ~~~~
+!!! error TS2322: Type '[string, undefined]' is not assignable to type '[string?, string?]'.
+!!! error TS2322:   Type at position 1 in source is not compatible with type at position 1 in target.
+!!! error TS2322:     Type 'undefined' is not assignable to type 'string'.
+    const required: [string, bigint] = [, 1];
+          ~~~~~~~~
+!!! error TS2322: Type '[undefined, bigint]' is not assignable to type '[string, bigint]'.
+!!! error TS2322:   Type at position 0 in source is not compatible with type at position 0 in target.
+!!! error TS2322:     Type 'undefined' is not assignable to type 'string'.
+    const elements: bigint[] = [1, , 2];
+          ~~~~~~~~
+!!! error TS2322: Type '(bigint | undefined)[]' is not assignable to type 'bigint[]'.
+!!! error TS2322:   Type 'bigint | undefined' is not assignable to type 'bigint'.
+!!! error TS2322:     Type 'undefined' is not assignable to type 'bigint'.
+    const result = (): string[] => [, "a"];
+                                   ~~~~~~~
+!!! error TS2322: Type '(string | undefined)[]' is not assignable to type 'string[]'.
+!!! error TS2322:   Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:     Type 'undefined' is not assignable to type 'string'.
+    const inferred: bigint | string = [, 1][1];
+          ~~~~~~~~
+!!! error TS2322: Type 'bigint | undefined' is not assignable to type 'string | bigint'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string | bigint'.
+    class Pair {
+        first: string;
+        second: string;
+        constructor(values: [string, string, string]) {
+            [this.first, , this.second] = values;
+                                        ~
+!!! error TS18204: Assignments cannot be used when option 'static' is enabled. Variables and values never change.
+        }
+    }
+    

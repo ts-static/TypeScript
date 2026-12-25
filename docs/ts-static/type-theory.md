@@ -37,7 +37,7 @@ A function has a **current type**, which is the type it was last converted to.
 
 - `v : { … }` when every required property is present, every present property is declared, and each has its declared type. A record has no undeclared properties, and an optional property is never present with the value `undefined`. So `y?: T | undefined` means the same as `y?: T`.
 - `v : { p: T; [key: string]: E }`, a **dictionary** type, when each **known key** `p` is present and has its declared type, and the value under every key has type `E`. Any other key may be missing, so reading it gives `E | undefined`. A known key is never optional, and its type converts to `E`.
-- `v : T[]` when every element has type `T`.
+- `v : T[]` when every element has type `T`. An array has no holes: `[1, , 2]` means the same as `[1, undefined, 2]`, and has type `(bigint | undefined)[]`.
 - `v : N` when `v` was created as an `N`. Its members don't matter, so two classes with the same members have no value in common. Every class of a program is such an `N`, told apart by its declaration.
 - a function has a function type when that is its current type.
 - `v : P₁ | … | Pₙ` when `v : Pᵢ` for some `i`. We say that `v` belongs to `Pᵢ`.

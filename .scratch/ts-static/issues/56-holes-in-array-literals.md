@@ -1,6 +1,6 @@
 # Holes in array literals
 
-Status: ready-for-agent
+Status: resolved
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -35,5 +35,13 @@ By the user on 2026-12-25:
 
 ## Done when
 
-- [ ] The programs can't produce a hole, also inside tuples with optional elements
-- [ ] Patterns with holes are covered, with printed output
+- [x] The programs can't produce a hole, also inside tuples with optional elements
+- [x] Patterns with holes are covered, with printed output
+
+## Comments
+
+Built on 2026-12-25. The tests are `staticArrayHoles.ts` and `staticArrayHolesErrors.ts`.
+
+- **General cause:** a value that JavaScript doesn't treat like the `undefined` that its type describes. Array literals were the only source of holes: `new Array(3)`, `delete` and assignments to `length` don't exist, and spreads, emitted conversions of tuples with optional elements and the library create none.
+- The emitted code has `void 0` in place of the hole, as in other emitted code, because a program can have a variable called `undefined`
+- `[, 1]` to `[string?, bigint?]` is an error, like `[undefined, 1]`, because an optional element of a tuple doesn't accept `undefined`

@@ -8371,7 +8371,8 @@ func (c *Checker) checkArrayLiteral(node *ast.Node, checkMode CheckMode) *Type {
 				elementTypes[i] = c.checkIteratedTypeOrElementType(IterationUseSpread, spreadType, c.undefinedType, e.Expression())
 				elementInfos[i] = TupleElementInfo{flags: ElementFlagsRest}
 			}
-		case c.exactOptionalPropertyTypes && ast.IsOmittedExpression(e):
+		case c.exactOptionalPropertyTypes && ast.IsOmittedExpression(e) && (inDestructuringPattern || !c.static):
+			// In ts-static, a hole in a literal means the same as `undefined`, and the emitter fills it.
 			hasOmittedExpression = true
 			elementTypes[i] = c.undefinedOrMissingType
 			elementInfos[i] = TupleElementInfo{flags: ElementFlagsOptional}

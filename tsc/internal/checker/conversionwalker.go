@@ -195,8 +195,11 @@ func (w *conversionWalker) convertNumbers(node *ast.Node, plan *conversionPlan, 
 			return
 		}
 	case ast.KindArrayLiteralExpression:
-		if plan.kind == conversionPlanKindArray && !core.Some(node.Elements(), func(element *ast.Node) bool { return ast.IsSpreadElement(element) || ast.IsOmittedExpression(element) }) {
+		if plan.kind == conversionPlanKindArray && !core.Some(node.Elements(), func(element *ast.Node) bool { return ast.IsSpreadElement(element) }) {
 			for i, element := range node.Elements() {
+				if ast.IsOmittedExpression(element) {
+					continue
+				}
 				elementPlan := plan.rest
 				if i < len(plan.elements) {
 					elementPlan = plan.elements[i]

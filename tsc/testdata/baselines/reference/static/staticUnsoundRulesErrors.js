@@ -64,7 +64,7 @@ const i2 = <T extends string>(t: T): T => t + "";
 // Arrays
 const j1 = (a: string | undefined): [string?] => [a];
 const j2 = (xs: string[]): [string?] => xs;
-const j3: [string | undefined, bigint] = [, 1];
+const j3: [string?, bigint?] = [, 1];
 
 // Types of the library
 const k1: String = "a";
@@ -117,7 +117,7 @@ const i2 = (t) => t + "";
 // Arrays
 const j1 = (a) => [a];
 const j2 = (xs) => xs;
-const j3 = [, 1n];
+const j3 = [void 0, 1n];
 // Types of the library
 const k1 = "a";
 const k2 = ["a"];

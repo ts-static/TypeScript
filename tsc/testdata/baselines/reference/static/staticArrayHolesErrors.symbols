@@ -1,0 +1,49 @@
+//// [tests/cases/static/staticArrayHolesErrors.ts] ////
+
+=== staticArrayHolesErrors.ts ===
+// A hole in an array literal means the same as `undefined`, which isn't left out of a tuple.
+const optional: [string?, bigint?] = [, 1];
+>optional : Symbol(optional, Decl(staticArrayHolesErrors.ts, 1, 5))
+
+const written: [string?, bigint?] = [undefined, 1];
+>written : Symbol(written, Decl(staticArrayHolesErrors.ts, 2, 5))
+>undefined : Symbol(undefined)
+
+const last: [string?, string?] = ["a", ,];
+>last : Symbol(last, Decl(staticArrayHolesErrors.ts, 3, 5))
+
+const required: [string, bigint] = [, 1];
+>required : Symbol(required, Decl(staticArrayHolesErrors.ts, 4, 5))
+
+const elements: bigint[] = [1, , 2];
+>elements : Symbol(elements, Decl(staticArrayHolesErrors.ts, 5, 5))
+
+const result = (): string[] => [, "a"];
+>result : Symbol(result, Decl(staticArrayHolesErrors.ts, 6, 5))
+
+const inferred: bigint | string = [, 1][1];
+>inferred : Symbol(inferred, Decl(staticArrayHolesErrors.ts, 7, 5))
+
+class Pair {
+>Pair : Symbol(Pair, Decl(staticArrayHolesErrors.ts, 7, 43))
+
+    first: string;
+>first : Symbol(Pair.first, Decl(staticArrayHolesErrors.ts, 8, 12))
+
+    second: string;
+>second : Symbol(Pair.second, Decl(staticArrayHolesErrors.ts, 9, 18))
+
+    constructor(values: [string, string, string]) {
+>values : Symbol(values, Decl(staticArrayHolesErrors.ts, 11, 16))
+
+        [this.first, , this.second] = values;
+>this.first : Symbol(Pair.first, Decl(staticArrayHolesErrors.ts, 8, 12))
+>this : Symbol(Pair, Decl(staticArrayHolesErrors.ts, 7, 43))
+>first : Symbol(Pair.first, Decl(staticArrayHolesErrors.ts, 8, 12))
+>this.second : Symbol(Pair.second, Decl(staticArrayHolesErrors.ts, 9, 18))
+>this : Symbol(Pair, Decl(staticArrayHolesErrors.ts, 7, 43))
+>second : Symbol(Pair.second, Decl(staticArrayHolesErrors.ts, 9, 18))
+>values : Symbol(values, Decl(staticArrayHolesErrors.ts, 11, 16))
+    }
+}
+

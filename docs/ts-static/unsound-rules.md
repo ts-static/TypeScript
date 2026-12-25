@@ -15,11 +15,11 @@ The tests are in `tsc/testdata/tests/cases/static/`. The short names `Rules` and
 - **Literature:** Bierman, Abadi and Torgersen, [Understanding TypeScript](https://users.soe.ucsc.edu/~abadi/Papers/FTS-submitted.pdf), ECOOP 2014. It names casts, `any` with unchecked indexing, and covariance of properties and parameters. It leaves out generic types.
 - **Code:** the comparison of types in `checker/relater.go`, read by hand, and the types of operators, literals, spreads and reads in `checker/checker.go`, read in parts
 
-For each rule, small programs were compiled with `static` and run, about 300 in total. That shows where a rule fails, but not that the others never do. Tickets 11, 51 and 52 test the same areas with random programs. The areas looked at least are JSX, `import =` and `export =`, and types with very many members.
+For each rule, small programs were compiled with `static` and run, about 300 in total. That shows where a rule fails, but not that the others never do. Tickets 51 and 52 test the same areas with random programs. The areas looked at least are JSX, `import =` and `export =`, and types with very many members.
 
 ## Summary
 
-The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets 55, 56, 57, 65, 67 and 68 are still open. Tickets 35, 45, 48 and 49 were known before, of which only ticket 48 is still open. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
+The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets 55, 57, 65, 67 and 68 are still open. Tickets 35, 45, 48 and 49 were known before, of which only ticket 48 is still open. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
 
 ## Claims without proof
 
@@ -87,7 +87,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets
 | A computed key or a dictionary overwrites an earlier property | fixes, the type has both | `staticDictionaries`, `staticDictionariesErrors` |
 | A later part of the literal hides that the entries of a dictionary are still there | fixes, the literal is a dictionary | `staticDictionaries`, `staticDictionariesErrors` |
 | A rest pattern after a computed key claims that all possible keys are gone | **open** | ticket 65 |
-| A hole in an array is skipped by `map` and `filter` | **open** | ticket 56 |
+| A hole in an array is skipped by `map` and `filter` | fixes, it is filled with `undefined` | `staticArrayHoles`, `staticArrayHolesErrors` |
 | Elements move when an optional one before them is missing, and a required one follows | fixes | `Rules` |
 | The same when an optional one follows | **open** | ticket 68 |
 
@@ -95,8 +95,8 @@ The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets
 
 | Rule | ts-static | Where |
 | --- | --- | --- |
-| A value converts to `T["a"]` if it fits the constraint | **open**, postponed | ticket 48 |
-| A key converts to `keyof T` if it fits the constraint | **open**, postponed | ticket 57 |
+| A value converts to `T["a"]` if it fits the constraint | **open** | ticket 48 |
+| A key converts to `keyof T` if it fits the constraint | **open** | ticket 57 |
 | `{}` converts to `{ [P in keyof T]?: … }`, also if `T` can be a string or an array | bans | `staticMappedGenericErrors` |
 | A record converts to it, also if `T` doesn't have its keys | bans, except for optional keys of the constraint, see ticket 57 | `staticMappedGenericErrors` |
 | A value converts to a conditional type that is `never` for `T = never` | bans | `staticConditionalGenericErrors` |

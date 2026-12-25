@@ -1,0 +1,355 @@
+//// [tests/cases/static/staticArrayHoles.ts] ////
+
+=== staticArrayHoles.ts ===
+// A hole in an array literal means the same as `undefined`, in its type and in the emitted code. A hole in a pattern skips an element.
+const xs = [1, , 2];
+>xs : (bigint | undefined)[]
+>[1, , 2] : (bigint | undefined)[]
+>1 : 1
+>2 : 2
+
+const texts: string[] = xs.map(x => "x");
+>texts : string[]
+>xs.map(x => "x") : string[]
+>xs.map : <R>(f: (value: bigint | undefined) => R) => R[]
+>xs : (bigint | undefined)[]
+>map : <R>(f: (value: bigint | undefined) => R) => R[]
+>x => "x" : (x: bigint | undefined) => string
+>x : bigint | undefined
+>"x" : "x"
+
+console.log(xs, texts, xs === [1, undefined, 2]);
+>console.log(xs, texts, xs === [1, undefined, 2]) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>xs : (bigint | undefined)[]
+>texts : string[]
+>xs === [1, undefined, 2] : boolean
+>xs : (bigint | undefined)[]
+>[1, undefined, 2] : (bigint | undefined)[]
+>1 : 1
+>undefined : undefined
+>2 : 2
+
+for (const text of texts) console.log(text === "x");
+>text : string
+>texts : string[]
+>console.log(text === "x") : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>text === "x" : boolean
+>text : string
+>"x" : "x"
+
+const names: (string | undefined)[] = [, "b"];
+>names : (string | undefined)[]
+>[, "b"] : (string | undefined)[]
+>"b" : "b"
+
+console.log(names, names.filter(name => true).length, [,], [, ,].length, ["a", /* nothing */, "b",]);
+>console.log(names, names.filter(name => true).length, [,], [, ,].length, ["a", /* nothing */, "b",]) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>names : (string | undefined)[]
+>names.filter(name => true).length : bigint
+>names.filter(name => true) : (string | undefined)[]
+>names.filter : (f: (value: string | undefined) => boolean) => (string | undefined)[]
+>names : (string | undefined)[]
+>filter : (f: (value: string | undefined) => boolean) => (string | undefined)[]
+>name => true : (name: string | undefined) => true
+>name : string | undefined
+>true : true
+>length : bigint
+>[,] : undefined[]
+>[, ,].length : bigint
+>[, ,] : undefined[]
+>length : bigint
+>["a", /* nothing */, "b",] : (string | undefined)[]
+>"a" : "a"
+>"b" : "b"
+
+// Tuples
+const pair: [string | undefined, bigint] = [, 1];
+>pair : [string | undefined, bigint]
+>[, 1] : [undefined, bigint]
+>1 : 1
+
+const first: [undefined?, bigint?] = [, 1];
+>first : [undefined?, bigint?]
+>[, 1] : [undefined, bigint]
+>1 : 1
+
+const last: [string, (string | undefined)?] = ["a", ,];
+>last : [string, (string | undefined)?]
+>["a", ,] : [string, undefined]
+>"a" : "a"
+
+const constant = [, 1] as const;
+>constant : [undefined, 1]
+>[, 1] as const : [undefined, 1]
+>[, 1] : [undefined, 1]
+>1 : 1
+
+const same: [undefined, 1] = constant;
+>same : [undefined, 1]
+>constant : [undefined, 1]
+
+console.log(pair, first, last, same, same.length === 2);
+>console.log(pair, first, last, same, same.length === 2) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>pair : [string | undefined, bigint]
+>first : [undefined?, bigint?]
+>last : [string, (string | undefined)?]
+>same : [undefined, 1]
+>same.length === 2 : boolean
+>same.length : 2
+>same : [undefined, 1]
+>length : 2
+>2 : 2
+
+// Conversions of the other elements
+const doubles: (double | undefined)[] = [1, , 2];
+>doubles : (double | undefined)[]
+>[1, , 2] : (1 | 2 | undefined)[]
+>1 : 1
+>2 : 2
+
+const mixed: [undefined, double] | bigint[] = [, 1];
+>mixed : [undefined, double] | bigint[]
+>[, 1] : [undefined, 1]
+>1 : 1
+
+const inRecord: { values: (double | undefined)[] } = { values: [, 0.5, , 1] };
+>inRecord : { values: (double | undefined)[]; }
+>values : (double | undefined)[]
+>{ values: [, 0.5, , 1] } : { values: (double | 1 | undefined)[]; }
+>values : (double | 1 | undefined)[]
+>[, 0.5, , 1] : (double | 1 | undefined)[]
+>0.5 : 0.5
+>1 : 1
+
+const wide = { x: 1, y: 2 };
+>wide : { x: bigint; y: bigint; }
+>{ x: 1, y: 2 } : { x: bigint; y: bigint; }
+>x : bigint
+>1 : 1
+>y : bigint
+>2 : 2
+
+const points: ({ x: bigint } | undefined)[] = [wide, , wide];
+>points : ({ x: bigint; } | undefined)[]
+>x : bigint
+>[wide, , wide] : ({ x: bigint; y: bigint; } | undefined)[]
+>wide : { x: bigint; y: bigint; }
+>wide : { x: bigint; y: bigint; }
+
+const functions: ((() => bigint) | ((name: string) => string) | undefined)[] = [() => 1, , (name: string) => name];
+>functions : ((() => bigint) | ((name: string) => string) | undefined)[]
+>name : string
+>[() => 1, , (name: string) => name] : ((() => bigint) | ((name: string) => string) | undefined)[]
+>() => 1 : () => bigint
+>1 : 1
+>(name: string) => name : (name: string) => string
+>name : string
+>name : string
+
+console.log(doubles, mixed, inRecord, points, functions.length);
+>console.log(doubles, mixed, inRecord, points, functions.length) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>doubles : (double | undefined)[]
+>mixed : [undefined, double]
+>inRecord : { values: (double | undefined)[]; }
+>points : ({ x: bigint; } | undefined)[]
+>functions.length : bigint
+>functions : ((() => bigint) | ((name: string) => string) | undefined)[]
+>length : bigint
+
+// Spreads, arguments and generic functions
+const collect = (...values: (bigint | undefined)[]): (bigint | undefined)[] => values;
+>collect : (...values: (bigint | undefined)[]) => (bigint | undefined)[]
+>(...values: (bigint | undefined)[]): (bigint | undefined)[] => values : (...values: (bigint | undefined)[]) => (bigint | undefined)[]
+>values : (bigint | undefined)[]
+>values : (bigint | undefined)[]
+
+const identity = <T>(value: T): T => value;
+>identity : <T>(value: T) => T
+><T>(value: T): T => value : <T>(value: T) => T
+>value : T
+>value : T
+
+const around = <T>(value: T): (T | undefined)[] => [, value, ,];
+>around : <T>(value: T) => (T | undefined)[]
+><T>(value: T): (T | undefined)[] => [, value, ,] : <T>(value: T) => (T | undefined)[]
+>value : T
+>[, value, ,] : (T | undefined)[]
+>value : T
+
+const version = <T>(value: T | T[]): (T | undefined)[] => match(value, (all: T[]) => [, ...all], (one: T) => [one, ,]);
+>version : <T>(value: T | T[]) => (T | undefined)[]
+><T>(value: T | T[]): (T | undefined)[] => match(value, (all: T[]) => [, ...all], (one: T) => [one, ,]) : <T>(value: T | T[]) => (T | undefined)[]
+>value : T | T[]
+>match(value, (all: T[]) => [, ...all], (one: T) => [one, ,]) : (T | undefined)[]
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>value : T | T[]
+>(all: T[]) => [, ...all] : (all: T[]) => (T | undefined)[]
+>all : T[]
+>[, ...all] : (T | undefined)[]
+>...all : T
+>all : T[]
+>(one: T) => [one, ,] : (one: T) => (T | undefined)[]
+>one : T
+>[one, ,] : (T | undefined)[]
+>one : T
+
+console.log([...[, 1], , 2], collect(...[, 1]), identity([, 1]), around("a"), version<bigint>(1), version<bigint>([1, 2]));
+>console.log([...[, 1], , 2], collect(...[, 1]), identity([, 1]), around("a"), version<bigint>(1), version<bigint>([1, 2])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>[...[, 1], , 2] : (bigint | undefined)[]
+>...[, 1] : bigint | undefined
+>[, 1] : (bigint | undefined)[]
+>1 : 1
+>2 : 2
+>collect(...[, 1]) : (bigint | undefined)[]
+>collect : (...values: (bigint | undefined)[]) => (bigint | undefined)[]
+>...[, 1] : bigint | undefined
+>[, 1] : [undefined, bigint]
+>1 : 1
+>identity([, 1]) : (bigint | undefined)[]
+>identity : <T>(value: T) => T
+>[, 1] : (bigint | undefined)[]
+>1 : 1
+>around("a") : (string | undefined)[]
+>around : <T>(value: T) => (T | undefined)[]
+>"a" : "a"
+>version<bigint>(1) : (bigint | undefined)[]
+>version : <T>(value: T | T[]) => (T | undefined)[]
+>1 : 1
+>version<bigint>([1, 2]) : (bigint | undefined)[]
+>version : <T>(value: T | T[]) => (T | undefined)[]
+>[1, 2] : bigint[]
+>1 : 1
+>2 : 2
+
+// Comparisons and `match`
+const describe = (values: (string | undefined)[]): string =>
+>describe : (values: (string | undefined)[]) => string
+>(values: (string | undefined)[]): string =>    match(values, ([]: []) => "empty", ([, second]: [undefined, string]) => second, (_: (string | undefined)[]) => "other") : (values: (string | undefined)[]) => string
+>values : (string | undefined)[]
+
+    match(values, ([]: []) => "empty", ([, second]: [undefined, string]) => second, (_: (string | undefined)[]) => "other");
+>match(values, ([]: []) => "empty", ([, second]: [undefined, string]) => second, (_: (string | undefined)[]) => "other") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>values : (string | undefined)[]
+>([]: []) => "empty" : ([]: []) => "empty"
+>"empty" : "empty"
+>([, second]: [undefined, string]) => second : ([, second]: [undefined, string]) => string
+>second : string
+>second : string
+>(_: (string | undefined)[]) => "other" : (_: (string | undefined)[]) => "other"
+>_ : (string | undefined)[]
+>"other" : "other"
+
+console.log(describe([]), describe([, "b"]), describe(["a", "b"]), names === [, "b"], names === ["a", "b"]);
+>console.log(describe([]), describe([, "b"]), describe(["a", "b"]), names === [, "b"], names === ["a", "b"]) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>describe([]) : string
+>describe : (values: (string | undefined)[]) => string
+>[] : never[]
+>describe([, "b"]) : string
+>describe : (values: (string | undefined)[]) => string
+>[, "b"] : (string | undefined)[]
+>"b" : "b"
+>describe(["a", "b"]) : string
+>describe : (values: (string | undefined)[]) => string
+>["a", "b"] : string[]
+>"a" : "a"
+>"b" : "b"
+>names === [, "b"] : boolean
+>names : (string | undefined)[]
+>[, "b"] : (string | undefined)[]
+>"b" : "b"
+>names === ["a", "b"] : boolean
+>names : (string | undefined)[]
+>["a", "b"] : string[]
+>"a" : "a"
+>"b" : "b"
+
+// Patterns
+const [, second, , fourth = "none"] = ["a", "b", "c"];
+>second : string
+>fourth : "none"
+>"none" : "none"
+>["a", "b", "c"] : [string, string, string]
+>"a" : "a"
+>"b" : "b"
+>"c" : "c"
+
+const [filled = "default", one] = [, 1];
+>filled : "default"
+>"default" : "default"
+>one : bigint
+>[, 1] : [undefined, bigint]
+>1 : 1
+
+const skip = ([, value]: [string, bigint]): bigint => value;
+>skip : ([, value]: [string, bigint]) => bigint
+>([, value]: [string, bigint]): bigint => value : ([, value]: [string, bigint]) => bigint
+>value : bigint
+>value : bigint
+
+const skipAll = ([, ,]: string[], [, [, inner]]: [string, [string, string]]): string => inner;
+>skipAll : ([, ,]: string[], [, [, inner]]: [string, [string, string]]) => string
+>([, ,]: string[], [, [, inner]]: [string, [string, string]]): string => inner : ([, ,]: string[], [, [, inner]]: [string, [string, string]]) => string
+>inner : string
+>inner : string
+
+console.log(second, fourth, filled, one, skip(["a", 1]), skipAll([], ["a", ["b", "c"]]));
+>console.log(second, fourth, filled, one, skip(["a", 1]), skipAll([], ["a", ["b", "c"]])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>second : string
+>fourth : "none"
+>filled : "default"
+>one : bigint
+>skip(["a", 1]) : bigint
+>skip : ([, value]: [string, bigint]) => bigint
+>["a", 1] : [string, bigint]
+>"a" : "a"
+>1 : 1
+>skipAll([], ["a", ["b", "c"]]) : string
+>skipAll : ([, ,]: string[], [, [, inner]]: [string, [string, string]]) => string
+>[] : never[]
+>["a", ["b", "c"]] : [string, [string, string]]
+>"a" : "a"
+>["b", "c"] : [string, string]
+>"b" : "b"
+>"c" : "c"
+
+for (const [, value] of [["a", 1], ["b", 2]] as const) console.log(value);
+>value : 1 | 2
+>[["a", 1], ["b", 2]] as const : [["a", 1], ["b", 2]]
+>[["a", 1], ["b", 2]] : [["a", 1], ["b", 2]]
+>["a", 1] : ["a", 1]
+>"a" : "a"
+>1 : 1
+>["b", 2] : ["b", 2]
+>"b" : "b"
+>2 : 2
+>console.log(value) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>value : 1 | 2
+

@@ -142,6 +142,9 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 		return tx.visitFunction(node)
 	}
 	visited := tx.Visitor().VisitEachChild(node)
+	if ast.IsArrayLiteralExpression(node) && !ast.IsAssignmentTarget(node) {
+		visited = tx.fillHoles(visited)
+	}
 	if ast.IsOptionalChain(node) && !ast.IsOptionalChainRoot(node) && len(tx.getConversions(node.Expression())) != 0 {
 		visited = tx.restartChain(visited)
 	}
@@ -149,6 +152,24 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 		return visited
 	}
 	return tx.convertAll(tx.getConversions(node), node, visited)
+}
+
+// fillHoles emits `[1, void 0, 2]` for `[1, , 2]`. JavaScript's `map` and similar functions would skip a hole, although its type
+// says that it is `undefined`.
+func (tx *ConversionTransformer) fillHoles(literal *ast.Node) *ast.Node {
+	if !core.Some(literal.Elements(), ast.IsOmittedExpression) {
+		return literal
+	}
+	f := tx.Factory()
+	elements := core.Map(literal.Elements(), func(element *ast.Node) *ast.Node {
+		if ast.IsOmittedExpression(element) {
+			return f.NewVoidZeroExpression()
+		}
+		return element
+	})
+	list := f.NewNodeList(elements)
+	list.Loc = literal.ElementList().Loc
+	return f.UpdateArrayLiteralExpression(literal.AsArrayLiteralExpression(), list, literal.AsArrayLiteralExpression().MultiLine)
 }
 
 // convertAll applies the conversions of a node to its value.

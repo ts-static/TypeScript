@@ -26,6 +26,7 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - Records, arrays and functions have structural types. Primitives, `Error` and classes are nominal, see Nominal types.
 - A conversion yields exactly the target type's properties. It reaches inside arrays, and wraps functions so that arguments and results are converted. The compiler skips the work when nothing would be dropped.
 - An optional property accepts `undefined`, and is left out then. So it never contains `undefined`, and `y?: T | undefined` means the same as `y?: T`. An entry of a dictionary that is `undefined` is left out too, unless its type mentions `undefined`. A required property must be present, also if its type allows `undefined` (ticket 47).
+- A hole in an array literal, as in `[1, , 2]`, is filled with `undefined`. A hole in a pattern skips an element (ticket 56).
 - A type with an index signature is a dictionary, and any other object type is a record. `{ a: string; [key: string]: string }` is a dictionary with the known key `a`, which is always present. A record converts to a dictionary. A dictionary converts to a record only if it knows all of its properties, also the optional ones (ticket 70).
 - A comparison such as `d.a !== undefined` makes `a` known in the type of `d`, and of every record around it
 - An object literal with a computed key or the spread of a dictionary is a dictionary, which knows the keys that it certainly has
@@ -158,9 +159,9 @@ const text = match(value,
 
 1. **End to end** (completed 2026-12-24): decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, comparisons, `match`, versions of generic functions, conversions, and the test suite.
 
-   **1b, in progress:** `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments, runtime type checks in the tests (ticket 11). Until then, overloads are errors. Template strings (ticket 43), classes (ticket 27), structural `===` (ticket 08), `boolean` conditions (ticket 45), and names of JavaScript's globals and unary and bitwise operators (ticket 35) are done.
+   **1b, in progress:** `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments. Until then, overloads are errors. Template strings (ticket 43), classes (ticket 27), structural `===` (ticket 08), `boolean` conditions (ticket 45), and names of JavaScript's globals and unary and bitwise operators (ticket 35) are done.
 
-   Known false types and wrong results come before new features: tickets 50 and 74, and the open ones of tickets 55 to 68 (63 is done) from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done. Tickets 48 and 57 are postponed. Then the tests that should find the others: tickets 11, 51 and 52.
+   Known false types and wrong results come before new features: tickets 38, 50 and 74, and the open ones of tickets 55 to 68 (56, 63 and 66 are done) from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done. Tickets 48 and 57 come after the other bugs. Then the tests that should find the others: tickets 51 and 52.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.
@@ -173,7 +174,7 @@ Until milestone 2, `xs[i]` is always `T | undefined`, and only `bigint` literal 
 
 - A `static` suite in the existing runner, under `tsc/testdata/tests/cases/static/`, to which programs are added over time
 - Each program records its errors, emitted JavaScript and printed output from Node. Recording printed output is new to the compiler suites.
-- A test-only mode checks at runtime that values match their types, first on this suite and later on generated programs
+- A model writes random programs and compares their exported values with the types in the `.d.ts` files (ticket 52)
 - The first cases are the config program and these holes, all accepted by TypeScript today:
   - writing through a wider array, object or `readonly` type
   - regaining a forgotten property with another type, by conversion or by spread

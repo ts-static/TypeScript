@@ -1,0 +1,230 @@
+//// [tests/cases/static/staticArrayHoles.ts] ////
+
+=== staticArrayHoles.ts ===
+// A hole in an array literal means the same as `undefined`, in its type and in the emitted code. A hole in a pattern skips an element.
+const xs = [1, , 2];
+>xs : Symbol(xs, Decl(staticArrayHoles.ts, 1, 5))
+
+const texts: string[] = xs.map(x => "x");
+>texts : Symbol(texts, Decl(staticArrayHoles.ts, 2, 5))
+>xs.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>xs : Symbol(xs, Decl(staticArrayHoles.ts, 1, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticArrayHoles.ts, 2, 31))
+
+console.log(xs, texts, xs === [1, undefined, 2]);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>xs : Symbol(xs, Decl(staticArrayHoles.ts, 1, 5))
+>texts : Symbol(texts, Decl(staticArrayHoles.ts, 2, 5))
+>xs : Symbol(xs, Decl(staticArrayHoles.ts, 1, 5))
+>undefined : Symbol(undefined)
+
+for (const text of texts) console.log(text === "x");
+>text : Symbol(text, Decl(staticArrayHoles.ts, 4, 10))
+>texts : Symbol(texts, Decl(staticArrayHoles.ts, 2, 5))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>text : Symbol(text, Decl(staticArrayHoles.ts, 4, 10))
+
+const names: (string | undefined)[] = [, "b"];
+>names : Symbol(names, Decl(staticArrayHoles.ts, 5, 5))
+
+console.log(names, names.filter(name => true).length, [,], [, ,].length, ["a", /* nothing */, "b",]);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>names : Symbol(names, Decl(staticArrayHoles.ts, 5, 5))
+>names.filter(name => true).length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>names.filter : Symbol(Array.filter, Decl(lib.static.d.ts, --, --))
+>names : Symbol(names, Decl(staticArrayHoles.ts, 5, 5))
+>filter : Symbol(Array.filter, Decl(lib.static.d.ts, --, --))
+>name : Symbol(name, Decl(staticArrayHoles.ts, 6, 32))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>[, ,].length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+
+// Tuples
+const pair: [string | undefined, bigint] = [, 1];
+>pair : Symbol(pair, Decl(staticArrayHoles.ts, 9, 5))
+
+const first: [undefined?, bigint?] = [, 1];
+>first : Symbol(first, Decl(staticArrayHoles.ts, 10, 5))
+
+const last: [string, (string | undefined)?] = ["a", ,];
+>last : Symbol(last, Decl(staticArrayHoles.ts, 11, 5))
+
+const constant = [, 1] as const;
+>constant : Symbol(constant, Decl(staticArrayHoles.ts, 12, 5))
+>const : Symbol(const)
+
+const same: [undefined, 1] = constant;
+>same : Symbol(same, Decl(staticArrayHoles.ts, 13, 5))
+>constant : Symbol(constant, Decl(staticArrayHoles.ts, 12, 5))
+
+console.log(pair, first, last, same, same.length === 2);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>pair : Symbol(pair, Decl(staticArrayHoles.ts, 9, 5))
+>first : Symbol(first, Decl(staticArrayHoles.ts, 10, 5))
+>last : Symbol(last, Decl(staticArrayHoles.ts, 11, 5))
+>same : Symbol(same, Decl(staticArrayHoles.ts, 13, 5))
+>same.length : Symbol(length)
+>same : Symbol(same, Decl(staticArrayHoles.ts, 13, 5))
+>length : Symbol(length)
+
+// Conversions of the other elements
+const doubles: (double | undefined)[] = [1, , 2];
+>doubles : Symbol(doubles, Decl(staticArrayHoles.ts, 17, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const mixed: [undefined, double] | bigint[] = [, 1];
+>mixed : Symbol(mixed, Decl(staticArrayHoles.ts, 18, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const inRecord: { values: (double | undefined)[] } = { values: [, 0.5, , 1] };
+>inRecord : Symbol(inRecord, Decl(staticArrayHoles.ts, 19, 5))
+>values : Symbol(values, Decl(staticArrayHoles.ts, 19, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>values : Symbol(values, Decl(staticArrayHoles.ts, 19, 54))
+
+const wide = { x: 1, y: 2 };
+>wide : Symbol(wide, Decl(staticArrayHoles.ts, 20, 5))
+>x : Symbol(x, Decl(staticArrayHoles.ts, 20, 14))
+>y : Symbol(y, Decl(staticArrayHoles.ts, 20, 20))
+
+const points: ({ x: bigint } | undefined)[] = [wide, , wide];
+>points : Symbol(points, Decl(staticArrayHoles.ts, 21, 5))
+>x : Symbol(x, Decl(staticArrayHoles.ts, 21, 16))
+>wide : Symbol(wide, Decl(staticArrayHoles.ts, 20, 5))
+>wide : Symbol(wide, Decl(staticArrayHoles.ts, 20, 5))
+
+const functions: ((() => bigint) | ((name: string) => string) | undefined)[] = [() => 1, , (name: string) => name];
+>functions : Symbol(functions, Decl(staticArrayHoles.ts, 22, 5))
+>name : Symbol(name, Decl(staticArrayHoles.ts, 22, 37))
+>name : Symbol(name, Decl(staticArrayHoles.ts, 22, 92))
+>name : Symbol(name, Decl(staticArrayHoles.ts, 22, 92))
+
+console.log(doubles, mixed, inRecord, points, functions.length);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>doubles : Symbol(doubles, Decl(staticArrayHoles.ts, 17, 5))
+>mixed : Symbol(mixed, Decl(staticArrayHoles.ts, 18, 5))
+>inRecord : Symbol(inRecord, Decl(staticArrayHoles.ts, 19, 5))
+>points : Symbol(points, Decl(staticArrayHoles.ts, 21, 5))
+>functions.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>functions : Symbol(functions, Decl(staticArrayHoles.ts, 22, 5))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+
+// Spreads, arguments and generic functions
+const collect = (...values: (bigint | undefined)[]): (bigint | undefined)[] => values;
+>collect : Symbol(collect, Decl(staticArrayHoles.ts, 26, 5))
+>values : Symbol(values, Decl(staticArrayHoles.ts, 26, 17))
+>values : Symbol(values, Decl(staticArrayHoles.ts, 26, 17))
+
+const identity = <T>(value: T): T => value;
+>identity : Symbol(identity, Decl(staticArrayHoles.ts, 27, 5))
+>T : Symbol(T, Decl(staticArrayHoles.ts, 27, 18))
+>value : Symbol(value, Decl(staticArrayHoles.ts, 27, 21))
+>T : Symbol(T, Decl(staticArrayHoles.ts, 27, 18))
+>T : Symbol(T, Decl(staticArrayHoles.ts, 27, 18))
+>value : Symbol(value, Decl(staticArrayHoles.ts, 27, 21))
+
+const around = <T>(value: T): (T | undefined)[] => [, value, ,];
+>around : Symbol(around, Decl(staticArrayHoles.ts, 28, 5))
+>T : Symbol(T, Decl(staticArrayHoles.ts, 28, 16))
+>value : Symbol(value, Decl(staticArrayHoles.ts, 28, 19))
+>T : Symbol(T, Decl(staticArrayHoles.ts, 28, 16))
+>T : Symbol(T, Decl(staticArrayHoles.ts, 28, 16))
+>value : Symbol(value, Decl(staticArrayHoles.ts, 28, 19))
+
+const version = <T>(value: T | T[]): (T | undefined)[] => match(value, (all: T[]) => [, ...all], (one: T) => [one, ,]);
+>version : Symbol(version, Decl(staticArrayHoles.ts, 29, 5))
+>T : Symbol(T, Decl(staticArrayHoles.ts, 29, 17))
+>value : Symbol(value, Decl(staticArrayHoles.ts, 29, 20))
+>T : Symbol(T, Decl(staticArrayHoles.ts, 29, 17))
+>T : Symbol(T, Decl(staticArrayHoles.ts, 29, 17))
+>T : Symbol(T, Decl(staticArrayHoles.ts, 29, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>value : Symbol(value, Decl(staticArrayHoles.ts, 29, 20))
+>all : Symbol(all, Decl(staticArrayHoles.ts, 29, 72))
+>T : Symbol(T, Decl(staticArrayHoles.ts, 29, 17))
+>all : Symbol(all, Decl(staticArrayHoles.ts, 29, 72))
+>one : Symbol(one, Decl(staticArrayHoles.ts, 29, 98))
+>T : Symbol(T, Decl(staticArrayHoles.ts, 29, 17))
+>one : Symbol(one, Decl(staticArrayHoles.ts, 29, 98))
+
+console.log([...[, 1], , 2], collect(...[, 1]), identity([, 1]), around("a"), version<bigint>(1), version<bigint>([1, 2]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>collect : Symbol(collect, Decl(staticArrayHoles.ts, 26, 5))
+>identity : Symbol(identity, Decl(staticArrayHoles.ts, 27, 5))
+>around : Symbol(around, Decl(staticArrayHoles.ts, 28, 5))
+>version : Symbol(version, Decl(staticArrayHoles.ts, 29, 5))
+>version : Symbol(version, Decl(staticArrayHoles.ts, 29, 5))
+
+// Comparisons and `match`
+const describe = (values: (string | undefined)[]): string =>
+>describe : Symbol(describe, Decl(staticArrayHoles.ts, 33, 5))
+>values : Symbol(values, Decl(staticArrayHoles.ts, 33, 18))
+
+    match(values, ([]: []) => "empty", ([, second]: [undefined, string]) => second, (_: (string | undefined)[]) => "other");
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>values : Symbol(values, Decl(staticArrayHoles.ts, 33, 18))
+>second : Symbol(second, Decl(staticArrayHoles.ts, 34, 42))
+>second : Symbol(second, Decl(staticArrayHoles.ts, 34, 42))
+>_ : Symbol(_, Decl(staticArrayHoles.ts, 34, 85))
+
+console.log(describe([]), describe([, "b"]), describe(["a", "b"]), names === [, "b"], names === ["a", "b"]);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>describe : Symbol(describe, Decl(staticArrayHoles.ts, 33, 5))
+>describe : Symbol(describe, Decl(staticArrayHoles.ts, 33, 5))
+>describe : Symbol(describe, Decl(staticArrayHoles.ts, 33, 5))
+>names : Symbol(names, Decl(staticArrayHoles.ts, 5, 5))
+>names : Symbol(names, Decl(staticArrayHoles.ts, 5, 5))
+
+// Patterns
+const [, second, , fourth = "none"] = ["a", "b", "c"];
+>second : Symbol(second, Decl(staticArrayHoles.ts, 38, 8))
+>fourth : Symbol(fourth, Decl(staticArrayHoles.ts, 38, 18))
+
+const [filled = "default", one] = [, 1];
+>filled : Symbol(filled, Decl(staticArrayHoles.ts, 39, 7))
+>one : Symbol(one, Decl(staticArrayHoles.ts, 39, 26))
+
+const skip = ([, value]: [string, bigint]): bigint => value;
+>skip : Symbol(skip, Decl(staticArrayHoles.ts, 40, 5))
+>value : Symbol(value, Decl(staticArrayHoles.ts, 40, 16))
+>value : Symbol(value, Decl(staticArrayHoles.ts, 40, 16))
+
+const skipAll = ([, ,]: string[], [, [, inner]]: [string, [string, string]]): string => inner;
+>skipAll : Symbol(skipAll, Decl(staticArrayHoles.ts, 41, 5))
+>inner : Symbol(inner, Decl(staticArrayHoles.ts, 41, 39))
+>inner : Symbol(inner, Decl(staticArrayHoles.ts, 41, 39))
+
+console.log(second, fourth, filled, one, skip(["a", 1]), skipAll([], ["a", ["b", "c"]]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>second : Symbol(second, Decl(staticArrayHoles.ts, 38, 8))
+>fourth : Symbol(fourth, Decl(staticArrayHoles.ts, 38, 18))
+>filled : Symbol(filled, Decl(staticArrayHoles.ts, 39, 7))
+>one : Symbol(one, Decl(staticArrayHoles.ts, 39, 26))
+>skip : Symbol(skip, Decl(staticArrayHoles.ts, 40, 5))
+>skipAll : Symbol(skipAll, Decl(staticArrayHoles.ts, 41, 5))
+
+for (const [, value] of [["a", 1], ["b", 2]] as const) console.log(value);
+>value : Symbol(value, Decl(staticArrayHoles.ts, 43, 13))
+>const : Symbol(const)
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>value : Symbol(value, Decl(staticArrayHoles.ts, 43, 13))
+
