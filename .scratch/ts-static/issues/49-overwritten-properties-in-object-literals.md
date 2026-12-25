@@ -23,6 +23,15 @@ h({ a: "x" }); // { a: "x" }
 
 All three compile without an error. A computed key or a dictionary can overwrite a property that was written before it, but the type of the literal ignores that. Found by the review on 2026-12-24, still there at 15673808b3. `{ ...d, a: 1 }` is right, because the last part wins.
 
+A key with a template literal type does the same, found by ticket 53:
+
+```ts
+const i = (k: string): bigint => ({ ab: 1, [`a${k}` as const]: "x" }).ab;
+i("b"); // "x"
+```
+
+Ticket 64 is about the opposite order, in which the dictionary comes first. Decide both together.
+
 ## Proposed
 
 Nothing here is decided. The user decides when work on this ticket starts (2026-12-25), so ask then, before building.
@@ -33,6 +42,6 @@ Nothing here is decided. The user decides when work on this ticket starts (2026-
 
 ## Done when
 
-- [ ] The three programs can't produce a false type
+- [ ] The four programs can't produce a false type
 - [ ] Tests cover a key of type `string`, of a union of literals and of a type parameter, and dictionaries inside a union
 - [ ] A part before the property still works, with printed output

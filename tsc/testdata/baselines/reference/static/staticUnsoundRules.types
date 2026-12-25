@@ -1,0 +1,538 @@
+//// [tests/cases/static/staticUnsoundRules.ts] ////
+
+=== staticUnsoundRules.ts ===
+// Programs that use a rule of TypeScript that isn't sound there, and that give true types here. They are listed in
+// docs/ts-static/unsound-rules.md, with the other tests of such rules.
+
+// Parameters that a conversion forgot can come back with another type, but not with a value.
+const optional = (a?: string): { v: string | undefined } => ({ v: a });
+>optional : (a?: string) => { v: string | undefined; }
+>(a?: string): { v: string | undefined } => ({ v: a }) : (a?: string) => { v: string | undefined; }
+>a : string | undefined
+>v : string | undefined
+>({ v: a }) : { v: string | undefined; }
+>{ v: a } : { v: string | undefined; }
+>v : string | undefined
+>a : string | undefined
+
+const withoutOptional: () => { v: string | undefined } = optional;
+>withoutOptional : () => { v: string | undefined; }
+>v : string | undefined
+>optional : (a?: string) => { v: string | undefined; }
+
+const otherOptional: (a?: bigint) => { v: string | undefined } = withoutOptional;
+>otherOptional : (a?: bigint) => { v: string | undefined; }
+>a : bigint | undefined
+>v : string | undefined
+>withoutOptional : () => { v: string | undefined; }
+
+console.log(otherOptional(1));
+>console.log(otherOptional(1)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>otherOptional(1) : { v: string | undefined; }
+>otherOptional : (a?: bigint) => { v: string | undefined; }
+>1 : 1
+
+const rest = (...a: string[]): string[] => a;
+>rest : (...a: string[]) => string[]
+>(...a: string[]): string[] => a : (...a: string[]) => string[]
+>a : string[]
+>a : string[]
+
+const withoutRest: () => string[] = rest;
+>withoutRest : () => string[]
+>rest : (...a: string[]) => string[]
+
+const otherRest: (...a: bigint[]) => string[] = withoutRest;
+>otherRest : (...a: bigint[]) => string[]
+>a : bigint[]
+>withoutRest : () => string[]
+
+console.log(otherRest(1, 2));
+>console.log(otherRest(1, 2)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>otherRest(1, 2) : string[]
+>otherRest : (...a: bigint[]) => string[]
+>1 : 1
+>2 : 2
+
+// JavaScript also passes the index and the array to the callback of `map`.
+const second = (a: string, b?: bigint): bigint => b ?? 7;
+>second : (a: string, b?: bigint) => bigint
+>(a: string, b?: bigint): bigint => b ?? 7 : (a: string, b?: bigint) => bigint
+>a : string
+>b : bigint | undefined
+>b ?? 7 : bigint
+>b : bigint | undefined
+>7 : 7
+
+const all = (...a: string[]): string[] => a;
+>all : (...a: string[]) => string[]
+>(...a: string[]): string[] => a : (...a: string[]) => string[]
+>a : string[]
+>a : string[]
+
+const byDefault = (a: string, b = "default"): string => b;
+>byDefault : (a: string, b?: string) => string
+>(a: string, b = "default"): string => b : (a: string, b?: string) => string
+>a : string
+>b : string
+>"default" : "default"
+>b : string
+
+const generic = <T>(...a: T[]): T[] => a;
+>generic : <T>(...a: T[]) => T[]
+><T>(...a: T[]): T[] => a : <T>(...a: T[]) => T[]
+>a : T[]
+>a : T[]
+
+console.log(["x"].map(second), ["x"].map(all), ["x"].map(byDefault), ["x"].map(generic));
+>console.log(["x"].map(second), ["x"].map(all), ["x"].map(byDefault), ["x"].map(generic)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>["x"].map(second) : bigint[]
+>["x"].map : <R>(f: (value: string) => R) => R[]
+>["x"] : string[]
+>"x" : "x"
+>map : <R>(f: (value: string) => R) => R[]
+>second : (a: string, b?: bigint) => bigint
+>["x"].map(all) : string[][]
+>["x"].map : <R>(f: (value: string) => R) => R[]
+>["x"] : string[]
+>"x" : "x"
+>map : <R>(f: (value: string) => R) => R[]
+>all : (...a: string[]) => string[]
+>["x"].map(byDefault) : string[]
+>["x"].map : <R>(f: (value: string) => R) => R[]
+>["x"] : string[]
+>"x" : "x"
+>map : <R>(f: (value: string) => R) => R[]
+>byDefault : (a: string, b?: string) => string
+>["x"].map(generic) : string[][]
+>["x"].map : <R>(f: (value: string) => R) => R[]
+>["x"] : string[]
+>"x" : "x"
+>map : <R>(f: (value: string) => R) => R[]
+>generic : <T>(...a: T[]) => T[]
+
+// A function that returns `void` really returns nothing.
+const one: () => void = () => 1;
+>one : () => void
+>() => 1 : () => bigint
+>1 : 1
+
+const inRecord: { f: () => void } = { f: () => "x" };
+>inRecord : { f: () => void; }
+>f : () => void
+>{ f: () => "x" } : { f: () => string; }
+>f : () => string
+>() => "x" : () => string
+>"x" : "x"
+
+const call = <T>(f: () => T): T[] => [f()];
+>call : <T>(f: () => T) => T[]
+><T>(f: () => T): T[] => [f()] : <T>(f: () => T) => T[]
+>f : () => T
+>[f()] : T[]
+>f() : T
+>f : () => T
+
+const each = (xs: bigint[], f: (x: bigint) => void) => xs.map(f);
+>each : (xs: bigint[], f: (x: bigint) => void) => void[]
+>(xs: bigint[], f: (x: bigint) => void) => xs.map(f) : (xs: bigint[], f: (x: bigint) => void) => void[]
+>xs : bigint[]
+>f : (x: bigint) => void
+>x : bigint
+>xs.map(f) : void[]
+>xs.map : <R>(f: (value: bigint) => R) => R[]
+>xs : bigint[]
+>map : <R>(f: (value: bigint) => R) => R[]
+>f : (x: bigint) => void
+
+console.log([one()] === [undefined], [inRecord.f()] === [undefined], call<void>(() => 1) === [undefined], call(one) === [undefined], each([1], x => x) === [undefined]);
+>console.log([one()] === [undefined], [inRecord.f()] === [undefined], call<void>(() => 1) === [undefined], call(one) === [undefined], each([1], x => x) === [undefined]) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>[one()] === [undefined] : boolean
+>[one()] : void[]
+>one() : void
+>one : () => void
+>[undefined] : undefined[]
+>undefined : undefined
+>[inRecord.f()] === [undefined] : boolean
+>[inRecord.f()] : void[]
+>inRecord.f() : void
+>inRecord.f : () => void
+>inRecord : { f: () => void; }
+>f : () => void
+>[undefined] : undefined[]
+>undefined : undefined
+>call<void>(() => 1) === [undefined] : boolean
+>call<void>(() => 1) : void[]
+>call : <T>(f: () => T) => T[]
+>() => 1 : () => bigint
+>1 : 1
+>[undefined] : undefined[]
+>undefined : undefined
+>call(one) === [undefined] : boolean
+>call(one) : void[]
+>call : <T>(f: () => T) => T[]
+>one : () => void
+>[undefined] : undefined[]
+>undefined : undefined
+>each([1], x => x) === [undefined] : boolean
+>each([1], x => x) : void[]
+>each : (xs: bigint[], f: (x: bigint) => void) => void[]
+>[1] : bigint[]
+>1 : 1
+>x => x : (x: bigint) => bigint
+>x : bigint
+>x : bigint
+>[undefined] : undefined[]
+>undefined : undefined
+
+// Mapped types over some keys of a type parameter
+type Some<T, K extends keyof T> = { [P in K]: T[P] };
+>Some : Some<T, K>
+
+const pick = <T, K extends keyof T>(t: T, k: K): Some<T, K> => t;
+>pick : <T, K extends keyof T>(t: T, k: K) => Some<T, K>
+><T, K extends keyof T>(t: T, k: K): Some<T, K> => t : <T, K extends keyof T>(t: T, k: K) => Some<T, K>
+>t : T
+>k : K
+>t : T
+
+const picked: { a: bigint } = pick({ a: 1, b: 2 }, "a");
+>picked : { a: bigint; }
+>a : bigint
+>pick({ a: 1, b: 2 }, "a") : Some<{ a: bigint; b: bigint; }, "a">
+>pick : <T, K extends keyof T>(t: T, k: K) => Some<T, K>
+>{ a: 1, b: 2 } : { a: bigint; b: bigint; }
+>a : bigint
+>1 : 1
+>b : bigint
+>2 : 2
+>"a" : "a"
+
+const regained: { a: bigint; b?: string } = picked;
+>regained : { a: bigint; b?: string; }
+>a : bigint
+>b : string | undefined
+>picked : { a: bigint; }
+
+console.log(picked, regained);
+>console.log(picked, regained) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>picked : { a: bigint; }
+>regained : { a: bigint; b?: string; }
+
+// Intersections with a type parameter
+const withoutB = <T>(t: T & { b?: bigint }): T => t;
+>withoutB : <T>(t: T & { b?: bigint; }) => T
+><T>(t: T & { b?: bigint }): T => t : <T>(t: T & { b?: bigint; }) => T
+>t : T & { b?: bigint; }
+>b : bigint | undefined
+>t : T & { b?: bigint; }
+
+const converted = withoutB<{ a: string }>({ a: "x", b: 1 });
+>converted : { a: string; }
+>withoutB<{ a: string }>({ a: "x", b: 1 }) : { a: string; }
+>withoutB : <T>(t: T & { b?: bigint; }) => T
+>a : string
+>{ a: "x", b: 1 } : { a: string; b: bigint; }
+>a : string
+>"x" : "x"
+>b : bigint
+>1 : 1
+
+const withOtherB: { a: string; b?: string } = converted;
+>withOtherB : { a: string; b?: string; }
+>a : string
+>b : string | undefined
+>converted : { a: string; }
+
+console.log(converted, withOtherB);
+>console.log(converted, withOtherB) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>converted : { a: string; }
+>withOtherB : { a: string; b?: string; }
+
+const forgetA = <T extends { a: bigint; b: string }>(t: T): Omit<T, "a"> => t;
+>forgetA : <T extends { a: bigint; b: string; }>(t: T) => Omit<T, "a">
+><T extends { a: bigint; b: string }>(t: T): Omit<T, "a"> => t : <T extends { a: bigint; b: string; }>(t: T) => Omit<T, "a">
+>a : bigint
+>b : string
+>t : T
+>t : T
+
+const otherA: { a?: string; b: string } = forgetA({ a: 1, b: "x" });
+>otherA : { a?: string; b: string; }
+>a : string | undefined
+>b : string
+>forgetA({ a: 1, b: "x" }) : Omit<{ a: bigint; b: string; }, "a">
+>forgetA : <T extends { a: bigint; b: string; }>(t: T) => Omit<T, "a">
+>{ a: 1, b: "x" } : { a: bigint; b: string; }
+>a : bigint
+>1 : 1
+>b : string
+>"x" : "x"
+
+console.log(otherA);
+>console.log(otherA) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>otherA : { a?: string; b: string; }
+
+// Conditional types that depend on a type parameter
+type Kind<T> = { v: T extends string ? "s" : "n"; w: T };
+>Kind : Kind<T>
+>v : T extends string ? "s" : "n"
+>w : T
+
+const widen = (c: Kind<"a">): Kind<string> => c;
+>widen : (c: Kind<"a">) => Kind<string>
+>(c: Kind<"a">): Kind<string> => c : (c: Kind<"a">) => Kind<string>
+>c : Kind<"a">
+>c : Kind<"a">
+
+const either = <T>(x: T extends string ? "a" : "b"): "a" | "b" => x;
+>either : <T>(x: T extends string ? "a" : "b") => "a" | "b"
+><T>(x: T extends string ? "a" : "b"): "a" | "b" => x : <T>(x: T extends string ? "a" : "b") => "a" | "b"
+>x : T extends string ? "a" : "b"
+>x : "a" | "b"
+
+const constraint = <T>(x: T extends { a: infer U extends string } ? U : string): string => x;
+>constraint : <T>(x: T extends { a: infer U extends string; } ? U : string) => string
+><T>(x: T extends { a: infer U extends string } ? U : string): string => x : <T>(x: T extends { a: infer U extends string; } ? U : string) => string
+>x : T extends { a: infer U extends string; } ? U : string
+>a : U
+>x : T extends { a: infer U extends string; } ? U : string
+
+console.log(widen({ v: "s", w: "a" }), either<string>("a"), constraint<{ a: "z" }>("z"));
+>console.log(widen({ v: "s", w: "a" }), either<string>("a"), constraint<{ a: "z" }>("z")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>widen({ v: "s", w: "a" }) : Kind<string>
+>widen : (c: Kind<"a">) => Kind<string>
+>{ v: "s", w: "a" } : { v: "s"; w: "a"; }
+>v : "s"
+>"s" : "s"
+>w : "a"
+>"a" : "a"
+>either<string>("a") : "a" | "b"
+>either : <T>(x: T extends string ? "a" : "b") => "a" | "b"
+>"a" : "a"
+>constraint<{ a: "z" }>("z") : string
+>constraint : <T>(x: T extends { a: infer U extends string; } ? U : string) => string
+>a : "z"
+>"z" : "z"
+
+// Equality narrows a variable to the values that both sides have, and a missing property equals `undefined`.
+const same = (a: string | bigint, b: "x" | 1): "x" | 1 | undefined => a === b ? a : undefined;
+>same : (a: string | bigint, b: "x" | 1) => "x" | 1 | undefined
+>(a: string | bigint, b: "x" | 1): "x" | 1 | undefined => a === b ? a : undefined : (a: string | bigint, b: "x" | 1) => "x" | 1 | undefined
+>a : string | bigint
+>b : "x" | 1
+>a === b ? a : undefined : "x" | 1 | undefined
+>a === b : boolean
+>a : string | bigint
+>b : "x" | 1
+>a : "x" | 1
+>undefined : undefined
+
+const sameRecord = (a: { x?: bigint }, b: { x: bigint | undefined }): { x?: bigint } | undefined => a === b ? a : undefined;
+>sameRecord : (a: { x?: bigint; }, b: { x: bigint | undefined; }) => { x?: bigint; } | undefined
+>(a: { x?: bigint }, b: { x: bigint | undefined }): { x?: bigint } | undefined => a === b ? a : undefined : (a: { x?: bigint; }, b: { x: bigint | undefined; }) => { x?: bigint; } | undefined
+>a : { x?: bigint; }
+>x : bigint | undefined
+>b : { x: bigint | undefined; }
+>x : bigint | undefined
+>x : bigint | undefined
+>a === b ? a : undefined : { x?: bigint; } | undefined
+>a === b : boolean
+>a : { x?: bigint; }
+>b : { x: bigint | undefined; }
+>a : { x?: bigint; }
+>undefined : undefined
+
+console.log(same("x", "x"), same(1, 1), same(1, "x"), sameRecord({}, { x: undefined }));
+>console.log(same("x", "x"), same(1, 1), same(1, "x"), sameRecord({}, { x: undefined })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>same("x", "x") : "x" | 1 | undefined
+>same : (a: string | bigint, b: "x" | 1) => "x" | 1 | undefined
+>"x" : "x"
+>"x" : "x"
+>same(1, 1) : "x" | 1 | undefined
+>same : (a: string | bigint, b: "x" | 1) => "x" | 1 | undefined
+>1 : 1
+>1 : 1
+>same(1, "x") : "x" | 1 | undefined
+>same : (a: string | bigint, b: "x" | 1) => "x" | 1 | undefined
+>1 : 1
+>"x" : "x"
+>sameRecord({}, { x: undefined }) : { x?: bigint; } | undefined
+>sameRecord : (a: { x?: bigint; }, b: { x: bigint | undefined; }) => { x?: bigint; } | undefined
+>{} : {}
+>{ x: undefined } : { x: undefined; }
+>x : undefined
+>undefined : undefined
+
+// A property that a conversion dropped doesn't tell the members of a union apart.
+type Union = { k: "a"; v: string } | { k?: undefined; v: bigint };
+>Union : Union
+>k : "a"
+>v : string
+>k : undefined
+>v : bigint
+
+const declared: { k: string; v: bigint } = { k: "a", v: 1 };
+>declared : { k: string; v: bigint; }
+>k : string
+>v : bigint
+>{ k: "a", v: 1 } : { k: string; v: bigint; }
+>k : string
+>"a" : "a"
+>v : bigint
+>1 : 1
+
+const undeclared: { v: bigint } = declared;
+>undeclared : { v: bigint; }
+>v : bigint
+>declared : { k: string; v: bigint; }
+
+const test = (u: Union): string => u.k === "a" ? u.v : "no";
+>test : (u: Union) => string
+>(u: Union): string => u.k === "a" ? u.v : "no" : (u: Union) => string
+>u : Union
+>u.k === "a" ? u.v : "no" : string
+>u.k === "a" : boolean
+>u.k : "a" | undefined
+>u : Union
+>k : "a" | undefined
+>"a" : "a"
+>u.v : string
+>u : { k: "a"; v: string; }
+>v : string
+>"no" : "no"
+
+console.log(test(undeclared));
+>console.log(test(undeclared)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>test(undeclared) : string
+>test : (u: Union) => string
+>undeclared : { v: bigint; }
+
+// The elements after an optional one, where a required one follows
+const spread = (a: [string?]): (string | bigint | undefined)[] => [...a, 1];
+>spread : (a: [string?]) => (string | bigint | undefined)[]
+>(a: [string?]): (string | bigint | undefined)[] => [...a, 1] : (a: [string?]) => (string | bigint | undefined)[]
+>a : [string?]
+>[...a, 1] : (string | bigint | undefined)[]
+>...a : string | undefined
+>a : [string?]
+>1 : 1
+
+console.log(spread([]), spread(["x"]));
+>console.log(spread([]), spread(["x"])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>spread([]) : (string | bigint | undefined)[]
+>spread : (a: [string?]) => (string | bigint | undefined)[]
+>[] : []
+>spread(["x"]) : (string | bigint | undefined)[]
+>spread : (a: [string?]) => (string | bigint | undefined)[]
+>["x"] : [string]
+>"x" : "x"
+
+// A dictionary next to declared properties
+const entry = (v: { a: string } & { [key: string]: string }, k: string): string | undefined => v[k];
+>entry : (v: { a: string; } & { [key: string]: string; }, k: string) => string | undefined
+>(v: { a: string } & { [key: string]: string }, k: string): string | undefined => v[k] : (v: { a: string; } & { [key: string]: string; }, k: string) => string | undefined
+>v : { a: string; } & { [key: string]: string; }
+>a : string
+>key : string
+>k : string
+>v[k] : string | undefined
+>v : { a: string; } & { [key: string]: string; }
+>k : string
+
+console.log(entry({ a: "x", b: "y" }, "b"), entry({ a: "x" }, "b"));
+>console.log(entry({ a: "x", b: "y" }, "b"), entry({ a: "x" }, "b")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>entry({ a: "x", b: "y" }, "b") : string | undefined
+>entry : (v: { a: string; } & { [key: string]: string; }, k: string) => string | undefined
+>{ a: "x", b: "y" } : { a: string; b: string; }
+>a : string
+>"x" : "x"
+>b : string
+>"y" : "y"
+>"b" : "b"
+>entry({ a: "x" }, "b") : string | undefined
+>entry : (v: { a: string; } & { [key: string]: string; }, k: string) => string | undefined
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+>"b" : "b"
+
+// The type of a number in a template string
+const large = (x: 1e21): "1e+21" => `${x}` as const;
+>large : (x: 1e+21) => "1e+21"
+>(x: 1e21): "1e+21" => `${x}` as const : (x: 1e+21) => "1e+21"
+>x : 1e+21
+>`${x}` as const : "1e+21"
+>`${x}` : "1e+21"
+>x : 1e+21
+
+const small = (x: 0.0000001): "1e-7" => `${x}` as const;
+>small : (x: 1e-7) => "1e-7"
+>(x: 0.0000001): "1e-7" => `${x}` as const : (x: 1e-7) => "1e-7"
+>x : 1e-7
+>`${x}` as const : "1e-7"
+>`${x}` : "1e-7"
+>x : 1e-7
+
+const zero = (x: -0.0): "0" => `${x}` as const;
+>zero : (x: -0) => "0"
+>(x: -0.0): "0" => `${x}` as const : (x: -0) => "0"
+>x : 0.0
+>-0.0 : 0.0
+>0.0 : 0.0
+>`${x}` as const : "0"
+>`${x}` : "0"
+>x : 0.0
+
+console.log(large(1e21), small(0.0000001), zero(-0.0));
+>console.log(large(1e21), small(0.0000001), zero(-0.0)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>large(1e21) : "1e+21"
+>large : (x: 1e+21) => "1e+21"
+>1e21 : 1e+21
+>small(0.0000001) : "1e-7"
+>small : (x: 1e-7) => "1e-7"
+>0.0000001 : 1e-7
+>zero(-0.0) : "0"
+>zero : (x: -0) => "0"
+>-0.0 : 0.0
+>0.0 : 0.0
+

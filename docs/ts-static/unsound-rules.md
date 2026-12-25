@@ -1,0 +1,148 @@
+# TypeScript's unsound rules in ts-static
+
+TypeScript accepts some programs although a type is false when they run. This lists its rules of this kind, and says what ts-static does with each one, as of 2026-12-25.
+
+- **Bans** it: programs that use the rule are errors
+- **Fixes** it: the program compiles, and its types are true
+- **Accepts** it: the type can be wrong, on purpose
+- **Open**: the type can be wrong, and a ticket in `.scratch/ts-static/issues/` has a program that shows it
+
+The tests are in `tsc/testdata/tests/cases/static/`. The short names `Rules` and `RulesErrors` stand for `staticUnsoundRules` and `staticUnsoundRulesErrors`, which cover the rules that had no test before.
+
+## How the list was made
+
+- **Documentation:** the TypeScript handbook on [type compatibility](https://www.typescriptlang.org/docs/handbook/type-compatibility.html), which names bivariant parameters and rest parameters as unsound, and the [release notes of 4.1](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-1.html) on indexes that aren't checked
+- **Literature:** Bierman, Abadi and Torgersen, [Understanding TypeScript](https://users.soe.ucsc.edu/~abadi/Papers/FTS-submitted.pdf), ECOOP 2014. It names casts, `any` with unchecked indexing, and covariance of properties and parameters. It leaves out generic types.
+- **Code:** the comparison of types in `checker/relater.go`, read by hand, and the types of operators, literals, spreads and reads in `checker/checker.go`, read in parts
+
+For each rule, small programs were compiled with `static` and run, about 300 in total. That shows where a rule fails, but not that the others never do. Tickets 11, 51 and 52 test the same areas with random programs. The areas looked at least are JSX, `import =` and `export =`, and types with very many members.
+
+## Summary
+
+Of the rules below, 14 new ones are open: tickets 55 to 68. Tickets 35, 45, 48 and 49 were known before. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
+
+## Claims without proof
+
+| Rule | ts-static | Where |
+| --- | --- | --- |
+| `any` converts to and from every type | bans | `staticRemovedTypes`, `staticInferredAny` |
+| `v as T`, `<T>v` and `v!` | bans | `staticRemovedExpressions` |
+| `x!: T` in a class | bans | `staticClassesErrors` |
+| `x is T` and `asserts x` | bans | `staticRemovedTypes` |
+| `@ts-ignore` and similar comments | bans | `staticCommentDirectives`, `staticNoCheckComment` |
+| `declare`, and types of files that aren't ts-static | bans | `staticRemovedDeclarations`, `staticForeignFiles` |
+| An overload whose implementation returns something else | bans, until ticket 17 | `staticRemovedDeclarations` |
+
+## Converting values
+
+| Rule | ts-static | Where |
+| --- | --- | --- |
+| Arrays and properties are covariant although they can be changed | bans the change | `staticHoles`, `staticImmutable`, `staticCovariance` |
+| `readonly` values convert to ones that can be changed | bans the change | `staticReadonly` |
+| Undeclared properties stay in the value, and come back with another type | fixes | `staticConversionDeclarations`, `staticConversionFunctions` |
+| The same for `Pick`, `Omit` and `T & { … }` in generic code | fixes | `Rules` |
+| A dictionary converts to optional properties of another type | bans | `staticUncheckedParts`, `RulesErrors` |
+| An optional property and one that is `undefined` count as the same | fixes | `staticOptionalUndefined`, `staticOptionalUndefinedErrors` |
+| A union accepts a record that fits none of its members when a property is missing | bans | `staticUnionMissing`, `staticUnionMissingErrors` |
+| Types that grow endlessly are accepted at some depth | bans in conversions | `staticEndlessNames`, `staticMatchEndless` |
+| The same when a type argument has to satisfy a constraint | **open** | ticket 62 |
+| Every value except `null` and `undefined` converts to `{}` | bans | `staticClassesNominalErrors`, `staticConversionUnsupported`, `staticRemovedTypes` |
+| A regular expression converts to `{}` and to records with optional properties | **open** | ticket 67 |
+
+## Functions
+
+| Rule | ts-static | Where |
+| --- | --- | --- |
+| Parameters of methods are bivariant | bans | `staticMethodParameters` |
+| An optional parameter changes its type through a function type that doesn't mention it | fixes | `staticConversionFunctions`, `Rules` |
+| JavaScript passes more arguments than the type of a callback says | fixes | `staticHiddenArguments`, `Rules` |
+| A rest parameter counts as endlessly many arguments, so required parameters accept it | **open** | ticket 55 |
+| The same with a tuple type or an array that is spread in a call | bans | `RulesErrors` |
+| A function that returns something converts to one that returns `void` | fixes | `Rules` |
+| Type parameters are compared as `any` in methods | bans | `staticMethodParameters`, `RulesErrors` |
+| Methods lose their `this` when they are read | fixes for names | `staticMethods`, `staticMethodsGeneric` |
+| The same with a generic key | **open** | ticket 60 |
+
+## Reading values
+
+| Rule | ts-static | Where |
+| --- | --- | --- |
+| An index or key that isn't in the value | fixes, the type includes `undefined` | `staticIndexes`, `RulesErrors` |
+| The same in a union with a member that has the property | **open** | ticket 66 |
+| The same for `T[K]`, if `T` is a dictionary or an array | **open** | ticket 59 |
+| `m[k]` for a mapped type over `keyof T` ignores that `T` can have optional properties | **open** | ticket 59 |
+| `length` is a plain number in JavaScript | fixes for names | `staticBigintPlaces`, `staticIndexErrors` |
+| The same with a generic key | **open** | ticket 60 |
+| Every record has properties such as `toString` | fixes | `staticInheritedProperties`, `staticInheritedGeneric`, model 9 |
+
+## Literals, spreads and patterns
+
+| Rule | ts-static | Where |
+| --- | --- | --- |
+| An array spread into an object has a `length` | bans | `staticSpreadErrors` |
+| `{ ...t, ...u }` has type `T & U` | bans | `staticSpreadGenericErrors` |
+| A computed key or a dictionary overwrites an earlier property | **open** | ticket 49 |
+| A later part of the literal hides that the entries of a dictionary are still there | **open** | ticket 64 |
+| A rest pattern after a computed key claims that all possible keys are gone | **open** | ticket 65 |
+| A hole in an array is skipped by `map` and `filter` | **open** | ticket 56 |
+| Elements move when an optional one before them is missing, and a required one follows | fixes | `Rules` |
+| The same when an optional one follows | **open** | ticket 68 |
+
+## Generic code
+
+| Rule | ts-static | Where |
+| --- | --- | --- |
+| A value converts to `T["a"]` if it fits the constraint | **open** | ticket 48 |
+| A key converts to `keyof T` if it fits the constraint | **open** | ticket 57 |
+| `{}` converts to `{ [P in keyof T]?: … }` | **open** | ticket 58 |
+| A value converts to a conditional type that is `never` for `T = never` | **open** | ticket 61 |
+| Conditional types with related conditions convert to each other | **open** | ticket 61 |
+| Values convert to other conditional and mapped types | bans | `RulesErrors` |
+| Type arguments of an alias are compared by a variance that was worked out before | fixes, by comparing the types | `RulesErrors` |
+| A type parameter that can't be inferred is `unknown` | bans | `staticInferredAny` |
+| A narrowed `T` keeps its constraint only | fixes, with `Unmatched` | `staticMatchGeneric`, model 7 |
+
+## Operators
+
+| Rule | ts-static | Where |
+| --- | --- | --- |
+| `d && v` has type `0.0` for a false `d`, but `NaN` is false too | **open** | ticket 45 |
+| Operators on a `T` that can be a `bigint` give a `double` | **open** | ticket 63 |
+| `-s`, `+s` and `~s` for a string give a `double`. The type is true, but the result is usually `NaN`. | **open** | ticket 35 |
+| Operators on literals keep a literal type that is too narrow | bans | `RulesErrors` |
+| `==` converts its operands | bans | `staticRemovedExpressions` |
+| `0.0 === -0.0`, so a value with type `0.0` can be `-0.0` | accepts, see "Numbers" in the spec | `staticEqualityContents` |
+
+## Narrowing
+
+| Rule | ts-static | Where |
+| --- | --- | --- |
+| A function call or a callback changes a narrowed variable | bans the change | `staticHoles` |
+| A property tells members of a union apart, although a value can have it without declaring it | fixes, as values have no undeclared properties | `Rules`, `staticUnionConversion`, model 5 |
+| `in`, `instanceof` and `typeof` | bans | `staticRemovedExpressions` |
+| Predicates that the compiler infers | switched off until ticket 17 | `RulesErrors` |
+| One destructured variable narrows another, also with a default value | fixes and bans | `staticDestructuring`, `RulesErrors` |
+| `===` narrows to the type of the other side, also where the values have different types | fixes | `staticEqualityWidening`, `Rules`, model 13 |
+
+## Classes and modules
+
+| Rule | ts-static | Where |
+| --- | --- | --- |
+| Classes with the same members convert to each other | bans | `staticClassesNominalErrors` |
+| A field is read before it is assigned, or by a method during construction | bans | `staticClassesAssignments`, `staticClassesThis` |
+| Static fields are read before they are assigned | bans | `staticClassesErrors` |
+| An overridden method with other parameters, or an overridden field | bans, there is no `extends` | `staticClassesErrors` |
+| A constant is read before it is assigned, through a function or between files | accepts, as a panic: there is no value | none |
+
+## Library
+
+| Rule | ts-static | Where |
+| --- | --- | --- |
+| Declarations with `any`, such as `JSON.parse` | fixes, the library is its own | `staticJson` |
+| Functions that can fail, but don't say so in their type | fixes | `staticReadTextFile`, `staticJson`, `staticDecimalConversions` |
+| Iterators change with every call of `next` | bans their use | `staticSymbolErrors` |
+| Strings and arrays convert to `String`, `Iterable` and records with their members | bans | `RulesErrors`, `staticConversionUnsupported` |
+
+## Keeping this list
+
+Add a rule when a review or a model finds one, and change its row when its ticket is done. A row that says "fixes" or "bans" needs a test.

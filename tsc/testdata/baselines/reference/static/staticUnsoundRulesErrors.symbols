@@ -1,0 +1,377 @@
+//// [tests/cases/static/staticUnsoundRulesErrors.ts] ////
+
+=== staticUnsoundRulesErrors.ts ===
+// Programs that use a rule of TypeScript that isn't sound there, or is close to one, and that are errors here. They are
+// listed in docs/ts-static/unsound-rules.md, with the other tests of such rules.
+
+// Parameters
+const a1: (a?: string) => string = (a: string) => a;
+>a1 : Symbol(a1, Decl(staticUnsoundRulesErrors.ts, 4, 5))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 4, 11))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 4, 36))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 4, 36))
+
+const a2: (...a: [string] | [string, string]) => string = (a: string, b: string) => b;
+>a2 : Symbol(a2, Decl(staticUnsoundRulesErrors.ts, 5, 5))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 5, 11))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 5, 59))
+>b : Symbol(b, Decl(staticUnsoundRulesErrors.ts, 5, 69))
+>b : Symbol(b, Decl(staticUnsoundRulesErrors.ts, 5, 69))
+
+const a3 = (xs: string[], f: (a: string) => string) => f(...xs);
+>a3 : Symbol(a3, Decl(staticUnsoundRulesErrors.ts, 6, 5))
+>xs : Symbol(xs, Decl(staticUnsoundRulesErrors.ts, 6, 12))
+>f : Symbol(f, Decl(staticUnsoundRulesErrors.ts, 6, 25))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 6, 30))
+>f : Symbol(f, Decl(staticUnsoundRulesErrors.ts, 6, 25))
+>xs : Symbol(xs, Decl(staticUnsoundRulesErrors.ts, 6, 12))
+
+// Generic functions
+const b1: <T>(x: T) => T = <T extends string>(x: T): T => x;
+>b1 : Symbol(b1, Decl(staticUnsoundRulesErrors.ts, 9, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 9, 11))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 9, 14))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 9, 11))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 9, 11))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 9, 28))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 9, 46))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 9, 28))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 9, 28))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 9, 46))
+
+const b2: <T, U>(x: T, y: U) => T = <T>(x: T, y: T): T => y;
+>b2 : Symbol(b2, Decl(staticUnsoundRulesErrors.ts, 10, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 10, 11))
+>U : Symbol(U, Decl(staticUnsoundRulesErrors.ts, 10, 13))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 10, 17))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 10, 11))
+>y : Symbol(y, Decl(staticUnsoundRulesErrors.ts, 10, 22))
+>U : Symbol(U, Decl(staticUnsoundRulesErrors.ts, 10, 13))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 10, 11))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 10, 37))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 10, 40))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 10, 37))
+>y : Symbol(y, Decl(staticUnsoundRulesErrors.ts, 10, 45))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 10, 37))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 10, 37))
+>y : Symbol(y, Decl(staticUnsoundRulesErrors.ts, 10, 45))
+
+const b3: <T>(x: T) => T = (x: string) => x;
+>b3 : Symbol(b3, Decl(staticUnsoundRulesErrors.ts, 11, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 11, 11))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 11, 14))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 11, 11))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 11, 11))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 11, 28))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 11, 28))
+
+const b4: (x: string) => { v: "a" } = <T extends string>(x: T): { v: T } => ({ v: x });
+>b4 : Symbol(b4, Decl(staticUnsoundRulesErrors.ts, 12, 5))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 12, 11))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 12, 26))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 12, 39))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 12, 57))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 12, 39))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 12, 65))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 12, 39))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 12, 78))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 12, 57))
+
+// Reads through a type parameter that can find nothing
+const read = <T, K extends keyof T>(t: T, k: K): T[K] => t[k];
+>read : Symbol(read, Decl(staticUnsoundRulesErrors.ts, 15, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 15, 14))
+>K : Symbol(K, Decl(staticUnsoundRulesErrors.ts, 15, 16))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 15, 14))
+>t : Symbol(t, Decl(staticUnsoundRulesErrors.ts, 15, 36))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 15, 14))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 15, 41))
+>K : Symbol(K, Decl(staticUnsoundRulesErrors.ts, 15, 16))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 15, 14))
+>K : Symbol(K, Decl(staticUnsoundRulesErrors.ts, 15, 16))
+>t : Symbol(t, Decl(staticUnsoundRulesErrors.ts, 15, 36))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 15, 41))
+
+const c1: string = read<{ a?: string }, "a">({}, "a");
+>c1 : Symbol(c1, Decl(staticUnsoundRulesErrors.ts, 16, 5))
+>read : Symbol(read, Decl(staticUnsoundRulesErrors.ts, 15, 5))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 16, 25))
+
+const c2 = <T extends { [key: string]: string }>(t: T, k: string): string => t[k];
+>c2 : Symbol(c2, Decl(staticUnsoundRulesErrors.ts, 17, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 17, 12))
+>key : Symbol(key, Decl(staticUnsoundRulesErrors.ts, 17, 25))
+>t : Symbol(t, Decl(staticUnsoundRulesErrors.ts, 17, 49))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 17, 12))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 17, 54))
+>t : Symbol(t, Decl(staticUnsoundRulesErrors.ts, 17, 49))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 17, 54))
+
+const c3 = <T extends { [key: string]: string }>({ a }: T): string => a;
+>c3 : Symbol(c3, Decl(staticUnsoundRulesErrors.ts, 18, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 18, 12))
+>key : Symbol(key, Decl(staticUnsoundRulesErrors.ts, 18, 25))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 18, 50))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 18, 12))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 18, 50))
+
+const c4 = <K extends string>(d: { [key: string]: string }, k: K): string => d[k];
+>c4 : Symbol(c4, Decl(staticUnsoundRulesErrors.ts, 19, 5))
+>K : Symbol(K, Decl(staticUnsoundRulesErrors.ts, 19, 12))
+>d : Symbol(d, Decl(staticUnsoundRulesErrors.ts, 19, 30))
+>key : Symbol(key, Decl(staticUnsoundRulesErrors.ts, 19, 36))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 19, 59))
+>K : Symbol(K, Decl(staticUnsoundRulesErrors.ts, 19, 12))
+>d : Symbol(d, Decl(staticUnsoundRulesErrors.ts, 19, 30))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 19, 59))
+
+const c5 = <K extends bigint>(xs: string[], k: K): string => xs[k];
+>c5 : Symbol(c5, Decl(staticUnsoundRulesErrors.ts, 20, 5))
+>K : Symbol(K, Decl(staticUnsoundRulesErrors.ts, 20, 12))
+>xs : Symbol(xs, Decl(staticUnsoundRulesErrors.ts, 20, 30))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 20, 43))
+>K : Symbol(K, Decl(staticUnsoundRulesErrors.ts, 20, 12))
+>xs : Symbol(xs, Decl(staticUnsoundRulesErrors.ts, 20, 30))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 20, 43))
+
+const c6 = <T extends string[]>(t: T): T[0] => t[0];
+>c6 : Symbol(c6, Decl(staticUnsoundRulesErrors.ts, 21, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 21, 12))
+>t : Symbol(t, Decl(staticUnsoundRulesErrors.ts, 21, 32))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 21, 12))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 21, 12))
+>t : Symbol(t, Decl(staticUnsoundRulesErrors.ts, 21, 32))
+
+// Mapped types and `keyof`
+type Required<T> = { [P in keyof T]-?: T[P] };
+>Required : Symbol(Required, Decl(staticUnsoundRulesErrors.ts, 21, 52))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 24, 14))
+>P : Symbol(P, Decl(staticUnsoundRulesErrors.ts, 24, 22))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 24, 14))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 24, 14))
+>P : Symbol(P, Decl(staticUnsoundRulesErrors.ts, 24, 22))
+
+type Optional<T> = { [P in keyof T]?: T[P] };
+>Optional : Symbol(Optional, Decl(staticUnsoundRulesErrors.ts, 24, 46))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 25, 14))
+>P : Symbol(P, Decl(staticUnsoundRulesErrors.ts, 25, 22))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 25, 14))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 25, 14))
+>P : Symbol(P, Decl(staticUnsoundRulesErrors.ts, 25, 22))
+
+const d1 = <T>(t: T): Required<T> => t;
+>d1 : Symbol(d1, Decl(staticUnsoundRulesErrors.ts, 26, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 26, 12))
+>t : Symbol(t, Decl(staticUnsoundRulesErrors.ts, 26, 15))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 26, 12))
+>Required : Symbol(Required, Decl(staticUnsoundRulesErrors.ts, 21, 52))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 26, 12))
+>t : Symbol(t, Decl(staticUnsoundRulesErrors.ts, 26, 15))
+
+const d2 = <T extends { a: string }>(t: T): { [P in keyof T]: string } => t;
+>d2 : Symbol(d2, Decl(staticUnsoundRulesErrors.ts, 27, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 27, 12))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 27, 23))
+>t : Symbol(t, Decl(staticUnsoundRulesErrors.ts, 27, 37))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 27, 12))
+>P : Symbol(P, Decl(staticUnsoundRulesErrors.ts, 27, 47))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 27, 12))
+>t : Symbol(t, Decl(staticUnsoundRulesErrors.ts, 27, 37))
+
+const d3 = <K extends string>(k: K): { [P in K]: bigint } => ({ [k]: 1 });
+>d3 : Symbol(d3, Decl(staticUnsoundRulesErrors.ts, 28, 5))
+>K : Symbol(K, Decl(staticUnsoundRulesErrors.ts, 28, 12))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 28, 30))
+>K : Symbol(K, Decl(staticUnsoundRulesErrors.ts, 28, 12))
+>P : Symbol(P, Decl(staticUnsoundRulesErrors.ts, 28, 40))
+>K : Symbol(K, Decl(staticUnsoundRulesErrors.ts, 28, 12))
+>[k] : Symbol([k], Decl(staticUnsoundRulesErrors.ts, 28, 63))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 28, 30))
+
+const d4 = <T extends { a: string }>(): Optional<T> => ({ a: "x" });
+>d4 : Symbol(d4, Decl(staticUnsoundRulesErrors.ts, 29, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 29, 12))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 29, 23))
+>Optional : Symbol(Optional, Decl(staticUnsoundRulesErrors.ts, 24, 46))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 29, 12))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 29, 57))
+
+const d5 = <T extends { a: 1 } | { b: 1 }>(): keyof T => "a";
+>d5 : Symbol(d5, Decl(staticUnsoundRulesErrors.ts, 30, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 30, 12))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 30, 23))
+>b : Symbol(b, Decl(staticUnsoundRulesErrors.ts, 30, 34))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 30, 12))
+
+// Conditional types
+const e1 = <T>(): T extends string ? 1 : 2 => 1;
+>e1 : Symbol(e1, Decl(staticUnsoundRulesErrors.ts, 33, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 33, 12))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 33, 12))
+
+const e2 = <T extends { a: string }>(): T extends { a: "x" } ? 1 : 2 => 2;
+>e2 : Symbol(e2, Decl(staticUnsoundRulesErrors.ts, 34, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 34, 12))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 34, 23))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 34, 12))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 34, 51))
+
+// Type arguments of aliases
+type Keys<T> = { v: keyof T };
+>Keys : Symbol(Keys, Decl(staticUnsoundRulesErrors.ts, 34, 74))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 37, 10))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 37, 16))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 37, 10))
+
+type Same<in out T> = { v: T };
+>Same : Symbol(Same, Decl(staticUnsoundRulesErrors.ts, 37, 30))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 38, 10))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 38, 23))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 38, 10))
+
+type Test<T> = { v: "a" extends T ? "yes" : "no" };
+>Test : Symbol(Test, Decl(staticUnsoundRulesErrors.ts, 38, 31))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 39, 10))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 39, 16))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 39, 10))
+
+const f1 = (v: Keys<{ a: 1; b: 2 }>): Keys<{ a: 1 }> => v;
+>f1 : Symbol(f1, Decl(staticUnsoundRulesErrors.ts, 40, 5))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 40, 12))
+>Keys : Symbol(Keys, Decl(staticUnsoundRulesErrors.ts, 34, 74))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 40, 21))
+>b : Symbol(b, Decl(staticUnsoundRulesErrors.ts, 40, 27))
+>Keys : Symbol(Keys, Decl(staticUnsoundRulesErrors.ts, 34, 74))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 40, 44))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 40, 12))
+
+const f2 = (v: Same<"a">): Same<string> => v;
+>f2 : Symbol(f2, Decl(staticUnsoundRulesErrors.ts, 41, 5))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 41, 12))
+>Same : Symbol(Same, Decl(staticUnsoundRulesErrors.ts, 37, 30))
+>Same : Symbol(Same, Decl(staticUnsoundRulesErrors.ts, 37, 30))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 41, 12))
+
+const f3 = (v: Test<"b">): Test<string> => v;
+>f3 : Symbol(f3, Decl(staticUnsoundRulesErrors.ts, 42, 5))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 42, 12))
+>Test : Symbol(Test, Decl(staticUnsoundRulesErrors.ts, 38, 31))
+>Test : Symbol(Test, Decl(staticUnsoundRulesErrors.ts, 38, 31))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 42, 12))
+
+// Dictionaries
+const g1 = (v: { [key: string]: string }): { a?: bigint } => v;
+>g1 : Symbol(g1, Decl(staticUnsoundRulesErrors.ts, 45, 5))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 45, 12))
+>key : Symbol(key, Decl(staticUnsoundRulesErrors.ts, 45, 18))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 45, 44))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 45, 12))
+
+const g2 = <T extends { [key: string]: string }>(v: T): { a?: bigint } => v;
+>g2 : Symbol(g2, Decl(staticUnsoundRulesErrors.ts, 46, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 46, 12))
+>key : Symbol(key, Decl(staticUnsoundRulesErrors.ts, 46, 25))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 46, 49))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 46, 12))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 46, 57))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 46, 49))
+
+const g3 = (k: string): { a?: bigint } => ({ [k]: "x" });
+>g3 : Symbol(g3, Decl(staticUnsoundRulesErrors.ts, 47, 5))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 47, 12))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 47, 25))
+>[k] : Symbol([k], Decl(staticUnsoundRulesErrors.ts, 47, 44))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 47, 12))
+
+// Narrowing
+type Pair = { k: "a"; v?: string } | { k: "b"; v: bigint };
+>Pair : Symbol(Pair, Decl(staticUnsoundRulesErrors.ts, 47, 57))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 50, 13))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 50, 21))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 50, 38))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 50, 46))
+
+const h1 = ({ k, v = 7 }: Pair): string => k === "a" ? v : "b";
+>h1 : Symbol(h1, Decl(staticUnsoundRulesErrors.ts, 51, 5))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 51, 13))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 51, 16))
+>Pair : Symbol(Pair, Decl(staticUnsoundRulesErrors.ts, 47, 57))
+>k : Symbol(k, Decl(staticUnsoundRulesErrors.ts, 51, 13))
+>v : Symbol(v, Decl(staticUnsoundRulesErrors.ts, 51, 16))
+
+const h2 = (o: { p?: { x: string } }, s: string | undefined): string => o.p?.x === s ? o.p.x : "no";
+>h2 : Symbol(h2, Decl(staticUnsoundRulesErrors.ts, 52, 5))
+>o : Symbol(o, Decl(staticUnsoundRulesErrors.ts, 52, 12))
+>p : Symbol(p, Decl(staticUnsoundRulesErrors.ts, 52, 16))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 52, 22))
+>s : Symbol(s, Decl(staticUnsoundRulesErrors.ts, 52, 37))
+>o.p?.x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 52, 22))
+>o.p : Symbol(p, Decl(staticUnsoundRulesErrors.ts, 52, 16))
+>o : Symbol(o, Decl(staticUnsoundRulesErrors.ts, 52, 12))
+>p : Symbol(p, Decl(staticUnsoundRulesErrors.ts, 52, 16))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 52, 22))
+>s : Symbol(s, Decl(staticUnsoundRulesErrors.ts, 52, 37))
+>o.p.x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 52, 22))
+>o.p : Symbol(p, Decl(staticUnsoundRulesErrors.ts, 52, 16))
+>o : Symbol(o, Decl(staticUnsoundRulesErrors.ts, 52, 12))
+>p : Symbol(p, Decl(staticUnsoundRulesErrors.ts, 52, 16))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 52, 22))
+
+const isDefined = (x: string | undefined) => x !== undefined;
+>isDefined : Symbol(isDefined, Decl(staticUnsoundRulesErrors.ts, 53, 5))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 53, 19))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 53, 19))
+>undefined : Symbol(undefined)
+
+const h3 = (x: string | undefined): string => isDefined(x) ? x : "undefined";
+>h3 : Symbol(h3, Decl(staticUnsoundRulesErrors.ts, 54, 5))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 54, 12))
+>isDefined : Symbol(isDefined, Decl(staticUnsoundRulesErrors.ts, 53, 5))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 54, 12))
+>x : Symbol(x, Decl(staticUnsoundRulesErrors.ts, 54, 12))
+
+// Operators
+const i1 = <T extends double>(t: T): T => -t;
+>i1 : Symbol(i1, Decl(staticUnsoundRulesErrors.ts, 57, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 57, 12))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>t : Symbol(t, Decl(staticUnsoundRulesErrors.ts, 57, 30))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 57, 12))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 57, 12))
+>t : Symbol(t, Decl(staticUnsoundRulesErrors.ts, 57, 30))
+
+const i2 = <T extends string>(t: T): T => t + "";
+>i2 : Symbol(i2, Decl(staticUnsoundRulesErrors.ts, 58, 5))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 58, 12))
+>t : Symbol(t, Decl(staticUnsoundRulesErrors.ts, 58, 30))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 58, 12))
+>T : Symbol(T, Decl(staticUnsoundRulesErrors.ts, 58, 12))
+>t : Symbol(t, Decl(staticUnsoundRulesErrors.ts, 58, 30))
+
+// Arrays
+const j1 = (a: string | undefined): [string?] => [a];
+>j1 : Symbol(j1, Decl(staticUnsoundRulesErrors.ts, 61, 5))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 61, 12))
+>a : Symbol(a, Decl(staticUnsoundRulesErrors.ts, 61, 12))
+
+const j2 = (xs: string[]): [string?] => xs;
+>j2 : Symbol(j2, Decl(staticUnsoundRulesErrors.ts, 62, 5))
+>xs : Symbol(xs, Decl(staticUnsoundRulesErrors.ts, 62, 12))
+>xs : Symbol(xs, Decl(staticUnsoundRulesErrors.ts, 62, 12))
+
+const j3: [string | undefined, bigint] = [, 1];
+>j3 : Symbol(j3, Decl(staticUnsoundRulesErrors.ts, 63, 5))
+
+// Types of the library
+const k1: String = "a";
+>k1 : Symbol(k1, Decl(staticUnsoundRulesErrors.ts, 66, 5))
+>String : Symbol(String, Decl(lib.static.d.ts, --, --))
+
+const k2: Iterable<string, undefined, undefined> = ["a"];
+>k2 : Symbol(k2, Decl(staticUnsoundRulesErrors.ts, 67, 5))
+>Iterable : Symbol(Iterable, Decl(lib.static.d.ts, --, --))
+
+const k3: { [key: string]: string } = ["a"];
+>k3 : Symbol(k3, Decl(staticUnsoundRulesErrors.ts, 68, 5))
+>key : Symbol(key, Decl(staticUnsoundRulesErrors.ts, 68, 13))
+

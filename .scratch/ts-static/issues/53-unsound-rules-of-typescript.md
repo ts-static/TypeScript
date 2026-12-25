@@ -1,6 +1,6 @@
 # Review the unsound rules of TypeScript
 
-Status: ready-for-agent
+Status: resolved
 Priority: high, after tickets 48 to 50
 Milestone: 1b
 Blocked by: none
@@ -20,5 +20,13 @@ Don't search or rank TypeScript's issue tracker for this, see "Upstream GitHub i
 
 ## Done when
 
-- [ ] `docs/ts-static/` has the list, and says for each rule whether ts-static bans it, fixes it or accepts it, with the test that covers it
-- [ ] Every program with a false type has a ticket. What to do about it is the user's decision.
+- [x] `docs/ts-static/` has the list, and says for each rule whether ts-static bans it, fixes it or accepts it, with the test that covers it
+- [x] Every program with a false type has a ticket. What to do about it is the user's decision.
+
+## Comments
+
+- The list is `docs/ts-static/unsound-rules.md`. It says where it looked, and which areas it looked at least.
+- 14 new tickets, 55 to 68, one for each cause. All of them need a decision by the user.
+- Two new tests, `staticUnsoundRules` and `staticUnsoundRulesErrors`, cover the rules that already gave true types or errors but had no test. The compiler is unchanged.
+- Ticket 49 got one more program, with a key that has a template literal type.
+- Ticket 69 is about a wrong output that was found on the way. No type is false there.

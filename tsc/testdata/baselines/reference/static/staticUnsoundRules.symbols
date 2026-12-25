@@ -1,0 +1,416 @@
+//// [tests/cases/static/staticUnsoundRules.ts] ////
+
+=== staticUnsoundRules.ts ===
+// Programs that use a rule of TypeScript that isn't sound there, and that give true types here. They are listed in
+// docs/ts-static/unsound-rules.md, with the other tests of such rules.
+
+// Parameters that a conversion forgot can come back with another type, but not with a value.
+const optional = (a?: string): { v: string | undefined } => ({ v: a });
+>optional : Symbol(optional, Decl(staticUnsoundRules.ts, 4, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 4, 18))
+>v : Symbol(v, Decl(staticUnsoundRules.ts, 4, 32))
+>v : Symbol(v, Decl(staticUnsoundRules.ts, 4, 62))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 4, 18))
+
+const withoutOptional: () => { v: string | undefined } = optional;
+>withoutOptional : Symbol(withoutOptional, Decl(staticUnsoundRules.ts, 5, 5))
+>v : Symbol(v, Decl(staticUnsoundRules.ts, 5, 30))
+>optional : Symbol(optional, Decl(staticUnsoundRules.ts, 4, 5))
+
+const otherOptional: (a?: bigint) => { v: string | undefined } = withoutOptional;
+>otherOptional : Symbol(otherOptional, Decl(staticUnsoundRules.ts, 6, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 6, 22))
+>v : Symbol(v, Decl(staticUnsoundRules.ts, 6, 38))
+>withoutOptional : Symbol(withoutOptional, Decl(staticUnsoundRules.ts, 5, 5))
+
+console.log(otherOptional(1));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>otherOptional : Symbol(otherOptional, Decl(staticUnsoundRules.ts, 6, 5))
+
+const rest = (...a: string[]): string[] => a;
+>rest : Symbol(rest, Decl(staticUnsoundRules.ts, 9, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 9, 14))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 9, 14))
+
+const withoutRest: () => string[] = rest;
+>withoutRest : Symbol(withoutRest, Decl(staticUnsoundRules.ts, 10, 5))
+>rest : Symbol(rest, Decl(staticUnsoundRules.ts, 9, 5))
+
+const otherRest: (...a: bigint[]) => string[] = withoutRest;
+>otherRest : Symbol(otherRest, Decl(staticUnsoundRules.ts, 11, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 11, 18))
+>withoutRest : Symbol(withoutRest, Decl(staticUnsoundRules.ts, 10, 5))
+
+console.log(otherRest(1, 2));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>otherRest : Symbol(otherRest, Decl(staticUnsoundRules.ts, 11, 5))
+
+// JavaScript also passes the index and the array to the callback of `map`.
+const second = (a: string, b?: bigint): bigint => b ?? 7;
+>second : Symbol(second, Decl(staticUnsoundRules.ts, 15, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 15, 16))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 15, 26))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 15, 26))
+
+const all = (...a: string[]): string[] => a;
+>all : Symbol(all, Decl(staticUnsoundRules.ts, 16, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 16, 13))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 16, 13))
+
+const byDefault = (a: string, b = "default"): string => b;
+>byDefault : Symbol(byDefault, Decl(staticUnsoundRules.ts, 17, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 17, 19))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 17, 29))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 17, 29))
+
+const generic = <T>(...a: T[]): T[] => a;
+>generic : Symbol(generic, Decl(staticUnsoundRules.ts, 18, 5))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 18, 17))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 18, 20))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 18, 17))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 18, 17))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 18, 20))
+
+console.log(["x"].map(second), ["x"].map(all), ["x"].map(byDefault), ["x"].map(generic));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>["x"].map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>second : Symbol(second, Decl(staticUnsoundRules.ts, 15, 5))
+>["x"].map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>all : Symbol(all, Decl(staticUnsoundRules.ts, 16, 5))
+>["x"].map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>byDefault : Symbol(byDefault, Decl(staticUnsoundRules.ts, 17, 5))
+>["x"].map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>generic : Symbol(generic, Decl(staticUnsoundRules.ts, 18, 5))
+
+// A function that returns `void` really returns nothing.
+const one: () => void = () => 1;
+>one : Symbol(one, Decl(staticUnsoundRules.ts, 22, 5))
+
+const inRecord: { f: () => void } = { f: () => "x" };
+>inRecord : Symbol(inRecord, Decl(staticUnsoundRules.ts, 23, 5))
+>f : Symbol(f, Decl(staticUnsoundRules.ts, 23, 17))
+>f : Symbol(f, Decl(staticUnsoundRules.ts, 23, 37))
+
+const call = <T>(f: () => T): T[] => [f()];
+>call : Symbol(call, Decl(staticUnsoundRules.ts, 24, 5))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 24, 14))
+>f : Symbol(f, Decl(staticUnsoundRules.ts, 24, 17))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 24, 14))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 24, 14))
+>f : Symbol(f, Decl(staticUnsoundRules.ts, 24, 17))
+
+const each = (xs: bigint[], f: (x: bigint) => void) => xs.map(f);
+>each : Symbol(each, Decl(staticUnsoundRules.ts, 25, 5))
+>xs : Symbol(xs, Decl(staticUnsoundRules.ts, 25, 14))
+>f : Symbol(f, Decl(staticUnsoundRules.ts, 25, 27))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 25, 32))
+>xs.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>xs : Symbol(xs, Decl(staticUnsoundRules.ts, 25, 14))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticUnsoundRules.ts, 25, 27))
+
+console.log([one()] === [undefined], [inRecord.f()] === [undefined], call<void>(() => 1) === [undefined], call(one) === [undefined], each([1], x => x) === [undefined]);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>one : Symbol(one, Decl(staticUnsoundRules.ts, 22, 5))
+>undefined : Symbol(undefined)
+>inRecord.f : Symbol(f, Decl(staticUnsoundRules.ts, 23, 17))
+>inRecord : Symbol(inRecord, Decl(staticUnsoundRules.ts, 23, 5))
+>f : Symbol(f, Decl(staticUnsoundRules.ts, 23, 17))
+>undefined : Symbol(undefined)
+>call : Symbol(call, Decl(staticUnsoundRules.ts, 24, 5))
+>undefined : Symbol(undefined)
+>call : Symbol(call, Decl(staticUnsoundRules.ts, 24, 5))
+>one : Symbol(one, Decl(staticUnsoundRules.ts, 22, 5))
+>undefined : Symbol(undefined)
+>each : Symbol(each, Decl(staticUnsoundRules.ts, 25, 5))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 26, 142))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 26, 142))
+>undefined : Symbol(undefined)
+
+// Mapped types over some keys of a type parameter
+type Some<T, K extends keyof T> = { [P in K]: T[P] };
+>Some : Symbol(Some, Decl(staticUnsoundRules.ts, 26, 168))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 29, 10))
+>K : Symbol(K, Decl(staticUnsoundRules.ts, 29, 12))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 29, 10))
+>P : Symbol(P, Decl(staticUnsoundRules.ts, 29, 37))
+>K : Symbol(K, Decl(staticUnsoundRules.ts, 29, 12))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 29, 10))
+>P : Symbol(P, Decl(staticUnsoundRules.ts, 29, 37))
+
+const pick = <T, K extends keyof T>(t: T, k: K): Some<T, K> => t;
+>pick : Symbol(pick, Decl(staticUnsoundRules.ts, 30, 5))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 30, 14))
+>K : Symbol(K, Decl(staticUnsoundRules.ts, 30, 16))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 30, 14))
+>t : Symbol(t, Decl(staticUnsoundRules.ts, 30, 36))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 30, 14))
+>k : Symbol(k, Decl(staticUnsoundRules.ts, 30, 41))
+>K : Symbol(K, Decl(staticUnsoundRules.ts, 30, 16))
+>Some : Symbol(Some, Decl(staticUnsoundRules.ts, 26, 168))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 30, 14))
+>K : Symbol(K, Decl(staticUnsoundRules.ts, 30, 16))
+>t : Symbol(t, Decl(staticUnsoundRules.ts, 30, 36))
+
+const picked: { a: bigint } = pick({ a: 1, b: 2 }, "a");
+>picked : Symbol(picked, Decl(staticUnsoundRules.ts, 31, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 31, 15))
+>pick : Symbol(pick, Decl(staticUnsoundRules.ts, 30, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 31, 36))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 31, 42))
+
+const regained: { a: bigint; b?: string } = picked;
+>regained : Symbol(regained, Decl(staticUnsoundRules.ts, 32, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 32, 17))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 32, 28))
+>picked : Symbol(picked, Decl(staticUnsoundRules.ts, 31, 5))
+
+console.log(picked, regained);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>picked : Symbol(picked, Decl(staticUnsoundRules.ts, 31, 5))
+>regained : Symbol(regained, Decl(staticUnsoundRules.ts, 32, 5))
+
+// Intersections with a type parameter
+const withoutB = <T>(t: T & { b?: bigint }): T => t;
+>withoutB : Symbol(withoutB, Decl(staticUnsoundRules.ts, 36, 5))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 36, 18))
+>t : Symbol(t, Decl(staticUnsoundRules.ts, 36, 21))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 36, 18))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 36, 29))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 36, 18))
+>t : Symbol(t, Decl(staticUnsoundRules.ts, 36, 21))
+
+const converted = withoutB<{ a: string }>({ a: "x", b: 1 });
+>converted : Symbol(converted, Decl(staticUnsoundRules.ts, 37, 5))
+>withoutB : Symbol(withoutB, Decl(staticUnsoundRules.ts, 36, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 37, 28))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 37, 43))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 37, 51))
+
+const withOtherB: { a: string; b?: string } = converted;
+>withOtherB : Symbol(withOtherB, Decl(staticUnsoundRules.ts, 38, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 38, 19))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 38, 30))
+>converted : Symbol(converted, Decl(staticUnsoundRules.ts, 37, 5))
+
+console.log(converted, withOtherB);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>converted : Symbol(converted, Decl(staticUnsoundRules.ts, 37, 5))
+>withOtherB : Symbol(withOtherB, Decl(staticUnsoundRules.ts, 38, 5))
+
+const forgetA = <T extends { a: bigint; b: string }>(t: T): Omit<T, "a"> => t;
+>forgetA : Symbol(forgetA, Decl(staticUnsoundRules.ts, 41, 5))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 41, 17))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 41, 28))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 41, 39))
+>t : Symbol(t, Decl(staticUnsoundRules.ts, 41, 53))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 41, 17))
+>Omit : Symbol(Omit, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 41, 17))
+>t : Symbol(t, Decl(staticUnsoundRules.ts, 41, 53))
+
+const otherA: { a?: string; b: string } = forgetA({ a: 1, b: "x" });
+>otherA : Symbol(otherA, Decl(staticUnsoundRules.ts, 42, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 42, 15))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 42, 27))
+>forgetA : Symbol(forgetA, Decl(staticUnsoundRules.ts, 41, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 42, 51))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 42, 57))
+
+console.log(otherA);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>otherA : Symbol(otherA, Decl(staticUnsoundRules.ts, 42, 5))
+
+// Conditional types that depend on a type parameter
+type Kind<T> = { v: T extends string ? "s" : "n"; w: T };
+>Kind : Symbol(Kind, Decl(staticUnsoundRules.ts, 43, 20))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 46, 10))
+>v : Symbol(v, Decl(staticUnsoundRules.ts, 46, 16))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 46, 10))
+>w : Symbol(w, Decl(staticUnsoundRules.ts, 46, 49))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 46, 10))
+
+const widen = (c: Kind<"a">): Kind<string> => c;
+>widen : Symbol(widen, Decl(staticUnsoundRules.ts, 47, 5))
+>c : Symbol(c, Decl(staticUnsoundRules.ts, 47, 15))
+>Kind : Symbol(Kind, Decl(staticUnsoundRules.ts, 43, 20))
+>Kind : Symbol(Kind, Decl(staticUnsoundRules.ts, 43, 20))
+>c : Symbol(c, Decl(staticUnsoundRules.ts, 47, 15))
+
+const either = <T>(x: T extends string ? "a" : "b"): "a" | "b" => x;
+>either : Symbol(either, Decl(staticUnsoundRules.ts, 48, 5))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 48, 16))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 48, 19))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 48, 16))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 48, 19))
+
+const constraint = <T>(x: T extends { a: infer U extends string } ? U : string): string => x;
+>constraint : Symbol(constraint, Decl(staticUnsoundRules.ts, 49, 5))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 49, 20))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 49, 23))
+>T : Symbol(T, Decl(staticUnsoundRules.ts, 49, 20))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 49, 37))
+>U : Symbol(U, Decl(staticUnsoundRules.ts, 49, 46))
+>U : Symbol(U, Decl(staticUnsoundRules.ts, 49, 46))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 49, 23))
+
+console.log(widen({ v: "s", w: "a" }), either<string>("a"), constraint<{ a: "z" }>("z"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>widen : Symbol(widen, Decl(staticUnsoundRules.ts, 47, 5))
+>v : Symbol(v, Decl(staticUnsoundRules.ts, 50, 19))
+>w : Symbol(w, Decl(staticUnsoundRules.ts, 50, 27))
+>either : Symbol(either, Decl(staticUnsoundRules.ts, 48, 5))
+>constraint : Symbol(constraint, Decl(staticUnsoundRules.ts, 49, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 50, 72))
+
+// Equality narrows a variable to the values that both sides have, and a missing property equals `undefined`.
+const same = (a: string | bigint, b: "x" | 1): "x" | 1 | undefined => a === b ? a : undefined;
+>same : Symbol(same, Decl(staticUnsoundRules.ts, 53, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 53, 14))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 53, 33))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 53, 14))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 53, 33))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 53, 14))
+>undefined : Symbol(undefined)
+
+const sameRecord = (a: { x?: bigint }, b: { x: bigint | undefined }): { x?: bigint } | undefined => a === b ? a : undefined;
+>sameRecord : Symbol(sameRecord, Decl(staticUnsoundRules.ts, 54, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 54, 20))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 54, 24))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 54, 38))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 54, 43))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 54, 71))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 54, 20))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 54, 38))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 54, 20))
+>undefined : Symbol(undefined)
+
+console.log(same("x", "x"), same(1, 1), same(1, "x"), sameRecord({}, { x: undefined }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>same : Symbol(same, Decl(staticUnsoundRules.ts, 53, 5))
+>same : Symbol(same, Decl(staticUnsoundRules.ts, 53, 5))
+>same : Symbol(same, Decl(staticUnsoundRules.ts, 53, 5))
+>sameRecord : Symbol(sameRecord, Decl(staticUnsoundRules.ts, 54, 5))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 55, 70))
+>undefined : Symbol(undefined)
+
+// A property that a conversion dropped doesn't tell the members of a union apart.
+type Union = { k: "a"; v: string } | { k?: undefined; v: bigint };
+>Union : Symbol(Union, Decl(staticUnsoundRules.ts, 55, 88))
+>k : Symbol(k, Decl(staticUnsoundRules.ts, 58, 14))
+>v : Symbol(v, Decl(staticUnsoundRules.ts, 58, 22))
+>k : Symbol(k, Decl(staticUnsoundRules.ts, 58, 38))
+>v : Symbol(v, Decl(staticUnsoundRules.ts, 58, 53))
+
+const declared: { k: string; v: bigint } = { k: "a", v: 1 };
+>declared : Symbol(declared, Decl(staticUnsoundRules.ts, 59, 5))
+>k : Symbol(k, Decl(staticUnsoundRules.ts, 59, 17))
+>v : Symbol(v, Decl(staticUnsoundRules.ts, 59, 28))
+>k : Symbol(k, Decl(staticUnsoundRules.ts, 59, 44))
+>v : Symbol(v, Decl(staticUnsoundRules.ts, 59, 52))
+
+const undeclared: { v: bigint } = declared;
+>undeclared : Symbol(undeclared, Decl(staticUnsoundRules.ts, 60, 5))
+>v : Symbol(v, Decl(staticUnsoundRules.ts, 60, 19))
+>declared : Symbol(declared, Decl(staticUnsoundRules.ts, 59, 5))
+
+const test = (u: Union): string => u.k === "a" ? u.v : "no";
+>test : Symbol(test, Decl(staticUnsoundRules.ts, 61, 5))
+>u : Symbol(u, Decl(staticUnsoundRules.ts, 61, 14))
+>Union : Symbol(Union, Decl(staticUnsoundRules.ts, 55, 88))
+>u.k : Symbol(k, Decl(staticUnsoundRules.ts, 58, 14), Decl(staticUnsoundRules.ts, 58, 38))
+>u : Symbol(u, Decl(staticUnsoundRules.ts, 61, 14))
+>k : Symbol(k, Decl(staticUnsoundRules.ts, 58, 14), Decl(staticUnsoundRules.ts, 58, 38))
+>u.v : Symbol(v, Decl(staticUnsoundRules.ts, 58, 22))
+>u : Symbol(u, Decl(staticUnsoundRules.ts, 61, 14))
+>v : Symbol(v, Decl(staticUnsoundRules.ts, 58, 22))
+
+console.log(test(undeclared));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>test : Symbol(test, Decl(staticUnsoundRules.ts, 61, 5))
+>undeclared : Symbol(undeclared, Decl(staticUnsoundRules.ts, 60, 5))
+
+// The elements after an optional one, where a required one follows
+const spread = (a: [string?]): (string | bigint | undefined)[] => [...a, 1];
+>spread : Symbol(spread, Decl(staticUnsoundRules.ts, 65, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 65, 16))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 65, 16))
+
+console.log(spread([]), spread(["x"]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>spread : Symbol(spread, Decl(staticUnsoundRules.ts, 65, 5))
+>spread : Symbol(spread, Decl(staticUnsoundRules.ts, 65, 5))
+
+// A dictionary next to declared properties
+const entry = (v: { a: string } & { [key: string]: string }, k: string): string | undefined => v[k];
+>entry : Symbol(entry, Decl(staticUnsoundRules.ts, 69, 5))
+>v : Symbol(v, Decl(staticUnsoundRules.ts, 69, 15))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 69, 19))
+>key : Symbol(key, Decl(staticUnsoundRules.ts, 69, 37))
+>k : Symbol(k, Decl(staticUnsoundRules.ts, 69, 60))
+>v : Symbol(v, Decl(staticUnsoundRules.ts, 69, 15))
+>k : Symbol(k, Decl(staticUnsoundRules.ts, 69, 60))
+
+console.log(entry({ a: "x", b: "y" }, "b"), entry({ a: "x" }, "b"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>entry : Symbol(entry, Decl(staticUnsoundRules.ts, 69, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 70, 19))
+>b : Symbol(b, Decl(staticUnsoundRules.ts, 70, 27))
+>entry : Symbol(entry, Decl(staticUnsoundRules.ts, 69, 5))
+>a : Symbol(a, Decl(staticUnsoundRules.ts, 70, 51))
+
+// The type of a number in a template string
+const large = (x: 1e21): "1e+21" => `${x}` as const;
+>large : Symbol(large, Decl(staticUnsoundRules.ts, 73, 5))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 73, 15))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 73, 15))
+>const : Symbol(const)
+
+const small = (x: 0.0000001): "1e-7" => `${x}` as const;
+>small : Symbol(small, Decl(staticUnsoundRules.ts, 74, 5))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 74, 15))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 74, 15))
+>const : Symbol(const)
+
+const zero = (x: -0.0): "0" => `${x}` as const;
+>zero : Symbol(zero, Decl(staticUnsoundRules.ts, 75, 5))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 75, 14))
+>x : Symbol(x, Decl(staticUnsoundRules.ts, 75, 14))
+>const : Symbol(const)
+
+console.log(large(1e21), small(0.0000001), zero(-0.0));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>large : Symbol(large, Decl(staticUnsoundRules.ts, 73, 5))
+>small : Symbol(small, Decl(staticUnsoundRules.ts, 74, 5))
+>zero : Symbol(zero, Decl(staticUnsoundRules.ts, 75, 5))
+

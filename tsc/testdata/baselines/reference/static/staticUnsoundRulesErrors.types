@@ -1,0 +1,365 @@
+//// [tests/cases/static/staticUnsoundRulesErrors.ts] ////
+
+=== staticUnsoundRulesErrors.ts ===
+// Programs that use a rule of TypeScript that isn't sound there, or is close to one, and that are errors here. They are
+// listed in docs/ts-static/unsound-rules.md, with the other tests of such rules.
+
+// Parameters
+const a1: (a?: string) => string = (a: string) => a;
+>a1 : (a?: string) => string
+>a : string | undefined
+>(a: string) => a : (a: string) => string
+>a : string
+>a : string
+
+const a2: (...a: [string] | [string, string]) => string = (a: string, b: string) => b;
+>a2 : (...a: [string] | [string, string]) => string
+>a : [string] | [string, string]
+>(a: string, b: string) => b : (a: string, b: string) => string
+>a : string
+>b : string
+>b : string
+
+const a3 = (xs: string[], f: (a: string) => string) => f(...xs);
+>a3 : (xs: string[], f: (a: string) => string) => string
+>(xs: string[], f: (a: string) => string) => f(...xs) : (xs: string[], f: (a: string) => string) => string
+>xs : string[]
+>f : (a: string) => string
+>a : string
+>f(...xs) : string
+>f : (a: string) => string
+>...xs : string
+>xs : string[]
+
+// Generic functions
+const b1: <T>(x: T) => T = <T extends string>(x: T): T => x;
+>b1 : <T>(x: T) => T
+>x : T
+><T extends string>(x: T): T => x : <T extends string>(x: T) => T
+>x : T
+>x : T
+
+const b2: <T, U>(x: T, y: U) => T = <T>(x: T, y: T): T => y;
+>b2 : <T, U>(x: T, y: U) => T
+>x : T
+>y : U
+><T>(x: T, y: T): T => y : <T>(x: T, y: T) => T
+>x : T
+>y : T
+>y : T
+
+const b3: <T>(x: T) => T = (x: string) => x;
+>b3 : <T>(x: T) => T
+>x : T
+>(x: string) => x : (x: string) => string
+>x : string
+>x : string
+
+const b4: (x: string) => { v: "a" } = <T extends string>(x: T): { v: T } => ({ v: x });
+>b4 : (x: string) => { v: "a"; }
+>x : string
+>v : "a"
+><T extends string>(x: T): { v: T } => ({ v: x }) : <T extends string>(x: T) => { v: T; }
+>x : T
+>v : T
+>({ v: x }) : { v: T; }
+>{ v: x } : { v: T; }
+>v : T
+>x : T
+
+// Reads through a type parameter that can find nothing
+const read = <T, K extends keyof T>(t: T, k: K): T[K] => t[k];
+>read : <T, K extends keyof T>(t: T, k: K) => T[K]
+><T, K extends keyof T>(t: T, k: K): T[K] => t[k] : <T, K extends keyof T>(t: T, k: K) => T[K]
+>t : T
+>k : K
+>t[k] : T[K]
+>t : T
+>k : K
+
+const c1: string = read<{ a?: string }, "a">({}, "a");
+>c1 : string
+>read<{ a?: string }, "a">({}, "a") : string | undefined
+>read : <T, K extends keyof T>(t: T, k: K) => T[K]
+>a : string | undefined
+>{} : {}
+>"a" : "a"
+
+const c2 = <T extends { [key: string]: string }>(t: T, k: string): string => t[k];
+>c2 : <T extends { [key: string]: string; }>(t: T, k: string) => string
+><T extends { [key: string]: string }>(t: T, k: string): string => t[k] : <T extends { [key: string]: string; }>(t: T, k: string) => string
+>key : string
+>t : T
+>k : string
+>t[k] : string | undefined
+>t : T
+>k : string
+
+const c3 = <T extends { [key: string]: string }>({ a }: T): string => a;
+>c3 : <T extends { [key: string]: string; }>({ a }: T) => string
+><T extends { [key: string]: string }>({ a }: T): string => a : <T extends { [key: string]: string; }>({ a }: T) => string
+>key : string
+>a : string | undefined
+>a : string | undefined
+
+const c4 = <K extends string>(d: { [key: string]: string }, k: K): string => d[k];
+>c4 : <K extends string>(d: { [key: string]: string; }, k: K) => string
+><K extends string>(d: { [key: string]: string }, k: K): string => d[k] : <K extends string>(d: { [key: string]: string; }, k: K) => string
+>d : { [key: string]: string; }
+>key : string
+>k : K
+>d[k] : string | undefined
+>d : { [key: string]: string; }
+>k : K
+
+const c5 = <K extends bigint>(xs: string[], k: K): string => xs[k];
+>c5 : <K extends bigint>(xs: string[], k: K) => string
+><K extends bigint>(xs: string[], k: K): string => xs[k] : <K extends bigint>(xs: string[], k: K) => string
+>xs : string[]
+>k : K
+>xs[k] : string | undefined
+>xs : string[]
+>k : K
+
+const c6 = <T extends string[]>(t: T): T[0] => t[0];
+>c6 : <T extends string[]>(t: T) => T[0]
+><T extends string[]>(t: T): T[0] => t[0] : <T extends string[]>(t: T) => T[0]
+>t : T
+>t[0] : string | undefined
+>t : T
+>0 : 0
+
+// Mapped types and `keyof`
+type Required<T> = { [P in keyof T]-?: T[P] };
+>Required : Required<T>
+
+type Optional<T> = { [P in keyof T]?: T[P] };
+>Optional : Optional<T>
+
+const d1 = <T>(t: T): Required<T> => t;
+>d1 : <T>(t: T) => Required<T>
+><T>(t: T): Required<T> => t : <T>(t: T) => Required<T>
+>t : T
+>t : T
+
+const d2 = <T extends { a: string }>(t: T): { [P in keyof T]: string } => t;
+>d2 : <T extends { a: string; }>(t: T) => { [P in keyof T]: string; }
+><T extends { a: string }>(t: T): { [P in keyof T]: string } => t : <T extends { a: string; }>(t: T) => { [P in keyof T]: string; }
+>a : string
+>t : T
+>t : T
+
+const d3 = <K extends string>(k: K): { [P in K]: bigint } => ({ [k]: 1 });
+>d3 : <K extends string>(k: K) => { [P in K]: bigint; }
+><K extends string>(k: K): { [P in K]: bigint } => ({ [k]: 1 }) : <K extends string>(k: K) => { [P in K]: bigint; }
+>k : K
+>({ [k]: 1 }) : { [x: string]: bigint; }
+>{ [k]: 1 } : { [x: string]: bigint; }
+>[k] : bigint
+>k : K
+>1 : 1
+
+const d4 = <T extends { a: string }>(): Optional<T> => ({ a: "x" });
+>d4 : <T extends { a: string; }>() => Optional<T>
+><T extends { a: string }>(): Optional<T> => ({ a: "x" }) : <T extends { a: string; }>() => Optional<T>
+>a : string
+>({ a: "x" }) : { a: "x"; }
+>{ a: "x" } : { a: "x"; }
+>a : "x"
+>"x" : "x"
+
+const d5 = <T extends { a: 1 } | { b: 1 }>(): keyof T => "a";
+>d5 : <T extends { a: 1; } | { b: 1; }>() => keyof T
+><T extends { a: 1 } | { b: 1 }>(): keyof T => "a" : <T extends { a: 1; } | { b: 1; }>() => keyof T
+>a : 1
+>b : 1
+>"a" : "a"
+
+// Conditional types
+const e1 = <T>(): T extends string ? 1 : 2 => 1;
+>e1 : <T>() => T extends string ? 1 : 2
+><T>(): T extends string ? 1 : 2 => 1 : <T>() => T extends string ? 1 : 2
+>1 : 1
+
+const e2 = <T extends { a: string }>(): T extends { a: "x" } ? 1 : 2 => 2;
+>e2 : <T extends { a: string; }>() => T extends { a: "x"; } ? 1 : 2
+><T extends { a: string }>(): T extends { a: "x" } ? 1 : 2 => 2 : <T extends { a: string; }>() => T extends { a: "x"; } ? 1 : 2
+>a : string
+>a : "x"
+>2 : 2
+
+// Type arguments of aliases
+type Keys<T> = { v: keyof T };
+>Keys : Keys<T>
+>v : keyof T
+
+type Same<in out T> = { v: T };
+>Same : Same<T>
+>v : T
+
+type Test<T> = { v: "a" extends T ? "yes" : "no" };
+>Test : Test<T>
+>v : "a" extends T ? "yes" : "no"
+
+const f1 = (v: Keys<{ a: 1; b: 2 }>): Keys<{ a: 1 }> => v;
+>f1 : (v: Keys<{ a: 1; b: 2; }>) => Keys<{ a: 1; }>
+>(v: Keys<{ a: 1; b: 2 }>): Keys<{ a: 1 }> => v : (v: Keys<{ a: 1; b: 2; }>) => Keys<{ a: 1; }>
+>v : Keys<{ a: 1; b: 2; }>
+>a : 1
+>b : 2
+>a : 1
+>v : Keys<{ a: 1; b: 2; }>
+
+const f2 = (v: Same<"a">): Same<string> => v;
+>f2 : (v: Same<"a">) => Same<string>
+>(v: Same<"a">): Same<string> => v : (v: Same<"a">) => Same<string>
+>v : Same<"a">
+>v : Same<"a">
+
+const f3 = (v: Test<"b">): Test<string> => v;
+>f3 : (v: Test<"b">) => Test<string>
+>(v: Test<"b">): Test<string> => v : (v: Test<"b">) => Test<string>
+>v : Test<"b">
+>v : Test<"b">
+
+// Dictionaries
+const g1 = (v: { [key: string]: string }): { a?: bigint } => v;
+>g1 : (v: { [key: string]: string; }) => { a?: bigint; }
+>(v: { [key: string]: string }): { a?: bigint } => v : (v: { [key: string]: string; }) => { a?: bigint; }
+>v : { [key: string]: string; }
+>key : string
+>a : bigint | undefined
+>v : { [key: string]: string; }
+
+const g2 = <T extends { [key: string]: string }>(v: T): { a?: bigint } => v;
+>g2 : <T extends { [key: string]: string; }>(v: T) => { a?: bigint; }
+><T extends { [key: string]: string }>(v: T): { a?: bigint } => v : <T extends { [key: string]: string; }>(v: T) => { a?: bigint; }
+>key : string
+>v : T
+>a : bigint | undefined
+>v : T
+
+const g3 = (k: string): { a?: bigint } => ({ [k]: "x" });
+>g3 : (k: string) => { a?: bigint; }
+>(k: string): { a?: bigint } => ({ [k]: "x" }) : (k: string) => { a?: bigint; }
+>k : string
+>a : bigint | undefined
+>({ [k]: "x" }) : { [x: string]: string; }
+>{ [k]: "x" } : { [x: string]: string; }
+>[k] : string
+>k : string
+>"x" : "x"
+
+// Narrowing
+type Pair = { k: "a"; v?: string } | { k: "b"; v: bigint };
+>Pair : Pair
+>k : "a"
+>v : string | undefined
+>k : "b"
+>v : bigint
+
+const h1 = ({ k, v = 7 }: Pair): string => k === "a" ? v : "b";
+>h1 : ({ k, v }: Pair) => string
+>({ k, v = 7 }: Pair): string => k === "a" ? v : "b" : ({ k, v }: Pair) => string
+>k : "a" | "b"
+>v : string | bigint
+>7 : 7
+>k === "a" ? v : "b" : string | bigint
+>k === "a" : boolean
+>k : "a" | "b"
+>"a" : "a"
+>v : string | bigint
+>"b" : "b"
+
+const h2 = (o: { p?: { x: string } }, s: string | undefined): string => o.p?.x === s ? o.p.x : "no";
+>h2 : (o: { p?: { x: string; }; }, s: string | undefined) => string
+>(o: { p?: { x: string } }, s: string | undefined): string => o.p?.x === s ? o.p.x : "no" : (o: { p?: { x: string; }; }, s: string | undefined) => string
+>o : { p?: { x: string; }; }
+>p : { x: string; } | undefined
+>x : string
+>s : string | undefined
+>o.p?.x === s ? o.p.x : "no" : string
+>o.p?.x === s : boolean
+>o.p?.x : string | undefined
+>o.p : { x: string; } | undefined
+>o : { p?: { x: string; }; }
+>p : { x: string; } | undefined
+>x : string | undefined
+>s : string | undefined
+>o.p.x : string
+>o.p : { x: string; } | undefined
+>o : { p?: { x: string; }; }
+>p : { x: string; } | undefined
+>x : string
+>"no" : "no"
+
+const isDefined = (x: string | undefined) => x !== undefined;
+>isDefined : (x: string | undefined) => boolean
+>(x: string | undefined) => x !== undefined : (x: string | undefined) => boolean
+>x : string | undefined
+>x !== undefined : boolean
+>x : string | undefined
+>undefined : undefined
+
+const h3 = (x: string | undefined): string => isDefined(x) ? x : "undefined";
+>h3 : (x: string | undefined) => string
+>(x: string | undefined): string => isDefined(x) ? x : "undefined" : (x: string | undefined) => string
+>x : string | undefined
+>isDefined(x) ? x : "undefined" : string | undefined
+>isDefined(x) : boolean
+>isDefined : (x: string | undefined) => boolean
+>x : string | undefined
+>x : string | undefined
+>"undefined" : "undefined"
+
+// Operators
+const i1 = <T extends double>(t: T): T => -t;
+>i1 : <T extends double>(t: T) => T
+><T extends double>(t: T): T => -t : <T extends double>(t: T) => T
+>t : T
+>-t : double
+>t : T
+
+const i2 = <T extends string>(t: T): T => t + "";
+>i2 : <T extends string>(t: T) => T
+><T extends string>(t: T): T => t + "" : <T extends string>(t: T) => T
+>t : T
+>t + "" : string
+>t : T
+>"" : ""
+
+// Arrays
+const j1 = (a: string | undefined): [string?] => [a];
+>j1 : (a: string | undefined) => [string?]
+>(a: string | undefined): [string?] => [a] : (a: string | undefined) => [string?]
+>a : string | undefined
+>[a] : [string | undefined]
+>a : string | undefined
+
+const j2 = (xs: string[]): [string?] => xs;
+>j2 : (xs: string[]) => [string?]
+>(xs: string[]): [string?] => xs : (xs: string[]) => [string?]
+>xs : string[]
+>xs : string[]
+
+const j3: [string | undefined, bigint] = [, 1];
+>j3 : [string | undefined, bigint]
+>[, 1] : [never?, bigint?]
+>1 : 1
+
+// Types of the library
+const k1: String = "a";
+>k1 : String
+>"a" : "a"
+
+const k2: Iterable<string, undefined, undefined> = ["a"];
+>k2 : Iterable<string, undefined, undefined>
+>["a"] : string[]
+>"a" : "a"
+
+const k3: { [key: string]: string } = ["a"];
+>k3 : { [key: string]: string; }
+>key : string
+>["a"] : string[]
+>"a" : "a"
+
