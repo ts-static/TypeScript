@@ -1,6 +1,6 @@
 # Names of JavaScript globals, `+s`, and bitwise operators
 
-Status: ready-for-agent
+Status: resolved
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -40,7 +40,15 @@ Booleans and records compile too: `+true` is `1.0`, and `+{ a: 1 }` is `NaN`. Al
 
 ## Done when
 
-- [ ] A test with printed output declares each of these names, at the top level and in a function, and converts values there
-- [ ] `+`, `-` and `~` have an error case for a string, a boolean and `undefined`
-- [ ] Every bitwise operator has an error case for a `double`, a `double | bigint` and a `T extends double`, and a test with printed output for `bigint`
-- [ ] The spec has the three rules under "Numbers"
+- [x] A test with printed output declares each of these names, at the top level and in a function, and converts values there
+- [x] `+`, `-` and `~` have an error case for a string, a boolean and `undefined`
+- [x] Every bitwise operator has an error case for a `double`, a `double | bigint` and a `T extends double`, and a test with printed output for `bigint`
+- [x] The spec has the three rules under "Numbers"
+
+## Comments
+
+- The bitwise operators were built together with ticket 63, because both change the same operators
+- Emitted code needs `Array` too. `GlobalNames` in `transformers/globalnames.go` finds the names that a file declares in any scope. If it declares `BigInt`, the file uses `globalThis.BigInt`, and if it also declares `globalThis`, `(0n).constructor`. Without such a declaration, the emitted code is the same as before.
+- With `useDefineForClassFields` and a target before ES2022, classes need `Object.defineProperty`, which uses the same names. The runtime isn't affected, because it has its own file, and its names are imported under names that the program doesn't use.
+- `-v` for a `string | bigint` had type `bigint`, although it gives `NaN` for a string. So this was a false type, not only an unexpected result.
+- `-u` for a `u: undefined` was already an error, with another message (18048)

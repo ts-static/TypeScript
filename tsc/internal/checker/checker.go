@@ -11274,17 +11274,19 @@ func (c *Checker) checkPrefixUnaryExpression(node *ast.Node) *Type {
 			c.checkBitwiseOperand(expr.Operator, expr.Operand, operandType)
 			return c.bigintType
 		}
-		c.checkNonNullType(operandType, expr.Operand)
+		nonNullType := c.checkNonNullType(operandType, expr.Operand)
 		if c.maybeTypeOfKindConsideringBaseConstraint(operandType, TypeFlagsESSymbolLike) {
 			c.error(expr.Operand, diagnostics.The_0_operator_cannot_be_applied_to_type_symbol, scanner.TokenToString(expr.Operator))
 		}
-		if c.maybeDecimal(operandType) || c.isUnknownOperand(operandType) {
-			c.error(expr.Operand, diagnostics.Operator_0_cannot_be_applied_to_type_1, scanner.TokenToString(expr.Operator), c.TypeToString(operandType))
-		}
-		if expr.Operator == ast.KindPlusToken {
+		if c.static && !c.isTypeAssignableTo(nonNullType, c.numberOrBigIntType) {
+			// JavaScript would turn other values into a number, which is usually `NaN`.
+			c.error(expr.Operand, diagnostics.Operator_0_cannot_be_applied_to_type_1, scanner.TokenToString(expr.Operator), c.TypeToString(nonNullType))
+		} else if expr.Operator == ast.KindPlusToken {
 			if c.maybeTypeOfKindConsideringBaseConstraint(operandType, TypeFlagsBigIntLike) {
 				c.error(expr.Operand, diagnostics.Operator_0_cannot_be_applied_to_type_1, scanner.TokenToString(expr.Operator), c.TypeToString(c.getBaseTypeOfLiteralType(operandType)))
 			}
+		}
+		if expr.Operator == ast.KindPlusToken {
 			return c.numberType
 		}
 		return c.getUnaryResultType(operandType)

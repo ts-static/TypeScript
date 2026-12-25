@@ -59,6 +59,7 @@ Elsewhere in `tsc/internal`:
 | --- | --- |
 | What the checker tells the emitter | `printer/conversion.go`, `printer/emitresolver.go` |
 | Emitted conversions, comparisons, `match` and versions | `transformers/tstransforms/conversions.go` |
+| Globals in emitted code, if the program uses their names | `transformers/globalnames.go` |
 | Library: types and JavaScript | `bundled/libs/lib.static.d.ts`, `compiler/staticruntime.mjs` |
 | Extra output files: runtime and hidden classes | `compiler/staticruntime.go`, `compiler/staticclasses.go` |
 | Running the test programs | `testrunner/static_runner.go` |

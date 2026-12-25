@@ -1,0 +1,161 @@
+//// [tests/cases/static/staticUnaryErrors.ts] ////
+
+=== staticUnaryErrors.ts ===
+// `+` and `-` before a value accept only numbers. JavaScript would turn everything else into a number, which is usually `NaN`.
+type R = { a: double };
+>R : R
+>a : double
+
+const plus = (s: string, b: boolean, r: R, e: Error, xs: double[], f: () => double, d: decimal, n: bigint) => [+s, +b, +r, +e, +xs, +f, +d, +n];
+>plus : (s: string, b: boolean, r: R, e: Error, xs: double[], f: () => double, d: decimal, n: bigint) => double[]
+>(s: string, b: boolean, r: R, e: Error, xs: double[], f: () => double, d: decimal, n: bigint) => [+s, +b, +r, +e, +xs, +f, +d, +n] : (s: string, b: boolean, r: R, e: Error, xs: double[], f: () => double, d: decimal, n: bigint) => double[]
+>s : string
+>b : boolean
+>r : R
+>e : Error
+>xs : double[]
+>f : () => double
+>d : decimal
+>n : bigint
+>[+s, +b, +r, +e, +xs, +f, +d, +n] : double[]
+>+s : double
+>s : string
+>+b : double
+>b : boolean
+>+r : double
+>r : R
+>+e : double
+>e : Error
+>+xs : double
+>xs : double[]
+>+f : double
+>f : () => double
+>+d : double
+>d : decimal
+>+n : double
+>n : bigint
+
+const minus = (s: string, b: boolean, r: R, e: Error, xs: double[], f: () => double, d: decimal) => [-s, -b, -r, -e, -xs, -f, -d];
+>minus : (s: string, b: boolean, r: R, e: Error, xs: double[], f: () => double, d: decimal) => double[]
+>(s: string, b: boolean, r: R, e: Error, xs: double[], f: () => double, d: decimal) => [-s, -b, -r, -e, -xs, -f, -d] : (s: string, b: boolean, r: R, e: Error, xs: double[], f: () => double, d: decimal) => double[]
+>s : string
+>b : boolean
+>r : R
+>e : Error
+>xs : double[]
+>f : () => double
+>d : decimal
+>[-s, -b, -r, -e, -xs, -f, -d] : double[]
+>-s : double
+>s : string
+>-b : double
+>b : boolean
+>-r : double
+>r : R
+>-e : double
+>e : Error
+>-xs : double
+>xs : double[]
+>-f : double
+>f : () => double
+>-d : double
+>d : decimal
+
+const missing = (u: undefined, n: null, v: double | undefined, w: bigint | null) => [+u, -u, +n, -n, +v, -v, -w];
+>missing : (u: undefined, n: null, v: double | undefined, w: bigint | null) => (double | bigint)[]
+>(u: undefined, n: null, v: double | undefined, w: bigint | null) => [+u, -u, +n, -n, +v, -v, -w] : (u: undefined, n: null, v: double | undefined, w: bigint | null) => (double | bigint)[]
+>u : undefined
+>n : null
+>v : double | undefined
+>w : bigint | null
+>[+u, -u, +n, -n, +v, -v, -w] : (double | bigint)[]
+>+u : double
+>u : undefined
+>-u : double
+>u : undefined
+>+n : double
+>n : null
+>-n : double
+>n : null
+>+v : double
+>v : double | undefined
+>-v : double
+>v : double | undefined
+>-w : bigint
+>w : bigint | null
+
+const literals = [+"1", -"1", +true, -false, +{}, -[], +undefined, -null, +1];
+>literals : double[]
+>[+"1", -"1", +true, -false, +{}, -[], +undefined, -null, +1] : double[]
+>+"1" : double
+>"1" : "1"
+>-"1" : double
+>"1" : "1"
+>+true : double
+>true : true
+>-false : double
+>false : false
+>+{} : double
+>{} : {}
+>-[] : double
+>[] : never[]
+>+undefined : double
+>undefined : undefined
+>-null : double
+>+1 : double
+>1 : 1
+
+const generic = <T, S extends string, B extends bigint>(t: T, s: S, b: B) => [+t, -t, +s, -s, +b];
+>generic : <T, S extends string, B extends bigint>(t: T, s: S, b: B) => double[]
+><T, S extends string, B extends bigint>(t: T, s: S, b: B) => [+t, -t, +s, -s, +b] : <T, S extends string, B extends bigint>(t: T, s: S, b: B) => double[]
+>t : T
+>s : S
+>b : B
+>[+t, -t, +s, -s, +b] : double[]
+>+t : double
+>t : T
+>-t : double
+>t : T
+>+s : double
+>s : S
+>-s : double
+>s : S
+>+b : double
+>b : B
+
+// The type of the result says `bigint`, but JavaScript would give `NaN` for a text.
+const union = (v: string | bigint): bigint => -v;
+>union : (v: string | bigint) => bigint
+>(v: string | bigint): bigint => -v : (v: string | bigint) => bigint
+>v : string | bigint
+>-v : bigint
+>v : string | bigint
+
+// Numbers
+const fine = <T extends double>(v: double, n: bigint, w: double | bigint, t: T): (double | bigint)[] => [+v, -v, -n, -w, +t, -t, +1.5, -1.5, -1];
+>fine : <T extends double>(v: double, n: bigint, w: double | bigint, t: T) => (double | bigint)[]
+><T extends double>(v: double, n: bigint, w: double | bigint, t: T): (double | bigint)[] => [+v, -v, -n, -w, +t, -t, +1.5, -1.5, -1] : <T extends double>(v: double, n: bigint, w: double | bigint, t: T) => (double | bigint)[]
+>v : double
+>n : bigint
+>w : double | bigint
+>t : T
+>[+v, -v, -n, -w, +t, -t, +1.5, -1.5, -1] : (double | bigint)[]
+>+v : double
+>v : double
+>-v : double
+>v : double
+>-n : bigint
+>n : bigint
+>-w : double | bigint
+>w : double | bigint
+>+t : double
+>t : T
+>-t : double
+>t : T
+>+1.5 : 1.5
+>1.5 : 1.5
+>-1.5 : -1.5
+>1.5 : 1.5
+>-1 : -1
+>1 : 1
+

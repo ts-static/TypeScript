@@ -121,6 +121,8 @@ type classFieldsTransformer struct {
 	insideComputedPropertyName bool
 	parentNode                 *ast.Node
 	currentNode                *ast.Node
+	sourceFile                 *ast.SourceFile
+	globals                    transformers.GlobalNames
 
 	// Visitors
 	modifierVisitor                *ast.NodeVisitor
@@ -218,6 +220,7 @@ func (tx *classFieldsTransformer) classExpressionNeedsBlockScopedTemp() bool {
 }
 
 func (tx *classFieldsTransformer) visitSourceFile(node *ast.SourceFile) *ast.Node {
+	tx.sourceFile = node
 	if node.IsDeclarationFile {
 		return node.AsNode()
 	}
@@ -2850,6 +2853,11 @@ func (tx *classFieldsTransformer) transformPropertyWorker(property *ast.Property
 		tx.Factory().NewPropertyAssignment(nil, tx.Factory().NewIdentifier("writable"), nil, nil, tx.Factory().NewTrueExpression()),
 		tx.Factory().NewPropertyAssignment(nil, tx.Factory().NewIdentifier("value"), nil, nil, initializer),
 	}), true)
+	if tx.compilerOptions.Static.IsTrue() {
+		// The program can use the name `Object` for its own variables.
+		object := tx.globals.NewReference(tx.Factory(), "Object", tx.sourceFile)
+		return tx.Factory().NewMethodCall(object, tx.Factory().NewIdentifier("defineProperty"), []*ast.Node{receiver, name, descriptor})
+	}
 	return tx.Factory().NewObjectDefinePropertyCall(receiver, name, descriptor)
 }
 

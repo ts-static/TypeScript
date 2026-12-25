@@ -19,7 +19,7 @@ For each rule, small programs were compiled with `static` and run, about 300 in 
 
 ## Summary
 
-The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets 55, 56, 57, 65, 66, 67 and 68 are still open. Tickets 35, 45, 48 and 49 were known before, of which tickets 45 and 49 are done. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
+The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets 55, 56, 57, 65, 66, 67 and 68 are still open. Tickets 35, 45, 48 and 49 were known before, of which only ticket 48 is still open. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
 
 ## Claims without proof
 
@@ -114,7 +114,9 @@ The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets
 | `d && v` has type `0.0` for a false `d`, but `NaN` is false too | bans, conditions are `boolean` | `staticConditionsErrors` |
 | `t && v` leaves out that a `T extends boolean` can be `false` | fixes | `staticConditions`, `staticConditionsErrors` |
 | Operators on a `T` that can be a `bigint` give a `double` | bans, or fixes the type | `staticOperatorsGeneric`, `staticOperatorsGenericErrors` |
-| `-s`, `+s` and `~s` for a string give a `double`. The type is true, but the result is usually `NaN`. | **open** | ticket 35 |
+| `-s`, `+s` and `~s` for a string give a `double`, which is usually `NaN` | bans | `staticUnaryErrors`, `staticBitwiseErrors` |
+| `-v` for a `string \| bigint` gives a `bigint`, but `NaN` for a string | bans | `staticUnaryErrors` |
+| Bitwise operators drop the fraction of a `double` and wrap it to 32 bits | bans, only `bigint` is allowed | `staticBitwiseErrors` |
 | Operators on literals keep a literal type that is too narrow | bans | `RulesErrors` |
 | `==` converts its operands | bans | `staticRemovedExpressions` |
 | `0.0 === -0.0`, so a value with type `0.0` can be `-0.0` | accepts, see "Numbers" in the spec | `staticEqualityContents` |

@@ -48,6 +48,7 @@ type ConversionTransformer struct {
 	classImports []*fileImport
 	// Returns the module specifier of the file with the hidden base classes of another file, or of this one.
 	getClassesSpecifier func(file *ast.SourceFile) string
+	globals             transformers.GlobalNames
 }
 
 type fileImport struct {
@@ -856,7 +857,7 @@ func (tx *ConversionTransformer) convert(conversion *printer.Conversion, value *
 		return tx.callWithAccess(tx.getGetFunction(), value)
 	}
 	if conversion.Kind == printer.ConversionKindBigInt {
-		return tx.call(tx.Factory().NewIdentifier("BigInt"), value)
+		return tx.call(tx.global("BigInt"), value)
 	}
 	if conversion.ExactNumber != "" && isNumericLiteral(value) {
 		return tx.exactDecimal(conversion)
@@ -895,7 +896,7 @@ func (tx *ConversionTransformer) getLabelFunction() *ast.IdentifierNode {
 	descriptors := tx.object("label", tx.object("value", label), "original", tx.object("value", original))
 	body := f.NewBlock(f.NewNodeList([]*ast.Node{
 		f.NewVariableStatement(nil, f.NewVariableDeclarationList(f.NewNodeList([]*ast.Node{variable}), ast.NodeFlagsConst)),
-		f.NewReturnStatement(f.NewGlobalMethodCall("Object", "defineProperties", []*ast.Node{wrapper, descriptors})),
+		f.NewReturnStatement(tx.callGlobal("Object", "defineProperties", []*ast.Node{wrapper, descriptors})),
 	}), true /*multiLine*/)
 	tx.functions = append(tx.functions, f.NewFunctionDeclaration(nil, nil, tx.labelName, nil, tx.parameters("f", "label"), nil, nil, body))
 	return tx.labelName
@@ -951,10 +952,10 @@ func (tx *ConversionTransformer) getGetFunction() *ast.IdentifierNode {
 	isRight := f.NewLogicalORExpression(
 		f.NewLogicalORExpression(
 			f.NewStrictEqualityExpression(property, f.NewVoidZeroExpression()),
-			f.NewGlobalMethodCall("Object", "hasOwn", []*ast.Node{value, name})),
+			tx.callGlobal("Object", "hasOwn", []*ast.Node{value, name})),
 		f.NewStrictInequalityExpression(
-			f.NewGlobalMethodCall("Object", "getPrototypeOf", []*ast.Node{value}),
-			tx.access(f.NewIdentifier("Object"), "prototype")))
+			tx.callGlobal("Object", "getPrototypeOf", []*ast.Node{value}),
+			tx.access(tx.global("Object"), "prototype")))
 	body := f.NewBlock(f.NewNodeList([]*ast.Node{
 		f.NewVariableStatement(nil, f.NewVariableDeclarationList(f.NewNodeList([]*ast.Node{variable}), ast.NodeFlagsConst)),
 		f.NewReturnStatement(tx.conditional(isRight, property, f.NewVoidZeroExpression())),
@@ -981,7 +982,7 @@ func (tx *ConversionTransformer) getBindFunction() *ast.IdentifierNode {
 	variable := f.NewVariableDeclaration(function, nil, nil, access)
 	isBound := f.NewLogicalORExpression(
 		f.NewStrictEqualityExpression(function, f.NewVoidZeroExpression()),
-		f.NewGlobalMethodCall("Object", "hasOwn", []*ast.Node{value, name}))
+		tx.callGlobal("Object", "hasOwn", []*ast.Node{value, name}))
 	bound := f.NewMethodCall(function, f.NewIdentifier("bind"), []*ast.Node{value})
 	body := f.NewBlock(f.NewNodeList([]*ast.Node{
 		f.NewVariableStatement(nil, f.NewVariableDeclarationList(f.NewNodeList([]*ast.Node{variable}), ast.NodeFlagsConst)),
@@ -1001,13 +1002,13 @@ func (tx *ConversionTransformer) object(name string, value *ast.Expression, othe
 	return f.NewObjectLiteralExpression(f.NewNodeList(properties), false)
 }
 
-// getFunction returns the name of the function that carries out a conversion.
-func (tx *ConversionTransformer) getFunction(conversion *printer.Conversion) *ast.IdentifierNode {
+// getFunction returns the function that carries out a conversion.
+func (tx *ConversionTransformer) getFunction(conversion *printer.Conversion) *ast.Expression {
 	for conversion.Kind == printer.ConversionKindUnion && len(conversion.Cases) == 1 {
 		conversion = conversion.Cases[0].Conversion
 	}
 	if conversion.Kind == printer.ConversionKindDouble {
-		return tx.Factory().NewIdentifier("Number")
+		return tx.global("Number")
 	}
 	if conversion.Kind == printer.ConversionKindDecimal && conversion.ExactNumber == "" {
 		return tx.importFromRuntime("toDecimal")
@@ -1047,7 +1048,7 @@ func (tx *ConversionTransformer) getBody(conversion *printer.Conversion, value *
 		result = tx.convertFunction(conversion, value)
 		if conversion.HasLabel {
 			label := tx.object("value", tx.number(conversion.Label))
-			result = f.NewGlobalMethodCall("Object", "defineProperty", []*ast.Node{result, f.NewStringLiteral("label", ast.TokenFlagsNone), label})
+			result = tx.callGlobal("Object", "defineProperty", []*ast.Node{result, f.NewStringLiteral("label", ast.TokenFlagsNone), label})
 		}
 	case printer.ConversionKindLabel:
 		// This function is only used as a callback.
@@ -1085,9 +1086,9 @@ func (tx *ConversionTransformer) splitText(conversion *printer.Conversion, value
 		var read *ast.Expression
 		switch slot.Kind {
 		case printer.TextSlotKindDouble:
-			read = f.NewIdentifier("Number")
+			read = tx.global("Number")
 		case printer.TextSlotKindBigInt:
-			read = f.NewIdentifier("BigInt")
+			read = tx.global("BigInt")
 		case printer.TextSlotKindDecimal:
 			read = tx.importFromRuntime("toDecimal")
 		case printer.TextSlotKindBoolean:
@@ -1174,7 +1175,7 @@ func (tx *ConversionTransformer) noPrototype() *ast.Node {
 
 func (tx *ConversionTransformer) hasOwn(value *ast.Expression, name string) *ast.Expression {
 	f := tx.Factory()
-	return f.NewGlobalMethodCall("Object", "hasOwn", []*ast.Node{value, f.NewStringLiteral(name, ast.TokenFlagsNone)})
+	return tx.callGlobal("Object", "hasOwn", []*ast.Node{value, f.NewStringLiteral(name, ast.TokenFlagsNone)})
 }
 
 // convertDictionary emits `Object.fromEntries(Object.entries(v).map(([k, e]) => [k, convert(e)]))`. A result without a
@@ -1201,13 +1202,13 @@ func (tx *ConversionTransformer) convertDictionary(conversion *printer.Conversio
 			result)
 	}
 	pair := f.NewArrayLiteralExpression(f.NewNodeList([]*ast.Node{key, result}), false)
-	entries := f.NewGlobalMethodCall("Object", "entries", []*ast.Node{value})
+	entries := tx.callGlobal("Object", "entries", []*ast.Node{value})
 	if conversion.OmitsUndefined {
 		isDefined := f.NewStrictInequalityExpression(element, f.NewVoidZeroExpression())
 		entries = f.NewMethodCall(entries, f.NewIdentifier("filter"), []*ast.Node{tx.arrow([]*ast.Node{tx.entryParameter(key, element)}, isDefined)})
 	}
 	mapped := f.NewMethodCall(entries, f.NewIdentifier("map"), []*ast.Node{tx.arrow([]*ast.Node{tx.entryParameter(key, element)}, pair)})
-	return f.NewGlobalMethodCall("Object", "fromEntries", []*ast.Node{mapped})
+	return tx.callGlobal("Object", "fromEntries", []*ast.Node{mapped})
 }
 
 // convertArray emits `v.map(convert)`, or `v.map((e, i) => i === 0 ? convert(e) : e)` for tuples.
@@ -1268,7 +1269,7 @@ func (tx *ConversionTransformer) convertFunction(conversion *printer.Conversion,
 // another kind in some members of the union. The result doesn't matter for them, but the test must not throw.
 func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.Expression, nested bool) *ast.Expression {
 	f := tx.Factory()
-	isArray := func() *ast.Expression { return f.NewGlobalMethodCall("Array", "isArray", []*ast.Node{value}) }
+	isArray := func() *ast.Expression { return tx.callGlobal("Array", "isArray", []*ast.Node{value}) }
 	switch test.Kind {
 	case printer.ConversionTestKindAll, printer.ConversionTestKindAny:
 		var result *ast.Expression
@@ -1416,7 +1417,7 @@ func (tx *ConversionTransformer) testOtherProperties(test *printer.ConversionTes
 	if condition == nil {
 		condition = f.NewFalseExpression()
 	}
-	properties := f.NewGlobalMethodCall("Object", method, []*ast.Node{value})
+	properties := tx.callGlobal("Object", method, []*ast.Node{value})
 	return f.NewMethodCall(properties, f.NewIdentifier("every"), []*ast.Node{tx.arrow([]*ast.Node{parameter}, condition)})
 }
 
@@ -1500,6 +1501,20 @@ func (tx *ConversionTransformer) propertyName(name string) *ast.Node {
 		return f.NewIdentifier(name)
 	}
 	return literal
+}
+
+// global returns an expression for a global of JavaScript, also if the program uses its name for something else.
+func (tx *ConversionTransformer) global(name string) *ast.Expression {
+	files := []*ast.SourceFile{tx.file}
+	if tx.copied != nil {
+		files = append(files, ast.GetSourceFileOfNode(tx.copied))
+	}
+	return tx.globals.NewReference(tx.Factory(), name, files...)
+}
+
+func (tx *ConversionTransformer) callGlobal(name string, method string, arguments []*ast.Node) *ast.Expression {
+	f := tx.Factory()
+	return f.NewMethodCall(tx.global(name), f.NewIdentifier(method), arguments)
 }
 
 func (tx *ConversionTransformer) call(function *ast.Expression, arguments ...*ast.Node) *ast.Expression {

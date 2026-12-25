@@ -1,0 +1,766 @@
+//// [tests/cases/static/staticGlobalNames.ts] ////
+
+=== generic.ts ===
+export const which = <T>(v: T | T[], n: double): string => match(v, (list: T[]) => `list ${list.length}`, rest => `value ${n * 2}`);
+>which : <T>(v: T | T[], n: double) => string
+><T>(v: T | T[], n: double): string => match(v, (list: T[]) => `list ${list.length}`, rest => `value ${n * 2}`) : <T>(v: T | T[], n: double) => string
+>v : T | T[]
+>n : double
+>match(v, (list: T[]) => `list ${list.length}`, rest => `value ${n * 2}`) : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T | T[]
+>(list: T[]) => `list ${list.length}` : (list: T[]) => string
+>list : T[]
+>`list ${list.length}` : string
+>list.length : bigint
+>list : T[]
+>length : bigint
+>rest => `value ${n * 2}` : (rest: T) => string
+>rest : T
+>`value ${n * 2}` : string
+>n * 2 : double
+>n : double
+>2 : 2
+
+const Number = "generic.ts";
+>Number : "generic.ts"
+>"generic.ts" : "generic.ts"
+
+export const lengthOf = <T>(v: T | string): bigint => match(v, (s: string) => s.length, rest => -1);
+>lengthOf : <T>(v: T | string) => bigint
+><T>(v: T | string): bigint => match(v, (s: string) => s.length, rest => -1) : <T>(v: T | string) => bigint
+>v : string | T
+>match(v, (s: string) => s.length, rest => -1) : bigint
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | T
+>(s: string) => s.length : (s: string) => bigint
+>s : string
+>s.length : bigint
+>s : string
+>length : bigint
+>rest => -1 : (rest: Unmatched<T, string>) => -1
+>rest : Unmatched<T, string>
+>-1 : -1
+>1 : 1
+
+export const name = <T>(v: T | string): string => match(v, (s: string) => Number, rest => "rest");
+>name : <T>(v: T | string) => string
+><T>(v: T | string): string => match(v, (s: string) => Number, rest => "rest") : <T>(v: T | string) => string
+>v : string | T
+>match(v, (s: string) => Number, rest => "rest") : "generic.ts" | "rest"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | T
+>(s: string) => Number : (s: string) => "generic.ts"
+>s : string
+>Number : "generic.ts"
+>rest => "rest" : (rest: Unmatched<T, string>) => "rest"
+>rest : Unmatched<T, string>
+>"rest" : "rest"
+
+export const BigInt = "exported";
+>BigInt : "exported"
+>"exported" : "exported"
+
+=== topLevel.ts ===
+import { lengthOf, name, which } from "./generic.js";
+>lengthOf : <T>(v: T | string) => bigint
+>name : <T>(v: T | string) => string
+>which : <T>(v: T | T[], n: double) => string
+
+const BigInt = "BigInt";
+>BigInt : "BigInt"
+>"BigInt" : "BigInt"
+
+const Number = "Number";
+>Number : "Number"
+>"Number" : "Number"
+
+const Object = "Object";
+>Object : "Object"
+>"Object" : "Object"
+
+const Array = "Array";
+>Array : "Array"
+>"Array" : "Array"
+
+type X = { x: double };
+>X : X
+>x : double
+
+type F = () => string;
+>F : F
+
+type G = () => double;
+>G : G
+
+const s = "abc";
+>s : "abc"
+>"abc" : "abc"
+
+const xs = [1.5, 2.5];
+>xs : double[]
+>[1.5, 2.5] : double[]
+>1.5 : 1.5
+>2.5 : 2.5
+
+const i: bigint = 1;
+>i : bigint
+>1 : 1
+
+const three = 3;
+>three : 3
+>3 : 3
+
+const wide = { x: 1.5, y: "y" };
+>wide : { x: double; y: string; }
+>{ x: 1.5, y: "y" } : { x: double; y: string; }
+>x : double
+>1.5 : 1.5
+>y : string
+>"y" : "y"
+
+const numbers: { [key: string]: double } = { a: three };
+>numbers : { [key: string]: double; }
+>key : string
+>{ a: three } : { a: 3; }
+>a : 3
+>three : 3
+
+const x: X = wide;
+>x : X
+>wide : { x: double; y: string; }
+
+const dictionary: { [key: string]: X } = { a: wide };
+>dictionary : { [key: string]: X; }
+>key : string
+>{ a: wide } : { a: { x: double; y: string; }; }
+>a : { x: double; y: string; }
+>wide : { x: double; y: string; }
+
+const kind = (v: string | double[] | X | F | G): string =>
+>kind : (v: string | double[] | X | F | G) => string
+>(v: string | double[] | X | F | G): string =>    match(v, (s: string) => "string", (l: double[]) => "list", (o: X) => "record", (f: F) => "F", (g: G) => "G") : (v: string | double[] | X | F | G) => string
+>v : string | double[] | X | F | G
+
+    match(v, (s: string) => "string", (l: double[]) => "list", (o: X) => "record", (f: F) => "F", (g: G) => "G");
+>match(v, (s: string) => "string", (l: double[]) => "list", (o: X) => "record", (f: F) => "F", (g: G) => "G") : "string" | "list" | "record" | "F" | "G"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double[] | X | F | G
+>(s: string) => "string" : (s: string) => "string"
+>s : string
+>"string" : "string"
+>(l: double[]) => "list" : (l: double[]) => "list"
+>l : double[]
+>"list" : "list"
+>(o: X) => "record" : (o: X) => "record"
+>o : X
+>"record" : "record"
+>(f: F) => "F" : (f: F) => "F"
+>f : F
+>"F" : "F"
+>(g: G) => "G" : (g: G) => "G"
+>g : G
+>"G" : "G"
+
+const parts = (v: string) => match(v, ([n, d]: `${bigint}:${double}`) => [n, d], rest => rest);
+>parts : (v: string) => string | (bigint | double)[]
+>(v: string) => match(v, ([n, d]: `${bigint}:${double}`) => [n, d], rest => rest) : (v: string) => string | (bigint | double)[]
+>v : string
+>match(v, ([n, d]: `${bigint}:${double}`) => [n, d], rest => rest) : string | (bigint | double)[]
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string
+>([n, d]: `${bigint}:${double}`) => [n, d] : ([n, d]: `${bigint}:${double}`) => (bigint | double)[]
+>n : bigint
+>d : double
+>[n, d] : (bigint | double)[]
+>n : bigint
+>d : double
+>rest => rest : (rest: string) => string
+>rest : string
+>rest : string
+
+const read = (d: { [key: string]: string }, k: string) => d[k];
+>read : (d: { [key: string]: string; }, k: string) => string | undefined
+>(d: { [key: string]: string }, k: string) => d[k] : (d: { [key: string]: string; }, k: string) => string | undefined
+>d : { [key: string]: string; }
+>key : string
+>k : string
+>d[k] : string | undefined
+>d : { [key: string]: string; }
+>k : string
+
+const method = s.toUpperCase;
+>method : () => string
+>s.toUpperCase : () => string
+>s : "abc"
+>toUpperCase : () => string
+
+const labelled: F | G = (() => "f") satisfies F;
+>labelled : F | G
+>(() => "f") satisfies F : () => string
+>(() => "f") : () => string
+>() => "f" : () => string
+>"f" : "f"
+
+console.log(s.length, xs[i], x, dictionary, numbers, x === { x: 1.5 }, method());
+>console.log(s.length, xs[i], x, dictionary, numbers, x === { x: 1.5 }, method()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>s.length : bigint
+>s : "abc"
+>length : bigint
+>xs[i] : double | undefined
+>xs : double[]
+>i : bigint
+>x : X
+>dictionary : { [key: string]: X; }
+>numbers : { [key: string]: double; }
+>x === { x: 1.5 } : boolean
+>x : X
+>{ x: 1.5 } : { x: double; }
+>x : double
+>1.5 : 1.5
+>method() : string
+>method : () => string
+
+console.log(kind(s), kind(xs), kind(x), kind(labelled), parts("12:1.5"), read({}, "constructor"), read({ a: "a" }, "a"));
+>console.log(kind(s), kind(xs), kind(x), kind(labelled), parts("12:1.5"), read({}, "constructor"), read({ a: "a" }, "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kind(s) : string
+>kind : (v: string | double[] | X | F | G) => string
+>s : "abc"
+>kind(xs) : string
+>kind : (v: string | double[] | X | F | G) => string
+>xs : double[]
+>kind(x) : string
+>kind : (v: string | double[] | X | F | G) => string
+>x : X
+>kind(labelled) : string
+>kind : (v: string | double[] | X | F | G) => string
+>labelled : F
+>parts("12:1.5") : string | (bigint | double)[]
+>parts : (v: string) => string | (bigint | double)[]
+>"12:1.5" : "12:1.5"
+>read({}, "constructor") : string | undefined
+>read : (d: { [key: string]: string; }, k: string) => string | undefined
+>{} : {}
+>"constructor" : "constructor"
+>read({ a: "a" }, "a") : string | undefined
+>read : (d: { [key: string]: string; }, k: string) => string | undefined
+>{ a: "a" } : { a: string; }
+>a : string
+>"a" : "a"
+>"a" : "a"
+
+console.log(which<string>(["a"], 1), which("a", 1), which<F | G>(labelled, 1), lengthOf<double>("abcd"), lengthOf(1.5), name<double>("a"));
+>console.log(which<string>(["a"], 1), which("a", 1), which<F | G>(labelled, 1), lengthOf<double>("abcd"), lengthOf(1.5), name<double>("a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>which<string>(["a"], 1) : string
+>which : <T>(v: T | T[], n: double) => string
+>["a"] : string[]
+>"a" : "a"
+>1 : 1
+>which("a", 1) : string
+>which : <T>(v: T | T[], n: double) => string
+>"a" : "a"
+>1 : 1
+>which<F | G>(labelled, 1) : string
+>which : <T>(v: T | T[], n: double) => string
+>labelled : F
+>1 : 1
+>lengthOf<double>("abcd") : bigint
+>lengthOf : <T>(v: T | string) => bigint
+>"abcd" : "abcd"
+>lengthOf(1.5) : bigint
+>lengthOf : <T>(v: T | string) => bigint
+>1.5 : 1.5
+>name<double>("a") : string
+>name : <T>(v: T | string) => string
+>"a" : "a"
+
+console.log(BigInt, Number, Object, Array);
+>console.log(BigInt, Number, Object, Array) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>BigInt : "BigInt"
+>Number : "Number"
+>Object : "Object"
+>Array : "Array"
+
+=== scopes.ts ===
+const s = "abc";
+>s : "abc"
+>"abc" : "abc"
+
+const xs = [1.5, 2.5];
+>xs : double[]
+>[1.5, 2.5] : double[]
+>1.5 : 1.5
+>2.5 : 2.5
+
+const three = 3;
+>three : 3
+>3 : 3
+
+const wide = { x: 1.5, y: "y" };
+>wide : { x: double; y: string; }
+>{ x: 1.5, y: "y" } : { x: double; y: string; }
+>x : double
+>1.5 : 1.5
+>y : string
+>"y" : "y"
+
+const inFunction = (i: bigint) => {
+>inFunction : (i: bigint) => string[]
+>(i: bigint) => {    const BigInt = "BigInt";    const Number = (v: string) => v + "!";    return [`${s.length}`, `${xs[i] ?? 0.5}`, BigInt, Number("Number")];} : (i: bigint) => string[]
+>i : bigint
+
+    const BigInt = "BigInt";
+>BigInt : "BigInt"
+>"BigInt" : "BigInt"
+
+    const Number = (v: string) => v + "!";
+>Number : (v: string) => string
+>(v: string) => v + "!" : (v: string) => string
+>v : string
+>v + "!" : string
+>v : string
+>"!" : "!"
+
+    return [`${s.length}`, `${xs[i] ?? 0.5}`, BigInt, Number("Number")];
+>[`${s.length}`, `${xs[i] ?? 0.5}`, BigInt, Number("Number")] : string[]
+>`${s.length}` : string
+>s.length : bigint
+>s : "abc"
+>length : bigint
+>`${xs[i] ?? 0.5}` : string
+>xs[i] ?? 0.5 : double
+>xs[i] : double | undefined
+>xs : double[]
+>i : bigint
+>0.5 : 0.5
+>BigInt : "BigInt"
+>Number("Number") : string
+>Number : (v: string) => string
+>"Number" : "Number"
+
+};
+const parameters = (BigInt: string, { Number }: { Number: double }, Object: { x: double }, [Array]: string[]) =>
+>parameters : (BigInt: string, { Number }: { Number: double; }, Object: { x: double; }, [Array]: string[]) => string[]
+>(BigInt: string, { Number }: { Number: double }, Object: { x: double }, [Array]: string[]) =>    [`${s.length} ${xs[0] ?? 0.5}`, `${Object.x + three + Number}`, BigInt, Array ?? "none"] : (BigInt: string, { Number }: { Number: double; }, Object: { x: double; }, [Array]: string[]) => string[]
+>BigInt : string
+>Number : double
+>Number : double
+>Object : { x: double; }
+>x : double
+>Array : string | undefined
+
+    [`${s.length} ${xs[0] ?? 0.5}`, `${Object.x + three + Number}`, BigInt, Array ?? "none"];
+>[`${s.length} ${xs[0] ?? 0.5}`, `${Object.x + three + Number}`, BigInt, Array ?? "none"] : string[]
+>`${s.length} ${xs[0] ?? 0.5}` : string
+>s.length : bigint
+>s : "abc"
+>length : bigint
+>xs[0] ?? 0.5 : double
+>xs[0] : double | undefined
+>xs : double[]
+>0 : 0
+>0.5 : 0.5
+>`${Object.x + three + Number}` : string
+>Object.x + three + Number : double
+>Object.x + three : double
+>Object.x : double
+>Object : { x: double; }
+>x : double
+>three : 3
+>Number : double
+>BigInt : string
+>Array ?? "none" : string
+>Array : string | undefined
+>"none" : "none"
+
+const inBlock = (i: bigint): bigint => {
+>inBlock : (i: bigint) => bigint
+>(i: bigint): bigint => {    for (const BigInt of [i]) {        return BigInt + s.length;    }    return 0;} : (i: bigint) => bigint
+>i : bigint
+
+    for (const BigInt of [i]) {
+>BigInt : bigint
+>[i] : bigint[]
+>i : bigint
+
+        return BigInt + s.length;
+>BigInt + s.length : bigint
+>BigInt : bigint
+>s.length : bigint
+>s : "abc"
+>length : bigint
+    }
+    return 0;
+>0 : 0
+
+};
+function Object(i: bigint) { return xs[i]; }
+>Object : (i: bigint) => double | undefined
+>i : bigint
+>xs[i] : double | undefined
+>xs : double[]
+>i : bigint
+
+const copy: { [key: string]: { x: double } } = { a: wide };
+>copy : { [key: string]: { x: double; }; }
+>key : string
+>x : double
+>{ a: wide } : { a: { x: double; y: string; }; }
+>a : { x: double; y: string; }
+>wide : { x: double; y: string; }
+
+console.log(inFunction(1), parameters("BigInt", { Number: 0.5 }, { x: 1.0 }, ["Array"]), inBlock(1), Object(0), copy);
+>console.log(inFunction(1), parameters("BigInt", { Number: 0.5 }, { x: 1.0 }, ["Array"]), inBlock(1), Object(0), copy) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>inFunction(1) : string[]
+>inFunction : (i: bigint) => string[]
+>1 : 1
+>parameters("BigInt", { Number: 0.5 }, { x: 1.0 }, ["Array"]) : string[]
+>parameters : (BigInt: string, { Number }: { Number: double; }, Object: { x: double; }, [Array]: string[]) => string[]
+>"BigInt" : "BigInt"
+>{ Number: 0.5 } : { Number: double; }
+>Number : double
+>0.5 : 0.5
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>["Array"] : string[]
+>"Array" : "Array"
+>inBlock(1) : bigint
+>inBlock : (i: bigint) => bigint
+>1 : 1
+>Object(0) : double | undefined
+>Object : (i: bigint) => double | undefined
+>0 : 0
+>copy : { [key: string]: { x: double; }; }
+
+=== imported.ts ===
+import { BigInt } from "./generic.js";
+>BigInt : "exported"
+
+import * as Number from "./generic.js";
+>Number : typeof Number
+
+class Array { constructor(public n: bigint) {} }
+>Array : Array
+>n : bigint
+
+const xs = ["a", "b"];
+>xs : string[]
+>["a", "b"] : string[]
+>"a" : "a"
+>"b" : "b"
+
+const last = xs[xs.length - 1];
+>last : string | undefined
+>xs[xs.length - 1] : string | undefined
+>xs : string[]
+>xs.length - 1 : bigint
+>xs.length : bigint
+>xs : string[]
+>length : bigint
+>1 : 1
+
+const isArray = (v: string[] | Array): boolean => match(v, (list: string[]) => true, (a: Array) => false);
+>isArray : (v: string[] | Array) => boolean
+>(v: string[] | Array): boolean => match(v, (list: string[]) => true, (a: Array) => false) : (v: string[] | Array) => boolean
+>v : string[] | Array
+>match(v, (list: string[]) => true, (a: Array) => false) : boolean
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string[] | Array
+>(list: string[]) => true : (list: string[]) => true
+>list : string[]
+>true : true
+>(a: Array) => false : (a: Array) => false
+>a : Array
+>false : false
+
+console.log(BigInt, Number.BigInt, xs.length, last, isArray(xs), isArray(new Array(1)));
+>console.log(BigInt, Number.BigInt, xs.length, last, isArray(xs), isArray(new Array(1))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>BigInt : "exported"
+>Number.BigInt : "exported"
+>Number : typeof Number
+>BigInt : "exported"
+>xs.length : bigint
+>xs : string[]
+>length : bigint
+>last : string | undefined
+>isArray(xs) : boolean
+>isArray : (v: string[] | Array) => boolean
+>xs : string[]
+>isArray(new Array(1)) : boolean
+>isArray : (v: string[] | Array) => boolean
+>new Array(1) : Array
+>Array : typeof Array
+>1 : 1
+
+=== library.ts ===
+const JSON = "JSON";
+>JSON : "JSON"
+>"JSON" : "JSON"
+
+const Error = "Error";
+>Error : "Error"
+>"Error" : "Error"
+
+const decimal = "decimal";
+>decimal : "decimal"
+>"decimal" : "decimal"
+
+const equal = "equal";
+>equal : "equal"
+>"equal" : "equal"
+
+const toDecimal = "toDecimal";
+>toDecimal : "toDecimal"
+>"toDecimal" : "toDecimal"
+
+const Class = "Class";
+>Class : "Class"
+>"Class" : "Class"
+
+const Symbol = "Symbol";
+>Symbol : "Symbol"
+>"Symbol" : "Symbol"
+
+const Infinity = "Infinity";
+>Infinity : "Infinity"
+>"Infinity" : "Infinity"
+
+const NaN = "NaN";
+>NaN : "NaN"
+>"NaN" : "NaN"
+
+const price = (d: 1.5): decimal => d;
+>price : (d: 1.5) => decimal
+>(d: 1.5): decimal => d : (d: 1.5) => decimal
+>d : 1.5
+>d : 1.5
+
+const kind = (v: decimal | Error | { x: double }): string => match(v, (d: decimal) => `decimal ${d}`, (e: Error) => e.message, (o: { x: double }) => "record");
+>kind : (v: decimal | Error | { x: double; }) => string
+>(v: decimal | Error | { x: double }): string => match(v, (d: decimal) => `decimal ${d}`, (e: Error) => e.message, (o: { x: double }) => "record") : (v: decimal | Error | { x: double; }) => string
+>v : decimal | Error | { x: double; }
+>x : double
+>match(v, (d: decimal) => `decimal ${d}`, (e: Error) => e.message, (o: { x: double }) => "record") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : decimal | Error | { x: double; }
+>(d: decimal) => `decimal ${d}` : (d: decimal) => string
+>d : decimal
+>`decimal ${d}` : string
+>d : decimal
+>(e: Error) => e.message : (e: Error) => string
+>e : Error
+>e.message : string
+>e : Error
+>message : string
+>(o: { x: double }) => "record" : (o: { x: double; }) => "record"
+>o : { x: double; }
+>x : double
+>"record" : "record"
+
+console.log(kind(price(1.5)), kind({ x: 0.0 / 0.0 }), { x: 1.0 / 0.0 } === { x: 1.0 / 0.0 });
+>console.log(kind(price(1.5)), kind({ x: 0.0 / 0.0 }), { x: 1.0 / 0.0 } === { x: 1.0 / 0.0 }) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kind(price(1.5)) : string
+>kind : (v: decimal | Error | { x: double; }) => string
+>price(1.5) : decimal
+>price : (d: 1.5) => decimal
+>1.5 : 1.5
+>kind({ x: 0.0 / 0.0 }) : string
+>kind : (v: decimal | Error | { x: double; }) => string
+>{ x: 0.0 / 0.0 } : { x: double; }
+>x : double
+>0.0 / 0.0 : double
+>0.0 : 0.0
+>0.0 : 0.0
+>{ x: 1.0 / 0.0 } === { x: 1.0 / 0.0 } : boolean
+>{ x: 1.0 / 0.0 } : { x: double; }
+>x : double
+>1.0 / 0.0 : double
+>1.0 : 1.0
+>0.0 : 0.0
+>{ x: 1.0 / 0.0 } : { x: double; }
+>x : double
+>1.0 / 0.0 : double
+>1.0 : 1.0
+>0.0 : 0.0
+
+console.log(JSON, Error, decimal, equal, toDecimal, Class, Symbol, Infinity, NaN);
+>console.log(JSON, Error, decimal, equal, toDecimal, Class, Symbol, Infinity, NaN) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>JSON : "JSON"
+>Error : "Error"
+>decimal : "decimal"
+>equal : "equal"
+>toDecimal : "toDecimal"
+>Class : "Class"
+>Symbol : "Symbol"
+>Infinity : "Infinity"
+>NaN : "NaN"
+
+// `globalThis` can be another variable too.
+=== globalThis.ts ===
+import { which } from "./generic.js";
+>which : <T>(v: T | T[], n: double) => string
+
+const run = (globalThis: string, BigInt: string, Number: string, Object: string, Array: string) => {
+>run : (globalThis: string, BigInt: string, Number: string, Object: string, Array: string) => string[]
+>(globalThis: string, BigInt: string, Number: string, Object: string, Array: string) => {    const s = "abc";    const xs = [1.5, 2.5];    const i: bigint = 1;    const three = 3;    const wide = { x: 1.5, y: "y" };    const numbers: { [key: string]: double } = { a: three };    const x: { x: double } = wide;    const dictionary: { [key: string]: { x: double } } = { a: wide };    const parts = match(s + ":1", ([t, n]: `${string}:${bigint}`) => n, rest => 0);    const kind = (v: string | double[]): string => match(v, (v: string) => "string", rest => "list");    console.log(s.length, xs[i], x, dictionary, numbers, parts, kind(xs), which<string>(["a", "b"], 2));    return [globalThis, BigInt, Number, Object, Array];} : (globalThis: string, BigInt: string, Number: string, Object: string, Array: string) => string[]
+>globalThis : string
+>BigInt : string
+>Number : string
+>Object : string
+>Array : string
+
+    const s = "abc";
+>s : "abc"
+>"abc" : "abc"
+
+    const xs = [1.5, 2.5];
+>xs : double[]
+>[1.5, 2.5] : double[]
+>1.5 : 1.5
+>2.5 : 2.5
+
+    const i: bigint = 1;
+>i : bigint
+>1 : 1
+
+    const three = 3;
+>three : 3
+>3 : 3
+
+    const wide = { x: 1.5, y: "y" };
+>wide : { x: double; y: string; }
+>{ x: 1.5, y: "y" } : { x: double; y: string; }
+>x : double
+>1.5 : 1.5
+>y : string
+>"y" : "y"
+
+    const numbers: { [key: string]: double } = { a: three };
+>numbers : { [key: string]: double; }
+>key : string
+>{ a: three } : { a: 3; }
+>a : 3
+>three : 3
+
+    const x: { x: double } = wide;
+>x : { x: double; }
+>x : double
+>wide : { x: double; y: string; }
+
+    const dictionary: { [key: string]: { x: double } } = { a: wide };
+>dictionary : { [key: string]: { x: double; }; }
+>key : string
+>x : double
+>{ a: wide } : { a: { x: double; y: string; }; }
+>a : { x: double; y: string; }
+>wide : { x: double; y: string; }
+
+    const parts = match(s + ":1", ([t, n]: `${string}:${bigint}`) => n, rest => 0);
+>parts : bigint
+>match(s + ":1", ([t, n]: `${string}:${bigint}`) => n, rest => 0) : bigint
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>s + ":1" : string
+>s : "abc"
+>":1" : ":1"
+>([t, n]: `${string}:${bigint}`) => n : ([t, n]: `${string}:${bigint}`) => bigint
+>t : string
+>n : bigint
+>n : bigint
+>rest => 0 : (rest: string) => 0
+>rest : string
+>0 : 0
+
+    const kind = (v: string | double[]): string => match(v, (v: string) => "string", rest => "list");
+>kind : (v: string | double[]) => string
+>(v: string | double[]): string => match(v, (v: string) => "string", rest => "list") : (v: string | double[]) => string
+>v : string | double[]
+>match(v, (v: string) => "string", rest => "list") : "string" | "list"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | double[]
+>(v: string) => "string" : (v: string) => "string"
+>v : string
+>"string" : "string"
+>rest => "list" : (rest: double[]) => "list"
+>rest : double[]
+>"list" : "list"
+
+    console.log(s.length, xs[i], x, dictionary, numbers, parts, kind(xs), which<string>(["a", "b"], 2));
+>console.log(s.length, xs[i], x, dictionary, numbers, parts, kind(xs), which<string>(["a", "b"], 2)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>s.length : bigint
+>s : "abc"
+>length : bigint
+>xs[i] : double | undefined
+>xs : double[]
+>i : bigint
+>x : { x: double; }
+>dictionary : { [key: string]: { x: double; }; }
+>numbers : { [key: string]: double; }
+>parts : bigint
+>kind(xs) : string
+>kind : (v: string | double[]) => string
+>xs : double[]
+>which<string>(["a", "b"], 2) : string
+>which : <T>(v: T | T[], n: double) => string
+>["a", "b"] : string[]
+>"a" : "a"
+>"b" : "b"
+>2 : 2
+
+    return [globalThis, BigInt, Number, Object, Array];
+>[globalThis, BigInt, Number, Object, Array] : string[]
+>globalThis : string
+>BigInt : string
+>Number : string
+>Object : string
+>Array : string
+
+};
+console.log(run("globalThis", "BigInt", "Number", "Object", "Array"));
+>console.log(run("globalThis", "BigInt", "Number", "Object", "Array")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>run("globalThis", "BigInt", "Number", "Object", "Array") : string[]
+>run : (globalThis: string, BigInt: string, Number: string, Object: string, Array: string) => string[]
+>"globalThis" : "globalThis"
+>"BigInt" : "BigInt"
+>"Number" : "Number"
+>"Object" : "Object"
+>"Array" : "Array"
+
+=== main.ts ===
+
+import "./topLevel.js";
+import "./scopes.js";
+import "./imported.js";
+import "./library.js";
+import "./globalThis.js";
+
