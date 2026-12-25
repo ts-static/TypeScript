@@ -19,6 +19,7 @@ The random functions of model 8 also contain:
 - Reads: `v.q`, `v["q"]`, patterns, `v?.q`, with optional properties and several members in the constraint
 - `match` with up to 15 members in one handler and in several, and with records that miss properties
 - Spreads, `===` with `T extends Data`, and literals where a `double`, `bigint` or `decimal` is expected
+- Functions of different types that join in one value, by literals, spreads, `?:`, `??` and `match`, and are told apart by a `match` afterwards (ticket 78)
 - Several of these in one function, because most bugs were in combinations
 - Calls through other generic functions and across files, as now
 
