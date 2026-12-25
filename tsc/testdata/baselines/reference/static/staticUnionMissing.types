@@ -261,23 +261,23 @@ console.log(f({}), f({ y: "b" }), f({ y: "b", z: null }), f({ y: "b", z: "a" }))
 >z : "a"
 >"a" : "a"
 
-// A missing property isn't the same as `undefined`.
+// A missing property isn't the same as `undefined`, which an optional property never contains.
 const g = (v: { y?: "s" | undefined; z: string }): { y: undefined; z: string } | { y?: "s" } => v;
 >g : (v: { y?: "s" | undefined; z: string; }) => { y: undefined; z: string; } | { y?: "s"; }
 >(v: { y?: "s" | undefined; z: string }): { y: undefined; z: string } | { y?: "s" } => v : (v: { y?: "s" | undefined; z: string; }) => { y: undefined; z: string; } | { y?: "s"; }
->v : { y?: "s" | undefined; z: string; }
+>v : { y?: "s"; z: string; }
 >y : "s" | undefined
 >z : string
 >y : undefined
 >z : string
 >y : "s" | undefined
->v : { y?: "s" | undefined; z: string; }
+>v : { y?: "s"; z: string; }
 
 const h = (v: { in: { y?: "s" | undefined; z: string } }): { in: { y: undefined; z: string } | { y?: "s" } } => v;
 >h : (v: { in: { y?: "s" | undefined; z: string; }; }) => { in: { y: undefined; z: string; } | { y?: "s"; }; }
 >(v: { in: { y?: "s" | undefined; z: string } }): { in: { y: undefined; z: string } | { y?: "s" } } => v : (v: { in: { y?: "s" | undefined; z: string; }; }) => { in: { y: undefined; z: string; } | { y?: "s"; }; }
 >v : { in: { y?: "s" | undefined; z: string; }; }
->in : { y?: "s" | undefined; z: string; }
+>in : { y?: "s"; z: string; }
 >y : "s" | undefined
 >z : string
 >in : { y: undefined; z: string; } | { y?: "s"; }
@@ -286,18 +286,43 @@ const h = (v: { in: { y?: "s" | undefined; z: string } }): { in: { y: undefined;
 >y : "s" | undefined
 >v : { in: { y?: "s" | undefined; z: string; }; }
 
-const i = (v: { y?: true | undefined; z?: string }): { y?: true; z?: string } | { y: undefined } => v;
->i : (v: { y?: true | undefined; z?: string; }) => { y?: true; z?: string; } | { y: undefined; }
->(v: { y?: true | undefined; z?: string }): { y?: true; z?: string } | { y: undefined } => v : (v: { y?: true | undefined; z?: string; }) => { y?: true; z?: string; } | { y: undefined; }
->v : { y?: true | undefined; z?: string; }
->y : true | undefined
->true : true
->z : string | undefined
+const i = (v: { y?: true | undefined; z?: string }): { y: undefined } | { y?: true; z?: string } => v;
+>i : (v: { y?: true | undefined; z?: string; }) => { y: undefined; } | { y?: true; z?: string; }
+>(v: { y?: true | undefined; z?: string }): { y: undefined } | { y?: true; z?: string } => v : (v: { y?: true | undefined; z?: string; }) => { y: undefined; } | { y?: true; z?: string; }
+>v : { y?: true; z?: string; }
 >y : true | undefined
 >true : true
 >z : string | undefined
 >y : undefined
->v : { y?: true | undefined; z?: string; }
+>y : true | undefined
+>true : true
+>z : string | undefined
+>v : { y?: true; z?: string; }
+
+const j = (v: { y?: undefined; z: string }): { y: undefined } | { y?: true; z: string } => v;
+>j : (v: { y?: undefined; z: string; }) => { y: undefined; } | { y?: true; z: string; }
+>(v: { y?: undefined; z: string }): { y: undefined } | { y?: true; z: string } => v : (v: { y?: undefined; z: string; }) => { y: undefined; } | { y?: true; z: string; }
+>v : { y?: never; z: string; }
+>y : undefined
+>z : string
+>y : undefined
+>y : true | undefined
+>true : true
+>z : string
+>v : { y?: never; z: string; }
+
+const k = (v: { y: true | undefined; z: string }): { y: undefined } | { y?: true; z: string } => v;
+>k : (v: { y: true | undefined; z: string; }) => { y: undefined; } | { y?: true; z: string; }
+>(v: { y: true | undefined; z: string }): { y: undefined } | { y?: true; z: string } => v : (v: { y: true | undefined; z: string; }) => { y: undefined; } | { y?: true; z: string; }
+>v : { y: true | undefined; z: string; }
+>y : true | undefined
+>true : true
+>z : string
+>y : undefined
+>y : true | undefined
+>true : true
+>z : string
+>v : { y: true | undefined; z: string; }
 
 console.log(g({ z: "z" }), g({ y: undefined, z: "z" }), g({ y: "s", z: "z" }));
 >console.log(g({ z: "z" }), g({ y: undefined, z: "z" }), g({ y: "s", z: "z" })) : void
@@ -360,20 +385,52 @@ console.log(i({ z: "z" }), i({ y: undefined, z: "z" }), i({ y: true, z: "z" }));
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->i({ z: "z" }) : { y?: true; z?: string; } | { y: undefined; }
->i : (v: { y?: true | undefined; z?: string; }) => { y?: true; z?: string; } | { y: undefined; }
+>i({ z: "z" }) : { y: undefined; } | { y?: true; z?: string; }
+>i : (v: { y?: true | undefined; z?: string; }) => { y: undefined; } | { y?: true; z?: string; }
 >{ z: "z" } : { z: string; }
 >z : string
 >"z" : "z"
->i({ y: undefined, z: "z" }) : { y?: true; z?: string; } | { y: undefined; }
->i : (v: { y?: true | undefined; z?: string; }) => { y?: true; z?: string; } | { y: undefined; }
+>i({ y: undefined, z: "z" }) : { y: undefined; } | { y?: true; z?: string; }
+>i : (v: { y?: true | undefined; z?: string; }) => { y: undefined; } | { y?: true; z?: string; }
 >{ y: undefined, z: "z" } : { y: undefined; z: string; }
 >y : undefined
 >undefined : undefined
 >z : string
 >"z" : "z"
->i({ y: true, z: "z" }) : { y?: true; z?: string; } | { y: undefined; }
->i : (v: { y?: true | undefined; z?: string; }) => { y?: true; z?: string; } | { y: undefined; }
+>i({ y: true, z: "z" }) : { y: undefined; } | { y?: true; z?: string; }
+>i : (v: { y?: true | undefined; z?: string; }) => { y: undefined; } | { y?: true; z?: string; }
+>{ y: true, z: "z" } : { y: true; z: string; }
+>y : true
+>true : true
+>z : string
+>"z" : "z"
+
+console.log(j({ z: "z" }), j({ y: undefined, z: "z" }), k({ y: undefined, z: "z" }), k({ y: true, z: "z" }));
+>console.log(j({ z: "z" }), j({ y: undefined, z: "z" }), k({ y: undefined, z: "z" }), k({ y: true, z: "z" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>j({ z: "z" }) : { y: undefined; } | { y?: true; z: string; }
+>j : (v: { y?: undefined; z: string; }) => { y: undefined; } | { y?: true; z: string; }
+>{ z: "z" } : { z: string; }
+>z : string
+>"z" : "z"
+>j({ y: undefined, z: "z" }) : { y: undefined; } | { y?: true; z: string; }
+>j : (v: { y?: undefined; z: string; }) => { y: undefined; } | { y?: true; z: string; }
+>{ y: undefined, z: "z" } : { y: undefined; z: string; }
+>y : undefined
+>undefined : undefined
+>z : string
+>"z" : "z"
+>k({ y: undefined, z: "z" }) : { y: undefined; } | { y?: true; z: string; }
+>k : (v: { y: true | undefined; z: string; }) => { y: undefined; } | { y?: true; z: string; }
+>{ y: undefined, z: "z" } : { y: undefined; z: string; }
+>y : undefined
+>undefined : undefined
+>z : string
+>"z" : "z"
+>k({ y: true, z: "z" }) : { y: undefined; } | { y?: true; z: string; }
+>k : (v: { y: true | undefined; z: string; }) => { y: undefined; } | { y?: true; z: string; }
 >{ y: true, z: "z" } : { y: true; z: string; }
 >y : true
 >true : true

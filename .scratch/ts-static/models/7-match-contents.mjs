@@ -140,7 +140,8 @@ function value(t, d = 4) {
             return value(pick(ts.length ? ts : t.ts), d);
         }
         case "rec":
-            return Object.fromEntries(t.ps.filter(p => !p[2] || d > 0 && rnd() < 0.6).map(([n, p]) => [n, value(p, d - 1)]));
+            // An optional property never contains `undefined`.
+            return Object.fromEntries(t.ps.filter(p => !p[2] || d > 0 && rnd() < 0.6).map(([n, p, o]) => [n, value(p, d - 1), o]).filter(([, v, o]) => !o || v !== undefined));
         case "array":
             return d <= 0 ? [] : Array.from({ length: int(4) }, () => value(t.t, d - 1));
         case "tuple": {
@@ -189,8 +190,8 @@ function fits(v, t, exact) {
         }
         case "rec":
             if (!isRec(v)) return false;
-            if (exact) return Object.keys(v).every(k => t.ps.some(p => p[0] === k)) && t.ps.every(([n, p, o]) => Object.hasOwn(v, n) ? f(v[n], p) : o);
-            return t.ps.every(([n, p, o]) => v[n] === undefined && o || f(v[n], p));
+            if (exact) return Object.keys(v).every(k => t.ps.some(p => p[0] === k)) && t.ps.every(([n, p, o]) => Object.hasOwn(v, n) ? !(o && v[n] === undefined) && f(v[n], p) : o);
+            return t.ps.every(([n, p, o]) => v[n] === undefined && o || Object.hasOwn(v, n) && f(v[n], p));
         case "dict":
             return isRec(v) && Object.values(v).every(e => !exact && e === undefined || f(e, t.t));
     }

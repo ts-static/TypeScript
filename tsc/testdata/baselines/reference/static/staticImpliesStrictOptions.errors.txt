@@ -1,23 +1,23 @@
-staticImpliesStrictOptions.ts(3,7): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+staticImpliesStrictOptions.ts(4,7): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
   Type 'undefined' is not assignable to type 'string'.
-staticImpliesStrictOptions.ts(5,7): error TS2375: Type '{ name: undefined; }' is not assignable to type '{ name?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
-  Types of property 'name' are incompatible.
-    Type 'undefined' is not assignable to type 'string'.
+staticImpliesStrictOptions.ts(6,7): error TS2322: Type '[undefined]' is not assignable to type '[string?]'.
+  Type 'undefined' is not assignable to type 'string'.
 
 
 ==== staticImpliesStrictOptions.ts (2 errors) ====
-    // "static" turns on noUncheckedIndexedAccess and exactOptionalPropertyTypes, which "strict" does not.
+    // "static" turns on noUncheckedIndexedAccess, which "strict" does not. Optional elements of a tuple are exact. An optional property
+    // accepts `undefined`, and is left out.
     const xs = ["a"];
     const first: string = xs[0];
           ~~~~~
 !!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
 !!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
     
+    const element: [string?] = [undefined];
+          ~~~~~~~
+!!! error TS2322: Type '[undefined]' is not assignable to type '[string?]'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
     const optional: { readonly name?: string } = { name: undefined };
-          ~~~~~~~~
-!!! error TS2375: Type '{ name: undefined; }' is not assignable to type '{ name?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
-!!! error TS2375:   Types of property 'name' are incompatible.
-!!! error TS2375:     Type 'undefined' is not assignable to type 'string'.
     
-    console.log(first, optional);
+    console.log(first, element, optional);
     

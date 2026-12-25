@@ -37,12 +37,14 @@ type C = { constructor?: { x: bigint; }; y: string; } | { constructor: { z: stri
 const byPart = (v: C): string => match(v, (v: { constructor: { z: string; }; }) => v.constructor.z, v => v.y);
 console.log(byPart({ y: "y" }), byPart({ constructor: { z: "z" } }), byPart({ constructor: { x: 1 }, y: "y" }));
 
-// A missing property fits `undefined`.
+// A missing property doesn't fit `undefined`.
 const undefinedPart = (v: { [key: string]: string | bigint; }): string => match(v, (v: { constructor: "b" | undefined; }) => {
     console.log(v);
     return v.constructor ?? "missing";
 }, v => "other");
 console.log(undefinedPart({}), undefinedPart({ constructor: "b" }), undefinedPart({ constructor: 1 }));
+const optionalPart = (v: { [key: string]: string | bigint; }): string => match(v, (v: { constructor?: "b"; }) => v.constructor ?? "missing", v => "other");
+console.log(optionalPart({}), optionalPart({ constructor: "b" }), optionalPart({ constructor: 1 }));
 
 // Conversions
 const convert = (v: { a: string; constructor?: string; b: bigint; }): { a: string; constructor?: string; } => v;
@@ -76,18 +78,20 @@ const byContents = (v) => Object.hasOwn(v, "toString") && typeof __get_1(v, "toS
 __console.log(byContents({}), byContents({ toString: "s" }), byContents({ toString: () => "f" }));
 const byPart = (v) => !Object.hasOwn(v, "y") ? ((v) => v.constructor.z)(v) : (v => v.y)(v);
 __console.log(byPart({ y: "y" }), byPart({ constructor: { z: "z" } }), byPart({ constructor: { x: 1n }, y: "y" }));
-// A missing property fits `undefined`.
-const undefinedPart = (v) => __get_1(v, "constructor") === void 0 || __get_1(v, "constructor") === "b" ? ((v) => {
+// A missing property doesn't fit `undefined`.
+const undefinedPart = (v) => Object.hasOwn(v, "constructor") && __get_1(v, "constructor") === "b" ? ((v) => {
     console.log(v);
     return v.constructor ?? "missing";
 })(__convert_5(v)) : (v => "other")(v);
 __console.log(undefinedPart({}), undefinedPart({ constructor: "b" }), undefinedPart({ constructor: 1n }));
+const optionalPart = (v) => __get_1(v, "constructor") === void 0 || __get_1(v, "constructor") === "b" ? ((v) => __get_1(v, "constructor") ?? "missing")(__convert_6(v)) : (v => "other")(v);
+__console.log(optionalPart({}), optionalPart({ constructor: "b" }), optionalPart({ constructor: 1n }));
 // Conversions
-const convert = (v) => __convert_6(v);
+const convert = (v) => __convert_7(v);
 console.log(convert({ a: "a", b: 1n }), convert({ a: "a", constructor: "c", b: 1n }));
-const choose = (v) => __convert_7(v);
+const choose = (v) => __convert_8(v);
 console.log(choose({ z: "z" }), choose({ valueOf: null, z: "z" }), choose({ valueOf: { p: "p", q: "q" }, z: "z" }));
-const prototype = (v) => __convert_11(v);
+const prototype = (v) => __convert_12(v);
 console.log(prototype({ z: "z" }), __get_1(prototype({ ["__proto__"]: { x: "x", y: "y" }, z: "z" }), "__proto__"));
 function __convert_1(v) {
     return { __proto__: null, ...v };
@@ -109,24 +113,27 @@ function __convert_5(v) {
     return { constructor: __get_1(v, "constructor") };
 }
 function __convert_6(v) {
-    return { a: v.a, ...(Object.hasOwn(v, "constructor") && { constructor: v.constructor }) };
+    return { ...(Object.hasOwn(v, "constructor") && { constructor: v.constructor }) };
 }
 function __convert_7(v) {
-    return __get_1(v, "valueOf") !== null && typeof __get_1(v, "valueOf") === "object" ? __convert_9(v) : __convert_8(v);
+    return { a: v.a, ...(Object.hasOwn(v, "constructor") && { constructor: v.constructor }) };
 }
 function __convert_8(v) {
-    return { ...(Object.hasOwn(v, "valueOf") && { valueOf: v.valueOf }) };
+    return __get_1(v, "valueOf") !== null && typeof __get_1(v, "valueOf") === "object" ? __convert_10(v) : __convert_9(v);
 }
 function __convert_9(v) {
-    return { ...(Object.hasOwn(v, "valueOf") && { valueOf: __convert_10(v.valueOf) }), z: v.z };
+    return { ...(Object.hasOwn(v, "valueOf") && { valueOf: v.valueOf }) };
 }
 function __convert_10(v) {
-    return { p: v.p };
+    return { ...(Object.hasOwn(v, "valueOf") && { valueOf: __convert_11(v.valueOf) }), z: v.z };
 }
 function __convert_11(v) {
-    return { ...(Object.hasOwn(v, "__proto__") && { ["__proto__"]: __convert_12(v.__proto__) }) };
+    return { p: v.p };
 }
 function __convert_12(v) {
+    return { ...(Object.hasOwn(v, "__proto__") && { ["__proto__"]: __convert_13(v.__proto__) }) };
+}
+function __convert_13(v) {
     return { x: v.x };
 }
 //// [ts-static-runtime.mjs]

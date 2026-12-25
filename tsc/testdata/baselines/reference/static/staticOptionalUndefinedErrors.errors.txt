@@ -1,0 +1,71 @@
+staticOptionalUndefinedErrors.ts(3,7): error TS2741: Property 'note' is missing in type '{}' but required in type '{ note: string | undefined; }'.
+staticOptionalUndefinedErrors.ts(4,67): error TS2322: Type '{ y?: double; }' is not assignable to type '{ y: double | undefined; }'.
+  Property 'y' is optional in type '{ y?: double; }' but required in type '{ y: double | undefined; }'.
+staticOptionalUndefinedErrors.ts(5,33): error TS2322: Type 'string' is not assignable to type 'double'.
+staticOptionalUndefinedErrors.ts(6,72): error TS2322: Type 'string' is not assignable to type 'double'.
+staticOptionalUndefinedErrors.ts(7,91): error TS2322: Type 'string' is not assignable to type 'double'.
+staticOptionalUndefinedErrors.ts(10,26): error TS2322: Type 'undefined' is not assignable to type 'double'.
+staticOptionalUndefinedErrors.ts(11,7): error TS2322: Type '[undefined]' is not assignable to type '[double?]'.
+  Type 'undefined' is not assignable to type 'double'.
+staticOptionalUndefinedErrors.ts(15,8): error TS2344: Type '{ y: double | undefined; }' does not satisfy the constraint '{ y?: double; }'.
+staticOptionalUndefinedErrors.ts(18,8): error TS2344: Type '{ a: double | undefined; }' does not satisfy the constraint '{ [key: string]: double; }'.
+staticOptionalUndefinedErrors.ts(21,30): error TS18219: Every value of type '{ y: undefined; }' would become the earlier member '{ y?: double; }' of this union. Write '{ y: undefined; }' before '{ y?: double; }'.
+staticOptionalUndefinedErrors.ts(24,50): error TS18230: This handler can never be reached, because the value has type '{ x: double; }' here, which never fits type '{ y: undefined; }'.
+
+
+==== staticOptionalUndefinedErrors.ts (11 errors) ====
+    // Where `undefined` and a missing property aren't accepted.
+    
+    const forgotten: { note: string | undefined } = {};
+          ~~~~~~~~~
+!!! error TS2741: Property 'note' is missing in type '{}' but required in type '{ note: string | undefined; }'.
+!!! related TS2728 staticOptionalUndefinedErrors.ts:3:20: 'note' is declared here.
+    const missing = (v: { y?: double }): { y: double | undefined } => v;
+                                                                      ~
+!!! error TS2322: Type '{ y?: double; }' is not assignable to type '{ y: double | undefined; }'.
+!!! error TS2322:   Property 'y' is optional in type '{ y?: double; }' but required in type '{ y: double | undefined; }'.
+    const wrong: { y?: double } = { y: "y" };
+                                    ~
+!!! error TS2322: Type 'string' is not assignable to type 'double'.
+!!! related TS6500 staticOptionalUndefinedErrors.ts:5:16: The expected type comes from property 'y' which is declared here on type '{ y?: double; }'
+    const wrongOrUndefined = (v: string | undefined): { y?: double } => ({ y: v });
+                                                                           ~
+!!! error TS2322: Type 'string' is not assignable to type 'double'.
+!!! related TS6500 staticOptionalUndefinedErrors.ts:6:53: The expected type comes from property 'y' which is declared here on type '{ y?: double; }'
+    const dictionary = (v: string | undefined): { [key: string]: double } => ({ a: undefined, b: v });
+                                                                                              ~
+!!! error TS2322: Type 'string' is not assignable to type 'double'.
+!!! related TS6501 staticOptionalUndefinedErrors.ts:7:47: The expected type comes from this index signature.
+    
+    // Elements of arrays and tuples can't be left out.
+    const array: double[] = [undefined];
+                             ~~~~~~~~~
+!!! error TS2322: Type 'undefined' is not assignable to type 'double'.
+    const tuple: [double?] = [undefined];
+          ~~~~~
+!!! error TS2322: Type '[undefined]' is not assignable to type '[double?]'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'double'.
+    
+    // The value of a type argument isn't converted, so it could contain `undefined`.
+    const spread = <T extends { y?: double }>(v: T): double => v.y ?? 1.5;
+    spread<{ y: double | undefined }>({ y: undefined });
+           ~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2344: Type '{ y: double | undefined; }' does not satisfy the constraint '{ y?: double; }'.
+    const inferred = (v: { y: double | undefined }): double => spread(v);
+    const values = <T extends { [key: string]: double }>(v: T): T => v;
+    values<{ a: double | undefined }>({ a: undefined });
+           ~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2344: Type '{ a: double | undefined; }' does not satisfy the constraint '{ [key: string]: double; }'.
+    
+    // The second member never gets a value.
+    type Lost = { y?: double } | { y: undefined };
+                                 ~~~~~~~~~~~~~~~~
+!!! error TS18219: Every value of type '{ y: undefined; }' would become the earlier member '{ y?: double; }' of this union. Write '{ y: undefined; }' before '{ y?: double; }'.
+    
+    // A handler for a missing property.
+    const never = (v: { x: double }) => match(v, (o: { y: undefined }) => o, rest => rest);
+                                                     ~~~~~~~~~~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type '{ x: double; }' here, which never fits type '{ y: undefined; }'.
+    
+    export {};
+    

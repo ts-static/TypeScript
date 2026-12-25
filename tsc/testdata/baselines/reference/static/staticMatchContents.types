@@ -240,73 +240,79 @@ console.log(nothingInCommon({ x: 1 }), nothingInCommon("s"));
 >nothingInCommon : (v: { x: 1; } | string) => string | { y?: string; }
 >"s" : "s"
 
-// A missing property is the same as `undefined`.
-const missing = (v: { y: 1 } | string) => match(v, (o: { x: string | undefined }) => o, rest => rest);
->missing : (v: { y: 1; } | string) => string | { x: string | undefined; }
->(v: { y: 1 } | string) => match(v, (o: { x: string | undefined }) => o, rest => rest) : (v: { y: 1; } | string) => string | { x: string | undefined; }
->v : string | { y: 1; }
+// A missing property doesn't fit `undefined`, but `undefined` fits an optional property.
+const missing = (v: { x: undefined } | { y: 1 } | string) => match(v, (o: { x: string | undefined }) => o, rest => rest);
+>missing : (v: { x: undefined; } | { y: 1; } | string) => string | { x: string | undefined; } | { y: 1; }
+>(v: { x: undefined } | { y: 1 } | string) => match(v, (o: { x: string | undefined }) => o, rest => rest) : (v: { x: undefined; } | { y: 1; } | string) => string | { x: string | undefined; } | { y: 1; }
+>v : string | { x: undefined; } | { y: 1; }
+>x : undefined
 >y : 1
->match(v, (o: { x: string | undefined }) => o, rest => rest) : string | { x: string | undefined; }
+>match(v, (o: { x: string | undefined }) => o, rest => rest) : string | { x: string | undefined; } | { y: 1; }
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
->v : string | { y: 1; }
+>v : string | { x: undefined; } | { y: 1; }
 >(o: { x: string | undefined }) => o : (o: { x: string | undefined; }) => { x: string | undefined; }
 >o : { x: string | undefined; }
 >x : string | undefined
 >o : { x: string | undefined; }
->rest => rest : (rest: string) => string
->rest : string
->rest : string
+>rest => rest : (rest: string | { y: 1; }) => string | { y: 1; }
+>rest : string | { y: 1; }
+>rest : string | { y: 1; }
 
-console.log(missing({ y: 1 }), missing("s"));
->console.log(missing({ y: 1 }), missing("s")) : void
+console.log(missing({ x: undefined }), missing({ y: 1 }), missing("s"));
+>console.log(missing({ x: undefined }), missing({ y: 1 }), missing("s")) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->missing({ y: 1 }) : string | { x: string | undefined; }
->missing : (v: { y: 1; } | string) => string | { x: string | undefined; }
+>missing({ x: undefined }) : string | { x: string | undefined; } | { y: 1; }
+>missing : (v: { x: undefined; } | { y: 1; } | string) => string | { x: string | undefined; } | { y: 1; }
+>{ x: undefined } : { x: undefined; }
+>x : undefined
+>undefined : undefined
+>missing({ y: 1 }) : string | { x: string | undefined; } | { y: 1; }
+>missing : (v: { x: undefined; } | { y: 1; } | string) => string | { x: string | undefined; } | { y: 1; }
 >{ y: 1 } : { y: 1; }
 >y : 1
 >1 : 1
->missing("s") : string | { x: string | undefined; }
->missing : (v: { y: 1; } | string) => string | { x: string | undefined; }
+>missing("s") : string | { x: string | undefined; } | { y: 1; }
+>missing : (v: { x: undefined; } | { y: 1; } | string) => string | { x: string | undefined; } | { y: 1; }
 >"s" : "s"
 
 const maybeMissing = (v: { x?: string | double; y: 1 }) => match(v, (o: { x: string | undefined }) => o, rest => rest);
->maybeMissing : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x: double; y: 1; }
->(v: { x?: string | double; y: 1 }) => match(v, (o: { x: string | undefined }) => o, rest => rest) : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x: double; y: 1; }
+>maybeMissing : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x?: double; y: 1; }
+>(v: { x?: string | double; y: 1 }) => match(v, (o: { x: string | undefined }) => o, rest => rest) : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x?: double; y: 1; }
 >v : { x?: string | double; y: 1; }
 >x : string | double | undefined
 >y : 1
->match(v, (o: { x: string | undefined }) => o, rest => rest) : { x: string | undefined; } | { x: double; y: 1; }
+>match(v, (o: { x: string | undefined }) => o, rest => rest) : { x: string | undefined; } | { x?: double; y: 1; }
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : { x?: string | double; y: 1; }
 >(o: { x: string | undefined }) => o : (o: { x: string | undefined; }) => { x: string | undefined; }
 >o : { x: string | undefined; }
 >x : string | undefined
 >o : { x: string | undefined; }
->rest => rest : (rest: { x: double; y: 1; }) => { x: double; y: 1; }
->rest : { x: double; y: 1; }
->rest : { x: double; y: 1; }
+>rest => rest : (rest: { x?: double; y: 1; }) => { x?: double; y: 1; }
+>rest : { x?: double; y: 1; }
+>rest : { x?: double; y: 1; }
 
 console.log(maybeMissing({ y: 1 }), maybeMissing({ x: "x", y: 1 }), maybeMissing({ x: 1.0, y: 1 }));
 >console.log(maybeMissing({ y: 1 }), maybeMissing({ x: "x", y: 1 }), maybeMissing({ x: 1.0, y: 1 })) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->maybeMissing({ y: 1 }) : { x: string | undefined; } | { x: double; y: 1; }
->maybeMissing : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x: double; y: 1; }
+>maybeMissing({ y: 1 }) : { x: string | undefined; } | { x?: double; y: 1; }
+>maybeMissing : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x?: double; y: 1; }
 >{ y: 1 } : { y: 1; }
 >y : 1
 >1 : 1
->maybeMissing({ x: "x", y: 1 }) : { x: string | undefined; } | { x: double; y: 1; }
->maybeMissing : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x: double; y: 1; }
+>maybeMissing({ x: "x", y: 1 }) : { x: string | undefined; } | { x?: double; y: 1; }
+>maybeMissing : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x?: double; y: 1; }
 >{ x: "x", y: 1 } : { x: string; y: 1; }
 >x : string
 >"x" : "x"
 >y : 1
 >1 : 1
->maybeMissing({ x: 1.0, y: 1 }) : { x: string | undefined; } | { x: double; y: 1; }
->maybeMissing : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x: double; y: 1; }
+>maybeMissing({ x: 1.0, y: 1 }) : { x: string | undefined; } | { x?: double; y: 1; }
+>maybeMissing : (v: { x?: string | double; y: 1; }) => { x: string | undefined; } | { x?: double; y: 1; }
 >{ x: 1.0, y: 1 } : { x: double; y: 1; }
 >x : double
 >1.0 : 1.0

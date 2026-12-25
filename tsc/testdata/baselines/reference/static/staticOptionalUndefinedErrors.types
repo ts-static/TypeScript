@@ -1,0 +1,127 @@
+//// [tests/cases/static/staticOptionalUndefinedErrors.ts] ////
+
+=== staticOptionalUndefinedErrors.ts ===
+// Where `undefined` and a missing property aren't accepted.
+
+const forgotten: { note: string | undefined } = {};
+>forgotten : { note: string | undefined; }
+>note : string | undefined
+>{} : {}
+
+const missing = (v: { y?: double }): { y: double | undefined } => v;
+>missing : (v: { y?: double; }) => { y: double | undefined; }
+>(v: { y?: double }): { y: double | undefined } => v : (v: { y?: double; }) => { y: double | undefined; }
+>v : { y?: double; }
+>y : double | undefined
+>y : double | undefined
+>v : { y?: double; }
+
+const wrong: { y?: double } = { y: "y" };
+>wrong : { y?: double; }
+>y : double | undefined
+>{ y: "y" } : { y: string; }
+>y : string
+>"y" : "y"
+
+const wrongOrUndefined = (v: string | undefined): { y?: double } => ({ y: v });
+>wrongOrUndefined : (v: string | undefined) => { y?: double; }
+>(v: string | undefined): { y?: double } => ({ y: v }) : (v: string | undefined) => { y?: double; }
+>v : string | undefined
+>y : double | undefined
+>({ y: v }) : { y: string | undefined; }
+>{ y: v } : { y: string | undefined; }
+>y : string | undefined
+>v : string | undefined
+
+const dictionary = (v: string | undefined): { [key: string]: double } => ({ a: undefined, b: v });
+>dictionary : (v: string | undefined) => { [key: string]: double; }
+>(v: string | undefined): { [key: string]: double } => ({ a: undefined, b: v }) : (v: string | undefined) => { [key: string]: double; }
+>v : string | undefined
+>key : string
+>({ a: undefined, b: v }) : { a: undefined; b: string | undefined; }
+>{ a: undefined, b: v } : { a: undefined; b: string | undefined; }
+>a : undefined
+>undefined : undefined
+>b : string | undefined
+>v : string | undefined
+
+// Elements of arrays and tuples can't be left out.
+const array: double[] = [undefined];
+>array : double[]
+>[undefined] : undefined[]
+>undefined : undefined
+
+const tuple: [double?] = [undefined];
+>tuple : [double?]
+>[undefined] : [undefined]
+>undefined : undefined
+
+// The value of a type argument isn't converted, so it could contain `undefined`.
+const spread = <T extends { y?: double }>(v: T): double => v.y ?? 1.5;
+>spread : <T extends { y?: double; }>(v: T) => double
+><T extends { y?: double }>(v: T): double => v.y ?? 1.5 : <T extends { y?: double; }>(v: T) => double
+>y : double | undefined
+>v : T
+>v.y ?? 1.5 : double
+>v.y : double | undefined
+>v : T
+>y : double | undefined
+>1.5 : 1.5
+
+spread<{ y: double | undefined }>({ y: undefined });
+>spread<{ y: double | undefined }>({ y: undefined }) : double
+>spread : <T extends { y?: double; }>(v: T) => double
+>y : double | undefined
+>{ y: undefined } : { y: undefined; }
+>y : undefined
+>undefined : undefined
+
+const inferred = (v: { y: double | undefined }): double => spread(v);
+>inferred : (v: { y: double | undefined; }) => double
+>(v: { y: double | undefined }): double => spread(v) : (v: { y: double | undefined; }) => double
+>v : { y: double | undefined; }
+>y : double | undefined
+>spread(v) : double
+>spread : <T extends { y?: double; }>(v: T) => double
+>v : { y: double | undefined; }
+
+const values = <T extends { [key: string]: double }>(v: T): T => v;
+>values : <T extends { [key: string]: double; }>(v: T) => T
+><T extends { [key: string]: double }>(v: T): T => v : <T extends { [key: string]: double; }>(v: T) => T
+>key : string
+>v : T
+>v : T
+
+values<{ a: double | undefined }>({ a: undefined });
+>values<{ a: double | undefined }>({ a: undefined }) : { a: double | undefined; }
+>values : <T extends { [key: string]: double; }>(v: T) => T
+>a : double | undefined
+>{ a: undefined } : { a: undefined; }
+>a : undefined
+>undefined : undefined
+
+// The second member never gets a value.
+type Lost = { y?: double } | { y: undefined };
+>Lost : Lost
+>y : double | undefined
+>y : undefined
+
+// A handler for a missing property.
+const never = (v: { x: double }) => match(v, (o: { y: undefined }) => o, rest => rest);
+>never : (v: { x: double; }) => { y: undefined; } | { x: double; }
+>(v: { x: double }) => match(v, (o: { y: undefined }) => o, rest => rest) : (v: { x: double; }) => { y: undefined; } | { x: double; }
+>v : { x: double; }
+>x : double
+>match(v, (o: { y: undefined }) => o, rest => rest) : { y: undefined; } | { x: double; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: double; }
+>(o: { y: undefined }) => o : (o: { y: undefined; }) => { y: undefined; }
+>o : { y: undefined; }
+>y : undefined
+>o : { y: undefined; }
+>rest => rest : (rest: { x: double; }) => { x: double; }
+>rest : { x: double; }
+>rest : { x: double; }
+
+export {};
+

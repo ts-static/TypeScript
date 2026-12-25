@@ -26,6 +26,7 @@ In `tsc/internal/checker`:
 | Labels of functions in ambiguous unions | `labels.go` (`getUnionLabels`), `labelwalker.go` (`getLabelUnion`) |
 | Versions of generic functions | `versions.go`, `versionplans.go`; copies for other files in `versionexports.go` |
 | `===`: errors, literals, `Data`, narrowing | `equality.go` (`checkStaticEquality`, `getComparison`) |
+| Optional properties and `undefined` | `staticoptional.go`, `splitUndefined` in `conversions.go` |
 | Nominal types and classes | `nominal.go`, `staticclasses.go` |
 | Methods that are read without a call; inherited properties | `methods.go`, `inherited.go` |
 | Numbers and literals; spreads in generic code | `staticnumbers.go`, `staticspread.go` |

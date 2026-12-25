@@ -936,35 +936,43 @@ console.log(orT("s"), orT(1.5));
 >orT : <T>(v: T | string) => "string" | Unmatched<T, string>
 >1.5 : 1.5
 
-const missing = <T>(v: { y: T } | string) => match(v, (o: { x: string | undefined }) => "x", rest => "other");
->missing : <T>(v: { y: T; } | string) => "x" | "other"
-><T>(v: { y: T } | string) => match(v, (o: { x: string | undefined }) => "x", rest => "other") : <T>(v: { y: T; } | string) => "x" | "other"
->v : string | { y: T; }
+const missing = <T>(v: { x: T } | { y: T }) => match(v, (o: { x: string | undefined }) => "x", rest => "other");
+>missing : <T>(v: { x: T; } | { y: T; }) => "x" | "other"
+><T>(v: { x: T } | { y: T }) => match(v, (o: { x: string | undefined }) => "x", rest => "other") : <T>(v: { x: T; } | { y: T; }) => "x" | "other"
+>v : { x: T; } | { y: T; }
+>x : T
 >y : T
 >match(v, (o: { x: string | undefined }) => "x", rest => "other") : "x" | "other"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
->v : string | { y: T; }
+>v : { x: T; } | { y: T; }
 >(o: { x: string | undefined }) => "x" : (o: { x: string | undefined; }) => "x"
 >o : { x: string | undefined; }
 >x : string | undefined
 >"x" : "x"
->rest => "other" : (rest: string) => "other"
->rest : string
+>rest => "other" : (rest: { x: Unmatched<Unmatched<T, undefined>, string>; } | { y: T; }) => "other"
+>rest : { x: Unmatched<Unmatched<T, undefined>, string>; } | { y: T; }
 >"other" : "other"
 
-console.log(missing({ y: 1 }), missing<double>("s"));
->console.log(missing({ y: 1 }), missing<double>("s")) : void
+console.log(missing({ x: undefined }), missing({ y: 1 }), missing<undefined>({ y: undefined }));
+>console.log(missing({ x: undefined }), missing({ y: 1 }), missing<undefined>({ y: undefined })) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
+>missing({ x: undefined }) : "x" | "other"
+>missing : <T>(v: { x: T; } | { y: T; }) => "x" | "other"
+>{ x: undefined } : { x: undefined; }
+>x : undefined
+>undefined : undefined
 >missing({ y: 1 }) : "x" | "other"
->missing : <T>(v: { y: T; } | string) => "x" | "other"
+>missing : <T>(v: { x: T; } | { y: T; }) => "x" | "other"
 >{ y: 1 } : { y: bigint; }
 >y : bigint
 >1 : 1
->missing<double>("s") : "x" | "other"
->missing : <T>(v: { y: T; } | string) => "x" | "other"
->"s" : "s"
+>missing<undefined>({ y: undefined }) : "x" | "other"
+>missing : <T>(v: { x: T; } | { y: T; }) => "x" | "other"
+>{ y: undefined } : { y: undefined; }
+>y : undefined
+>undefined : undefined
 
 // In the default value of a parameter.
 const withDefault = <T extends double | string | boolean | undefined>(v: T, result: boolean = match(v, (d: double) => true, rest => false)): boolean => result;

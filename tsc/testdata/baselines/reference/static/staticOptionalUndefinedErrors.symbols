@@ -1,0 +1,122 @@
+//// [tests/cases/static/staticOptionalUndefinedErrors.ts] ////
+
+=== staticOptionalUndefinedErrors.ts ===
+// Where `undefined` and a missing property aren't accepted.
+
+const forgotten: { note: string | undefined } = {};
+>forgotten : Symbol(forgotten, Decl(staticOptionalUndefinedErrors.ts, 2, 5))
+>note : Symbol(note, Decl(staticOptionalUndefinedErrors.ts, 2, 18))
+
+const missing = (v: { y?: double }): { y: double | undefined } => v;
+>missing : Symbol(missing, Decl(staticOptionalUndefinedErrors.ts, 3, 5))
+>v : Symbol(v, Decl(staticOptionalUndefinedErrors.ts, 3, 17))
+>y : Symbol(y, Decl(staticOptionalUndefinedErrors.ts, 3, 21))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticOptionalUndefinedErrors.ts, 3, 38))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefinedErrors.ts, 3, 17))
+
+const wrong: { y?: double } = { y: "y" };
+>wrong : Symbol(wrong, Decl(staticOptionalUndefinedErrors.ts, 4, 5))
+>y : Symbol(y, Decl(staticOptionalUndefinedErrors.ts, 4, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticOptionalUndefinedErrors.ts, 4, 31))
+
+const wrongOrUndefined = (v: string | undefined): { y?: double } => ({ y: v });
+>wrongOrUndefined : Symbol(wrongOrUndefined, Decl(staticOptionalUndefinedErrors.ts, 5, 5))
+>v : Symbol(v, Decl(staticOptionalUndefinedErrors.ts, 5, 26))
+>y : Symbol(y, Decl(staticOptionalUndefinedErrors.ts, 5, 51))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticOptionalUndefinedErrors.ts, 5, 70))
+>v : Symbol(v, Decl(staticOptionalUndefinedErrors.ts, 5, 26))
+
+const dictionary = (v: string | undefined): { [key: string]: double } => ({ a: undefined, b: v });
+>dictionary : Symbol(dictionary, Decl(staticOptionalUndefinedErrors.ts, 6, 5))
+>v : Symbol(v, Decl(staticOptionalUndefinedErrors.ts, 6, 20))
+>key : Symbol(key, Decl(staticOptionalUndefinedErrors.ts, 6, 47))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticOptionalUndefinedErrors.ts, 6, 75))
+>undefined : Symbol(undefined)
+>b : Symbol(b, Decl(staticOptionalUndefinedErrors.ts, 6, 89))
+>v : Symbol(v, Decl(staticOptionalUndefinedErrors.ts, 6, 20))
+
+// Elements of arrays and tuples can't be left out.
+const array: double[] = [undefined];
+>array : Symbol(array, Decl(staticOptionalUndefinedErrors.ts, 9, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>undefined : Symbol(undefined)
+
+const tuple: [double?] = [undefined];
+>tuple : Symbol(tuple, Decl(staticOptionalUndefinedErrors.ts, 10, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>undefined : Symbol(undefined)
+
+// The value of a type argument isn't converted, so it could contain `undefined`.
+const spread = <T extends { y?: double }>(v: T): double => v.y ?? 1.5;
+>spread : Symbol(spread, Decl(staticOptionalUndefinedErrors.ts, 13, 5))
+>T : Symbol(T, Decl(staticOptionalUndefinedErrors.ts, 13, 16))
+>y : Symbol(y, Decl(staticOptionalUndefinedErrors.ts, 13, 27))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefinedErrors.ts, 13, 42))
+>T : Symbol(T, Decl(staticOptionalUndefinedErrors.ts, 13, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v.y : Symbol(y, Decl(staticOptionalUndefinedErrors.ts, 13, 27))
+>v : Symbol(v, Decl(staticOptionalUndefinedErrors.ts, 13, 42))
+>y : Symbol(y, Decl(staticOptionalUndefinedErrors.ts, 13, 27))
+
+spread<{ y: double | undefined }>({ y: undefined });
+>spread : Symbol(spread, Decl(staticOptionalUndefinedErrors.ts, 13, 5))
+>y : Symbol(y, Decl(staticOptionalUndefinedErrors.ts, 14, 8))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticOptionalUndefinedErrors.ts, 14, 35))
+>undefined : Symbol(undefined)
+
+const inferred = (v: { y: double | undefined }): double => spread(v);
+>inferred : Symbol(inferred, Decl(staticOptionalUndefinedErrors.ts, 15, 5))
+>v : Symbol(v, Decl(staticOptionalUndefinedErrors.ts, 15, 18))
+>y : Symbol(y, Decl(staticOptionalUndefinedErrors.ts, 15, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>spread : Symbol(spread, Decl(staticOptionalUndefinedErrors.ts, 13, 5))
+>v : Symbol(v, Decl(staticOptionalUndefinedErrors.ts, 15, 18))
+
+const values = <T extends { [key: string]: double }>(v: T): T => v;
+>values : Symbol(values, Decl(staticOptionalUndefinedErrors.ts, 16, 5))
+>T : Symbol(T, Decl(staticOptionalUndefinedErrors.ts, 16, 16))
+>key : Symbol(key, Decl(staticOptionalUndefinedErrors.ts, 16, 29))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefinedErrors.ts, 16, 53))
+>T : Symbol(T, Decl(staticOptionalUndefinedErrors.ts, 16, 16))
+>T : Symbol(T, Decl(staticOptionalUndefinedErrors.ts, 16, 16))
+>v : Symbol(v, Decl(staticOptionalUndefinedErrors.ts, 16, 53))
+
+values<{ a: double | undefined }>({ a: undefined });
+>values : Symbol(values, Decl(staticOptionalUndefinedErrors.ts, 16, 5))
+>a : Symbol(a, Decl(staticOptionalUndefinedErrors.ts, 17, 8))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticOptionalUndefinedErrors.ts, 17, 35))
+>undefined : Symbol(undefined)
+
+// The second member never gets a value.
+type Lost = { y?: double } | { y: undefined };
+>Lost : Symbol(Lost, Decl(staticOptionalUndefinedErrors.ts, 17, 52))
+>y : Symbol(y, Decl(staticOptionalUndefinedErrors.ts, 20, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticOptionalUndefinedErrors.ts, 20, 30))
+
+// A handler for a missing property.
+const never = (v: { x: double }) => match(v, (o: { y: undefined }) => o, rest => rest);
+>never : Symbol(never, Decl(staticOptionalUndefinedErrors.ts, 23, 5))
+>v : Symbol(v, Decl(staticOptionalUndefinedErrors.ts, 23, 15))
+>x : Symbol(x, Decl(staticOptionalUndefinedErrors.ts, 23, 19))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefinedErrors.ts, 23, 15))
+>o : Symbol(o, Decl(staticOptionalUndefinedErrors.ts, 23, 46))
+>y : Symbol(y, Decl(staticOptionalUndefinedErrors.ts, 23, 50))
+>o : Symbol(o, Decl(staticOptionalUndefinedErrors.ts, 23, 46))
+>rest : Symbol(rest, Decl(staticOptionalUndefinedErrors.ts, 23, 72))
+>rest : Symbol(rest, Decl(staticOptionalUndefinedErrors.ts, 23, 72))
+
+export {};
+

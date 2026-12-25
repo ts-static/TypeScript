@@ -19,9 +19,9 @@ console.log(wrongOptional({ x: 1, y: "y" }), wrongOptional({ x: 1, y: 2.0 }), wr
 const nothingInCommon = (v: { x: 1 } | string) => match(v, (o: { y?: string }) => o, s => s);
 console.log(nothingInCommon({ x: 1 }), nothingInCommon("s"));
 
-// A missing property is the same as `undefined`.
-const missing = (v: { y: 1 } | string) => match(v, (o: { x: string | undefined }) => o, rest => rest);
-console.log(missing({ y: 1 }), missing("s"));
+// A missing property doesn't fit `undefined`, but `undefined` fits an optional property.
+const missing = (v: { x: undefined } | { y: 1 } | string) => match(v, (o: { x: string | undefined }) => o, rest => rest);
+console.log(missing({ x: undefined }), missing({ y: 1 }), missing("s"));
 const maybeMissing = (v: { x?: string | double; y: 1 }) => match(v, (o: { x: string | undefined }) => o, rest => rest);
 console.log(maybeMissing({ y: 1 }), maybeMissing({ x: "x", y: 1 }), maybeMissing({ x: 1.0, y: 1 }));
 const isUndefined = (v: { x: string | double | undefined }) => match(v, (o: { x?: string }) => o, rest => rest);
@@ -141,16 +141,16 @@ const wrongOptional = (v) => typeof v === "object" && typeof v.y === "string" ? 
 __console.log(wrongOptional({ x: 1n, y: "y" }), wrongOptional({ x: 1n, y: 2.0 }), wrongOptional("s"));
 const nothingInCommon = (v) => typeof v === "object" ? ((o) => o)(__convert_3(v)) : (s => s)(v);
 __console.log(nothingInCommon({ x: 1n }), nothingInCommon("s"));
-// A missing property is the same as `undefined`.
-const missing = (v) => typeof v === "object" ? ((o) => o)(__convert_4(v)) : (rest => rest)(v);
-__console.log(missing({ y: 1n }), missing("s"));
-const maybeMissing = (v) => v.x === void 0 || typeof v.x === "string" ? ((o) => o)(__convert_5(v)) : (rest => rest)(v);
+// A missing property doesn't fit `undefined`, but `undefined` fits an optional property.
+const missing = (v) => typeof v === "object" && Object.hasOwn(v, "x") ? ((o) => o)(v) : (rest => rest)(v);
+__console.log(missing({ x: undefined }), missing({ y: 1n }), missing("s"));
+const maybeMissing = (v) => Object.hasOwn(v, "x") && typeof v.x === "string" ? ((o) => o)(__convert_4(v)) : (rest => rest)(v);
 console.log(maybeMissing({ y: 1n }), maybeMissing({ x: "x", y: 1n }), maybeMissing({ x: 1.0, y: 1n }));
-const isUndefined = (v) => v.x === void 0 || typeof v.x === "string" ? ((o) => o)(__convert_6(v)) : (rest => rest)(v);
+const isUndefined = (v) => v.x === void 0 || typeof v.x === "string" ? ((o) => o)(__convert_5(v)) : (rest => rest)(v);
 console.log(isUndefined({ x: undefined }), isUndefined({ x: "x" }), isUndefined({ x: 1.0 }));
 const required = (v) => typeof v.x === "string" ? ((o) => o.x)(v) : ((o) => "none")(v);
 __console.log(required({}), required({ x: "x" }));
-const shape = (v) => v !== null && typeof v.radius === "number" ? ((o) => o.radius)(__convert_7(v)) : v !== null && typeof v.name === "string" ? ((o) => o.name)(__convert_8(v)) : (rest => rest)(v);
+const shape = (v) => v !== null && typeof v.radius === "number" ? ((o) => o.radius)(__convert_6(v)) : v !== null && typeof v.name === "string" ? ((o) => o.name)(__convert_7(v)) : (rest => rest)(v);
 __console.log(shape({ radius: 1.0, name: "circle" }), shape({ radius: "1", name: "text" }), shape({ side: 1.0, name: "square" }), shape({ side: 1.0, name: 2.0 }), shape(null));
 // Arrays and tuples.
 const elements = (v) => v.every(e => typeof e === "string") ? ((list) => BigInt(list.length))(v) : (rest => rest)(v);
@@ -169,25 +169,25 @@ const byLength = (v) => v.length > 1 && v.length <= 2 ? ((list) => "two")(v) : (
 console.log(byLength([]), byLength(["a"]), byLength(["a", "b"]), byLength(["a", "b", "c"]));
 const pair = (v) => typeof v["0"] === "string" && typeof v["1"] === "number" ? (([a, b]) => a)(v) : (rest => "other")(v);
 __console.log(pair(["a", 1.0]), pair(["a", "b"]), pair([1.0, 1.0]));
-const records = (v) => v.every(e => typeof e.x === "number") ? ((list) => list)(__convert_9(v)) : (rest => "other")(v);
+const records = (v) => v.every(e => typeof e.x === "number") ? ((list) => list)(__convert_8(v)) : (rest => "other")(v);
 console.log(records([{ x: 1.0, y: 1n }, { x: 2.0, y: 1n }]), records([{ x: 1.0, y: 1n }, { x: "x", y: 1n }]));
-const dictionary = (v) => Object.entries(v).every(([k, e]) => typeof e === "string") ? ((o) => "strings")(v) : typeof v.port === "number" && (v.host === void 0 || typeof v.host === "string") ? ((o) => o)(__convert_11(v)) : (rest => "other")(v);
+const dictionary = (v) => Object.entries(v).every(([k, e]) => typeof e === "string") ? ((o) => "strings")(v) : typeof v.port === "number" && (v.host === void 0 || typeof v.host === "string") ? ((o) => o)(__convert_10(v)) : (rest => "other")(v);
 console.log(dictionary({}), dictionary({ a: "a" }), dictionary({ port: 1.0, a: "a" }), dictionary({ port: 1.0, host: "h" }), dictionary({ port: 1.0, host: 2.0 }), dictionary({ a: 1.0 }));
 const toDictionary = (v) => typeof v.x === "string" ? ((o) => o)(v) : (rest => "other")(v);
 console.log(toDictionary({ x: "x" }), toDictionary({ x: "x", y: "y" }), toDictionary({ x: 1.0, y: "y" }));
-const inherited = (v) => typeof __get_1(v, "toString") === "string" ? ((o) => o)(__convert_12(v)) : (rest => "other")(v);
+const inherited = (v) => typeof __get_1(v, "toString") === "string" ? ((o) => o)(__convert_11(v)) : (rest => "other")(v);
 console.log(inherited({}), inherited({ toString: "s" }));
-const split = (v) => v.kind === "a" ? ((o) => "a")(__convert_13(v)) : v.kind === "b" ? ((o) => o.x)(v) : (rest => rest.kind)(v);
+const split = (v) => v.kind === "a" ? ((o) => "a")(__convert_12(v)) : v.kind === "b" ? ((o) => o.x)(v) : (rest => rest.kind)(v);
 const rest = split({ kind: "c", x: 1.0 });
 console.log(split({ kind: "a", x: 1.0 }), split({ kind: "b", x: 2.0 }), rest);
 const covered = (v) => typeof v.x === "string" ? ((o) => o.x)(v) : ((o) => o.x)(v);
 __console.log(covered({ x: "x" }), covered({ x: 1.0 }));
 const both = (v) => v !== null ? ((o) => o)(v) : (n => n)(v);
 console.log(both({ x: "x" }), both({ x: 1.0 }), both(null));
-const optional = (v) => typeof v.x === "string" ? ((o) => o.x)(__convert_14(v)) : (rest => rest)(v);
+const optional = (v) => typeof v.x === "string" ? ((o) => o.x)(__convert_13(v)) : (rest => rest)(v);
 __console.log(optional({ x: "x", y: 1n }), optional({ y: 1n }));
 // A `bigint` literal isn't a `double`.
-const numbers = (v) => typeof v.x === "number" ? ((o) => o.x / 2)(v) : __convert_15((rest => rest.x)(v));
+const numbers = (v) => typeof v.x === "number" ? ((o) => o.x / 2)(v) : __convert_14((rest => rest.x)(v));
 __console.log(numbers({ x: 1.5 }), numbers({ x: 3n }), numbers({ x: "x" }));
 const eitherKind = (v) => typeof v === "bigint" ? ((n) => n)(v) : (rest => rest)(v);
 __console.log(eitherKind(3n), eitherKind("s"));
@@ -197,23 +197,23 @@ const manyNumbers = (v) => v.every(e => typeof e === "number") ? ((list) => list
 console.log(manyNumbers([3n, 1.5, 4n]), manyNumbers([3n, "x"]));
 const eitherNumber = (v) => v.x === 1n || v.x === "x" ? ((o) => o.x)(v) : (rest => "other")(v);
 console.log(eitherNumber({ x: 1n }), eitherNumber({ x: "x" }), eitherNumber({ x: 2n }));
-const byTypes = (v) => typeof v.x === "string" || typeof v.y === "number" ? ((o) => o)(__convert_16(v)) : (rest => "other")(v);
+const byTypes = (v) => typeof v.x === "string" || typeof v.y === "number" ? ((o) => o)(__convert_15(v)) : (rest => "other")(v);
 console.log(byTypes({ x: "x", y: 1.0 }), byTypes({ x: "x", y: "y" }), byTypes({ x: 1.0, y: 1.0 }), byTypes({ x: 1.0, y: "y" }));
-const byContents = (v) => typeof v.x === "string" || typeof v.y === "number" ? ((o) => o)(__convert_20(v)) : (rest => "other")(v);
+const byContents = (v) => typeof v.x === "string" || typeof v.y === "number" ? ((o) => o)(__convert_19(v)) : (rest => "other")(v);
 console.log(byContents({ x: "x", y: 1.0 }), byContents({ x: 1.0, y: 1.0 }), byContents({ x: 1.0, y: "y" }));
-const inside = (v) => v.a.every(e => typeof e.x === "string" || typeof e.y === "number") ? ((o) => o)(__convert_22(v)) : (rest => "other")(v);
+const inside = (v) => v.a.every(e => typeof e.x === "string" || typeof e.y === "number") ? ((o) => o)(__convert_21(v)) : (rest => "other")(v);
 console.log(inside({ a: [{ x: "x", y: 1.0 }, { x: 1.0, y: 1.0 }] }), inside({ a: [{ x: 1.0, y: "y" }] }));
 // Functions in data are judged by their types.
 const withFunction = (v) => typeof v.x === "string" ? ((o) => o.f())(v) : (rest => rest.x)(v);
 console.log(withFunction({ x: "x", f: () => 1.5 }), withFunction({ x: 2.5, f: () => 1.5 }));
 const text = () => "text";
 const size = () => 2.5;
-const labels = (v) => v.f.label === 0 && typeof v.x === "string" ? ((o) => o.f() + o.x)(v) : v.f.label === 1 ? ((o) => o.f())(__convert_26(v)) : (rest => "other")(v);
-__console.log(labels(__convert_27({ f: text, x: "x" })), labels(__convert_28({ f: size, x: "x" })), labels(__convert_29({ f: text, x: 1.0 })));
+const labels = (v) => v.f.label === 0 && typeof v.x === "string" ? ((o) => o.f() + o.x)(v) : v.f.label === 1 ? ((o) => o.f())(__convert_25(v)) : (rest => "other")(v);
+__console.log(labels(__convert_26({ f: text, x: "x" })), labels(__convert_27({ f: size, x: "x" })), labels(__convert_28({ f: text, x: 1.0 })));
 // An array or a string isn't a record or another array, although TypeScript can assign it.
-const kinds = (v) => typeof v.x === "object" && !Array.isArray(v.x) ? ((o) => o)(__convert_30(v)) : Array.isArray(v.x) ? ((o) => "array")(v) : (rest => rest.x)(v);
+const kinds = (v) => typeof v.x === "object" && !Array.isArray(v.x) ? ((o) => o)(__convert_29(v)) : Array.isArray(v.x) ? ((o) => "array")(v) : (rest => rest.x)(v);
 __console.log(kinds({ x: { y: 1n } }), kinds({ x: ["x"] }), kinds({ x: "x" }));
-const literalOrRecord = (v) => v === "a" || typeof v === "object" ? ((o) => "first")(__convert_32(v)) : (rest => rest)(v);
+const literalOrRecord = (v) => v === "a" || typeof v === "object" ? ((o) => "first")(__convert_31(v)) : (rest => rest)(v);
 __console.log(literalOrRecord("a"), literalOrRecord({ y: 1n }), literalOrRecord("b"));
 const absent = (v) => v.y === true ? ((o) => "first")(v) : (rest => "rest")(v);
 console.log(absent({ y: true }), absent({}));
@@ -233,98 +233,95 @@ function __convert_4(v) {
     return { x: v.x };
 }
 function __convert_5(v) {
-    return { x: v.x };
-}
-function __convert_6(v) {
     return { ...(v.x !== void 0 && { x: v.x }) };
 }
-function __convert_7(v) {
+function __convert_6(v) {
     return { radius: v.radius };
 }
-function __convert_8(v) {
+function __convert_7(v) {
     return { name: v.name };
 }
-function __convert_9(v) {
-    return v.map(__convert_10);
+function __convert_8(v) {
+    return v.map(__convert_9);
 }
-function __convert_10(v) {
+function __convert_9(v) {
     return { x: v.x };
 }
-function __convert_11(v) {
+function __convert_10(v) {
     return { port: v.port, ...(Object.hasOwn(v, "host") && { host: v.host }) };
 }
-function __convert_12(v) {
+function __convert_11(v) {
     return { toString: __get_1(v, "toString") };
 }
 function __get_1(v, name) {
     const p = v?.[name];
     return p === void 0 || Object.hasOwn(v, name) || Object.getPrototypeOf(v) !== Object.prototype ? p : void 0;
 }
-function __convert_13(v) {
+function __convert_12(v) {
     return { kind: v.kind };
 }
-function __convert_14(v) {
+function __convert_13(v) {
     return { x: v.x };
 }
-function __convert_15(v) {
+function __convert_14(v) {
     return typeof v === "bigint" ? Number(v) : v;
 }
+function __convert_15(v) {
+    return typeof v.x === "string" && typeof v.y === "number" ? __convert_18(v) : __convert_16(v);
+}
 function __convert_16(v) {
-    return typeof v.x === "string" && typeof v.y === "number" ? __convert_19(v) : __convert_17(v);
+    return typeof v.x === "string" ? __convert_17(v) : v;
 }
 function __convert_17(v) {
-    return typeof v.x === "string" ? __convert_18(v) : v;
+    return { x: v.x };
 }
 function __convert_18(v) {
     return { x: v.x };
 }
 function __convert_19(v) {
-    return { x: v.x };
+    return typeof v.x === "string" ? __convert_20(v) : v;
 }
 function __convert_20(v) {
-    return typeof v.x === "string" ? __convert_21(v) : v;
+    return { x: v.x };
 }
 function __convert_21(v) {
-    return { x: v.x };
+    return { a: __convert_22(v.a) };
 }
 function __convert_22(v) {
-    return { a: __convert_23(v.a) };
+    return v.map(__convert_23);
 }
 function __convert_23(v) {
-    return v.map(__convert_24);
+    return typeof v.x === "string" ? __convert_24(v) : v;
 }
 function __convert_24(v) {
-    return typeof v.x === "string" ? __convert_25(v) : v;
-}
-function __convert_25(v) {
     return { x: v.x };
 }
-function __convert_26(v) {
+function __convert_25(v) {
     return { f: v.f };
 }
-function __convert_27(v) {
+function __convert_26(v) {
     return { f: __label_1(v.f, 0), x: v.x };
 }
 function __label_1(f, label) {
     const original = f.original ?? f;
     return Object.defineProperties((...a) => original(...a), { label: { value: label }, original: { value: original } });
 }
-function __convert_28(v) {
+function __convert_27(v) {
     return { f: __label_1(v.f, 1), x: v.x };
 }
-function __convert_29(v) {
+function __convert_28(v) {
     return { f: __label_1(v.f, 0), x: v.x };
 }
-function __convert_30(v) {
-    return { x: __convert_31(v.x) };
+function __convert_29(v) {
+    return { x: __convert_30(v.x) };
 }
-function __convert_31(v) {
+function __convert_30(v) {
     return {};
 }
-function __convert_32(v) {
-    return typeof v === "object" ? __convert_33(v) : v;
+function __convert_31(v) {
+    return typeof v === "object" ? __convert_32(v) : v;
 }
-function __convert_33(v) {
+function __convert_32(v) {
     return {};
 }
 //// [ts-static-runtime.mjs]

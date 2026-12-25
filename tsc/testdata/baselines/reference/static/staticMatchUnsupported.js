@@ -23,7 +23,7 @@ const template = (v) => /^a[^]*$/.test(v) ? ((s) => "a")(v) : (rest => "other")(
 const parameter = () => { };
 const inFunction = () => { };
 // `T` can be `undefined`, which is the same as a missing property.
-const noProperty = () => { };
+const noProperty = (v) => Object.hasOwn(v, "x") ? ((o) => o.x)(v) : ((o) => o.y)(v);
 // A type parameter doesn't matter if the types tell the members apart for every T.
 const separate = (v) => typeof v === "string" ? ((s) => "string")(v) : v.k === "a" ? ((a) => "a")(v) : (rest => rest.k)(v);
 const separateKinds = (v) => Array.isArray(v) ? ((list) => list)(v) : typeof v === "object" ? ((o) => o.x)(v) : typeof v === "string" ? ((s) => s)(v) : (rest => rest)(v);

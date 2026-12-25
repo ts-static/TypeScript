@@ -43,30 +43,26 @@ type fitRelation struct {
 // A partSource says which values a part of a record or array can have.
 type partSource struct {
 	t *Type // Without `undefined`. It is `never` if there is no other value.
-	// The part can be missing, or be `undefined`, which is the same to a match.
+	// The part can be missing, or be `undefined`.
 	absent       bool
 	hasUndefined bool
 	// The type depends on a type parameter, for which the type argument can contain `undefined`.
 	argumentUndefined bool
 }
 
-func (s partSource) maybeUndefined() bool {
-	return s.absent || s.hasUndefined || s.argumentUndefined
-}
-
-// includesUndefined reports whether a part that is present can be `undefined` where the target isn't the same type parameter.
-func (s partSource) includesUndefined(p *conversionPlanner, target *Type) bool {
-	return s.hasUndefined || s.argumentUndefined && !p.isGeneric(target)
-}
-
-// A partTarget is the type that a part of a value has to fit.
+// A partTarget is the type that a part of a value has to fit. An optional part also accepts `undefined`, and is left out then.
 type partTarget struct {
 	t        *Type
 	optional bool
 }
 
+// omitsUndefined reports whether a part has to be left out if it is `undefined`.
+func (p *conversionPlanner) omitsUndefined(source partSource, target partTarget) bool {
+	return target.optional && (source.hasUndefined || source.argumentUndefined) && !p.acceptsUndefined(target.t)
+}
+
 func (p *conversionPlanner) acceptsUndefined(t *Type) bool {
-	return t.flags&TypeFlagsAnyOrUnknown != 0 || someType(t, func(t *Type) bool { return t.flags&TypeFlagsVoidLike != 0 })
+	return p.c.acceptsUndefined(t)
 }
 
 func (p *conversionPlanner) maybeUndefined(target partTarget) bool {
@@ -433,9 +429,13 @@ type recordPart struct {
 // relate reports whether all or no values have a part that fits.
 func (part recordPart) relate(p *conversionPlanner, relate func(source *Type, target *Type) fitRelation) fitRelation {
 	relation := relate(part.source.t, part.target.t)
+	if part.source.absent {
+		relation.always = relation.always && part.target.optional
+		relation.never = relation.never && !part.target.optional
+	}
 	accepts := p.maybeUndefined(part.target)
 	switch {
-	case part.source.absent || part.source.hasUndefined:
+	case part.source.hasUndefined:
 		if !accepts && p.argumentMayBeUndefined(part.target.t) {
 			return fitRelation{}
 		}
@@ -479,8 +479,11 @@ func (p *conversionPlanner) fitsByProperty(source *Type, target *Type, open bool
 				values = append(values, partSource{t: t})
 			}
 		}
-		if whole.maybeUndefined() {
-			values = append(values, partSource{t: p.c.neverType, absent: whole.absent, hasUndefined: whole.hasUndefined})
+		if whole.absent {
+			values = append(values, partSource{t: p.c.neverType, absent: true})
+		}
+		if whole.hasUndefined || whole.argumentUndefined {
+			values = append(values, partSource{t: p.c.neverType, hasUndefined: true})
 		}
 		return len(values) > 1 && core.Every(values, func(value partSource) bool {
 			return someType(target, func(t *Type) bool {
@@ -584,9 +587,8 @@ func (p *conversionPlanner) removeFittingMember(source *Type, target *Type, dept
 // removeFittingPart is removeFitting for a part of a value. It returns nil if nothing changes.
 func (p *conversionPlanner) removeFittingPart(source partSource, target partTarget, depth int) *partSource {
 	left := source
-	if source.maybeUndefined() && p.maybeUndefined(target) {
-		left.absent, left.hasUndefined = false, false
-	}
+	left.absent = source.absent && !target.optional
+	left.hasUndefined = source.hasUndefined && !p.maybeUndefined(target)
 	var types []*Type
 	for _, t := range source.t.Distributed() {
 		parts := []*Type{t}
@@ -1072,7 +1074,8 @@ func knownTest(test *printer.ConversionTest) *printer.ConversionTest {
 	return &printer.ConversionTest{Kind: printer.ConversionTestKindKnown, Operands: []*printer.ConversionTest{test}}
 }
 
-// testPartFit is testFit for a part of a value, where a missing part is the same as `undefined`.
+// testPartFit is testFit for a part of a value. A missing part is read as `undefined`, so that `undefined` is among the
+// sources. If the target accepts only one of them, the caller tests whether the part is there.
 func (p *conversionPlanner) testPartFit(sources []fitSource, maybeUndefined bool, target partTarget) (*printer.ConversionTest, fitResult) {
 	t := target.t
 	if maybeUndefined {
@@ -1097,16 +1100,22 @@ func (p *conversionPlanner) testRecordFit(sources []fitSource, target *Type) ([]
 			return nil, fitResultUnsupported
 		}
 		var parts []fitSource
-		maybeUndefined := false
+		maybeAbsent, maybeUndefined := false, false
 		for _, source := range sources {
 			part, declared := p.getSourceProperty(source.t, name, source.open)
-			maybeUndefined = maybeUndefined || part.maybeUndefined()
+			maybeAbsent = maybeAbsent || part.absent
+			maybeUndefined = maybeUndefined || part.hasUndefined || part.argumentUndefined
 			if declared {
 				parts = append(parts, fitSource{part.t, p.getFitUnion(source, part.t, propertyKey(name)), source.open})
 			}
 		}
 		targetPart := *p.getTargetProperty(target, name)
-		test, result := p.testPartFit(parts, maybeUndefined, targetPart)
+		// Reading the property doesn't tell whether it is there.
+		testsPresence := maybeAbsent && !targetPart.optional && p.maybeUndefined(targetPart)
+		test, result := p.testPartFit(parts, maybeUndefined || maybeAbsent && !testsPresence, targetPart)
+		if testsPresence && (result == fitResultAlways || result == fitResultTest) {
+			tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindHas, Text: name})
+		}
 		switch result {
 		case fitResultAlways:
 			continue
@@ -1374,10 +1383,10 @@ func (p *conversionPlanner) fillFittingRecord(plan *conversionPlan) {
 	keepsUndefined := false
 	convert := func(key partKey, part partSource, targetPart partTarget) *conversionPlan {
 		t := part.t
-		if p.acceptsUndefined(targetPart.t) && (part.includesUndefined(p, targetPart.t) || part.absent && !targetPart.optional) {
+		if part.hasUndefined && p.acceptsUndefined(targetPart.t) {
 			t = c.getUnionType([]*Type{t, c.undefinedType})
 		}
-		keepsUndefined = keepsUndefined || part.includesUndefined(p, targetPart.t) && p.acceptsUndefined(targetPart.t)
+		keepsUndefined = keepsUndefined || (part.hasUndefined || part.argumentUndefined) && p.acceptsUndefined(targetPart.t)
 		return p.buildFittingPart(plan, key, t, targetPart.t)
 	}
 	for _, name := range names {
@@ -1389,15 +1398,8 @@ func (p *conversionPlanner) fillFittingRecord(plan *conversionPlan) {
 				continue
 			}
 			property.optional = part.absent
-			property.omitsUndefined = part.includesUndefined(p, targetPart.t) && !p.acceptsUndefined(targetPart.t)
+			property.omitsUndefined = p.omitsUndefined(part, targetPart)
 			plan.drops = plan.drops || property.omitsUndefined
-		} else if part.absent && p.acceptsUndefined(targetPart.t) {
-			// The result has the property, with the value `undefined`.
-			if targetInfo != nil {
-				plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
-				return
-			}
-			plan.drops = true
 		}
 		property.plan = convert(propertyKey(name), part, targetPart)
 		plan.properties = append(plan.properties, property)
@@ -1412,7 +1414,7 @@ func (p *conversionPlanner) fillFittingRecord(plan *conversionPlan) {
 	if sourceInfo != nil {
 		part := p.newPartSource(sourceInfo.valueType, true /*absent*/)
 		plan.rest = convert(partKey{isRest: true}, part, partTarget{targetInfo.valueType, true})
-		plan.omitsUndefined = plan.omitsUndefined || part.includesUndefined(p, targetInfo.valueType) && !p.acceptsUndefined(targetInfo.valueType)
+		plan.omitsUndefined = plan.omitsUndefined || p.omitsUndefined(part, partTarget{targetInfo.valueType, true})
 	}
 	plan.drops = plan.drops || plan.omitsUndefined
 	if plan.omitsUndefined && keepsUndefined || core.Some(c.getPropertiesOfType(source), func(prop *ast.Symbol) bool { return p.getTargetProperty(target, prop.Name()) == nil }) {

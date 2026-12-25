@@ -34,12 +34,14 @@ type C = { constructor?: { x: bigint; }; y: string; } | { constructor: { z: stri
 const byPart = (v: C): string => match(v, (v: { constructor: { z: string; }; }) => v.constructor.z, v => v.y);
 console.log(byPart({ y: "y" }), byPart({ constructor: { z: "z" } }), byPart({ constructor: { x: 1 }, y: "y" }));
 
-// A missing property fits `undefined`.
+// A missing property doesn't fit `undefined`.
 const undefinedPart = (v: { [key: string]: string | bigint; }): string => match(v, (v: { constructor: "b" | undefined; }) => {
     console.log(v);
     return v.constructor ?? "missing";
 }, v => "other");
 console.log(undefinedPart({}), undefinedPart({ constructor: "b" }), undefinedPart({ constructor: 1 }));
+const optionalPart = (v: { [key: string]: string | bigint; }): string => match(v, (v: { constructor?: "b"; }) => v.constructor ?? "missing", v => "other");
+console.log(optionalPart({}), optionalPart({ constructor: "b" }), optionalPart({ constructor: 1 }));
 
 // Conversions
 const convert = (v: { a: string; constructor?: string; b: bigint; }): { a: string; constructor?: string; } => v;

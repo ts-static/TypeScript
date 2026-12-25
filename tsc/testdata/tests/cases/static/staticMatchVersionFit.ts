@@ -1,8 +1,8 @@
-// Every value of `{ x: … }` fits `{ y: undefined }`, but the type doesn't convert to it. In a version of a generic function, the
-// value becomes the member that it fits, as in a function that isn't generic. The labels in `S` depend on the version.
+// Every value of `{ x: … }` fits `{ y?: 1.5 }`, but TypeScript doesn't assign one to the other. In a version of a generic function,
+// the value becomes the member that it fits, as in a function that isn't generic. The labels in `S` depend on the version.
 
 type S<T> = { x: { x: T } | [T]; z: null };
-type Q = { x: double } | { y: undefined; z?: 1.5 };
+type Q = { x: double } | { y?: 1.5; z?: 1.5 };
 const generic = <T>(v: S<T> | { x: { y: double } | double }) => match(v, (q: Q) => q, rest => "rest");
 const written = (v: S<string> | { x: { y: double } | double }) => match(v, (q: Q) => q, rest => "rest");
 console.log(generic<string>({ x: { y: 2.0 } }), generic<string>({ x: ["s"], z: null }));

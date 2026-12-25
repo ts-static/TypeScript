@@ -66,8 +66,8 @@ const strings = <T>(v: T[]) => match(v, (l: string[]) => "strings", rest => "oth
 console.log(strings(["a"]), strings<double | string>(["a", 1.5]), strings([]));
 const orT = <T>(v: T | string) => match(v, (s: string) => "string", rest => rest);
 console.log(orT("s"), orT(1.5));
-const missing = <T>(v: { y: T } | string) => match(v, (o: { x: string | undefined }) => "x", rest => "other");
-console.log(missing({ y: 1 }), missing<double>("s"));
+const missing = <T>(v: { x: T } | { y: T }) => match(v, (o: { x: string | undefined }) => "x", rest => "other");
+console.log(missing({ x: undefined }), missing({ y: 1 }), missing<undefined>({ y: undefined }));
 
 // In the default value of a parameter.
 const withDefault = <T extends double | string | boolean | undefined>(v: T, result: boolean = match(v, (d: double) => true, rest => false)): boolean => result;
@@ -149,17 +149,17 @@ const strings = (v) => v.every(e => typeof e === "string") ? ((l) => "strings")(
 console.log(strings(["a"]), strings(["a", 1.5]), strings([]));
 const orT = (v) => typeof v === "string" ? ((s) => "string")(v) : (rest => rest)(v);
 console.log(orT("s"), orT(1.5));
-const missing = (v) => typeof v === "object" ? ((o) => "x")(__convert_21(v)) : (rest => "other")(v);
-console.log(missing({ y: 1n }), missing("s"));
+const missing = (v) => Object.hasOwn(v, "x") && (v.x === void 0 || typeof v.x === "string") ? ((o) => "x")(v) : (rest => "other")(v);
+console.log(missing({ x: undefined }), missing({ y: 1n }), missing({ y: undefined }));
 // In the default value of a parameter.
 const withDefault = (v, result = typeof v === "number" ? ((d) => true)(v) : (rest => false)(v)) => result;
 console.log(withDefault(1.5), withDefault("s"));
 const call = (v) => v.label === 0 ? ((f) => f())(v) : (g => g() + 1.0)(v);
 const callKnown = (v) => (v_1 => typeof v_1 === "string" ? ((s) => s)(v_1) : (rest => call(rest))(v_1))(known(v));
 __console.log(callKnown(__label_1(() => "f", 0)), callKnown(__label_1(() => 1.5, 1)), callKnown(null));
-const cut = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Class) && v.k === "a" ? ((o) => "a")(__convert_22(v)) : (rest => rest)(v);
-const callChanged = (v) => (v_2 => typeof v_2 === "string" ? ((s) => s)(v_2) : v_2.k === "a" && v_2.f?.label === 0 ? ((o) => "F")(v_2) : v_2.f?.label === 1 ? ((o) => `G ${o.f()}`)(__convert_23(v_2)) : ((o) => `H ${o.f()}`)(__convert_24(v_2)))(cut(v));
-__console.log(callChanged(__convert_25({ k: "a", f: () => "f" })), callChanged(__convert_26({ k: "b", f: () => 1.5 })), callChanged(__convert_27({ k: "b", f: () => true })));
+const cut = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Class) && v.k === "a" ? ((o) => "a")(__convert_21(v)) : (rest => rest)(v);
+const callChanged = (v) => (v_2 => typeof v_2 === "string" ? ((s) => s)(v_2) : v_2.k === "a" && v_2.f?.label === 0 ? ((o) => "F")(v_2) : v_2.f?.label === 1 ? ((o) => `G ${o.f()}`)(__convert_22(v_2)) : ((o) => `H ${o.f()}`)(__convert_23(v_2)))(cut(v));
+__console.log(callChanged(__convert_24({ k: "a", f: () => "f" })), callChanged(__convert_25({ k: "b", f: () => 1.5 })), callChanged(__convert_26({ k: "b", f: () => true })));
 function __convert_1(v) {
     return { x: v.x, ...(Object.hasOwn(v, "in") && v.in !== void 0 && { in: __convert_2(v.in) }) };
 }
@@ -223,29 +223,26 @@ function __convert_19(v) {
 function __convert_20(v) {
     return { x: v.x };
 }
-function __convert_21(v) {
-    return { x: v.x };
-}
 function __label_1(f, label) {
     const original = f.original ?? f;
     return Object.defineProperties((...a) => original(...a), { label: { value: label }, original: { value: original } });
 }
-function __convert_22(v) {
+function __convert_21(v) {
     return { k: v.k };
+}
+function __convert_22(v) {
+    return { f: v.f };
 }
 function __convert_23(v) {
     return { f: v.f };
 }
 function __convert_24(v) {
-    return { f: v.f };
-}
-function __convert_25(v) {
     return { k: v.k, f: __label_1(v.f, 0) };
 }
-function __convert_26(v) {
+function __convert_25(v) {
     return { k: v.k, f: __label_1(v.f, 1) };
 }
-function __convert_27(v) {
+function __convert_26(v) {
     return { k: v.k, f: __label_1(v.f, 2) };
 }
 //// [ts-static-runtime.mjs]

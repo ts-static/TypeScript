@@ -54,6 +54,14 @@ const un = m => {
     return r.length === 1 ? r[0] : { k: "un", m: r };
 };
 const same = (a, b) => le(a, b) && le(b, a) && canon(a) === canon(b);
+// `undefined` is accepted for an optional property and for an entry of a dictionary, and left out. An optional property never
+// contains it, so `p?: T | undefined` is written for some of them. The union without members is the type of one that is always
+// missing.
+const defined = t => ({ k: "un", m: mem(t).filter(p => p.k !== "und") });
+const hasUndefined = t => mem(t).some(p => p.k === "und");
+const property = (o, t) => ({ o, t: o && hasUndefined(t) ? un([defined(t)]) : t });
+const accepted = (t, d) => d.o && !hasUndefined(d.t) ? defined(t) : t;
+const showProperty = d => !mem(d.t).length ? "undefined" : show(d.t) + (d.o && canon(d.t).length % 3 === 0 ? " | undefined" : "");
 const canon = t => t.k === "un" ? "(" + t.m.map(canon).sort().join("|") + ")" : t.k === "rec" ? "{" + Object.keys(t.f).sort().map(p => p + (t.f[p].o ? "?" : "") + ":" + canon(t.f[p].t)) + (t.i ? "|*:" + canon(t.i) : "") + "}" : t.k === "tup" ? "[" + t.e.map(d => (d.o ? "?" : "") + canon(d.t)) + "|" + (t.r ? canon(t.r) : "") + "]" : t.k === "fn" ? "()=>(" + canon(t.r) + ")" : show(t);
 const isArr = t => t.k === "tup" && !t.e.length && t.r;
 const min = t => t.e.filter(d => !d.o).length;
@@ -61,7 +69,7 @@ const max = t => t.r ? Infinity : t.e.length;
 const el = (t, i) => i < t.e.length ? t.e[i].t : t.r;
 const literal = v => typeof v === "bigint" ? String(v) : typeof v === "number" ? Number.isInteger(v) ? v + ".0" : String(v) : v instanceof Dec ? v.text : v === undefined ? "undefined" : JSON.stringify(v);
 const paren = t => t.k === "fn" ? "(" + show(t) + ")" : show(t);
-const show = t => t.k === "fn" ? "() => " + show(t.r) : t.k === "un" ? t.m.map(paren).join(" | ") : t.k === "rec" ? "{ " + [...Object.entries(t.f).map(([p, d]) => nameOf(p) + (d.o ? "?" : "") + ": " + show(d.t)), ...t.i ? ["[key: string]: " + show(t.i)] : []].join("; ") + " }" : t.k === "tup" ? isArr(t) ? "(" + show(t.r) + ")[]" : "[" + [...t.e.map(d => d.o ? "(" + show(d.t) + ")?" : paren(d.t)), ...t.r ? ["...(" + show(t.r) + ")[]"] : []].join(", ") + "]" : t.k === "lit" ? literal(t.v) : t.k === "big" ? "bigint" : t.k === "str" ? "string" : t.k === "num" ? "double" : t.k === "dec" ? "decimal" : t.k === "nul" ? "null" : "undefined";
+const show = t => t.k === "fn" ? "() => " + show(t.r) : t.k === "un" ? t.m.map(paren).join(" | ") : t.k === "rec" ? "{ " + [...Object.entries(t.f).map(([p, d]) => nameOf(p) + (d.o ? "?" : "") + ": " + showProperty(d)), ...t.i ? ["[key: string]: " + show(t.i)] : []].join("; ") + " }" : t.k === "tup" ? isArr(t) ? "(" + show(t.r) + ")[]" : "[" + [...t.e.map(d => d.o ? "(" + show(d.t) + ")?" : paren(d.t)), ...t.r ? ["...(" + show(t.r) + ")[]"] : []].join(", ") + "]" : t.k === "lit" ? literal(t.v) : t.k === "big" ? "bigint" : t.k === "str" ? "string" : t.k === "num" ? "double" : t.k === "dec" ? "decimal" : t.k === "nul" ? "null" : "undefined";
 // TypeScript rejects a conversion to a record whose properties are all optional if the source has none of them.
 const weak = (a, b) => Object.keys(a.f).length > 0 && Object.keys(b.f).length > 0 && !b.i && Object.entries(b.f).every(([p, d]) => d.o && !a.f[p]);
 // TypeScript takes an optional element to be `undefined` where the target has a rest element.
@@ -71,8 +79,8 @@ const leP = (a, b) =>
     a.k === "lit" && (isBase(b, a) || typeof a.v === "bigint" && (b.k === "num" || b.k === "lit" && Number(a.v) === b.v) || b.k === "dec" && isNumber(a)) ? true : a.k !== b.k ? false : a.k === "fn" ? le(a.r, b.r) : a.k === "lit" ? a.v === b.v : a.k === "tup" ? min(a) >= min(b) && max(a) <= max(b) && leElements(a, b) : a.k !== "rec" ? true : !weak(a, b) &&
         Object.entries(b.f).every(([p, d]) => {
             const s = a.f[p] ?? (a.i && { o: true, t: a.i });
-            return s ? (d.o || !s.o) && le(s.t, d.t) : d.o;
-        }) && (!b.i || [...Object.entries(a.f).filter(([p]) => !b.f[p]).map(([, d]) => d.t), ...a.i ? [a.i] : []].every(t => le(t, b.i)));
+            return s ? (d.o || !s.o) && le(accepted(s.t, d), d.t) : d.o;
+        }) && (!b.i || [...Object.entries(a.f).filter(([p]) => !b.f[p]).map(([, d]) => d.t), ...a.i ? [a.i] : []].every(t => le(accepted(t, { o: true, t: b.i }), b.i)));
 const legal = t => t.k === "un" ? t.m.every((q, i) => legal(q) && !t.m.slice(0, i).some(p => (p.k === "rec" || p.k === "tup" || p.k === "fn" || isDouble(p) && !isDouble(q) || p.k === "dec") && leP(q, p))) : t.k === "fn" ? legal(t.r) : t.k === "rec" ? Object.values(t.f).every(d => legal(d.t)) && (!t.i || legal(t.i)) : t.k === "tup" ? t.e.every(d => legal(d.t)) && (!t.r || legal(t.r)) : true;
 const plain = d => {
     if (functions && d > -2 && !rnd(2)) return { k: "fn", r: type(d - 1) };
@@ -89,10 +97,10 @@ const tup = d => {
 const rec = d => {
     if (!rnd(4)) {
         const i = type(d - 1);
-        return { k: "rec", f: rnd(3) ? {} : { p: { o: rnd(2) === 0, t: pick(mem(i)) } }, i };
+        return { k: "rec", f: rnd(3) ? {} : { p: property(rnd(2) === 0, pick(mem(i))) }, i };
     }
     const f = {};
-    for (const p of ["p", "q", "r"]) if (rnd(3)) f[p] = { o: rnd(2) === 0, t: type(d - 1) };
+    for (const p of ["p", "q", "r"]) if (rnd(3)) f[p] = property(rnd(2) === 0, type(d - 1));
     return { k: "rec", f };
 };
 const type = d => {
@@ -100,7 +108,7 @@ const type = d => {
     return un(Array.from({ length: n }, () => d > 1 ? (rnd(3) ? rec(d) : tup(d)) : plain(d)));
 };
 // A target derived from the source: drop properties, make them optional, widen, reorder.
-const relax = t => t.k === "un" ? un(t.m.map(relax)) : t.k === "rec" ? { k: "rec", i: t.i && (rnd(2) ? relax(t.i) : t.i), f: Object.fromEntries(Object.entries(t.f).filter(() => rnd(3)).map(([p, d]) => [p, { o: d.o || rnd(4) === 0, t: rnd(3) ? relax(d.t) : d.t }])) } : t.k === "tup" ? { k: "tup", e: t.e.map((d, i) => ({ o: d.o || t.e.slice(i).every(d => d.o), t: rnd(3) ? relax(d.t) : d.t })), r: t.r && relax(t.r) } : t.k === "fn" ? { k: "fn", r: relax(t.r) } : t.k === "lit" && typeof t.v !== "string" && rnd(2) ? pick([{ k: "num" }, { k: "lit", v: Number(t.v) }, { k: typeof t.v === "bigint" ? "big" : "num" }]) : t;
+const relax = t => t.k === "un" ? un(t.m.map(relax)) : t.k === "rec" ? { k: "rec", i: t.i && (rnd(2) ? relax(t.i) : t.i), f: Object.fromEntries(Object.entries(t.f).filter(() => rnd(3)).map(([p, d]) => [p, property(d.o || rnd(4) === 0, rnd(3) ? relax(d.t) : d.t)])) } : t.k === "tup" ? { k: "tup", e: t.e.map((d, i) => ({ o: d.o || t.e.slice(i).every(d => d.o), t: rnd(3) ? relax(d.t) : d.t })), r: t.r && relax(t.r) } : t.k === "fn" ? { k: "fn", r: relax(t.r) } : t.k === "lit" && typeof t.v !== "string" && rnd(2) ? pick([{ k: "num" }, { k: "lit", v: Number(t.v) }, { k: typeof t.v === "bigint" ? "big" : "num" }]) : t;
 const shuffle = t => t.k === "un" ? { k: "un", m: t.m.map(x => [rnd(1000), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]) } : t;
 const value = t => {
     const p = pick(mem(t));
@@ -125,7 +133,7 @@ const value = t => {
             return Array.from({ length: Math.min(max(p), min(p) + rnd(3)) }, (_, i) => value(el(p, i)));
     }
     const o = {};
-    for (const [n, d] of Object.entries(p.f)) if (!d.o || rnd(2)) o[n] = value(d.t);
+    for (const [n, d] of Object.entries(p.f)) if (!d.o || mem(d.t).length && rnd(2)) o[n] = value(d.t);
     if (p.i) { for (const n of ["p", "q", "s"]) if (!p.f[n] && !rnd(3)) o[n] = value(p.i); }
     return o;
 };
@@ -171,7 +179,7 @@ const conv = (v, S, T) => {
     if (isDouble(Q)) return Number(v);
     if (Q.k === "dec" && !(v instanceof Dec)) return new Dec(String(v));
     if (Q.k !== "rec") return v;
-    return Object.fromEntries(Object.entries(v).filter(([n]) => Q.f[n] || Q.i).map(([n, x]) => [n, conv(x, P.f[n]?.t ?? P.i, Q.f[n]?.t ?? Q.i)]));
+    return Object.fromEntries(Object.entries(v).filter(([n, x]) => (Q.f[n] || Q.i) && !(x === undefined && !hasUndefined(Q.f[n]?.t ?? Q.i))).map(([n, x]) => [n, conv(x, P.f[n]?.t ?? P.i, Q.f[n]?.t ?? Q.i)]));
 };
 // Whether some value could lose a property, going by the types. Undefined if a member has to be split.
 const drops = (S, T) => {
@@ -183,6 +191,7 @@ const drops = (S, T) => {
         if (P.k === "tup") return any([...P.e, ...Q.e, 0].map((_, i) => el(P, i) && el(Q, i) && drops(el(P, i), el(Q, i))));
         if (P.k !== "rec") return isDouble(Q) && !isDouble(P) || Q.k === "dec" && P.k !== "dec";
         if (P.i && !Q.i || !Q.i && Object.keys(P.f).some(n => !Q.f[n])) return true;
+        if ([...Object.keys(P.f), ...Object.keys(Q.f)].some(n => hasUndefined(P.f[n]?.t ?? P.i ?? { k: "un", m: [] }) && !hasUndefined(Q.f[n]?.t ?? Q.i)) || P.i && hasUndefined(P.i) && !hasUndefined(Q.i)) return true;
         return any([...new Set([...Object.keys(P.f), ...Object.keys(Q.f)])].filter(n => P.f[n] || P.i).map(n => drops(P.f[n]?.t ?? P.i, Q.f[n]?.t ?? Q.i)).concat(P.i ? drops(P.i, Q.i) : false));
     });
     return any(all);
@@ -208,7 +217,7 @@ const build = t => {
         return all;
     }
     if (p.k === "rec") {
-        const bs = Object.entries(p.f).filter(([, d]) => !d.o || rnd(2)).map(([n, d]) => [n, build(d.t)]);
+        const bs = Object.entries(p.f).filter(([, d]) => !d.o || mem(d.t).length && rnd(2)).map(([n, d]) => [n, build(d.t)]);
         if (p.i) { for (const n of ["p", "q", "s"]) if (!p.f[n] && !rnd(3)) bs.push([n, build(p.i)]); }
         return add(Object.fromEntries(bs.map(([n, b]) => [n, b.v])), "{ " + bs.map(([n, b]) => n + ": " + b.name).join(", ") + " }");
     }

@@ -63,8 +63,8 @@ const strings = <T>(v: T[]) => match(v, (l: string[]) => "strings", rest => "oth
 console.log(strings(["a"]), strings<double | string>(["a", 1.5]), strings([]));
 const orT = <T>(v: T | string) => match(v, (s: string) => "string", rest => rest);
 console.log(orT("s"), orT(1.5));
-const missing = <T>(v: { y: T } | string) => match(v, (o: { x: string | undefined }) => "x", rest => "other");
-console.log(missing({ y: 1 }), missing<double>("s"));
+const missing = <T>(v: { x: T } | { y: T }) => match(v, (o: { x: string | undefined }) => "x", rest => "other");
+console.log(missing({ x: undefined }), missing({ y: 1 }), missing<undefined>({ y: undefined }));
 
 // In the default value of a parameter.
 const withDefault = <T extends double | string | boolean | undefined>(v: T, result: boolean = match(v, (d: double) => true, rest => false)): boolean => result;

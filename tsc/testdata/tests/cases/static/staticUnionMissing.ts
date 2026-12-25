@@ -22,12 +22,15 @@ console.log(e({ z: "z" }), e({ y: null, z: "z" }), e({ y: { p: 1.0, q: "q" }, z:
 const f = (v: { y?: "b" | null; z?: "a" | null }): { y?: "b" | null; z: null } | { z?: null } | { y?: string | null; z: "a" | null } => v;
 console.log(f({}), f({ y: "b" }), f({ y: "b", z: null }), f({ y: "b", z: "a" }));
 
-// A missing property isn't the same as `undefined`.
+// A missing property isn't the same as `undefined`, which an optional property never contains.
 const g = (v: { y?: "s" | undefined; z: string }): { y: undefined; z: string } | { y?: "s" } => v;
 const h = (v: { in: { y?: "s" | undefined; z: string } }): { in: { y: undefined; z: string } | { y?: "s" } } => v;
-const i = (v: { y?: true | undefined; z?: string }): { y?: true; z?: string } | { y: undefined } => v;
+const i = (v: { y?: true | undefined; z?: string }): { y: undefined } | { y?: true; z?: string } => v;
+const j = (v: { y?: undefined; z: string }): { y: undefined } | { y?: true; z: string } => v;
+const k = (v: { y: true | undefined; z: string }): { y: undefined } | { y?: true; z: string } => v;
 console.log(g({ z: "z" }), g({ y: undefined, z: "z" }), g({ y: "s", z: "z" }));
 console.log(h({ in: { z: "z" } }), h({ in: { y: undefined, z: "z" } }), h({ in: { y: "s", z: "z" } }));
 console.log(i({ z: "z" }), i({ y: undefined, z: "z" }), i({ y: true, z: "z" }));
+console.log(j({ z: "z" }), j({ y: undefined, z: "z" }), k({ y: undefined, z: "z" }), k({ y: true, z: "z" }));
 
 export {};

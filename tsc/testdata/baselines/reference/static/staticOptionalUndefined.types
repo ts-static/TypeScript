@@ -1,0 +1,788 @@
+//// [tests/cases/static/staticOptionalUndefined.ts] ////
+
+=== staticOptionalUndefined.ts ===
+// An optional property accepts `undefined`, and is left out then. A required one has to be present, also if it is `undefined`.
+
+const note = (s: string, b: boolean): { note?: string } => ({ note: b ? s : undefined });
+>note : (s: string, b: boolean) => { note?: string; }
+>(s: string, b: boolean): { note?: string } => ({ note: b ? s : undefined }) : (s: string, b: boolean) => { note?: string; }
+>s : string
+>b : boolean
+>note : string | undefined
+>({ note: b ? s : undefined }) : { note: string | undefined; }
+>{ note: b ? s : undefined } : { note: string | undefined; }
+>note : string | undefined
+>b ? s : undefined : string | undefined
+>b : boolean
+>s : string
+>undefined : undefined
+
+console.log(note("s", true), note("s", false));
+>console.log(note("s", true), note("s", false)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>note("s", true) : { note?: string; }
+>note : (s: string, b: boolean) => { note?: string; }
+>"s" : "s"
+>true : true
+>note("s", false) : { note?: string; }
+>note : (s: string, b: boolean) => { note?: string; }
+>"s" : "s"
+>false : false
+
+const over = (o: { y?: double }): { y: double } => ({ y: 1.5, ...o });
+>over : (o: { y?: double; }) => { y: double; }
+>(o: { y?: double }): { y: double } => ({ y: 1.5, ...o }) : (o: { y?: double; }) => { y: double; }
+>o : { y?: double; }
+>y : double | undefined
+>y : double
+>({ y: 1.5, ...o }) : { y: double; }
+>{ y: 1.5, ...o } : { y: double; }
+>y : double
+>1.5 : 1.5
+>o : { y?: double; }
+
+console.log(over({}), over({ y: undefined }), over({ y: 2.5 }));
+>console.log(over({}), over({ y: undefined }), over({ y: 2.5 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>over({}) : { y: double; }
+>over : (o: { y?: double; }) => { y: double; }
+>{} : {}
+>over({ y: undefined }) : { y: double; }
+>over : (o: { y?: double; }) => { y: double; }
+>{ y: undefined } : { y: undefined; }
+>y : undefined
+>undefined : undefined
+>over({ y: 2.5 }) : { y: double; }
+>over : (o: { y?: double; }) => { y: double; }
+>{ y: 2.5 } : { y: double; }
+>y : double
+>2.5 : 2.5
+
+// `y?: T | undefined` means the same as `y?: T`.
+type Y = { y?: double | undefined };
+>Y : Y
+>y : double | undefined
+
+const y: { y?: double } = ((v: Y): Y => v)({ y: undefined });
+>y : { y?: double; }
+>y : double | undefined
+>((v: Y): Y => v)({ y: undefined }) : Y
+>((v: Y): Y => v) : (v: Y) => Y
+>(v: Y): Y => v : (v: Y) => Y
+>v : Y
+>v : Y
+>{ y: undefined } : { y: undefined; }
+>y : undefined
+>undefined : undefined
+
+const { y: read = 1.5 } = y;
+>y : any
+>read : double
+>1.5 : 1.5
+>y : { y?: double; }
+
+console.log(y, read, { y: undefined } === y);
+>console.log(y, read, { y: undefined } === y) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>y : { y?: double; }
+>read : double
+>{ y: undefined } === y : boolean
+>{ y: undefined } : { y: undefined; }
+>y : undefined
+>undefined : undefined
+>y : { y?: double; }
+
+type Always = { y?: undefined; x: double };
+>Always : Always
+>y : undefined
+>x : double
+
+const always: Always = { y: undefined, x: 1.5 };
+>always : Always
+>{ y: undefined, x: 1.5 } : { y: undefined; x: double; }
+>y : undefined
+>undefined : undefined
+>x : double
+>1.5 : 1.5
+
+console.log(always);
+>console.log(always) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>always : Always
+
+const partial: Partial<{ y: double | undefined }> = { y: undefined };
+>partial : Partial<{ y: double | undefined; }>
+>y : double | undefined
+>{ y: undefined } : { y: undefined; }
+>y : undefined
+>undefined : undefined
+
+const required: Required<Y> = { y: 1.5 };
+>required : Required<Y>
+>{ y: 1.5 } : { y: double; }
+>y : double
+>1.5 : 1.5
+
+type Partial<T> = { [K in keyof T]?: T[K] };
+>Partial : Partial<T>
+
+type Required<T> = { [K in keyof T]-?: T[K] };
+>Required : Required<T>
+
+console.log(partial, required);
+>console.log(partial, required) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>partial : Partial<{ y: double | undefined; }>
+>required : Required<Y>
+
+// Inside of other values, and in functions.
+const nested = (v: { a: { y: double | undefined; z: 1 }[] }): { a: { y?: double }[] } => v;
+>nested : (v: { a: { y: double | undefined; z: 1; }[]; }) => { a: { y?: double; }[]; }
+>(v: { a: { y: double | undefined; z: 1 }[] }): { a: { y?: double }[] } => v : (v: { a: { y: double | undefined; z: 1; }[]; }) => { a: { y?: double; }[]; }
+>v : { a: { y: double | undefined; z: 1; }[]; }
+>a : { y: double | undefined; z: 1; }[]
+>y : double | undefined
+>z : 1
+>a : { y?: double; }[]
+>y : double | undefined
+>v : { a: { y: double | undefined; z: 1; }[]; }
+
+console.log(nested({ a: [{ y: undefined, z: 1 }, { y: 1.5, z: 1 }] }));
+>console.log(nested({ a: [{ y: undefined, z: 1 }, { y: 1.5, z: 1 }] })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>nested({ a: [{ y: undefined, z: 1 }, { y: 1.5, z: 1 }] }) : { a: { y?: double; }[]; }
+>nested : (v: { a: { y: double | undefined; z: 1; }[]; }) => { a: { y?: double; }[]; }
+>{ a: [{ y: undefined, z: 1 }, { y: 1.5, z: 1 }] } : { a: ({ y: undefined; z: 1; } | { y: double; z: 1; })[]; }
+>a : ({ y: undefined; z: 1; } | { y: double; z: 1; })[]
+>[{ y: undefined, z: 1 }, { y: 1.5, z: 1 }] : ({ y: undefined; z: 1; } | { y: double; z: 1; })[]
+>{ y: undefined, z: 1 } : { y: undefined; z: 1; }
+>y : undefined
+>undefined : undefined
+>z : 1
+>1 : 1
+>{ y: 1.5, z: 1 } : { y: double; z: 1; }
+>y : double
+>1.5 : 1.5
+>z : 1
+>1 : 1
+
+const call = (f: (v: { y: double | undefined }) => { y?: double }): { y?: double } => f({ y: undefined });
+>call : (f: (v: { y: double | undefined; }) => { y?: double; }) => { y?: double; }
+>(f: (v: { y: double | undefined }) => { y?: double }): { y?: double } => f({ y: undefined }) : (f: (v: { y: double | undefined; }) => { y?: double; }) => { y?: double; }
+>f : (v: { y: double | undefined; }) => { y?: double; }
+>v : { y: double | undefined; }
+>y : double | undefined
+>y : double | undefined
+>y : double | undefined
+>f({ y: undefined }) : { y?: double; }
+>f : (v: { y: double | undefined; }) => { y?: double; }
+>{ y: undefined } : { y: undefined; }
+>y : undefined
+>undefined : undefined
+
+console.log(call((v: { y?: double }): { y: double | undefined } => ({ y: v.y })));
+>console.log(call((v: { y?: double }): { y: double | undefined } => ({ y: v.y }))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>call((v: { y?: double }): { y: double | undefined } => ({ y: v.y })) : { y?: double; }
+>call : (f: (v: { y: double | undefined; }) => { y?: double; }) => { y?: double; }
+>(v: { y?: double }): { y: double | undefined } => ({ y: v.y }) : (v: { y?: double; }) => { y: double | undefined; }
+>v : { y?: double; }
+>y : double | undefined
+>y : double | undefined
+>({ y: v.y }) : { y: double | undefined; }
+>{ y: v.y } : { y: double | undefined; }
+>y : double | undefined
+>v.y : double | undefined
+>v : { y?: double; }
+>y : double | undefined
+
+const inUnion = (v: { k: "a"; y: double | undefined } | { k: "b"; y: string }): { k: "a"; y?: double } | { k: "b"; y: string } => v;
+>inUnion : (v: { k: "a"; y: double | undefined; } | { k: "b"; y: string; }) => { k: "a"; y?: double; } | { k: "b"; y: string; }
+>(v: { k: "a"; y: double | undefined } | { k: "b"; y: string }): { k: "a"; y?: double } | { k: "b"; y: string } => v : (v: { k: "a"; y: double | undefined; } | { k: "b"; y: string; }) => { k: "a"; y?: double; } | { k: "b"; y: string; }
+>v : { k: "a"; y: double | undefined; } | { k: "b"; y: string; }
+>k : "a"
+>y : double | undefined
+>k : "b"
+>y : string
+>k : "a"
+>y : double | undefined
+>k : "b"
+>y : string
+>v : { k: "a"; y: double | undefined; } | { k: "b"; y: string; }
+
+console.log(inUnion({ k: "a", y: undefined }), inUnion({ k: "a", y: 1.5 }), inUnion({ k: "b", y: "y" }));
+>console.log(inUnion({ k: "a", y: undefined }), inUnion({ k: "a", y: 1.5 }), inUnion({ k: "b", y: "y" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>inUnion({ k: "a", y: undefined }) : { k: "a"; y?: double; } | { k: "b"; y: string; }
+>inUnion : (v: { k: "a"; y: double | undefined; } | { k: "b"; y: string; }) => { k: "a"; y?: double; } | { k: "b"; y: string; }
+>{ k: "a", y: undefined } : { k: "a"; y: undefined; }
+>k : "a"
+>"a" : "a"
+>y : undefined
+>undefined : undefined
+>inUnion({ k: "a", y: 1.5 }) : { k: "a"; y?: double; } | { k: "b"; y: string; }
+>inUnion : (v: { k: "a"; y: double | undefined; } | { k: "b"; y: string; }) => { k: "a"; y?: double; } | { k: "b"; y: string; }
+>{ k: "a", y: 1.5 } : { k: "a"; y: double; }
+>k : "a"
+>"a" : "a"
+>y : double
+>1.5 : 1.5
+>inUnion({ k: "b", y: "y" }) : { k: "a"; y?: double; } | { k: "b"; y: string; }
+>inUnion : (v: { k: "a"; y: double | undefined; } | { k: "b"; y: string; }) => { k: "a"; y?: double; } | { k: "b"; y: string; }
+>{ k: "b", y: "y" } : { k: "b"; y: string; }
+>k : "b"
+>"b" : "b"
+>y : string
+>"y" : "y"
+
+const chosen = (v: { y: "a" | "b" | undefined; z: 1 }): { y: "a"; z: 1 } | { y?: "b" } => v;
+>chosen : (v: { y: "a" | "b" | undefined; z: 1; }) => { y: "a"; z: 1; } | { y?: "b"; }
+>(v: { y: "a" | "b" | undefined; z: 1 }): { y: "a"; z: 1 } | { y?: "b" } => v : (v: { y: "a" | "b" | undefined; z: 1; }) => { y: "a"; z: 1; } | { y?: "b"; }
+>v : { y: "a" | "b" | undefined; z: 1; }
+>y : "a" | "b" | undefined
+>z : 1
+>y : "a"
+>z : 1
+>y : "b" | undefined
+>v : { y: "a" | "b" | undefined; z: 1; }
+
+console.log(chosen({ y: undefined, z: 1 }), chosen({ y: "a", z: 1 }), chosen({ y: "b", z: 1 }));
+>console.log(chosen({ y: undefined, z: 1 }), chosen({ y: "a", z: 1 }), chosen({ y: "b", z: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>chosen({ y: undefined, z: 1 }) : { y: "a"; z: 1; } | { y?: "b"; }
+>chosen : (v: { y: "a" | "b" | undefined; z: 1; }) => { y: "a"; z: 1; } | { y?: "b"; }
+>{ y: undefined, z: 1 } : { y: undefined; z: 1; }
+>y : undefined
+>undefined : undefined
+>z : 1
+>1 : 1
+>chosen({ y: "a", z: 1 }) : { y: "a"; z: 1; } | { y?: "b"; }
+>chosen : (v: { y: "a" | "b" | undefined; z: 1; }) => { y: "a"; z: 1; } | { y?: "b"; }
+>{ y: "a", z: 1 } : { y: "a"; z: 1; }
+>y : "a"
+>"a" : "a"
+>z : 1
+>1 : 1
+>chosen({ y: "b", z: 1 }) : { y: "a"; z: 1; } | { y?: "b"; }
+>chosen : (v: { y: "a" | "b" | undefined; z: 1; }) => { y: "a"; z: 1; } | { y?: "b"; }
+>{ y: "b", z: 1 } : { y: "b"; z: 1; }
+>y : "b"
+>"b" : "b"
+>z : 1
+>1 : 1
+
+const kept = (v: { y: undefined; z: 1 } | { y?: double }): { y: undefined } | { y?: double } => v;
+>kept : (v: { y: undefined; z: 1; } | { y?: double; }) => { y: undefined; } | { y?: double; }
+>(v: { y: undefined; z: 1 } | { y?: double }): { y: undefined } | { y?: double } => v : (v: { y: undefined; z: 1; } | { y?: double; }) => { y: undefined; } | { y?: double; }
+>v : { y: undefined; z: 1; } | { y?: double; }
+>y : undefined
+>z : 1
+>y : double | undefined
+>y : undefined
+>y : double | undefined
+>v : { y: undefined; z: 1; } | { y?: double; }
+
+console.log(kept({ y: undefined, z: 1 }), kept({}), kept({ y: 1.5 }));
+>console.log(kept({ y: undefined, z: 1 }), kept({}), kept({ y: 1.5 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kept({ y: undefined, z: 1 }) : { y: undefined; } | { y?: double; }
+>kept : (v: { y: undefined; z: 1; } | { y?: double; }) => { y: undefined; } | { y?: double; }
+>{ y: undefined, z: 1 } : { y: undefined; z: 1; }
+>y : undefined
+>undefined : undefined
+>z : 1
+>1 : 1
+>kept({}) : { y: undefined; } | { y?: double; }
+>kept : (v: { y: undefined; z: 1; } | { y?: double; }) => { y: undefined; } | { y?: double; }
+>{} : {}
+>kept({ y: 1.5 }) : { y: undefined; } | { y?: double; }
+>kept : (v: { y: undefined; z: 1; } | { y?: double; }) => { y: undefined; } | { y?: double; }
+>{ y: 1.5 } : { y: double; }
+>y : double
+>1.5 : 1.5
+
+// `r` is never present in a value of the first member.
+const never = (v: { p?: double; r?: undefined } | { p?: string; r: "c" }): { p?: double; r?: undefined } | { p?: string } => v;
+>never : (v: { p?: double; r?: undefined; } | { p?: string; r: "c"; }) => { p?: double; r?: undefined; } | { p?: string; }
+>(v: { p?: double; r?: undefined } | { p?: string; r: "c" }): { p?: double; r?: undefined } | { p?: string } => v : (v: { p?: double; r?: undefined; } | { p?: string; r: "c"; }) => { p?: double; r?: undefined; } | { p?: string; }
+>v : { p?: double; r?: never; } | { p?: string; r: "c"; }
+>p : double | undefined
+>r : undefined
+>p : string | undefined
+>r : "c"
+>p : double | undefined
+>r : undefined
+>p : string | undefined
+>v : { p?: double; r?: never; } | { p?: string; r: "c"; }
+
+console.log(never({ r: "c" }), never({ p: "p", r: "c" }), never({ p: 1.5 }), never({ r: undefined }));
+>console.log(never({ r: "c" }), never({ p: "p", r: "c" }), never({ p: 1.5 }), never({ r: undefined })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>never({ r: "c" }) : { p?: double; r?: never; } | { p?: string; }
+>never : (v: { p?: double; r?: undefined; } | { p?: string; r: "c"; }) => { p?: double; r?: undefined; } | { p?: string; }
+>{ r: "c" } : { r: "c"; }
+>r : "c"
+>"c" : "c"
+>never({ p: "p", r: "c" }) : { p?: double; r?: never; } | { p?: string; }
+>never : (v: { p?: double; r?: undefined; } | { p?: string; r: "c"; }) => { p?: double; r?: undefined; } | { p?: string; }
+>{ p: "p", r: "c" } : { p: string; r: "c"; }
+>p : string
+>"p" : "p"
+>r : "c"
+>"c" : "c"
+>never({ p: 1.5 }) : { p?: double; r?: never; } | { p?: string; }
+>never : (v: { p?: double; r?: undefined; } | { p?: string; r: "c"; }) => { p?: double; r?: undefined; } | { p?: string; }
+>{ p: 1.5 } : { p: double; }
+>p : double
+>1.5 : 1.5
+>never({ r: undefined }) : { p?: double; r?: never; } | { p?: string; }
+>never : (v: { p?: double; r?: undefined; } | { p?: string; r: "c"; }) => { p?: double; r?: undefined; } | { p?: string; }
+>{ r: undefined } : { r: undefined; }
+>r : undefined
+>undefined : undefined
+
+// The entries of a dictionary are left out, unless its type mentions `undefined`.
+type Doubles = { [key: string]: double };
+>Doubles : Doubles
+>key : string
+
+const entries = (v: { a: double | undefined; b?: double }): Doubles => v;
+>entries : (v: { a: double | undefined; b?: double; }) => Doubles
+>(v: { a: double | undefined; b?: double }): Doubles => v : (v: { a: double | undefined; b?: double; }) => Doubles
+>v : { a: double | undefined; b?: double; }
+>a : double | undefined
+>b : double | undefined
+>v : { a: double | undefined; b?: double; }
+
+console.log(entries({ a: undefined }), entries({ a: 1.5, b: 2.5 }));
+>console.log(entries({ a: undefined }), entries({ a: 1.5, b: 2.5 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>entries({ a: undefined }) : Doubles
+>entries : (v: { a: double | undefined; b?: double; }) => Doubles
+>{ a: undefined } : { a: undefined; }
+>a : undefined
+>undefined : undefined
+>entries({ a: 1.5, b: 2.5 }) : Doubles
+>entries : (v: { a: double | undefined; b?: double; }) => Doubles
+>{ a: 1.5, b: 2.5 } : { a: double; b: double; }
+>a : double
+>1.5 : 1.5
+>b : double
+>2.5 : 2.5
+
+const all = (v: { [key: string]: double | undefined }): Doubles => v;
+>all : (v: { [key: string]: double | undefined; }) => Doubles
+>(v: { [key: string]: double | undefined }): Doubles => v : (v: { [key: string]: double | undefined; }) => Doubles
+>v : { [key: string]: double | undefined; }
+>key : string
+>v : { [key: string]: double | undefined; }
+
+console.log(all({ a: undefined, b: 1.5 }));
+>console.log(all({ a: undefined, b: 1.5 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>all({ a: undefined, b: 1.5 }) : Doubles
+>all : (v: { [key: string]: double | undefined; }) => Doubles
+>{ a: undefined, b: 1.5 } : { a: undefined; b: double; }
+>a : undefined
+>undefined : undefined
+>b : double
+>1.5 : 1.5
+
+const entry = (v: { [key: string]: double | undefined }): { a?: double } => v;
+>entry : (v: { [key: string]: double | undefined; }) => { a?: double; }
+>(v: { [key: string]: double | undefined }): { a?: double } => v : (v: { [key: string]: double | undefined; }) => { a?: double; }
+>v : { [key: string]: double | undefined; }
+>key : string
+>a : double | undefined
+>v : { [key: string]: double | undefined; }
+
+console.log(entry({ a: undefined }), entry({ a: 1.5, b: 1.5 }), entry({}));
+>console.log(entry({ a: undefined }), entry({ a: 1.5, b: 1.5 }), entry({})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>entry({ a: undefined }) : { a?: double; }
+>entry : (v: { [key: string]: double | undefined; }) => { a?: double; }
+>{ a: undefined } : { a: undefined; }
+>a : undefined
+>undefined : undefined
+>entry({ a: 1.5, b: 1.5 }) : { a?: double; }
+>entry : (v: { [key: string]: double | undefined; }) => { a?: double; }
+>{ a: 1.5, b: 1.5 } : { a: double; b: double; }
+>a : double
+>1.5 : 1.5
+>b : double
+>1.5 : 1.5
+>entry({}) : { a?: double; }
+>entry : (v: { [key: string]: double | undefined; }) => { a?: double; }
+>{} : {}
+
+const keeps = (v: { a: double | undefined }): { [key: string]: double | undefined } => v;
+>keeps : (v: { a: double | undefined; }) => { [key: string]: double | undefined; }
+>(v: { a: double | undefined }): { [key: string]: double | undefined } => v : (v: { a: double | undefined; }) => { [key: string]: double | undefined; }
+>v : { a: double | undefined; }
+>a : double | undefined
+>key : string
+>v : { a: double | undefined; }
+
+console.log(keeps({ a: undefined }), { a: undefined });
+>console.log(keeps({ a: undefined }), { a: undefined }) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>keeps({ a: undefined }) : { [key: string]: double | undefined; }
+>keeps : (v: { a: double | undefined; }) => { [key: string]: double | undefined; }
+>{ a: undefined } : { a: undefined; }
+>a : undefined
+>undefined : undefined
+>{ a: undefined } : { a: undefined; }
+>a : undefined
+>undefined : undefined
+
+// Generic code, where a type argument can contain `undefined`.
+type Box<T> = { y?: T };
+>Box : Box<T>
+>y : T | undefined
+
+const box = <T>(v: T): Box<T> => ({ y: v });
+>box : <T>(v: T) => Box<T>
+><T>(v: T): Box<T> => ({ y: v }) : <T>(v: T) => Box<T>
+>v : T
+>({ y: v }) : { y: T; }
+>{ y: v } : { y: T; }
+>y : T
+>v : T
+
+console.log(box<double | undefined>(undefined), box<double | undefined>(1.5), box("s"));
+>console.log(box<double | undefined>(undefined), box<double | undefined>(1.5), box("s")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>box<double | undefined>(undefined) : Box<double | undefined>
+>box : <T>(v: T) => Box<T>
+>undefined : undefined
+>box<double | undefined>(1.5) : Box<double | undefined>
+>box : <T>(v: T) => Box<T>
+>1.5 : 1.5
+>box("s") : Box<string>
+>box : <T>(v: T) => Box<T>
+>"s" : "s"
+
+const unbox = (v: Box<double | undefined>): Box<double> => v;
+>unbox : (v: Box<double | undefined>) => Box<double>
+>(v: Box<double | undefined>): Box<double> => v : (v: Box<double | undefined>) => Box<double>
+>v : Box<double | undefined>
+>v : Box<double | undefined>
+
+console.log(unbox({ y: undefined }));
+>console.log(unbox({ y: undefined })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>unbox({ y: undefined }) : Box<double>
+>unbox : (v: Box<double | undefined>) => Box<double>
+>{ y: undefined } : { y: undefined; }
+>y : undefined
+>undefined : undefined
+
+const wide = (v: { y: double | undefined; z: 1 }): { y?: double } => v;
+>wide : (v: { y: double | undefined; z: 1; }) => { y?: double; }
+>(v: { y: double | undefined; z: 1 }): { y?: double } => v : (v: { y: double | undefined; z: 1; }) => { y?: double; }
+>v : { y: double | undefined; z: 1; }
+>y : double | undefined
+>z : 1
+>y : double | undefined
+>v : { y: double | undefined; z: 1; }
+
+const boxFunction = <T>(f: () => T): Box<() => T> => ({ y: f });
+>boxFunction : <T>(f: () => T) => Box<() => T>
+><T>(f: () => T): Box<() => T> => ({ y: f }) : <T>(f: () => T) => Box<() => T>
+>f : () => T
+>({ y: f }) : { y: () => T; }
+>{ y: f } : { y: () => T; }
+>y : () => T
+>f : () => T
+
+console.log(wide({ y: undefined, z: 1 }), boxFunction(() => 1.5).y?.());
+>console.log(wide({ y: undefined, z: 1 }), boxFunction(() => 1.5).y?.()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>wide({ y: undefined, z: 1 }) : { y?: double; }
+>wide : (v: { y: double | undefined; z: 1; }) => { y?: double; }
+>{ y: undefined, z: 1 } : { y: undefined; z: 1; }
+>y : undefined
+>undefined : undefined
+>z : 1
+>1 : 1
+>boxFunction(() => 1.5).y?.() : double | undefined
+>boxFunction(() => 1.5).y : (() => double) | undefined
+>boxFunction(() => 1.5) : Box<() => double>
+>boxFunction : <T>(f: () => T) => Box<() => T>
+>() => 1.5 : () => double
+>1.5 : 1.5
+>y : (() => double) | undefined
+
+// A match agrees with the conversions.
+const isUndefined = <T>(v: T) => match(v, (o: { y: undefined }) => o, rest => "rest");
+>isUndefined : <T>(v: T) => { y: undefined; } | "rest"
+><T>(v: T) => match(v, (o: { y: undefined }) => o, rest => "rest") : <T>(v: T) => { y: undefined; } | "rest"
+>v : T
+>match(v, (o: { y: undefined }) => o, rest => "rest") : { y: undefined; } | "rest"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(o: { y: undefined }) => o : (o: { y: undefined; }) => { y: undefined; }
+>o : { y: undefined; }
+>y : undefined
+>o : { y: undefined; }
+>rest => "rest" : (rest: Unmatched<T, { y: undefined; }>) => "rest"
+>rest : Unmatched<T, { y: undefined; }>
+>"rest" : "rest"
+
+console.log(isUndefined({ x: 2.5 }), isUndefined({ y: undefined, x: 2.5 }), isUndefined({ y: 1.5 }));
+>console.log(isUndefined({ x: 2.5 }), isUndefined({ y: undefined, x: 2.5 }), isUndefined({ y: 1.5 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isUndefined({ x: 2.5 }) : { y: undefined; } | "rest"
+>isUndefined : <T>(v: T) => { y: undefined; } | "rest"
+>{ x: 2.5 } : { x: double; }
+>x : double
+>2.5 : 2.5
+>isUndefined({ y: undefined, x: 2.5 }) : { y: undefined; } | "rest"
+>isUndefined : <T>(v: T) => { y: undefined; } | "rest"
+>{ y: undefined, x: 2.5 } : { y: undefined; x: double; }
+>y : undefined
+>undefined : undefined
+>x : double
+>2.5 : 2.5
+>isUndefined({ y: 1.5 }) : { y: undefined; } | "rest"
+>isUndefined : <T>(v: T) => { y: undefined; } | "rest"
+>{ y: 1.5 } : { y: double; }
+>y : double
+>1.5 : 1.5
+
+const orUndefined = <T>(v: T) => match(v, (o: { y: double | undefined }) => o, rest => "rest");
+>orUndefined : <T>(v: T) => { y: double | undefined; } | "rest"
+><T>(v: T) => match(v, (o: { y: double | undefined }) => o, rest => "rest") : <T>(v: T) => { y: double | undefined; } | "rest"
+>v : T
+>match(v, (o: { y: double | undefined }) => o, rest => "rest") : { y: double | undefined; } | "rest"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(o: { y: double | undefined }) => o : (o: { y: double | undefined; }) => { y: double | undefined; }
+>o : { y: double | undefined; }
+>y : double | undefined
+>o : { y: double | undefined; }
+>rest => "rest" : (rest: Unmatched<T, { y: double | undefined; }>) => "rest"
+>rest : Unmatched<T, { y: double | undefined; }>
+>"rest" : "rest"
+
+console.log(orUndefined({ x: 2.5 }), orUndefined({ y: undefined, x: 2.5 }), orUndefined({ y: 1.5 }), orUndefined({ y: "y" }));
+>console.log(orUndefined({ x: 2.5 }), orUndefined({ y: undefined, x: 2.5 }), orUndefined({ y: 1.5 }), orUndefined({ y: "y" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>orUndefined({ x: 2.5 }) : { y: double | undefined; } | "rest"
+>orUndefined : <T>(v: T) => { y: double | undefined; } | "rest"
+>{ x: 2.5 } : { x: double; }
+>x : double
+>2.5 : 2.5
+>orUndefined({ y: undefined, x: 2.5 }) : { y: double | undefined; } | "rest"
+>orUndefined : <T>(v: T) => { y: double | undefined; } | "rest"
+>{ y: undefined, x: 2.5 } : { y: undefined; x: double; }
+>y : undefined
+>undefined : undefined
+>x : double
+>2.5 : 2.5
+>orUndefined({ y: 1.5 }) : { y: double | undefined; } | "rest"
+>orUndefined : <T>(v: T) => { y: double | undefined; } | "rest"
+>{ y: 1.5 } : { y: double; }
+>y : double
+>1.5 : 1.5
+>orUndefined({ y: "y" }) : { y: double | undefined; } | "rest"
+>orUndefined : <T>(v: T) => { y: double | undefined; } | "rest"
+>{ y: "y" } : { y: string; }
+>y : string
+>"y" : "y"
+
+const isOptional = <T>(v: T) => match(v, (o: { y?: double }) => o, rest => "rest");
+>isOptional : <T>(v: T) => { y?: double; } | "rest"
+><T>(v: T) => match(v, (o: { y?: double }) => o, rest => "rest") : <T>(v: T) => { y?: double; } | "rest"
+>v : T
+>match(v, (o: { y?: double }) => o, rest => "rest") : { y?: double; } | "rest"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(o: { y?: double }) => o : (o: { y?: double; }) => { y?: double; }
+>o : { y?: double; }
+>y : double | undefined
+>o : { y?: double; }
+>rest => "rest" : (rest: Unmatched<T, { y?: double; }>) => "rest"
+>rest : Unmatched<T, { y?: double; }>
+>"rest" : "rest"
+
+console.log(isOptional({ x: 2.5 }), isOptional({ y: undefined, x: 2.5 }), isOptional({ y: 1.5 }), isOptional({ y: "y" }));
+>console.log(isOptional({ x: 2.5 }), isOptional({ y: undefined, x: 2.5 }), isOptional({ y: 1.5 }), isOptional({ y: "y" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isOptional({ x: 2.5 }) : { y?: double; } | "rest"
+>isOptional : <T>(v: T) => { y?: double; } | "rest"
+>{ x: 2.5 } : { x: double; }
+>x : double
+>2.5 : 2.5
+>isOptional({ y: undefined, x: 2.5 }) : { y?: double; } | "rest"
+>isOptional : <T>(v: T) => { y?: double; } | "rest"
+>{ y: undefined, x: 2.5 } : { y: undefined; x: double; }
+>y : undefined
+>undefined : undefined
+>x : double
+>2.5 : 2.5
+>isOptional({ y: 1.5 }) : { y?: double; } | "rest"
+>isOptional : <T>(v: T) => { y?: double; } | "rest"
+>{ y: 1.5 } : { y: double; }
+>y : double
+>1.5 : 1.5
+>isOptional({ y: "y" }) : { y?: double; } | "rest"
+>isOptional : <T>(v: T) => { y?: double; } | "rest"
+>{ y: "y" } : { y: string; }
+>y : string
+>"y" : "y"
+
+const isDoubles = <T>(v: T) => match(v, (o: Doubles) => o, rest => "rest");
+>isDoubles : <T>(v: T) => Doubles | "rest"
+><T>(v: T) => match(v, (o: Doubles) => o, rest => "rest") : <T>(v: T) => Doubles | "rest"
+>v : T
+>match(v, (o: Doubles) => o, rest => "rest") : Doubles | "rest"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(o: Doubles) => o : (o: Doubles) => Doubles
+>o : Doubles
+>o : Doubles
+>rest => "rest" : (rest: Unmatched<T, Doubles>) => "rest"
+>rest : Unmatched<T, Doubles>
+>"rest" : "rest"
+
+console.log(isDoubles({ a: undefined, b: 1.5 }), isDoubles({ a: "a" }));
+>console.log(isDoubles({ a: undefined, b: 1.5 }), isDoubles({ a: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isDoubles({ a: undefined, b: 1.5 }) : Doubles | "rest"
+>isDoubles : <T>(v: T) => Doubles | "rest"
+>{ a: undefined, b: 1.5 } : { a: undefined; b: double; }
+>a : undefined
+>undefined : undefined
+>b : double
+>1.5 : 1.5
+>isDoubles({ a: "a" }) : Doubles | "rest"
+>isDoubles : <T>(v: T) => Doubles | "rest"
+>{ a: "a" } : { a: string; }
+>a : string
+>"a" : "a"
+
+const states = (v: { y: double | undefined } | { x: 1 }) => match(v, (o: { y: double }) => "double", (o: { y: undefined }) => "undefined", rest => "missing");
+>states : (v: { y: double | undefined; } | { x: 1; }) => "double" | "undefined" | "missing"
+>(v: { y: double | undefined } | { x: 1 }) => match(v, (o: { y: double }) => "double", (o: { y: undefined }) => "undefined", rest => "missing") : (v: { y: double | undefined; } | { x: 1; }) => "double" | "undefined" | "missing"
+>v : { y: double | undefined; } | { x: 1; }
+>y : double | undefined
+>x : 1
+>match(v, (o: { y: double }) => "double", (o: { y: undefined }) => "undefined", rest => "missing") : "double" | "undefined" | "missing"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { y: double | undefined; } | { x: 1; }
+>(o: { y: double }) => "double" : (o: { y: double; }) => "double"
+>o : { y: double; }
+>y : double
+>"double" : "double"
+>(o: { y: undefined }) => "undefined" : (o: { y: undefined; }) => "undefined"
+>o : { y: undefined; }
+>y : undefined
+>"undefined" : "undefined"
+>rest => "missing" : (rest: { x: 1; }) => "missing"
+>rest : { x: 1; }
+>"missing" : "missing"
+
+console.log(states({ y: 1.5 }), states({ y: undefined }), states({ x: 1 }));
+>console.log(states({ y: 1.5 }), states({ y: undefined }), states({ x: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>states({ y: 1.5 }) : "double" | "undefined" | "missing"
+>states : (v: { y: double | undefined; } | { x: 1; }) => "double" | "undefined" | "missing"
+>{ y: 1.5 } : { y: double; }
+>y : double
+>1.5 : 1.5
+>states({ y: undefined }) : "double" | "undefined" | "missing"
+>states : (v: { y: double | undefined; } | { x: 1; }) => "double" | "undefined" | "missing"
+>{ y: undefined } : { y: undefined; }
+>y : undefined
+>undefined : undefined
+>states({ x: 1 }) : "double" | "undefined" | "missing"
+>states : (v: { y: double | undefined; } | { x: 1; }) => "double" | "undefined" | "missing"
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+
+const first = (v: { x: { w: 1.5 } | double } | null) => match(v, (o: { x: double } | { y: undefined }) => o, rest => "rest");
+>first : (v: { x: { w: 1.5; } | double; } | null) => { x: double; } | { y: undefined; } | "rest"
+>(v: { x: { w: 1.5 } | double } | null) => match(v, (o: { x: double } | { y: undefined }) => o, rest => "rest") : (v: { x: { w: 1.5; } | double; } | null) => { x: double; } | { y: undefined; } | "rest"
+>v : { x: { w: 1.5; } | double; } | null
+>x : { w: 1.5; } | double
+>w : 1.5
+>match(v, (o: { x: double } | { y: undefined }) => o, rest => "rest") : { x: double; } | { y: undefined; } | "rest"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { x: { w: 1.5; } | double; } | null
+>(o: { x: double } | { y: undefined }) => o : (o: { x: double; } | { y: undefined; }) => { x: double; } | { y: undefined; }
+>o : { x: double; } | { y: undefined; }
+>x : double
+>y : undefined
+>o : { x: double; } | { y: undefined; }
+>rest => "rest" : (rest: { x: { w: 1.5; }; } | null) => "rest"
+>rest : { x: { w: 1.5; }; } | null
+>"rest" : "rest"
+
+console.log(first({ x: 2.5 }), first({ x: { w: 1.5 } }));
+>console.log(first({ x: 2.5 }), first({ x: { w: 1.5 } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>first({ x: 2.5 }) : { x: double; } | { y: undefined; } | "rest"
+>first : (v: { x: { w: 1.5; } | double; } | null) => { x: double; } | { y: undefined; } | "rest"
+>{ x: 2.5 } : { x: double; }
+>x : double
+>2.5 : 2.5
+>first({ x: { w: 1.5 } }) : { x: double; } | { y: undefined; } | "rest"
+>first : (v: { x: { w: 1.5; } | double; } | null) => { x: double; } | { y: undefined; } | "rest"
+>{ x: { w: 1.5 } } : { x: { w: 1.5; }; }
+>x : { w: 1.5; }
+>{ w: 1.5 } : { w: 1.5; }
+>w : 1.5
+>1.5 : 1.5
+
+export {};
+

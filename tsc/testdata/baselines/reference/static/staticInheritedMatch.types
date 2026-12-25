@@ -269,7 +269,7 @@ console.log(byPart({ y: "y" }), byPart({ constructor: { z: "z" } }), byPart({ co
 >y : string
 >"y" : "y"
 
-// A missing property fits `undefined`.
+// A missing property doesn't fit `undefined`.
 const undefinedPart = (v: { [key: string]: string | bigint; }): string => match(v, (v: { constructor: "b" | undefined; }) => {
 >undefinedPart : (v: { [key: string]: string | bigint; }) => string
 >(v: { [key: string]: string | bigint; }): string => match(v, (v: { constructor: "b" | undefined; }) => {    console.log(v);    return v.constructor ?? "missing";}, v => "other") : (v: { [key: string]: string | bigint; }) => string
@@ -316,6 +316,45 @@ console.log(undefinedPart({}), undefinedPart({ constructor: "b" }), undefinedPar
 >"b" : "b"
 >undefinedPart({ constructor: 1 }) : string
 >undefinedPart : (v: { [key: string]: string | bigint; }) => string
+>{ constructor: 1 } : { constructor: bigint; }
+>constructor : bigint
+>1 : 1
+
+const optionalPart = (v: { [key: string]: string | bigint; }): string => match(v, (v: { constructor?: "b"; }) => v.constructor ?? "missing", v => "other");
+>optionalPart : (v: { [key: string]: string | bigint; }) => string
+>(v: { [key: string]: string | bigint; }): string => match(v, (v: { constructor?: "b"; }) => v.constructor ?? "missing", v => "other") : (v: { [key: string]: string | bigint; }) => string
+>v : { [key: string]: string | bigint; }
+>key : string
+>match(v, (v: { constructor?: "b"; }) => v.constructor ?? "missing", v => "other") : "b" | "missing" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { [key: string]: string | bigint; }
+>(v: { constructor?: "b"; }) => v.constructor ?? "missing" : (v: { constructor?: "b"; }) => "b" | "missing"
+>v : { constructor?: "b"; }
+>constructor : "b" | undefined
+>v.constructor ?? "missing" : "b" | "missing"
+>v.constructor : "b" | undefined
+>v : { constructor?: "b"; }
+>constructor : "b" | undefined
+>"missing" : "missing"
+>v => "other" : (v: { [key: string]: string | bigint; }) => "other"
+>v : { [key: string]: string | bigint; }
+>"other" : "other"
+
+console.log(optionalPart({}), optionalPart({ constructor: "b" }), optionalPart({ constructor: 1 }));
+>console.log(optionalPart({}), optionalPart({ constructor: "b" }), optionalPart({ constructor: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>optionalPart({}) : string
+>optionalPart : (v: { [key: string]: string | bigint; }) => string
+>{} : {}
+>optionalPart({ constructor: "b" }) : string
+>optionalPart : (v: { [key: string]: string | bigint; }) => string
+>{ constructor: "b" } : { constructor: string; }
+>constructor : string
+>"b" : "b"
+>optionalPart({ constructor: 1 }) : string
+>optionalPart : (v: { [key: string]: string | bigint; }) => string
 >{ constructor: 1 } : { constructor: bigint; }
 >constructor : bigint
 >1 : 1

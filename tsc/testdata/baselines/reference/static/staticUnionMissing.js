@@ -25,13 +25,16 @@ console.log(e({ z: "z" }), e({ y: null, z: "z" }), e({ y: { p: 1.0, q: "q" }, z:
 const f = (v: { y?: "b" | null; z?: "a" | null }): { y?: "b" | null; z: null } | { z?: null } | { y?: string | null; z: "a" | null } => v;
 console.log(f({}), f({ y: "b" }), f({ y: "b", z: null }), f({ y: "b", z: "a" }));
 
-// A missing property isn't the same as `undefined`.
+// A missing property isn't the same as `undefined`, which an optional property never contains.
 const g = (v: { y?: "s" | undefined; z: string }): { y: undefined; z: string } | { y?: "s" } => v;
 const h = (v: { in: { y?: "s" | undefined; z: string } }): { in: { y: undefined; z: string } | { y?: "s" } } => v;
-const i = (v: { y?: true | undefined; z?: string }): { y?: true; z?: string } | { y: undefined } => v;
+const i = (v: { y?: true | undefined; z?: string }): { y: undefined } | { y?: true; z?: string } => v;
+const j = (v: { y?: undefined; z: string }): { y: undefined } | { y?: true; z: string } => v;
+const k = (v: { y: true | undefined; z: string }): { y: undefined } | { y?: true; z: string } => v;
 console.log(g({ z: "z" }), g({ y: undefined, z: "z" }), g({ y: "s", z: "z" }));
 console.log(h({ in: { z: "z" } }), h({ in: { y: undefined, z: "z" } }), h({ in: { y: "s", z: "z" } }));
 console.log(i({ z: "z" }), i({ y: undefined, z: "z" }), i({ y: true, z: "z" }));
+console.log(j({ z: "z" }), j({ y: undefined, z: "z" }), k({ y: undefined, z: "z" }), k({ y: true, z: "z" }));
 
 export {};
 
@@ -52,13 +55,16 @@ console.log(e({ z: "z" }), e({ y: null, z: "z" }), e({ y: { p: 1.0, q: "q" }, z:
 // The second member takes the records without `z`, and drops their `y`.
 const f = (v) => __convert_9(v);
 console.log(f({}), f({ y: "b" }), f({ y: "b", z: null }), f({ y: "b", z: "a" }));
-// A missing property isn't the same as `undefined`.
+// A missing property isn't the same as `undefined`, which an optional property never contains.
 const g = (v) => __convert_11(v);
-const h = (v) => __convert_13(v);
-const i = (v) => __convert_16(v);
-console.log(g({ z: "z" }), g({ y: undefined, z: "z" }), g({ y: "s", z: "z" }));
-console.log(h({ in: { z: "z" } }), h({ in: { y: undefined, z: "z" } }), h({ in: { y: "s", z: "z" } }));
-console.log(i({ z: "z" }), i({ y: undefined, z: "z" }), i({ y: true, z: "z" }));
+const h = (v) => __convert_12(v);
+const i = (v) => v;
+const j = (v) => v;
+const k = (v) => __convert_14(v);
+console.log(g({ z: "z" }), g(__convert_15({ y: undefined, z: "z" })), g({ y: "s", z: "z" }));
+console.log(h({ in: { z: "z" } }), h(__convert_16({ in: { y: undefined, z: "z" } })), h({ in: { y: "s", z: "z" } }));
+console.log(i({ z: "z" }), i(__convert_18({ y: undefined, z: "z" })), i({ y: true, z: "z" }));
+console.log(j({ z: "z" }), j(__convert_19({ y: undefined, z: "z" })), k({ y: undefined, z: "z" }), k({ y: true, z: "z" }));
 function __convert_1(v) {
     return v.k === "a" ? __convert_2(v) : v;
 }
@@ -90,24 +96,30 @@ function __convert_10(v) {
     return { ...(Object.hasOwn(v, "z") && { z: v.z }) };
 }
 function __convert_11(v) {
-    return Object.hasOwn(v, "y") && v.y === void 0 ? v : __convert_12(v);
+    return { ...(Object.hasOwn(v, "y") && { y: v.y }) };
 }
 function __convert_12(v) {
-    return { ...(Object.hasOwn(v, "y") && { y: v.y }) };
+    return { in: __convert_13(v.in) };
 }
 function __convert_13(v) {
-    return { in: __convert_14(v.in) };
+    return { ...(Object.hasOwn(v, "y") && { y: v.y }) };
 }
 function __convert_14(v) {
-    return Object.hasOwn(v, "y") && v.y === void 0 ? v : __convert_15(v);
+    return { ...(v.y !== void 0 && { y: v.y }), z: v.z };
 }
 function __convert_15(v) {
-    return { ...(Object.hasOwn(v, "y") && { y: v.y }) };
+    return { z: v.z };
 }
 function __convert_16(v) {
-    return !Object.hasOwn(v, "y") || typeof v.y === "boolean" ? v : __convert_17(v);
+    return { in: __convert_17(v.in) };
 }
 function __convert_17(v) {
-    return { ...(Object.hasOwn(v, "y") && { y: v.y }) };
+    return { z: v.z };
+}
+function __convert_18(v) {
+    return { z: v.z };
+}
+function __convert_19(v) {
+    return { z: v.z };
 }
 export {};

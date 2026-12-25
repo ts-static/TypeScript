@@ -35,7 +35,7 @@ A function has a **current type**, which is the type it was last converted to.
 
 **Typing**:
 
-- `v : { … }` when every required property is present, every present property is declared, and each has its declared type. A record has no undeclared properties.
+- `v : { … }` when every required property is present, every present property is declared, and each has its declared type. A record has no undeclared properties, and an optional property is never present with the value `undefined`. So `y?: T | undefined` means the same as `y?: T`.
 - `v : T[]` when every element has type `T`.
 - `v : N` when `v` was created as an `N`. Its members don't matter, so two classes with the same members have no value in common. Every class of a program is such an `N`, told apart by its declaration.
 - a function has a function type when that is its current type.
@@ -47,7 +47,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 
 - a literal fits itself and its base type. The `bigint` `3` doesn't fit `double`: it converts to one, but as another value, `3.0`. No literal fits `decimal`, for the same reason.
 - a string fits a template literal type such as `` `${double}px` `` when it can be split, in at least one way, into the fixed texts and a text for each placeholder. `string` accepts every text, `bigint` digits with an optional sign, `decimal` every number in decimal notation, and `double` also `NaN` and the infinities. This covers every text that a template string of this type can have.
-- a record fits a record type when each declared property is present and fits, or is optional and missing. Undeclared properties don't matter. A missing property and one set to `undefined` are the same.
+- a record fits a record type when each declared property is present and fits, or is optional and missing or `undefined`. Undeclared properties don't matter. So `{ x: 1 }` fits `{ y?: T }` for every `T`, but not `{ y: undefined }`, because it has no `y`. An `undefined` entry fits every dictionary.
 - an array fits `T[]` when each element fits `T`, and a tuple type when the length also agrees
 - a value fits a nominal type `N` when it was created as an `N`. JavaScript can see this.
 - a function fits `Q` when its current type converts to `Q`. The compiler knows both types, so it decides this at compile time.
@@ -64,7 +64,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 | literal string to a template literal type | the string fits it | the same value |
 | template literal type to `string` | always | the same value |
 | nominal type to itself | always | the same value |
-| record `A` to record `B` | each required property of `B` is required in `A`, and each property declared by both satisfies `A.p ≤ B.p` | the properties that `B` declares, each converted |
+| record `A` to record `B` | each required property of `B` is required in `A`, and each property declared by both satisfies `A.p ≤ B.p`, where `undefined` is also accepted if `B.p` is optional | the properties that `B` declares, each converted. An optional one that is `undefined` is left out. |
 | `S[]` to `T[]` | `S ≤ T` | each element converted |
 | `(S₁) => S₂` to `(T₁) => T₂` | `T₁ ≤ S₁` and `S₂ ≤ T₂` | a function that converts its argument, calls the original and converts its result |
 | `P₁ \| … \| Pₙ` to `Q₁ \| … \| Qₘ` | every `Pᵢ` converts to at least one `Qⱼ` | for the first `Pᵢ` that the value belongs to, the value converted to the first `Qⱼ` with `Pᵢ ≤ Qⱼ` |
@@ -77,6 +77,8 @@ Notes:
 - The value of a class is never converted, so its fields keep the types that the class declares. Assigning a field in the constructor is an ordinary conversion to the type of the field.
 - A class value is only used once it is complete: while it is being created, `this` can't be passed on, captured or used to call a method. So `v : N` implies that every field has its declared type.
 - An optional property of `B` that `A` doesn't declare is absent from the result. It can't be present in the value, because a value has only declared properties.
+- A dictionary treats its entries like optional properties, so an `undefined` entry is left out. If its type mentions `undefined`, as in `{ [key: string]: double | undefined }`, the entries are kept.
+- An optional element of a tuple doesn't accept `undefined`, because the elements after it would move. The fields of a class aren't converted, so an optional field doesn't accept it either, unless its type mentions `undefined`.
 - A record whose property has a union of literals, such as `{ kind: "a" | "b" }`, is split into one record type per literal if no member takes it whole. This is what TypeScript does for discriminated unions. So `{ kind: "a" } | { kind: "a" | "b"; x: double }` is allowed, and a value of the second type stays whole.
 - An optional property is split in the same way, and that it is missing is a part of its own, different from `undefined`. So `{ y?: true }` doesn't convert to `{ y: true } | { x: null; y?: string }`, because no member takes `{}`.
 - The compiler chooses `Qⱼ` for each `Pᵢ` from the types alone. At runtime only the member of the source has to be found, and only if it makes a difference.
@@ -124,7 +126,7 @@ A union that depends on a type parameter is only checked where it is declared. W
 | --- | --- |
 | `string`, `boolean`, `null`, `undefined` | the same value |
 | `double`, `bigint`, `decimal` | the same number, also for `NaN`. `0.0` equals `-0.0`. |
-| records | every property is equal. A missing one counts as `undefined`. |
+| records | every property is equal. A missing one counts as `undefined`. Two such values can only differ to a `match` if a type requires the property and allows `undefined`. |
 | arrays | the same length, and every element is equal |
 | `Error` and classes | the same class, and every field is equal |
 | functions | never compared |
@@ -214,7 +216,7 @@ A generic function behaves as if its type arguments were written out, except tha
 const f = <T>(v: T): T => match(v, (s: string) => "x", rest => rest); // false for T = "a"
 ```
 
-A type argument must satisfy its constraint without turning a literal into a `double` or `decimal`, because the body uses the value as it is. So `3` is no type argument for `T extends double`: in `f(3)`, `T` is `double` and the argument is converted. For the same reason, an array doesn't satisfy `T extends { length: bigint }`, as its `length` is a plain number in JavaScript.
+A type argument must satisfy its constraint without turning a literal into a `double` or `decimal`, because the body uses the value as it is. So `3` is no type argument for `T extends double`: in `f(3)`, `T` is `double` and the argument is converted. For the same reason, an array doesn't satisfy `T extends { length: bigint }`, as its `length` is a plain number in JavaScript, and `{ y: double | undefined }` doesn't satisfy `T extends { y?: double }`, as `y` can be present with the value `undefined`.
 
 A spread of a `T` keeps the properties of `T` that aren't replaced: for `v: T`, `{ ...v, y: 2.0 }` has type `Omit<T, "y"> & { y: double }`. The constraint has to prove that `T` is a record, as `T extends { x: 1 }` does, because the spread of a string or an array is neither. Nothing can stand before `...v`, and what follows must always be present. Otherwise the type would have to say which properties `T` doesn't have.
 

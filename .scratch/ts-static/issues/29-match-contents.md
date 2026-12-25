@@ -11,7 +11,7 @@ Spec: `.scratch/ts-static/spec.md`
 Ticket 15 reports a handler as not supported yet if a member of the value's type fits it only for some contents. This ticket tests the contents, see "Matching" in `docs/ts-static/type-theory.md`.
 
 - Records and arrays fit by their contents, in depth and also for recursive types. The type of a handler doesn't have to be a member of the union, so `Json` can be matched against a record type.
-- Missing properties and properties set to `undefined` are the same to a match
+- Missing properties and properties set to `undefined` are the same to a match (changed by ticket 47)
 - Fit isn't the same as converting: `{ x: 1, y: 2 }` doesn't fit `{ x: 1; y?: string }`
 - A member that fits only for some contents stays for the later handlers: after `{ x: 1 }`, a `{ x: bigint }` is still possible
 - An unannotated `({ radius }) => …` selects the members that declare those properties. Ticket 09 extends it to nominal types.

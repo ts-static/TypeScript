@@ -587,6 +587,10 @@ func (c *Checker) elaborateElement(source *Type, target *Type, relation *Relatio
 		return false
 	}
 	sourcePropType := c.getIndexedAccessTypeOrUndefined(source, nameType, AccessFlagsNone, nil, nil)
+	leavesOutUndefined := sourcePropType != nil && c.leavesOutUndefined(target, nameType)
+	if leavesOutUndefined {
+		sourcePropType = c.withoutUndefined(sourcePropType)
+	}
 	if sourcePropType == nil || c.checkTypeRelatedTo(sourcePropType, targetPropType, relation, nil /*errorNode*/) {
 		// Don't elaborate on indexes on generic variables or when types match
 		return false
@@ -600,6 +604,9 @@ func (c *Checker) elaborateElement(source *Type, target *Type, relation *Relatio
 	specificSource := sourcePropType
 	if next != nil {
 		specificSource = c.checkExpressionForMutableLocationWithContextualType(next, sourcePropType)
+		if leavesOutUndefined {
+			specificSource = c.withoutUndefined(specificSource)
+		}
 	}
 	if diagnosticFactory != nil {
 		// Use the custom diagnostic factory if provided (e.g., for JSX text children with dynamic error messages)
@@ -3650,9 +3657,11 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 		nodeIsInJsFile := ast.IsInJSFile(source.alias.symbol.ValueDeclaration())
 		sourceTypes := r.c.fillMissingTypeArguments(source.alias.typeArguments, params, minParams, nodeIsInJsFile)
 		targetTypes := r.c.fillMissingTypeArguments(target.alias.typeArguments, params, minParams, nodeIsInJsFile)
-		varianceResult, ok := r.relateVariances(sourceTypes, targetTypes, variances, reportErrors, intersectionState, saveErrorState, &varianceCheckFailed, &originalErrorChain)
-		if ok {
-			return varianceResult
+		if !r.mayDropUndefined(sourceTypes, targetTypes) {
+			varianceResult, ok := r.relateVariances(sourceTypes, targetTypes, variances, reportErrors, intersectionState, saveErrorState, &varianceCheckFailed, &originalErrorChain)
+			if ok {
+				return varianceResult
+			}
 		}
 	}
 	// For a generic type T and a type U that is assignable to T, [...U] is assignable to T, U is assignable to readonly [...T],
@@ -4605,7 +4614,7 @@ func (r *Relater) propertiesRelatedTo(source *Type, target *Type, reportErrors b
 			} else if sourceProp == nil && r.c.static && targetProp.Flags()&ast.SymbolFlagsOptional != 0 {
 				// Properties that only an index signature declares can be present.
 				if info := r.c.getApplicableIndexInfoForName(source, name); info != nil {
-					related := r.isRelatedToEx(info.valueType, r.c.getNonMissingTypeOfSymbol(targetProp), RecursionFlagsBoth, reportErrors, nil /*headMessage*/, intersectionState)
+					related := r.isRelatedToEx(r.withoutUndefined(info.valueType), r.c.getNonMissingTypeOfSymbol(targetProp), RecursionFlagsBoth, reportErrors, nil /*headMessage*/, intersectionState)
 					if related == TernaryFalse {
 						if reportErrors {
 							r.reportError(diagnostics.Types_of_property_0_are_incompatible, r.c.symbolToString(targetProp))
@@ -4692,6 +4701,9 @@ func (r *Relater) isPropertySymbolTypeRelated(sourceProp *ast.Symbol, targetProp
 		return TernaryTrue
 	}
 	effectiveSource := getTypeOfSourceProperty(sourceProp)
+	if targetProp.Flags()&ast.SymbolFlagsOptional != 0 && !r.c.isClassMember(targetProp) {
+		effectiveSource = r.withoutUndefined(effectiveSource)
+	}
 	return r.isRelatedToEx(effectiveSource, effectiveTarget, RecursionFlagsBoth, reportErrors, nil /*headMessage*/, intersectionState)
 }
 
@@ -5009,6 +5021,9 @@ func (r *Relater) membersRelatedToIndexInfo(source *Type, targetInfo *IndexInfo,
 			} else {
 				t = r.c.getTypeWithFacts(propType, TypeFactsNEUndefined)
 			}
+			if keyType != r.c.numberType && !r.c.acceptsUndefined(targetInfo.valueType) {
+				t = r.withoutUndefined(t)
+			}
 			related := r.isRelatedToEx(t, targetInfo.valueType, RecursionFlagsBoth, reportErrors, nil /*headMessage*/, intersectionState)
 			if related == TernaryFalse {
 				if reportErrors {
@@ -5032,7 +5047,11 @@ func (r *Relater) membersRelatedToIndexInfo(source *Type, targetInfo *IndexInfo,
 }
 
 func (r *Relater) indexInfoRelatedTo(sourceInfo *IndexInfo, targetInfo *IndexInfo, reportErrors bool, intersectionState IntersectionState) Ternary {
-	related := r.isRelatedToEx(sourceInfo.valueType, targetInfo.valueType, RecursionFlagsBoth, reportErrors, nil /*headMessage*/, intersectionState)
+	sourceType := sourceInfo.valueType
+	if targetInfo.keyType != r.c.numberType && !r.c.acceptsUndefined(targetInfo.valueType) {
+		sourceType = r.withoutUndefined(sourceType)
+	}
+	related := r.isRelatedToEx(sourceType, targetInfo.valueType, RecursionFlagsBoth, reportErrors, nil /*headMessage*/, intersectionState)
 	if related == TernaryFalse && reportErrors {
 		if sourceInfo.keyType == targetInfo.keyType {
 			r.reportError(diagnostics.X_0_index_signatures_are_incompatible, r.c.TypeToString(sourceInfo.keyType))

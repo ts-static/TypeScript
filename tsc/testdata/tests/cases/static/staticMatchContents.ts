@@ -16,9 +16,9 @@ console.log(wrongOptional({ x: 1, y: "y" }), wrongOptional({ x: 1, y: 2.0 }), wr
 const nothingInCommon = (v: { x: 1 } | string) => match(v, (o: { y?: string }) => o, s => s);
 console.log(nothingInCommon({ x: 1 }), nothingInCommon("s"));
 
-// A missing property is the same as `undefined`.
-const missing = (v: { y: 1 } | string) => match(v, (o: { x: string | undefined }) => o, rest => rest);
-console.log(missing({ y: 1 }), missing("s"));
+// A missing property doesn't fit `undefined`, but `undefined` fits an optional property.
+const missing = (v: { x: undefined } | { y: 1 } | string) => match(v, (o: { x: string | undefined }) => o, rest => rest);
+console.log(missing({ x: undefined }), missing({ y: 1 }), missing("s"));
 const maybeMissing = (v: { x?: string | double; y: 1 }) => match(v, (o: { x: string | undefined }) => o, rest => rest);
 console.log(maybeMissing({ y: 1 }), maybeMissing({ x: "x", y: 1 }), maybeMissing({ x: 1.0, y: 1 }));
 const isUndefined = (v: { x: string | double | undefined }) => match(v, (o: { x?: string }) => o, rest => rest);

@@ -20,7 +20,6 @@ const g = (v: { y?: true; z?: true }): { y: true; z?: true } | { y?: true; z: tr
 const h = (v: { y?: true }): { y: true } | { y?: string } => v;
 const i = (v: { y?: true }): { y: true } | { x: null; y?: string } | { y?: string } => v;
 const j = (v: { k: "a" | "b"; y?: true }): { k: "a"; y: true } | { k: "a"; y?: string } | { k: "b"; y?: true } => v;
-const k = (v: { y?: undefined; z: string }): { y: undefined } | { y?: true; z: string } => v;
 
 export {};
 
@@ -41,5 +40,4 @@ const g = (v) => v;
 const h = (v) => v;
 const i = (v) => v;
 const j = (v) => v;
-const k = (v) => v;
 export {};

@@ -1,0 +1,614 @@
+//// [tests/cases/static/staticOptionalUndefined.ts] ////
+
+=== staticOptionalUndefined.ts ===
+// An optional property accepts `undefined`, and is left out then. A required one has to be present, also if it is `undefined`.
+
+const note = (s: string, b: boolean): { note?: string } => ({ note: b ? s : undefined });
+>note : Symbol(note, Decl(staticOptionalUndefined.ts, 2, 5))
+>s : Symbol(s, Decl(staticOptionalUndefined.ts, 2, 14))
+>b : Symbol(b, Decl(staticOptionalUndefined.ts, 2, 24))
+>note : Symbol(note, Decl(staticOptionalUndefined.ts, 2, 39))
+>note : Symbol(note, Decl(staticOptionalUndefined.ts, 2, 61))
+>b : Symbol(b, Decl(staticOptionalUndefined.ts, 2, 24))
+>s : Symbol(s, Decl(staticOptionalUndefined.ts, 2, 14))
+>undefined : Symbol(undefined)
+
+console.log(note("s", true), note("s", false));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>note : Symbol(note, Decl(staticOptionalUndefined.ts, 2, 5))
+>note : Symbol(note, Decl(staticOptionalUndefined.ts, 2, 5))
+
+const over = (o: { y?: double }): { y: double } => ({ y: 1.5, ...o });
+>over : Symbol(over, Decl(staticOptionalUndefined.ts, 4, 5))
+>o : Symbol(o, Decl(staticOptionalUndefined.ts, 4, 14))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 4, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 4, 35))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 4, 53))
+>o : Symbol(o, Decl(staticOptionalUndefined.ts, 4, 14))
+
+console.log(over({}), over({ y: undefined }), over({ y: 2.5 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>over : Symbol(over, Decl(staticOptionalUndefined.ts, 4, 5))
+>over : Symbol(over, Decl(staticOptionalUndefined.ts, 4, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 5, 28))
+>undefined : Symbol(undefined)
+>over : Symbol(over, Decl(staticOptionalUndefined.ts, 4, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 5, 52))
+
+// `y?: T | undefined` means the same as `y?: T`.
+type Y = { y?: double | undefined };
+>Y : Symbol(Y, Decl(staticOptionalUndefined.ts, 5, 64))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 8, 10))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const y: { y?: double } = ((v: Y): Y => v)({ y: undefined });
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 9, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 9, 10))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 9, 28))
+>Y : Symbol(Y, Decl(staticOptionalUndefined.ts, 5, 64))
+>Y : Symbol(Y, Decl(staticOptionalUndefined.ts, 5, 64))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 9, 28))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 9, 44))
+>undefined : Symbol(undefined)
+
+const { y: read = 1.5 } = y;
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 9, 10))
+>read : Symbol(read, Decl(staticOptionalUndefined.ts, 10, 7))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 9, 5))
+
+console.log(y, read, { y: undefined } === y);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 9, 5))
+>read : Symbol(read, Decl(staticOptionalUndefined.ts, 10, 7))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 11, 22))
+>undefined : Symbol(undefined)
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 9, 5))
+
+type Always = { y?: undefined; x: double };
+>Always : Symbol(Always, Decl(staticOptionalUndefined.ts, 11, 45))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 12, 15))
+>x : Symbol(x, Decl(staticOptionalUndefined.ts, 12, 30))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const always: Always = { y: undefined, x: 1.5 };
+>always : Symbol(always, Decl(staticOptionalUndefined.ts, 13, 5))
+>Always : Symbol(Always, Decl(staticOptionalUndefined.ts, 11, 45))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 13, 24))
+>undefined : Symbol(undefined)
+>x : Symbol(x, Decl(staticOptionalUndefined.ts, 13, 38))
+
+console.log(always);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>always : Symbol(always, Decl(staticOptionalUndefined.ts, 13, 5))
+
+const partial: Partial<{ y: double | undefined }> = { y: undefined };
+>partial : Symbol(partial, Decl(staticOptionalUndefined.ts, 15, 5))
+>Partial : Symbol(Partial, Decl(staticOptionalUndefined.ts, 16, 41))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 15, 24))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 15, 53))
+>undefined : Symbol(undefined)
+
+const required: Required<Y> = { y: 1.5 };
+>required : Symbol(required, Decl(staticOptionalUndefined.ts, 16, 5))
+>Required : Symbol(Required, Decl(staticOptionalUndefined.ts, 17, 44))
+>Y : Symbol(Y, Decl(staticOptionalUndefined.ts, 5, 64))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 16, 31))
+
+type Partial<T> = { [K in keyof T]?: T[K] };
+>Partial : Symbol(Partial, Decl(staticOptionalUndefined.ts, 16, 41))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 17, 13))
+>K : Symbol(K, Decl(staticOptionalUndefined.ts, 17, 21))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 17, 13))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 17, 13))
+>K : Symbol(K, Decl(staticOptionalUndefined.ts, 17, 21))
+
+type Required<T> = { [K in keyof T]-?: T[K] };
+>Required : Symbol(Required, Decl(staticOptionalUndefined.ts, 17, 44))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 18, 14))
+>K : Symbol(K, Decl(staticOptionalUndefined.ts, 18, 22))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 18, 14))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 18, 14))
+>K : Symbol(K, Decl(staticOptionalUndefined.ts, 18, 22))
+
+console.log(partial, required);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>partial : Symbol(partial, Decl(staticOptionalUndefined.ts, 15, 5))
+>required : Symbol(required, Decl(staticOptionalUndefined.ts, 16, 5))
+
+// Inside of other values, and in functions.
+const nested = (v: { a: { y: double | undefined; z: 1 }[] }): { a: { y?: double }[] } => v;
+>nested : Symbol(nested, Decl(staticOptionalUndefined.ts, 22, 5))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 22, 16))
+>a : Symbol(a, Decl(staticOptionalUndefined.ts, 22, 20))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 22, 25))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>z : Symbol(z, Decl(staticOptionalUndefined.ts, 22, 48))
+>a : Symbol(a, Decl(staticOptionalUndefined.ts, 22, 63))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 22, 68))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 22, 16))
+
+console.log(nested({ a: [{ y: undefined, z: 1 }, { y: 1.5, z: 1 }] }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>nested : Symbol(nested, Decl(staticOptionalUndefined.ts, 22, 5))
+>a : Symbol(a, Decl(staticOptionalUndefined.ts, 23, 20))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 23, 26))
+>undefined : Symbol(undefined)
+>z : Symbol(z, Decl(staticOptionalUndefined.ts, 23, 40))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 23, 50))
+>z : Symbol(z, Decl(staticOptionalUndefined.ts, 23, 58))
+
+const call = (f: (v: { y: double | undefined }) => { y?: double }): { y?: double } => f({ y: undefined });
+>call : Symbol(call, Decl(staticOptionalUndefined.ts, 24, 5))
+>f : Symbol(f, Decl(staticOptionalUndefined.ts, 24, 14))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 24, 18))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 24, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 24, 52))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 24, 69))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticOptionalUndefined.ts, 24, 14))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 24, 89))
+>undefined : Symbol(undefined)
+
+console.log(call((v: { y?: double }): { y: double | undefined } => ({ y: v.y })));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>call : Symbol(call, Decl(staticOptionalUndefined.ts, 24, 5))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 25, 18))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 25, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 25, 39))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 25, 69))
+>v.y : Symbol(y, Decl(staticOptionalUndefined.ts, 25, 22))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 25, 18))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 25, 22))
+
+const inUnion = (v: { k: "a"; y: double | undefined } | { k: "b"; y: string }): { k: "a"; y?: double } | { k: "b"; y: string } => v;
+>inUnion : Symbol(inUnion, Decl(staticOptionalUndefined.ts, 26, 5))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 26, 17))
+>k : Symbol(k, Decl(staticOptionalUndefined.ts, 26, 21))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 26, 29))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>k : Symbol(k, Decl(staticOptionalUndefined.ts, 26, 57))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 26, 65))
+>k : Symbol(k, Decl(staticOptionalUndefined.ts, 26, 81))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 26, 89))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>k : Symbol(k, Decl(staticOptionalUndefined.ts, 26, 106))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 26, 114))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 26, 17))
+
+console.log(inUnion({ k: "a", y: undefined }), inUnion({ k: "a", y: 1.5 }), inUnion({ k: "b", y: "y" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inUnion : Symbol(inUnion, Decl(staticOptionalUndefined.ts, 26, 5))
+>k : Symbol(k, Decl(staticOptionalUndefined.ts, 27, 21))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 27, 29))
+>undefined : Symbol(undefined)
+>inUnion : Symbol(inUnion, Decl(staticOptionalUndefined.ts, 26, 5))
+>k : Symbol(k, Decl(staticOptionalUndefined.ts, 27, 56))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 27, 64))
+>inUnion : Symbol(inUnion, Decl(staticOptionalUndefined.ts, 26, 5))
+>k : Symbol(k, Decl(staticOptionalUndefined.ts, 27, 85))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 27, 93))
+
+const chosen = (v: { y: "a" | "b" | undefined; z: 1 }): { y: "a"; z: 1 } | { y?: "b" } => v;
+>chosen : Symbol(chosen, Decl(staticOptionalUndefined.ts, 28, 5))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 28, 16))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 28, 20))
+>z : Symbol(z, Decl(staticOptionalUndefined.ts, 28, 46))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 28, 57))
+>z : Symbol(z, Decl(staticOptionalUndefined.ts, 28, 65))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 28, 76))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 28, 16))
+
+console.log(chosen({ y: undefined, z: 1 }), chosen({ y: "a", z: 1 }), chosen({ y: "b", z: 1 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>chosen : Symbol(chosen, Decl(staticOptionalUndefined.ts, 28, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 29, 20))
+>undefined : Symbol(undefined)
+>z : Symbol(z, Decl(staticOptionalUndefined.ts, 29, 34))
+>chosen : Symbol(chosen, Decl(staticOptionalUndefined.ts, 28, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 29, 52))
+>z : Symbol(z, Decl(staticOptionalUndefined.ts, 29, 60))
+>chosen : Symbol(chosen, Decl(staticOptionalUndefined.ts, 28, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 29, 78))
+>z : Symbol(z, Decl(staticOptionalUndefined.ts, 29, 86))
+
+const kept = (v: { y: undefined; z: 1 } | { y?: double }): { y: undefined } | { y?: double } => v;
+>kept : Symbol(kept, Decl(staticOptionalUndefined.ts, 30, 5))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 30, 14))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 30, 18))
+>z : Symbol(z, Decl(staticOptionalUndefined.ts, 30, 32))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 30, 43))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 30, 60))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 30, 79))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 30, 14))
+
+console.log(kept({ y: undefined, z: 1 }), kept({}), kept({ y: 1.5 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kept : Symbol(kept, Decl(staticOptionalUndefined.ts, 30, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 31, 18))
+>undefined : Symbol(undefined)
+>z : Symbol(z, Decl(staticOptionalUndefined.ts, 31, 32))
+>kept : Symbol(kept, Decl(staticOptionalUndefined.ts, 30, 5))
+>kept : Symbol(kept, Decl(staticOptionalUndefined.ts, 30, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 31, 58))
+
+// `r` is never present in a value of the first member.
+const never = (v: { p?: double; r?: undefined } | { p?: string; r: "c" }): { p?: double; r?: undefined } | { p?: string } => v;
+>never : Symbol(never, Decl(staticOptionalUndefined.ts, 33, 5))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 33, 15))
+>p : Symbol(p, Decl(staticOptionalUndefined.ts, 33, 19))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>r : Symbol(r, Decl(staticOptionalUndefined.ts, 33, 31))
+>p : Symbol(p, Decl(staticOptionalUndefined.ts, 33, 51))
+>r : Symbol(r, Decl(staticOptionalUndefined.ts, 33, 63))
+>p : Symbol(p, Decl(staticOptionalUndefined.ts, 33, 76))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>r : Symbol(r, Decl(staticOptionalUndefined.ts, 33, 88))
+>p : Symbol(p, Decl(staticOptionalUndefined.ts, 33, 108))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 33, 15))
+
+console.log(never({ r: "c" }), never({ p: "p", r: "c" }), never({ p: 1.5 }), never({ r: undefined }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>never : Symbol(never, Decl(staticOptionalUndefined.ts, 33, 5))
+>r : Symbol(r, Decl(staticOptionalUndefined.ts, 34, 19))
+>never : Symbol(never, Decl(staticOptionalUndefined.ts, 33, 5))
+>p : Symbol(p, Decl(staticOptionalUndefined.ts, 34, 38))
+>r : Symbol(r, Decl(staticOptionalUndefined.ts, 34, 46))
+>never : Symbol(never, Decl(staticOptionalUndefined.ts, 33, 5))
+>p : Symbol(p, Decl(staticOptionalUndefined.ts, 34, 65))
+>never : Symbol(never, Decl(staticOptionalUndefined.ts, 33, 5))
+>r : Symbol(r, Decl(staticOptionalUndefined.ts, 34, 84))
+>undefined : Symbol(undefined)
+
+// The entries of a dictionary are left out, unless its type mentions `undefined`.
+type Doubles = { [key: string]: double };
+>Doubles : Symbol(Doubles, Decl(staticOptionalUndefined.ts, 34, 102))
+>key : Symbol(key, Decl(staticOptionalUndefined.ts, 37, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const entries = (v: { a: double | undefined; b?: double }): Doubles => v;
+>entries : Symbol(entries, Decl(staticOptionalUndefined.ts, 38, 5))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 38, 17))
+>a : Symbol(a, Decl(staticOptionalUndefined.ts, 38, 21))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticOptionalUndefined.ts, 38, 44))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Doubles : Symbol(Doubles, Decl(staticOptionalUndefined.ts, 34, 102))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 38, 17))
+
+console.log(entries({ a: undefined }), entries({ a: 1.5, b: 2.5 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>entries : Symbol(entries, Decl(staticOptionalUndefined.ts, 38, 5))
+>a : Symbol(a, Decl(staticOptionalUndefined.ts, 39, 21))
+>undefined : Symbol(undefined)
+>entries : Symbol(entries, Decl(staticOptionalUndefined.ts, 38, 5))
+>a : Symbol(a, Decl(staticOptionalUndefined.ts, 39, 48))
+>b : Symbol(b, Decl(staticOptionalUndefined.ts, 39, 56))
+
+const all = (v: { [key: string]: double | undefined }): Doubles => v;
+>all : Symbol(all, Decl(staticOptionalUndefined.ts, 40, 5))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 40, 13))
+>key : Symbol(key, Decl(staticOptionalUndefined.ts, 40, 19))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Doubles : Symbol(Doubles, Decl(staticOptionalUndefined.ts, 34, 102))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 40, 13))
+
+console.log(all({ a: undefined, b: 1.5 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>all : Symbol(all, Decl(staticOptionalUndefined.ts, 40, 5))
+>a : Symbol(a, Decl(staticOptionalUndefined.ts, 41, 17))
+>undefined : Symbol(undefined)
+>b : Symbol(b, Decl(staticOptionalUndefined.ts, 41, 31))
+
+const entry = (v: { [key: string]: double | undefined }): { a?: double } => v;
+>entry : Symbol(entry, Decl(staticOptionalUndefined.ts, 42, 5))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 42, 15))
+>key : Symbol(key, Decl(staticOptionalUndefined.ts, 42, 21))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticOptionalUndefined.ts, 42, 59))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 42, 15))
+
+console.log(entry({ a: undefined }), entry({ a: 1.5, b: 1.5 }), entry({}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>entry : Symbol(entry, Decl(staticOptionalUndefined.ts, 42, 5))
+>a : Symbol(a, Decl(staticOptionalUndefined.ts, 43, 19))
+>undefined : Symbol(undefined)
+>entry : Symbol(entry, Decl(staticOptionalUndefined.ts, 42, 5))
+>a : Symbol(a, Decl(staticOptionalUndefined.ts, 43, 44))
+>b : Symbol(b, Decl(staticOptionalUndefined.ts, 43, 52))
+>entry : Symbol(entry, Decl(staticOptionalUndefined.ts, 42, 5))
+
+const keeps = (v: { a: double | undefined }): { [key: string]: double | undefined } => v;
+>keeps : Symbol(keeps, Decl(staticOptionalUndefined.ts, 44, 5))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 44, 15))
+>a : Symbol(a, Decl(staticOptionalUndefined.ts, 44, 19))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>key : Symbol(key, Decl(staticOptionalUndefined.ts, 44, 49))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 44, 15))
+
+console.log(keeps({ a: undefined }), { a: undefined });
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>keeps : Symbol(keeps, Decl(staticOptionalUndefined.ts, 44, 5))
+>a : Symbol(a, Decl(staticOptionalUndefined.ts, 45, 19))
+>undefined : Symbol(undefined)
+>a : Symbol(a, Decl(staticOptionalUndefined.ts, 45, 38))
+>undefined : Symbol(undefined)
+
+// Generic code, where a type argument can contain `undefined`.
+type Box<T> = { y?: T };
+>Box : Symbol(Box, Decl(staticOptionalUndefined.ts, 45, 55))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 48, 9))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 48, 15))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 48, 9))
+
+const box = <T>(v: T): Box<T> => ({ y: v });
+>box : Symbol(box, Decl(staticOptionalUndefined.ts, 49, 5))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 49, 13))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 49, 16))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 49, 13))
+>Box : Symbol(Box, Decl(staticOptionalUndefined.ts, 45, 55))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 49, 13))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 49, 35))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 49, 16))
+
+console.log(box<double | undefined>(undefined), box<double | undefined>(1.5), box("s"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>box : Symbol(box, Decl(staticOptionalUndefined.ts, 49, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>undefined : Symbol(undefined)
+>box : Symbol(box, Decl(staticOptionalUndefined.ts, 49, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>box : Symbol(box, Decl(staticOptionalUndefined.ts, 49, 5))
+
+const unbox = (v: Box<double | undefined>): Box<double> => v;
+>unbox : Symbol(unbox, Decl(staticOptionalUndefined.ts, 51, 5))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 51, 15))
+>Box : Symbol(Box, Decl(staticOptionalUndefined.ts, 45, 55))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Box : Symbol(Box, Decl(staticOptionalUndefined.ts, 45, 55))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 51, 15))
+
+console.log(unbox({ y: undefined }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>unbox : Symbol(unbox, Decl(staticOptionalUndefined.ts, 51, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 52, 19))
+>undefined : Symbol(undefined)
+
+const wide = (v: { y: double | undefined; z: 1 }): { y?: double } => v;
+>wide : Symbol(wide, Decl(staticOptionalUndefined.ts, 53, 5))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 53, 14))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 53, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>z : Symbol(z, Decl(staticOptionalUndefined.ts, 53, 41))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 53, 52))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 53, 14))
+
+const boxFunction = <T>(f: () => T): Box<() => T> => ({ y: f });
+>boxFunction : Symbol(boxFunction, Decl(staticOptionalUndefined.ts, 54, 5))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 54, 21))
+>f : Symbol(f, Decl(staticOptionalUndefined.ts, 54, 24))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 54, 21))
+>Box : Symbol(Box, Decl(staticOptionalUndefined.ts, 45, 55))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 54, 21))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 54, 55))
+>f : Symbol(f, Decl(staticOptionalUndefined.ts, 54, 24))
+
+console.log(wide({ y: undefined, z: 1 }), boxFunction(() => 1.5).y?.());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>wide : Symbol(wide, Decl(staticOptionalUndefined.ts, 53, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 55, 18))
+>undefined : Symbol(undefined)
+>z : Symbol(z, Decl(staticOptionalUndefined.ts, 55, 32))
+>boxFunction(() => 1.5).y : Symbol(y, Decl(staticOptionalUndefined.ts, 48, 15))
+>boxFunction : Symbol(boxFunction, Decl(staticOptionalUndefined.ts, 54, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 48, 15))
+
+// A match agrees with the conversions.
+const isUndefined = <T>(v: T) => match(v, (o: { y: undefined }) => o, rest => "rest");
+>isUndefined : Symbol(isUndefined, Decl(staticOptionalUndefined.ts, 58, 5))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 58, 21))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 58, 24))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 58, 21))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 58, 24))
+>o : Symbol(o, Decl(staticOptionalUndefined.ts, 58, 43))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 58, 47))
+>o : Symbol(o, Decl(staticOptionalUndefined.ts, 58, 43))
+>rest : Symbol(rest, Decl(staticOptionalUndefined.ts, 58, 69))
+
+console.log(isUndefined({ x: 2.5 }), isUndefined({ y: undefined, x: 2.5 }), isUndefined({ y: 1.5 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isUndefined : Symbol(isUndefined, Decl(staticOptionalUndefined.ts, 58, 5))
+>x : Symbol(x, Decl(staticOptionalUndefined.ts, 59, 25))
+>isUndefined : Symbol(isUndefined, Decl(staticOptionalUndefined.ts, 58, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 59, 50))
+>undefined : Symbol(undefined)
+>x : Symbol(x, Decl(staticOptionalUndefined.ts, 59, 64))
+>isUndefined : Symbol(isUndefined, Decl(staticOptionalUndefined.ts, 58, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 59, 89))
+
+const orUndefined = <T>(v: T) => match(v, (o: { y: double | undefined }) => o, rest => "rest");
+>orUndefined : Symbol(orUndefined, Decl(staticOptionalUndefined.ts, 60, 5))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 60, 21))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 60, 24))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 60, 21))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 60, 24))
+>o : Symbol(o, Decl(staticOptionalUndefined.ts, 60, 43))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 60, 47))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>o : Symbol(o, Decl(staticOptionalUndefined.ts, 60, 43))
+>rest : Symbol(rest, Decl(staticOptionalUndefined.ts, 60, 78))
+
+console.log(orUndefined({ x: 2.5 }), orUndefined({ y: undefined, x: 2.5 }), orUndefined({ y: 1.5 }), orUndefined({ y: "y" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>orUndefined : Symbol(orUndefined, Decl(staticOptionalUndefined.ts, 60, 5))
+>x : Symbol(x, Decl(staticOptionalUndefined.ts, 61, 25))
+>orUndefined : Symbol(orUndefined, Decl(staticOptionalUndefined.ts, 60, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 61, 50))
+>undefined : Symbol(undefined)
+>x : Symbol(x, Decl(staticOptionalUndefined.ts, 61, 64))
+>orUndefined : Symbol(orUndefined, Decl(staticOptionalUndefined.ts, 60, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 61, 89))
+>orUndefined : Symbol(orUndefined, Decl(staticOptionalUndefined.ts, 60, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 61, 114))
+
+const isOptional = <T>(v: T) => match(v, (o: { y?: double }) => o, rest => "rest");
+>isOptional : Symbol(isOptional, Decl(staticOptionalUndefined.ts, 62, 5))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 62, 20))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 62, 23))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 62, 20))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 62, 23))
+>o : Symbol(o, Decl(staticOptionalUndefined.ts, 62, 42))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 62, 46))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>o : Symbol(o, Decl(staticOptionalUndefined.ts, 62, 42))
+>rest : Symbol(rest, Decl(staticOptionalUndefined.ts, 62, 66))
+
+console.log(isOptional({ x: 2.5 }), isOptional({ y: undefined, x: 2.5 }), isOptional({ y: 1.5 }), isOptional({ y: "y" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isOptional : Symbol(isOptional, Decl(staticOptionalUndefined.ts, 62, 5))
+>x : Symbol(x, Decl(staticOptionalUndefined.ts, 63, 24))
+>isOptional : Symbol(isOptional, Decl(staticOptionalUndefined.ts, 62, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 63, 48))
+>undefined : Symbol(undefined)
+>x : Symbol(x, Decl(staticOptionalUndefined.ts, 63, 62))
+>isOptional : Symbol(isOptional, Decl(staticOptionalUndefined.ts, 62, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 63, 86))
+>isOptional : Symbol(isOptional, Decl(staticOptionalUndefined.ts, 62, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 63, 110))
+
+const isDoubles = <T>(v: T) => match(v, (o: Doubles) => o, rest => "rest");
+>isDoubles : Symbol(isDoubles, Decl(staticOptionalUndefined.ts, 64, 5))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 64, 19))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 64, 22))
+>T : Symbol(T, Decl(staticOptionalUndefined.ts, 64, 19))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 64, 22))
+>o : Symbol(o, Decl(staticOptionalUndefined.ts, 64, 41))
+>Doubles : Symbol(Doubles, Decl(staticOptionalUndefined.ts, 34, 102))
+>o : Symbol(o, Decl(staticOptionalUndefined.ts, 64, 41))
+>rest : Symbol(rest, Decl(staticOptionalUndefined.ts, 64, 58))
+
+console.log(isDoubles({ a: undefined, b: 1.5 }), isDoubles({ a: "a" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isDoubles : Symbol(isDoubles, Decl(staticOptionalUndefined.ts, 64, 5))
+>a : Symbol(a, Decl(staticOptionalUndefined.ts, 65, 23))
+>undefined : Symbol(undefined)
+>b : Symbol(b, Decl(staticOptionalUndefined.ts, 65, 37))
+>isDoubles : Symbol(isDoubles, Decl(staticOptionalUndefined.ts, 64, 5))
+>a : Symbol(a, Decl(staticOptionalUndefined.ts, 65, 60))
+
+const states = (v: { y: double | undefined } | { x: 1 }) => match(v, (o: { y: double }) => "double", (o: { y: undefined }) => "undefined", rest => "missing");
+>states : Symbol(states, Decl(staticOptionalUndefined.ts, 66, 5))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 66, 16))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 66, 20))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticOptionalUndefined.ts, 66, 48))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 66, 16))
+>o : Symbol(o, Decl(staticOptionalUndefined.ts, 66, 70))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 66, 74))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>o : Symbol(o, Decl(staticOptionalUndefined.ts, 66, 102))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 66, 106))
+>rest : Symbol(rest, Decl(staticOptionalUndefined.ts, 66, 138))
+
+console.log(states({ y: 1.5 }), states({ y: undefined }), states({ x: 1 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>states : Symbol(states, Decl(staticOptionalUndefined.ts, 66, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 67, 20))
+>states : Symbol(states, Decl(staticOptionalUndefined.ts, 66, 5))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 67, 40))
+>undefined : Symbol(undefined)
+>states : Symbol(states, Decl(staticOptionalUndefined.ts, 66, 5))
+>x : Symbol(x, Decl(staticOptionalUndefined.ts, 67, 66))
+
+const first = (v: { x: { w: 1.5 } | double } | null) => match(v, (o: { x: double } | { y: undefined }) => o, rest => "rest");
+>first : Symbol(first, Decl(staticOptionalUndefined.ts, 68, 5))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 68, 15))
+>x : Symbol(x, Decl(staticOptionalUndefined.ts, 68, 19))
+>w : Symbol(w, Decl(staticOptionalUndefined.ts, 68, 24))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticOptionalUndefined.ts, 68, 15))
+>o : Symbol(o, Decl(staticOptionalUndefined.ts, 68, 66))
+>x : Symbol(x, Decl(staticOptionalUndefined.ts, 68, 70))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticOptionalUndefined.ts, 68, 86))
+>o : Symbol(o, Decl(staticOptionalUndefined.ts, 68, 66))
+>rest : Symbol(rest, Decl(staticOptionalUndefined.ts, 68, 108))
+
+console.log(first({ x: 2.5 }), first({ x: { w: 1.5 } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>first : Symbol(first, Decl(staticOptionalUndefined.ts, 68, 5))
+>x : Symbol(x, Decl(staticOptionalUndefined.ts, 69, 19))
+>first : Symbol(first, Decl(staticOptionalUndefined.ts, 68, 5))
+>x : Symbol(x, Decl(staticOptionalUndefined.ts, 69, 38))
+>w : Symbol(w, Decl(staticOptionalUndefined.ts, 69, 43))
+
+export {};
+

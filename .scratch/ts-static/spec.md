@@ -25,6 +25,7 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - No reassignment: `const` only. No `let`, `var`, `++` or compound assignment.
 - Records, arrays and functions have structural types. Primitives, `Error` and classes are nominal, see Nominal types.
 - A conversion yields exactly the target type's properties. It reaches inside arrays, and wraps functions so that arguments and results are converted. The compiler skips the work when nothing would be dropped.
+- An optional property accepts `undefined`, and is left out then. So it never contains `undefined`, and `y?: T | undefined` means the same as `y?: T`. The entries of a dictionary work the same way, unless its type mentions `undefined`. A required property must be present, also if its type allows `undefined` (ticket 47).
 - A union value belongs to exactly one member, the first that its type converts to. So `{ x, y, z }` to `{ x } | { y }` gives `{ x }`. A union in which a later member converts to an earlier one is an error: `Dog | Animal` is allowed, `Animal | Dog` is not.
 - `===` compares contents, see Equality. `==` is removed.
 
@@ -92,7 +93,7 @@ const text = match(value,
 ```
 
 - The first handler whose parameter type the value fits receives the value converted to that type, and `match` returns its result. The matched variable doesn't change.
-- Data fits by its contents: `{ x: 1 }` fits `{ x: bigint }` and `{ x: 1; y?: string }`, but `{ x: 1, y: 2 }` doesn't fit the latter. Missing and `undefined` properties are the same.
+- Data fits by its contents: `{ x: 1 }` fits `{ x: bigint }` and `{ x: 1; y?: string }`, but `{ x: 1, y: 2 }` doesn't fit the latter. A missing property doesn't fit `y: undefined`, which requires it.
 - A value fits a nominal type when it is of that kind. A pattern can also read its public members, as in `({ message }: Error) => …`.
 - A function fits by its current type, the type it was last converted to. In a union in which only this type tells two members apart, its index is stored with the function as a label (ADR 0007).
 - A text fits a template literal type such as `` `${double}px` `` if there is some way to split it into the fixed texts and texts that can be read as the inserted types. Numbers are read in decimal notation, so `"1.50px"` fits and `"0x10px"` doesn't (ticket 43).

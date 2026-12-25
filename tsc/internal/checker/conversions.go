@@ -441,7 +441,7 @@ func (p *conversionPlanner) getPartTypes(prop *ast.Symbol) []*Type {
 
 // partConvertsTo reports whether one of these types converts to a property of the target.
 func (p *conversionPlanner) partConvertsTo(t *Type, target *ast.Symbol) bool {
-	if t == p.c.missingType {
+	if t == p.c.missingType || t.flags&TypeFlagsUndefined != 0 && target.Flags()&ast.SymbolFlagsOptional != 0 {
 		return target.Flags()&ast.SymbolFlagsOptional != 0
 	}
 	return p.c.isTypeAssignableTo(t, p.c.getNonMissingTypeOfSymbol(target))
@@ -561,7 +561,9 @@ func (p *conversionPlanner) fillRecord(plan *conversionPlan) {
 				plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
 				return
 			}
-			plan.rest = p.buildPart(plan, partKey{isRest: true}, info.valueType, targetInfo.valueType)
+			valueType, omitsUndefined := p.splitUndefined(info.valueType, targetInfo.valueType)
+			plan.omitsUndefined = plan.omitsUndefined || omitsUndefined
+			plan.rest = p.buildPart(plan, partKey{isRest: true}, valueType, targetInfo.valueType)
 			if plan.kind == conversionPlanKindUnsupported {
 				return
 			}
@@ -581,28 +583,60 @@ func (p *conversionPlanner) fillRecord(plan *conversionPlan) {
 			continue
 		}
 		optional := prop.Flags()&ast.SymbolFlagsOptional != 0
-		propPlan := p.buildPart(plan, propertyKey(prop.Name()), c.removeMissingType(c.getTypeOfSymbol(prop), optional), propTarget)
+		propType := c.removeMissingType(c.getTypeOfSymbol(prop), optional)
+		omitsUndefined := false
+		if targetProp := c.getPropertyOfType(target, prop.Name()); !optional && (targetProp == nil || targetProp.Flags()&ast.SymbolFlagsOptional != 0) {
+			propType, omitsUndefined = p.splitUndefined(propType, propTarget)
+		}
+		plan.drops = plan.drops || omitsUndefined
+		if omitsUndefined && propType.flags&TypeFlagsNever != 0 && plan.kind == conversionPlanKindRecord {
+			// The property is always left out.
+			continue
+		}
+		propPlan := p.buildPart(plan, propertyKey(prop.Name()), propType, propTarget)
 		if plan.kind == conversionPlanKindUnsupported {
 			return
 		}
-		plan.properties = append(plan.properties, conversionPlanProperty{name: prop.Name(), optional: optional, plan: propPlan})
+		plan.properties = append(plan.properties, conversionPlanProperty{name: prop.Name(), optional: optional, omitsUndefined: omitsUndefined, plan: propPlan})
 	}
 	for _, prop := range c.getPropertiesOfType(target) {
 		if c.getPropertyOfType(source, prop.Name()) != nil {
 			continue
 		}
 		if info := c.getApplicableIndexInfoForName(source, prop.Name()); info != nil {
-			propPlan := p.buildPart(plan, propertyKey(prop.Name()), info.valueType, targetType(prop.Name()))
+			propType, omitsUndefined := p.splitUndefined(info.valueType, targetType(prop.Name()))
+			plan.drops = plan.drops || omitsUndefined
+			propPlan := p.buildPart(plan, propertyKey(prop.Name()), propType, targetType(prop.Name()))
 			if plan.kind == conversionPlanKindUnsupported {
 				return
 			}
-			plan.properties = append(plan.properties, conversionPlanProperty{name: prop.Name(), optional: true, plan: propPlan})
+			plan.properties = append(plan.properties, conversionPlanProperty{name: prop.Name(), optional: true, omitsUndefined: omitsUndefined, plan: propPlan})
 		} else if open {
 			// The type argument may declare this property.
 			plan.fail(diagnostics.Type_0_cannot_be_converted_to_type_1_because_the_type_argument_can_have_an_optional_property_of_1_with_another_type)
 			return
 		}
 	}
+	if plan.kind == conversionPlanKindDictionary {
+		// A dictionary is copied with all its properties, so either all or none of them can be `undefined`.
+		plan.omitsUndefined = plan.omitsUndefined || core.Some(plan.properties, func(property conversionPlanProperty) bool { return property.omitsUndefined })
+		plan.drops = plan.drops || plan.omitsUndefined
+		if plan.omitsUndefined && (core.Some(c.getPropertiesOfType(target), func(prop *ast.Symbol) bool { return p.acceptsUndefined(targetType(prop.Name())) }) ||
+			core.Some(targetIndexInfos, func(info *IndexInfo) bool { return p.acceptsUndefined(info.valueType) })) {
+			plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
+		}
+	}
+}
+
+// splitUndefined removes `undefined` from the type of a property that the target can leave out, and reports whether the
+// value can be `undefined`, so that the property has to be left out.
+func (p *conversionPlanner) splitUndefined(source *Type, target *Type) (*Type, bool) {
+	if !p.c.static || p.acceptsUndefined(target) {
+		return source, false
+	}
+	defined := p.c.withoutUndefined(source)
+	filled := p.fill(defined)
+	return defined, defined != source || p.acceptsUndefined(filled) || p.argumentMayBeUndefined(filled)
 }
 
 // getElementTypeAt returns the type of an element, or nil if there is none. Elements after a rest element
@@ -1411,6 +1445,13 @@ func (p *conversionPlanner) appliesTo(plan *conversionPlan, source *Type, assume
 			}
 			optional := prop.Flags()&ast.SymbolFlagsOptional != 0
 			propType := c.removeMissingType(c.getTypeOfSymbol(prop), optional)
+			if targetProp := c.getPropertyOfType(plan.target, property.name); !optional && targetProp != nil && targetProp.Flags()&ast.SymbolFlagsOptional != 0 {
+				defined, omitsUndefined := p.splitUndefined(propType, c.removeMissingType(c.getTypeOfSymbol(targetProp), true /*isOptional*/))
+				if omitsUndefined && !property.omitsUndefined {
+					return false
+				}
+				propType = defined
+			}
 			if optional && !property.optional || !p.partAppliesTo(property.plan, propType, c.getTypeOfPropertyOfType(plan.target, property.name), assumed) {
 				return false
 			}
@@ -1790,6 +1831,23 @@ func (p *conversionPlanner) getRecordOverlapTest(a *Type, b *Type, union *Type, 
 			}
 			continue
 		}
+		if typeA != nil && optionalA && typeA.flags&TypeFlagsNever != 0 && typeB.flags&TypeFlagsNever == 0 {
+			// The property is never present in a value of type a.
+			if !canTestPresence {
+				return nil, false
+			}
+			test := &printer.ConversionTest{Kind: printer.ConversionTestKindHasNot, Text: name}
+			if !optional {
+				// It is always present in a value of type b, so this test is enough.
+				return test, true
+			}
+			tests = append(tests, test)
+			continue
+		}
+		if typeA != nil && typeB.flags&TypeFlagsNever != 0 && optional && !optionalA && typeA.flags&TypeFlagsNever == 0 && canTestPresence {
+			// It is always present in a value of type a, and never in one of type b.
+			return &printer.ConversionTest{Kind: printer.ConversionTestKindHas, Text: name}, true
+		}
 		if typeA == nil {
 			if !optional || !canTestPresence {
 				return nil, false
@@ -1812,6 +1870,10 @@ func (p *conversionPlanner) getRecordOverlapTest(a *Type, b *Type, union *Type, 
 			}
 			tests = append(tests, test)
 		}
+	}
+	if infoA != nil && infoA.valueType.flags&TypeFlagsNever != 0 {
+		// Like a record without other properties.
+		infoA = nil
 	}
 	if infoB != nil {
 		other := &printer.ConversionTest{Kind: printer.ConversionTestKindEveryOther, Names: names}

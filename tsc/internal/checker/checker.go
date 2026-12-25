@@ -13545,6 +13545,10 @@ func (c *Checker) hasEmptyObjectIntersection(t *Type) bool {
 }
 
 func (c *Checker) getExactOptionalUnassignableProperties(source *Type, target *Type) []*ast.Symbol {
+	if c.static {
+		// `undefined` is accepted for an optional property.
+		return nil
+	}
 	if isTupleType(source) && isTupleType(target) {
 		return nil
 	}
@@ -17193,7 +17197,7 @@ func (c *Checker) getNonMissingTypeOfSymbol(symbol *ast.Symbol) *Type {
 func (c *Checker) getTypeOfInstantiatedSymbol(symbol *ast.Symbol) *Type {
 	links := c.valueSymbolLinks.Get(symbol)
 	if links.resolvedType == nil {
-		links.resolvedType = c.instantiateType(c.getTypeOfSymbol(links.target), links.mapper)
+		links.resolvedType = c.withoutOptionalUndefined(symbol, c.instantiateType(c.getTypeOfSymbol(links.target), links.mapper))
 	}
 	return links.resolvedType
 }
@@ -17357,6 +17361,9 @@ func (c *Checker) getTypeForVariableLikeDeclaration(declaration *ast.Node, inclu
 		}
 	}
 	if declaredType != nil {
+		if isProperty && isOptional {
+			declaredType = c.withoutOptionalUndefined(declaration.Symbol(), declaredType)
+		}
 		return c.addOptionalityEx(declaredType, isProperty, isOptional)
 	}
 	if c.noImplicitAny && ast.IsVariableDeclaration(declaration) && !ast.IsBindingPattern(declaration.Name()) &&
@@ -21905,6 +21912,7 @@ func (c *Checker) getTypeOfMappedSymbol(symbol *ast.Symbol) *Type {
 		case symbol.CheckFlags()&ast.CheckFlagsStripOptional != 0:
 			propType = c.removeMissingOrUndefinedType(propType)
 		}
+		propType = c.withoutOptionalUndefined(symbol, propType)
 		if c.popTypeResolution() {
 			if links.resolvedType == nil {
 				links.resolvedType = propType

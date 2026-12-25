@@ -94,7 +94,7 @@ const line = { from: { x: 1.0 }, to: { x: 2.0, y: "b" } };
 console.log(same(line, line), same(line, { from: { x: 1.0 }, to: { x: 2.0, y: "b" } }), different(line, { from: { x: 1.0 }, to: { x: 2.0, y: "c" } }));
 // A missing optional property equals `undefined`, and the order of the properties doesn't matter.
 const samePoint = (p, q) => __equal(p, q);
-console.log(samePoint({ x: 1.0 }, { x: 1.0, y: undefined }), samePoint({ x: 1.0, y: undefined }, { x: 1.0 }), samePoint({ x: 1.0 }, { x: 1.0, y: "" }), samePoint({ y: "a", x: 1.0 }, { x: 1.0, y: "a" }));
+console.log(samePoint({ x: 1.0 }, __convert_1({ x: 1.0, y: undefined })), samePoint(__convert_2({ x: 1.0, y: undefined }), { x: 1.0 }), samePoint({ x: 1.0 }, { x: 1.0, y: "" }), samePoint({ y: "a", x: 1.0 }, { x: 1.0, y: "a" }));
 // Arrays and tuples. The length counts.
 const sameLists = (p, q) => __equal(p, q);
 const sameTuples = (p, q) => __equal(p, q);
@@ -144,12 +144,18 @@ console.log(optional(undefined, undefined, []), optional(() => "a", undefined, [
 const sameTree = (p, q) => __equal(p, q);
 const leaf = { value: 1n, children: [] };
 console.log(sameTree({ value: 2n, children: [leaf, leaf] }, { value: 2n, children: [leaf, { value: 1n, children: [] }] }), sameTree(leaf, { value: 1n, children: [], parent: leaf }));
-const describe = (v, w) => __equal(v, w) ? typeof v.name === "string" ? ((n) => "name")(v) : (rest => "other")(__convert_1(v)) : "different";
+const describe = (v, w) => __equal(v, w) ? typeof v.name === "string" ? ((n) => "name")(v) : (rest => "other")(__convert_3(v)) : "different";
 __console.log(describe({}, {}), describe({ name: "a" }, {}));
 function __convert_1(v) {
-    return !Object.hasOwn(v, "size") ? v : __convert_2(v);
+    return { x: v.x };
 }
 function __convert_2(v) {
+    return { x: v.x };
+}
+function __convert_3(v) {
+    return !Object.hasOwn(v, "size") ? v : __convert_4(v);
+}
+function __convert_4(v) {
     return {};
 }
 //// [ts-static-runtime.mjs]
