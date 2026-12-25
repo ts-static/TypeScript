@@ -1,0 +1,182 @@
+//// [tests/cases/static/staticDictionaryRestErrors.ts] ////
+
+=== staticDictionaryRestErrors.ts ===
+// A rest element next to a computed key that still is an error, although the value is or can be a dictionary
+
+
+export {};
+
+type Prices = { shipping: 5; [item: string]: double };
+>Prices : Prices
+>shipping : 5
+>item : string
+
+type Plain = { [item: string]: double };
+>Plain : Plain
+>item : string
+
+// The type of the rest has forgotten the named keys.
+const a1 = (prices: Prices, item: string) => { const { [item]: _, ...rest } = prices; const five: 5 = rest.shipping; return five; };
+>a1 : (prices: Prices, item: string) => 5
+>(prices: Prices, item: string) => { const { [item]: _, ...rest } = prices; const five: 5 = rest.shipping; return five; } : (prices: Prices, item: string) => 5
+>prices : Prices
+>item : string
+>item : string
+>_ : double | undefined
+>rest : { [item: string]: double; }
+>prices : Prices
+>five : 5
+>rest.shipping : double | undefined
+>rest : { [item: string]: double; }
+>shipping : double | undefined
+>five : 5
+
+const a2 = (prices: Prices, item: string): Prices => { const { [item]: _, ...rest } = prices; return rest; };
+>a2 : (prices: Prices, item: string) => Prices
+>(prices: Prices, item: string): Prices => { const { [item]: _, ...rest } = prices; return rest; } : (prices: Prices, item: string) => Prices
+>prices : Prices
+>item : string
+>item : string
+>_ : double | undefined
+>rest : { [item: string]: double; }
+>prices : Prices
+>rest : { [item: string]: double; }
+
+const a3 = <K extends string>(values: { a: double; [key: string]: double }, key: K): { a: double; [key: string]: double } => { const { [key]: _, ...rest } = values; return rest; };
+>a3 : <K extends string>(values: { a: double; [key: string]: double; }, key: K) => { a: double; [key: string]: double; }
+><K extends string>(values: { a: double; [key: string]: double }, key: K): { a: double; [key: string]: double } => { const { [key]: _, ...rest } = values; return rest; } : <K extends string>(values: { a: double; [key: string]: double; }, key: K) => { a: double; [key: string]: double; }
+>values : { [key: string]: double; a: double; }
+>a : double
+>key : string
+>key : K
+>a : double
+>key : string
+>key : K
+>_ : { [key: string]: double; a: double; }[K]
+>rest : { [key: string]: double; }
+>values : { [key: string]: double; a: double; }
+>rest : { [key: string]: double; }
+
+// Records, also next to a dictionary in a union
+const b1 = (user: { id: bigint; name: string }, key: "id" | "name") => { const { [key]: _, ...rest } = user; return rest; };
+>b1 : (user: { id: bigint; name: string; }, key: "id" | "name") => {}
+>(user: { id: bigint; name: string }, key: "id" | "name") => { const { [key]: _, ...rest } = user; return rest; } : (user: { id: bigint; name: string; }, key: "id" | "name") => {}
+>user : { id: bigint; name: string; }
+>id : bigint
+>name : string
+>key : "id" | "name"
+>key : "id" | "name"
+>_ : string | bigint
+>rest : {}
+>user : { id: bigint; name: string; }
+>rest : {}
+
+const b2 = (v: { id: bigint; name: string } | Plain, key: "id" | "name") => { const { [key]: _, ...rest } = v; return rest; };
+>b2 : (v: { id: bigint; name: string; } | Plain, key: "id" | "name") => {} | Plain
+>(v: { id: bigint; name: string } | Plain, key: "id" | "name") => { const { [key]: _, ...rest } = v; return rest; } : (v: { id: bigint; name: string; } | Plain, key: "id" | "name") => {} | Plain
+>v : { id: bigint; name: string; } | Plain
+>id : bigint
+>name : string
+>key : "id" | "name"
+>key : "id" | "name"
+>_ : string | bigint | double | undefined
+>rest : {} | Plain
+>v : { id: bigint; name: string; } | Plain
+>rest : {} | Plain
+
+const b3 = <K extends "id" | "name">(user: { id: bigint; name: string }, key: K) => { const { [key]: _, ...rest } = user; return rest; };
+>b3 : <K extends "id" | "name">(user: { id: bigint; name: string; }, key: K) => Omit<{ id: bigint; name: string; }, K>
+><K extends "id" | "name">(user: { id: bigint; name: string }, key: K) => { const { [key]: _, ...rest } = user; return rest; } : <K extends "id" | "name">(user: { id: bigint; name: string; }, key: K) => Omit<{ id: bigint; name: string; }, K>
+>user : { id: bigint; name: string; }
+>id : bigint
+>name : string
+>key : K
+>key : K
+>_ : { id: bigint; name: string; }[K]
+>rest : Omit<{ id: bigint; name: string; }, K>
+>user : { id: bigint; name: string; }
+>rest : Omit<{ id: bigint; name: string; }, K>
+
+// The named keys of a type parameter aren't known.
+const c1 = <T extends Plain>(values: T, key: string) => { const { [key]: _, ...rest } = values; return rest; };
+>c1 : <T extends Plain>(values: T, key: string) => Omit<T, string>
+><T extends Plain>(values: T, key: string) => { const { [key]: _, ...rest } = values; return rest; } : <T extends Plain>(values: T, key: string) => Omit<T, string>
+>values : T
+>key : string
+>key : string
+>_ : double | undefined
+>rest : Omit<T, string>
+>values : T
+>rest : Omit<T, string>
+
+const c2 = <T extends Plain, K extends keyof T>(values: T, key: K) => { const { [key]: _, ...rest } = values; return rest; };
+>c2 : <T extends Plain, K extends keyof T>(values: T, key: K) => Omit<T, K>
+><T extends Plain, K extends keyof T>(values: T, key: K) => { const { [key]: _, ...rest } = values; return rest; } : <T extends Plain, K extends keyof T>(values: T, key: K) => Omit<T, K>
+>values : T
+>key : K
+>key : K
+>_ : T[K]
+>rest : Omit<T, K>
+>values : T
+>rest : Omit<T, K>
+
+const c3 = <T>(values: { [P in keyof T]: bigint }, key: keyof T) => { const { [key]: _, ...rest } = values; return rest; };
+>c3 : <T>(values: { [P in keyof T]: bigint; }, key: keyof T) => Omit<{ [P in keyof T]: bigint; }, keyof T>
+><T>(values: { [P in keyof T]: bigint }, key: keyof T) => { const { [key]: _, ...rest } = values; return rest; } : <T>(values: { [P in keyof T]: bigint; }, key: keyof T) => Omit<{ [P in keyof T]: bigint; }, keyof T>
+>values : { [P in keyof T]: bigint; }
+>key : keyof T
+>key : keyof T
+>_ : { [P in keyof T]: bigint; }[keyof T]
+>rest : Omit<{ [P in keyof T]: bigint; }, keyof T>
+>values : { [P in keyof T]: bigint; }
+>rest : Omit<{ [P in keyof T]: bigint; }, keyof T>
+
+// The value of a named key is needed both converted and as it is.
+const d1 = (prices: Prices, item: string) => { const { shipping, [item]: _, ...rest } = prices; return rest; };
+>d1 : (prices: Prices, item: string) => { [item: string]: double; }
+>(prices: Prices, item: string) => { const { shipping, [item]: _, ...rest } = prices; return rest; } : (prices: Prices, item: string) => { [item: string]: double; }
+>prices : Prices
+>item : string
+>shipping : 5
+>item : string
+>_ : double | undefined
+>rest : { [item: string]: double; }
+>prices : Prices
+>rest : { [item: string]: double; }
+
+const d2 = (prices: Prices, item: "shipping" | "tea") => { const { [item]: price, ...rest } = prices; return rest; };
+>d2 : (prices: Prices, item: "shipping" | "tea") => { [item: string]: double; }
+>(prices: Prices, item: "shipping" | "tea") => { const { [item]: price, ...rest } = prices; return rest; } : (prices: Prices, item: "shipping" | "tea") => { [item: string]: double; }
+>prices : Prices
+>item : "shipping" | "tea"
+>item : "shipping" | "tea"
+>price : 5 | double | undefined
+>rest : { [item: string]: double; }
+>prices : Prices
+>rest : { [item: string]: double; }
+
+const d3 = <K extends string>(prices: Prices, item: K) => { const { [item]: _, ...rest } = prices; return rest; };
+>d3 : <K extends string>(prices: Prices, item: K) => { [item: string]: double; }
+><K extends string>(prices: Prices, item: K) => { const { [item]: _, ...rest } = prices; return rest; } : <K extends string>(prices: Prices, item: K) => { [item: string]: double; }
+>prices : Prices
+>item : K
+>item : K
+>_ : Prices[K]
+>rest : { [item: string]: double; }
+>prices : Prices
+>rest : { [item: string]: double; }
+
+const d4 = (values: { [key: string]: double } | { a: 1.5; [key: string]: decimal }, key: string) => { const { [key]: _, ...rest } = values; return rest; };
+>d4 : (values: { [key: string]: double; } | { a: 1.5; [key: string]: decimal; }, key: string) => { [key: string]: double; } | { [key: string]: decimal; }
+>(values: { [key: string]: double } | { a: 1.5; [key: string]: decimal }, key: string) => { const { [key]: _, ...rest } = values; return rest; } : (values: { [key: string]: double; } | { a: 1.5; [key: string]: decimal; }, key: string) => { [key: string]: double; } | { [key: string]: decimal; }
+>values : { [key: string]: double; } | { [key: string]: decimal; a: 1.5; }
+>key : string
+>a : 1.5
+>key : string
+>key : string
+>key : string
+>_ : double | decimal | undefined
+>rest : { [key: string]: double; } | { [key: string]: decimal; }
+>values : { [key: string]: double; } | { [key: string]: decimal; a: 1.5; }
+>rest : { [key: string]: double; } | { [key: string]: decimal; }
+

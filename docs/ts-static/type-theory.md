@@ -138,7 +138,18 @@ const g = (d: { [key: string]: string }) => ({ a: 1, ...d }); // { a: string | b
 
 The last part that certainly has a key decides its type, together with every later part that may have it. So nothing that is still in the value is missing in its type, and no later part can replace a property unnoticed.
 
-In a pattern, a rest element next to a computed key is an error, unless the type of the key is a single literal. After `const { [k]: _, ...r } = v` with `k: "a" | "b"`, `r` lacks only one of the two properties, and a type without both would hide the other.
+In a pattern, a rest element next to a computed key lacks one property, but the type of the key may not say which one. After `const { [k]: _, ...r } = v` with `k: "a" | "b"`, `r` still has one of the two, and a type without both would hide it.
+
+- **For a dictionary**, the type of the entries covers it. The type of `r` forgets every known key that `k` could match, and their values convert to the type of the entries. A known key that `k` can't match stays.
+- **For a record**, nothing covers it, so this is an error unless the type of the key is a single literal. It is also one for a type parameter, whose known keys aren't known.
+
+```ts
+type Prices = { shipping: 5; [item: string]: double };
+const without = (prices: Prices, item: string) => { const { [item]: _, ...rest } = prices; return rest; }; // { [item: string]: double }
+const milk = (prices: Prices, item: "tea" | "milk") => { const { [item]: _, ...rest } = prices; return rest; }; // Prices
+```
+
+`without({ shipping: 5, tea: 2.5 }, "tea")` is a `{ shipping: 5.0 }`, as if `prices` had been converted to `{ [item: string]: double }` first. If the pattern also needs the value of such a key as it is, as `const { shipping, [item]: _, ...rest } = prices` does, it is an error for now.
 
 ## Elements that move
 

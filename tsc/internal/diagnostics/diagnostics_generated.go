@@ -4116,7 +4116,7 @@ var The_right_operand_of_0_must_be_a_boolean_when_option_static_is_enabled_but_t
 
 var Operator_0_can_only_be_applied_to_a_bigint_when_option_static_is_enabled_but_this_has_type_1 = &Message{code: 18272, category: CategoryError, key: "Operator_0_can_only_be_applied_to_a_bigint_when_option_static_is_enabled_but_this_has_type_1_18272", text: "Operator '{0}' can only be applied to a 'bigint' when option 'static' is enabled, but this has type '{1}'."}
 
-var A_rest_element_cannot_be_used_next_to_a_computed_key_when_option_static_is_enabled_unless_the_type_of_the_key_is_a_single_literal_The_type_0_does_not_say_which_property_is_left_out = &Message{code: 18273, category: CategoryError, key: "A_rest_element_cannot_be_used_next_to_a_computed_key_when_option_static_is_enabled_unless_the_type_o_18273", text: "A rest element cannot be used next to a computed key when option 'static' is enabled, unless the type of the key is a single literal. The type '{0}' does not say which property is left out."}
+var A_rest_element_cannot_be_used_next_to_a_computed_key_when_option_static_is_enabled_unless_the_type_of_the_key_is_a_single_literal_or_the_value_is_a_dictionary_whose_type_is_known_The_type_0_does_not_say_which_property_is_left_out = &Message{code: 18273, category: CategoryError, key: "A_rest_element_cannot_be_used_next_to_a_computed_key_when_option_static_is_enabled_unless_the_type_o_18273", text: "A rest element cannot be used next to a computed key when option 'static' is enabled, unless the type of the key is a single literal or the value is a dictionary whose type is known. The type '{0}' does not say which property is left out."}
 
 var Destructuring_a_computed_key_of_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with_instead = &Message{code: 18274, category: CategoryError, key: "Destructuring_a_computed_key_of_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with__18274", text: "Destructuring a computed key of a value of type '{0}' is not supported yet in this pattern. Read it with '[]' instead."}
 
@@ -6728,7 +6728,7 @@ var allMessages = [...]**Message{
 	&A_condition_must_be_a_boolean_when_option_static_is_enabled_but_this_has_type_0_Compare_the_value_as_in_v_undefined,
 	&The_right_operand_of_0_must_be_a_boolean_when_option_static_is_enabled_but_this_has_type_1_Use_v_w_for_a_default_value_or_c_v_Colon_w_to_choose_between_two_values,
 	&Operator_0_can_only_be_applied_to_a_bigint_when_option_static_is_enabled_but_this_has_type_1,
-	&A_rest_element_cannot_be_used_next_to_a_computed_key_when_option_static_is_enabled_unless_the_type_of_the_key_is_a_single_literal_The_type_0_does_not_say_which_property_is_left_out,
+	&A_rest_element_cannot_be_used_next_to_a_computed_key_when_option_static_is_enabled_unless_the_type_of_the_key_is_a_single_literal_or_the_value_is_a_dictionary_whose_type_is_known_The_type_0_does_not_say_which_property_is_left_out,
 	&Destructuring_a_computed_key_of_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with_instead,
 	&Regular_expressions_cannot_be_used_when_option_static_is_enabled,
 	&Tagged_templates_cannot_be_used_when_option_static_is_enabled,

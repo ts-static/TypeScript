@@ -1,0 +1,967 @@
+//// [tests/cases/static/staticDictionaryRest.ts] ////
+
+=== staticDictionaryRest.ts ===
+// The rest of a dictionary next to a computed key forgets every named key that the computed key could match. Their values are
+// converted to the type of the entries.
+
+
+export {};
+
+type Prices = { shipping: 5; [item: string]: double };
+>Prices : Prices
+>shipping : 5
+>item : string
+
+type Plain = { [item: string]: double };
+>Plain : Plain
+>item : string
+
+const prices: Prices = { shipping: 5, tea: 2.5 };
+>prices : Prices
+>{ shipping: 5, tea: 2.5 } : { shipping: 5; tea: double; }
+>shipping : 5
+>5 : 5
+>tea : double
+>2.5 : 2.5
+
+const without = (prices: Prices, item: string): Plain => {
+>without : (prices: Prices, item: string) => Plain
+>(prices: Prices, item: string): Plain => {    const { [item]: _, ...rest } = prices;    return rest;} : (prices: Prices, item: string) => Plain
+>prices : Prices
+>item : string
+
+    const { [item]: _, ...rest } = prices;
+>item : string
+>_ : double | undefined
+>rest : { [item: string]: double; }
+>prices : Prices
+
+    return rest;
+>rest : { [item: string]: double; }
+
+};
+console.log(without(prices, "tea"), without(prices, "shipping"), without(prices, "milk"));
+>console.log(without(prices, "tea"), without(prices, "shipping"), without(prices, "milk")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>without(prices, "tea") : Plain
+>without : (prices: Prices, item: string) => Plain
+>prices : Prices
+>"tea" : "tea"
+>without(prices, "shipping") : Plain
+>without : (prices: Prices, item: string) => Plain
+>prices : Prices
+>"shipping" : "shipping"
+>without(prices, "milk") : Plain
+>without : (prices: Prices, item: string) => Plain
+>prices : Prices
+>"milk" : "milk"
+
+const inferred = (prices: Prices, item: string) => { const { [item]: price, ...rest } = prices; return { price, rest }; };
+>inferred : (prices: Prices, item: string) => { price: double | undefined; rest: { [item: string]: double; }; }
+>(prices: Prices, item: string) => { const { [item]: price, ...rest } = prices; return { price, rest }; } : (prices: Prices, item: string) => { price: double | undefined; rest: { [item: string]: double; }; }
+>prices : Prices
+>item : string
+>item : string
+>price : double | undefined
+>rest : { [item: string]: double; }
+>prices : Prices
+>{ price, rest } : { price: double | undefined; rest: { [item: string]: double; }; }
+>price : double | undefined
+>rest : { [item: string]: double; }
+
+const plain: Plain = inferred(prices, "tea").rest;
+>plain : Plain
+>inferred(prices, "tea").rest : { [item: string]: double; }
+>inferred(prices, "tea") : { price: double | undefined; rest: { [item: string]: double; }; }
+>inferred : (prices: Prices, item: string) => { price: double | undefined; rest: { [item: string]: double; }; }
+>prices : Prices
+>"tea" : "tea"
+>rest : { [item: string]: double; }
+
+console.log(inferred(prices, "tea"), inferred(prices, "shipping"), plain);
+>console.log(inferred(prices, "tea"), inferred(prices, "shipping"), plain) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>inferred(prices, "tea") : { price: double | undefined; rest: { [item: string]: double; }; }
+>inferred : (prices: Prices, item: string) => { price: double | undefined; rest: { [item: string]: double; }; }
+>prices : Prices
+>"tea" : "tea"
+>inferred(prices, "shipping") : { price: double | undefined; rest: { [item: string]: double; }; }
+>inferred : (prices: Prices, item: string) => { price: double | undefined; rest: { [item: string]: double; }; }
+>prices : Prices
+>"shipping" : "shipping"
+>plain : Plain
+
+// Without named keys, the type stays the same for every type of key.
+const plainRest = (prices: Plain, item: string): Plain => { const { [item]: _, ...rest } = prices; return rest; };
+>plainRest : (prices: Plain, item: string) => Plain
+>(prices: Plain, item: string): Plain => { const { [item]: _, ...rest } = prices; return rest; } : (prices: Plain, item: string) => Plain
+>prices : Plain
+>item : string
+>item : string
+>_ : double | undefined
+>rest : Plain
+>prices : Plain
+>rest : Plain
+
+const twoKeys = (prices: Plain, item: "tea" | "milk"): Plain => { const { [item]: _, ...rest } = prices; return rest; };
+>twoKeys : (prices: Plain, item: "tea" | "milk") => Plain
+>(prices: Plain, item: "tea" | "milk"): Plain => { const { [item]: _, ...rest } = prices; return rest; } : (prices: Plain, item: "tea" | "milk") => Plain
+>prices : Plain
+>item : "tea" | "milk"
+>item : "tea" | "milk"
+>_ : double | undefined
+>rest : Plain
+>prices : Plain
+>rest : Plain
+
+const genericKey = <K extends string>(prices: Plain, item: K): Plain => { const { [item]: _, ...rest } = prices; return rest; };
+>genericKey : <K extends string>(prices: Plain, item: K) => Plain
+><K extends string>(prices: Plain, item: K): Plain => { const { [item]: _, ...rest } = prices; return rest; } : <K extends string>(prices: Plain, item: K) => Plain
+>prices : Plain
+>item : K
+>item : K
+>_ : double | undefined
+>rest : Plain
+>prices : Plain
+>rest : Plain
+
+const genericEntries = <V>(values: { [key: string]: V }, key: string): { [key: string]: V } => { const { [key]: _, ...rest } = values; return rest; };
+>genericEntries : <V>(values: { [key: string]: V; }, key: string) => { [key: string]: V; }
+><V>(values: { [key: string]: V }, key: string): { [key: string]: V } => { const { [key]: _, ...rest } = values; return rest; } : <V>(values: { [key: string]: V; }, key: string) => { [key: string]: V; }
+>values : { [key: string]: V; }
+>key : string
+>key : string
+>key : string
+>key : string
+>_ : V | undefined
+>rest : { [key: string]: V; }
+>values : { [key: string]: V; }
+>rest : { [key: string]: V; }
+
+const drinks: Plain = { tea: 2.5, milk: 1.5 };
+>drinks : Plain
+>{ tea: 2.5, milk: 1.5 } : { tea: double; milk: double; }
+>tea : double
+>2.5 : 2.5
+>milk : double
+>1.5 : 1.5
+
+console.log("plain", plainRest(drinks, "tea"), twoKeys(drinks, "milk"), genericKey(drinks, "tea"), genericKey<string>(drinks, "z"), genericEntries({ a: "x", b: "y" }, "a"));
+>console.log("plain", plainRest(drinks, "tea"), twoKeys(drinks, "milk"), genericKey(drinks, "tea"), genericKey<string>(drinks, "z"), genericEntries({ a: "x", b: "y" }, "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"plain" : "plain"
+>plainRest(drinks, "tea") : Plain
+>plainRest : (prices: Plain, item: string) => Plain
+>drinks : Plain
+>"tea" : "tea"
+>twoKeys(drinks, "milk") : Plain
+>twoKeys : (prices: Plain, item: "tea" | "milk") => Plain
+>drinks : Plain
+>"milk" : "milk"
+>genericKey(drinks, "tea") : Plain
+>genericKey : <K extends string>(prices: Plain, item: K) => Plain
+>drinks : Plain
+>"tea" : "tea"
+>genericKey<string>(drinks, "z") : Plain
+>genericKey : <K extends string>(prices: Plain, item: K) => Plain
+>drinks : Plain
+>"z" : "z"
+>genericEntries({ a: "x", b: "y" }, "a") : { [key: string]: string; }
+>genericEntries : <V>(values: { [key: string]: V; }, key: string) => { [key: string]: V; }
+>{ a: "x", b: "y" } : { a: string; b: string; }
+>a : string
+>"x" : "x"
+>b : string
+>"y" : "y"
+>"a" : "a"
+
+// A named key that the computed key can't match stays, and so does its type.
+const keepsShipping = (prices: Prices, item: "tea" | "milk"): Prices => { const { [item]: _, ...rest } = prices; return rest; };
+>keepsShipping : (prices: Prices, item: "tea" | "milk") => Prices
+>(prices: Prices, item: "tea" | "milk"): Prices => { const { [item]: _, ...rest } = prices; return rest; } : (prices: Prices, item: "tea" | "milk") => Prices
+>prices : Prices
+>item : "tea" | "milk"
+>item : "tea" | "milk"
+>_ : double | undefined
+>rest : Prices
+>prices : Prices
+>rest : Prices
+
+const kept: 5 = keepsShipping(prices, "tea").shipping;
+>kept : 5
+>keepsShipping(prices, "tea").shipping : 5
+>keepsShipping(prices, "tea") : Prices
+>keepsShipping : (prices: Prices, item: "tea" | "milk") => Prices
+>prices : Prices
+>"tea" : "tea"
+>shipping : 5
+
+const keepsByTemplate = (values: { a1: 1; b: "s"; [key: `a${string}`]: double }, key: `a${string}`): { b: "s"; [key: `a${string}`]: double } => {
+>keepsByTemplate : (values: { a1: 1; b: "s"; [key: `a${string}`]: double; }, key: `a${string}`) => { b: "s"; [key: `a${string}`]: double; }
+>(values: { a1: 1; b: "s"; [key: `a${string}`]: double }, key: `a${string}`): { b: "s"; [key: `a${string}`]: double } => {    const { [key]: _, ...rest } = values;    return rest;} : (values: { a1: 1; b: "s"; [key: `a${string}`]: double; }, key: `a${string}`) => { b: "s"; [key: `a${string}`]: double; }
+>values : { [key: `a${string}`]: double; a1: 1; b: "s"; }
+>a1 : 1
+>b : "s"
+>key : `a${string}`
+>key : `a${string}`
+>b : "s"
+>key : `a${string}`
+
+    const { [key]: _, ...rest } = values;
+>key : `a${string}`
+>_ : double | undefined
+>rest : { [key: `a${string}`]: double; b: "s"; }
+>values : { [key: `a${string}`]: double; a1: 1; b: "s"; }
+
+    return rest;
+>rest : { [key: `a${string}`]: double; b: "s"; }
+
+};
+const genericTea = <K extends "tea" | "milk">(prices: Prices, item: K): Prices => { const { [item]: _, ...rest } = prices; return rest; };
+>genericTea : <K extends "tea" | "milk">(prices: Prices, item: K) => Prices
+><K extends "tea" | "milk">(prices: Prices, item: K): Prices => { const { [item]: _, ...rest } = prices; return rest; } : <K extends "tea" | "milk">(prices: Prices, item: K) => Prices
+>prices : Prices
+>item : K
+>item : K
+>_ : Prices[K]
+>rest : Prices
+>prices : Prices
+>rest : Prices
+
+console.log("kept", keepsShipping(prices, "tea"), kept, keepsByTemplate({ a1: 1, a2: 2, b: "s" }, "a2"), keepsByTemplate({ a1: 1, b: "s" }, "a1"), genericTea(prices, "tea"));
+>console.log("kept", keepsShipping(prices, "tea"), kept, keepsByTemplate({ a1: 1, a2: 2, b: "s" }, "a2"), keepsByTemplate({ a1: 1, b: "s" }, "a1"), genericTea(prices, "tea")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"kept" : "kept"
+>keepsShipping(prices, "tea") : Prices
+>keepsShipping : (prices: Prices, item: "tea" | "milk") => Prices
+>prices : Prices
+>"tea" : "tea"
+>kept : 5
+>keepsByTemplate({ a1: 1, a2: 2, b: "s" }, "a2") : { [key: `a${string}`]: double; b: "s"; }
+>keepsByTemplate : (values: { a1: 1; b: "s"; [key: `a${string}`]: double; }, key: `a${string}`) => { b: "s"; [key: `a${string}`]: double; }
+>{ a1: 1, a2: 2, b: "s" } : { a1: 1; a2: 2; b: "s"; }
+>a1 : 1
+>1 : 1
+>a2 : 2
+>2 : 2
+>b : "s"
+>"s" : "s"
+>"a2" : "a2"
+>keepsByTemplate({ a1: 1, b: "s" }, "a1") : { [key: `a${string}`]: double; b: "s"; }
+>keepsByTemplate : (values: { a1: 1; b: "s"; [key: `a${string}`]: double; }, key: `a${string}`) => { b: "s"; [key: `a${string}`]: double; }
+>{ a1: 1, b: "s" } : { a1: 1; b: "s"; }
+>a1 : 1
+>1 : 1
+>b : "s"
+>"s" : "s"
+>"a1" : "a1"
+>genericTea(prices, "tea") : Prices
+>genericTea : <K extends "tea" | "milk">(prices: Prices, item: K) => Prices
+>prices : Prices
+>"tea" : "tea"
+
+// Several keys: one with a fixed name is left out as before.
+const named = (values: { a: double; b: 1; [key: string]: double }, key: string): Plain => { const { a, [key]: _, ...rest } = values; return rest; };
+>named : (values: { a: double; b: 1; [key: string]: double; }, key: string) => Plain
+>(values: { a: double; b: 1; [key: string]: double }, key: string): Plain => { const { a, [key]: _, ...rest } = values; return rest; } : (values: { a: double; b: 1; [key: string]: double; }, key: string) => Plain
+>values : { [key: string]: double; a: double; b: 1; }
+>a : double
+>b : 1
+>key : string
+>key : string
+>a : double
+>key : string
+>_ : double | undefined
+>rest : { [key: string]: double; }
+>values : { [key: string]: double; a: double; b: 1; }
+>rest : { [key: string]: double; }
+
+const fixed = (prices: Prices, item: string): Plain => { const { ["tea"]: tea, [item]: _, ...rest } = prices; return rest; };
+>fixed : (prices: Prices, item: string) => Plain
+>(prices: Prices, item: string): Plain => { const { ["tea"]: tea, [item]: _, ...rest } = prices; return rest; } : (prices: Prices, item: string) => Plain
+>prices : Prices
+>item : string
+>"tea" : "tea"
+>tea : double | undefined
+>item : string
+>_ : double | undefined
+>rest : { [item: string]: double; }
+>prices : Prices
+>rest : { [item: string]: double; }
+
+const two = (prices: Prices, first: string, second: string): Plain => { const { [first]: _, [second]: other, ...rest } = prices; return rest; };
+>two : (prices: Prices, first: string, second: string) => Plain
+>(prices: Prices, first: string, second: string): Plain => { const { [first]: _, [second]: other, ...rest } = prices; return rest; } : (prices: Prices, first: string, second: string) => Plain
+>prices : Prices
+>first : string
+>second : string
+>first : string
+>_ : double | undefined
+>second : string
+>other : double | undefined
+>rest : { [item: string]: double; }
+>prices : Prices
+>rest : { [item: string]: double; }
+
+console.log("several", named({ a: 0, b: 1, c: 2 }, "c"), fixed(prices, "z"), two({ shipping: 5, tea: 1, milk: 2 }, "tea", "milk"));
+>console.log("several", named({ a: 0, b: 1, c: 2 }, "c"), fixed(prices, "z"), two({ shipping: 5, tea: 1, milk: 2 }, "tea", "milk")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"several" : "several"
+>named({ a: 0, b: 1, c: 2 }, "c") : Plain
+>named : (values: { a: double; b: 1; [key: string]: double; }, key: string) => Plain
+>{ a: 0, b: 1, c: 2 } : { a: 0; b: 1; c: 2; }
+>a : 0
+>0 : 0
+>b : 1
+>1 : 1
+>c : 2
+>2 : 2
+>"c" : "c"
+>fixed(prices, "z") : Plain
+>fixed : (prices: Prices, item: string) => Plain
+>prices : Prices
+>"z" : "z"
+>two({ shipping: 5, tea: 1, milk: 2 }, "tea", "milk") : Plain
+>two : (prices: Prices, first: string, second: string) => Plain
+>{ shipping: 5, tea: 1, milk: 2 } : { shipping: 5; tea: 1; milk: 2; }
+>shipping : 5
+>5 : 5
+>tea : 1
+>1 : 1
+>milk : 2
+>2 : 2
+>"tea" : "tea"
+>"milk" : "milk"
+
+// Records in the entries lose the properties that the type of the entries doesn't declare.
+type Item = { price: double };
+>Item : Item
+>price : double
+
+type Items = { tea: { price: 3; origin: string }; [name: string]: Item };
+>Items : Items
+>tea : { price: 3; origin: string; }
+>price : 3
+>origin : string
+>name : string
+
+const items: Items = { tea: { price: 3, origin: "Assam" }, milk: { price: 1 } };
+>items : Items
+>{ tea: { price: 3, origin: "Assam" }, milk: { price: 1 } } : { tea: { price: 3; origin: string; }; milk: { price: 1; }; }
+>tea : { price: 3; origin: string; }
+>{ price: 3, origin: "Assam" } : { price: 3; origin: string; }
+>price : 3
+>3 : 3
+>origin : string
+>"Assam" : "Assam"
+>milk : { price: 1; }
+>{ price: 1 } : { price: 1; }
+>price : 1
+>1 : 1
+
+const withoutItem = (items: Items, name: string): { [name: string]: Item } => { const { [name]: _, ...rest } = items; return rest; };
+>withoutItem : (items: Items, name: string) => { [name: string]: Item; }
+>(items: Items, name: string): { [name: string]: Item } => { const { [name]: _, ...rest } = items; return rest; } : (items: Items, name: string) => { [name: string]: Item; }
+>items : Items
+>name : string
+>name : string
+>name : string
+>_ : Item | undefined
+>rest : { [name: string]: Item; }
+>items : Items
+>rest : { [name: string]: Item; }
+
+const priceOf = (items: Items, name: string) => { const { [name]: { price } = { price: 0.5 }, ...rest } = items; return { price, rest }; };
+>priceOf : (items: Items, name: string) => { price: double; rest: { [name: string]: Item; }; }
+>(items: Items, name: string) => { const { [name]: { price } = { price: 0.5 }, ...rest } = items; return { price, rest }; } : (items: Items, name: string) => { price: double; rest: { [name: string]: Item; }; }
+>items : Items
+>name : string
+>name : string
+>price : double
+>{ price: 0.5 } : { price: double; }
+>price : double
+>0.5 : 0.5
+>rest : { [name: string]: Item; }
+>items : Items
+>{ price, rest } : { price: double; rest: { [name: string]: Item; }; }
+>price : double
+>rest : { [name: string]: Item; }
+
+console.log("records", withoutItem(items, "milk"), withoutItem(items, "tea"), withoutItem(items, "milk") === { tea: { price: 3 } });
+>console.log("records", withoutItem(items, "milk"), withoutItem(items, "tea"), withoutItem(items, "milk") === { tea: { price: 3 } }) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"records" : "records"
+>withoutItem(items, "milk") : { [name: string]: Item; }
+>withoutItem : (items: Items, name: string) => { [name: string]: Item; }
+>items : Items
+>"milk" : "milk"
+>withoutItem(items, "tea") : { [name: string]: Item; }
+>withoutItem : (items: Items, name: string) => { [name: string]: Item; }
+>items : Items
+>"tea" : "tea"
+>withoutItem(items, "milk") === { tea: { price: 3 } } : boolean
+>withoutItem(items, "milk") : { [name: string]: Item; }
+>withoutItem : (items: Items, name: string) => { [name: string]: Item; }
+>items : Items
+>"milk" : "milk"
+>{ tea: { price: 3 } } : { tea: { price: 3; }; }
+>tea : { price: 3; }
+>{ price: 3 } : { price: 3; }
+>price : 3
+>3 : 3
+
+console.log("nested in the key", priceOf(items, "milk"), priceOf(items, "z"));
+>console.log("nested in the key", priceOf(items, "milk"), priceOf(items, "z")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"nested in the key" : "nested in the key"
+>priceOf(items, "milk") : { price: double; rest: { [name: string]: Item; }; }
+>priceOf : (items: Items, name: string) => { price: double; rest: { [name: string]: Item; }; }
+>items : Items
+>"milk" : "milk"
+>priceOf(items, "z") : { price: double; rest: { [name: string]: Item; }; }
+>priceOf : (items: Items, name: string) => { price: double; rest: { [name: string]: Item; }; }
+>items : Items
+>"z" : "z"
+
+// Decimals, unions of dictionaries, and entries that mention `undefined`
+const amounts = (values: { a: 1.5; [key: string]: decimal }, key: string): { [key: string]: decimal } => { const { [key]: _, ...rest } = values; return rest; };
+>amounts : (values: { a: 1.5; [key: string]: decimal; }, key: string) => { [key: string]: decimal; }
+>(values: { a: 1.5; [key: string]: decimal }, key: string): { [key: string]: decimal } => { const { [key]: _, ...rest } = values; return rest; } : (values: { a: 1.5; [key: string]: decimal; }, key: string) => { [key: string]: decimal; }
+>values : { [key: string]: decimal; a: 1.5; }
+>a : 1.5
+>key : string
+>key : string
+>key : string
+>key : string
+>_ : decimal | undefined
+>rest : { [key: string]: decimal; }
+>values : { [key: string]: decimal; a: 1.5; }
+>rest : { [key: string]: decimal; }
+
+const either = (values: Prices | { name: "x"; [key: string]: string }, key: string): Plain | { [key: string]: string } => { const { [key]: _, ...rest } = values; return rest; };
+>either : (values: Prices | { name: "x"; [key: string]: string; }, key: string) => Plain | { [key: string]: string; }
+>(values: Prices | { name: "x"; [key: string]: string }, key: string): Plain | { [key: string]: string } => { const { [key]: _, ...rest } = values; return rest; } : (values: Prices | { name: "x"; [key: string]: string; }, key: string) => Plain | { [key: string]: string; }
+>values : Prices | { [key: string]: string; name: "x"; }
+>name : "x"
+>key : string
+>key : string
+>key : string
+>key : string
+>_ : string | double | undefined
+>rest : { [item: string]: double; } | { [key: string]: string; }
+>values : Prices | { [key: string]: string; name: "x"; }
+>rest : { [item: string]: double; } | { [key: string]: string; }
+
+const known = (values: { a: undefined; [key: string]: double | undefined }, key: string) => { const { [key]: _, ...rest } = values; return rest; };
+>known : (values: { a: undefined; [key: string]: double | undefined; }, key: string) => { [key: string]: double | undefined; }
+>(values: { a: undefined; [key: string]: double | undefined }, key: string) => { const { [key]: _, ...rest } = values; return rest; } : (values: { a: undefined; [key: string]: double | undefined; }, key: string) => { [key: string]: double | undefined; }
+>values : { [key: string]: double | undefined; a: undefined; }
+>a : undefined
+>key : string
+>key : string
+>key : string
+>_ : double | undefined
+>rest : { [key: string]: double | undefined; }
+>values : { [key: string]: double | undefined; a: undefined; }
+>rest : { [key: string]: double | undefined; }
+
+console.log("others", amounts({ a: 1.5, b: 2 }, "b") === { a: 1.5 }, either(prices, "tea"), either({ name: "x", b: "y" }, "b"), known({ a: undefined }, "b"));
+>console.log("others", amounts({ a: 1.5, b: 2 }, "b") === { a: 1.5 }, either(prices, "tea"), either({ name: "x", b: "y" }, "b"), known({ a: undefined }, "b")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"others" : "others"
+>amounts({ a: 1.5, b: 2 }, "b") === { a: 1.5 } : boolean
+>amounts({ a: 1.5, b: 2 }, "b") : { [key: string]: decimal; }
+>amounts : (values: { a: 1.5; [key: string]: decimal; }, key: string) => { [key: string]: decimal; }
+>{ a: 1.5, b: 2 } : { a: 1.5; b: 2; }
+>a : 1.5
+>1.5 : 1.5
+>b : 2
+>2 : 2
+>"b" : "b"
+>{ a: 1.5 } : { a: 1.5; }
+>a : 1.5
+>1.5 : 1.5
+>either(prices, "tea") : Plain | { [key: string]: string; }
+>either : (values: Prices | { name: "x"; [key: string]: string; }, key: string) => Plain | { [key: string]: string; }
+>prices : Prices
+>"tea" : "tea"
+>either({ name: "x", b: "y" }, "b") : Plain | { [key: string]: string; }
+>either : (values: Prices | { name: "x"; [key: string]: string; }, key: string) => Plain | { [key: string]: string; }
+>{ name: "x", b: "y" } : { name: "x"; b: string; }
+>name : "x"
+>"x" : "x"
+>b : string
+>"y" : "y"
+>"b" : "b"
+>known({ a: undefined }, "b") : { [key: string]: double | undefined; }
+>known : (values: { a: undefined; [key: string]: double | undefined; }, key: string) => { [key: string]: double | undefined; }
+>{ a: undefined } : { a: undefined; }
+>a : undefined
+>undefined : undefined
+>"b" : "b"
+
+// All places of a pattern
+const byDefault = (prices: Prices, item: string) => { const { [item]: price = 0.25, ...rest } = prices; return [price, rest] as const; };
+>byDefault : (prices: Prices, item: string) => readonly [double, { [item: string]: double; }]
+>(prices: Prices, item: string) => { const { [item]: price = 0.25, ...rest } = prices; return [price, rest] as const; } : (prices: Prices, item: string) => readonly [double, { [item: string]: double; }]
+>prices : Prices
+>item : string
+>item : string
+>price : double
+>0.25 : 0.25
+>rest : { [item: string]: double; }
+>prices : Prices
+>[price, rest] as const : [double, { [item: string]: double; }]
+>[price, rest] : [double, { [item: string]: double; }]
+>price : double
+>rest : { [item: string]: double; }
+
+const nested = (v: { prices: Prices; id: bigint }[], item: string) => { const [{ prices: { [item]: _, ...rest }, id } = { prices, id: 0 }] = v; return { rest, id }; };
+>nested : (v: { prices: Prices; id: bigint; }[], item: string) => { rest: { [item: string]: double; }; id: bigint; }
+>(v: { prices: Prices; id: bigint }[], item: string) => { const [{ prices: { [item]: _, ...rest }, id } = { prices, id: 0 }] = v; return { rest, id }; } : (v: { prices: Prices; id: bigint; }[], item: string) => { rest: { [item: string]: double; }; id: bigint; }
+>v : { prices: Prices; id: bigint; }[]
+>prices : Prices
+>id : bigint
+>item : string
+>prices : any
+>item : string
+>_ : double | undefined
+>rest : { [item: string]: double; }
+>id : bigint
+>{ prices, id: 0 } : { prices: Prices; id: bigint; }
+>prices : Prices
+>id : bigint
+>0 : 0
+>v : { prices: Prices; id: bigint; }[]
+>{ rest, id } : { rest: { [item: string]: double; }; id: bigint; }
+>rest : { [item: string]: double; }
+>id : bigint
+
+const parameter = (item: string, { [item]: _, ...rest }: Prices): Plain => rest;
+>parameter : (item: string, { [item]: _, ...rest }: Prices) => Plain
+>(item: string, { [item]: _, ...rest }: Prices): Plain => rest : (item: string, { [item]: _, ...rest }: Prices) => Plain
+>item : string
+>item : string
+>_ : double | undefined
+>rest : { [item: string]: double; }
+>rest : { [item: string]: double; }
+
+const optional = (v: { prices?: Prices }, item: string): Plain => { const { prices: { [item]: _, ...rest } = prices } = v; return rest; };
+>optional : (v: { prices?: Prices; }, item: string) => Plain
+>(v: { prices?: Prices }, item: string): Plain => { const { prices: { [item]: _, ...rest } = prices } = v; return rest; } : (v: { prices?: Prices; }, item: string) => Plain
+>v : { prices?: Prices; }
+>prices : Prices | undefined
+>item : string
+>prices : any
+>item : string
+>_ : double | undefined
+>rest : { [item: string]: double; }
+>prices : Prices
+>v : { prices?: Prices; }
+>rest : { [item: string]: double; }
+
+const handler = (v: Prices | null, item: string): Plain => match(v, (n: null) => ({}), ({ [item]: _, ...rest }: Prices) => rest);
+>handler : (v: Prices | null, item: string) => Plain
+>(v: Prices | null, item: string): Plain => match(v, (n: null) => ({}), ({ [item]: _, ...rest }: Prices) => rest) : (v: Prices | null, item: string) => Plain
+>v : Prices | null
+>item : string
+>match(v, (n: null) => ({}), ({ [item]: _, ...rest }: Prices) => rest) : {}
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Prices | null
+>(n: null) => ({}) : (n: null) => {}
+>n : null
+>({}) : {}
+>{} : {}
+>({ [item]: _, ...rest }: Prices) => rest : ({ [item]: _, ...rest }: Prices) => { [item: string]: double; }
+>item : string
+>_ : double | undefined
+>rest : { [item: string]: double; }
+>rest : { [item: string]: double; }
+
+const loop = (all: Prices[], item: string) => { for (const { [item]: _, ...rest } of all) console.log("loop", rest); };
+>loop : (all: Prices[], item: string) => void
+>(all: Prices[], item: string) => { for (const { [item]: _, ...rest } of all) console.log("loop", rest); } : (all: Prices[], item: string) => void
+>all : Prices[]
+>item : string
+>item : string
+>_ : double | undefined
+>rest : { [item: string]: double; }
+>all : Prices[]
+>console.log("loop", rest) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"loop" : "loop"
+>rest : { [item: string]: double; }
+
+console.log("places", byDefault(prices, "tea"), byDefault(prices, "z"), nested([{ prices, id: 1 }], "tea"), nested([], "shipping"));
+>console.log("places", byDefault(prices, "tea"), byDefault(prices, "z"), nested([{ prices, id: 1 }], "tea"), nested([], "shipping")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"places" : "places"
+>byDefault(prices, "tea") : [double, { [item: string]: double; }]
+>byDefault : (prices: Prices, item: string) => readonly [double, { [item: string]: double; }]
+>prices : Prices
+>"tea" : "tea"
+>byDefault(prices, "z") : [double, { [item: string]: double; }]
+>byDefault : (prices: Prices, item: string) => readonly [double, { [item: string]: double; }]
+>prices : Prices
+>"z" : "z"
+>nested([{ prices, id: 1 }], "tea") : { rest: { [item: string]: double; }; id: bigint; }
+>nested : (v: { prices: Prices; id: bigint; }[], item: string) => { rest: { [item: string]: double; }; id: bigint; }
+>[{ prices, id: 1 }] : { prices: Prices; id: bigint; }[]
+>{ prices, id: 1 } : { prices: Prices; id: bigint; }
+>prices : Prices
+>id : bigint
+>1 : 1
+>"tea" : "tea"
+>nested([], "shipping") : { rest: { [item: string]: double; }; id: bigint; }
+>nested : (v: { prices: Prices; id: bigint; }[], item: string) => { rest: { [item: string]: double; }; id: bigint; }
+>[] : never[]
+>"shipping" : "shipping"
+
+console.log("places", parameter("tea", prices), optional({}, "tea"), optional({ prices: { shipping: 5 } }, "tea"), handler(prices, "tea"), handler(null, "tea"));
+>console.log("places", parameter("tea", prices), optional({}, "tea"), optional({ prices: { shipping: 5 } }, "tea"), handler(prices, "tea"), handler(null, "tea")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"places" : "places"
+>parameter("tea", prices) : Plain
+>parameter : (item: string, { [item]: _, ...rest }: Prices) => Plain
+>"tea" : "tea"
+>prices : Prices
+>optional({}, "tea") : Plain
+>optional : (v: { prices?: Prices; }, item: string) => Plain
+>{} : {}
+>"tea" : "tea"
+>optional({ prices: { shipping: 5 } }, "tea") : Plain
+>optional : (v: { prices?: Prices; }, item: string) => Plain
+>{ prices: { shipping: 5 } } : { prices: { shipping: 5; }; }
+>prices : { shipping: 5; }
+>{ shipping: 5 } : { shipping: 5; }
+>shipping : 5
+>5 : 5
+>"tea" : "tea"
+>handler(prices, "tea") : Plain
+>handler : (v: Prices | null, item: string) => Plain
+>prices : Prices
+>"tea" : "tea"
+>handler(null, "tea") : Plain
+>handler : (v: Prices | null, item: string) => Plain
+>"tea" : "tea"
+
+loop([prices, { shipping: 5 }], "tea");
+>loop([prices, { shipping: 5 }], "tea") : void
+>loop : (all: Prices[], item: string) => void
+>[prices, { shipping: 5 }] : Prices[]
+>prices : Prices
+>{ shipping: 5 } : { shipping: 5; }
+>shipping : 5
+>5 : 5
+>"tea" : "tea"
+
+// Generic code around it
+const ofConstraint = <T extends { prices: Prices }>(v: T, item: string): Plain => { const { [item]: _, ...rest } = v.prices; return rest; };
+>ofConstraint : <T extends { prices: Prices; }>(v: T, item: string) => Plain
+><T extends { prices: Prices }>(v: T, item: string): Plain => { const { [item]: _, ...rest } = v.prices; return rest; } : <T extends { prices: Prices; }>(v: T, item: string) => Plain
+>prices : Prices
+>v : T
+>item : string
+>item : string
+>_ : double | undefined
+>rest : { [item: string]: double; }
+>v.prices : Prices
+>v : T
+>prices : Prices
+>rest : { [item: string]: double; }
+
+const inVersion = <T>(values: { a: { v: T; w: 1 }; [key: string]: { v: T } }, key: string): { [key: string]: { v: T } } => { const { [key]: _, ...rest } = values; return rest; };
+>inVersion : <T>(values: { a: { v: T; w: 1; }; [key: string]: { v: T; }; }, key: string) => { [key: string]: { v: T; }; }
+><T>(values: { a: { v: T; w: 1 }; [key: string]: { v: T } }, key: string): { [key: string]: { v: T } } => { const { [key]: _, ...rest } = values; return rest; } : <T>(values: { a: { v: T; w: 1; }; [key: string]: { v: T; }; }, key: string) => { [key: string]: { v: T; }; }
+>values : { [key: string]: { v: T; }; a: { v: T; w: 1; }; }
+>a : { v: T; w: 1; }
+>v : T
+>w : 1
+>key : string
+>v : T
+>key : string
+>key : string
+>v : T
+>key : string
+>_ : { v: T; } | undefined
+>rest : { [key: string]: { v: T; }; }
+>values : { [key: string]: { v: T; }; a: { v: T; w: 1; }; }
+>rest : { [key: string]: { v: T; }; }
+
+console.log("generic", ofConstraint({ prices }, "tea"), inVersion<string>({ a: { v: "s", w: 1 }, b: { v: "t" } }, "b"));
+>console.log("generic", ofConstraint({ prices }, "tea"), inVersion<string>({ a: { v: "s", w: 1 }, b: { v: "t" } }, "b")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"generic" : "generic"
+>ofConstraint({ prices }, "tea") : Plain
+>ofConstraint : <T extends { prices: Prices; }>(v: T, item: string) => Plain
+>{ prices } : { prices: Prices; }
+>prices : Prices
+>"tea" : "tea"
+>inVersion<string>({ a: { v: "s", w: 1 }, b: { v: "t" } }, "b") : { [key: string]: { v: string; }; }
+>inVersion : <T>(values: { a: { v: T; w: 1; }; [key: string]: { v: T; }; }, key: string) => { [key: string]: { v: T; }; }
+>{ a: { v: "s", w: 1 }, b: { v: "t" } } : { a: { v: string; w: 1; }; b: { v: string; }; }
+>a : { v: string; w: 1; }
+>{ v: "s", w: 1 } : { v: string; w: 1; }
+>v : string
+>"s" : "s"
+>w : 1
+>1 : 1
+>b : { v: string; }
+>{ v: "t" } : { v: string; }
+>v : string
+>"t" : "t"
+>"b" : "b"
+
+// Functions get the labels that the type of the entries needs.
+type OnNumber = () => bigint;
+>OnNumber : OnNumber
+
+type OnText = () => string;
+>OnText : OnText
+
+type Handlers = { first: OnNumber; [name: string]: OnNumber | OnText };
+>Handlers : Handlers
+>first : OnNumber
+>name : string
+
+const show = (f: OnNumber | OnText | undefined): string => match(f, (g: OnNumber) => `number ${g() + 1}`, (g: OnText) => `text ${g()}`, (u: undefined) => "none");
+>show : (f: OnNumber | OnText | undefined) => string
+>(f: OnNumber | OnText | undefined): string => match(f, (g: OnNumber) => `number ${g() + 1}`, (g: OnText) => `text ${g()}`, (u: undefined) => "none") : (f: OnNumber | OnText | undefined) => string
+>f : OnNumber | OnText | undefined
+>match(f, (g: OnNumber) => `number ${g() + 1}`, (g: OnText) => `text ${g()}`, (u: undefined) => "none") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>f : OnNumber | OnText | undefined
+>(g: OnNumber) => `number ${g() + 1}` : (g: OnNumber) => string
+>g : OnNumber
+>`number ${g() + 1}` : string
+>g() + 1 : bigint
+>g() : bigint
+>g : OnNumber
+>1 : 1
+>(g: OnText) => `text ${g()}` : (g: OnText) => string
+>g : OnText
+>`text ${g()}` : string
+>g() : string
+>g : OnText
+>(u: undefined) => "none" : (u: undefined) => "none"
+>u : undefined
+>"none" : "none"
+
+const handlers: Handlers = { first: () => 1, second: () => "b" };
+>handlers : Handlers
+>{ first: () => 1, second: () => "b" } : { first: () => bigint; second: () => string; }
+>first : () => bigint
+>() => 1 : () => bigint
+>1 : 1
+>second : () => string
+>() => "b" : () => string
+>"b" : "b"
+
+const withoutHandler = (handlers: Handlers, name: string): { [name: string]: OnNumber | OnText } => { const { [name]: _, ...rest } = handlers; return rest; };
+>withoutHandler : (handlers: Handlers, name: string) => { [name: string]: OnNumber | OnText; }
+>(handlers: Handlers, name: string): { [name: string]: OnNumber | OnText } => { const { [name]: _, ...rest } = handlers; return rest; } : (handlers: Handlers, name: string) => { [name: string]: OnNumber | OnText; }
+>handlers : Handlers
+>name : string
+>name : string
+>name : string
+>_ : OnNumber | OnText | undefined
+>rest : { [name: string]: OnNumber | OnText; }
+>handlers : Handlers
+>rest : { [name: string]: OnNumber | OnText; }
+
+const keptHandler = (handlers: Handlers, name: "second" | "third") => { const { [name]: f, ...rest } = handlers; return `${show(f)}, ${show(rest.first)}, ${show(rest["second"])}`; };
+>keptHandler : (handlers: Handlers, name: "second" | "third") => string
+>(handlers: Handlers, name: "second" | "third") => { const { [name]: f, ...rest } = handlers; return `${show(f)}, ${show(rest.first)}, ${show(rest["second"])}`; } : (handlers: Handlers, name: "second" | "third") => string
+>handlers : Handlers
+>name : "second" | "third"
+>name : "second" | "third"
+>f : OnNumber | OnText | undefined
+>rest : Handlers
+>handlers : Handlers
+>`${show(f)}, ${show(rest.first)}, ${show(rest["second"])}` : string
+>show(f) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>f : OnNumber | OnText | undefined
+>show(rest.first) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>rest.first : OnNumber
+>rest : Handlers
+>first : OnNumber
+>show(rest["second"]) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>rest["second"] : OnNumber | OnText | undefined
+>rest : Handlers
+>"second" : "second"
+
+const oneOfTwo = (handlers: Handlers, name: "first" | "second") => { const { [name]: f, ...rest } = handlers; return `${show(f)}, ${show(rest["first"])}, ${show(rest["second"])}`; };
+>oneOfTwo : (handlers: Handlers, name: "first" | "second") => string
+>(handlers: Handlers, name: "first" | "second") => { const { [name]: f, ...rest } = handlers; return `${show(f)}, ${show(rest["first"])}, ${show(rest["second"])}`; } : (handlers: Handlers, name: "first" | "second") => string
+>handlers : Handlers
+>name : "first" | "second"
+>name : "first" | "second"
+>f : OnNumber | OnText | undefined
+>rest : { [name: string]: OnNumber | OnText; }
+>handlers : Handlers
+>`${show(f)}, ${show(rest["first"])}, ${show(rest["second"])}` : string
+>show(f) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>f : OnNumber | OnText | undefined
+>show(rest["first"]) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>rest["first"] : OnNumber | OnText | undefined
+>rest : { [name: string]: OnNumber | OnText; }
+>"first" : "first"
+>show(rest["second"]) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>rest["second"] : OnNumber | OnText | undefined
+>rest : { [name: string]: OnNumber | OnText; }
+>"second" : "second"
+
+type Nested = { a: { run: OnNumber; x: 1 }; [key: string]: { run: OnNumber | OnText } };
+>Nested : Nested
+>a : { run: OnNumber; x: 1; }
+>run : OnNumber
+>x : 1
+>key : string
+>run : OnNumber | OnText
+
+const withoutNested = (values: Nested, key: string) => { const { [key]: _, ...rest } = values; return rest; };
+>withoutNested : (values: Nested, key: string) => { [key: string]: { run: OnNumber | OnText; }; }
+>(values: Nested, key: string) => { const { [key]: _, ...rest } = values; return rest; } : (values: Nested, key: string) => { [key: string]: { run: OnNumber | OnText; }; }
+>values : Nested
+>key : string
+>key : string
+>_ : { run: OnNumber | OnText; } | undefined
+>rest : { [key: string]: { run: OnNumber | OnText; }; }
+>values : Nested
+>rest : { [key: string]: { run: OnNumber | OnText; }; }
+
+for (const name of ["first", "second", "z"]) {
+>name : string
+>["first", "second", "z"] : string[]
+>"first" : "first"
+>"second" : "second"
+>"z" : "z"
+
+    const rest = withoutHandler(handlers, name);
+>rest : { [name: string]: OnNumber | OnText; }
+>withoutHandler(handlers, name) : { [name: string]: OnNumber | OnText; }
+>withoutHandler : (handlers: Handlers, name: string) => { [name: string]: OnNumber | OnText; }
+>handlers : Handlers
+>name : string
+
+    console.log("labels", show(rest["first"]), show(rest["second"]), show(withoutNested({ a: { run: () => 1, x: 1 } }, name)["a"]?.run));
+>console.log("labels", show(rest["first"]), show(rest["second"]), show(withoutNested({ a: { run: () => 1, x: 1 } }, name)["a"]?.run)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"labels" : "labels"
+>show(rest["first"]) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>rest["first"] : OnNumber | OnText | undefined
+>rest : { [name: string]: OnNumber | OnText; }
+>"first" : "first"
+>show(rest["second"]) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>rest["second"] : OnNumber | OnText | undefined
+>rest : { [name: string]: OnNumber | OnText; }
+>"second" : "second"
+>show(withoutNested({ a: { run: () => 1, x: 1 } }, name)["a"]?.run) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>withoutNested({ a: { run: () => 1, x: 1 } }, name)["a"]?.run : OnNumber | OnText | undefined
+>withoutNested({ a: { run: () => 1, x: 1 } }, name)["a"] : { run: OnNumber | OnText; } | undefined
+>withoutNested({ a: { run: () => 1, x: 1 } }, name) : { [key: string]: { run: OnNumber | OnText; }; }
+>withoutNested : (values: Nested, key: string) => { [key: string]: { run: OnNumber | OnText; }; }
+>{ a: { run: () => 1, x: 1 } } : { a: { run: () => bigint; x: 1; }; }
+>a : { run: () => bigint; x: 1; }
+>{ run: () => 1, x: 1 } : { run: () => bigint; x: 1; }
+>run : () => bigint
+>() => 1 : () => bigint
+>1 : 1
+>x : 1
+>1 : 1
+>name : string
+>"a" : "a"
+>run : OnNumber | OnText | undefined
+}
+console.log("labels", keptHandler(handlers, "second"), keptHandler(handlers, "third"), oneOfTwo(handlers, "first"));
+>console.log("labels", keptHandler(handlers, "second"), keptHandler(handlers, "third"), oneOfTwo(handlers, "first")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"labels" : "labels"
+>keptHandler(handlers, "second") : string
+>keptHandler : (handlers: Handlers, name: "second" | "third") => string
+>handlers : Handlers
+>"second" : "second"
+>keptHandler(handlers, "third") : string
+>keptHandler : (handlers: Handlers, name: "second" | "third") => string
+>handlers : Handlers
+>"third" : "third"
+>oneOfTwo(handlers, "first") : string
+>oneOfTwo : (handlers: Handlers, name: "first" | "second") => string
+>handlers : Handlers
+>"first" : "first"
+
+// Keys that JavaScript's objects inherit
+const inherited = (values: { [key: string]: string }, key: string) => { const { [key]: value = "none", ...rest } = values; return [value, rest] as const; };
+>inherited : (values: { [key: string]: string; }, key: string) => readonly [string, { [key: string]: string; }]
+>(values: { [key: string]: string }, key: string) => { const { [key]: value = "none", ...rest } = values; return [value, rest] as const; } : (values: { [key: string]: string; }, key: string) => readonly [string, { [key: string]: string; }]
+>values : { [key: string]: string; }
+>key : string
+>key : string
+>key : string
+>value : string
+>"none" : "none"
+>rest : { [key: string]: string; }
+>values : { [key: string]: string; }
+>[value, rest] as const : [string, { [key: string]: string; }]
+>[value, rest] : [string, { [key: string]: string; }]
+>value : string
+>rest : { [key: string]: string; }
+
+console.log("inherited", inherited({ a: "x" }, "constructor"), inherited({ constructor: "c", a: "x" }, "constructor"));
+>console.log("inherited", inherited({ a: "x" }, "constructor"), inherited({ constructor: "c", a: "x" }, "constructor")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"inherited" : "inherited"
+>inherited({ a: "x" }, "constructor") : [string, { [key: string]: string; }]
+>inherited : (values: { [key: string]: string; }, key: string) => readonly [string, { [key: string]: string; }]
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+>"constructor" : "constructor"
+>inherited({ constructor: "c", a: "x" }, "constructor") : [string, { [key: string]: string; }]
+>inherited : (values: { [key: string]: string; }, key: string) => readonly [string, { [key: string]: string; }]
+>{ constructor: "c", a: "x" } : { constructor: string; a: string; }
+>constructor : string
+>"c" : "c"
+>a : string
+>"x" : "x"
+>"constructor" : "constructor"
+

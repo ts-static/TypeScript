@@ -1,6 +1,6 @@
 # Rest of a dictionary next to a computed key
 
-Status: ready-for-agent
+Status: done
 Priority: medium, after ticket 79
 Milestone: 1b
 Blocked by: 78, which changes the same code
@@ -33,7 +33,15 @@ By the user on 2026-12-25. It changes the rule of ticket 65 for dictionaries:
 
 ## Done when
 
-- [ ] The program compiles, with printed output for `"tea"` and `"shipping"`
-- [ ] Tests cover dictionaries without named keys, keys that can't match a named key, entries that are records and lose properties, functions that need labels, defaults, nested patterns, parameters and generic keys
-- [ ] The cases that stay errors are tested, and error 18273 describes the new rule
-- [ ] The spec, the type theory, `unsound-rules.md` and the playground's step about rest elements describe the new rule
+- [x] The program compiles, with printed output for `"tea"` and `"shipping"`
+- [x] Tests cover dictionaries without named keys, keys that can't match a named key, entries that are records and lose properties, functions that need labels, defaults, nested patterns, parameters and generic keys
+- [x] The cases that stay errors are tested, and error 18273 describes the new rule
+- [x] The spec, the type theory, `unsound-rules.md` and the playground's step about rest elements describe the new rule
+
+## Result
+
+- `getRestOfDictionary` in `checker/staticrestkeys.go` finds the type, and `getForgottenReader` there converts the values. The tests are `staticDictionaryRest` and `staticDictionaryRestErrors`.
+- Error 18273 says that a dictionary whose type is known works
+- **Still an error (18274):** a key such as `"shipping" | "tea"` or `K extends string` next to `{ shipping: 5; [item: string]: double }`. The type of the variable for the key keeps the `5`, or depends on `K`, but `rest` needs `5.0`. With `const key: string = item`, the pattern with `key` works. Every key works if the value needs no conversion. If it only needs a label, every key that is not generic works.
+- In a union of dictionaries, each member forgets its own keys. It is an error (18274) if the variable for the key needs another conversion than `rest`, as for `{ [key: string]: double } | { a: 1.5; [key: string]: decimal }`.
+- About 6,000 random comparisons, also with parameters and with the value of the key: `rest` was the same as after a conversion to a dictionary without named keys

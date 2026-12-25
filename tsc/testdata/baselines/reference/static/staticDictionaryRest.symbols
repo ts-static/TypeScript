@@ -1,0 +1,764 @@
+//// [tests/cases/static/staticDictionaryRest.ts] ////
+
+=== staticDictionaryRest.ts ===
+// The rest of a dictionary next to a computed key forgets every named key that the computed key could match. Their values are
+// converted to the type of the entries.
+
+
+export {};
+
+type Prices = { shipping: 5; [item: string]: double };
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>shipping : Symbol(shipping, Decl(staticDictionaryRest.ts, 6, 15))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 6, 30))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Plain = { [item: string]: double };
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 7, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const prices: Prices = { shipping: 5, tea: 2.5 };
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>shipping : Symbol(shipping, Decl(staticDictionaryRest.ts, 8, 24))
+>tea : Symbol(tea, Decl(staticDictionaryRest.ts, 8, 37))
+
+const without = (prices: Prices, item: string): Plain => {
+>without : Symbol(without, Decl(staticDictionaryRest.ts, 9, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 9, 17))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 9, 32))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+
+    const { [item]: _, ...rest } = prices;
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 9, 32))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 10, 11))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 10, 22))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 9, 17))
+
+    return rest;
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 10, 22))
+
+};
+console.log(without(prices, "tea"), without(prices, "shipping"), without(prices, "milk"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>without : Symbol(without, Decl(staticDictionaryRest.ts, 9, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>without : Symbol(without, Decl(staticDictionaryRest.ts, 9, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>without : Symbol(without, Decl(staticDictionaryRest.ts, 9, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+
+const inferred = (prices: Prices, item: string) => { const { [item]: price, ...rest } = prices; return { price, rest }; };
+>inferred : Symbol(inferred, Decl(staticDictionaryRest.ts, 14, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 14, 18))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 14, 33))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 14, 33))
+>price : Symbol(price, Decl(staticDictionaryRest.ts, 14, 60))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 14, 75))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 14, 18))
+>price : Symbol(price, Decl(staticDictionaryRest.ts, 14, 104))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 14, 111))
+
+const plain: Plain = inferred(prices, "tea").rest;
+>plain : Symbol(plain, Decl(staticDictionaryRest.ts, 15, 5))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>inferred(prices, "tea").rest : Symbol(rest, Decl(staticDictionaryRest.ts, 14, 111))
+>inferred : Symbol(inferred, Decl(staticDictionaryRest.ts, 14, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 14, 111))
+
+console.log(inferred(prices, "tea"), inferred(prices, "shipping"), plain);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inferred : Symbol(inferred, Decl(staticDictionaryRest.ts, 14, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>inferred : Symbol(inferred, Decl(staticDictionaryRest.ts, 14, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>plain : Symbol(plain, Decl(staticDictionaryRest.ts, 15, 5))
+
+// Without named keys, the type stays the same for every type of key.
+const plainRest = (prices: Plain, item: string): Plain => { const { [item]: _, ...rest } = prices; return rest; };
+>plainRest : Symbol(plainRest, Decl(staticDictionaryRest.ts, 19, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 19, 19))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 19, 33))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 19, 33))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 19, 67))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 19, 78))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 19, 19))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 19, 78))
+
+const twoKeys = (prices: Plain, item: "tea" | "milk"): Plain => { const { [item]: _, ...rest } = prices; return rest; };
+>twoKeys : Symbol(twoKeys, Decl(staticDictionaryRest.ts, 20, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 20, 17))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 20, 31))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 20, 31))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 20, 73))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 20, 84))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 20, 17))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 20, 84))
+
+const genericKey = <K extends string>(prices: Plain, item: K): Plain => { const { [item]: _, ...rest } = prices; return rest; };
+>genericKey : Symbol(genericKey, Decl(staticDictionaryRest.ts, 21, 5))
+>K : Symbol(K, Decl(staticDictionaryRest.ts, 21, 20))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 21, 38))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 21, 52))
+>K : Symbol(K, Decl(staticDictionaryRest.ts, 21, 20))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 21, 52))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 21, 81))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 21, 92))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 21, 38))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 21, 92))
+
+const genericEntries = <V>(values: { [key: string]: V }, key: string): { [key: string]: V } => { const { [key]: _, ...rest } = values; return rest; };
+>genericEntries : Symbol(genericEntries, Decl(staticDictionaryRest.ts, 22, 5))
+>V : Symbol(V, Decl(staticDictionaryRest.ts, 22, 24))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 22, 27))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 22, 38))
+>V : Symbol(V, Decl(staticDictionaryRest.ts, 22, 24))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 22, 56))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 22, 74))
+>V : Symbol(V, Decl(staticDictionaryRest.ts, 22, 24))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 22, 56))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 22, 104))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 22, 114))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 22, 27))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 22, 114))
+
+const drinks: Plain = { tea: 2.5, milk: 1.5 };
+>drinks : Symbol(drinks, Decl(staticDictionaryRest.ts, 23, 5))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>tea : Symbol(tea, Decl(staticDictionaryRest.ts, 23, 23))
+>milk : Symbol(milk, Decl(staticDictionaryRest.ts, 23, 33))
+
+console.log("plain", plainRest(drinks, "tea"), twoKeys(drinks, "milk"), genericKey(drinks, "tea"), genericKey<string>(drinks, "z"), genericEntries({ a: "x", b: "y" }, "a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>plainRest : Symbol(plainRest, Decl(staticDictionaryRest.ts, 19, 5))
+>drinks : Symbol(drinks, Decl(staticDictionaryRest.ts, 23, 5))
+>twoKeys : Symbol(twoKeys, Decl(staticDictionaryRest.ts, 20, 5))
+>drinks : Symbol(drinks, Decl(staticDictionaryRest.ts, 23, 5))
+>genericKey : Symbol(genericKey, Decl(staticDictionaryRest.ts, 21, 5))
+>drinks : Symbol(drinks, Decl(staticDictionaryRest.ts, 23, 5))
+>genericKey : Symbol(genericKey, Decl(staticDictionaryRest.ts, 21, 5))
+>drinks : Symbol(drinks, Decl(staticDictionaryRest.ts, 23, 5))
+>genericEntries : Symbol(genericEntries, Decl(staticDictionaryRest.ts, 22, 5))
+>a : Symbol(a, Decl(staticDictionaryRest.ts, 24, 148))
+>b : Symbol(b, Decl(staticDictionaryRest.ts, 24, 156))
+
+// A named key that the computed key can't match stays, and so does its type.
+const keepsShipping = (prices: Prices, item: "tea" | "milk"): Prices => { const { [item]: _, ...rest } = prices; return rest; };
+>keepsShipping : Symbol(keepsShipping, Decl(staticDictionaryRest.ts, 27, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 27, 23))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 27, 38))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 27, 38))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 27, 81))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 27, 92))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 27, 23))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 27, 92))
+
+const kept: 5 = keepsShipping(prices, "tea").shipping;
+>kept : Symbol(kept, Decl(staticDictionaryRest.ts, 28, 5))
+>keepsShipping(prices, "tea").shipping : Symbol(shipping, Decl(staticDictionaryRest.ts, 6, 15))
+>keepsShipping : Symbol(keepsShipping, Decl(staticDictionaryRest.ts, 27, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>shipping : Symbol(shipping, Decl(staticDictionaryRest.ts, 6, 15))
+
+const keepsByTemplate = (values: { a1: 1; b: "s"; [key: `a${string}`]: double }, key: `a${string}`): { b: "s"; [key: `a${string}`]: double } => {
+>keepsByTemplate : Symbol(keepsByTemplate, Decl(staticDictionaryRest.ts, 29, 5))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 29, 25))
+>a1 : Symbol(a1, Decl(staticDictionaryRest.ts, 29, 34))
+>b : Symbol(b, Decl(staticDictionaryRest.ts, 29, 41))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 29, 51))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 29, 80))
+>b : Symbol(b, Decl(staticDictionaryRest.ts, 29, 102))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 29, 112))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    const { [key]: _, ...rest } = values;
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 29, 80))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 30, 11))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 30, 21))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 29, 25))
+
+    return rest;
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 30, 21))
+
+};
+const genericTea = <K extends "tea" | "milk">(prices: Prices, item: K): Prices => { const { [item]: _, ...rest } = prices; return rest; };
+>genericTea : Symbol(genericTea, Decl(staticDictionaryRest.ts, 33, 5))
+>K : Symbol(K, Decl(staticDictionaryRest.ts, 33, 20))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 33, 46))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 33, 61))
+>K : Symbol(K, Decl(staticDictionaryRest.ts, 33, 20))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 33, 61))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 33, 91))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 33, 102))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 33, 46))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 33, 102))
+
+console.log("kept", keepsShipping(prices, "tea"), kept, keepsByTemplate({ a1: 1, a2: 2, b: "s" }, "a2"), keepsByTemplate({ a1: 1, b: "s" }, "a1"), genericTea(prices, "tea"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>keepsShipping : Symbol(keepsShipping, Decl(staticDictionaryRest.ts, 27, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>kept : Symbol(kept, Decl(staticDictionaryRest.ts, 28, 5))
+>keepsByTemplate : Symbol(keepsByTemplate, Decl(staticDictionaryRest.ts, 29, 5))
+>a1 : Symbol(a1, Decl(staticDictionaryRest.ts, 34, 73))
+>a2 : Symbol(a2, Decl(staticDictionaryRest.ts, 34, 80))
+>b : Symbol(b, Decl(staticDictionaryRest.ts, 34, 87))
+>keepsByTemplate : Symbol(keepsByTemplate, Decl(staticDictionaryRest.ts, 29, 5))
+>a1 : Symbol(a1, Decl(staticDictionaryRest.ts, 34, 122))
+>b : Symbol(b, Decl(staticDictionaryRest.ts, 34, 129))
+>genericTea : Symbol(genericTea, Decl(staticDictionaryRest.ts, 33, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+
+// Several keys: one with a fixed name is left out as before.
+const named = (values: { a: double; b: 1; [key: string]: double }, key: string): Plain => { const { a, [key]: _, ...rest } = values; return rest; };
+>named : Symbol(named, Decl(staticDictionaryRest.ts, 37, 5))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 37, 15))
+>a : Symbol(a, Decl(staticDictionaryRest.ts, 37, 24))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticDictionaryRest.ts, 37, 35))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 37, 43))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 37, 66))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>a : Symbol(a, Decl(staticDictionaryRest.ts, 37, 99))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 37, 66))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 37, 102))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 37, 112))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 37, 15))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 37, 112))
+
+const fixed = (prices: Prices, item: string): Plain => { const { ["tea"]: tea, [item]: _, ...rest } = prices; return rest; };
+>fixed : Symbol(fixed, Decl(staticDictionaryRest.ts, 38, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 38, 15))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 38, 30))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>"tea" : Symbol(tea, Decl(staticDictionaryRest.ts, 38, 64))
+>tea : Symbol(tea, Decl(staticDictionaryRest.ts, 38, 64))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 38, 30))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 38, 78))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 38, 89))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 38, 15))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 38, 89))
+
+const two = (prices: Prices, first: string, second: string): Plain => { const { [first]: _, [second]: other, ...rest } = prices; return rest; };
+>two : Symbol(two, Decl(staticDictionaryRest.ts, 39, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 39, 13))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>first : Symbol(first, Decl(staticDictionaryRest.ts, 39, 28))
+>second : Symbol(second, Decl(staticDictionaryRest.ts, 39, 43))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>first : Symbol(first, Decl(staticDictionaryRest.ts, 39, 28))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 39, 79))
+>second : Symbol(second, Decl(staticDictionaryRest.ts, 39, 43))
+>other : Symbol(other, Decl(staticDictionaryRest.ts, 39, 91))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 39, 108))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 39, 13))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 39, 108))
+
+console.log("several", named({ a: 0, b: 1, c: 2 }, "c"), fixed(prices, "z"), two({ shipping: 5, tea: 1, milk: 2 }, "tea", "milk"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>named : Symbol(named, Decl(staticDictionaryRest.ts, 37, 5))
+>a : Symbol(a, Decl(staticDictionaryRest.ts, 40, 30))
+>b : Symbol(b, Decl(staticDictionaryRest.ts, 40, 36))
+>c : Symbol(c, Decl(staticDictionaryRest.ts, 40, 42))
+>fixed : Symbol(fixed, Decl(staticDictionaryRest.ts, 38, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>two : Symbol(two, Decl(staticDictionaryRest.ts, 39, 5))
+>shipping : Symbol(shipping, Decl(staticDictionaryRest.ts, 40, 82))
+>tea : Symbol(tea, Decl(staticDictionaryRest.ts, 40, 95))
+>milk : Symbol(milk, Decl(staticDictionaryRest.ts, 40, 103))
+
+// Records in the entries lose the properties that the type of the entries doesn't declare.
+type Item = { price: double };
+>Item : Symbol(Item, Decl(staticDictionaryRest.ts, 40, 131))
+>price : Symbol(price, Decl(staticDictionaryRest.ts, 43, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Items = { tea: { price: 3; origin: string }; [name: string]: Item };
+>Items : Symbol(Items, Decl(staticDictionaryRest.ts, 43, 30))
+>tea : Symbol(tea, Decl(staticDictionaryRest.ts, 44, 14))
+>price : Symbol(price, Decl(staticDictionaryRest.ts, 44, 21))
+>origin : Symbol(origin, Decl(staticDictionaryRest.ts, 44, 31))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 44, 51))
+>Item : Symbol(Item, Decl(staticDictionaryRest.ts, 40, 131))
+
+const items: Items = { tea: { price: 3, origin: "Assam" }, milk: { price: 1 } };
+>items : Symbol(items, Decl(staticDictionaryRest.ts, 45, 5))
+>Items : Symbol(Items, Decl(staticDictionaryRest.ts, 43, 30))
+>tea : Symbol(tea, Decl(staticDictionaryRest.ts, 45, 22))
+>price : Symbol(price, Decl(staticDictionaryRest.ts, 45, 29))
+>origin : Symbol(origin, Decl(staticDictionaryRest.ts, 45, 39))
+>milk : Symbol(milk, Decl(staticDictionaryRest.ts, 45, 58))
+>price : Symbol(price, Decl(staticDictionaryRest.ts, 45, 66))
+
+const withoutItem = (items: Items, name: string): { [name: string]: Item } => { const { [name]: _, ...rest } = items; return rest; };
+>withoutItem : Symbol(withoutItem, Decl(staticDictionaryRest.ts, 46, 5))
+>items : Symbol(items, Decl(staticDictionaryRest.ts, 46, 21))
+>Items : Symbol(Items, Decl(staticDictionaryRest.ts, 43, 30))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 46, 34))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 46, 53))
+>Item : Symbol(Item, Decl(staticDictionaryRest.ts, 40, 131))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 46, 34))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 46, 87))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 46, 98))
+>items : Symbol(items, Decl(staticDictionaryRest.ts, 46, 21))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 46, 98))
+
+const priceOf = (items: Items, name: string) => { const { [name]: { price } = { price: 0.5 }, ...rest } = items; return { price, rest }; };
+>priceOf : Symbol(priceOf, Decl(staticDictionaryRest.ts, 47, 5))
+>items : Symbol(items, Decl(staticDictionaryRest.ts, 47, 17))
+>Items : Symbol(Items, Decl(staticDictionaryRest.ts, 43, 30))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 47, 30))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 47, 30))
+>price : Symbol(price, Decl(staticDictionaryRest.ts, 47, 67))
+>price : Symbol(price, Decl(staticDictionaryRest.ts, 47, 79))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 47, 93))
+>items : Symbol(items, Decl(staticDictionaryRest.ts, 47, 17))
+>price : Symbol(price, Decl(staticDictionaryRest.ts, 47, 121))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 47, 128))
+
+console.log("records", withoutItem(items, "milk"), withoutItem(items, "tea"), withoutItem(items, "milk") === { tea: { price: 3 } });
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>withoutItem : Symbol(withoutItem, Decl(staticDictionaryRest.ts, 46, 5))
+>items : Symbol(items, Decl(staticDictionaryRest.ts, 45, 5))
+>withoutItem : Symbol(withoutItem, Decl(staticDictionaryRest.ts, 46, 5))
+>items : Symbol(items, Decl(staticDictionaryRest.ts, 45, 5))
+>withoutItem : Symbol(withoutItem, Decl(staticDictionaryRest.ts, 46, 5))
+>items : Symbol(items, Decl(staticDictionaryRest.ts, 45, 5))
+>tea : Symbol(tea, Decl(staticDictionaryRest.ts, 48, 110))
+>price : Symbol(price, Decl(staticDictionaryRest.ts, 48, 117))
+
+console.log("nested in the key", priceOf(items, "milk"), priceOf(items, "z"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>priceOf : Symbol(priceOf, Decl(staticDictionaryRest.ts, 47, 5))
+>items : Symbol(items, Decl(staticDictionaryRest.ts, 45, 5))
+>priceOf : Symbol(priceOf, Decl(staticDictionaryRest.ts, 47, 5))
+>items : Symbol(items, Decl(staticDictionaryRest.ts, 45, 5))
+
+// Decimals, unions of dictionaries, and entries that mention `undefined`
+const amounts = (values: { a: 1.5; [key: string]: decimal }, key: string): { [key: string]: decimal } => { const { [key]: _, ...rest } = values; return rest; };
+>amounts : Symbol(amounts, Decl(staticDictionaryRest.ts, 52, 5))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 52, 17))
+>a : Symbol(a, Decl(staticDictionaryRest.ts, 52, 26))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 52, 36))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 52, 60))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 52, 78))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 52, 60))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 52, 114))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 52, 124))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 52, 17))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 52, 124))
+
+const either = (values: Prices | { name: "x"; [key: string]: string }, key: string): Plain | { [key: string]: string } => { const { [key]: _, ...rest } = values; return rest; };
+>either : Symbol(either, Decl(staticDictionaryRest.ts, 53, 5))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 53, 16))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 53, 34))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 53, 47))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 53, 70))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 53, 96))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 53, 70))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 53, 131))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 53, 141))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 53, 16))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 53, 141))
+
+const known = (values: { a: undefined; [key: string]: double | undefined }, key: string) => { const { [key]: _, ...rest } = values; return rest; };
+>known : Symbol(known, Decl(staticDictionaryRest.ts, 54, 5))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 54, 15))
+>a : Symbol(a, Decl(staticDictionaryRest.ts, 54, 24))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 54, 40))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 54, 75))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 54, 75))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 54, 101))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 54, 111))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 54, 15))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 54, 111))
+
+console.log("others", amounts({ a: 1.5, b: 2 }, "b") === { a: 1.5 }, either(prices, "tea"), either({ name: "x", b: "y" }, "b"), known({ a: undefined }, "b"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>amounts : Symbol(amounts, Decl(staticDictionaryRest.ts, 52, 5))
+>a : Symbol(a, Decl(staticDictionaryRest.ts, 55, 31))
+>b : Symbol(b, Decl(staticDictionaryRest.ts, 55, 39))
+>a : Symbol(a, Decl(staticDictionaryRest.ts, 55, 58))
+>either : Symbol(either, Decl(staticDictionaryRest.ts, 53, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>either : Symbol(either, Decl(staticDictionaryRest.ts, 53, 5))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 55, 100))
+>b : Symbol(b, Decl(staticDictionaryRest.ts, 55, 111))
+>known : Symbol(known, Decl(staticDictionaryRest.ts, 54, 5))
+>a : Symbol(a, Decl(staticDictionaryRest.ts, 55, 135))
+>undefined : Symbol(undefined)
+
+// All places of a pattern
+const byDefault = (prices: Prices, item: string) => { const { [item]: price = 0.25, ...rest } = prices; return [price, rest] as const; };
+>byDefault : Symbol(byDefault, Decl(staticDictionaryRest.ts, 58, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 58, 19))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 58, 34))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 58, 34))
+>price : Symbol(price, Decl(staticDictionaryRest.ts, 58, 61))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 58, 83))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 58, 19))
+>price : Symbol(price, Decl(staticDictionaryRest.ts, 58, 61))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 58, 83))
+>const : Symbol(const)
+
+const nested = (v: { prices: Prices; id: bigint }[], item: string) => { const [{ prices: { [item]: _, ...rest }, id } = { prices, id: 0 }] = v; return { rest, id }; };
+>nested : Symbol(nested, Decl(staticDictionaryRest.ts, 59, 5))
+>v : Symbol(v, Decl(staticDictionaryRest.ts, 59, 16))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 59, 20))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>id : Symbol(id, Decl(staticDictionaryRest.ts, 59, 36))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 59, 52))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 59, 20), Decl(staticDictionaryRest.ts, 59, 121))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 59, 52))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 59, 90))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 59, 101))
+>id : Symbol(id, Decl(staticDictionaryRest.ts, 59, 112))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 59, 121))
+>id : Symbol(id, Decl(staticDictionaryRest.ts, 59, 129))
+>v : Symbol(v, Decl(staticDictionaryRest.ts, 59, 16))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 59, 152))
+>id : Symbol(id, Decl(staticDictionaryRest.ts, 59, 158))
+
+const parameter = (item: string, { [item]: _, ...rest }: Prices): Plain => rest;
+>parameter : Symbol(parameter, Decl(staticDictionaryRest.ts, 60, 5))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 60, 19))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 60, 19))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 60, 34))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 60, 45))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 60, 45))
+
+const optional = (v: { prices?: Prices }, item: string): Plain => { const { prices: { [item]: _, ...rest } = prices } = v; return rest; };
+>optional : Symbol(optional, Decl(staticDictionaryRest.ts, 61, 5))
+>v : Symbol(v, Decl(staticDictionaryRest.ts, 61, 18))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 61, 22))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 61, 41))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 61, 22))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 61, 41))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 61, 85))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 61, 96))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>v : Symbol(v, Decl(staticDictionaryRest.ts, 61, 18))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 61, 96))
+
+const handler = (v: Prices | null, item: string): Plain => match(v, (n: null) => ({}), ({ [item]: _, ...rest }: Prices) => rest);
+>handler : Symbol(handler, Decl(staticDictionaryRest.ts, 62, 5))
+>v : Symbol(v, Decl(staticDictionaryRest.ts, 62, 17))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 62, 34))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticDictionaryRest.ts, 62, 17))
+>n : Symbol(n, Decl(staticDictionaryRest.ts, 62, 69))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 62, 34))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 62, 89))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 62, 100))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 62, 100))
+
+const loop = (all: Prices[], item: string) => { for (const { [item]: _, ...rest } of all) console.log("loop", rest); };
+>loop : Symbol(loop, Decl(staticDictionaryRest.ts, 63, 5))
+>all : Symbol(all, Decl(staticDictionaryRest.ts, 63, 14))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 63, 28))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 63, 28))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 63, 60))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 63, 71))
+>all : Symbol(all, Decl(staticDictionaryRest.ts, 63, 14))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 63, 71))
+
+console.log("places", byDefault(prices, "tea"), byDefault(prices, "z"), nested([{ prices, id: 1 }], "tea"), nested([], "shipping"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>byDefault : Symbol(byDefault, Decl(staticDictionaryRest.ts, 58, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>byDefault : Symbol(byDefault, Decl(staticDictionaryRest.ts, 58, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>nested : Symbol(nested, Decl(staticDictionaryRest.ts, 59, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 64, 81))
+>id : Symbol(id, Decl(staticDictionaryRest.ts, 64, 89))
+>nested : Symbol(nested, Decl(staticDictionaryRest.ts, 59, 5))
+
+console.log("places", parameter("tea", prices), optional({}, "tea"), optional({ prices: { shipping: 5 } }, "tea"), handler(prices, "tea"), handler(null, "tea"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>parameter : Symbol(parameter, Decl(staticDictionaryRest.ts, 60, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>optional : Symbol(optional, Decl(staticDictionaryRest.ts, 61, 5))
+>optional : Symbol(optional, Decl(staticDictionaryRest.ts, 61, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 65, 79))
+>shipping : Symbol(shipping, Decl(staticDictionaryRest.ts, 65, 89))
+>handler : Symbol(handler, Decl(staticDictionaryRest.ts, 62, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>handler : Symbol(handler, Decl(staticDictionaryRest.ts, 62, 5))
+
+loop([prices, { shipping: 5 }], "tea");
+>loop : Symbol(loop, Decl(staticDictionaryRest.ts, 63, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 8, 5))
+>shipping : Symbol(shipping, Decl(staticDictionaryRest.ts, 66, 15))
+
+// Generic code around it
+const ofConstraint = <T extends { prices: Prices }>(v: T, item: string): Plain => { const { [item]: _, ...rest } = v.prices; return rest; };
+>ofConstraint : Symbol(ofConstraint, Decl(staticDictionaryRest.ts, 69, 5))
+>T : Symbol(T, Decl(staticDictionaryRest.ts, 69, 22))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 69, 33))
+>Prices : Symbol(Prices, Decl(staticDictionaryRest.ts, 4, 10))
+>v : Symbol(v, Decl(staticDictionaryRest.ts, 69, 52))
+>T : Symbol(T, Decl(staticDictionaryRest.ts, 69, 22))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 69, 57))
+>Plain : Symbol(Plain, Decl(staticDictionaryRest.ts, 6, 54))
+>item : Symbol(item, Decl(staticDictionaryRest.ts, 69, 57))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 69, 91))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 69, 102))
+>v.prices : Symbol(prices, Decl(staticDictionaryRest.ts, 69, 33))
+>v : Symbol(v, Decl(staticDictionaryRest.ts, 69, 52))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 69, 33))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 69, 102))
+
+const inVersion = <T>(values: { a: { v: T; w: 1 }; [key: string]: { v: T } }, key: string): { [key: string]: { v: T } } => { const { [key]: _, ...rest } = values; return rest; };
+>inVersion : Symbol(inVersion, Decl(staticDictionaryRest.ts, 70, 5))
+>T : Symbol(T, Decl(staticDictionaryRest.ts, 70, 19))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 70, 22))
+>a : Symbol(a, Decl(staticDictionaryRest.ts, 70, 31))
+>v : Symbol(v, Decl(staticDictionaryRest.ts, 70, 36))
+>T : Symbol(T, Decl(staticDictionaryRest.ts, 70, 19))
+>w : Symbol(w, Decl(staticDictionaryRest.ts, 70, 42))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 70, 52))
+>v : Symbol(v, Decl(staticDictionaryRest.ts, 70, 67))
+>T : Symbol(T, Decl(staticDictionaryRest.ts, 70, 19))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 70, 77))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 70, 95))
+>v : Symbol(v, Decl(staticDictionaryRest.ts, 70, 110))
+>T : Symbol(T, Decl(staticDictionaryRest.ts, 70, 19))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 70, 77))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 70, 132))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 70, 142))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 70, 22))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 70, 142))
+
+console.log("generic", ofConstraint({ prices }, "tea"), inVersion<string>({ a: { v: "s", w: 1 }, b: { v: "t" } }, "b"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>ofConstraint : Symbol(ofConstraint, Decl(staticDictionaryRest.ts, 69, 5))
+>prices : Symbol(prices, Decl(staticDictionaryRest.ts, 71, 37))
+>inVersion : Symbol(inVersion, Decl(staticDictionaryRest.ts, 70, 5))
+>a : Symbol(a, Decl(staticDictionaryRest.ts, 71, 75))
+>v : Symbol(v, Decl(staticDictionaryRest.ts, 71, 80))
+>w : Symbol(w, Decl(staticDictionaryRest.ts, 71, 88))
+>b : Symbol(b, Decl(staticDictionaryRest.ts, 71, 96))
+>v : Symbol(v, Decl(staticDictionaryRest.ts, 71, 101))
+
+// Functions get the labels that the type of the entries needs.
+type OnNumber = () => bigint;
+>OnNumber : Symbol(OnNumber, Decl(staticDictionaryRest.ts, 71, 120))
+
+type OnText = () => string;
+>OnText : Symbol(OnText, Decl(staticDictionaryRest.ts, 74, 29))
+
+type Handlers = { first: OnNumber; [name: string]: OnNumber | OnText };
+>Handlers : Symbol(Handlers, Decl(staticDictionaryRest.ts, 75, 27))
+>first : Symbol(first, Decl(staticDictionaryRest.ts, 76, 17))
+>OnNumber : Symbol(OnNumber, Decl(staticDictionaryRest.ts, 71, 120))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 76, 36))
+>OnNumber : Symbol(OnNumber, Decl(staticDictionaryRest.ts, 71, 120))
+>OnText : Symbol(OnText, Decl(staticDictionaryRest.ts, 74, 29))
+
+const show = (f: OnNumber | OnText | undefined): string => match(f, (g: OnNumber) => `number ${g() + 1}`, (g: OnText) => `text ${g()}`, (u: undefined) => "none");
+>show : Symbol(show, Decl(staticDictionaryRest.ts, 77, 5))
+>f : Symbol(f, Decl(staticDictionaryRest.ts, 77, 14))
+>OnNumber : Symbol(OnNumber, Decl(staticDictionaryRest.ts, 71, 120))
+>OnText : Symbol(OnText, Decl(staticDictionaryRest.ts, 74, 29))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticDictionaryRest.ts, 77, 14))
+>g : Symbol(g, Decl(staticDictionaryRest.ts, 77, 69))
+>OnNumber : Symbol(OnNumber, Decl(staticDictionaryRest.ts, 71, 120))
+>g : Symbol(g, Decl(staticDictionaryRest.ts, 77, 69))
+>g : Symbol(g, Decl(staticDictionaryRest.ts, 77, 107))
+>OnText : Symbol(OnText, Decl(staticDictionaryRest.ts, 74, 29))
+>g : Symbol(g, Decl(staticDictionaryRest.ts, 77, 107))
+>u : Symbol(u, Decl(staticDictionaryRest.ts, 77, 137))
+
+const handlers: Handlers = { first: () => 1, second: () => "b" };
+>handlers : Symbol(handlers, Decl(staticDictionaryRest.ts, 78, 5))
+>Handlers : Symbol(Handlers, Decl(staticDictionaryRest.ts, 75, 27))
+>first : Symbol(first, Decl(staticDictionaryRest.ts, 78, 28))
+>second : Symbol(second, Decl(staticDictionaryRest.ts, 78, 44))
+
+const withoutHandler = (handlers: Handlers, name: string): { [name: string]: OnNumber | OnText } => { const { [name]: _, ...rest } = handlers; return rest; };
+>withoutHandler : Symbol(withoutHandler, Decl(staticDictionaryRest.ts, 79, 5))
+>handlers : Symbol(handlers, Decl(staticDictionaryRest.ts, 79, 24))
+>Handlers : Symbol(Handlers, Decl(staticDictionaryRest.ts, 75, 27))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 79, 43))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 79, 62))
+>OnNumber : Symbol(OnNumber, Decl(staticDictionaryRest.ts, 71, 120))
+>OnText : Symbol(OnText, Decl(staticDictionaryRest.ts, 74, 29))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 79, 43))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 79, 109))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 79, 120))
+>handlers : Symbol(handlers, Decl(staticDictionaryRest.ts, 79, 24))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 79, 120))
+
+const keptHandler = (handlers: Handlers, name: "second" | "third") => { const { [name]: f, ...rest } = handlers; return `${show(f)}, ${show(rest.first)}, ${show(rest["second"])}`; };
+>keptHandler : Symbol(keptHandler, Decl(staticDictionaryRest.ts, 80, 5))
+>handlers : Symbol(handlers, Decl(staticDictionaryRest.ts, 80, 21))
+>Handlers : Symbol(Handlers, Decl(staticDictionaryRest.ts, 75, 27))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 80, 40))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 80, 40))
+>f : Symbol(f, Decl(staticDictionaryRest.ts, 80, 79))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 80, 90))
+>handlers : Symbol(handlers, Decl(staticDictionaryRest.ts, 80, 21))
+>show : Symbol(show, Decl(staticDictionaryRest.ts, 77, 5))
+>f : Symbol(f, Decl(staticDictionaryRest.ts, 80, 79))
+>show : Symbol(show, Decl(staticDictionaryRest.ts, 77, 5))
+>rest.first : Symbol(first, Decl(staticDictionaryRest.ts, 76, 17))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 80, 90))
+>first : Symbol(first, Decl(staticDictionaryRest.ts, 76, 17))
+>show : Symbol(show, Decl(staticDictionaryRest.ts, 77, 5))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 80, 90))
+
+const oneOfTwo = (handlers: Handlers, name: "first" | "second") => { const { [name]: f, ...rest } = handlers; return `${show(f)}, ${show(rest["first"])}, ${show(rest["second"])}`; };
+>oneOfTwo : Symbol(oneOfTwo, Decl(staticDictionaryRest.ts, 81, 5))
+>handlers : Symbol(handlers, Decl(staticDictionaryRest.ts, 81, 18))
+>Handlers : Symbol(Handlers, Decl(staticDictionaryRest.ts, 75, 27))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 81, 37))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 81, 37))
+>f : Symbol(f, Decl(staticDictionaryRest.ts, 81, 76))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 81, 87))
+>handlers : Symbol(handlers, Decl(staticDictionaryRest.ts, 81, 18))
+>show : Symbol(show, Decl(staticDictionaryRest.ts, 77, 5))
+>f : Symbol(f, Decl(staticDictionaryRest.ts, 81, 76))
+>show : Symbol(show, Decl(staticDictionaryRest.ts, 77, 5))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 81, 87))
+>show : Symbol(show, Decl(staticDictionaryRest.ts, 77, 5))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 81, 87))
+
+type Nested = { a: { run: OnNumber; x: 1 }; [key: string]: { run: OnNumber | OnText } };
+>Nested : Symbol(Nested, Decl(staticDictionaryRest.ts, 81, 182))
+>a : Symbol(a, Decl(staticDictionaryRest.ts, 82, 15))
+>run : Symbol(run, Decl(staticDictionaryRest.ts, 82, 20))
+>OnNumber : Symbol(OnNumber, Decl(staticDictionaryRest.ts, 71, 120))
+>x : Symbol(x, Decl(staticDictionaryRest.ts, 82, 35))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 82, 45))
+>run : Symbol(run, Decl(staticDictionaryRest.ts, 82, 60))
+>OnNumber : Symbol(OnNumber, Decl(staticDictionaryRest.ts, 71, 120))
+>OnText : Symbol(OnText, Decl(staticDictionaryRest.ts, 74, 29))
+
+const withoutNested = (values: Nested, key: string) => { const { [key]: _, ...rest } = values; return rest; };
+>withoutNested : Symbol(withoutNested, Decl(staticDictionaryRest.ts, 83, 5))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 83, 23))
+>Nested : Symbol(Nested, Decl(staticDictionaryRest.ts, 81, 182))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 83, 38))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 83, 38))
+>_ : Symbol(_, Decl(staticDictionaryRest.ts, 83, 64))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 83, 74))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 83, 23))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 83, 74))
+
+for (const name of ["first", "second", "z"]) {
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 84, 10))
+
+    const rest = withoutHandler(handlers, name);
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 85, 9))
+>withoutHandler : Symbol(withoutHandler, Decl(staticDictionaryRest.ts, 79, 5))
+>handlers : Symbol(handlers, Decl(staticDictionaryRest.ts, 78, 5))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 84, 10))
+
+    console.log("labels", show(rest["first"]), show(rest["second"]), show(withoutNested({ a: { run: () => 1, x: 1 } }, name)["a"]?.run));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(staticDictionaryRest.ts, 77, 5))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 85, 9))
+>show : Symbol(show, Decl(staticDictionaryRest.ts, 77, 5))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 85, 9))
+>show : Symbol(show, Decl(staticDictionaryRest.ts, 77, 5))
+>withoutNested({ a: { run: () => 1, x: 1 } }, name)["a"]?.run : Symbol(run, Decl(staticDictionaryRest.ts, 82, 60))
+>withoutNested : Symbol(withoutNested, Decl(staticDictionaryRest.ts, 83, 5))
+>a : Symbol(a, Decl(staticDictionaryRest.ts, 86, 89))
+>run : Symbol(run, Decl(staticDictionaryRest.ts, 86, 94))
+>x : Symbol(x, Decl(staticDictionaryRest.ts, 86, 108))
+>name : Symbol(name, Decl(staticDictionaryRest.ts, 84, 10))
+>run : Symbol(run, Decl(staticDictionaryRest.ts, 82, 60))
+}
+console.log("labels", keptHandler(handlers, "second"), keptHandler(handlers, "third"), oneOfTwo(handlers, "first"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>keptHandler : Symbol(keptHandler, Decl(staticDictionaryRest.ts, 80, 5))
+>handlers : Symbol(handlers, Decl(staticDictionaryRest.ts, 78, 5))
+>keptHandler : Symbol(keptHandler, Decl(staticDictionaryRest.ts, 80, 5))
+>handlers : Symbol(handlers, Decl(staticDictionaryRest.ts, 78, 5))
+>oneOfTwo : Symbol(oneOfTwo, Decl(staticDictionaryRest.ts, 81, 5))
+>handlers : Symbol(handlers, Decl(staticDictionaryRest.ts, 78, 5))
+
+// Keys that JavaScript's objects inherit
+const inherited = (values: { [key: string]: string }, key: string) => { const { [key]: value = "none", ...rest } = values; return [value, rest] as const; };
+>inherited : Symbol(inherited, Decl(staticDictionaryRest.ts, 91, 5))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 91, 19))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 91, 30))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 91, 53))
+>key : Symbol(key, Decl(staticDictionaryRest.ts, 91, 53))
+>value : Symbol(value, Decl(staticDictionaryRest.ts, 91, 79))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 91, 102))
+>values : Symbol(values, Decl(staticDictionaryRest.ts, 91, 19))
+>value : Symbol(value, Decl(staticDictionaryRest.ts, 91, 79))
+>rest : Symbol(rest, Decl(staticDictionaryRest.ts, 91, 102))
+>const : Symbol(const)
+
+console.log("inherited", inherited({ a: "x" }, "constructor"), inherited({ constructor: "c", a: "x" }, "constructor"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inherited : Symbol(inherited, Decl(staticDictionaryRest.ts, 91, 5))
+>a : Symbol(a, Decl(staticDictionaryRest.ts, 92, 36))
+>inherited : Symbol(inherited, Decl(staticDictionaryRest.ts, 91, 5))
+>constructor : Symbol(constructor, Decl(staticDictionaryRest.ts, 92, 74))
+>a : Symbol(a, Decl(staticDictionaryRest.ts, 92, 92))
+

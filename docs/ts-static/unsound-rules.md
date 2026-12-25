@@ -87,7 +87,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. Of these, only ti
 | `{ ...t, ...u }` has type `T & U` | bans | `staticSpreadGenericErrors` |
 | A computed key or a dictionary overwrites an earlier property | fixes, the type has both | `staticDictionaries`, `staticDictionariesErrors` |
 | A later part of the literal hides that the entries of a dictionary are still there | fixes, the literal is a dictionary | `staticDictionaries`, `staticDictionariesErrors` |
-| A rest pattern after a computed key claims that all possible keys are gone | bans, unless the key is a single literal | `staticRestKeysErrors`, `staticRestKeys` |
+| A rest pattern after a computed key claims that all possible keys are gone | fixes for dictionaries, whose rest forgets these keys and converts their values. Bans for records, unless the key is a single literal. | `staticDictionaryRest`, `staticDictionaryRestErrors`, `staticRestKeysErrors`, `staticRestKeys` |
 | A hole in an array is skipped by `map` and `filter` | fixes, it is filled with `undefined` | `staticArrayHoles`, `staticArrayHolesErrors` |
 | Elements move when an optional one before them is missing | fixes, a type is added to all places that its element can move to | `staticSpreadMoves`, `staticSpreadMovesErrors`, `Rules` |
 | The same for arguments after a spread in a call | bans, unless the argument fits every parameter that it can reach | `staticArgumentMoves`, `staticArgumentMovesErrors` |

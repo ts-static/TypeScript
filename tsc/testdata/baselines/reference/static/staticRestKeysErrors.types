@@ -1,11 +1,8 @@
 //// [tests/cases/static/staticRestKeysErrors.ts] ////
 
 === staticRestKeysErrors.ts ===
-// A rest element next to a computed key, whose type doesn't say which property is left out
-
-type D = { [key: string]: bigint };
->D : D
->key : string
+// A rest element next to a computed key, whose type doesn't say which property is left out. The rest of a dictionary works, see
+// staticDictionaryRest.
 
 const union = (k: "a" | "b") => { const { [k]: _, ...r } = { a: 1, b: 2, c: 3 }; return r; };
 >union : (k: "a" | "b") => { c: bigint; }
@@ -55,45 +52,6 @@ const single = <K extends "a">(k: K) => { const { [k]: _, ...r } = { a: 1, b: 2 
 >b : bigint
 >2 : 2
 >r : Omit<{ a: bigint; b: bigint; }, K>
-
-const text = (k: string) => { const { [k]: _, ...r } = { a: 1, [k]: 2 }; return r; };
->text : (k: string) => { [x: string]: bigint; }
->(k: string) => { const { [k]: _, ...r } = { a: 1, [k]: 2 }; return r; } : (k: string) => { [x: string]: bigint; }
->k : string
->k : string
->_ : bigint | undefined
->r : { [x: string]: bigint; }
->{ a: 1, [k]: 2 } : { [x: string]: bigint; a: bigint; }
->a : bigint
->1 : 1
->[k] : bigint
->k : string
->2 : 2
->r : { [x: string]: bigint; }
-
-const dictionary = (d: D, k: string): D => { const { [k]: _, ...r } = d; return r; };
->dictionary : (d: D, k: string) => D
->(d: D, k: string): D => { const { [k]: _, ...r } = d; return r; } : (d: D, k: string) => D
->d : D
->k : string
->k : string
->_ : bigint | undefined
->r : { [key: string]: bigint; }
->d : D
->r : { [key: string]: bigint; }
-
-const template = (v: { a1: bigint; [key: `a${string}`]: bigint }, k: `a${string}`) => { const { [k]: _, ...r } = v; return r; };
->template : (v: { a1: bigint; [key: `a${string}`]: bigint; }, k: `a${string}`) => { [key: `a${string}`]: bigint; }
->(v: { a1: bigint; [key: `a${string}`]: bigint }, k: `a${string}`) => { const { [k]: _, ...r } = v; return r; } : (v: { a1: bigint; [key: `a${string}`]: bigint; }, k: `a${string}`) => { [key: `a${string}`]: bigint; }
->v : { [key: `a${string}`]: bigint; a1: bigint; }
->a1 : bigint
->key : `a${string}`
->k : `a${string}`
->k : `a${string}`
->_ : bigint | undefined
->r : { [key: `a${string}`]: bigint; }
->v : { [key: `a${string}`]: bigint; a1: bigint; }
->r : { [key: `a${string}`]: bigint; }
 
 const never = (k: never) => { const { [k]: _, ...r } = { a: 1 }; return r; };
 >never : (k: never) => { a: bigint; }

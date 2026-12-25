@@ -33,7 +33,7 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - A comparison such as `d.a !== undefined` makes `a` known in the type of `d`, and of every record around it
 - An object literal with a computed key or the spread of a dictionary is a dictionary, which knows the keys that it certainly has
 - A read with a key that isn't known, `v[k]` or `const { [k]: x } = v`, gives a value with the type of the entries, also if it finds a known key: for `{ a: 1; [key: string]: double }`, it is `1.0` (ticket 76). A generic key does the same if its type argument is `string`, and keeps the `1` if it is `"a"` (ticket 79). A pattern with a generic key is an error where this can matter.
-- A rest element next to a computed key, as in `const { [key]: _, ...rest } = v`, is an error, unless the type of the key is a single literal. The type of `rest` couldn't say which property is left out (ticket 65).
+- A rest element next to a computed key, as in `const { [key]: _, ...rest } = v`, is an error for a record, unless the type of the key is a single literal. The type of `rest` couldn't say which property is left out (ticket 65). For a dictionary, `rest` forgets the named keys that `key` could match, and their values convert to the type of the entries (ticket 89).
 - A union value belongs to exactly one member, the first that its type converts to. So `{ x, y, z }` to `{ x } | { y }` gives `{ x }`. A union in which a later member converts to an earlier one is an error: `Dog | Animal` is allowed, `Animal | Dog` is not.
 - `===` compares contents, see Equality. `==` is removed.
 

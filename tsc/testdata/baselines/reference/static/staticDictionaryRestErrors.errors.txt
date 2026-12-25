@@ -1,0 +1,90 @@
+staticDictionaryRestErrors.ts(10,93): error TS2322: Type 'double | undefined' is not assignable to type '5'.
+  Type 'undefined' is not assignable to type '5'.
+staticDictionaryRestErrors.ts(11,95): error TS2741: Property 'shipping' is missing in type '{ [item: string]: double; }' but required in type 'Prices'.
+staticDictionaryRestErrors.ts(12,166): error TS2741: Property 'a' is missing in type '{ [key: string]: double; }' but required in type '{ [key: string]: double; a: double; }'.
+staticDictionaryRestErrors.ts(15,95): error TS18273: A rest element cannot be used next to a computed key when option 'static' is enabled, unless the type of the key is a single literal or the value is a dictionary whose type is known. The type '"id" | "name"' does not say which property is left out.
+staticDictionaryRestErrors.ts(16,100): error TS18273: A rest element cannot be used next to a computed key when option 'static' is enabled, unless the type of the key is a single literal or the value is a dictionary whose type is known. The type '"id" | "name"' does not say which property is left out.
+staticDictionaryRestErrors.ts(17,108): error TS18273: A rest element cannot be used next to a computed key when option 'static' is enabled, unless the type of the key is a single literal or the value is a dictionary whose type is known. The type 'K' does not say which property is left out.
+staticDictionaryRestErrors.ts(20,80): error TS18238: A value of type 'T' cannot be copied into an object when option 'static' is enabled, because it can be a string or an array, unless a constraint such as '{ x: string }' rules them out.
+staticDictionaryRestErrors.ts(20,80): error TS18273: A rest element cannot be used next to a computed key when option 'static' is enabled, unless the type of the key is a single literal or the value is a dictionary whose type is known. The type 'string' does not say which property is left out.
+staticDictionaryRestErrors.ts(21,88): error TS18274: Destructuring a computed key of a value of type 'T' is not supported yet in this pattern. Read it with '[]' instead.
+staticDictionaryRestErrors.ts(21,94): error TS18238: A value of type 'T' cannot be copied into an object when option 'static' is enabled, because it can be a string or an array, unless a constraint such as '{ x: string }' rules them out.
+staticDictionaryRestErrors.ts(21,94): error TS18273: A rest element cannot be used next to a computed key when option 'static' is enabled, unless the type of the key is a single literal or the value is a dictionary whose type is known. The type 'K' does not say which property is left out.
+staticDictionaryRestErrors.ts(22,92): error TS18238: A value of type '{ [P in keyof T]: bigint; }' cannot be copied into an object when option 'static' is enabled, because it can be a string or an array, unless a constraint such as '{ x: string }' rules them out.
+staticDictionaryRestErrors.ts(22,92): error TS18273: A rest element cannot be used next to a computed key when option 'static' is enabled, unless the type of the key is a single literal or the value is a dictionary whose type is known. The type 'keyof T' does not say which property is left out.
+staticDictionaryRestErrors.ts(22,101): error TS18246: Destructuring a method, or a property that can be missing, from a value of type '{ [P in keyof T]: bigint; }' is not supported yet in this pattern. Read it with '.' or '[]' instead.
+staticDictionaryRestErrors.ts(25,89): error TS18274: Destructuring a computed key of a value of type 'Prices' is not supported yet in this pattern. Read it with '[]' instead.
+staticDictionaryRestErrors.ts(26,95): error TS18274: Destructuring a computed key of a value of type 'Prices' is not supported yet in this pattern. Read it with '[]' instead.
+staticDictionaryRestErrors.ts(27,92): error TS18274: Destructuring a computed key of a value of type 'Prices' is not supported yet in this pattern. Read it with '[]' instead.
+staticDictionaryRestErrors.ts(28,133): error TS18274: Destructuring a computed key of a value of type '{ [key: string]: double; } | { [key: string]: decimal; a: 1.5; }' is not supported yet in this pattern. Read it with '[]' instead.
+
+
+==== staticDictionaryRestErrors.ts (18 errors) ====
+    // A rest element next to a computed key that still is an error, although the value is or can be a dictionary
+    
+    
+    export {};
+    
+    type Prices = { shipping: 5; [item: string]: double };
+    type Plain = { [item: string]: double };
+    
+    // The type of the rest has forgotten the named keys.
+    const a1 = (prices: Prices, item: string) => { const { [item]: _, ...rest } = prices; const five: 5 = rest.shipping; return five; };
+                                                                                                ~~~~
+!!! error TS2322: Type 'double | undefined' is not assignable to type '5'.
+!!! error TS2322:   Type 'undefined' is not assignable to type '5'.
+    const a2 = (prices: Prices, item: string): Prices => { const { [item]: _, ...rest } = prices; return rest; };
+                                                                                                  ~~~~~~
+!!! error TS2741: Property 'shipping' is missing in type '{ [item: string]: double; }' but required in type 'Prices'.
+!!! related TS2728 staticDictionaryRestErrors.ts:6:17: 'shipping' is declared here.
+    const a3 = <K extends string>(values: { a: double; [key: string]: double }, key: K): { a: double; [key: string]: double } => { const { [key]: _, ...rest } = values; return rest; };
+                                                                                                                                                                         ~~~~~~
+!!! error TS2741: Property 'a' is missing in type '{ [key: string]: double; }' but required in type '{ [key: string]: double; a: double; }'.
+!!! related TS2728 staticDictionaryRestErrors.ts:12:88: 'a' is declared here.
+    
+    // Records, also next to a dictionary in a union
+    const b1 = (user: { id: bigint; name: string }, key: "id" | "name") => { const { [key]: _, ...rest } = user; return rest; };
+                                                                                                  ~~~~
+!!! error TS18273: A rest element cannot be used next to a computed key when option 'static' is enabled, unless the type of the key is a single literal or the value is a dictionary whose type is known. The type '"id" | "name"' does not say which property is left out.
+    const b2 = (v: { id: bigint; name: string } | Plain, key: "id" | "name") => { const { [key]: _, ...rest } = v; return rest; };
+                                                                                                       ~~~~
+!!! error TS18273: A rest element cannot be used next to a computed key when option 'static' is enabled, unless the type of the key is a single literal or the value is a dictionary whose type is known. The type '"id" | "name"' does not say which property is left out.
+    const b3 = <K extends "id" | "name">(user: { id: bigint; name: string }, key: K) => { const { [key]: _, ...rest } = user; return rest; };
+                                                                                                               ~~~~
+!!! error TS18273: A rest element cannot be used next to a computed key when option 'static' is enabled, unless the type of the key is a single literal or the value is a dictionary whose type is known. The type 'K' does not say which property is left out.
+    
+    // The named keys of a type parameter aren't known.
+    const c1 = <T extends Plain>(values: T, key: string) => { const { [key]: _, ...rest } = values; return rest; };
+                                                                                   ~~~~
+!!! error TS18238: A value of type 'T' cannot be copied into an object when option 'static' is enabled, because it can be a string or an array, unless a constraint such as '{ x: string }' rules them out.
+                                                                                   ~~~~
+!!! error TS18273: A rest element cannot be used next to a computed key when option 'static' is enabled, unless the type of the key is a single literal or the value is a dictionary whose type is known. The type 'string' does not say which property is left out.
+    const c2 = <T extends Plain, K extends keyof T>(values: T, key: K) => { const { [key]: _, ...rest } = values; return rest; };
+                                                                                           ~
+!!! error TS18274: Destructuring a computed key of a value of type 'T' is not supported yet in this pattern. Read it with '[]' instead.
+                                                                                                 ~~~~
+!!! error TS18238: A value of type 'T' cannot be copied into an object when option 'static' is enabled, because it can be a string or an array, unless a constraint such as '{ x: string }' rules them out.
+                                                                                                 ~~~~
+!!! error TS18273: A rest element cannot be used next to a computed key when option 'static' is enabled, unless the type of the key is a single literal or the value is a dictionary whose type is known. The type 'K' does not say which property is left out.
+    const c3 = <T>(values: { [P in keyof T]: bigint }, key: keyof T) => { const { [key]: _, ...rest } = values; return rest; };
+                                                                                               ~~~~
+!!! error TS18238: A value of type '{ [P in keyof T]: bigint; }' cannot be copied into an object when option 'static' is enabled, because it can be a string or an array, unless a constraint such as '{ x: string }' rules them out.
+                                                                                               ~~~~
+!!! error TS18273: A rest element cannot be used next to a computed key when option 'static' is enabled, unless the type of the key is a single literal or the value is a dictionary whose type is known. The type 'keyof T' does not say which property is left out.
+                                                                                                        ~~~~~~
+!!! error TS18246: Destructuring a method, or a property that can be missing, from a value of type '{ [P in keyof T]: bigint; }' is not supported yet in this pattern. Read it with '.' or '[]' instead.
+    
+    // The value of a named key is needed both converted and as it is.
+    const d1 = (prices: Prices, item: string) => { const { shipping, [item]: _, ...rest } = prices; return rest; };
+                                                                                            ~~~~~~
+!!! error TS18274: Destructuring a computed key of a value of type 'Prices' is not supported yet in this pattern. Read it with '[]' instead.
+    const d2 = (prices: Prices, item: "shipping" | "tea") => { const { [item]: price, ...rest } = prices; return rest; };
+                                                                                                  ~~~~~~
+!!! error TS18274: Destructuring a computed key of a value of type 'Prices' is not supported yet in this pattern. Read it with '[]' instead.
+    const d3 = <K extends string>(prices: Prices, item: K) => { const { [item]: _, ...rest } = prices; return rest; };
+                                                                                               ~~~~~~
+!!! error TS18274: Destructuring a computed key of a value of type 'Prices' is not supported yet in this pattern. Read it with '[]' instead.
+    const d4 = (values: { [key: string]: double } | { a: 1.5; [key: string]: decimal }, key: string) => { const { [key]: _, ...rest } = values; return rest; };
+                                                                                                                                        ~~~~~~
+!!! error TS18274: Destructuring a computed key of a value of type '{ [key: string]: double; } | { [key: string]: decimal; a: 1.5; }' is not supported yet in this pattern. Read it with '[]' instead.
+    

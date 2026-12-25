@@ -243,7 +243,7 @@ func (r *staticRules) checkObjectPattern(node *ast.Node) {
 	if t != nil {
 		for _, element := range node.Elements() {
 			if hasDotDotDotToken(element) {
-				r.checkKeysNextToRest(node, element)
+				r.checkKeysNextToRest(node, element, t)
 				r.checkCopiedProperties(element, t)
 				if !everyType(t, func(t *Type) bool { return !c.isGenericObjectType(t) || c.isAlwaysRecord(t) }) {
 					r.reportNoRecord(element, t)
@@ -261,18 +261,12 @@ func (r *staticRules) checkObjectPattern(node *ast.Node) {
 	}
 }
 
-// checkKeysNextToRest reports a rest element next to a computed key that can have several names. Its type would leave out the
-// properties with all of these names, but the value lacks only one of them.
-func (r *staticRules) checkKeysNextToRest(pattern *ast.Node, rest *ast.Node) {
-	for _, element := range pattern.Elements() {
-		name := element.PropertyName()
-		if name == nil || !ast.IsComputedPropertyName(name) || hasDotDotDotToken(element) {
-			continue
-		}
-		if t := r.c.getTypeOfExpression(name.Expression()); !r.c.isErrorType(t) && !isTypeUsableAsPropertyName(t) {
-			r.c.error(rest, diagnostics.A_rest_element_cannot_be_used_next_to_a_computed_key_when_option_static_is_enabled_unless_the_type_of_the_key_is_a_single_literal_The_type_0_does_not_say_which_property_is_left_out, r.c.TypeToString(t))
-			return
-		}
+// checkKeysNextToRest reports a rest element next to a computed key that can have several names, unless the value is a dictionary,
+// see staticrestkeys.go. Its type would leave out the properties with all of these names, but the value lacks only one of them.
+func (r *staticRules) checkKeysNextToRest(pattern *ast.Node, rest *ast.Node, t *Type) {
+	c := r.c
+	if keys := c.getOpenKeys(getNamesOfPattern(pattern)); len(keys) != 0 && !everyType(c.GetNonNullableType(t), c.isDictionary) {
+		c.error(rest, diagnostics.A_rest_element_cannot_be_used_next_to_a_computed_key_when_option_static_is_enabled_unless_the_type_of_the_key_is_a_single_literal_or_the_value_is_a_dictionary_whose_type_is_known_The_type_0_does_not_say_which_property_is_left_out, c.TypeToString(keys[0]))
 	}
 }
 

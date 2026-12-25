@@ -321,6 +321,21 @@ func (w *conversionWalker) getOperandsOfComputedRead(element *ast.Node) (objectT
 	return parentType, w.env.fill(c, c.getLiteralTypeFromPropertyName(element.PropertyName()))
 }
 
+// haveSameTarget reports whether two readers that convert a value of a type do so in the same way.
+func (p *conversionPlanner) haveSameTarget(t *Type, first *valueReader, second *valueReader) bool {
+	if second.target == nil {
+		return false
+	}
+	if first.target == second.target || p.c.isTypeIdenticalTo(first.target, second.target) {
+		return p.haveSameLabels(first.target, first.union, second.union)
+	}
+	if p.mayMentionLabels(first.union) || p.mayMentionLabels(second.union) {
+		return false
+	}
+	getPlan := func(target *Type) *conversionPlan { return p.c.getConversionPlan(t, target, false /*open*/) }
+	return isSameConversion(getPlan(first.target), getPlan(second.target), make(map[[2]*conversionPlan]bool))
+}
+
 // combineReaders returns a reader for a part that is read several times, or nil if it isn't read.
 func (p *conversionPlanner) combineReaders(t *Type, readers []*valueReader) *valueReader {
 	if core.Some(readers, func(reader *valueReader) bool { return reader != nil && reader.needsText }) || p.needTextAndParts(t, readers) {
@@ -332,7 +347,7 @@ func (p *conversionPlanner) combineReaders(t *Type, readers []*valueReader) *val
 	if index := slices.IndexFunc(readers, func(reader *valueReader) bool { return reader != nil && reader.target != nil }); index >= 0 {
 		first := readers[index]
 		if core.Every(readers, func(reader *valueReader) bool {
-			return reader == nil || !reader.failed && reader.target == first.target && p.haveSameLabels(first.target, first.union, reader.union)
+			return reader == nil || !reader.failed && p.haveSameTarget(t, first, reader)
 		}) {
 			return first
 		}
@@ -387,6 +402,9 @@ func (w *conversionWalker) getRestReader(element *ast.Node, member *Type, key pa
 	}
 	if ast.IsBindingPattern(element.Name()) {
 		return w.getPatternReader(element.Name()).part(member, key, partType)
+	}
+	if reader := w.getForgottenReader(element, member, key, partType); reader != nil {
+		return reader
 	}
 	return w.getMovedReader(w.typeOfVariable(element), key, partType)
 }

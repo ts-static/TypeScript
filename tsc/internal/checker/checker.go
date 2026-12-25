@@ -18572,6 +18572,9 @@ func (c *Checker) getRestType(source *Type, properties []*ast.Node, symbol *ast.
 			return c.getRestType(t, properties, symbol)
 		})
 	}
+	if rest := c.getRestOfDictionary(source, properties, symbol); rest != nil {
+		return rest
+	}
 	omitKeyType := c.getUnionType(core.Map(properties, c.getLiteralTypeFromPropertyName))
 	var spreadableProperties []*ast.Symbol
 	var unspreadableToRestKeys []*Type
