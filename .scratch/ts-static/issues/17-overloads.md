@@ -1,6 +1,6 @@
 # Overloaded functions
 
-Status: ready-for-agent
+Status: needs-triage
 Milestone: 1b
 Blocked by: 13, 14
 
@@ -20,7 +20,7 @@ A function can have several types at once, written as overloads or as an interse
 
 Ticket 02 reports "Overloads are not supported yet" (`checkOverloads`, `checkInterface` and `checkTypeNode` in `checker/staticrules.go`) and switches off the predicates that TypeScript infers (`getTypePredicateFromBody`). This ticket replaces both. Written `x is T` predicates stay errors.
 
-Open: whether inference should be limited to functions with a single `return`, as TypeScript limits its predicates.
+**Open**, for the user to decide before building: whether inference should be limited to functions with a single `return`, as TypeScript limits its predicates.
 
 Not part of this ticket: `xs.filter(isDefined)` returning an array of the narrowed type. Its result type has to be computed from the callback's type, which belongs in milestone 4.
 

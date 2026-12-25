@@ -1,6 +1,6 @@
 # Rest of the first standard library
 
-Status: ready-for-agent
+Status: needs-triage
 Milestone: 1b
 Blocked by: 10, 23
 
@@ -9,7 +9,7 @@ Read: spec "Standard library" and "Failures", ADR 0005 and 0008
 
 ## What to build
 
-What ticket 10 leaves out:
+What ticket 10 leaves out. The user has to decide the two sections marked "Open" before they are built.
 
 - The remaining functions for strings, maths and immutable arrays, including `reduce` and `includes`
 - `divide`, `parseDouble`, `parseBigint`, `toDouble` for a `bigint`; `round`, `floor`, `ceil` to `bigint`

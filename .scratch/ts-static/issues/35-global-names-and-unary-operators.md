@@ -1,13 +1,13 @@
 # Names of JavaScript globals, and `+s`
 
-Status: ready-for-agent
+Status: needs-triage
 Milestone: 1b
 Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
 Read: spec "Numbers"
 
-Both were found during ticket 06 and are still there on 2026-12-24.
+Both were found during ticket 06 and are still there at a758eeb084. The user hasn't confirmed the rules below.
 
 ## Shadowed globals
 

@@ -14,13 +14,9 @@ Read: type theory "Generic code"
 const f = <T extends { a?: bigint; b?: bigint }>(): keyof T => "b";
 const r: "a" = f<{ a: 1 }>();
 console.log(r); // b
-
-const g = <T extends { [key: string]: bigint }>(): keyof T => "b";
-const s: "a" = g<{ a: 1 }>();
-console.log(s); // b
 ```
 
-TypeScript accepts a key for `keyof T` if the constraint of `T` has it. But a type argument doesn't have to declare an optional property of the constraint, or a key that is only covered by an index signature.
+TypeScript accepts a key for `keyof T` if the constraint of `T` has it. But a type argument doesn't have to declare an optional property of the constraint. A key that is only covered by an index signature is no problem since ticket 70, because a record no longer satisfies the constraint of a dictionary.
 
 Found by the review of TypeScript's rules (ticket 53) on 2026-12-25 at 45269b19cb. See also `docs/ts-static/unsound-rules.md`.
 
@@ -34,10 +30,10 @@ Nothing here is decided.
 
 ## Done when
 
-- [ ] Both programs are errors
+- [ ] The program is an error
 - [ ] A required key still works, also from a constraint that is an intersection
 - [ ] A literal as an argument or type argument for `K extends keyof T` inside of the generic function is covered
 
 ## Comments
 
-**Decided** (user, 2026-12-25): postponed. The same rule decides whether `{ a: 1 }` converts to `{ [P in keyof T]?: bigint }`, see ticket 58. The recommendation was to accept only the keys that every member of the constraint requires. Ticket 70 solves the second program, because a record no longer satisfies the constraint of a dictionary.
+**Decided** (user, 2026-12-25): postponed. The same rule decides whether `{ a: 1 }` converts to `{ [P in keyof T]?: bigint }`, see ticket 58. The recommendation was to accept only the keys that every member of the constraint requires. Ticket 70 solved a second program, with the constraint `{ [key: string]: bigint }`, which this ticket no longer lists.

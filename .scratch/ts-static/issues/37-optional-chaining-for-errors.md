@@ -1,6 +1,6 @@
 # `?.` passes on an `Error`
 
-Status: ready-for-agent
+Status: needs-triage
 Milestone: 1b
 Blocked by: none
 
@@ -24,6 +24,8 @@ Today, each of these is an error, because the property doesn't exist on `Error`.
 - JavaScript's `?.` doesn't stop at an `Error`, so the emitted code needs a test. The value may be evaluated only once. Without an `Error` in the type, the output stays as it is.
 
 ## Watch out
+
+The user hasn't confirmed what is proposed here.
 
 - **Narrowing:** `v?.x !== undefined` proves that `v` is not `undefined`, but it can still be an `Error`. `v?.x === 1.0` rules out both. TypeScript's rule for the first would give a false type.
 - **`v?.message`** compiles today for a `v: { message: bigint } | Error` and reads the property of either. It will read only that of the record, and pass on the `Error`.
