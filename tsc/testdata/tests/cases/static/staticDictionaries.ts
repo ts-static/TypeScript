@@ -37,7 +37,12 @@ const byPattern = (v: Known, k: string): string | undefined => {
     const { [k]: x } = v;
     return x;
 };
+const oneByPattern = (v: One, k: string): double | undefined => {
+    const { [k]: x } = v;
+    return x;
+};
 console.log(one, readOne(one, "a"), readOne(one, "b")); // { a: 1n, b: 2 } 1 2
+console.log(oneByPattern(one, "a"), oneByPattern(one, "b"), oneByPattern(one, "z")); // 1 2 undefined
 console.log(orZero(one, "a"), orZero(one, "z"), half(one, "a"), isOne(one, "a"), isX(small, "a"), byPattern(known, "a")); // 1 0 0.5 true true x
 
 // Spreads: the last certain part gives the type of a key

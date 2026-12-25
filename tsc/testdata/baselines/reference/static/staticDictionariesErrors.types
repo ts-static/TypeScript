@@ -141,22 +141,81 @@ const wrongEntry = (v: { a: string; b: bigint }): Known => v;
 >b : bigint
 >v : { a: string; b: bigint; }
 
-// A pattern can't convert the value of a known key yet
-const computed = (v: { a: 1; [key: string]: double }, k: string): double | undefined => {
->computed : (v: { a: 1; [key: string]: double; }, k: string) => double | undefined
->(v: { a: 1; [key: string]: double }, k: string): double | undefined => {    const { [k]: x } = v;    return x;} : (v: { a: 1; [key: string]: double; }, k: string) => double | undefined
->v : { [key: string]: double; a: 1; }
+// A pattern can't convert the value of a known key yet, if it also reads the value in another way
+type One = { a: 1; [key: string]: double };
+>One : One
 >a : 1
 >key : string
+
+const twice = (v: One, k: string): double | undefined => {
+>twice : (v: One, k: string) => double | undefined
+>(v: One, k: string): double | undefined => {    const { a, [k]: x } = v;    return x;} : (v: One, k: string) => double | undefined
+>v : One
 >k : string
 
-    const { [k]: x } = v;
+    const { a, [k]: x } = v;
+>a : 1
 >k : string
 >x : double | undefined
->v : { [key: string]: double; a: 1; }
+>v : One
 
     return x;
 >x : double | undefined
+
+};
+type Inner = { a: { constructor?: string; x: bigint }; [key: string]: { constructor?: string } };
+>Inner : Inner
+>a : { constructor?: string; x: bigint; }
+>constructor : string | undefined
+>x : bigint
+>key : string
+>constructor : string | undefined
+
+const readInner = (v: Inner, k: string): string | undefined => {
+>readInner : (v: Inner, k: string) => string | undefined
+>(v: Inner, k: string): string | undefined => {    const { [k]: { constructor } = {} } = v;    return constructor;} : (v: Inner, k: string) => string | undefined
+>v : Inner
+>k : string
+
+    const { [k]: { constructor } = {} } = v;
+>k : string
+>constructor : string | undefined
+>{} : {}
+>v : Inner
+
+    return constructor;
+>constructor : string | undefined
+
+};
+// The type of the key decides whether the value is converted.
+const genericKey = <K extends string>(v: One, k: K): One[K] => {
+>genericKey : <K extends string>(v: One, k: K) => One[K]
+><K extends string>(v: One, k: K): One[K] => {    const { [k]: x } = v;    return x;} : <K extends string>(v: One, k: K) => One[K]
+>v : One
+>k : K
+
+    const { [k]: x } = v;
+>k : K
+>x : One[K]
+>v : One
+
+    return x;
+>x : One[K]
+
+};
+const genericBoth = <T extends One, K extends keyof T>(v: T, k: K): T[K] => {
+>genericBoth : <T extends One, K extends keyof T>(v: T, k: K) => T[K]
+><T extends One, K extends keyof T>(v: T, k: K): T[K] => {    const { [k]: x } = v;    return x;} : <T extends One, K extends keyof T>(v: T, k: K) => T[K]
+>v : T
+>k : K
+
+    const { [k]: x } = v;
+>k : K
+>x : T[K]
+>v : T
+
+    return x;
+>x : T[K]
 
 };
 

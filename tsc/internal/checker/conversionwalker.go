@@ -249,7 +249,7 @@ func (w *conversionWalker) getIndexedType(node *ast.Node) *Type {
 	if everyType(indexType, isTypeUsableAsPropertyName) {
 		return nil
 	}
-	objectType := c.GetNonNullableType(w.typeOf(node.Expression()))
+	objectType := (&conversionPlanner{c: c}).constraintOf(c.GetNonNullableType(w.typeOf(node.Expression())))
 	var types []*Type
 	for _, t := range objectType.Distributed() {
 		if t.flags&TypeFlagsObject == 0 || c.isArrayOrTupleType(t) || c.isGenericObjectType(t) {
@@ -461,7 +461,6 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 			w.convert(initializer, c.getTypeOfSymbol(c.getSymbolOfDeclaration(node)))
 		}
 	case ast.KindBindingElement:
-		w.checkComputedPattern(node)
 		if initializer := node.Initializer(); initializer != nil {
 			if ast.IsIdentifier(node.Name()) {
 				w.convert(initializer, c.getTypeOfSymbol(c.getSymbolOfDeclaration(node)))
@@ -523,32 +522,6 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 			}
 		} else {
 			w.readElements(node)
-		}
-	}
-}
-
-// checkComputedPattern reports `const { [k]: x } = d` if the value would have to be converted when `k` is a known key of the
-// dictionary. An access such as `d[k]` does that, see getIndexedType.
-func (w *conversionWalker) checkComputedPattern(element *ast.Node) {
-	c := w.c
-	name := element.PropertyName()
-	if name == nil || !ast.IsComputedPropertyName(name) || everyType(c.getTypeOfExpression(name.Expression()), isTypeUsableAsPropertyName) {
-		return
-	}
-	t := c.getTypeForBindingElementParent(element.Parent.Parent, CheckModeNormal)
-	if t == nil {
-		return
-	}
-	for _, member := range w.env.fill(c, t).Distributed() {
-		if !c.isDictionary(member) {
-			continue
-		}
-		for _, prop := range c.getPropertiesOfType(member) {
-			info := c.getApplicableIndexInfoForName(member, prop.Name())
-			if info != nil && c.getConversionPlan(c.getTypeOfSymbol(prop), info.valueType, false /*open*/) != nil {
-				c.error(element, diagnostics.Converting_type_0_to_type_1_is_not_supported_yet, c.TypeToString(c.getTypeOfSymbol(prop)), c.TypeToString(info.valueType))
-				return
-			}
 		}
 	}
 }

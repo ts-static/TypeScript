@@ -4118,6 +4118,8 @@ var Operator_0_can_only_be_applied_to_a_bigint_when_option_static_is_enabled_but
 
 var A_rest_element_cannot_be_used_next_to_a_computed_key_when_option_static_is_enabled_unless_the_type_of_the_key_is_a_single_literal_The_type_0_does_not_say_which_property_is_left_out = &Message{code: 18273, category: CategoryError, key: "A_rest_element_cannot_be_used_next_to_a_computed_key_when_option_static_is_enabled_unless_the_type_o_18273", text: "A rest element cannot be used next to a computed key when option 'static' is enabled, unless the type of the key is a single literal. The type '{0}' does not say which property is left out."}
 
+var Destructuring_a_computed_key_of_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with_instead = &Message{code: 18274, category: CategoryError, key: "Destructuring_a_computed_key_of_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with__18274", text: "Destructuring a computed key of a value of type '{0}' is not supported yet in this pattern. Read it with '[]' instead."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6717,6 +6719,7 @@ var allMessages = [...]**Message{
 	&The_right_operand_of_0_must_be_a_boolean_when_option_static_is_enabled_but_this_has_type_1_Use_v_w_for_a_default_value_or_c_v_Colon_w_to_choose_between_two_values,
 	&Operator_0_can_only_be_applied_to_a_bigint_when_option_static_is_enabled_but_this_has_type_1,
 	&A_rest_element_cannot_be_used_next_to_a_computed_key_when_option_static_is_enabled_unless_the_type_of_the_key_is_a_single_literal_The_type_0_does_not_say_which_property_is_left_out,
+	&Destructuring_a_computed_key_of_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with_instead,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

@@ -578,6 +578,9 @@ func (c *Checker) getDeclaredObjectType(t *Type) (declared *Type, arguments []*T
 type valueReader struct {
 	// The whole value is used at a type, which is this one or a member of it.
 	union *Type
+	// With union: the value is first converted to this type. Nil if that changes nothing. With failed: it would have to be, but the
+	// pattern reads it in another way, too.
+	target *Type
 	// Returns the reader for a part of the value, or nil if the part isn't read. The value has the type member, and the
 	// part the type partType.
 	part func(member *Type, key partKey, partType *Type) *valueReader
@@ -618,8 +621,12 @@ func (c *Checker) getReadPlan(t *Type, union *Type, reader *valueReader) *conver
 
 func (p *conversionPlanner) buildRead(t *Type, union *Type, reader *valueReader) *conversionPlan {
 	hasLabels := !p.onlyMethods && !everyType(t, isPrimitiveConversionType) && p.holdsFunction(t)
-	if reader.keepsLabels() || !hasLabels && reader.part == nil && !reader.needsMethod && !reader.needsText {
+	if reader.keepsLabels() || !hasLabels && reader.part == nil && reader.target == nil && !reader.needsMethod && !reader.needsText {
 		return nil
+	}
+	if reader.target != nil && !reader.failed {
+		// The value is open if it was reached through a constraint.
+		return p.buildIn(t, reader.target, union, reader.union, p.onlyMethods)
 	}
 	if reader.union != nil {
 		target := t
@@ -642,6 +649,9 @@ func (p *conversionPlanner) buildRead(t *Type, union *Type, reader *valueReader)
 		return plan
 	case reader.needsMethod:
 		plan.fail(diagnostics.Destructuring_a_method_or_a_property_that_can_be_missing_from_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with_or_instead)
+		return plan
+	case reader.target != nil:
+		plan.fail(diagnostics.Destructuring_a_computed_key_of_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with_instead)
 		return plan
 	case reader.failed:
 		plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)

@@ -230,13 +230,15 @@ func (w *conversionWalker) getPatternReader(pattern *ast.Node) *valueReader {
 			}
 			nameType := c.getLiteralTypeFromPropertyName(element.PropertyNameOrName())
 			if !isTypeUsableAsPropertyName(nameType) {
-				switch {
-				case !key.isRest && p.holdsFunction(partType):
+				if keys := c.getBaseConstraintOrType(nameType); !key.isRest && !key.isElement && everyType(keys, isTypeUsableAsPropertyName) &&
+					!someType(keys, func(t *Type) bool { return getPropertyNameFromType(t) == key.name }) {
+					continue
+				}
+				if isMethodKey(c, member, key) {
+					// Such a key can't be the name of a method that the checker knows.
 					readers = append(readers, &valueReader{failed: true})
-				case ast.IsBindingPattern(element.Name()):
-					readers = append(readers, w.getPatternReader(element.Name()))
-				default:
-					readers = append(readers, &valueReader{})
+				} else {
+					readers = append(readers, w.getComputedReader(element, partType))
 				}
 				continue
 			}
@@ -250,6 +252,52 @@ func (w *conversionWalker) getPatternReader(pattern *ast.Node) *valueReader {
 	}}
 }
 
+// getComputedReader returns the reader for a part of a value that an element of a pattern with a computed key can read. The type
+// of the element is that of the entries of a dictionary, to which a known key has to be converted. See also getIndexedType.
+func (w *conversionWalker) getComputedReader(element *ast.Node, partType *Type) *valueReader {
+	c := w.c
+	reader := w.getVariableReader(element)
+	declared := w.getTypeOfComputedRead(element)
+	if declared == nil {
+		return reader
+	}
+	// With a generic key, the type is `V[K]`.
+	target := (&conversionPlanner{c: c}).constraintOf(declared)
+	if everyType(partType, func(t *Type) bool {
+		return someType(target, func(other *Type) bool { return t == other || c.isTypeIdenticalTo(t, other) })
+	}) || !c.isTypeAssignableTo(partType, target) || c.getConversionPlan(partType, target, false /*open*/) == nil {
+		return reader
+	}
+	if target != declared {
+		// The type argument decides whether the value is converted.
+		return &valueReader{failed: true, target: target}
+	}
+	if reader.part != nil {
+		// A pattern reads from the converted value, which can't be converted once more.
+		if c.getReadPlan(target, target, reader) != nil {
+			return &valueReader{failed: true, target: target}
+		}
+		return &valueReader{target: target, union: target}
+	}
+	return &valueReader{target: target, union: core.OrElse(reader.union, target)}
+}
+
+// getTypeOfComputedRead returns the type that an element of a pattern with a computed key reads, before a default value or a
+// comparison changes it.
+func (w *conversionWalker) getTypeOfComputedRead(element *ast.Node) *Type {
+	c := w.c
+	parentType := c.getTypeForBindingElementParent(element.Parent.Parent, CheckModeNormal)
+	if parentType == nil {
+		return nil
+	}
+	parentType = (&conversionPlanner{c: c}).constraintOf(c.GetNonNullableType(w.env.fill(c, parentType)))
+	if c.isErrorType(parentType) {
+		return nil
+	}
+	keyType := w.env.fill(c, c.getLiteralTypeFromPropertyName(element.PropertyName()))
+	return c.getIndexedAccessTypeOrUndefined(parentType, keyType, AccessFlagsExpressionPosition|AccessFlagsAllowMissing, nil /*accessNode*/, nil /*alias*/)
+}
+
 // combineReaders returns a reader for a part that is read several times, or nil if it isn't read.
 func (p *conversionPlanner) combineReaders(t *Type, readers []*valueReader) *valueReader {
 	if core.Some(readers, func(reader *valueReader) bool { return reader != nil && reader.needsText }) || p.needTextAndParts(t, readers) {
@@ -257,6 +305,16 @@ func (p *conversionPlanner) combineReaders(t *Type, readers []*valueReader) *val
 	}
 	if core.Some(readers, func(reader *valueReader) bool { return reader != nil && reader.needsMethod }) || p.needWholeAndMethods(t, readers) {
 		return &valueReader{failed: true, needsMethod: true}
+	}
+	if index := slices.IndexFunc(readers, func(reader *valueReader) bool { return reader != nil && reader.target != nil }); index >= 0 {
+		first := readers[index]
+		if core.Every(readers, func(reader *valueReader) bool {
+			return reader == nil || !reader.failed && reader.target == first.target && p.haveSameLabels(first.target, first.union, reader.union)
+		}) {
+			return first
+		}
+		// One value can't be both converted and as it is.
+		return &valueReader{failed: true, target: first.target}
 	}
 	var result *valueReader
 	for _, reader := range readers {

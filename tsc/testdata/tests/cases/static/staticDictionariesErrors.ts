@@ -28,8 +28,23 @@ const parameter = (f: (r: { a: string }) => string): (d: D) => string => f;
 const generic = <T extends Numbers>(v: T): { a?: bigint } => v;
 const wrongEntry = (v: { a: string; b: bigint }): Known => v;
 
-// A pattern can't convert the value of a known key yet
-const computed = (v: { a: 1; [key: string]: double }, k: string): double | undefined => {
+// A pattern can't convert the value of a known key yet, if it also reads the value in another way
+type One = { a: 1; [key: string]: double };
+const twice = (v: One, k: string): double | undefined => {
+    const { a, [k]: x } = v;
+    return x;
+};
+type Inner = { a: { constructor?: string; x: bigint }; [key: string]: { constructor?: string } };
+const readInner = (v: Inner, k: string): string | undefined => {
+    const { [k]: { constructor } = {} } = v;
+    return constructor;
+};
+// The type of the key decides whether the value is converted.
+const genericKey = <K extends string>(v: One, k: K): One[K] => {
+    const { [k]: x } = v;
+    return x;
+};
+const genericBoth = <T extends One, K extends keyof T>(v: T, k: K): T[K] => {
     const { [k]: x } = v;
     return x;
 };

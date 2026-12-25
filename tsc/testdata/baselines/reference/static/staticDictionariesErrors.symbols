@@ -158,189 +158,259 @@ const wrongEntry = (v: { a: string; b: bigint }): Known => v;
 >Known : Symbol(Known, Decl(staticDictionariesErrors.ts, 1, 35))
 >v : Symbol(v, Decl(staticDictionariesErrors.ts, 28, 20))
 
-// A pattern can't convert the value of a known key yet
-const computed = (v: { a: 1; [key: string]: double }, k: string): double | undefined => {
->computed : Symbol(computed, Decl(staticDictionariesErrors.ts, 31, 5))
->v : Symbol(v, Decl(staticDictionariesErrors.ts, 31, 18))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 31, 22))
->key : Symbol(key, Decl(staticDictionariesErrors.ts, 31, 30))
->double : Symbol(double, Decl(lib.static.d.ts, --, --))
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 31, 53))
+// A pattern can't convert the value of a known key yet, if it also reads the value in another way
+type One = { a: 1; [key: string]: double };
+>One : Symbol(One, Decl(staticDictionariesErrors.ts, 28, 61))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 31, 12))
+>key : Symbol(key, Decl(staticDictionariesErrors.ts, 31, 20))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
 
-    const { [k]: x } = v;
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 31, 53))
->x : Symbol(x, Decl(staticDictionariesErrors.ts, 32, 11))
->v : Symbol(v, Decl(staticDictionariesErrors.ts, 31, 18))
+const twice = (v: One, k: string): double | undefined => {
+>twice : Symbol(twice, Decl(staticDictionariesErrors.ts, 32, 5))
+>v : Symbol(v, Decl(staticDictionariesErrors.ts, 32, 15))
+>One : Symbol(One, Decl(staticDictionariesErrors.ts, 28, 61))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 32, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    const { a, [k]: x } = v;
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 33, 11))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 32, 22))
+>x : Symbol(x, Decl(staticDictionariesErrors.ts, 33, 14))
+>v : Symbol(v, Decl(staticDictionariesErrors.ts, 32, 15))
 
     return x;
->x : Symbol(x, Decl(staticDictionariesErrors.ts, 32, 11))
+>x : Symbol(x, Decl(staticDictionariesErrors.ts, 33, 14))
+
+};
+type Inner = { a: { constructor?: string; x: bigint }; [key: string]: { constructor?: string } };
+>Inner : Symbol(Inner, Decl(staticDictionariesErrors.ts, 35, 2))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 36, 14))
+>constructor : Symbol(constructor, Decl(staticDictionariesErrors.ts, 36, 19))
+>x : Symbol(x, Decl(staticDictionariesErrors.ts, 36, 41))
+>key : Symbol(key, Decl(staticDictionariesErrors.ts, 36, 56))
+>constructor : Symbol(constructor, Decl(staticDictionariesErrors.ts, 36, 71))
+
+const readInner = (v: Inner, k: string): string | undefined => {
+>readInner : Symbol(readInner, Decl(staticDictionariesErrors.ts, 37, 5))
+>v : Symbol(v, Decl(staticDictionariesErrors.ts, 37, 19))
+>Inner : Symbol(Inner, Decl(staticDictionariesErrors.ts, 35, 2))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 37, 28))
+
+    const { [k]: { constructor } = {} } = v;
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 37, 28))
+>constructor : Symbol(constructor, Decl(staticDictionariesErrors.ts, 38, 18))
+>v : Symbol(v, Decl(staticDictionariesErrors.ts, 37, 19))
+
+    return constructor;
+>constructor : Symbol(constructor, Decl(staticDictionariesErrors.ts, 38, 18))
+
+};
+// The type of the key decides whether the value is converted.
+const genericKey = <K extends string>(v: One, k: K): One[K] => {
+>genericKey : Symbol(genericKey, Decl(staticDictionariesErrors.ts, 42, 5))
+>K : Symbol(K, Decl(staticDictionariesErrors.ts, 42, 20))
+>v : Symbol(v, Decl(staticDictionariesErrors.ts, 42, 38))
+>One : Symbol(One, Decl(staticDictionariesErrors.ts, 28, 61))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 42, 45))
+>K : Symbol(K, Decl(staticDictionariesErrors.ts, 42, 20))
+>One : Symbol(One, Decl(staticDictionariesErrors.ts, 28, 61))
+>K : Symbol(K, Decl(staticDictionariesErrors.ts, 42, 20))
+
+    const { [k]: x } = v;
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 42, 45))
+>x : Symbol(x, Decl(staticDictionariesErrors.ts, 43, 11))
+>v : Symbol(v, Decl(staticDictionariesErrors.ts, 42, 38))
+
+    return x;
+>x : Symbol(x, Decl(staticDictionariesErrors.ts, 43, 11))
+
+};
+const genericBoth = <T extends One, K extends keyof T>(v: T, k: K): T[K] => {
+>genericBoth : Symbol(genericBoth, Decl(staticDictionariesErrors.ts, 46, 5))
+>T : Symbol(T, Decl(staticDictionariesErrors.ts, 46, 21))
+>One : Symbol(One, Decl(staticDictionariesErrors.ts, 28, 61))
+>K : Symbol(K, Decl(staticDictionariesErrors.ts, 46, 35))
+>T : Symbol(T, Decl(staticDictionariesErrors.ts, 46, 21))
+>v : Symbol(v, Decl(staticDictionariesErrors.ts, 46, 55))
+>T : Symbol(T, Decl(staticDictionariesErrors.ts, 46, 21))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 46, 60))
+>K : Symbol(K, Decl(staticDictionariesErrors.ts, 46, 35))
+>T : Symbol(T, Decl(staticDictionariesErrors.ts, 46, 21))
+>K : Symbol(K, Decl(staticDictionariesErrors.ts, 46, 35))
+
+    const { [k]: x } = v;
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 46, 60))
+>x : Symbol(x, Decl(staticDictionariesErrors.ts, 47, 11))
+>v : Symbol(v, Decl(staticDictionariesErrors.ts, 46, 55))
+
+    return x;
+>x : Symbol(x, Decl(staticDictionariesErrors.ts, 47, 11))
 
 };
 
 // Later parts of a literal can replace a property
 const k1 = (k: string): bigint => ({ a: 1, [k]: "x" }).a;
->k1 : Symbol(k1, Decl(staticDictionariesErrors.ts, 37, 5))
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 37, 12))
->({ a: 1, [k]: "x" }).a : Symbol(a, Decl(staticDictionariesErrors.ts, 37, 36))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 37, 36))
->[k] : Symbol([k], Decl(staticDictionariesErrors.ts, 37, 42))
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 37, 12))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 37, 36))
+>k1 : Symbol(k1, Decl(staticDictionariesErrors.ts, 52, 5))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 52, 12))
+>({ a: 1, [k]: "x" }).a : Symbol(a, Decl(staticDictionariesErrors.ts, 52, 36))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 52, 36))
+>[k] : Symbol([k], Decl(staticDictionariesErrors.ts, 52, 42))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 52, 12))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 52, 36))
 
 const k2 = (k: "a" | "b"): bigint => ({ a: 1, [k]: "x" }).a;
->k2 : Symbol(k2, Decl(staticDictionariesErrors.ts, 38, 5))
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 38, 12))
->({ a: 1, [k]: "x" }).a : Symbol(a, Decl(staticDictionariesErrors.ts, 38, 39))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 38, 39))
->[k] : Symbol([k], Decl(staticDictionariesErrors.ts, 38, 45))
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 38, 12))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 38, 39))
+>k2 : Symbol(k2, Decl(staticDictionariesErrors.ts, 53, 5))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 53, 12))
+>({ a: 1, [k]: "x" }).a : Symbol(a, Decl(staticDictionariesErrors.ts, 53, 39))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 53, 39))
+>[k] : Symbol([k], Decl(staticDictionariesErrors.ts, 53, 45))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 53, 12))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 53, 39))
 
 const k3 = <K extends string>(k: K): { a: bigint } => ({ a: 1, [k]: "x" });
->k3 : Symbol(k3, Decl(staticDictionariesErrors.ts, 39, 5))
->K : Symbol(K, Decl(staticDictionariesErrors.ts, 39, 12))
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 39, 30))
->K : Symbol(K, Decl(staticDictionariesErrors.ts, 39, 12))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 39, 38))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 39, 56))
->[k] : Symbol([k], Decl(staticDictionariesErrors.ts, 39, 62))
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 39, 30))
+>k3 : Symbol(k3, Decl(staticDictionariesErrors.ts, 54, 5))
+>K : Symbol(K, Decl(staticDictionariesErrors.ts, 54, 12))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 54, 30))
+>K : Symbol(K, Decl(staticDictionariesErrors.ts, 54, 12))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 54, 38))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 54, 56))
+>[k] : Symbol([k], Decl(staticDictionariesErrors.ts, 54, 62))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 54, 30))
 
 const k4 = (k: string): bigint => ({ ab: 1, [`a${k}` as const]: "x" }).ab;
->k4 : Symbol(k4, Decl(staticDictionariesErrors.ts, 40, 5))
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 40, 12))
->({ ab: 1, [`a${k}` as const]: "x" }).ab : Symbol(ab, Decl(staticDictionariesErrors.ts, 40, 36))
->ab : Symbol(ab, Decl(staticDictionariesErrors.ts, 40, 36))
->[`a${k}` as const] : Symbol([`a${k}` as const], Decl(staticDictionariesErrors.ts, 40, 43))
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 40, 12))
+>k4 : Symbol(k4, Decl(staticDictionariesErrors.ts, 55, 5))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 55, 12))
+>({ ab: 1, [`a${k}` as const]: "x" }).ab : Symbol(ab, Decl(staticDictionariesErrors.ts, 55, 36))
+>ab : Symbol(ab, Decl(staticDictionariesErrors.ts, 55, 36))
+>[`a${k}` as const] : Symbol([`a${k}` as const], Decl(staticDictionariesErrors.ts, 55, 43))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 55, 12))
 >const : Symbol(const)
->ab : Symbol(ab, Decl(staticDictionariesErrors.ts, 40, 36))
+>ab : Symbol(ab, Decl(staticDictionariesErrors.ts, 55, 36))
 
 const s1 = (d: D): { a: bigint } => ({ a: 1, ...d });
->s1 : Symbol(s1, Decl(staticDictionariesErrors.ts, 41, 5))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 41, 12))
+>s1 : Symbol(s1, Decl(staticDictionariesErrors.ts, 56, 5))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 56, 12))
 >D : Symbol(D, Decl(staticDictionariesErrors.ts, 0, 0))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 41, 20))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 41, 38))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 41, 12))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 56, 20))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 56, 38))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 56, 12))
 
 const s2 = (d: { b: string } | D): { a: bigint } => ({ a: 1, ...d });
->s2 : Symbol(s2, Decl(staticDictionariesErrors.ts, 42, 5))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 42, 12))
->b : Symbol(b, Decl(staticDictionariesErrors.ts, 42, 16))
+>s2 : Symbol(s2, Decl(staticDictionariesErrors.ts, 57, 5))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 57, 12))
+>b : Symbol(b, Decl(staticDictionariesErrors.ts, 57, 16))
 >D : Symbol(D, Decl(staticDictionariesErrors.ts, 0, 0))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 42, 36))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 42, 54))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 42, 12))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 57, 36))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 57, 54))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 57, 12))
 
 // The entries of an earlier part are still there
 const e1 = (d: D): { a: bigint; b?: bigint } => ({ ...d, a: 1 });
->e1 : Symbol(e1, Decl(staticDictionariesErrors.ts, 45, 5))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 45, 12))
+>e1 : Symbol(e1, Decl(staticDictionariesErrors.ts, 60, 5))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 60, 12))
 >D : Symbol(D, Decl(staticDictionariesErrors.ts, 0, 0))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 45, 20))
->b : Symbol(b, Decl(staticDictionariesErrors.ts, 45, 31))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 45, 12))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 45, 56))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 60, 20))
+>b : Symbol(b, Decl(staticDictionariesErrors.ts, 60, 31))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 60, 12))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 60, 56))
 
 const e2 = (d: D, o: { a?: bigint }): bigint | undefined => ({ ...d, ...o }).a;
->e2 : Symbol(e2, Decl(staticDictionariesErrors.ts, 46, 5))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 46, 12))
+>e2 : Symbol(e2, Decl(staticDictionariesErrors.ts, 61, 5))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 61, 12))
 >D : Symbol(D, Decl(staticDictionariesErrors.ts, 0, 0))
->o : Symbol(o, Decl(staticDictionariesErrors.ts, 46, 17))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 46, 22))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 46, 12))
->o : Symbol(o, Decl(staticDictionariesErrors.ts, 46, 17))
+>o : Symbol(o, Decl(staticDictionariesErrors.ts, 61, 17))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 61, 22))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 61, 12))
+>o : Symbol(o, Decl(staticDictionariesErrors.ts, 61, 17))
 
 const e3 = (k: string): { b: bigint; a?: bigint } => ({ [k]: "x", ...{ b: 1 } });
->e3 : Symbol(e3, Decl(staticDictionariesErrors.ts, 47, 5))
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 47, 12))
->b : Symbol(b, Decl(staticDictionariesErrors.ts, 47, 25))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 47, 36))
->[k] : Symbol([k], Decl(staticDictionariesErrors.ts, 47, 55))
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 47, 12))
->b : Symbol(b, Decl(staticDictionariesErrors.ts, 47, 70))
+>e3 : Symbol(e3, Decl(staticDictionariesErrors.ts, 62, 5))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 62, 12))
+>b : Symbol(b, Decl(staticDictionariesErrors.ts, 62, 25))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 62, 36))
+>[k] : Symbol([k], Decl(staticDictionariesErrors.ts, 62, 55))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 62, 12))
+>b : Symbol(b, Decl(staticDictionariesErrors.ts, 62, 70))
 
 const e4 = (d: D, k: string): string | undefined => ({ ...d, a: 1 })[k];
->e4 : Symbol(e4, Decl(staticDictionariesErrors.ts, 48, 5))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 48, 12))
+>e4 : Symbol(e4, Decl(staticDictionariesErrors.ts, 63, 5))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 63, 12))
 >D : Symbol(D, Decl(staticDictionariesErrors.ts, 0, 0))
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 48, 17))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 48, 12))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 48, 60))
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 48, 17))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 63, 17))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 63, 12))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 63, 60))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 63, 17))
 
 // A record doesn't satisfy a constraint that is or contains a dictionary
 const same = <T extends Json>(v: T): T => v;
->same : Symbol(same, Decl(staticDictionariesErrors.ts, 51, 5))
->T : Symbol(T, Decl(staticDictionariesErrors.ts, 51, 14))
+>same : Symbol(same, Decl(staticDictionariesErrors.ts, 66, 5))
+>T : Symbol(T, Decl(staticDictionariesErrors.ts, 66, 14))
 >Json : Symbol(Json, Decl(lib.static.d.ts, --, --))
->v : Symbol(v, Decl(staticDictionariesErrors.ts, 51, 30))
->T : Symbol(T, Decl(staticDictionariesErrors.ts, 51, 14))
->T : Symbol(T, Decl(staticDictionariesErrors.ts, 51, 14))
->v : Symbol(v, Decl(staticDictionariesErrors.ts, 51, 30))
+>v : Symbol(v, Decl(staticDictionariesErrors.ts, 66, 30))
+>T : Symbol(T, Decl(staticDictionariesErrors.ts, 66, 14))
+>T : Symbol(T, Decl(staticDictionariesErrors.ts, 66, 14))
+>v : Symbol(v, Decl(staticDictionariesErrors.ts, 66, 30))
 
 same<{ a: string }>({ a: "s" });
->same : Symbol(same, Decl(staticDictionariesErrors.ts, 51, 5))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 52, 6))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 52, 21))
+>same : Symbol(same, Decl(staticDictionariesErrors.ts, 66, 5))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 67, 6))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 67, 21))
 
 const inner = <T extends { d: D }>(v: T): T => v;
->inner : Symbol(inner, Decl(staticDictionariesErrors.ts, 53, 5))
->T : Symbol(T, Decl(staticDictionariesErrors.ts, 53, 15))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 53, 26))
+>inner : Symbol(inner, Decl(staticDictionariesErrors.ts, 68, 5))
+>T : Symbol(T, Decl(staticDictionariesErrors.ts, 68, 15))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 68, 26))
 >D : Symbol(D, Decl(staticDictionariesErrors.ts, 0, 0))
->v : Symbol(v, Decl(staticDictionariesErrors.ts, 53, 35))
->T : Symbol(T, Decl(staticDictionariesErrors.ts, 53, 15))
->T : Symbol(T, Decl(staticDictionariesErrors.ts, 53, 15))
->v : Symbol(v, Decl(staticDictionariesErrors.ts, 53, 35))
+>v : Symbol(v, Decl(staticDictionariesErrors.ts, 68, 35))
+>T : Symbol(T, Decl(staticDictionariesErrors.ts, 68, 15))
+>T : Symbol(T, Decl(staticDictionariesErrors.ts, 68, 15))
+>v : Symbol(v, Decl(staticDictionariesErrors.ts, 68, 35))
 
 inner<{ d: { a: string } }>({ d: { a: "s" } });
->inner : Symbol(inner, Decl(staticDictionariesErrors.ts, 53, 5))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 54, 7))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 54, 12))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 54, 29))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 54, 34))
+>inner : Symbol(inner, Decl(staticDictionariesErrors.ts, 68, 5))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 69, 7))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 69, 12))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 69, 29))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 69, 34))
 
 inner<{ d: Known }>({ d: { a: "s" } }).d.a;
 >inner<{ d: Known }>({ d: { a: "s" } }).d.a : Symbol(a, Decl(staticDictionariesErrors.ts, 2, 14))
->inner<{ d: Known }>({ d: { a: "s" } }).d : Symbol(d, Decl(staticDictionariesErrors.ts, 55, 7))
->inner : Symbol(inner, Decl(staticDictionariesErrors.ts, 53, 5))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 55, 7))
+>inner<{ d: Known }>({ d: { a: "s" } }).d : Symbol(d, Decl(staticDictionariesErrors.ts, 70, 7))
+>inner : Symbol(inner, Decl(staticDictionariesErrors.ts, 68, 5))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 70, 7))
 >Known : Symbol(Known, Decl(staticDictionariesErrors.ts, 1, 35))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 55, 21))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 55, 26))
->d : Symbol(d, Decl(staticDictionariesErrors.ts, 55, 7))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 70, 21))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 70, 26))
+>d : Symbol(d, Decl(staticDictionariesErrors.ts, 70, 7))
 >a : Symbol(a, Decl(staticDictionariesErrors.ts, 2, 14))
 
 const pass = <U extends { a: string }>(u: U) => same(u);
->pass : Symbol(pass, Decl(staticDictionariesErrors.ts, 56, 5))
->U : Symbol(U, Decl(staticDictionariesErrors.ts, 56, 14))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 56, 25))
->u : Symbol(u, Decl(staticDictionariesErrors.ts, 56, 39))
->U : Symbol(U, Decl(staticDictionariesErrors.ts, 56, 14))
->same : Symbol(same, Decl(staticDictionariesErrors.ts, 51, 5))
->u : Symbol(u, Decl(staticDictionariesErrors.ts, 56, 39))
+>pass : Symbol(pass, Decl(staticDictionariesErrors.ts, 71, 5))
+>U : Symbol(U, Decl(staticDictionariesErrors.ts, 71, 14))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 71, 25))
+>u : Symbol(u, Decl(staticDictionariesErrors.ts, 71, 39))
+>U : Symbol(U, Decl(staticDictionariesErrors.ts, 71, 14))
+>same : Symbol(same, Decl(staticDictionariesErrors.ts, 66, 5))
+>u : Symbol(u, Decl(staticDictionariesErrors.ts, 71, 39))
 
 pass<{ a: string; f: () => string }>({ a: "s", f: () => "f" });
->pass : Symbol(pass, Decl(staticDictionariesErrors.ts, 56, 5))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 57, 6))
->f : Symbol(f, Decl(staticDictionariesErrors.ts, 57, 17))
->a : Symbol(a, Decl(staticDictionariesErrors.ts, 57, 38))
->f : Symbol(f, Decl(staticDictionariesErrors.ts, 57, 46))
+>pass : Symbol(pass, Decl(staticDictionariesErrors.ts, 71, 5))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 72, 6))
+>f : Symbol(f, Decl(staticDictionariesErrors.ts, 72, 17))
+>a : Symbol(a, Decl(staticDictionariesErrors.ts, 72, 38))
+>f : Symbol(f, Decl(staticDictionariesErrors.ts, 72, 46))
 
 // A method can't get the label that it would need
 const key = (k: string): string => k;
->key : Symbol(key, Decl(staticDictionariesErrors.ts, 60, 5))
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 60, 13))
->k : Symbol(k, Decl(staticDictionariesErrors.ts, 60, 13))
+>key : Symbol(key, Decl(staticDictionariesErrors.ts, 75, 5))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 75, 13))
+>k : Symbol(k, Decl(staticDictionariesErrors.ts, 75, 13))
 
 const method = { m(): bigint { return 1; }, [key("a")]: (): string => "s" };
->method : Symbol(method, Decl(staticDictionariesErrors.ts, 61, 5))
->m : Symbol(m, Decl(staticDictionariesErrors.ts, 61, 16))
->[key("a")] : Symbol([key("a")], Decl(staticDictionariesErrors.ts, 61, 43))
->key : Symbol(key, Decl(staticDictionariesErrors.ts, 60, 5))
+>method : Symbol(method, Decl(staticDictionariesErrors.ts, 76, 5))
+>m : Symbol(m, Decl(staticDictionariesErrors.ts, 76, 16))
+>[key("a")] : Symbol([key("a")], Decl(staticDictionariesErrors.ts, 76, 43))
+>key : Symbol(key, Decl(staticDictionariesErrors.ts, 75, 5))
 
 export {};
 

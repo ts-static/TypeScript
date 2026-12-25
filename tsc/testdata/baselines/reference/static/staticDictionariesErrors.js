@@ -31,8 +31,23 @@ const parameter = (f: (r: { a: string }) => string): (d: D) => string => f;
 const generic = <T extends Numbers>(v: T): { a?: bigint } => v;
 const wrongEntry = (v: { a: string; b: bigint }): Known => v;
 
-// A pattern can't convert the value of a known key yet
-const computed = (v: { a: 1; [key: string]: double }, k: string): double | undefined => {
+// A pattern can't convert the value of a known key yet, if it also reads the value in another way
+type One = { a: 1; [key: string]: double };
+const twice = (v: One, k: string): double | undefined => {
+    const { a, [k]: x } = v;
+    return x;
+};
+type Inner = { a: { constructor?: string; x: bigint }; [key: string]: { constructor?: string } };
+const readInner = (v: Inner, k: string): string | undefined => {
+    const { [k]: { constructor } = {} } = v;
+    return constructor;
+};
+// The type of the key decides whether the value is converted.
+const genericKey = <K extends string>(v: One, k: K): One[K] => {
+    const { [k]: x } = v;
+    return x;
+};
+const genericBoth = <T extends One, K extends keyof T>(v: T, k: K): T[K] => {
     const { [k]: x } = v;
     return x;
 };
@@ -80,9 +95,21 @@ const deep = (v) => v;
 const parameter = (f) => f;
 const generic = (v) => v;
 const wrongEntry = (v) => v;
-// A pattern can't convert the value of a known key yet
-const computed = (v, k) => {
-    const { [k]: x } = __convert_2(v);
+const twice = (v, k) => {
+    const { a, [k]: x } = v;
+    return x;
+};
+const readInner = (v, k) => {
+    const { [k]: { constructor } = __convert_2({}) } = v;
+    return constructor;
+};
+// The type of the key decides whether the value is converted.
+const genericKey = (v, k) => {
+    const { [k]: x } = v;
+    return x;
+};
+const genericBoth = (v, k) => {
+    const { [k]: x } = v;
     return x;
 };
 // Later parts of a literal can replace a property
@@ -112,7 +139,7 @@ function __convert_1(v) {
     return { ...(Object.hasOwn(v, "a") && { a: v.a }) };
 }
 function __convert_2(v) {
-    return { __proto__: null, ...v };
+    return { __proto__: null };
 }
 function __get_1(v, name) {
     const p = v?.[name];
