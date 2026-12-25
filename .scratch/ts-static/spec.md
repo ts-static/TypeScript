@@ -121,7 +121,7 @@ const text = match(value,
 
 ## Range proofs
 
-`xs[i]` is `T` when the index is proven to be in range, otherwise `T | undefined`. Facts come from literals, fixed-length tuples, comparisons, and indexes supplied by the library. They hold within one function. v1 does not reason about arithmetic such as `i + 1`. The same facts decide `bigint` to `double` conversion and whether a divisor can be zero.
+`xs[i]` is `T` when the index is proven to be in range, otherwise `T | undefined`. Facts come from literals, fixed-length tuples, comparisons, and indexes supplied by the library. They hold within one function. A read from a union needs a proof for every member: `v[0]` includes `undefined` for `v: [string] | string[]` (ticket 66). v1 does not reason about arithmetic such as `i + 1`. The same facts decide `bigint` to `double` conversion and whether a divisor can be zero.
 
 ## Control flow
 

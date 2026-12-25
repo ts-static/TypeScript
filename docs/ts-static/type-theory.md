@@ -120,7 +120,7 @@ A union that depends on a type parameter is only checked where it is declared. W
 
 ## Using a union value
 
-- **Reading** a property gives the property of the value, or `undefined`. Its type is the union of the members' property types.
+- **Reading** a property gives the property of the value, or `undefined`. Its type is the union of the members' property types, and includes `undefined` if some member has the property only by its index signature. So `v.name` is a `string | undefined` for `v: { name: string } | { [key: string]: string }`, and `v[0]` for `v: [string] | string[]`.
 - **Comparisons** test what was read. In each branch, the compiler removes the members that no value with this outcome can belong to.
 - **Comparisons make keys known.** After `d.a !== undefined`, a dictionary `d` has the known key `a`, so it converts to `{ a: string }`. Every record around it changes with it: after `v.d.a !== undefined`, `v` has the type `{ d: { a: string; [key: string]: string } }`. A comparison with a literal gives the key this type. `d[k]` narrows only what was read, unless `k` has a single literal type, because the type has no name for the key. A type parameter, an array and a class keep their type: for `d: T` with `T extends { [key: string]: string }`, only `d.a` is narrowed, and `xs[0]?.a !== undefined` doesn't change the type of `xs`.
 - **Calling** a union of functions first converts it to the single function type that TypeScript computes for the call. It takes the intersection of the parameters and returns the union of the results.

@@ -1,0 +1,390 @@
+//// [tests/cases/static/staticUnionReads.ts] ////
+
+=== staticUnionReads.ts ===
+// A read from a union includes `undefined` if some member has the property or element only by its index signature.
+type Named = { name: string } | { [key: string]: string };
+>Named : Named
+>name : string
+>key : string
+
+type Kind = { kind: "a"; name: string } | { [key: string]: string };
+>Kind : Kind
+>kind : "a"
+>name : string
+>key : string
+
+type Names = [string] | string[];
+>Names : Names
+
+const read = (v: Named): string | undefined => v.name;
+>read : (v: Named) => string | undefined
+>(v: Named): string | undefined => v.name : (v: Named) => string | undefined
+>v : Named
+>v.name : string | undefined
+>v : Named
+>name : string | undefined
+
+console.log(read({ name: "x" }), read({}), read({ other: "x" }));
+>console.log(read({ name: "x" }), read({}), read({ other: "x" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>read({ name: "x" }) : string | undefined
+>read : (v: Named) => string | undefined
+>{ name: "x" } : { name: string; }
+>name : string
+>"x" : "x"
+>read({}) : string | undefined
+>read : (v: Named) => string | undefined
+>{} : {}
+>read({ other: "x" }) : string | undefined
+>read : (v: Named) => string | undefined
+>{ other: "x" } : { other: string; }
+>other : string
+>"x" : "x"
+
+const orElse = (v: Named): string => v.name === undefined ? "none" : v.name;
+>orElse : (v: Named) => string
+>(v: Named): string => v.name === undefined ? "none" : v.name : (v: Named) => string
+>v : Named
+>v.name === undefined ? "none" : v.name : string
+>v.name === undefined : boolean
+>v.name : string | undefined
+>v : Named
+>name : string | undefined
+>undefined : undefined
+>"none" : "none"
+>v.name : string
+>v : { name: string; } | { [key: string]: string; name: string; }
+>name : string
+
+const withDefault = ({ name = "none" }: Named): string => name;
+>withDefault : ({ name }: Named) => string
+>({ name = "none" }: Named): string => name : ({ name }: Named) => string
+>name : string
+>"none" : "none"
+>name : string
+
+const firstOr = ([first = "none"]: Names): string => first;
+>firstOr : ([first]: Names) => string
+>([first = "none"]: Names): string => first : ([first]: Names) => string
+>first : string
+>"none" : "none"
+>first : string
+
+console.log(orElse({ name: "x" }), orElse({}), withDefault({ name: "x" }), withDefault({}), firstOr(["x"]), firstOr([]));
+>console.log(orElse({ name: "x" }), orElse({}), withDefault({ name: "x" }), withDefault({}), firstOr(["x"]), firstOr([])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>orElse({ name: "x" }) : string
+>orElse : (v: Named) => string
+>{ name: "x" } : { name: string; }
+>name : string
+>"x" : "x"
+>orElse({}) : string
+>orElse : (v: Named) => string
+>{} : {}
+>withDefault({ name: "x" }) : string
+>withDefault : ({ name }: Named) => string
+>{ name: "x" } : { name: string; }
+>name : string
+>"x" : "x"
+>withDefault({}) : string
+>withDefault : ({ name }: Named) => string
+>{} : {}
+>firstOr(["x"]) : string
+>firstOr : ([first]: Names) => string
+>["x"] : [string]
+>"x" : "x"
+>firstOr([]) : string
+>firstOr : ([first]: Names) => string
+>[] : []
+
+// A property tells the members apart, but the dictionary can have it too.
+const byKind = (v: Kind): string => v.kind === "a" ? v.name ?? "none" : v.kind === undefined ? "no kind" : v.kind;
+>byKind : (v: Kind) => string
+>(v: Kind): string => v.kind === "a" ? v.name ?? "none" : v.kind === undefined ? "no kind" : v.kind : (v: Kind) => string
+>v : Kind
+>v.kind === "a" ? v.name ?? "none" : v.kind === undefined ? "no kind" : v.kind : string
+>v.kind === "a" : boolean
+>v.kind : string | undefined
+>v : Kind
+>kind : string | undefined
+>"a" : "a"
+>v.name ?? "none" : string
+>v.name : string | undefined
+>v : { kind: "a"; name: string; } | { [key: string]: string; kind: "a"; }
+>name : string | undefined
+>"none" : "none"
+>v.kind === undefined ? "no kind" : v.kind : string
+>v.kind === undefined : boolean
+>v.kind : string | undefined
+>v : Kind
+>kind : string | undefined
+>undefined : undefined
+>"no kind" : "no kind"
+>v.kind : string
+>v : { kind: "a"; name: string; } | { [key: string]: string; kind: string; }
+>kind : string
+
+const some: { [key: string]: string } = { kind: "a" };
+>some : { [key: string]: string; }
+>key : string
+>{ kind: "a" } : { kind: string; }
+>kind : string
+>"a" : "a"
+
+console.log(byKind({ kind: "a", name: "x" }), byKind(some), byKind({}), byKind({ kind: "b" }));
+>console.log(byKind({ kind: "a", name: "x" }), byKind(some), byKind({}), byKind({ kind: "b" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>byKind({ kind: "a", name: "x" }) : string
+>byKind : (v: Kind) => string
+>{ kind: "a", name: "x" } : { kind: "a"; name: string; }
+>kind : "a"
+>"a" : "a"
+>name : string
+>"x" : "x"
+>byKind(some) : string
+>byKind : (v: Kind) => string
+>some : { [key: string]: string; }
+>byKind({}) : string
+>byKind : (v: Kind) => string
+>{} : {}
+>byKind({ kind: "b" }) : string
+>byKind : (v: Kind) => string
+>{ kind: "b" } : { kind: "b"; }
+>kind : "b"
+>"b" : "b"
+
+const chain = (v: { inner?: Names }): string => v.inner?.[0] ?? "none";
+>chain : (v: { inner?: Names; }) => string
+>(v: { inner?: Names }): string => v.inner?.[0] ?? "none" : (v: { inner?: Names; }) => string
+>v : { inner?: Names; }
+>inner : Names | undefined
+>v.inner?.[0] ?? "none" : string
+>v.inner?.[0] : string | undefined
+>v.inner : Names | undefined
+>v : { inner?: Names; }
+>inner : Names | undefined
+>0 : 0
+>"none" : "none"
+
+console.log(chain({}), chain({ inner: [] }), chain({ inner: ["x"] }));
+>console.log(chain({}), chain({ inner: [] }), chain({ inner: ["x"] })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>chain({}) : string
+>chain : (v: { inner?: Names; }) => string
+>{} : {}
+>chain({ inner: [] }) : string
+>chain : (v: { inner?: Names; }) => string
+>{ inner: [] } : { inner: []; }
+>inner : []
+>[] : []
+>chain({ inner: ["x"] }) : string
+>chain : (v: { inner?: Names; }) => string
+>{ inner: ["x"] } : { inner: [string]; }
+>inner : [string]
+>["x"] : [string]
+>"x" : "x"
+
+// What was read is converted if it is there.
+type Point = { x: bigint; y: bigint };
+>Point : Point
+>x : bigint
+>y : bigint
+
+const converted = (v: { point: Point } | { [key: string]: Point }): { x: bigint } | undefined => v.point;
+>converted : (v: { point: Point; } | { [key: string]: Point; }) => { x: bigint; } | undefined
+>(v: { point: Point } | { [key: string]: Point }): { x: bigint } | undefined => v.point : (v: { point: Point; } | { [key: string]: Point; }) => { x: bigint; } | undefined
+>v : { point: Point; } | { [key: string]: Point; }
+>point : Point
+>key : string
+>x : bigint
+>v.point : Point | undefined
+>v : { point: Point; } | { [key: string]: Point; }
+>point : Point | undefined
+
+const inPattern = ({ point }: { point: Point } | { [key: string]: Point }): { p?: { x: bigint } } => ({ p: point });
+>inPattern : ({ point }: { point: Point; } | { [key: string]: Point; }) => { p?: { x: bigint; }; }
+>({ point }: { point: Point } | { [key: string]: Point }): { p?: { x: bigint } } => ({ p: point }) : ({ point }: { point: Point; } | { [key: string]: Point; }) => { p?: { x: bigint; }; }
+>point : Point | undefined
+>point : Point
+>key : string
+>p : { x: bigint; } | undefined
+>x : bigint
+>({ p: point }) : { p: Point | undefined; }
+>{ p: point } : { p: Point | undefined; }
+>p : Point | undefined
+>point : Point | undefined
+
+console.log(converted({ point: { x: 1, y: 2 } }), converted({}), inPattern({ point: { x: 1, y: 2 } }), inPattern({}));
+>console.log(converted({ point: { x: 1, y: 2 } }), converted({}), inPattern({ point: { x: 1, y: 2 } }), inPattern({})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>converted({ point: { x: 1, y: 2 } }) : { x: bigint; } | undefined
+>converted : (v: { point: Point; } | { [key: string]: Point; }) => { x: bigint; } | undefined
+>{ point: { x: 1, y: 2 } } : { point: { x: bigint; y: bigint; }; }
+>point : { x: bigint; y: bigint; }
+>{ x: 1, y: 2 } : { x: bigint; y: bigint; }
+>x : bigint
+>1 : 1
+>y : bigint
+>2 : 2
+>converted({}) : { x: bigint; } | undefined
+>converted : (v: { point: Point; } | { [key: string]: Point; }) => { x: bigint; } | undefined
+>{} : {}
+>inPattern({ point: { x: 1, y: 2 } }) : { p?: { x: bigint; }; }
+>inPattern : ({ point }: { point: Point; } | { [key: string]: Point; }) => { p?: { x: bigint; }; }
+>{ point: { x: 1, y: 2 } } : { point: { x: bigint; y: bigint; }; }
+>point : { x: bigint; y: bigint; }
+>{ x: 1, y: 2 } : { x: bigint; y: bigint; }
+>x : bigint
+>1 : 1
+>y : bigint
+>2 : 2
+>inPattern({}) : { p?: { x: bigint; }; }
+>inPattern : ({ point }: { point: Point; } | { [key: string]: Point; }) => { p?: { x: bigint; }; }
+>{} : {}
+
+const generic = <T extends Named>(v: T): string | undefined => v.name;
+>generic : <T extends Named>(v: T) => string | undefined
+><T extends Named>(v: T): string | undefined => v.name : <T extends Named>(v: T) => string | undefined
+>v : T
+>v.name : string | undefined
+>v : Named
+>name : string | undefined
+
+const genericFirst = <T extends Names>(v: T): string => v[0] ?? "none";
+>genericFirst : <T extends Names>(v: T) => string
+><T extends Names>(v: T): string => v[0] ?? "none" : <T extends Names>(v: T) => string
+>v : T
+>v[0] ?? "none" : string
+>v[0] : string | undefined
+>v : Names
+>0 : 0
+>"none" : "none"
+
+const byKey = <T, K extends keyof T>(v: T, key: K): T[K] => v[key];
+>byKey : <T, K extends keyof T>(v: T, key: K) => T[K]
+><T, K extends keyof T>(v: T, key: K): T[K] => v[key] : <T, K extends keyof T>(v: T, key: K) => T[K]
+>v : T
+>key : K
+>v[key] : T[K]
+>v : T
+>key : K
+
+console.log(generic({ name: "x" }), generic<Named>({}), genericFirst<[string]>(["x"]), genericFirst<Names>([]), byKey<Named, "name">({}, "name"));
+>console.log(generic({ name: "x" }), generic<Named>({}), genericFirst<[string]>(["x"]), genericFirst<Names>([]), byKey<Named, "name">({}, "name")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>generic({ name: "x" }) : string | undefined
+>generic : <T extends Named>(v: T) => string | undefined
+>{ name: "x" } : { name: string; }
+>name : string
+>"x" : "x"
+>generic<Named>({}) : string | undefined
+>generic : <T extends Named>(v: T) => string | undefined
+>{} : {}
+>genericFirst<[string]>(["x"]) : string
+>genericFirst : <T extends Names>(v: T) => string
+>["x"] : [string]
+>"x" : "x"
+>genericFirst<Names>([]) : string
+>genericFirst : <T extends Names>(v: T) => string
+>[] : []
+>byKey<Named, "name">({}, "name") : string | undefined
+>byKey : <T, K extends keyof T>(v: T, key: K) => T[K]
+>{} : {}
+>"name" : "name"
+
+// If every member certainly has the property or element, the type has no `undefined`.
+const known = (v: { name: string; age: bigint } | { name: string; [key: string]: string }): string => v.name;
+>known : (v: { name: string; age: bigint; } | { name: string; [key: string]: string; }) => string
+>(v: { name: string; age: bigint } | { name: string; [key: string]: string }): string => v.name : (v: { name: string; age: bigint; } | { name: string; [key: string]: string; }) => string
+>v : { name: string; age: bigint; } | { [key: string]: string; name: string; }
+>name : string
+>age : bigint
+>name : string
+>key : string
+>v.name : string
+>v : { name: string; age: bigint; } | { [key: string]: string; name: string; }
+>name : string
+
+const certain = (v: [string] | [string, bigint] | [string, ...bigint[]]): string => v[0];
+>certain : (v: [string] | [string, bigint] | [string, ...bigint[]]) => string
+>(v: [string] | [string, bigint] | [string, ...bigint[]]): string => v[0] : (v: [string] | [string, bigint] | [string, ...bigint[]]) => string
+>v : [string] | [string, bigint] | [string, ...bigint[]]
+>v[0] : string
+>v : [string] | [string, bigint] | [string, ...bigint[]]
+>0 : 0
+
+const certainPattern = ([first]: [string] | [string, bigint] | [string, ...bigint[]]): string => first;
+>certainPattern : ([first]: [string] | [string, bigint] | [string, ...bigint[]]) => string
+>([first]: [string] | [string, bigint] | [string, ...bigint[]]): string => first : ([first]: [string] | [string, bigint] | [string, ...bigint[]]) => string
+>first : string
+>first : string
+
+const inTuple = (v: [...string[], string] | [string, bigint]): string => v[0];
+>inTuple : (v: [...string[], string] | [string, bigint]) => string
+>(v: [...string[], string] | [string, bigint]): string => v[0] : (v: [...string[], string] | [string, bigint]) => string
+>v : [...string[], string] | [string, bigint]
+>v[0] : string
+>v : [...string[], string] | [string, bigint]
+>0 : 0
+
+const length = (v: Names): bigint => v.length;
+>length : (v: Names) => bigint
+>(v: Names): bigint => v.length : (v: Names) => bigint
+>v : Names
+>v.length : bigint
+>v : Names
+>length : bigint
+
+console.log(known({ name: "x", other: "y" }), certain(["x"]), certain(["x", 1]), certain(["x", 1, 2]), certainPattern(["x", 1]), inTuple(["x", 1]), length([]));
+>console.log(known({ name: "x", other: "y" }), certain(["x"]), certain(["x", 1]), certain(["x", 1, 2]), certainPattern(["x", 1]), inTuple(["x", 1]), length([])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>known({ name: "x", other: "y" }) : string
+>known : (v: { name: string; age: bigint; } | { name: string; [key: string]: string; }) => string
+>{ name: "x", other: "y" } : { name: string; other: string; }
+>name : string
+>"x" : "x"
+>other : string
+>"y" : "y"
+>certain(["x"]) : string
+>certain : (v: [string] | [string, bigint] | [string, ...bigint[]]) => string
+>["x"] : [string]
+>"x" : "x"
+>certain(["x", 1]) : string
+>certain : (v: [string] | [string, bigint] | [string, ...bigint[]]) => string
+>["x", 1] : [string, bigint]
+>"x" : "x"
+>1 : 1
+>certain(["x", 1, 2]) : string
+>certain : (v: [string] | [string, bigint] | [string, ...bigint[]]) => string
+>["x", 1, 2] : [string, bigint, bigint]
+>"x" : "x"
+>1 : 1
+>2 : 2
+>certainPattern(["x", 1]) : string
+>certainPattern : ([first]: [string] | [string, bigint] | [string, ...bigint[]]) => string
+>["x", 1] : [string, bigint]
+>"x" : "x"
+>1 : 1
+>inTuple(["x", 1]) : string
+>inTuple : (v: [...string[], string] | [string, bigint]) => string
+>["x", 1] : [string, bigint]
+>"x" : "x"
+>1 : 1
+>length([]) : bigint
+>length : (v: Names) => bigint
+>[] : []
+

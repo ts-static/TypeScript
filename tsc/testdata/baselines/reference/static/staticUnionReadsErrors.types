@@ -1,0 +1,275 @@
+//// [tests/cases/static/staticUnionReadsErrors.ts] ////
+
+=== staticUnionReadsErrors.ts ===
+// A read from a union includes `undefined` if some member has the property or element only by its index signature.
+type Named = { name: string } | { [key: string]: string };
+>Named : Named
+>name : string
+>key : string
+
+type Kind = { kind: "a"; name: string } | { [key: string]: string };
+>Kind : Kind
+>kind : "a"
+>name : string
+>key : string
+
+type Names = [string] | string[];
+>Names : Names
+
+// Accesses
+const a1 = (v: Named): string => v.name;
+>a1 : (v: Named) => string
+>(v: Named): string => v.name : (v: Named) => string
+>v : Named
+>v.name : string | undefined
+>v : Named
+>name : string | undefined
+
+const a2 = (v: Named): string => v["name"];
+>a2 : (v: Named) => string
+>(v: Named): string => v["name"] : (v: Named) => string
+>v : Named
+>v["name"] : string | undefined
+>v : Named
+>"name" : "name"
+
+const a3 = (v: Kind): string => v.kind === "a" ? v.name : "other";
+>a3 : (v: Kind) => string
+>(v: Kind): string => v.kind === "a" ? v.name : "other" : (v: Kind) => string
+>v : Kind
+>v.kind === "a" ? v.name : "other" : string | undefined
+>v.kind === "a" : boolean
+>v.kind : string | undefined
+>v : Kind
+>kind : string | undefined
+>"a" : "a"
+>v.name : string | undefined
+>v : { kind: "a"; name: string; } | { [key: string]: string; kind: "a"; }
+>name : string | undefined
+>"other" : "other"
+
+const a4 = (v: Names): string => v[0];
+>a4 : (v: Names) => string
+>(v: Names): string => v[0] : (v: Names) => string
+>v : Names
+>v[0] : string | undefined
+>v : Names
+>0 : 0
+
+const a5 = (v: [string, bigint] | [string, ...bigint[]]): bigint => v[1];
+>a5 : (v: [string, bigint] | [string, ...bigint[]]) => bigint
+>(v: [string, bigint] | [string, ...bigint[]]): bigint => v[1] : (v: [string, bigint] | [string, ...bigint[]]) => bigint
+>v : [string, bigint] | [string, ...bigint[]]
+>v[1] : bigint | undefined
+>v : [string, bigint] | [string, ...bigint[]]
+>1 : 1
+
+const a6 = (v: { first: string; second: string } | { [key: string]: string }, key: "first" | "second"): string => v[key];
+>a6 : (v: { first: string; second: string; } | { [key: string]: string; }, key: "first" | "second") => string
+>(v: { first: string; second: string } | { [key: string]: string }, key: "first" | "second"): string => v[key] : (v: { first: string; second: string; } | { [key: string]: string; }, key: "first" | "second") => string
+>v : { first: string; second: string; } | { [key: string]: string; }
+>first : string
+>second : string
+>key : string
+>key : "first" | "second"
+>v[key] : string | undefined
+>v : { first: string; second: string; } | { [key: string]: string; }
+>key : "first" | "second"
+
+const a7 = (v: { name: { first: string } } | { [key: string]: { first: string } }): string => v.name.first;
+>a7 : (v: { name: { first: string; }; } | { [key: string]: { first: string; }; }) => string
+>(v: { name: { first: string } } | { [key: string]: { first: string } }): string => v.name.first : (v: { name: { first: string; }; } | { [key: string]: { first: string; }; }) => string
+>v : { name: { first: string; }; } | { [key: string]: { first: string; }; }
+>name : { first: string; }
+>first : string
+>key : string
+>first : string
+>v.name.first : string
+>v.name : { first: string; } | { first: string; } | undefined
+>v : { name: { first: string; }; } | { [key: string]: { first: string; }; }
+>name : { first: string; } | { first: string; } | undefined
+>first : string
+
+const a8 = (v: { call: () => bigint } | { [key: string]: () => bigint }): bigint => v.call();
+>a8 : (v: { call: () => bigint; } | { [key: string]: () => bigint; }) => bigint
+>(v: { call: () => bigint } | { [key: string]: () => bigint }): bigint => v.call() : (v: { call: () => bigint; } | { [key: string]: () => bigint; }) => bigint
+>v : { call: () => bigint; } | { [key: string]: () => bigint; }
+>call : () => bigint
+>key : string
+>v.call() : bigint
+>v.call : (() => bigint) | (() => bigint) | undefined
+>v : { call: () => bigint; } | { [key: string]: () => bigint; }
+>call : (() => bigint) | (() => bigint) | undefined
+
+const a9 = (v: { age: bigint; name: string } | { name: string } | { [key: string]: string }): string => v.name;
+>a9 : (v: { age: bigint; name: string; } | { name: string; } | { [key: string]: string; }) => string
+>(v: { age: bigint; name: string } | { name: string } | { [key: string]: string }): string => v.name : (v: { age: bigint; name: string; } | { name: string; } | { [key: string]: string; }) => string
+>v : { age: bigint; name: string; } | { name: string; } | { [key: string]: string; }
+>age : bigint
+>name : string
+>name : string
+>key : string
+>v.name : string | undefined
+>v : { age: bigint; name: string; } | { name: string; } | { [key: string]: string; }
+>name : string | undefined
+
+const a10 = (v: [string, string] | [...string[], string]): string => v[1];
+>a10 : (v: [string, string] | [...string[], string]) => string
+>(v: [string, string] | [...string[], string]): string => v[1] : (v: [string, string] | [...string[], string]) => string
+>v : [string, string] | [...string[], string]
+>v[1] : string | undefined
+>v : [string, string] | [...string[], string]
+>1 : 1
+
+// Patterns
+const b1 = ({ name }: Named): string => name;
+>b1 : ({ name }: Named) => string
+>({ name }: Named): string => name : ({ name }: Named) => string
+>name : string | undefined
+>name : string | undefined
+
+const b2 = ([name]: Names): string => name;
+>b2 : ([name]: Names) => string
+>([name]: Names): string => name : ([name]: Names) => string
+>name : string | undefined
+>name : string | undefined
+
+const b3 = ({ inner: { name } }: { inner: Named }): string => name;
+>b3 : ({ inner: { name } }: { inner: Named; }) => string
+>({ inner: { name } }: { inner: Named }): string => name : ({ inner: { name } }: { inner: Named; }) => string
+>inner : any
+>name : string | undefined
+>inner : Named
+>name : string | undefined
+
+const b4 = ({ kind, name }: Kind): string => kind === "a" ? name : "other";
+>b4 : ({ kind, name }: Kind) => string
+>({ kind, name }: Kind): string => kind === "a" ? name : "other" : ({ kind, name }: Kind) => string
+>kind : string | undefined
+>name : string | undefined
+>kind === "a" ? name : "other" : string | undefined
+>kind === "a" : boolean
+>kind : string | undefined
+>"a" : "a"
+>name : string | undefined
+>"other" : "other"
+
+const b5 = (v: Named): string => {
+>b5 : (v: Named) => string
+>(v: Named): string => {    const { ...rest } = v;    return rest.name;} : (v: Named) => string
+>v : Named
+
+    const { ...rest } = v;
+>rest : { name: string; } | { [key: string]: string; }
+>v : Named
+
+    return rest.name;
+>rest.name : string | undefined
+>rest : { name: string; } | { [key: string]: string; }
+>name : string | undefined
+
+};
+
+// Optional chains
+const c1 = (v: Named | undefined): string | null => v === undefined ? null : v?.name;
+>c1 : (v: Named | undefined) => string | null
+>(v: Named | undefined): string | null => v === undefined ? null : v?.name : (v: Named | undefined) => string | null
+>v : Named | undefined
+>v === undefined ? null : v?.name : string | null | undefined
+>v === undefined : boolean
+>v : Named | undefined
+>undefined : undefined
+>v?.name : string | undefined
+>v : Named
+>name : string | undefined
+
+const c2 = (v: { inner?: Names }): string => v.inner?.[0] === undefined ? v.inner?.[0] ?? "none" : v.inner?.[1];
+>c2 : (v: { inner?: Names; }) => string
+>(v: { inner?: Names }): string => v.inner?.[0] === undefined ? v.inner?.[0] ?? "none" : v.inner?.[1] : (v: { inner?: Names; }) => string
+>v : { inner?: Names; }
+>inner : Names | undefined
+>v.inner?.[0] === undefined ? v.inner?.[0] ?? "none" : v.inner?.[1] : string | undefined
+>v.inner?.[0] === undefined : boolean
+>v.inner?.[0] : string | undefined
+>v.inner : Names | undefined
+>v : { inner?: Names; }
+>inner : Names | undefined
+>0 : 0
+>undefined : undefined
+>v.inner?.[0] ?? "none" : "none"
+>v.inner?.[0] : undefined
+>v.inner : Names | undefined
+>v : { inner?: Names; }
+>inner : Names | undefined
+>0 : 0
+>"none" : "none"
+>v.inner?.[1] : string | undefined
+>v.inner : Names
+>v : { inner: Names; }
+>inner : Names
+>1 : 1
+
+// Type parameters
+const d1 = <T extends Named>(v: T): string => v.name;
+>d1 : <T extends Named>(v: T) => string
+><T extends Named>(v: T): string => v.name : <T extends Named>(v: T) => string
+>v : T
+>v.name : string | undefined
+>v : Named
+>name : string | undefined
+
+const d2 = <T extends Named>(v: T): T["name"] => v.name;
+>d2 : <T extends Named>(v: T) => T["name"]
+><T extends Named>(v: T): T["name"] => v.name : <T extends Named>(v: T) => T["name"]
+>v : T
+>v.name : string | undefined
+>v : Named
+>name : string | undefined
+
+const d3 = <T extends Names>(v: T): string => v[0];
+>d3 : <T extends Names>(v: T) => string
+><T extends Names>(v: T): string => v[0] : <T extends Names>(v: T) => string
+>v : T
+>v[0] : string | undefined
+>v : Names
+>0 : 0
+
+const d4 = <T extends Named>({ name }: T): string => name;
+>d4 : <T extends Named>({ name }: T) => string
+><T extends Named>({ name }: T): string => name : <T extends Named>({ name }: T) => string
+>name : string | undefined
+>name : string | undefined
+
+const d5 = <T, K extends keyof T>(v: T, key: K): T[K] => v[key];
+>d5 : <T, K extends keyof T>(v: T, key: K) => T[K]
+><T, K extends keyof T>(v: T, key: K): T[K] => v[key] : <T, K extends keyof T>(v: T, key: K) => T[K]
+>v : T
+>key : K
+>v[key] : T[K]
+>v : T
+>key : K
+
+const d6: string = d5<Named, "name">({}, "name");
+>d6 : string
+>d5<Named, "name">({}, "name") : string | undefined
+>d5 : <T, K extends keyof T>(v: T, key: K) => T[K]
+>{} : {}
+>"name" : "name"
+
+const d7 = (v: Named["name"]): string => v;
+>d7 : (v: Named["name"]) => string
+>(v: Named["name"]): string => v : (v: Named["name"]) => string
+>v : string | undefined
+>v : string | undefined
+
+// Spreads
+const e1 = (v: Named): string => ({ ...v }).name;
+>e1 : (v: Named) => string
+>(v: Named): string => ({ ...v }).name : (v: Named) => string
+>v : Named
+>({ ...v }).name : string | undefined
+>({ ...v }) : { name: string; } | { [key: string]: string; }
+>{ ...v } : { name: string; } | { [key: string]: string; }
+>v : Named
+>name : string | undefined
+

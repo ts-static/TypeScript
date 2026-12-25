@@ -22432,6 +22432,7 @@ func (c *Checker) createUnionOrIntersectionProperty(containingType *Type, name s
 	}
 	syntheticFlag := ast.CheckFlagsSyntheticMethod
 	mergedInstantiations := false
+	canBeMissing := false
 	for _, current := range containingType.Types() {
 		t := current
 		var prop *ast.Symbol
@@ -22524,6 +22525,8 @@ func (c *Checker) createUnionOrIntersectionProperty(containingType *Type, name s
 				} else {
 					indexTypes = append(indexTypes, indexInfo.valueType)
 				}
+				// A tuple such as `[...string[], bigint]` certainly has as many elements as its fixed ones.
+				canBeMissing = canBeMissing || c.static && !(isTupleType(t) && jsnum.FromString(name) < jsnum.Number(getTotalFixedElementCount(t.TargetTupleType())))
 			} else if isObjectLiteralType(t) && t.objectFlags&ObjectFlagsContainsSpread == 0 {
 				checkFlags |= ast.CheckFlagsWritePartial
 				indexTypes = append(indexTypes, c.undefinedType)
@@ -22621,6 +22624,13 @@ func (c *Checker) createUnionOrIntersectionProperty(containingType *Type, name s
 		propTypes = append(propTypes, t)
 	}
 	propTypes = append(propTypes, indexTypes...)
+	if canBeMissing {
+		// In ts-static, a read includes `undefined` if some member has the property only by its index signature.
+		if writeTypes == nil {
+			writeTypes = slices.Clone(propTypes)
+		}
+		propTypes = append(propTypes, c.missingType)
+	}
 	result := c.newSymbolEx(propFlags|optionalFlag, name, checkFlags|syntheticFlag)
 	result.SetDeclarations(declarations)
 	if !hasNonUniformValueDeclaration && firstValueDeclaration != nil {

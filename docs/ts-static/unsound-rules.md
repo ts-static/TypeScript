@@ -19,7 +19,7 @@ For each rule, small programs were compiled with `static` and run, about 300 in 
 
 ## Summary
 
-The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets 55, 56, 57, 65, 66, 67 and 68 are still open. Tickets 35, 45, 48 and 49 were known before, of which only ticket 48 is still open. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
+The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets 55, 56, 57, 65, 67 and 68 are still open. Tickets 35, 45, 48 and 49 were known before, of which only ticket 48 is still open. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
 
 ## Claims without proof
 
@@ -68,7 +68,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets
 | Rule | ts-static | Where |
 | --- | --- | --- |
 | An index or key that isn't in the value | fixes, the type includes `undefined` | `staticIndexes`, `RulesErrors` |
-| The same in a union with a member that has the property | **open** | ticket 66 |
+| The same in a union with a member that has the property | fixes, the type includes `undefined` | `staticUnionReads`, `staticUnionReadsErrors` |
 | The same for `T[K]`, if `T` is a dictionary | fixes, `T[K]` includes `undefined` | `staticGenericKeys`, `staticGenericKeysErrors` |
 | The same for `T[K]`, if `T` is an array | bans, `keyof` is `never` | `staticGenericKeysErrors` |
 | `m[k]` for a mapped type over `keyof T` ignores that `T` can be a dictionary or have optional properties | fixes, the type includes `undefined` | `staticGenericKeys`, `staticGenericKeysErrors` |

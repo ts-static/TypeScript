@@ -1,0 +1,171 @@
+staticUnionReadsErrors.ts(7,34): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(8,34): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(9,50): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(10,34): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(11,69): error TS2322: Type 'bigint | undefined' is not assignable to type 'bigint'.
+  Type 'undefined' is not assignable to type 'bigint'.
+staticUnionReadsErrors.ts(12,115): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(13,95): error TS18048: 'v.name' is possibly 'undefined'.
+staticUnionReadsErrors.ts(14,85): error TS2722: Cannot invoke an object which is possibly 'undefined'.
+staticUnionReadsErrors.ts(14,85): error TS18048: 'v.call' is possibly 'undefined'.
+staticUnionReadsErrors.ts(15,105): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(16,70): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(19,41): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(20,39): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(21,63): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(22,61): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(25,5): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(29,78): error TS2322: Type 'string | undefined' is not assignable to type 'string | null'.
+  Type 'undefined' is not assignable to type 'string | null'.
+staticUnionReadsErrors.ts(30,100): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(33,47): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(34,50): error TS2322: Type 'string | undefined' is not assignable to type 'T["name"]'.
+  'string | undefined' is assignable to the constraint of type 'T["name"]', but 'T["name"]' could be instantiated with a different subtype of constraint 'string | undefined'.
+    Type 'undefined' is not assignable to type 'T["name"]'.
+      'undefined' is assignable to the constraint of type 'T["name"]', but 'T["name"]' could be instantiated with a different subtype of constraint 'string | undefined'.
+        Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(35,47): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(36,54): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(38,7): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(39,42): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+staticUnionReadsErrors.ts(42,34): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+
+
+==== staticUnionReadsErrors.ts (25 errors) ====
+    // A read from a union includes `undefined` if some member has the property or element only by its index signature.
+    type Named = { name: string } | { [key: string]: string };
+    type Kind = { kind: "a"; name: string } | { [key: string]: string };
+    type Names = [string] | string[];
+    
+    // Accesses
+    const a1 = (v: Named): string => v.name;
+                                     ~~~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    const a2 = (v: Named): string => v["name"];
+                                     ~~~~~~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    const a3 = (v: Kind): string => v.kind === "a" ? v.name : "other";
+                                                     ~~~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    const a4 = (v: Names): string => v[0];
+                                     ~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    const a5 = (v: [string, bigint] | [string, ...bigint[]]): bigint => v[1];
+                                                                        ~~~~
+!!! error TS2322: Type 'bigint | undefined' is not assignable to type 'bigint'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'bigint'.
+    const a6 = (v: { first: string; second: string } | { [key: string]: string }, key: "first" | "second"): string => v[key];
+                                                                                                                      ~~~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    const a7 = (v: { name: { first: string } } | { [key: string]: { first: string } }): string => v.name.first;
+                                                                                                  ~~~~~~
+!!! error TS18048: 'v.name' is possibly 'undefined'.
+    const a8 = (v: { call: () => bigint } | { [key: string]: () => bigint }): bigint => v.call();
+                                                                                        ~~~~~~
+!!! error TS2722: Cannot invoke an object which is possibly 'undefined'.
+                                                                                        ~~~~~~
+!!! error TS18048: 'v.call' is possibly 'undefined'.
+    const a9 = (v: { age: bigint; name: string } | { name: string } | { [key: string]: string }): string => v.name;
+                                                                                                            ~~~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    const a10 = (v: [string, string] | [...string[], string]): string => v[1];
+                                                                         ~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    
+    // Patterns
+    const b1 = ({ name }: Named): string => name;
+                                            ~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    const b2 = ([name]: Names): string => name;
+                                          ~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    const b3 = ({ inner: { name } }: { inner: Named }): string => name;
+                                                                  ~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    const b4 = ({ kind, name }: Kind): string => kind === "a" ? name : "other";
+                                                                ~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    const b5 = (v: Named): string => {
+        const { ...rest } = v;
+        return rest.name;
+        ~~~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    };
+    
+    // Optional chains
+    const c1 = (v: Named | undefined): string | null => v === undefined ? null : v?.name;
+                                                                                 ~~~~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string | null'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string | null'.
+    const c2 = (v: { inner?: Names }): string => v.inner?.[0] === undefined ? v.inner?.[0] ?? "none" : v.inner?.[1];
+                                                                                                       ~~~~~~~~~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    
+    // Type parameters
+    const d1 = <T extends Named>(v: T): string => v.name;
+                                                  ~~~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    const d2 = <T extends Named>(v: T): T["name"] => v.name;
+                                                     ~~~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'T["name"]'.
+!!! error TS2322:   'string | undefined' is assignable to the constraint of type 'T["name"]', but 'T["name"]' could be instantiated with a different subtype of constraint 'string | undefined'.
+!!! error TS2322:     Type 'undefined' is not assignable to type 'T["name"]'.
+!!! error TS2322:       'undefined' is assignable to the constraint of type 'T["name"]', but 'T["name"]' could be instantiated with a different subtype of constraint 'string | undefined'.
+!!! error TS2322:         Type 'undefined' is not assignable to type 'string'.
+    const d3 = <T extends Names>(v: T): string => v[0];
+                                                  ~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    const d4 = <T extends Named>({ name }: T): string => name;
+                                                         ~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    const d5 = <T, K extends keyof T>(v: T, key: K): T[K] => v[key];
+    const d6: string = d5<Named, "name">({}, "name");
+          ~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    const d7 = (v: Named["name"]): string => v;
+                                             ~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    
+    // Spreads
+    const e1 = (v: Named): string => ({ ...v }).name;
+                                     ~~~~~~~~~~~~~~~
+!!! error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:   Type 'undefined' is not assignable to type 'string'.
+    
