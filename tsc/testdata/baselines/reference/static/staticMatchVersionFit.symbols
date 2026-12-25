@@ -1,0 +1,155 @@
+//// [tests/cases/static/staticMatchVersionFit.ts] ////
+
+=== staticMatchVersionFit.ts ===
+// Every value of `{ x: … }` fits `{ y: undefined }`, but the type doesn't convert to it. In a version of a generic function, the
+// value becomes the member that it fits, as in a function that isn't generic. The labels in `S` depend on the version.
+
+type S<T> = { x: { x: T } | [T]; z: null };
+>S : Symbol(S, Decl(staticMatchVersionFit.ts, 0, 0))
+>T : Symbol(T, Decl(staticMatchVersionFit.ts, 3, 7))
+>x : Symbol(x, Decl(staticMatchVersionFit.ts, 3, 13))
+>x : Symbol(x, Decl(staticMatchVersionFit.ts, 3, 18))
+>T : Symbol(T, Decl(staticMatchVersionFit.ts, 3, 7))
+>T : Symbol(T, Decl(staticMatchVersionFit.ts, 3, 7))
+>z : Symbol(z, Decl(staticMatchVersionFit.ts, 3, 32))
+
+type Q = { x: double } | { y: undefined; z?: 1.5 };
+>Q : Symbol(Q, Decl(staticMatchVersionFit.ts, 3, 43))
+>x : Symbol(x, Decl(staticMatchVersionFit.ts, 4, 10))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticMatchVersionFit.ts, 4, 26))
+>z : Symbol(z, Decl(staticMatchVersionFit.ts, 4, 40))
+
+const generic = <T>(v: S<T> | { x: { y: double } | double }) => match(v, (q: Q) => q, rest => "rest");
+>generic : Symbol(generic, Decl(staticMatchVersionFit.ts, 5, 5))
+>T : Symbol(T, Decl(staticMatchVersionFit.ts, 5, 17))
+>v : Symbol(v, Decl(staticMatchVersionFit.ts, 5, 20))
+>S : Symbol(S, Decl(staticMatchVersionFit.ts, 0, 0))
+>T : Symbol(T, Decl(staticMatchVersionFit.ts, 5, 17))
+>x : Symbol(x, Decl(staticMatchVersionFit.ts, 5, 31))
+>y : Symbol(y, Decl(staticMatchVersionFit.ts, 5, 36))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchVersionFit.ts, 5, 20))
+>q : Symbol(q, Decl(staticMatchVersionFit.ts, 5, 74))
+>Q : Symbol(Q, Decl(staticMatchVersionFit.ts, 3, 43))
+>q : Symbol(q, Decl(staticMatchVersionFit.ts, 5, 74))
+>rest : Symbol(rest, Decl(staticMatchVersionFit.ts, 5, 85))
+
+const written = (v: S<string> | { x: { y: double } | double }) => match(v, (q: Q) => q, rest => "rest");
+>written : Symbol(written, Decl(staticMatchVersionFit.ts, 6, 5))
+>v : Symbol(v, Decl(staticMatchVersionFit.ts, 6, 17))
+>S : Symbol(S, Decl(staticMatchVersionFit.ts, 0, 0))
+>x : Symbol(x, Decl(staticMatchVersionFit.ts, 6, 33))
+>y : Symbol(y, Decl(staticMatchVersionFit.ts, 6, 38))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchVersionFit.ts, 6, 17))
+>q : Symbol(q, Decl(staticMatchVersionFit.ts, 6, 76))
+>Q : Symbol(Q, Decl(staticMatchVersionFit.ts, 3, 43))
+>q : Symbol(q, Decl(staticMatchVersionFit.ts, 6, 76))
+>rest : Symbol(rest, Decl(staticMatchVersionFit.ts, 6, 87))
+
+console.log(generic<string>({ x: { y: 2.0 } }), generic<string>({ x: ["s"], z: null }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>generic : Symbol(generic, Decl(staticMatchVersionFit.ts, 5, 5))
+>x : Symbol(x, Decl(staticMatchVersionFit.ts, 7, 29))
+>y : Symbol(y, Decl(staticMatchVersionFit.ts, 7, 34))
+>generic : Symbol(generic, Decl(staticMatchVersionFit.ts, 5, 5))
+>x : Symbol(x, Decl(staticMatchVersionFit.ts, 7, 65))
+>z : Symbol(z, Decl(staticMatchVersionFit.ts, 7, 75))
+
+console.log(written({ x: { y: 2.0 } }), written({ x: ["s"], z: null }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>written : Symbol(written, Decl(staticMatchVersionFit.ts, 6, 5))
+>x : Symbol(x, Decl(staticMatchVersionFit.ts, 8, 21))
+>y : Symbol(y, Decl(staticMatchVersionFit.ts, 8, 26))
+>written : Symbol(written, Decl(staticMatchVersionFit.ts, 6, 5))
+>x : Symbol(x, Decl(staticMatchVersionFit.ts, 8, 49))
+>z : Symbol(z, Decl(staticMatchVersionFit.ts, 8, 59))
+
+// The same for a value of type T.
+type O = { y?: undefined; z?: 1.5 };
+>O : Symbol(O, Decl(staticMatchVersionFit.ts, 8, 72))
+>y : Symbol(y, Decl(staticMatchVersionFit.ts, 11, 10))
+>z : Symbol(z, Decl(staticMatchVersionFit.ts, 11, 25))
+
+const constrained = <T extends O, U>(v: T | S<U>) => match(v, (q: Q) => q, rest => "rest");
+>constrained : Symbol(constrained, Decl(staticMatchVersionFit.ts, 12, 5))
+>T : Symbol(T, Decl(staticMatchVersionFit.ts, 12, 21))
+>O : Symbol(O, Decl(staticMatchVersionFit.ts, 8, 72))
+>U : Symbol(U, Decl(staticMatchVersionFit.ts, 12, 33))
+>v : Symbol(v, Decl(staticMatchVersionFit.ts, 12, 37))
+>T : Symbol(T, Decl(staticMatchVersionFit.ts, 12, 21))
+>S : Symbol(S, Decl(staticMatchVersionFit.ts, 0, 0))
+>U : Symbol(U, Decl(staticMatchVersionFit.ts, 12, 33))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchVersionFit.ts, 12, 37))
+>q : Symbol(q, Decl(staticMatchVersionFit.ts, 12, 63))
+>Q : Symbol(Q, Decl(staticMatchVersionFit.ts, 3, 43))
+>q : Symbol(q, Decl(staticMatchVersionFit.ts, 12, 63))
+>rest : Symbol(rest, Decl(staticMatchVersionFit.ts, 12, 74))
+
+type A = { y?: undefined; x: { w: double } | double };
+>A : Symbol(A, Decl(staticMatchVersionFit.ts, 12, 91))
+>y : Symbol(y, Decl(staticMatchVersionFit.ts, 13, 10))
+>x : Symbol(x, Decl(staticMatchVersionFit.ts, 13, 25))
+>w : Symbol(w, Decl(staticMatchVersionFit.ts, 13, 30))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+console.log(constrained<A, string>({ x: { w: 1.5 } }), constrained<A, string>({ x: ["s"], z: null }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>constrained : Symbol(constrained, Decl(staticMatchVersionFit.ts, 12, 5))
+>A : Symbol(A, Decl(staticMatchVersionFit.ts, 12, 91))
+>x : Symbol(x, Decl(staticMatchVersionFit.ts, 14, 36))
+>w : Symbol(w, Decl(staticMatchVersionFit.ts, 14, 41))
+>constrained : Symbol(constrained, Decl(staticMatchVersionFit.ts, 12, 5))
+>A : Symbol(A, Decl(staticMatchVersionFit.ts, 12, 91))
+>x : Symbol(x, Decl(staticMatchVersionFit.ts, 14, 79))
+>z : Symbol(z, Decl(staticMatchVersionFit.ts, 14, 89))
+
+// One property decides which member a value fits.
+const byKind = <T>(v: S<T> | { k: "a" | "b"; w: double }) => match(v, (q: { k: "a" } | { k: "b"; w: double }) => q, rest => "rest");
+>byKind : Symbol(byKind, Decl(staticMatchVersionFit.ts, 17, 5))
+>T : Symbol(T, Decl(staticMatchVersionFit.ts, 17, 16))
+>v : Symbol(v, Decl(staticMatchVersionFit.ts, 17, 19))
+>S : Symbol(S, Decl(staticMatchVersionFit.ts, 0, 0))
+>T : Symbol(T, Decl(staticMatchVersionFit.ts, 17, 16))
+>k : Symbol(k, Decl(staticMatchVersionFit.ts, 17, 30))
+>w : Symbol(w, Decl(staticMatchVersionFit.ts, 17, 44))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMatchVersionFit.ts, 17, 19))
+>q : Symbol(q, Decl(staticMatchVersionFit.ts, 17, 71))
+>k : Symbol(k, Decl(staticMatchVersionFit.ts, 17, 75))
+>k : Symbol(k, Decl(staticMatchVersionFit.ts, 17, 88))
+>w : Symbol(w, Decl(staticMatchVersionFit.ts, 17, 96))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>q : Symbol(q, Decl(staticMatchVersionFit.ts, 17, 71))
+>rest : Symbol(rest, Decl(staticMatchVersionFit.ts, 17, 115))
+
+console.log(byKind<string>({ k: "a", w: 1.5 }), byKind<string>({ k: "b", w: 1.5 }), byKind<string>({ x: ["s"], z: null }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>byKind : Symbol(byKind, Decl(staticMatchVersionFit.ts, 17, 5))
+>k : Symbol(k, Decl(staticMatchVersionFit.ts, 18, 28))
+>w : Symbol(w, Decl(staticMatchVersionFit.ts, 18, 36))
+>byKind : Symbol(byKind, Decl(staticMatchVersionFit.ts, 17, 5))
+>k : Symbol(k, Decl(staticMatchVersionFit.ts, 18, 64))
+>w : Symbol(w, Decl(staticMatchVersionFit.ts, 18, 72))
+>byKind : Symbol(byKind, Decl(staticMatchVersionFit.ts, 17, 5))
+>x : Symbol(x, Decl(staticMatchVersionFit.ts, 18, 100))
+>z : Symbol(z, Decl(staticMatchVersionFit.ts, 18, 110))
+
+export {};
+

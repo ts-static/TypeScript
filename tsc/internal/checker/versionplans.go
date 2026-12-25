@@ -485,7 +485,9 @@ func (p *conversionPlanner) buildInVersion(source *Type, target *Type, sourceUni
 	})
 }
 
-func (p *conversionPlanner) buildMemberInVersion(source *Type, filledSource *Type, target *Type, filledTarget *Type, sourceUnion *Type, targetUnion *Type) *conversionPlan {
+// chooseInVersion returns the member of the target that a member of the source converts to, going by the types before the type
+// arguments are filled in. It returns nil if only the filled types decide.
+func (p *conversionPlanner) chooseInVersion(source *Type, filledSource *Type, target *Type) *Type {
 	c := p.c
 	var chosen *Type
 	if targets := target.Distributed(); p.isGeneric(source) {
@@ -501,7 +503,15 @@ func (p *conversionPlanner) buildMemberInVersion(source *Type, filledSource *Typ
 		chosen = p.firstMatch(source, targets)
 	}
 	if chosen == nil || !c.isTypeAssignableTo(filledSource, p.fill(chosen)) {
-		// Only the filled types decide.
+		return nil
+	}
+	return chosen
+}
+
+func (p *conversionPlanner) buildMemberInVersion(source *Type, filledSource *Type, target *Type, filledTarget *Type, sourceUnion *Type, targetUnion *Type) *conversionPlan {
+	c := p.c
+	chosen := p.chooseInVersion(source, filledSource, target)
+	if chosen == nil {
 		return p.buildFilled(filledSource, filledTarget, sourceUnion, targetUnion)
 	}
 	filledChosen := p.fill(chosen)

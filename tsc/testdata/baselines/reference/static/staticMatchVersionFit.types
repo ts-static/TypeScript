@@ -1,0 +1,185 @@
+//// [tests/cases/static/staticMatchVersionFit.ts] ////
+
+=== staticMatchVersionFit.ts ===
+// Every value of `{ x: … }` fits `{ y: undefined }`, but the type doesn't convert to it. In a version of a generic function, the
+// value becomes the member that it fits, as in a function that isn't generic. The labels in `S` depend on the version.
+
+type S<T> = { x: { x: T } | [T]; z: null };
+>S : S<T>
+>x : { x: T; } | [T]
+>x : T
+>z : null
+
+type Q = { x: double } | { y: undefined; z?: 1.5 };
+>Q : Q
+>x : double
+>y : undefined
+>z : 1.5 | undefined
+
+const generic = <T>(v: S<T> | { x: { y: double } | double }) => match(v, (q: Q) => q, rest => "rest");
+>generic : <T>(v: S<T> | { x: { y: double; } | double; }) => Q | "rest"
+><T>(v: S<T> | { x: { y: double } | double }) => match(v, (q: Q) => q, rest => "rest") : <T>(v: S<T> | { x: { y: double; } | double; }) => Q | "rest"
+>v : S<T> | { x: { y: double; } | double; }
+>x : { y: double; } | double
+>y : double
+>match(v, (q: Q) => q, rest => "rest") : Q | "rest"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : S<T> | { x: { y: double; } | double; }
+>(q: Q) => q : (q: Q) => Q
+>q : Q
+>q : Q
+>rest => "rest" : (rest: S<T>) => "rest"
+>rest : S<T>
+>"rest" : "rest"
+
+const written = (v: S<string> | { x: { y: double } | double }) => match(v, (q: Q) => q, rest => "rest");
+>written : (v: S<string> | { x: { y: double; } | double; }) => Q | "rest"
+>(v: S<string> | { x: { y: double } | double }) => match(v, (q: Q) => q, rest => "rest") : (v: S<string> | { x: { y: double; } | double; }) => Q | "rest"
+>v : S<string> | { x: { y: double; } | double; }
+>x : { y: double; } | double
+>y : double
+>match(v, (q: Q) => q, rest => "rest") : Q | "rest"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : S<string> | { x: { y: double; } | double; }
+>(q: Q) => q : (q: Q) => Q
+>q : Q
+>q : Q
+>rest => "rest" : (rest: S<string>) => "rest"
+>rest : S<string>
+>"rest" : "rest"
+
+console.log(generic<string>({ x: { y: 2.0 } }), generic<string>({ x: ["s"], z: null }));
+>console.log(generic<string>({ x: { y: 2.0 } }), generic<string>({ x: ["s"], z: null })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>generic<string>({ x: { y: 2.0 } }) : Q | "rest"
+>generic : <T>(v: S<T> | { x: { y: double; } | double; }) => Q | "rest"
+>{ x: { y: 2.0 } } : { x: { y: double; }; }
+>x : { y: double; }
+>{ y: 2.0 } : { y: double; }
+>y : double
+>2.0 : 2.0
+>generic<string>({ x: ["s"], z: null }) : Q | "rest"
+>generic : <T>(v: S<T> | { x: { y: double; } | double; }) => Q | "rest"
+>{ x: ["s"], z: null } : { x: [string]; z: null; }
+>x : [string]
+>["s"] : [string]
+>"s" : "s"
+>z : null
+
+console.log(written({ x: { y: 2.0 } }), written({ x: ["s"], z: null }));
+>console.log(written({ x: { y: 2.0 } }), written({ x: ["s"], z: null })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>written({ x: { y: 2.0 } }) : Q | "rest"
+>written : (v: S<string> | { x: { y: double; } | double; }) => Q | "rest"
+>{ x: { y: 2.0 } } : { x: { y: double; }; }
+>x : { y: double; }
+>{ y: 2.0 } : { y: double; }
+>y : double
+>2.0 : 2.0
+>written({ x: ["s"], z: null }) : Q | "rest"
+>written : (v: S<string> | { x: { y: double; } | double; }) => Q | "rest"
+>{ x: ["s"], z: null } : { x: [string]; z: null; }
+>x : [string]
+>["s"] : [string]
+>"s" : "s"
+>z : null
+
+// The same for a value of type T.
+type O = { y?: undefined; z?: 1.5 };
+>O : O
+>y : undefined
+>z : 1.5 | undefined
+
+const constrained = <T extends O, U>(v: T | S<U>) => match(v, (q: Q) => q, rest => "rest");
+>constrained : <T extends O, U>(v: T | S<U>) => Q | "rest"
+><T extends O, U>(v: T | S<U>) => match(v, (q: Q) => q, rest => "rest") : <T extends O, U>(v: T | S<U>) => Q | "rest"
+>v : T | S<U>
+>match(v, (q: Q) => q, rest => "rest") : Q | "rest"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T | S<U>
+>(q: Q) => q : (q: Q) => Q
+>q : Q
+>q : Q
+>rest => "rest" : (rest: S<U>) => "rest"
+>rest : S<U>
+>"rest" : "rest"
+
+type A = { y?: undefined; x: { w: double } | double };
+>A : A
+>y : undefined
+>x : { w: double; } | double
+>w : double
+
+console.log(constrained<A, string>({ x: { w: 1.5 } }), constrained<A, string>({ x: ["s"], z: null }));
+>console.log(constrained<A, string>({ x: { w: 1.5 } }), constrained<A, string>({ x: ["s"], z: null })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>constrained<A, string>({ x: { w: 1.5 } }) : Q | "rest"
+>constrained : <T extends O, U>(v: T | S<U>) => Q | "rest"
+>{ x: { w: 1.5 } } : { x: { w: double; }; }
+>x : { w: double; }
+>{ w: 1.5 } : { w: double; }
+>w : double
+>1.5 : 1.5
+>constrained<A, string>({ x: ["s"], z: null }) : Q | "rest"
+>constrained : <T extends O, U>(v: T | S<U>) => Q | "rest"
+>{ x: ["s"], z: null } : { x: [string]; z: null; }
+>x : [string]
+>["s"] : [string]
+>"s" : "s"
+>z : null
+
+// One property decides which member a value fits.
+const byKind = <T>(v: S<T> | { k: "a" | "b"; w: double }) => match(v, (q: { k: "a" } | { k: "b"; w: double }) => q, rest => "rest");
+>byKind : <T>(v: S<T> | { k: "a" | "b"; w: double; }) => { k: "a"; } | { k: "b"; w: double; } | "rest"
+><T>(v: S<T> | { k: "a" | "b"; w: double }) => match(v, (q: { k: "a" } | { k: "b"; w: double }) => q, rest => "rest") : <T>(v: S<T> | { k: "a" | "b"; w: double; }) => { k: "a"; } | { k: "b"; w: double; } | "rest"
+>v : S<T> | { k: "a" | "b"; w: double; }
+>k : "a" | "b"
+>w : double
+>match(v, (q: { k: "a" } | { k: "b"; w: double }) => q, rest => "rest") : { k: "a"; } | { k: "b"; w: double; } | "rest"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : S<T> | { k: "a" | "b"; w: double; }
+>(q: { k: "a" } | { k: "b"; w: double }) => q : (q: { k: "a"; } | { k: "b"; w: double; }) => { k: "a"; } | { k: "b"; w: double; }
+>q : { k: "a"; } | { k: "b"; w: double; }
+>k : "a"
+>k : "b"
+>w : double
+>q : { k: "a"; } | { k: "b"; w: double; }
+>rest => "rest" : (rest: S<T>) => "rest"
+>rest : S<T>
+>"rest" : "rest"
+
+console.log(byKind<string>({ k: "a", w: 1.5 }), byKind<string>({ k: "b", w: 1.5 }), byKind<string>({ x: ["s"], z: null }));
+>console.log(byKind<string>({ k: "a", w: 1.5 }), byKind<string>({ k: "b", w: 1.5 }), byKind<string>({ x: ["s"], z: null })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>byKind<string>({ k: "a", w: 1.5 }) : { k: "a"; } | { k: "b"; w: double; } | "rest"
+>byKind : <T>(v: S<T> | { k: "a" | "b"; w: double; }) => { k: "a"; } | { k: "b"; w: double; } | "rest"
+>{ k: "a", w: 1.5 } : { k: "a"; w: double; }
+>k : "a"
+>"a" : "a"
+>w : double
+>1.5 : 1.5
+>byKind<string>({ k: "b", w: 1.5 }) : { k: "a"; } | { k: "b"; w: double; } | "rest"
+>byKind : <T>(v: S<T> | { k: "a" | "b"; w: double; }) => { k: "a"; } | { k: "b"; w: double; } | "rest"
+>{ k: "b", w: 1.5 } : { k: "b"; w: double; }
+>k : "b"
+>"b" : "b"
+>w : double
+>1.5 : 1.5
+>byKind<string>({ x: ["s"], z: null }) : { k: "a"; } | { k: "b"; w: double; } | "rest"
+>byKind : <T>(v: S<T> | { k: "a" | "b"; w: double; }) => { k: "a"; } | { k: "b"; w: double; } | "rest"
+>{ x: ["s"], z: null } : { x: [string]; z: null; }
+>x : [string]
+>["s"] : [string]
+>"s" : "s"
+>z : null
+
+export {};
+
