@@ -868,6 +868,10 @@ func (w *conversionWalker) visitBinary(node *ast.Node) {
 		case isArithmeticOperator(operator) && c.hasDoubleOperands(operator, left, right):
 			w.convert(binary.Left, c.numberType)
 			w.convert(binary.Right, c.numberType)
+		case c.getOrderedDecimal(node) != nil:
+			decimal := c.getOrderedDecimal(node)
+			w.convert(binary.Left, decimal)
+			w.convert(binary.Right, decimal)
 		case operator == ast.KindEqualsEqualsEqualsToken || operator == ast.KindExclamationEqualsEqualsToken:
 			if compared := c.getComparedType(left, right); compared != left {
 				w.convert(binary.Left, compared)

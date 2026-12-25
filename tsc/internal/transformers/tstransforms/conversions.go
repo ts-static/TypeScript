@@ -130,6 +130,9 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 		if comparison := tx.getComparison(node); comparison != nil {
 			return tx.emitComparison(node.AsBinaryExpression(), comparison)
 		}
+		if tx.resolver.ComparesDecimals(node) {
+			return tx.emitDecimalOrder(node.AsBinaryExpression())
+		}
 	case ast.KindCallExpression:
 		if match := tx.getMatch(node); match != nil {
 			return tx.convertAll(tx.getConversions(node), node, tx.emitMatch(match, node.Arguments()[0]))
@@ -281,6 +284,13 @@ func (tx *ConversionTransformer) emitComparison(node *ast.BinaryExpression, comp
 		return f.NewPrefixUnaryExpression(ast.KindExclamationToken, result)
 	}
 	return result
+}
+
+// emitDecimalOrder emits `compare(a, b) < 0` for `a < b`.
+func (tx *ConversionTransformer) emitDecimalOrder(node *ast.BinaryExpression) *ast.Expression {
+	f := tx.Factory()
+	order := tx.call(tx.importFromRuntime("compare"), tx.Visitor().VisitNode(node.Left), tx.Visitor().VisitNode(node.Right))
+	return f.UpdateBinaryExpression(node, nil, order, nil, node.OperatorToken, f.NewNumericLiteral("0", ast.TokenFlagsNone))
 }
 
 // emitLiteralComparison emits `v === 3n || v === 3`. A value that isn't a variable is evaluated once, as in emitMatch.

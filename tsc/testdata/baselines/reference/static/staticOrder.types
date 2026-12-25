@@ -1,0 +1,829 @@
+//// [tests/cases/static/staticOrder.ts] ////
+
+=== staticOrder.ts ===
+// `<`, `>`, `<=` and `>=` compare two `decimal` values exactly.
+const order = (a: decimal, b: decimal): string => `${a} ${a < b ? "<" : a > b ? ">" : "="} ${b}, ${a <= b}, ${a >= b}`;
+>order : (a: decimal, b: decimal) => string
+>(a: decimal, b: decimal): string => `${a} ${a < b ? "<" : a > b ? ">" : "="} ${b}, ${a <= b}, ${a >= b}` : (a: decimal, b: decimal) => string
+>a : decimal
+>b : decimal
+>`${a} ${a < b ? "<" : a > b ? ">" : "="} ${b}, ${a <= b}, ${a >= b}` : string
+>a : decimal
+>a < b ? "<" : a > b ? ">" : "=" : "<" | ">" | "="
+>a < b : boolean
+>a : decimal
+>b : decimal
+>"<" : "<"
+>a > b ? ">" : "=" : ">" | "="
+>a > b : boolean
+>a : decimal
+>b : decimal
+>">" : ">"
+>"=" : "="
+>b : decimal
+>a <= b : boolean
+>a : decimal
+>b : decimal
+>a >= b : boolean
+>a : decimal
+>b : decimal
+
+// Signs and zeros
+console.log(order(1, 2), "|", order(-1, 1), "|", order(1, -1), "|", order(-1, -2), "|", order(-2, -1));
+>console.log(order(1, 2), "|", order(-1, 1), "|", order(1, -1), "|", order(-1, -2), "|", order(-2, -1)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>order(1, 2) : string
+>order : (a: decimal, b: decimal) => string
+>1 : 1
+>2 : 2
+>"|" : "|"
+>order(-1, 1) : string
+>order : (a: decimal, b: decimal) => string
+>-1 : -1
+>1 : 1
+>1 : 1
+>"|" : "|"
+>order(1, -1) : string
+>order : (a: decimal, b: decimal) => string
+>1 : 1
+>-1 : -1
+>1 : 1
+>"|" : "|"
+>order(-1, -2) : string
+>order : (a: decimal, b: decimal) => string
+>-1 : -1
+>1 : 1
+>-2 : -2
+>2 : 2
+>"|" : "|"
+>order(-2, -1) : string
+>order : (a: decimal, b: decimal) => string
+>-2 : -2
+>2 : 2
+>-1 : -1
+>1 : 1
+
+console.log(order(0, 1), "|", order(0, -1), "|", order(1, 0), "|", order(-1, 0), "|", order(0.0, -0.0), "|", order(0, 0e999));
+>console.log(order(0, 1), "|", order(0, -1), "|", order(1, 0), "|", order(-1, 0), "|", order(0.0, -0.0), "|", order(0, 0e999)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>order(0, 1) : string
+>order : (a: decimal, b: decimal) => string
+>0 : 0
+>1 : 1
+>"|" : "|"
+>order(0, -1) : string
+>order : (a: decimal, b: decimal) => string
+>0 : 0
+>-1 : -1
+>1 : 1
+>"|" : "|"
+>order(1, 0) : string
+>order : (a: decimal, b: decimal) => string
+>1 : 1
+>0 : 0
+>"|" : "|"
+>order(-1, 0) : string
+>order : (a: decimal, b: decimal) => string
+>-1 : -1
+>1 : 1
+>0 : 0
+>"|" : "|"
+>order(0.0, -0.0) : string
+>order : (a: decimal, b: decimal) => string
+>0.0 : 0.0
+>-0.0 : 0.0
+>0.0 : 0.0
+>"|" : "|"
+>order(0, 0e999) : string
+>order : (a: decimal, b: decimal) => string
+>0 : 0
+>0e999 : 0.0
+
+// The same number written in different ways
+console.log(order(1.50, 1.5), "|", order(100, 1e2), "|", order(-0.001, -1e-3), "|", order(120, 1.2e2));
+>console.log(order(1.50, 1.5), "|", order(100, 1e2), "|", order(-0.001, -1e-3), "|", order(120, 1.2e2)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>order(1.50, 1.5) : string
+>order : (a: decimal, b: decimal) => string
+>1.50 : 1.5
+>1.5 : 1.5
+>"|" : "|"
+>order(100, 1e2) : string
+>order : (a: decimal, b: decimal) => string
+>100 : 100
+>1e2 : 100.0
+>"|" : "|"
+>order(-0.001, -1e-3) : string
+>order : (a: decimal, b: decimal) => string
+>-0.001 : -0.001
+>0.001 : 0.001
+>-1e-3 : -0.001
+>1e-3 : 0.001
+>"|" : "|"
+>order(120, 1.2e2) : string
+>order : (a: decimal, b: decimal) => string
+>120 : 120
+>1.2e2 : 120.0
+
+// Digits and places
+console.log(order(12, 123), "|", order(9, 10), "|", order(1.23, 1.3), "|", order(-1.23, -1.3), "|", order(0.09, 0.1), "|", order(99.9, 100), "|", order(1.2, 1.23));
+>console.log(order(12, 123), "|", order(9, 10), "|", order(1.23, 1.3), "|", order(-1.23, -1.3), "|", order(0.09, 0.1), "|", order(99.9, 100), "|", order(1.2, 1.23)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>order(12, 123) : string
+>order : (a: decimal, b: decimal) => string
+>12 : 12
+>123 : 123
+>"|" : "|"
+>order(9, 10) : string
+>order : (a: decimal, b: decimal) => string
+>9 : 9
+>10 : 10
+>"|" : "|"
+>order(1.23, 1.3) : string
+>order : (a: decimal, b: decimal) => string
+>1.23 : 1.23
+>1.3 : 1.3
+>"|" : "|"
+>order(-1.23, -1.3) : string
+>order : (a: decimal, b: decimal) => string
+>-1.23 : -1.23
+>1.23 : 1.23
+>-1.3 : -1.3
+>1.3 : 1.3
+>"|" : "|"
+>order(0.09, 0.1) : string
+>order : (a: decimal, b: decimal) => string
+>0.09 : 0.09
+>0.1 : 0.1
+>"|" : "|"
+>order(99.9, 100) : string
+>order : (a: decimal, b: decimal) => string
+>99.9 : 99.9
+>100 : 100
+>"|" : "|"
+>order(1.2, 1.23) : string
+>order : (a: decimal, b: decimal) => string
+>1.2 : 1.2
+>1.23 : 1.23
+
+// Different numbers with the same `double`
+console.log(order(0.1, 0.10000000000000000001), "|", order(9007199254740993, 9007199254740992), "|", order(-0.1, -0.10000000000000000001));
+>console.log(order(0.1, 0.10000000000000000001), "|", order(9007199254740993, 9007199254740992), "|", order(-0.1, -0.10000000000000000001)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>order(0.1, 0.10000000000000000001) : string
+>order : (a: decimal, b: decimal) => string
+>0.1 : 0.1
+>0.10000000000000000001 : 0.10000000000000000001
+>"|" : "|"
+>order(9007199254740993, 9007199254740992) : string
+>order : (a: decimal, b: decimal) => string
+>9007199254740993 : 9007199254740993
+>9007199254740992 : 9007199254740992
+>"|" : "|"
+>order(-0.1, -0.10000000000000000001) : string
+>order : (a: decimal, b: decimal) => string
+>-0.1 : -0.1
+>0.1 : 0.1
+>-0.10000000000000000001 : -0.10000000000000000001
+>0.10000000000000000001 : 0.10000000000000000001
+
+// Huge and tiny exponents, whose digits are never written out
+console.log(order(1e999999999, 1), "|", order(1e999999999, 2e999999999), "|", order(1e999999999, 9.9e999999998));
+>console.log(order(1e999999999, 1), "|", order(1e999999999, 2e999999999), "|", order(1e999999999, 9.9e999999998)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>order(1e999999999, 1) : string
+>order : (a: decimal, b: decimal) => string
+>1e999999999 : 1e+999999999
+>1 : 1
+>"|" : "|"
+>order(1e999999999, 2e999999999) : string
+>order : (a: decimal, b: decimal) => string
+>1e999999999 : 1e+999999999
+>2e999999999 : 2e+999999999
+>"|" : "|"
+>order(1e999999999, 9.9e999999998) : string
+>order : (a: decimal, b: decimal) => string
+>1e999999999 : 1e+999999999
+>9.9e999999998 : 9.9e+999999998
+
+console.log(order(1e-999999999, 0), "|", order(1e-999999999, 1e-999999998), "|", order(-1e999999999, -1e-999999999), "|", order(1e99999999999999999999, 1e99999999999999999998));
+>console.log(order(1e-999999999, 0), "|", order(1e-999999999, 1e-999999998), "|", order(-1e999999999, -1e-999999999), "|", order(1e99999999999999999999, 1e99999999999999999998)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>order(1e-999999999, 0) : string
+>order : (a: decimal, b: decimal) => string
+>1e-999999999 : 1e-999999999
+>0 : 0
+>"|" : "|"
+>order(1e-999999999, 1e-999999998) : string
+>order : (a: decimal, b: decimal) => string
+>1e-999999999 : 1e-999999999
+>1e-999999998 : 1e-999999998
+>"|" : "|"
+>order(-1e999999999, -1e-999999999) : string
+>order : (a: decimal, b: decimal) => string
+>-1e999999999 : -1e+999999999
+>1e999999999 : 1e+999999999
+>-1e-999999999 : -1e-999999999
+>1e-999999999 : 1e-999999999
+>"|" : "|"
+>order(1e99999999999999999999, 1e99999999999999999998) : string
+>order : (a: decimal, b: decimal) => string
+>1e99999999999999999999 : 1e+99999999999999999999
+>1e99999999999999999998 : 1e+99999999999999999998
+
+// A literal converts to the other type.
+const isPositive = (d: decimal): boolean => d > 0;
+>isPositive : (d: decimal) => boolean
+>(d: decimal): boolean => d > 0 : (d: decimal) => boolean
+>d : decimal
+>d > 0 : boolean
+>d : decimal
+>0 : 0
+
+const isSmall = (d: decimal): boolean => 0.1 >= d;
+>isSmall : (d: decimal) => boolean
+>(d: decimal): boolean => 0.1 >= d : (d: decimal) => boolean
+>d : decimal
+>0.1 >= d : boolean
+>0.1 : 0.1
+>d : decimal
+
+const limit = 0.10000000000000000001;
+>limit : 0.10000000000000000001
+>0.10000000000000000001 : 0.10000000000000000001
+
+const isBelowLimit = (d: decimal): boolean => d < limit;
+>isBelowLimit : (d: decimal) => boolean
+>(d: decimal): boolean => d < limit : (d: decimal) => boolean
+>d : decimal
+>d < limit : boolean
+>d : decimal
+>limit : 0.10000000000000000001
+
+const maximum = (b: boolean): 3 | 2.5 => b ? 3 : 2.5;
+>maximum : (b: boolean) => 3 | 2.5
+>(b: boolean): 3 | 2.5 => b ? 3 : 2.5 : (b: boolean) => 3 | 2.5
+>b : boolean
+>b ? 3 : 2.5 : 3 | 2.5
+>b : boolean
+>3 : 3
+>2.5 : 2.5
+
+console.log(isPositive(0.5), isPositive(-1), isPositive(0), isSmall(0.1), isSmall(0.10000000000000000001), isBelowLimit(0.1), isBelowLimit(limit));
+>console.log(isPositive(0.5), isPositive(-1), isPositive(0), isSmall(0.1), isSmall(0.10000000000000000001), isBelowLimit(0.1), isBelowLimit(limit)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isPositive(0.5) : boolean
+>isPositive : (d: decimal) => boolean
+>0.5 : 0.5
+>isPositive(-1) : boolean
+>isPositive : (d: decimal) => boolean
+>-1 : -1
+>1 : 1
+>isPositive(0) : boolean
+>isPositive : (d: decimal) => boolean
+>0 : 0
+>isSmall(0.1) : boolean
+>isSmall : (d: decimal) => boolean
+>0.1 : 0.1
+>isSmall(0.10000000000000000001) : boolean
+>isSmall : (d: decimal) => boolean
+>0.10000000000000000001 : 0.10000000000000000001
+>isBelowLimit(0.1) : boolean
+>isBelowLimit : (d: decimal) => boolean
+>0.1 : 0.1
+>isBelowLimit(limit) : boolean
+>isBelowLimit : (d: decimal) => boolean
+>limit : 0.10000000000000000001
+
+console.log(maximum(true) > isOne(2.75), maximum(false) > isOne(2.75), (2) < (isOne(3)));
+>console.log(maximum(true) > isOne(2.75), maximum(false) > isOne(2.75), (2) < (isOne(3))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>maximum(true) > isOne(2.75) : boolean
+>maximum(true) : 3 | 2.5
+>maximum : (b: boolean) => 3 | 2.5
+>true : true
+>isOne(2.75) : decimal
+>isOne : (d: decimal) => decimal
+>2.75 : 2.75
+>maximum(false) > isOne(2.75) : boolean
+>maximum(false) : 3 | 2.5
+>maximum : (b: boolean) => 3 | 2.5
+>false : false
+>isOne(2.75) : decimal
+>isOne : (d: decimal) => decimal
+>2.75 : 2.75
+>(2) < (isOne(3)) : boolean
+>(2) : 2
+>2 : 2
+>(isOne(3)) : decimal
+>isOne(3) : decimal
+>isOne : (d: decimal) => decimal
+>3 : 3
+
+function isOne(d: decimal): decimal { return d; }
+>isOne : (d: decimal) => decimal
+>d : decimal
+>d : decimal
+
+// JSON has decimals.
+const tax = JSON.parse(`{ "rate": 0.19 }`);
+>tax : Json | Error
+>JSON.parse(`{ "rate": 0.19 }`) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>`{ "rate": 0.19 }` : "{ \"rate\": 0.19 }"
+
+console.log(match(tax, ({ rate }: { rate: decimal }) => rate > 0.1 && rate < 0.2, _ => false));
+>console.log(match(tax, ({ rate }: { rate: decimal }) => rate > 0.1 && rate < 0.2, _ => false)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>match(tax, ({ rate }: { rate: decimal }) => rate > 0.1 && rate < 0.2, _ => false) : boolean
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>tax : Json | Error
+>({ rate }: { rate: decimal }) => rate > 0.1 && rate < 0.2 : ({ rate }: { rate: decimal; }) => boolean
+>rate : decimal
+>rate : decimal
+>rate > 0.1 && rate < 0.2 : boolean
+>rate > 0.1 : boolean
+>rate : decimal
+>0.1 : 0.1
+>rate < 0.2 : boolean
+>rate : decimal
+>0.2 : 0.2
+>_ => false : (_: Json | Error) => false
+>_ : Json | Error
+>false : false
+
+// Operands are evaluated once, from the left. The program can use the names.
+const read = (d: decimal): decimal => { console.log("read", d); return d; };
+>read : (d: decimal) => decimal
+>(d: decimal): decimal => { console.log("read", d); return d; } : (d: decimal) => decimal
+>d : decimal
+>console.log("read", d) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"read" : "read"
+>d : decimal
+>d : decimal
+
+console.log(read(1) < read(2), !(read(3) <= read(2)));
+>console.log(read(1) < read(2), !(read(3) <= read(2))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>read(1) < read(2) : boolean
+>read(1) : decimal
+>read : (d: decimal) => decimal
+>1 : 1
+>read(2) : decimal
+>read : (d: decimal) => decimal
+>2 : 2
+>!(read(3) <= read(2)) : boolean
+>(read(3) <= read(2)) : boolean
+>read(3) <= read(2) : boolean
+>read(3) : decimal
+>read : (d: decimal) => decimal
+>3 : 3
+>read(2) : decimal
+>read : (d: decimal) => decimal
+>2 : 2
+
+const compare = (a: decimal, b: decimal): boolean => a < b;
+>compare : (a: decimal, b: decimal) => boolean
+>(a: decimal, b: decimal): boolean => a < b : (a: decimal, b: decimal) => boolean
+>a : decimal
+>b : decimal
+>a < b : boolean
+>a : decimal
+>b : decimal
+
+console.log(compare(1, 2), [3, 1, 2].filter(n => n > 1).length);
+>console.log(compare(1, 2), [3, 1, 2].filter(n => n > 1).length) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>compare(1, 2) : boolean
+>compare : (a: decimal, b: decimal) => boolean
+>1 : 1
+>2 : 2
+>[3, 1, 2].filter(n => n > 1).length : bigint
+>[3, 1, 2].filter(n => n > 1) : bigint[]
+>[3, 1, 2].filter : (f: (value: bigint) => boolean) => bigint[]
+>[3, 1, 2] : bigint[]
+>3 : 3
+>1 : 1
+>2 : 2
+>filter : (f: (value: bigint) => boolean) => bigint[]
+>n => n > 1 : (n: bigint) => boolean
+>n : bigint
+>n > 1 : boolean
+>n : bigint
+>1 : 1
+>length : bigint
+
+// The type of a known key converts to that of the other entries.
+type Prices = { base: 1; [key: string]: decimal };
+>Prices : Prices
+>base : 1
+>key : string
+
+const isExpensive = (prices: Prices, key: string): boolean => {
+>isExpensive : (prices: Prices, key: string) => boolean
+>(prices: Prices, key: string): boolean => {    const price = prices[key];    return price !== undefined && price > 1;} : (prices: Prices, key: string) => boolean
+>prices : Prices
+>key : string
+
+    const price = prices[key];
+>price : decimal | undefined
+>prices[key] : decimal | undefined
+>prices : Prices
+>key : string
+
+    return price !== undefined && price > 1;
+>price !== undefined && price > 1 : boolean
+>price !== undefined : boolean
+>price : decimal | undefined
+>undefined : undefined
+>price > 1 : boolean
+>price : decimal
+>1 : 1
+
+};
+const isBasePrice = (prices: Prices, key: "base" | "other"): boolean => (prices[key] ?? 0) >= 1;
+>isBasePrice : (prices: Prices, key: "base" | "other") => boolean
+>(prices: Prices, key: "base" | "other"): boolean => (prices[key] ?? 0) >= 1 : (prices: Prices, key: "base" | "other") => boolean
+>prices : Prices
+>key : "base" | "other"
+>(prices[key] ?? 0) >= 1 : boolean
+>(prices[key] ?? 0) : 1 | decimal | 0
+>prices[key] ?? 0 : 1 | decimal | 0
+>prices[key] : 1 | decimal | undefined
+>prices : Prices
+>key : "base" | "other"
+>0 : 0
+>1 : 1
+
+console.log(isExpensive({ base: 1, other: 2 }, "base"), isExpensive({ base: 1, other: 2 }, "other"), isBasePrice({ base: 1 }, "base"), isBasePrice({ base: 1 }, "other"));
+>console.log(isExpensive({ base: 1, other: 2 }, "base"), isExpensive({ base: 1, other: 2 }, "other"), isBasePrice({ base: 1 }, "base"), isBasePrice({ base: 1 }, "other")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isExpensive({ base: 1, other: 2 }, "base") : boolean
+>isExpensive : (prices: Prices, key: string) => boolean
+>{ base: 1, other: 2 } : { base: 1; other: 2; }
+>base : 1
+>1 : 1
+>other : 2
+>2 : 2
+>"base" : "base"
+>isExpensive({ base: 1, other: 2 }, "other") : boolean
+>isExpensive : (prices: Prices, key: string) => boolean
+>{ base: 1, other: 2 } : { base: 1; other: 2; }
+>base : 1
+>1 : 1
+>other : 2
+>2 : 2
+>"other" : "other"
+>isBasePrice({ base: 1 }, "base") : boolean
+>isBasePrice : (prices: Prices, key: "base" | "other") => boolean
+>{ base: 1 } : { base: 1; }
+>base : 1
+>1 : 1
+>"base" : "base"
+>isBasePrice({ base: 1 }, "other") : boolean
+>isBasePrice : (prices: Prices, key: "base" | "other") => boolean
+>{ base: 1 } : { base: 1; }
+>base : 1
+>1 : 1
+>"other" : "other"
+
+// The constraint decides for a type parameter.
+const largest = <T extends decimal>(a: T, b: T): T => a > b ? a : b;
+>largest : <T extends decimal>(a: T, b: T) => T
+><T extends decimal>(a: T, b: T): T => a > b ? a : b : <T extends decimal>(a: T, b: T) => T
+>a : T
+>b : T
+>a > b ? a : b : T
+>a > b : boolean
+>a : T
+>b : T
+>a : T
+>b : T
+
+const isMore = <T extends decimal>(a: T): boolean => a > 1.5;
+>isMore : <T extends decimal>(a: T) => boolean
+><T extends decimal>(a: T): boolean => a > 1.5 : <T extends decimal>(a: T) => boolean
+>a : T
+>a > 1.5 : boolean
+>a : T
+>1.5 : 1.5
+
+const threeIsMore = <T extends 3>(a: T, b: decimal): boolean => a > b;
+>threeIsMore : <T extends 3>(a: T, b: decimal) => boolean
+><T extends 3>(a: T, b: decimal): boolean => a > b : <T extends 3>(a: T, b: decimal) => boolean
+>a : T
+>b : decimal
+>a > b : boolean
+>a : T
+>b : decimal
+
+const orLiteral = <T extends decimal>(a: T | 1, b: decimal): boolean => a < b;
+>orLiteral : <T extends decimal>(a: T | 1, b: decimal) => boolean
+><T extends decimal>(a: T | 1, b: decimal): boolean => a < b : <T extends decimal>(a: T | 1, b: decimal) => boolean
+>a : T | 1
+>b : decimal
+>a < b : boolean
+>a : T | 1
+>b : decimal
+
+const inRecord = <T extends { price: decimal }>(a: T, b: T): boolean => a.price < b.price;
+>inRecord : <T extends { price: decimal; }>(a: T, b: T) => boolean
+><T extends { price: decimal }>(a: T, b: T): boolean => a.price < b.price : <T extends { price: decimal; }>(a: T, b: T) => boolean
+>price : decimal
+>a : T
+>b : T
+>a.price < b.price : boolean
+>a.price : decimal
+>a : T
+>price : decimal
+>b.price : decimal
+>b : T
+>price : decimal
+
+console.log(largest<decimal>(1, 2), isMore<decimal>(2), threeIsMore(3, 2.5), orLiteral<decimal>(1, 1.5), orLiteral<decimal>(2, 1.5), inRecord<{ price: decimal }>({ price: 1 }, { price: 2 }));
+>console.log(largest<decimal>(1, 2), isMore<decimal>(2), threeIsMore(3, 2.5), orLiteral<decimal>(1, 1.5), orLiteral<decimal>(2, 1.5), inRecord<{ price: decimal }>({ price: 1 }, { price: 2 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>largest<decimal>(1, 2) : decimal
+>largest : <T extends decimal>(a: T, b: T) => T
+>1 : 1
+>2 : 2
+>isMore<decimal>(2) : boolean
+>isMore : <T extends decimal>(a: T) => boolean
+>2 : 2
+>threeIsMore(3, 2.5) : boolean
+>threeIsMore : <T extends 3>(a: T, b: decimal) => boolean
+>3 : 3
+>2.5 : 2.5
+>orLiteral<decimal>(1, 1.5) : boolean
+>orLiteral : <T extends decimal>(a: T | 1, b: decimal) => boolean
+>1 : 1
+>1.5 : 1.5
+>orLiteral<decimal>(2, 1.5) : boolean
+>orLiteral : <T extends decimal>(a: T | 1, b: decimal) => boolean
+>2 : 2
+>1.5 : 1.5
+>inRecord<{ price: decimal }>({ price: 1 }, { price: 2 }) : boolean
+>inRecord : <T extends { price: decimal; }>(a: T, b: T) => boolean
+>price : decimal
+>{ price: 1 } : { price: 1; }
+>price : 1
+>1 : 1
+>{ price: 2 } : { price: 2; }
+>price : 2
+>2 : 2
+
+const firstBelow = <T extends decimal, U extends decimal>(a: T, b: U): boolean => a < b;
+>firstBelow : <T extends decimal, U extends decimal>(a: T, b: U) => boolean
+><T extends decimal, U extends decimal>(a: T, b: U): boolean => a < b : <T extends decimal, U extends decimal>(a: T, b: U) => boolean
+>a : T
+>b : U
+>a < b : boolean
+>a : T
+>b : U
+
+console.log(firstBelow<decimal, decimal>(1, 2));
+>console.log(firstBelow<decimal, decimal>(1, 2)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>firstBelow<decimal, decimal>(1, 2) : boolean
+>firstBelow : <T extends decimal, U extends decimal>(a: T, b: U) => boolean
+>1 : 1
+>2 : 2
+
+// A function with versions
+const isEqualAndSmall = <T extends Data>(a: T | 1, b: T, d: decimal): boolean => a === b && d < 2;
+>isEqualAndSmall : <T extends Data>(a: T | 1, b: T, d: decimal) => boolean
+><T extends Data>(a: T | 1, b: T, d: decimal): boolean => a === b && d < 2 : <T extends Data>(a: T | 1, b: T, d: decimal) => boolean
+>a : T | 1
+>b : T
+>d : decimal
+>a === b && d < 2 : boolean
+>a === b : boolean
+>a : T | 1
+>b : T
+>d < 2 : boolean
+>d : decimal
+>2 : 2
+
+const sizeOf = <T>(v: T): string => match(v, (d: decimal) => d < 1 ? "small" : "large", (s: string) => s < "m" ? "early" : "late", _ => "other");
+>sizeOf : <T>(v: T) => string
+><T>(v: T): string => match(v, (d: decimal) => d < 1 ? "small" : "large", (s: string) => s < "m" ? "early" : "late", _ => "other") : <T>(v: T) => string
+>v : T
+>match(v, (d: decimal) => d < 1 ? "small" : "large", (s: string) => s < "m" ? "early" : "late", _ => "other") : "small" | "large" | "early" | "late" | "other"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(d: decimal) => d < 1 ? "small" : "large" : (d: decimal) => "small" | "large"
+>d : decimal
+>d < 1 ? "small" : "large" : "small" | "large"
+>d < 1 : boolean
+>d : decimal
+>1 : 1
+>"small" : "small"
+>"large" : "large"
+>(s: string) => s < "m" ? "early" : "late" : (s: string) => "early" | "late"
+>s : string
+>s < "m" ? "early" : "late" : "early" | "late"
+>s < "m" : boolean
+>s : string
+>"m" : "m"
+>"early" : "early"
+>"late" : "late"
+>_ => "other" : (_: Unmatched<Unmatched<T, decimal>, string>) => "other"
+>_ : Unmatched<Unmatched<T, decimal>, string>
+>"other" : "other"
+
+console.log(isEqualAndSmall<double>(1, 1.0, 1.5), isEqualAndSmall<bigint>(1, 1, 2.5), sizeOf<decimal>(0.5), sizeOf<decimal>(1), sizeOf("a"), sizeOf(0.5));
+>console.log(isEqualAndSmall<double>(1, 1.0, 1.5), isEqualAndSmall<bigint>(1, 1, 2.5), sizeOf<decimal>(0.5), sizeOf<decimal>(1), sizeOf("a"), sizeOf(0.5)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isEqualAndSmall<double>(1, 1.0, 1.5) : boolean
+>isEqualAndSmall : <T extends Data>(a: T | 1, b: T, d: decimal) => boolean
+>1 : 1
+>1.0 : 1.0
+>1.5 : 1.5
+>isEqualAndSmall<bigint>(1, 1, 2.5) : boolean
+>isEqualAndSmall : <T extends Data>(a: T | 1, b: T, d: decimal) => boolean
+>1 : 1
+>1 : 1
+>2.5 : 2.5
+>sizeOf<decimal>(0.5) : string
+>sizeOf : <T>(v: T) => string
+>0.5 : 0.5
+>sizeOf<decimal>(1) : string
+>sizeOf : <T>(v: T) => string
+>1 : 1
+>sizeOf("a") : string
+>sizeOf : <T>(v: T) => string
+>"a" : "a"
+>sizeOf(0.5) : string
+>sizeOf : <T>(v: T) => string
+>0.5 : 0.5
+
+// A union of `decimal` and a literal
+const literalOrDecimal = (a: 3 | decimal, b: 3 | decimal): boolean => a < b;
+>literalOrDecimal : (a: 3 | decimal, b: 3 | decimal) => boolean
+>(a: 3 | decimal, b: 3 | decimal): boolean => a < b : (a: 3 | decimal, b: 3 | decimal) => boolean
+>a : 3 | decimal
+>b : 3 | decimal
+>a < b : boolean
+>a : 3 | decimal
+>b : 3 | decimal
+
+console.log(literalOrDecimal(3, 3.5), literalOrDecimal(3, 3), literalOrDecimal(2, 3));
+>console.log(literalOrDecimal(3, 3.5), literalOrDecimal(3, 3), literalOrDecimal(2, 3)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>literalOrDecimal(3, 3.5) : boolean
+>literalOrDecimal : (a: 3 | decimal, b: 3 | decimal) => boolean
+>3 : 3
+>3.5 : 3.5
+>literalOrDecimal(3, 3) : boolean
+>literalOrDecimal : (a: 3 | decimal, b: 3 | decimal) => boolean
+>3 : 3
+>3 : 3
+>literalOrDecimal(2, 3) : boolean
+>literalOrDecimal : (a: 3 | decimal, b: 3 | decimal) => boolean
+>2 : 2
+>3 : 3
+
+// Two other numbers are compared as before, a `bigint` and a `double` also with each other.
+const mixed = (a: double, b: bigint): boolean => a < b;
+>mixed : (a: double, b: bigint) => boolean
+>(a: double, b: bigint): boolean => a < b : (a: double, b: bigint) => boolean
+>a : double
+>b : bigint
+>a < b : boolean
+>a : double
+>b : bigint
+
+const either = (a: double | bigint, b: double | bigint): boolean => a >= b;
+>either : (a: double | bigint, b: double | bigint) => boolean
+>(a: double | bigint, b: double | bigint): boolean => a >= b : (a: double | bigint, b: double | bigint) => boolean
+>a : double | bigint
+>b : double | bigint
+>a >= b : boolean
+>a : double | bigint
+>b : double | bigint
+
+console.log(mixed(1.5, 2), mixed(9007199254740992.0, 9007199254740993), either(2, 1.5), 1 < 2.5, 0.0 / 0.0 < 1.0);
+>console.log(mixed(1.5, 2), mixed(9007199254740992.0, 9007199254740993), either(2, 1.5), 1 < 2.5, 0.0 / 0.0 < 1.0) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>mixed(1.5, 2) : boolean
+>mixed : (a: double, b: bigint) => boolean
+>1.5 : 1.5
+>2 : 2
+>mixed(9007199254740992.0, 9007199254740993) : boolean
+>mixed : (a: double, b: bigint) => boolean
+>9007199254740992.0 : 9007199254740992.0
+>9007199254740993 : 9007199254740993
+>either(2, 1.5) : boolean
+>either : (a: double | bigint, b: double | bigint) => boolean
+>2 : 2
+>1.5 : 1.5
+>1 < 2.5 : boolean
+>1 : 1
+>2.5 : 2.5
+>0.0 / 0.0 < 1.0 : boolean
+>0.0 / 0.0 : double
+>0.0 : 0.0
+>0.0 : 0.0
+>1.0 : 1.0
+
+const numbers = <T extends double, U extends bigint>(a: T, b: U): boolean => a < b;
+>numbers : <T extends double, U extends bigint>(a: T, b: U) => boolean
+><T extends double, U extends bigint>(a: T, b: U): boolean => a < b : <T extends double, U extends bigint>(a: T, b: U) => boolean
+>a : T
+>b : U
+>a < b : boolean
+>a : T
+>b : U
+
+console.log(numbers<double, bigint>(1.5, 2));
+>console.log(numbers<double, bigint>(1.5, 2)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>numbers<double, bigint>(1.5, 2) : boolean
+>numbers : <T extends double, U extends bigint>(a: T, b: U) => boolean
+>1.5 : 1.5
+>2 : 2
+
+// Texts are compared by their character codes.
+const texts = (a: string, b: "b" | `${bigint}px`): boolean => a < b;
+>texts : (a: string, b: "b" | `${bigint}px`) => boolean
+>(a: string, b: "b" | `${bigint}px`): boolean => a < b : (a: string, b: "b" | `${bigint}px`) => boolean
+>a : string
+>b : "b" | `${bigint}px`
+>a < b : boolean
+>a : string
+>b : "b" | `${bigint}px`
+
+const genericTexts = <T extends string>(a: T, b: T): boolean => a <= b;
+>genericTexts : <T extends string>(a: T, b: T) => boolean
+><T extends string>(a: T, b: T): boolean => a <= b : <T extends string>(a: T, b: T) => boolean
+>a : T
+>b : T
+>a <= b : boolean
+>a : T
+>b : T
+
+console.log(texts("a", "b"), texts("Z", "b"), texts("ä", "b"), genericTexts<string>("a", "a"));
+>console.log(texts("a", "b"), texts("Z", "b"), texts("ä", "b"), genericTexts<string>("a", "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>texts("a", "b") : boolean
+>texts : (a: string, b: "b" | `${bigint}px`) => boolean
+>"a" : "a"
+>"b" : "b"
+>texts("Z", "b") : boolean
+>texts : (a: string, b: "b" | `${bigint}px`) => boolean
+>"Z" : "Z"
+>"b" : "b"
+>texts("ä", "b") : boolean
+>texts : (a: string, b: "b" | `${bigint}px`) => boolean
+>"ä" : "ä"
+>"b" : "b"
+>genericTexts<string>("a", "a") : boolean
+>genericTexts : <T extends string>(a: T, b: T) => boolean
+>"a" : "a"
+>"a" : "a"
+

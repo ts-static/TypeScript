@@ -64,11 +64,6 @@ func (c *Checker) isDecimal(t *Type) bool {
 	return c.isNominalType(t) && t.symbol.Name() == "decimal" && c.isDeclaredInLibrary(t.symbol)
 }
 
-// maybeDecimal reports whether a value can be a `decimal`. JavaScript would turn it into a rounded number or compare its text.
-func (c *Checker) maybeDecimal(t *Type) bool {
-	return c.static && someType(c.getBaseConstraintOrType(t), c.isDecimal)
-}
-
 // isPrintable reports whether a type is the `Printable` of the library.
 func (c *Checker) isPrintable(t *Type) bool {
 	return t != nil && t.alias != nil && t.alias.symbol.Name() == "Printable" && c.isDeclaredInLibrary(t.alias.symbol)

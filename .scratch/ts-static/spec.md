@@ -68,10 +68,11 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - In a union, a literal becomes the first member that it converts to: `3` is a `double` in `double | bigint`, and a `decimal` in `decimal | double`. `double | 3` and `decimal | 1.5` are errors.
 - `/` is always `double` division, so `1 / 2` is `0.5`
 - An operator on a `T` has the same result and the same errors as on a value of its constraint. So `-a` is a `bigint` for `T extends bigint`, `a * b` is an error for `T extends double | bigint`, and without a constraint, arithmetic and `<` are errors (ticket 63).
+- `<`, `>`, `<=` and `>=` compare two numbers or two texts. Both operands must be numbers, or both a `string`. Everything else is an error, such as records, `boolean` or `string | double`, also as the constraint of a `T`. Texts are compared by their character codes (ticket 38).
 - `+` and `-` before a value accept only numbers. Everything else is an error, also a text, which ``match(text, ([n]: `${double}`) => n, _ => undefined)`` reads as a number. `+` on a `bigint`, and both on a `decimal`, are errors too (ticket 35).
 - The bitwise operators `~`, `&`, `|`, `^`, `<<` and `>>` accept only `bigint`. On a `double`, JavaScript drops the fraction, wraps to 32 bits and turns `NaN` into 0. `>>>` is always an error, because JavaScript doesn't have it for `bigint` (ticket 35).
 - In arithmetic, a `bigint` literal next to a `double` converts. For `===`, see Equality.
-- `decimal` holds every number that JSON can contain, exactly, and neither `NaN` nor `Infinity`. It never becomes a `double` or `bigint` by itself, also not in `match`: a function converts it. `<` and `>` compare two of them, or one and a literal (ticket 38).
+- `decimal` holds every number that JSON can contain, exactly, and neither `NaN` nor `Infinity`. It never becomes a `double` or `bigint` by itself, also not in `match`: a function converts it. `<`, `>`, `<=` and `>=` compare two of them exactly, or one and a literal, which converts. Next to any other `double` or `bigint`, a `decimal` is an error.
 - Array indexes and `length` are `bigint`. `xs[-1]` is `undefined`, like every index out of range.
 - Only a `string`, `boolean`, `bigint`, `double` or `decimal` can be inserted into a string, with `${…}` or `+`. `undefined` and `null` are errors, because they usually hide a mistake, and so is everything without a meaningful text (ticket 43).
 - The name of a property is a string: `{ 1: "a" }` and `record[1]` are errors

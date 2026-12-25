@@ -1,0 +1,372 @@
+//// [tests/cases/static/staticOrderErrors.ts] ////
+
+=== staticOrderErrors.ts ===
+// A `decimal` never becomes another number by itself, and no other number becomes a `decimal`, except for a literal.
+const a1 = (a: decimal, b: double): boolean => a < b;
+>a1 : (a: decimal, b: double) => boolean
+>(a: decimal, b: double): boolean => a < b : (a: decimal, b: double) => boolean
+>a : decimal
+>b : double
+>a < b : boolean
+>a : decimal
+>b : double
+
+const a2 = (a: bigint, b: decimal): boolean => a > b;
+>a2 : (a: bigint, b: decimal) => boolean
+>(a: bigint, b: decimal): boolean => a > b : (a: bigint, b: decimal) => boolean
+>a : bigint
+>b : decimal
+>a > b : boolean
+>a : bigint
+>b : decimal
+
+const a3 = (a: decimal, b: double | 3): boolean => a <= b;
+>a3 : (a: decimal, b: double | 3) => boolean
+>(a: decimal, b: double | 3): boolean => a <= b : (a: decimal, b: double | 3) => boolean
+>a : decimal
+>b : double | 3
+>a <= b : boolean
+>a : decimal
+>b : double | 3
+
+const a4 = (a: decimal | double, b: decimal): boolean => a >= b;
+>a4 : (a: decimal | double, b: decimal) => boolean
+>(a: decimal | double, b: decimal): boolean => a >= b : (a: decimal | double, b: decimal) => boolean
+>a : decimal | double
+>b : decimal
+>a >= b : boolean
+>a : decimal | double
+>b : decimal
+
+const a5 = (a: decimal | bigint, b: decimal | bigint): boolean => a < b;
+>a5 : (a: decimal | bigint, b: decimal | bigint) => boolean
+>(a: decimal | bigint, b: decimal | bigint): boolean => a < b : (a: decimal | bigint, b: decimal | bigint) => boolean
+>a : decimal | bigint
+>b : decimal | bigint
+>a < b : boolean
+>a : decimal | bigint
+>b : decimal | bigint
+
+const a6 = (a: decimal, b: string): boolean => a < b;
+>a6 : (a: decimal, b: string) => boolean
+>(a: decimal, b: string): boolean => a < b : (a: decimal, b: string) => boolean
+>a : decimal
+>b : string
+>a < b : boolean
+>a : decimal
+>b : string
+
+const a7 = (a: decimal): boolean => a < "1";
+>a7 : (a: decimal) => boolean
+>(a: decimal): boolean => a < "1" : (a: decimal) => boolean
+>a : decimal
+>a < "1" : boolean
+>a : decimal
+>"1" : "1"
+
+const a8 = <T extends decimal, U extends double>(a: T, b: U): boolean => a < b;
+>a8 : <T extends decimal, U extends double>(a: T, b: U) => boolean
+><T extends decimal, U extends double>(a: T, b: U): boolean => a < b : <T extends decimal, U extends double>(a: T, b: U) => boolean
+>a : T
+>b : U
+>a < b : boolean
+>a : T
+>b : U
+
+const a9 = (a: decimal | undefined): boolean => a < 1;
+>a9 : (a: decimal | undefined) => boolean
+>(a: decimal | undefined): boolean => a < 1 : (a: decimal | undefined) => boolean
+>a : decimal | undefined
+>a < 1 : boolean
+>a : decimal | undefined
+>1 : 1
+
+// Values that are neither numbers nor texts have no order.
+class Meter {
+>Meter : Meter
+
+    constructor(public length: double) {}
+>length : double
+}
+type Point = { x: bigint };
+>Point : Point
+>x : bigint
+
+const b1 = (a: Point, b: Point): boolean => a < b;
+>b1 : (a: Point, b: Point) => boolean
+>(a: Point, b: Point): boolean => a < b : (a: Point, b: Point) => boolean
+>a : Point
+>b : Point
+>a < b : boolean
+>a : Point
+>b : Point
+
+const b2 = (a: double[], b: double[]): boolean => a > b;
+>b2 : (a: double[], b: double[]) => boolean
+>(a: double[], b: double[]): boolean => a > b : (a: double[], b: double[]) => boolean
+>a : double[]
+>b : double[]
+>a > b : boolean
+>a : double[]
+>b : double[]
+
+const b3 = (a: [double], b: [double]): boolean => a <= b;
+>b3 : (a: [double], b: [double]) => boolean
+>(a: [double], b: [double]): boolean => a <= b : (a: [double], b: [double]) => boolean
+>a : [double]
+>b : [double]
+>a <= b : boolean
+>a : [double]
+>b : [double]
+
+const b4 = (a: { [key: string]: double }, b: { [key: string]: double }): boolean => a >= b;
+>b4 : (a: { [key: string]: double; }, b: { [key: string]: double; }) => boolean
+>(a: { [key: string]: double }, b: { [key: string]: double }): boolean => a >= b : (a: { [key: string]: double; }, b: { [key: string]: double; }) => boolean
+>a : { [key: string]: double; }
+>key : string
+>b : { [key: string]: double; }
+>key : string
+>a >= b : boolean
+>a : { [key: string]: double; }
+>b : { [key: string]: double; }
+
+const b5 = (a: boolean, b: boolean): boolean => a < b;
+>b5 : (a: boolean, b: boolean) => boolean
+>(a: boolean, b: boolean): boolean => a < b : (a: boolean, b: boolean) => boolean
+>a : boolean
+>b : boolean
+>a < b : boolean
+>a : boolean
+>b : boolean
+
+const b6 = (a: Error, b: Error): boolean => a < b;
+>b6 : (a: Error, b: Error) => boolean
+>(a: Error, b: Error): boolean => a < b : (a: Error, b: Error) => boolean
+>a : Error
+>b : Error
+>a < b : boolean
+>a : Error
+>b : Error
+
+const b7 = (a: () => double, b: () => double): boolean => a < b;
+>b7 : (a: () => double, b: () => double) => boolean
+>(a: () => double, b: () => double): boolean => a < b : (a: () => double, b: () => double) => boolean
+>a : () => double
+>b : () => double
+>a < b : boolean
+>a : () => double
+>b : () => double
+
+const b8 = (a: Meter, b: Meter): boolean => a < b;
+>b8 : (a: Meter, b: Meter) => boolean
+>(a: Meter, b: Meter): boolean => a < b : (a: Meter, b: Meter) => boolean
+>a : Meter
+>b : Meter
+>a < b : boolean
+>a : Meter
+>b : Meter
+
+const b9 = (a: { price: decimal }, b: { price: decimal }): boolean => a < b;
+>b9 : (a: { price: decimal; }, b: { price: decimal; }) => boolean
+>(a: { price: decimal }, b: { price: decimal }): boolean => a < b : (a: { price: decimal; }, b: { price: decimal; }) => boolean
+>a : { price: decimal; }
+>price : decimal
+>b : { price: decimal; }
+>price : decimal
+>a < b : boolean
+>a : { price: decimal; }
+>b : { price: decimal; }
+
+const b10 = (): boolean => true < false;
+>b10 : () => boolean
+>(): boolean => true < false : () => boolean
+>true < false : boolean
+>true : true
+>false : false
+
+const b11 = (a: {}, b: {}): boolean => a < b;
+>b11 : (a: {}, b: {}) => boolean
+>(a: {}, b: {}): boolean => a < b : (a: {}, b: {}) => boolean
+>a : {}
+>b : {}
+>a < b : boolean
+>a : {}
+>b : {}
+
+const b12 = (a: null, b: undefined): boolean => a < b;
+>b12 : (a: null, b: undefined) => boolean
+>(a: null, b: undefined): boolean => a < b : (a: null, b: undefined) => boolean
+>a : null
+>b : undefined
+>a < b : boolean
+>a : null
+>b : undefined
+
+// Both operands must be numbers, or both texts.
+const c1 = (a: string, b: double): boolean => a < b;
+>c1 : (a: string, b: double) => boolean
+>(a: string, b: double): boolean => a < b : (a: string, b: double) => boolean
+>a : string
+>b : double
+>a < b : boolean
+>a : string
+>b : double
+
+const c2 = (a: string | double, b: string | double): boolean => a < b;
+>c2 : (a: string | double, b: string | double) => boolean
+>(a: string | double, b: string | double): boolean => a < b : (a: string | double, b: string | double) => boolean
+>a : string | double
+>b : string | double
+>a < b : boolean
+>a : string | double
+>b : string | double
+
+const c3 = (a: string | bigint, b: string): boolean => a > b;
+>c3 : (a: string | bigint, b: string) => boolean
+>(a: string | bigint, b: string): boolean => a > b : (a: string | bigint, b: string) => boolean
+>a : string | bigint
+>b : string
+>a > b : boolean
+>a : string | bigint
+>b : string
+
+const c4 = (a: Point | double, b: double): boolean => a < b;
+>c4 : (a: Point | double, b: double) => boolean
+>(a: Point | double, b: double): boolean => a < b : (a: Point | double, b: double) => boolean
+>a : Point | double
+>b : double
+>a < b : boolean
+>a : Point | double
+>b : double
+
+const c5 = (a: boolean | double, b: double): boolean => a < b;
+>c5 : (a: boolean | double, b: double) => boolean
+>(a: boolean | double, b: double): boolean => a < b : (a: boolean | double, b: double) => boolean
+>a : boolean | double
+>b : double
+>a < b : boolean
+>a : boolean | double
+>b : double
+
+const c6 = (a: double | undefined, b: double): boolean => a < b;
+>c6 : (a: double | undefined, b: double) => boolean
+>(a: double | undefined, b: double): boolean => a < b : (a: double | undefined, b: double) => boolean
+>a : double | undefined
+>b : double
+>a < b : boolean
+>a : double | undefined
+>b : double
+
+const c7 = (a: "a" | 1): boolean => a < a;
+>c7 : (a: "a" | 1) => boolean
+>(a: "a" | 1): boolean => a < a : (a: "a" | 1) => boolean
+>a : "a" | 1
+>a < a : boolean
+>a : "a" | 1
+>a : "a" | 1
+
+const c8 = (a: Point | double[], b: Point | double[]): boolean => a < b;
+>c8 : (a: Point | double[], b: Point | double[]) => boolean
+>(a: Point | double[], b: Point | double[]): boolean => a < b : (a: Point | double[], b: Point | double[]) => boolean
+>a : Point | double[]
+>b : Point | double[]
+>a < b : boolean
+>a : Point | double[]
+>b : Point | double[]
+
+// The constraint decides for a type parameter.
+const d1 = <T extends string | double>(a: T, b: T): boolean => a < b;
+>d1 : <T extends string | double>(a: T, b: T) => boolean
+><T extends string | double>(a: T, b: T): boolean => a < b : <T extends string | double>(a: T, b: T) => boolean
+>a : T
+>b : T
+>a < b : boolean
+>a : T
+>b : T
+
+const d2 = <T extends Point>(a: T, b: T): boolean => a < b;
+>d2 : <T extends Point>(a: T, b: T) => boolean
+><T extends Point>(a: T, b: T): boolean => a < b : <T extends Point>(a: T, b: T) => boolean
+>a : T
+>b : T
+>a < b : boolean
+>a : T
+>b : T
+
+const d3 = <T extends boolean>(a: T, b: T): boolean => a < b;
+>d3 : <T extends boolean>(a: T, b: T) => boolean
+><T extends boolean>(a: T, b: T): boolean => a < b : <T extends boolean>(a: T, b: T) => boolean
+>a : T
+>b : T
+>a < b : boolean
+>a : T
+>b : T
+
+const d4 = <T extends decimal | double>(a: T, b: T): boolean => a < b;
+>d4 : <T extends decimal | double>(a: T, b: T) => boolean
+><T extends decimal | double>(a: T, b: T): boolean => a < b : <T extends decimal | double>(a: T, b: T) => boolean
+>a : T
+>b : T
+>a < b : boolean
+>a : T
+>b : T
+
+const d5 = <T>(a: T, b: T): boolean => a < b;
+>d5 : <T>(a: T, b: T) => boolean
+><T>(a: T, b: T): boolean => a < b : <T>(a: T, b: T) => boolean
+>a : T
+>b : T
+>a < b : boolean
+>a : T
+>b : T
+
+const d6 = <T extends Data>(a: T, b: T): boolean => a < b;
+>d6 : <T extends Data>(a: T, b: T) => boolean
+><T extends Data>(a: T, b: T): boolean => a < b : <T extends Data>(a: T, b: T) => boolean
+>a : T
+>b : T
+>a < b : boolean
+>a : T
+>b : T
+
+const d7 = <T>(a: T | double, b: double): boolean => a < b;
+>d7 : <T>(a: T | double, b: double) => boolean
+><T>(a: T | double, b: double): boolean => a < b : <T>(a: T | double, b: double) => boolean
+>a : T | double
+>b : double
+>a < b : boolean
+>a : T | double
+>b : double
+
+const d8 = <T>(a: T[], b: T[]): boolean => a < b;
+>d8 : <T>(a: T[], b: T[]) => boolean
+><T>(a: T[], b: T[]): boolean => a < b : <T>(a: T[], b: T[]) => boolean
+>a : T[]
+>b : T[]
+>a < b : boolean
+>a : T[]
+>b : T[]
+
+const d9 = <T extends string, U extends double>(a: T, b: U): boolean => a < b;
+>d9 : <T extends string, U extends double>(a: T, b: U) => boolean
+><T extends string, U extends double>(a: T, b: U): boolean => a < b : <T extends string, U extends double>(a: T, b: U) => boolean
+>a : T
+>b : U
+>a < b : boolean
+>a : T
+>b : U
+
+const d10 = <T extends { x: string | double }, K extends "x">(a: T, k: K): boolean => a[k] < a.x;
+>d10 : <T extends { x: string | double; }, K extends "x">(a: T, k: K) => boolean
+><T extends { x: string | double }, K extends "x">(a: T, k: K): boolean => a[k] < a.x : <T extends { x: string | double; }, K extends "x">(a: T, k: K) => boolean
+>x : string | double
+>a : T
+>k : K
+>a[k] < a.x : boolean
+>a[k] : T[K]
+>a : T
+>k : K
+>a.x : string | double
+>a : T
+>x : string | double
+

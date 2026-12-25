@@ -119,6 +119,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. Of these, only ti
 | Bitwise operators drop the fraction of a `double` and wrap it to 32 bits | bans, only `bigint` is allowed | `staticBitwiseErrors` |
 | Operators on literals keep a literal type that is too narrow | bans | `RulesErrors` |
 | `==` converts its operands | bans | `staticRemovedExpressions` |
+| `<` compares records, arrays, booleans and functions as texts or numbers. The result is a `boolean`, but has no meaning | bans, except for two numbers or two texts | `staticOrderErrors` |
 | `0.0 === -0.0`, so a value with type `0.0` can be `-0.0` | accepts, see "Numbers" in the spec | `staticEqualityContents` |
 
 ## Narrowing

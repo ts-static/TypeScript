@@ -93,6 +93,9 @@ type EmitResolver interface {
 	// ts-static: how to emit a `===` or `!==`, or nil for one that stays as it is and for any other node
 	GetComparison(node *ast.Node) *Comparison
 
+	// ts-static: whether a `<`, `>`, `<=` or `>=` compares two `decimal` values
+	ComparesDecimals(node *ast.Node) bool
+
 	// ts-static: the versions of the generic functions in a file
 	GetVersions(file *ast.SourceFile) *FunctionVersion
 

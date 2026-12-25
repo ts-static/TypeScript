@@ -31,8 +31,6 @@ d + 1.5;
 -d;
 +d;
 ~d;
-d < d;
-d < 3;
 const generic = <T extends decimal>(v: T) => -v;
 
 // Never equal.

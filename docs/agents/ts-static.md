@@ -42,6 +42,7 @@ In `tsc/internal/checker`:
 | Labels of functions in ambiguous unions | `labels.go` (`getUnionLabels`), `labelwalker.go` (`getLabelUnion`) |
 | Versions of generic functions | `versions.go`, `versionplans.go`; copies for other files in `versionexports.go` |
 | `===`: errors, literals, `Data`, narrowing | `equality.go` (`checkStaticEquality`, `getComparison`) |
+| `<`, `>`, `<=` and `>=` | `staticorder.go` (`getOrder`) |
 | Dictionaries: literals, type arguments, conversions to records | `staticdictionaries.go`, `visitDictionaryLiteral` in `conversionwalker.go` |
 | `keyof`, and reads with a generic key | `staticgenerickeys.go`, `getPropertyTypeForIndexType` in `checker.go` |
 | Comparisons that make a key of a dictionary known | `staticknownkeys.go` (`narrowTypeByKnownKey`) |

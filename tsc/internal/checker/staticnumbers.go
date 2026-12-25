@@ -118,7 +118,7 @@ func (c *Checker) getConvertedNumber(source *Type, target *Type) *Type {
 
 // getOperandType returns the type that an operator sees for an operand. For a type parameter, that is its constraint, so an operator
 // gives the same result and the same errors as on a value of the constraint. The type stays the same if there is no constraint, and
-// isUnknownOperand rejects it.
+// no operator accepts it.
 func (c *Checker) getOperandType(t *Type) *Type {
 	if !c.static {
 		return t
@@ -127,16 +127,6 @@ func (c *Checker) getOperandType(t *Type) *Type {
 		return constraint
 	}
 	return t
-}
-
-// isUnknownOperand reports whether an operand can have any type, because it is a type parameter without a constraint. It could be a
-// `decimal`, for example, which no operator accepts.
-func (c *Checker) isUnknownOperand(t *Type) bool {
-	isGeneric := func(t *Type) bool { return t.flags&(TypeFlagsInstantiableNonPrimitive|TypeFlagsIntersection) != 0 }
-	return c.static && someType(t, isGeneric) && someType(c.withoutData(c.getBaseConstraintOrType(t)), func(t *Type) bool {
-		// `T & {}` is what remains of a `T` that isn't `null` or `undefined`.
-		return t.flags&(TypeFlagsUnknown|TypeFlagsInstantiableNonPrimitive) != 0 || c.IsEmptyAnonymousObjectType(t)
-	})
 }
 
 // checkBitwiseOperand reports an operand of a bitwise operator that isn't a `bigint`. JavaScript would drop the fraction of a

@@ -12917,15 +12917,14 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 		}
 		return resultType
 	case ast.KindLessThanToken, ast.KindGreaterThanToken, ast.KindLessThanEqualsToken, ast.KindGreaterThanEqualsToken:
-		if c.checkForDisallowedESSymbolOperand(left, right, leftType, rightType, operator) {
+		if c.static {
+			c.checkOrder(errorNode, operator, left, right, leftType, rightType)
+		} else if c.checkForDisallowedESSymbolOperand(left, right, leftType, rightType, operator) {
 			leftType = c.getBaseTypeOfLiteralTypeForComparison(c.checkNonNullType(leftType, left))
 			rightType = c.getBaseTypeOfLiteralTypeForComparison(c.checkNonNullType(rightType, right))
 			c.reportOperatorErrorUnless(leftType, operator, rightType, errorNode, func(left *Type, right *Type) bool {
 				if IsTypeAny(left) || IsTypeAny(right) {
 					return true
-				}
-				if c.maybeDecimal(left) || c.maybeDecimal(right) || c.isUnknownOperand(left) || c.isUnknownOperand(right) {
-					return false
 				}
 				leftAssignableToNumber := c.isTypeAssignableTo(left, c.numberOrBigIntType)
 				rightAssignableToNumber := c.isTypeAssignableTo(right, c.numberOrBigIntType)

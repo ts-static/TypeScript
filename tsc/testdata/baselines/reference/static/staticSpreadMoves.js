@@ -203,6 +203,21 @@ export function toDecimal(value) {
     return new decimal(sign + digits.slice(start, end), BigInt(exponent) + BigInt(whole.length - end));
 }
 
+// Returns a number that is less than, equal to or greater than 0, like the order of two `decimal` values. It never writes out the
+// digits that an exponent stands for.
+export function compare(a, b) {
+    const sign = value => value.digits === "0" ? 0 : value.digits.startsWith("-") ? -1 : 1;
+    const signOfA = sign(a);
+    if (signOfA !== sign(b)) return signOfA - sign(b);
+    if (signOfA === 0) return 0;
+    const start = signOfA < 0 ? 1 : 0;
+    const digitsOfA = a.digits.slice(start), digitsOfB = b.digits.slice(start);
+    // The places of the first digits decide, and after that the digits themselves, which are compared from the left as texts.
+    const pointOfA = BigInt(digitsOfA.length) + a.exponent, pointOfB = BigInt(digitsOfB.length) + b.exponent;
+    if (pointOfA !== pointOfB) return pointOfA < pointOfB ? -signOfA : signOfA;
+    return digitsOfA === digitsOfB ? 0 : digitsOfA < digitsOfB ? -signOfA : signOfA;
+}
+
 // Splits a text for an array pattern. `parts` has the index of a part for each group of the regular expression, and a function
 // that reads the part from its text.
 export function splitText(text, pattern, length, parts) {

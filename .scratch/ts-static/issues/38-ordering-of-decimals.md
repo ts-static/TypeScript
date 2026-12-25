@@ -1,6 +1,6 @@
 # `<` and `>` for `decimal`
 
-Status: ready-for-agent
+Status: resolved
 Priority: high, together with the other wrong results
 Milestone: 1b
 Blocked by: none
@@ -46,7 +46,20 @@ The same applies to `boolean`, `Error` and functions. A record with a `decimal` 
 
 ## Done when
 
-- [ ] A test with printed output covers signs, zeros, equal numbers from different texts, different numbers with the same `double`, and huge and tiny exponents
-- [ ] The mixed comparisons have error cases
-- [ ] Each kind of value without an order has an error case, also in generic code and in unions
-- [ ] The spec has the rule under "Comparisons" or "Numbers"
+- [x] A test with printed output covers signs, zeros, equal numbers from different texts, different numbers with the same `double`, and huge and tiny exponents
+- [x] The mixed comparisons have error cases
+- [x] Each kind of value without an order has an error case, also in generic code and in unions
+- [x] The spec has the rule under "Comparisons" or "Numbers"
+
+## Answer
+
+Built on 2026-12-25. The rule is in `checker/staticorder.go` (`getOrder`), and `compare` in `compiler/staticruntime.mjs` compares two `decimal` values. The tests are `staticOrder` and `staticOrderErrors`.
+
+- `a < b` is emitted as `compare(a, b) < 0`. `compare` looks at the signs, then at the place of the first digit, and then at the digits. So its time doesn't depend on the exponent.
+- All errors are 2365, as for other operators.
+
+Follows from the rules:
+
+- A `bigint` and a `double` can still be compared with each other, because both are numbers. JavaScript does it exactly.
+- If a union has a `decimal`, all its other members must be literals: `3 | decimal` can be compared with a `decimal`, and `decimal | double` can't
+- The constraint also decides for a literal: `T extends 3` can be compared with a `decimal`
