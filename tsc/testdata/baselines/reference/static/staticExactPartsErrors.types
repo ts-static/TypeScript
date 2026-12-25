@@ -1,0 +1,411 @@
+//// [tests/cases/static/staticExactPartsErrors.ts] ////
+
+=== staticExactPartsErrors.ts ===
+// A type argument can have smaller properties than the constraint, and lack the optional ones. So nothing converts to `T["a"]` but
+// values that already have this type, and to `keyof T` only the keys that the constraint requires.
+
+
+export {};
+
+type Size = { width: double; height: double };
+>Size : Size
+>width : double
+>height : double
+
+type Text = { a: string };
+>Text : Text
+>a : string
+
+// New values
+const a1 = <T extends Text>(t: T): T["a"] => "y";
+>a1 : <T extends Text>(t: T) => T["a"]
+><T extends Text>(t: T): T["a"] => "y" : <T extends Text>(t: T) => T["a"]
+>t : T
+>"y" : "y"
+
+const a2 = <T extends Text, K extends "a">(t: T, k: K): T[K] => "y";
+>a2 : <T extends Text, K extends "a">(t: T, k: K) => T[K]
+><T extends Text, K extends "a">(t: T, k: K): T[K] => "y" : <T extends Text, K extends "a">(t: T, k: K) => T[K]
+>t : T
+>k : K
+>"y" : "y"
+
+const a3 = <T extends string[]>(t: T): T[0] => "y";
+>a3 : <T extends string[]>(t: T) => T[0]
+><T extends string[]>(t: T): T[0] => "y" : <T extends string[]>(t: T) => T[0]
+>t : T
+>"y" : "y"
+
+const a4 = <T extends string[]>(t: T): T[bigint] => "y";
+>a4 : <T extends string[]>(t: T) => T[bigint]
+><T extends string[]>(t: T): T[bigint] => "y" : <T extends string[]>(t: T) => T[bigint]
+>t : T
+>"y" : "y"
+
+const a5 = <T extends { p: { q: Size } }>(t: T): T["p"]["q"] => ({ width: 1, height: 1 });
+>a5 : <T extends { p: { q: Size; }; }>(t: T) => T["p"]["q"]
+><T extends { p: { q: Size } }>(t: T): T["p"]["q"] => ({ width: 1, height: 1 }) : <T extends { p: { q: Size; }; }>(t: T) => T["p"]["q"]
+>p : { q: Size; }
+>q : Size
+>t : T
+>({ width: 1, height: 1 }) : { width: 1; height: 1; }
+>{ width: 1, height: 1 } : { width: 1; height: 1; }
+>width : 1
+>1 : 1
+>height : 1
+>1 : 1
+
+const a6 = <T extends { size: Size }>(t: T): T["size"] => ({ ...t.size, width: 1 });
+>a6 : <T extends { size: Size; }>(t: T) => T["size"]
+><T extends { size: Size }>(t: T): T["size"] => ({ ...t.size, width: 1 }) : <T extends { size: Size; }>(t: T) => T["size"]
+>size : Size
+>t : T
+>({ ...t.size, width: 1 }) : { height: double; width: 1; }
+>{ ...t.size, width: 1 } : { height: double; width: 1; }
+>t.size : Size
+>t : T
+>size : Size
+>width : 1
+>1 : 1
+
+const a7 = <T, U extends { [P in keyof T]: bigint }, K extends keyof T>(u: U, k: K): U[K] => 1;
+>a7 : <T, U extends { [P in keyof T]: bigint; }, K extends keyof T>(u: U, k: K) => U[K]
+><T, U extends { [P in keyof T]: bigint }, K extends keyof T>(u: U, k: K): U[K] => 1 : <T, U extends { [P in keyof T]: bigint; }, K extends keyof T>(u: U, k: K) => U[K]
+>u : U
+>k : K
+>1 : 1
+
+// Values that are read
+const b1 = <T extends { size: Size }>(product: T): T["size"] => product.size;
+>b1 : <T extends { size: Size; }>(product: T) => T["size"]
+><T extends { size: Size }>(product: T): T["size"] => product.size : <T extends { size: Size; }>(product: T) => T["size"]
+>size : Size
+>product : T
+>product.size : Size
+>product : T
+>size : Size
+
+const b2 = <T extends { size: Size }>(product: T): T["size"] => { return product["size"]; };
+>b2 : <T extends { size: Size; }>(product: T) => T["size"]
+><T extends { size: Size }>(product: T): T["size"] => { return product["size"]; } : <T extends { size: Size; }>(product: T) => T["size"]
+>size : Size
+>product : T
+>product["size"] : Size
+>product : T
+>"size" : "size"
+
+const b3 = <T extends { size: Size }>({ size }: T): T["size"] => size;
+>b3 : <T extends { size: Size; }>({ size }: T) => T["size"]
+><T extends { size: Size }>({ size }: T): T["size"] => size : <T extends { size: Size; }>({ size }: T) => T["size"]
+>size : Size
+>size : Size
+>size : Size
+
+const b4 = <T extends { parts: { first: Size } }>(t: T): T["parts"]["first"] => { const { parts: { first: x } } = t; return x; };
+>b4 : <T extends { parts: { first: Size; }; }>(t: T) => T["parts"]["first"]
+><T extends { parts: { first: Size } }>(t: T): T["parts"]["first"] => { const { parts: { first: x } } = t; return x; } : <T extends { parts: { first: Size; }; }>(t: T) => T["parts"]["first"]
+>parts : { first: Size; }
+>first : Size
+>t : T
+>parts : any
+>first : any
+>x : Size
+>t : T
+>x : Size
+
+const b5 = <T extends { parts: { first: Size } }>(t: T): T["parts"]["first"] => t.parts.first;
+>b5 : <T extends { parts: { first: Size; }; }>(t: T) => T["parts"]["first"]
+><T extends { parts: { first: Size } }>(t: T): T["parts"]["first"] => t.parts.first : <T extends { parts: { first: Size; }; }>(t: T) => T["parts"]["first"]
+>parts : { first: Size; }
+>first : Size
+>t : T
+>t.parts.first : Size
+>t.parts : { first: Size; }
+>t : T
+>parts : { first: Size; }
+>first : Size
+
+const b6 = <T extends Size[]>(t: T): T[bigint] | undefined => t[0];
+>b6 : <T extends Size[]>(t: T) => T[bigint] | undefined
+><T extends Size[]>(t: T): T[bigint] | undefined => t[0] : <T extends Size[]>(t: T) => T[bigint] | undefined
+>t : T
+>t[0] : Size | undefined
+>t : T
+>0 : 0
+
+const b7 = <T extends [string, bigint]>(t: T): T[0] => t[0];
+>b7 : <T extends [string, bigint]>(t: T) => T[0]
+><T extends [string, bigint]>(t: T): T[0] => t[0] : <T extends [string, bigint]>(t: T) => T[0]
+>t : T
+>t[0] : string
+>t : T
+>0 : 0
+
+const b8 = <T extends { list: Size[] }>(t: T): T["list"][bigint] | undefined => t.list[0];
+>b8 : <T extends { list: Size[]; }>(t: T) => T["list"][bigint] | undefined
+><T extends { list: Size[] }>(t: T): T["list"][bigint] | undefined => t.list[0] : <T extends { list: Size[]; }>(t: T) => T["list"][bigint] | undefined
+>list : Size[]
+>t : T
+>t.list[0] : Size | undefined
+>t.list : Size[]
+>t : T
+>list : Size[]
+>0 : 0
+
+const b9 = <T extends { nick?: string }>(t: T): T["nick"] => t.nick;
+>b9 : <T extends { nick?: string; }>(t: T) => T["nick"]
+><T extends { nick?: string }>(t: T): T["nick"] => t.nick : <T extends { nick?: string; }>(t: T) => T["nick"]
+>nick : string | undefined
+>t : T
+>t.nick : string | undefined
+>t : T
+>nick : string | undefined
+
+const b10 = <T extends { "first-name": string }>(t: T): T["first-name"] => { const name = t["first-name"]; return name; };
+>b10 : <T extends { "first-name": string; }>(t: T) => T["first-name"]
+><T extends { "first-name": string }>(t: T): T["first-name"] => { const name = t["first-name"]; return name; } : <T extends { "first-name": string; }>(t: T) => T["first-name"]
+>"first-name" : string
+>t : T
+>name : string
+>t["first-name"] : string
+>t : T
+>"first-name" : "first-name"
+>name : string
+
+const b11 = <T extends string[]>(t: T): T["length"] => t.length;
+>b11 : <T extends string[]>(t: T) => T["length"]
+><T extends string[]>(t: T): T["length"] => t.length : <T extends string[]>(t: T) => T["length"]
+>t : T
+>t.length : bigint
+>t : T
+>length : bigint
+
+const b12 = <T extends string[]>(t: T): T[bigint][] => t.map(text => text);
+>b12 : <T extends string[]>(t: T) => T[bigint][]
+><T extends string[]>(t: T): T[bigint][] => t.map(text => text) : <T extends string[]>(t: T) => T[bigint][]
+>t : T
+>t.map(text => text) : string[]
+>t.map : <R>(f: (value: string) => R) => R[]
+>t : T
+>map : <R>(f: (value: string) => R) => R[]
+>text => text : (text: string) => string
+>text : string
+>text : string
+
+// In other places
+const c1 = <T extends Text>(t: T): string => { const text: T["a"] = t.a; return text; };
+>c1 : <T extends Text>(t: T) => string
+><T extends Text>(t: T): string => { const text: T["a"] = t.a; return text; } : <T extends Text>(t: T) => string
+>t : T
+>text : T["a"]
+>t.a : string
+>t : T
+>a : string
+>text : T["a"]
+
+const c2 = <T extends Text>(t: T, f: (v: T["a"]) => string): string => f(t.a);
+>c2 : <T extends Text>(t: T, f: (v: T["a"]) => string) => string
+><T extends Text>(t: T, f: (v: T["a"]) => string): string => f(t.a) : <T extends Text>(t: T, f: (v: T["a"]) => string) => string
+>t : T
+>f : (v: T["a"]) => string
+>v : T["a"]
+>f(t.a) : string
+>f : (v: T["a"]) => string
+>t.a : string
+>t : T
+>a : string
+
+const c3 = <T extends Text>(t: T): { v: T["a"] } => ({ v: t.a });
+>c3 : <T extends Text>(t: T) => { v: T["a"]; }
+><T extends Text>(t: T): { v: T["a"] } => ({ v: t.a }) : <T extends Text>(t: T) => { v: T["a"]; }
+>t : T
+>v : T["a"]
+>({ v: t.a }) : { v: string; }
+>{ v: t.a } : { v: string; }
+>v : string
+>t.a : string
+>t : T
+>a : string
+
+const c4 = <T extends Text>(t: T): T["a"] => match(t.a, (s: string) => s);
+>c4 : <T extends Text>(t: T) => T["a"]
+><T extends Text>(t: T): T["a"] => match(t.a, (s: string) => s) : <T extends Text>(t: T) => T["a"]
+>t : T
+>match(t.a, (s: string) => s) : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>t.a : string
+>t : T
+>a : string
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+
+const c5 = <T extends Text>(t: T): T["a"] => match(t, (x: T) => "y");
+>c5 : <T extends Text>(t: T) => T["a"]
+><T extends Text>(t: T): T["a"] => match(t, (x: T) => "y") : <T extends Text>(t: T) => T["a"]
+>t : T
+>match(t, (x: T) => "y") : "y"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>t : T
+>(x: T) => "y" : (x: T) => "y"
+>x : T
+>"y" : "y"
+
+const c6 = <T extends Text>(t: T): T["a"][] => [t.a];
+>c6 : <T extends Text>(t: T) => T["a"][]
+><T extends Text>(t: T): T["a"][] => [t.a] : <T extends Text>(t: T) => T["a"][]
+>t : T
+>[t.a] : string[]
+>t.a : string
+>t : T
+>a : string
+
+const c7 = <T extends Text>(t: T, f: (v: string) => string): ((v: string) => T["a"]) => f;
+>c7 : <T extends Text>(t: T, f: (v: string) => string) => ((v: string) => T["a"])
+><T extends Text>(t: T, f: (v: string) => string): ((v: string) => T["a"]) => f : <T extends Text>(t: T, f: (v: string) => string) => ((v: string) => T["a"])
+>t : T
+>f : (v: string) => string
+>v : string
+>v : string
+>f : (v: string) => string
+
+const c8 = <T extends Text>(f: (v: T["a"]) => string): ((v: string) => string) => f;
+>c8 : <T extends Text>(f: (v: T["a"]) => string) => ((v: string) => string)
+><T extends Text>(f: (v: T["a"]) => string): ((v: string) => string) => f : <T extends Text>(f: (v: T["a"]) => string) => ((v: string) => string)
+>f : (v: T["a"]) => string
+>v : T["a"]
+>v : string
+>f : (v: T["a"]) => string
+
+const c9 = <T extends Text>(t: T): Optional<T>["a"] => "y";
+>c9 : <T extends Text>(t: T) => Optional<T>["a"]
+><T extends Text>(t: T): Optional<T>["a"] => "y" : <T extends Text>(t: T) => Optional<T>["a"]
+>t : T
+>"y" : "y"
+
+type Optional<T> = { [P in keyof T]?: T[P] };
+>Optional : Optional<T>
+
+// Keys
+const d1 = <T extends { a?: bigint; b?: bigint }>(): keyof T => "b";
+>d1 : <T extends { a?: bigint; b?: bigint; }>() => keyof T
+><T extends { a?: bigint; b?: bigint }>(): keyof T => "b" : <T extends { a?: bigint; b?: bigint; }>() => keyof T
+>a : bigint | undefined
+>b : bigint | undefined
+>"b" : "b"
+
+const d2 = <T extends { a?: bigint; b: bigint } & { c?: bigint }>(): (keyof T)[] => ["a", "b", "c"];
+>d2 : <T extends { a?: bigint; b: bigint; } & { c?: bigint; }>() => (keyof T)[]
+><T extends { a?: bigint; b: bigint } & { c?: bigint }>(): (keyof T)[] => ["a", "b", "c"] : <T extends { a?: bigint; b: bigint; } & { c?: bigint; }>() => (keyof T)[]
+>a : bigint | undefined
+>b : bigint
+>c : bigint | undefined
+>["a", "b", "c"] : ("a" | "b" | "c")[]
+>"a" : "a"
+>"b" : "b"
+>"c" : "c"
+
+const d3 = <T extends { a: 1 } | { a?: 1; b: 2 }>(): keyof T => "a";
+>d3 : <T extends { a: 1; } | { a?: 1; b: 2; }>() => keyof T
+><T extends { a: 1 } | { a?: 1; b: 2 }>(): keyof T => "a" : <T extends { a: 1; } | { a?: 1; b: 2; }>() => keyof T
+>a : 1
+>a : 1 | undefined
+>b : 2
+>"a" : "a"
+
+const d4 = <U, T extends U>(k: keyof U): keyof T => k;
+>d4 : <U, T extends U>(k: keyof U) => keyof T
+><U, T extends U>(k: keyof U): keyof T => k : <U, T extends U>(k: keyof U) => keyof T
+>k : keyof U
+>k : keyof U
+
+const d5 = <U, T extends { [P in keyof U]?: bigint }>(k: keyof U): keyof T => k;
+>d5 : <U, T extends { [P in keyof U]?: bigint; }>(k: keyof U) => keyof T
+><U, T extends { [P in keyof U]?: bigint }>(k: keyof U): keyof T => k : <U, T extends { [P in keyof U]?: bigint; }>(k: keyof U) => keyof T
+>k : keyof U
+>k : keyof U
+
+const d6 = <U, T extends { [P in keyof U]: bigint }>(k: keyof U): keyof T => k;
+>d6 : <U, T extends { [P in keyof U]: bigint; }>(k: keyof U) => keyof T
+><U, T extends { [P in keyof U]: bigint }>(k: keyof U): keyof T => k : <U, T extends { [P in keyof U]: bigint; }>(k: keyof U) => keyof T
+>k : keyof U
+>k : keyof U
+
+const d7 = <T extends { p: { a?: bigint; b: bigint } }>(): keyof T["p"] => "a";
+>d7 : <T extends { p: { a?: bigint; b: bigint; }; }>() => keyof T["p"]
+><T extends { p: { a?: bigint; b: bigint } }>(): keyof T["p"] => "a" : <T extends { p: { a?: bigint; b: bigint; }; }>() => keyof T["p"]
+>p : { a?: bigint; b: bigint; }
+>a : bigint | undefined
+>b : bigint
+>"a" : "a"
+
+const get = <T, K extends keyof T>(t: T, k: K): T[K] => t[k];
+>get : <T, K extends keyof T>(t: T, k: K) => T[K]
+><T, K extends keyof T>(t: T, k: K): T[K] => t[k] : <T, K extends keyof T>(t: T, k: K) => T[K]
+>t : T
+>k : K
+>t[k] : T[K]
+>t : T
+>k : K
+
+const d8 = <T extends { a?: bigint; b: bigint }>(t: T) => get(t, "a");
+>d8 : <T extends { a?: bigint; b: bigint; }>(t: T) => T[keyof T]
+><T extends { a?: bigint; b: bigint }>(t: T) => get(t, "a") : <T extends { a?: bigint; b: bigint; }>(t: T) => T[keyof T]
+>a : bigint | undefined
+>b : bigint
+>t : T
+>get(t, "a") : T[keyof T]
+>get : <T_1, K extends keyof T_1>(t: T_1, k: K) => T_1[K]
+>t : T
+>"a" : "a"
+
+const d9 = <T extends { a?: bigint; b: bigint }>(t: T) => get<T, "a">(t, "a");
+>d9 : <T extends { a?: bigint; b: bigint; }>(t: T) => T["a"]
+><T extends { a?: bigint; b: bigint }>(t: T) => get<T, "a">(t, "a") : <T extends { a?: bigint; b: bigint; }>(t: T) => T["a"]
+>a : bigint | undefined
+>b : bigint
+>t : T
+>get<T, "a">(t, "a") : T["a"]
+>get : <T_1, K extends keyof T_1>(t: T_1, k: K) => T_1[K]
+>t : T
+>"a" : "a"
+
+const d10 = <T extends { a?: bigint; b: bigint }>(): { [P in keyof T]?: bigint } => ({ a: 1 });
+>d10 : <T extends { a?: bigint; b: bigint; }>() => { [P in keyof T]?: bigint; }
+><T extends { a?: bigint; b: bigint }>(): { [P in keyof T]?: bigint } => ({ a: 1 }) : <T extends { a?: bigint; b: bigint; }>() => { [P in keyof T]?: bigint; }
+>a : bigint | undefined
+>b : bigint
+>({ a: 1 }) : { a: bigint; }
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+
+// The type argument for `B` may not declare `a`, and then `B["a"]` can be anything.
+const e1 = <A extends { a?: string; c: bigint }, B extends A>(v: B["a"]): A["a"] => v;
+>e1 : <A extends { a?: string; c: bigint; }, B extends A>(v: B["a"]) => A["a"]
+><A extends { a?: string; c: bigint }, B extends A>(v: B["a"]): A["a"] => v : <A extends { a?: string; c: bigint; }, B extends A>(v: B["a"]) => A["a"]
+>a : string | undefined
+>c : bigint
+>v : B["a"]
+>v : B["a"]
+
+type Keys<T> = { key: keyof T };
+>Keys : Keys<T>
+>key : keyof T
+
+const e2: Keys<{ c: 1 }> = ((k: Keys<{ a?: 1; c: 1 }>): Keys<{ a?: 1; c: 1 }> => k)({ key: "a" });
+>e2 : Keys<{ c: 1; }>
+>c : 1
+>((k: Keys<{ a?: 1; c: 1 }>): Keys<{ a?: 1; c: 1 }> => k)({ key: "a" }) : Keys<{ a?: 1; c: 1; }>
+>((k: Keys<{ a?: 1; c: 1 }>): Keys<{ a?: 1; c: 1 }> => k) : (k: Keys<{ a?: 1; c: 1; }>) => Keys<{ a?: 1; c: 1; }>
+>(k: Keys<{ a?: 1; c: 1 }>): Keys<{ a?: 1; c: 1 }> => k : (k: Keys<{ a?: 1; c: 1; }>) => Keys<{ a?: 1; c: 1; }>
+>k : Keys<{ a?: 1; c: 1; }>
+>a : 1 | undefined
+>c : 1
+>a : 1 | undefined
+>c : 1
+>k : Keys<{ a?: 1; c: 1; }>
+>{ key: "a" } : { key: "a"; }
+>key : "a"
+>"a" : "a"
+

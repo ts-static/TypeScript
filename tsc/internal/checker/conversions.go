@@ -357,6 +357,14 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 		if p.isGeneric(target) && first != nil && !p.isGeneric(first) {
 			target = first
 		}
+		if own := p.c.getConstraintWithOwnTypes(source, target); own != nil && !p.c.isTypeAssignableTo(constraint, target) {
+			if p.mayMentionLabels(constraint) {
+				// The type argument may have no labels where the target has some.
+				plan.fail(diagnostics.Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet)
+				return
+			}
+			constraint = own
+		}
 		if p.isGeneric(target) || p.isGeneric(constraint) || !p.c.isTypeAssignableTo(constraint, target) {
 			plan.fail(diagnostics.Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet)
 			return
@@ -942,7 +950,7 @@ func (p *conversionPlanner) mayFit(source *Type, target *Type, open bool, depth 
 		return true
 	}
 	if p.isGeneric(target) {
-		return !everyType(p.constraintOf(target), isPrimitiveConversionType) || isPrimitiveConversionType(source)
+		return !everyType(p.constraintOf(target), isPrimitiveConversionType) || everyType(p.constraintOf(source), isPrimitiveConversionType)
 	}
 	if source.flags&TypeFlagsUnion != 0 || target.flags&TypeFlagsUnion != 0 {
 		return someType(source, func(s *Type) bool {

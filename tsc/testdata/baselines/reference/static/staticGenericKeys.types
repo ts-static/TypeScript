@@ -651,17 +651,17 @@ class E {
     constructor(readonly v: bigint) {}
 >v : bigint
 }
-const length = <T extends string[]>(t: T): T["length"] => t["length"];
->length : <T extends string[]>(t: T) => T["length"]
-><T extends string[]>(t: T): T["length"] => t["length"] : <T extends string[]>(t: T) => T["length"]
+const length = <T extends string[]>(t: T): bigint => t["length"];
+>length : <T extends string[]>(t: T) => bigint
+><T extends string[]>(t: T): bigint => t["length"] : <T extends string[]>(t: T) => bigint
 >t : T
 >t["length"] : bigint
 >t : T
 >"length" : "length"
 
-const lengthOfPart = <T extends { a: string[] }>(t: T): T["a"]["length"] => t.a.length;
->lengthOfPart : <T extends { a: string[]; }>(t: T) => T["a"]["length"]
-><T extends { a: string[] }>(t: T): T["a"]["length"] => t.a.length : <T extends { a: string[]; }>(t: T) => T["a"]["length"]
+const lengthOfPart = <T extends { a: string[] }>(t: T): bigint => t.a.length;
+>lengthOfPart : <T extends { a: string[]; }>(t: T) => bigint
+><T extends { a: string[] }>(t: T): bigint => t.a.length : <T extends { a: string[]; }>(t: T) => bigint
 >a : string[]
 >t : T
 >t.a.length : bigint
@@ -670,9 +670,9 @@ const lengthOfPart = <T extends { a: string[] }>(t: T): T["a"]["length"] => t.a.
 >a : string[]
 >length : bigint
 
-const field = <T extends C>(t: T): T["v"] => t.v;
->field : <T extends C>(t: T) => T["v"]
-><T extends C>(t: T): T["v"] => t.v : <T extends C>(t: T) => T["v"]
+const field = <T extends C>(t: T): string => t.v;
+>field : <T extends C>(t: T) => string
+><T extends C>(t: T): string => t.v : <T extends C>(t: T) => string
 >t : T
 >t.v : string
 >t : T
@@ -726,17 +726,17 @@ console.log("by name", length(["a"]) === 1, lengthOfPart({ a: [] }), field(new C
 >"by name" : "by name"
 >length(["a"]) === 1 : boolean
 >length(["a"]) : bigint
->length : <T extends string[]>(t: T) => T["length"]
+>length : <T extends string[]>(t: T) => bigint
 >["a"] : string[]
 >"a" : "a"
 >1 : 1
 >lengthOfPart({ a: [] }) : bigint
->lengthOfPart : <T extends { a: string[]; }>(t: T) => T["a"]["length"]
+>lengthOfPart : <T extends { a: string[]; }>(t: T) => bigint
 >{ a: [] } : { a: never[]; }
 >a : never[]
 >[] : never[]
 >field(new C("f")) : string
->field : <T extends C>(t: T) => T["v"]
+>field : <T extends C>(t: T) => string
 >new C("f") : C
 >C : typeof C
 >"f" : "f"
@@ -764,21 +764,21 @@ console.log("by name", length(["a"]) === 1, lengthOfPart({ a: [] }), field(new C
 >1 : 1
 >classField : string
 
-const tuple = <T extends [string, bigint]>(t: T): T[0] => t[0];
->tuple : <T extends [string, bigint]>(t: T) => T[0]
-><T extends [string, bigint]>(t: T): T[0] => t[0] : <T extends [string, bigint]>(t: T) => T[0]
->t : T
->t[0] : string
->t : T
+const tuple = <S extends string>(t: [S, bigint]): S => t[0];
+>tuple : <S extends string>(t: [S, bigint]) => S
+><S extends string>(t: [S, bigint]): S => t[0] : <S extends string>(t: [S, bigint]) => S
+>t : [S, bigint]
+>t[0] : S
+>t : [S, bigint]
 >0 : 0
 
-const index = <T extends string[]>(t: T, i: bigint): T[bigint] | undefined => t[i];
->index : <T extends string[]>(t: T, i: bigint) => T[bigint] | undefined
-><T extends string[]>(t: T, i: bigint): T[bigint] | undefined => t[i] : <T extends string[]>(t: T, i: bigint) => T[bigint] | undefined
->t : T
+const index = <S extends string>(t: S[], i: bigint): S | undefined => t[i];
+>index : <S extends string>(t: S[], i: bigint) => S | undefined
+><S extends string>(t: S[], i: bigint): S | undefined => t[i] : <S extends string>(t: S[], i: bigint) => S | undefined
+>t : S[]
 >i : bigint
->t[i] : string | undefined
->t : T
+>t[i] : S | undefined
+>t : S[]
 >i : bigint
 
 const byIndex = <K extends bigint>(xs: string[], k: K): string | undefined => xs[k];
@@ -796,14 +796,14 @@ console.log("by index", tuple(["t", 1]), index(["a"], 5), byIndex(["a"], 0), byI
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"by index" : "by index"
->tuple(["t", 1]) : string
->tuple : <T extends [string, bigint]>(t: T) => T[0]
->["t", 1] : [string, bigint]
+>tuple(["t", 1]) : "t"
+>tuple : <S extends string>(t: [S, bigint]) => S
+>["t", 1] : ["t", bigint]
 >"t" : "t"
 >1 : 1
->index(["a"], 5) : string | undefined
->index : <T extends string[]>(t: T, i: bigint) => T[bigint] | undefined
->["a"] : string[]
+>index(["a"], 5) : "a" | undefined
+>index : <S extends string>(t: S[], i: bigint) => S | undefined
+>["a"] : "a"[]
 >"a" : "a"
 >5 : 5
 >byIndex(["a"], 0) : string | undefined

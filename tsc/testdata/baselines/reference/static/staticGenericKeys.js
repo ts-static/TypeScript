@@ -99,17 +99,17 @@ class C {
 class E {
     constructor(readonly v: bigint) {}
 }
-const length = <T extends string[]>(t: T): T["length"] => t["length"];
-const lengthOfPart = <T extends { a: string[] }>(t: T): T["a"]["length"] => t.a.length;
-const field = <T extends C>(t: T): T["v"] => t.v;
+const length = <T extends string[]>(t: T): bigint => t["length"];
+const lengthOfPart = <T extends { a: string[] }>(t: T): bigint => t.a.length;
+const field = <T extends C>(t: T): string => t.v;
 const either = <T extends C | E>(t: T, vs: T["v"][]): string => `${vs.length}`;
 const key = <K extends "length">(k: K): bigint => "abc"[k];
 const upper = <K extends "toUpperCase">(k: K): string => "abc"[k]();
 const lengthByKey = <T extends string[], K extends "length">(t: T, k: K): bigint => t[k];
 const classField: C["v"] = "c";
 console.log("by name", length(["a"]) === 1, lengthOfPart({ a: [] }), field(new C("f")), either<E>(new E(4), [5]), key("length") === 3, upper("toUpperCase"), lengthByKey(["a"], "length") === 1, classField);
-const tuple = <T extends [string, bigint]>(t: T): T[0] => t[0];
-const index = <T extends string[]>(t: T, i: bigint): T[bigint] | undefined => t[i];
+const tuple = <S extends string>(t: [S, bigint]): S => t[0];
+const index = <S extends string>(t: S[], i: bigint): S | undefined => t[i];
 const byIndex = <K extends bigint>(xs: string[], k: K): string | undefined => xs[k];
 console.log("by index", tuple(["t", 1]), index(["a"], 5), byIndex(["a"], 0), byIndex(["a"], 5));
 

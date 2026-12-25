@@ -1,0 +1,1135 @@
+//// [tests/cases/static/staticExactParts.ts] ////
+
+=== staticExactParts.ts ===
+// A read through a constraint has the type that the constraint declares, and drops what the type argument adds. A value converts to
+// `T["a"]` or `keyof T` if it fits for every `T`.
+
+
+export {};
+
+type Size = { width: double; height: double };
+>Size : Size
+>width : double
+>height : double
+
+type Sizes = { small: double; large: double };
+>Sizes : Sizes
+>small : double
+>large : double
+
+type Box = { width: double; height: double; unit: string };
+>Box : Box
+>width : double
+>height : double
+>unit : string
+
+type Pick<T, K extends keyof T> = { [P in K]: T[P] };
+>Pick : Pick<T, K>
+
+type Optional<T> = { [P in keyof T]?: bigint };
+>Optional : Optional<T>
+
+const box: Box = { width: 2, height: 3, unit: "cm" };
+>box : Box
+>{ width: 2, height: 3, unit: "cm" } : { width: 2; height: 3; unit: string; }
+>width : 2
+>2 : 2
+>height : 3
+>3 : 3
+>unit : string
+>"cm" : "cm"
+
+const product = { size: box, parts: { first: box }, list: [box], nick: "tiny" };
+>product : { size: Box; parts: { first: Box; }; list: Box[]; nick: string; }
+>{ size: box, parts: { first: box }, list: [box], nick: "tiny" } : { size: Box; parts: { first: Box; }; list: Box[]; nick: string; }
+>size : Box
+>box : Box
+>parts : { first: Box; }
+>{ first: box } : { first: Box; }
+>first : Box
+>box : Box
+>list : Box[]
+>[box] : Box[]
+>box : Box
+>nick : string
+>"tiny" : "tiny"
+
+// Reads drop undeclared properties.
+const byName = <T extends { size: Size }>(t: T) => t.size;
+>byName : <T extends { size: Size; }>(t: T) => Size
+><T extends { size: Size }>(t: T) => t.size : <T extends { size: Size; }>(t: T) => Size
+>size : Size
+>t : T
+>t.size : Size
+>t : T
+>size : Size
+
+const byKey = <T extends { size: Size }>(t: T) => t["size"];
+>byKey : <T extends { size: Size; }>(t: T) => Size
+><T extends { size: Size }>(t: T) => t["size"] : <T extends { size: Size; }>(t: T) => Size
+>size : Size
+>t : T
+>t["size"] : Size
+>t : T
+>"size" : "size"
+
+const byPattern = <T extends { size: Size }>({ size }: T) => size;
+>byPattern : <T extends { size: Size; }>({ size }: T) => Size
+><T extends { size: Size }>({ size }: T) => size : <T extends { size: Size; }>({ size }: T) => Size
+>size : Size
+>size : Size
+>size : Size
+
+const byInnerPattern = <T extends { parts: { first: Size } }>(t: T) => { const { parts: { first } } = t; return first; };
+>byInnerPattern : <T extends { parts: { first: Size; }; }>(t: T) => Size
+><T extends { parts: { first: Size } }>(t: T) => { const { parts: { first } } = t; return first; } : <T extends { parts: { first: Size; }; }>(t: T) => Size
+>parts : { first: Size; }
+>first : Size
+>t : T
+>parts : any
+>first : Size
+>t : T
+>first : Size
+
+const nested = <T extends { parts: { first: Size } }>(t: T) => t.parts.first;
+>nested : <T extends { parts: { first: Size; }; }>(t: T) => Size
+><T extends { parts: { first: Size } }>(t: T) => t.parts.first : <T extends { parts: { first: Size; }; }>(t: T) => Size
+>parts : { first: Size; }
+>first : Size
+>t : T
+>t.parts.first : Size
+>t.parts : { first: Size; }
+>t : T
+>parts : { first: Size; }
+>first : Size
+
+const element = <T extends Size[]>(t: T) => t[0];
+>element : <T extends Size[]>(t: T) => Size | undefined
+><T extends Size[]>(t: T) => t[0] : <T extends Size[]>(t: T) => Size | undefined
+>t : T
+>t[0] : Size | undefined
+>t : T
+>0 : 0
+
+const ofTuple = <T extends [Size, string]>(t: T) => t[0];
+>ofTuple : <T extends [Size, string]>(t: T) => Size
+><T extends [Size, string]>(t: T) => t[0] : <T extends [Size, string]>(t: T) => Size
+>t : T
+>t[0] : Size
+>t : T
+>0 : 0
+
+const mapped = <T extends Size>(sizes: T[]) => sizes.map((size: Size) => size);
+>mapped : <T extends Size>(sizes: T[]) => Size[]
+><T extends Size>(sizes: T[]) => sizes.map((size: Size) => size) : <T extends Size>(sizes: T[]) => Size[]
+>sizes : T[]
+>sizes.map((size: Size) => size) : Size[]
+>sizes.map : <R>(f: (value: T) => R) => R[]
+>sizes : T[]
+>map : <R>(f: (value: T) => R) => R[]
+>(size: Size) => size : (size: Size) => Size
+>size : Size
+>size : Size
+
+const nick = <T extends { nick?: string }>(t: T): string | undefined => t.nick;
+>nick : <T extends { nick?: string; }>(t: T) => string | undefined
+><T extends { nick?: string }>(t: T): string | undefined => t.nick : <T extends { nick?: string; }>(t: T) => string | undefined
+>nick : string | undefined
+>t : T
+>t.nick : string | undefined
+>t : T
+>nick : string | undefined
+
+const boxAndText: [Box, string] = [box, "x"];
+>boxAndText : [Box, string]
+>[box, "x"] : [Box, string]
+>box : Box
+>"x" : "x"
+
+console.log("by name", byName(product), byKey(product), byPattern(product));
+>console.log("by name", byName(product), byKey(product), byPattern(product)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"by name" : "by name"
+>byName(product) : Size
+>byName : <T extends { size: Size; }>(t: T) => Size
+>product : { size: Box; parts: { first: Box; }; list: Box[]; nick: string; }
+>byKey(product) : Size
+>byKey : <T extends { size: Size; }>(t: T) => Size
+>product : { size: Box; parts: { first: Box; }; list: Box[]; nick: string; }
+>byPattern(product) : Size
+>byPattern : <T extends { size: Size; }>({ size }: T) => Size
+>product : { size: Box; parts: { first: Box; }; list: Box[]; nick: string; }
+
+console.log("nested", nested(product), byInnerPattern(product));
+>console.log("nested", nested(product), byInnerPattern(product)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"nested" : "nested"
+>nested(product) : Size
+>nested : <T extends { parts: { first: Size; }; }>(t: T) => Size
+>product : { size: Box; parts: { first: Box; }; list: Box[]; nick: string; }
+>byInnerPattern(product) : Size
+>byInnerPattern : <T extends { parts: { first: Size; }; }>(t: T) => Size
+>product : { size: Box; parts: { first: Box; }; list: Box[]; nick: string; }
+
+console.log("elements", element([box]), ofTuple(boxAndText), mapped([box]));
+>console.log("elements", element([box]), ofTuple(boxAndText), mapped([box])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"elements" : "elements"
+>element([box]) : Size | undefined
+>element : <T extends Size[]>(t: T) => Size | undefined
+>[box] : Box[]
+>box : Box
+>ofTuple(boxAndText) : Size
+>ofTuple : <T extends [Size, string]>(t: T) => Size
+>boxAndText : [Box, string]
+>mapped([box]) : Size[]
+>mapped : <T extends Size>(sizes: T[]) => Size[]
+>[box] : Box[]
+>box : Box
+
+console.log("optional", nick(product), nick<{ nick?: string; other: 1 }>({ other: 1 }));
+>console.log("optional", nick(product), nick<{ nick?: string; other: 1 }>({ other: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"optional" : "optional"
+>nick(product) : string | undefined
+>nick : <T extends { nick?: string; }>(t: T) => string | undefined
+>product : { size: Box; parts: { first: Box; }; list: Box[]; nick: string; }
+>nick<{ nick?: string; other: 1 }>({ other: 1 }) : string | undefined
+>nick : <T extends { nick?: string; }>(t: T) => string | undefined
+>nick : string | undefined
+>other : 1
+>{ other: 1 } : { other: 1; }
+>other : 1
+>1 : 1
+
+// A type with a name stays exact, and so does a generic key.
+const named = <S extends Size>(t: { size: S }): S => t.size;
+>named : <S extends Size>(t: { size: S; }) => S
+><S extends Size>(t: { size: S }): S => t.size : <S extends Size>(t: { size: S; }) => S
+>t : { size: S; }
+>size : S
+>t.size : S
+>t : { size: S; }
+>size : S
+
+const namedElement = <S extends Size>(sizes: S[]): S | undefined => sizes[0];
+>namedElement : <S extends Size>(sizes: S[]) => S | undefined
+><S extends Size>(sizes: S[]): S | undefined => sizes[0] : <S extends Size>(sizes: S[]) => S | undefined
+>sizes : S[]
+>sizes[0] : S | undefined
+>sizes : S[]
+>0 : 0
+
+const ofKey = <T, K extends keyof T>(t: T, k: K): T[K] => t[k];
+>ofKey : <T, K extends keyof T>(t: T, k: K) => T[K]
+><T, K extends keyof T>(t: T, k: K): T[K] => t[k] : <T, K extends keyof T>(t: T, k: K) => T[K]
+>t : T
+>k : K
+>t[k] : T[K]
+>t : T
+>k : K
+
+const ofLiteralKey = <T extends { size: Size }, K extends "size">(t: T, k: K): T[K] => t[k];
+>ofLiteralKey : <T extends { size: Size; }, K extends "size">(t: T, k: K) => T[K]
+><T extends { size: Size }, K extends "size">(t: T, k: K): T[K] => t[k] : <T extends { size: Size; }, K extends "size">(t: T, k: K) => T[K]
+>size : Size
+>t : T
+>k : K
+>t[k] : T[K]
+>t : T
+>k : K
+
+const same = <T extends { size: Size }>(size: T["size"]): T["size"] => size;
+>same : <T extends { size: Size; }>(size: T["size"]) => T["size"]
+><T extends { size: Size }>(size: T["size"]): T["size"] => size : <T extends { size: Size; }>(size: T["size"]) => T["size"]
+>size : Size
+>size : T["size"]
+>size : T["size"]
+
+const list = <T extends { size: Size }>(size: T["size"]): (T["size"] | string)[] => { const all: T["size"][] = [size]; return [...all, "end"]; };
+>list : <T extends { size: Size; }>(size: T["size"]) => (T["size"] | string)[]
+><T extends { size: Size }>(size: T["size"]): (T["size"] | string)[] => { const all: T["size"][] = [size]; return [...all, "end"]; } : <T extends { size: Size; }>(size: T["size"]) => (T["size"] | string)[]
+>size : Size
+>size : T["size"]
+>all : T["size"][]
+>[size] : T["size"][]
+>size : T["size"]
+>[...all, "end"] : (string | T["size"])[]
+>...all : T["size"]
+>all : T["size"][]
+>"end" : "end"
+
+const unit: string = named(product).unit;
+>unit : string
+>named(product).unit : string
+>named(product) : Box
+>named : <S extends Size>(t: { size: S; }) => S
+>product : { size: Box; parts: { first: Box; }; list: Box[]; nick: string; }
+>unit : string
+
+console.log("exact", unit, namedElement([box]), ofKey(product, "size"), ofLiteralKey(product, "size"), same<{ size: Box }>(box), list<{ size: Box }>(box));
+>console.log("exact", unit, namedElement([box]), ofKey(product, "size"), ofLiteralKey(product, "size"), same<{ size: Box }>(box), list<{ size: Box }>(box)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"exact" : "exact"
+>unit : string
+>namedElement([box]) : Box | undefined
+>namedElement : <S extends Size>(sizes: S[]) => S | undefined
+>[box] : Box[]
+>box : Box
+>ofKey(product, "size") : Box
+>ofKey : <T, K extends keyof T>(t: T, k: K) => T[K]
+>product : { size: Box; parts: { first: Box; }; list: Box[]; nick: string; }
+>"size" : "size"
+>ofLiteralKey(product, "size") : Box
+>ofLiteralKey : <T extends { size: Size; }, K extends "size">(t: T, k: K) => T[K]
+>product : { size: Box; parts: { first: Box; }; list: Box[]; nick: string; }
+>"size" : "size"
+>same<{ size: Box }>(box) : Box
+>same : <T extends { size: Size; }>(size: T["size"]) => T["size"]
+>size : Box
+>box : Box
+>list<{ size: Box }>(box) : (string | Box)[]
+>list : <T extends { size: Size; }>(size: T["size"]) => (T["size"] | string)[]
+>size : Box
+>box : Box
+
+// The whole value has the exact types of its parts.
+const pick = <T extends { size: Size; nick?: string }>(t: T): Pick<T, "size"> => t;
+>pick : <T extends { size: Size; nick?: string; }>(t: T) => Pick<T, "size">
+><T extends { size: Size; nick?: string }>(t: T): Pick<T, "size"> => t : <T extends { size: Size; nick?: string; }>(t: T) => Pick<T, "size">
+>size : Size
+>nick : string | undefined
+>t : T
+>t : T
+
+const part = <T extends { size: Size; nick?: string }>(t: T): { size: T["size"]; nick?: string } => t;
+>part : <T extends { size: Size; nick?: string; }>(t: T) => { size: T["size"]; nick?: string; }
+><T extends { size: Size; nick?: string }>(t: T): { size: T["size"]; nick?: string } => t : <T extends { size: Size; nick?: string; }>(t: T) => { size: T["size"]; nick?: string; }
+>size : Size
+>nick : string | undefined
+>t : T
+>size : T["size"]
+>nick : string | undefined
+>t : T
+
+const deepPart = <T extends { parts: { first: Size } }>(t: T): { parts: { first: T["parts"]["first"] } } => t;
+>deepPart : <T extends { parts: { first: Size; }; }>(t: T) => { parts: { first: T["parts"]["first"]; }; }
+><T extends { parts: { first: Size } }>(t: T): { parts: { first: T["parts"]["first"] } } => t : <T extends { parts: { first: Size; }; }>(t: T) => { parts: { first: T["parts"]["first"]; }; }
+>parts : { first: Size; }
+>first : Size
+>t : T
+>parts : { first: T["parts"]["first"]; }
+>first : T["parts"]["first"]
+>t : T
+
+const elements = <T extends Size[]>(t: T): T[bigint][] => t;
+>elements : <T extends Size[]>(t: T) => T[bigint][]
+><T extends Size[]>(t: T): T[bigint][] => t : <T extends Size[]>(t: T) => T[bigint][]
+>t : T
+>t : T
+
+const spreadElements = <T extends bigint[]>(t: T): T[bigint][] => [...t];
+>spreadElements : <T extends bigint[]>(t: T) => T[bigint][]
+><T extends bigint[]>(t: T): T[bigint][] => [...t] : <T extends bigint[]>(t: T) => T[bigint][]
+>t : T
+>[...t] : T[bigint][]
+>...t : bigint
+>t : T
+
+const wider = <T extends bigint[]>(t: T): (T[bigint] | string)[] => t;
+>wider : <T extends bigint[]>(t: T) => (T[bigint] | string)[]
+><T extends bigint[]>(t: T): (T[bigint] | string)[] => t : <T extends bigint[]>(t: T) => (T[bigint] | string)[]
+>t : T
+>t : T
+
+const both = <T extends [Size, string]>(t: T): [T[0], T[1]] => t;
+>both : <T extends [Size, string]>(t: T) => [T[0], T[1]]
+><T extends [Size, string]>(t: T): [T[0], T[1]] => t : <T extends [Size, string]>(t: T) => [T[0], T[1]]
+>t : T
+>t : T
+
+console.log("whole", pick(product), pick<{ size: Box; x: 1 }>({ size: box, x: 1 }), part(product), deepPart(product));
+>console.log("whole", pick(product), pick<{ size: Box; x: 1 }>({ size: box, x: 1 }), part(product), deepPart(product)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"whole" : "whole"
+>pick(product) : Pick<{ size: Box; parts: { first: Box; }; list: Box[]; nick: string; }, "size">
+>pick : <T extends { size: Size; nick?: string; }>(t: T) => Pick<T, "size">
+>product : { size: Box; parts: { first: Box; }; list: Box[]; nick: string; }
+>pick<{ size: Box; x: 1 }>({ size: box, x: 1 }) : Pick<{ size: Box; x: 1; }, "size">
+>pick : <T extends { size: Size; nick?: string; }>(t: T) => Pick<T, "size">
+>size : Box
+>x : 1
+>{ size: box, x: 1 } : { size: Box; x: 1; }
+>size : Box
+>box : Box
+>x : 1
+>1 : 1
+>part(product) : { size: Box; nick?: string; }
+>part : <T extends { size: Size; nick?: string; }>(t: T) => { size: T["size"]; nick?: string; }
+>product : { size: Box; parts: { first: Box; }; list: Box[]; nick: string; }
+>deepPart(product) : { parts: { first: Box; }; }
+>deepPart : <T extends { parts: { first: Size; }; }>(t: T) => { parts: { first: T["parts"]["first"]; }; }
+>product : { size: Box; parts: { first: Box; }; list: Box[]; nick: string; }
+
+console.log("whole lists", elements([box]), spreadElements([1, 2]), wider([1]), both(boxAndText));
+>console.log("whole lists", elements([box]), spreadElements([1, 2]), wider([1]), both(boxAndText)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"whole lists" : "whole lists"
+>elements([box]) : Box[]
+>elements : <T extends Size[]>(t: T) => T[bigint][]
+>[box] : Box[]
+>box : Box
+>spreadElements([1, 2]) : bigint[]
+>spreadElements : <T extends bigint[]>(t: T) => T[bigint][]
+>[1, 2] : bigint[]
+>1 : 1
+>2 : 2
+>wider([1]) : (string | bigint)[]
+>wider : <T extends bigint[]>(t: T) => (T[bigint] | string)[]
+>[1] : bigint[]
+>1 : 1
+>both(boxAndText) : [Box, string]
+>both : <T extends [Size, string]>(t: T) => [T[0], T[1]]
+>boxAndText : [Box, string]
+
+type F = () => string;
+>F : F
+
+type G = () => bigint;
+>G : G
+
+const show = (v: F | G | undefined): string => match(v, (f: F) => `F ${f()}`, (g: G) => `G ${g() + 1}`, (u: undefined) => "none");
+>show : (v: F | G | undefined) => string
+>(v: F | G | undefined): string => match(v, (f: F) => `F ${f()}`, (g: G) => `G ${g() + 1}`, (u: undefined) => "none") : (v: F | G | undefined) => string
+>v : F | G | undefined
+>match(v, (f: F) => `F ${f()}`, (g: G) => `G ${g() + 1}`, (u: undefined) => "none") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : F | G | undefined
+>(f: F) => `F ${f()}` : (f: F) => string
+>f : F
+>`F ${f()}` : string
+>f() : string
+>f : F
+>(g: G) => `G ${g() + 1}` : (g: G) => string
+>g : G
+>`G ${g() + 1}` : string
+>g() + 1 : bigint
+>g() : bigint
+>g : G
+>1 : 1
+>(u: undefined) => "none" : (u: undefined) => "none"
+>u : undefined
+>"none" : "none"
+
+const functions: [F, G] = [() => "f", () => 1];
+>functions : [F, G]
+>[() => "f", () => 1] : [() => string, () => bigint]
+>() => "f" : () => string
+>"f" : "f"
+>() => 1 : () => bigint
+>1 : 1
+
+const withLabels = <T extends (F | G)[]>(t: T): T[bigint][] => t;
+>withLabels : <T extends (F | G)[]>(t: T) => T[bigint][]
+><T extends (F | G)[]>(t: T): T[bigint][] => t : <T extends (F | G)[]>(t: T) => T[bigint][]
+>t : T
+>t : T
+
+const spreadWithLabels = <T extends (F | G)[]>(t: T): T[bigint][] => [...t];
+>spreadWithLabels : <T extends (F | G)[]>(t: T) => T[bigint][]
+><T extends (F | G)[]>(t: T): T[bigint][] => [...t] : <T extends (F | G)[]>(t: T) => T[bigint][]
+>t : T
+>[...t] : T[bigint][]
+>...t : F | G
+>t : T
+
+const partWithLabels = <T extends { f: F | G; g?: F | G }>(t: T): { f: T["f"]; g?: T["g"] } => t;
+>partWithLabels : <T extends { f: F | G; g?: F | G; }>(t: T) => { f: T["f"]; g?: T["g"]; }
+><T extends { f: F | G; g?: F | G }>(t: T): { f: T["f"]; g?: T["g"] } => t : <T extends { f: F | G; g?: F | G; }>(t: T) => { f: T["f"]; g?: T["g"]; }
+>f : F | G
+>g : F | G | undefined
+>t : T
+>f : T["f"]
+>g : T["g"] | undefined
+>t : T
+
+const labelled = withLabels(functions);
+>labelled : (F | G)[]
+>withLabels(functions) : (F | G)[]
+>withLabels : <T extends (F | G)[]>(t: T) => T[bigint][]
+>functions : [F, G]
+
+const spread = spreadWithLabels(functions);
+>spread : (F | G)[]
+>spreadWithLabels(functions) : (F | G)[]
+>spreadWithLabels : <T extends (F | G)[]>(t: T) => T[bigint][]
+>functions : [F, G]
+
+const record: { f: F | G; g?: F | G } = partWithLabels<{ f: G; g: F }>({ f: () => 2, g: () => "h" });
+>record : { f: F | G; g?: F | G; }
+>f : F | G
+>g : F | G | undefined
+>partWithLabels<{ f: G; g: F }>({ f: () => 2, g: () => "h" }) : { f: G; g?: F; }
+>partWithLabels : <T extends { f: F | G; g?: F | G; }>(t: T) => { f: T["f"]; g?: T["g"]; }
+>f : G
+>g : F
+>{ f: () => 2, g: () => "h" } : { f: () => bigint; g: () => string; }
+>f : () => bigint
+>() => 2 : () => bigint
+>2 : 2
+>g : () => string
+>() => "h" : () => string
+>"h" : "h"
+
+console.log("labels", show(labelled[0]), show(labelled[1]), show(spread[0]), show(spread[1]), show(record.f), show(record.g));
+>console.log("labels", show(labelled[0]), show(labelled[1]), show(spread[0]), show(spread[1]), show(record.f), show(record.g)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"labels" : "labels"
+>show(labelled[0]) : string
+>show : (v: F | G | undefined) => string
+>labelled[0] : F | G | undefined
+>labelled : (F | G)[]
+>0 : 0
+>show(labelled[1]) : string
+>show : (v: F | G | undefined) => string
+>labelled[1] : F | G | undefined
+>labelled : (F | G)[]
+>1 : 1
+>show(spread[0]) : string
+>show : (v: F | G | undefined) => string
+>spread[0] : F | G | undefined
+>spread : (F | G)[]
+>0 : 0
+>show(spread[1]) : string
+>show : (v: F | G | undefined) => string
+>spread[1] : F | G | undefined
+>spread : (F | G)[]
+>1 : 1
+>show(record.f) : string
+>show : (v: F | G | undefined) => string
+>record.f : F | G
+>record : { f: F | G; g?: F | G; }
+>f : F | G
+>show(record.g) : string
+>show : (v: F | G | undefined) => string
+>record.g : F | G | undefined
+>record : { f: F | G; g?: F | G; }
+>g : F | G | undefined
+
+// A fixed type with a generic key takes a value that fits every property.
+const zero = <K extends keyof Sizes>(k: K): Sizes[K] => 0.0;
+>zero : <K extends keyof Sizes>(k: K) => Sizes[K]
+><K extends keyof Sizes>(k: K): Sizes[K] => 0.0 : <K extends keyof Sizes>(k: K) => Sizes[K]
+>k : K
+>0.0 : 0.0
+
+const zeros = <K extends "small" | "large">(): { value: Sizes[K] } => ({ value: 0.0 });
+>zeros : <K extends "small" | "large">() => { value: Sizes[K]; }
+><K extends "small" | "large">(): { value: Sizes[K] } => ({ value: 0.0 }) : <K extends "small" | "large">() => { value: Sizes[K]; }
+>value : Sizes[K]
+>({ value: 0.0 }) : { value: 0.0; }
+>{ value: 0.0 } : { value: 0.0; }
+>value : 0.0
+>0.0 : 0.0
+
+console.log("fixed", zero("small"), zeros<"large">());
+>console.log("fixed", zero("small"), zeros<"large">()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"fixed" : "fixed"
+>zero("small") : double
+>zero : <K extends keyof Sizes>(k: K) => Sizes[K]
+>"small" : "small"
+>zeros<"large">() : { value: double; }
+>zeros : <K extends "small" | "large">() => { value: Sizes[K]; }
+
+// Conversions of a read
+const fold = <T, R>(values: T[], start: R, f: (result: R, value: T) => R): R =>
+>fold : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
+><T, R>(values: T[], start: R, f: (result: R, value: T) => R): R =>    match(values, ([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f), _ => start) : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
+>values : T[]
+>start : R
+>f : (result: R, value: T) => R
+>result : R
+>value : T
+
+    match(values, ([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f), _ => start);
+>match(values, ([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f), _ => start) : R
+>match : <T_1, R_1>(value: T_1, ...handlers: readonly ((value: never) => R_1)[]) => R_1
+>values : T[]
+>([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f) : ([first, ...rest]: [T, ...T[]]) => R
+>first : T
+>rest : T[]
+>fold(rest, f(start, first), f) : R
+>fold : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
+>rest : T[]
+>f(start, first) : R
+>f : (result: R, value: T) => R
+>start : R
+>first : T
+>f : (result: R, value: T) => R
+>_ => start : (_: []) => R
+>_ : []
+>start : R
+
+const total = <T extends { price: double }>(first: T, rest: T[]) => fold(rest, first.price, (sum, item) => sum + item.price);
+>total : <T extends { price: double; }>(first: T, rest: T[]) => double
+><T extends { price: double }>(first: T, rest: T[]) => fold(rest, first.price, (sum, item) => sum + item.price) : <T extends { price: double; }>(first: T, rest: T[]) => double
+>price : double
+>first : T
+>rest : T[]
+>fold(rest, first.price, (sum, item) => sum + item.price) : double
+>fold : <T_1, R>(values: T_1[], start: R, f: (result: R, value: T_1) => R) => R
+>rest : T[]
+>first.price : double
+>first : T
+>price : double
+>(sum, item) => sum + item.price : (sum: double, item: T) => double
+>sum : double
+>item : T
+>sum + item.price : double
+>sum : double
+>item.price : double
+>item : T
+>price : double
+
+const before = <T extends { size: Size }>(t: T) => ({ unit: "cm", ...t.size });
+>before : <T extends { size: Size; }>(t: T) => { width: double; height: double; unit: string; }
+><T extends { size: Size }>(t: T) => ({ unit: "cm", ...t.size }) : <T extends { size: Size; }>(t: T) => { width: double; height: double; unit: string; }
+>size : Size
+>t : T
+>({ unit: "cm", ...t.size }) : { width: double; height: double; unit: string; }
+>{ unit: "cm", ...t.size } : { width: double; height: double; unit: string; }
+>unit : string
+>"cm" : "cm"
+>t.size : Size
+>t : T
+>size : Size
+
+const after = <T extends { size: Size }>(t: T) => ({ ...t.size, unit: "cm" });
+>after : <T extends { size: Size; }>(t: T) => { width: double; height: double; unit: string; }
+><T extends { size: Size }>(t: T) => ({ ...t.size, unit: "cm" }) : <T extends { size: Size; }>(t: T) => { width: double; height: double; unit: string; }
+>size : Size
+>t : T
+>({ ...t.size, unit: "cm" }) : { width: double; height: double; unit: string; }
+>{ ...t.size, unit: "cm" } : { width: double; height: double; unit: string; }
+>t.size : Size
+>t : T
+>size : Size
+>unit : string
+>"cm" : "cm"
+
+const equal = <T extends { size: Size }>(a: T, b: T) => a.size === b.size;
+>equal : <T extends { size: Size; }>(a: T, b: T) => boolean
+><T extends { size: Size }>(a: T, b: T) => a.size === b.size : <T extends { size: Size; }>(a: T, b: T) => boolean
+>size : Size
+>a : T
+>b : T
+>a.size === b.size : boolean
+>a.size : Size
+>a : T
+>size : Size
+>b.size : Size
+>b : T
+>size : Size
+
+const other: { size: Box } = { size: { width: 2, height: 3, unit: "inch" } };
+>other : { size: Box; }
+>size : Box
+>{ size: { width: 2, height: 3, unit: "inch" } } : { size: { width: 2; height: 3; unit: string; }; }
+>size : { width: 2; height: 3; unit: string; }
+>{ width: 2, height: 3, unit: "inch" } : { width: 2; height: 3; unit: string; }
+>width : 2
+>2 : 2
+>height : 3
+>3 : 3
+>unit : string
+>"inch" : "inch"
+
+const metre: { size: Box } = { size: { width: 1, height: 1, unit: "m" } };
+>metre : { size: Box; }
+>size : Box
+>{ size: { width: 1, height: 1, unit: "m" } } : { size: { width: 1; height: 1; unit: string; }; }
+>size : { width: 1; height: 1; unit: string; }
+>{ width: 1, height: 1, unit: "m" } : { width: 1; height: 1; unit: string; }
+>width : 1
+>1 : 1
+>height : 1
+>1 : 1
+>unit : string
+>"m" : "m"
+
+console.log("total", total<{ price: 1.5; x: 1 }>({ price: 1.5, x: 1 }, [{ price: 1.5, x: 1 }]));
+>console.log("total", total<{ price: 1.5; x: 1 }>({ price: 1.5, x: 1 }, [{ price: 1.5, x: 1 }])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"total" : "total"
+>total<{ price: 1.5; x: 1 }>({ price: 1.5, x: 1 }, [{ price: 1.5, x: 1 }]) : double
+>total : <T extends { price: double; }>(first: T, rest: T[]) => double
+>price : 1.5
+>x : 1
+>{ price: 1.5, x: 1 } : { price: 1.5; x: 1; }
+>price : 1.5
+>1.5 : 1.5
+>x : 1
+>1 : 1
+>[{ price: 1.5, x: 1 }] : { price: 1.5; x: 1; }[]
+>{ price: 1.5, x: 1 } : { price: 1.5; x: 1; }
+>price : 1.5
+>1.5 : 1.5
+>x : 1
+>1 : 1
+
+console.log("spread", before(metre), after(metre));
+>console.log("spread", before(metre), after(metre)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"spread" : "spread"
+>before(metre) : { width: double; height: double; unit: string; }
+>before : <T extends { size: Size; }>(t: T) => { width: double; height: double; unit: string; }
+>metre : { size: Box; }
+>after(metre) : { width: double; height: double; unit: string; }
+>after : <T extends { size: Size; }>(t: T) => { width: double; height: double; unit: string; }
+>metre : { size: Box; }
+
+console.log("equality", equal<{ size: Box }>({ size: box }, other));
+>console.log("equality", equal<{ size: Box }>({ size: box }, other)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"equality" : "equality"
+>equal<{ size: Box }>({ size: box }, other) : boolean
+>equal : <T extends { size: Size; }>(a: T, b: T) => boolean
+>size : Box
+>{ size: box } : { size: Box; }
+>size : Box
+>box : Box
+>other : { size: Box; }
+
+// Changing one property keeps the others.
+const double = <T extends { price: double }>(v: T) => ({ ...v, price: v.price * 2.0 });
+>double : <T extends { price: double; }>(v: T) => Omit<T, "price"> & { price: double; }
+><T extends { price: double }>(v: T) => ({ ...v, price: v.price * 2.0 }) : <T extends { price: double; }>(v: T) => Omit<T, "price"> & { price: double; }
+>price : double
+>v : T
+>({ ...v, price: v.price * 2.0 }) : Omit<T, "price"> & { price: double; }
+>{ ...v, price: v.price * 2.0 } : Omit<T, "price"> & { price: double; }
+>v : T
+>price : double
+>v.price * 2.0 : double
+>v.price : double
+>v : T
+>price : double
+>2.0 : 2.0
+
+const doubled = <T extends { price: double }>(v: T): Omit<T, "price"> & { price: double } => ({ ...v, price: v.price * 2.0 });
+>doubled : <T extends { price: double; }>(v: T) => Omit<T, "price"> & { price: double; }
+><T extends { price: double }>(v: T): Omit<T, "price"> & { price: double } => ({ ...v, price: v.price * 2.0 }) : <T extends { price: double; }>(v: T) => Omit<T, "price"> & { price: double; }
+>price : double
+>v : T
+>price : double
+>({ ...v, price: v.price * 2.0 }) : Omit<T, "price"> & { price: double; }
+>{ ...v, price: v.price * 2.0 } : Omit<T, "price"> & { price: double; }
+>v : T
+>price : double
+>v.price * 2.0 : double
+>v.price : double
+>v : T
+>price : double
+>2.0 : 2.0
+
+console.log("changed", double({ price: 1.5, name: "tea" }), doubled({ price: 1.5, name: "tea" }).name);
+>console.log("changed", double({ price: 1.5, name: "tea" }), doubled({ price: 1.5, name: "tea" }).name) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"changed" : "changed"
+>double({ price: 1.5, name: "tea" }) : Omit<{ price: double; name: string; }, "price"> & { price: double; }
+>double : <T extends { price: double; }>(v: T) => Omit<T, "price"> & { price: double; }
+>{ price: 1.5, name: "tea" } : { price: double; name: string; }
+>price : double
+>1.5 : 1.5
+>name : string
+>"tea" : "tea"
+>doubled({ price: 1.5, name: "tea" }).name : string
+>doubled({ price: 1.5, name: "tea" }) : Omit<{ price: double; name: string; }, "price"> & { price: double; }
+>doubled : <T extends { price: double; }>(v: T) => Omit<T, "price"> & { price: double; }
+>{ price: 1.5, name: "tea" } : { price: double; name: string; }
+>price : double
+>1.5 : 1.5
+>name : string
+>"tea" : "tea"
+>name : string
+
+// Conversions, arguments and results of `match`
+const choose = <T extends { a: string | bigint }>(t: T, value: T["a"], use: boolean): T["a"] | null => match(use, (yes: true) => value, (no: false) => null);
+>choose : <T extends { a: string | bigint; }>(t: T, value: T["a"], use: boolean) => T["a"] | null
+><T extends { a: string | bigint }>(t: T, value: T["a"], use: boolean): T["a"] | null => match(use, (yes: true) => value, (no: false) => null) : <T extends { a: string | bigint; }>(t: T, value: T["a"], use: boolean) => T["a"] | null
+>a : string | bigint
+>t : T
+>value : T["a"]
+>use : boolean
+>match(use, (yes: true) => value, (no: false) => null) : T["a"] | null
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>use : boolean
+>(yes: true) => value : (yes: true) => T["a"]
+>yes : true
+>true : true
+>value : T["a"]
+>(no: false) => null : (no: false) => null
+>no : false
+>false : false
+
+const tested = <T extends { a: string | bigint }>(value: T["a"]): string => match(value, (s: string) => `text ${s}`, (n: bigint) => `number ${n}`);
+>tested : <T extends { a: string | bigint; }>(value: T["a"]) => string
+><T extends { a: string | bigint }>(value: T["a"]): string => match(value, (s: string) => `text ${s}`, (n: bigint) => `number ${n}`) : <T extends { a: string | bigint; }>(value: T["a"]) => string
+>a : string | bigint
+>value : T["a"]
+>match(value, (s: string) => `text ${s}`, (n: bigint) => `number ${n}`) : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>value : T["a"]
+>(s: string) => `text ${s}` : (s: string) => string
+>s : string
+>`text ${s}` : string
+>s : string
+>(n: bigint) => `number ${n}` : (n: bigint) => string
+>n : bigint
+>`number ${n}` : string
+>n : bigint
+
+const passed = <T extends { a: Size }>(value: T["a"], f: (v: T["a"]) => string): string => f(value);
+>passed : <T extends { a: Size; }>(value: T["a"], f: (v: T["a"]) => string) => string
+><T extends { a: Size }>(value: T["a"], f: (v: T["a"]) => string): string => f(value) : <T extends { a: Size; }>(value: T["a"], f: (v: T["a"]) => string) => string
+>a : Size
+>value : T["a"]
+>f : (v: T["a"]) => string
+>v : T["a"]
+>f(value) : string
+>f : (v: T["a"]) => string
+>value : T["a"]
+
+const widened = <T extends { a: Size }>(value: T["a"]): Size => value;
+>widened : <T extends { a: Size; }>(value: T["a"]) => Size
+><T extends { a: Size }>(value: T["a"]): Size => value : <T extends { a: Size; }>(value: T["a"]) => Size
+>a : Size
+>value : T["a"]
+>value : T["a"]
+
+console.log("match", choose({ a: "x" }, "x", true), choose({ a: "x" }, "x", false), tested<{ a: "x" }>("x"), tested<{ a: 1 }>(1));
+>console.log("match", choose({ a: "x" }, "x", true), choose({ a: "x" }, "x", false), tested<{ a: "x" }>("x"), tested<{ a: 1 }>(1)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"match" : "match"
+>choose({ a: "x" }, "x", true) : string | null
+>choose : <T extends { a: string | bigint; }>(t: T, value: T["a"], use: boolean) => T["a"] | null
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+>"x" : "x"
+>true : true
+>choose({ a: "x" }, "x", false) : string | null
+>choose : <T extends { a: string | bigint; }>(t: T, value: T["a"], use: boolean) => T["a"] | null
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+>"x" : "x"
+>false : false
+>tested<{ a: "x" }>("x") : string
+>tested : <T extends { a: string | bigint; }>(value: T["a"]) => string
+>a : "x"
+>"x" : "x"
+>tested<{ a: 1 }>(1) : string
+>tested : <T extends { a: string | bigint; }>(value: T["a"]) => string
+>a : 1
+>1 : 1
+
+console.log("passed", passed<{ a: Box }>(box, b => b.unit), widened<{ a: Box }>(box));
+>console.log("passed", passed<{ a: Box }>(box, b => b.unit), widened<{ a: Box }>(box)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"passed" : "passed"
+>passed<{ a: Box }>(box, b => b.unit) : string
+>passed : <T extends { a: Size; }>(value: T["a"], f: (v: T["a"]) => string) => string
+>a : Box
+>box : Box
+>b => b.unit : (b: Box) => string
+>b : Box
+>b.unit : string
+>b : Box
+>unit : string
+>widened<{ a: Box }>(box) : Size
+>widened : <T extends { a: Size; }>(value: T["a"]) => Size
+>a : Box
+>box : Box
+
+// Keys that the constraint requires
+const required = <T extends { a: bigint; b?: bigint } & { c: string }>(): (keyof T)[] => ["a", "c"];
+>required : <T extends { a: bigint; b?: bigint; } & { c: string; }>() => (keyof T)[]
+><T extends { a: bigint; b?: bigint } & { c: string }>(): (keyof T)[] => ["a", "c"] : <T extends { a: bigint; b?: bigint; } & { c: string; }>() => (keyof T)[]
+>a : bigint
+>b : bigint | undefined
+>c : string
+>["a", "c"] : ("a" | "c")[]
+>"a" : "a"
+>"c" : "c"
+
+const inBoth = <T extends { a: 1; b: 2 } | { a: 2; c: 3 }>(): keyof T => "a";
+>inBoth : <T extends { a: 1; b: 2; } | { a: 2; c: 3; }>() => keyof T
+><T extends { a: 1; b: 2 } | { a: 2; c: 3 }>(): keyof T => "a" : <T extends { a: 1; b: 2; } | { a: 2; c: 3; }>() => keyof T
+>a : 1
+>b : 2
+>a : 2
+>c : 3
+>"a" : "a"
+
+const requiredByCopy = <U extends { a: 1; b?: 2 }, T extends { [P in keyof U]: bigint }>(): keyof T => "a";
+>requiredByCopy : <U extends { a: 1; b?: 2; }, T extends { [P in keyof U]: bigint; }>() => keyof T
+><U extends { a: 1; b?: 2 }, T extends { [P in keyof U]: bigint }>(): keyof T => "a" : <U extends { a: 1; b?: 2; }, T extends { [P in keyof U]: bigint; }>() => keyof T
+>a : 1
+>b : 2 | undefined
+>"a" : "a"
+
+const requiredByEach = <U, T extends { [P in keyof U]-?: bigint }, K extends keyof U>(k: K): keyof T => k;
+>requiredByEach : <U, T extends { [P in keyof U]-?: bigint; }, K extends keyof U>(k: K) => keyof T
+><U, T extends { [P in keyof U]-?: bigint }, K extends keyof U>(k: K): keyof T => k : <U, T extends { [P in keyof U]-?: bigint; }, K extends keyof U>(k: K) => keyof T
+>k : K
+>k : K
+
+const ofEntries = <T extends { [name: string]: bigint }>(): keyof T => "any";
+>ofEntries : <T extends { [name: string]: bigint; }>() => keyof T
+><T extends { [name: string]: bigint }>(): keyof T => "any" : <T extends { [name: string]: bigint; }>() => keyof T
+>name : string
+>"any" : "any"
+
+const ofIntersection = <T>(k: keyof T): keyof (T & { own?: 1 }) => k;
+>ofIntersection : <T>(k: keyof T) => keyof (T & { own?: 1; })
+><T>(k: keyof T): keyof (T & { own?: 1 }) => k : <T>(k: keyof T) => keyof (T & { own?: 1; })
+>k : keyof T
+>own : 1 | undefined
+>k : keyof T
+
+const ofRest = <T>(k: keyof T): keyof Unmatched<T, null> => k;
+>ofRest : <T>(k: keyof T) => keyof Unmatched<T, null>
+><T>(k: keyof T): keyof Unmatched<T, null> => k : <T>(k: keyof T) => keyof Unmatched<T, null>
+>k : keyof T
+>k : keyof T
+
+const inner = <T extends { a: bigint; b?: bigint }>(t: T): [T["a"], bigint] => [ofKey(t, "a"), ofKey<T, "a">(t, "a")];
+>inner : <T extends { a: bigint; b?: bigint; }>(t: T) => [T["a"], bigint]
+><T extends { a: bigint; b?: bigint }>(t: T): [T["a"], bigint] => [ofKey(t, "a"), ofKey<T, "a">(t, "a")] : <T extends { a: bigint; b?: bigint; }>(t: T) => [T["a"], bigint]
+>a : bigint
+>b : bigint | undefined
+>t : T
+>[ofKey(t, "a"), ofKey<T, "a">(t, "a")] : [T["a"], T["a"]]
+>ofKey(t, "a") : T["a"]
+>ofKey : <T_1, K extends keyof T_1>(t: T_1, k: K) => T_1[K]
+>t : T
+>"a" : "a"
+>ofKey<T, "a">(t, "a") : T["a"]
+>ofKey : <T_1, K extends keyof T_1>(t: T_1, k: K) => T_1[K]
+>t : T
+>"a" : "a"
+
+const present = <T extends { a: bigint; b?: bigint }>(): Optional<T> => ({ a: 1 });
+>present : <T extends { a: bigint; b?: bigint; }>() => Optional<T>
+><T extends { a: bigint; b?: bigint }>(): Optional<T> => ({ a: 1 }) : <T extends { a: bigint; b?: bigint; }>() => Optional<T>
+>a : bigint
+>b : bigint | undefined
+>({ a: 1 }) : { a: bigint; }
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+
+console.log("keys", required<{ a: 1; c: "" }>(), inBoth<{ a: 1; b: 2 }>(), requiredByCopy<{ a: 1 }, { a: 1 }>(), requiredByEach<{ a: 1 }, { a: 1 }, "a">("a"));
+>console.log("keys", required<{ a: 1; c: "" }>(), inBoth<{ a: 1; b: 2 }>(), requiredByCopy<{ a: 1 }, { a: 1 }>(), requiredByEach<{ a: 1 }, { a: 1 }, "a">("a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"keys" : "keys"
+>required<{ a: 1; c: "" }>() : ("a" | "c")[]
+>required : <T extends { a: bigint; b?: bigint; } & { c: string; }>() => (keyof T)[]
+>a : 1
+>c : ""
+>inBoth<{ a: 1; b: 2 }>() : "a" | "b"
+>inBoth : <T extends { a: 1; b: 2; } | { a: 2; c: 3; }>() => keyof T
+>a : 1
+>b : 2
+>requiredByCopy<{ a: 1 }, { a: 1 }>() : "a"
+>requiredByCopy : <U extends { a: 1; b?: 2; }, T extends { [P in keyof U]: bigint; }>() => keyof T
+>a : 1
+>a : 1
+>requiredByEach<{ a: 1 }, { a: 1 }, "a">("a") : "a"
+>requiredByEach : <U, T extends { [P in keyof U]-?: bigint; }, K extends keyof U>(k: K) => keyof T
+>a : 1
+>a : 1
+>"a" : "a"
+
+console.log("more keys", ofEntries<{ [name: string]: bigint }>(), ofIntersection<{ a: 1 }>("a"), ofRest<{ a: 1 }>("a"), inner({ a: 1 }), present<{ a: 1 }>());
+>console.log("more keys", ofEntries<{ [name: string]: bigint }>(), ofIntersection<{ a: 1 }>("a"), ofRest<{ a: 1 }>("a"), inner({ a: 1 }), present<{ a: 1 }>()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"more keys" : "more keys"
+>ofEntries<{ [name: string]: bigint }>() : string
+>ofEntries : <T extends { [name: string]: bigint; }>() => keyof T
+>name : string
+>ofIntersection<{ a: 1 }>("a") : "a" | "own"
+>ofIntersection : <T>(k: keyof T) => keyof (T & { own?: 1; })
+>a : 1
+>"a" : "a"
+>ofRest<{ a: 1 }>("a") : "a"
+>ofRest : <T>(k: keyof T) => keyof Unmatched<T, null>
+>a : 1
+>"a" : "a"
+>inner({ a: 1 }) : [bigint, bigint]
+>inner : <T extends { a: bigint; b?: bigint; }>(t: T) => [T["a"], bigint]
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>present<{ a: 1 }>() : Optional<{ a: 1; }>
+>present : <T extends { a: bigint; b?: bigint; }>() => Optional<T>
+>a : 1
+
+// An optional key can still be read. If the type argument doesn't declare it, the type is `unknown`.
+const readOptional = <T extends { a?: bigint; b: bigint }, K extends "a" | "b">(t: T, k: K): bigint | undefined => t[k];
+>readOptional : <T extends { a?: bigint; b: bigint; }, K extends "a" | "b">(t: T, k: K) => bigint | undefined
+><T extends { a?: bigint; b: bigint }, K extends "a" | "b">(t: T, k: K): bigint | undefined => t[k] : <T extends { a?: bigint; b: bigint; }, K extends "a" | "b">(t: T, k: K) => bigint | undefined
+>a : bigint | undefined
+>b : bigint
+>t : T
+>k : K
+>t[k] : bigint | undefined
+>t : T
+>k : K
+
+const readOfWider = <T, U extends T, K extends keyof T>(u: U, k: K) => u[k];
+>readOfWider : <T, U extends T, K extends keyof T>(u: U, k: K) => U[K]
+><T, U extends T, K extends keyof T>(u: U, k: K) => u[k] : <T, U extends T, K extends keyof T>(u: U, k: K) => U[K]
+>u : U
+>k : K
+>u[k] : U[K]
+>u : U
+>k : K
+
+console.log("optional keys", readOptional<{ b: 1 }, "a">({ b: 1 }, "a"), readOptional({ a: 2, b: 1 }, "a"), readOfWider<{ a: 1 }, { a: 1; b: 2 }, "a">({ a: 1, b: 2 }, "a"));
+>console.log("optional keys", readOptional<{ b: 1 }, "a">({ b: 1 }, "a"), readOptional({ a: 2, b: 1 }, "a"), readOfWider<{ a: 1 }, { a: 1; b: 2 }, "a">({ a: 1, b: 2 }, "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"optional keys" : "optional keys"
+>readOptional<{ b: 1 }, "a">({ b: 1 }, "a") : bigint | undefined
+>readOptional : <T extends { a?: bigint; b: bigint; }, K extends "a" | "b">(t: T, k: K) => bigint | undefined
+>b : 1
+>{ b: 1 } : { b: 1; }
+>b : 1
+>1 : 1
+>"a" : "a"
+>readOptional({ a: 2, b: 1 }, "a") : bigint | undefined
+>readOptional : <T extends { a?: bigint; b: bigint; }, K extends "a" | "b">(t: T, k: K) => bigint | undefined
+>{ a: 2, b: 1 } : { a: bigint; b: bigint; }
+>a : bigint
+>2 : 2
+>b : bigint
+>1 : 1
+>"a" : "a"
+>readOfWider<{ a: 1 }, { a: 1; b: 2 }, "a">({ a: 1, b: 2 }, "a") : 1
+>readOfWider : <T, U extends T, K extends keyof T>(u: U, k: K) => U[K]
+>a : 1
+>a : 1
+>b : 2
+>{ a: 1, b: 2 } : { a: 1; b: 2; }
+>a : 1
+>1 : 1
+>b : 2
+>2 : 2
+>"a" : "a"
+
+// Types with a type argument are compared by what they contain.
+type Keys<T> = { key: keyof T };
+>Keys : Keys<T>
+>key : keyof T
+
+type Value<T extends { a: string }> = { value: T["a"] };
+>Value : Value<T>
+>a : string
+>value : T["a"]
+
+const keys: Keys<{ a: 1; b: 2 }> = ((k: Keys<{ a: 1 }>): Keys<{ a: 1 }> => k)({ key: "a" });
+>keys : Keys<{ a: 1; b: 2; }>
+>a : 1
+>b : 2
+>((k: Keys<{ a: 1 }>): Keys<{ a: 1 }> => k)({ key: "a" }) : Keys<{ a: 1; }>
+>((k: Keys<{ a: 1 }>): Keys<{ a: 1 }> => k) : (k: Keys<{ a: 1; }>) => Keys<{ a: 1; }>
+>(k: Keys<{ a: 1 }>): Keys<{ a: 1 }> => k : (k: Keys<{ a: 1; }>) => Keys<{ a: 1; }>
+>k : Keys<{ a: 1; }>
+>a : 1
+>a : 1
+>k : Keys<{ a: 1; }>
+>{ key: "a" } : { key: "a"; }
+>key : "a"
+>"a" : "a"
+
+const value: Value<{ a: string }> = ((v: Value<{ a: "x" }>): Value<{ a: "x" }> => v)({ value: "x" });
+>value : Value<{ a: string; }>
+>a : string
+>((v: Value<{ a: "x" }>): Value<{ a: "x" }> => v)({ value: "x" }) : Value<{ a: "x"; }>
+>((v: Value<{ a: "x" }>): Value<{ a: "x" }> => v) : (v: Value<{ a: "x"; }>) => Value<{ a: "x"; }>
+>(v: Value<{ a: "x" }>): Value<{ a: "x" }> => v : (v: Value<{ a: "x"; }>) => Value<{ a: "x"; }>
+>v : Value<{ a: "x"; }>
+>a : "x"
+>a : "x"
+>v : Value<{ a: "x"; }>
+>{ value: "x" } : { value: "x"; }
+>value : "x"
+>"x" : "x"
+
+console.log("arguments", keys, value);
+>console.log("arguments", keys, value) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"arguments" : "arguments"
+>keys : Keys<{ a: 1; b: 2; }>
+>value : Value<{ a: string; }>
+
+const boundKeys = <T>(k: Keys<T>): Keys<T & { own: 1 }> => k;
+>boundKeys : <T>(k: Keys<T>) => Keys<T & { own: 1; }>
+><T>(k: Keys<T>): Keys<T & { own: 1 }> => k : <T>(k: Keys<T>) => Keys<T & { own: 1; }>
+>k : Keys<T>
+>own : 1
+>k : Keys<T>
+
+console.log("bound", boundKeys<{ a: 1 }>({ key: "a" }));
+>console.log("bound", boundKeys<{ a: 1 }>({ key: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"bound" : "bound"
+>boundKeys<{ a: 1 }>({ key: "a" }) : Keys<{ a: 1; } & { own: 1; }>
+>boundKeys : <T>(k: Keys<T>) => Keys<T & { own: 1; }>
+>a : 1
+>{ key: "a" } : { key: "a"; }
+>key : "a"
+>"a" : "a"
+

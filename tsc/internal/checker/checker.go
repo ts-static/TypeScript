@@ -8550,7 +8550,7 @@ func (c *Checker) checkIndexedAccessIndexType(t *Type, accessNode *ast.Node) *Ty
 	}
 	hasNumberIndexInfo := c.getIndexInfoOfType(objectType, c.numberType) != nil
 	if everyType(indexType, func(t *Type) bool {
-		return c.isTypeAssignableTo(t, c.getIndexTypeEx(objectType, IndexFlagsNone)) || c.static && c.namesProperty(objectType, t) || hasNumberIndexInfo && (c.isApplicableIndexType(t, c.numberType) || c.static && t.flags&TypeFlagsBigInt != 0 && c.isIndexable(c.getApparentType(objectType)))
+		return c.isTypeAssignableTo(t, c.getIndexTypeEx(objectType, IndexFlagsNone)) || c.static && (c.namesProperty(objectType, t) || c.isKeyOfConstraint(objectType, t)) || hasNumberIndexInfo && (c.isApplicableIndexType(t, c.numberType) || c.static && t.flags&TypeFlagsBigInt != 0 && c.isIndexable(c.getApparentType(objectType)))
 	}) {
 		if accessNode.Kind == ast.KindElementAccessExpression && (ast.IsAssignmentTarget(accessNode) && objectType.objectFlags&ObjectFlagsMapped != 0 && getMappedTypeModifiers(objectType)&MappedTypeModifiersIncludeReadonly != 0 ||
 			c.static && (ast.IsAssignmentTarget(accessNode) || isDeleteTarget(accessNode))) {
@@ -28474,6 +28474,7 @@ func (c *Checker) getIndexedAccessTypeOrUndefined(objectType *Type, indexType *T
 		if objectType.flags&TypeFlagsAnyOrUnknown != 0 {
 			return objectType
 		}
+		indexType = c.getIndexOfGenericAccess(objectType, indexType)
 		// Defer the operation by creating an indexed access type.
 		persistentAccessFlags := accessFlags & AccessFlagsPersistent
 		if c.static && persistentAccessFlags != 0 && !someType(c.getBaseConstraintOrType(objectType), c.isIndexable) {

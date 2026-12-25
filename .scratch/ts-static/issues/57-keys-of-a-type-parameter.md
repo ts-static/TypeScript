@@ -1,6 +1,6 @@
 # Keys that a type parameter may not have
 
-Status: ready-for-agent
+Status: resolved
 Priority: high, before tickets 51 and 52
 Milestone: 1b
 Blocked by: none
@@ -31,10 +31,18 @@ By the user on 2026-12-25, for tickets 48 and 57 together, which replaces the de
 
 ## Done when
 
-- [ ] The program is an error
-- [ ] A required key still works, also from a constraint that is an intersection
-- [ ] A literal as an argument or type argument for `K extends keyof T` inside of the generic function is covered
+- [x] The program is an error
+- [x] A required key still works, also from a constraint that is an intersection
+- [x] A literal as an argument or type argument for `K extends keyof T` inside of the generic function is covered
 
 ## Comments
 
 Postponed by the user on 2026-12-25, and decided later on the same day. Ticket 70 solved a second program, with the constraint `{ [key: string]: bigint }`, which this ticket no longer lists.
+
+Done on 2026-12-25, see `getRequiredKeys` in `checker/staticgenerickeys.go`. By the same rule:
+
+- `keyof U` no longer converts to `keyof T` for `T extends U`, because `U` can have optional keys that `T` doesn't declare. Types without generic code had the same bug: a `Keys<{ a?: 1; c: 1 }>` converted to `Keys<{ c: 1 }>` for `type Keys<T> = { key: keyof T }`.
+- The keys of a copy such as `{ [P in keyof U]: bigint }` are only required if they are in `U`
+- `t[k]` with an optional key still works, as in `<T extends { a?: bigint }, K extends "a">(t: T, k: K) => t[k]`. The type is `unknown` if the type argument doesn't declare the key, so it is never false.
+
+Covered by `staticExactParts` and `staticExactPartsErrors`.

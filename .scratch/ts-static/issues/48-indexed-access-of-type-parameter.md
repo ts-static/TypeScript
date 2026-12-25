@@ -1,6 +1,6 @@
 # Values of type `T["a"]` in generic code
 
-Status: ready-for-agent
+Status: resolved
 Priority: high, before tickets 51 and 52
 Milestone: 1b
 Blocked by: none
@@ -41,16 +41,26 @@ The error should suggest to name the type, if the value was read from a `T`.
 
 ## Done when
 
-- [ ] Both programs are errors, and so is the same with `T extends string[]` and `T[0]`
-- [ ] `return t.a` for the result type `T["a"]` is an error that suggests to name the type. Existing tests that do this are changed, such as `length`, `field`, `tuple` and `index` in `staticGenericKeys`, and `staticJoinedLabels`.
-- [ ] Returning `t[k]` as `T[K]`, a value of another variable of type `T["a"]`, and a property with a named type still work, with printed output
-- [ ] Reads by name, patterns, `t.p.q`, `t["a"]`, `t[0]`, `t.nick` and `Sizes[K]` are covered, with printed output that shows that undeclared properties are dropped
-- [ ] A spread of `t.a` before and after other properties, `===` and the `fold` above still work
-- [ ] Changing one property and keeping the others of `T` works, with printed output
-- [ ] Conversions, arguments and results of `match` with such a target are covered
+- [x] Both programs are errors, and so is the same with `T extends string[]` and `T[0]`
+- [x] `return t.a` for the result type `T["a"]` is an error that suggests to name the type. Existing tests that do this are changed, such as `length`, `field`, `tuple` and `index` in `staticGenericKeys`, and `staticJoinedLabels`.
+- [x] Returning `t[k]` as `T[K]`, a value of another variable of type `T["a"]`, and a property with a named type still work, with printed output
+- [x] Reads by name, patterns, `t.p.q`, `t["a"]`, `t[0]`, `t.nick` and `Sizes[K]` are covered, with printed output that shows that undeclared properties are dropped
+- [x] A spread of `t.a` before and after other properties, `===` and the `fold` above still work
+- [x] Changing one property and keeping the others of `T` works, with printed output
+- [x] Conversions, arguments and results of `match` with such a target are covered
 
 ## Comments
 
 Postponed by the user on 2026-12-25, and decided later on the same day.
 
 An experiment on 2026-12-25, which was reverted, showed that `t.a` has the type `string`, so `=> t.a` only compiles because of the unsound rule. The decision above makes such functions errors instead.
+
+Done on 2026-12-25, see `dependsOnTypeArgument` in `checker/staticgenerickeys.go`. Found and decided by the rule "only if it fits for every `T`" on the way:
+
+- `U["a"]` for `U extends T` no longer converts to `T["a"]` if `a` is optional in the constraint of `U`, because `U` may not declare it. This gave a false type too.
+- A whole `t` still converts to `{ a: T["a"] }`, `[T[0], T[1]]` or `T[bigint][]`, because its parts have these types. It only worked because of the unsound rule. See `getConstraintWithOwnTypes`.
+- `[...t]` has the type `T[bigint][]` instead of `T[double][]`, which no program can write. So `T[bigint][] => [...t]` in `staticJoinedLabels` isn't an error.
+- A `T["a"][]` converts to `(T["a"] | bigint)[]`, which was an error for texts and numbers
+- `Sizes[K]` with a `K` that is `never` still gives a false type: ticket 96. An `0` for `Sizes[K]` stays a `bigint`: ticket 97.
+
+Covered by `staticExactParts` and `staticExactPartsErrors`.

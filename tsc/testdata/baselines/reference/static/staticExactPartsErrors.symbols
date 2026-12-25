@@ -1,0 +1,492 @@
+//// [tests/cases/static/staticExactPartsErrors.ts] ////
+
+=== staticExactPartsErrors.ts ===
+// A type argument can have smaller properties than the constraint, and lack the optional ones. So nothing converts to `T["a"]` but
+// values that already have this type, and to `keyof T` only the keys that the constraint requires.
+
+
+export {};
+
+type Size = { width: double; height: double };
+>Size : Symbol(Size, Decl(staticExactPartsErrors.ts, 4, 10))
+>width : Symbol(width, Decl(staticExactPartsErrors.ts, 6, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>height : Symbol(height, Decl(staticExactPartsErrors.ts, 6, 28))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Text = { a: string };
+>Text : Symbol(Text, Decl(staticExactPartsErrors.ts, 6, 46))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 7, 13))
+
+// New values
+const a1 = <T extends Text>(t: T): T["a"] => "y";
+>a1 : Symbol(a1, Decl(staticExactPartsErrors.ts, 10, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 10, 12))
+>Text : Symbol(Text, Decl(staticExactPartsErrors.ts, 6, 46))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 10, 28))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 10, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 10, 12))
+
+const a2 = <T extends Text, K extends "a">(t: T, k: K): T[K] => "y";
+>a2 : Symbol(a2, Decl(staticExactPartsErrors.ts, 11, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 11, 12))
+>Text : Symbol(Text, Decl(staticExactPartsErrors.ts, 6, 46))
+>K : Symbol(K, Decl(staticExactPartsErrors.ts, 11, 27))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 11, 43))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 11, 12))
+>k : Symbol(k, Decl(staticExactPartsErrors.ts, 11, 48))
+>K : Symbol(K, Decl(staticExactPartsErrors.ts, 11, 27))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 11, 12))
+>K : Symbol(K, Decl(staticExactPartsErrors.ts, 11, 27))
+
+const a3 = <T extends string[]>(t: T): T[0] => "y";
+>a3 : Symbol(a3, Decl(staticExactPartsErrors.ts, 12, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 12, 12))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 12, 32))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 12, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 12, 12))
+
+const a4 = <T extends string[]>(t: T): T[bigint] => "y";
+>a4 : Symbol(a4, Decl(staticExactPartsErrors.ts, 13, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 13, 12))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 13, 32))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 13, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 13, 12))
+
+const a5 = <T extends { p: { q: Size } }>(t: T): T["p"]["q"] => ({ width: 1, height: 1 });
+>a5 : Symbol(a5, Decl(staticExactPartsErrors.ts, 14, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 14, 12))
+>p : Symbol(p, Decl(staticExactPartsErrors.ts, 14, 23))
+>q : Symbol(q, Decl(staticExactPartsErrors.ts, 14, 28))
+>Size : Symbol(Size, Decl(staticExactPartsErrors.ts, 4, 10))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 14, 42))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 14, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 14, 12))
+>width : Symbol(width, Decl(staticExactPartsErrors.ts, 14, 66))
+>height : Symbol(height, Decl(staticExactPartsErrors.ts, 14, 76))
+
+const a6 = <T extends { size: Size }>(t: T): T["size"] => ({ ...t.size, width: 1 });
+>a6 : Symbol(a6, Decl(staticExactPartsErrors.ts, 15, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 15, 12))
+>size : Symbol(size, Decl(staticExactPartsErrors.ts, 15, 23))
+>Size : Symbol(Size, Decl(staticExactPartsErrors.ts, 4, 10))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 15, 38))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 15, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 15, 12))
+>t.size : Symbol(size, Decl(staticExactPartsErrors.ts, 15, 23))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 15, 38))
+>size : Symbol(size, Decl(staticExactPartsErrors.ts, 15, 23))
+>width : Symbol(width, Decl(staticExactPartsErrors.ts, 15, 71))
+
+const a7 = <T, U extends { [P in keyof T]: bigint }, K extends keyof T>(u: U, k: K): U[K] => 1;
+>a7 : Symbol(a7, Decl(staticExactPartsErrors.ts, 16, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 16, 12))
+>U : Symbol(U, Decl(staticExactPartsErrors.ts, 16, 14))
+>P : Symbol(P, Decl(staticExactPartsErrors.ts, 16, 28))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 16, 12))
+>K : Symbol(K, Decl(staticExactPartsErrors.ts, 16, 52))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 16, 12))
+>u : Symbol(u, Decl(staticExactPartsErrors.ts, 16, 72))
+>U : Symbol(U, Decl(staticExactPartsErrors.ts, 16, 14))
+>k : Symbol(k, Decl(staticExactPartsErrors.ts, 16, 77))
+>K : Symbol(K, Decl(staticExactPartsErrors.ts, 16, 52))
+>U : Symbol(U, Decl(staticExactPartsErrors.ts, 16, 14))
+>K : Symbol(K, Decl(staticExactPartsErrors.ts, 16, 52))
+
+// Values that are read
+const b1 = <T extends { size: Size }>(product: T): T["size"] => product.size;
+>b1 : Symbol(b1, Decl(staticExactPartsErrors.ts, 19, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 19, 12))
+>size : Symbol(size, Decl(staticExactPartsErrors.ts, 19, 23))
+>Size : Symbol(Size, Decl(staticExactPartsErrors.ts, 4, 10))
+>product : Symbol(product, Decl(staticExactPartsErrors.ts, 19, 38))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 19, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 19, 12))
+>product.size : Symbol(size, Decl(staticExactPartsErrors.ts, 19, 23))
+>product : Symbol(product, Decl(staticExactPartsErrors.ts, 19, 38))
+>size : Symbol(size, Decl(staticExactPartsErrors.ts, 19, 23))
+
+const b2 = <T extends { size: Size }>(product: T): T["size"] => { return product["size"]; };
+>b2 : Symbol(b2, Decl(staticExactPartsErrors.ts, 20, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 20, 12))
+>size : Symbol(size, Decl(staticExactPartsErrors.ts, 20, 23))
+>Size : Symbol(Size, Decl(staticExactPartsErrors.ts, 4, 10))
+>product : Symbol(product, Decl(staticExactPartsErrors.ts, 20, 38))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 20, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 20, 12))
+>product : Symbol(product, Decl(staticExactPartsErrors.ts, 20, 38))
+>"size" : Symbol(size, Decl(staticExactPartsErrors.ts, 20, 23))
+
+const b3 = <T extends { size: Size }>({ size }: T): T["size"] => size;
+>b3 : Symbol(b3, Decl(staticExactPartsErrors.ts, 21, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 21, 12))
+>size : Symbol(size, Decl(staticExactPartsErrors.ts, 21, 23))
+>Size : Symbol(Size, Decl(staticExactPartsErrors.ts, 4, 10))
+>size : Symbol(size, Decl(staticExactPartsErrors.ts, 21, 39))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 21, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 21, 12))
+>size : Symbol(size, Decl(staticExactPartsErrors.ts, 21, 39))
+
+const b4 = <T extends { parts: { first: Size } }>(t: T): T["parts"]["first"] => { const { parts: { first: x } } = t; return x; };
+>b4 : Symbol(b4, Decl(staticExactPartsErrors.ts, 22, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 22, 12))
+>parts : Symbol(parts, Decl(staticExactPartsErrors.ts, 22, 23))
+>first : Symbol(first, Decl(staticExactPartsErrors.ts, 22, 32))
+>Size : Symbol(Size, Decl(staticExactPartsErrors.ts, 4, 10))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 22, 50))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 22, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 22, 12))
+>parts : Symbol(parts, Decl(staticExactPartsErrors.ts, 22, 23))
+>first : Symbol(first, Decl(staticExactPartsErrors.ts, 22, 32))
+>x : Symbol(x, Decl(staticExactPartsErrors.ts, 22, 98))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 22, 50))
+>x : Symbol(x, Decl(staticExactPartsErrors.ts, 22, 98))
+
+const b5 = <T extends { parts: { first: Size } }>(t: T): T["parts"]["first"] => t.parts.first;
+>b5 : Symbol(b5, Decl(staticExactPartsErrors.ts, 23, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 23, 12))
+>parts : Symbol(parts, Decl(staticExactPartsErrors.ts, 23, 23))
+>first : Symbol(first, Decl(staticExactPartsErrors.ts, 23, 32))
+>Size : Symbol(Size, Decl(staticExactPartsErrors.ts, 4, 10))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 23, 50))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 23, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 23, 12))
+>t.parts.first : Symbol(first, Decl(staticExactPartsErrors.ts, 23, 32))
+>t.parts : Symbol(parts, Decl(staticExactPartsErrors.ts, 23, 23))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 23, 50))
+>parts : Symbol(parts, Decl(staticExactPartsErrors.ts, 23, 23))
+>first : Symbol(first, Decl(staticExactPartsErrors.ts, 23, 32))
+
+const b6 = <T extends Size[]>(t: T): T[bigint] | undefined => t[0];
+>b6 : Symbol(b6, Decl(staticExactPartsErrors.ts, 24, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 24, 12))
+>Size : Symbol(Size, Decl(staticExactPartsErrors.ts, 4, 10))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 24, 30))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 24, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 24, 12))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 24, 30))
+
+const b7 = <T extends [string, bigint]>(t: T): T[0] => t[0];
+>b7 : Symbol(b7, Decl(staticExactPartsErrors.ts, 25, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 25, 12))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 25, 40))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 25, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 25, 12))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 25, 40))
+>0 : Symbol(0)
+
+const b8 = <T extends { list: Size[] }>(t: T): T["list"][bigint] | undefined => t.list[0];
+>b8 : Symbol(b8, Decl(staticExactPartsErrors.ts, 26, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 26, 12))
+>list : Symbol(list, Decl(staticExactPartsErrors.ts, 26, 23))
+>Size : Symbol(Size, Decl(staticExactPartsErrors.ts, 4, 10))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 26, 40))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 26, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 26, 12))
+>t.list : Symbol(list, Decl(staticExactPartsErrors.ts, 26, 23))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 26, 40))
+>list : Symbol(list, Decl(staticExactPartsErrors.ts, 26, 23))
+
+const b9 = <T extends { nick?: string }>(t: T): T["nick"] => t.nick;
+>b9 : Symbol(b9, Decl(staticExactPartsErrors.ts, 27, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 27, 12))
+>nick : Symbol(nick, Decl(staticExactPartsErrors.ts, 27, 23))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 27, 41))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 27, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 27, 12))
+>t.nick : Symbol(nick, Decl(staticExactPartsErrors.ts, 27, 23))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 27, 41))
+>nick : Symbol(nick, Decl(staticExactPartsErrors.ts, 27, 23))
+
+const b10 = <T extends { "first-name": string }>(t: T): T["first-name"] => { const name = t["first-name"]; return name; };
+>b10 : Symbol(b10, Decl(staticExactPartsErrors.ts, 28, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 28, 13))
+>"first-name" : Symbol("first-name", Decl(staticExactPartsErrors.ts, 28, 24))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 28, 49))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 28, 13))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 28, 13))
+>name : Symbol(name, Decl(staticExactPartsErrors.ts, 28, 82))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 28, 49))
+>"first-name" : Symbol("first-name", Decl(staticExactPartsErrors.ts, 28, 24))
+>name : Symbol(name, Decl(staticExactPartsErrors.ts, 28, 82))
+
+const b11 = <T extends string[]>(t: T): T["length"] => t.length;
+>b11 : Symbol(b11, Decl(staticExactPartsErrors.ts, 29, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 29, 13))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 29, 33))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 29, 13))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 29, 13))
+>t.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 29, 33))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+
+const b12 = <T extends string[]>(t: T): T[bigint][] => t.map(text => text);
+>b12 : Symbol(b12, Decl(staticExactPartsErrors.ts, 30, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 30, 13))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 30, 33))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 30, 13))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 30, 13))
+>t.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 30, 33))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>text : Symbol(text, Decl(staticExactPartsErrors.ts, 30, 61))
+>text : Symbol(text, Decl(staticExactPartsErrors.ts, 30, 61))
+
+// In other places
+const c1 = <T extends Text>(t: T): string => { const text: T["a"] = t.a; return text; };
+>c1 : Symbol(c1, Decl(staticExactPartsErrors.ts, 33, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 33, 12))
+>Text : Symbol(Text, Decl(staticExactPartsErrors.ts, 6, 46))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 33, 28))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 33, 12))
+>text : Symbol(text, Decl(staticExactPartsErrors.ts, 33, 52))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 33, 12))
+>t.a : Symbol(a, Decl(staticExactPartsErrors.ts, 7, 13))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 33, 28))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 7, 13))
+>text : Symbol(text, Decl(staticExactPartsErrors.ts, 33, 52))
+
+const c2 = <T extends Text>(t: T, f: (v: T["a"]) => string): string => f(t.a);
+>c2 : Symbol(c2, Decl(staticExactPartsErrors.ts, 34, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 34, 12))
+>Text : Symbol(Text, Decl(staticExactPartsErrors.ts, 6, 46))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 34, 28))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 34, 12))
+>f : Symbol(f, Decl(staticExactPartsErrors.ts, 34, 33))
+>v : Symbol(v, Decl(staticExactPartsErrors.ts, 34, 38))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 34, 12))
+>f : Symbol(f, Decl(staticExactPartsErrors.ts, 34, 33))
+>t.a : Symbol(a, Decl(staticExactPartsErrors.ts, 7, 13))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 34, 28))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 7, 13))
+
+const c3 = <T extends Text>(t: T): { v: T["a"] } => ({ v: t.a });
+>c3 : Symbol(c3, Decl(staticExactPartsErrors.ts, 35, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 35, 12))
+>Text : Symbol(Text, Decl(staticExactPartsErrors.ts, 6, 46))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 35, 28))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 35, 12))
+>v : Symbol(v, Decl(staticExactPartsErrors.ts, 35, 36))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 35, 12))
+>v : Symbol(v, Decl(staticExactPartsErrors.ts, 35, 54))
+>t.a : Symbol(a, Decl(staticExactPartsErrors.ts, 7, 13))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 35, 28))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 7, 13))
+
+const c4 = <T extends Text>(t: T): T["a"] => match(t.a, (s: string) => s);
+>c4 : Symbol(c4, Decl(staticExactPartsErrors.ts, 36, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 36, 12))
+>Text : Symbol(Text, Decl(staticExactPartsErrors.ts, 6, 46))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 36, 28))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 36, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 36, 12))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>t.a : Symbol(a, Decl(staticExactPartsErrors.ts, 7, 13))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 36, 28))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 7, 13))
+>s : Symbol(s, Decl(staticExactPartsErrors.ts, 36, 57))
+>s : Symbol(s, Decl(staticExactPartsErrors.ts, 36, 57))
+
+const c5 = <T extends Text>(t: T): T["a"] => match(t, (x: T) => "y");
+>c5 : Symbol(c5, Decl(staticExactPartsErrors.ts, 37, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 37, 12))
+>Text : Symbol(Text, Decl(staticExactPartsErrors.ts, 6, 46))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 37, 28))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 37, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 37, 12))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 37, 28))
+>x : Symbol(x, Decl(staticExactPartsErrors.ts, 37, 55))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 37, 12))
+
+const c6 = <T extends Text>(t: T): T["a"][] => [t.a];
+>c6 : Symbol(c6, Decl(staticExactPartsErrors.ts, 38, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 38, 12))
+>Text : Symbol(Text, Decl(staticExactPartsErrors.ts, 6, 46))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 38, 28))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 38, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 38, 12))
+>t.a : Symbol(a, Decl(staticExactPartsErrors.ts, 7, 13))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 38, 28))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 7, 13))
+
+const c7 = <T extends Text>(t: T, f: (v: string) => string): ((v: string) => T["a"]) => f;
+>c7 : Symbol(c7, Decl(staticExactPartsErrors.ts, 39, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 39, 12))
+>Text : Symbol(Text, Decl(staticExactPartsErrors.ts, 6, 46))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 39, 28))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 39, 12))
+>f : Symbol(f, Decl(staticExactPartsErrors.ts, 39, 33))
+>v : Symbol(v, Decl(staticExactPartsErrors.ts, 39, 38))
+>v : Symbol(v, Decl(staticExactPartsErrors.ts, 39, 63))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 39, 12))
+>f : Symbol(f, Decl(staticExactPartsErrors.ts, 39, 33))
+
+const c8 = <T extends Text>(f: (v: T["a"]) => string): ((v: string) => string) => f;
+>c8 : Symbol(c8, Decl(staticExactPartsErrors.ts, 40, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 40, 12))
+>Text : Symbol(Text, Decl(staticExactPartsErrors.ts, 6, 46))
+>f : Symbol(f, Decl(staticExactPartsErrors.ts, 40, 28))
+>v : Symbol(v, Decl(staticExactPartsErrors.ts, 40, 32))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 40, 12))
+>v : Symbol(v, Decl(staticExactPartsErrors.ts, 40, 57))
+>f : Symbol(f, Decl(staticExactPartsErrors.ts, 40, 28))
+
+const c9 = <T extends Text>(t: T): Optional<T>["a"] => "y";
+>c9 : Symbol(c9, Decl(staticExactPartsErrors.ts, 41, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 41, 12))
+>Text : Symbol(Text, Decl(staticExactPartsErrors.ts, 6, 46))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 41, 28))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 41, 12))
+>Optional : Symbol(Optional, Decl(staticExactPartsErrors.ts, 41, 59))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 41, 12))
+
+type Optional<T> = { [P in keyof T]?: T[P] };
+>Optional : Symbol(Optional, Decl(staticExactPartsErrors.ts, 41, 59))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 42, 14))
+>P : Symbol(P, Decl(staticExactPartsErrors.ts, 42, 22))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 42, 14))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 42, 14))
+>P : Symbol(P, Decl(staticExactPartsErrors.ts, 42, 22))
+
+// Keys
+const d1 = <T extends { a?: bigint; b?: bigint }>(): keyof T => "b";
+>d1 : Symbol(d1, Decl(staticExactPartsErrors.ts, 45, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 45, 12))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 45, 23))
+>b : Symbol(b, Decl(staticExactPartsErrors.ts, 45, 35))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 45, 12))
+
+const d2 = <T extends { a?: bigint; b: bigint } & { c?: bigint }>(): (keyof T)[] => ["a", "b", "c"];
+>d2 : Symbol(d2, Decl(staticExactPartsErrors.ts, 46, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 46, 12))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 46, 23))
+>b : Symbol(b, Decl(staticExactPartsErrors.ts, 46, 35))
+>c : Symbol(c, Decl(staticExactPartsErrors.ts, 46, 51))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 46, 12))
+
+const d3 = <T extends { a: 1 } | { a?: 1; b: 2 }>(): keyof T => "a";
+>d3 : Symbol(d3, Decl(staticExactPartsErrors.ts, 47, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 47, 12))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 47, 23))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 47, 34))
+>b : Symbol(b, Decl(staticExactPartsErrors.ts, 47, 41))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 47, 12))
+
+const d4 = <U, T extends U>(k: keyof U): keyof T => k;
+>d4 : Symbol(d4, Decl(staticExactPartsErrors.ts, 48, 5))
+>U : Symbol(U, Decl(staticExactPartsErrors.ts, 48, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 48, 14))
+>U : Symbol(U, Decl(staticExactPartsErrors.ts, 48, 12))
+>k : Symbol(k, Decl(staticExactPartsErrors.ts, 48, 28))
+>U : Symbol(U, Decl(staticExactPartsErrors.ts, 48, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 48, 14))
+>k : Symbol(k, Decl(staticExactPartsErrors.ts, 48, 28))
+
+const d5 = <U, T extends { [P in keyof U]?: bigint }>(k: keyof U): keyof T => k;
+>d5 : Symbol(d5, Decl(staticExactPartsErrors.ts, 49, 5))
+>U : Symbol(U, Decl(staticExactPartsErrors.ts, 49, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 49, 14))
+>P : Symbol(P, Decl(staticExactPartsErrors.ts, 49, 28))
+>U : Symbol(U, Decl(staticExactPartsErrors.ts, 49, 12))
+>k : Symbol(k, Decl(staticExactPartsErrors.ts, 49, 54))
+>U : Symbol(U, Decl(staticExactPartsErrors.ts, 49, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 49, 14))
+>k : Symbol(k, Decl(staticExactPartsErrors.ts, 49, 54))
+
+const d6 = <U, T extends { [P in keyof U]: bigint }>(k: keyof U): keyof T => k;
+>d6 : Symbol(d6, Decl(staticExactPartsErrors.ts, 50, 5))
+>U : Symbol(U, Decl(staticExactPartsErrors.ts, 50, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 50, 14))
+>P : Symbol(P, Decl(staticExactPartsErrors.ts, 50, 28))
+>U : Symbol(U, Decl(staticExactPartsErrors.ts, 50, 12))
+>k : Symbol(k, Decl(staticExactPartsErrors.ts, 50, 53))
+>U : Symbol(U, Decl(staticExactPartsErrors.ts, 50, 12))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 50, 14))
+>k : Symbol(k, Decl(staticExactPartsErrors.ts, 50, 53))
+
+const d7 = <T extends { p: { a?: bigint; b: bigint } }>(): keyof T["p"] => "a";
+>d7 : Symbol(d7, Decl(staticExactPartsErrors.ts, 51, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 51, 12))
+>p : Symbol(p, Decl(staticExactPartsErrors.ts, 51, 23))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 51, 28))
+>b : Symbol(b, Decl(staticExactPartsErrors.ts, 51, 40))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 51, 12))
+
+const get = <T, K extends keyof T>(t: T, k: K): T[K] => t[k];
+>get : Symbol(get, Decl(staticExactPartsErrors.ts, 52, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 52, 13))
+>K : Symbol(K, Decl(staticExactPartsErrors.ts, 52, 15))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 52, 13))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 52, 35))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 52, 13))
+>k : Symbol(k, Decl(staticExactPartsErrors.ts, 52, 40))
+>K : Symbol(K, Decl(staticExactPartsErrors.ts, 52, 15))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 52, 13))
+>K : Symbol(K, Decl(staticExactPartsErrors.ts, 52, 15))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 52, 35))
+>k : Symbol(k, Decl(staticExactPartsErrors.ts, 52, 40))
+
+const d8 = <T extends { a?: bigint; b: bigint }>(t: T) => get(t, "a");
+>d8 : Symbol(d8, Decl(staticExactPartsErrors.ts, 53, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 53, 12))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 53, 23))
+>b : Symbol(b, Decl(staticExactPartsErrors.ts, 53, 35))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 53, 49))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 53, 12))
+>get : Symbol(get, Decl(staticExactPartsErrors.ts, 52, 5))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 53, 49))
+
+const d9 = <T extends { a?: bigint; b: bigint }>(t: T) => get<T, "a">(t, "a");
+>d9 : Symbol(d9, Decl(staticExactPartsErrors.ts, 54, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 54, 12))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 54, 23))
+>b : Symbol(b, Decl(staticExactPartsErrors.ts, 54, 35))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 54, 49))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 54, 12))
+>get : Symbol(get, Decl(staticExactPartsErrors.ts, 52, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 54, 12))
+>t : Symbol(t, Decl(staticExactPartsErrors.ts, 54, 49))
+
+const d10 = <T extends { a?: bigint; b: bigint }>(): { [P in keyof T]?: bigint } => ({ a: 1 });
+>d10 : Symbol(d10, Decl(staticExactPartsErrors.ts, 55, 5))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 55, 13))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 55, 24))
+>b : Symbol(b, Decl(staticExactPartsErrors.ts, 55, 36))
+>P : Symbol(P, Decl(staticExactPartsErrors.ts, 55, 56))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 55, 13))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 55, 86))
+
+// The type argument for `B` may not declare `a`, and then `B["a"]` can be anything.
+const e1 = <A extends { a?: string; c: bigint }, B extends A>(v: B["a"]): A["a"] => v;
+>e1 : Symbol(e1, Decl(staticExactPartsErrors.ts, 58, 5))
+>A : Symbol(A, Decl(staticExactPartsErrors.ts, 58, 12))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 58, 23))
+>c : Symbol(c, Decl(staticExactPartsErrors.ts, 58, 35))
+>B : Symbol(B, Decl(staticExactPartsErrors.ts, 58, 48))
+>A : Symbol(A, Decl(staticExactPartsErrors.ts, 58, 12))
+>v : Symbol(v, Decl(staticExactPartsErrors.ts, 58, 62))
+>B : Symbol(B, Decl(staticExactPartsErrors.ts, 58, 48))
+>A : Symbol(A, Decl(staticExactPartsErrors.ts, 58, 12))
+>v : Symbol(v, Decl(staticExactPartsErrors.ts, 58, 62))
+
+type Keys<T> = { key: keyof T };
+>Keys : Symbol(Keys, Decl(staticExactPartsErrors.ts, 58, 86))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 59, 10))
+>key : Symbol(key, Decl(staticExactPartsErrors.ts, 59, 16))
+>T : Symbol(T, Decl(staticExactPartsErrors.ts, 59, 10))
+
+const e2: Keys<{ c: 1 }> = ((k: Keys<{ a?: 1; c: 1 }>): Keys<{ a?: 1; c: 1 }> => k)({ key: "a" });
+>e2 : Symbol(e2, Decl(staticExactPartsErrors.ts, 60, 5))
+>Keys : Symbol(Keys, Decl(staticExactPartsErrors.ts, 58, 86))
+>c : Symbol(c, Decl(staticExactPartsErrors.ts, 60, 16))
+>k : Symbol(k, Decl(staticExactPartsErrors.ts, 60, 29))
+>Keys : Symbol(Keys, Decl(staticExactPartsErrors.ts, 58, 86))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 60, 38))
+>c : Symbol(c, Decl(staticExactPartsErrors.ts, 60, 45))
+>Keys : Symbol(Keys, Decl(staticExactPartsErrors.ts, 58, 86))
+>a : Symbol(a, Decl(staticExactPartsErrors.ts, 60, 62))
+>c : Symbol(c, Decl(staticExactPartsErrors.ts, 60, 69))
+>k : Symbol(k, Decl(staticExactPartsErrors.ts, 60, 29))
+>key : Symbol(key, Decl(staticExactPartsErrors.ts, 60, 85))
+

@@ -34,6 +34,7 @@ staticUnsoundRulesErrors.ts(21,62): error TS2322: Type 'string | undefined' is n
   Type 'undefined' is not assignable to type 'string'.
 staticUnsoundRulesErrors.ts(22,48): error TS2322: Type 'string | undefined' is not assignable to type 'T[0]'.
   'T[0]' could be instantiated with an arbitrary type which could be unrelated to 'string | undefined'.
+    This value was read from a 'T', so it has the type 'string' that the constraint declares, without what the type argument adds. To keep the exact type, name it, as in '<S extends string>(value: S[])'.
 staticUnsoundRulesErrors.ts(27,38): error TS2322: Type 'T' is not assignable to type 'Required<T>'.
 staticUnsoundRulesErrors.ts(28,75): error TS2322: Type 'T' is not assignable to type '{ [P in keyof T]: string; }'.
   Type '{ a: string; }' is not assignable to type '{ [P in keyof T]: string; }'.
@@ -44,7 +45,9 @@ staticUnsoundRulesErrors.ts(31,58): error TS2322: Type 'string' is not assignabl
 staticUnsoundRulesErrors.ts(34,47): error TS2322: Type '1' is not assignable to type 'T extends string ? 1 : 2'.
 staticUnsoundRulesErrors.ts(35,73): error TS2322: Type '2' is not assignable to type 'T extends { a: "x"; } ? 1 : 2'.
 staticUnsoundRulesErrors.ts(41,57): error TS2322: Type 'Keys<{ a: 1; b: 2; }>' is not assignable to type 'Keys<{ a: 1; }>'.
-  Property 'b' is missing in type '{ a: 1; }' but required in type '{ a: 1; b: 2; }'.
+  Types of property 'v' are incompatible.
+    Type '"a" | "b"' is not assignable to type '"a"'.
+      Type '"b"' is not assignable to type '"a"'.
 staticUnsoundRulesErrors.ts(42,44): error TS2322: Type 'Same<"a">' is not assignable to type 'Same<string>'.
   Type 'string' is not assignable to type '"a"'.
 staticUnsoundRulesErrors.ts(43,44): error TS2322: Type 'Test<"b">' is not assignable to type 'Test<string>'.
@@ -155,6 +158,7 @@ staticUnsoundRulesErrors.ts(69,7): error TS2322: Type 'string[]' is not assignab
                                                    ~~~~
 !!! error TS2322: Type 'string | undefined' is not assignable to type 'T[0]'.
 !!! error TS2322:   'T[0]' could be instantiated with an arbitrary type which could be unrelated to 'string | undefined'.
+!!! error TS2322:     This value was read from a 'T', so it has the type 'string' that the constraint declares, without what the type argument adds. To keep the exact type, name it, as in '<S extends string>(value: S[])'.
     
     // Mapped types and `keyof`
     type Required<T> = { [P in keyof T]-?: T[P] };
@@ -193,8 +197,9 @@ staticUnsoundRulesErrors.ts(69,7): error TS2322: Type 'string[]' is not assignab
     const f1 = (v: Keys<{ a: 1; b: 2 }>): Keys<{ a: 1 }> => v;
                                                             ~
 !!! error TS2322: Type 'Keys<{ a: 1; b: 2; }>' is not assignable to type 'Keys<{ a: 1; }>'.
-!!! error TS2322:   Property 'b' is missing in type '{ a: 1; }' but required in type '{ a: 1; b: 2; }'.
-!!! related TS2728 staticUnsoundRulesErrors.ts:41:29: 'b' is declared here.
+!!! error TS2322:   Types of property 'v' are incompatible.
+!!! error TS2322:     Type '"a" | "b"' is not assignable to type '"a"'.
+!!! error TS2322:       Type '"b"' is not assignable to type '"a"'.
     const f2 = (v: Same<"a">): Same<string> => v;
                                                ~
 !!! error TS2322: Type 'Same<"a">' is not assignable to type 'Same<string>'.

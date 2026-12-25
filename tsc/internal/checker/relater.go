@@ -415,6 +415,7 @@ func (c *Checker) checkTypeRelatedToEx(
 	if (isEndless || r.hasDeepDifference && result == TernaryFalse) && errorNode != nil && !r.overflow && r.errorChain != nil {
 		r.explainEndless(source, target, headMessage)
 	}
+	r.suggestNamedType(target)
 	if r.overflow {
 		// Record this relation as having failed such that we don't attempt the overflowing operation again.
 		id, _ := getRelationKey(source, target, IntersectionStateNone, relation == c.identityRelation, false /*ignoreConstraints*/)
@@ -3769,6 +3770,9 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 			if result != TernaryFalse {
 				result &= r.isRelatedTo(source.AsIndexedAccessType().indexType, target.AsIndexedAccessType().indexType, RecursionFlagsBoth, reportErrors)
 			}
+			if result != TernaryFalse && r.mayFindNothing(source.AsIndexedAccessType(), target.AsIndexedAccessType()) {
+				result = TernaryFalse
+			}
 			if result != TernaryFalse {
 				return result
 			}
@@ -3778,7 +3782,7 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 		}
 		// A type S is related to a type T[K] if S is related to C, where C is the base
 		// constraint of T[K] for writing.
-		if r.relation == r.c.assignableRelation || r.relation == r.c.comparableRelation {
+		if (r.relation == r.c.assignableRelation || r.relation == r.c.comparableRelation) && !r.dependsOnTypeArgument(target.AsIndexedAccessType()) {
 			objectType := target.AsIndexedAccessType().objectType
 			indexType := target.AsIndexedAccessType().indexType
 			baseObjectType := r.c.getBaseConstraintOrType(objectType)
@@ -3812,7 +3816,7 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 		// A keyof S is related to a keyof T if T is related to S.
 		if source.flags&TypeFlagsIndex != 0 {
 			result = r.isRelatedTo(targetType, source.AsIndexType().target, RecursionFlagsBoth, false /*reportErrors*/)
-			if result != TernaryFalse {
+			if result != TernaryFalse && r.hasKeysOf(targetType, source.AsIndexType().target) {
 				return result
 			}
 		}
@@ -3832,7 +3836,7 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 				// false positives. For example, given 'T extends { [K in keyof T]: string }',
 				// 'keyof T' has itself as its constraint and produces a Ternary.Maybe when
 				// related to other types.
-				if r.isRelatedTo(source, r.c.getIndexTypeEx(constraint, target.AsIndexType().indexFlags|IndexFlagsNoReducibleCheck), RecursionFlagsTarget, reportErrors) == TernaryTrue {
+				if r.isRelatedTo(source, r.getKeysOfConstraint(targetType, constraint, target.AsIndexType().indexFlags|IndexFlagsNoReducibleCheck), RecursionFlagsTarget, reportErrors) == TernaryTrue {
 					return TernaryTrue
 				}
 			} else if r.c.isGenericMappedType(targetType) {
@@ -3999,6 +4003,9 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 			// hi-speed no-this-instantiation check (less accurate, but avoids costly `this`-instantiation when the constraint will suffice), see #28231 for report on why this is needed
 			result = r.isRelatedToEx(constraint, target, RecursionFlagsSource, false /*reportErrors*/, nil /*headMessage*/, intersectionState)
 			if result != TernaryFalse {
+				return result
+			}
+			if result = r.ownTypesRelatedTo(source, target); result != TernaryFalse {
 				return result
 			}
 			constraintWithThis := r.c.getTypeWithThisArgument(constraint, source, false /*needApparentType*/)

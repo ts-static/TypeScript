@@ -44,7 +44,7 @@ In `tsc/internal/checker`:
 | `===`: errors, literals, `Data`, narrowing | `equality.go` (`checkStaticEquality`, `getComparison`) |
 | `<`, `>`, `<=` and `>=` | `staticorder.go` (`getOrder`) |
 | Dictionaries: literals, type arguments, conversions to records | `staticdictionaries.go`, `visitDictionaryLiteral` in `conversionwalker.go` |
-| `keyof`, and reads with a generic key | `staticgenerickeys.go`, `getPropertyTypeForIndexType` in `checker.go` |
+| `keyof`, reads with a generic key, and what converts to `T["a"]` or `keyof T` | `staticgenerickeys.go`, `getPropertyTypeForIndexType` in `checker.go` |
 | Values that a generic key finds | `staticgenericreads.go` (`visitGenericRead`) |
 | The rest of a dictionary next to a computed key | `staticrestkeys.go` (`getRestOfDictionary`) |
 | Comparisons that make a key of a dictionary known | `staticknownkeys.go` (`narrowTypeByKnownKey`) |

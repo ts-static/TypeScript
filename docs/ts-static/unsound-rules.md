@@ -19,7 +19,7 @@ For each rule, small programs were compiled with `static` and run, about 300 in 
 
 ## Summary
 
-The review found 14 new rules that can fail: tickets 55 to 68. Of these, only ticket 57 is still open. Ticket 77, which the work on ticket 68 found, is done. Tickets 35, 45, 48 and 49 were known before, of which only ticket 48 is still open. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
+The review found 14 new rules that can fail: tickets 55 to 68. All of these are done, and so are ticket 77, which the work on ticket 68 found, and tickets 35, 45, 48 and 49, which were known before. The work on ticket 48 found ticket 96, which is still open. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
 
 ## Claims without proof
 
@@ -96,10 +96,13 @@ The review found 14 new rules that can fail: tickets 55 to 68. Of these, only ti
 
 | Rule | ts-static | Where |
 | --- | --- | --- |
-| A value converts to `T["a"]` if it fits the constraint | **open** | ticket 48 |
-| A key converts to `keyof T` if it fits the constraint | **open** | ticket 57 |
+| A value converts to `T["a"]` if it fits the constraint | bans, unless `T` is a fixed type | `staticExactPartsErrors` |
+| A value converts to `Sizes[K]` if it fits every property, also if `K` is `never` | **open** | ticket 96 |
+| `U["a"]` converts to `T["a"]` if `U` converts to `T`, also if `U` has no `a` | bans | `staticExactPartsErrors` |
+| A key converts to `keyof T` if it fits the constraint | bans, except for the keys that the constraint requires | `staticExactPartsErrors` |
+| `keyof U` converts to `keyof T` if `T` converts to `U`, also if `T` has no `a?` of `U` | bans | `staticExactPartsErrors` |
 | `{}` converts to `{ [P in keyof T]?: … }`, also if `T` can be a string or an array | bans | `staticMappedGenericErrors` |
-| A record converts to it, also if `T` doesn't have its keys | bans, except for optional keys of the constraint, see ticket 57 | `staticMappedGenericErrors` |
+| A record converts to it, also if `T` doesn't have its keys | bans | `staticMappedGenericErrors`, `staticExactPartsErrors` |
 | A value converts to a conditional type that is `never` for `T = never` | bans | `staticConditionalGenericErrors` |
 | Conditional types with related conditions convert to each other | bans | `staticConditionalGenericErrors` |
 | The variance of a type parameter ignores that a type contains itself with other type arguments | fixes, by comparing the types | `staticConstraintsRecursiveErrors`, model 14 |

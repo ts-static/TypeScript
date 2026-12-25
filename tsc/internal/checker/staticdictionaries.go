@@ -282,9 +282,10 @@ func (c *Checker) turnsRecordsIntoDictionaries(source *Type, target *Type) bool 
 // in. TypeScript finds the type parameters of other types through their declarations.
 type derivedType struct {
 	base *Type
-	// The base with a required property of this name and type.
-	name  string
-	value *Type
+	// The base with a property of this name and type.
+	name     string
+	value    *Type
+	optional bool
 	// If this isn't nil, the base is an inferred type argument for this constraint, see keepKeysAsDictionary.
 	constraint *Type
 }
@@ -321,18 +322,26 @@ func (c *Checker) instantiateDerivedType(t *Type, key derivedType, mapper *TypeM
 	if base == key.base && value == key.value {
 		return t
 	}
-	return c.withRequiredProperty(base, key.name, value)
+	return c.withProperty(base, key.name, value, key.optional)
 }
 
 // withRequiredProperty returns a record or dictionary type in which a property is present and has the given type.
 func (c *Checker) withRequiredProperty(t *Type, name string, value *Type) *Type {
+	return c.withProperty(t, name, value, false /*optional*/)
+}
+
+func (c *Checker) withProperty(t *Type, name string, value *Type, optional bool) *Type {
 	if !c.isRecordOrDictionary(t) {
 		return t
 	}
-	return c.derive(derivedType{base: t, name: name, value: value}, func(members ast.SymbolTable) []*IndexInfo {
+	return c.derive(derivedType{base: t, name: name, value: value, optional: optional}, func(members ast.SymbolTable) []*IndexInfo {
 		for _, prop := range c.getPropertiesOfType(t) {
 			if prop.Name() == name {
 				prop = c.newPropertyLike(prop, value)
+				if optional {
+					prop.SetFlags(prop.Flags() | ast.SymbolFlagsOptional)
+					c.valueSymbolLinks.Get(prop).resolvedType = c.getOptionalType(value, true /*isProperty*/)
+				}
 			}
 			members.Set(prop.Name(), prop)
 		}

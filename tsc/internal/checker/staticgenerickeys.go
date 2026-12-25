@@ -1,8 +1,15 @@
 package checker
 
 import (
+	"slices"
+	"strconv"
+	"strings"
+
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
+	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
+	"github.com/microsoft/TypeScript/tsc/internal/jsnum"
+	"github.com/microsoft/TypeScript/tsc/internal/scanner"
 )
 
 // Generic code can read a value with a key that it doesn't know, as in `<T, K extends keyof T>(t: T, k: K) => t[k]`. In ts-static,
@@ -14,6 +21,8 @@ import (
 //     getPropertyTypeForIndexType.
 //   - For a mapped type `M` over unknown keys, `M[K]` includes `undefined` unless the key is certainly there. This is part of
 //     substituteIndexedMappedType. `M[K]` itself stays exact when the type arguments are filled in.
+//   - A type argument can have smaller properties than the constraint, and lack the optional ones. So only a value that fits for
+//     every `T` converts to `T["a"]` or `keyof T`. A read of `t["a"]` has the type that the constraint declares.
 
 // hasNoKeys reports whether `keyof` is `never` for a type because it is neither a record nor a dictionary.
 func (c *Checker) hasNoKeys(t *Type) bool {
@@ -112,4 +121,350 @@ func (c *Checker) getTypeOfCopiedEntry(mappedType *Type, key *Type, entryType *T
 		}
 		return c.instantiateType(t, mapper)
 	}))
+}
+
+// dependsOnTypeArgument reports whether the values of a type such as `T["a"]` depend on the type argument for `T`. The constraint
+// only says which values there can be at most, so it doesn't show that a value belongs to the type. For a fixed type with a
+// generic key, such as `Sizes[K]`, a value that fits every property does.
+func (r *Relater) dependsOnTypeArgument(target *IndexedAccessType) bool {
+	return r.c.static && r.relation == r.c.assignableRelation && r.c.getBaseConstraintOrType(target.objectType) != target.objectType
+}
+
+// mayFindNothing reports whether the type argument for `U` in `U["a"]` may not declare the property, because it is optional in the
+// constraint. Then `U["a"]` is `unknown`, and doesn't convert to `T["a"]`, although `U` converts to `T`.
+func (r *Relater) mayFindNothing(source *IndexedAccessType, target *IndexedAccessType) bool {
+	c := r.c
+	if !c.static || r.relation == c.comparableRelation || r.relation == c.identityRelation || !c.isGenericObjectType(source.objectType) ||
+		c.isTypeIdenticalTo(source.objectType, target.objectType) || everyType(c.getBaseConstraintOrType(source.objectType), c.hasNoKeys) ||
+		r.isRelatedTo(source.indexType, c.getIndexType(source.objectType), RecursionFlagsBoth, false /*reportErrors*/) == TernaryTrue {
+		return false
+	}
+	c.reliabilityFlags |= RelationComparisonResultReportsUnmeasurable
+	return true
+}
+
+// hasKeysOf reports whether a type certainly has all keys of another one that it converts to. A type can convert to one with more
+// optional properties, so only the type itself has them, or an intersection with it.
+func (r *Relater) hasKeysOf(t *Type, other *Type) bool {
+	c := r.c
+	if !c.static || r.relation == c.comparableRelation {
+		return true
+	}
+	otherParts := []*Type{other}
+	if other.flags&TypeFlagsIntersection != 0 {
+		otherParts = core.Filter(other.Types(), func(t *Type) bool { return !c.IsEmptyAnonymousObjectType(t) })
+	}
+	if core.Every(otherParts, func(other *Type) bool { return c.contains(t, other) }) {
+		return true
+	}
+	// With type arguments, all keys can still be there. So a variance says nothing about them.
+	c.reliabilityFlags |= RelationComparisonResultReportsUnmeasurable
+	return false
+}
+
+// getKeysOfConstraint returns the keys that `keyof T` certainly has, going by what `T` simplifies to, or else by its constraint.
+func (r *Relater) getKeysOfConstraint(t *Type, constraint *Type, indexFlags IndexFlags) *Type {
+	c := r.c
+	if !c.static || r.relation == c.comparableRelation || c.getSimplifiedType(t, false /*writing*/) != t {
+		return c.getIndexTypeEx(constraint, indexFlags)
+	}
+	return c.getRequiredKeys(constraint, indexFlags, nil)
+}
+
+// getRequiredKeys returns the keys that every type has that satisfies a constraint. It may not declare the optional ones.
+func (c *Checker) getRequiredKeys(t *Type, indexFlags IndexFlags, outer []*Type) *Type {
+	t = c.getReducedType(t)
+	getKeys := func(t *Type) *Type { return c.getRequiredKeys(t, indexFlags, outer) }
+	switch {
+	case slices.Contains(outer, t):
+		return c.neverType
+	case c.hasNoKeys(t):
+		return c.neverType
+	case t.flags&TypeFlagsUnion != 0:
+		return c.getIntersectionType(core.Map(t.Types(), getKeys))
+	case t.flags&TypeFlagsIntersection != 0:
+		return c.getUnionType(core.Map(t.Types(), getKeys))
+	case t.flags&TypeFlagsInstantiableNonPrimitive != 0:
+		constraint := c.getSimplifiedTypeOrConstraint(t)
+		if constraint == nil {
+			return c.neverType
+		}
+		return c.getRequiredKeys(constraint, indexFlags, append(outer, t))
+	case c.isGenericMappedType(t):
+		modifiers, source := getMappedTypeModifiers(t), c.getModifiersTypeFromMappedType(t)
+		switch {
+		case modifiers&MappedTypeModifiersIncludeOptional != 0:
+			return c.neverType
+		case modifiers&MappedTypeModifiersExcludeOptional != 0 || source.flags&TypeFlagsUnknown != 0:
+			return c.getIndexTypeEx(t, indexFlags)
+		case c.getNameTypeFromMappedType(t) != nil:
+			return c.neverType
+		}
+		// The type has the optional properties of its source.
+		keys := c.getRequiredKeys(source, indexFlags, append(outer, t))
+		if c.isMappedTypeWithKeyofConstraintDeclaration(t) {
+			return keys
+		}
+		return c.getIntersectionType([]*Type{c.getConstraintTypeFromMappedType(t), keys})
+	case t.flags&TypeFlagsObject != 0:
+		optional := core.Filter(c.getPropertiesOfType(t), func(prop *ast.Symbol) bool { return prop.Flags()&ast.SymbolFlagsOptional != 0 })
+		if len(optional) != 0 {
+			names := core.Map(optional, func(prop *ast.Symbol) *Type {
+				return c.getLiteralTypeFromProperty(prop, TypeFlagsStringOrNumberLiteralOrUnique, false /*includeNonPublic*/)
+			})
+			return c.filterType(c.getIndexTypeEx(t, indexFlags), func(key *Type) bool { return !slices.Contains(names, key) })
+		}
+	}
+	return c.getIndexTypeEx(t, indexFlags)
+}
+
+// isKeyOfConstraint reports whether the constraint of a type has a key, which may be optional. It is enough to read a value: if the
+// type argument doesn't declare the property, `T["a"]` is `unknown`.
+func (c *Checker) isKeyOfConstraint(objectType *Type, index *Type) bool {
+	var hasKey func(t *Type, outer []*Type) bool
+	hasKey = func(t *Type, outer []*Type) bool {
+		inner := func(t *Type) bool { return hasKey(t, outer) }
+		switch {
+		case slices.Contains(outer, t):
+			return false
+		case c.isTypeAssignableTo(index, c.getIndexType(t)):
+			return true
+		case t.flags&TypeFlagsUnion != 0:
+			return core.Every(t.Types(), inner)
+		case t.flags&TypeFlagsIntersection != 0:
+			return core.Some(t.Types(), inner)
+		case t.flags&TypeFlagsInstantiableNonPrimitive != 0:
+			constraint := c.getSimplifiedTypeOrConstraint(t)
+			return constraint != nil && hasKey(constraint, append(outer, t))
+		case c.isGenericMappedType(t) && c.isMappedTypeWithKeyofConstraintDeclaration(t) && c.getNameTypeFromMappedType(t) == nil:
+			return hasKey(c.getModifiersTypeFromMappedType(t), append(outer, t))
+		}
+		return false
+	}
+	return c.isGenericObjectType(objectType) && hasKey(objectType, nil)
+}
+
+// contains reports whether every member of a type is one of another type, perhaps with more properties: the type itself, an
+// intersection with it, or a conditional type that only removes some of its members, such as `Unmatched<T, null>`.
+func (c *Checker) contains(t *Type, other *Type) bool {
+	switch {
+	case c.isTypeIdenticalTo(t, other) || t.flags&TypeFlagsNever != 0:
+		return true
+	case t.flags&TypeFlagsIntersection != 0:
+		return core.Some(t.Types(), func(t *Type) bool { return c.contains(t, other) })
+	case t.flags&TypeFlagsSubstitution != 0:
+		return c.contains(t.AsSubstitutionType().baseType, other)
+	case t.flags&TypeFlagsConditional != 0:
+		return c.contains(c.getTrueTypeFromConditionalType(t), other) && c.contains(c.getFalseTypeFromConditionalType(t), other)
+	}
+	return false
+}
+
+// getIndexOfGenericAccess returns the index type of an access that isn't resolved yet. TypeScript reads the elements of an array
+// with a `number`, but the type that a program writes for them is `T[bigint]`.
+func (c *Checker) getIndexOfGenericAccess(objectType *Type, indexType *Type) *Type {
+	if c.static && indexType == c.numberType && c.isIndexable(c.getBaseConstraintOrType(objectType)) {
+		return c.bigintType
+	}
+	return indexType
+}
+
+// ownTypesRelatedTo reports whether a value of a type parameter `T` converts to a type that mentions the types of its parts, such
+// as `{ a: T["a"] }` or `T[bigint][]`. They fit every `T`, although the constraint doesn't show it.
+func (r *Relater) ownTypesRelatedTo(source *Type, target *Type) Ternary {
+	if r.relation != r.c.assignableRelation {
+		return TernaryFalse
+	}
+	own := r.c.getConstraintWithOwnTypes(source, target)
+	if own == nil {
+		return TernaryFalse
+	}
+	return r.isRelatedTo(own, target, RecursionFlagsSource, false /*reportErrors*/)
+}
+
+// getConstraintWithOwnTypes returns the constraint of `T` with the types of the type argument: `{ a: T["a"] }` for
+// `T extends { a: string }`. It returns nil if they can't matter for the target.
+func (c *Checker) getConstraintWithOwnTypes(t *Type, target *Type) *Type {
+	if !c.static || t.flags&TypeFlagsTypeVariable == 0 || target.flags&TypeFlagsObject == 0 || !c.couldContainTypeVariables(target) {
+		return nil
+	}
+	constraint := c.getBaseConstraintOfType(t)
+	if constraint == nil || someType(constraint, func(t *Type) bool { return t.flags&TypeFlagsObject == 0 || c.isGenericObjectType(t) }) {
+		return nil
+	}
+	mayMention := func(t *Type) bool { return t != nil && c.couldContainTypeVariables(t) }
+	own := c.mapType(constraint, func(member *Type) *Type {
+		switch {
+		case c.isArrayType(member) && c.isArrayType(target):
+			return c.createArrayType(c.getIndexedAccessType(t, c.bigintType))
+		case isTupleType(member) && member.TargetTupleType().combinedFlags&ElementFlagsVariable == 0:
+			types := slices.Clone(c.getTypeArguments(member))
+			for i := range types {
+				index := c.getBigIntLiteralType(jsnum.NewPseudoBigInt(strconv.Itoa(i), false /*negative*/))
+				if mayMention(c.getTypeOfPropertyOfType(target, strconv.Itoa(i))) {
+					types[i] = c.getIndexedAccessType(t, index)
+				}
+			}
+			return c.createTupleTypeEx(types, member.TargetTupleType().elementInfos, false /*readonly*/)
+		case c.isRecord(member):
+			for _, prop := range c.getPropertiesOfType(member) {
+				name := c.getLiteralTypeFromProperty(prop, TypeFlagsStringLiteral, false /*includeNonPublic*/)
+				if name.flags&TypeFlagsStringLiteral != 0 && mayMention(c.getTypeOfPropertyOfType(target, prop.Name())) {
+					member = c.withProperty(member, prop.Name(), c.getIndexedAccessType(t, name), prop.Flags()&ast.SymbolFlagsOptional != 0)
+				}
+			}
+		}
+		return member
+	})
+	if own == constraint {
+		return nil
+	}
+	return own
+}
+
+// suggestNamedType adds to an error how a function gets the exact type of a value that was read through a constraint, if the target
+// needs it, as in `<T extends { a: string }>(t: T): T["a"] => t.a`.
+func (r *Relater) suggestNamedType(target *Type) {
+	c := r.c
+	if !c.static || r.errorNode == nil || r.errorChain == nil || r.relation != c.assignableRelation || !core.Some(target.Distributed(), func(t *Type) bool {
+		return t.flags&TypeFlagsIndexedAccess != 0 && r.dependsOnTypeArgument(t.AsIndexedAccessType())
+	}) {
+		return
+	}
+	value := getCheckedValue(r.errorNode)
+	if value == nil {
+		return
+	}
+	object, pattern := c.describeGenericRead(value, "S")
+	if object == nil {
+		return
+	}
+	args := []any{c.TypeToString(object), c.TypeToString(c.GetNonNullableType(c.getTypeOfExpression(value))), pattern}
+	// The chain can be shared with a saved state.
+	var addLast func(chain *ErrorChain) *ErrorChain
+	addLast = func(chain *ErrorChain) *ErrorChain {
+		if chain == nil {
+			return &ErrorChain{message: diagnostics.This_value_was_read_from_a_0_so_it_has_the_type_1_that_the_constraint_declares_without_what_the_type_argument_adds_To_keep_the_exact_type_name_it_as_in_S_extends_1_value_Colon_2, args: args}
+		}
+		return &ErrorChain{next: addLast(chain.next), message: chain.message, args: chain.args}
+	}
+	r.errorChain = addLast(r.errorChain)
+}
+
+// getCheckedValue returns the expression whose type was compared, for the node at which the error is reported.
+func getCheckedValue(node *ast.Node) *ast.Node {
+	parent := node.Parent
+	switch {
+	case ast.IsReturnStatement(node):
+		return node.Expression()
+	case ast.IsVariableDeclaration(node) || ast.IsPropertyAssignment(node):
+		return node.Initializer()
+	case parent != nil && (ast.IsVariableDeclaration(parent) || ast.IsPropertyAssignment(parent)) && parent.Name() == node:
+		return parent.Initializer()
+	case ast.IsExpression(node):
+		return node
+	}
+	return nil
+}
+
+// describeGenericRead returns the type from which an expression reads by name or index, if it depends on a type parameter. It also
+// writes a type like it, in which the given type stands for the part that is read: `{ a: { b: S } }` for `t.a.b`.
+func (c *Checker) describeGenericRead(node *ast.Node, part string) (object *Type, pattern string) {
+	node = ast.SkipParentheses(node)
+	switch {
+	case ast.IsIdentifier(node):
+		symbol := c.getResolvedSymbol(node)
+		declaration := symbol.ValueDeclaration()
+		switch {
+		case declaration == nil:
+			return nil, ""
+		case ast.IsBindingElement(declaration):
+			return c.describeGenericPattern(declaration, part)
+		case ast.IsVariableDeclaration(declaration) && declaration.Type() == nil && declaration.Initializer() != nil:
+			return c.describeGenericRead(declaration.Initializer(), part)
+		}
+	case ast.IsPropertyAccessExpression(node):
+		return c.describeObject(node.Expression(), node.Name().Text(), part)
+	case ast.IsElementAccessExpression(node):
+		argument := node.AsElementAccessExpression().ArgumentExpression
+		if ast.IsStringLiteralLike(argument) {
+			return c.describeObject(node.Expression(), argument.Text(), part)
+		}
+		t := c.getDeclaredTypeOfValue(node.Expression())
+		constraint := c.getBaseConstraintOrType(t)
+		switch {
+		case everyType(constraint, c.isArrayType):
+			pattern = part + "[]"
+		case isTupleType(constraint) && ast.IsNumericLiteral(argument):
+			types := core.Map(c.getTypeArguments(constraint), c.TypeToString)
+			index, err := strconv.Atoi(argument.Text())
+			if err != nil || index >= len(types) || constraint.TargetTupleType().combinedFlags&ElementFlagsNonRequired != 0 {
+				return nil, ""
+			}
+			types[index] = part
+			pattern = "[" + strings.Join(types, ", ") + "]"
+		default:
+			return nil, ""
+		}
+		if c.isGenericObjectType(t) {
+			return t, pattern
+		}
+		return c.describeGenericRead(node.Expression(), pattern)
+	}
+	return nil, ""
+}
+
+func (c *Checker) describeObject(node *ast.Node, name string, part string) (object *Type, pattern string) {
+	t := c.getDeclaredTypeOfValue(node)
+	pattern = describeProperty(c.getPropertyOfType(c.getBaseConstraintOrType(t), name), name, part)
+	switch {
+	case !everyType(c.getBaseConstraintOrType(t), c.isRecord):
+		return nil, ""
+	case c.isGenericObjectType(t):
+		return t, pattern
+	}
+	return c.describeGenericRead(node, pattern)
+}
+
+func (c *Checker) describeGenericPattern(element *ast.Node, part string) (object *Type, pattern string) {
+	name := element.PropertyName()
+	if name == nil {
+		name = element.Name()
+	}
+	if !ast.IsObjectBindingPattern(element.Parent) || !ast.IsIdentifier(name) || element.AsBindingElement().DotDotDotToken != nil || element.Initializer() != nil {
+		return nil, ""
+	}
+	pattern = describeProperty(nil /*prop*/, name.Text(), part)
+	parent := element.Parent.Parent
+	switch {
+	case ast.IsBindingElement(parent):
+		return c.describeGenericPattern(parent, pattern)
+	case parent.Type() != nil:
+		if t := c.getTypeFromTypeNode(parent.Type()); c.isGenericObjectType(t) && everyType(c.getBaseConstraintOrType(t), c.isRecord) {
+			return t, describeProperty(c.getPropertyOfType(c.getBaseConstraintOrType(t), name.Text()), name.Text(), part)
+		}
+	case ast.IsVariableDeclaration(parent) && parent.Initializer() != nil:
+		return c.describeObject(parent.Initializer(), name.Text(), part)
+	}
+	return nil, ""
+}
+
+func describeProperty(prop *ast.Symbol, name string, part string) string {
+	if !scanner.IsIdentifierText(name, core.LanguageVariantStandard) {
+		name = strconv.Quote(name)
+	}
+	if prop != nil && prop.Flags()&ast.SymbolFlagsOptional != 0 {
+		name += "?"
+	}
+	return "{ " + name + ": " + part + " }"
+}
+
+// getDeclaredTypeOfValue returns the type of an expression. The checker replaces the type `T` of a variable by its constraint where
+// a property is read.
+func (c *Checker) getDeclaredTypeOfValue(node *ast.Node) *Type {
+	node = ast.SkipParentheses(node)
+	if ast.IsIdentifier(node) {
+		return c.getTypeOfSymbol(c.getResolvedSymbol(node))
+	}
+	return c.getTypeOfExpression(node)
 }
