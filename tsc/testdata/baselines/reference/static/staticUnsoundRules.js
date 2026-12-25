@@ -79,6 +79,14 @@ const small = (x: 0.0000001): "1e-7" => `${x}` as const;
 const zero = (x: -0.0): "0" => `${x}` as const;
 console.log(large(1e21), small(0.0000001), zero(-0.0));
 
+// Types of the library that the compiler looks up have no members, so a value loses its properties like for `{}`.
+const asObject: Object = { a: 1 };
+const asRegExp: RegExp = { a: 1 };
+const fromObject: { a?: string } = asObject;
+const fromRegExp: {} = asRegExp;
+const constrained = <T extends Object>(v: T): {} => v;
+console.log(fromObject, fromRegExp, constrained({ a: 1 }), constrained(1), constrained("a")); // {} each time
+
 
 //// [staticUnsoundRules.js]
 // Programs that use a rule of TypeScript that isn't sound there, and that give true types here. They are listed in
@@ -140,6 +148,13 @@ const large = (x) => `${x}`;
 const small = (x) => `${x}`;
 const zero = (x) => `${x}`;
 console.log(large(1e21), small(0.0000001), zero(-0.0));
+// Types of the library that the compiler looks up have no members, so a value loses its properties like for `{}`.
+const asObject = __convert_16({ a: 1n });
+const asRegExp = __convert_17({ a: 1n });
+const fromObject = asObject;
+const fromRegExp = asRegExp;
+const constrained = (v) => __convert_18(v);
+console.log(fromObject, fromRegExp, constrained({ a: 1n }), constrained(1n), constrained("a")); // {} each time
 function __convert_1(f) {
     return () => f();
 }
@@ -188,6 +203,15 @@ function __convert_15(v) {
 function __get_1(v, name) {
     const p = v?.[name];
     return p === void 0 || Object.hasOwn(v, name) || Object.getPrototypeOf(v) !== Object.prototype ? p : void 0;
+}
+function __convert_16(v) {
+    return {};
+}
+function __convert_17(v) {
+    return {};
+}
+function __convert_18(v) {
+    return {};
 }
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.

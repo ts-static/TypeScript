@@ -1150,7 +1150,7 @@ func NewChecker(program Program, tracer *Tracer) (*Checker, *sync.Mutex) {
 	c.getGlobalAwaitedSymbolOrNil = c.getGlobalTypeAliasResolver("Awaited", 1 /*arity*/, false /*reportErrors*/)
 	c.getGlobalNaNSymbolOrNil = c.getGlobalValueSymbolResolver("NaN", false /*reportErrors*/)
 	c.getGlobalRecordSymbol = c.getGlobalTypeAliasResolver("Record", 2 /*arity*/, true /*reportErrors*/)
-	c.getGlobalTemplateStringsArrayType = c.getGlobalTypeResolver("TemplateStringsArray", 0 /*arity*/, true /*reportErrors*/)
+	c.getGlobalTemplateStringsArrayType = c.getGlobalTypeResolver("TemplateStringsArray", 0 /*arity*/, !c.static /*reportErrors*/)
 	c.getGlobalESSymbolConstructorSymbolOrNil = c.getGlobalValueSymbolResolver("Symbol", false /*reportErrors*/)
 	c.getGlobalESSymbolConstructorTypeSymbolOrNil = c.getGlobalTypeSymbolResolver("SymbolConstructor", false /*reportErrors*/)
 	c.getGlobalImportCallOptionsType = c.getGlobalTypeResolver("ImportCallOptions", 0 /*arity*/, false /*reportErrors*/)
@@ -8322,6 +8322,10 @@ func (c *Checker) checkRegularExpressionLiteral(node *ast.Node) *Type {
 		nodeLinks.flags |= NodeCheckFlagsTypeChecked
 		c.checkGrammarRegularExpressionLiteral(node.AsRegularExpressionLiteral())
 	}
+	if c.static {
+		// This is an error, see staticrules.go.
+		return c.errorType
+	}
 	return c.globalRegExpType
 }
 
@@ -10416,6 +10420,17 @@ func (c *Checker) checkTaggedTemplateExpression(node *ast.Node) *Type {
 	if !c.checkGrammarTaggedTemplateChain(node.AsTaggedTemplateExpression()) {
 		c.checkGrammarTypeArguments(node, node.TypeArgumentList())
 	}
+	if c.static {
+		// This is an error, see staticrules.go. Only the parts are checked.
+		tagged := node.AsTaggedTemplateExpression()
+		c.checkExpression(tagged.Tag)
+		if ast.IsTemplateExpression(tagged.Template) {
+			for _, span := range tagged.Template.AsTemplateExpression().TemplateSpans.Nodes {
+				c.checkExpression(span.Expression())
+			}
+		}
+		return c.errorType
+	}
 	signature := c.getResolvedSignature(node, nil, CheckModeNormal)
 	c.checkDeprecatedSignature(signature, node)
 	return c.getReturnTypeOfSignature(signature)
@@ -11182,7 +11197,7 @@ func (c *Checker) checkImportMetaProperty(node *ast.Node) *Type {
 	}
 	file := ast.GetSourceFileOfNode(node)
 	debug.Assert(file.Flags&ast.NodeFlagsPossiblyContainsImportMeta != 0, "Containing file is missing import meta node flag.")
-	if node.Name().Text() == "meta" {
+	if node.Name().Text() == "meta" && !c.static {
 		return c.getGlobalImportMetaType()
 	}
 	return c.errorType

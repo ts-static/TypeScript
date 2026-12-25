@@ -536,3 +536,50 @@ console.log(large(1e21), small(0.0000001), zero(-0.0));
 >-0.0 : 0.0
 >0.0 : 0.0
 
+// Types of the library that the compiler looks up have no members, so a value loses its properties like for `{}`.
+const asObject: Object = { a: 1 };
+>asObject : Object
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+
+const asRegExp: RegExp = { a: 1 };
+>asRegExp : RegExp
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+
+const fromObject: { a?: string } = asObject;
+>fromObject : { a?: string; }
+>a : string | undefined
+>asObject : Object
+
+const fromRegExp: {} = asRegExp;
+>fromRegExp : {}
+>asRegExp : RegExp
+
+const constrained = <T extends Object>(v: T): {} => v;
+>constrained : <T extends Object>(v: T) => {}
+><T extends Object>(v: T): {} => v : <T extends Object>(v: T) => {}
+>v : T
+>v : T
+
+console.log(fromObject, fromRegExp, constrained({ a: 1 }), constrained(1), constrained("a")); // {} each time
+>console.log(fromObject, fromRegExp, constrained({ a: 1 }), constrained(1), constrained("a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>fromObject : { a?: string; }
+>fromRegExp : {}
+>constrained({ a: 1 }) : {}
+>constrained : <T extends Object>(v: T) => {}
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>constrained(1) : {}
+>constrained : <T extends Object>(v: T) => {}
+>1 : 1
+>constrained("a") : {}
+>constrained : <T extends Object>(v: T) => {}
+>"a" : "a"
+

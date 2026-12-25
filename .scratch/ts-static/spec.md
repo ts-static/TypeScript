@@ -143,7 +143,7 @@ const text = match(value,
 - **`{}`** accepts only records and dictionaries, and drops all their properties and entries. **`void`** is always `undefined`; converting a function to return `void` drops its result.
 - **Rest parameters:** a function converts to `(...r: string[]) => …` only if each of its parameters that takes its value from `r` accepts `undefined`, because a call can pass fewer arguments. A parameter without an annotation gets the type `string | undefined` there (ticket 55).
 - **Overloads** are intersections of function types. Their parameter types must be exclusive, and the implementation is checked against every signature. A call uses the first signature that its argument converts to, and a signature whose parameter type converts to an earlier one is an error. A function that returns a `boolean` for a union gets an inferred overload, such as `((x: undefined) => false) & ((x: string) => true)`, so testing its result narrows the argument. This replaces type predicates.
-- **Removed:** getters and setters, `this` outside classes, `any`, `unknown`, `object`, `Function`, other uses of `as`, `!`, `enum`, `namespace`, intersections with primitives
+- **Removed:** getters and setters, `this` outside classes, `any`, `unknown`, `object`, `Function`, other uses of `as`, `!`, `enum`, `namespace`, intersections with primitives, tagged templates, `import.meta`, and regular expressions, which come back later (tickets 67 and 72)
 - **`type` only:** `interface` is an error that suggests `type`. `A & { … }` replaces `extends`, and declarations with the same name never merge (ticket 42).
 
 ## Standard library
@@ -165,7 +165,7 @@ const text = match(value,
 
    **1b, in progress:** `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments. Until then, overloads are errors. Template strings (ticket 43), classes (ticket 27), structural `===` (ticket 08), `boolean` conditions (ticket 45), and names of JavaScript's globals and unary and bitwise operators (ticket 35) are done.
 
-   Known false types and wrong results come before new features: tickets 38, 50 and 74, and the open ones of tickets 55 to 68 (55, 56, 63, 65, 66 and 68 are done), and tickets 77, 78 and 79, from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done. Tickets 48 and 57 come after the other bugs. Then the tests that should find the others: tickets 51 and 52.
+   Known false types and wrong results come before new features: tickets 38, 50 and 74, and the open ones of tickets 55 to 68 (only ticket 57 is left), and tickets 77, 78 and 79, from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done. Tickets 48 and 57 come after the other bugs. Then the tests that should find the others: tickets 51 and 52.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.

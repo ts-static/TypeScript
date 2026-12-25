@@ -107,6 +107,112 @@ await h();
 >h() : unknown
 >h : () => unknown
 
+// A regular expression has no type, so nothing is said about what is done with it.
+const regExp: { a?: bigint } = /a/;
+>regExp : { a?: bigint; }
+>a : bigint | undefined
+>/a/ : any
+
+const same = /a/ === /b/;
+>same : boolean
+>/a/ === /b/ : boolean
+>/a/ : any
+>/b/ : any
+
+const tested = /a/gi.test("a");
+>tested : any
+>/a/gi.test("a") : any
+>/a/gi.test : any
+>/a/gi : any
+>test : any
+>"a" : "a"
+
+const matched = ((v: {} | string): string => match(v, (s: string) => "text", (o: {}) => "record"))(/a/);
+>matched : string
+>((v: {} | string): string => match(v, (s: string) => "text", (o: {}) => "record"))(/a/) : string
+>((v: {} | string): string => match(v, (s: string) => "text", (o: {}) => "record")) : (v: {} | string) => string
+>(v: {} | string): string => match(v, (s: string) => "text", (o: {}) => "record") : (v: {} | string) => string
+>v : string | {}
+>match(v, (s: string) => "text", (o: {}) => "record") : "text" | "record"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | {}
+>(s: string) => "text" : (s: string) => "text"
+>s : string
+>"text" : "text"
+>(o: {}) => "record" : (o: {}) => "record"
+>o : {}
+>"record" : "record"
+>/a/ : any
+
+const invalid = /(/;
+>invalid : any
+>/(/ : any
+
+// The parts of a tagged template are still checked.
+const tag = (texts: string[], ...values: bigint[]): string => "";
+>tag : (texts: string[], ...values: bigint[]) => string
+>(texts: string[], ...values: bigint[]): string => "" : (texts: string[], ...values: bigint[]) => string
+>texts : string[]
+>values : bigint[]
+>"" : ""
+
+const tagged: bigint = tag`a${1}b`;
+>tagged : bigint
+>tag`a${1}b` : any
+>tag : (texts: string[], ...values: bigint[]) => string
+>`a${1}b` : string
+>1 : 1
+
+const plain = tag`a`;
+>plain : any
+>tag`a` : any
+>tag : (texts: string[], ...values: bigint[]) => string
+>`a` : "a"
+
+const nested = tag`a${tag`b`}${missing}${text as string}`;
+>nested : any
+>tag`a${tag`b`}${missing}${text as string}` : any
+>tag : (texts: string[], ...values: bigint[]) => string
+>`a${tag`b`}${missing}${text as string}` : string
+>tag`b` : any
+>tag : (texts: string[], ...values: bigint[]) => string
+>`b` : "b"
+>missing : any
+>text as string : string
+>text : string
+
+const method = { m: tag }.m<string>`c`;
+>method : any
+>{ m: tag }.m<string>`c` : any
+>{ m: tag }.m : (texts: string[], ...values: bigint[]) => string
+>{ m: tag } : { m: (texts: string[], ...values: bigint[]) => string; }
+>m : (texts: string[], ...values: bigint[]) => string
+>tag : (texts: string[], ...values: bigint[]) => string
+>m : (texts: string[], ...values: bigint[]) => string
+>`c` : "c"
+
+const optional = { m: tag }?.m`c`;
+>optional : any
+>{ m: tag }?.m`c` : any
+>{ m: tag }?.m : (texts: string[], ...values: bigint[]) => string
+>{ m: tag } : { m: (texts: string[], ...values: bigint[]) => string; }
+>m : (texts: string[], ...values: bigint[]) => string
+>tag : (texts: string[], ...values: bigint[]) => string
+>m : (texts: string[], ...values: bigint[]) => string
+>`c` : "c"
+
+const untagged = `a${`b`}`;
+>untagged : "ab"
+>`a${`b`}` : "ab"
+>`b` : "b"
+
+const meta: string = import.meta.url;
+>meta : string
+>import.meta.url : any
+>import.meta : any
+>meta : any
+>url : any
+
 // TypeScript infers that this proves `v` to be a string, but ts-static has no type predicates.
 function isDefined(v: string | undefined) { return v !== undefined; }
 >isDefined : (v: string | undefined) => boolean

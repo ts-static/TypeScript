@@ -19,7 +19,7 @@ For each rule, small programs were compiled with `static` and run, about 300 in 
 
 ## Summary
 
-The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets 57 and 67 are still open. Ticket 77, which the work on ticket 68 found, is open too. Tickets 35, 45, 48 and 49 were known before, of which only ticket 48 is still open. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
+The review found 14 new rules that can fail: tickets 55 to 68. Of these, only ticket 57 is still open. Ticket 77, which the work on ticket 68 found, is open too. Tickets 35, 45, 48 and 49 were known before, of which only ticket 48 is still open. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
 
 ## Claims without proof
 
@@ -47,7 +47,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets
 | Types that grow endlessly are accepted at some depth | bans, unless their declarations show that it is right | `staticEndlessNames`, `staticMatchEndless`, `staticConstraintsRecursiveErrors`, model 14 |
 | So are types with more than three levels of the same declaration | fixes | `staticConstraintsRecursiveErrors`, model 14 |
 | Every value except `null` and `undefined` converts to `{}` | bans | `staticClassesNominalErrors`, `staticConversionUnsupported`, `staticRemovedTypes` |
-| A regular expression converts to `{}` and to records with optional properties | **open** | ticket 67 |
+| A regular expression converts to `{}` and to records with optional properties | bans regular expressions, until ticket 72 | `staticRemovedExpressions` |
 
 ## Functions
 

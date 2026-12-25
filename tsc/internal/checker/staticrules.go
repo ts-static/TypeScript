@@ -125,6 +125,9 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 	case ast.KindForInStatement:
 		r.replaced(node, "for...in", "for...of")
 	case ast.KindForOfStatement:
+		if modifier := node.AsForInOrOfStatement().AwaitModifier; modifier != nil {
+			r.removed(modifier, "await")
+		}
 		if initializer := node.Initializer(); !ast.IsVariableDeclarationList(initializer) {
 			r.checkAssignment(initializer, initializer)
 		}
@@ -168,8 +171,14 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 		if node.AsMetaProperty().KeywordToken == ast.KindNewKeyword {
 			// It has the type of the function, but is undefined in a call.
 			r.removed(node, "new.target")
+		} else if node.Name().Text() == "meta" {
+			r.removed(node, "import.meta")
 		}
-	case ast.KindCallExpression, ast.KindNewExpression, ast.KindTaggedTemplateExpression, ast.KindJsxOpeningElement, ast.KindJsxSelfClosingElement:
+	case ast.KindRegularExpressionLiteral:
+		c.error(node, diagnostics.Regular_expressions_cannot_be_used_when_option_static_is_enabled)
+	case ast.KindTaggedTemplateExpression:
+		c.error(node, diagnostics.Tagged_templates_cannot_be_used_when_option_static_is_enabled)
+	case ast.KindCallExpression, ast.KindNewExpression, ast.KindJsxOpeningElement, ast.KindJsxSelfClosingElement:
 		if !ast.IsCallExpression(node) || c.isMatchCall(node) || !c.isLibraryMatch(node.Expression()) {
 			r.checkCall(node)
 		}

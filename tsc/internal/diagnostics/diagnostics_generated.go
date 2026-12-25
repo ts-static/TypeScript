@@ -4120,6 +4120,10 @@ var A_rest_element_cannot_be_used_next_to_a_computed_key_when_option_static_is_e
 
 var Destructuring_a_computed_key_of_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with_instead = &Message{code: 18274, category: CategoryError, key: "Destructuring_a_computed_key_of_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with__18274", text: "Destructuring a computed key of a value of type '{0}' is not supported yet in this pattern. Read it with '[]' instead."}
 
+var Regular_expressions_cannot_be_used_when_option_static_is_enabled = &Message{code: 18275, category: CategoryError, key: "Regular_expressions_cannot_be_used_when_option_static_is_enabled_18275", text: "Regular expressions cannot be used when option 'static' is enabled."}
+
+var Tagged_templates_cannot_be_used_when_option_static_is_enabled = &Message{code: 18276, category: CategoryError, key: "Tagged_templates_cannot_be_used_when_option_static_is_enabled_18276", text: "Tagged templates cannot be used when option 'static' is enabled."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6720,6 +6724,8 @@ var allMessages = [...]**Message{
 	&Operator_0_can_only_be_applied_to_a_bigint_when_option_static_is_enabled_but_this_has_type_1,
 	&A_rest_element_cannot_be_used_next_to_a_computed_key_when_option_static_is_enabled_unless_the_type_of_the_key_is_a_single_literal_The_type_0_does_not_say_which_property_is_left_out,
 	&Destructuring_a_computed_key_of_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with_instead,
+	&Regular_expressions_cannot_be_used_when_option_static_is_enabled,
+	&Tagged_templates_cannot_be_used_when_option_static_is_enabled,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

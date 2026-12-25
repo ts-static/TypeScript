@@ -41,7 +41,7 @@ const f = "x" in { x: 1 };
 
 const g = {} instanceof isDefined;
 >g : Symbol(g, Decl(staticRemovedExpressions.ts, 12, 5))
->isDefined : Symbol(isDefined, Decl(staticRemovedExpressions.ts, 24, 10))
+>isDefined : Symbol(isDefined, Decl(staticRemovedExpressions.ts, 42, 37))
 
 function rest() {
 >rest : Symbol(rest, Decl(staticRemovedExpressions.ts, 12, 34))
@@ -77,19 +77,82 @@ function* k() { yield 1; }
 await h();
 >h : Symbol(h, Decl(staticRemovedExpressions.ts, 20, 5))
 
+// A regular expression has no type, so nothing is said about what is done with it.
+const regExp: { a?: bigint } = /a/;
+>regExp : Symbol(regExp, Decl(staticRemovedExpressions.ts, 27, 5))
+>a : Symbol(a, Decl(staticRemovedExpressions.ts, 27, 15))
+
+const same = /a/ === /b/;
+>same : Symbol(same, Decl(staticRemovedExpressions.ts, 28, 5))
+
+const tested = /a/gi.test("a");
+>tested : Symbol(tested, Decl(staticRemovedExpressions.ts, 29, 5))
+
+const matched = ((v: {} | string): string => match(v, (s: string) => "text", (o: {}) => "record"))(/a/);
+>matched : Symbol(matched, Decl(staticRemovedExpressions.ts, 30, 5))
+>v : Symbol(v, Decl(staticRemovedExpressions.ts, 30, 18))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRemovedExpressions.ts, 30, 18))
+>s : Symbol(s, Decl(staticRemovedExpressions.ts, 30, 55))
+>o : Symbol(o, Decl(staticRemovedExpressions.ts, 30, 78))
+
+const invalid = /(/;
+>invalid : Symbol(invalid, Decl(staticRemovedExpressions.ts, 31, 5))
+
+// The parts of a tagged template are still checked.
+const tag = (texts: string[], ...values: bigint[]): string => "";
+>tag : Symbol(tag, Decl(staticRemovedExpressions.ts, 34, 5))
+>texts : Symbol(texts, Decl(staticRemovedExpressions.ts, 34, 13))
+>values : Symbol(values, Decl(staticRemovedExpressions.ts, 34, 29))
+
+const tagged: bigint = tag`a${1}b`;
+>tagged : Symbol(tagged, Decl(staticRemovedExpressions.ts, 35, 5))
+>tag : Symbol(tag, Decl(staticRemovedExpressions.ts, 34, 5))
+
+const plain = tag`a`;
+>plain : Symbol(plain, Decl(staticRemovedExpressions.ts, 36, 5))
+>tag : Symbol(tag, Decl(staticRemovedExpressions.ts, 34, 5))
+
+const nested = tag`a${tag`b`}${missing}${text as string}`;
+>nested : Symbol(nested, Decl(staticRemovedExpressions.ts, 37, 5))
+>tag : Symbol(tag, Decl(staticRemovedExpressions.ts, 34, 5))
+>tag : Symbol(tag, Decl(staticRemovedExpressions.ts, 34, 5))
+>text : Symbol(text, Decl(staticRemovedExpressions.ts, 3, 5))
+
+const method = { m: tag }.m<string>`c`;
+>method : Symbol(method, Decl(staticRemovedExpressions.ts, 38, 5))
+>{ m: tag }.m : Symbol(m, Decl(staticRemovedExpressions.ts, 38, 16))
+>m : Symbol(m, Decl(staticRemovedExpressions.ts, 38, 16))
+>tag : Symbol(tag, Decl(staticRemovedExpressions.ts, 34, 5))
+>m : Symbol(m, Decl(staticRemovedExpressions.ts, 38, 16))
+
+const optional = { m: tag }?.m`c`;
+>optional : Symbol(optional, Decl(staticRemovedExpressions.ts, 39, 5))
+>{ m: tag }?.m : Symbol(m, Decl(staticRemovedExpressions.ts, 39, 18))
+>m : Symbol(m, Decl(staticRemovedExpressions.ts, 39, 18))
+>tag : Symbol(tag, Decl(staticRemovedExpressions.ts, 34, 5))
+>m : Symbol(m, Decl(staticRemovedExpressions.ts, 39, 18))
+
+const untagged = `a${`b`}`;
+>untagged : Symbol(untagged, Decl(staticRemovedExpressions.ts, 40, 5))
+
+const meta: string = import.meta.url;
+>meta : Symbol(meta, Decl(staticRemovedExpressions.ts, 42, 5))
+>meta : Symbol(ImportMetaExpression.meta)
+
 // TypeScript infers that this proves `v` to be a string, but ts-static has no type predicates.
 function isDefined(v: string | undefined) { return v !== undefined; }
->isDefined : Symbol(isDefined, Decl(staticRemovedExpressions.ts, 24, 10))
->v : Symbol(v, Decl(staticRemovedExpressions.ts, 27, 19))
->v : Symbol(v, Decl(staticRemovedExpressions.ts, 27, 19))
+>isDefined : Symbol(isDefined, Decl(staticRemovedExpressions.ts, 42, 37))
+>v : Symbol(v, Decl(staticRemovedExpressions.ts, 45, 19))
+>v : Symbol(v, Decl(staticRemovedExpressions.ts, 45, 19))
 >undefined : Symbol(undefined)
 
 const l = (v: string | undefined): string => isDefined(v) ? v : "none";
->l : Symbol(l, Decl(staticRemovedExpressions.ts, 28, 5))
->v : Symbol(v, Decl(staticRemovedExpressions.ts, 28, 11))
->isDefined : Symbol(isDefined, Decl(staticRemovedExpressions.ts, 24, 10))
->v : Symbol(v, Decl(staticRemovedExpressions.ts, 28, 11))
->v : Symbol(v, Decl(staticRemovedExpressions.ts, 28, 11))
+>l : Symbol(l, Decl(staticRemovedExpressions.ts, 46, 5))
+>v : Symbol(v, Decl(staticRemovedExpressions.ts, 46, 11))
+>isDefined : Symbol(isDefined, Decl(staticRemovedExpressions.ts, 42, 37))
+>v : Symbol(v, Decl(staticRemovedExpressions.ts, 46, 11))
+>v : Symbol(v, Decl(staticRemovedExpressions.ts, 46, 11))
 
 export {};
 

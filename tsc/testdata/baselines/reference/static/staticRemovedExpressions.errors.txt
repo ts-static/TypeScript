@@ -21,13 +21,30 @@ staticRemovedExpressions.ts(23,19): error TS2697: An async function or method mu
 staticRemovedExpressions.ts(23,27): error TS18208: Generators cannot be used when option 'static' is enabled.
 staticRemovedExpressions.ts(24,9): error TS18208: Generators cannot be used when option 'static' is enabled.
 staticRemovedExpressions.ts(25,1): error TS18202: 'await' cannot be used when option 'static' is enabled.
-staticRemovedExpressions.ts(29,61): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+staticRemovedExpressions.ts(28,32): error TS18275: Regular expressions cannot be used when option 'static' is enabled.
+staticRemovedExpressions.ts(29,14): error TS18275: Regular expressions cannot be used when option 'static' is enabled.
+staticRemovedExpressions.ts(29,22): error TS18275: Regular expressions cannot be used when option 'static' is enabled.
+staticRemovedExpressions.ts(30,16): error TS18275: Regular expressions cannot be used when option 'static' is enabled.
+staticRemovedExpressions.ts(31,100): error TS18275: Regular expressions cannot be used when option 'static' is enabled.
+staticRemovedExpressions.ts(32,17): error TS18275: Regular expressions cannot be used when option 'static' is enabled.
+staticRemovedExpressions.ts(32,19): error TS1005: ')' expected.
+staticRemovedExpressions.ts(36,24): error TS18276: Tagged templates cannot be used when option 'static' is enabled.
+staticRemovedExpressions.ts(37,15): error TS18276: Tagged templates cannot be used when option 'static' is enabled.
+staticRemovedExpressions.ts(38,16): error TS18276: Tagged templates cannot be used when option 'static' is enabled.
+staticRemovedExpressions.ts(38,23): error TS18276: Tagged templates cannot be used when option 'static' is enabled.
+staticRemovedExpressions.ts(38,32): error TS2304: Cannot find name 'missing'.
+staticRemovedExpressions.ts(38,42): error TS18205: Type assertions cannot be used when option 'static' is enabled, because they are not proven. Test the value, or use 'satisfies'.
+staticRemovedExpressions.ts(39,16): error TS18276: Tagged templates cannot be used when option 'static' is enabled.
+staticRemovedExpressions.ts(40,18): error TS18276: Tagged templates cannot be used when option 'static' is enabled.
+staticRemovedExpressions.ts(40,31): error TS1358: Tagged template expressions are not permitted in an optional chain.
+staticRemovedExpressions.ts(43,22): error TS18202: 'import.meta' cannot be used when option 'static' is enabled.
+staticRemovedExpressions.ts(47,61): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
   Type 'undefined' is not assignable to type 'string'.
 
 
 !!! error TS2318: Cannot find global type 'IterableIterator'.
 !!! error TS2318: Cannot find global type 'Promise'.
-==== staticRemovedExpressions.ts (22 errors) ====
+==== staticRemovedExpressions.ts (39 errors) ====
     // Expressions that claim a type without proof, or need features that ts-static doesn't have.
     
     type X = { x: double };
@@ -95,6 +112,58 @@ staticRemovedExpressions.ts(29,61): error TS2322: Type 'string | undefined' is n
     await h();
     ~~~~~
 !!! error TS18202: 'await' cannot be used when option 'static' is enabled.
+    
+    // A regular expression has no type, so nothing is said about what is done with it.
+    const regExp: { a?: bigint } = /a/;
+                                   ~~~
+!!! error TS18275: Regular expressions cannot be used when option 'static' is enabled.
+    const same = /a/ === /b/;
+                 ~~~
+!!! error TS18275: Regular expressions cannot be used when option 'static' is enabled.
+                         ~~~
+!!! error TS18275: Regular expressions cannot be used when option 'static' is enabled.
+    const tested = /a/gi.test("a");
+                   ~~~~~
+!!! error TS18275: Regular expressions cannot be used when option 'static' is enabled.
+    const matched = ((v: {} | string): string => match(v, (s: string) => "text", (o: {}) => "record"))(/a/);
+                                                                                                       ~~~
+!!! error TS18275: Regular expressions cannot be used when option 'static' is enabled.
+    const invalid = /(/;
+                    ~~~
+!!! error TS18275: Regular expressions cannot be used when option 'static' is enabled.
+                      
+!!! error TS1005: ')' expected.
+    
+    // The parts of a tagged template are still checked.
+    const tag = (texts: string[], ...values: bigint[]): string => "";
+    const tagged: bigint = tag`a${1}b`;
+                           ~~~~~~~~~~~
+!!! error TS18276: Tagged templates cannot be used when option 'static' is enabled.
+    const plain = tag`a`;
+                  ~~~~~~
+!!! error TS18276: Tagged templates cannot be used when option 'static' is enabled.
+    const nested = tag`a${tag`b`}${missing}${text as string}`;
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18276: Tagged templates cannot be used when option 'static' is enabled.
+                          ~~~~~~
+!!! error TS18276: Tagged templates cannot be used when option 'static' is enabled.
+                                   ~~~~~~~
+!!! error TS2304: Cannot find name 'missing'.
+                                             ~~~~~~~~~~~~~~
+!!! error TS18205: Type assertions cannot be used when option 'static' is enabled, because they are not proven. Test the value, or use 'satisfies'.
+    const method = { m: tag }.m<string>`c`;
+                   ~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18276: Tagged templates cannot be used when option 'static' is enabled.
+    const optional = { m: tag }?.m`c`;
+                     ~~~~~~~~~~~~~~~~
+!!! error TS18276: Tagged templates cannot be used when option 'static' is enabled.
+                                  ~~~
+!!! error TS1358: Tagged template expressions are not permitted in an optional chain.
+    const untagged = `a${`b`}`;
+    
+    const meta: string = import.meta.url;
+                         ~~~~~~
+!!! error TS18202: 'import.meta' cannot be used when option 'static' is enabled.
     
     // TypeScript infers that this proves `v` to be a string, but ts-static has no type predicates.
     function isDefined(v: string | undefined) { return v !== undefined; }

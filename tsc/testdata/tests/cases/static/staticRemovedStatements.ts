@@ -29,6 +29,7 @@ for (;;) {}
 for (let i = 0; i < 1; i++) {}
 for (const k in { x: 1 }) {}
 for (let x of [1]) {}
+for await (const x of [1]) {}
 switch (e) {
     case 1: break;
 }
