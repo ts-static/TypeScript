@@ -336,6 +336,10 @@ If a type has finitely many different parts, there are finitely many pairs. The 
 
 A generic type can have endlessly many parts, as `type N<T> = { v: T; n?: N<T[]> }`. The theorems still hold, but the search for a set may not end. Then the compiler must report an error (18200, or 18265 for `===`). It must never accept a pair because it is tired of looking: the set wouldn't be consistent, and a value could have a false type at the depth where the search stopped.
 
+For `===` on two values of the same type, no literal widens, so the only question is whether the type contains a function. The endlessly many parts come from finitely many declarations, and each one can be decided once. Assume that its type parameters are data, and that every declaration it uses is data if the type arguments are. If its body then has no function, and all type arguments in it are data, the assumption holds for all versions: filling in data for a parameter puts data in the place of data. So `N<double>` is data, and so is `N<T>` with `T extends Data`.
+
+This needs a body that keeps its shape when a type argument is filled in. A conditional type, a part `T["x"]` and a mapped type over the keys of `T` don't, so error 18265 remains for them. It also remains for two different types, such as `N<double>` and `N<3>`, because each level compares its numbers in another way.
+
 ### What this doesn't show
 
 - It is a proof on paper for the rules, not for the compiler, and it isn't mechanised.

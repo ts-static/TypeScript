@@ -49,3 +49,26 @@ console.log(sameInner({ inner: { x: 1.0, y: 1.0 } }, { inner: { x: 1.0, y: 2.0 }
 type Box<T extends Data> = { value: T };
 const sameBox = <T extends Data>(v: Box<T>, w: Box<T>): boolean => v === w;
 console.log(sameBox({ value: "a" }, { value: "a" }));
+
+// Types that contain ever larger types.
+type Growing<T> = { value: T; next?: Growing<T[]> };
+const sameGrowing = (v: Growing<double>, w: Growing<double>): boolean => v === w;
+const sameGrowingOf = <T extends Data>(v: Growing<T>, w: Growing<T>): boolean => v === w;
+const isSameOrAbsent = (v: Growing<double> | undefined, w: Growing<double>): boolean => v === w;
+const one: Growing<double> = { value: 1.0, next: { value: [2.0], next: { value: [[nan]] } } };
+const other: Growing<double> = { value: 1.0, next: { value: [2.0], next: { value: [[4.0]] } } };
+console.log(sameGrowing(one, { value: 1.0, next: { value: [2.0], next: { value: [[nan]] } } }), sameGrowing(one, other), sameGrowing(one, { value: 1.0 }));
+console.log(sameGrowingOf(one, one), sameGrowingOf(one, other), sameGrowingOf<Point>({ value: { x: 1.0 } }, { value: { x: 1.0 } }), isSameOrAbsent(undefined, one), isSameOrAbsent(one, one));
+console.log(same(one, one), same(one, other), same<Growing<double>[]>([one], [other]), contains([one, other], other));
+
+// Several types can grow together, also in dictionaries, tuples and unions.
+type Even<T> = { even: T; odds: { [key: string]: Odd<[T, T]> } } | null;
+type Odd<T> = { odd: T | string; inner: { evens: Even<{ item: T }>[] } };
+const sameEven = (v: Even<bigint>, w: Even<bigint>): boolean => v === w;
+const sameEvenOf = <T extends Data>(v: Even<T>, w: Even<T>): boolean => v === w;
+const makeEven = (last: bigint): Even<bigint> => ({ even: 1, odds: { a: { odd: [1, 2], inner: { evens: [null, { even: { item: [3, last] }, odds: {} }] } } } });
+console.log(sameEven(makeEven(4), makeEven(4)), sameEven(makeEven(4), makeEven(5)), sameEven(null, null));
+
+// A literal widens next to an ever larger type.
+const sameCount = (v: { count: 3; list: Growing<double> }, w: { count: double; list: Growing<double> }): boolean => v === w;
+console.log(sameCount({ count: 3, list: one }, { count: 3.0, list: one }), sameCount({ count: 3, list: one }, { count: 3.0, list: other }));

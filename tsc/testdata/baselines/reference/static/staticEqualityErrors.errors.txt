@@ -50,16 +50,23 @@ staticEqualityErrors.ts(77,17): error TS18241: A function that is still generic 
 staticEqualityErrors.ts(80,47): error TS18203: '==' cannot be used when option 'static' is enabled. Use '===' instead.
 staticEqualityErrors.ts(83,113): error TS18263: Comparing values of types '{ x: 1.0; } | { x: double; y: string; }' and '{ x: decimal; } | { x: bigint; y: string; }' with '===' is not supported yet, because their types do not decide whether a number is compared as a 'bigint', 'double' or 'decimal'.
 staticEqualityErrors.ts(84,124): error TS18263: Comparing values of types '{ x: 1.0; } | { x: T; y: string; }' and '{ x: decimal; } | { x: bigint; y: string; }' with '===' is not supported yet, because their types do not decide whether a number is compared as a 'bigint', 'double' or 'decimal'.
-staticEqualityErrors.ts(89,65): error TS18265: Comparing values of types 'Growing<double>' and 'Growing<double>' with '===' needs ever larger types.
-staticEqualityErrors.ts(90,60): error TS18265: Comparing values of types 'Growing<double>' and 'Growing<3>' with '!==' needs ever larger types.
-staticEqualityErrors.ts(91,71): error TS18265: Comparing values of types 'Growing<T>' and 'Growing<T>' with '===' needs ever larger types.
-staticEqualityErrors.ts(92,83): error TS18265: Comparing values of types '{ x: Growing<string>; }[]' and '{ x: Growing<string>; }[]' with '===' needs ever larger types.
-staticEqualityErrors.ts(94,78): error TS18265: Comparing values of types 'Branching<double>' and 'Branching<bigint | double>' with '===' needs ever larger types.
-staticEqualityErrors.ts(98,75): error TS18224: Values of types 'GrowingCalls<double>' and 'GrowingCalls<double>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
-staticEqualityErrors.ts(99,58): error TS18225: Values of types 'Growing<T>' and 'Growing<T>' cannot be compared with '===' when option 'static' is enabled, because type parameter 'T' can stand for a type with functions. Add 'Data' to its constraint.
+staticEqualityErrors.ts(94,60): error TS18265: Comparing values of types 'Growing<double>' and 'Growing<3>' with '!==' needs ever larger types.
+staticEqualityErrors.ts(96,78): error TS18265: Comparing values of types 'Branching<double>' and 'Branching<bigint | double>' with '===' needs ever larger types.
+staticEqualityErrors.ts(100,75): error TS18224: Values of types 'GrowingCalls<double>' and 'GrowingCalls<double>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityErrors.ts(101,58): error TS18225: Values of types 'Growing<T>' and 'Growing<T>' cannot be compared with '===' when option 'static' is enabled, because type parameter 'T' can stand for a type with functions. Add 'Data' to its constraint.
+staticEqualityErrors.ts(102,77): error TS18224: Values of types 'Growing<() => double>' and 'Growing<() => double>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityErrors.ts(104,79): error TS18224: Values of types 'GrowingToCalls<double>' and 'GrowingToCalls<double>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityErrors.ts(106,91): error TS18224: Values of types 'GrowingMapped<{ x: double; }>' and 'GrowingMapped<{ x: double; }>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityErrors.ts(108,77): error TS18224: Values of types 'GrowingChoice<double>' and 'GrowingChoice<double>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityErrors.ts(109,6): error TS2344: Type 'Growing<() => double>' does not satisfy the constraint 'Data'.
+staticEqualityErrors.ts(113,77): error TS18265: Comparing values of types 'GrowingUnused<double>' and 'GrowingUnused<double>' with '===' needs ever larger types.
+staticEqualityErrors.ts(115,87): error TS18265: Comparing values of types 'GrowingCopy<{ x: double; }>' and 'GrowingCopy<{ x: double; }>' with '===' needs ever larger types.
+staticEqualityErrors.ts(117,73): error TS18265: Comparing values of types 'GrowingDeep<double>' and 'GrowingDeep<double>' with '===' needs ever larger types.
+staticEqualityErrors.ts(118,6): error TS2344: Type 'GrowingUnused<double>' does not satisfy the constraint 'Data'.
+staticEqualityErrors.ts(121,98): error TS18265: Comparing values of types '{ value: 3; next?: undefined; } | Growing<double>' and 'Growing<double>' with '===' needs ever larger types.
 
 
-==== staticEqualityErrors.ts (55 errors) ====
+==== staticEqualityErrors.ts (62 errors) ====
     type Point = { x: double };
     
     // Functions can't be compared, and neither can values that contain one on both sides.
@@ -249,20 +256,16 @@ staticEqualityErrors.ts(99,58): error TS18225: Values of types 'Growing<T>' and 
 !!! error TS18263: Comparing values of types '{ x: 1.0; } | { x: T; y: string; }' and '{ x: decimal; } | { x: bigint; y: string; }' with '===' is not supported yet, because their types do not decide whether a number is compared as a 'bigint', 'double' or 'decimal'.
     as<double>({ x: 1.0 }, { x: 1 });
     
-    // These types contain ever larger types, so the search for functions would never end.
+    // These types contain ever larger types. No version of them has a function, so two values of the same type can be compared.
     type Growing<T> = { value: T; next?: Growing<T[]> };
     const at = (p: Growing<double>, q: Growing<double>): boolean => p === q;
-                                                                    ~~~~~~~
-!!! error TS18265: Comparing values of types 'Growing<double>' and 'Growing<double>' with '===' needs ever larger types.
+    const av = <T extends Data>(p: Growing<T>, q: Growing<T>): boolean => p === q;
+    const aw = (p: { x: Growing<string> }[], q: { x: Growing<string> }[]): boolean => p === q;
+    
+    // For different types, each level would need other code.
     const au = (p: Growing<double>, q: Growing<3>): boolean => p !== q;
                                                                ~~~~~~~
 !!! error TS18265: Comparing values of types 'Growing<double>' and 'Growing<3>' with '!==' needs ever larger types.
-    const av = <T extends Data>(p: Growing<T>, q: Growing<T>): boolean => p === q;
-                                                                          ~~~~~~~
-!!! error TS18265: Comparing values of types 'Growing<T>' and 'Growing<T>' with '===' needs ever larger types.
-    const aw = (p: { x: Growing<string> }[], q: { x: Growing<string> }[]): boolean => p === q;
-                                                                                      ~~~~~~~
-!!! error TS18265: Comparing values of types '{ x: Growing<string>; }[]' and '{ x: Growing<string>; }[]' with '===' needs ever larger types.
     type Branching<T> = { value: T; left?: Branching<T[]>; right?: Branching<[T]> };
     const ax = (p: Branching<double>, q: Branching<bigint | double>): boolean => p === q;
                                                                                  ~~~~~~~
@@ -276,4 +279,44 @@ staticEqualityErrors.ts(99,58): error TS18225: Values of types 'Growing<T>' and 
     const az = <T>(p: Growing<T>, q: Growing<T>): boolean => p === q;
                                                              ~~~~~~~
 !!! error TS18225: Values of types 'Growing<T>' and 'Growing<T>' cannot be compared with '===' when option 'static' is enabled, because type parameter 'T' can stand for a type with functions. Add 'Data' to its constraint.
+    const ba = (p: Growing<() => double>, q: Growing<() => double>): boolean => p === q;
+                                                                                ~~~~~~~
+!!! error TS18224: Values of types 'Growing<() => double>' and 'Growing<() => double>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    type GrowingToCalls<T> = { value: T; next?: GrowingToCalls<() => T> };
+    const bb = (p: GrowingToCalls<double>, q: GrowingToCalls<double>): boolean => p === q;
+                                                                                  ~~~~~~~
+!!! error TS18224: Values of types 'GrowingToCalls<double>' and 'GrowingToCalls<double>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    type GrowingMapped<T> = { value: T; next?: GrowingMapped<{ [K in keyof T]: () => T[K] }> };
+    const bc = (p: GrowingMapped<{ x: double }>, q: GrowingMapped<{ x: double }>): boolean => p === q;
+                                                                                              ~~~~~~~
+!!! error TS18224: Values of types 'GrowingMapped<{ x: double; }>' and 'GrowingMapped<{ x: double; }>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    type GrowingChoice<T> = { value: T extends double[][][] ? () => double : double; next?: GrowingChoice<T[]> };
+    const bd = (p: GrowingChoice<double>, q: GrowingChoice<double>): boolean => p === q;
+                                                                                ~~~~~~~
+!!! error TS18224: Values of types 'GrowingChoice<double>' and 'GrowingChoice<double>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    same<Growing<() => double>>({ value: () => 1.0 }, { value: () => 1.0 });
+         ~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2344: Type 'Growing<() => double>' does not satisfy the constraint 'Data'.
+    
+    // The compiler can't tell whether a larger version has a function.
+    type GrowingUnused<T> = { value: double; next?: GrowingUnused<() => T> };
+    const be = (p: GrowingUnused<double>, q: GrowingUnused<double>): boolean => p === q;
+                                                                                ~~~~~~~
+!!! error TS18265: Comparing values of types 'GrowingUnused<double>' and 'GrowingUnused<double>' with '===' needs ever larger types.
+    type GrowingCopy<T> = { value: T; next?: GrowingCopy<{ inner: { [K in keyof T]: T[K] } }> };
+    const bf = (p: GrowingCopy<{ x: double }>, q: GrowingCopy<{ x: double }>): boolean => p === q;
+                                                                                          ~~~~~~~
+!!! error TS18265: Comparing values of types 'GrowingCopy<{ x: double; }>' and 'GrowingCopy<{ x: double; }>' with '===' needs ever larger types.
+    type GrowingDeep<T> = { value: T extends { x: infer U } ? U : double; next?: GrowingDeep<{ y: T }> };
+    const bg = (p: GrowingDeep<double>, q: GrowingDeep<double>): boolean => p === q;
+                                                                            ~~~~~~~
+!!! error TS18265: Comparing values of types 'GrowingDeep<double>' and 'GrowingDeep<double>' with '===' needs ever larger types.
+    same<GrowingUnused<double>>({ value: 1.0 }, { value: 1.0 });
+         ~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2344: Type 'GrowingUnused<double>' does not satisfy the constraint 'Data'.
+    
+    // A literal widens next to the ever larger type, whose parts aren't all known.
+    const bh = (p: { value: 3; next?: undefined } | Growing<double>, q: Growing<double>): boolean => p === q;
+                                                                                                     ~~~~~~~
+!!! error TS18265: Comparing values of types '{ value: 3; next?: undefined; } | Growing<double>' and 'Growing<double>' with '===' needs ever larger types.
     

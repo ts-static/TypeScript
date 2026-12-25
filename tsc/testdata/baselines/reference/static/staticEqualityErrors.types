@@ -531,7 +531,7 @@ as<double>({ x: 1.0 }, { x: 1 });
 >x : 1
 >1 : 1
 
-// These types contain ever larger types, so the search for functions would never end.
+// These types contain ever larger types. No version of them has a function, so two values of the same type can be compared.
 type Growing<T> = { value: T; next?: Growing<T[]> };
 >Growing : Growing<T>
 >value : T
@@ -545,15 +545,6 @@ const at = (p: Growing<double>, q: Growing<double>): boolean => p === q;
 >p === q : boolean
 >p : Growing<double>
 >q : Growing<double>
-
-const au = (p: Growing<double>, q: Growing<3>): boolean => p !== q;
->au : (p: Growing<double>, q: Growing<3>) => boolean
->(p: Growing<double>, q: Growing<3>): boolean => p !== q : (p: Growing<double>, q: Growing<3>) => boolean
->p : Growing<double>
->q : Growing<3>
->p !== q : boolean
->p : Growing<double>
->q : Growing<3>
 
 const av = <T extends Data>(p: Growing<T>, q: Growing<T>): boolean => p === q;
 >av : <T extends Data>(p: Growing<T>, q: Growing<T>) => boolean
@@ -574,6 +565,16 @@ const aw = (p: { x: Growing<string> }[], q: { x: Growing<string> }[]): boolean =
 >p === q : boolean
 >p : { x: Growing<string>; }[]
 >q : { x: Growing<string>; }[]
+
+// For different types, each level would need other code.
+const au = (p: Growing<double>, q: Growing<3>): boolean => p !== q;
+>au : (p: Growing<double>, q: Growing<3>) => boolean
+>(p: Growing<double>, q: Growing<3>): boolean => p !== q : (p: Growing<double>, q: Growing<3>) => boolean
+>p : Growing<double>
+>q : Growing<3>
+>p !== q : boolean
+>p : Growing<double>
+>q : Growing<3>
 
 type Branching<T> = { value: T; left?: Branching<T[]>; right?: Branching<[T]> };
 >Branching : Branching<T>
@@ -614,4 +615,139 @@ const az = <T>(p: Growing<T>, q: Growing<T>): boolean => p === q;
 >p === q : boolean
 >p : Growing<T>
 >q : Growing<T>
+
+const ba = (p: Growing<() => double>, q: Growing<() => double>): boolean => p === q;
+>ba : (p: Growing<() => double>, q: Growing<() => double>) => boolean
+>(p: Growing<() => double>, q: Growing<() => double>): boolean => p === q : (p: Growing<() => double>, q: Growing<() => double>) => boolean
+>p : Growing<() => double>
+>q : Growing<() => double>
+>p === q : boolean
+>p : Growing<() => double>
+>q : Growing<() => double>
+
+type GrowingToCalls<T> = { value: T; next?: GrowingToCalls<() => T> };
+>GrowingToCalls : GrowingToCalls<T>
+>value : T
+>next : GrowingToCalls<() => T> | undefined
+
+const bb = (p: GrowingToCalls<double>, q: GrowingToCalls<double>): boolean => p === q;
+>bb : (p: GrowingToCalls<double>, q: GrowingToCalls<double>) => boolean
+>(p: GrowingToCalls<double>, q: GrowingToCalls<double>): boolean => p === q : (p: GrowingToCalls<double>, q: GrowingToCalls<double>) => boolean
+>p : GrowingToCalls<double>
+>q : GrowingToCalls<double>
+>p === q : boolean
+>p : GrowingToCalls<double>
+>q : GrowingToCalls<double>
+
+type GrowingMapped<T> = { value: T; next?: GrowingMapped<{ [K in keyof T]: () => T[K] }> };
+>GrowingMapped : GrowingMapped<T>
+>value : T
+>next : GrowingMapped<{ [K in keyof T]: () => T[K]; }> | undefined
+
+const bc = (p: GrowingMapped<{ x: double }>, q: GrowingMapped<{ x: double }>): boolean => p === q;
+>bc : (p: GrowingMapped<{ x: double; }>, q: GrowingMapped<{ x: double; }>) => boolean
+>(p: GrowingMapped<{ x: double }>, q: GrowingMapped<{ x: double }>): boolean => p === q : (p: GrowingMapped<{ x: double; }>, q: GrowingMapped<{ x: double; }>) => boolean
+>p : GrowingMapped<{ x: double; }>
+>x : double
+>q : GrowingMapped<{ x: double; }>
+>x : double
+>p === q : boolean
+>p : GrowingMapped<{ x: double; }>
+>q : GrowingMapped<{ x: double; }>
+
+type GrowingChoice<T> = { value: T extends double[][][] ? () => double : double; next?: GrowingChoice<T[]> };
+>GrowingChoice : GrowingChoice<T>
+>value : T extends double[][][] ? () => double : double
+>next : GrowingChoice<T[]> | undefined
+
+const bd = (p: GrowingChoice<double>, q: GrowingChoice<double>): boolean => p === q;
+>bd : (p: GrowingChoice<double>, q: GrowingChoice<double>) => boolean
+>(p: GrowingChoice<double>, q: GrowingChoice<double>): boolean => p === q : (p: GrowingChoice<double>, q: GrowingChoice<double>) => boolean
+>p : GrowingChoice<double>
+>q : GrowingChoice<double>
+>p === q : boolean
+>p : GrowingChoice<double>
+>q : GrowingChoice<double>
+
+same<Growing<() => double>>({ value: () => 1.0 }, { value: () => 1.0 });
+>same<Growing<() => double>>({ value: () => 1.0 }, { value: () => 1.0 }) : boolean
+>same : <T extends Data>(p: T, q: T) => boolean
+>{ value: () => 1.0 } : { value: () => double; }
+>value : () => double
+>() => 1.0 : () => double
+>1.0 : 1.0
+>{ value: () => 1.0 } : { value: () => double; }
+>value : () => double
+>() => 1.0 : () => double
+>1.0 : 1.0
+
+// The compiler can't tell whether a larger version has a function.
+type GrowingUnused<T> = { value: double; next?: GrowingUnused<() => T> };
+>GrowingUnused : GrowingUnused<T>
+>value : double
+>next : GrowingUnused<() => T> | undefined
+
+const be = (p: GrowingUnused<double>, q: GrowingUnused<double>): boolean => p === q;
+>be : (p: GrowingUnused<double>, q: GrowingUnused<double>) => boolean
+>(p: GrowingUnused<double>, q: GrowingUnused<double>): boolean => p === q : (p: GrowingUnused<double>, q: GrowingUnused<double>) => boolean
+>p : GrowingUnused<double>
+>q : GrowingUnused<double>
+>p === q : boolean
+>p : GrowingUnused<double>
+>q : GrowingUnused<double>
+
+type GrowingCopy<T> = { value: T; next?: GrowingCopy<{ inner: { [K in keyof T]: T[K] } }> };
+>GrowingCopy : GrowingCopy<T>
+>value : T
+>next : GrowingCopy<{ inner: { [K in keyof T]: T[K]; }; }> | undefined
+>inner : { [K in keyof T]: T[K]; }
+
+const bf = (p: GrowingCopy<{ x: double }>, q: GrowingCopy<{ x: double }>): boolean => p === q;
+>bf : (p: GrowingCopy<{ x: double; }>, q: GrowingCopy<{ x: double; }>) => boolean
+>(p: GrowingCopy<{ x: double }>, q: GrowingCopy<{ x: double }>): boolean => p === q : (p: GrowingCopy<{ x: double; }>, q: GrowingCopy<{ x: double; }>) => boolean
+>p : GrowingCopy<{ x: double; }>
+>x : double
+>q : GrowingCopy<{ x: double; }>
+>x : double
+>p === q : boolean
+>p : GrowingCopy<{ x: double; }>
+>q : GrowingCopy<{ x: double; }>
+
+type GrowingDeep<T> = { value: T extends { x: infer U } ? U : double; next?: GrowingDeep<{ y: T }> };
+>GrowingDeep : GrowingDeep<T>
+>value : T extends { x: infer U; } ? U : double
+>x : U
+>next : GrowingDeep<{ y: T; }> | undefined
+>y : T
+
+const bg = (p: GrowingDeep<double>, q: GrowingDeep<double>): boolean => p === q;
+>bg : (p: GrowingDeep<double>, q: GrowingDeep<double>) => boolean
+>(p: GrowingDeep<double>, q: GrowingDeep<double>): boolean => p === q : (p: GrowingDeep<double>, q: GrowingDeep<double>) => boolean
+>p : GrowingDeep<double>
+>q : GrowingDeep<double>
+>p === q : boolean
+>p : GrowingDeep<double>
+>q : GrowingDeep<double>
+
+same<GrowingUnused<double>>({ value: 1.0 }, { value: 1.0 });
+>same<GrowingUnused<double>>({ value: 1.0 }, { value: 1.0 }) : boolean
+>same : <T extends Data>(p: T, q: T) => boolean
+>{ value: 1.0 } : { value: double; }
+>value : double
+>1.0 : 1.0
+>{ value: 1.0 } : { value: double; }
+>value : double
+>1.0 : 1.0
+
+// A literal widens next to the ever larger type, whose parts aren't all known.
+const bh = (p: { value: 3; next?: undefined } | Growing<double>, q: Growing<double>): boolean => p === q;
+>bh : (p: { value: 3; next?: undefined; } | Growing<double>, q: Growing<double>) => boolean
+>(p: { value: 3; next?: undefined } | Growing<double>, q: Growing<double>): boolean => p === q : (p: { value: 3; next?: undefined; } | Growing<double>, q: Growing<double>) => boolean
+>p : { value: 3; next?: undefined; } | Growing<double>
+>value : 3
+>next : undefined
+>q : Growing<double>
+>p === q : boolean
+>p : { value: 3; next?: undefined; } | Growing<double>
+>q : Growing<double>
 

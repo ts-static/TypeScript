@@ -561,3 +561,293 @@ console.log(sameBox({ value: "a" }, { value: "a" }));
 >value : string
 >"a" : "a"
 
+// Types that contain ever larger types.
+type Growing<T> = { value: T; next?: Growing<T[]> };
+>Growing : Growing<T>
+>value : T
+>next : Growing<T[]> | undefined
+
+const sameGrowing = (v: Growing<double>, w: Growing<double>): boolean => v === w;
+>sameGrowing : (v: Growing<double>, w: Growing<double>) => boolean
+>(v: Growing<double>, w: Growing<double>): boolean => v === w : (v: Growing<double>, w: Growing<double>) => boolean
+>v : Growing<double>
+>w : Growing<double>
+>v === w : boolean
+>v : Growing<double>
+>w : Growing<double>
+
+const sameGrowingOf = <T extends Data>(v: Growing<T>, w: Growing<T>): boolean => v === w;
+>sameGrowingOf : <T extends Data>(v: Growing<T>, w: Growing<T>) => boolean
+><T extends Data>(v: Growing<T>, w: Growing<T>): boolean => v === w : <T extends Data>(v: Growing<T>, w: Growing<T>) => boolean
+>v : Growing<T>
+>w : Growing<T>
+>v === w : boolean
+>v : Growing<T>
+>w : Growing<T>
+
+const isSameOrAbsent = (v: Growing<double> | undefined, w: Growing<double>): boolean => v === w;
+>isSameOrAbsent : (v: Growing<double> | undefined, w: Growing<double>) => boolean
+>(v: Growing<double> | undefined, w: Growing<double>): boolean => v === w : (v: Growing<double> | undefined, w: Growing<double>) => boolean
+>v : Growing<double> | undefined
+>w : Growing<double>
+>v === w : boolean
+>v : Growing<double> | undefined
+>w : Growing<double>
+
+const one: Growing<double> = { value: 1.0, next: { value: [2.0], next: { value: [[nan]] } } };
+>one : Growing<double>
+>{ value: 1.0, next: { value: [2.0], next: { value: [[nan]] } } } : { value: double; next: { value: double[]; next: { value: double[][]; }; }; }
+>value : double
+>1.0 : 1.0
+>next : { value: double[]; next: { value: double[][]; }; }
+>{ value: [2.0], next: { value: [[nan]] } } : { value: double[]; next: { value: double[][]; }; }
+>value : double[]
+>[2.0] : double[]
+>2.0 : 2.0
+>next : { value: double[][]; }
+>{ value: [[nan]] } : { value: double[][]; }
+>value : double[][]
+>[[nan]] : double[][]
+>[nan] : double[]
+>nan : double
+
+const other: Growing<double> = { value: 1.0, next: { value: [2.0], next: { value: [[4.0]] } } };
+>other : Growing<double>
+>{ value: 1.0, next: { value: [2.0], next: { value: [[4.0]] } } } : { value: double; next: { value: double[]; next: { value: double[][]; }; }; }
+>value : double
+>1.0 : 1.0
+>next : { value: double[]; next: { value: double[][]; }; }
+>{ value: [2.0], next: { value: [[4.0]] } } : { value: double[]; next: { value: double[][]; }; }
+>value : double[]
+>[2.0] : double[]
+>2.0 : 2.0
+>next : { value: double[][]; }
+>{ value: [[4.0]] } : { value: double[][]; }
+>value : double[][]
+>[[4.0]] : double[][]
+>[4.0] : double[]
+>4.0 : 4.0
+
+console.log(sameGrowing(one, { value: 1.0, next: { value: [2.0], next: { value: [[nan]] } } }), sameGrowing(one, other), sameGrowing(one, { value: 1.0 }));
+>console.log(sameGrowing(one, { value: 1.0, next: { value: [2.0], next: { value: [[nan]] } } }), sameGrowing(one, other), sameGrowing(one, { value: 1.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameGrowing(one, { value: 1.0, next: { value: [2.0], next: { value: [[nan]] } } }) : boolean
+>sameGrowing : (v: Growing<double>, w: Growing<double>) => boolean
+>one : Growing<double>
+>{ value: 1.0, next: { value: [2.0], next: { value: [[nan]] } } } : { value: double; next: { value: double[]; next: { value: double[][]; }; }; }
+>value : double
+>1.0 : 1.0
+>next : { value: double[]; next: { value: double[][]; }; }
+>{ value: [2.0], next: { value: [[nan]] } } : { value: double[]; next: { value: double[][]; }; }
+>value : double[]
+>[2.0] : double[]
+>2.0 : 2.0
+>next : { value: double[][]; }
+>{ value: [[nan]] } : { value: double[][]; }
+>value : double[][]
+>[[nan]] : double[][]
+>[nan] : double[]
+>nan : double
+>sameGrowing(one, other) : boolean
+>sameGrowing : (v: Growing<double>, w: Growing<double>) => boolean
+>one : Growing<double>
+>other : Growing<double>
+>sameGrowing(one, { value: 1.0 }) : boolean
+>sameGrowing : (v: Growing<double>, w: Growing<double>) => boolean
+>one : Growing<double>
+>{ value: 1.0 } : { value: double; }
+>value : double
+>1.0 : 1.0
+
+console.log(sameGrowingOf(one, one), sameGrowingOf(one, other), sameGrowingOf<Point>({ value: { x: 1.0 } }, { value: { x: 1.0 } }), isSameOrAbsent(undefined, one), isSameOrAbsent(one, one));
+>console.log(sameGrowingOf(one, one), sameGrowingOf(one, other), sameGrowingOf<Point>({ value: { x: 1.0 } }, { value: { x: 1.0 } }), isSameOrAbsent(undefined, one), isSameOrAbsent(one, one)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameGrowingOf(one, one) : boolean
+>sameGrowingOf : <T extends Data>(v: Growing<T>, w: Growing<T>) => boolean
+>one : Growing<double>
+>one : Growing<double>
+>sameGrowingOf(one, other) : boolean
+>sameGrowingOf : <T extends Data>(v: Growing<T>, w: Growing<T>) => boolean
+>one : Growing<double>
+>other : Growing<double>
+>sameGrowingOf<Point>({ value: { x: 1.0 } }, { value: { x: 1.0 } }) : boolean
+>sameGrowingOf : <T extends Data>(v: Growing<T>, w: Growing<T>) => boolean
+>{ value: { x: 1.0 } } : { value: { x: double; }; }
+>value : { x: double; }
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ value: { x: 1.0 } } : { value: { x: double; }; }
+>value : { x: double; }
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>isSameOrAbsent(undefined, one) : boolean
+>isSameOrAbsent : (v: Growing<double> | undefined, w: Growing<double>) => boolean
+>undefined : undefined
+>one : Growing<double>
+>isSameOrAbsent(one, one) : boolean
+>isSameOrAbsent : (v: Growing<double> | undefined, w: Growing<double>) => boolean
+>one : Growing<double>
+>one : Growing<double>
+
+console.log(same(one, one), same(one, other), same<Growing<double>[]>([one], [other]), contains([one, other], other));
+>console.log(same(one, one), same(one, other), same<Growing<double>[]>([one], [other]), contains([one, other], other)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>same(one, one) : boolean
+>same : <T extends Data>(v: T, w: T) => boolean
+>one : Growing<double>
+>one : Growing<double>
+>same(one, other) : boolean
+>same : <T extends Data>(v: T, w: T) => boolean
+>one : Growing<double>
+>other : Growing<double>
+>same<Growing<double>[]>([one], [other]) : boolean
+>same : <T extends Data>(v: T, w: T) => boolean
+>[one] : Growing<double>[]
+>one : Growing<double>
+>[other] : Growing<double>[]
+>other : Growing<double>
+>contains([one, other], other) : boolean
+>contains : <T extends Data>(list: T[], value: T) => boolean
+>[one, other] : Growing<double>[]
+>one : Growing<double>
+>other : Growing<double>
+>other : Growing<double>
+
+// Several types can grow together, also in dictionaries, tuples and unions.
+type Even<T> = { even: T; odds: { [key: string]: Odd<[T, T]> } } | null;
+>Even : Even<T>
+>even : T
+>odds : { [key: string]: Odd<[T, T]>; }
+>key : string
+
+type Odd<T> = { odd: T | string; inner: { evens: Even<{ item: T }>[] } };
+>Odd : Odd<T>
+>odd : string | T
+>inner : { evens: Even<{ item: T; }>[]; }
+>evens : Even<{ item: T; }>[]
+>item : T
+
+const sameEven = (v: Even<bigint>, w: Even<bigint>): boolean => v === w;
+>sameEven : (v: Even<bigint>, w: Even<bigint>) => boolean
+>(v: Even<bigint>, w: Even<bigint>): boolean => v === w : (v: Even<bigint>, w: Even<bigint>) => boolean
+>v : Even<bigint>
+>w : Even<bigint>
+>v === w : boolean
+>v : Even<bigint>
+>w : Even<bigint>
+
+const sameEvenOf = <T extends Data>(v: Even<T>, w: Even<T>): boolean => v === w;
+>sameEvenOf : <T extends Data>(v: Even<T>, w: Even<T>) => boolean
+><T extends Data>(v: Even<T>, w: Even<T>): boolean => v === w : <T extends Data>(v: Even<T>, w: Even<T>) => boolean
+>v : Even<T>
+>w : Even<T>
+>v === w : boolean
+>v : Even<T>
+>w : Even<T>
+
+const makeEven = (last: bigint): Even<bigint> => ({ even: 1, odds: { a: { odd: [1, 2], inner: { evens: [null, { even: { item: [3, last] }, odds: {} }] } } } });
+>makeEven : (last: bigint) => Even<bigint>
+>(last: bigint): Even<bigint> => ({ even: 1, odds: { a: { odd: [1, 2], inner: { evens: [null, { even: { item: [3, last] }, odds: {} }] } } } }) : (last: bigint) => Even<bigint>
+>last : bigint
+>({ even: 1, odds: { a: { odd: [1, 2], inner: { evens: [null, { even: { item: [3, last] }, odds: {} }] } } } }) : { even: bigint; odds: { a: { odd: [bigint, bigint]; inner: { evens: ({ even: { item: [bigint, bigint]; }; odds: {}; } | null)[]; }; }; }; }
+>{ even: 1, odds: { a: { odd: [1, 2], inner: { evens: [null, { even: { item: [3, last] }, odds: {} }] } } } } : { even: bigint; odds: { a: { odd: [bigint, bigint]; inner: { evens: ({ even: { item: [bigint, bigint]; }; odds: {}; } | null)[]; }; }; }; }
+>even : bigint
+>1 : 1
+>odds : { a: { odd: [bigint, bigint]; inner: { evens: ({ even: { item: [bigint, bigint]; }; odds: {}; } | null)[]; }; }; }
+>{ a: { odd: [1, 2], inner: { evens: [null, { even: { item: [3, last] }, odds: {} }] } } } : { a: { odd: [bigint, bigint]; inner: { evens: ({ even: { item: [bigint, bigint]; }; odds: {}; } | null)[]; }; }; }
+>a : { odd: [bigint, bigint]; inner: { evens: ({ even: { item: [bigint, bigint]; }; odds: {}; } | null)[]; }; }
+>{ odd: [1, 2], inner: { evens: [null, { even: { item: [3, last] }, odds: {} }] } } : { odd: [bigint, bigint]; inner: { evens: ({ even: { item: [bigint, bigint]; }; odds: {}; } | null)[]; }; }
+>odd : [bigint, bigint]
+>[1, 2] : [bigint, bigint]
+>1 : 1
+>2 : 2
+>inner : { evens: ({ even: { item: [bigint, bigint]; }; odds: {}; } | null)[]; }
+>{ evens: [null, { even: { item: [3, last] }, odds: {} }] } : { evens: ({ even: { item: [bigint, bigint]; }; odds: {}; } | null)[]; }
+>evens : ({ even: { item: [bigint, bigint]; }; odds: {}; } | null)[]
+>[null, { even: { item: [3, last] }, odds: {} }] : ({ even: { item: [bigint, bigint]; }; odds: {}; } | null)[]
+>{ even: { item: [3, last] }, odds: {} } : { even: { item: [bigint, bigint]; }; odds: {}; }
+>even : { item: [bigint, bigint]; }
+>{ item: [3, last] } : { item: [bigint, bigint]; }
+>item : [bigint, bigint]
+>[3, last] : [bigint, bigint]
+>3 : 3
+>last : bigint
+>odds : {}
+>{} : {}
+
+console.log(sameEven(makeEven(4), makeEven(4)), sameEven(makeEven(4), makeEven(5)), sameEven(null, null));
+>console.log(sameEven(makeEven(4), makeEven(4)), sameEven(makeEven(4), makeEven(5)), sameEven(null, null)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameEven(makeEven(4), makeEven(4)) : boolean
+>sameEven : (v: Even<bigint>, w: Even<bigint>) => boolean
+>makeEven(4) : Even<bigint>
+>makeEven : (last: bigint) => Even<bigint>
+>4 : 4
+>makeEven(4) : Even<bigint>
+>makeEven : (last: bigint) => Even<bigint>
+>4 : 4
+>sameEven(makeEven(4), makeEven(5)) : boolean
+>sameEven : (v: Even<bigint>, w: Even<bigint>) => boolean
+>makeEven(4) : Even<bigint>
+>makeEven : (last: bigint) => Even<bigint>
+>4 : 4
+>makeEven(5) : Even<bigint>
+>makeEven : (last: bigint) => Even<bigint>
+>5 : 5
+>sameEven(null, null) : boolean
+>sameEven : (v: Even<bigint>, w: Even<bigint>) => boolean
+
+// A literal widens next to an ever larger type.
+const sameCount = (v: { count: 3; list: Growing<double> }, w: { count: double; list: Growing<double> }): boolean => v === w;
+>sameCount : (v: { count: 3; list: Growing<double>; }, w: { count: double; list: Growing<double>; }) => boolean
+>(v: { count: 3; list: Growing<double> }, w: { count: double; list: Growing<double> }): boolean => v === w : (v: { count: 3; list: Growing<double>; }, w: { count: double; list: Growing<double>; }) => boolean
+>v : { count: 3; list: Growing<double>; }
+>count : 3
+>list : Growing<double>
+>w : { count: double; list: Growing<double>; }
+>count : double
+>list : Growing<double>
+>v === w : boolean
+>v : { count: 3; list: Growing<double>; }
+>w : { count: double; list: Growing<double>; }
+
+console.log(sameCount({ count: 3, list: one }, { count: 3.0, list: one }), sameCount({ count: 3, list: one }, { count: 3.0, list: other }));
+>console.log(sameCount({ count: 3, list: one }, { count: 3.0, list: one }), sameCount({ count: 3, list: one }, { count: 3.0, list: other })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameCount({ count: 3, list: one }, { count: 3.0, list: one }) : boolean
+>sameCount : (v: { count: 3; list: Growing<double>; }, w: { count: double; list: Growing<double>; }) => boolean
+>{ count: 3, list: one } : { count: 3; list: Growing<double>; }
+>count : 3
+>3 : 3
+>list : Growing<double>
+>one : Growing<double>
+>{ count: 3.0, list: one } : { count: double; list: Growing<double>; }
+>count : double
+>3.0 : 3.0
+>list : Growing<double>
+>one : Growing<double>
+>sameCount({ count: 3, list: one }, { count: 3.0, list: other }) : boolean
+>sameCount : (v: { count: 3; list: Growing<double>; }, w: { count: double; list: Growing<double>; }) => boolean
+>{ count: 3, list: one } : { count: 3; list: Growing<double>; }
+>count : 3
+>3 : 3
+>list : Growing<double>
+>one : Growing<double>
+>{ count: 3.0, list: other } : { count: double; list: Growing<double>; }
+>count : double
+>3.0 : 3.0
+>list : Growing<double>
+>other : Growing<double>
+

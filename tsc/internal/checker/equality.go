@@ -329,7 +329,12 @@ func (r *comparer) compare(left *Type, right *Type) *comparison {
 			}
 			if l == m {
 				// So far, only its functions were looked for.
-				pair = r.compareContents(l, m)
+				if c.dataTypes[l].grows {
+					// No literal widens in it, so its contents only matter next to those of other members.
+					pair = &memberPair{possible: true, endless: true}
+				} else {
+					pair = r.compareContents(l, m)
+				}
 			}
 			pair.left, pair.right = l, m
 			pair.isShared = slices.Contains(rightMembers, l) && slices.Contains(leftMembers, m)
@@ -576,8 +581,12 @@ func (c *Checker) isData(t *Type) bool {
 		return result.isData
 	}
 	s := &dataSearch{c: c, seen: make(map[dataSearchKey]bool)}
-	hasOnlyData := s.isData(t, false /*open*/)
-	result := dataResult{isData: hasOnlyData && !s.endless, endless: hasOnlyData && s.endless}
+	result := dataResult{isData: s.isData(t, false /*open*/), grows: s.endless}
+	if result.isData && result.grows {
+		s = &dataSearch{c: c, seen: make(map[dataSearchKey]bool), byDeclaration: true}
+		result.isData = s.isData(t, false /*open*/)
+		result.endless = !result.isData
+	}
 	if c.dataTypes == nil {
 		c.dataTypes = make(map[*Type]dataResult)
 	}
@@ -587,12 +596,14 @@ func (c *Checker) isData(t *Type) bool {
 
 type dataResult struct {
 	isData  bool
-	endless bool // There is no function in the parts that were searched, but the type contains ever larger types.
+	grows   bool // The type contains ever larger types.
+	endless bool // It does, and there is no function in the parts that were searched, but there could be one in the others.
 }
 
 type dataSearchKey struct {
-	t    *Type
-	open bool
+	t           *Type
+	open        bool
+	declaration *Type
 }
 
 type dataSearch struct {
@@ -601,6 +612,14 @@ type dataSearch struct {
 	depth int
 	// Some parts weren't searched. The others can still have a function.
 	endless bool
+	// Ever larger types come from finitely many declarations. This search looks at each of them once, with its type parameters
+	// instead of type arguments, and assumes that these stand for data. If the declaration then contains only data, so does the
+	// type for all type arguments that are data: filling them in puts data in the place of data. This needs types whose parts
+	// stay the same otherwise. That isn't so for a conditional type, a part `T["x"]` or a mapped type over the keys of a type
+	// parameter, so the search fails for these. It also fails at its limit, so it never accepts a type that it didn't finish.
+	byDeclaration bool
+	declaration   *Type   // The declared type that is searched, or nil outside of declarations
+	parameters    []*Type // Its type parameters
 }
 
 // isData is the method of the same name for a type that is only a constraint if open is set. The type argument can then have
@@ -611,14 +630,25 @@ func (s *dataSearch) isData(t *Type, open bool) bool {
 	if t == c.dataType || t.flags&TypeFlagsAny != 0 || isPrimitiveConversionType(t) || t.flags&TypeFlagsVoidLike != 0 {
 		return true
 	}
-	key := dataSearchKey{t, open}
+	if s.declaration != nil {
+		switch {
+		case t.flags&TypeFlagsTypeParameter != 0:
+			return slices.Contains(s.parameters, t)
+		case t.flags&(TypeFlagsConditional|TypeFlagsIndexedAccess|TypeFlagsSubstitution) != 0:
+			return false
+		}
+	}
+	if s.byDeclaration && c.isGenericMappedType(t) {
+		return false
+	}
+	key := dataSearchKey{t, open, s.declaration}
 	if s.seen[key] {
 		// One part that contains a function decides the answer, so this one is part of itself or has no function.
 		return true
 	}
 	if s.depth >= maxConversionDepth || len(s.seen) > maxConversionPlans {
 		s.endless = true
-		return true
+		return !s.byDeclaration
 	}
 	s.seen[key] = true
 	s.depth++
@@ -657,6 +687,11 @@ func (s *dataSearch) isData(t *Type, open bool) bool {
 	case valueKindArray:
 		return all(c.getTypeArguments(t), open)
 	}
+	if s.byDeclaration && !open && t != s.declaration {
+		if declaration, parameters, arguments := c.getDeclarationOfInstance(t); declaration != nil {
+			return all(arguments, false /*open*/) && s.isDataDeclaration(declaration, parameters)
+		}
+	}
 	isNominal := c.isNominalType(t)
 	infos := c.getIndexInfosOfType(t)
 	if open && !isNominal && !core.Some(infos, func(info *IndexInfo) bool { return info.keyType.flags&TypeFlagsString != 0 }) {
@@ -667,6 +702,33 @@ func (s *dataSearch) isData(t *Type, open bool) bool {
 			// The methods of a class aren't part of its values.
 			return isNominal && property.Flags()&ast.SymbolFlagsMethod != 0 || s.isData(c.getTypeOfSymbol(property), open && !isNominal)
 		})
+}
+
+// isDataDeclaration reports whether a declared type is data for all type arguments that are.
+func (s *dataSearch) isDataDeclaration(declaration *Type, parameters []*Type) bool {
+	outer, outerParameters := s.declaration, s.parameters
+	defer func() { s.declaration, s.parameters = outer, outerParameters }()
+	s.declaration, s.parameters = declaration, parameters
+	return s.isData(declaration, false /*open*/)
+}
+
+// getDeclarationOfInstance returns the declared type of which an object type is an instance, with its type parameters and the
+// type arguments that replace them. The declaration is nil for other types, whose parts are known only by looking at them.
+func (c *Checker) getDeclarationOfInstance(t *Type) (declaration *Type, parameters []*Type, arguments []*Type) {
+	const anonymousInstance = ObjectFlagsAnonymous | ObjectFlagsInstantiated
+	switch {
+	case t.objectFlags&ObjectFlagsReference != 0 && t.Target().objectFlags&ObjectFlagsClassOrInterface != 0:
+		parameters = t.TargetInterfaceType().TypeParameters()
+		if arguments = c.getTypeArguments(t); len(parameters) == 0 || len(arguments) < len(parameters) {
+			return nil, nil, nil
+		}
+		return t.Target(), parameters, arguments[:len(parameters)]
+	case t.objectFlags&anonymousInstance == anonymousInstance && t.objectFlags&ObjectFlagsInstantiationExpressionType == 0 && t.Target() != nil:
+		// See getObjectTypeInstantiation. An alias doesn't have the type parameters of a function around it.
+		parameters = c.typeNodeLinks.Get(t.symbol.Declarations()[0]).getOuterTypeParameters()
+		return t.Target(), parameters, core.Map(parameters, func(parameter *Type) *Type { return c.instantiateType(parameter, t.Mapper()) })
+	}
+	return nil, nil, nil
 }
 
 // findOpenParameter returns the type parameter because of which a type isn't data, or nil if it contains a function anyway.
@@ -781,6 +843,10 @@ func (c *Checker) checkStaticEquality(node *ast.Node, operator ast.Kind, leftNod
 	}
 	left, right := c.getComparedType(leftType, rightType), c.getComparedType(rightType, leftType)
 	comparison := c.getComparison(leftNode, rightNode, left, right)
+	var planned comparisonResult
+	if comparison.possible && comparison.generic == nil && !comparison.function && !comparison.endless {
+		planned = c.planComparison(comparison)
+	}
 	isRemoved := !isStrictEqualityOperator(operator)
 	leftText, rightText, operatorText := c.TypeToString(leftType), c.TypeToString(rightType), scanner.TokenToString(operator)
 	switch {
@@ -793,11 +859,11 @@ func (c *Checker) checkStaticEquality(node *ast.Node, operator ast.Kind, leftNod
 		if !isRemoved {
 			c.error(node, diagnostics.Values_of_types_0_and_1_cannot_be_compared_with_2_when_option_static_is_enabled_because_both_can_be_or_contain_a_function, leftText, rightText, operatorText)
 		}
-	case comparison.possible && comparison.endless:
+	case comparison.possible && (comparison.endless || planned.isEndless):
 		if !isRemoved {
 			c.error(node, diagnostics.Comparing_values_of_types_0_and_1_with_2_needs_ever_larger_types, leftText, rightText, operatorText)
 		}
-	case comparison.possible && c.planComparison(comparison).isUnclear:
+	case planned.isUnclear:
 		if !isRemoved {
 			c.error(node, diagnostics.Comparing_values_of_types_0_and_1_with_2_is_not_supported_yet_because_their_types_do_not_decide_whether_a_number_is_compared_as_a_bigint_double_or_decimal, leftText, rightText, operatorText)
 		}
@@ -821,6 +887,7 @@ type plannedComparison struct {
 	others    []*plannedComparison // See printer.Comparison.Others
 	isUnclear bool                 // No comparison is right for all of them
 	isOpen    bool                 // It depends on a type parameter
+	isPartial bool                 // Not all parts of one of the comparisons are known
 }
 
 type comparisonPlanner struct {
@@ -843,6 +910,7 @@ type pairUse struct {
 type comparisonResult struct {
 	output            *printer.Comparison // Nil if `===` is enough
 	isUnclear, isOpen bool
+	isEndless         bool // A literal widens next to ever larger types, whose parts aren't all known
 }
 
 // planComparison finds out how to compare two values.
@@ -853,8 +921,11 @@ func (c *Checker) planComparison(root *comparison) comparisonResult {
 	result := comparisonResult{
 		isUnclear: planned.some(func(planned *plannedComparison) bool { return planned.isUnclear }),
 		isOpen:    planned.some(func(planned *plannedComparison) bool { return planned.isOpen }),
+		isEndless: planned.some(func(planned *plannedComparison) bool {
+			return planned.isPartial && core.Some(planned.getParts(), (*plannedComparison).isOwn)
+		}),
 	}
-	if !result.isUnclear && !result.isOpen && (isOwn || root.objects || root.doubles) {
+	if !result.isUnclear && !result.isOpen && !result.isEndless && (isOwn || root.objects || root.doubles) {
 		planned.connect(make(map[*plannedComparison]bool))
 		result.output = planned.output
 	}
@@ -887,6 +958,7 @@ func (p *comparisonPlanner) plan(uses []comparisonUse, isPart bool) *plannedComp
 		for _, pair := range other.pairs {
 			if pair.isOpaque || pair.matters() {
 				pairs = append(pairs, pairUse{pair, use.strict || pair.isShared})
+				result.isPartial = result.isPartial || pair.endless
 			}
 		}
 	}
@@ -1162,10 +1234,10 @@ func (w *conversionWalker) addEqualityStep(node *ast.Node) {
 		filledLeft, filledRight := fill(left), fill(right)
 		args := []any{c.TypeToString(filledLeft), c.TypeToString(filledRight), scanner.TokenToString(binary.OperatorToken.Kind)}
 		comparison := c.getComparison(binary.Left, binary.Right, filledLeft, filledRight)
-		if comparison.possible && comparison.endless {
+		result := c.planComparison(comparison)
+		if comparison.possible && comparison.endless || result.isEndless {
 			return versionResult{problem: &versionProblem{message: diagnostics.Comparing_values_of_types_0_and_1_with_2_needs_ever_larger_types, args: args}}
 		}
-		result := c.planComparison(comparison)
 		if result.isOpen || result.isUnclear {
 			return versionResult{problem: &versionProblem{
 				message: diagnostics.Comparing_values_of_types_0_and_1_with_2_is_not_supported_yet_because_their_types_do_not_decide_whether_a_number_is_compared_as_a_bigint_double_or_decimal,
