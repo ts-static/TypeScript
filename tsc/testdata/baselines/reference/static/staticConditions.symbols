@@ -1,0 +1,347 @@
+//// [tests/cases/static/staticConditions.ts] ////
+
+=== staticConditions.ts ===
+// Conditions, and the operands of `!`, `&&` and `||`, are `boolean`.
+const yes = (name: string): boolean => { console.log("asked", name); return true; };
+>yes : Symbol(yes, Decl(staticConditions.ts, 1, 5))
+>name : Symbol(name, Decl(staticConditions.ts, 1, 13))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>name : Symbol(name, Decl(staticConditions.ts, 1, 13))
+
+const no = (name: string): boolean => { console.log("asked", name); return false; };
+>no : Symbol(no, Decl(staticConditions.ts, 2, 5))
+>name : Symbol(name, Decl(staticConditions.ts, 2, 12))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>name : Symbol(name, Decl(staticConditions.ts, 2, 12))
+
+// The right operand is skipped if the left one decides the result.
+console.log(yes("a") && yes("b"), yes("a") && no("b"), no("a") && yes("skipped"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>yes : Symbol(yes, Decl(staticConditions.ts, 1, 5))
+>yes : Symbol(yes, Decl(staticConditions.ts, 1, 5))
+>yes : Symbol(yes, Decl(staticConditions.ts, 1, 5))
+>no : Symbol(no, Decl(staticConditions.ts, 2, 5))
+>no : Symbol(no, Decl(staticConditions.ts, 2, 5))
+>yes : Symbol(yes, Decl(staticConditions.ts, 1, 5))
+
+console.log(yes("a") || yes("skipped"), no("a") || yes("b"), no("a") || no("b"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>yes : Symbol(yes, Decl(staticConditions.ts, 1, 5))
+>yes : Symbol(yes, Decl(staticConditions.ts, 1, 5))
+>no : Symbol(no, Decl(staticConditions.ts, 2, 5))
+>yes : Symbol(yes, Decl(staticConditions.ts, 1, 5))
+>no : Symbol(no, Decl(staticConditions.ts, 2, 5))
+>no : Symbol(no, Decl(staticConditions.ts, 2, 5))
+
+console.log(!yes("a"), !no("a"), !(no("a") || yes("b")) || yes("c"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>yes : Symbol(yes, Decl(staticConditions.ts, 1, 5))
+>no : Symbol(no, Decl(staticConditions.ts, 2, 5))
+>no : Symbol(no, Decl(staticConditions.ts, 2, 5))
+>yes : Symbol(yes, Decl(staticConditions.ts, 1, 5))
+>yes : Symbol(yes, Decl(staticConditions.ts, 1, 5))
+
+// `if` and `?:`
+const word = (b: boolean): string => {
+>word : Symbol(word, Decl(staticConditions.ts, 10, 5))
+>b : Symbol(b, Decl(staticConditions.ts, 10, 14))
+
+    if (b) return "true";
+>b : Symbol(b, Decl(staticConditions.ts, 10, 14))
+
+    return "false";
+};
+console.log(word(true), word(false), true ? "yes" : "no", (2 > 1) ? "larger" : "not larger");
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>word : Symbol(word, Decl(staticConditions.ts, 10, 5))
+>word : Symbol(word, Decl(staticConditions.ts, 10, 5))
+
+// Comparisons narrow in both operands.
+const isLong = (s: string | undefined): boolean => s !== undefined && s.length > 3;
+>isLong : Symbol(isLong, Decl(staticConditions.ts, 17, 5))
+>s : Symbol(s, Decl(staticConditions.ts, 17, 16))
+>s : Symbol(s, Decl(staticConditions.ts, 17, 16))
+>undefined : Symbol(undefined)
+>s.length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticConditions.ts, 17, 16))
+>length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+
+const isShort = (s: string | undefined): boolean => s === undefined || s.length <= 3;
+>isShort : Symbol(isShort, Decl(staticConditions.ts, 18, 5))
+>s : Symbol(s, Decl(staticConditions.ts, 18, 17))
+>s : Symbol(s, Decl(staticConditions.ts, 18, 17))
+>undefined : Symbol(undefined)
+>s.length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticConditions.ts, 18, 17))
+>length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+
+const longer = (a: string | undefined, b: string | undefined): string => {
+>longer : Symbol(longer, Decl(staticConditions.ts, 19, 5))
+>a : Symbol(a, Decl(staticConditions.ts, 19, 16))
+>b : Symbol(b, Decl(staticConditions.ts, 19, 38))
+
+    if (a === undefined || b === undefined) return "missing";
+>a : Symbol(a, Decl(staticConditions.ts, 19, 16))
+>undefined : Symbol(undefined)
+>b : Symbol(b, Decl(staticConditions.ts, 19, 38))
+>undefined : Symbol(undefined)
+
+    return a.length > b.length ? a : b;
+>a.length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticConditions.ts, 19, 16))
+>length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>b.length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticConditions.ts, 19, 38))
+>length : Symbol(String.length, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticConditions.ts, 19, 16))
+>b : Symbol(b, Decl(staticConditions.ts, 19, 38))
+
+};
+const both = (a: string | undefined, b: string | undefined): string => !(a !== undefined && b !== undefined) ? "missing" : a + b;
+>both : Symbol(both, Decl(staticConditions.ts, 23, 5))
+>a : Symbol(a, Decl(staticConditions.ts, 23, 14))
+>b : Symbol(b, Decl(staticConditions.ts, 23, 36))
+>a : Symbol(a, Decl(staticConditions.ts, 23, 14))
+>undefined : Symbol(undefined)
+>b : Symbol(b, Decl(staticConditions.ts, 23, 36))
+>undefined : Symbol(undefined)
+>a : Symbol(a, Decl(staticConditions.ts, 23, 14))
+>b : Symbol(b, Decl(staticConditions.ts, 23, 36))
+
+console.log(isLong(undefined), isLong("abc"), isLong("abcd"), isShort(undefined), isShort("abc"), isShort("abcd"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isLong : Symbol(isLong, Decl(staticConditions.ts, 17, 5))
+>undefined : Symbol(undefined)
+>isLong : Symbol(isLong, Decl(staticConditions.ts, 17, 5))
+>isLong : Symbol(isLong, Decl(staticConditions.ts, 17, 5))
+>isShort : Symbol(isShort, Decl(staticConditions.ts, 18, 5))
+>undefined : Symbol(undefined)
+>isShort : Symbol(isShort, Decl(staticConditions.ts, 18, 5))
+>isShort : Symbol(isShort, Decl(staticConditions.ts, 18, 5))
+
+console.log(longer("abc", "ab"), longer("abc", undefined), both("a", "b"), both(undefined, "b"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>longer : Symbol(longer, Decl(staticConditions.ts, 19, 5))
+>longer : Symbol(longer, Decl(staticConditions.ts, 19, 5))
+>undefined : Symbol(undefined)
+>both : Symbol(both, Decl(staticConditions.ts, 23, 5))
+>both : Symbol(both, Decl(staticConditions.ts, 23, 5))
+>undefined : Symbol(undefined)
+
+// A property that is a `boolean` tells members apart.
+type Result = { ok: true; value: string } | { ok: false; reason: string };
+>Result : Symbol(Result, Decl(staticConditions.ts, 25, 97))
+>ok : Symbol(ok, Decl(staticConditions.ts, 28, 15))
+>value : Symbol(value, Decl(staticConditions.ts, 28, 25))
+>ok : Symbol(ok, Decl(staticConditions.ts, 28, 45))
+>reason : Symbol(reason, Decl(staticConditions.ts, 28, 56))
+
+const unwrap = (r: Result): string => r.ok ? r.value : r.reason;
+>unwrap : Symbol(unwrap, Decl(staticConditions.ts, 29, 5))
+>r : Symbol(r, Decl(staticConditions.ts, 29, 16))
+>Result : Symbol(Result, Decl(staticConditions.ts, 25, 97))
+>r.ok : Symbol(ok, Decl(staticConditions.ts, 28, 15), Decl(staticConditions.ts, 28, 45))
+>r : Symbol(r, Decl(staticConditions.ts, 29, 16))
+>ok : Symbol(ok, Decl(staticConditions.ts, 28, 15), Decl(staticConditions.ts, 28, 45))
+>r.value : Symbol(value, Decl(staticConditions.ts, 28, 25))
+>r : Symbol(r, Decl(staticConditions.ts, 29, 16))
+>value : Symbol(value, Decl(staticConditions.ts, 28, 25))
+>r.reason : Symbol(reason, Decl(staticConditions.ts, 28, 56))
+>r : Symbol(r, Decl(staticConditions.ts, 29, 16))
+>reason : Symbol(reason, Decl(staticConditions.ts, 28, 56))
+
+const isEmpty = (r: Result): boolean => r.ok && r.value === "";
+>isEmpty : Symbol(isEmpty, Decl(staticConditions.ts, 30, 5))
+>r : Symbol(r, Decl(staticConditions.ts, 30, 17))
+>Result : Symbol(Result, Decl(staticConditions.ts, 25, 97))
+>r.ok : Symbol(ok, Decl(staticConditions.ts, 28, 15), Decl(staticConditions.ts, 28, 45))
+>r : Symbol(r, Decl(staticConditions.ts, 30, 17))
+>ok : Symbol(ok, Decl(staticConditions.ts, 28, 15), Decl(staticConditions.ts, 28, 45))
+>r.value : Symbol(value, Decl(staticConditions.ts, 28, 25))
+>r : Symbol(r, Decl(staticConditions.ts, 30, 17))
+>value : Symbol(value, Decl(staticConditions.ts, 28, 25))
+
+const hasReason = (r: Result): boolean => !r.ok && r.reason !== "";
+>hasReason : Symbol(hasReason, Decl(staticConditions.ts, 31, 5))
+>r : Symbol(r, Decl(staticConditions.ts, 31, 19))
+>Result : Symbol(Result, Decl(staticConditions.ts, 25, 97))
+>r.ok : Symbol(ok, Decl(staticConditions.ts, 28, 15), Decl(staticConditions.ts, 28, 45))
+>r : Symbol(r, Decl(staticConditions.ts, 31, 19))
+>ok : Symbol(ok, Decl(staticConditions.ts, 28, 15), Decl(staticConditions.ts, 28, 45))
+>r.reason : Symbol(reason, Decl(staticConditions.ts, 28, 56))
+>r : Symbol(r, Decl(staticConditions.ts, 31, 19))
+>reason : Symbol(reason, Decl(staticConditions.ts, 28, 56))
+
+console.log(unwrap({ ok: true, value: "v" }), unwrap({ ok: false, reason: "r" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>unwrap : Symbol(unwrap, Decl(staticConditions.ts, 29, 5))
+>ok : Symbol(ok, Decl(staticConditions.ts, 32, 20))
+>value : Symbol(value, Decl(staticConditions.ts, 32, 30))
+>unwrap : Symbol(unwrap, Decl(staticConditions.ts, 29, 5))
+>ok : Symbol(ok, Decl(staticConditions.ts, 32, 54))
+>reason : Symbol(reason, Decl(staticConditions.ts, 32, 65))
+
+console.log(isEmpty({ ok: true, value: "" }), isEmpty({ ok: false, reason: "" }), hasReason({ ok: false, reason: "r" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isEmpty : Symbol(isEmpty, Decl(staticConditions.ts, 30, 5))
+>ok : Symbol(ok, Decl(staticConditions.ts, 33, 21))
+>value : Symbol(value, Decl(staticConditions.ts, 33, 31))
+>isEmpty : Symbol(isEmpty, Decl(staticConditions.ts, 30, 5))
+>ok : Symbol(ok, Decl(staticConditions.ts, 33, 55))
+>reason : Symbol(reason, Decl(staticConditions.ts, 33, 66))
+>hasReason : Symbol(hasReason, Decl(staticConditions.ts, 31, 5))
+>ok : Symbol(ok, Decl(staticConditions.ts, 33, 93))
+>reason : Symbol(reason, Decl(staticConditions.ts, 33, 104))
+
+// Literal types, type parameters, generic calls, `match` and `??`.
+const always: true = true;
+>always : Symbol(always, Decl(staticConditions.ts, 36, 5))
+
+const literal = (t: true, f: false): (string | boolean)[] => [t ? "t" : "f", f ? "t" : "f", !t, !f, t && f, t || f];
+>literal : Symbol(literal, Decl(staticConditions.ts, 37, 5))
+>t : Symbol(t, Decl(staticConditions.ts, 37, 17))
+>f : Symbol(f, Decl(staticConditions.ts, 37, 25))
+>t : Symbol(t, Decl(staticConditions.ts, 37, 17))
+>f : Symbol(f, Decl(staticConditions.ts, 37, 25))
+>t : Symbol(t, Decl(staticConditions.ts, 37, 17))
+>f : Symbol(f, Decl(staticConditions.ts, 37, 25))
+>t : Symbol(t, Decl(staticConditions.ts, 37, 17))
+>f : Symbol(f, Decl(staticConditions.ts, 37, 25))
+>t : Symbol(t, Decl(staticConditions.ts, 37, 17))
+>f : Symbol(f, Decl(staticConditions.ts, 37, 25))
+
+const generic = <T extends boolean>(t: T, b: boolean): (string | boolean)[] => [t ? "t" : "f", !t, t && b, b && t, t || b, b || t];
+>generic : Symbol(generic, Decl(staticConditions.ts, 38, 5))
+>T : Symbol(T, Decl(staticConditions.ts, 38, 17))
+>t : Symbol(t, Decl(staticConditions.ts, 38, 36))
+>T : Symbol(T, Decl(staticConditions.ts, 38, 17))
+>b : Symbol(b, Decl(staticConditions.ts, 38, 41))
+>t : Symbol(t, Decl(staticConditions.ts, 38, 36))
+>t : Symbol(t, Decl(staticConditions.ts, 38, 36))
+>t : Symbol(t, Decl(staticConditions.ts, 38, 36))
+>b : Symbol(b, Decl(staticConditions.ts, 38, 41))
+>b : Symbol(b, Decl(staticConditions.ts, 38, 41))
+>t : Symbol(t, Decl(staticConditions.ts, 38, 36))
+>t : Symbol(t, Decl(staticConditions.ts, 38, 36))
+>b : Symbol(b, Decl(staticConditions.ts, 38, 41))
+>b : Symbol(b, Decl(staticConditions.ts, 38, 41))
+>t : Symbol(t, Decl(staticConditions.ts, 38, 36))
+
+const same = <T>(v: T): T => v;
+>same : Symbol(same, Decl(staticConditions.ts, 39, 5))
+>T : Symbol(T, Decl(staticConditions.ts, 39, 14))
+>v : Symbol(v, Decl(staticConditions.ts, 39, 17))
+>T : Symbol(T, Decl(staticConditions.ts, 39, 14))
+>T : Symbol(T, Decl(staticConditions.ts, 39, 14))
+>v : Symbol(v, Decl(staticConditions.ts, 39, 17))
+
+const isText = (v: string | bigint): bigint => match(v, (s: string) => true, rest => false) ? 1 : 2;
+>isText : Symbol(isText, Decl(staticConditions.ts, 40, 5))
+>v : Symbol(v, Decl(staticConditions.ts, 40, 16))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticConditions.ts, 40, 16))
+>s : Symbol(s, Decl(staticConditions.ts, 40, 57))
+>rest : Symbol(rest, Decl(staticConditions.ts, 40, 76))
+
+const orFalse = (v?: boolean): bigint => v ?? false ? 1 : 2;
+>orFalse : Symbol(orFalse, Decl(staticConditions.ts, 41, 5))
+>v : Symbol(v, Decl(staticConditions.ts, 41, 17))
+>v : Symbol(v, Decl(staticConditions.ts, 41, 17))
+
+console.log(always && word(always) === "true", literal(true, false));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>always : Symbol(always, Decl(staticConditions.ts, 36, 5))
+>word : Symbol(word, Decl(staticConditions.ts, 10, 5))
+>always : Symbol(always, Decl(staticConditions.ts, 36, 5))
+>literal : Symbol(literal, Decl(staticConditions.ts, 37, 5))
+
+console.log(generic(true, false), generic(false, true), generic<false>(false, false));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>generic : Symbol(generic, Decl(staticConditions.ts, 38, 5))
+>generic : Symbol(generic, Decl(staticConditions.ts, 38, 5))
+>generic : Symbol(generic, Decl(staticConditions.ts, 38, 5))
+
+console.log(same(true) && !same(false), isText("s"), isText(1), orFalse(), orFalse(true));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>same : Symbol(same, Decl(staticConditions.ts, 39, 5))
+>same : Symbol(same, Decl(staticConditions.ts, 39, 5))
+>isText : Symbol(isText, Decl(staticConditions.ts, 40, 5))
+>isText : Symbol(isText, Decl(staticConditions.ts, 40, 5))
+>orFalse : Symbol(orFalse, Decl(staticConditions.ts, 41, 5))
+>orFalse : Symbol(orFalse, Decl(staticConditions.ts, 41, 5))
+
+// With literals on both sides, the result keeps its type.
+const and: false = same<true>(true) && same<false>(false);
+>and : Symbol(and, Decl(staticConditions.ts, 47, 5))
+>same : Symbol(same, Decl(staticConditions.ts, 39, 5))
+>same : Symbol(same, Decl(staticConditions.ts, 39, 5))
+
+const andGeneric = <T extends boolean>(t: T, u: true): boolean => t && u;
+>andGeneric : Symbol(andGeneric, Decl(staticConditions.ts, 48, 5))
+>T : Symbol(T, Decl(staticConditions.ts, 48, 20))
+>t : Symbol(t, Decl(staticConditions.ts, 48, 39))
+>T : Symbol(T, Decl(staticConditions.ts, 48, 20))
+>u : Symbol(u, Decl(staticConditions.ts, 48, 44))
+>t : Symbol(t, Decl(staticConditions.ts, 48, 39))
+>u : Symbol(u, Decl(staticConditions.ts, 48, 44))
+
+const orGeneric = <T extends boolean, U extends boolean>(t: T, u: U): T | U => t || u;
+>orGeneric : Symbol(orGeneric, Decl(staticConditions.ts, 49, 5))
+>T : Symbol(T, Decl(staticConditions.ts, 49, 19))
+>U : Symbol(U, Decl(staticConditions.ts, 49, 37))
+>t : Symbol(t, Decl(staticConditions.ts, 49, 57))
+>T : Symbol(T, Decl(staticConditions.ts, 49, 19))
+>u : Symbol(u, Decl(staticConditions.ts, 49, 62))
+>U : Symbol(U, Decl(staticConditions.ts, 49, 37))
+>T : Symbol(T, Decl(staticConditions.ts, 49, 19))
+>U : Symbol(U, Decl(staticConditions.ts, 49, 37))
+>t : Symbol(t, Decl(staticConditions.ts, 49, 57))
+>u : Symbol(u, Decl(staticConditions.ts, 49, 62))
+
+console.log(and, andGeneric(false, true), andGeneric(true, true), orGeneric(false, true), orGeneric<false, false>(false, false));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>and : Symbol(and, Decl(staticConditions.ts, 47, 5))
+>andGeneric : Symbol(andGeneric, Decl(staticConditions.ts, 48, 5))
+>andGeneric : Symbol(andGeneric, Decl(staticConditions.ts, 48, 5))
+>orGeneric : Symbol(orGeneric, Decl(staticConditions.ts, 49, 5))
+>orGeneric : Symbol(orGeneric, Decl(staticConditions.ts, 49, 5))
+
+// Predicates of the library.
+console.log([1, 2, 3].filter(n => n > 1 && !(n > 2)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>[1, 2, 3].filter : Symbol(Array.filter, Decl(lib.static.d.ts, --, --))
+>filter : Symbol(Array.filter, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticConditions.ts, 53, 29))
+>n : Symbol(n, Decl(staticConditions.ts, 53, 29))
+>n : Symbol(n, Decl(staticConditions.ts, 53, 29))
+

@@ -74,16 +74,16 @@ for (const h of list) {
 const either = (a: S | undefined, b: S) => (a ?? b)(o);
 either(undefined, show);
 either(show, showY);
-const or = (a: S | undefined, b: S) => (a || b)(o);
-or(maybe(false), show);
-const and = (a: boolean, b: S) => {
-    const h = a && b;
-    if (h) {
+const defined = (a: S | undefined, b: S) => (a !== undefined ? a : b)(o);
+defined(maybe(false), show);
+const when = (a: boolean, b: S) => {
+    const h = a ? b : undefined;
+    if (h !== undefined) {
         h(o);
     }
 };
-and(true, show);
-and(false, show);
+when(true, show);
+when(false, show);
 for (const h of [show satisfies S, showY]) h(o);
 ({ h: show satisfies S }).h(o);
 

@@ -1,0 +1,461 @@
+//// [tests/cases/static/staticConditionsErrors.ts] ////
+
+=== staticConditionsErrors.ts ===
+// Only a `boolean` is a condition, or an operand of `!`, `&&` and `||`. JavaScript treats `0n`, `0.0`, `NaN`, `""`, `null` and
+// `undefined` as false, and everything else as true, also an `Error`.
+type R = { x: double };
+>R : R
+>x : double
+
+// Every place, for every kind of value. `if` is separate, because it narrows what follows.
+const string = (v: string, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v];
+>string : (v: string, b: boolean) => (string | boolean | bigint)[]
+>(v: string, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (v: string, b: boolean) => (string | boolean | bigint)[]
+>v : string
+>b : boolean
+>[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (string | boolean | bigint)[]
+>v ? 1 : 2 : 1 | 2
+>v : string
+>1 : 1
+>2 : 2
+>!v : boolean
+>v : string
+>v && b : boolean | ""
+>v : string
+>b : boolean
+>b && v : string | false
+>b : boolean
+>v : string
+>v || b : string | boolean
+>v : string
+>b : boolean
+>b || v : string | true
+>b : boolean
+>v : string
+
+const bigint = (v: bigint, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v];
+>bigint : (v: bigint, b: boolean) => (boolean | bigint)[]
+>(v: bigint, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (v: bigint, b: boolean) => (boolean | bigint)[]
+>v : bigint
+>b : boolean
+>[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (boolean | bigint)[]
+>v ? 1 : 2 : 1 | 2
+>v : bigint
+>1 : 1
+>2 : 2
+>!v : boolean
+>v : bigint
+>v && b : boolean | 0
+>v : bigint
+>b : boolean
+>b && v : false | bigint
+>b : boolean
+>v : bigint
+>v || b : boolean | bigint
+>v : bigint
+>b : boolean
+>b || v : true | bigint
+>b : boolean
+>v : bigint
+
+const double = (v: double, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v];
+>double : (v: double, b: boolean) => (boolean | bigint | double)[]
+>(v: double, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (v: double, b: boolean) => (boolean | bigint | double)[]
+>v : double
+>b : boolean
+>[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (boolean | bigint | double)[]
+>v ? 1 : 2 : 1 | 2
+>v : double
+>1 : 1
+>2 : 2
+>!v : boolean
+>v : double
+>v && b : boolean | 0.0
+>v : double
+>b : boolean
+>b && v : false | double
+>b : boolean
+>v : double
+>v || b : boolean | double
+>v : double
+>b : boolean
+>b || v : true | double
+>b : boolean
+>v : double
+
+const decimal = (v: decimal, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v];
+>decimal : (v: decimal, b: boolean) => (boolean | bigint | decimal)[]
+>(v: decimal, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (v: decimal, b: boolean) => (boolean | bigint | decimal)[]
+>v : decimal
+>b : boolean
+>[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (boolean | bigint | decimal)[]
+>v ? 1 : 2 : 1 | 2
+>v : decimal
+>1 : 1
+>2 : 2
+>!v : false
+>v : decimal
+>v && b : boolean
+>v : decimal
+>b : boolean
+>b && v : false | decimal
+>b : boolean
+>v : decimal
+>v || b : decimal
+>v : decimal
+>b : boolean
+>b || v : true | decimal
+>b : boolean
+>v : decimal
+
+const record = (v: R, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v];
+>record : (v: R, b: boolean) => (boolean | bigint | R)[]
+>(v: R, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (v: R, b: boolean) => (boolean | bigint | R)[]
+>v : R
+>b : boolean
+>[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (boolean | bigint | R)[]
+>v ? 1 : 2 : 1 | 2
+>v : R
+>1 : 1
+>2 : 2
+>!v : false
+>v : R
+>v && b : boolean
+>v : R
+>b : boolean
+>b && v : false | R
+>b : boolean
+>v : R
+>v || b : R
+>v : R
+>b : boolean
+>b || v : true | R
+>b : boolean
+>v : R
+
+const error = (v: Error, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v];
+>error : (v: Error, b: boolean) => (boolean | bigint | Error)[]
+>(v: Error, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (v: Error, b: boolean) => (boolean | bigint | Error)[]
+>v : Error
+>b : boolean
+>[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (boolean | bigint | Error)[]
+>v ? 1 : 2 : 1 | 2
+>v : Error
+>1 : 1
+>2 : 2
+>!v : false
+>v : Error
+>v && b : boolean
+>v : Error
+>b : boolean
+>b && v : false | Error
+>b : boolean
+>v : Error
+>v || b : Error
+>v : Error
+>b : boolean
+>b || v : true | Error
+>b : boolean
+>v : Error
+
+const optional = (v: boolean | undefined, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v];
+>optional : (v: boolean | undefined, b: boolean) => (boolean | bigint | undefined)[]
+>(v: boolean | undefined, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (v: boolean | undefined, b: boolean) => (boolean | bigint | undefined)[]
+>v : boolean | undefined
+>b : boolean
+>[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (boolean | bigint | undefined)[]
+>v ? 1 : 2 : 1 | 2
+>v : boolean | undefined
+>1 : 1
+>2 : 2
+>!v : boolean
+>v : boolean | undefined
+>v && b : boolean | undefined
+>v : boolean | undefined
+>b : boolean
+>b && v : boolean | undefined
+>b : boolean
+>v : boolean | undefined
+>v || b : boolean
+>v : boolean | undefined
+>b : boolean
+>b || v : boolean | undefined
+>b : boolean
+>v : boolean | undefined
+
+const generic = <T>(v: T, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v];
+>generic : <T>(v: T, b: boolean) => (boolean | bigint | T)[]
+><T>(v: T, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : <T>(v: T, b: boolean) => (boolean | bigint | T)[]
+>v : T
+>b : boolean
+>[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (boolean | bigint | T)[]
+>v ? 1 : 2 : 1 | 2
+>v : T
+>1 : 1
+>2 : 2
+>!v : boolean
+>v : T
+>v && b : boolean
+>v : T
+>b : boolean
+>b && v : false | T
+>b : boolean
+>v : T
+>v || b : boolean | (T & {})
+>v : T
+>b : boolean
+>b || v : true | T
+>b : boolean
+>v : T
+
+const stringIf = (v: string) => { if (v) return 1; return 2; };
+>stringIf : (v: string) => 1 | 2
+>(v: string) => { if (v) return 1; return 2; } : (v: string) => 1 | 2
+>v : string
+>v : string
+>1 : 1
+>2 : 2
+
+const bigintIf = (v: bigint) => { if (v) return 1; return 2; };
+>bigintIf : (v: bigint) => 1 | 2
+>(v: bigint) => { if (v) return 1; return 2; } : (v: bigint) => 1 | 2
+>v : bigint
+>v : bigint
+>1 : 1
+>2 : 2
+
+const doubleIf = (v: double) => { if (v) return 1; return 2; };
+>doubleIf : (v: double) => 1 | 2
+>(v: double) => { if (v) return 1; return 2; } : (v: double) => 1 | 2
+>v : double
+>v : double
+>1 : 1
+>2 : 2
+
+const decimalIf = (v: decimal) => { if (v) return 1; return 2; };
+>decimalIf : (v: decimal) => 1 | 2
+>(v: decimal) => { if (v) return 1; return 2; } : (v: decimal) => 1 | 2
+>v : decimal
+>v : decimal
+>1 : 1
+>2 : 2
+
+const recordIf = (v: R) => { if (v) return 1; return 2; };
+>recordIf : (v: R) => 1 | 2
+>(v: R) => { if (v) return 1; return 2; } : (v: R) => 1 | 2
+>v : R
+>v : R
+>1 : 1
+>2 : 2
+
+const errorIf = (v: Error) => { if (v) return 1; return 2; };
+>errorIf : (v: Error) => 1 | 2
+>(v: Error) => { if (v) return 1; return 2; } : (v: Error) => 1 | 2
+>v : Error
+>v : Error
+>1 : 1
+>2 : 2
+
+const optionalIf = (v: boolean | undefined) => { if (v) return 1; return 2; };
+>optionalIf : (v: boolean | undefined) => 1 | 2
+>(v: boolean | undefined) => { if (v) return 1; return 2; } : (v: boolean | undefined) => 1 | 2
+>v : boolean | undefined
+>v : boolean | undefined
+>1 : 1
+>2 : 2
+
+const genericIf = <T>(v: T) => { if (v) return 1; return 2; };
+>genericIf : <T>(v: T) => 1 | 2
+><T>(v: T) => { if (v) return 1; return 2; } : <T>(v: T) => 1 | 2
+>v : T
+>v : T
+>1 : 1
+>2 : 2
+
+// Programs that hide a mistake.
+const show = (result: string | Error): string => result ? "ok" : "failed";
+>show : (result: string | Error) => string
+>(result: string | Error): string => result ? "ok" : "failed" : (result: string | Error) => string
+>result : string | Error
+>result ? "ok" : "failed" : "ok" | "failed"
+>result : string | Error
+>"ok" : "ok"
+>"failed" : "failed"
+
+const port = (n: bigint | undefined): bigint => n || 8080;
+>port : (n: bigint | undefined) => bigint
+>(n: bigint | undefined): bigint => n || 8080 : (n: bigint | undefined) => bigint
+>n : bigint | undefined
+>n || 8080 : bigint
+>n : bigint | undefined
+>8080 : 8080
+
+const notANumber: 0.0 | "x" = (0.0 / 0.0) && "x";
+>notANumber : 0.0 | "x"
+>(0.0 / 0.0) && "x" : 0.0 | "x"
+>(0.0 / 0.0) : double
+>0.0 / 0.0 : double
+>0.0 : 0.0
+>0.0 : 0.0
+>"x" : "x"
+
+const choose = (v: string | undefined) => v ? 1 : 2;
+>choose : (v: string | undefined) => 1 | 2
+>(v: string | undefined) => v ? 1 : 2 : (v: string | undefined) => 1 | 2
+>v : string | undefined
+>v ? 1 : 2 : 1 | 2
+>v : string | undefined
+>1 : 1
+>2 : 2
+
+// Other types.
+const orUndefined = <T extends boolean>(v: T | undefined) => v ? 1 : 2;
+>orUndefined : <T extends boolean>(v: T | undefined) => 1 | 2
+><T extends boolean>(v: T | undefined) => v ? 1 : 2 : <T extends boolean>(v: T | undefined) => 1 | 2
+>v : T | undefined
+>v ? 1 : 2 : 1 | 2
+>v : T | undefined
+>1 : 1
+>2 : 2
+
+const orString = <T extends boolean | string>(v: T) => v ? 1 : 2;
+>orString : <T extends boolean | string>(v: T) => 1 | 2
+><T extends boolean | string>(v: T) => v ? 1 : 2 : <T extends boolean | string>(v: T) => 1 | 2
+>v : T
+>v ? 1 : 2 : 1 | 2
+>v : T
+>1 : 1
+>2 : 2
+
+const property = <T extends { ok?: boolean }>(v: T) => v.ok ? 1 : 2;
+>property : <T extends { ok?: boolean; }>(v: T) => 1 | 2
+><T extends { ok?: boolean }>(v: T) => v.ok ? 1 : 2 : <T extends { ok?: boolean; }>(v: T) => 1 | 2
+>ok : boolean | undefined
+>v : T
+>v.ok ? 1 : 2 : 1 | 2
+>v.ok : boolean | undefined
+>v : T
+>ok : boolean | undefined
+>1 : 1
+>2 : 2
+
+const chained = (v: { ok: boolean } | undefined) => v?.ok ? 1 : 2;
+>chained : (v: { ok: boolean; } | undefined) => 1 | 2
+>(v: { ok: boolean } | undefined) => v?.ok ? 1 : 2 : (v: { ok: boolean; } | undefined) => 1 | 2
+>v : { ok: boolean; } | undefined
+>ok : boolean
+>v?.ok ? 1 : 2 : 1 | 2
+>v?.ok : boolean | undefined
+>v : { ok: boolean; } | undefined
+>ok : boolean | undefined
+>1 : 1
+>2 : 2
+
+const isPositive = (n: bigint): boolean => n > 0;
+>isPositive : (n: bigint) => boolean
+>(n: bigint): boolean => n > 0 : (n: bigint) => boolean
+>n : bigint
+>n > 0 : boolean
+>n : bigint
+>0 : 0
+
+const uncalled = isPositive ? 1 : 2;
+>uncalled : 1 | 2
+>isPositive ? 1 : 2 : 1 | 2
+>isPositive : (n: bigint) => boolean
+>1 : 1
+>2 : 2
+
+const literals = [0 ? 1 : 2, 1 ? 1 : 2, "" ? 1 : 2, null ? 1 : 2, undefined ? 1 : 2, {} ? 1 : 2, [] ? 1 : 2, (() => true) ? 1 : 2];
+>literals : bigint[]
+>[0 ? 1 : 2, 1 ? 1 : 2, "" ? 1 : 2, null ? 1 : 2, undefined ? 1 : 2, {} ? 1 : 2, [] ? 1 : 2, (() => true) ? 1 : 2] : bigint[]
+>0 ? 1 : 2 : 1 | 2
+>0 : 0
+>1 : 1
+>2 : 2
+>1 ? 1 : 2 : 1 | 2
+>1 : 1
+>1 : 1
+>2 : 2
+>"" ? 1 : 2 : 1 | 2
+>"" : ""
+>1 : 1
+>2 : 2
+>null ? 1 : 2 : 1 | 2
+>1 : 1
+>2 : 2
+>undefined ? 1 : 2 : 1 | 2
+>undefined : undefined
+>1 : 1
+>2 : 2
+>{} ? 1 : 2 : 1 | 2
+>{} : {}
+>1 : 1
+>2 : 2
+>[] ? 1 : 2 : 1 | 2
+>[] : never[]
+>1 : 1
+>2 : 2
+>(() => true) ? 1 : 2 : 1 | 2
+>(() => true) : () => boolean
+>() => true : () => boolean
+>true : true
+>1 : 1
+>2 : 2
+
+const nothing = (f: () => void) => f() ? 1 : 2;
+>nothing : (f: () => void) => 1 | 2
+>(f: () => void) => f() ? 1 : 2 : (f: () => void) => 1 | 2
+>f : () => void
+>f() ? 1 : 2 : 1 | 2
+>f() : void
+>f : () => void
+>1 : 1
+>2 : 2
+
+// Only the operand that is wrong is reported, also inside of other operators and parentheses.
+const nested = (s: string, b: boolean) => !(b && (s || b)) ? 1 : 2;
+>nested : (s: string, b: boolean) => 1 | 2
+>(s: string, b: boolean) => !(b && (s || b)) ? 1 : 2 : (s: string, b: boolean) => 1 | 2
+>s : string
+>b : boolean
+>!(b && (s || b)) ? 1 : 2 : 1 | 2
+>!(b && (s || b)) : boolean
+>(b && (s || b)) : string | boolean
+>b && (s || b) : string | boolean
+>b : boolean
+>(s || b) : string | true
+>s || b : string | true
+>s : string
+>b : true
+>1 : 1
+>2 : 2
+
+const chain = (s: string, b: boolean) => { if (b && s && b || (s)) return 1; return 2; };
+>chain : (s: string, b: boolean) => 1 | 2
+>(s: string, b: boolean) => { if (b && s && b || (s)) return 1; return 2; } : (s: string, b: boolean) => 1 | 2
+>s : string
+>b : boolean
+>b && s && b || (s) : string | true
+>b && s && b : boolean | ""
+>b && s : string | false
+>b : boolean
+>s : string
+>b : true
+>(s) : string
+>s : string
+>1 : 1
+>2 : 2
+
+// A `T extends boolean` can be `false`.
+const kept = <T extends boolean>(t: T, u: true): true => t && u;
+>kept : <T extends boolean>(t: T, u: true) => true
+><T extends boolean>(t: T, u: true): true => t && u : <T extends boolean>(t: T, u: true) => true
+>t : T
+>u : true
+>true : true
+>true : true
+>t && u : boolean
+>t : T
+>u : true
+

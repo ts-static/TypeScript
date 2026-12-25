@@ -137,11 +137,18 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 	case ast.KindTryStatement:
 		r.removed(node, "try")
 
+	case ast.KindIfStatement:
+		r.checkCondition(node.Expression())
+	case ast.KindConditionalExpression:
+		r.checkCondition(node.AsConditionalExpression().Condition)
 	case ast.KindBinaryExpression:
 		r.checkOperator(node)
 	case ast.KindPrefixUnaryExpression:
-		if expression := node.AsPrefixUnaryExpression(); expression.Operator == ast.KindPlusPlusToken || expression.Operator == ast.KindMinusMinusToken {
+		switch expression := node.AsPrefixUnaryExpression(); expression.Operator {
+		case ast.KindPlusPlusToken, ast.KindMinusMinusToken:
 			r.checkAssignment(expression.Operand, node)
+		case ast.KindExclamationToken:
+			r.checkCondition(expression.Operand)
 		}
 	case ast.KindPostfixUnaryExpression:
 		r.checkAssignment(node.AsPostfixUnaryExpression().Operand, node)
@@ -309,12 +316,39 @@ func (r *staticRules) checkOperator(node *ast.Node) {
 		r.removed(operator, "in")
 	case ast.KindInstanceOfKeyword:
 		r.replaced(operator, "instanceof", "match")
+	case ast.KindAmpersandAmpersandToken, ast.KindBarBarToken:
+		r.checkCondition(binary.Left)
+		if t := r.getTypeOfInvalidCondition(binary.Right); t != nil {
+			r.c.error(binary.Right, diagnostics.The_right_operand_of_0_must_be_a_boolean_when_option_static_is_enabled_but_this_has_type_1_Use_v_w_for_a_default_value_or_c_v_Colon_w_to_choose_between_two_values, scanner.TokenToString(operator.Kind), r.c.TypeToString(t))
+		}
 	default:
 		// A default value in `({ x = 1 } = o)` is part of the outer assignment.
 		if ast.IsAssignmentOperator(operator.Kind) && !(operator.Kind == ast.KindEqualsToken && ast.IsAssignmentTarget(node)) {
 			r.checkAssignment(binary.Left, operator)
 		}
 	}
+}
+
+// checkCondition reports a condition, or an operand of `!`, `&&` or `||`, that isn't a `boolean`. JavaScript would treat values such
+// as `0n`, `""` and `NaN` as false.
+func (r *staticRules) checkCondition(node *ast.Node) {
+	if t := r.getTypeOfInvalidCondition(node); t != nil {
+		r.c.error(node, diagnostics.A_condition_must_be_a_boolean_when_option_static_is_enabled_but_this_has_type_0_Compare_the_value_as_in_v_undefined, r.c.TypeToString(t))
+	}
+}
+
+// getTypeOfInvalidCondition returns the type of an expression that isn't a `boolean`, or nil if there is nothing to report.
+func (r *staticRules) getTypeOfInvalidCondition(node *ast.Node) *Type {
+	inner := ast.SkipParentheses(node)
+	if ast.IsBinaryExpression(inner) && ast.IsLogicalBinaryOperator(inner.AsBinaryExpression().OperatorToken.Kind) {
+		// Its operands are checked instead. If they are booleans, it is one too.
+		return nil
+	}
+	// A function that isn't called has an error already, which suggests to call it.
+	if t := r.c.getTypeOfExpression(node); !r.c.isTypeAssignableTo(t, r.c.booleanType) && !r.hasErrorIn(node) {
+		return t
+	}
+	return nil
 }
 
 // checkAssignment reports an assignment, unless the checker has already rejected its target. Its messages for

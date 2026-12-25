@@ -17,7 +17,7 @@ const g = (v: double[] | undefined) => ({ ...v });
 const h = (v: double[] | { x: double }) => ({ ...v });
 const i = (v: { x: double } | [string] | null) => ({ ...v });
 const j = (v: boolean) => ({ ...(v ? xs : {}) });
-const k = (v: boolean) => ({ ...(v && xs) });
+const k = (v: boolean) => ({ ...(v ? xs : undefined) });
 const l = <T>(v: T | double[]) => ({ ...v });
 
 // Interfaces that extend an array.

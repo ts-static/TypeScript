@@ -71,7 +71,7 @@ if (tool.next !== undefined) {
 }
 const { h: h1, next } = tool;
 h1(o);
-if (next) {
+if (next !== undefined) {
     const { h } = next;
     h(o);
 }
@@ -83,7 +83,7 @@ for (const h of longer) {
     h(o);
 }
 const first = longer[0];
-if (first) {
+if (first !== undefined) {
     first(o);
 }
 
@@ -171,7 +171,7 @@ if (tool.next !== undefined) {
 }
 const { h: h1, next } = tool;
 __convert_7(h1)(o);
-if (next) {
+if (next !== undefined) {
     const { h } = next;
     __convert_7(h)(o);
 }
@@ -183,7 +183,7 @@ for (const h of longer) {
     __convert_37(h)(o);
 }
 const first = longer[0];
-if (first) {
+if (first !== undefined) {
     __convert_40(first)(o);
 }
 const tagged = (v) => __convert_7(__convert_43(v).h)(o);

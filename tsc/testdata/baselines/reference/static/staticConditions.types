@@ -1,0 +1,608 @@
+//// [tests/cases/static/staticConditions.ts] ////
+
+=== staticConditions.ts ===
+// Conditions, and the operands of `!`, `&&` and `||`, are `boolean`.
+const yes = (name: string): boolean => { console.log("asked", name); return true; };
+>yes : (name: string) => boolean
+>(name: string): boolean => { console.log("asked", name); return true; } : (name: string) => boolean
+>name : string
+>console.log("asked", name) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"asked" : "asked"
+>name : string
+>true : true
+
+const no = (name: string): boolean => { console.log("asked", name); return false; };
+>no : (name: string) => boolean
+>(name: string): boolean => { console.log("asked", name); return false; } : (name: string) => boolean
+>name : string
+>console.log("asked", name) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"asked" : "asked"
+>name : string
+>false : false
+
+// The right operand is skipped if the left one decides the result.
+console.log(yes("a") && yes("b"), yes("a") && no("b"), no("a") && yes("skipped"));
+>console.log(yes("a") && yes("b"), yes("a") && no("b"), no("a") && yes("skipped")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>yes("a") && yes("b") : boolean
+>yes("a") : boolean
+>yes : (name: string) => boolean
+>"a" : "a"
+>yes("b") : boolean
+>yes : (name: string) => boolean
+>"b" : "b"
+>yes("a") && no("b") : boolean
+>yes("a") : boolean
+>yes : (name: string) => boolean
+>"a" : "a"
+>no("b") : boolean
+>no : (name: string) => boolean
+>"b" : "b"
+>no("a") && yes("skipped") : boolean
+>no("a") : boolean
+>no : (name: string) => boolean
+>"a" : "a"
+>yes("skipped") : boolean
+>yes : (name: string) => boolean
+>"skipped" : "skipped"
+
+console.log(yes("a") || yes("skipped"), no("a") || yes("b"), no("a") || no("b"));
+>console.log(yes("a") || yes("skipped"), no("a") || yes("b"), no("a") || no("b")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>yes("a") || yes("skipped") : boolean
+>yes("a") : boolean
+>yes : (name: string) => boolean
+>"a" : "a"
+>yes("skipped") : boolean
+>yes : (name: string) => boolean
+>"skipped" : "skipped"
+>no("a") || yes("b") : boolean
+>no("a") : boolean
+>no : (name: string) => boolean
+>"a" : "a"
+>yes("b") : boolean
+>yes : (name: string) => boolean
+>"b" : "b"
+>no("a") || no("b") : boolean
+>no("a") : boolean
+>no : (name: string) => boolean
+>"a" : "a"
+>no("b") : boolean
+>no : (name: string) => boolean
+>"b" : "b"
+
+console.log(!yes("a"), !no("a"), !(no("a") || yes("b")) || yes("c"));
+>console.log(!yes("a"), !no("a"), !(no("a") || yes("b")) || yes("c")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>!yes("a") : boolean
+>yes("a") : boolean
+>yes : (name: string) => boolean
+>"a" : "a"
+>!no("a") : boolean
+>no("a") : boolean
+>no : (name: string) => boolean
+>"a" : "a"
+>!(no("a") || yes("b")) || yes("c") : boolean
+>!(no("a") || yes("b")) : boolean
+>(no("a") || yes("b")) : boolean
+>no("a") || yes("b") : boolean
+>no("a") : boolean
+>no : (name: string) => boolean
+>"a" : "a"
+>yes("b") : boolean
+>yes : (name: string) => boolean
+>"b" : "b"
+>yes("c") : boolean
+>yes : (name: string) => boolean
+>"c" : "c"
+
+// `if` and `?:`
+const word = (b: boolean): string => {
+>word : (b: boolean) => string
+>(b: boolean): string => {    if (b) return "true";    return "false";} : (b: boolean) => string
+>b : boolean
+
+    if (b) return "true";
+>b : boolean
+>"true" : "true"
+
+    return "false";
+>"false" : "false"
+
+};
+console.log(word(true), word(false), true ? "yes" : "no", (2 > 1) ? "larger" : "not larger");
+>console.log(word(true), word(false), true ? "yes" : "no", (2 > 1) ? "larger" : "not larger") : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>word(true) : string
+>word : (b: boolean) => string
+>true : true
+>word(false) : string
+>word : (b: boolean) => string
+>false : false
+>true ? "yes" : "no" : "yes" | "no"
+>true : true
+>"yes" : "yes"
+>"no" : "no"
+>(2 > 1) ? "larger" : "not larger" : "larger" | "not larger"
+>(2 > 1) : boolean
+>2 > 1 : boolean
+>2 : 2
+>1 : 1
+>"larger" : "larger"
+>"not larger" : "not larger"
+
+// Comparisons narrow in both operands.
+const isLong = (s: string | undefined): boolean => s !== undefined && s.length > 3;
+>isLong : (s: string | undefined) => boolean
+>(s: string | undefined): boolean => s !== undefined && s.length > 3 : (s: string | undefined) => boolean
+>s : string | undefined
+>s !== undefined && s.length > 3 : boolean
+>s !== undefined : boolean
+>s : string | undefined
+>undefined : undefined
+>s.length > 3 : boolean
+>s.length : bigint
+>s : string
+>length : bigint
+>3 : 3
+
+const isShort = (s: string | undefined): boolean => s === undefined || s.length <= 3;
+>isShort : (s: string | undefined) => boolean
+>(s: string | undefined): boolean => s === undefined || s.length <= 3 : (s: string | undefined) => boolean
+>s : string | undefined
+>s === undefined || s.length <= 3 : boolean
+>s === undefined : boolean
+>s : string | undefined
+>undefined : undefined
+>s.length <= 3 : boolean
+>s.length : bigint
+>s : string
+>length : bigint
+>3 : 3
+
+const longer = (a: string | undefined, b: string | undefined): string => {
+>longer : (a: string | undefined, b: string | undefined) => string
+>(a: string | undefined, b: string | undefined): string => {    if (a === undefined || b === undefined) return "missing";    return a.length > b.length ? a : b;} : (a: string | undefined, b: string | undefined) => string
+>a : string | undefined
+>b : string | undefined
+
+    if (a === undefined || b === undefined) return "missing";
+>a === undefined || b === undefined : boolean
+>a === undefined : boolean
+>a : string | undefined
+>undefined : undefined
+>b === undefined : boolean
+>b : string | undefined
+>undefined : undefined
+>"missing" : "missing"
+
+    return a.length > b.length ? a : b;
+>a.length > b.length ? a : b : string
+>a.length > b.length : boolean
+>a.length : bigint
+>a : string
+>length : bigint
+>b.length : bigint
+>b : string
+>length : bigint
+>a : string
+>b : string
+
+};
+const both = (a: string | undefined, b: string | undefined): string => !(a !== undefined && b !== undefined) ? "missing" : a + b;
+>both : (a: string | undefined, b: string | undefined) => string
+>(a: string | undefined, b: string | undefined): string => !(a !== undefined && b !== undefined) ? "missing" : a + b : (a: string | undefined, b: string | undefined) => string
+>a : string | undefined
+>b : string | undefined
+>!(a !== undefined && b !== undefined) ? "missing" : a + b : string
+>!(a !== undefined && b !== undefined) : boolean
+>(a !== undefined && b !== undefined) : boolean
+>a !== undefined && b !== undefined : boolean
+>a !== undefined : boolean
+>a : string | undefined
+>undefined : undefined
+>b !== undefined : boolean
+>b : string | undefined
+>undefined : undefined
+>"missing" : "missing"
+>a + b : string
+>a : string
+>b : string
+
+console.log(isLong(undefined), isLong("abc"), isLong("abcd"), isShort(undefined), isShort("abc"), isShort("abcd"));
+>console.log(isLong(undefined), isLong("abc"), isLong("abcd"), isShort(undefined), isShort("abc"), isShort("abcd")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isLong(undefined) : boolean
+>isLong : (s: string | undefined) => boolean
+>undefined : undefined
+>isLong("abc") : boolean
+>isLong : (s: string | undefined) => boolean
+>"abc" : "abc"
+>isLong("abcd") : boolean
+>isLong : (s: string | undefined) => boolean
+>"abcd" : "abcd"
+>isShort(undefined) : boolean
+>isShort : (s: string | undefined) => boolean
+>undefined : undefined
+>isShort("abc") : boolean
+>isShort : (s: string | undefined) => boolean
+>"abc" : "abc"
+>isShort("abcd") : boolean
+>isShort : (s: string | undefined) => boolean
+>"abcd" : "abcd"
+
+console.log(longer("abc", "ab"), longer("abc", undefined), both("a", "b"), both(undefined, "b"));
+>console.log(longer("abc", "ab"), longer("abc", undefined), both("a", "b"), both(undefined, "b")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>longer("abc", "ab") : string
+>longer : (a: string | undefined, b: string | undefined) => string
+>"abc" : "abc"
+>"ab" : "ab"
+>longer("abc", undefined) : string
+>longer : (a: string | undefined, b: string | undefined) => string
+>"abc" : "abc"
+>undefined : undefined
+>both("a", "b") : string
+>both : (a: string | undefined, b: string | undefined) => string
+>"a" : "a"
+>"b" : "b"
+>both(undefined, "b") : string
+>both : (a: string | undefined, b: string | undefined) => string
+>undefined : undefined
+>"b" : "b"
+
+// A property that is a `boolean` tells members apart.
+type Result = { ok: true; value: string } | { ok: false; reason: string };
+>Result : Result
+>ok : true
+>true : true
+>value : string
+>ok : false
+>false : false
+>reason : string
+
+const unwrap = (r: Result): string => r.ok ? r.value : r.reason;
+>unwrap : (r: Result) => string
+>(r: Result): string => r.ok ? r.value : r.reason : (r: Result) => string
+>r : Result
+>r.ok ? r.value : r.reason : string
+>r.ok : boolean
+>r : Result
+>ok : boolean
+>r.value : string
+>r : { ok: true; value: string; }
+>value : string
+>r.reason : string
+>r : { ok: false; reason: string; }
+>reason : string
+
+const isEmpty = (r: Result): boolean => r.ok && r.value === "";
+>isEmpty : (r: Result) => boolean
+>(r: Result): boolean => r.ok && r.value === "" : (r: Result) => boolean
+>r : Result
+>r.ok && r.value === "" : boolean
+>r.ok : boolean
+>r : Result
+>ok : boolean
+>r.value === "" : boolean
+>r.value : string
+>r : { ok: true; value: string; }
+>value : string
+>"" : ""
+
+const hasReason = (r: Result): boolean => !r.ok && r.reason !== "";
+>hasReason : (r: Result) => boolean
+>(r: Result): boolean => !r.ok && r.reason !== "" : (r: Result) => boolean
+>r : Result
+>!r.ok && r.reason !== "" : boolean
+>!r.ok : boolean
+>r.ok : boolean
+>r : Result
+>ok : boolean
+>r.reason !== "" : boolean
+>r.reason : string
+>r : { ok: false; reason: string; }
+>reason : string
+>"" : ""
+
+console.log(unwrap({ ok: true, value: "v" }), unwrap({ ok: false, reason: "r" }));
+>console.log(unwrap({ ok: true, value: "v" }), unwrap({ ok: false, reason: "r" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>unwrap({ ok: true, value: "v" }) : string
+>unwrap : (r: Result) => string
+>{ ok: true, value: "v" } : { ok: true; value: string; }
+>ok : true
+>true : true
+>value : string
+>"v" : "v"
+>unwrap({ ok: false, reason: "r" }) : string
+>unwrap : (r: Result) => string
+>{ ok: false, reason: "r" } : { ok: false; reason: string; }
+>ok : false
+>false : false
+>reason : string
+>"r" : "r"
+
+console.log(isEmpty({ ok: true, value: "" }), isEmpty({ ok: false, reason: "" }), hasReason({ ok: false, reason: "r" }));
+>console.log(isEmpty({ ok: true, value: "" }), isEmpty({ ok: false, reason: "" }), hasReason({ ok: false, reason: "r" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isEmpty({ ok: true, value: "" }) : boolean
+>isEmpty : (r: Result) => boolean
+>{ ok: true, value: "" } : { ok: true; value: string; }
+>ok : true
+>true : true
+>value : string
+>"" : ""
+>isEmpty({ ok: false, reason: "" }) : boolean
+>isEmpty : (r: Result) => boolean
+>{ ok: false, reason: "" } : { ok: false; reason: string; }
+>ok : false
+>false : false
+>reason : string
+>"" : ""
+>hasReason({ ok: false, reason: "r" }) : boolean
+>hasReason : (r: Result) => boolean
+>{ ok: false, reason: "r" } : { ok: false; reason: string; }
+>ok : false
+>false : false
+>reason : string
+>"r" : "r"
+
+// Literal types, type parameters, generic calls, `match` and `??`.
+const always: true = true;
+>always : true
+>true : true
+>true : true
+
+const literal = (t: true, f: false): (string | boolean)[] => [t ? "t" : "f", f ? "t" : "f", !t, !f, t && f, t || f];
+>literal : (t: true, f: false) => (string | boolean)[]
+>(t: true, f: false): (string | boolean)[] => [t ? "t" : "f", f ? "t" : "f", !t, !f, t && f, t || f] : (t: true, f: false) => (string | boolean)[]
+>t : true
+>true : true
+>f : false
+>false : false
+>[t ? "t" : "f", f ? "t" : "f", !t, !f, t && f, t || f] : (string | boolean)[]
+>t ? "t" : "f" : "t" | "f"
+>t : true
+>"t" : "t"
+>"f" : "f"
+>f ? "t" : "f" : "t" | "f"
+>f : false
+>"t" : "t"
+>"f" : "f"
+>!t : false
+>t : true
+>!f : true
+>f : false
+>t && f : false
+>t : true
+>f : false
+>t || f : true
+>t : true
+>f : false
+
+const generic = <T extends boolean>(t: T, b: boolean): (string | boolean)[] => [t ? "t" : "f", !t, t && b, b && t, t || b, b || t];
+>generic : <T extends boolean>(t: T, b: boolean) => (string | boolean)[]
+><T extends boolean>(t: T, b: boolean): (string | boolean)[] => [t ? "t" : "f", !t, t && b, b && t, t || b, b || t] : <T extends boolean>(t: T, b: boolean) => (string | boolean)[]
+>t : T
+>b : boolean
+>[t ? "t" : "f", !t, t && b, b && t, t || b, b || t] : (string | boolean)[]
+>t ? "t" : "f" : "t" | "f"
+>t : T
+>"t" : "t"
+>"f" : "f"
+>!t : boolean
+>t : T
+>t && b : boolean
+>t : T
+>b : boolean
+>b && t : boolean
+>b : boolean
+>t : boolean
+>t || b : boolean
+>t : boolean
+>b : boolean
+>b || t : boolean
+>b : boolean
+>t : boolean
+
+const same = <T>(v: T): T => v;
+>same : <T>(v: T) => T
+><T>(v: T): T => v : <T>(v: T) => T
+>v : T
+>v : T
+
+const isText = (v: string | bigint): bigint => match(v, (s: string) => true, rest => false) ? 1 : 2;
+>isText : (v: string | bigint) => bigint
+>(v: string | bigint): bigint => match(v, (s: string) => true, rest => false) ? 1 : 2 : (v: string | bigint) => bigint
+>v : string | bigint
+>match(v, (s: string) => true, rest => false) ? 1 : 2 : 1 | 2
+>match(v, (s: string) => true, rest => false) : boolean
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | bigint
+>(s: string) => true : (s: string) => true
+>s : string
+>true : true
+>rest => false : (rest: bigint) => false
+>rest : bigint
+>false : false
+>1 : 1
+>2 : 2
+
+const orFalse = (v?: boolean): bigint => v ?? false ? 1 : 2;
+>orFalse : (v?: boolean) => bigint
+>(v?: boolean): bigint => v ?? false ? 1 : 2 : (v?: boolean) => bigint
+>v : boolean | undefined
+>v ?? false ? 1 : 2 : 1 | 2
+>v ?? false : boolean
+>v : boolean | undefined
+>false : false
+>1 : 1
+>2 : 2
+
+console.log(always && word(always) === "true", literal(true, false));
+>console.log(always && word(always) === "true", literal(true, false)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>always && word(always) === "true" : boolean
+>always : true
+>word(always) === "true" : boolean
+>word(always) : string
+>word : (b: boolean) => string
+>always : true
+>"true" : "true"
+>literal(true, false) : (string | boolean)[]
+>literal : (t: true, f: false) => (string | boolean)[]
+>true : true
+>false : false
+
+console.log(generic(true, false), generic(false, true), generic<false>(false, false));
+>console.log(generic(true, false), generic(false, true), generic<false>(false, false)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>generic(true, false) : (string | boolean)[]
+>generic : <T extends boolean>(t: T, b: boolean) => (string | boolean)[]
+>true : true
+>false : false
+>generic(false, true) : (string | boolean)[]
+>generic : <T extends boolean>(t: T, b: boolean) => (string | boolean)[]
+>false : false
+>true : true
+>generic<false>(false, false) : (string | boolean)[]
+>generic : <T extends boolean>(t: T, b: boolean) => (string | boolean)[]
+>false : false
+>false : false
+>false : false
+
+console.log(same(true) && !same(false), isText("s"), isText(1), orFalse(), orFalse(true));
+>console.log(same(true) && !same(false), isText("s"), isText(1), orFalse(), orFalse(true)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>same(true) && !same(false) : true
+>same(true) : true
+>same : <T>(v: T) => T
+>true : true
+>!same(false) : true
+>same(false) : false
+>same : <T>(v: T) => T
+>false : false
+>isText("s") : bigint
+>isText : (v: string | bigint) => bigint
+>"s" : "s"
+>isText(1) : bigint
+>isText : (v: string | bigint) => bigint
+>1 : 1
+>orFalse() : bigint
+>orFalse : (v?: boolean) => bigint
+>orFalse(true) : bigint
+>orFalse : (v?: boolean) => bigint
+>true : true
+
+// With literals on both sides, the result keeps its type.
+const and: false = same<true>(true) && same<false>(false);
+>and : false
+>false : false
+>same<true>(true) && same<false>(false) : false
+>same<true>(true) : true
+>same : <T>(v: T) => T
+>true : true
+>true : true
+>same<false>(false) : false
+>same : <T>(v: T) => T
+>false : false
+>false : false
+
+const andGeneric = <T extends boolean>(t: T, u: true): boolean => t && u;
+>andGeneric : <T extends boolean>(t: T, u: true) => boolean
+><T extends boolean>(t: T, u: true): boolean => t && u : <T extends boolean>(t: T, u: true) => boolean
+>t : T
+>u : true
+>true : true
+>t && u : boolean
+>t : T
+>u : true
+
+const orGeneric = <T extends boolean, U extends boolean>(t: T, u: U): T | U => t || u;
+>orGeneric : <T extends boolean, U extends boolean>(t: T, u: U) => T | U
+><T extends boolean, U extends boolean>(t: T, u: U): T | U => t || u : <T extends boolean, U extends boolean>(t: T, u: U) => T | U
+>t : T
+>u : U
+>t || u : T | U
+>t : T
+>u : U
+
+console.log(and, andGeneric(false, true), andGeneric(true, true), orGeneric(false, true), orGeneric<false, false>(false, false));
+>console.log(and, andGeneric(false, true), andGeneric(true, true), orGeneric(false, true), orGeneric<false, false>(false, false)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>and : false
+>andGeneric(false, true) : boolean
+>andGeneric : <T extends boolean>(t: T, u: true) => boolean
+>false : false
+>true : true
+>andGeneric(true, true) : boolean
+>andGeneric : <T extends boolean>(t: T, u: true) => boolean
+>true : true
+>true : true
+>orGeneric(false, true) : boolean
+>orGeneric : <T extends boolean, U extends boolean>(t: T, u: U) => T | U
+>false : false
+>true : true
+>orGeneric<false, false>(false, false) : false
+>orGeneric : <T extends boolean, U extends boolean>(t: T, u: U) => T | U
+>false : false
+>false : false
+>false : false
+>false : false
+
+// Predicates of the library.
+console.log([1, 2, 3].filter(n => n > 1 && !(n > 2)));
+>console.log([1, 2, 3].filter(n => n > 1 && !(n > 2))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>[1, 2, 3].filter(n => n > 1 && !(n > 2)) : bigint[]
+>[1, 2, 3].filter : (f: (value: bigint) => boolean) => bigint[]
+>[1, 2, 3] : bigint[]
+>1 : 1
+>2 : 2
+>3 : 3
+>filter : (f: (value: bigint) => boolean) => bigint[]
+>n => n > 1 && !(n > 2) : (n: bigint) => boolean
+>n : bigint
+>n > 1 && !(n > 2) : boolean
+>n > 1 : boolean
+>n : bigint
+>1 : 1
+>!(n > 2) : boolean
+>(n > 2) : boolean
+>n > 2 : boolean
+>n : bigint
+>2 : 2
+

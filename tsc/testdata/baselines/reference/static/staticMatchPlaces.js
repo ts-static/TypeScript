@@ -28,7 +28,7 @@ console.log(s, first);
 
 // Values.
 console.log(match(v === "text", (yes: true) => "yes", no => "no"));
-console.log(match((v), (s: string) => s, rest => "rest"), match(v ? { x: 1.0 } : undefined, (o: X) => o.x, rest => 0.0));
+console.log(match((v), (s: string) => s, rest => "rest"), match(v !== "" ? { x: 1.0 } : undefined, (o: X) => o.x, rest => 0.0));
 console.log(match((a: double) => a + 1.0, (f: (a: double) => double) => f(1.0)), match([1.0, 2.0], ([a, b]: double[]) => b));
 const optional = (o: { v?: X } | undefined) => match(o?.v, ({ x }: X) => x, rest => rest);
 console.log(optional({ v: { x: 1.0 } }), optional({}), optional(undefined));
@@ -90,7 +90,7 @@ const [first] = typeof v === "string" ? ((s) => [s, s])(v) : (rest => [])(v);
 __console.log(s, first);
 // Values.
 console.log((v_2 => v_2 === true ? ((yes) => "yes")(v_2) : (no => "no")(v_2))(v === "text"));
-__console.log(typeof v === "string" ? ((s) => s)(v) : (rest => "rest")(v), (v_3 => typeof v_3 === "object" ? ((o) => o.x)(v_3) : (rest => 0.0)(v_3))(v ? { x: 1.0 } : undefined));
+__console.log(typeof v === "string" ? ((s) => s)(v) : (rest => "rest")(v), (v_3 => typeof v_3 === "object" ? ((o) => o.x)(v_3) : (rest => 0.0)(v_3))(v !== "" ? { x: 1.0 } : undefined));
 console.log((v_4 => ((f) => f(1.0))(v_4))((a) => a + 1.0), (v_5 => (([a, b]) => b)(v_5))([1.0, 2.0]));
 const optional = (o) => (v_6 => typeof v_6 === "object" ? (({ x }) => x)(v_6) : (rest => rest)(v_6))(o?.v);
 console.log(optional({ v: { x: 1.0 } }), optional({}), optional(undefined));

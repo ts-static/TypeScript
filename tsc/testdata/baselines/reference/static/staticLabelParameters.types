@@ -445,40 +445,46 @@ either(show, showY);
 >show : (v: X) => X
 >showY : (v: Y) => X
 
-const or = (a: S | undefined, b: S) => (a || b)(o);
->or : (a: S | undefined, b: S) => X
->(a: S | undefined, b: S) => (a || b)(o) : (a: S | undefined, b: S) => X
+const defined = (a: S | undefined, b: S) => (a !== undefined ? a : b)(o);
+>defined : (a: S | undefined, b: S) => X
+>(a: S | undefined, b: S) => (a !== undefined ? a : b)(o) : (a: S | undefined, b: S) => X
 >a : S | undefined
 >b : S
->(a || b)(o) : X
->(a || b) : S
->a || b : S
+>(a !== undefined ? a : b)(o) : X
+>(a !== undefined ? a : b) : S
+>a !== undefined ? a : b : S
+>a !== undefined : boolean
 >a : S | undefined
+>undefined : undefined
+>a : S
 >b : S
 >o : { x: double; y: string; }
 
-or(maybe(false), show);
->or(maybe(false), show) : X
->or : (a: S | undefined, b: S) => X
+defined(maybe(false), show);
+>defined(maybe(false), show) : X
+>defined : (a: S | undefined, b: S) => X
 >maybe(false) : S | undefined
 >maybe : (b: boolean) => S | undefined
 >false : false
 >show : (v: X) => X
 
-const and = (a: boolean, b: S) => {
->and : (a: boolean, b: S) => void
->(a: boolean, b: S) => {    const h = a && b;    if (h) {        h(o);    }} : (a: boolean, b: S) => void
+const when = (a: boolean, b: S) => {
+>when : (a: boolean, b: S) => void
+>(a: boolean, b: S) => {    const h = a ? b : undefined;    if (h !== undefined) {        h(o);    }} : (a: boolean, b: S) => void
 >a : boolean
 >b : S
 
-    const h = a && b;
->h : false | S
->a && b : false | S
+    const h = a ? b : undefined;
+>h : S | undefined
+>a ? b : undefined : S | undefined
 >a : boolean
 >b : S
+>undefined : undefined
 
-    if (h) {
->h : false | S
+    if (h !== undefined) {
+>h !== undefined : boolean
+>h : S | undefined
+>undefined : undefined
 
         h(o);
 >h(o) : X
@@ -486,15 +492,15 @@ const and = (a: boolean, b: S) => {
 >o : { x: double; y: string; }
     }
 };
-and(true, show);
->and(true, show) : void
->and : (a: boolean, b: S) => void
+when(true, show);
+>when(true, show) : void
+>when : (a: boolean, b: S) => void
 >true : true
 >show : (v: X) => X
 
-and(false, show);
->and(false, show) : void
->and : (a: boolean, b: S) => void
+when(false, show);
+>when(false, show) : void
+>when : (a: boolean, b: S) => void
 >false : false
 >show : (v: X) => X
 

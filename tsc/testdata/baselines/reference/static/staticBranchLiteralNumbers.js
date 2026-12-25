@@ -56,13 +56,9 @@ const nullish: Number = missing ?? 1;
 const nullishChain: Number = missing ?? missing ?? 1;
 const nullishLeft: Number = maybeOne ?? half;
 const nullishConditional: Number = missing ?? (no ? half : 1);
-const or: Number = missing || 1;
-const orLeft: Number = maybeOne || half;
-const and: Number = half && 1;
 const nullishRecord: Entry = missingRecord ?? { a: 1 };
 const nullishRecordLeft: Entry = maybeRecord ?? { a: half };
-const orRecord: Entry = missingRecord || { a: 1 };
-console.log(kinds([nullish, nullishChain, nullishLeft, nullishConditional, or, orLeft, and]), "|", kindsOf([nullishRecord, nullishRecordLeft, orRecord]));
+console.log(kinds([nullish, nullishChain, nullishLeft, nullishConditional]), "|", kindsOf([nullishRecord, nullishRecordLeft]));
 
 // Other places with a declared type
 const argument = (v: Number): string => kind(v);
@@ -145,13 +141,9 @@ const nullish = missing ?? 1n;
 const nullishChain = missing ?? missing ?? 1n;
 const nullishLeft = maybeOne ?? half;
 const nullishConditional = missing ?? (no ? half : 1n);
-const or = missing || 1n;
-const orLeft = maybeOne || half;
-const and = half && 1n;
 const nullishRecord = missingRecord ?? { a: 1n };
 const nullishRecordLeft = maybeRecord ?? { a: half };
-const orRecord = missingRecord || { a: 1n };
-__console.log(kinds([nullish, nullishChain, nullishLeft, nullishConditional, or, orLeft, and]), "|", kindsOf([nullishRecord, nullishRecordLeft, orRecord]));
+__console.log(kinds([nullish, nullishChain, nullishLeft, nullishConditional]), "|", kindsOf([nullishRecord, nullishRecordLeft]));
 // Other places with a declared type
 const argument = (v) => kind(v);
 const result = (b) => b ? half : 1n;

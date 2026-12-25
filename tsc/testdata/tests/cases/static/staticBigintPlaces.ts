@@ -18,7 +18,7 @@ const call = (f: (x: double) => double): double => f(2);
 console.log(call(x => 3), call(x => x * 2), call(x => x > 1 ? 1 : x));
 
 const orThree = (v?: double): double => v ?? 3;
-const nonZero = (v: double): double => v || 3;
+const nonZero = (v: double): double => v !== 0.0 ? v : 3;
 const satisfied: double = 3 satisfies double;
 console.log(orThree(), orThree(2), nonZero(0), satisfied, (3 satisfies double) * 1.5);
 

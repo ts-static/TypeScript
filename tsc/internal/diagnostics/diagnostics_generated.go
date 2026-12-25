@@ -4110,6 +4110,10 @@ var X_0_is_optional_in_the_dictionary_type_1_but_a_key_that_a_dictionary_declare
 
 var Type_0_is_a_dictionary_which_may_or_may_not_have_the_key_1_Compare_it_with_undefined_before_converting_to_the_record_type_2_or_use_match = &Message{code: 18269, category: CategoryError, key: "Type_0_is_a_dictionary_which_may_or_may_not_have_the_key_1_Compare_it_with_undefined_before_converti_18269", text: "Type '{0}' is a dictionary, which may or may not have the key '{1}'. Compare it with 'undefined' before converting to the record type '{2}', or use 'match'."}
 
+var A_condition_must_be_a_boolean_when_option_static_is_enabled_but_this_has_type_0_Compare_the_value_as_in_v_undefined = &Message{code: 18270, category: CategoryError, key: "A_condition_must_be_a_boolean_when_option_static_is_enabled_but_this_has_type_0_Compare_the_value_as_18270", text: "A condition must be a 'boolean' when option 'static' is enabled, but this has type '{0}'. Compare the value, as in 'v !== undefined'."}
+
+var The_right_operand_of_0_must_be_a_boolean_when_option_static_is_enabled_but_this_has_type_1_Use_v_w_for_a_default_value_or_c_v_Colon_w_to_choose_between_two_values = &Message{code: 18271, category: CategoryError, key: "The_right_operand_of_0_must_be_a_boolean_when_option_static_is_enabled_but_this_has_type_1_Use_v_w_f_18271", text: "The right operand of '{0}' must be a 'boolean' when option 'static' is enabled, but this has type '{1}'. Use 'v ?? w' for a default value, or 'c ? v : w' to choose between two values."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6705,6 +6709,8 @@ var allMessages = [...]**Message{
 	&Checking_whether_type_0_satisfies_the_constraint_1_needs_ever_larger_types,
 	&X_0_is_optional_in_the_dictionary_type_1_but_a_key_that_a_dictionary_declares_is_always_present_Leave_it_out_because_the_index_signature_covers_keys_that_can_be_missing,
 	&Type_0_is_a_dictionary_which_may_or_may_not_have_the_key_1_Compare_it_with_undefined_before_converting_to_the_record_type_2_or_use_match,
+	&A_condition_must_be_a_boolean_when_option_static_is_enabled_but_this_has_type_0_Compare_the_value_as_in_v_undefined,
+	&The_right_operand_of_0_must_be_a_boolean_when_option_static_is_enabled_but_this_has_type_1_Use_v_w_for_a_default_value_or_c_v_Colon_w_to_choose_between_two_values,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

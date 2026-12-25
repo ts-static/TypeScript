@@ -48,16 +48,14 @@ const partTuple: [{ y: string }, X] = pair;
 console.log(mixed, spreadArray, xs, nested, tuple, fromTuple, partTuple);
 for (const v of [o, p]) console.log(v);
 
-// Conditional expressions and logical operators.
-const choose = (flag: boolean, maybe: { x: double; y: string } | undefined, other: { x: double; y: string } | "") => {
+// Conditional expressions and `??`.
+const choose = (flag: boolean, maybe: { x: double; y: string } | undefined) => {
     const conditional = flag ? o : p;
     const nullish = maybe ?? p;
-    const or = other || p;
-    const and: X | false = flag && o;
-    console.log(conditional, nullish, or, and);
+    console.log(conditional, nullish);
 };
-choose(true, o, o);
-choose(true, undefined, "");
+choose(true, o);
+choose(true, undefined);
 
 // Destructuring, with a default that has fewer properties.
 const { a = p }: { a?: X } = { a: o };

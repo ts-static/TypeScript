@@ -51,16 +51,14 @@ const partTuple: [{ y: string }, X] = pair;
 console.log(mixed, spreadArray, xs, nested, tuple, fromTuple, partTuple);
 for (const v of [o, p]) console.log(v);
 
-// Conditional expressions and logical operators.
-const choose = (flag: boolean, maybe: { x: double; y: string } | undefined, other: { x: double; y: string } | "") => {
+// Conditional expressions and `??`.
+const choose = (flag: boolean, maybe: { x: double; y: string } | undefined) => {
     const conditional = flag ? o : p;
     const nullish = maybe ?? p;
-    const or = other || p;
-    const and: X | false = flag && o;
-    console.log(conditional, nullish, or, and);
+    console.log(conditional, nullish);
 };
-choose(true, o, o);
-choose(true, undefined, "");
+choose(true, o);
+choose(true, undefined);
 
 // Destructuring, with a default that has fewer properties.
 const { a = p }: { a?: X } = { a: o };
@@ -131,31 +129,29 @@ const partTuple = __convert_10(pair);
 console.log(mixed, spreadArray, xs, nested, tuple, fromTuple, partTuple);
 for (const v of [__convert_1(o), p])
     console.log(v);
-// Conditional expressions and logical operators.
-const choose = (flag, maybe, other) => {
+// Conditional expressions and `??`.
+const choose = (flag, maybe) => {
     const conditional = flag ? __convert_1(o) : p;
     const nullish = __convert_12(maybe) ?? p;
-    const or = __convert_14(other) || p;
-    const and = __convert_16(flag && o);
-    console.log(conditional, nullish, or, and);
+    console.log(conditional, nullish);
 };
-choose(true, o, o);
-choose(true, undefined, "");
+choose(true, o);
+choose(true, undefined);
 // Destructuring, with a default that has fewer properties.
-const { a = p } = __convert_17({ a: o });
+const { a = p } = __convert_14({ a: o });
 const partial = (v) => {
     const { b = p } = v;
-    const converted = __convert_18(b);
+    const converted = __convert_15(b);
     return { y: 5.0, ...converted };
 };
 const longer = { x: 2.0, y: "d", z: true };
-const inner = ({ c = __convert_19(longer) }) => c;
-const pick = ({ c = __convert_20(longer) }) => __convert_21(c);
+const inner = ({ c = __convert_16(longer) }) => c;
+const pick = ({ c = __convert_17(longer) }) => __convert_18(c);
 console.log(a, partial({ b: o }), partial({}), pick({ c: o }), inner({}));
 const named = { special: o, other: p };
-const read = (key) => __convert_22(__get_1(named, key));
-const plain = __convert_24(named);
-const known = __convert_25(named);
+const read = (key) => __convert_19(__get_1(named, key));
+const plain = __convert_21(named);
+const known = __convert_22(named);
 console.log(read("special"), named.special, plain, known);
 function __convert_1(v) {
     return { x: v.x };
@@ -197,43 +193,34 @@ function __convert_13(v) {
     return { x: v.x };
 }
 function __convert_14(v) {
-    return typeof v === "object" ? __convert_15(v) : v;
+    return { a: __convert_1(v.a) };
 }
 function __convert_15(v) {
     return { x: v.x };
 }
 function __convert_16(v) {
-    return typeof v === "object" ? __convert_1(v) : v;
+    return { x: v.x, y: v.y };
 }
 function __convert_17(v) {
-    return { a: __convert_1(v.a) };
+    return { x: v.x, y: v.y };
 }
 function __convert_18(v) {
-    return { x: v.x };
-}
-function __convert_19(v) {
-    return { x: v.x, y: v.y };
-}
-function __convert_20(v) {
-    return { x: v.x, y: v.y };
-}
-function __convert_21(v) {
     return { x: v.x };
 }
 function __get_1(v, name) {
     const p = v?.[name];
     return p === void 0 || Object.hasOwn(v, name) || Object.getPrototypeOf(v) !== Object.prototype ? p : void 0;
 }
-function __convert_22(v) {
-    return typeof v === "object" ? __convert_23(v) : v;
+function __convert_19(v) {
+    return typeof v === "object" ? __convert_20(v) : v;
 }
-function __convert_23(v) {
+function __convert_20(v) {
     return { x: v.x };
 }
-function __convert_24(v) {
-    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "special" ? __convert_23(e) : e]));
+function __convert_21(v) {
+    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "special" ? __convert_20(e) : e]));
 }
-function __convert_25(v) {
-    return { special: __convert_23(v.special) };
+function __convert_22(v) {
+    return { special: __convert_20(v.special) };
 }
 export {};

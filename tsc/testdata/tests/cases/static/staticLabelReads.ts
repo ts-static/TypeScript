@@ -40,7 +40,7 @@ both(c => {
 // Optional chains.
 const chain = (v?: { c?: { k: "a"; o: { f: F } } | { k: "b"; o: { f: G } } }) => {
     const v1 = v?.c?.o.f;
-    if (v1) {
+    if (v1 !== undefined) {
         say(v1);
     }
     say(v?.c?.o.f ?? f);
@@ -81,7 +81,7 @@ some({ x: 2.0, f: h });
 const pair = (v: [F, G], i: bigint) => {
     for (const w of v) say(w);
     const w = v[i];
-    if (w) say(w);
+    if (w !== undefined) say(w);
     for (const w of [...v]) say(w);
     const [first, ...rest] = v;
     say(first);
@@ -92,18 +92,18 @@ const array = (v: F[] | G[]) => {
     const w: F[] | (() => void)[] = v;
     for (const x of w) console.log(match(x(), (s: string) => s, (u: undefined) => u));
     const x = v[0];
-    if (x) say(x);
+    if (x !== undefined) say(x);
     const [y] = v;
-    if (y) say(y);
+    if (y !== undefined) say(y);
 };
 array([f]);
 array([g]);
 array([]);
 const dictionary = (v: { [key: string]: F } | { [key: string]: G }, k: string) => {
     const w = v[k];
-    if (w) say(w);
+    if (w !== undefined) say(w);
     const x = v.a;
-    if (x) say(x);
+    if (x !== undefined) say(x);
 };
 dictionary({ a: f }, "a");
 dictionary({ a: g }, "a");

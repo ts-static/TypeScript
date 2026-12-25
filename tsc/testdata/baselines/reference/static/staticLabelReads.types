@@ -195,7 +195,7 @@ both(c => {
 // Optional chains.
 const chain = (v?: { c?: { k: "a"; o: { f: F } } | { k: "b"; o: { f: G } } }) => {
 >chain : (v?: { c?: { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; }; }) => void
->(v?: { c?: { k: "a"; o: { f: F } } | { k: "b"; o: { f: G } } }) => {    const v1 = v?.c?.o.f;    if (v1) {        say(v1);    }    say(v?.c?.o.f ?? f);} : (v?: { c?: { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; }; }) => void
+>(v?: { c?: { k: "a"; o: { f: F } } | { k: "b"; o: { f: G } } }) => {    const v1 = v?.c?.o.f;    if (v1 !== undefined) {        say(v1);    }    say(v?.c?.o.f ?? f);} : (v?: { c?: { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; }; }) => void
 >v : { c?: { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; }; } | undefined
 >c : { k: "a"; o: { f: F; }; } | { k: "b"; o: { f: G; }; } | undefined
 >k : "a"
@@ -215,8 +215,10 @@ const chain = (v?: { c?: { k: "a"; o: { f: F } } | { k: "b"; o: { f: G } } }) =>
 >o : { f: F; } | { f: G; } | undefined
 >f : F | G | undefined
 
-    if (v1) {
+    if (v1 !== undefined) {
+>v1 !== undefined : boolean
 >v1 : F | G | undefined
+>undefined : undefined
 
         say(v1);
 >say(v1) : void
@@ -437,7 +439,7 @@ some({ x: 2.0, f: h });
 // Tuples, arrays and dictionaries.
 const pair = (v: [F, G], i: bigint) => {
 >pair : (v: [F, G], i: bigint) => void
->(v: [F, G], i: bigint) => {    for (const w of v) say(w);    const w = v[i];    if (w) say(w);    for (const w of [...v]) say(w);    const [first, ...rest] = v;    say(first);    for (const w of rest) say(w);} : (v: [F, G], i: bigint) => void
+>(v: [F, G], i: bigint) => {    for (const w of v) say(w);    const w = v[i];    if (w !== undefined) say(w);    for (const w of [...v]) say(w);    const [first, ...rest] = v;    say(first);    for (const w of rest) say(w);} : (v: [F, G], i: bigint) => void
 >v : [F, G]
 >i : bigint
 
@@ -454,8 +456,10 @@ const pair = (v: [F, G], i: bigint) => {
 >v : [F, G]
 >i : bigint
 
-    if (w) say(w);
+    if (w !== undefined) say(w);
+>w !== undefined : boolean
 >w : F | G | undefined
+>undefined : undefined
 >say(w) : void
 >say : (v: F | G | H) => void
 >w : F | G
@@ -497,7 +501,7 @@ pair([f, g], 1);
 
 const array = (v: F[] | G[]) => {
 >array : (v: F[] | G[]) => void
->(v: F[] | G[]) => {    const w: F[] | (() => void)[] = v;    for (const x of w) console.log(match(x(), (s: string) => s, (u: undefined) => u));    const x = v[0];    if (x) say(x);    const [y] = v;    if (y) say(y);} : (v: F[] | G[]) => void
+>(v: F[] | G[]) => {    const w: F[] | (() => void)[] = v;    for (const x of w) console.log(match(x(), (s: string) => s, (u: undefined) => u));    const x = v[0];    if (x !== undefined) say(x);    const [y] = v;    if (y !== undefined) say(y);} : (v: F[] | G[]) => void
 >v : F[] | G[]
 
     const w: F[] | (() => void)[] = v;
@@ -528,8 +532,10 @@ const array = (v: F[] | G[]) => {
 >v : F[] | G[]
 >0 : 0
 
-    if (x) say(x);
+    if (x !== undefined) say(x);
+>x !== undefined : boolean
 >x : F | G | undefined
+>undefined : undefined
 >say(x) : void
 >say : (v: F | G | H) => void
 >x : F | G
@@ -538,8 +544,10 @@ const array = (v: F[] | G[]) => {
 >y : F | G | undefined
 >v : F[] | G[]
 
-    if (y) say(y);
+    if (y !== undefined) say(y);
+>y !== undefined : boolean
 >y : F | G | undefined
+>undefined : undefined
 >say(y) : void
 >say : (v: F | G | H) => void
 >y : F | G
@@ -564,7 +572,7 @@ array([]);
 
 const dictionary = (v: { [key: string]: F } | { [key: string]: G }, k: string) => {
 >dictionary : (v: { [key: string]: F; } | { [key: string]: G; }, k: string) => void
->(v: { [key: string]: F } | { [key: string]: G }, k: string) => {    const w = v[k];    if (w) say(w);    const x = v.a;    if (x) say(x);} : (v: { [key: string]: F; } | { [key: string]: G; }, k: string) => void
+>(v: { [key: string]: F } | { [key: string]: G }, k: string) => {    const w = v[k];    if (w !== undefined) say(w);    const x = v.a;    if (x !== undefined) say(x);} : (v: { [key: string]: F; } | { [key: string]: G; }, k: string) => void
 >v : { [key: string]: F; } | { [key: string]: G; }
 >key : string
 >key : string
@@ -576,8 +584,10 @@ const dictionary = (v: { [key: string]: F } | { [key: string]: G }, k: string) =
 >v : { [key: string]: F; } | { [key: string]: G; }
 >k : string
 
-    if (w) say(w);
+    if (w !== undefined) say(w);
+>w !== undefined : boolean
 >w : F | G | undefined
+>undefined : undefined
 >say(w) : void
 >say : (v: F | G | H) => void
 >w : F | G
@@ -588,8 +598,10 @@ const dictionary = (v: { [key: string]: F } | { [key: string]: G }, k: string) =
 >v : { [key: string]: F; } | { [key: string]: G; }
 >a : F | G | undefined
 
-    if (x) say(x);
+    if (x !== undefined) say(x);
+>x !== undefined : boolean
 >x : F | G | undefined
+>undefined : undefined
 >say(x) : void
 >say : (v: F | G | H) => void
 >x : F | G

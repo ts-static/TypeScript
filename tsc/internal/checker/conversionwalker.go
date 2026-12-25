@@ -176,7 +176,7 @@ func (w *conversionWalker) convertNumbers(node *ast.Node, plan *conversionPlan, 
 		return
 	case ast.KindBinaryExpression:
 		binary := node.AsBinaryExpression()
-		if binary.OperatorToken.Kind == ast.KindQuestionQuestionToken || binary.OperatorToken.Kind == ast.KindBarBarToken {
+		if binary.OperatorToken.Kind == ast.KindQuestionQuestionToken {
 			if left, _ := w.getSource(binary.Left); !c.maybeTypeOfKind(left, converted|TypeFlagsObject) {
 				w.convertNumbers(binary.Right, plan, source, target)
 				return
@@ -737,12 +737,10 @@ func (w *conversionWalker) getOperandTarget(node *ast.Node, source *Type) *Type 
 func (w *conversionWalker) getDeclaredType(node *ast.Node) *Type {
 	c := w.c
 	parent := ast.WalkUpParenthesizedExpressions(node.Parent)
-	if ast.IsBinaryExpression(parent) && ast.SkipParentheses(parent.AsBinaryExpression().Right) == ast.SkipParentheses(node) {
-		switch parent.AsBinaryExpression().OperatorToken.Kind {
-		case ast.KindQuestionQuestionToken, ast.KindBarBarToken:
-			// The contextual type can be the type of the left side, which isn't declared for the right one.
-			return w.getDeclaredType(parent)
-		}
+	if ast.IsBinaryExpression(parent) && parent.AsBinaryExpression().OperatorToken.Kind == ast.KindQuestionQuestionToken &&
+		ast.SkipParentheses(parent.AsBinaryExpression().Right) == ast.SkipParentheses(node) {
+		// The contextual type can be the type of the left side, which isn't declared for the right one.
+		return w.getDeclaredType(parent)
 	}
 	contextualType := w.withDeclaredContext(func() *Type { return c.getContextualType(node, ContextFlagsSkipBindingPatterns) })
 	if contextualType == nil || c.isPrintable(contextualType) || contextualType.flags&TypeFlagsAnyOrUnknown != 0 {
@@ -832,20 +830,13 @@ func (w *conversionWalker) visitBinary(node *ast.Node) {
 	c := w.c
 	binary := node.AsBinaryExpression()
 	switch binary.OperatorToken.Kind {
-	case ast.KindQuestionQuestionToken, ast.KindBarBarToken:
+	case ast.KindQuestionQuestionToken:
 		// The left side is also inspected, so its other members have to remain.
 		left := w.typeOf(binary.Left)
 		others := c.filterType(left, isPrimitiveConversionType)
 		// Only these values of the left side can become the result.
-		var kept *Type
-		if binary.OperatorToken.Kind == ast.KindQuestionQuestionToken {
-			kept = c.GetNonNullableType(left)
-		} else {
-			kept = c.removeDefinitelyFalsyTypes(left)
-		}
+		kept := c.GetNonNullableType(left)
 		w.convert(binary.Left, c.getUnionType([]*Type{w.getOperandTarget(node, kept), others}))
-		w.convert(binary.Right, w.getOperandTarget(node, w.typeOf(binary.Right)))
-	case ast.KindAmpersandAmpersandToken:
 		w.convert(binary.Right, w.getOperandTarget(node, w.typeOf(binary.Right)))
 	case ast.KindEqualsToken:
 		if !ast.IsArrayLiteralExpression(binary.Left) && !ast.IsObjectLiteralExpression(binary.Left) {

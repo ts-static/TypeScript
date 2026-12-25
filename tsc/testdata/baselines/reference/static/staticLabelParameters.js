@@ -77,16 +77,16 @@ for (const h of list) {
 const either = (a: S | undefined, b: S) => (a ?? b)(o);
 either(undefined, show);
 either(show, showY);
-const or = (a: S | undefined, b: S) => (a || b)(o);
-or(maybe(false), show);
-const and = (a: boolean, b: S) => {
-    const h = a && b;
-    if (h) {
+const defined = (a: S | undefined, b: S) => (a !== undefined ? a : b)(o);
+defined(maybe(false), show);
+const when = (a: boolean, b: S) => {
+    const h = a ? b : undefined;
+    if (h !== undefined) {
         h(o);
     }
 };
-and(true, show);
-and(false, show);
+when(true, show);
+when(false, show);
 for (const h of [show satisfies S, showY]) h(o);
 ({ h: show satisfies S }).h(o);
 
@@ -157,16 +157,16 @@ for (const h of list) {
 const either = (a, b) => __convert_1((a ?? b))(o);
 either(undefined, __label_1(show, 0));
 either(__label_1(show, 0), __label_1(showY, 1));
-const or = (a, b) => __convert_1((a || b))(o);
-or(maybe(false), __label_1(show, 0));
-const and = (a, b) => {
-    const h = a && b;
-    if (h) {
+const defined = (a, b) => __convert_1((a !== undefined ? a : b))(o);
+defined(maybe(false), __label_1(show, 0));
+const when = (a, b) => {
+    const h = a ? b : undefined;
+    if (h !== undefined) {
         __convert_18(h)(o);
     }
 };
-and(true, __label_1(show, 0));
-and(false, __label_1(show, 0));
+when(true, __label_1(show, 0));
+when(false, __label_1(show, 0));
 for (const h of [__label_1(show, 0), __label_1(showY, 1)])
     __convert_21(h)(o);
 ({ h: show }).h(__convert_24(o));

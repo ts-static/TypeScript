@@ -12926,6 +12926,10 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 			if !c.strictNullChecks {
 				t = c.getBaseTypeOfLiteralType(rightType)
 			}
+			if c.static {
+				// For a `T extends boolean`, which can be `false`.
+				t = c.getBaseConstraintOrType(t)
+			}
 			resultType = c.getUnionType([]*Type{c.extractDefinitelyFalsyTypes(t), rightType})
 		}
 		if operator == ast.KindAmpersandAmpersandEqualsToken {
@@ -13302,6 +13306,10 @@ func (c *Checker) isTypeEqualityComparableTo(source *Type, target *Type) bool {
 }
 
 func (c *Checker) checkTruthinessOfType(t *Type, node *ast.Node) *Type {
+	if c.static {
+		// Only a `boolean` is allowed, see checkCondition in staticrules.go.
+		return t
+	}
 	if t.flags&TypeFlagsVoid != 0 {
 		c.error(node, diagnostics.An_expression_of_type_void_cannot_be_tested_for_truthiness)
 		return t

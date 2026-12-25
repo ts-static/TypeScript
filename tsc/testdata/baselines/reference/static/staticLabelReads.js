@@ -43,7 +43,7 @@ both(c => {
 // Optional chains.
 const chain = (v?: { c?: { k: "a"; o: { f: F } } | { k: "b"; o: { f: G } } }) => {
     const v1 = v?.c?.o.f;
-    if (v1) {
+    if (v1 !== undefined) {
         say(v1);
     }
     say(v?.c?.o.f ?? f);
@@ -84,7 +84,7 @@ some({ x: 2.0, f: h });
 const pair = (v: [F, G], i: bigint) => {
     for (const w of v) say(w);
     const w = v[i];
-    if (w) say(w);
+    if (w !== undefined) say(w);
     for (const w of [...v]) say(w);
     const [first, ...rest] = v;
     say(first);
@@ -95,18 +95,18 @@ const array = (v: F[] | G[]) => {
     const w: F[] | (() => void)[] = v;
     for (const x of w) console.log(match(x(), (s: string) => s, (u: undefined) => u));
     const x = v[0];
-    if (x) say(x);
+    if (x !== undefined) say(x);
     const [y] = v;
-    if (y) say(y);
+    if (y !== undefined) say(y);
 };
 array([f]);
 array([g]);
 array([]);
 const dictionary = (v: { [key: string]: F } | { [key: string]: G }, k: string) => {
     const w = v[k];
-    if (w) say(w);
+    if (w !== undefined) say(w);
     const x = v.a;
-    if (x) say(x);
+    if (x !== undefined) say(x);
 };
 dictionary({ a: f }, "a");
 dictionary({ a: g }, "a");
@@ -191,7 +191,7 @@ both(c => {
 // Optional chains.
 const chain = (v) => {
     const v1 = __convert_21(v?.c)?.o.f;
-    if (v1) {
+    if (v1 !== undefined) {
         say(v1);
     }
     say(__convert_26(v?.c)?.o.f ?? __label_1(f, 0));
@@ -226,7 +226,7 @@ const pair = (v, i) => {
     for (const w of __convert_44(v))
         say(w);
     const w = __convert_45(v)[Number(i)];
-    if (w)
+    if (w !== undefined)
         say(w);
     for (const w of [...__convert_46(v)])
         say(w);
@@ -241,10 +241,10 @@ const array = (v) => {
     for (const x of w)
         console.log((v_4 => typeof v_4 === "string" ? ((s) => s)(v_4) : ((u) => u)(v_4))(x()));
     const x = v[0];
-    if (x)
+    if (x !== undefined)
         say(x);
     const [y] = v;
-    if (y)
+    if (y !== undefined)
         say(y);
 };
 array(__convert_50([f]));
@@ -252,10 +252,10 @@ array(__convert_52([g]));
 array([]);
 const dictionary = (v, k) => {
     const w = __get_1(v, k);
-    if (w)
+    if (w !== undefined)
         say(w);
     const x = v.a;
-    if (x)
+    if (x !== undefined)
         say(x);
 };
 dictionary(__convert_54({ a: f }), "a");

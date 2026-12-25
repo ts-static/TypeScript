@@ -68,7 +68,7 @@ if (tool.next !== undefined) {
 }
 const { h: h1, next } = tool;
 h1(o);
-if (next) {
+if (next !== undefined) {
     const { h } = next;
     h(o);
 }
@@ -80,7 +80,7 @@ for (const h of longer) {
     h(o);
 }
 const first = longer[0];
-if (first) {
+if (first !== undefined) {
     first(o);
 }
 

@@ -155,9 +155,9 @@ const text = match(value,
 
 1. **End to end** (completed 2026-12-24): decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, comparisons, `match`, versions of generic functions, conversions, and the test suite.
 
-   **1b, in progress:** `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, `boolean` conditions (ticket 45), and the gaps in ticket 35. Until then, overloads are errors. Template strings (ticket 43), classes (ticket 27) and structural `===` (ticket 08) are done.
+   **1b, in progress:** `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, and the gaps in ticket 35. Until then, overloads are errors. Template strings (ticket 43), classes (ticket 27), structural `===` (ticket 08) and `boolean` conditions (ticket 45) are done.
 
-   Known false types and wrong results come before new features: tickets 35, 45, 50 and 74, and the open ones of tickets 55 to 68 from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done. Tickets 48 and 57 are postponed. Then the tests that should find the others: tickets 11, 51 and 52.
+   Known false types and wrong results come before new features: tickets 35, 50 and 74, and the open ones of tickets 55 to 68 from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done. Tickets 48 and 57 are postponed. Then the tests that should find the others: tickets 11, 51 and 52.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.

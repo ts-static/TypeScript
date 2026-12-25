@@ -27,7 +27,7 @@ console.log(s, first);
 
 // Values.
 console.log(match(v === "text", (yes: true) => "yes", no => "no"));
-console.log(match((v), (s: string) => s, rest => "rest"), match(v ? { x: 1.0 } : undefined, (o: X) => o.x, rest => 0.0));
+console.log(match((v), (s: string) => s, rest => "rest"), match(v !== "" ? { x: 1.0 } : undefined, (o: X) => o.x, rest => 0.0));
 console.log(match((a: double) => a + 1.0, (f: (a: double) => double) => f(1.0)), match([1.0, 2.0], ([a, b]: double[]) => b));
 const optional = (o: { v?: X } | undefined) => match(o?.v, ({ x }: X) => x, rest => rest);
 console.log(optional({ v: { x: 1.0 } }), optional({}), optional(undefined));

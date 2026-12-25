@@ -19,7 +19,7 @@ const call = (f: (x: double) => double): double => f(2);
 console.log(call(x => 3), call(x => x * 2), call(x => x > 1 ? 1 : x));
 
 const orThree = (v?: double): double => v ?? 3;
-const nonZero = (v: double): double => v || 3;
+const nonZero = (v: double): double => v !== 0.0 ? v : 3;
 const satisfied: double = 3 satisfies double;
 console.log(orThree(), orThree(2), nonZero(0), satisfied, (3 satisfies double) * 1.5);
 
@@ -55,7 +55,7 @@ console.log(add(...__convert_2(args)), add(1, Number(n)), rest(1, 2, 3), rest(..
 const call = (f) => f(2);
 console.log(call(__convert_4(x => 3n)), call(x => x * 2), call(__convert_5(x => x > 1n ? 1n : x)));
 const orThree = (v) => v ?? 3;
-const nonZero = (v) => v || 3;
+const nonZero = (v) => v !== 0.0 ? v : 3;
 const satisfied = 3;
 console.log(orThree(), orThree(2), nonZero(0), satisfied, 3 * 1.5);
 // The numbers in a value of a type parameter depend on the type argument.
