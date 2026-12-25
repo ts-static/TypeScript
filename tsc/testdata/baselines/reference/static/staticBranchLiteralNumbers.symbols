@@ -1,0 +1,593 @@
+//// [tests/cases/static/staticBranchLiteralNumbers.ts] ////
+
+=== staticBranchLiteralNumbers.ts ===
+// In a conditional expression, `??`, `||` and `&&`, a literal becomes what the declared type says, whatever the other branch is.
+type Number = bigint | double;
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Entry = { a: Number };
+>Entry : Symbol(Entry, Decl(staticBranchLiteralNumbers.ts, 1, 30))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 2, 14))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+
+const kind = (v: Number | decimal): string => match(v, (n: bigint) => `bigint ${n}`, (n: double) => `double ${n}`, (n: decimal) => `decimal ${n}`);
+>kind : Symbol(kind, Decl(staticBranchLiteralNumbers.ts, 4, 5))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 4, 14))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 4, 14))
+>n : Symbol(n, Decl(staticBranchLiteralNumbers.ts, 4, 56))
+>n : Symbol(n, Decl(staticBranchLiteralNumbers.ts, 4, 56))
+>n : Symbol(n, Decl(staticBranchLiteralNumbers.ts, 4, 86))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticBranchLiteralNumbers.ts, 4, 86))
+>n : Symbol(n, Decl(staticBranchLiteralNumbers.ts, 4, 116))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticBranchLiteralNumbers.ts, 4, 116))
+
+const kinds = (vs: (Number | decimal)[]): string => vs.map(kind).join(", ");
+>kinds : Symbol(kinds, Decl(staticBranchLiteralNumbers.ts, 5, 5))
+>vs : Symbol(vs, Decl(staticBranchLiteralNumbers.ts, 5, 15))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>vs.map(kind).join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>vs.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>vs : Symbol(vs, Decl(staticBranchLiteralNumbers.ts, 5, 15))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticBranchLiteralNumbers.ts, 4, 5))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+const kindsOf = (vs: Entry[]): string => vs.map(({ a }) => kind(a)).join(", ");
+>kindsOf : Symbol(kindsOf, Decl(staticBranchLiteralNumbers.ts, 6, 5))
+>vs : Symbol(vs, Decl(staticBranchLiteralNumbers.ts, 6, 17))
+>Entry : Symbol(Entry, Decl(staticBranchLiteralNumbers.ts, 1, 30))
+>vs.map(({ a }) => kind(a)).join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>vs.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>vs : Symbol(vs, Decl(staticBranchLiteralNumbers.ts, 6, 17))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 6, 50))
+>kind : Symbol(kind, Decl(staticBranchLiteralNumbers.ts, 4, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 6, 50))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+const same = <T>(v: T): T => v;
+>same : Symbol(same, Decl(staticBranchLiteralNumbers.ts, 7, 5))
+>T : Symbol(T, Decl(staticBranchLiteralNumbers.ts, 7, 14))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 7, 17))
+>T : Symbol(T, Decl(staticBranchLiteralNumbers.ts, 7, 14))
+>T : Symbol(T, Decl(staticBranchLiteralNumbers.ts, 7, 14))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 7, 17))
+
+const yes = same<boolean>(true);
+>yes : Symbol(yes, Decl(staticBranchLiteralNumbers.ts, 8, 5))
+>same : Symbol(same, Decl(staticBranchLiteralNumbers.ts, 7, 5))
+
+const no = same<boolean>(false);
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>same : Symbol(same, Decl(staticBranchLiteralNumbers.ts, 7, 5))
+
+const half = same<double>(0.5);
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>same : Symbol(same, Decl(staticBranchLiteralNumbers.ts, 7, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const seven = same<bigint>(7);
+>seven : Symbol(seven, Decl(staticBranchLiteralNumbers.ts, 11, 5))
+>same : Symbol(same, Decl(staticBranchLiteralNumbers.ts, 7, 5))
+
+const price = same<decimal>(2.5);
+>price : Symbol(price, Decl(staticBranchLiteralNumbers.ts, 12, 5))
+>same : Symbol(same, Decl(staticBranchLiteralNumbers.ts, 7, 5))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+
+const one = 1;
+>one : Symbol(one, Decl(staticBranchLiteralNumbers.ts, 13, 5))
+
+const record: { a: 1 } = { a: 1 };
+>record : Symbol(record, Decl(staticBranchLiteralNumbers.ts, 14, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 14, 15))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 14, 26))
+
+// Conditional expressions
+const afterDouble: Number = no ? 1.0 : 1;
+>afterDouble : Symbol(afterDouble, Decl(staticBranchLiteralNumbers.ts, 17, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+
+const beforeDouble: Number = yes ? 1 : 1.0;
+>beforeDouble : Symbol(beforeDouble, Decl(staticBranchLiteralNumbers.ts, 18, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>yes : Symbol(yes, Decl(staticBranchLiteralNumbers.ts, 8, 5))
+
+const afterVariable: Number = no ? half : 1;
+>afterVariable : Symbol(afterVariable, Decl(staticBranchLiteralNumbers.ts, 19, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+const constant: Number = no ? half : one;
+>constant : Symbol(constant, Decl(staticBranchLiteralNumbers.ts, 20, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>one : Symbol(one, Decl(staticBranchLiteralNumbers.ts, 13, 5))
+
+const doubleFirst: double | bigint = no ? seven : 1;
+>doubleFirst : Symbol(doubleFirst, Decl(staticBranchLiteralNumbers.ts, 21, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>seven : Symbol(seven, Decl(staticBranchLiteralNumbers.ts, 11, 5))
+
+const onlyDouble: double = no ? half : 1;
+>onlyDouble : Symbol(onlyDouble, Decl(staticBranchLiteralNumbers.ts, 22, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+const nestedBranches: Number = no ? half : no ? 1.0 : (yes ? 1 : seven);
+>nestedBranches : Symbol(nestedBranches, Decl(staticBranchLiteralNumbers.ts, 23, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>yes : Symbol(yes, Decl(staticBranchLiteralNumbers.ts, 8, 5))
+>seven : Symbol(seven, Decl(staticBranchLiteralNumbers.ts, 11, 5))
+
+console.log(kinds([afterDouble, beforeDouble, afterVariable, constant]), "|", kinds([doubleFirst, onlyDouble]), "|", kind(nestedBranches));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kinds : Symbol(kinds, Decl(staticBranchLiteralNumbers.ts, 5, 5))
+>afterDouble : Symbol(afterDouble, Decl(staticBranchLiteralNumbers.ts, 17, 5))
+>beforeDouble : Symbol(beforeDouble, Decl(staticBranchLiteralNumbers.ts, 18, 5))
+>afterVariable : Symbol(afterVariable, Decl(staticBranchLiteralNumbers.ts, 19, 5))
+>constant : Symbol(constant, Decl(staticBranchLiteralNumbers.ts, 20, 5))
+>kinds : Symbol(kinds, Decl(staticBranchLiteralNumbers.ts, 5, 5))
+>doubleFirst : Symbol(doubleFirst, Decl(staticBranchLiteralNumbers.ts, 21, 5))
+>onlyDouble : Symbol(onlyDouble, Decl(staticBranchLiteralNumbers.ts, 22, 5))
+>kind : Symbol(kind, Decl(staticBranchLiteralNumbers.ts, 4, 5))
+>nestedBranches : Symbol(nestedBranches, Decl(staticBranchLiteralNumbers.ts, 23, 5))
+
+const withDecimal: bigint | decimal = no ? price : 1;
+>withDecimal : Symbol(withDecimal, Decl(staticBranchLiteralNumbers.ts, 26, 5))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>price : Symbol(price, Decl(staticBranchLiteralNumbers.ts, 12, 5))
+
+const doubleOrDecimal: double | decimal = no ? price : 1.5;
+>doubleOrDecimal : Symbol(doubleOrDecimal, Decl(staticBranchLiteralNumbers.ts, 27, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>price : Symbol(price, Decl(staticBranchLiteralNumbers.ts, 12, 5))
+
+const decimalFirst: decimal | double = no ? half : 1.5;
+>decimalFirst : Symbol(decimalFirst, Decl(staticBranchLiteralNumbers.ts, 28, 5))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+console.log(kinds([withDecimal, doubleOrDecimal, decimalFirst]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kinds : Symbol(kinds, Decl(staticBranchLiteralNumbers.ts, 5, 5))
+>withDecimal : Symbol(withDecimal, Decl(staticBranchLiteralNumbers.ts, 26, 5))
+>doubleOrDecimal : Symbol(doubleOrDecimal, Decl(staticBranchLiteralNumbers.ts, 27, 5))
+>decimalFirst : Symbol(decimalFirst, Decl(staticBranchLiteralNumbers.ts, 28, 5))
+
+// Records
+const records: Entry = no ? { a: 1.0 } : { a: 1 };
+>records : Symbol(records, Decl(staticBranchLiteralNumbers.ts, 32, 5))
+>Entry : Symbol(Entry, Decl(staticBranchLiteralNumbers.ts, 1, 30))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 32, 29))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 32, 42))
+
+const afterRecord: Entry = no ? { a: half } : { a: 1 };
+>afterRecord : Symbol(afterRecord, Decl(staticBranchLiteralNumbers.ts, 33, 5))
+>Entry : Symbol(Entry, Decl(staticBranchLiteralNumbers.ts, 1, 30))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 33, 33))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 33, 47))
+
+const constantRecord: Entry = no ? { a: half } : record;
+>constantRecord : Symbol(constantRecord, Decl(staticBranchLiteralNumbers.ts, 34, 5))
+>Entry : Symbol(Entry, Decl(staticBranchLiteralNumbers.ts, 1, 30))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 34, 36))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>record : Symbol(record, Decl(staticBranchLiteralNumbers.ts, 14, 5))
+
+const separate: { a: bigint } | { a: double } = no ? { a: half } : { a: 1 };
+>separate : Symbol(separate, Decl(staticBranchLiteralNumbers.ts, 35, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 35, 17))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 35, 33))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 35, 54))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 35, 68))
+
+const inRecord: Entry = { a: no ? half : 1 };
+>inRecord : Symbol(inRecord, Decl(staticBranchLiteralNumbers.ts, 36, 5))
+>Entry : Symbol(Entry, Decl(staticBranchLiteralNumbers.ts, 1, 30))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 36, 25))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+console.log(kindsOf([records, afterRecord, constantRecord, separate, inRecord]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kindsOf : Symbol(kindsOf, Decl(staticBranchLiteralNumbers.ts, 6, 5))
+>records : Symbol(records, Decl(staticBranchLiteralNumbers.ts, 32, 5))
+>afterRecord : Symbol(afterRecord, Decl(staticBranchLiteralNumbers.ts, 33, 5))
+>constantRecord : Symbol(constantRecord, Decl(staticBranchLiteralNumbers.ts, 34, 5))
+>separate : Symbol(separate, Decl(staticBranchLiteralNumbers.ts, 35, 5))
+>inRecord : Symbol(inRecord, Decl(staticBranchLiteralNumbers.ts, 36, 5))
+
+// Arrays
+const elements: Number[] = [1.0, yes ? 1 : 2.0, no ? half : 1, no ? 2.0 : 1];
+>elements : Symbol(elements, Decl(staticBranchLiteralNumbers.ts, 40, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>yes : Symbol(yes, Decl(staticBranchLiteralNumbers.ts, 8, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+
+const lists: Number[] = no ? [half] : [1, 1.0];
+>lists : Symbol(lists, Decl(staticBranchLiteralNumbers.ts, 41, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+const listOfRecords: Entry[] = [{ a: half }, no ? { a: half } : { a: 1 }];
+>listOfRecords : Symbol(listOfRecords, Decl(staticBranchLiteralNumbers.ts, 42, 5))
+>Entry : Symbol(Entry, Decl(staticBranchLiteralNumbers.ts, 1, 30))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 42, 33))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 42, 51))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 42, 65))
+
+const spread: Number[] = [half, ...no ? [half] : [1]];
+>spread : Symbol(spread, Decl(staticBranchLiteralNumbers.ts, 43, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+console.log(kinds(elements), "|", kinds(lists), "|", kindsOf(listOfRecords), "|", kinds(spread));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kinds : Symbol(kinds, Decl(staticBranchLiteralNumbers.ts, 5, 5))
+>elements : Symbol(elements, Decl(staticBranchLiteralNumbers.ts, 40, 5))
+>kinds : Symbol(kinds, Decl(staticBranchLiteralNumbers.ts, 5, 5))
+>lists : Symbol(lists, Decl(staticBranchLiteralNumbers.ts, 41, 5))
+>kindsOf : Symbol(kindsOf, Decl(staticBranchLiteralNumbers.ts, 6, 5))
+>listOfRecords : Symbol(listOfRecords, Decl(staticBranchLiteralNumbers.ts, 42, 5))
+>kinds : Symbol(kinds, Decl(staticBranchLiteralNumbers.ts, 5, 5))
+>spread : Symbol(spread, Decl(staticBranchLiteralNumbers.ts, 43, 5))
+
+// Other operators
+const missing = same<double | undefined>(undefined);
+>missing : Symbol(missing, Decl(staticBranchLiteralNumbers.ts, 47, 5))
+>same : Symbol(same, Decl(staticBranchLiteralNumbers.ts, 7, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>undefined : Symbol(undefined)
+
+const missingRecord = same<{ a: double } | undefined>(undefined);
+>missingRecord : Symbol(missingRecord, Decl(staticBranchLiteralNumbers.ts, 48, 5))
+>same : Symbol(same, Decl(staticBranchLiteralNumbers.ts, 7, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 48, 28))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>undefined : Symbol(undefined)
+
+const maybeOne = same<1 | undefined>(1);
+>maybeOne : Symbol(maybeOne, Decl(staticBranchLiteralNumbers.ts, 49, 5))
+>same : Symbol(same, Decl(staticBranchLiteralNumbers.ts, 7, 5))
+
+const maybeRecord = same<{ a: 1 } | undefined>({ a: 1 });
+>maybeRecord : Symbol(maybeRecord, Decl(staticBranchLiteralNumbers.ts, 50, 5))
+>same : Symbol(same, Decl(staticBranchLiteralNumbers.ts, 7, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 50, 26))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 50, 48))
+
+const nullish: Number = missing ?? 1;
+>nullish : Symbol(nullish, Decl(staticBranchLiteralNumbers.ts, 51, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>missing : Symbol(missing, Decl(staticBranchLiteralNumbers.ts, 47, 5))
+
+const nullishChain: Number = missing ?? missing ?? 1;
+>nullishChain : Symbol(nullishChain, Decl(staticBranchLiteralNumbers.ts, 52, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>missing : Symbol(missing, Decl(staticBranchLiteralNumbers.ts, 47, 5))
+>missing : Symbol(missing, Decl(staticBranchLiteralNumbers.ts, 47, 5))
+
+const nullishLeft: Number = maybeOne ?? half;
+>nullishLeft : Symbol(nullishLeft, Decl(staticBranchLiteralNumbers.ts, 53, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>maybeOne : Symbol(maybeOne, Decl(staticBranchLiteralNumbers.ts, 49, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+const nullishConditional: Number = missing ?? (no ? half : 1);
+>nullishConditional : Symbol(nullishConditional, Decl(staticBranchLiteralNumbers.ts, 54, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>missing : Symbol(missing, Decl(staticBranchLiteralNumbers.ts, 47, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+const or: Number = missing || 1;
+>or : Symbol(or, Decl(staticBranchLiteralNumbers.ts, 55, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>missing : Symbol(missing, Decl(staticBranchLiteralNumbers.ts, 47, 5))
+
+const orLeft: Number = maybeOne || half;
+>orLeft : Symbol(orLeft, Decl(staticBranchLiteralNumbers.ts, 56, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>maybeOne : Symbol(maybeOne, Decl(staticBranchLiteralNumbers.ts, 49, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+const and: Number = half && 1;
+>and : Symbol(and, Decl(staticBranchLiteralNumbers.ts, 57, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+const nullishRecord: Entry = missingRecord ?? { a: 1 };
+>nullishRecord : Symbol(nullishRecord, Decl(staticBranchLiteralNumbers.ts, 58, 5))
+>Entry : Symbol(Entry, Decl(staticBranchLiteralNumbers.ts, 1, 30))
+>missingRecord : Symbol(missingRecord, Decl(staticBranchLiteralNumbers.ts, 48, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 58, 47))
+
+const nullishRecordLeft: Entry = maybeRecord ?? { a: half };
+>nullishRecordLeft : Symbol(nullishRecordLeft, Decl(staticBranchLiteralNumbers.ts, 59, 5))
+>Entry : Symbol(Entry, Decl(staticBranchLiteralNumbers.ts, 1, 30))
+>maybeRecord : Symbol(maybeRecord, Decl(staticBranchLiteralNumbers.ts, 50, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 59, 49))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+const orRecord: Entry = missingRecord || { a: 1 };
+>orRecord : Symbol(orRecord, Decl(staticBranchLiteralNumbers.ts, 60, 5))
+>Entry : Symbol(Entry, Decl(staticBranchLiteralNumbers.ts, 1, 30))
+>missingRecord : Symbol(missingRecord, Decl(staticBranchLiteralNumbers.ts, 48, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 60, 42))
+
+console.log(kinds([nullish, nullishChain, nullishLeft, nullishConditional, or, orLeft, and]), "|", kindsOf([nullishRecord, nullishRecordLeft, orRecord]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kinds : Symbol(kinds, Decl(staticBranchLiteralNumbers.ts, 5, 5))
+>nullish : Symbol(nullish, Decl(staticBranchLiteralNumbers.ts, 51, 5))
+>nullishChain : Symbol(nullishChain, Decl(staticBranchLiteralNumbers.ts, 52, 5))
+>nullishLeft : Symbol(nullishLeft, Decl(staticBranchLiteralNumbers.ts, 53, 5))
+>nullishConditional : Symbol(nullishConditional, Decl(staticBranchLiteralNumbers.ts, 54, 5))
+>or : Symbol(or, Decl(staticBranchLiteralNumbers.ts, 55, 5))
+>orLeft : Symbol(orLeft, Decl(staticBranchLiteralNumbers.ts, 56, 5))
+>and : Symbol(and, Decl(staticBranchLiteralNumbers.ts, 57, 5))
+>kindsOf : Symbol(kindsOf, Decl(staticBranchLiteralNumbers.ts, 6, 5))
+>nullishRecord : Symbol(nullishRecord, Decl(staticBranchLiteralNumbers.ts, 58, 5))
+>nullishRecordLeft : Symbol(nullishRecordLeft, Decl(staticBranchLiteralNumbers.ts, 59, 5))
+>orRecord : Symbol(orRecord, Decl(staticBranchLiteralNumbers.ts, 60, 5))
+
+// Other places with a declared type
+const argument = (v: Number): string => kind(v);
+>argument : Symbol(argument, Decl(staticBranchLiteralNumbers.ts, 64, 5))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 64, 18))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>kind : Symbol(kind, Decl(staticBranchLiteralNumbers.ts, 4, 5))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 64, 18))
+
+const result = (b: boolean): Number => b ? half : 1;
+>result : Symbol(result, Decl(staticBranchLiteralNumbers.ts, 65, 5))
+>b : Symbol(b, Decl(staticBranchLiteralNumbers.ts, 65, 16))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>b : Symbol(b, Decl(staticBranchLiteralNumbers.ts, 65, 16))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+const block = (b: boolean): Number => {
+>block : Symbol(block, Decl(staticBranchLiteralNumbers.ts, 66, 5))
+>b : Symbol(b, Decl(staticBranchLiteralNumbers.ts, 66, 15))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+
+    return b ? half : 1;
+>b : Symbol(b, Decl(staticBranchLiteralNumbers.ts, 66, 15))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+};
+const parameter = (v: Number = no ? half : 1): string => kind(v);
+>parameter : Symbol(parameter, Decl(staticBranchLiteralNumbers.ts, 69, 5))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 69, 19))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>kind : Symbol(kind, Decl(staticBranchLiteralNumbers.ts, 4, 5))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 69, 19))
+
+const generic = <T>(v: T, b: boolean): { v: T; a: Number } => b ? { v, a: half } : { v, a: 1 };
+>generic : Symbol(generic, Decl(staticBranchLiteralNumbers.ts, 70, 5))
+>T : Symbol(T, Decl(staticBranchLiteralNumbers.ts, 70, 17))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 70, 20))
+>T : Symbol(T, Decl(staticBranchLiteralNumbers.ts, 70, 17))
+>b : Symbol(b, Decl(staticBranchLiteralNumbers.ts, 70, 25))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 70, 40))
+>T : Symbol(T, Decl(staticBranchLiteralNumbers.ts, 70, 17))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 70, 46))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>b : Symbol(b, Decl(staticBranchLiteralNumbers.ts, 70, 25))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 70, 67))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 70, 70))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 70, 84))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 70, 87))
+
+const inferred: Number = same(no ? half : 1);
+>inferred : Symbol(inferred, Decl(staticBranchLiteralNumbers.ts, 71, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>same : Symbol(same, Decl(staticBranchLiteralNumbers.ts, 7, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+console.log(argument(no ? half : 1), "|", kinds([result(false), block(false)]), "|", parameter(), "|", kind(generic("x", false).a), "|", kind(inferred));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>argument : Symbol(argument, Decl(staticBranchLiteralNumbers.ts, 64, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>kinds : Symbol(kinds, Decl(staticBranchLiteralNumbers.ts, 5, 5))
+>result : Symbol(result, Decl(staticBranchLiteralNumbers.ts, 65, 5))
+>block : Symbol(block, Decl(staticBranchLiteralNumbers.ts, 66, 5))
+>parameter : Symbol(parameter, Decl(staticBranchLiteralNumbers.ts, 69, 5))
+>kind : Symbol(kind, Decl(staticBranchLiteralNumbers.ts, 4, 5))
+>generic("x", false).a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 70, 46))
+>generic : Symbol(generic, Decl(staticBranchLiteralNumbers.ts, 70, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 70, 46))
+>kind : Symbol(kind, Decl(staticBranchLiteralNumbers.ts, 4, 5))
+>inferred : Symbol(inferred, Decl(staticBranchLiteralNumbers.ts, 71, 5))
+
+// Functions with labels
+type Handler = { a: Number; f: ((v: string) => string) | ((v: bigint) => bigint) };
+>Handler : Symbol(Handler, Decl(staticBranchLiteralNumbers.ts, 72, 153))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 75, 16))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>f : Symbol(f, Decl(staticBranchLiteralNumbers.ts, 75, 27))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 75, 33))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 75, 59))
+
+const handlers: Handler[] = [yes, no].map((b): Handler => b ? { a: half, f: (v: string) => v } : { a: 1, f: (v: bigint) => v + 1 });
+>handlers : Symbol(handlers, Decl(staticBranchLiteralNumbers.ts, 76, 5))
+>Handler : Symbol(Handler, Decl(staticBranchLiteralNumbers.ts, 72, 153))
+>[yes, no].map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>yes : Symbol(yes, Decl(staticBranchLiteralNumbers.ts, 8, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticBranchLiteralNumbers.ts, 76, 43))
+>Handler : Symbol(Handler, Decl(staticBranchLiteralNumbers.ts, 72, 153))
+>b : Symbol(b, Decl(staticBranchLiteralNumbers.ts, 76, 43))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 76, 63))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>f : Symbol(f, Decl(staticBranchLiteralNumbers.ts, 76, 72))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 76, 77))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 76, 77))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 76, 98))
+>f : Symbol(f, Decl(staticBranchLiteralNumbers.ts, 76, 104))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 76, 109))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 76, 109))
+
+console.log(kindsOf(handlers), handlers.map(({ f }) => match(f, (g: (v: string) => string) => g("text"), (g: (v: bigint) => bigint) => `${g(1)}`)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kindsOf : Symbol(kindsOf, Decl(staticBranchLiteralNumbers.ts, 6, 5))
+>handlers : Symbol(handlers, Decl(staticBranchLiteralNumbers.ts, 76, 5))
+>handlers.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>handlers : Symbol(handlers, Decl(staticBranchLiteralNumbers.ts, 76, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticBranchLiteralNumbers.ts, 77, 46))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticBranchLiteralNumbers.ts, 77, 46))
+>g : Symbol(g, Decl(staticBranchLiteralNumbers.ts, 77, 65))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 77, 69))
+>g : Symbol(g, Decl(staticBranchLiteralNumbers.ts, 77, 65))
+>g : Symbol(g, Decl(staticBranchLiteralNumbers.ts, 77, 106))
+>v : Symbol(v, Decl(staticBranchLiteralNumbers.ts, 77, 110))
+>g : Symbol(g, Decl(staticBranchLiteralNumbers.ts, 77, 106))
+
+// Without a declared type, the first member of the union takes the literal. `console.log` expects no type.
+const literals = no ? 1.5 : 1;
+>literals : Symbol(literals, Decl(staticBranchLiteralNumbers.ts, 80, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+
+const variable = no ? half : 1;
+>variable : Symbol(variable, Decl(staticBranchLiteralNumbers.ts, 81, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+const withoutType = missing ?? 1;
+>withoutType : Symbol(withoutType, Decl(staticBranchLiteralNumbers.ts, 82, 5))
+>missing : Symbol(missing, Decl(staticBranchLiteralNumbers.ts, 47, 5))
+
+console.log(kinds([literals, variable, withoutType]), no ? half : 1, missing ?? 1, { a: no ? half : 1 }, [no ? half : 1], same(no ? half : 1));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kinds : Symbol(kinds, Decl(staticBranchLiteralNumbers.ts, 5, 5))
+>literals : Symbol(literals, Decl(staticBranchLiteralNumbers.ts, 80, 5))
+>variable : Symbol(variable, Decl(staticBranchLiteralNumbers.ts, 81, 5))
+>withoutType : Symbol(withoutType, Decl(staticBranchLiteralNumbers.ts, 82, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>missing : Symbol(missing, Decl(staticBranchLiteralNumbers.ts, 47, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 83, 84))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+>same : Symbol(same, Decl(staticBranchLiteralNumbers.ts, 7, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+// The type of the left side isn't a declared type for the right one.
+const maybeSeven = same<bigint | undefined>(undefined);
+>maybeSeven : Symbol(maybeSeven, Decl(staticBranchLiteralNumbers.ts, 86, 5))
+>same : Symbol(same, Decl(staticBranchLiteralNumbers.ts, 7, 5))
+>undefined : Symbol(undefined)
+
+const maybeNumber = same<Number | undefined>(undefined);
+>maybeNumber : Symbol(maybeNumber, Decl(staticBranchLiteralNumbers.ts, 87, 5))
+>same : Symbol(same, Decl(staticBranchLiteralNumbers.ts, 7, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>undefined : Symbol(undefined)
+
+const maybeEntry = same<{ a: bigint } | undefined>(undefined);
+>maybeEntry : Symbol(maybeEntry, Decl(staticBranchLiteralNumbers.ts, 88, 5))
+>same : Symbol(same, Decl(staticBranchLiteralNumbers.ts, 7, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 88, 25))
+>undefined : Symbol(undefined)
+
+const afterBigint = maybeSeven ?? (no ? half : 1);
+>afterBigint : Symbol(afterBigint, Decl(staticBranchLiteralNumbers.ts, 89, 5))
+>maybeSeven : Symbol(maybeSeven, Decl(staticBranchLiteralNumbers.ts, 86, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+const afterNumber = maybeNumber ?? (no ? half : 1);
+>afterNumber : Symbol(afterNumber, Decl(staticBranchLiteralNumbers.ts, 90, 5))
+>maybeNumber : Symbol(maybeNumber, Decl(staticBranchLiteralNumbers.ts, 87, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+const afterEntry = maybeEntry ?? { a: no ? half : 1 };
+>afterEntry : Symbol(afterEntry, Decl(staticBranchLiteralNumbers.ts, 91, 5))
+>maybeEntry : Symbol(maybeEntry, Decl(staticBranchLiteralNumbers.ts, 88, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 91, 34))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+const afterNumberDeclared: Number = maybeNumber ?? (no ? half : 1);
+>afterNumberDeclared : Symbol(afterNumberDeclared, Decl(staticBranchLiteralNumbers.ts, 92, 5))
+>Number : Symbol(Number, Decl(staticBranchLiteralNumbers.ts, 0, 0))
+>maybeNumber : Symbol(maybeNumber, Decl(staticBranchLiteralNumbers.ts, 87, 5))
+>no : Symbol(no, Decl(staticBranchLiteralNumbers.ts, 9, 5))
+>half : Symbol(half, Decl(staticBranchLiteralNumbers.ts, 10, 5))
+
+console.log(kinds([afterBigint, afterNumber, afterEntry.a]), "|", kind(afterNumberDeclared));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kinds : Symbol(kinds, Decl(staticBranchLiteralNumbers.ts, 5, 5))
+>afterBigint : Symbol(afterBigint, Decl(staticBranchLiteralNumbers.ts, 89, 5))
+>afterNumber : Symbol(afterNumber, Decl(staticBranchLiteralNumbers.ts, 90, 5))
+>afterEntry.a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 91, 34))
+>afterEntry : Symbol(afterEntry, Decl(staticBranchLiteralNumbers.ts, 91, 5))
+>a : Symbol(a, Decl(staticBranchLiteralNumbers.ts, 91, 34))
+>kind : Symbol(kind, Decl(staticBranchLiteralNumbers.ts, 4, 5))
+>afterNumberDeclared : Symbol(afterNumberDeclared, Decl(staticBranchLiteralNumbers.ts, 92, 5))
+

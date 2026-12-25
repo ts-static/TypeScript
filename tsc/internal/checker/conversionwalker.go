@@ -453,9 +453,8 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 	case ast.KindConditionalExpression:
 		conditional := node.AsConditionalExpression()
 		w.skip(conditional.Condition)
-		t := w.typeOf(node)
-		w.convert(conditional.WhenTrue, t)
-		w.convert(conditional.WhenFalse, t)
+		w.convert(conditional.WhenTrue, w.getOperandTarget(node, w.typeOf(conditional.WhenTrue)))
+		w.convert(conditional.WhenFalse, w.getOperandTarget(node, w.typeOf(conditional.WhenFalse)))
 	case ast.KindBinaryExpression:
 		w.visitBinary(node)
 	case ast.KindPropertyAccessExpression, ast.KindElementAccessExpression:
@@ -507,57 +506,82 @@ func (w *conversionWalker) visitArrayLiteral(node *ast.Node) {
 		// Each element of a tuple keeps its own type.
 		return
 	}
-	elementType := c.getElementTypeOfArrayType(t)
+	elementType, declared := c.getElementTypeOfArrayType(t), w.getDeclaredElementType(node)
 	for _, element := range node.Elements() {
 		switch {
 		case ast.IsSpreadElement(element):
 			if t := w.typeOf(element.Expression()); c.isArrayLikeType(t) {
-				w.convert(element.Expression(), c.createArrayType(w.getElementTarget(node, c.getIndexTypeOfType(t, c.numberType), elementType)))
+				w.convert(element.Expression(), c.createArrayType(w.getPartTarget(c.getIndexTypeOfType(t, c.numberType), elementType, declared)))
 			}
 		case !ast.IsOmittedExpression(element):
-			w.convert(element, w.getElementTarget(node, w.typeOf(element), elementType))
+			w.convert(element, w.getPartTarget(w.typeOf(element), elementType, declared))
 		}
 	}
 }
 
-// getElementTarget returns the type to which an element of an array literal is converted before the array itself is. This is
-// the inferred type of the elements, but if that is a union, its order comes from the elements. An earlier member can turn a
-// literal into another number than the declared type does: `1` would become a `double` in
-// `const xs: (bigint | double)[] = [1.0, 1]`. Then the result is the member that keeps the literal, or that turns it into the
-// declared number.
-func (w *conversionWalker) getElementTarget(array *ast.Node, source *Type, elementType *Type) *Type {
+// getPartTarget returns the type to which a part of an expression is converted before the expression itself is: an element of an
+// array literal, or an operand such as a branch of a conditional expression. This is the inferred type of all parts, but if that
+// is a union, its order comes from the parts. An earlier member can turn a literal into another number than the declared type
+// does: `1` would become a `double` in `const xs: (bigint | double)[] = [1.0, 1]`. Then the result is the member that keeps the
+// literal, or that turns it into the declared number. The declared type is nil if there is none.
+func (w *conversionWalker) getPartTarget(source *Type, inferred *Type, declared *Type) *Type {
 	c := w.c
-	if source == nil {
-		return elementType
-	}
-	declared := w.getDeclaredElementType(array)
-	if declared == nil || !c.isTypeAssignableTo(source, declared) || !c.isTypeAssignableTo(source, elementType) {
-		return elementType
+	if source == nil || declared == nil || !c.isTypeAssignableTo(source, declared) || !c.isTypeAssignableTo(source, inferred) {
+		return inferred
 	}
 	p := &conversionPlanner{c: c}
 	declaredPlan := p.getPlan(source, declared, source, false /*open*/)
 	becomesDeclared := func(target *Type) bool {
 		return convertsSameNumbers(p.getPlan(source, target, source, false /*open*/), declaredPlan, make(map[[2]*conversionPlan]bool))
 	}
-	if becomesDeclared(elementType) {
-		return elementType
+	if becomesDeclared(inferred) {
+		return inferred
 	}
-	members := elementType.Distributed()
+	members := inferred.Distributed()
 	if everyType(source, func(t *Type) bool { return slices.Contains(members, t) }) {
-		// The conversion of the array does the rest.
-		return p.getLabelledUnion(source, elementType)
+		// The conversion of the whole expression does the rest.
+		return p.getLabelledUnion(source, inferred)
 	}
 	// The union doesn't contain a literal next to a type such as `bigint`.
 	for _, member := range members {
 		if c.isTypeAssignableTo(source, member) && becomesDeclared(member) {
-			return p.getLabelledUnion(member, elementType)
+			return p.getLabelledUnion(member, inferred)
 		}
 	}
 	// A type such as `1[]` isn't a member next to `(1.0 | 1)[]`, but its values belong to that.
-	if plan := p.getPlan(source, elementType, source, false /*open*/); plan != nil && plan.onlyConvertsNumbers() && c.isTypeStrictSubtypeOf(source, elementType) {
+	if plan := p.getPlan(source, inferred, source, false /*open*/); plan != nil && plan.onlyConvertsNumbers() && c.isTypeStrictSubtypeOf(source, inferred) {
 		return source
 	}
-	return elementType
+	return inferred
+}
+
+// getOperandTarget is getPartTarget for an operand whose value can become the value of the whole expression.
+func (w *conversionWalker) getOperandTarget(node *ast.Node, source *Type) *Type {
+	return w.getPartTarget(source, w.typeOf(node), w.getDeclaredType(node))
+}
+
+// getDeclaredType returns the type that the context of an expression expects, or nil.
+func (w *conversionWalker) getDeclaredType(node *ast.Node) *Type {
+	c := w.c
+	parent := ast.WalkUpParenthesizedExpressions(node.Parent)
+	if ast.IsBinaryExpression(parent) && ast.SkipParentheses(parent.AsBinaryExpression().Right) == ast.SkipParentheses(node) {
+		switch parent.AsBinaryExpression().OperatorToken.Kind {
+		case ast.KindQuestionQuestionToken, ast.KindBarBarToken:
+			// The contextual type can be the type of the left side, which isn't declared for the right one.
+			return w.getDeclaredType(parent)
+		}
+	}
+	contextualType := c.getContextualType(node, ContextFlagsSkipBindingPatterns)
+	if contextualType == nil || c.isPrintable(contextualType) || contextualType.flags&TypeFlagsAnyOrUnknown != 0 {
+		// `console.log(b ? 1.5 : 2)` prints what a variable with this value holds.
+		return nil
+	}
+	declared := w.env.fill(c, contextualType)
+	if !c.isTypeAssignableTo(w.typeOf(node), declared) {
+		// This is also the type of a left side, for a part of the right one.
+		return nil
+	}
+	return declared
 }
 
 // getDeclaredElementType returns the type that the context of an array literal expects of its elements, or nil.
@@ -585,13 +609,19 @@ func (w *conversionWalker) visitBinary(node *ast.Node) {
 	switch binary.OperatorToken.Kind {
 	case ast.KindQuestionQuestionToken, ast.KindBarBarToken:
 		// The left side is also inspected, so its other members have to remain.
-		t := w.typeOf(node)
 		left := w.typeOf(binary.Left)
 		others := c.filterType(left, isPrimitiveConversionType)
-		w.convert(binary.Left, c.getUnionType([]*Type{t, others}))
-		w.convert(binary.Right, t)
+		// Only these values of the left side can become the result.
+		var kept *Type
+		if binary.OperatorToken.Kind == ast.KindQuestionQuestionToken {
+			kept = c.GetNonNullableType(left)
+		} else {
+			kept = c.removeDefinitelyFalsyTypes(left)
+		}
+		w.convert(binary.Left, c.getUnionType([]*Type{w.getOperandTarget(node, kept), others}))
+		w.convert(binary.Right, w.getOperandTarget(node, w.typeOf(binary.Right)))
 	case ast.KindAmpersandAmpersandToken:
-		w.convert(binary.Right, w.typeOf(node))
+		w.convert(binary.Right, w.getOperandTarget(node, w.typeOf(binary.Right)))
 	case ast.KindEqualsToken:
 		if !ast.IsArrayLiteralExpression(binary.Left) && !ast.IsObjectLiteralExpression(binary.Left) {
 			w.skip(binary.Left)
