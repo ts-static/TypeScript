@@ -46,11 +46,11 @@ Nothing here is decided.
 Found on 2026-12-25 at aad98187b8, before asking the user. Nothing here is decided.
 
 - The problem isn't specific to `[]`. With `type Loop = Loop[]`, `B<Loop> | A<Loop>` has no error either, although every `A<Loop>` converts to `B<Loop>`.
-- In a `match` on a `B<string[]>`, a handler for `A<[]>` is reported as "can never be reached" (18230), which isn't known
 - `const b: B<string[]> = a` is error 2322 with 50 levels of `n.n.n`, although every value fits
 
 **Experiment**, reverted: `proveByDeclaration` in `staticproofs.go` replaces the type arguments of both sides by new type parameters. If that proof fails, it was repeated with the source kept as it is, and then with the target kept, with at most 50 pairs of declarations. `A<[]>` never grows, so its only requirement is that `[]` converts to `T`, and that also holds for `T[]`.
 
 - Both unions are then error 18219, and `A<[]>` without `w` satisfies the constraint `B<string[]>`, which is error 18267 today
 - The conversion of `a` is then error 18200. The planner still can't emit it, because each level is a conversion to another type, see ticket 71.
-- The static tests pass, and model 14 found no difference in 4,800 pairs. With seed 154, one pair more than before stayed undecided. The cause isn't known, so look into it when this is built.
+- The static tests pass, and model 14 found no difference in 4,800 pairs. With seed 154, one pair that was accepted became error 2589, "excessively deep", so the additional proofs need a limit for types that grow.
+- All 132 pairs that stay undecided without the experiment differ in truth. Those that were looked at often have the difference in a property near the top, such as `w: bigint` and `w: string`, but the endless `n` is compared first. So a search for a difference with a limited depth, which takes everything deeper as "yes", should decide them. Not tried yet.
