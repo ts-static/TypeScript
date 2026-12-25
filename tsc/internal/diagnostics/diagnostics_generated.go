@@ -4100,6 +4100,8 @@ var Comparing_values_of_types_0_and_1_with_2_is_not_supported_yet_because_their_
 
 var Data_can_only_be_used_as_the_constraint_of_a_type_parameter_as_in_T_extends_Data_or_T_extends_Data_id_Colon_bigint = &Message{code: 18264, category: CategoryError, key: "Data_can_only_be_used_as_the_constraint_of_a_type_parameter_as_in_T_extends_Data_or_T_extends_Data_i_18264", text: "'Data' can only be used as the constraint of a type parameter, as in '<T extends Data>' or '<T extends Data & { id: bigint }>'."}
 
+var Comparing_values_of_types_0_and_1_with_2_needs_ever_larger_types = &Message{code: 18265, category: CategoryError, key: "Comparing_values_of_types_0_and_1_with_2_needs_ever_larger_types_18265", text: "Comparing values of types '{0}' and '{1}' with '{2}' needs ever larger types."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6690,6 +6692,7 @@ var allMessages = [...]**Message{
 	&Values_of_types_0_and_1_are_never_equal_because_types_2_and_3_do_not_have_the_same_properties,
 	&Comparing_values_of_types_0_and_1_with_2_is_not_supported_yet_because_their_types_do_not_decide_whether_a_number_is_compared_as_a_bigint_double_or_decimal,
 	&Data_can_only_be_used_as_the_constraint_of_a_type_parameter_as_in_T_extends_Data_or_T_extends_Data_id_Colon_bigint,
+	&Comparing_values_of_types_0_and_1_with_2_needs_ever_larger_types,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

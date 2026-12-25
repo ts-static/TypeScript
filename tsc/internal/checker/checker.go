@@ -644,7 +644,7 @@ type Checker struct {
 	matches                                     map[*ast.Node]*printer.Match
 	reportedMatches                             map[*ast.Node]bool
 	holdsFunction                               map[*Type]bool
-	dataTypes                                   map[*Type]bool // Whether a type is `Data`, see equality.go
+	dataTypes                                   map[*Type]dataResult // Whether a type is `Data`, see equality.go
 	mayMentionLabels                            map[*Type]bool
 	nominalTypes                                map[string]*Type
 	canCollectSymbolAliasAccessibilityData      bool

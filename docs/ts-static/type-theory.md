@@ -334,7 +334,7 @@ A type without values, such as `type Loop = { next: Loop }`, does no harm either
 
 If a type has finitely many different parts, there are finitely many pairs. The compiler assumes the pair it is checking, follows the rules, and drops the assumption if a condition fails. What remains is a consistent set.
 
-A generic type can have endlessly many parts, as `type N<T> = { v: T; n?: N<T[]> }`. The theorems still hold, but the search for a set may not end. Then the compiler must report an error (18200). It must never accept a pair because it is tired of looking: the set wouldn't be consistent, and a value could have a false type at the depth where the search stopped.
+A generic type can have endlessly many parts, as `type N<T> = { v: T; n?: N<T[]> }`. The theorems still hold, but the search for a set may not end. Then the compiler must report an error (18200, or 18265 for `===`). It must never accept a pair because it is tired of looking: the set wouldn't be consistent, and a value could have a false type at the depth where the search stopped.
 
 ### What this doesn't show
 

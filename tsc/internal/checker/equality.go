@@ -36,7 +36,7 @@ type comparison struct {
 	doubles   bool // Both sides can be `NaN`
 	simple    bool // JavaScript's `==` is right for the values that can be equal
 	open      bool // Whether a literal widens depends on a type parameter
-	cut       bool // The types are too deep to know their parts
+	endless   bool // The types contain ever larger types, so not all parts are known
 	pairs     []*memberPair
 }
 
@@ -295,8 +295,8 @@ func (r *comparer) compare(left *Type, right *Type) *comparison {
 	// The assumption for recursive types, which holds as long as nothing contradicts it.
 	result := &comparison{possible: true}
 	r.pairs[key] = result
-	if r.depth >= maxConversionDepth {
-		result.cut = true
+	if r.depth >= maxConversionDepth || len(r.pairs) > maxConversionPlans {
+		result.endless = true
 		return result
 	}
 	r.depth++
@@ -317,6 +317,7 @@ func (r *comparer) compare(left *Type, right *Type) *comparison {
 			isObject := r.mayBeObject(l) && r.mayBeObject(m)
 			result.objects = result.objects || isObject
 			result.function = result.function || pair.function
+			result.endless = result.endless || pair.endless
 			result.generic = core.OrElse(result.generic, pair.generic)
 			if pair.possible {
 				possible = true
@@ -404,7 +405,9 @@ func (r *comparer) requireData(result *memberPair, t *Type) {
 	if r.c.isData(t) {
 		return
 	}
-	if parameter := r.c.findOpenParameter(t); parameter != nil {
+	if r.c.dataTypes[t].endless {
+		result.endless = true
+	} else if parameter := r.c.findOpenParameter(t); parameter != nil {
 		result.generic = parameter
 	} else {
 		result.function = true
@@ -432,6 +435,7 @@ func (r *comparer) compareGeneric(generic *Type, other *Type) *memberPair {
 			inner := r.compareGeneric(member, other)
 			result.possible = result.possible || inner.possible
 			result.function = result.function || inner.function
+			result.endless = result.endless || inner.endless
 			result.generic = core.OrElse(result.generic, inner.generic)
 		case !isPrimitiveConversionType(member) && !c.isNominalType(member) && !r.p.isGeneric(other) && r.p.kindOf(member) == r.p.kindOf(other) && !c.isData(other):
 			// JavaScript would show whether it is the same function.
@@ -473,7 +477,7 @@ func (r *comparer) compareArrays(left *Type, right *Type) *memberPair {
 		}
 	}
 	if !result.possible {
-		result.function, result.generic = false, nil
+		result.function, result.generic, result.endless = false, nil, false
 	}
 	return result
 }
@@ -486,6 +490,7 @@ func (r *comparer) getElementType(t *Type) *Type {
 func (r *memberPair) add(name string, part *comparison, required bool) {
 	if part.possible {
 		r.function = r.function || part.function
+		r.endless = r.endless || part.endless
 		r.generic = core.OrElse(r.generic, part.generic)
 	} else if required {
 		r.possible = false
@@ -540,7 +545,7 @@ func (r *comparer) compareRecords(left *Type, right *Type) *memberPair {
 		result.different = [2]*Type{left, right}
 	}
 	if !result.possible {
-		result.function, result.generic = false, nil
+		result.function, result.generic, result.endless = false, nil, false
 	}
 	if isDifferent {
 		result.possible = false
@@ -568,14 +573,21 @@ func (c *Checker) withoutData(t *Type) *Type {
 // isData reports whether all values of a type can be compared with `===`, because they contain no functions.
 func (c *Checker) isData(t *Type) bool {
 	if result, ok := c.dataTypes[t]; ok {
-		return result
+		return result.isData
 	}
-	result := (&dataSearch{c: c, seen: make(map[dataSearchKey]bool)}).isData(t, false /*open*/)
+	s := &dataSearch{c: c, seen: make(map[dataSearchKey]bool)}
+	hasOnlyData := s.isData(t, false /*open*/)
+	result := dataResult{isData: hasOnlyData && !s.endless, endless: hasOnlyData && s.endless}
 	if c.dataTypes == nil {
-		c.dataTypes = make(map[*Type]bool)
+		c.dataTypes = make(map[*Type]dataResult)
 	}
 	c.dataTypes[t] = result
-	return result
+	return result.isData
+}
+
+type dataResult struct {
+	isData  bool
+	endless bool // There is no function in the parts that were searched, but the type contains ever larger types.
 }
 
 type dataSearchKey struct {
@@ -587,6 +599,8 @@ type dataSearch struct {
 	c     *Checker
 	seen  map[dataSearchKey]bool
 	depth int
+	// Some parts weren't searched. The others can still have a function.
+	endless bool
 }
 
 // isData is the method of the same name for a type that is only a constraint if open is set. The type argument can then have
@@ -602,8 +616,9 @@ func (s *dataSearch) isData(t *Type, open bool) bool {
 		// One part that contains a function decides the answer, so this one is part of itself or has no function.
 		return true
 	}
-	if s.depth >= maxConversionDepth {
-		return false
+	if s.depth >= maxConversionDepth || len(s.seen) > maxConversionPlans {
+		s.endless = true
+		return true
 	}
 	s.seen[key] = true
 	s.depth++
@@ -778,6 +793,10 @@ func (c *Checker) checkStaticEquality(node *ast.Node, operator ast.Kind, leftNod
 		if !isRemoved {
 			c.error(node, diagnostics.Values_of_types_0_and_1_cannot_be_compared_with_2_when_option_static_is_enabled_because_both_can_be_or_contain_a_function, leftText, rightText, operatorText)
 		}
+	case comparison.possible && comparison.endless:
+		if !isRemoved {
+			c.error(node, diagnostics.Comparing_values_of_types_0_and_1_with_2_needs_ever_larger_types, leftText, rightText, operatorText)
+		}
 	case comparison.possible && c.planComparison(comparison).isUnclear:
 		if !isRemoved {
 			c.error(node, diagnostics.Comparing_values_of_types_0_and_1_with_2_is_not_supported_yet_because_their_types_do_not_decide_whether_a_number_is_compared_as_a_bigint_double_or_decimal, leftText, rightText, operatorText)
@@ -802,7 +821,6 @@ type plannedComparison struct {
 	others    []*plannedComparison // See printer.Comparison.Others
 	isUnclear bool                 // No comparison is right for all of them
 	isOpen    bool                 // It depends on a type parameter
-	isCut     bool
 }
 
 type comparisonPlanner struct {
@@ -833,7 +851,7 @@ func (c *Checker) planComparison(root *comparison) comparisonResult {
 	planned := p.plan([]comparisonUse{{comparison: root}}, false /*isPart*/)
 	isOwn := planned.isOwn()
 	result := comparisonResult{
-		isUnclear: planned.some(func(planned *plannedComparison) bool { return planned.isUnclear || planned.isCut && isOwn }),
+		isUnclear: planned.some(func(planned *plannedComparison) bool { return planned.isUnclear }),
 		isOpen:    planned.some(func(planned *plannedComparison) bool { return planned.isOpen }),
 	}
 	if !result.isUnclear && !result.isOpen && (isOwn || root.objects || root.doubles) {
@@ -866,7 +884,6 @@ func (p *comparisonPlanner) plan(uses []comparisonUse, isPart bool) *plannedComp
 		merged.simple = merged.simple && other.simple
 		merged.doubles = merged.doubles || other.doubles
 		result.isOpen = result.isOpen || other.open && !use.strict
-		result.isCut = result.isCut || other.cut
 		for _, pair := range other.pairs {
 			if pair.isOpaque || pair.matters() {
 				pairs = append(pairs, pairUse{pair, use.strict || pair.isShared})
@@ -1143,11 +1160,16 @@ func (w *conversionWalker) addEqualityStep(node *ast.Node) {
 			return c.getReducedType(c.instantiateType(t, newTypeMapper(env.parameters, arguments)))
 		}
 		filledLeft, filledRight := fill(left), fill(right)
-		result := c.planComparison(c.getComparison(binary.Left, binary.Right, filledLeft, filledRight))
+		args := []any{c.TypeToString(filledLeft), c.TypeToString(filledRight), scanner.TokenToString(binary.OperatorToken.Kind)}
+		comparison := c.getComparison(binary.Left, binary.Right, filledLeft, filledRight)
+		if comparison.possible && comparison.endless {
+			return versionResult{problem: &versionProblem{message: diagnostics.Comparing_values_of_types_0_and_1_with_2_needs_ever_larger_types, args: args}}
+		}
+		result := c.planComparison(comparison)
 		if result.isOpen || result.isUnclear {
 			return versionResult{problem: &versionProblem{
 				message: diagnostics.Comparing_values_of_types_0_and_1_with_2_is_not_supported_yet_because_their_types_do_not_decide_whether_a_number_is_compared_as_a_bigint_double_or_decimal,
-				args:    []any{c.TypeToString(filledLeft), c.TypeToString(filledRight), scanner.TokenToString(binary.OperatorToken.Kind)},
+				args:    args,
 				isOpen:  result.isOpen,
 			}}
 		}

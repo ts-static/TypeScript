@@ -542,3 +542,116 @@ as<double>({ x: 1.0 }, { x: 1 });
 >x : Symbol(x, Decl(staticEqualityErrors.ts, 84, 12))
 >x : Symbol(x, Decl(staticEqualityErrors.ts, 84, 24))
 
+// These types contain ever larger types, so the search for functions would never end.
+type Growing<T> = { value: T; next?: Growing<T[]> };
+>Growing : Symbol(Growing, Decl(staticEqualityErrors.ts, 84, 33))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 87, 13))
+>value : Symbol(value, Decl(staticEqualityErrors.ts, 87, 19))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 87, 13))
+>next : Symbol(next, Decl(staticEqualityErrors.ts, 87, 29))
+>Growing : Symbol(Growing, Decl(staticEqualityErrors.ts, 84, 33))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 87, 13))
+
+const at = (p: Growing<double>, q: Growing<double>): boolean => p === q;
+>at : Symbol(at, Decl(staticEqualityErrors.ts, 88, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 88, 12))
+>Growing : Symbol(Growing, Decl(staticEqualityErrors.ts, 84, 33))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 88, 31))
+>Growing : Symbol(Growing, Decl(staticEqualityErrors.ts, 84, 33))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 88, 12))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 88, 31))
+
+const au = (p: Growing<double>, q: Growing<3>): boolean => p !== q;
+>au : Symbol(au, Decl(staticEqualityErrors.ts, 89, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 89, 12))
+>Growing : Symbol(Growing, Decl(staticEqualityErrors.ts, 84, 33))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 89, 31))
+>Growing : Symbol(Growing, Decl(staticEqualityErrors.ts, 84, 33))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 89, 12))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 89, 31))
+
+const av = <T extends Data>(p: Growing<T>, q: Growing<T>): boolean => p === q;
+>av : Symbol(av, Decl(staticEqualityErrors.ts, 90, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 90, 12))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 90, 28))
+>Growing : Symbol(Growing, Decl(staticEqualityErrors.ts, 84, 33))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 90, 12))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 90, 42))
+>Growing : Symbol(Growing, Decl(staticEqualityErrors.ts, 84, 33))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 90, 12))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 90, 28))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 90, 42))
+
+const aw = (p: { x: Growing<string> }[], q: { x: Growing<string> }[]): boolean => p === q;
+>aw : Symbol(aw, Decl(staticEqualityErrors.ts, 91, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 91, 12))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 91, 16))
+>Growing : Symbol(Growing, Decl(staticEqualityErrors.ts, 84, 33))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 91, 40))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 91, 45))
+>Growing : Symbol(Growing, Decl(staticEqualityErrors.ts, 84, 33))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 91, 12))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 91, 40))
+
+type Branching<T> = { value: T; left?: Branching<T[]>; right?: Branching<[T]> };
+>Branching : Symbol(Branching, Decl(staticEqualityErrors.ts, 91, 90))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 92, 15))
+>value : Symbol(value, Decl(staticEqualityErrors.ts, 92, 21))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 92, 15))
+>left : Symbol(left, Decl(staticEqualityErrors.ts, 92, 31))
+>Branching : Symbol(Branching, Decl(staticEqualityErrors.ts, 91, 90))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 92, 15))
+>right : Symbol(right, Decl(staticEqualityErrors.ts, 92, 54))
+>Branching : Symbol(Branching, Decl(staticEqualityErrors.ts, 91, 90))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 92, 15))
+
+const ax = (p: Branching<double>, q: Branching<bigint | double>): boolean => p === q;
+>ax : Symbol(ax, Decl(staticEqualityErrors.ts, 93, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 93, 12))
+>Branching : Symbol(Branching, Decl(staticEqualityErrors.ts, 91, 90))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 93, 33))
+>Branching : Symbol(Branching, Decl(staticEqualityErrors.ts, 91, 90))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 93, 12))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 93, 33))
+
+// The functions are found first.
+type GrowingCalls<T> = { next?: GrowingCalls<T[]>; value: T; call: () => T };
+>GrowingCalls : Symbol(GrowingCalls, Decl(staticEqualityErrors.ts, 93, 85))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 96, 18))
+>next : Symbol(next, Decl(staticEqualityErrors.ts, 96, 24))
+>GrowingCalls : Symbol(GrowingCalls, Decl(staticEqualityErrors.ts, 93, 85))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 96, 18))
+>value : Symbol(value, Decl(staticEqualityErrors.ts, 96, 50))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 96, 18))
+>call : Symbol(call, Decl(staticEqualityErrors.ts, 96, 60))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 96, 18))
+
+const ay = (p: GrowingCalls<double>, q: GrowingCalls<double>): boolean => p === q;
+>ay : Symbol(ay, Decl(staticEqualityErrors.ts, 97, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 97, 12))
+>GrowingCalls : Symbol(GrowingCalls, Decl(staticEqualityErrors.ts, 93, 85))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 97, 36))
+>GrowingCalls : Symbol(GrowingCalls, Decl(staticEqualityErrors.ts, 93, 85))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 97, 12))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 97, 36))
+
+const az = <T>(p: Growing<T>, q: Growing<T>): boolean => p === q;
+>az : Symbol(az, Decl(staticEqualityErrors.ts, 98, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 98, 12))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 98, 15))
+>Growing : Symbol(Growing, Decl(staticEqualityErrors.ts, 84, 33))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 98, 12))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 98, 29))
+>Growing : Symbol(Growing, Decl(staticEqualityErrors.ts, 84, 33))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 98, 12))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 98, 15))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 98, 29))
+

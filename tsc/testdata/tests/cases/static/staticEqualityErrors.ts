@@ -85,3 +85,17 @@ const aq = (p: Point, q: Point): boolean => p == q;
 const ar = (p: { x: 1.0 } | { x: double; y: string }, q: { x: decimal } | { x: bigint; y: string }): boolean => p === q;
 const as = <T extends Data>(p: { x: 1.0 } | { x: T; y: string }, q: { x: decimal } | { x: bigint; y: string }): boolean => p === q;
 as<double>({ x: 1.0 }, { x: 1 });
+
+// These types contain ever larger types, so the search for functions would never end.
+type Growing<T> = { value: T; next?: Growing<T[]> };
+const at = (p: Growing<double>, q: Growing<double>): boolean => p === q;
+const au = (p: Growing<double>, q: Growing<3>): boolean => p !== q;
+const av = <T extends Data>(p: Growing<T>, q: Growing<T>): boolean => p === q;
+const aw = (p: { x: Growing<string> }[], q: { x: Growing<string> }[]): boolean => p === q;
+type Branching<T> = { value: T; left?: Branching<T[]>; right?: Branching<[T]> };
+const ax = (p: Branching<double>, q: Branching<bigint | double>): boolean => p === q;
+
+// The functions are found first.
+type GrowingCalls<T> = { next?: GrowingCalls<T[]>; value: T; call: () => T };
+const ay = (p: GrowingCalls<double>, q: GrowingCalls<double>): boolean => p === q;
+const az = <T>(p: Growing<T>, q: Growing<T>): boolean => p === q;

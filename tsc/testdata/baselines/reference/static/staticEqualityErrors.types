@@ -531,3 +531,87 @@ as<double>({ x: 1.0 }, { x: 1 });
 >x : 1
 >1 : 1
 
+// These types contain ever larger types, so the search for functions would never end.
+type Growing<T> = { value: T; next?: Growing<T[]> };
+>Growing : Growing<T>
+>value : T
+>next : Growing<T[]> | undefined
+
+const at = (p: Growing<double>, q: Growing<double>): boolean => p === q;
+>at : (p: Growing<double>, q: Growing<double>) => boolean
+>(p: Growing<double>, q: Growing<double>): boolean => p === q : (p: Growing<double>, q: Growing<double>) => boolean
+>p : Growing<double>
+>q : Growing<double>
+>p === q : boolean
+>p : Growing<double>
+>q : Growing<double>
+
+const au = (p: Growing<double>, q: Growing<3>): boolean => p !== q;
+>au : (p: Growing<double>, q: Growing<3>) => boolean
+>(p: Growing<double>, q: Growing<3>): boolean => p !== q : (p: Growing<double>, q: Growing<3>) => boolean
+>p : Growing<double>
+>q : Growing<3>
+>p !== q : boolean
+>p : Growing<double>
+>q : Growing<3>
+
+const av = <T extends Data>(p: Growing<T>, q: Growing<T>): boolean => p === q;
+>av : <T extends Data>(p: Growing<T>, q: Growing<T>) => boolean
+><T extends Data>(p: Growing<T>, q: Growing<T>): boolean => p === q : <T extends Data>(p: Growing<T>, q: Growing<T>) => boolean
+>p : Growing<T>
+>q : Growing<T>
+>p === q : boolean
+>p : Growing<T>
+>q : Growing<T>
+
+const aw = (p: { x: Growing<string> }[], q: { x: Growing<string> }[]): boolean => p === q;
+>aw : (p: { x: Growing<string>; }[], q: { x: Growing<string>; }[]) => boolean
+>(p: { x: Growing<string> }[], q: { x: Growing<string> }[]): boolean => p === q : (p: { x: Growing<string>; }[], q: { x: Growing<string>; }[]) => boolean
+>p : { x: Growing<string>; }[]
+>x : Growing<string>
+>q : { x: Growing<string>; }[]
+>x : Growing<string>
+>p === q : boolean
+>p : { x: Growing<string>; }[]
+>q : { x: Growing<string>; }[]
+
+type Branching<T> = { value: T; left?: Branching<T[]>; right?: Branching<[T]> };
+>Branching : Branching<T>
+>value : T
+>left : Branching<T[]> | undefined
+>right : Branching<[T]> | undefined
+
+const ax = (p: Branching<double>, q: Branching<bigint | double>): boolean => p === q;
+>ax : (p: Branching<double>, q: Branching<bigint | double>) => boolean
+>(p: Branching<double>, q: Branching<bigint | double>): boolean => p === q : (p: Branching<double>, q: Branching<bigint | double>) => boolean
+>p : Branching<double>
+>q : Branching<bigint | double>
+>p === q : boolean
+>p : Branching<double>
+>q : Branching<bigint | double>
+
+// The functions are found first.
+type GrowingCalls<T> = { next?: GrowingCalls<T[]>; value: T; call: () => T };
+>GrowingCalls : GrowingCalls<T>
+>next : GrowingCalls<T[]> | undefined
+>value : T
+>call : () => T
+
+const ay = (p: GrowingCalls<double>, q: GrowingCalls<double>): boolean => p === q;
+>ay : (p: GrowingCalls<double>, q: GrowingCalls<double>) => boolean
+>(p: GrowingCalls<double>, q: GrowingCalls<double>): boolean => p === q : (p: GrowingCalls<double>, q: GrowingCalls<double>) => boolean
+>p : GrowingCalls<double>
+>q : GrowingCalls<double>
+>p === q : boolean
+>p : GrowingCalls<double>
+>q : GrowingCalls<double>
+
+const az = <T>(p: Growing<T>, q: Growing<T>): boolean => p === q;
+>az : <T>(p: Growing<T>, q: Growing<T>) => boolean
+><T>(p: Growing<T>, q: Growing<T>): boolean => p === q : <T>(p: Growing<T>, q: Growing<T>) => boolean
+>p : Growing<T>
+>q : Growing<T>
+>p === q : boolean
+>p : Growing<T>
+>q : Growing<T>
+

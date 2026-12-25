@@ -55,6 +55,7 @@ Implemented on 2026-12-25. The rules are in `checker/equality.go`, the emitted c
 | 18262 | The types don't declare the same properties |
 | 18263 | Members of a union need different comparisons of a number, and nothing tells them apart |
 | 18264 | `Data` is used as something else than a constraint |
+| 18265 | The types contain ever larger types |
 | 2367 | The types have no common value, as before |
 
 Decided while building, because the ticket didn't say:
@@ -77,7 +78,7 @@ Decided by the user after the first version, which reported error 18263 whenever
 Known limits:
 
 - Error 18263 remains if no property with texts or booleans tells such members apart, as in `{ x: 1.0 } | { x: double; y: string }` compared with `{ x: decimal } | { x: bigint; y: string }`. In model 13, this is one pair of types in 700.
-- It also remains for a type that contains ever larger versions of itself, such as `type G<T> = { v: T; next?: G<T[]> }`. Compared with itself, it is reported as if it contained a function (18224).
+- Values of a type that contains ever larger types, such as `type G<T> = { v: T; next?: G<T[]> }`, can't be compared (18265), because the search for functions would never end. As a type argument for `T extends Data`, it is reported as not assignable to `Data`.
 - A function that compares `T | 1` with `T` can't be stored while it is generic (18241)
 
 Found along the way, and not fixed here: in an array literal, a literal becomes a `double` or `decimal` if one is before it, so `const list: (bigint | decimal)[] = [1.0, 1]` contains a JavaScript number. Model 13 skips such arrays.
