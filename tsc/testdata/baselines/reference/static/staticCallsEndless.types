@@ -1,0 +1,163 @@
+//// [tests/cases/static/staticCallsEndless.ts] ////
+
+=== staticCallsEndless.ts ===
+// The parts of these types never end. A generic function that uses them is right for every type argument if no function in them
+// can need a label, which their declarations show.
+
+type Even<T> = { even: T; odds: { [key: string]: Odd<[T, T]> } } | null;
+>Even : Even<T>
+>even : T
+>odds : { [key: string]: Odd<[T, T]>; }
+>key : string
+
+type Odd<T> = { odd: T | string; inner: { evens: Even<{ item: T }>[] } };
+>Odd : Odd<T>
+>odd : string | T
+>inner : { evens: Even<{ item: T; }>[]; }
+>evens : Even<{ item: T; }>[]
+>item : T
+
+const isEmpty = <T>(v: Even<T>): boolean => v === null;
+>isEmpty : <T>(v: Even<T>) => boolean
+><T>(v: Even<T>): boolean => v === null : <T>(v: Even<T>) => boolean
+>v : Even<T>
+>v === null : boolean
+>v : Even<T>
+
+console.log(isEmpty<bigint>(null), isEmpty({ even: 1, odds: {} }), isEmpty<() => string>(null));
+>console.log(isEmpty<bigint>(null), isEmpty({ even: 1, odds: {} }), isEmpty<() => string>(null)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isEmpty<bigint>(null) : boolean
+>isEmpty : <T>(v: Even<T>) => boolean
+>isEmpty({ even: 1, odds: {} }) : boolean
+>isEmpty : <T>(v: Even<T>) => boolean
+>{ even: 1, odds: {} } : { even: bigint; odds: {}; }
+>even : bigint
+>1 : 1
+>odds : {}
+>{} : {}
+>isEmpty<() => string>(null) : boolean
+>isEmpty : <T>(v: Even<T>) => boolean
+
+type Perfect<T> = { kind: "leaf"; leaf: T } | { kind: "node"; node: Perfect<[T, T]> };
+>Perfect : Perfect<T>
+>kind : "leaf"
+>leaf : T
+>kind : "node"
+>node : Perfect<[T, T]>
+
+const leaves = <T>(t: Perfect<T>): bigint => match(t, (leaf: { kind: "leaf" }) => 1, node => 2 * leaves(node.node));
+>leaves : <T>(t: Perfect<T>) => bigint
+><T>(t: Perfect<T>): bigint => match(t, (leaf: { kind: "leaf" }) => 1, node => 2 * leaves(node.node)) : <T>(t: Perfect<T>) => bigint
+>t : Perfect<T>
+>match(t, (leaf: { kind: "leaf" }) => 1, node => 2 * leaves(node.node)) : bigint
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>t : Perfect<T>
+>(leaf: { kind: "leaf" }) => 1 : (leaf: { kind: "leaf"; }) => 1
+>leaf : { kind: "leaf"; }
+>kind : "leaf"
+>1 : 1
+>node => 2 * leaves(node.node) : (node: { kind: "node"; node: Perfect<[T, T]>; }) => bigint
+>node : { kind: "node"; node: Perfect<[T, T]>; }
+>2 * leaves(node.node) : bigint
+>2 : 2
+>leaves(node.node) : bigint
+>leaves : <T>(t: Perfect<T>) => bigint
+>node.node : Perfect<[T, T]>
+>node : { kind: "node"; node: Perfect<[T, T]>; }
+>node : Perfect<[T, T]>
+
+const tree: Perfect<string> = { kind: "node", node: { kind: "node", node: { kind: "leaf", leaf: [["a", "b"], ["c", "d"]] } } };
+>tree : Perfect<string>
+>{ kind: "node", node: { kind: "node", node: { kind: "leaf", leaf: [["a", "b"], ["c", "d"]] } } } : { kind: "node"; node: { kind: "node"; node: { kind: "leaf"; leaf: [[string, string], [string, string]]; }; }; }
+>kind : "node"
+>"node" : "node"
+>node : { kind: "node"; node: { kind: "leaf"; leaf: [[string, string], [string, string]]; }; }
+>{ kind: "node", node: { kind: "leaf", leaf: [["a", "b"], ["c", "d"]] } } : { kind: "node"; node: { kind: "leaf"; leaf: [[string, string], [string, string]]; }; }
+>kind : "node"
+>"node" : "node"
+>node : { kind: "leaf"; leaf: [[string, string], [string, string]]; }
+>{ kind: "leaf", leaf: [["a", "b"], ["c", "d"]] } : { kind: "leaf"; leaf: [[string, string], [string, string]]; }
+>kind : "leaf"
+>"leaf" : "leaf"
+>leaf : [[string, string], [string, string]]
+>[["a", "b"], ["c", "d"]] : [[string, string], [string, string]]
+>["a", "b"] : [string, string]
+>"a" : "a"
+>"b" : "b"
+>["c", "d"] : [string, string]
+>"c" : "c"
+>"d" : "d"
+
+console.log(leaves(tree));
+>console.log(leaves(tree)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>leaves(tree) : bigint
+>leaves : <T>(t: Perfect<T>) => bigint
+>tree : { kind: "node"; node: Perfect<[string, string]>; }
+
+const inGeneric = <T>(t: Perfect<T>): bigint => leaves(t) + 1;
+>inGeneric : <T>(t: Perfect<T>) => bigint
+><T>(t: Perfect<T>): bigint => leaves(t) + 1 : <T>(t: Perfect<T>) => bigint
+>t : Perfect<T>
+>leaves(t) + 1 : bigint
+>leaves(t) : bigint
+>leaves : <T_1>(t: Perfect<T_1>) => bigint
+>t : Perfect<T>
+>1 : 1
+
+console.log(inGeneric(tree));
+>console.log(inGeneric(tree)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>inGeneric(tree) : bigint
+>inGeneric : <T>(t: Perfect<T>) => bigint
+>tree : { kind: "node"; node: Perfect<[string, string]>; }
+
+// The function is a value.
+const values = { leaves };
+>values : { leaves: <T>(t: Perfect<T>) => bigint; }
+>{ leaves } : { leaves: <T>(t: Perfect<T>) => bigint; }
+>leaves : <T>(t: Perfect<T>) => bigint
+
+console.log(values.leaves(tree));
+>console.log(values.leaves(tree)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>values.leaves(tree) : bigint
+>values.leaves : <T>(t: Perfect<T>) => bigint
+>values : { leaves: <T>(t: Perfect<T>) => bigint; }
+>leaves : <T>(t: Perfect<T>) => bigint
+>tree : { kind: "node"; node: Perfect<[string, string]>; }
+
+// With a function as type argument, the function gets a version of its own.
+const kind = <T>(t: Perfect<T>): string => t.kind;
+>kind : <T>(t: Perfect<T>) => string
+><T>(t: Perfect<T>): string => t.kind : <T>(t: Perfect<T>) => string
+>t : Perfect<T>
+>t.kind : "leaf" | "node"
+>t : Perfect<T>
+>kind : "leaf" | "node"
+
+console.log(kind<() => string>({ kind: "leaf", leaf: () => "f" }));
+>console.log(kind<() => string>({ kind: "leaf", leaf: () => "f" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kind<() => string>({ kind: "leaf", leaf: () => "f" }) : string
+>kind : <T>(t: Perfect<T>) => string
+>{ kind: "leaf", leaf: () => "f" } : { kind: "leaf"; leaf: () => string; }
+>kind : "leaf"
+>"leaf" : "leaf"
+>leaf : () => string
+>() => "f" : () => string
+>"f" : "f"
+
+export {};
+

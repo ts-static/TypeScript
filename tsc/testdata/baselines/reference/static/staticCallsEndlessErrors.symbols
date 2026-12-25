@@ -1,0 +1,155 @@
+//// [tests/cases/static/staticCallsEndlessErrors.ts] ////
+
+=== staticCallsEndlessErrors.ts ===
+// The parts of these types never end, and their declarations don't show that no function in them needs a label. A function that
+// is used by its name can have a version for the type arguments, but a value can't.
+
+type Perfect<T> = { kind: "leaf"; leaf: T } | { kind: "node"; node: Perfect<[T, T]> };
+>Perfect : Symbol(Perfect, Decl(staticCallsEndlessErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticCallsEndlessErrors.ts, 3, 13))
+>kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 3, 19))
+>leaf : Symbol(leaf, Decl(staticCallsEndlessErrors.ts, 3, 33))
+>T : Symbol(T, Decl(staticCallsEndlessErrors.ts, 3, 13))
+>kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 3, 47))
+>node : Symbol(node, Decl(staticCallsEndlessErrors.ts, 3, 61))
+>Perfect : Symbol(Perfect, Decl(staticCallsEndlessErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticCallsEndlessErrors.ts, 3, 13))
+>T : Symbol(T, Decl(staticCallsEndlessErrors.ts, 3, 13))
+
+const kind = <T>(t: Perfect<T>): string => t.kind;
+>kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 4, 5))
+>T : Symbol(T, Decl(staticCallsEndlessErrors.ts, 4, 14))
+>t : Symbol(t, Decl(staticCallsEndlessErrors.ts, 4, 17))
+>Perfect : Symbol(Perfect, Decl(staticCallsEndlessErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticCallsEndlessErrors.ts, 4, 14))
+>t.kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 3, 19), Decl(staticCallsEndlessErrors.ts, 3, 47))
+>t : Symbol(t, Decl(staticCallsEndlessErrors.ts, 4, 17))
+>kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 3, 19), Decl(staticCallsEndlessErrors.ts, 3, 47))
+
+const values = { kind };
+>values : Symbol(values, Decl(staticCallsEndlessErrors.ts, 5, 5))
+>kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 5, 16))
+
+console.log(values.kind<bigint>({ kind: "leaf", leaf: 1 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>values.kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 5, 16))
+>values : Symbol(values, Decl(staticCallsEndlessErrors.ts, 5, 5))
+>kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 5, 16))
+>kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 6, 33))
+>leaf : Symbol(leaf, Decl(staticCallsEndlessErrors.ts, 6, 47))
+
+console.log(values.kind<() => string>({ kind: "leaf", leaf: () => "f" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>values.kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 5, 16))
+>values : Symbol(values, Decl(staticCallsEndlessErrors.ts, 5, 5))
+>kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 5, 16))
+>kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 7, 39))
+>leaf : Symbol(leaf, Decl(staticCallsEndlessErrors.ts, 7, 53))
+
+// The error is at the call that gives the type argument.
+const inGeneric = <T>(t: Perfect<T>): string => values.kind(t);
+>inGeneric : Symbol(inGeneric, Decl(staticCallsEndlessErrors.ts, 10, 5))
+>T : Symbol(T, Decl(staticCallsEndlessErrors.ts, 10, 19))
+>t : Symbol(t, Decl(staticCallsEndlessErrors.ts, 10, 22))
+>Perfect : Symbol(Perfect, Decl(staticCallsEndlessErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticCallsEndlessErrors.ts, 10, 19))
+>values.kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 5, 16))
+>values : Symbol(values, Decl(staticCallsEndlessErrors.ts, 5, 5))
+>kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 5, 16))
+>t : Symbol(t, Decl(staticCallsEndlessErrors.ts, 10, 22))
+
+console.log(inGeneric<bigint>({ kind: "leaf", leaf: 1 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inGeneric : Symbol(inGeneric, Decl(staticCallsEndlessErrors.ts, 10, 5))
+>kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 11, 31))
+>leaf : Symbol(leaf, Decl(staticCallsEndlessErrors.ts, 11, 45))
+
+console.log(inGeneric<() => string>({ kind: "leaf", leaf: () => "f" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inGeneric : Symbol(inGeneric, Decl(staticCallsEndlessErrors.ts, 10, 5))
+>kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 12, 37))
+>leaf : Symbol(leaf, Decl(staticCallsEndlessErrors.ts, 12, 51))
+
+// Here the labels do change, far inside of the type.
+type Late<A, B, C> = { a: A | (() => string); next: Late<B, C, C[]> | null };
+>Late : Symbol(Late, Decl(staticCallsEndlessErrors.ts, 12, 72))
+>A : Symbol(A, Decl(staticCallsEndlessErrors.ts, 15, 10))
+>B : Symbol(B, Decl(staticCallsEndlessErrors.ts, 15, 12))
+>C : Symbol(C, Decl(staticCallsEndlessErrors.ts, 15, 15))
+>a : Symbol(a, Decl(staticCallsEndlessErrors.ts, 15, 22))
+>A : Symbol(A, Decl(staticCallsEndlessErrors.ts, 15, 10))
+>next : Symbol(next, Decl(staticCallsEndlessErrors.ts, 15, 45))
+>Late : Symbol(Late, Decl(staticCallsEndlessErrors.ts, 12, 72))
+>B : Symbol(B, Decl(staticCallsEndlessErrors.ts, 15, 12))
+>C : Symbol(C, Decl(staticCallsEndlessErrors.ts, 15, 15))
+>C : Symbol(C, Decl(staticCallsEndlessErrors.ts, 15, 15))
+
+const late = <T>(v: Late<string, string, T>): boolean => v.next === null;
+>late : Symbol(late, Decl(staticCallsEndlessErrors.ts, 16, 5))
+>T : Symbol(T, Decl(staticCallsEndlessErrors.ts, 16, 14))
+>v : Symbol(v, Decl(staticCallsEndlessErrors.ts, 16, 17))
+>Late : Symbol(Late, Decl(staticCallsEndlessErrors.ts, 12, 72))
+>T : Symbol(T, Decl(staticCallsEndlessErrors.ts, 16, 14))
+>v.next : Symbol(next, Decl(staticCallsEndlessErrors.ts, 15, 45))
+>v : Symbol(v, Decl(staticCallsEndlessErrors.ts, 16, 17))
+>next : Symbol(next, Decl(staticCallsEndlessErrors.ts, 15, 45))
+
+const lateValues = { late };
+>lateValues : Symbol(lateValues, Decl(staticCallsEndlessErrors.ts, 17, 5))
+>late : Symbol(late, Decl(staticCallsEndlessErrors.ts, 17, 20))
+
+console.log(lateValues.late<() => double>({ a: "", next: null }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>lateValues.late : Symbol(late, Decl(staticCallsEndlessErrors.ts, 17, 20))
+>lateValues : Symbol(lateValues, Decl(staticCallsEndlessErrors.ts, 17, 5))
+>late : Symbol(late, Decl(staticCallsEndlessErrors.ts, 17, 20))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticCallsEndlessErrors.ts, 18, 43))
+>next : Symbol(next, Decl(staticCallsEndlessErrors.ts, 18, 50))
+
+console.log(late<() => double>({ a: "", next: null }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>late : Symbol(late, Decl(staticCallsEndlessErrors.ts, 16, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticCallsEndlessErrors.ts, 19, 32))
+>next : Symbol(next, Decl(staticCallsEndlessErrors.ts, 19, 39))
+
+// Every call would need a version of its own.
+const leaves = <T>(t: Perfect<T>): bigint => match(t, (leaf: { kind: "leaf" }) => 1, node => 2 * leaves(node.node));
+>leaves : Symbol(leaves, Decl(staticCallsEndlessErrors.ts, 22, 5))
+>T : Symbol(T, Decl(staticCallsEndlessErrors.ts, 22, 16))
+>t : Symbol(t, Decl(staticCallsEndlessErrors.ts, 22, 19))
+>Perfect : Symbol(Perfect, Decl(staticCallsEndlessErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticCallsEndlessErrors.ts, 22, 16))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>t : Symbol(t, Decl(staticCallsEndlessErrors.ts, 22, 19))
+>leaf : Symbol(leaf, Decl(staticCallsEndlessErrors.ts, 22, 55))
+>kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 22, 62))
+>node : Symbol(node, Decl(staticCallsEndlessErrors.ts, 22, 84))
+>leaves : Symbol(leaves, Decl(staticCallsEndlessErrors.ts, 22, 5))
+>node.node : Symbol(node, Decl(staticCallsEndlessErrors.ts, 3, 61))
+>node : Symbol(node, Decl(staticCallsEndlessErrors.ts, 22, 84))
+>node : Symbol(node, Decl(staticCallsEndlessErrors.ts, 3, 61))
+
+console.log(leaves<() => string>({ kind: "leaf", leaf: () => "f" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>leaves : Symbol(leaves, Decl(staticCallsEndlessErrors.ts, 22, 5))
+>kind : Symbol(kind, Decl(staticCallsEndlessErrors.ts, 23, 34))
+>leaf : Symbol(leaf, Decl(staticCallsEndlessErrors.ts, 23, 48))
+
+export {};
+

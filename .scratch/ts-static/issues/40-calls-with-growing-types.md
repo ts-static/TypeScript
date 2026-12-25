@@ -1,6 +1,6 @@
 # Calls with types whose parts grow
 
-Status: needs-triage
+Status: resolved
 Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`, ADR 0006
@@ -25,9 +25,16 @@ Every call of a generic function with such a type is error 2589, "Type instantia
 
 ## Done when
 
-- [ ] The program above compiles, or is an error with a position that names the type
-- [ ] A test has a recursive generic function over `Perfect<T>`
+- [x] The program above compiles, or is an error with a position that names the type
+- [x] A test has a recursive generic function over `Perfect<T>`
 
 ## Comments
 
 Found on 2026-12-24 while writing the programs in `docs/ts-static/examples`.
+
+`findChangedLabels` looked for unions whose functions get other labels through the type arguments. It filled the type arguments into each of up to 5,000 ever larger types, which reached TypeScript's limit of 100 nested instantiations. For simpler types it stopped there and accepted the call. Now it stops where a type grows, and the declarations decide (ADR 0006, "Consequences"). Error 18266 is new.
+
+Limits:
+
+- A recursive function over `Perfect<() => string>` is error 18242, because its union has two members and there is a function. The discriminant `kind` isn't considered, although it makes labels unnecessary.
+- A type that wraps its type argument about 20 times in each step can still be error 2589.

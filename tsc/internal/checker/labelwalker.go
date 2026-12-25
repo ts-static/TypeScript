@@ -434,11 +434,11 @@ func (w *conversionWalker) checkTypeArguments(node *ast.Node, signature *Signatu
 	}
 	isNamed := c.getNamedFunction(inner) != nil
 	check := func(signature *Signature) *versionProblem {
-		instantiated, declared, isOmit := (&conversionPlanner{c: c}).findChangedLabels(signature)
-		if instantiated == nil || isNamed && !isOmit {
+		change := (&conversionPlanner{c: c}).findChangedLabels(signature)
+		if change == nil || isNamed && !change.isError {
 			return nil
 		}
-		return &versionProblem{message: diagnostics.With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce, args: []any{c.TypeToString(declared), c.TypeToString(instantiated)}}
+		return change.problem(c)
 	}
 	if problem := check(signature); problem != nil {
 		c.error(node, problem.message, problem.args...)

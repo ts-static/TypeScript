@@ -373,14 +373,43 @@ func (p *conversionPlanner) haveSameLabels(t *Type, from *Type, to *Type) bool {
 	return visit(t, from, to)
 }
 
+// A labelChange is a difference between a generic signature and the same signature with type arguments that the body of the
+// function doesn't provide for.
+type labelChange struct {
+	// The type with and without the type arguments.
+	instantiated *Type
+	declared     *Type
+	// Compiling the function for the type arguments doesn't help.
+	isError bool
+	// The parts of the type grow without end, so the labels may or may not change.
+	endless bool
+}
+
+func (change *labelChange) problem(c *Checker) *versionProblem {
+	if change.endless {
+		return &versionProblem{
+			message: diagnostics.This_generic_function_cannot_be_used_with_these_type_arguments_because_type_0_contains_ever_larger_types,
+			args:    []any{c.TypeToString(change.instantiated)},
+		}
+	}
+	return &versionProblem{
+		message: diagnostics.With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce,
+		args:    []any{c.TypeToString(change.declared), c.TypeToString(change.instantiated)},
+	}
+}
+
+// If a type occurs this often inside of itself, each time with new type arguments, it is taken to grow without end.
+const maxNestedInstantiations = 5
+
 // findChangedLabels looks for a union in a generic signature whose labels change when type arguments are filled in. The
 // body of the function was compiled for the declared union, and can't add labels to the values of a type parameter. It
-// returns the union with and without the type arguments, or nil. It also finds an `Omit` that isn't right for the type
-// arguments.
-func (p *conversionPlanner) findChangedLabels(signature *Signature) (instantiated *Type, declared *Type, isOmit bool) {
+// also finds an `Omit` that isn't right for the type arguments. It returns nil if nothing changes.
+//
+// In `type P<T> = { v: T; n?: P<[T, T]> }`, the parts never end. Then only the declarations can show that nothing changes.
+func (p *conversionPlanner) findChangedLabels(signature *Signature) *labelChange {
 	generic := signature.target
 	if generic == nil || signature.mapper == nil || len(generic.TypeParameters()) == 0 {
-		return nil, nil, false
+		return nil
 	}
 	c := p.c
 	fill := func(t *Type) *Type { return c.getReducedType(c.instantiateType(t, signature.mapper)) }
@@ -391,16 +420,25 @@ func (p *conversionPlanner) findChangedLabels(signature *Signature) (instantiate
 		}
 		return slices.Equal(core.Map(p.getGroupIn(member, union), fill), p.getGroupIn(fill(member), actual))
 	}
+	var change *labelChange
+	endless := false
 	visited := make(map[*Type]bool)
+	var stack []*Type
 	var visit func(t *Type) bool
 	visit = func(t *Type) bool {
 		t = c.getReducedType(t)
-		if isPrimitiveConversionType(t) || visited[t] || len(visited) > maxConversionPlans || !c.couldContainTypeVariables(t) {
+		if isPrimitiveConversionType(t) || visited[t] || !c.couldContainTypeVariables(t) {
 			return false
 		}
+		if len(visited) > maxConversionPlans || c.isDeeplyNestedType(t, stack, maxNestedInstantiations) {
+			endless = true
+			return true
+		}
 		visited[t] = true
+		stack = append(stack, t)
+		defer func() { stack = stack[:len(stack)-1] }()
 		if p.changesWithOmit(t, fill) {
-			instantiated, declared, isOmit = fill(t), t, true
+			change = &labelChange{instantiated: fill(t), declared: t, isError: true}
 			return true
 		}
 		if t.flags&TypeFlagsUnion != 0 {
@@ -410,7 +448,7 @@ func (p *conversionPlanner) findChangedLabels(signature *Signature) (instantiate
 					continue
 				}
 				if p.isGeneric(member) && !p.haveSameLabels(fill(member), fill(member), actual) || !p.isGeneric(member) && !keepsLabels(member, t, actual) {
-					instantiated, declared = actual, t
+					change = &labelChange{instantiated: actual, declared: t}
 					return true
 				}
 				if p.getGroupIn(member, t) != nil && core.Some(p.getPartKeys(member), func(key partKey) bool { return visit(p.getPartUnion(member, t, key)) }) {
@@ -422,8 +460,100 @@ func (p *conversionPlanner) findChangedLabels(signature *Signature) (instantiate
 		}
 		return p.someDataPart(t, visit)
 	}
-	p.someSignaturePart(generic, visit)
-	return instantiated, declared, isOmit
+	p.someSignaturePart(generic, func(t *Type) bool {
+		if !visit(t) {
+			return false
+		}
+		if endless {
+			declared := p.surveyTypes([]*Type{t})
+			if !declared.isUnknown && (!declared.hasChoice || !declared.hasFunction && !p.surveyTypes(core.Map(generic.TypeParameters(), fill)).mayHaveFunction()) {
+				endless = false
+				return false
+			}
+			change = &labelChange{instantiated: fill(t), declared: t, isError: declared.isUnknown, endless: true}
+		}
+		return true
+	})
+	return change
+}
+
+// A typeSurvey says what occurs in some types, their parts, and all type arguments in them.
+type typeSurvey struct {
+	hasFunction bool
+	// A union has several members that aren't primitive. Without one, no function has a label, whatever the type arguments are.
+	hasChoice bool
+	// A type is computed from others, so its declaration doesn't show its parts.
+	isUnknown bool
+}
+
+func (s *typeSurvey) mayHaveFunction() bool {
+	return s.hasFunction || s.isUnknown
+}
+
+// surveyTypes looks at the declaration of each generic type, and at the type arguments that are written for it, instead of
+// filling them in. A program has only finitely many of these, so this ends for types that grow without end. Type parameters
+// are ignored, because they have no labels until they are filled in.
+func (p *conversionPlanner) surveyTypes(types []*Type) *typeSurvey {
+	c := p.c
+	survey := &typeSurvey{}
+	visited := make(map[*Type]bool)
+	var stack []*Type
+	var visit func(t *Type) bool
+	visitAll := func(types []*Type) bool { return core.Some(types, visit) }
+	// Returns true to stop.
+	visit = func(t *Type) bool {
+		if isPrimitiveConversionType(t) || visited[t] || t.flags&TypeFlagsTypeParameter != 0 {
+			return false
+		}
+		if t.flags&TypeFlagsInstantiable != 0 || c.isGenericMappedType(t) || len(visited) > maxConversionPlans || c.isDeeplyNestedType(t, stack, maxNestedInstantiations) {
+			survey.isUnknown = true
+			return true
+		}
+		visited[t] = true
+		stack = append(stack, t)
+		defer func() { stack = stack[:len(stack)-1] }()
+		switch {
+		case t.flags&TypeFlagsUnion != 0:
+			if core.CountWhere(t.Types(), func(member *Type) bool { return !isPrimitiveConversionType(member) }) > 1 {
+				survey.hasChoice = true
+			}
+			return visitAll(t.Types())
+		case t.flags&TypeFlagsIntersection != 0:
+			return visitAll(t.Types())
+		case p.kindOf(t) == valueKindNominal:
+			// Its values aren't converted, and findChangedLabels doesn't look into it either.
+			return false
+		case p.kindOf(t) == valueKindFunction:
+			survey.hasFunction = true
+		}
+		if declared, arguments := c.getDeclaredObjectType(t); declared != nil {
+			return visit(declared) || visitAll(arguments)
+		}
+		if p.kindOf(t) == valueKindFunction {
+			return core.Some(c.getSignaturesOfType(t, SignatureKindCall), func(signature *Signature) bool { return p.someSignaturePart(signature, visit) })
+		}
+		return p.someDataPart(t, visit)
+	}
+	visitAll(types)
+	return survey
+}
+
+// getDeclaredObjectType returns the declaration of an instantiated object type, with its own type parameters, and the type
+// arguments. It returns nil for other types, and for arrays and mapped types, whose parts show their type arguments.
+func (c *Checker) getDeclaredObjectType(t *Type) (declared *Type, arguments []*Type) {
+	switch {
+	case c.isArrayOrTupleType(t) || t.objectFlags&ObjectFlagsMapped != 0:
+		return nil, nil
+	case t.objectFlags&ObjectFlagsReference != 0:
+		if t.Target() == t {
+			return nil, nil
+		}
+		return t.Target(), c.getTypeArguments(t)
+	case t.objectFlags&ObjectFlagsAnonymous != 0 && t.objectFlags&ObjectFlagsInstantiated != 0:
+		parameters := c.typeNodeLinks.Get(t.symbol.Declarations()[0]).getOuterTypeParameters()
+		return t.Target(), core.Map(parameters, func(parameter *Type) *Type { return c.instantiateType(parameter, t.Mapper()) })
+	}
+	return nil, nil
 }
 
 // A valueReader describes which parts of a value are read, and which labels they need there. Without union and part, the

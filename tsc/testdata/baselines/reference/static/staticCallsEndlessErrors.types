@@ -1,0 +1,179 @@
+//// [tests/cases/static/staticCallsEndlessErrors.ts] ////
+
+=== staticCallsEndlessErrors.ts ===
+// The parts of these types never end, and their declarations don't show that no function in them needs a label. A function that
+// is used by its name can have a version for the type arguments, but a value can't.
+
+type Perfect<T> = { kind: "leaf"; leaf: T } | { kind: "node"; node: Perfect<[T, T]> };
+>Perfect : Perfect<T>
+>kind : "leaf"
+>leaf : T
+>kind : "node"
+>node : Perfect<[T, T]>
+
+const kind = <T>(t: Perfect<T>): string => t.kind;
+>kind : <T>(t: Perfect<T>) => string
+><T>(t: Perfect<T>): string => t.kind : <T>(t: Perfect<T>) => string
+>t : Perfect<T>
+>t.kind : "leaf" | "node"
+>t : Perfect<T>
+>kind : "leaf" | "node"
+
+const values = { kind };
+>values : { kind: <T>(t: Perfect<T>) => string; }
+>{ kind } : { kind: <T>(t: Perfect<T>) => string; }
+>kind : <T>(t: Perfect<T>) => string
+
+console.log(values.kind<bigint>({ kind: "leaf", leaf: 1 }));
+>console.log(values.kind<bigint>({ kind: "leaf", leaf: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>values.kind<bigint>({ kind: "leaf", leaf: 1 }) : string
+>values.kind : <T>(t: Perfect<T>) => string
+>values : { kind: <T>(t: Perfect<T>) => string; }
+>kind : <T>(t: Perfect<T>) => string
+>{ kind: "leaf", leaf: 1 } : { kind: "leaf"; leaf: bigint; }
+>kind : "leaf"
+>"leaf" : "leaf"
+>leaf : bigint
+>1 : 1
+
+console.log(values.kind<() => string>({ kind: "leaf", leaf: () => "f" }));
+>console.log(values.kind<() => string>({ kind: "leaf", leaf: () => "f" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>values.kind<() => string>({ kind: "leaf", leaf: () => "f" }) : string
+>values.kind : <T>(t: Perfect<T>) => string
+>values : { kind: <T>(t: Perfect<T>) => string; }
+>kind : <T>(t: Perfect<T>) => string
+>{ kind: "leaf", leaf: () => "f" } : { kind: "leaf"; leaf: () => string; }
+>kind : "leaf"
+>"leaf" : "leaf"
+>leaf : () => string
+>() => "f" : () => string
+>"f" : "f"
+
+// The error is at the call that gives the type argument.
+const inGeneric = <T>(t: Perfect<T>): string => values.kind(t);
+>inGeneric : <T>(t: Perfect<T>) => string
+><T>(t: Perfect<T>): string => values.kind(t) : <T>(t: Perfect<T>) => string
+>t : Perfect<T>
+>values.kind(t) : string
+>values.kind : <T_1>(t: Perfect<T_1>) => string
+>values : { kind: <T_1>(t: Perfect<T_1>) => string; }
+>kind : <T_1>(t: Perfect<T_1>) => string
+>t : Perfect<T>
+
+console.log(inGeneric<bigint>({ kind: "leaf", leaf: 1 }));
+>console.log(inGeneric<bigint>({ kind: "leaf", leaf: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>inGeneric<bigint>({ kind: "leaf", leaf: 1 }) : string
+>inGeneric : <T>(t: Perfect<T>) => string
+>{ kind: "leaf", leaf: 1 } : { kind: "leaf"; leaf: bigint; }
+>kind : "leaf"
+>"leaf" : "leaf"
+>leaf : bigint
+>1 : 1
+
+console.log(inGeneric<() => string>({ kind: "leaf", leaf: () => "f" }));
+>console.log(inGeneric<() => string>({ kind: "leaf", leaf: () => "f" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>inGeneric<() => string>({ kind: "leaf", leaf: () => "f" }) : string
+>inGeneric : <T>(t: Perfect<T>) => string
+>{ kind: "leaf", leaf: () => "f" } : { kind: "leaf"; leaf: () => string; }
+>kind : "leaf"
+>"leaf" : "leaf"
+>leaf : () => string
+>() => "f" : () => string
+>"f" : "f"
+
+// Here the labels do change, far inside of the type.
+type Late<A, B, C> = { a: A | (() => string); next: Late<B, C, C[]> | null };
+>Late : Late<A, B, C>
+>a : A | (() => string)
+>next : Late<B, C, C[]> | null
+
+const late = <T>(v: Late<string, string, T>): boolean => v.next === null;
+>late : <T>(v: Late<string, string, T>) => boolean
+><T>(v: Late<string, string, T>): boolean => v.next === null : <T>(v: Late<string, string, T>) => boolean
+>v : Late<string, string, T>
+>v.next === null : boolean
+>v.next : Late<string, T, T[]> | null
+>v : Late<string, string, T>
+>next : Late<string, T, T[]> | null
+
+const lateValues = { late };
+>lateValues : { late: <T>(v: Late<string, string, T>) => boolean; }
+>{ late } : { late: <T>(v: Late<string, string, T>) => boolean; }
+>late : <T>(v: Late<string, string, T>) => boolean
+
+console.log(lateValues.late<() => double>({ a: "", next: null }));
+>console.log(lateValues.late<() => double>({ a: "", next: null })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>lateValues.late<() => double>({ a: "", next: null }) : boolean
+>lateValues.late : <T>(v: Late<string, string, T>) => boolean
+>lateValues : { late: <T>(v: Late<string, string, T>) => boolean; }
+>late : <T>(v: Late<string, string, T>) => boolean
+>{ a: "", next: null } : { a: string; next: null; }
+>a : string
+>"" : ""
+>next : null
+
+console.log(late<() => double>({ a: "", next: null }));
+>console.log(late<() => double>({ a: "", next: null })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>late<() => double>({ a: "", next: null }) : boolean
+>late : <T>(v: Late<string, string, T>) => boolean
+>{ a: "", next: null } : { a: string; next: null; }
+>a : string
+>"" : ""
+>next : null
+
+// Every call would need a version of its own.
+const leaves = <T>(t: Perfect<T>): bigint => match(t, (leaf: { kind: "leaf" }) => 1, node => 2 * leaves(node.node));
+>leaves : <T>(t: Perfect<T>) => bigint
+><T>(t: Perfect<T>): bigint => match(t, (leaf: { kind: "leaf" }) => 1, node => 2 * leaves(node.node)) : <T>(t: Perfect<T>) => bigint
+>t : Perfect<T>
+>match(t, (leaf: { kind: "leaf" }) => 1, node => 2 * leaves(node.node)) : bigint
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>t : Perfect<T>
+>(leaf: { kind: "leaf" }) => 1 : (leaf: { kind: "leaf"; }) => 1
+>leaf : { kind: "leaf"; }
+>kind : "leaf"
+>1 : 1
+>node => 2 * leaves(node.node) : (node: { kind: "node"; node: Perfect<[T, T]>; }) => bigint
+>node : { kind: "node"; node: Perfect<[T, T]>; }
+>2 * leaves(node.node) : bigint
+>2 : 2
+>leaves(node.node) : bigint
+>leaves : <T>(t: Perfect<T>) => bigint
+>node.node : Perfect<[T, T]>
+>node : { kind: "node"; node: Perfect<[T, T]>; }
+>node : Perfect<[T, T]>
+
+console.log(leaves<() => string>({ kind: "leaf", leaf: () => "f" }));
+>console.log(leaves<() => string>({ kind: "leaf", leaf: () => "f" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>leaves<() => string>({ kind: "leaf", leaf: () => "f" }) : bigint
+>leaves : <T>(t: Perfect<T>) => bigint
+>{ kind: "leaf", leaf: () => "f" } : { kind: "leaf"; leaf: () => string; }
+>kind : "leaf"
+>"leaf" : "leaf"
+>leaf : () => string
+>() => "f" : () => string
+>"f" : "f"
+
+export {};
+

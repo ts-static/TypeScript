@@ -144,6 +144,8 @@ type versionFinder struct {
 	settled map[string]bool
 	// Functions that need ever more versions. This is not kept for other files, whose errors would depend on it.
 	endless map[*genericFunction]bool
+	// The type arguments of the versions of a function that are being created inside of each other.
+	nesting map[*genericFunction][]*versionEnv
 	// Functions of other files for which explore was called
 	explored map[*genericFunction]bool
 	// The result of canBeCopied
@@ -288,7 +290,7 @@ func (f *versionFinder) getEnvsOfUse(use *functionUse, function *genericFunction
 		return []envOfUse{open}
 	}
 	known := envOfUse{env: outer.extend(c, target.parameters, core.Map(use.arguments, func(t *Type) *Type { return env.fill(c, t) }))}
-	if instantiated, _, _ := f.findChangedLabels(target, known.env); instantiated != nil {
+	if f.findChangedLabels(target, known.env) != nil {
 		return []envOfUse{known}
 	}
 	count := len(env.parameters) - len(function.parameters)
@@ -313,11 +315,11 @@ func (f *versionFinder) getOuterEnv(target *genericFunction, env *versionEnv) *v
 	return (&versionEnv{}).extend(f.c, env.parameters[:count], env.arguments[:count])
 }
 
-func (f *versionFinder) findChangedLabels(function *genericFunction, env *versionEnv) (instantiated *Type, declared *Type, isOmit bool) {
+func (f *versionFinder) findChangedLabels(function *genericFunction, env *versionEnv) *labelChange {
 	c := f.c
 	arguments := env.arguments[len(env.arguments)-len(function.parameters):]
 	if slices.Equal(arguments, function.parameters) {
-		return nil, nil, false
+		return nil
 	}
 	signature := c.getSignatureInstantiation(c.getSignatureOfGenericFunction(function.node), arguments, false, nil)
 	return (&conversionPlanner{c: c}).findChangedLabels(signature)
@@ -494,6 +496,19 @@ func (f *versionFinder) create(function *genericFunction, outer *versionEnv, env
 			}
 		}
 	}
+	// The function was explored while its type parameters are open. If their labels change (findChangedLabels), it can still need
+	// ever more versions.
+	if len(f.nesting[function]) >= maxVersions && root != nil {
+		f.endless[function] = true
+		if !root.reported {
+			root.reported = true
+			// The first larger type is the easiest to read.
+			f.reportEndless(root, function, f.nesting[function][1])
+		}
+		return version
+	}
+	f.nesting[function] = append(f.nesting[function], env)
+	defer func() { f.nesting[function] = f.nesting[function][:len(f.nesting[function])-1] }()
 	for _, use := range function.uses {
 		version.uses = append(version.uses, f.createForUse(use, version, core.IfElse(root == nil || len(env.parameters) == 0, use, root)))
 	}
@@ -510,9 +525,10 @@ func (f *versionFinder) createForUse(use *functionUse, version *functionVersion,
 	}
 	env := f.selectEnv(use, version.function, version.env)
 	if use.arguments != nil {
-		if instantiated, declared, isOmit := f.findChangedLabels(target, env); instantiated != nil && isOmit && root != nil && !root.reported {
+		if change := f.findChangedLabels(target, env); change != nil && change.isError && root != nil && !root.reported {
 			root.reported = true
-			c.error(root.node, diagnostics.With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce, c.TypeToString(declared), c.TypeToString(instantiated))
+			problem := change.problem(c)
+			c.error(root.node, problem.message, problem.args...)
 		}
 	}
 	if f.isForeign(target) && (env == open || !f.canBeCopied(target)) {
@@ -571,7 +587,7 @@ func (c *Checker) getVersionsOfFile(file *ast.SourceFile) *printer.FunctionVersi
 	}
 	c.getConversionsOfFile(file)
 	function := c.genericFunctions[file.AsNode()]
-	f := &versionFinder{c: c, file: function, versions: make(map[string]*functionVersion), settled: make(map[string]bool), endless: make(map[*genericFunction]bool), explored: make(map[*genericFunction]bool), copied: make(map[*genericFunction]bool)}
+	f := &versionFinder{c: c, file: function, versions: make(map[string]*functionVersion), settled: make(map[string]bool), endless: make(map[*genericFunction]bool), nesting: make(map[*genericFunction][]*versionEnv), explored: make(map[*genericFunction]bool), copied: make(map[*genericFunction]bool)}
 	f.checkFunction(function, &versionEnv{})
 	root := f.create(function, &versionEnv{}, &versionEnv{}, nil)
 	f.groupVersions()

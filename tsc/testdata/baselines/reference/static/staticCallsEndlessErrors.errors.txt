@@ -1,0 +1,42 @@
+staticCallsEndlessErrors.ts(8,13): error TS18266: This generic function cannot be used with these type arguments, because type 'Perfect<() => string>' contains ever larger types.
+staticCallsEndlessErrors.ts(13,13): error TS18266: This generic function cannot be used with these type arguments, because type 'Perfect<() => string>' contains ever larger types.
+staticCallsEndlessErrors.ts(19,13): error TS18244: With these type arguments, type 'T | (() => string)' becomes '(() => double) | (() => string)', which this generic function cannot produce.
+staticCallsEndlessErrors.ts(24,13): error TS18242: 'leaves' would need versions for ever larger types, such as '[() => string, () => string]'.
+
+
+==== staticCallsEndlessErrors.ts (4 errors) ====
+    // The parts of these types never end, and their declarations don't show that no function in them needs a label. A function that
+    // is used by its name can have a version for the type arguments, but a value can't.
+    
+    type Perfect<T> = { kind: "leaf"; leaf: T } | { kind: "node"; node: Perfect<[T, T]> };
+    const kind = <T>(t: Perfect<T>): string => t.kind;
+    const values = { kind };
+    console.log(values.kind<bigint>({ kind: "leaf", leaf: 1 }));
+    console.log(values.kind<() => string>({ kind: "leaf", leaf: () => "f" }));
+                ~~~~~~~~~~~
+!!! error TS18266: This generic function cannot be used with these type arguments, because type 'Perfect<() => string>' contains ever larger types.
+    
+    // The error is at the call that gives the type argument.
+    const inGeneric = <T>(t: Perfect<T>): string => values.kind(t);
+    console.log(inGeneric<bigint>({ kind: "leaf", leaf: 1 }));
+    console.log(inGeneric<() => string>({ kind: "leaf", leaf: () => "f" }));
+                ~~~~~~~~~
+!!! error TS18266: This generic function cannot be used with these type arguments, because type 'Perfect<() => string>' contains ever larger types.
+    
+    // Here the labels do change, far inside of the type.
+    type Late<A, B, C> = { a: A | (() => string); next: Late<B, C, C[]> | null };
+    const late = <T>(v: Late<string, string, T>): boolean => v.next === null;
+    const lateValues = { late };
+    console.log(lateValues.late<() => double>({ a: "", next: null }));
+                ~~~~~~~~~~~~~~~
+!!! error TS18244: With these type arguments, type 'T | (() => string)' becomes '(() => double) | (() => string)', which this generic function cannot produce.
+    console.log(late<() => double>({ a: "", next: null }));
+    
+    // Every call would need a version of its own.
+    const leaves = <T>(t: Perfect<T>): bigint => match(t, (leaf: { kind: "leaf" }) => 1, node => 2 * leaves(node.node));
+    console.log(leaves<() => string>({ kind: "leaf", leaf: () => "f" }));
+                ~~~~~~
+!!! error TS18242: 'leaves' would need versions for ever larger types, such as '[() => string, () => string]'.
+    
+    export {};
+    

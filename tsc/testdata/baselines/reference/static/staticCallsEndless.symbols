@@ -1,0 +1,142 @@
+//// [tests/cases/static/staticCallsEndless.ts] ////
+
+=== staticCallsEndless.ts ===
+// The parts of these types never end. A generic function that uses them is right for every type argument if no function in them
+// can need a label, which their declarations show.
+
+type Even<T> = { even: T; odds: { [key: string]: Odd<[T, T]> } } | null;
+>Even : Symbol(Even, Decl(staticCallsEndless.ts, 0, 0))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 3, 10))
+>even : Symbol(even, Decl(staticCallsEndless.ts, 3, 16))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 3, 10))
+>odds : Symbol(odds, Decl(staticCallsEndless.ts, 3, 25))
+>key : Symbol(key, Decl(staticCallsEndless.ts, 3, 35))
+>Odd : Symbol(Odd, Decl(staticCallsEndless.ts, 3, 72))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 3, 10))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 3, 10))
+
+type Odd<T> = { odd: T | string; inner: { evens: Even<{ item: T }>[] } };
+>Odd : Symbol(Odd, Decl(staticCallsEndless.ts, 3, 72))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 4, 9))
+>odd : Symbol(odd, Decl(staticCallsEndless.ts, 4, 15))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 4, 9))
+>inner : Symbol(inner, Decl(staticCallsEndless.ts, 4, 32))
+>evens : Symbol(evens, Decl(staticCallsEndless.ts, 4, 41))
+>Even : Symbol(Even, Decl(staticCallsEndless.ts, 0, 0))
+>item : Symbol(item, Decl(staticCallsEndless.ts, 4, 55))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 4, 9))
+
+const isEmpty = <T>(v: Even<T>): boolean => v === null;
+>isEmpty : Symbol(isEmpty, Decl(staticCallsEndless.ts, 5, 5))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 5, 17))
+>v : Symbol(v, Decl(staticCallsEndless.ts, 5, 20))
+>Even : Symbol(Even, Decl(staticCallsEndless.ts, 0, 0))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 5, 17))
+>v : Symbol(v, Decl(staticCallsEndless.ts, 5, 20))
+
+console.log(isEmpty<bigint>(null), isEmpty({ even: 1, odds: {} }), isEmpty<() => string>(null));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isEmpty : Symbol(isEmpty, Decl(staticCallsEndless.ts, 5, 5))
+>isEmpty : Symbol(isEmpty, Decl(staticCallsEndless.ts, 5, 5))
+>even : Symbol(even, Decl(staticCallsEndless.ts, 6, 44))
+>odds : Symbol(odds, Decl(staticCallsEndless.ts, 6, 53))
+>isEmpty : Symbol(isEmpty, Decl(staticCallsEndless.ts, 5, 5))
+
+type Perfect<T> = { kind: "leaf"; leaf: T } | { kind: "node"; node: Perfect<[T, T]> };
+>Perfect : Symbol(Perfect, Decl(staticCallsEndless.ts, 6, 96))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 8, 13))
+>kind : Symbol(kind, Decl(staticCallsEndless.ts, 8, 19))
+>leaf : Symbol(leaf, Decl(staticCallsEndless.ts, 8, 33))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 8, 13))
+>kind : Symbol(kind, Decl(staticCallsEndless.ts, 8, 47))
+>node : Symbol(node, Decl(staticCallsEndless.ts, 8, 61))
+>Perfect : Symbol(Perfect, Decl(staticCallsEndless.ts, 6, 96))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 8, 13))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 8, 13))
+
+const leaves = <T>(t: Perfect<T>): bigint => match(t, (leaf: { kind: "leaf" }) => 1, node => 2 * leaves(node.node));
+>leaves : Symbol(leaves, Decl(staticCallsEndless.ts, 9, 5))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 9, 16))
+>t : Symbol(t, Decl(staticCallsEndless.ts, 9, 19))
+>Perfect : Symbol(Perfect, Decl(staticCallsEndless.ts, 6, 96))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 9, 16))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>t : Symbol(t, Decl(staticCallsEndless.ts, 9, 19))
+>leaf : Symbol(leaf, Decl(staticCallsEndless.ts, 9, 55))
+>kind : Symbol(kind, Decl(staticCallsEndless.ts, 9, 62))
+>node : Symbol(node, Decl(staticCallsEndless.ts, 9, 84))
+>leaves : Symbol(leaves, Decl(staticCallsEndless.ts, 9, 5))
+>node.node : Symbol(node, Decl(staticCallsEndless.ts, 8, 61))
+>node : Symbol(node, Decl(staticCallsEndless.ts, 9, 84))
+>node : Symbol(node, Decl(staticCallsEndless.ts, 8, 61))
+
+const tree: Perfect<string> = { kind: "node", node: { kind: "node", node: { kind: "leaf", leaf: [["a", "b"], ["c", "d"]] } } };
+>tree : Symbol(tree, Decl(staticCallsEndless.ts, 10, 5))
+>Perfect : Symbol(Perfect, Decl(staticCallsEndless.ts, 6, 96))
+>kind : Symbol(kind, Decl(staticCallsEndless.ts, 10, 31))
+>node : Symbol(node, Decl(staticCallsEndless.ts, 10, 45))
+>kind : Symbol(kind, Decl(staticCallsEndless.ts, 10, 53))
+>node : Symbol(node, Decl(staticCallsEndless.ts, 10, 67))
+>kind : Symbol(kind, Decl(staticCallsEndless.ts, 10, 75))
+>leaf : Symbol(leaf, Decl(staticCallsEndless.ts, 10, 89))
+
+console.log(leaves(tree));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>leaves : Symbol(leaves, Decl(staticCallsEndless.ts, 9, 5))
+>tree : Symbol(tree, Decl(staticCallsEndless.ts, 10, 5))
+
+const inGeneric = <T>(t: Perfect<T>): bigint => leaves(t) + 1;
+>inGeneric : Symbol(inGeneric, Decl(staticCallsEndless.ts, 12, 5))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 12, 19))
+>t : Symbol(t, Decl(staticCallsEndless.ts, 12, 22))
+>Perfect : Symbol(Perfect, Decl(staticCallsEndless.ts, 6, 96))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 12, 19))
+>leaves : Symbol(leaves, Decl(staticCallsEndless.ts, 9, 5))
+>t : Symbol(t, Decl(staticCallsEndless.ts, 12, 22))
+
+console.log(inGeneric(tree));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inGeneric : Symbol(inGeneric, Decl(staticCallsEndless.ts, 12, 5))
+>tree : Symbol(tree, Decl(staticCallsEndless.ts, 10, 5))
+
+// The function is a value.
+const values = { leaves };
+>values : Symbol(values, Decl(staticCallsEndless.ts, 16, 5))
+>leaves : Symbol(leaves, Decl(staticCallsEndless.ts, 16, 16))
+
+console.log(values.leaves(tree));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>values.leaves : Symbol(leaves, Decl(staticCallsEndless.ts, 16, 16))
+>values : Symbol(values, Decl(staticCallsEndless.ts, 16, 5))
+>leaves : Symbol(leaves, Decl(staticCallsEndless.ts, 16, 16))
+>tree : Symbol(tree, Decl(staticCallsEndless.ts, 10, 5))
+
+// With a function as type argument, the function gets a version of its own.
+const kind = <T>(t: Perfect<T>): string => t.kind;
+>kind : Symbol(kind, Decl(staticCallsEndless.ts, 20, 5))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 20, 14))
+>t : Symbol(t, Decl(staticCallsEndless.ts, 20, 17))
+>Perfect : Symbol(Perfect, Decl(staticCallsEndless.ts, 6, 96))
+>T : Symbol(T, Decl(staticCallsEndless.ts, 20, 14))
+>t.kind : Symbol(kind, Decl(staticCallsEndless.ts, 8, 19), Decl(staticCallsEndless.ts, 8, 47))
+>t : Symbol(t, Decl(staticCallsEndless.ts, 20, 17))
+>kind : Symbol(kind, Decl(staticCallsEndless.ts, 8, 19), Decl(staticCallsEndless.ts, 8, 47))
+
+console.log(kind<() => string>({ kind: "leaf", leaf: () => "f" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticCallsEndless.ts, 20, 5))
+>kind : Symbol(kind, Decl(staticCallsEndless.ts, 21, 32))
+>leaf : Symbol(leaf, Decl(staticCallsEndless.ts, 21, 46))
+
+export {};
+

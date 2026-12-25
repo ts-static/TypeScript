@@ -17,6 +17,8 @@ Two kinds of program type-check but are errors when versions are created:
 - a function that needs several versions is stored or passed while still generic, as in `const tools: { show: <T>(v: T) => string } = { show }`
 - a function calls itself with ever larger types, and each of them really needs another version
 
+Whether one version is right can also depend on the parts of a type, which never end in `type P<T> = { v: T; n?: P<[T, T]> }`. The compiler never accepts such a type because it is tired of looking. It looks at the declarations instead, of which there are finitely many: nothing can need a label (ADR 0007) if no union has several members that aren't primitive, or if there is no function, also not in the type arguments. If this shows nothing, a function that is used by its name gets a version for these type arguments. It is an error for a function that is a value, and where the parts are computed, as by `Omit`.
+
 Adding a function pattern to a generic function can therefore cause an error where that function is stored.
 
 ## Versions across files

@@ -695,9 +695,9 @@ func (p *conversionPlanner) fillFunction(plan *conversionPlan) {
 	}
 	if len(sourceSignature.TypeParameters()) != 0 && !core.Same(sourceSignature.TypeParameters(), targetSignature.TypeParameters()) {
 		sourceSignature = c.instantiateSignatureInContextOf(sourceSignature, targetSignature, nil /*inferenceContext*/, c.compareTypesAssignable)
-		if instantiated, _, _ := p.findChangedLabels(sourceSignature); instantiated != nil {
+		if change := p.findChangedLabels(sourceSignature); change != nil {
 			// The function is a value, so it has no version for this type.
-			plan.fail(diagnostics.With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce)
+			plan.fail(core.IfElse(change.endless, diagnostics.Converting_type_0_to_type_1_needs_ever_larger_types, diagnostics.With_these_type_arguments_type_0_becomes_1_which_this_generic_function_cannot_produce))
 			return
 		}
 	}
