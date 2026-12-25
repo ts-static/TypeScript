@@ -5,6 +5,7 @@ Milestone: 6 (optional)
 Blocked by: 05
 
 Spec: `.scratch/ts-static/spec.md`
+Read: spec "Numbers" and "Comparisons", ADR 0003
 
 ## What to build
 

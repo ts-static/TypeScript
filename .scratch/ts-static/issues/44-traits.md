@@ -5,6 +5,7 @@ Milestone: 1b
 Blocked by: 27
 
 Spec: `.scratch/ts-static/spec.md`, ADR 0008
+Read: spec "Nominal types", "`match`" and "Standard library", ADR 0008
 
 A trait is a type for "a value of some class that has these methods". Only classes have traits, never records, arrays or functions. Design this together with "specific errors" in ticket 24, which is the strongest use.
 

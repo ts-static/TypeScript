@@ -5,6 +5,7 @@ Milestone: 1b
 Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
+Read: spec "Failures" and "Comparisons"
 
 ## What to build
 

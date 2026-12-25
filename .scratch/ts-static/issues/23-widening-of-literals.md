@@ -5,6 +5,7 @@ Milestone: 1b
 Blocked by: 22
 
 Spec: `.scratch/ts-static/spec.md`
+Read: type theory "Generic code", spec "Numbers"
 
 ## Question
 

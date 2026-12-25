@@ -5,6 +5,7 @@ Milestone: 5
 Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
+Read: spec "Type system" and "Milestones", type theory "Generic code", ADR 0006
 
 ## Goal
 

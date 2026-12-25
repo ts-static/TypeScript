@@ -4,6 +4,7 @@ Status: needs-triage
 Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`, ADR 0006
+Read: type theory "Generic code" and "Recursive types", ADR 0006
 
 ## Problem
 

@@ -1,0 +1,119 @@
+// Checks ts-static and prints only what needs attention.
+//
+//   node .scratch/ts-static/check.mjs quick [model…]   static tests, a few seconds
+//   node .scratch/ts-static/check.mjs full             all Go tests, lint, format and the models that test the compiler
+//
+// `quick 7 8` also runs models 7 and 8. See models/README.md for what they test. Every run uses another seed, which is part of the
+// command that is printed when a model fails.
+import { spawn } from "node:child_process";
+import {
+    createWriteStream,
+    mkdtempSync,
+    readFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import {
+    join,
+    resolve,
+} from "node:path";
+
+const root = resolve(import.meta.dirname, "../..");
+const [mode, ...chosen] = process.argv.slice(2);
+const seed = String(Date.now() % 1_000_000);
+// The arguments after the compiler. The numbers are small, so that all of them together take less time than the Go tests.
+const models = {
+    6: ["6-emitted-conversions.mjs", [seed, "1000"], [seed, "300", "functions"], [seed, "1000", "inherited"]],
+    7: ["7-match-contents.mjs", [seed, "10"], [seed, "10", "generic"], [seed, "10", "inherited"]],
+    8: ["8-versions.mjs", [seed, "300", "match"], [seed, "300", "conversions"]],
+    9: ["9-inherited-reads.mjs", [seed, "1000"]],
+    11: ["11-template-strings.mjs", [seed, "3"]],
+    12: ["12-template-parts.mjs", [seed, "3"]],
+};
+if (!["quick", "full"].includes(mode) || mode === "full" && chosen.length || chosen.some(model => !Object.hasOwn(models, model))) {
+    console.error(`Usage: check.mjs quick [model…] | full\nModels: ${Object.keys(models).join(", ")}`);
+    process.exit(2);
+}
+
+const logs = mkdtempSync(join(tmpdir(), "ts-static-check-"));
+let failures = 0;
+
+/** Runs a command with its output in a log file, and prints one line, or what `summarize` finds in the output if it fails. */
+async function check(name, command, args, summarize = lastLines) {
+    const log = join(logs, `${name.replace(/\W+/g, "-")}.log`);
+    const start = performance.now();
+    const status = await new Promise(done => {
+        const file = createWriteStream(log);
+        const child = spawn(command, args, { cwd: root, stdio: ["ignore", "pipe", "pipe"] });
+        child.stdout.pipe(file, { end: false });
+        child.stderr.pipe(file, { end: false });
+        child.on("error", error => file.end(String(error), () => done(-1)));
+        child.on("close", code => file.end(() => done(code ?? -1)));
+    });
+    const seconds = Math.round((performance.now() - start) / 1000);
+    if (status === 0) {
+        console.log(`ok    ${name} (${seconds}s)`);
+        return true;
+    }
+    failures++;
+    console.log(`FAIL  ${name} (${seconds}s), exit code ${status}\n      ${[command, ...args].join(" ")}\n      ${log}`);
+    console.log(summarize(readFileSync(log, "utf8")).replace(/^/gm, "      "));
+    return false;
+}
+
+function lastLines(output) {
+    return output.trimEnd().split("\n").slice(-30).join("\n");
+}
+
+/** Lists the changed baselines, and the names and messages of all other tests that failed. */
+function summarizeTests(output) {
+    const baselines = new Set();
+    const others = [];
+    let failed = "";
+    for (const line of output.split("\n")) {
+        const baseline = /(new baseline created at|the baseline file) .*?[\\/]baselines[\\/](?:local|reference)[\\/](.+?)( has changed| should be deleted)?\.(?: \(|$)/.exec(line);
+        if (baseline) {
+            baselines.add(`${baseline[1].startsWith("new") ? "new    " : baseline[3] === " has changed" ? "changed" : "delete "} ${baseline[2]}`);
+        }
+        else if (/^\s*--- FAIL/.test(line)) {
+            failed = line.trim();
+        }
+        // The rest is about packages without failures, or written by tests that pass, with a time.
+        else if (line.trim() && !/^(?:ok|FAIL|PASS|exit status)\b|^\?|^\[\d\d:/.test(line)) {
+            if (failed) others.push(failed);
+            failed = "";
+            others.push(line);
+        }
+    }
+    const parts = [];
+    if (baselines.size) parts.push(`${baselines.size} baseline(s) differ:`, ...[...baselines].sort());
+    if (others.length) parts.push(...others.slice(0, 60), ...others.length > 60 ? [`… ${others.length - 60} more lines in the log`] : []);
+    return parts.length ? parts.join("\n") : lastLines(output);
+}
+
+async function runModels(names) {
+    if (!names.length) return;
+    const compiler = join(logs, process.platform === "win32" ? "tsc.exe" : "tsc");
+    if (!await check("build for the models", "go", ["-C", "tsc", "build", "-o", compiler, "./cmd/tsc"])) return;
+    // One after another, because they start many processes themselves.
+    for (const name of names) {
+        const [file, ...runs] = models[name];
+        for (const args of runs) {
+            await check(`model ${name} ${args.slice(2).join(" ")}`.trim(), "node", [join(".scratch/ts-static/models", file), compiler, ...args]);
+        }
+    }
+}
+
+if (mode === "quick") {
+    await check("static tests", "go", ["-C", "tsc", "test", "-run=TestLocal/static", "./internal/testrunner"], summarizeTests);
+    await runModels(chosen);
+}
+else {
+    await Promise.all([
+        check("Go tests", "go", ["-C", "tsc", "test", "./..."], summarizeTests),
+        check("lint", "npx", ["hereby", "lint"]),
+        check("format", "npx", ["hereby", "check:format"]),
+        runModels(Object.keys(models)),
+    ]);
+}
+console.log(failures ? `${failures} check(s) failed` : "All checks passed");
+process.exitCode = failures ? 1 : 0;

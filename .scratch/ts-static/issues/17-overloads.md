@@ -5,6 +5,7 @@ Milestone: 1b
 Blocked by: 13, 14
 
 Spec: `.scratch/ts-static/spec.md`
+Read: type theory "Overloaded functions" and "Exclusive members", spec "Type system"
 
 ## What to build
 

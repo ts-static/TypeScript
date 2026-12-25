@@ -5,6 +5,7 @@ Milestone: 1b
 Blocked by: 10, 23
 
 Spec: `.scratch/ts-static/spec.md`
+Read: spec "Standard library" and "Failures", ADR 0005 and 0008
 
 ## What to build
 

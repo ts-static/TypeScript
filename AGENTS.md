@@ -179,4 +179,4 @@ Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents
 
 ### ts-static
 
-Every ts-static change also updates the playground's examples in the neighbouring repository `ts-static-playground`. See `docs/agents/ts-static.md` for the steps, the test commands and baseline pitfalls. When comparing with other languages or type theory, see "Extending this comparison" in `docs/ts-static/prior-art.md`.
+Read `docs/agents/ts-static.md` before any work on ts-static. It says how to settle a design before building, where the code is, how to test, when to commit without asking, and how to work in parallel sessions. Every change also updates the playground's examples in the neighbouring repository `ts-static-playground`. When comparing with other languages or type theory, see "Extending this comparison" in `docs/ts-static/prior-art.md`.

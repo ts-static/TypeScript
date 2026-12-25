@@ -5,6 +5,7 @@ Milestone: 1b
 Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
+Read: spec "Numbers"
 
 Both were found during ticket 06 and are still there on 2026-12-24.
 

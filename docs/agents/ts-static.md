@@ -1,10 +1,55 @@
 # Working on ts-static
 
+## Before building: settle the design
+
+For every ticket that changes the language, show the user before writing compiler code:
+
+- 3 to 5 short example programs, with the types, errors and printed results that matter. Leave out the emitted JavaScript, unless the user asks for it.
+- At least one simpler alternative, and what it would give up
+- Every decision, marked as **decided** by the user or **proposed**. That includes details that the ticket lists without saying who decided them.
+
+Build when the user has confirmed. If the ticket already contains all of this and marks nothing as proposed, start directly. If it is unclear whether a mechanism can work, try it in an experiment first, and report the result.
+
+Write tickets the same way: keep decided and proposed apart, and name the sections to read in a `Read:` line.
+
+## Reading
+
+Read `GLOSSARY.md`, the ticket, and what its `Read:` line names. Read sections of `spec.md` and `type-theory.md`, not the whole files: `grep -n '^#'` lists them. Then use this map instead of searching the compiler. Each file starts with a comment that explains it.
+
+In `tsc/internal/checker`:
+
+| Topic | Files |
+| --- | --- |
+| Features that ts-static removes, and rules of syntax | `staticrules.go` (`checkStaticRules`) |
+| Conversions: which expressions need one, and what it does | `conversionwalker.go`, `conversions.go` (`getConversionsOfFile`, `getConversionPlan`) |
+| `match`: handlers and coverage; whether a value fits a type | `match.go` (`getMatch`), `fits.go` |
+| Labels of functions in ambiguous unions | `labels.go` (`getUnionLabels`), `labelwalker.go` (`getLabelUnion`) |
+| Versions of generic functions | `versions.go`, `versionplans.go`; copies for other files in `versionexports.go` |
+| Nominal types and classes | `nominal.go`, `staticclasses.go` |
+| Methods that are read without a call; inherited properties | `methods.go`, `inherited.go` |
+| Numbers and literals; spreads in generic code | `staticnumbers.go`, `staticspread.go` |
+| Template strings: whether a text fits; its parts | `statictemplates.go`, `templateparts.go` |
+| Changes to TypeScript's own rules | `grep -n 'c\.static\b' checker.go relater.go flow.go inference.go` |
+
+Elsewhere in `tsc/internal`:
+
+| Topic | Files |
+| --- | --- |
+| What the checker tells the emitter | `printer/conversion.go`, `printer/emitresolver.go` |
+| Emitted conversions, `match` and versions | `transformers/tstransforms/conversions.go` |
+| Library: types and JavaScript | `bundled/libs/lib.static.d.ts`, `compiler/staticruntime.mjs` |
+| Extra output files: runtime and hidden classes | `compiler/staticruntime.go`, `compiler/staticclasses.go` |
+| Running the test programs | `testrunner/static_runner.go` |
+| Error messages | `diagnostics/diagnosticMessages.json`, then `npx hereby generate:diagnostics` |
+
+Add new files to the map.
+
 ## Tests
 
-- Fast loop, a few seconds: `go -C tsc test -run='TestLocal/static' ./internal/testrunner`
-- Wider, about 20 seconds: `go -C tsc test ./internal/testrunner ./internal/execute/tsctests`
-- Before a commit: `go -C tsc test ./...` (over a minute), `npx hereby lint` and `npx hereby check:format`. They can run at the same time.
+- While working: `node .scratch/ts-static/check.mjs quick`, a few seconds. `quick 7 8` also runs models 7 and 8, see `.scratch/ts-static/models/README.md`.
+- Before a commit: `node .scratch/ts-static/check.mjs full`, about half a minute, or a few minutes in a new checkout. It runs all Go tests, lint, the format check and the models that test the compiler.
+
+Both print only what failed and which baselines differ, with the path of the full log. Look at the differing baselines before you run `npx hereby baseline-accept`, which accepts everything in `baselines/local`.
 
 Pitfalls:
 
@@ -12,7 +57,8 @@ Pitfalls:
 - Static tests with data files need `@noImplicitReferences: true`, or the data files are compiled.
 - One test has one `@programArguments` list.
 - A test with `@declaration: true` must not use the runtime, or it panics because the runtime has no `.d.ts` file. `console.log(text, …)` uses it if `text` can be any string.
-- The random models in `.scratch/ts-static/models` test the compiler. See the README there.
+- On a busy computer, tests that wait for file changes, such as `lspwatcher`, can time out. Run that package alone before looking for a cause.
+- Quote patterns for the shell: `grep -r --include='*.go'`. Without the quotes, zsh stops with "no matches found" and searches nothing.
 
 ## Update the playground with every change
 
@@ -25,4 +71,30 @@ After a change to the language, its errors or these programs:
 1. Update the text, suggested changes and expected errors in `src/introduction/article.ts`, `src/tour/chapters.ts` and `src/tour/programs.ts`. Consider whether a new feature or error deserves an example.
 2. In `packages/playground-v2`, run `node scripts/local-compiler.mjs`, which builds and copies the compiler and the programs, then `node scripts/test-tour.mjs`.
 3. Tell the user to restart a server that is running on port 4173. Don't stop it yourself.
-4. If the user asks for a commit, commit in both repositories, on their `ts-static` branches. Never push them.
+4. Commit in both repositories.
+
+## Finishing a task
+
+The user has given standing permission to commit. Do it without asking when the "Done when" list is met, the full check passes, the playground is up to date and no question is open:
+
+1. Set the ticket's status, and tick its list.
+2. Commit locally, on the `ts-static` branches of both repositories. Commit only your own files. Never push.
+3. Delete the handover file, if there was one and everything in it is covered.
+4. Suggest the next session with a button.
+
+If something is open, ask instead of committing.
+
+Above about 200,000 tokens of context, or once the conversation has been summarised, finish the current ticket but don't start another one. Suggest a new session. Don't split a ticket only for its size below that, because every new session has to read everything again.
+
+## Parallel sessions
+
+Only one session at a time edits code in a checkout. If `git status` shows changes that aren't yours, or another session is working there, use a worktree with a branch of its own:
+
+```sh
+git worktree add -b ts-static-<topic> ../TypeScript-<topic> ts-static
+cp -cR node_modules ../TypeScript-<topic>/node_modules   # macOS: a copy that takes no space
+```
+
+- For the playground, do the same in `../ts-static-playground`, and copy `packages/playground-v2/node_modules`. Run its scripts with `TS_STATIC_REPO=<path of the compiler's worktree>`.
+- When done, rebase the branch onto `ts-static` and run the full check again. Then run `git merge --ff-only ts-static-<topic>` in the main checkout. If it refuses because of another session's changes, leave the branch and tell the user.
+- Remove your worktree and branch after the merge.

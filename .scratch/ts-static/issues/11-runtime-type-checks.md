@@ -5,6 +5,7 @@ Milestone: 1b
 Blocked by: 09, 13, 14, 30
 
 Spec: `.scratch/ts-static/spec.md`
+Read: spec "Testing", type theory "Types and values" and "Why types stay true"
 
 ## What to build
 
