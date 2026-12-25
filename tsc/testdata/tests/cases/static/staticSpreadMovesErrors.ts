@@ -21,10 +21,3 @@ const c1 = (v: Join<A, B>): [string?, bigint?] => v;
 const c2 = <T extends bigint[]>(a: A, t: T): [string?, ...T] => [...a, ...t];
 const c3 = <T extends bigint[]>(v: [...A, ...T]): string | undefined => v[0];
 const c4 = (v: Join<A, [bigint]>): string | undefined => v[0];
-
-// A function would need another label at its new place.
-type F = (x: bigint) => bigint;
-type G = (x: string) => string;
-const d1 = (a: [F?], b: [G?]) => [...a, ...b] as const;
-const d2 = (a: [F, ...F[]], b: G[]): [F, ...(F | G)[]] => [...a, ...b];
-const d3 = <T>(a: [T?], b: [F?]) => [...a, ...b] as const;

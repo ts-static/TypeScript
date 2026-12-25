@@ -1,0 +1,744 @@
+//// [tests/cases/static/staticArgumentMoves.ts] ////
+
+=== staticArgumentMoves.ts ===
+// An argument after the spread of an array, or of a tuple with optional elements, can reach an earlier parameter.
+const label = (first?: string, second?: string): string => `${first ?? "-"} ${second ?? "-"}`;
+>label : (first?: string, second?: string) => string
+>(first?: string, second?: string): string => `${first ?? "-"} ${second ?? "-"}` : (first?: string, second?: string) => string
+>first : string | undefined
+>second : string | undefined
+>`${first ?? "-"} ${second ?? "-"}` : string
+>first ?? "-" : string
+>first : string | undefined
+>"-" : "-"
+>second ?? "-" : string
+>second : string | undefined
+>"-" : "-"
+
+const none: [string?] = [];
+>none : [string?]
+>[] : []
+
+const ann: [string?] = ["Ann"];
+>ann : [string?]
+>["Ann"] : [string]
+>"Ann" : "Ann"
+
+const strings: string[] = ["a", "b", "c"];
+>strings : string[]
+>["a", "b", "c"] : string[]
+>"a" : "a"
+>"b" : "b"
+>"c" : "c"
+
+console.log(label(...none, "c"), label(...ann, "c"), label(...none, ...ann), label(...ann, ...none));
+>console.log(label(...none, "c"), label(...ann, "c"), label(...none, ...ann), label(...ann, ...none)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>label(...none, "c") : string
+>label : (first?: string, second?: string) => string
+>...none : string | undefined
+>none : [string?]
+>"c" : "c"
+>label(...ann, "c") : string
+>label : (first?: string, second?: string) => string
+>...ann : string | undefined
+>ann : [string?]
+>"c" : "c"
+>label(...none, ...ann) : string
+>label : (first?: string, second?: string) => string
+>...none : string | undefined
+>none : [string?]
+>...ann : string | undefined
+>ann : [string?]
+>label(...ann, ...none) : string
+>label : (first?: string, second?: string) => string
+>...ann : string | undefined
+>ann : [string?]
+>...none : string | undefined
+>none : [string?]
+
+console.log(label(...strings, "z"), label("x", ...strings), label(...strings));
+>console.log(label(...strings, "z"), label("x", ...strings), label(...strings)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>label(...strings, "z") : string
+>label : (first?: string, second?: string) => string
+>...strings : string
+>strings : string[]
+>"z" : "z"
+>label("x", ...strings) : string
+>label : (first?: string, second?: string) => string
+>"x" : "x"
+>...strings : string
+>strings : string[]
+>label(...strings) : string
+>label : (first?: string, second?: string) => string
+>...strings : string
+>strings : string[]
+
+// A spread at the end
+console.log(label(...ann), label(...none), label("x", ...ann));
+>console.log(label(...ann), label(...none), label("x", ...ann)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>label(...ann) : string
+>label : (first?: string, second?: string) => string
+>...ann : string | undefined
+>ann : [string?]
+>label(...none) : string
+>label : (first?: string, second?: string) => string
+>...none : string | undefined
+>none : [string?]
+>label("x", ...ann) : string
+>label : (first?: string, second?: string) => string
+>"x" : "x"
+>...ann : string | undefined
+>ann : [string?]
+
+const pair: [string, string?] = ["a"];
+>pair : [string, string?]
+>["a"] : [string]
+>"a" : "a"
+
+console.log(label(...pair));
+>console.log(label(...pair)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>label(...pair) : string
+>label : (first?: string, second?: string) => string
+>...pair : string | undefined
+>pair : [string, string?]
+
+// A single element keeps the others in their places.
+const greet = (name?: string, age?: bigint): string => `${name ?? "nobody"} ${age ?? "?"}`;
+>greet : (name?: string, age?: bigint) => string
+>(name?: string, age?: bigint): string => `${name ?? "nobody"} ${age ?? "?"}` : (name?: string, age?: bigint) => string
+>name : string | undefined
+>age : bigint | undefined
+>`${name ?? "nobody"} ${age ?? "?"}` : string
+>name ?? "nobody" : string
+>name : string | undefined
+>"nobody" : "nobody"
+>age ?? "?" : bigint | "?"
+>age : bigint | undefined
+>"?" : "?"
+
+console.log(greet(none[0], 1), greet(ann[0], 1));
+>console.log(greet(none[0], 1), greet(ann[0], 1)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>greet(none[0], 1) : string
+>greet : (name?: string, age?: bigint) => string
+>none[0] : string | undefined
+>none : [string?]
+>0 : 0
+>1 : 1
+>greet(ann[0], 1) : string
+>greet : (name?: string, age?: bigint) => string
+>ann[0] : string | undefined
+>ann : [string?]
+>0 : 0
+>1 : 1
+
+// Rest parameters
+const mixed = (first?: string | bigint, ...rest: bigint[]): void => console.log(first, rest);
+>mixed : (first?: string | bigint, ...rest: bigint[]) => void
+>(first?: string | bigint, ...rest: bigint[]): void => console.log(first, rest) : (first?: string | bigint, ...rest: bigint[]) => void
+>first : string | bigint | undefined
+>rest : bigint[]
+>console.log(first, rest) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>first : string | bigint | undefined
+>rest : bigint[]
+
+mixed(...none, 1, 2);
+>mixed(...none, 1, 2) : void
+>mixed : (first?: string | bigint, ...rest: bigint[]) => void
+>...none : string | undefined
+>none : [string?]
+>1 : 1
+>2 : 2
+
+mixed(...ann, 1, 2);
+>mixed(...ann, 1, 2) : void
+>mixed : (first?: string | bigint, ...rest: bigint[]) => void
+>...ann : string | undefined
+>ann : [string?]
+>1 : 1
+>2 : 2
+
+mixed(...none, ...[1, 2]);
+>mixed(...none, ...[1, 2]) : void
+>mixed : (first?: string | bigint, ...rest: bigint[]) => void
+>...none : string | undefined
+>none : [string?]
+>...[1, 2] : bigint
+>[1, 2] : [bigint, bigint]
+>1 : 1
+>2 : 2
+
+const all = <T extends (string | bigint | undefined)[]>(...values: T): T => values;
+>all : <T extends (string | bigint | undefined)[]>(...values: T) => T
+><T extends (string | bigint | undefined)[]>(...values: T): T => values : <T extends (string | bigint | undefined)[]>(...values: T) => T
+>values : T
+>values : T
+
+const ages: [bigint?] = [1];
+>ages : [bigint?]
+>[1] : [bigint]
+>1 : 1
+
+const t1: [(string | bigint)?, bigint?] = all(...none, ...ages);
+>t1 : [(string | bigint)?, bigint?]
+>all(...none, ...ages) : [(string | bigint)?, bigint?]
+>all : <T extends (string | bigint | undefined)[]>(...values: T) => T
+>...none : string | undefined
+>none : [string?]
+>...ages : bigint | undefined
+>ages : [bigint?]
+
+const t2: [string, string | bigint, bigint?] = all("a", ...none, 1);
+>t2 : [string, string | bigint, bigint?]
+>all("a", ...none, 1) : [string, string | bigint, bigint?]
+>all : <T extends (string | bigint | undefined)[]>(...values: T) => T
+>"a" : "a"
+>...none : string | undefined
+>none : [string?]
+>1 : 1
+
+const t3: [string?] = all(...none);
+>t3 : [string?]
+>all(...none) : [string?]
+>all : <T extends (string | bigint | undefined)[]>(...values: T) => T
+>...none : string | undefined
+>none : [string?]
+
+const t4: [...string[], bigint] = all(...strings, 1);
+>t4 : [...string[], bigint]
+>all(...strings, 1) : [...string[], bigint]
+>all : <T extends (string | bigint | undefined)[]>(...values: T) => T
+>...strings : string
+>strings : string[]
+>1 : 1
+
+const t5: [string?, ...string[]] = all(...ann, ...strings);
+>t5 : [string?, ...string[]]
+>all(...ann, ...strings) : [string?, ...string[]]
+>all : <T extends (string | bigint | undefined)[]>(...values: T) => T
+>...ann : string | undefined
+>ann : [string?]
+>...strings : string
+>strings : string[]
+
+console.log(t1, t2, t3, t3.length, t4.length, t5);
+>console.log(t1, t2, t3, t3.length, t4.length, t5) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>t1 : [(string | bigint)?, bigint?]
+>t2 : [string, string | bigint, bigint?]
+>t3 : [string?]
+>t3.length : 0 | 1
+>t3 : [string?]
+>length : 0 | 1
+>t4.length : bigint
+>t4 : [...string[], bigint]
+>length : bigint
+>t5 : [string?, ...string[]]
+
+const later = <T extends (string | bigint | undefined)[]>(first?: string | bigint, ...rest: T): T => rest;
+>later : <T extends (string | bigint | undefined)[]>(first?: string | bigint, ...rest: T) => T
+><T extends (string | bigint | undefined)[]>(first?: string | bigint, ...rest: T): T => rest : <T extends (string | bigint | undefined)[]>(first?: string | bigint, ...rest: T) => T
+>first : string | bigint | undefined
+>rest : T
+>rest : T
+
+const t6: [string | bigint, string?] = later(...none, 1, "x");
+>t6 : [string | bigint, string?]
+>later(...none, 1, "x") : [string | bigint, string?]
+>later : <T extends (string | bigint | undefined)[]>(first?: string | bigint, ...rest: T) => T
+>...none : string | undefined
+>none : [string?]
+>1 : 1
+>"x" : "x"
+
+console.log(t6);
+>console.log(t6) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>t6 : [string | bigint, string?]
+
+const last = (...values: [...string[], bigint]): bigint | string | undefined => values[values.length - 1];
+>last : (...values: [...string[], bigint]) => bigint | string | undefined
+>(...values: [...string[], bigint]): bigint | string | undefined => values[values.length - 1] : (...values: [...string[], bigint]) => bigint | string | undefined
+>values : [...string[], bigint]
+>values[values.length - 1] : string | bigint | undefined
+>values : [...string[], bigint]
+>values.length - 1 : bigint
+>values.length : bigint
+>values : [...string[], bigint]
+>length : bigint
+>1 : 1
+
+console.log(last(...strings, 1), last(1));
+>console.log(last(...strings, 1), last(1)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>last(...strings, 1) : string | bigint | undefined
+>last : (...values: [...string[], bigint]) => bigint | string | undefined
+>...strings : string
+>strings : string[]
+>1 : 1
+>last(1) : string | bigint | undefined
+>last : (...values: [...string[], bigint]) => bigint | string | undefined
+>1 : 1
+
+const optional = (...texts: string[]): bigint => texts.length;
+>optional : (...texts: string[]) => bigint
+>(...texts: string[]): bigint => texts.length : (...texts: string[]) => bigint
+>texts : string[]
+>texts.length : bigint
+>texts : string[]
+>length : bigint
+
+console.log(optional(...none), optional(...none, ...ann));
+>console.log(optional(...none), optional(...none, ...ann)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>optional(...none) : bigint
+>optional : (...texts: string[]) => bigint
+>...none : string | undefined
+>none : [string?]
+>optional(...none, ...ann) : bigint
+>optional : (...texts: string[]) => bigint
+>...none : string | undefined
+>none : [string?]
+>...ann : string | undefined
+>ann : [string?]
+
+// The argument has to be converted in the same way for each parameter.
+type Point = { x: bigint; y: bigint };
+>Point : Point
+>x : bigint
+>y : bigint
+
+const p: Point = { x: 1, y: 2 };
+>p : Point
+>{ x: 1, y: 2 } : { x: bigint; y: bigint; }
+>x : bigint
+>1 : 1
+>y : bigint
+>2 : 2
+
+const noPoints: [Point?] = [];
+>noPoints : [Point?]
+>[] : []
+
+const points: Point[] = [p, p, p];
+>points : Point[]
+>[p, p, p] : Point[]
+>p : Point
+>p : Point
+>p : Point
+
+const onlyX = (a?: { x: bigint }, b?: { x: bigint }): void => console.log(a, b);
+>onlyX : (a?: { x: bigint; }, b?: { x: bigint; }) => void
+>(a?: { x: bigint }, b?: { x: bigint }): void => console.log(a, b) : (a?: { x: bigint; }, b?: { x: bigint; }) => void
+>a : { x: bigint; } | undefined
+>x : bigint
+>b : { x: bigint; } | undefined
+>x : bigint
+>console.log(a, b) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>a : { x: bigint; } | undefined
+>b : { x: bigint; } | undefined
+
+onlyX(...noPoints, p);
+>onlyX(...noPoints, p) : void
+>onlyX : (a?: { x: bigint; }, b?: { x: bigint; }) => void
+>...noPoints : Point | undefined
+>noPoints : [Point?]
+>p : Point
+
+onlyX(p, ...noPoints);
+>onlyX(p, ...noPoints) : void
+>onlyX : (a?: { x: bigint; }, b?: { x: bigint; }) => void
+>p : Point
+>...noPoints : Point | undefined
+>noPoints : [Point?]
+
+onlyX(...noPoints, ...points);
+>onlyX(...noPoints, ...points) : void
+>onlyX : (a?: { x: bigint; }, b?: { x: bigint; }) => void
+>...noPoints : Point | undefined
+>noPoints : [Point?]
+>...points : Point
+>points : Point[]
+
+const both = (a?: { x: bigint }, b?: { y: bigint }): void => console.log(a, b);
+>both : (a?: { x: bigint; }, b?: { y: bigint; }) => void
+>(a?: { x: bigint }, b?: { y: bigint }): void => console.log(a, b) : (a?: { x: bigint; }, b?: { y: bigint; }) => void
+>a : { x: bigint; } | undefined
+>x : bigint
+>b : { y: bigint; } | undefined
+>y : bigint
+>console.log(a, b) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>a : { x: bigint; } | undefined
+>b : { y: bigint; } | undefined
+
+both(...points); // Each element has a known place.
+>both(...points) : void
+>both : (a?: { x: bigint; }, b?: { y: bigint; }) => void
+>...points : Point
+>points : Point[]
+
+const doubles = (a?: double, ...rest: double[]): void => console.log(a, rest);
+>doubles : (a?: double, ...rest: double[]) => void
+>(a?: double, ...rest: double[]): void => console.log(a, rest) : (a?: double, ...rest: double[]) => void
+>a : double | undefined
+>rest : double[]
+>console.log(a, rest) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>a : double | undefined
+>rest : double[]
+
+const noDoubles: [double?] = [];
+>noDoubles : [double?]
+>[] : []
+
+doubles(...noDoubles, 1, 2);
+>doubles(...noDoubles, 1, 2) : void
+>doubles : (a?: double, ...rest: double[]) => void
+>...noDoubles : double | undefined
+>noDoubles : [double?]
+>1 : 1
+>2 : 2
+
+const calls = (a?: (x: bigint) => bigint, b?: (x: bigint) => bigint): void => console.log(a?.(1), b?.(1));
+>calls : (a?: (x: bigint) => bigint, b?: (x: bigint) => bigint) => void
+>(a?: (x: bigint) => bigint, b?: (x: bigint) => bigint): void => console.log(a?.(1), b?.(1)) : (a?: (x: bigint) => bigint, b?: (x: bigint) => bigint) => void
+>a : ((x: bigint) => bigint) | undefined
+>x : bigint
+>b : ((x: bigint) => bigint) | undefined
+>x : bigint
+>console.log(a?.(1), b?.(1)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>a?.(1) : bigint | undefined
+>a : ((x: bigint) => bigint) | undefined
+>1 : 1
+>b?.(1) : bigint | undefined
+>b : ((x: bigint) => bigint) | undefined
+>1 : 1
+
+const noCalls: [((x: bigint) => bigint)?] = [];
+>noCalls : [((x: bigint) => bigint)?]
+>x : bigint
+>[] : []
+
+calls(...noCalls, x => x + 5);
+>calls(...noCalls, x => x + 5) : void
+>calls : (a?: (x: bigint) => bigint, b?: (x: bigint) => bigint) => void
+>...noCalls : ((x: bigint) => bigint) | undefined
+>noCalls : [((x: bigint) => bigint)?]
+>x => x + 5 : (x: bigint) => bigint
+>x : bigint
+>x + 5 : bigint
+>x : bigint
+>5 : 5
+
+// Constructors
+class Names {
+>Names : Names
+
+    first: string | undefined;
+>first : string | undefined
+
+    second: string | undefined;
+>second : string | undefined
+
+    constructor(first?: string, second?: string) {
+>first : string | undefined
+>second : string | undefined
+
+        this.first = first;
+>this.first = first : string | undefined
+>this.first : string | undefined
+>this : Names
+>first : string | undefined
+>first : string | undefined
+
+        this.second = second;
+>this.second = second : string | undefined
+>this.second : string | undefined
+>this : Names
+>second : string | undefined
+>second : string | undefined
+    }
+}
+const names = new Names(...none, "b");
+>names : Names
+>new Names(...none, "b") : Names
+>Names : typeof Names
+>...none : string | undefined
+>none : [string?]
+>"b" : "b"
+
+console.log(names.first, names.second);
+>console.log(names.first, names.second) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>names.first : string | undefined
+>names : Names
+>first : string | undefined
+>names.second : string | undefined
+>names : Names
+>second : string | undefined
+
+// Generic code
+const g1 = <X extends [string?]>(x: X): string => label(...x, "g");
+>g1 : <X extends [string?]>(x: X) => string
+><X extends [string?]>(x: X): string => label(...x, "g") : <X extends [string?]>(x: X) => string
+>x : X
+>label(...x, "g") : string
+>label : (first?: string, second?: string) => string
+>...x : string | undefined
+>x : X
+>"g" : "g"
+
+console.log(g1<[]>([]), g1<[string]>(["q"]));
+>console.log(g1<[]>([]), g1<[string]>(["q"])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>g1<[]>([]) : string
+>g1 : <X extends [string?]>(x: X) => string
+>[] : []
+>g1<[string]>(["q"]) : string
+>g1 : <X extends [string?]>(x: X) => string
+>["q"] : [string]
+>"q" : "q"
+
+const g2 = <X extends Point[]>(x: X): void => {
+>g2 : <X extends Point[]>(x: X) => void
+><X extends Point[]>(x: X): void => {    onlyX(...x);    onlyX(...noPoints, ...x);} : <X extends Point[]>(x: X) => void
+>x : X
+
+    onlyX(...x);
+>onlyX(...x) : void
+>onlyX : (a?: { x: bigint; }, b?: { x: bigint; }) => void
+>...x : Point
+>x : X
+
+    onlyX(...noPoints, ...x);
+>onlyX(...noPoints, ...x) : void
+>onlyX : (a?: { x: bigint; }, b?: { x: bigint; }) => void
+>...noPoints : Point | undefined
+>noPoints : [Point?]
+>...x : Point
+>x : X
+
+};
+g2([p]);
+>g2([p]) : void
+>g2 : <X extends Point[]>(x: X) => void
+>[p] : Point[]
+>p : Point
+
+g2<[Point, Point]>([p, p]);
+>g2<[Point, Point]>([p, p]) : void
+>g2 : <X extends Point[]>(x: X) => void
+>[p, p] : [Point, Point]
+>p : Point
+>p : Point
+
+const g3 = <T extends { x: bigint }>(a: [T?], t: T): void => onlyX(...a, t);
+>g3 : <T extends { x: bigint; }>(a: [T?], t: T) => void
+><T extends { x: bigint }>(a: [T?], t: T): void => onlyX(...a, t) : <T extends { x: bigint; }>(a: [T?], t: T) => void
+>x : bigint
+>a : [T?]
+>t : T
+>onlyX(...a, t) : void
+>onlyX : (a?: { x: bigint; }, b?: { x: bigint; }) => void
+>...a : T | undefined
+>a : [T?]
+>t : T
+
+g3<Point>([], p);
+>g3<Point>([], p) : void
+>g3 : <T extends { x: bigint; }>(a: [T?], t: T) => void
+>[] : []
+>p : Point
+
+g3<Point>([p], p);
+>g3<Point>([p], p) : void
+>g3 : <T extends { x: bigint; }>(a: [T?], t: T) => void
+>[p] : [Point]
+>p : Point
+>p : Point
+
+const g4 = <X extends [Point], Y extends Point[]>(x: X, y: Y): void => both(...x, ...y);
+>g4 : <X extends [Point], Y extends Point[]>(x: X, y: Y) => void
+><X extends [Point], Y extends Point[]>(x: X, y: Y): void => both(...x, ...y) : <X extends [Point], Y extends Point[]>(x: X, y: Y) => void
+>x : X
+>y : Y
+>both(...x, ...y) : void
+>both : (a?: { x: bigint; }, b?: { y: bigint; }) => void
+>...x : Point
+>x : X
+>...y : Point
+>y : Y
+
+g4([p], [p]);
+>g4([p], [p]) : void
+>g4 : <X extends [Point], Y extends Point[]>(x: X, y: Y) => void
+>[p] : [Point]
+>p : Point
+>[p] : Point[]
+>p : Point
+
+const g5 = <X extends (string | bigint | undefined)[]>(x: X): [...X, string] => all(...x, "end");
+>g5 : <X extends (string | bigint | undefined)[]>(x: X) => [...X, string]
+><X extends (string | bigint | undefined)[]>(x: X): [...X, string] => all(...x, "end") : <X extends (string | bigint | undefined)[]>(x: X) => [...X, string]
+>x : X
+>all(...x, "end") : [...X, "end"]
+>all : <T extends (string | bigint | undefined)[]>(...values: T) => T
+>...x : string | bigint | undefined
+>x : X
+>"end" : "end"
+
+console.log(g5<[]>([]), g5<[bigint?]>([]), g5<[bigint?]>([1]));
+>console.log(g5<[]>([]), g5<[bigint?]>([]), g5<[bigint?]>([1])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>g5<[]>([]) : [string]
+>g5 : <X extends (string | bigint | undefined)[]>(x: X) => [...X, string]
+>[] : []
+>g5<[bigint?]>([]) : [string | bigint, string?]
+>g5 : <X extends (string | bigint | undefined)[]>(x: X) => [...X, string]
+>[] : []
+>g5<[bigint?]>([1]) : [string | bigint, string?]
+>g5 : <X extends (string | bigint | undefined)[]>(x: X) => [...X, string]
+>[1] : [bigint]
+>1 : 1
+
+// Functions that need a label
+type F = () => string;
+>F : F
+
+type G = () => bigint;
+>G : G
+
+const f: F = () => "text";
+>f : F
+>() => "text" : () => string
+>"text" : "text"
+
+const g: G = () => 1;
+>g : G
+>() => 1 : () => bigint
+>1 : 1
+
+const show = (v: F | G | undefined): string => match(v, (x: F) => "F:" + x(), (x: G) => `G:${x()}`, (u: undefined) => "none");
+>show : (v: F | G | undefined) => string
+>(v: F | G | undefined): string => match(v, (x: F) => "F:" + x(), (x: G) => `G:${x()}`, (u: undefined) => "none") : (v: F | G | undefined) => string
+>v : F | G | undefined
+>match(v, (x: F) => "F:" + x(), (x: G) => `G:${x()}`, (u: undefined) => "none") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : F | G | undefined
+>(x: F) => "F:" + x() : (x: F) => string
+>x : F
+>"F:" + x() : string
+>"F:" : "F:"
+>x() : string
+>x : F
+>(x: G) => `G:${x()}` : (x: G) => string
+>x : G
+>`G:${x()}` : string
+>x() : bigint
+>x : G
+>(u: undefined) => "none" : (u: undefined) => "none"
+>u : undefined
+>"none" : "none"
+
+const functions = (a?: F | G, b?: F | G): void => console.log(show(a), show(b));
+>functions : (a?: F | G, b?: F | G) => void
+>(a?: F | G, b?: F | G): void => console.log(show(a), show(b)) : (a?: F | G, b?: F | G) => void
+>a : F | G | undefined
+>b : F | G | undefined
+>console.log(show(a), show(b)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>show(a) : string
+>show : (v: F | G | undefined) => string
+>a : F | G | undefined
+>show(b) : string
+>show : (v: F | G | undefined) => string
+>b : F | G | undefined
+
+const noF: [F?] = [];
+>noF : [F?]
+>[] : []
+
+functions(...noF, g);
+>functions(...noF, g) : void
+>functions : (a?: F | G, b?: F | G) => void
+>...noF : F | undefined
+>noF : [F?]
+>g : G
+
+functions(...([f] satisfies [F?]), g);
+>functions(...([f] satisfies [F?]), g) : void
+>functions : (a?: F | G, b?: F | G) => void
+>...([f] satisfies [F?]) : F
+>([f] satisfies [F?]) : [F]
+>[f] satisfies [F?] : [F]
+>[f] : [F]
+>f : F
+>g : G
+
+const fs: F[] = [f];
+>fs : F[]
+>[f] : F[]
+>f : F
+
+functions(...fs, g);
+>functions(...fs, g) : void
+>functions : (a?: F | G, b?: F | G) => void
+>...fs : F
+>fs : F[]
+>g : G
+
+console.log(...none, 1, ...strings);
+>console.log(...none, 1, ...strings) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>...none : string | undefined
+>none : [string?]
+>1 : 1
+>...strings : string
+>strings : string[]
+

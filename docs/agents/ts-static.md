@@ -52,6 +52,8 @@ In `tsc/internal/checker`:
 | Numbers and literals; spreads in generic code | `staticnumbers.go`, `staticspread.go` |
 | Parameters that take their value from a rest parameter | `staticrestparameters.go` |
 | Tuple types: elements that move after the spread of an optional one | `staticmoves.go` |
+| Arguments that move after a spread | `staticarguments.go` |
+| Labels of functions where the parts of a tuple literal join | `staticjoins.go` |
 | Template strings: whether a text fits; its parts | `statictemplates.go`, `templateparts.go` |
 | Comparing types that contain themselves; conditional and mapped types in generic code | `staticproofs.go` |
 | Changes to TypeScript's own rules | `grep -n 'c\.static\b' checker.go relater.go flow.go inference.go` |

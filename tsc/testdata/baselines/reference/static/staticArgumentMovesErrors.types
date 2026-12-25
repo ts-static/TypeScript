@@ -1,0 +1,356 @@
+//// [tests/cases/static/staticArgumentMovesErrors.ts] ////
+
+=== staticArgumentMovesErrors.ts ===
+// An argument after a spread has to convert to every parameter that it can reach, in the same way.
+const greet = (name?: string, age?: bigint): string | undefined => name;
+>greet : (name?: string, age?: bigint) => string | undefined
+>(name?: string, age?: bigint): string | undefined => name : (name?: string, age?: bigint) => string | undefined
+>name : string | undefined
+>age : bigint | undefined
+>name : string | undefined
+
+const names: [string?] = [];
+>names : [string?]
+>[] : []
+
+const ages: [bigint?] = [1];
+>ages : [bigint?]
+>[1] : [bigint]
+>1 : 1
+
+const strings: string[] = [];
+>strings : string[]
+>[] : never[]
+
+const bigints: bigint[] = [];
+>bigints : bigint[]
+>[] : never[]
+
+const a1 = greet(...names, ...ages);
+>a1 : string | undefined
+>greet(...names, ...ages) : string | undefined
+>greet : (name?: string, age?: bigint) => string | undefined
+>...names : string | undefined
+>names : [string?]
+>...ages : bigint | undefined
+>ages : [bigint?]
+
+const a2 = greet(...names, 1);
+>a2 : string | undefined
+>greet(...names, 1) : string | undefined
+>greet : (name?: string, age?: bigint) => string | undefined
+>...names : string | undefined
+>names : [string?]
+>1 : 1
+
+const a3 = greet(...strings);
+>a3 : string | undefined
+>greet(...strings) : string | undefined
+>greet : (name?: string, age?: bigint) => string | undefined
+>...strings : string
+>strings : string[]
+
+const a4 = greet(...strings, 1);
+>a4 : string | undefined
+>greet(...strings, 1) : string | undefined
+>greet : (name?: string, age?: bigint) => string | undefined
+>...strings : string
+>strings : string[]
+>1 : 1
+
+class Person {
+>Person : Person
+
+    name: string | undefined;
+>name : string | undefined
+
+    constructor(name?: string, age?: bigint) { this.name = name; }
+>name : string | undefined
+>age : bigint | undefined
+>this.name = name : string | undefined
+>this.name : string | undefined
+>this : Person
+>name : string | undefined
+>name : string | undefined
+}
+const b1 = new Person(...names, 1);
+>b1 : Person
+>new Person(...names, 1) : Person
+>Person : typeof Person
+>...names : string | undefined
+>names : [string?]
+>1 : 1
+
+const b2 = new Person(...names, ...ages);
+>b2 : Person
+>new Person(...names, ...ages) : Person
+>Person : typeof Person
+>...names : string | undefined
+>names : [string?]
+>...ages : bigint | undefined
+>ages : [bigint?]
+
+// Rest parameters
+const rest = (first?: string, ...others: bigint[]): string | undefined => first;
+>rest : (first?: string, ...others: bigint[]) => string | undefined
+>(first?: string, ...others: bigint[]): string | undefined => first : (first?: string, ...others: bigint[]) => string | undefined
+>first : string | undefined
+>others : bigint[]
+>first : string | undefined
+
+const c1 = rest(...names, 1);
+>c1 : string | undefined
+>rest(...names, 1) : string | undefined
+>rest : (first?: string, ...others: bigint[]) => string | undefined
+>...names : string | undefined
+>names : [string?]
+>1 : 1
+
+const c2 = rest(...names, ...bigints);
+>c2 : string | undefined
+>rest(...names, ...bigints) : string | undefined
+>rest : (first?: string, ...others: bigint[]) => string | undefined
+>...names : string | undefined
+>names : [string?]
+>...bigints : bigint
+>bigints : bigint[]
+
+const all = <T extends (string | bigint | undefined)[]>(...values: T): T => values;
+>all : <T extends (string | bigint | undefined)[]>(...values: T) => T
+><T extends (string | bigint | undefined)[]>(...values: T): T => values : <T extends (string | bigint | undefined)[]>(...values: T) => T
+>values : T
+>values : T
+
+const c3: [string?, bigint?] = all(...names, ...ages);
+>c3 : [string?, bigint?]
+>all(...names, ...ages) : [(string | bigint)?, bigint?]
+>all : <T extends (string | bigint | undefined)[]>(...values: T) => T
+>...names : string | undefined
+>names : [string?]
+>...ages : bigint | undefined
+>ages : [bigint?]
+
+const c4: string | undefined = all(...names, 1)[0];
+>c4 : string | undefined
+>all(...names, 1)[0] : string | 1
+>all(...names, 1) : [string | 1, 1?]
+>all : <T extends (string | bigint | undefined)[]>(...values: T) => T
+>...names : string | undefined
+>names : [string?]
+>1 : 1
+>0 : 0
+
+const c5: [string | undefined] = all(...names);
+>c5 : [string | undefined]
+>all(...names) : [string?]
+>all : <T extends (string | bigint | undefined)[]>(...values: T) => T
+>...names : string | undefined
+>names : [string?]
+
+const tuple = (...values: [string?, bigint?]): string | undefined => values[0];
+>tuple : (values_0?: string | undefined, values_1?: bigint | undefined) => string | undefined
+>(...values: [string?, bigint?]): string | undefined => values[0] : (values_0?: string | undefined, values_1?: bigint | undefined) => string | undefined
+>values : [string?, bigint?]
+>values[0] : string | undefined
+>values : [string?, bigint?]
+>0 : 0
+
+const c6 = tuple(...names, ...ages);
+>c6 : string | undefined
+>tuple(...names, ...ages) : string | undefined
+>tuple : (values_0?: string | undefined, values_1?: bigint | undefined) => string | undefined
+>...names : string | undefined
+>names : [string?]
+>...ages : bigint | undefined
+>ages : [bigint?]
+
+const length = (...values: [string | undefined]): bigint => values.length;
+>length : (values_0: string | undefined) => bigint
+>(...values: [string | undefined]): bigint => values.length : (values_0: string | undefined) => bigint
+>values : [string | undefined]
+>values.length : 1
+>values : [string | undefined]
+>length : 1
+
+const c7 = length(...names);
+>c7 : bigint
+>length(...names) : bigint
+>length : (values_0: string | undefined) => bigint
+>...names : string | undefined
+>names : [string?]
+
+// A parameter can get no argument.
+const both = (first: string | bigint | undefined, second: bigint): bigint => second;
+>both : (first: string | bigint | undefined, second: bigint) => bigint
+>(first: string | bigint | undefined, second: bigint): bigint => second : (first: string | bigint | undefined, second: bigint) => bigint
+>first : string | bigint | undefined
+>second : bigint
+>second : bigint
+
+const d1 = both(...names, 1);
+>d1 : bigint
+>both(...names, 1) : bigint
+>both : (first: string | bigint | undefined, second: bigint) => bigint
+>...names : string | undefined
+>names : [string?]
+>1 : 1
+
+// Generic code
+const e1 = <X extends [string?]>(x: X) => greet(...x, 1);
+>e1 : <X extends [string?]>(x: X) => string | undefined
+><X extends [string?]>(x: X) => greet(...x, 1) : <X extends [string?]>(x: X) => string | undefined
+>x : X
+>greet(...x, 1) : string | undefined
+>greet : (name?: string, age?: bigint) => string | undefined
+>...x : string | undefined
+>x : X
+>1 : 1
+
+const e2 = <X extends string[]>(x: X) => greet(...x);
+>e2 : <X extends string[]>(x: X) => string | undefined
+><X extends string[]>(x: X) => greet(...x) : <X extends string[]>(x: X) => string | undefined
+>x : X
+>greet(...x) : string | undefined
+>greet : (name?: string, age?: bigint) => string | undefined
+>...x : string
+>x : X
+
+const e3 = <X extends [string?], T extends bigint>(x: X, t: T) => greet(...x, t);
+>e3 : <X extends [string?], T extends bigint>(x: X, t: T) => string | undefined
+><X extends [string?], T extends bigint>(x: X, t: T) => greet(...x, t) : <X extends [string?], T extends bigint>(x: X, t: T) => string | undefined
+>x : X
+>t : T
+>greet(...x, t) : string | undefined
+>greet : (name?: string, age?: bigint) => string | undefined
+>...x : string | undefined
+>x : X
+>t : T
+
+const e4 = <T>(a: [T?], t: string): T | undefined => ((first?: T, second?: string) => first)(...a, t);
+>e4 : <T>(a: [T?], t: string) => T | undefined
+><T>(a: [T?], t: string): T | undefined => ((first?: T, second?: string) => first)(...a, t) : <T>(a: [T?], t: string) => T | undefined
+>a : [T?]
+>t : string
+>((first?: T, second?: string) => first)(...a, t) : T | undefined
+>((first?: T, second?: string) => first) : (first?: T, second?: string) => T | undefined
+>(first?: T, second?: string) => first : (first?: T, second?: string) => T | undefined
+>first : T | undefined
+>second : string | undefined
+>first : T | undefined
+>...a : T | undefined
+>a : [T?]
+>t : string
+
+// The conversions differ.
+type Point = { x: bigint; y: bigint };
+>Point : Point
+>x : bigint
+>y : bigint
+
+const p: Point = { x: 1, y: 2 };
+>p : Point
+>{ x: 1, y: 2 } : { x: bigint; y: bigint; }
+>x : bigint
+>1 : 1
+>y : bigint
+>2 : 2
+
+const points: [Point?] = [];
+>points : [Point?]
+>[] : []
+
+const parts = (a?: { x: bigint }, b?: { y: bigint }): void => {};
+>parts : (a?: { x: bigint; }, b?: { y: bigint; }) => void
+>(a?: { x: bigint }, b?: { y: bigint }): void => {} : (a?: { x: bigint; }, b?: { y: bigint; }) => void
+>a : { x: bigint; } | undefined
+>x : bigint
+>b : { y: bigint; } | undefined
+>y : bigint
+
+parts(...points, p);
+>parts(...points, p) : void
+>parts : (a?: { x: bigint; }, b?: { y: bigint; }) => void
+>...points : Point | undefined
+>points : [Point?]
+>p : Point
+
+parts(...points, ...points);
+>parts(...points, ...points) : void
+>parts : (a?: { x: bigint; }, b?: { y: bigint; }) => void
+>...points : Point | undefined
+>points : [Point?]
+>...points : Point | undefined
+>points : [Point?]
+
+const numbers = (a?: bigint, b?: double): void => {};
+>numbers : (a?: bigint, b?: double) => void
+>(a?: bigint, b?: double): void => {} : (a?: bigint, b?: double) => void
+>a : bigint | undefined
+>b : double | undefined
+
+numbers(...ages, 1);
+>numbers(...ages, 1) : void
+>numbers : (a?: bigint, b?: double) => void
+>...ages : bigint | undefined
+>ages : [bigint?]
+>1 : 1
+
+const f1 = <T extends Point>(t: T): void => parts(...points, t);
+>f1 : <T extends Point>(t: T) => void
+><T extends Point>(t: T): void => parts(...points, t) : <T extends Point>(t: T) => void
+>t : T
+>parts(...points, t) : void
+>parts : (a?: { x: bigint; }, b?: { y: bigint; }) => void
+>...points : Point | undefined
+>points : [Point?]
+>t : T
+
+f1(p);
+>f1(p) : void
+>f1 : <T extends Point>(t: T) => void
+>p : Point
+
+type F = () => string;
+>F : F
+
+type G = () => bigint;
+>G : G
+
+const orders = (a?: F | G, b?: G | F): void => {};
+>orders : (a?: F | G, b?: G | F) => void
+>(a?: F | G, b?: G | F): void => {} : (a?: F | G, b?: G | F) => void
+>a : F | G | undefined
+>b : G | F | undefined
+
+const functions: [F?] = [];
+>functions : [F?]
+>[] : []
+
+orders(...functions, () => 1);
+>orders(...functions, () => 1) : void
+>orders : (a?: F | G, b?: G | F) => void
+>...functions : F | undefined
+>functions : [F?]
+>() => 1 : () => bigint
+>1 : 1
+
+type HasF = { f: (a?: { x: bigint }, b?: { x: bigint }) => void };
+>HasF : HasF
+>f : (a?: { x: bigint; }, b?: { x: bigint; }) => void
+>a : { x: bigint; } | undefined
+>x : bigint
+>b : { x: bigint; } | undefined
+>x : bigint
+
+const f2 = <T extends HasF>(t: T): void => t.f(...points, p);
+>f2 : <T extends HasF>(t: T) => void
+><T extends HasF>(t: T): void => t.f(...points, p) : <T extends HasF>(t: T) => void
+>t : T
+>t.f(...points, p) : void
+>t.f : (a?: { x: bigint; }, b?: { x: bigint; }) => void
+>t : T
+>f : (a?: { x: bigint; }, b?: { x: bigint; }) => void
+>...points : Point | undefined
+>points : [Point?]
+>p : Point
+

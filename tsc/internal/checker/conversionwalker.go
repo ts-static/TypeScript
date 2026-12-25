@@ -102,8 +102,12 @@ func (w *conversionWalker) convertFrom(node *ast.Node, source *Type, target *Typ
 	if t := w.getTypeOfValueUse(node, source, target); t != nil {
 		source, union = t, t
 	}
-	if c.isErrorType(source) || c.isErrorType(target) || !c.isTypeAssignableTo(source, target) {
+	if c.isErrorType(source) || c.isErrorType(target) {
 		// The checker has reported this.
+		return
+	}
+	if !c.isTypeAssignableTo(source, target) {
+		c.unfitConversions = append(c.unfitConversions, unfitConversion{node, source, target})
 		return
 	}
 	plan := (&conversionPlanner{c: c}).getPlan(source, target, union, open)
@@ -539,8 +543,8 @@ func (w *conversionWalker) visitArrayLiteral(node *ast.Node) {
 	w.visitSpreads(node)
 	t := w.typeOf(node)
 	if !c.isArrayType(t) {
-		// Each element of a tuple keeps its own type, unless it can be at the place of another one.
-		w.checkMovedElements(node, t)
+		// Each element of a tuple keeps its own type.
+		w.visitJoinedTuple(node)
 		return
 	}
 	elementType, declared := c.getElementTypeOfArrayType(t), w.getDeclaredElementType(node)
@@ -552,48 +556,6 @@ func (w *conversionWalker) visitArrayLiteral(node *ast.Node) {
 			}
 		case !ast.IsOmittedExpression(element):
 			w.convert(element, w.getPartTarget(w.typeOf(element), elementType, declared))
-		}
-	}
-}
-
-// checkMovedElements reports functions that would need another label because a spread moves them to a place with other types.
-func (w *conversionWalker) checkMovedElements(node *ast.Node, literalType *Type) {
-	c := w.c
-	p := &conversionPlanner{c: c}
-	if !isTupleType(literalType) || !p.mayMentionLabels(literalType) || ast.IsAssignmentTarget(node) || !core.Some(node.Elements(), ast.IsSpreadElement) {
-		return
-	}
-	var parts []*Type
-	addTuple := func(t *Type) {
-		infos := t.TargetTupleType().elementInfos
-		for i, part := range c.getElementTypes(t) {
-			parts = append(parts, c.removeMissingType(part, infos[i].flags&ElementFlagsOptional != 0))
-		}
-	}
-	for _, element := range node.Elements() {
-		if !ast.IsSpreadElement(element) {
-			parts = append(parts, w.typeOf(element))
-			continue
-		}
-		for _, t := range w.typeOf(element.Expression()).Distributed() {
-			if isTupleType(t) {
-				addTuple(t)
-			} else if c.isArrayType(t) {
-				parts = append(parts, c.getElementTypeOfArrayType(t))
-			}
-		}
-	}
-	infos := literalType.TargetTupleType().elementInfos
-	for i, joined := range c.getElementTypes(literalType) {
-		joined = c.removeMissingType(joined, infos[i].flags&ElementFlagsOptional != 0)
-		if !p.mayMentionLabels(joined) || core.Some(parts, func(part *Type) bool { return part == joined || c.isTypeIdenticalTo(part, joined) }) {
-			continue
-		}
-		if w.dependsOnLabels(joined) || core.Some(parts, func(part *Type) bool {
-			return p.holdsFunction(part) && c.isTypeAssignableTo(part, joined) && !p.haveSameLabels(part, part, joined)
-		}) {
-			c.error(node, diagnostics.Converting_type_0_to_type_1_is_not_supported_yet, c.TypeToString(literalType), c.TypeToString(joined))
-			return
 		}
 	}
 }
@@ -855,7 +817,10 @@ func (w *conversionWalker) visitBinary(node *ast.Node) {
 		others := c.filterType(left, isPrimitiveConversionType)
 		// Only these values of the left side can become the result.
 		kept := c.GetNonNullableType(left)
-		w.convert(binary.Left, c.getUnionType([]*Type{w.getOperandTarget(node, kept), others}))
+		target := []*Type{w.getOperandTarget(node, kept), others}
+		// A type parameter `X` doesn't convert to `X & {}`, which the result has for it.
+		target = append(target, core.Filter(left.Distributed(), w.isGeneric)...)
+		w.convert(binary.Left, c.getUnionType(target))
 		w.convert(binary.Right, w.getOperandTarget(node, w.typeOf(binary.Right)))
 	case ast.KindEqualsToken:
 		if !ast.IsArrayLiteralExpression(binary.Left) && !ast.IsObjectLiteralExpression(binary.Left) {
@@ -924,18 +889,32 @@ func (w *conversionWalker) visitCall(node *ast.Node) {
 		w.convertCallee(callee, signature)
 	}
 
-	targets := w.getArgumentTargets(node, signature)
-	var declaredTargets []*Type
+	move := w.getArgumentMove(node, signature)
+	var targets, declaredTargets []*Type
+	var declaredParameters *parameterList
+	if move == nil {
+		targets = w.getArgumentTargets(node, signature)
+	}
 	if !open {
 		if declared := w.getDeclaredSignature(node, signature); declared != nil {
 			if w.declared.signatures == nil {
 				w.declared.signatures = make(map[*ast.Node]*Signature)
 			}
 			w.declared.signatures[node] = declared
-			declaredTargets = w.getArgumentTargets(node, declared)
+			if move == nil {
+				declaredTargets = w.getArgumentTargets(node, declared)
+			} else {
+				declaredParameters = c.getParameterList(declared)
+			}
 		}
 	}
 	for i, argument := range node.Arguments() {
+		if move != nil {
+			if !open || !w.reportOpenArgument(move, i) {
+				w.convertMovedArgument(move, i, declaredParameters)
+			}
+			continue
+		}
 		target, expected := targets[i], targets[i]
 		if declaredTargets != nil {
 			expected = declaredTargets[i]
@@ -976,13 +955,10 @@ func (w *conversionWalker) getArgumentTargets(node *ast.Node, signature *Signatu
 			length := t.TargetTupleType().fixedLength
 			types := make([]*Type, 0, length)
 			for j := range length {
-				if elementType := c.tryGetTypeAtPosition(signature, position+j); elementType != nil {
-					types = append(types, elementType)
-				}
+				// There is no parameter for a surplus argument, which stays as it is.
+				types = append(types, core.OrElse(c.tryGetTypeAtPosition(signature, position+j), c.getElementTypes(t)[j]))
 			}
-			if len(types) == length {
-				targets[i] = c.createTupleTypeEx(types, t.TargetTupleType().elementInfos, false)
-			}
+			targets[i] = c.createTupleTypeEx(types, t.TargetTupleType().elementInfos, false)
 			position += length
 		case position >= 0 && i == len(arguments)-1:
 			targets[i] = c.getRestTypeAtPosition(signature, position, false)
@@ -1022,11 +998,27 @@ func (w *conversionWalker) convertArgument(argument *ast.Node, target *Type, cal
 			w.late = append(w.late, movedConversion{node: argument, conversion: step.placeholder})
 			return
 		}
-		c.error(argument, diagnostics.A_function_that_is_known_only_by_a_constraint_may_expect_a_type_with_fewer_properties_than_0_Calling_it_with_such_an_argument_is_not_supported_yet, c.TypeToString(target))
-		w.skip(argument)
+		w.failOpenArgument(argument, target)
 		return
 	}
 	w.convert(argument, target)
+}
+
+func (w *conversionWalker) failOpenArgument(argument *ast.Node, target *Type) {
+	w.c.error(argument, diagnostics.A_function_that_is_known_only_by_a_constraint_may_expect_a_type_with_fewer_properties_than_0_Calling_it_with_such_an_argument_is_not_supported_yet, w.c.TypeToString(target))
+	w.skip(argument)
+}
+
+// reportOpenArgument reports an argument that would have to be converted to what an unknown function expects at several places.
+func (w *conversionWalker) reportOpenArgument(move *argumentMove, index int) bool {
+	argument := getSpreadValue(move.node.Arguments()[index])
+	for _, place := range move.getPlaces(w, move.parameters, index, w.typeOf(argument), 0, argument != move.node.Arguments()[index]) {
+		if (&conversionPlanner{c: w.c}).hasProperties(place.target) {
+			w.failOpenArgument(argument, place.target)
+			return true
+		}
+	}
+	return false
 }
 
 // GetConversions returns the conversions that apply to the result of an expression, or to the argument for a parameter

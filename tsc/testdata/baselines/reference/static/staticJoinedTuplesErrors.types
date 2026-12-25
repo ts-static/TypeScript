@@ -1,0 +1,110 @@
+//// [tests/cases/static/staticJoinedTuplesErrors.ts] ////
+
+=== staticJoinedTuplesErrors.ts ===
+// A function has one label, so an error says if none is right.
+type F = () => string;
+>F : F
+
+type G = () => bigint;
+>G : G
+
+type H = () => double;
+>H : H
+
+const three = (a: [F?], b: [G?], c: [H?]) => [...a, ...b, ...c] as const; // An `H` is the third of `F | G | H`, but the second of `G | H`.
+>three : (a: [F?], b: [G?], c: [H?]) => [(F | G | H)?, (G | H)?, H?]
+>(a: [F?], b: [G?], c: [H?]) => [...a, ...b, ...c] as const : (a: [F?], b: [G?], c: [H?]) => [(F | G | H)?, (G | H)?, H?]
+>a : [F?]
+>b : [G?]
+>c : [H?]
+>[...a, ...b, ...c] as const : [(F | G | H)?, (G | H)?, H?]
+>[...a, ...b, ...c] : [(F | G | H)?, (G | H)?, H?]
+>...a : F | undefined
+>a : [F?]
+>...b : G | undefined
+>b : [G?]
+>...c : H | undefined
+>c : [H?]
+
+type Parts = (F | G | H | undefined)[];
+>Parts : Parts
+
+const join = <X extends Parts, Y extends Parts>(x: X, y: Y): [...X, ...Y] => [...x, ...y];
+>join : <X extends Parts, Y extends Parts>(x: X, y: Y) => [...X, ...Y]
+><X extends Parts, Y extends Parts>(x: X, y: Y): [...X, ...Y] => [...x, ...y] : <X extends Parts, Y extends Parts>(x: X, y: Y) => [...X, ...Y]
+>x : X
+>y : Y
+>[...x, ...y] : [...X, ...Y]
+>...x : F | G | H | undefined
+>x : X
+>...y : F | G | H | undefined
+>y : Y
+
+const joined = join<[F?], [G, H?]>([], [() => 1]);
+>joined : [F | G, (G | H)?, H?]
+>join<[F?], [G, H?]>([], [() => 1]) : [F | G, (G | H)?, H?]
+>join : <X extends Parts, Y extends Parts>(x: X, y: Y) => [...X, ...Y]
+>[] : []
+>[() => 1] : [() => bigint]
+>() => 1 : () => bigint
+>1 : 1
+
+// A function that joins functions has versions, so it can't be stored or passed while it is generic.
+const tools = { join };
+>tools : { join: <X extends Parts, Y extends Parts>(x: X, y: Y) => [...X, ...Y]; }
+>{ join } : { join: <X extends Parts, Y extends Parts>(x: X, y: Y) => [...X, ...Y]; }
+>join : <X extends Parts, Y extends Parts>(x: X, y: Y) => [...X, ...Y]
+
+const curried = <X extends Parts>(x: X) => <Y extends Parts>(y: Y): [...X, ...Y] => [...x, ...y];
+>curried : <X extends Parts>(x: X) => <Y extends Parts>(y: Y) => [...X, ...Y]
+><X extends Parts>(x: X) => <Y extends Parts>(y: Y): [...X, ...Y] => [...x, ...y] : <X extends Parts>(x: X) => <Y extends Parts>(y: Y) => [...X, ...Y]
+>x : X
+><Y extends Parts>(y: Y): [...X, ...Y] => [...x, ...y] : <Y extends Parts>(y: Y) => [...X, ...Y]
+>y : Y
+>[...x, ...y] : [...X, ...Y]
+>...x : F | G | H | undefined
+>x : X
+>...y : F | G | H | undefined
+>y : Y
+
+const tools2 = { append: <X extends Parts, T>(x: X, t: T): [...X, T] => [...x, t] };
+>tools2 : { append: <X extends Parts, T>(x: X, t: T) => [...X, T]; }
+>{ append: <X extends Parts, T>(x: X, t: T): [...X, T] => [...x, t] } : { append: <X extends Parts, T>(x: X, t: T) => [...X, T]; }
+>append : <X extends Parts, T>(x: X, t: T) => [...X, T]
+><X extends Parts, T>(x: X, t: T): [...X, T] => [...x, t] : <X extends Parts, T>(x: X, t: T) => [...X, T]
+>x : X
+>t : T
+>[...x, t] : [...X, T]
+>...x : F | G | H | undefined
+>x : X
+>t : T
+
+// The same function would be called with labels of different unions.
+const all = <T extends Parts>(...v: T): T => v;
+>all : <T extends Parts>(...v: T) => T
+><T extends Parts>(...v: T): T => v : <T extends Parts>(...v: T) => T
+>v : T
+>v : T
+
+const fs: [F?] = [];
+>fs : [F?]
+>[] : []
+
+const gs: [G?] = [];
+>gs : [G?]
+>[] : []
+
+const hs: [H?] = [];
+>hs : [H?]
+>[] : []
+
+all(...fs, ...gs, ...hs);
+>all(...fs, ...gs, ...hs) : [(F | G | H)?, (G | H)?, H?]
+>all : <T extends Parts>(...v: T) => T
+>...fs : F | undefined
+>fs : [F?]
+>...gs : G | undefined
+>gs : [G?]
+>...hs : H | undefined
+>hs : [H?]
+

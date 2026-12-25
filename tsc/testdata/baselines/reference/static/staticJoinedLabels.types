@@ -1,0 +1,1351 @@
+//// [tests/cases/static/staticJoinedLabels.ts] ////
+
+=== staticJoinedLabels.ts ===
+// Each way in which the parts of a value join in a union, mostly in generic code. The functions need labels there, so that `match`
+// calls them in the right way. A wrong label prints F for a G or the other way round.
+type F = () => string;
+>F : F
+
+type G = () => bigint;
+>G : G
+
+const f: F = () => "text";
+>f : F
+>() => "text" : () => string
+>"text" : "text"
+
+const g: G = () => 1;
+>g : G
+>() => 1 : () => bigint
+>1 : 1
+
+const show = (v: F | G | undefined): string => match(v, (x: F) => "F:" + x(), (x: G) => `G:${x()}`, (u: undefined) => "none");
+>show : (v: F | G | undefined) => string
+>(v: F | G | undefined): string => match(v, (x: F) => "F:" + x(), (x: G) => `G:${x()}`, (u: undefined) => "none") : (v: F | G | undefined) => string
+>v : F | G | undefined
+>match(v, (x: F) => "F:" + x(), (x: G) => `G:${x()}`, (u: undefined) => "none") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : F | G | undefined
+>(x: F) => "F:" + x() : (x: F) => string
+>x : F
+>"F:" + x() : string
+>"F:" : "F:"
+>x() : string
+>x : F
+>(x: G) => `G:${x()}` : (x: G) => string
+>x : G
+>`G:${x()}` : string
+>x() : bigint
+>x : G
+>(u: undefined) => "none" : (u: undefined) => "none"
+>u : undefined
+>"none" : "none"
+
+const print = (...texts: string[]): void => console.log(texts);
+>print : (...texts: string[]) => void
+>(...texts: string[]): void => console.log(texts) : (...texts: string[]) => void
+>texts : string[]
+>console.log(texts) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>texts : string[]
+
+const id = <T>(x: T): T => x;
+>id : <T>(x: T) => T
+><T>(x: T): T => x : <T>(x: T) => T
+>x : T
+>x : T
+
+// Array literals and spreads
+{
+    const fs: F[] = [f];
+>fs : F[]
+>[f] : F[]
+>f : F
+
+    const gs: G[] = [g];
+>gs : G[]
+>[g] : G[]
+>g : G
+
+    const r = [...fs, ...gs];
+>r : (F | G)[]
+>[...fs, ...gs] : (F | G)[]
+>...fs : F
+>fs : F[]
+>...gs : G
+>gs : G[]
+
+    print(show(r[0]), show(r[1]));
+>print(show(r[0]), show(r[1])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F | G | undefined
+>r : (F | G)[]
+>0 : 0
+>show(r[1]) : string
+>show : (v: F | G | undefined) => string
+>r[1] : F | G | undefined
+>r : (F | G)[]
+>1 : 1
+}
+{
+    const j = <X, Y>(x: X[], y: Y[]) => [...x, ...y];
+>j : <X, Y>(x: X[], y: Y[]) => (X | Y)[]
+><X, Y>(x: X[], y: Y[]) => [...x, ...y] : <X, Y>(x: X[], y: Y[]) => (X | Y)[]
+>x : X[]
+>y : Y[]
+>[...x, ...y] : (X | Y)[]
+>...x : X
+>x : X[]
+>...y : Y
+>y : Y[]
+
+    const fs: F[] = [f];
+>fs : F[]
+>[f] : F[]
+>f : F
+
+    const gs: G[] = [g];
+>gs : G[]
+>[g] : G[]
+>g : G
+
+    const r = j(fs, gs);
+>r : (F | G)[]
+>j(fs, gs) : (F | G)[]
+>j : <X, Y>(x: X[], y: Y[]) => (X | Y)[]
+>fs : F[]
+>gs : G[]
+
+    print(show(r[0]), show(r[1]));
+>print(show(r[0]), show(r[1])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F | G | undefined
+>r : (F | G)[]
+>0 : 0
+>show(r[1]) : string
+>show : (v: F | G | undefined) => string
+>r[1] : F | G | undefined
+>r : (F | G)[]
+>1 : 1
+}
+{
+    const j = <X, Y>(x: X[], y: Y[]): (X | Y)[] => [...x, ...y];
+>j : <X, Y>(x: X[], y: Y[]) => (X | Y)[]
+><X, Y>(x: X[], y: Y[]): (X | Y)[] => [...x, ...y] : <X, Y>(x: X[], y: Y[]) => (X | Y)[]
+>x : X[]
+>y : Y[]
+>[...x, ...y] : (X | Y)[]
+>...x : X
+>x : X[]
+>...y : Y
+>y : Y[]
+
+    const fs: F[] = [f];
+>fs : F[]
+>[f] : F[]
+>f : F
+
+    const gs: G[] = [g];
+>gs : G[]
+>[g] : G[]
+>g : G
+
+    const r = j(fs, gs);
+>r : (F | G)[]
+>j(fs, gs) : (F | G)[]
+>j : <X, Y>(x: X[], y: Y[]) => (X | Y)[]
+>fs : F[]
+>gs : G[]
+
+    print(show(r[0]), show(r[1]));
+>print(show(r[0]), show(r[1])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F | G | undefined
+>r : (F | G)[]
+>0 : 0
+>show(r[1]) : string
+>show : (v: F | G | undefined) => string
+>r[1] : F | G | undefined
+>r : (F | G)[]
+>1 : 1
+}
+{
+    const c = <X, Y>(t: [X, Y]) => [...t, ...t];
+>c : <X, Y>(t: [X, Y]) => (X | Y)[]
+><X, Y>(t: [X, Y]) => [...t, ...t] : <X, Y>(t: [X, Y]) => (X | Y)[]
+>t : [X, Y]
+>[...t, ...t] : (X | Y)[]
+>...t : X | Y
+>t : [X, Y]
+>...t : X | Y
+>t : [X, Y]
+
+    const r = c<F, G>([f, g]);
+>r : (F | G)[]
+>c<F, G>([f, g]) : (F | G)[]
+>c : <X, Y>(t: [X, Y]) => (X | Y)[]
+>[f, g] : [F, G]
+>f : F
+>g : G
+
+    print(show(r[0]), show(r[1]));
+>print(show(r[0]), show(r[1])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F | G | undefined
+>r : (F | G)[]
+>0 : 0
+>show(r[1]) : string
+>show : (v: F | G | undefined) => string
+>r[1] : F | G | undefined
+>r : (F | G)[]
+>1 : 1
+}
+{
+    const c = <T extends (F|G)[]>(t: T) => [...t];
+>c : <T extends (F | G)[]>(t: T) => T[double][]
+><T extends (F|G)[]>(t: T) => [...t] : <T extends (F | G)[]>(t: T) => T[double][]
+>t : T
+>[...t] : T[double][]
+>...t : F | G
+>t : T
+
+    const t: [F, G] = [f, g];
+>t : [F, G]
+>[f, g] : [F, G]
+>f : F
+>g : G
+
+    const r = c(t);
+>r : (F | G)[]
+>c(t) : (F | G)[]
+>c : <T extends (F | G)[]>(t: T) => T[double][]
+>t : [F, G]
+
+    print(show(r[0]), show(r[1]));
+>print(show(r[0]), show(r[1])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F | G | undefined
+>r : (F | G)[]
+>0 : 0
+>show(r[1]) : string
+>show : (v: F | G | undefined) => string
+>r[1] : F | G | undefined
+>r : (F | G)[]
+>1 : 1
+}
+{
+    const c = <T extends (F|G)[]>(t: T): T[bigint][] => [...t];
+>c : <T extends (F | G)[]>(t: T) => T[bigint][]
+><T extends (F|G)[]>(t: T): T[bigint][] => [...t] : <T extends (F | G)[]>(t: T) => T[bigint][]
+>t : T
+>[...t] : T[double][]
+>...t : F | G
+>t : T
+
+    const t: [F, G] = [f, g];
+>t : [F, G]
+>[f, g] : [F, G]
+>f : F
+>g : G
+
+    const r = c(t);
+>r : (F | G)[]
+>c(t) : (F | G)[]
+>c : <T extends (F | G)[]>(t: T) => T[bigint][]
+>t : [F, G]
+
+    print(show(r[0]), show(r[1]));
+>print(show(r[0]), show(r[1])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F | G | undefined
+>r : (F | G)[]
+>0 : 0
+>show(r[1]) : string
+>show : (v: F | G | undefined) => string
+>r[1] : F | G | undefined
+>r : (F | G)[]
+>1 : 1
+}
+{
+    const j = <X, Y>(x: X, y: Y) => [x, y];
+>j : <X, Y>(x: X, y: Y) => (X | Y)[]
+><X, Y>(x: X, y: Y) => [x, y] : <X, Y>(x: X, y: Y) => (X | Y)[]
+>x : X
+>y : Y
+>[x, y] : (X | Y)[]
+>x : X
+>y : Y
+
+    const r = j(f, g);
+>r : (F | G)[]
+>j(f, g) : (F | G)[]
+>j : <X, Y>(x: X, y: Y) => (X | Y)[]
+>f : F
+>g : G
+
+    print(show(r[0]), show(r[1]));
+>print(show(r[0]), show(r[1])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F | G | undefined
+>r : (F | G)[]
+>0 : 0
+>show(r[1]) : string
+>show : (v: F | G | undefined) => string
+>r[1] : F | G | undefined
+>r : (F | G)[]
+>1 : 1
+}
+{
+    const c = <X, Y>(x: X, y: Y) => [0, 1].map(n => n === 0 ? x : y);
+>c : <X, Y>(x: X, y: Y) => (X | Y)[]
+><X, Y>(x: X, y: Y) => [0, 1].map(n => n === 0 ? x : y) : <X, Y>(x: X, y: Y) => (X | Y)[]
+>x : X
+>y : Y
+>[0, 1].map(n => n === 0 ? x : y) : (X | Y)[]
+>[0, 1].map : <R>(f: (value: bigint) => R) => R[]
+>[0, 1] : bigint[]
+>0 : 0
+>1 : 1
+>map : <R>(f: (value: bigint) => R) => R[]
+>n => n === 0 ? x : y : (n: bigint) => X | Y
+>n : bigint
+>n === 0 ? x : y : X | Y
+>n === 0 : boolean
+>n : bigint
+>0 : 0
+>x : X
+>y : Y
+
+    const d = c(f, g);
+>d : (F | G)[]
+>c(f, g) : (F | G)[]
+>c : <X, Y>(x: X, y: Y) => (X | Y)[]
+>f : F
+>g : G
+
+    print(show(d[0]), show(d[1]));
+>print(show(d[0]), show(d[1])) : void
+>print : (...texts: string[]) => void
+>show(d[0]) : string
+>show : (v: F | G | undefined) => string
+>d[0] : F | G | undefined
+>d : (F | G)[]
+>0 : 0
+>show(d[1]) : string
+>show : (v: F | G | undefined) => string
+>d[1] : F | G | undefined
+>d : (F | G)[]
+>1 : 1
+}
+
+// Joined tuples
+{
+    const j = <X extends (F|G)[], Y extends (F|G)[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y];
+>j : <X extends (F | G)[], Y extends (F | G)[]>(x: X, y: Y) => [...X, ...Y]
+><X extends (F|G)[], Y extends (F|G)[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y] : <X extends (F | G)[], Y extends (F | G)[]>(x: X, y: Y) => [...X, ...Y]
+>x : X
+>y : Y
+>[...x, ...y] : [...X, ...Y]
+>...x : F | G
+>x : X
+>...y : F | G
+>y : Y
+
+    const fs: F[] = [f];
+>fs : F[]
+>[f] : F[]
+>f : F
+
+    const gs: G[] = [g];
+>gs : G[]
+>[g] : G[]
+>g : G
+
+    const r = j(fs, gs);
+>r : (F | G)[]
+>j(fs, gs) : (F | G)[]
+>j : <X extends (F | G)[], Y extends (F | G)[]>(x: X, y: Y) => [...X, ...Y]
+>fs : F[]
+>gs : G[]
+
+    print(show(r[0]), show(r[1]));
+>print(show(r[0]), show(r[1])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F | G | undefined
+>r : (F | G)[]
+>0 : 0
+>show(r[1]) : string
+>show : (v: F | G | undefined) => string
+>r[1] : F | G | undefined
+>r : (F | G)[]
+>1 : 1
+}
+{
+    const j = <X extends (F|G)[], Y extends (F|G)[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y];
+>j : <X extends (F | G)[], Y extends (F | G)[]>(x: X, y: Y) => [...X, ...Y]
+><X extends (F|G)[], Y extends (F|G)[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y] : <X extends (F | G)[], Y extends (F | G)[]>(x: X, y: Y) => [...X, ...Y]
+>x : X
+>y : Y
+>[...x, ...y] : [...X, ...Y]
+>...x : F | G
+>x : X
+>...y : F | G
+>y : Y
+
+    const fs: [F] = [f];
+>fs : [F]
+>[f] : [F]
+>f : F
+
+    const gs: [G] = [g];
+>gs : [G]
+>[g] : [G]
+>g : G
+
+    for (const v of j(fs, gs)) print(show(v));
+>v : F | G
+>j(fs, gs) : [F, G]
+>j : <X extends (F | G)[], Y extends (F | G)[]>(x: X, y: Y) => [...X, ...Y]
+>fs : [F]
+>gs : [G]
+>print(show(v)) : void
+>print : (...texts: string[]) => void
+>show(v) : string
+>show : (v: F | G | undefined) => string
+>v : F | G
+}
+{
+    const j = <X extends { h: F|G }[], Y extends { h: F|G }[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y];
+>j : <X extends { h: F | G; }[], Y extends { h: F | G; }[]>(x: X, y: Y) => [...X, ...Y]
+><X extends { h: F|G }[], Y extends { h: F|G }[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y] : <X extends { h: F | G; }[], Y extends { h: F | G; }[]>(x: X, y: Y) => [...X, ...Y]
+>h : F | G
+>h : F | G
+>x : X
+>y : Y
+>[...x, ...y] : [...X, ...Y]
+>...x : { h: F | G; }
+>x : X
+>...y : { h: F | G; }
+>y : Y
+
+    const fs: { h: F }[] = [{ h: f }];
+>fs : { h: F; }[]
+>h : F
+>[{ h: f }] : { h: F; }[]
+>{ h: f } : { h: F; }
+>h : F
+>f : F
+
+    const gs: { h: G }[] = [{ h: g }];
+>gs : { h: G; }[]
+>h : G
+>[{ h: g }] : { h: G; }[]
+>{ h: g } : { h: G; }
+>h : G
+>g : G
+
+    const r = j(fs, gs);
+>r : ({ h: F; } | { h: G; })[]
+>j(fs, gs) : ({ h: F; } | { h: G; })[]
+>j : <X extends { h: F | G; }[], Y extends { h: F | G; }[]>(x: X, y: Y) => [...X, ...Y]
+>fs : { h: F; }[]
+>gs : { h: G; }[]
+
+    print(show(r[0]?.h), show(r[1]?.h));
+>print(show(r[0]?.h), show(r[1]?.h)) : void
+>print : (...texts: string[]) => void
+>show(r[0]?.h) : string
+>show : (v: F | G | undefined) => string
+>r[0]?.h : F | G | undefined
+>r[0] : { h: F; } | { h: G; } | undefined
+>r : ({ h: F; } | { h: G; })[]
+>0 : 0
+>h : F | G | undefined
+>show(r[1]?.h) : string
+>show : (v: F | G | undefined) => string
+>r[1]?.h : F | G | undefined
+>r[1] : { h: F; } | { h: G; } | undefined
+>r : ({ h: F; } | { h: G; })[]
+>1 : 1
+>h : F | G | undefined
+}
+{
+    const j = <X extends (F|G|undefined)[], Y extends (F|G|undefined)[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y];
+>j : <X extends (F | G | undefined)[], Y extends (F | G | undefined)[]>(x: X, y: Y) => [...X, ...Y]
+><X extends (F|G|undefined)[], Y extends (F|G|undefined)[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y] : <X extends (F | G | undefined)[], Y extends (F | G | undefined)[]>(x: X, y: Y) => [...X, ...Y]
+>x : X
+>y : Y
+>[...x, ...y] : [...X, ...Y]
+>...x : F | G | undefined
+>x : X
+>...y : F | G | undefined
+>y : Y
+
+    const fs: [F?] = [];
+>fs : [F?]
+>[] : []
+
+    const gs: [G?] = [g];
+>gs : [G?]
+>[g] : [G]
+>g : G
+
+    const r = j(fs, gs);
+>r : [(F | G)?, G?]
+>j(fs, gs) : [(F | G)?, G?]
+>j : <X extends (F | G | undefined)[], Y extends (F | G | undefined)[]>(x: X, y: Y) => [...X, ...Y]
+>fs : [F?]
+>gs : [G?]
+
+    print(show(r[0]));
+>print(show(r[0])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F | G | undefined
+>r : [(F | G)?, G?]
+>0 : 0
+}
+{
+    const j = <X, Y>(x: X, y: Y): [X, Y] => [x, y];
+>j : <X, Y>(x: X, y: Y) => [X, Y]
+><X, Y>(x: X, y: Y): [X, Y] => [x, y] : <X, Y>(x: X, y: Y) => [X, Y]
+>x : X
+>y : Y
+>[x, y] : [X, Y]
+>x : X
+>y : Y
+
+    const r = j(f, g);
+>r : [F, G]
+>j(f, g) : [F, G]
+>j : <X, Y>(x: X, y: Y) => [X, Y]
+>f : F
+>g : G
+
+    const i: bigint = id<bigint>(1);
+>i : bigint
+>id<bigint>(1) : bigint
+>id : <T>(x: T) => T
+>1 : 1
+
+    print(show(r[i]));
+>print(show(r[i])) : void
+>print : (...texts: string[]) => void
+>show(r[i]) : string
+>show : (v: F | G | undefined) => string
+>r[i] : F | G | undefined
+>r : [F, G]
+>i : bigint
+}
+{
+    const j = <X extends (F|G)[]>(x: X): [...X, G] => [...x, g];
+>j : <X extends (F | G)[]>(x: X) => [...X, G]
+><X extends (F|G)[]>(x: X): [...X, G] => [...x, g] : <X extends (F | G)[]>(x: X) => [...X, G]
+>x : X
+>[...x, g] : [...X, G]
+>...x : F | G
+>x : X
+>g : G
+
+    const fs: F[] = [f];
+>fs : F[]
+>[f] : F[]
+>f : F
+
+    const r = j(fs);
+>r : [...F[], G]
+>j(fs) : [...F[], G]
+>j : <X extends (F | G)[]>(x: X) => [...X, G]
+>fs : F[]
+
+    print(show(r[0]), show(r[1]));
+>print(show(r[0]), show(r[1])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F | G
+>r : [...F[], G]
+>0 : 0
+>show(r[1]) : string
+>show : (v: F | G | undefined) => string
+>r[1] : F | G | undefined
+>r : [...F[], G]
+>1 : 1
+}
+{
+    const j = <X extends (F|G)[], Y extends (F|G)[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y];
+>j : <X extends (F | G)[], Y extends (F | G)[]>(x: X, y: Y) => [...X, ...Y]
+><X extends (F|G)[], Y extends (F|G)[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y] : <X extends (F | G)[], Y extends (F | G)[]>(x: X, y: Y) => [...X, ...Y]
+>x : X
+>y : Y
+>[...x, ...y] : [...X, ...Y]
+>...x : F | G
+>x : X
+>...y : F | G
+>y : Y
+
+    const a: (F|G)[] = [f];
+>a : (F | G)[]
+>[f] : F[]
+>f : F
+
+    const b: (G|F)[] = [g];
+>b : (G | F)[]
+>[g] : G[]
+>g : G
+
+    const r = j(a, b);
+>r : (F | G)[]
+>j(a, b) : (F | G)[]
+>j : <X extends (F | G)[], Y extends (F | G)[]>(x: X, y: Y) => [...X, ...Y]
+>a : (F | G)[]
+>b : (G | F)[]
+
+    print(show(r[0]), show(r[1]));
+>print(show(r[0]), show(r[1])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F | G | undefined
+>r : (F | G)[]
+>0 : 0
+>show(r[1]) : string
+>show : (v: F | G | undefined) => string
+>r[1] : F | G | undefined
+>r : (F | G)[]
+>1 : 1
+}
+{
+    const j = <X extends (F|G)[], Y extends (F|G)[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y];
+>j : <X extends (F | G)[], Y extends (F | G)[]>(x: X, y: Y) => [...X, ...Y]
+><X extends (F|G)[], Y extends (F|G)[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y] : <X extends (F | G)[], Y extends (F | G)[]>(x: X, y: Y) => [...X, ...Y]
+>x : X
+>y : Y
+>[...x, ...y] : [...X, ...Y]
+>...x : F | G
+>x : X
+>...y : F | G
+>y : Y
+
+    const k = <X extends (F|G)[]>(x: X): [...X, ...G[]] => j(x, [g] satisfies G[]);
+>k : <X extends (F | G)[]>(x: X) => [...X, ...G[]]
+><X extends (F|G)[]>(x: X): [...X, ...G[]] => j(x, [g] satisfies G[]) : <X extends (F | G)[]>(x: X) => [...X, ...G[]]
+>x : X
+>j(x, [g] satisfies G[]) : [...X, ...G[]]
+>j : <X_1 extends (F | G)[], Y extends (F | G)[]>(x: X_1, y: Y) => [...X_1, ...Y]
+>x : X
+>[g] satisfies G[] : G[]
+>[g] : G[]
+>g : G
+
+    const fs: F[] = [f];
+>fs : F[]
+>[f] : F[]
+>f : F
+
+    const r = k(fs);
+>r : (F | G)[]
+>k(fs) : (F | G)[]
+>k : <X extends (F | G)[]>(x: X) => [...X, ...G[]]
+>fs : F[]
+
+    print(show(r[0]), show(r[1]));
+>print(show(r[0]), show(r[1])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F | G | undefined
+>r : (F | G)[]
+>0 : 0
+>show(r[1]) : string
+>show : (v: F | G | undefined) => string
+>r[1] : F | G | undefined
+>r : (F | G)[]
+>1 : 1
+}
+
+// Object literals and dictionaries
+{
+    const c = <X, Y>(k: string, l: string, x: X, y: Y) => ({ [k]: x, [l]: y });
+>c : <X, Y>(k: string, l: string, x: X, y: Y) => { [x: string]: X | Y; }
+><X, Y>(k: string, l: string, x: X, y: Y) => ({ [k]: x, [l]: y }) : <X, Y>(k: string, l: string, x: X, y: Y) => { [x: string]: X | Y; }
+>k : string
+>l : string
+>x : X
+>y : Y
+>({ [k]: x, [l]: y }) : { [x: string]: X | Y; }
+>{ [k]: x, [l]: y } : { [x: string]: X | Y; }
+>[k] : X
+>k : string
+>x : X
+>[l] : Y
+>l : string
+>y : Y
+
+    const d = c("a", "b", f, g);
+>d : { [x: string]: F | G; }
+>c("a", "b", f, g) : { [x: string]: F | G; }
+>c : <X, Y>(k: string, l: string, x: X, y: Y) => { [x: string]: X | Y; }
+>"a" : "a"
+>"b" : "b"
+>f : F
+>g : G
+
+    print(show(d["a"]), show(d["b"]));
+>print(show(d["a"]), show(d["b"])) : void
+>print : (...texts: string[]) => void
+>show(d["a"]) : string
+>show : (v: F | G | undefined) => string
+>d["a"] : F | G | undefined
+>d : { [x: string]: F | G; }
+>"a" : "a"
+>show(d["b"]) : string
+>show : (v: F | G | undefined) => string
+>d["b"] : F | G | undefined
+>d : { [x: string]: F | G; }
+>"b" : "b"
+}
+{
+    const c = <X, Y>(x: X, y: { [key: string]: Y }) => ({ a: x, ...y });
+>c : <X, Y>(x: X, y: { [key: string]: Y; }) => { [x: string]: Y | X; a: Y | X; }
+><X, Y>(x: X, y: { [key: string]: Y }) => ({ a: x, ...y }) : <X, Y>(x: X, y: { [key: string]: Y; }) => { [x: string]: Y | X; a: Y | X; }
+>x : X
+>y : { [key: string]: Y; }
+>key : string
+>({ a: x, ...y }) : { [x: string]: Y | X; a: Y | X; }
+>{ a: x, ...y } : { [x: string]: Y | X; a: Y | X; }
+>a : X
+>x : X
+>y : { [key: string]: Y; }
+
+    const d = c<F, G>(f, { b: g });
+>d : { [x: string]: G | F; a: G | F; }
+>c<F, G>(f, { b: g }) : { [x: string]: G | F; a: G | F; }
+>c : <X, Y>(x: X, y: { [key: string]: Y; }) => { [x: string]: Y | X; a: Y | X; }
+>f : F
+>{ b: g } : { b: G; }
+>b : G
+>g : G
+
+    print(show(d["a"]), show(d["b"]));
+>print(show(d["a"]), show(d["b"])) : void
+>print : (...texts: string[]) => void
+>show(d["a"]) : string
+>show : (v: F | G | undefined) => string
+>d["a"] : G | F
+>d : { [x: string]: G | F; a: G | F; }
+>"a" : "a"
+>show(d["b"]) : string
+>show : (v: F | G | undefined) => string
+>d["b"] : G | F | undefined
+>d : { [x: string]: G | F; a: G | F; }
+>"b" : "b"
+}
+{
+    const c = <X, Y>(x: { [key: string]: X }, y: { [key: string]: Y }) => ({ ...x, ...y });
+>c : <X, Y>(x: { [key: string]: X; }, y: { [key: string]: Y; }) => { [x: string]: X | Y; }
+><X, Y>(x: { [key: string]: X }, y: { [key: string]: Y }) => ({ ...x, ...y }) : <X, Y>(x: { [key: string]: X; }, y: { [key: string]: Y; }) => { [x: string]: X | Y; }
+>x : { [key: string]: X; }
+>key : string
+>y : { [key: string]: Y; }
+>key : string
+>({ ...x, ...y }) : { [x: string]: X | Y; }
+>{ ...x, ...y } : { [x: string]: X | Y; }
+>x : { [key: string]: X; }
+>y : { [key: string]: Y; }
+
+    const d = c<F, G>({ a: f }, { b: g });
+>d : { [x: string]: F | G; }
+>c<F, G>({ a: f }, { b: g }) : { [x: string]: F | G; }
+>c : <X, Y>(x: { [key: string]: X; }, y: { [key: string]: Y; }) => { [x: string]: X | Y; }
+>{ a: f } : { a: F; }
+>a : F
+>f : F
+>{ b: g } : { b: G; }
+>b : G
+>g : G
+
+    print(show(d["a"]), show(d["b"]));
+>print(show(d["a"]), show(d["b"])) : void
+>print : (...texts: string[]) => void
+>show(d["a"]) : string
+>show : (v: F | G | undefined) => string
+>d["a"] : F | G | undefined
+>d : { [x: string]: F | G; }
+>"a" : "a"
+>show(d["b"]) : string
+>show : (v: F | G | undefined) => string
+>d["b"] : F | G | undefined
+>d : { [x: string]: F | G; }
+>"b" : "b"
+}
+{
+    const c = <X, Y>(x: X, y: Y) => ({ a: x, b: y });
+>c : <X, Y>(x: X, y: Y) => { a: X; b: Y; }
+><X, Y>(x: X, y: Y) => ({ a: x, b: y }) : <X, Y>(x: X, y: Y) => { a: X; b: Y; }
+>x : X
+>y : Y
+>({ a: x, b: y }) : { a: X; b: Y; }
+>{ a: x, b: y } : { a: X; b: Y; }
+>a : X
+>x : X
+>b : Y
+>y : Y
+
+    const m = c(f, g);
+>m : { a: F; b: G; }
+>c(f, g) : { a: F; b: G; }
+>c : <X, Y>(x: X, y: Y) => { a: X; b: Y; }
+>f : F
+>g : G
+
+    print(show(m[id<"a"|"b">("b")]));
+>print(show(m[id<"a"|"b">("b")])) : void
+>print : (...texts: string[]) => void
+>show(m[id<"a"|"b">("b")]) : string
+>show : (v: F | G | undefined) => string
+>m[id<"a"|"b">("b")] : F | G
+>m : { a: F; b: G; }
+>id<"a"|"b">("b") : "a" | "b"
+>id : <T>(x: T) => T
+>"b" : "b"
+}
+{
+    const c = <T extends { a: F; b: G }>(t: T): { [P in keyof T]: T[P] } => ({ ...t });
+>c : <T extends { a: F; b: G; }>(t: T) => { [P in keyof T]: T[P]; }
+><T extends { a: F; b: G }>(t: T): { [P in keyof T]: T[P] } => ({ ...t }) : <T extends { a: F; b: G; }>(t: T) => { [P in keyof T]: T[P]; }
+>a : F
+>b : G
+>t : T
+>({ ...t }) : T
+>{ ...t } : T
+>t : T
+
+    const m = c<{a:F;b:G}>({ a: f, b: g });
+>m : { a: F; b: G; }
+>c<{a:F;b:G}>({ a: f, b: g }) : { a: F; b: G; }
+>c : <T extends { a: F; b: G; }>(t: T) => { [P in keyof T]: T[P]; }
+>a : F
+>b : G
+>{ a: f, b: g } : { a: F; b: G; }
+>a : F
+>f : F
+>b : G
+>g : G
+
+    print(show(m[id<"a"|"b">("b")]));
+>print(show(m[id<"a"|"b">("b")])) : void
+>print : (...texts: string[]) => void
+>show(m[id<"a"|"b">("b")]) : string
+>show : (v: F | G | undefined) => string
+>m[id<"a"|"b">("b")] : F | G
+>m : { a: F; b: G; }
+>id<"a"|"b">("b") : "a" | "b"
+>id : <T>(x: T) => T
+>"b" : "b"
+}
+
+// `?:`, `??` and `match`
+{
+    const c = <X, Y>(b: boolean, x: X, y: Y) => b ? x : y;
+>c : <X, Y>(b: boolean, x: X, y: Y) => X | Y
+><X, Y>(b: boolean, x: X, y: Y) => b ? x : y : <X, Y>(b: boolean, x: X, y: Y) => X | Y
+>b : boolean
+>x : X
+>y : Y
+>b ? x : y : X | Y
+>b : boolean
+>x : X
+>y : Y
+
+    print(show(c(id<boolean>(true), f, g)), show(c(id<boolean>(false), f, g)));
+>print(show(c(id<boolean>(true), f, g)), show(c(id<boolean>(false), f, g))) : void
+>print : (...texts: string[]) => void
+>show(c(id<boolean>(true), f, g)) : string
+>show : (v: F | G | undefined) => string
+>c(id<boolean>(true), f, g) : F | G
+>c : <X, Y>(b: boolean, x: X, y: Y) => X | Y
+>id<boolean>(true) : boolean
+>id : <T>(x: T) => T
+>true : true
+>f : F
+>g : G
+>show(c(id<boolean>(false), f, g)) : string
+>show : (v: F | G | undefined) => string
+>c(id<boolean>(false), f, g) : F | G
+>c : <X, Y>(b: boolean, x: X, y: Y) => X | Y
+>id<boolean>(false) : boolean
+>id : <T>(x: T) => T
+>false : false
+>f : F
+>g : G
+}
+{
+    const c = <X, Y>(b: boolean, x: X, y: Y): Y | X => b ? x : y;
+>c : <X, Y>(b: boolean, x: X, y: Y) => Y | X
+><X, Y>(b: boolean, x: X, y: Y): Y | X => b ? x : y : <X, Y>(b: boolean, x: X, y: Y) => Y | X
+>b : boolean
+>x : X
+>y : Y
+>b ? x : y : X | Y
+>b : boolean
+>x : X
+>y : Y
+
+    print(show(c(id<boolean>(true), f, g)), show(c(id<boolean>(false), f, g)));
+>print(show(c(id<boolean>(true), f, g)), show(c(id<boolean>(false), f, g))) : void
+>print : (...texts: string[]) => void
+>show(c(id<boolean>(true), f, g)) : string
+>show : (v: F | G | undefined) => string
+>c(id<boolean>(true), f, g) : G | F
+>c : <X, Y>(b: boolean, x: X, y: Y) => Y | X
+>id<boolean>(true) : boolean
+>id : <T>(x: T) => T
+>true : true
+>f : F
+>g : G
+>show(c(id<boolean>(false), f, g)) : string
+>show : (v: F | G | undefined) => string
+>c(id<boolean>(false), f, g) : G | F
+>c : <X, Y>(b: boolean, x: X, y: Y) => Y | X
+>id<boolean>(false) : boolean
+>id : <T>(x: T) => T
+>false : false
+>f : F
+>g : G
+}
+{
+    const c = <X, Y>(x: X | undefined, y: Y) => x ?? y;
+>c : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
+><X, Y>(x: X | undefined, y: Y) => x ?? y : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
+>x : X | undefined
+>y : Y
+>x ?? y : (X & {}) | Y
+>x : X | undefined
+>y : Y
+
+    print(show(c<F, G>(f, g)), show(c<F, G>(undefined, g)));
+>print(show(c<F, G>(f, g)), show(c<F, G>(undefined, g))) : void
+>print : (...texts: string[]) => void
+>show(c<F, G>(f, g)) : string
+>show : (v: F | G | undefined) => string
+>c<F, G>(f, g) : F | G
+>c : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
+>f : F
+>g : G
+>show(c<F, G>(undefined, g)) : string
+>show : (v: F | G | undefined) => string
+>c<F, G>(undefined, g) : F | G
+>c : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
+>undefined : undefined
+>g : G
+}
+{
+    const c = <X, Y>(b: bigint | string, x: X, y: Y) => match(b, (n: bigint) => x, (s: string) => y);
+>c : <X, Y>(b: bigint | string, x: X, y: Y) => X | Y
+><X, Y>(b: bigint | string, x: X, y: Y) => match(b, (n: bigint) => x, (s: string) => y) : <X, Y>(b: bigint | string, x: X, y: Y) => X | Y
+>b : string | bigint
+>x : X
+>y : Y
+>match(b, (n: bigint) => x, (s: string) => y) : X | Y
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>b : string | bigint
+>(n: bigint) => x : (n: bigint) => X
+>n : bigint
+>x : X
+>(s: string) => y : (s: string) => Y
+>s : string
+>y : Y
+
+    print(show(c(1, f, g)), show(c("a", f, g)));
+>print(show(c(1, f, g)), show(c("a", f, g))) : void
+>print : (...texts: string[]) => void
+>show(c(1, f, g)) : string
+>show : (v: F | G | undefined) => string
+>c(1, f, g) : F | G
+>c : <X, Y>(b: bigint | string, x: X, y: Y) => X | Y
+>1 : 1
+>f : F
+>g : G
+>show(c("a", f, g)) : string
+>show : (v: F | G | undefined) => string
+>c("a", f, g) : F | G
+>c : <X, Y>(b: bigint | string, x: X, y: Y) => X | Y
+>"a" : "a"
+>f : F
+>g : G
+}
+
+// Reads with a key, and rest parameters
+{
+    const get = <T extends {}, K extends keyof T>(t: T, k: K): T[K] => t[k];
+>get : <T extends {}, K extends keyof T>(t: T, k: K) => T[K]
+><T extends {}, K extends keyof T>(t: T, k: K): T[K] => t[k] : <T extends {}, K extends keyof T>(t: T, k: K) => T[K]
+>t : T
+>k : K
+>t[k] : T[K]
+>t : T
+>k : K
+
+    const o = { a: f, b: g };
+>o : { a: F; b: G; }
+>{ a: f, b: g } : { a: F; b: G; }
+>a : F
+>f : F
+>b : G
+>g : G
+
+    print(show(get<{a: F; b: G}, "a"|"b">(o, "b")));
+>print(show(get<{a: F; b: G}, "a"|"b">(o, "b"))) : void
+>print : (...texts: string[]) => void
+>show(get<{a: F; b: G}, "a"|"b">(o, "b")) : string
+>show : (v: F | G | undefined) => string
+>get<{a: F; b: G}, "a"|"b">(o, "b") : F | G
+>get : <T extends {}, K extends keyof T>(t: T, k: K) => T[K]
+>a : F
+>b : G
+>o : { a: F; b: G; }
+>"b" : "b"
+}
+{
+    type O = { a: F; b: G };
+>O : { a: F; b: G; }
+>a : F
+>b : G
+
+    const get = <K extends keyof O>(t: O, k: K): O[K] => t[k];
+>get : <K extends keyof { a: F; b: G; }>(t: { a: F; b: G; }, k: K) => { a: F; b: G; }[K]
+><K extends keyof O>(t: O, k: K): O[K] => t[k] : <K extends keyof { a: F; b: G; }>(t: { a: F; b: G; }, k: K) => { a: F; b: G; }[K]
+>t : { a: F; b: G; }
+>k : K
+>t[k] : { a: F; b: G; }[K]
+>t : { a: F; b: G; }
+>k : K
+
+    const o: O = { a: f, b: g };
+>o : { a: F; b: G; }
+>{ a: f, b: g } : { a: F; b: G; }
+>a : F
+>f : F
+>b : G
+>g : G
+
+    print(show(get<"a"|"b">(o, "b")));
+>print(show(get<"a"|"b">(o, "b"))) : void
+>print : (...texts: string[]) => void
+>show(get<"a"|"b">(o, "b")) : string
+>show : (v: F | G | undefined) => string
+>get<"a"|"b">(o, "b") : F | G
+>get : <K extends keyof { a: F; b: G; }>(t: { a: F; b: G; }, k: K) => { a: F; b: G; }[K]
+>o : { a: F; b: G; }
+>"b" : "b"
+}
+{
+    const o: { a: F; b: G } = { a: f, b: g };
+>o : { a: F; b: G; }
+>a : F
+>b : G
+>{ a: f, b: g } : { a: F; b: G; }
+>a : F
+>f : F
+>b : G
+>g : G
+
+    const k = id<"a"|"b">("b");
+>k : "a" | "b"
+>id<"a"|"b">("b") : "a" | "b"
+>id : <T>(x: T) => T
+>"b" : "b"
+
+    print(show(o[k]));
+>print(show(o[k])) : void
+>print : (...texts: string[]) => void
+>show(o[k]) : string
+>show : (v: F | G | undefined) => string
+>o[k] : F | G
+>o : { a: F; b: G; }
+>k : "a" | "b"
+}
+{
+    const all = <T extends (F|G)[]>(...v: T): T => v;
+>all : <T extends (F | G)[]>(...v: T) => T
+><T extends (F|G)[]>(...v: T): T => v : <T extends (F | G)[]>(...v: T) => T
+>v : T
+>v : T
+
+    const r = all(f, g);
+>r : [F, G]
+>all(f, g) : [F, G]
+>all : <T extends (F | G)[]>(...v: T) => T
+>f : F
+>g : G
+
+    const i = id<bigint>(1);
+>i : bigint
+>id<bigint>(1) : bigint
+>id : <T>(x: T) => T
+>1 : 1
+
+    print(show(r[0]), show(r[i]));
+>print(show(r[0]), show(r[i])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F
+>r : [F, G]
+>0 : 0
+>show(r[i]) : string
+>show : (v: F | G | undefined) => string
+>r[i] : F | G | undefined
+>r : [F, G]
+>i : bigint
+}
+
+// Values that already have labels, or get them from a conversion
+{
+    const c = <T extends (F|G)[]>(t: T) => { for (const v of t) print(show(v)); };
+>c : <T extends (F | G)[]>(t: T) => void
+><T extends (F|G)[]>(t: T) => { for (const v of t) print(show(v)); } : <T extends (F | G)[]>(t: T) => void
+>t : T
+>v : F | G
+>t : T
+>print(show(v)) : void
+>print : (...texts: string[]) => void
+>show(v) : string
+>show : (v: F | G | undefined) => string
+>v : F | G
+
+    c(([g] satisfies G[]));
+>c(([g] satisfies G[])) : void
+>c : <T extends (F | G)[]>(t: T) => void
+>([g] satisfies G[]) : G[]
+>[g] satisfies G[] : G[]
+>[g] : G[]
+>g : G
+}
+{
+    const c = <T extends (F|G)[]>(t: T) => { for (const v of t) print(show(v)); };
+>c : <T extends (F | G)[]>(t: T) => void
+><T extends (F|G)[]>(t: T) => { for (const v of t) print(show(v)); } : <T extends (F | G)[]>(t: T) => void
+>t : T
+>v : F | G
+>t : T
+>print(show(v)) : void
+>print : (...texts: string[]) => void
+>show(v) : string
+>show : (v: F | G | undefined) => string
+>v : F | G
+
+    const t: [G, F] = [g, f];
+>t : [G, F]
+>[g, f] : [G, F]
+>g : G
+>f : F
+
+    c(t);
+>c(t) : void
+>c : <T extends (F | G)[]>(t: T) => void
+>t : [G, F]
+}
+{
+    const c = <T extends (F|G)[]>(t: T): string => show(t[0]);
+>c : <T extends (F | G)[]>(t: T) => string
+><T extends (F|G)[]>(t: T): string => show(t[0]) : <T extends (F | G)[]>(t: T) => string
+>t : T
+>show(t[0]) : string
+>show : (v: F | G | undefined) => string
+>t[0] : F | G | undefined
+>t : T
+>0 : 0
+
+    const t: [G] = [g];
+>t : [G]
+>[g] : [G]
+>g : G
+
+    print(c(t));
+>print(c(t)) : void
+>print : (...texts: string[]) => void
+>c(t) : string
+>c : <T extends (F | G)[]>(t: T) => string
+>t : [G]
+}
+{
+    const c = <T extends { v: F|G }>(t: T) => show(t.v);
+>c : <T extends { v: F | G; }>(t: T) => string
+><T extends { v: F|G }>(t: T) => show(t.v) : <T extends { v: F | G; }>(t: T) => string
+>v : F | G
+>t : T
+>show(t.v) : string
+>show : (v: F | G | undefined) => string
+>t.v : F | G
+>t : T
+>v : F | G
+
+    print(c<{ v: G }>({ v: g }));
+>print(c<{ v: G }>({ v: g })) : void
+>print : (...texts: string[]) => void
+>c<{ v: G }>({ v: g }) : string
+>c : <T extends { v: F | G; }>(t: T) => string
+>v : G
+>{ v: g } : { v: G; }
+>v : G
+>g : G
+}
+{
+    const c = <T extends F|G>(t: T) => show(t);
+>c : <T extends F | G>(t: T) => string
+><T extends F|G>(t: T) => show(t) : <T extends F | G>(t: T) => string
+>t : T
+>show(t) : string
+>show : (v: F | G | undefined) => string
+>t : F | G
+
+    print(c(g), c(f));
+>print(c(g), c(f)) : void
+>print : (...texts: string[]) => void
+>c(g) : string
+>c : <T extends F | G>(t: T) => string
+>g : G
+>c(f) : string
+>c : <T extends F | G>(t: T) => string
+>f : F
+}
+{
+    const c = <X, Y>(t: [X, Y]): (X|Y)[] => t;
+>c : <X, Y>(t: [X, Y]) => (X | Y)[]
+><X, Y>(t: [X, Y]): (X|Y)[] => t : <X, Y>(t: [X, Y]) => (X | Y)[]
+>t : [X, Y]
+>t : [X, Y]
+
+    const r = c<F, G>([f, g]);
+>r : (F | G)[]
+>c<F, G>([f, g]) : (F | G)[]
+>c : <X, Y>(t: [X, Y]) => (X | Y)[]
+>[f, g] : [F, G]
+>f : F
+>g : G
+
+    print(show(r[0]), show(r[1]));
+>print(show(r[0]), show(r[1])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F | G | undefined
+>r : (F | G)[]
+>0 : 0
+>show(r[1]) : string
+>show : (v: F | G | undefined) => string
+>r[1] : F | G | undefined
+>r : (F | G)[]
+>1 : 1
+}
+{
+    const c = <T extends (F|G)[]>(t: T): (F|G)[] => t;
+>c : <T extends (F | G)[]>(t: T) => (F | G)[]
+><T extends (F|G)[]>(t: T): (F|G)[] => t : <T extends (F | G)[]>(t: T) => (F | G)[]
+>t : T
+>t : T
+
+    const t: [G, F] = [g, f];
+>t : [G, F]
+>[g, f] : [G, F]
+>g : G
+>f : F
+
+    const r = c(t);
+>r : (F | G)[]
+>c(t) : (F | G)[]
+>c : <T extends (F | G)[]>(t: T) => (F | G)[]
+>t : [G, F]
+
+    print(show(r[0]), show(r[1]));
+>print(show(r[0]), show(r[1])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F | G | undefined
+>r : (F | G)[]
+>0 : 0
+>show(r[1]) : string
+>show : (v: F | G | undefined) => string
+>r[1] : F | G | undefined
+>r : (F | G)[]
+>1 : 1
+}
+{
+    const t: [F, G] = [f, g];
+>t : [F, G]
+>[f, g] : [F, G]
+>f : F
+>g : G
+
+    const r: (F|G)[] = t;
+>r : (F | G)[]
+>t : [F, G]
+
+    print(show(r[0]), show(r[1]));
+>print(show(r[0]), show(r[1])) : void
+>print : (...texts: string[]) => void
+>show(r[0]) : string
+>show : (v: F | G | undefined) => string
+>r[0] : F | G | undefined
+>r : (F | G)[]
+>0 : 0
+>show(r[1]) : string
+>show : (v: F | G | undefined) => string
+>r[1] : F | G | undefined
+>r : (F | G)[]
+>1 : 1
+}
+{
+    type R<T> = { v: T };
+>R : { v: T; }
+>v : T
+
+    const c = <X, Y>(y: R<Y>): R<X>[] | R<Y>[] => [y];
+>c : <X, Y>(y: { v: Y; }) => { v: X; }[] | { v: Y; }[]
+><X, Y>(y: R<Y>): R<X>[] | R<Y>[] => [y] : <X, Y>(y: { v: Y; }) => { v: X; }[] | { v: Y; }[]
+>y : { v: Y; }
+>[y] : { v: Y; }[]
+>y : { v: Y; }
+
+    const r = c<F, G>({ v: g });
+>r : { v: F; }[] | { v: G; }[]
+>c<F, G>({ v: g }) : { v: F; }[] | { v: G; }[]
+>c : <X, Y>(y: { v: Y; }) => { v: X; }[] | { v: Y; }[]
+>{ v: g } : { v: G; }
+>v : G
+>g : G
+
+    print(show(r[0]?.v));
+>print(show(r[0]?.v)) : void
+>print : (...texts: string[]) => void
+>show(r[0]?.v) : string
+>show : (v: F | G | undefined) => string
+>r[0]?.v : F | G | undefined
+>r[0] : { v: F; } | { v: G; } | undefined
+>r : { v: F; }[] | { v: G; }[]
+>0 : 0
+>v : F | G | undefined
+}
+

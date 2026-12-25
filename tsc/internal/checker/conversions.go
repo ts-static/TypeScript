@@ -45,6 +45,25 @@ func (c *Checker) getConversionsOfFile(file *ast.SourceFile) fileConversions {
 	return w.conversions
 }
 
+// An unfitConversion is a value that doesn't fit the type to which it would have to be converted.
+type unfitConversion struct {
+	node           *ast.Node
+	source, target *Type
+}
+
+// reportUnfitConversions reports the conversions of a file that were left out because a value doesn't fit. The cause is usually
+// an error that the checker has reported, but without one, the value would silently have a wrong type.
+func (c *Checker) reportUnfitConversions(file *ast.SourceFile) {
+	if (&staticRules{c: c, file: file}).hasErrorIn(file.AsNode()) {
+		return
+	}
+	for _, unfit := range c.unfitConversions {
+		if ast.GetSourceFileOfNode(unfit.node) == file {
+			c.error(unfit.node, diagnostics.Converting_type_0_to_type_1_is_not_supported_yet, c.TypeToString(unfit.source), c.TypeToString(unfit.target))
+		}
+	}
+}
+
 type conversionPlanKind int32
 
 const (

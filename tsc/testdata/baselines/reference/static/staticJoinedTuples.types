@@ -1,0 +1,616 @@
+//// [tests/cases/static/staticJoinedTuples.ts] ////
+
+=== staticJoinedTuples.ts ===
+// The parts of a tuple literal get the labels of the unions at the places where they end up. In generic code, the type arguments
+// decide about the places.
+type F = () => string;
+>F : F
+
+type G = () => bigint;
+>G : G
+
+type H = () => double;
+>H : H
+
+type A = F | G | H;
+>A : A
+
+type U = A | undefined;
+>U : U
+
+const f: F = () => "text";
+>f : F
+>() => "text" : () => string
+>"text" : "text"
+
+const g: G = () => 1;
+>g : G
+>() => 1 : () => bigint
+>1 : 1
+
+const h: H = () => 1.5;
+>h : H
+>() => 1.5 : () => double
+>1.5 : 1.5
+
+const show = (v: U): string => match(v, (x: F) => "F:" + x(), (x: G) => `G:${x()}`, (x: H) => `H:${x()}`, (u: undefined) => "none");
+>show : (v: U) => string
+>(v: U): string => match(v, (x: F) => "F:" + x(), (x: G) => `G:${x()}`, (x: H) => `H:${x()}`, (u: undefined) => "none") : (v: U) => string
+>v : U
+>match(v, (x: F) => "F:" + x(), (x: G) => `G:${x()}`, (x: H) => `H:${x()}`, (u: undefined) => "none") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : U
+>(x: F) => "F:" + x() : (x: F) => string
+>x : F
+>"F:" + x() : string
+>"F:" : "F:"
+>x() : string
+>x : F
+>(x: G) => `G:${x()}` : (x: G) => string
+>x : G
+>`G:${x()}` : string
+>x() : bigint
+>x : G
+>(x: H) => `H:${x()}` : (x: H) => string
+>x : H
+>`H:${x()}` : string
+>x() : double
+>x : H
+>(u: undefined) => "none" : (u: undefined) => "none"
+>u : undefined
+>"none" : "none"
+
+const print = (vs: U[]): void => console.log(vs.map(show));
+>print : (vs: U[]) => void
+>(vs: U[]): void => console.log(vs.map(show)) : (vs: U[]) => void
+>vs : U[]
+>console.log(vs.map(show)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>vs.map(show) : string[]
+>vs.map : <R>(f: (value: U) => R) => R[]
+>vs : U[]
+>map : <R>(f: (value: U) => R) => R[]
+>show : (v: U) => string
+
+const fs: F[] = [f];
+>fs : F[]
+>[f] : F[]
+>f : F
+
+const gs: G[] = [g];
+>gs : G[]
+>[g] : G[]
+>g : G
+
+const hs: H[] = [h];
+>hs : H[]
+>[h] : H[]
+>h : H
+
+// Arrays, and tuples with fixed, optional and rest elements
+const join = <X extends U[], Y extends U[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y];
+>join : <X extends U[], Y extends U[]>(x: X, y: Y) => [...X, ...Y]
+><X extends U[], Y extends U[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y] : <X extends U[], Y extends U[]>(x: X, y: Y) => [...X, ...Y]
+>x : X
+>y : Y
+>[...x, ...y] : [...X, ...Y]
+>...x : U
+>x : X
+>...y : U
+>y : Y
+
+print(join(fs, gs));
+>print(join(fs, gs)) : void
+>print : (vs: U[]) => void
+>join(fs, gs) : (F | G)[]
+>join : <X extends U[], Y extends U[]>(x: X, y: Y) => [...X, ...Y]
+>fs : F[]
+>gs : G[]
+
+print(join<[F], G[]>([f], gs));
+>print(join<[F], G[]>([f], gs)) : void
+>print : (vs: U[]) => void
+>join<[F], G[]>([f], gs) : [F, ...G[]]
+>join : <X extends U[], Y extends U[]>(x: X, y: Y) => [...X, ...Y]
+>[f] : [F]
+>f : F
+>gs : G[]
+
+print(join<[F, G], [H]>([f, g], [h]));
+>print(join<[F, G], [H]>([f, g], [h])) : void
+>print : (vs: U[]) => void
+>join<[F, G], [H]>([f, g], [h]) : [F, G, H]
+>join : <X extends U[], Y extends U[]>(x: X, y: Y) => [...X, ...Y]
+>[f, g] : [F, G]
+>f : F
+>g : G
+>[h] : [H]
+>h : H
+
+print(join<[F?], [G?]>([], [g]));
+>print(join<[F?], [G?]>([], [g])) : void
+>print : (vs: U[]) => void
+>join<[F?], [G?]>([], [g]) : [(F | G)?, G?]
+>join : <X extends U[], Y extends U[]>(x: X, y: Y) => [...X, ...Y]
+>[] : []
+>[g] : [G]
+>g : G
+
+print(join<[F?], [G?]>([f], [g]));
+>print(join<[F?], [G?]>([f], [g])) : void
+>print : (vs: U[]) => void
+>join<[F?], [G?]>([f], [g]) : [(F | G)?, G?]
+>join : <X extends U[], Y extends U[]>(x: X, y: Y) => [...X, ...Y]
+>[f] : [F]
+>f : F
+>[g] : [G]
+>g : G
+
+const [first, second] = join<[F, ...G[]], [H]>([f, g], [h]);
+>first : F
+>second : G | H
+>join<[F, ...G[]], [H]>([f, g], [h]) : [F, ...G[], H]
+>join : <X extends U[], Y extends U[]>(x: X, y: Y) => [...X, ...Y]
+>[f, g] : [F, G]
+>f : F
+>g : G
+>[h] : [H]
+>h : H
+
+print([first, second]);
+>print([first, second]) : void
+>print : (vs: U[]) => void
+>[first, second] : (F | G | H)[]
+>first : F
+>second : G | H
+
+const three = <X extends A[], Y extends A[], Z extends A[]>(x: X, y: Y, z: Z): [...X, ...Y, ...Z] => [...x, ...y, ...z];
+>three : <X extends A[], Y extends A[], Z extends A[]>(x: X, y: Y, z: Z) => [...X, ...Y, ...Z]
+><X extends A[], Y extends A[], Z extends A[]>(x: X, y: Y, z: Z): [...X, ...Y, ...Z] => [...x, ...y, ...z] : <X extends A[], Y extends A[], Z extends A[]>(x: X, y: Y, z: Z) => [...X, ...Y, ...Z]
+>x : X
+>y : Y
+>z : Z
+>[...x, ...y, ...z] : [...X, ...Y, ...Z]
+>...x : A
+>x : X
+>...y : A
+>y : Y
+>...z : A
+>z : Z
+
+print(three(fs, gs, hs));
+>print(three(fs, gs, hs)) : void
+>print : (vs: U[]) => void
+>three(fs, gs, hs) : (F | G | H)[]
+>three : <X extends A[], Y extends A[], Z extends A[]>(x: X, y: Y, z: Z) => [...X, ...Y, ...Z]
+>fs : F[]
+>gs : G[]
+>hs : H[]
+
+print(three(hs, gs, fs));
+>print(three(hs, gs, fs)) : void
+>print : (vs: U[]) => void
+>three(hs, gs, fs) : (H | G | F)[]
+>three : <X extends A[], Y extends A[], Z extends A[]>(x: X, y: Y, z: Z) => [...X, ...Y, ...Z]
+>hs : H[]
+>gs : G[]
+>fs : F[]
+
+print(three([f], [g], hs));
+>print(three([f], [g], hs)) : void
+>print : (vs: U[]) => void
+>three([f], [g], hs) : (F | G | H)[]
+>three : <X extends A[], Y extends A[], Z extends A[]>(x: X, y: Y, z: Z) => [...X, ...Y, ...Z]
+>[f] : F[]
+>f : F
+>[g] : G[]
+>g : G
+>hs : H[]
+
+const end = <X extends A[], T>(x: X, t: T): [...X, T] => [...x, t];
+>end : <X extends A[], T>(x: X, t: T) => [...X, T]
+><X extends A[], T>(x: X, t: T): [...X, T] => [...x, t] : <X extends A[], T>(x: X, t: T) => [...X, T]
+>x : X
+>t : T
+>[...x, t] : [...X, T]
+>...x : A
+>x : X
+>t : T
+
+for (const v of end(fs, g)) print([v]);
+>v : F | G
+>end(fs, g) : [...F[], G]
+>end : <X extends A[], T>(x: X, t: T) => [...X, T]
+>fs : F[]
+>g : G
+>print([v]) : void
+>print : (vs: U[]) => void
+>[v] : (F | G)[]
+>v : F | G
+
+print(end<[F | G], H>([g], h));
+>print(end<[F | G], H>([g], h)) : void
+>print : (vs: U[]) => void
+>end<[F | G], H>([g], h) : [F | G, H]
+>end : <X extends A[], T>(x: X, t: T) => [...X, T]
+>[g] : [G]
+>g : G
+>h : H
+
+// A spread of texts moves functions to other places, too.
+const after = <X extends A[]>(names: [string?], x: X) => [...names, ...x] as const;
+>after : <X extends A[]>(names: [string?], x: X) => [...[string?], ...X]
+><X extends A[]>(names: [string?], x: X) => [...names, ...x] as const : <X extends A[]>(names: [string?], x: X) => [...[string?], ...X]
+>names : [string?]
+>x : X
+>[...names, ...x] as const : [...[string?], ...X]
+>[...names, ...x] : [...[string?], ...X]
+>...names : string | undefined
+>names : [string?]
+>...x : A
+>x : X
+
+const moved = after<[F, G]>([], [f, g]);
+>moved : [string | F, F | G, G?]
+>after<[F, G]>([], [f, g]) : [string | F, F | G, G?]
+>after : <X extends A[]>(names: [string?], x: X) => [...[string?], ...X]
+>[] : []
+>[f, g] : [F, G]
+>f : F
+>g : G
+
+const showAny = (v: string | U): string => match(v, (s: string) => s, rest => show(rest));
+>showAny : (v: string | U) => string
+>(v: string | U): string => match(v, (s: string) => s, rest => show(rest)) : (v: string | U) => string
+>v : string | U
+>match(v, (s: string) => s, rest => show(rest)) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | U
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>rest => show(rest) : (rest: U) => string
+>rest : U
+>show(rest) : string
+>show : (v: U) => string
+>rest : U
+
+console.log(showAny(moved[0]), showAny(moved[1]), showAny(after<[F, G]>(["a"], [f, g])[1]));
+>console.log(showAny(moved[0]), showAny(moved[1]), showAny(after<[F, G]>(["a"], [f, g])[1])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>showAny(moved[0]) : string
+>showAny : (v: string | U) => string
+>moved[0] : string | F
+>moved : [string | F, F | G, G?]
+>0 : 0
+>showAny(moved[1]) : string
+>showAny : (v: string | U) => string
+>moved[1] : F | G
+>moved : [string | F, F | G, G?]
+>1 : 1
+>showAny(after<[F, G]>(["a"], [f, g])[1]) : string
+>showAny : (v: string | U) => string
+>after<[F, G]>(["a"], [f, g])[1] : F | G
+>after<[F, G]>(["a"], [f, g]) : [string | F, F | G, G?]
+>after : <X extends A[]>(names: [string?], x: X) => [...[string?], ...X]
+>["a"] : [string]
+>"a" : "a"
+>[f, g] : [F, G]
+>f : F
+>g : G
+>1 : 1
+
+// Unions of tuples
+const either = <X extends [F] | [G, F]>(x: X, ys: G[]) => [...x, ...ys] as const;
+>either : <X extends [F] | [G, F]>(x: X, ys: G[]) => [...X, ...G[]]
+><X extends [F] | [G, F]>(x: X, ys: G[]) => [...x, ...ys] as const : <X extends [F] | [G, F]>(x: X, ys: G[]) => [...X, ...G[]]
+>x : X
+>ys : G[]
+>[...x, ...ys] as const : [...X, ...G[]]
+>[...x, ...ys] : [...X, ...G[]]
+>...x : F | G
+>x : X
+>...ys : G
+>ys : G[]
+
+print([...either<[F] | [G, F]>([g, f], [g])]);
+>print([...either<[F] | [G, F]>([g, f], [g])]) : void
+>print : (vs: U[]) => void
+>[...either<[F] | [G, F]>([g, f], [g])] : (F | G)[]
+>...either<[F] | [G, F]>([g, f], [g]) : F | G
+>either<[F] | [G, F]>([g, f], [g]) : [F, ...G[]] | [G, F, ...G[]]
+>either : <X extends [F] | [G, F]>(x: X, ys: G[]) => [...X, ...G[]]
+>[g, f] : [G, F]
+>g : G
+>f : F
+>[g] : G[]
+>g : G
+
+print([...either<[F]>([f], [g])]);
+>print([...either<[F]>([f], [g])]) : void
+>print : (vs: U[]) => void
+>[...either<[F]>([f], [g])] : (F | G)[]
+>...either<[F]>([f], [g]) : F | G
+>either<[F]>([f], [g]) : [F, ...G[]]
+>either : <X extends [F] | [G, F]>(x: X, ys: G[]) => [...X, ...G[]]
+>[f] : [F]
+>f : F
+>[g] : G[]
+>g : G
+
+// Functions inside of records
+const records = <X extends { v: A }[], Y extends { v: A }[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y];
+>records : <X extends { v: A; }[], Y extends { v: A; }[]>(x: X, y: Y) => [...X, ...Y]
+><X extends { v: A }[], Y extends { v: A }[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y] : <X extends { v: A; }[], Y extends { v: A; }[]>(x: X, y: Y) => [...X, ...Y]
+>v : A
+>v : A
+>x : X
+>y : Y
+>[...x, ...y] : [...X, ...Y]
+>...x : { v: A; }
+>x : X
+>...y : { v: A; }
+>y : Y
+
+const vf: { v: F }[] = [{ v: f }];
+>vf : { v: F; }[]
+>v : F
+>[{ v: f }] : { v: F; }[]
+>{ v: f } : { v: F; }
+>v : F
+>f : F
+
+const vg: { v: G }[] = [{ v: g }];
+>vg : { v: G; }[]
+>v : G
+>[{ v: g }] : { v: G; }[]
+>{ v: g } : { v: G; }
+>v : G
+>g : G
+
+print(records(vf, vg).map(r => r.v));
+>print(records(vf, vg).map(r => r.v)) : void
+>print : (vs: U[]) => void
+>records(vf, vg).map(r => r.v) : (F | G)[]
+>records(vf, vg).map : <R>(f: (value: { v: F; } | { v: G; }) => R) => R[]
+>records(vf, vg) : ({ v: F; } | { v: G; })[]
+>records : <X extends { v: A; }[], Y extends { v: A; }[]>(x: X, y: Y) => [...X, ...Y]
+>vf : { v: F; }[]
+>vg : { v: G; }[]
+>map : <R>(f: (value: { v: F; } | { v: G; }) => R) => R[]
+>r => r.v : (r: { v: F; } | { v: G; }) => F | G
+>r : { v: F; } | { v: G; }
+>r.v : F | G
+>r : { v: F; } | { v: G; }
+>v : F | G
+
+// Without type parameters
+const optional = (a: [F?], b: [G?]) => [...a, ...b] as const;
+>optional : (a: [F?], b: [G?]) => [(F | G)?, G?]
+>(a: [F?], b: [G?]) => [...a, ...b] as const : (a: [F?], b: [G?]) => [(F | G)?, G?]
+>a : [F?]
+>b : [G?]
+>[...a, ...b] as const : [(F | G)?, G?]
+>[...a, ...b] : [(F | G)?, G?]
+>...a : F | undefined
+>a : [F?]
+>...b : G | undefined
+>b : [G?]
+
+print([...optional([], [g])]);
+>print([...optional([], [g])]) : void
+>print : (vs: U[]) => void
+>[...optional([], [g])] : (F | G | undefined)[]
+>...optional([], [g]) : F | G | undefined
+>optional([], [g]) : [(F | G)?, G?]
+>optional : (a: [F?], b: [G?]) => [(F | G)?, G?]
+>[] : []
+>[g] : [G]
+>g : G
+
+print([...optional([f], [g])]);
+>print([...optional([f], [g])]) : void
+>print : (vs: U[]) => void
+>[...optional([f], [g])] : (F | G | undefined)[]
+>...optional([f], [g]) : F | G | undefined
+>optional([f], [g]) : [(F | G)?, G?]
+>optional : (a: [F?], b: [G?]) => [(F | G)?, G?]
+>[f] : [F]
+>f : F
+>[g] : [G]
+>g : G
+
+const rest = (a: [F, ...F[]], b: G[]): [F, ...(F | G)[]] => [...a, ...b];
+>rest : (a: [F, ...F[]], b: G[]) => [F, ...(F | G)[]]
+>(a: [F, ...F[]], b: G[]): [F, ...(F | G)[]] => [...a, ...b] : (a: [F, ...F[]], b: G[]) => [F, ...(F | G)[]]
+>a : [F, ...F[]]
+>b : G[]
+>[...a, ...b] : [F, ...(F | G)[]]
+>...a : F
+>a : [F, ...F[]]
+>...b : G
+>b : G[]
+
+print(rest([f, f], [g]));
+>print(rest([f, f], [g])) : void
+>print : (vs: U[]) => void
+>rest([f, f], [g]) : [F, ...(F | G)[]]
+>rest : (a: [F, ...F[]], b: G[]) => [F, ...(F | G)[]]
+>[f, f] : [F, F]
+>f : F
+>f : F
+>[g] : G[]
+>g : G
+
+const mixed = <T>(a: [T?], b: [F?]) => [...a, ...b] as const;
+>mixed : <T>(a: [T?], b: [F?]) => [(T | F)?, F?]
+><T>(a: [T?], b: [F?]) => [...a, ...b] as const : <T>(a: [T?], b: [F?]) => [(T | F)?, F?]
+>a : [T?]
+>b : [F?]
+>[...a, ...b] as const : [(T | F)?, F?]
+>[...a, ...b] : [(T | F)?, F?]
+>...a : T | undefined
+>a : [T?]
+>...b : F | undefined
+>b : [F?]
+
+print([mixed<G>([], [f])[0], mixed<G>([g], [f])[0]]);
+>print([mixed<G>([], [f])[0], mixed<G>([g], [f])[0]]) : void
+>print : (vs: U[]) => void
+>[mixed<G>([], [f])[0], mixed<G>([g], [f])[0]] : (G | F | undefined)[]
+>mixed<G>([], [f])[0] : G | F | undefined
+>mixed<G>([], [f]) : [(G | F)?, F?]
+>mixed : <T>(a: [T?], b: [F?]) => [(T | F)?, F?]
+>[] : []
+>[f] : [F]
+>f : F
+>0 : 0
+>mixed<G>([g], [f])[0] : G | F | undefined
+>mixed<G>([g], [f]) : [(G | F)?, F?]
+>mixed : <T>(a: [T?], b: [F?]) => [(T | F)?, F?]
+>[g] : [G]
+>g : G
+>[f] : [F]
+>f : F
+>0 : 0
+
+// `??`, also for a type parameter that includes `undefined`
+const either1 = <X, Y>(x: X | undefined, y: Y) => x ?? y;
+>either1 : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
+><X, Y>(x: X | undefined, y: Y) => x ?? y : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
+>x : X | undefined
+>y : Y
+>x ?? y : (X & {}) | Y
+>x : X | undefined
+>y : Y
+
+print([either1<F, G>(f, g), either1<F, G>(undefined, g), either1<G, F>(g, f), either1<F | G, H>(g, h)]);
+>print([either1<F, G>(f, g), either1<F, G>(undefined, g), either1<G, F>(g, f), either1<F | G, H>(g, h)]) : void
+>print : (vs: U[]) => void
+>[either1<F, G>(f, g), either1<F, G>(undefined, g), either1<G, F>(g, f), either1<F | G, H>(g, h)] : (F | G | H)[]
+>either1<F, G>(f, g) : F | G
+>either1 : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
+>f : F
+>g : G
+>either1<F, G>(undefined, g) : F | G
+>either1 : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
+>undefined : undefined
+>g : G
+>either1<G, F>(g, f) : G | F
+>either1 : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
+>g : G
+>f : F
+>either1<F | G, H>(g, h) : F | G | H
+>either1 : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
+>g : G
+>h : H
+
+const either2 = <X>(x: X, y: G) => x ?? y;
+>either2 : <X>(x: X, y: G) => (X & {}) | G
+><X>(x: X, y: G) => x ?? y : <X>(x: X, y: G) => (X & {}) | G
+>x : X
+>y : G
+>x ?? y : (X & {}) | G
+>x : X
+>y : G
+
+print([either2<F | undefined>(f, g), either2<F | undefined>(undefined, g)]);
+>print([either2<F | undefined>(f, g), either2<F | undefined>(undefined, g)]) : void
+>print : (vs: U[]) => void
+>[either2<F | undefined>(f, g), either2<F | undefined>(undefined, g)] : (F | G)[]
+>either2<F | undefined>(f, g) : F | G
+>either2 : <X>(x: X, y: G) => (X & {}) | G
+>f : F
+>g : G
+>either2<F | undefined>(undefined, g) : F | G
+>either2 : <X>(x: X, y: G) => (X & {}) | G
+>undefined : undefined
+>g : G
+
+// Rest parameters
+const all = <T extends U[]>(...v: T): T => v;
+>all : <T extends U[]>(...v: T) => T
+><T extends U[]>(...v: T): T => v : <T extends U[]>(...v: T) => T
+>v : T
+>v : T
+
+print(all(...fs, ...gs));
+>print(all(...fs, ...gs)) : void
+>print : (vs: U[]) => void
+>all(...fs, ...gs) : (F | G)[]
+>all : <T extends U[]>(...v: T) => T
+>...fs : F
+>fs : F[]
+>...gs : G
+>gs : G[]
+
+const pass = <X extends U[], Y extends U[]>(x: X, y: Y): [...X, ...Y] => all(...x, ...y);
+>pass : <X extends U[], Y extends U[]>(x: X, y: Y) => [...X, ...Y]
+><X extends U[], Y extends U[]>(x: X, y: Y): [...X, ...Y] => all(...x, ...y) : <X extends U[], Y extends U[]>(x: X, y: Y) => [...X, ...Y]
+>x : X
+>y : Y
+>all(...x, ...y) : [...X, ...Y]
+>all : <T extends U[]>(...v: T) => T
+>...x : U
+>x : X
+>...y : U
+>y : Y
+
+print(pass(fs, gs));
+>print(pass(fs, gs)) : void
+>print : (vs: U[]) => void
+>pass(fs, gs) : (F | G)[]
+>pass : <X extends U[], Y extends U[]>(x: X, y: Y) => [...X, ...Y]
+>fs : F[]
+>gs : G[]
+
+print(pass<[F, G], H[]>([f, g], hs));
+>print(pass<[F, G], H[]>([f, g], hs)) : void
+>print : (vs: U[]) => void
+>pass<[F, G], H[]>([f, g], hs) : [F, G, ...H[]]
+>pass : <X extends U[], Y extends U[]>(x: X, y: Y) => [...X, ...Y]
+>[f, g] : [F, G]
+>f : F
+>g : G
+>hs : H[]
+
+// Without functions in the constraint, one version is enough, so the function can be stored.
+const texts = <X extends (string | bigint)[], Y extends (string | bigint)[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y];
+>texts : <X extends (string | bigint)[], Y extends (string | bigint)[]>(x: X, y: Y) => [...X, ...Y]
+><X extends (string | bigint)[], Y extends (string | bigint)[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y] : <X extends (string | bigint)[], Y extends (string | bigint)[]>(x: X, y: Y) => [...X, ...Y]
+>x : X
+>y : Y
+>[...x, ...y] : [...X, ...Y]
+>...x : string | bigint
+>x : X
+>...y : string | bigint
+>y : Y
+
+const tools = { texts };
+>tools : { texts: <X extends (string | bigint)[], Y extends (string | bigint)[]>(x: X, y: Y) => [...X, ...Y]; }
+>{ texts } : { texts: <X extends (string | bigint)[], Y extends (string | bigint)[]>(x: X, y: Y) => [...X, ...Y]; }
+>texts : <X extends (string | bigint)[], Y extends (string | bigint)[]>(x: X, y: Y) => [...X, ...Y]
+
+const strings: string[] = ["a"];
+>strings : string[]
+>["a"] : string[]
+>"a" : "a"
+
+console.log(tools.texts(strings, [1, 2]));
+>console.log(tools.texts(strings, [1, 2])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>tools.texts(strings, [1, 2]) : (string | bigint)[]
+>tools.texts : <X extends (string | bigint)[], Y extends (string | bigint)[]>(x: X, y: Y) => [...X, ...Y]
+>tools : { texts: <X extends (string | bigint)[], Y extends (string | bigint)[]>(x: X, y: Y) => [...X, ...Y]; }
+>texts : <X extends (string | bigint)[], Y extends (string | bigint)[]>(x: X, y: Y) => [...X, ...Y]
+>strings : string[]
+>[1, 2] : bigint[]
+>1 : 1
+>2 : 2
+

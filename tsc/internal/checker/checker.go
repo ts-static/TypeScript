@@ -632,6 +632,7 @@ type Checker struct {
 	static                                      bool
 	numberTypeName                              string
 	conversionsOfFile                           map[*ast.SourceFile]fileConversions
+	unfitConversions                            []unfitConversion
 	declaredContext                             *declaredContext // Only set by conversionWalker.withDeclaredContext
 	genericFunctions                            map[*ast.Node]*genericFunction
 	versionsOfFile                              map[*ast.SourceFile]*printer.FunctionVersion
@@ -2339,6 +2340,7 @@ func (c *Checker) checkSourceFile(ctx context.Context, sourceFile *ast.SourceFil
 		if c.static && !sourceFile.IsDeclarationFile && !c.isCanceled() {
 			c.getVersionsOfFile(sourceFile)
 			c.checkStaticRules(sourceFile)
+			c.reportUnfitConversions(sourceFile)
 		}
 		c.reportedUnreachableNodes.Clear()
 		links.typeChecked = true
@@ -9518,6 +9520,9 @@ func (c *Checker) hasCorrectArity(node *ast.Node, args []*ast.Node, signature *S
 		// If a spread argument is present, check that it corresponds to a rest parameter or at least that it's in the valid range.
 		spreadArgIndex := c.getSpreadArgumentIndex(args)
 		if spreadArgIndex >= 0 {
+			if c.static && c.checksArgumentsTogether(args, signature) {
+				return true
+			}
 			return spreadArgIndex >= c.getMinArgumentCount(signature) && (c.hasEffectiveRestParameter(signature) || spreadArgIndex < c.getParameterCount(signature))
 		}
 	}
@@ -9653,6 +9658,9 @@ func (c *Checker) isSignatureApplicable(node *ast.Node, args []*ast.Node, signat
 			return false
 		}
 	}
+	if c.static && c.checksArgumentsTogether(args, signature) {
+		return c.checkMovedArguments(node, signature, relation, checkMode, reportErrors, diagnosticOutput)
+	}
 	headMessage := diagnostics.Argument_of_type_0_is_not_assignable_to_parameter_of_type_1
 	restType := c.getNonArrayRestType(signature)
 	var argCount int
@@ -9674,6 +9682,9 @@ func (c *Checker) isSignatureApplicable(node *ast.Node, args []*ast.Node, signat
 				checkArgType = c.getRegularTypeOfObjectLiteral(argType)
 			} else {
 				checkArgType = argType
+			}
+			if c.static && c.canBeReplaced(args, i, signature) {
+				checkArgType = c.removeMissingType(checkArgType, true /*isOptional*/)
 			}
 			effectiveCheckArgumentNode := c.getEffectiveCheckNode(arg)
 			if !c.checkTypeRelatedToAndOptionallyElaborate(checkArgType, paramType, relation, core.IfElse(reportErrors, effectiveCheckArgumentNode, nil), effectiveCheckArgumentNode, headMessage, diagnosticOutput) {
@@ -9702,7 +9713,7 @@ func (c *Checker) isSignatureApplicable(node *ast.Node, args []*ast.Node, signat
 			return false
 		}
 	}
-	return true
+	return !c.static || c.checkMovedArguments(node, signature, relation, checkMode, reportErrors, diagnosticOutput)
 }
 
 func (c *Checker) maybeAddMissingAwaitInfo(errorNode *ast.Node, source *Type, target *Type, relation *Relation, reportErrors bool, diagnosticOutput *[]*ast.Diagnostic) {
@@ -9848,7 +9859,7 @@ func (c *Checker) inferTypeArguments(node *ast.Node, signature *Signature, args 
 	if restType != nil && restType.flags&TypeFlagsTypeParameter != 0 {
 		info := core.Find(context.inferences, func(info *InferenceInfo) bool { return info.typeParameter == restType })
 		if info != nil {
-			if core.FindIndex(args[argCount:], isSpreadArgument) < 0 {
+			if core.FindIndex(args[argCount:], isSpreadArgument) < 0 && !(c.static && c.hasMovingArgument(args)) {
 				info.impliedArity = len(args) - argCount
 			}
 		}
@@ -31103,6 +31114,15 @@ func (c *Checker) getSpreadArgumentType(args []*ast.Node, index int, argCount in
 		arg := args[i]
 		var t *Type
 		var info TupleElementInfo
+		if c.static {
+			if elements, elementInfos := c.getRestOfSpreadTuple(args[:argCount], i); elements != nil {
+				// Together, the elements keep their places relative to each other.
+				types = append(types, c.createTupleTypeEx(elements, elementInfos, false /*readonly*/))
+				infos = append(infos, TupleElementInfo{flags: ElementFlagsVariadic})
+				i += len(elements) - 1
+				continue
+			}
+		}
 		if isSpreadArgument(arg) {
 			var spreadType *Type
 			if ast.IsSyntheticExpression(arg) {
@@ -31143,7 +31163,13 @@ func (c *Checker) getSpreadArgumentType(args []*ast.Node, index int, argCount in
 		types = append(types, t)
 		infos = append(infos, info)
 	}
-	return c.createTupleTypeEx(types, infos, inConstContext && !someType(restType, c.isMutableArrayLikeType))
+	readonly := inConstContext && !someType(restType, c.isMutableArrayLikeType)
+	if c.static && c.hasMovingArgument(args[:index]) {
+		if t := c.getMovedRestType(args[:index], types, infos, readonly); t != nil {
+			return t
+		}
+	}
+	return c.createTupleTypeEx(types, infos, readonly)
 }
 
 func (c *Checker) getMutableArrayOrTupleType(t *Type) *Type {
@@ -31676,11 +31702,7 @@ func (c *Checker) getEffectiveCallArguments(node *ast.Node) []*ast.Node {
 				var spreadType *Type
 				// We can call checkExpressionCached because spread expressions never have a contextual type.
 				if ast.IsSpreadElement(arg) {
-					if len(c.flowLoopStack) != 0 {
-						spreadType = c.checkExpression(arg.Expression())
-					} else {
-						spreadType = c.checkExpressionCached(arg.Expression())
-					}
+					spreadType = c.checkSpreadArgument(arg)
 				}
 				if spreadType != nil && isTupleType(spreadType) {
 					for i, t := range c.getElementTypes(spreadType) {
@@ -31701,6 +31723,14 @@ func (c *Checker) getEffectiveCallArguments(node *ast.Node) []*ast.Node {
 		}
 		return args
 	}
+}
+
+// checkSpreadArgument returns the type of the value that a spread argument spreads.
+func (c *Checker) checkSpreadArgument(arg *ast.Node) *Type {
+	if len(c.flowLoopStack) != 0 {
+		return c.checkExpression(arg.Expression())
+	}
+	return c.checkExpressionCached(arg.Expression())
 }
 
 func (c *Checker) getSpreadArgumentIndex(args []*ast.Node) int {

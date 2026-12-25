@@ -153,6 +153,22 @@ const g = (a: [string?]): [string | bigint, bigint?] => [...a, 1];
 - The elements of one spread keep their places relative to each other. After a rest element, only required elements at the end have a known place, counted from the end.
 - A place is optional if the value can be too short for it. So `g` never returns an empty tuple, but its second element can be missing.
 
+Arguments after a spread move in the same way. Each has to convert to every parameter that it can reach, and is converted before the call:
+
+```ts
+const label = (first?: string, second?: string): string => `${first ?? "-"} ${second ?? "-"}`;
+const greet = (name?: string, age?: bigint): string | undefined => name;
+const names: [string?] = [];
+label(...names, "b"); // fine, "b" is the first or the second argument
+greet(...names, 1); // error, 1 could become the name
+greet(names[0], 1); // fine, a single element is always one argument
+```
+
+- The elements of an array have no known places either, so `greet(...strings)` is an error
+- If the parameters need different conversions, such as `{ x: bigint }` and `{ y: bigint }`, the call is an error. The place is only known at runtime.
+- The same applies to labels in a tuple literal: `[...a, ...b, ...c]` for `a: [F?]`, `b: [G?]` and `c: [H?]` is an error, because the place decides which label the function of `c` needs
+- For `(...values: T)`, `T` is the type of the literal with the same elements: `[(string | bigint)?, bigint?]` for `all(...names, ...ages)`
+
 ## Equality
 
 `a === b` is true when both values have the same kind and equal contents:
@@ -287,7 +303,7 @@ const all = <T extends double | string>(v: T) => match(v, (s: string) => "s", (d
 - A value of type `T` can have properties that the constraint doesn't declare. A `T extends { x: 1 }` therefore fits `{ x: 1; y?: string }` only for some contents. If a value could belong to several members of the constraint, as for `T extends { x: string } | { y: double }`, it becomes the first member of `Q` that it fits.
 - It isn't `Exclude<T, Q>`, which goes by TypeScript's assignability: a `string` is assignable to `{}`, but doesn't fit it.
 
-Other tests, on functions or on `T` itself, may need several versions of the function. So may a conversion such as `T | { x: 1; y: 2 }` to `T | { x: 1 }`, where a value that belongs to `T` stays whole, and one that gives a function of type `T` a label. Types that give the same answers share one:
+Other tests, on functions or on `T` itself, may need several versions of the function. So may a conversion such as `T | { x: 1; y: 2 }` to `T | { x: 1 }`, where a value that belongs to `T` stays whole, and one that gives a function of type `T` a label. Types that give the same answers share one. A literal that joins functions, as `[...x, ...y]` with `X extends (F | G)[]`, or `x ?? y` for any `X` and `Y`, needs versions too, because the type arguments decide which labels they get:
 
 ```ts
 const show = <T>(v: T): string => match(v, (s: string) => s, (f: () => string) => f(), rest => "other");

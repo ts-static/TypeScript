@@ -4124,6 +4124,12 @@ var Regular_expressions_cannot_be_used_when_option_static_is_enabled = &Message{
 
 var Tagged_templates_cannot_be_used_when_option_static_is_enabled = &Message{code: 18276, category: CategoryError, key: "Tagged_templates_cannot_be_used_when_option_static_is_enabled_18276", text: "Tagged templates cannot be used when option 'static' is enabled."}
 
+var An_argument_of_type_0_can_also_reach_a_parameter_of_type_1_because_the_number_of_arguments_before_it_is_not_known_A_single_element_as_in_f_xs_0_y_keeps_the_others_in_their_places = &Message{code: 18277, category: CategoryError, key: "An_argument_of_type_0_can_also_reach_a_parameter_of_type_1_because_the_number_of_arguments_before_it_18277", text: "An argument of type '{0}' can also reach a parameter of type '{1}', because the number of arguments before it is not known. A single element, as in 'f(xs[0], y)', keeps the others in their places."}
+
+var A_parameter_of_type_1_can_get_the_value_0_because_the_number_of_arguments_is_not_known = &Message{code: 18278, category: CategoryError, key: "A_parameter_of_type_1_can_get_the_value_0_because_the_number_of_arguments_is_not_known_18278", text: "A parameter of type '{1}' can get the value '{0}', because the number of arguments is not known."}
+
+var This_argument_of_type_0_needs_a_different_conversion_for_each_parameter_that_it_can_reach_because_the_number_of_arguments_before_it_is_not_known_A_single_element_as_in_f_xs_0_y_keeps_the_others_in_their_places = &Message{code: 18279, category: CategoryError, key: "This_argument_of_type_0_needs_a_different_conversion_for_each_parameter_that_it_can_reach_because_th_18279", text: "This argument of type '{0}' needs a different conversion for each parameter that it can reach, because the number of arguments before it is not known. A single element, as in 'f(xs[0], y)', keeps the others in their places."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6726,6 +6732,9 @@ var allMessages = [...]**Message{
 	&Destructuring_a_computed_key_of_a_value_of_type_0_is_not_supported_yet_in_this_pattern_Read_it_with_instead,
 	&Regular_expressions_cannot_be_used_when_option_static_is_enabled,
 	&Tagged_templates_cannot_be_used_when_option_static_is_enabled,
+	&An_argument_of_type_0_can_also_reach_a_parameter_of_type_1_because_the_number_of_arguments_before_it_is_not_known_A_single_element_as_in_f_xs_0_y_keeps_the_others_in_their_places,
+	&A_parameter_of_type_1_can_get_the_value_0_because_the_number_of_arguments_is_not_known,
+	&This_argument_of_type_0_needs_a_different_conversion_for_each_parameter_that_it_can_reach_because_the_number_of_arguments_before_it_is_not_known_A_single_element_as_in_f_xs_0_y_keeps_the_others_in_their_places,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

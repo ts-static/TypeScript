@@ -112,44 +112,64 @@ func (c *Checker) moveTupleElements(elementTypes []*Type, elementInfos []TupleEl
 	return types, infos
 }
 
-// moveElementsOfGroups finds the types that can be at each place. If there is a rest element, the required elements at the end keep
-// their distance from the end.
-func (c *Checker) moveElementsOfGroups(groups []*movedGroup) *movedGroup {
-	type element struct {
-		t           *Type
-		info        TupleElementInfo
-		first, last int // The smallest and the largest index that it can have
-	}
-	const endless = math.MaxInt
-	var elements []element
-	minLength, maxLength := 0, 0 // Of the elements so far
-	fixedLength := -1            // The largest index of the first rest element, or -1 if there is none
+// A placedElement is an element of a group with the places that it can have among the elements of all groups.
+type placedElement struct {
+	t           *Type
+	info        TupleElementInfo
+	first, last int // The smallest and the largest index
+}
+
+// endlessPlace is the last index of an element that can have any number of others before it.
+const endlessPlace = math.MaxInt
+
+// placedElements are the elements of each group. If there is a rest element, fixedLength is the largest index that the first one
+// can start at, and otherwise it is -1.
+type placedElements struct {
+	groups [][]placedElement
+	// The smallest and the largest index at which each group can start
+	starts                            [][2]int
+	minLength, maxLength, fixedLength int
+}
+
+func (c *Checker) placeElements(groups []*movedGroup) *placedElements {
+	result := &placedElements{fixedLength: -1}
 	for _, group := range groups {
-		first, last := minLength, maxLength
+		first, last := result.minLength, result.maxLength
+		result.starts = append(result.starts, [2]int{first, last})
+		var elements []placedElement
 		for i, info := range group.infos {
-			e := element{t: c.removeMissingType(group.types[i], info.flags&ElementFlagsOptional != 0), info: info, first: first, last: last}
-			if info.flags&ElementFlagsRest != 0 {
-				if fixedLength < 0 {
-					fixedLength = last
+			e := placedElement{t: c.removeMissingType(group.types[i], info.flags&ElementFlagsOptional != 0), info: info, first: first, last: last}
+			if info.flags&ElementFlagsVariable != 0 {
+				if result.fixedLength < 0 {
+					result.fixedLength = last
 				}
-				last, e.last = endless, endless
+				last, e.last = endlessPlace, endlessPlace
 			} else {
 				first++
-				if last != endless {
+				if last != endlessPlace {
 					last++
 				}
 			}
 			if info.flags&ElementFlagsRequired != 0 {
-				minLength++
+				result.minLength++
 			}
 			elements = append(elements, e)
 		}
-		maxLength = last
+		result.maxLength = last
+		result.groups = append(result.groups, elements)
 	}
+	return result
+}
+
+// moveElementsOfGroups finds the types that can be at each place. If there is a rest element, the required elements at the end keep
+// their distance from the end.
+func (c *Checker) moveElementsOfGroups(groups []*movedGroup) *movedGroup {
+	placed := c.placeElements(groups)
+	elements, minLength, fixedLength := slices.Concat(placed.groups...), placed.minLength, placed.fixedLength
 	hasRest := fixedLength >= 0
-	var trailing []element
+	var trailing []placedElement
 	if hasRest {
-		end := core.FindLastIndex(elements, func(e element) bool { return e.info.flags&ElementFlagsRequired == 0 }) + 1
+		end := core.FindLastIndex(elements, func(e placedElement) bool { return e.info.flags&ElementFlagsRequired == 0 }) + 1
 		elements, trailing = elements[:end], elements[end:]
 		minLength -= len(trailing)
 		if fixedLength = max(fixedLength, minLength); len(trailing) != 0 {
@@ -157,25 +177,25 @@ func (c *Checker) moveElementsOfGroups(groups []*movedGroup) *movedGroup {
 			fixedLength = minLength
 		}
 	} else {
-		fixedLength = maxLength
+		fixedLength = placed.maxLength
 	}
 	result := &movedGroup{}
-	add := func(flags ElementFlags, elements []element) {
+	add := func(flags ElementFlags, elements []placedElement) {
 		info := TupleElementInfo{flags: flags}
 		if len(elements) == 1 {
 			info.labeledDeclaration = elements[0].info.labeledDeclaration
 		}
-		result.types = append(result.types, c.getUnionType(core.Map(elements, func(e element) *Type { return e.t })))
+		result.types = append(result.types, c.getUnionType(core.Map(elements, func(e placedElement) *Type { return e.t })))
 		result.infos = append(result.infos, info)
 	}
 	for index := range fixedLength {
-		add(core.IfElse(index < minLength, ElementFlagsRequired, ElementFlagsOptional), core.Filter(elements, func(e element) bool { return e.first <= index && index <= e.last }))
+		add(core.IfElse(index < minLength, ElementFlagsRequired, ElementFlagsOptional), core.Filter(elements, func(e placedElement) bool { return e.first <= index && index <= e.last }))
 	}
 	if hasRest {
-		add(ElementFlagsRest, core.Filter(elements, func(e element) bool { return e.last >= fixedLength }))
+		add(ElementFlagsRest, core.Filter(elements, func(e placedElement) bool { return e.last >= fixedLength }))
 	}
 	for _, e := range trailing {
-		add(ElementFlagsRequired, []element{e})
+		add(ElementFlagsRequired, []placedElement{e})
 	}
 	return result
 }

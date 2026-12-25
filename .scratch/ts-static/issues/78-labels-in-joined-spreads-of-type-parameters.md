@@ -1,6 +1,6 @@
 # Labels of functions where values of type parameters join
 
-Status: ready-for-agent
+Status: resolved
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -56,9 +56,21 @@ By the user on 2026-12-25. Labels have to be added by the conversion to the type
 
 ## Done when
 
-- [ ] The program prints `2` and `A`, or is an error
-- [ ] The same for optional elements, tuples with fixed and rest elements, and functions inside of records
-- [ ] Error 18199 in `staticSpreadMovesErrors.ts` is gone or has a reason
-- [ ] `x ?? y` has the right labels, also for an `X` without a constraint
-- [ ] A conversion that isn't possible is never skipped silently
-- [ ] A test covers each way in which parts join in generic code: array, tuple and object literals, spreads, `?:`, `??`, `match`, reads with a generic key and rest parameters
+- [x] The program prints `2` and `A`, or is an error
+- [x] The same for optional elements, tuples with fixed and rest elements, and functions inside of records
+- [x] Error 18199 in `staticSpreadMovesErrors.ts` is gone or has a reason
+- [x] `x ?? y` has the right labels, also for an `X` without a constraint
+- [x] A conversion that isn't possible is never skipped silently
+- [x] A test covers each way in which parts join in generic code: array, tuple and object literals, spreads, `?:`, `??`, `match`, reads with a generic key and rest parameters
+
+## Comments
+
+Built on 2026-12-25 in `checker/staticjoins.go`, together with ticket 77. The tests are `staticJoinedLabels.ts`, `staticJoinedTuples.ts` and `staticJoinedTuplesErrors.ts`. `staticJoinedLabels.ts` has each way in which parts join.
+
+- **42 programs of the experiment:** 38 are right, and 4 are errors (`curry`, `stored` and `constraintRecStored` with 18241, `indexTuple` with 18199). Before, 8 were wrong and 2 were errors.
+- The false error 18196 for `Join<X, Y>` in `staticSpreadMoves.ts` doesn't occur, and `[F, G]` gets no labels that it doesn't need
+- **Error 18199 in `staticSpreadMovesErrors.ts` is gone.** Those programs compile now. It remains where a function would need a different label for each place, as in `[...a, ...b, ...c]` for `[F?]`, `[G?]` and `[H?]`.
+- **No silent skip:** `convertFrom` records a value that doesn't fit its target. If the file has no other error, that is error 18199. No program is known that reaches it.
+- The same assumption was in the code for arguments, where a tuple with surplus elements stayed unconverted as a whole. Its other elements are converted now.
+- `getComputedReader` in `labelwalker.go` also skips a part that doesn't fit, but on purpose: the key can't read that part
+- **Random programs:** some 3,400 joins and calls with functions. The new compiler gave no wrong result, the one from before many.

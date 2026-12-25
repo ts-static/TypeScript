@@ -1,6 +1,6 @@
 # Arguments after the spread of an optional element
 
-Status: ready-for-agent
+Status: resolved
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -34,7 +34,19 @@ By the user on 2026-12-25:
 
 ## Done when
 
-- [ ] The programs are errors, also with `new`, with a rest parameter and in generic functions
-- [ ] `label(...names, "c")` still works if both parameters are a `string`, with printed output
-- [ ] A spread as the last argument still works, also with optional elements
-- [ ] The row in `docs/ts-static/unsound-rules.md` is changed
+- [x] The programs are errors, also with `new`, with a rest parameter and in generic functions
+- [x] `label(...names, "c")` still works if both parameters are a `string`, with printed output
+- [x] A spread as the last argument still works, also with optional elements
+- [x] The row in `docs/ts-static/unsound-rules.md` is changed
+
+## Comments
+
+Built on 2026-12-25 in `checker/staticarguments.go`, together with ticket 78. The tests are `staticArgumentMoves.ts` and `staticArgumentMovesErrors.ts`.
+
+- **Arrays have the same bug:** `greet(...strings)` and `greet(...strings, 1)` gave a `string` to the `bigint`. Both are errors now. A spread at the end is fine if its elements fit all parameters that they can reach.
+- A parameter that needs a value can get none if the spread is empty. That is error 18278.
+- **Inferred type arguments:** `all(...names, ...ages)` for `(...values: T)` gives `T` the type of the literal `[...names, ...ages]`. So `all(...names)` is a `[string?]`, no longer a `[string | undefined]`.
+- For a rest parameter with a tuple type, the arguments are compared as one tuple
+- **Different conversions** for the parameters are error 18279, also where only the type arguments show it. That includes labels of functions, and a literal for a `bigint` and a `double`.
+- **Combinations with tests:** constructors, rest parameters, generic code and its versions, functions that need labels, and functions that are known only by a constraint (error 18201, as for other arguments)
+- **Random programs:** some 5,000 calls with spreads of records in random order. The compiler from before gave a wrong result in 113 of 800, the new one in none.

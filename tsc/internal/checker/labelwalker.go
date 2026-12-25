@@ -254,6 +254,7 @@ func (w *conversionWalker) getPatternReader(pattern *ast.Node) *valueReader {
 
 // getComputedReader returns the reader for a part of a value that an element of a pattern with a computed key can read. The type
 // of the element is that of the entries of a dictionary, to which a known key has to be converted. See also getIndexedType.
+// A known key that doesn't fit this type can't be read, such as `b` with a key of type `a${string}`.
 func (w *conversionWalker) getComputedReader(element *ast.Node, partType *Type) *valueReader {
 	c := w.c
 	reader := w.getVariableReader(element)

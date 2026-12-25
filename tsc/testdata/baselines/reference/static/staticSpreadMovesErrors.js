@@ -25,13 +25,6 @@ const c2 = <T extends bigint[]>(a: A, t: T): [string?, ...T] => [...a, ...t];
 const c3 = <T extends bigint[]>(v: [...A, ...T]): string | undefined => v[0];
 const c4 = (v: Join<A, [bigint]>): string | undefined => v[0];
 
-// A function would need another label at its new place.
-type F = (x: bigint) => bigint;
-type G = (x: string) => string;
-const d1 = (a: [F?], b: [G?]) => [...a, ...b] as const;
-const d2 = (a: [F, ...F[]], b: G[]): [F, ...(F | G)[]] => [...a, ...b];
-const d3 = <T>(a: [T?], b: [F?]) => [...a, ...b] as const;
-
 
 //// [staticSpreadMovesErrors.js]
 const a1 = (a, b) => [...a, ...b];
@@ -49,7 +42,4 @@ const c1 = (v) => v;
 const c2 = (a, t) => [...a, ...t];
 const c3 = (v) => v[0];
 const c4 = (v) => v[0];
-const d1 = (a, b) => [...a, ...b];
-const d2 = (a, b) => [...a, ...b];
-const d3 = (a, b) => [...a, ...b];
 export {};

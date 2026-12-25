@@ -1,0 +1,290 @@
+//// [tests/cases/static/staticArgumentMovesErrors.ts] ////
+
+=== staticArgumentMovesErrors.ts ===
+// An argument after a spread has to convert to every parameter that it can reach, in the same way.
+const greet = (name?: string, age?: bigint): string | undefined => name;
+>greet : Symbol(greet, Decl(staticArgumentMovesErrors.ts, 1, 5))
+>name : Symbol(name, Decl(staticArgumentMovesErrors.ts, 1, 15))
+>age : Symbol(age, Decl(staticArgumentMovesErrors.ts, 1, 29))
+>name : Symbol(name, Decl(staticArgumentMovesErrors.ts, 1, 15))
+
+const names: [string?] = [];
+>names : Symbol(names, Decl(staticArgumentMovesErrors.ts, 2, 5))
+
+const ages: [bigint?] = [1];
+>ages : Symbol(ages, Decl(staticArgumentMovesErrors.ts, 3, 5))
+
+const strings: string[] = [];
+>strings : Symbol(strings, Decl(staticArgumentMovesErrors.ts, 4, 5))
+
+const bigints: bigint[] = [];
+>bigints : Symbol(bigints, Decl(staticArgumentMovesErrors.ts, 5, 5))
+
+const a1 = greet(...names, ...ages);
+>a1 : Symbol(a1, Decl(staticArgumentMovesErrors.ts, 6, 5))
+>greet : Symbol(greet, Decl(staticArgumentMovesErrors.ts, 1, 5))
+>names : Symbol(names, Decl(staticArgumentMovesErrors.ts, 2, 5))
+>ages : Symbol(ages, Decl(staticArgumentMovesErrors.ts, 3, 5))
+
+const a2 = greet(...names, 1);
+>a2 : Symbol(a2, Decl(staticArgumentMovesErrors.ts, 7, 5))
+>greet : Symbol(greet, Decl(staticArgumentMovesErrors.ts, 1, 5))
+>names : Symbol(names, Decl(staticArgumentMovesErrors.ts, 2, 5))
+
+const a3 = greet(...strings);
+>a3 : Symbol(a3, Decl(staticArgumentMovesErrors.ts, 8, 5))
+>greet : Symbol(greet, Decl(staticArgumentMovesErrors.ts, 1, 5))
+>strings : Symbol(strings, Decl(staticArgumentMovesErrors.ts, 4, 5))
+
+const a4 = greet(...strings, 1);
+>a4 : Symbol(a4, Decl(staticArgumentMovesErrors.ts, 9, 5))
+>greet : Symbol(greet, Decl(staticArgumentMovesErrors.ts, 1, 5))
+>strings : Symbol(strings, Decl(staticArgumentMovesErrors.ts, 4, 5))
+
+class Person {
+>Person : Symbol(Person, Decl(staticArgumentMovesErrors.ts, 9, 32))
+
+    name: string | undefined;
+>name : Symbol(Person.name, Decl(staticArgumentMovesErrors.ts, 11, 14))
+
+    constructor(name?: string, age?: bigint) { this.name = name; }
+>name : Symbol(name, Decl(staticArgumentMovesErrors.ts, 13, 16))
+>age : Symbol(age, Decl(staticArgumentMovesErrors.ts, 13, 30))
+>this.name : Symbol(Person.name, Decl(staticArgumentMovesErrors.ts, 11, 14))
+>this : Symbol(Person, Decl(staticArgumentMovesErrors.ts, 9, 32))
+>name : Symbol(Person.name, Decl(staticArgumentMovesErrors.ts, 11, 14))
+>name : Symbol(name, Decl(staticArgumentMovesErrors.ts, 13, 16))
+}
+const b1 = new Person(...names, 1);
+>b1 : Symbol(b1, Decl(staticArgumentMovesErrors.ts, 15, 5))
+>Person : Symbol(Person, Decl(staticArgumentMovesErrors.ts, 9, 32))
+>names : Symbol(names, Decl(staticArgumentMovesErrors.ts, 2, 5))
+
+const b2 = new Person(...names, ...ages);
+>b2 : Symbol(b2, Decl(staticArgumentMovesErrors.ts, 16, 5))
+>Person : Symbol(Person, Decl(staticArgumentMovesErrors.ts, 9, 32))
+>names : Symbol(names, Decl(staticArgumentMovesErrors.ts, 2, 5))
+>ages : Symbol(ages, Decl(staticArgumentMovesErrors.ts, 3, 5))
+
+// Rest parameters
+const rest = (first?: string, ...others: bigint[]): string | undefined => first;
+>rest : Symbol(rest, Decl(staticArgumentMovesErrors.ts, 19, 5))
+>first : Symbol(first, Decl(staticArgumentMovesErrors.ts, 19, 14))
+>others : Symbol(others, Decl(staticArgumentMovesErrors.ts, 19, 29))
+>first : Symbol(first, Decl(staticArgumentMovesErrors.ts, 19, 14))
+
+const c1 = rest(...names, 1);
+>c1 : Symbol(c1, Decl(staticArgumentMovesErrors.ts, 20, 5))
+>rest : Symbol(rest, Decl(staticArgumentMovesErrors.ts, 19, 5))
+>names : Symbol(names, Decl(staticArgumentMovesErrors.ts, 2, 5))
+
+const c2 = rest(...names, ...bigints);
+>c2 : Symbol(c2, Decl(staticArgumentMovesErrors.ts, 21, 5))
+>rest : Symbol(rest, Decl(staticArgumentMovesErrors.ts, 19, 5))
+>names : Symbol(names, Decl(staticArgumentMovesErrors.ts, 2, 5))
+>bigints : Symbol(bigints, Decl(staticArgumentMovesErrors.ts, 5, 5))
+
+const all = <T extends (string | bigint | undefined)[]>(...values: T): T => values;
+>all : Symbol(all, Decl(staticArgumentMovesErrors.ts, 22, 5))
+>T : Symbol(T, Decl(staticArgumentMovesErrors.ts, 22, 13))
+>values : Symbol(values, Decl(staticArgumentMovesErrors.ts, 22, 56))
+>T : Symbol(T, Decl(staticArgumentMovesErrors.ts, 22, 13))
+>T : Symbol(T, Decl(staticArgumentMovesErrors.ts, 22, 13))
+>values : Symbol(values, Decl(staticArgumentMovesErrors.ts, 22, 56))
+
+const c3: [string?, bigint?] = all(...names, ...ages);
+>c3 : Symbol(c3, Decl(staticArgumentMovesErrors.ts, 23, 5))
+>all : Symbol(all, Decl(staticArgumentMovesErrors.ts, 22, 5))
+>names : Symbol(names, Decl(staticArgumentMovesErrors.ts, 2, 5))
+>ages : Symbol(ages, Decl(staticArgumentMovesErrors.ts, 3, 5))
+
+const c4: string | undefined = all(...names, 1)[0];
+>c4 : Symbol(c4, Decl(staticArgumentMovesErrors.ts, 24, 5))
+>all : Symbol(all, Decl(staticArgumentMovesErrors.ts, 22, 5))
+>names : Symbol(names, Decl(staticArgumentMovesErrors.ts, 2, 5))
+>0 : Symbol(0)
+
+const c5: [string | undefined] = all(...names);
+>c5 : Symbol(c5, Decl(staticArgumentMovesErrors.ts, 25, 5))
+>all : Symbol(all, Decl(staticArgumentMovesErrors.ts, 22, 5))
+>names : Symbol(names, Decl(staticArgumentMovesErrors.ts, 2, 5))
+
+const tuple = (...values: [string?, bigint?]): string | undefined => values[0];
+>tuple : Symbol(tuple, Decl(staticArgumentMovesErrors.ts, 26, 5))
+>values : Symbol(values, Decl(staticArgumentMovesErrors.ts, 26, 15))
+>values : Symbol(values, Decl(staticArgumentMovesErrors.ts, 26, 15))
+>0 : Symbol(0)
+
+const c6 = tuple(...names, ...ages);
+>c6 : Symbol(c6, Decl(staticArgumentMovesErrors.ts, 27, 5))
+>tuple : Symbol(tuple, Decl(staticArgumentMovesErrors.ts, 26, 5))
+>names : Symbol(names, Decl(staticArgumentMovesErrors.ts, 2, 5))
+>ages : Symbol(ages, Decl(staticArgumentMovesErrors.ts, 3, 5))
+
+const length = (...values: [string | undefined]): bigint => values.length;
+>length : Symbol(length, Decl(staticArgumentMovesErrors.ts, 28, 5))
+>values : Symbol(values, Decl(staticArgumentMovesErrors.ts, 28, 16))
+>values.length : Symbol(length)
+>values : Symbol(values, Decl(staticArgumentMovesErrors.ts, 28, 16))
+>length : Symbol(length)
+
+const c7 = length(...names);
+>c7 : Symbol(c7, Decl(staticArgumentMovesErrors.ts, 29, 5))
+>length : Symbol(length, Decl(staticArgumentMovesErrors.ts, 28, 5))
+>names : Symbol(names, Decl(staticArgumentMovesErrors.ts, 2, 5))
+
+// A parameter can get no argument.
+const both = (first: string | bigint | undefined, second: bigint): bigint => second;
+>both : Symbol(both, Decl(staticArgumentMovesErrors.ts, 32, 5))
+>first : Symbol(first, Decl(staticArgumentMovesErrors.ts, 32, 14))
+>second : Symbol(second, Decl(staticArgumentMovesErrors.ts, 32, 49))
+>second : Symbol(second, Decl(staticArgumentMovesErrors.ts, 32, 49))
+
+const d1 = both(...names, 1);
+>d1 : Symbol(d1, Decl(staticArgumentMovesErrors.ts, 33, 5))
+>both : Symbol(both, Decl(staticArgumentMovesErrors.ts, 32, 5))
+>names : Symbol(names, Decl(staticArgumentMovesErrors.ts, 2, 5))
+
+// Generic code
+const e1 = <X extends [string?]>(x: X) => greet(...x, 1);
+>e1 : Symbol(e1, Decl(staticArgumentMovesErrors.ts, 36, 5))
+>X : Symbol(X, Decl(staticArgumentMovesErrors.ts, 36, 12))
+>x : Symbol(x, Decl(staticArgumentMovesErrors.ts, 36, 33))
+>X : Symbol(X, Decl(staticArgumentMovesErrors.ts, 36, 12))
+>greet : Symbol(greet, Decl(staticArgumentMovesErrors.ts, 1, 5))
+>x : Symbol(x, Decl(staticArgumentMovesErrors.ts, 36, 33))
+
+const e2 = <X extends string[]>(x: X) => greet(...x);
+>e2 : Symbol(e2, Decl(staticArgumentMovesErrors.ts, 37, 5))
+>X : Symbol(X, Decl(staticArgumentMovesErrors.ts, 37, 12))
+>x : Symbol(x, Decl(staticArgumentMovesErrors.ts, 37, 32))
+>X : Symbol(X, Decl(staticArgumentMovesErrors.ts, 37, 12))
+>greet : Symbol(greet, Decl(staticArgumentMovesErrors.ts, 1, 5))
+>x : Symbol(x, Decl(staticArgumentMovesErrors.ts, 37, 32))
+
+const e3 = <X extends [string?], T extends bigint>(x: X, t: T) => greet(...x, t);
+>e3 : Symbol(e3, Decl(staticArgumentMovesErrors.ts, 38, 5))
+>X : Symbol(X, Decl(staticArgumentMovesErrors.ts, 38, 12))
+>T : Symbol(T, Decl(staticArgumentMovesErrors.ts, 38, 32))
+>x : Symbol(x, Decl(staticArgumentMovesErrors.ts, 38, 51))
+>X : Symbol(X, Decl(staticArgumentMovesErrors.ts, 38, 12))
+>t : Symbol(t, Decl(staticArgumentMovesErrors.ts, 38, 56))
+>T : Symbol(T, Decl(staticArgumentMovesErrors.ts, 38, 32))
+>greet : Symbol(greet, Decl(staticArgumentMovesErrors.ts, 1, 5))
+>x : Symbol(x, Decl(staticArgumentMovesErrors.ts, 38, 51))
+>t : Symbol(t, Decl(staticArgumentMovesErrors.ts, 38, 56))
+
+const e4 = <T>(a: [T?], t: string): T | undefined => ((first?: T, second?: string) => first)(...a, t);
+>e4 : Symbol(e4, Decl(staticArgumentMovesErrors.ts, 39, 5))
+>T : Symbol(T, Decl(staticArgumentMovesErrors.ts, 39, 12))
+>a : Symbol(a, Decl(staticArgumentMovesErrors.ts, 39, 15))
+>T : Symbol(T, Decl(staticArgumentMovesErrors.ts, 39, 12))
+>t : Symbol(t, Decl(staticArgumentMovesErrors.ts, 39, 23))
+>T : Symbol(T, Decl(staticArgumentMovesErrors.ts, 39, 12))
+>first : Symbol(first, Decl(staticArgumentMovesErrors.ts, 39, 55))
+>T : Symbol(T, Decl(staticArgumentMovesErrors.ts, 39, 12))
+>second : Symbol(second, Decl(staticArgumentMovesErrors.ts, 39, 65))
+>first : Symbol(first, Decl(staticArgumentMovesErrors.ts, 39, 55))
+>a : Symbol(a, Decl(staticArgumentMovesErrors.ts, 39, 15))
+>t : Symbol(t, Decl(staticArgumentMovesErrors.ts, 39, 23))
+
+// The conversions differ.
+type Point = { x: bigint; y: bigint };
+>Point : Symbol(Point, Decl(staticArgumentMovesErrors.ts, 39, 102))
+>x : Symbol(x, Decl(staticArgumentMovesErrors.ts, 42, 14))
+>y : Symbol(y, Decl(staticArgumentMovesErrors.ts, 42, 25))
+
+const p: Point = { x: 1, y: 2 };
+>p : Symbol(p, Decl(staticArgumentMovesErrors.ts, 43, 5))
+>Point : Symbol(Point, Decl(staticArgumentMovesErrors.ts, 39, 102))
+>x : Symbol(x, Decl(staticArgumentMovesErrors.ts, 43, 18))
+>y : Symbol(y, Decl(staticArgumentMovesErrors.ts, 43, 24))
+
+const points: [Point?] = [];
+>points : Symbol(points, Decl(staticArgumentMovesErrors.ts, 44, 5))
+>Point : Symbol(Point, Decl(staticArgumentMovesErrors.ts, 39, 102))
+
+const parts = (a?: { x: bigint }, b?: { y: bigint }): void => {};
+>parts : Symbol(parts, Decl(staticArgumentMovesErrors.ts, 45, 5))
+>a : Symbol(a, Decl(staticArgumentMovesErrors.ts, 45, 15))
+>x : Symbol(x, Decl(staticArgumentMovesErrors.ts, 45, 20))
+>b : Symbol(b, Decl(staticArgumentMovesErrors.ts, 45, 33))
+>y : Symbol(y, Decl(staticArgumentMovesErrors.ts, 45, 39))
+
+parts(...points, p);
+>parts : Symbol(parts, Decl(staticArgumentMovesErrors.ts, 45, 5))
+>points : Symbol(points, Decl(staticArgumentMovesErrors.ts, 44, 5))
+>p : Symbol(p, Decl(staticArgumentMovesErrors.ts, 43, 5))
+
+parts(...points, ...points);
+>parts : Symbol(parts, Decl(staticArgumentMovesErrors.ts, 45, 5))
+>points : Symbol(points, Decl(staticArgumentMovesErrors.ts, 44, 5))
+>points : Symbol(points, Decl(staticArgumentMovesErrors.ts, 44, 5))
+
+const numbers = (a?: bigint, b?: double): void => {};
+>numbers : Symbol(numbers, Decl(staticArgumentMovesErrors.ts, 48, 5))
+>a : Symbol(a, Decl(staticArgumentMovesErrors.ts, 48, 17))
+>b : Symbol(b, Decl(staticArgumentMovesErrors.ts, 48, 28))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+numbers(...ages, 1);
+>numbers : Symbol(numbers, Decl(staticArgumentMovesErrors.ts, 48, 5))
+>ages : Symbol(ages, Decl(staticArgumentMovesErrors.ts, 3, 5))
+
+const f1 = <T extends Point>(t: T): void => parts(...points, t);
+>f1 : Symbol(f1, Decl(staticArgumentMovesErrors.ts, 50, 5))
+>T : Symbol(T, Decl(staticArgumentMovesErrors.ts, 50, 12))
+>Point : Symbol(Point, Decl(staticArgumentMovesErrors.ts, 39, 102))
+>t : Symbol(t, Decl(staticArgumentMovesErrors.ts, 50, 29))
+>T : Symbol(T, Decl(staticArgumentMovesErrors.ts, 50, 12))
+>parts : Symbol(parts, Decl(staticArgumentMovesErrors.ts, 45, 5))
+>points : Symbol(points, Decl(staticArgumentMovesErrors.ts, 44, 5))
+>t : Symbol(t, Decl(staticArgumentMovesErrors.ts, 50, 29))
+
+f1(p);
+>f1 : Symbol(f1, Decl(staticArgumentMovesErrors.ts, 50, 5))
+>p : Symbol(p, Decl(staticArgumentMovesErrors.ts, 43, 5))
+
+type F = () => string;
+>F : Symbol(F, Decl(staticArgumentMovesErrors.ts, 51, 6))
+
+type G = () => bigint;
+>G : Symbol(G, Decl(staticArgumentMovesErrors.ts, 52, 22))
+
+const orders = (a?: F | G, b?: G | F): void => {};
+>orders : Symbol(orders, Decl(staticArgumentMovesErrors.ts, 54, 5))
+>a : Symbol(a, Decl(staticArgumentMovesErrors.ts, 54, 16))
+>F : Symbol(F, Decl(staticArgumentMovesErrors.ts, 51, 6))
+>G : Symbol(G, Decl(staticArgumentMovesErrors.ts, 52, 22))
+>b : Symbol(b, Decl(staticArgumentMovesErrors.ts, 54, 26))
+>G : Symbol(G, Decl(staticArgumentMovesErrors.ts, 52, 22))
+>F : Symbol(F, Decl(staticArgumentMovesErrors.ts, 51, 6))
+
+const functions: [F?] = [];
+>functions : Symbol(functions, Decl(staticArgumentMovesErrors.ts, 55, 5))
+>F : Symbol(F, Decl(staticArgumentMovesErrors.ts, 51, 6))
+
+orders(...functions, () => 1);
+>orders : Symbol(orders, Decl(staticArgumentMovesErrors.ts, 54, 5))
+>functions : Symbol(functions, Decl(staticArgumentMovesErrors.ts, 55, 5))
+
+type HasF = { f: (a?: { x: bigint }, b?: { x: bigint }) => void };
+>HasF : Symbol(HasF, Decl(staticArgumentMovesErrors.ts, 56, 30))
+>f : Symbol(f, Decl(staticArgumentMovesErrors.ts, 57, 13))
+>a : Symbol(a, Decl(staticArgumentMovesErrors.ts, 57, 18))
+>x : Symbol(x, Decl(staticArgumentMovesErrors.ts, 57, 23))
+>b : Symbol(b, Decl(staticArgumentMovesErrors.ts, 57, 36))
+>x : Symbol(x, Decl(staticArgumentMovesErrors.ts, 57, 42))
+
+const f2 = <T extends HasF>(t: T): void => t.f(...points, p);
+>f2 : Symbol(f2, Decl(staticArgumentMovesErrors.ts, 58, 5))
+>T : Symbol(T, Decl(staticArgumentMovesErrors.ts, 58, 12))
+>HasF : Symbol(HasF, Decl(staticArgumentMovesErrors.ts, 56, 30))
+>t : Symbol(t, Decl(staticArgumentMovesErrors.ts, 58, 28))
+>T : Symbol(T, Decl(staticArgumentMovesErrors.ts, 58, 12))
+>t.f : Symbol(f, Decl(staticArgumentMovesErrors.ts, 57, 13))
+>t : Symbol(t, Decl(staticArgumentMovesErrors.ts, 58, 28))
+>f : Symbol(f, Decl(staticArgumentMovesErrors.ts, 57, 13))
+>points : Symbol(points, Decl(staticArgumentMovesErrors.ts, 44, 5))
+>p : Symbol(p, Decl(staticArgumentMovesErrors.ts, 43, 5))
+

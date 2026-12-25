@@ -1,0 +1,551 @@
+//// [tests/cases/static/staticJoinedTuples.ts] ////
+
+=== staticJoinedTuples.ts ===
+// The parts of a tuple literal get the labels of the unions at the places where they end up. In generic code, the type arguments
+// decide about the places.
+type F = () => string;
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+
+type G = () => bigint;
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+
+type H = () => double;
+>H : Symbol(H, Decl(staticJoinedTuples.ts, 3, 22))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type A = F | G | H;
+>A : Symbol(A, Decl(staticJoinedTuples.ts, 4, 22))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>H : Symbol(H, Decl(staticJoinedTuples.ts, 3, 22))
+
+type U = A | undefined;
+>U : Symbol(U, Decl(staticJoinedTuples.ts, 5, 19))
+>A : Symbol(A, Decl(staticJoinedTuples.ts, 4, 22))
+
+const f: F = () => "text";
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+
+const g: G = () => 1;
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+
+const h: H = () => 1.5;
+>h : Symbol(h, Decl(staticJoinedTuples.ts, 9, 5))
+>H : Symbol(H, Decl(staticJoinedTuples.ts, 3, 22))
+
+const show = (v: U): string => match(v, (x: F) => "F:" + x(), (x: G) => `G:${x()}`, (x: H) => `H:${x()}`, (u: undefined) => "none");
+>show : Symbol(show, Decl(staticJoinedTuples.ts, 10, 5))
+>v : Symbol(v, Decl(staticJoinedTuples.ts, 10, 14))
+>U : Symbol(U, Decl(staticJoinedTuples.ts, 5, 19))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJoinedTuples.ts, 10, 14))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 10, 41))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 10, 41))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 10, 63))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 10, 63))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 10, 85))
+>H : Symbol(H, Decl(staticJoinedTuples.ts, 3, 22))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 10, 85))
+>u : Symbol(u, Decl(staticJoinedTuples.ts, 10, 107))
+
+const print = (vs: U[]): void => console.log(vs.map(show));
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>vs : Symbol(vs, Decl(staticJoinedTuples.ts, 11, 15))
+>U : Symbol(U, Decl(staticJoinedTuples.ts, 5, 19))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>vs.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>vs : Symbol(vs, Decl(staticJoinedTuples.ts, 11, 15))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(staticJoinedTuples.ts, 10, 5))
+
+const fs: F[] = [f];
+>fs : Symbol(fs, Decl(staticJoinedTuples.ts, 13, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+
+const gs: G[] = [g];
+>gs : Symbol(gs, Decl(staticJoinedTuples.ts, 14, 5))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+
+const hs: H[] = [h];
+>hs : Symbol(hs, Decl(staticJoinedTuples.ts, 15, 5))
+>H : Symbol(H, Decl(staticJoinedTuples.ts, 3, 22))
+>h : Symbol(h, Decl(staticJoinedTuples.ts, 9, 5))
+
+// Arrays, and tuples with fixed, optional and rest elements
+const join = <X extends U[], Y extends U[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y];
+>join : Symbol(join, Decl(staticJoinedTuples.ts, 18, 5))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 18, 14))
+>U : Symbol(U, Decl(staticJoinedTuples.ts, 5, 19))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 18, 28))
+>U : Symbol(U, Decl(staticJoinedTuples.ts, 5, 19))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 18, 44))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 18, 14))
+>y : Symbol(y, Decl(staticJoinedTuples.ts, 18, 49))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 18, 28))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 18, 14))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 18, 28))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 18, 44))
+>y : Symbol(y, Decl(staticJoinedTuples.ts, 18, 49))
+
+print(join(fs, gs));
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>join : Symbol(join, Decl(staticJoinedTuples.ts, 18, 5))
+>fs : Symbol(fs, Decl(staticJoinedTuples.ts, 13, 5))
+>gs : Symbol(gs, Decl(staticJoinedTuples.ts, 14, 5))
+
+print(join<[F], G[]>([f], gs));
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>join : Symbol(join, Decl(staticJoinedTuples.ts, 18, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>gs : Symbol(gs, Decl(staticJoinedTuples.ts, 14, 5))
+
+print(join<[F, G], [H]>([f, g], [h]));
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>join : Symbol(join, Decl(staticJoinedTuples.ts, 18, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>H : Symbol(H, Decl(staticJoinedTuples.ts, 3, 22))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+>h : Symbol(h, Decl(staticJoinedTuples.ts, 9, 5))
+
+print(join<[F?], [G?]>([], [g]));
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>join : Symbol(join, Decl(staticJoinedTuples.ts, 18, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+
+print(join<[F?], [G?]>([f], [g]));
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>join : Symbol(join, Decl(staticJoinedTuples.ts, 18, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+
+const [first, second] = join<[F, ...G[]], [H]>([f, g], [h]);
+>first : Symbol(first, Decl(staticJoinedTuples.ts, 24, 7))
+>second : Symbol(second, Decl(staticJoinedTuples.ts, 24, 13))
+>join : Symbol(join, Decl(staticJoinedTuples.ts, 18, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>H : Symbol(H, Decl(staticJoinedTuples.ts, 3, 22))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+>h : Symbol(h, Decl(staticJoinedTuples.ts, 9, 5))
+
+print([first, second]);
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>first : Symbol(first, Decl(staticJoinedTuples.ts, 24, 7))
+>second : Symbol(second, Decl(staticJoinedTuples.ts, 24, 13))
+
+const three = <X extends A[], Y extends A[], Z extends A[]>(x: X, y: Y, z: Z): [...X, ...Y, ...Z] => [...x, ...y, ...z];
+>three : Symbol(three, Decl(staticJoinedTuples.ts, 26, 5))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 26, 15))
+>A : Symbol(A, Decl(staticJoinedTuples.ts, 4, 22))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 26, 29))
+>A : Symbol(A, Decl(staticJoinedTuples.ts, 4, 22))
+>Z : Symbol(Z, Decl(staticJoinedTuples.ts, 26, 44))
+>A : Symbol(A, Decl(staticJoinedTuples.ts, 4, 22))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 26, 60))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 26, 15))
+>y : Symbol(y, Decl(staticJoinedTuples.ts, 26, 65))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 26, 29))
+>z : Symbol(z, Decl(staticJoinedTuples.ts, 26, 71))
+>Z : Symbol(Z, Decl(staticJoinedTuples.ts, 26, 44))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 26, 15))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 26, 29))
+>Z : Symbol(Z, Decl(staticJoinedTuples.ts, 26, 44))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 26, 60))
+>y : Symbol(y, Decl(staticJoinedTuples.ts, 26, 65))
+>z : Symbol(z, Decl(staticJoinedTuples.ts, 26, 71))
+
+print(three(fs, gs, hs));
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>three : Symbol(three, Decl(staticJoinedTuples.ts, 26, 5))
+>fs : Symbol(fs, Decl(staticJoinedTuples.ts, 13, 5))
+>gs : Symbol(gs, Decl(staticJoinedTuples.ts, 14, 5))
+>hs : Symbol(hs, Decl(staticJoinedTuples.ts, 15, 5))
+
+print(three(hs, gs, fs));
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>three : Symbol(three, Decl(staticJoinedTuples.ts, 26, 5))
+>hs : Symbol(hs, Decl(staticJoinedTuples.ts, 15, 5))
+>gs : Symbol(gs, Decl(staticJoinedTuples.ts, 14, 5))
+>fs : Symbol(fs, Decl(staticJoinedTuples.ts, 13, 5))
+
+print(three([f], [g], hs));
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>three : Symbol(three, Decl(staticJoinedTuples.ts, 26, 5))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+>hs : Symbol(hs, Decl(staticJoinedTuples.ts, 15, 5))
+
+const end = <X extends A[], T>(x: X, t: T): [...X, T] => [...x, t];
+>end : Symbol(end, Decl(staticJoinedTuples.ts, 30, 5))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 30, 13))
+>A : Symbol(A, Decl(staticJoinedTuples.ts, 4, 22))
+>T : Symbol(T, Decl(staticJoinedTuples.ts, 30, 27))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 30, 31))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 30, 13))
+>t : Symbol(t, Decl(staticJoinedTuples.ts, 30, 36))
+>T : Symbol(T, Decl(staticJoinedTuples.ts, 30, 27))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 30, 13))
+>T : Symbol(T, Decl(staticJoinedTuples.ts, 30, 27))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 30, 31))
+>t : Symbol(t, Decl(staticJoinedTuples.ts, 30, 36))
+
+for (const v of end(fs, g)) print([v]);
+>v : Symbol(v, Decl(staticJoinedTuples.ts, 31, 10))
+>end : Symbol(end, Decl(staticJoinedTuples.ts, 30, 5))
+>fs : Symbol(fs, Decl(staticJoinedTuples.ts, 13, 5))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>v : Symbol(v, Decl(staticJoinedTuples.ts, 31, 10))
+
+print(end<[F | G], H>([g], h));
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>end : Symbol(end, Decl(staticJoinedTuples.ts, 30, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>H : Symbol(H, Decl(staticJoinedTuples.ts, 3, 22))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+>h : Symbol(h, Decl(staticJoinedTuples.ts, 9, 5))
+
+// A spread of texts moves functions to other places, too.
+const after = <X extends A[]>(names: [string?], x: X) => [...names, ...x] as const;
+>after : Symbol(after, Decl(staticJoinedTuples.ts, 35, 5))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 35, 15))
+>A : Symbol(A, Decl(staticJoinedTuples.ts, 4, 22))
+>names : Symbol(names, Decl(staticJoinedTuples.ts, 35, 30))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 35, 47))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 35, 15))
+>names : Symbol(names, Decl(staticJoinedTuples.ts, 35, 30))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 35, 47))
+>const : Symbol(const)
+
+const moved = after<[F, G]>([], [f, g]);
+>moved : Symbol(moved, Decl(staticJoinedTuples.ts, 36, 5))
+>after : Symbol(after, Decl(staticJoinedTuples.ts, 35, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+
+const showAny = (v: string | U): string => match(v, (s: string) => s, rest => show(rest));
+>showAny : Symbol(showAny, Decl(staticJoinedTuples.ts, 37, 5))
+>v : Symbol(v, Decl(staticJoinedTuples.ts, 37, 17))
+>U : Symbol(U, Decl(staticJoinedTuples.ts, 5, 19))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJoinedTuples.ts, 37, 17))
+>s : Symbol(s, Decl(staticJoinedTuples.ts, 37, 53))
+>s : Symbol(s, Decl(staticJoinedTuples.ts, 37, 53))
+>rest : Symbol(rest, Decl(staticJoinedTuples.ts, 37, 69))
+>show : Symbol(show, Decl(staticJoinedTuples.ts, 10, 5))
+>rest : Symbol(rest, Decl(staticJoinedTuples.ts, 37, 69))
+
+console.log(showAny(moved[0]), showAny(moved[1]), showAny(after<[F, G]>(["a"], [f, g])[1]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>showAny : Symbol(showAny, Decl(staticJoinedTuples.ts, 37, 5))
+>moved : Symbol(moved, Decl(staticJoinedTuples.ts, 36, 5))
+>0 : Symbol(0)
+>showAny : Symbol(showAny, Decl(staticJoinedTuples.ts, 37, 5))
+>moved : Symbol(moved, Decl(staticJoinedTuples.ts, 36, 5))
+>1 : Symbol(1)
+>showAny : Symbol(showAny, Decl(staticJoinedTuples.ts, 37, 5))
+>after : Symbol(after, Decl(staticJoinedTuples.ts, 35, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+>1 : Symbol(1)
+
+// Unions of tuples
+const either = <X extends [F] | [G, F]>(x: X, ys: G[]) => [...x, ...ys] as const;
+>either : Symbol(either, Decl(staticJoinedTuples.ts, 41, 5))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 41, 16))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 41, 40))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 41, 16))
+>ys : Symbol(ys, Decl(staticJoinedTuples.ts, 41, 45))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 41, 40))
+>ys : Symbol(ys, Decl(staticJoinedTuples.ts, 41, 45))
+>const : Symbol(const)
+
+print([...either<[F] | [G, F]>([g, f], [g])]);
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>either : Symbol(either, Decl(staticJoinedTuples.ts, 41, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+
+print([...either<[F]>([f], [g])]);
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>either : Symbol(either, Decl(staticJoinedTuples.ts, 41, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+
+// Functions inside of records
+const records = <X extends { v: A }[], Y extends { v: A }[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y];
+>records : Symbol(records, Decl(staticJoinedTuples.ts, 46, 5))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 46, 17))
+>v : Symbol(v, Decl(staticJoinedTuples.ts, 46, 28))
+>A : Symbol(A, Decl(staticJoinedTuples.ts, 4, 22))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 46, 38))
+>v : Symbol(v, Decl(staticJoinedTuples.ts, 46, 50))
+>A : Symbol(A, Decl(staticJoinedTuples.ts, 4, 22))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 46, 61))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 46, 17))
+>y : Symbol(y, Decl(staticJoinedTuples.ts, 46, 66))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 46, 38))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 46, 17))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 46, 38))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 46, 61))
+>y : Symbol(y, Decl(staticJoinedTuples.ts, 46, 66))
+
+const vf: { v: F }[] = [{ v: f }];
+>vf : Symbol(vf, Decl(staticJoinedTuples.ts, 47, 5))
+>v : Symbol(v, Decl(staticJoinedTuples.ts, 47, 11))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>v : Symbol(v, Decl(staticJoinedTuples.ts, 47, 25))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+
+const vg: { v: G }[] = [{ v: g }];
+>vg : Symbol(vg, Decl(staticJoinedTuples.ts, 48, 5))
+>v : Symbol(v, Decl(staticJoinedTuples.ts, 48, 11))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>v : Symbol(v, Decl(staticJoinedTuples.ts, 48, 25))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+
+print(records(vf, vg).map(r => r.v));
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>records(vf, vg).map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>records : Symbol(records, Decl(staticJoinedTuples.ts, 46, 5))
+>vf : Symbol(vf, Decl(staticJoinedTuples.ts, 47, 5))
+>vg : Symbol(vg, Decl(staticJoinedTuples.ts, 48, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>r : Symbol(r, Decl(staticJoinedTuples.ts, 49, 26))
+>r.v : Symbol(v, Decl(staticJoinedTuples.ts, 47, 11), Decl(staticJoinedTuples.ts, 48, 11))
+>r : Symbol(r, Decl(staticJoinedTuples.ts, 49, 26))
+>v : Symbol(v, Decl(staticJoinedTuples.ts, 47, 11), Decl(staticJoinedTuples.ts, 48, 11))
+
+// Without type parameters
+const optional = (a: [F?], b: [G?]) => [...a, ...b] as const;
+>optional : Symbol(optional, Decl(staticJoinedTuples.ts, 52, 5))
+>a : Symbol(a, Decl(staticJoinedTuples.ts, 52, 18))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>b : Symbol(b, Decl(staticJoinedTuples.ts, 52, 26))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>a : Symbol(a, Decl(staticJoinedTuples.ts, 52, 18))
+>b : Symbol(b, Decl(staticJoinedTuples.ts, 52, 26))
+>const : Symbol(const)
+
+print([...optional([], [g])]);
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>optional : Symbol(optional, Decl(staticJoinedTuples.ts, 52, 5))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+
+print([...optional([f], [g])]);
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>optional : Symbol(optional, Decl(staticJoinedTuples.ts, 52, 5))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+
+const rest = (a: [F, ...F[]], b: G[]): [F, ...(F | G)[]] => [...a, ...b];
+>rest : Symbol(rest, Decl(staticJoinedTuples.ts, 55, 5))
+>a : Symbol(a, Decl(staticJoinedTuples.ts, 55, 14))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>b : Symbol(b, Decl(staticJoinedTuples.ts, 55, 29))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>a : Symbol(a, Decl(staticJoinedTuples.ts, 55, 14))
+>b : Symbol(b, Decl(staticJoinedTuples.ts, 55, 29))
+
+print(rest([f, f], [g]));
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>rest : Symbol(rest, Decl(staticJoinedTuples.ts, 55, 5))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+
+const mixed = <T>(a: [T?], b: [F?]) => [...a, ...b] as const;
+>mixed : Symbol(mixed, Decl(staticJoinedTuples.ts, 57, 5))
+>T : Symbol(T, Decl(staticJoinedTuples.ts, 57, 15))
+>a : Symbol(a, Decl(staticJoinedTuples.ts, 57, 18))
+>T : Symbol(T, Decl(staticJoinedTuples.ts, 57, 15))
+>b : Symbol(b, Decl(staticJoinedTuples.ts, 57, 26))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>a : Symbol(a, Decl(staticJoinedTuples.ts, 57, 18))
+>b : Symbol(b, Decl(staticJoinedTuples.ts, 57, 26))
+>const : Symbol(const)
+
+print([mixed<G>([], [f])[0], mixed<G>([g], [f])[0]]);
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>mixed : Symbol(mixed, Decl(staticJoinedTuples.ts, 57, 5))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>0 : Symbol(0)
+>mixed : Symbol(mixed, Decl(staticJoinedTuples.ts, 57, 5))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>0 : Symbol(0)
+
+// `??`, also for a type parameter that includes `undefined`
+const either1 = <X, Y>(x: X | undefined, y: Y) => x ?? y;
+>either1 : Symbol(either1, Decl(staticJoinedTuples.ts, 61, 5))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 61, 17))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 61, 19))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 61, 23))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 61, 17))
+>y : Symbol(y, Decl(staticJoinedTuples.ts, 61, 40))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 61, 19))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 61, 23))
+>y : Symbol(y, Decl(staticJoinedTuples.ts, 61, 40))
+
+print([either1<F, G>(f, g), either1<F, G>(undefined, g), either1<G, F>(g, f), either1<F | G, H>(g, h)]);
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>either1 : Symbol(either1, Decl(staticJoinedTuples.ts, 61, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+>either1 : Symbol(either1, Decl(staticJoinedTuples.ts, 61, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>undefined : Symbol(undefined)
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+>either1 : Symbol(either1, Decl(staticJoinedTuples.ts, 61, 5))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>either1 : Symbol(either1, Decl(staticJoinedTuples.ts, 61, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>H : Symbol(H, Decl(staticJoinedTuples.ts, 3, 22))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+>h : Symbol(h, Decl(staticJoinedTuples.ts, 9, 5))
+
+const either2 = <X>(x: X, y: G) => x ?? y;
+>either2 : Symbol(either2, Decl(staticJoinedTuples.ts, 63, 5))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 63, 17))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 63, 20))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 63, 17))
+>y : Symbol(y, Decl(staticJoinedTuples.ts, 63, 25))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 63, 20))
+>y : Symbol(y, Decl(staticJoinedTuples.ts, 63, 25))
+
+print([either2<F | undefined>(f, g), either2<F | undefined>(undefined, g)]);
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>either2 : Symbol(either2, Decl(staticJoinedTuples.ts, 63, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+>either2 : Symbol(either2, Decl(staticJoinedTuples.ts, 63, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>undefined : Symbol(undefined)
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+
+// Rest parameters
+const all = <T extends U[]>(...v: T): T => v;
+>all : Symbol(all, Decl(staticJoinedTuples.ts, 67, 5))
+>T : Symbol(T, Decl(staticJoinedTuples.ts, 67, 13))
+>U : Symbol(U, Decl(staticJoinedTuples.ts, 5, 19))
+>v : Symbol(v, Decl(staticJoinedTuples.ts, 67, 28))
+>T : Symbol(T, Decl(staticJoinedTuples.ts, 67, 13))
+>T : Symbol(T, Decl(staticJoinedTuples.ts, 67, 13))
+>v : Symbol(v, Decl(staticJoinedTuples.ts, 67, 28))
+
+print(all(...fs, ...gs));
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>all : Symbol(all, Decl(staticJoinedTuples.ts, 67, 5))
+>fs : Symbol(fs, Decl(staticJoinedTuples.ts, 13, 5))
+>gs : Symbol(gs, Decl(staticJoinedTuples.ts, 14, 5))
+
+const pass = <X extends U[], Y extends U[]>(x: X, y: Y): [...X, ...Y] => all(...x, ...y);
+>pass : Symbol(pass, Decl(staticJoinedTuples.ts, 69, 5))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 69, 14))
+>U : Symbol(U, Decl(staticJoinedTuples.ts, 5, 19))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 69, 28))
+>U : Symbol(U, Decl(staticJoinedTuples.ts, 5, 19))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 69, 44))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 69, 14))
+>y : Symbol(y, Decl(staticJoinedTuples.ts, 69, 49))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 69, 28))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 69, 14))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 69, 28))
+>all : Symbol(all, Decl(staticJoinedTuples.ts, 67, 5))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 69, 44))
+>y : Symbol(y, Decl(staticJoinedTuples.ts, 69, 49))
+
+print(pass(fs, gs));
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>pass : Symbol(pass, Decl(staticJoinedTuples.ts, 69, 5))
+>fs : Symbol(fs, Decl(staticJoinedTuples.ts, 13, 5))
+>gs : Symbol(gs, Decl(staticJoinedTuples.ts, 14, 5))
+
+print(pass<[F, G], H[]>([f, g], hs));
+>print : Symbol(print, Decl(staticJoinedTuples.ts, 11, 5))
+>pass : Symbol(pass, Decl(staticJoinedTuples.ts, 69, 5))
+>F : Symbol(F, Decl(staticJoinedTuples.ts, 0, 0))
+>G : Symbol(G, Decl(staticJoinedTuples.ts, 2, 22))
+>H : Symbol(H, Decl(staticJoinedTuples.ts, 3, 22))
+>f : Symbol(f, Decl(staticJoinedTuples.ts, 7, 5))
+>g : Symbol(g, Decl(staticJoinedTuples.ts, 8, 5))
+>hs : Symbol(hs, Decl(staticJoinedTuples.ts, 15, 5))
+
+// Without functions in the constraint, one version is enough, so the function can be stored.
+const texts = <X extends (string | bigint)[], Y extends (string | bigint)[]>(x: X, y: Y): [...X, ...Y] => [...x, ...y];
+>texts : Symbol(texts, Decl(staticJoinedTuples.ts, 74, 5))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 74, 15))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 74, 45))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 74, 77))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 74, 15))
+>y : Symbol(y, Decl(staticJoinedTuples.ts, 74, 82))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 74, 45))
+>X : Symbol(X, Decl(staticJoinedTuples.ts, 74, 15))
+>Y : Symbol(Y, Decl(staticJoinedTuples.ts, 74, 45))
+>x : Symbol(x, Decl(staticJoinedTuples.ts, 74, 77))
+>y : Symbol(y, Decl(staticJoinedTuples.ts, 74, 82))
+
+const tools = { texts };
+>tools : Symbol(tools, Decl(staticJoinedTuples.ts, 75, 5))
+>texts : Symbol(texts, Decl(staticJoinedTuples.ts, 75, 15))
+
+const strings: string[] = ["a"];
+>strings : Symbol(strings, Decl(staticJoinedTuples.ts, 76, 5))
+
+console.log(tools.texts(strings, [1, 2]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>tools.texts : Symbol(texts, Decl(staticJoinedTuples.ts, 75, 15))
+>tools : Symbol(tools, Decl(staticJoinedTuples.ts, 75, 5))
+>texts : Symbol(texts, Decl(staticJoinedTuples.ts, 75, 15))
+>strings : Symbol(strings, Decl(staticJoinedTuples.ts, 76, 5))
+
