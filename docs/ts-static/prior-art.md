@@ -8,7 +8,9 @@ Three ideas seem to be new:
 2. **Versions shared by answers.** A generic function that tests types is compiled once for all type arguments that give its tests the same answers. This also covers some polymorphic recursion.
 3. **Labels only where needed.** Functions can be matched by their type, although only those in ambiguous unions carry anything at runtime.
 
-"New" means that we found nothing earlier as of 2026-12-24. The soundness arguments are proofs on paper, supported by random tests, and not mechanised. They are about the rules: the compiler still has known bugs, see `unsound-rules.md`. Sources marked † are cited from memory. The rules with well-known precedents are under "Notes".
+A fourth section is about recursive generic types. There, our method is that of *parametric subtyping* (DeYoung, Mordido, Pfenning and Das), and only the combination with ordered unions raises new questions.
+
+"New" means that we found nothing earlier as of 2026-12-25. The soundness arguments are proofs on paper, supported by random tests, and not mechanised. They are about the rules: the compiler still has known bugs, see `unsound-rules.md`. Sources marked † are cited from memory. The rules with well-known precedents are under "Notes".
 
 ## 1. Ordered unions
 
@@ -111,9 +113,43 @@ The price is that an index is only valid in one union, so moving to another can 
 
 The label stands for the type that the function was **last converted to**, as in Swift, and not for the type it was written with, as in CDuce. This also keeps the soundness proof simple when types refer to themselves in parameters, as in `type Self = (f: Self) => bigint`. A function has a type by comparison with its current type and not by its behaviour, so induction on the steps of the program is enough, and no logical relation is needed.
 
+## 4. Recursive generic types
+
+A generic type can contain ever larger versions of itself:
+
+```ts
+type N<T> = { v: T; n?: N<T[]> };
+type O<T> = { v: T; w: string; n?: O<T[]> };
+```
+
+Whether `O<S>` converts to `N<T>` leads to `O<S[]>` and `N<T[]>`, then to `O<S[][]>` and `N<T[][]>`, and so on. No pair repeats, so assuming the pairs that are being checked doesn't end the search.
+
+**This can't be decided in general.** DeYoung et al. prove it for records and recursive type constructors, by a reduction from the simulation of processes. Their proof needs only records with required properties, for which our conversion has the same rule. So every compiler for such a language has to reject some correct programs, or accept wrong ones. TypeScript accepts them, by assuming that types are related once they are nested deeply enough.
+
+**Parametric subtyping** is their decidable fragment. For each pair of type constructors, it derives the most general rule whose premises only relate the parameters, here "`O<S> ≤ N<T>` if `S ≤ T`". The rules are found by saturation: the premises of a nested pair are added to those of the pair around it, until nothing changes. This is sound and complete for the fragment, and always ends.
+
+We check type arguments against constraints in the same way, with two differences:
+
+- **Premises can relate a parameter to any type.** Their fragment has no rule for `intlist ≤ list<T>`, whose premise would be `int ≤ T`. Ours accepts it, and also their example of a stack that tracks its own shape, `rstack ≤ stack`, which they give as a correct subtyping outside the fragment. The price is that saturation may not end, so we need a limit, and an error for "undecided".
+- **Unions and optional properties.** They leave unions to future work. For us, a parameter compared with a union can meet the requirement in several ways. We take the first, which is sound but incomplete.
+
+### What ordered unions add
+
+**"Undecided" is not a safe answer.** For subtyping alone, a compiler can treat it as "no". But the first member that a type converts to is also defined by the members *before* it, to which it does *not* convert. The same holds for the error about members that lose their own values. If "undecided" counts as "no" there, a value silently becomes a later member. So these places need the answer "no", and have to report an error otherwise.
+
+**A proof of `≤` doesn't determine the conversion.** Read as code, a parametric rule is a function that receives the conversions of the type arguments and returns the conversion of the whole. That would compile a conversion between growing types to finitely many functions. But with `type M<T> = { p: string } | T`, the chosen member can depend on the type argument:
+
+| Conversion | Result |
+| --- | --- |
+| `{ p: "a"; q: bigint }` to `M<{ p: string; q: bigint }>` | the first member, so `q` is dropped |
+| `{ p: { p: "a"; q: bigint }; q: bigint }` to `M<{ p: { p: string; q: bigint }; q: bigint }>` | the second member, so `q` is kept |
+
+So conversion needs a smaller fragment than `≤`, in which each choice is the same for all type arguments. We haven't worked it out, and conversions between growing types are errors.
+
 ## Open problems
 
-- **Sharing versions:** prove that it keeps the behaviour, and find out whether finiteness can be decided. See section 2.
+- **Sharing versions:** prove that it keeps the behaviour, and find out whether finiteness can be decided. See section 2. Parametric subtyping suggests a fragment. If a function tests only for types without type parameters that have finitely many parts, every test of a type built from `T` should reduce to finitely many questions about `T`. We expect that finitely many versions are then enough, unless a function needs a label. `nest` is in this fragment, and `count` isn't, because it tests for `T`. This isn't proved.
+- **Conversions between growing types:** find the fragment in which a parametric rule determines the conversion. See section 4.
 - **Conversions in constant space:** each conversion of a function that can change a value adds a wrapper. Converting one function 32,768 times between `() => { x: double }` and `() => { x: double; y?: string }` overflowed the stack when the result was called. Gradual typing solves this by composing conversions (Herman, Tomb and Flanagan†; Siek, Thiemann and Wadler). Ours can't fail, which makes it easier. But the composed conversion must remember its steps, because going through `{ x }` drops `y`. It becomes urgent when tail calls compile to loops.
 - **Mechanisation:** none of the proofs in `type-theory.md` is checked by a machine.
 
@@ -136,7 +172,7 @@ The label stands for the type that the function was **last converted to**, as in
 - **`Unmatched<T, Q>`:** the difference `T \ Q` with type variables in CDuce and Elixir, and Xu et al. for records. Ours removes what fits `Q`, not what is a subtype of `Q`.
 - **Choosing a member before type arguments are filled in:** C#† and Java† choose overloads in generic code once. Alpuim et al. avoid the question: a type parameter can require that it is disjoint from another type.
 - **Generics checked once and compiled per type:** Rust†
-- **Recursive types:** conversion as the largest consistent relation, and an algorithm that assumes the pair it checks, are from Amadio and Cardelli, and Brandt and Henglein†. Types of finite values, defined by induction, are as in CDuce. Soundness by induction on the steps of a program is from Wright and Felleisen†, and Siek, Thiemann and Wadler for gradual typing.
+- **Recursive types:** conversion as the largest consistent relation, and an algorithm that assumes the pair it checks, are from Amadio and Cardelli, and Brandt and Henglein†. Types of finite values, defined by induction, are as in CDuce. For ever larger types, see section 4. Soundness by induction on the steps of a program is from Wright and Felleisen†, and Siek, Thiemann and Wadler for gradual typing.
 - **Exact literals:** Go's untyped constants and Zig's `comptime_int`
 
 ### Smaller variations that may be new
@@ -171,6 +207,7 @@ Sources marked † are cited from memory. The others were opened and checked, so
 - Castagna, Duboc, Valim: [The Design Principles of the Elixir Type System](https://arxiv.org/pdf/2306.06391), 2023
 - Castagna, Lanvin, Laurent, Nguyen: [Revisiting Occurrence Typing](https://arxiv.org/pdf/1907.05590), Science of Computer Programming 2022
 - Crary†: [Typed Compilation of Inclusive Subtyping](https://doi.org/10.1145/351240.351247), ICFP 2000
+- DeYoung, Mordido, Pfenning, Das: [Parametric Subtyping for Structural Parametric Polymorphism](https://arxiv.org/pdf/2307.13661), POPL 2024 (without the appendix). Section 2.3 has the proof of undecidability, sections 3 and 5 the fragment and its algorithm.
 - Ellis, Zhu, Yoshida, Song: [Generic Go to Go](https://arxiv.org/pdf/2208.06810), 2022
 - Frisch, Castagna, Benzaken†: Semantic Subtyping, JACM 2008
 - Griesemer et al.: [Featherweight Go](https://arxiv.org/pdf/2005.11710), OOPSLA 2020. Section 5.3 covers programs that need endlessly many versions.
