@@ -90,7 +90,15 @@ The branch has to take in changes from upstream's `main` for a long time. Every 
 - **Rules of the checker that ts-static changes** can break without a conflict when upstream adds code: unions keep their written order instead of being sorted, `UnionReductionSubtype` can drop properties, and `conversionwalker.go` has to know every expression whose value meets an expected type.
 - **Generated files** are generated again, not merged by hand.
 
-How and how often to update is ticket 91.
+### Updating from upstream
+
+Only when the user asks for it: don't schedule or automate it, and don't start it as part of another task.
+
+- **Merge upstream's `main` into `ts-static`, never rebase `ts-static` onto it.** Tickets, documents and models refer to commits of the branch by their id, and a rebase would also make us resolve the same conflict several times. Rebasing a topic branch onto `ts-static`, see "Parallel sessions", is fine.
+- Generate the generated files again instead of resolving their conflicts.
+- Afterwards, run the full check and all models, and look through upstream's changes to the checker for new places where types are compared.
+
+Ticket 91 has the measurements, and proposes safeguards against changes that break ts-static without a conflict.
 
 ## Tests
 

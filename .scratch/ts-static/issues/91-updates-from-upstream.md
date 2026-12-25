@@ -32,11 +32,21 @@ Many conflicts of the last row are in generated files, or come from one restruct
 
 A rebase replays all 111 commits of the branch, and 38 of them change `checker.go`. So one conflict can have to be resolved several times.
 
+## Decided
+
+By the user on 2026-12-25:
+
+- Upstream's `main` is merged into `ts-static`, not rebased onto. Commit ids in tickets and documents stay valid, and a conflict is resolved once.
+- An update runs only when the user asks for it. It isn't scheduled or automated.
+- Rejected: to squash the branch into a few commits before a rebase
+
+`docs/agents/ts-static.md`, "Updating from upstream", describes it.
+
 ## Proposed
 
-None of this is decided yet.
+The rest isn't decided yet.
 
-1. **Merge upstream every one to two weeks** instead of rebasing. The alternative is to squash the branch into a few commits before a rebase, and to turn on `git rerere`. This gives a shorter history, but loses the separate commits that tickets refer to.
+1. **How often**: every one to two weeks was suggested. A week of upstream's changes had no conflicts.
 2. **Generate the generated files again** instead of resolving their conflicts, such as `diagnostics_generated.go` and `options_generated.go`.
 3. **Find new code that relies on the changed rules:**
    - a debug assertion where unions are created, that a union of ts-static has the order that `compareUnionMembers` requires and no member twice
@@ -53,12 +63,11 @@ Start with 3, which is small and covers what is hardest to notice.
 
 ## To decide
 
-- Merge, or squash and rebase?
+- Whether to build the safeguards in 3 and move the code in 4
 
 ## Done when
 
-- [ ] The question above is decided
-- [ ] `docs/agents/ts-static.md` describes how to update from upstream: how often, the commands, the generated files and the checks
+- [x] It is decided whether to merge or to rebase, and `docs/agents/ts-static.md` says so
+- [ ] The question above is decided. What follows applies if the answer is yes.
 - [ ] The assertion and the test exist. The test fails if a use of `UnionReductionSubtype` or a search with `CompareTypes` is added.
 - [ ] The listed functions are in files of ts-static, no baseline changes, and the map in `docs/agents/ts-static.md` names new files
-- [ ] One update from upstream was done as described, and the full check passes
