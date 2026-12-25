@@ -1,6 +1,7 @@
 # `<` and `>` for `decimal`
 
 Status: ready-for-agent
+Priority: high, together with the other wrong results
 Milestone: 1b
 Blocked by: none
 
@@ -18,9 +19,9 @@ Agreed with the user on 2026-12-24, after ticket 12 found that `d > 1` is an err
 
 `===` is ticket 08.
 
-## Open: values without an order
+## Values without an order
 
-Found with ticket 63 on 2026-12-25. The user hasn't decided it yet.
+Found with ticket 63 on 2026-12-25.
 
 `<`, `>`, `<=` and `>=` also compile for two values of any other type that fit each other. JavaScript then compares their texts, or turns them into numbers. The result is a `boolean`, so no type is false, but it is usually not what the program means:
 
@@ -36,11 +37,16 @@ console.log(isSmaller("10", 9.0)); // false, but "a" < 1.0 and 1.0 < "a" are bot
 
 The same applies to `boolean`, `Error` and functions. A record with a `decimal` gets no error either.
 
-- **Proposed:** both operands are numbers, or both are a `string`. Everything else is an error.
-- Alternative: leave it as it is, and only add `decimal`
+**Decided** by the user on 2026-12-25:
+
+- Both operands of `<`, `>`, `<=` and `>=` must be numbers, or both must be a `string`. Everything else is an error, also `boolean` and `string | double`.
+- In generic code, the constraint decides: `T extends string` and `T extends double` work, `T extends string | double` doesn't
+- Two `decimal` values can be compared, as above. Strings are still compared by their character codes.
+- Rejected: errors only for records, arrays and functions; and leaving it as it is
 
 ## Done when
 
 - [ ] A test with printed output covers signs, zeros, equal numbers from different texts, different numbers with the same `double`, and huge and tiny exponents
 - [ ] The mixed comparisons have error cases
-- [ ] The values without an order are decided, and have error cases if they become errors
+- [ ] Each kind of value without an order has an error case, also in generic code and in unions
+- [ ] The spec has the rule under "Comparisons" or "Numbers"
