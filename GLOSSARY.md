@@ -28,6 +28,14 @@ _Avoid_: Opaque type, object type
 A test with `===` or `!==` against `null`, `undefined` or a literal, also of a discriminant property. It narrows a variable in `if` and conditional expressions. Every other question about a type is a match.
 _Avoid_: Kind test, type guard, type predicate
 
+**Equality**:
+Two values are equal, written `===`, if they have the same kind and equal contents. Every value equals itself, also `NaN`.
+_Avoid_: Identity, sameness, deep equality
+
+**Data**:
+A value that contains no function, so that it can be compared with `===`. As a constraint, written `Data`, it accepts every type with only such values.
+_Avoid_: Comparable, Eq, plain object
+
 **Fit**:
 A value fits a type when it could be converted to it. Data is judged by its contents, and a function by its current type, which is the type it was last converted to.
 _Avoid_: Instance of, conform, satisfy

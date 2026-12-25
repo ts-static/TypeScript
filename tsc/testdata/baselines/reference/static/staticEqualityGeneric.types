@@ -1,0 +1,563 @@
+//// [tests/cases/static/staticEqualityGeneric.ts] ////
+
+=== staticEqualityGeneric.ts ===
+type Point = { x: double; y?: string };
+>Point : Point
+>x : double
+>y : string | undefined
+
+const same = <T extends Data>(v: T, w: T): boolean => v === w;
+>same : <T extends Data>(v: T, w: T) => boolean
+><T extends Data>(v: T, w: T): boolean => v === w : <T extends Data>(v: T, w: T) => boolean
+>v : T
+>w : T
+>v === w : boolean
+>v : T
+>w : T
+
+const isAbsent = <T extends Data>(v: T | undefined, w: T): boolean => v !== w;
+>isAbsent : <T extends Data>(v: T | undefined, w: T) => boolean
+><T extends Data>(v: T | undefined, w: T): boolean => v !== w : <T extends Data>(v: T | undefined, w: T) => boolean
+>v : T | undefined
+>w : T
+>v !== w : boolean
+>v : T | undefined
+>w : T
+
+const nan = 0.0 / 0.0;
+>nan : double
+>0.0 / 0.0 : double
+>0.0 : 0.0
+>0.0 : 0.0
+
+console.log(same("a", "a"), same(nan, nan), same({ x: 1.0, y: "a" }, { x: 1.0, y: "a" }), same([1, 2], [1, 3]), same<Point | undefined>(undefined, { x: 1.0 }), isAbsent(undefined, 1), isAbsent<bigint>(1, 1));
+>console.log(same("a", "a"), same(nan, nan), same({ x: 1.0, y: "a" }, { x: 1.0, y: "a" }), same([1, 2], [1, 3]), same<Point | undefined>(undefined, { x: 1.0 }), isAbsent(undefined, 1), isAbsent<bigint>(1, 1)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>same("a", "a") : boolean
+>same : <T extends Data>(v: T, w: T) => boolean
+>"a" : "a"
+>"a" : "a"
+>same(nan, nan) : boolean
+>same : <T extends Data>(v: T, w: T) => boolean
+>nan : double
+>nan : double
+>same({ x: 1.0, y: "a" }, { x: 1.0, y: "a" }) : boolean
+>same : <T extends Data>(v: T, w: T) => boolean
+>{ x: 1.0, y: "a" } : { x: double; y: string; }
+>x : double
+>1.0 : 1.0
+>y : string
+>"a" : "a"
+>{ x: 1.0, y: "a" } : { x: double; y: string; }
+>x : double
+>1.0 : 1.0
+>y : string
+>"a" : "a"
+>same([1, 2], [1, 3]) : boolean
+>same : <T extends Data>(v: T, w: T) => boolean
+>[1, 2] : bigint[]
+>1 : 1
+>2 : 2
+>[1, 3] : bigint[]
+>1 : 1
+>3 : 3
+>same<Point | undefined>(undefined, { x: 1.0 }) : boolean
+>same : <T extends Data>(v: T, w: T) => boolean
+>undefined : undefined
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>isAbsent(undefined, 1) : boolean
+>isAbsent : <T extends Data>(v: T | undefined, w: T) => boolean
+>undefined : undefined
+>1 : 1
+>isAbsent<bigint>(1, 1) : boolean
+>isAbsent : <T extends Data>(v: T | undefined, w: T) => boolean
+>1 : 1
+>1 : 1
+
+const contains = <T extends Data>(list: T[], value: T): boolean => list.filter(v => v === value).length > 0;
+>contains : <T extends Data>(list: T[], value: T) => boolean
+><T extends Data>(list: T[], value: T): boolean => list.filter(v => v === value).length > 0 : <T extends Data>(list: T[], value: T) => boolean
+>list : T[]
+>value : T
+>list.filter(v => v === value).length > 0 : boolean
+>list.filter(v => v === value).length : bigint
+>list.filter(v => v === value) : T[]
+>list.filter : (f: (value: T) => boolean) => T[]
+>list : T[]
+>filter : (f: (value: T) => boolean) => T[]
+>v => v === value : (v: T) => boolean
+>v : T
+>v === value : boolean
+>v : T
+>value : T
+>length : bigint
+>0 : 0
+
+console.log(contains([{ x: 1.0 }, { x: 2.0 }], { x: 2.0 }), contains<Json>([null, 1.5], 1.5), contains(["a"], "b"), contains([[nan]], [nan]));
+>console.log(contains([{ x: 1.0 }, { x: 2.0 }], { x: 2.0 }), contains<Json>([null, 1.5], 1.5), contains(["a"], "b"), contains([[nan]], [nan])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>contains([{ x: 1.0 }, { x: 2.0 }], { x: 2.0 }) : boolean
+>contains : <T extends Data>(list: T[], value: T) => boolean
+>[{ x: 1.0 }, { x: 2.0 }] : { x: double; }[]
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 2.0 } : { x: double; }
+>x : double
+>2.0 : 2.0
+>{ x: 2.0 } : { x: double; }
+>x : double
+>2.0 : 2.0
+>contains<Json>([null, 1.5], 1.5) : boolean
+>contains : <T extends Data>(list: T[], value: T) => boolean
+>[null, 1.5] : (1.5 | null)[]
+>1.5 : 1.5
+>1.5 : 1.5
+>contains(["a"], "b") : boolean
+>contains : <T extends Data>(list: T[], value: T) => boolean
+>["a"] : string[]
+>"a" : "a"
+>"b" : "b"
+>contains([[nan]], [nan]) : boolean
+>contains : <T extends Data>(list: T[], value: T) => boolean
+>[[nan]] : double[][]
+>[nan] : double[]
+>nan : double
+>[nan] : double[]
+>nan : double
+
+// The constraint can also require properties.
+const sameItem = <T extends Data & { id: bigint }>(v: T, w: T): boolean => v === w && v.id === w.id;
+>sameItem : <T extends Data & { id: bigint; }>(v: T, w: T) => boolean
+><T extends Data & { id: bigint }>(v: T, w: T): boolean => v === w && v.id === w.id : <T extends Data & { id: bigint; }>(v: T, w: T) => boolean
+>id : bigint
+>v : T
+>w : T
+>v === w && v.id === w.id : boolean
+>v === w : boolean
+>v : T
+>w : T
+>v.id === w.id : boolean
+>v.id : bigint
+>v : T
+>id : bigint
+>w.id : bigint
+>w : T
+>id : bigint
+
+const byId = <T extends { id: bigint } & Data>(list: T[], id: bigint, other: T): T[] => list.filter(v => v.id === id && v !== other);
+>byId : <T extends { id: bigint; } & Data>(list: T[], id: bigint, other: T) => T[]
+><T extends { id: bigint } & Data>(list: T[], id: bigint, other: T): T[] => list.filter(v => v.id === id && v !== other) : <T extends { id: bigint; } & Data>(list: T[], id: bigint, other: T) => T[]
+>id : bigint
+>list : T[]
+>id : bigint
+>other : T
+>list.filter(v => v.id === id && v !== other) : T[]
+>list.filter : (f: (value: T) => boolean) => T[]
+>list : T[]
+>filter : (f: (value: T) => boolean) => T[]
+>v => v.id === id && v !== other : (v: T) => boolean
+>v : T
+>v.id === id && v !== other : boolean
+>v.id === id : boolean
+>v.id : bigint
+>v : T
+>id : bigint
+>id : bigint
+>v !== other : boolean
+>v : T
+>other : T
+
+console.log(sameItem({ id: 1, name: "a" }, { id: 1, name: "a" }), sameItem({ id: 1, name: "a" }, { id: 1, name: "b" }), byId([{ id: 1, x: 1.0 }, { id: 1, x: 2.0 }], 1, { id: 1, x: 1.0 }));
+>console.log(sameItem({ id: 1, name: "a" }, { id: 1, name: "a" }), sameItem({ id: 1, name: "a" }, { id: 1, name: "b" }), byId([{ id: 1, x: 1.0 }, { id: 1, x: 2.0 }], 1, { id: 1, x: 1.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameItem({ id: 1, name: "a" }, { id: 1, name: "a" }) : boolean
+>sameItem : <T extends Data & { id: bigint; }>(v: T, w: T) => boolean
+>{ id: 1, name: "a" } : { id: bigint; name: string; }
+>id : bigint
+>1 : 1
+>name : string
+>"a" : "a"
+>{ id: 1, name: "a" } : { id: bigint; name: string; }
+>id : bigint
+>1 : 1
+>name : string
+>"a" : "a"
+>sameItem({ id: 1, name: "a" }, { id: 1, name: "b" }) : boolean
+>sameItem : <T extends Data & { id: bigint; }>(v: T, w: T) => boolean
+>{ id: 1, name: "a" } : { id: bigint; name: string; }
+>id : bigint
+>1 : 1
+>name : string
+>"a" : "a"
+>{ id: 1, name: "b" } : { id: bigint; name: string; }
+>id : bigint
+>1 : 1
+>name : string
+>"b" : "b"
+>byId([{ id: 1, x: 1.0 }, { id: 1, x: 2.0 }], 1, { id: 1, x: 1.0 }) : { id: bigint; x: double; }[]
+>byId : <T extends { id: bigint; } & Data>(list: T[], id: bigint, other: T) => T[]
+>[{ id: 1, x: 1.0 }, { id: 1, x: 2.0 }] : { id: bigint; x: double; }[]
+>{ id: 1, x: 1.0 } : { id: bigint; x: double; }
+>id : bigint
+>1 : 1
+>x : double
+>1.0 : 1.0
+>{ id: 1, x: 2.0 } : { id: bigint; x: double; }
+>id : bigint
+>1 : 1
+>x : double
+>2.0 : 2.0
+>1 : 1
+>{ id: 1, x: 1.0 } : { id: bigint; x: double; }
+>id : bigint
+>1 : 1
+>x : double
+>1.0 : 1.0
+
+// One type parameter can depend on another.
+const unique = <T extends Data>(list: T[]): T[] => match(list, ([]: []) => [], ([first, ...rest]: [T, ...T[]]) => [first, ...unique(rest.filter(v => v !== first))]);
+>unique : <T extends Data>(list: T[]) => T[]
+><T extends Data>(list: T[]): T[] => match(list, ([]: []) => [], ([first, ...rest]: [T, ...T[]]) => [first, ...unique(rest.filter(v => v !== first))]) : <T extends Data>(list: T[]) => T[]
+>list : T[]
+>match(list, ([]: []) => [], ([first, ...rest]: [T, ...T[]]) => [first, ...unique(rest.filter(v => v !== first))]) : T[]
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>list : T[]
+>([]: []) => [] : ([]: []) => never[]
+>[] : never[]
+>([first, ...rest]: [T, ...T[]]) => [first, ...unique(rest.filter(v => v !== first))] : ([first, ...rest]: [T, ...T[]]) => T[]
+>first : T
+>rest : T[]
+>[first, ...unique(rest.filter(v => v !== first))] : T[]
+>first : T
+>...unique(rest.filter(v => v !== first)) : T
+>unique(rest.filter(v => v !== first)) : T[]
+>unique : <T extends Data>(list: T[]) => T[]
+>rest.filter(v => v !== first) : T[]
+>rest.filter : (f: (value: T) => boolean) => T[]
+>rest : T[]
+>filter : (f: (value: T) => boolean) => T[]
+>v => v !== first : (v: T) => boolean
+>v : T
+>v !== first : boolean
+>v : T
+>first : T
+
+const pairs = <T extends Data, U extends T>(v: T, w: U, x: U): boolean[] => [same<T>(v, w), w === x, { v } === { v: w }];
+>pairs : <T extends Data, U extends T>(v: T, w: U, x: U) => boolean[]
+><T extends Data, U extends T>(v: T, w: U, x: U): boolean[] => [same<T>(v, w), w === x, { v } === { v: w }] : <T extends Data, U extends T>(v: T, w: U, x: U) => boolean[]
+>v : T
+>w : U
+>x : U
+>[same<T>(v, w), w === x, { v } === { v: w }] : boolean[]
+>same<T>(v, w) : boolean
+>same : <T_1 extends Data>(v: T_1, w: T_1) => boolean
+>v : T
+>w : U
+>w === x : boolean
+>w : U
+>x : U
+>{ v } === { v: w } : boolean
+>{ v } : { v: T; }
+>v : T
+>{ v: w } : { v: U; }
+>v : U
+>w : U
+
+console.log(unique([1.5, 2.5, 1.5]), unique([["a"], ["b"], ["a"]]), pairs<Point, Point>({ x: 1.0 }, { x: 1.0 }, { x: 2.0 }));
+>console.log(unique([1.5, 2.5, 1.5]), unique([["a"], ["b"], ["a"]]), pairs<Point, Point>({ x: 1.0 }, { x: 1.0 }, { x: 2.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>unique([1.5, 2.5, 1.5]) : double[]
+>unique : <T extends Data>(list: T[]) => T[]
+>[1.5, 2.5, 1.5] : double[]
+>1.5 : 1.5
+>2.5 : 2.5
+>1.5 : 1.5
+>unique([["a"], ["b"], ["a"]]) : string[][]
+>unique : <T extends Data>(list: T[]) => T[]
+>[["a"], ["b"], ["a"]] : string[][]
+>["a"] : string[]
+>"a" : "a"
+>["b"] : string[]
+>"b" : "b"
+>["a"] : string[]
+>"a" : "a"
+>pairs<Point, Point>({ x: 1.0 }, { x: 1.0 }, { x: 2.0 }) : boolean[]
+>pairs : <T extends Data, U extends T>(v: T, w: U, x: U) => boolean[]
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 2.0 } : { x: double; }
+>x : double
+>2.0 : 2.0
+
+// Types that contain a type parameter.
+const samePair = <T extends Data>(v: [T, T[]], w: [T, T[]]): boolean => v === w;
+>samePair : <T extends Data>(v: [T, T[]], w: [T, T[]]) => boolean
+><T extends Data>(v: [T, T[]], w: [T, T[]]): boolean => v === w : <T extends Data>(v: [T, T[]], w: [T, T[]]) => boolean
+>v : [T, T[]]
+>w : [T, T[]]
+>v === w : boolean
+>v : [T, T[]]
+>w : [T, T[]]
+
+const sameWithout = <T extends Data & { x: double }>(v: T, w: T): boolean => ({ ...v, x: 0.0 }) === { ...w, x: 0.0 };
+>sameWithout : <T extends Data & { x: double; }>(v: T, w: T) => boolean
+><T extends Data & { x: double }>(v: T, w: T): boolean => ({ ...v, x: 0.0 }) === { ...w, x: 0.0 } : <T extends Data & { x: double; }>(v: T, w: T) => boolean
+>x : double
+>v : T
+>w : T
+>({ ...v, x: 0.0 }) === { ...w, x: 0.0 } : boolean
+>({ ...v, x: 0.0 }) : Omit<T, "x"> & { x: double; }
+>{ ...v, x: 0.0 } : Omit<T, "x"> & { x: double; }
+>v : T
+>x : double
+>0.0 : 0.0
+>{ ...w, x: 0.0 } : Omit<T, "x"> & { x: double; }
+>w : T
+>x : double
+>0.0 : 0.0
+
+console.log(samePair(["a", ["b"]], ["a", ["b"]]), sameWithout({ x: 1.0, y: "a" }, { x: 2.0, y: "a" }));
+>console.log(samePair(["a", ["b"]], ["a", ["b"]]), sameWithout({ x: 1.0, y: "a" }, { x: 2.0, y: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>samePair(["a", ["b"]], ["a", ["b"]]) : boolean
+>samePair : <T extends Data>(v: [T, T[]], w: [T, T[]]) => boolean
+>["a", ["b"]] : [string, string[]]
+>"a" : "a"
+>["b"] : string[]
+>"b" : "b"
+>["a", ["b"]] : [string, string[]]
+>"a" : "a"
+>["b"] : string[]
+>"b" : "b"
+>sameWithout({ x: 1.0, y: "a" }, { x: 2.0, y: "a" }) : boolean
+>sameWithout : <T extends Data & { x: double; }>(v: T, w: T) => boolean
+>{ x: 1.0, y: "a" } : { x: double; y: string; }
+>x : double
+>1.0 : 1.0
+>y : string
+>"a" : "a"
+>{ x: 2.0, y: "a" } : { x: double; y: string; }
+>x : double
+>2.0 : 2.0
+>y : string
+>"a" : "a"
+
+// Constraints that rule functions out by themselves need no `Data`.
+const sameText = <T extends string | double>(v: T, w: T): boolean => v === w;
+>sameText : <T extends string | double>(v: T, w: T) => boolean
+><T extends string | double>(v: T, w: T): boolean => v === w : <T extends string | double>(v: T, w: T) => boolean
+>v : T
+>w : T
+>v === w : boolean
+>v : T
+>w : T
+
+const sameJson = <T extends Json>(v: T, w: T): boolean => v === w;
+>sameJson : <T extends Json>(v: T, w: T) => boolean
+><T extends Json>(v: T, w: T): boolean => v === w : <T extends Json>(v: T, w: T) => boolean
+>v : T
+>w : T
+>v === w : boolean
+>v : T
+>w : T
+
+console.log(sameText("a", "a"), sameText(nan, nan), sameJson([null], [null]));
+>console.log(sameText("a", "a"), sameText(nan, nan), sameJson([null], [null])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameText("a", "a") : boolean
+>sameText : <T extends string | double>(v: T, w: T) => boolean
+>"a" : "a"
+>"a" : "a"
+>sameText(nan, nan) : boolean
+>sameText : <T extends string | double>(v: T, w: T) => boolean
+>nan : double
+>nan : double
+>sameJson([null], [null]) : boolean
+>sameJson : <T extends Json>(v: T, w: T) => boolean
+>[null] : null[]
+>[null] : null[]
+
+// Comparing with a primitive needs no constraint.
+const isThree = <T>(v: T): boolean => v === 3;
+>isThree : <T>(v: T) => boolean
+><T>(v: T): boolean => v === 3 : <T>(v: T) => boolean
+>v : T
+>v === 3 : boolean
+>v : T
+>3 : 3
+
+const isHalf = <T>(v: T): boolean => v === 0.5;
+>isHalf : <T>(v: T) => boolean
+><T>(v: T): boolean => v === 0.5 : <T>(v: T) => boolean
+>v : T
+>v === 0.5 : boolean
+>v : T
+>0.5 : 0.5
+
+const isText = <T extends Data>(v: T): boolean => v === "3";
+>isText : <T extends Data>(v: T) => boolean
+><T extends Data>(v: T): boolean => v === "3" : <T extends Data>(v: T) => boolean
+>v : T
+>v === "3" : boolean
+>v : T
+>"3" : "3"
+
+const three: bigint = 3;
+>three : bigint
+>3 : 3
+
+const decimalThree: decimal = 3;
+>decimalThree : decimal
+>3 : 3
+
+console.log(isThree(three), isThree(3.0), isThree(decimalThree), isThree("3"), isThree(() => 3), isHalf<decimal>(0.5), isHalf(0.5), isText("3"), isText(three));
+>console.log(isThree(three), isThree(3.0), isThree(decimalThree), isThree("3"), isThree(() => 3), isHalf<decimal>(0.5), isHalf(0.5), isText("3"), isText(three)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isThree(three) : boolean
+>isThree : <T>(v: T) => boolean
+>three : bigint
+>isThree(3.0) : boolean
+>isThree : <T>(v: T) => boolean
+>3.0 : 3.0
+>isThree(decimalThree) : boolean
+>isThree : <T>(v: T) => boolean
+>decimalThree : decimal
+>isThree("3") : boolean
+>isThree : <T>(v: T) => boolean
+>"3" : "3"
+>isThree(() => 3) : boolean
+>isThree : <T>(v: T) => boolean
+>() => 3 : () => 3
+>3 : 3
+>isHalf<decimal>(0.5) : boolean
+>isHalf : <T>(v: T) => boolean
+>0.5 : 0.5
+>isHalf(0.5) : boolean
+>isHalf : <T>(v: T) => boolean
+>0.5 : 0.5
+>isText("3") : boolean
+>isText : <T extends Data>(v: T) => boolean
+>"3" : "3"
+>isText(three) : boolean
+>isText : <T extends Data>(v: T) => boolean
+>three : bigint
+
+// Generic functions as values.
+const equal: (v: Point, w: Point) => boolean = same;
+>equal : (v: Point, w: Point) => boolean
+>v : Point
+>w : Point
+>same : <T extends Data>(v: T, w: T) => boolean
+
+const equalLists: <T extends Data>(v: T[], w: T[]) => boolean = same;
+>equalLists : <T extends Data>(v: T[], w: T[]) => boolean
+>v : T[]
+>w : T[]
+>same : <T extends Data>(v: T, w: T) => boolean
+
+console.log(equal({ x: 1.0 }, { x: 1.0 }), equalLists([1], [1]));
+>console.log(equal({ x: 1.0 }, { x: 1.0 }), equalLists([1], [1])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>equal({ x: 1.0 }, { x: 1.0 }) : boolean
+>equal : (v: Point, w: Point) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>equalLists([1], [1]) : boolean
+>equalLists : <T extends Data>(v: T[], w: T[]) => boolean
+>[1] : bigint[]
+>1 : 1
+>[1] : bigint[]
+>1 : 1
+
+// A value that is only known by a constraint can have more properties, which don't count.
+const sameInner = <T extends { inner: { x: double } }>(v: T, w: T): boolean => v.inner === w.inner;
+>sameInner : <T extends { inner: { x: double; }; }>(v: T, w: T) => boolean
+><T extends { inner: { x: double } }>(v: T, w: T): boolean => v.inner === w.inner : <T extends { inner: { x: double; }; }>(v: T, w: T) => boolean
+>inner : { x: double; }
+>x : double
+>v : T
+>w : T
+>v.inner === w.inner : boolean
+>v.inner : { x: double; }
+>v : T
+>inner : { x: double; }
+>w.inner : { x: double; }
+>w : T
+>inner : { x: double; }
+
+console.log(sameInner({ inner: { x: 1.0, y: 1.0 } }, { inner: { x: 1.0, y: 2.0 } }));
+>console.log(sameInner({ inner: { x: 1.0, y: 1.0 } }, { inner: { x: 1.0, y: 2.0 } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameInner({ inner: { x: 1.0, y: 1.0 } }, { inner: { x: 1.0, y: 2.0 } }) : boolean
+>sameInner : <T extends { inner: { x: double; }; }>(v: T, w: T) => boolean
+>{ inner: { x: 1.0, y: 1.0 } } : { inner: { x: double; y: double; }; }
+>inner : { x: double; y: double; }
+>{ x: 1.0, y: 1.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>1.0 : 1.0
+>{ inner: { x: 1.0, y: 2.0 } } : { inner: { x: double; y: double; }; }
+>inner : { x: double; y: double; }
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+
+type Box<T extends Data> = { value: T };
+>Box : Box<T>
+>value : T
+
+const sameBox = <T extends Data>(v: Box<T>, w: Box<T>): boolean => v === w;
+>sameBox : <T extends Data>(v: Box<T>, w: Box<T>) => boolean
+><T extends Data>(v: Box<T>, w: Box<T>): boolean => v === w : <T extends Data>(v: Box<T>, w: Box<T>) => boolean
+>v : Box<T>
+>w : Box<T>
+>v === w : boolean
+>v : Box<T>
+>w : Box<T>
+
+console.log(sameBox({ value: "a" }, { value: "a" }));
+>console.log(sameBox({ value: "a" }, { value: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameBox({ value: "a" }, { value: "a" }) : boolean
+>sameBox : <T extends Data>(v: Box<T>, w: Box<T>) => boolean
+>{ value: "a" } : { value: string; }
+>value : string
+>"a" : "a"
+>{ value: "a" } : { value: string; }
+>value : string
+>"a" : "a"
+

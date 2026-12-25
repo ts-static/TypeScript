@@ -174,6 +174,15 @@ declare const match: <T, R>(value: T, ...handlers: readonly ((value: never) => R
 // The checker decides this by the rules of `match`, and not by assignability.
 type Unmatched<T, Q> = T extends Q ? never : T;
 
+// Comparing.
+
+/**
+ * Everything that `===` can compare: all values except functions, and records, arrays and classes that contain functions.
+ * It can only be the constraint of a type parameter, as in `<T extends Data>` or `<T extends Data & { id: bigint }>`.
+ */
+// The checker knows what it means, see checker/equality.go.
+type Data = intrinsic;
+
 // Output.
 
 /** Everything that can be printed: all values except functions, and records and arrays that contain functions. */

@@ -189,6 +189,9 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 	case ast.KindTypePredicate:
 		c.error(node, diagnostics.Type_predicates_cannot_be_used_when_option_static_is_enabled_because_they_are_not_proven)
 	case ast.KindTypeReference, ast.KindExpressionWithTypeArguments, ast.KindIntersectionType:
+		if ast.IsTypeReferenceNode(node) {
+			r.checkDataReference(node)
+		}
 		if isStaticTypeNode(node) {
 			r.checkTypeNode(node)
 		}
@@ -310,30 +313,6 @@ func (r *staticRules) checkOperator(node *ast.Node) {
 			r.checkAssignment(binary.Left, operator)
 		}
 	}
-}
-
-// checkStaticEquality reports a comparison for which JavaScript's `===` can give a wrong answer. An object never equals a
-// primitive, so it is only wrong if both operands can be objects.
-func (c *Checker) checkStaticEquality(node *ast.Node, operator ast.Kind, left *ast.Node, right *ast.Node, leftType *Type, rightType *Type) {
-	if operator != ast.KindEqualsEqualsEqualsToken && operator != ast.KindExclamationEqualsEqualsToken ||
-		isLiteralExpressionOfObject(left) || isLiteralExpressionOfObject(right) {
-		// There is already an error.
-		return
-	}
-	p := &conversionPlanner{c: c}
-	leftConstraint, rightConstraint := c.mapType(leftType, p.constraintOf), c.mapType(rightType, p.constraintOf)
-	canBeObject := func(t *Type) bool { return !isPrimitiveConversionType(t) }
-	var message *diagnostics.Message
-	switch {
-	case someType(leftConstraint, canBeObject) && someType(rightConstraint, canBeObject),
-		c.isComparedAsDecimal(leftConstraint, rightConstraint), c.isComparedAsDecimal(rightConstraint, leftConstraint):
-		message = diagnostics.Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_both_can_be_an_object_array_or_function
-	case c.isComparedAsOtherNumber(leftConstraint, rightConstraint) || c.isComparedAsOtherNumber(rightConstraint, leftConstraint):
-		message = diagnostics.Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_a_bigint_literal_would_not_equal_the_same_double
-	default:
-		return
-	}
-	c.error(node, message, c.TypeToString(leftType), c.TypeToString(rightType), scanner.TokenToString(operator))
 }
 
 // checkAssignment reports an assignment, unless the checker has already rejected its target. Its messages for
@@ -497,7 +476,8 @@ func (r *staticRules) checkCall(node *ast.Node) {
 		(ast.IsCallExpression(node) || ast.IsNewExpression(node)) && core.Some(node.Arguments(), func(argument *ast.Node) bool { return c.isErrorType(c.getTypeOfExpression(argument)) })
 	if signature.target != nil && signature.mapper != nil && len(node.TypeArguments()) == 0 && !hasError {
 		for _, parameter := range signature.target.TypeParameters() {
-			if c.instantiateType(parameter, signature.mapper) == c.unknownType {
+			argument := c.instantiateType(parameter, signature.mapper)
+			if argument == c.unknownType || c.withoutData(argument) != argument && !r.hasErrorIn(node) {
 				c.error(ast.GetInvokedExpression(node), diagnostics.Type_parameter_0_cannot_be_inferred_Write_its_type_argument_explicitly, c.TypeToString(parameter))
 			}
 		}
@@ -525,7 +505,7 @@ func (r *staticRules) checkForAny(node *ast.Node) bool {
 		return false
 	case isStaticTypeNode(node):
 		t = c.getTypeFromTypeNode(node)
-		if t.flags&TypeFlagsAnyOrUnknown == 0 {
+		if t.flags&TypeFlagsAnyOrUnknown == 0 || t == c.dataType {
 			return false
 		}
 	case ast.IsFunctionDeclaration(node):

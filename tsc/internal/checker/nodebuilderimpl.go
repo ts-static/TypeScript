@@ -3437,6 +3437,9 @@ func (b *NodeBuilderImpl) typeToTypeNode(t *Type) *ast.TypeNode {
 		b.ctx.approximateLength += 3
 		return b.f.NewKeywordTypeNode(core.IfElse(t == b.ch.intrinsicMarkerType, ast.KindIntrinsicKeyword, ast.KindAnyKeyword))
 	}
+	if t == b.ch.dataType {
+		return b.f.NewTypeReferenceNode(b.newIdentifier("Data", nil), nil)
+	}
 	if t.flags&TypeFlagsUnknown != 0 {
 		return b.f.NewKeywordTypeNode(ast.KindUnknownKeyword)
 	}

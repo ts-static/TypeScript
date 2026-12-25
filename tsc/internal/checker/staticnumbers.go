@@ -124,45 +124,6 @@ func (c *Checker) hasDoubleOperands(operator ast.Kind, left *Type, right *Type) 
 		c.isTypeAssignableTo(left, c.numberType) && c.isTypeAssignableTo(right, c.numberType)
 }
 
-// getComparedType returns the type to which one operand of `===` is converted. A `bigint` literal becomes a `double` if the
-// other operand can be a `double`, but not a `bigint`.
-func (c *Checker) getComparedType(t *Type, other *Type) *Type {
-	if !c.static || !c.maybeTypeOfKind(t, TypeFlagsBigIntLiteral) || !c.maybeTypeOfKind(other, TypeFlagsNumberLike) || c.maybeTypeOfKind(other, TypeFlagsBigIntLike) {
-		return t
-	}
-	return c.mapType(t, func(t *Type) *Type {
-		if t.flags&TypeFlagsBigIntLiteral != 0 {
-			if double := c.getDoubleOfBigInt(t); double != nil {
-				return double
-			}
-		}
-		return t
-	})
-}
-
-// isComparedAsOtherNumber reports whether a type has a `bigint` literal that is compared only as a `bigint`, although the
-// other operand can also be the `double` with the same value. A type parameter without a constraint, here `unknown`, can be
-// both.
-func (c *Checker) isComparedAsOtherNumber(t *Type, other *Type) bool {
-	return c.maybeTypeOfKind(other, TypeFlagsBigIntLike|TypeFlagsUnknown) && someType(t, func(t *Type) bool {
-		if t.flags&TypeFlagsBigIntLiteral == 0 {
-			return false
-		}
-		double := c.getDoubleOfBigInt(t)
-		return double != nil && someType(other, func(t *Type) bool {
-			return t.flags&TypeFlagsUnknown != 0 || t.flags&TypeFlagsNumberLike != 0 && c.isTypeComparableTo(double, t)
-		})
-	})
-}
-
-// isComparedAsDecimal reports whether a type has a literal that is compared as a `bigint` or `double`, although the other
-// operand can also be the `decimal` with the same value. A type parameter without a constraint can be one, but for a `bigint`
-// literal, isComparedAsOtherNumber reports that.
-func (c *Checker) isComparedAsDecimal(t *Type, other *Type) bool {
-	return someType(t, c.hasDecimal) && someType(other, c.isDecimal) ||
-		c.maybeTypeOfKind(t, TypeFlagsNumberLiteral) && c.maybeTypeOfKind(other, TypeFlagsUnknown)
-}
-
 func isArithmeticOperator(operator ast.Kind) bool {
 	switch operator {
 	case ast.KindPlusToken, ast.KindMinusToken, ast.KindAsteriskToken, ast.KindAsteriskAsteriskToken, ast.KindSlashToken, ast.KindPercentToken,
@@ -232,6 +193,7 @@ func (c *Checker) numberToSource(t *Type) string {
 // uses the value as it is, so `3` is no type argument for `T extends double`, and an array, whose `length` is a plain number
 // in JavaScript, is none for `T extends { length: bigint }`.
 func (c *Checker) satisfiesWithoutConversion(source *Type, constraint *Type) bool {
+	constraint = c.withoutData(constraint)
 	if !c.static || source == constraint || !c.isTypeAssignableTo(source, constraint) {
 		return true
 	}

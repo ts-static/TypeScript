@@ -56,8 +56,6 @@ const handler = (v: string | Error) => match(v, ({ ...all }: Error) => all, rest
 type Both = Error & { code: bigint };
 
 // Comparing errors.
-const same = e === new Error("a");
-const sameUnion = (a: string | Error, b: string | Error) => a !== b;
 const sameKind = (a: Error, b: Message) => a === b;
 const allowed = (a: string | Error) => a === "a";
 
@@ -69,7 +67,7 @@ const missing = (v: Dictionary | Error) => match(v, (d: Dictionary) => 1);
 
 //// [staticErrorErrors.js]
 // An `Error` never converts to or from a structural type.
-import { Error as __Error } from "./ts-static-runtime.mjs";
+import { Error as __Error, equal as __equal } from "./ts-static-runtime.mjs";
 const e = new __Error("a");
 const toRecord = e;
 const toEmpty = e;
@@ -111,9 +109,7 @@ const { ...rest } = e;
 const { message, ...others } = e;
 const handler = (v) => v instanceof __Error ? (({ ...all }) => all)(v) : (rest => rest)(v);
 // Comparing errors.
-const same = e === new __Error("a");
-const sameUnion = (a, b) => a !== b;
-const sameKind = (a, b) => a === b;
+const sameKind = (a, b) => __equal(a, b);
 const allowed = (a) => a === "a";
 // Handlers that never fit, and one that is missing.
 const never = (v) => match(v, (m) => 1n, rest => 2n);
@@ -163,6 +159,32 @@ export class decimal extends Class {
     [Symbol.for("nodejs.util.inspect.custom")](depth, options) {
         return options.stylize(this.toString(), "number");
     }
+}
+
+// Compares the contents of two values. A missing property equals `undefined`, and `NaN` equals itself. `parts` has functions that
+// compare certain properties or elements, and `rest` compares all others. They don't apply to classes.
+export function equal(a, b, parts = {}, rest = (a, b) => equal(a, b)) {
+    if (a === b || a !== a && b !== b) return true;
+    if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+    const equalPart = (key, x, y) => (Object.hasOwn(parts, key) ? parts[key] : rest)(x, y);
+    if (Array.isArray(a) || Array.isArray(b)) {
+        return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => equalPart(i, x, b[i]));
+    }
+    // Some records have no prototype, so it only matters for classes.
+    if (a instanceof Class || b instanceof Class) {
+        return Object.getPrototypeOf(a) === Object.getPrototypeOf(b) && Object.keys(a).every(key => equal(a[key], b[key]));
+    }
+    return Object.keys(a).every(key => equalPart(key, a[key], Object.hasOwn(b, key) ? b[key] : undefined)) &&
+        Object.keys(b).every(key => b[key] === undefined || Object.hasOwn(a, key));
+}
+
+// Compares a value with one whose number was written as a literal, which is compared as a number of the value's type. `exact` is
+// the `decimal` if the literal is rounded. If `type` is given, only numbers of this JavaScript type come from literals.
+export function equalLiteral(value, literal, exact, type = typeof literal) {
+    const isBigInt = typeof literal === "bigint";
+    if (typeof literal !== type || !isBigInt && !Number.isFinite(literal)) return equal(value, literal);
+    if (value instanceof decimal) return equal(value, exact ?? toDecimal(literal));
+    return isBigInt && typeof value === "number" ? value == literal : value === literal;
 }
 
 // Converts a `bigint`, a finite number or the text of a number, which can also be written as `+1`, `1.` or `.5`.

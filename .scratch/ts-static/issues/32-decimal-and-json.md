@@ -38,7 +38,7 @@ Decided on 2026-12-23: numbers in `Json` are `decimal` instead of `double`, so t
 Also decided on 2026-12-23:
 
 - Literals follow the same rule as for `double`: `3` converts to `decimal`, as in `const j: Json = { port: 8080 }`, but a `bigint` whose value isn't known doesn't. Every whole-number literal is exact as a `decimal`, also one that a `double` would round.
-- `===` on two `decimal` values will compare the numbers. They are objects at runtime, so it is error 18224 until ticket 08.
+- `===` on two `decimal` values compares the numbers (ticket 08). They are objects at runtime.
 - `console.log` prints a `decimal` as JavaScript prints a number, but with every digit: `1.5`, `9007199254740993`, `1e+999`. In Node, a method named `Symbol.for("nodejs.util.inspect.custom")` does this, and `stylize(text, "number")` colours it.
 - A very large exponent must not use up the memory. `1e999999999` is stored as digits and an exponent.
 - JSON that is nested too deeply is a panic, because it is valid. With a reviver, `JSON.parse` in Node 26.15 threw a `RangeError` for 4,000 nested arrays, but not for 2,000.

@@ -644,6 +644,7 @@ type Checker struct {
 	matches                                     map[*ast.Node]*printer.Match
 	reportedMatches                             map[*ast.Node]bool
 	holdsFunction                               map[*Type]bool
+	dataTypes                                   map[*Type]bool // Whether a type is `Data`, see equality.go
 	mayMentionLabels                            map[*Type]bool
 	nominalTypes                                map[string]*Type
 	canCollectSymbolAliasAccessibilityData      bool
@@ -768,6 +769,7 @@ type Checker struct {
 	unresolvedType                              *Type
 	nonInferrableAnyType                        *Type
 	intrinsicMarkerType                         *Type
+	dataType                                    *Type // The type `Data` of the static library
 	unknownType                                 *Type
 	undefinedType                               *Type
 	undefinedWideningType                       *Type
@@ -1053,6 +1055,9 @@ func NewChecker(program Program, tracer *Tracer) (*Checker, *sync.Mutex) {
 	c.nonInferrableAnyType = c.newIntrinsicTypeEx(TypeFlagsAny, "any", ObjectFlagsContainsWideningType)
 	c.intrinsicMarkerType = c.newIntrinsicType(TypeFlagsAny, "intrinsic")
 	c.unknownType = c.newIntrinsicType(TypeFlagsUnknown, "unknown")
+	if c.static {
+		c.dataType = c.newIntrinsicType(TypeFlagsUnknown, "Data")
+	}
 	c.undefinedType = c.newIntrinsicType(TypeFlagsUndefined, "undefined")
 	c.undefinedWideningType = c.createWideningType(c.undefinedType)
 	c.missingType = c.newIntrinsicType(TypeFlagsUndefined, "undefined")
@@ -7166,7 +7171,7 @@ func (c *Checker) checkTypeAliasDeclaration(node *ast.Node) {
 	typeParameters := node.TypeParameters()
 	c.checkTypeParameters(typeParameters)
 	if typeNode != nil && typeNode.Kind == ast.KindIntrinsicKeyword {
-		if !(len(typeParameters) == 0 && node.Name().Text() == "BuiltinIteratorReturn" ||
+		if !(len(typeParameters) == 0 && (node.Name().Text() == "BuiltinIteratorReturn" || c.static && node.Name().Text() == "Data") ||
 			len(typeParameters) == 1 && intrinsicTypeKinds[node.Name().Text()] != IntrinsicTypeKindUnknown) {
 			c.error(typeNode, diagnostics.The_intrinsic_keyword_can_only_be_used_to_declare_compiler_provided_intrinsic_types)
 		}
@@ -12884,6 +12889,10 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 		// control flow analysis it is possible for operands to temporarily have narrower types, and those narrower
 		// types may cause the operands to not be comparable. We don't want such errors reported (see #46475).
 		if checkMode&CheckModeTypeOnly == 0 {
+			if c.static {
+				c.checkStaticEquality(errorNode, operator, left, right, leftType, rightType)
+				return c.booleanType
+			}
 			if (isLiteralExpressionOfObject(left) || isLiteralExpressionOfObject(right)) &&
 				// only report for === and !== in JS, not == or !=
 				(!ast.IsInJSFile(left) || (operator == ast.KindEqualsEqualsEqualsToken || operator == ast.KindExclamationEqualsEqualsToken)) {
@@ -12891,14 +12900,9 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 				c.error(errorNode, diagnostics.This_condition_will_always_return_0_since_JavaScript_compares_objects_by_reference_not_value, core.IfElse(eqType, "false", "true"))
 			}
 			c.checkNaNEquality(errorNode, operator, left, right)
-			leftType, rightType = c.getComparedType(leftType, rightType), c.getComparedType(rightType, leftType)
-			isComparable := func(left *Type, right *Type) bool {
+			c.reportOperatorErrorUnless(leftType, operator, rightType, errorNode, func(left *Type, right *Type) bool {
 				return c.isTypeEqualityComparableTo(left, right) || c.isTypeEqualityComparableTo(right, left)
-			}
-			c.reportOperatorErrorUnless(leftType, operator, rightType, errorNode, isComparable)
-			if c.static && isComparable(leftType, rightType) {
-				c.checkStaticEquality(errorNode, operator, left, right, leftType, rightType)
-			}
+			})
 		}
 		return c.booleanType
 	case ast.KindInstanceOfKeyword:
@@ -24997,6 +25001,9 @@ func (c *Checker) getDeclaredTypeOfTypeAlias(symbol *ast.Symbol) *Type {
 			if t == c.intrinsicMarkerType && symbol.Name() == "BuiltinIteratorReturn" {
 				t = c.getBuiltinIteratorReturnType()
 			}
+			if t == c.intrinsicMarkerType && c.static && symbol.Name() == "Data" {
+				t = c.dataType
+			}
 		} else {
 			errorNode := declaration.Name()
 			if errorNode == nil {
@@ -27557,6 +27564,10 @@ func (c *Checker) addTypeToIntersection(typeSet *orderedSet[*Type], includes Typ
 			if c.isErrorType(t) {
 				includes |= TypeFlagsIncludesError
 			}
+			if t == c.dataType {
+				// It rules out type arguments, unlike `unknown`.
+				typeSet.add(t)
+			}
 		} else if c.strictNullChecks || flags&TypeFlagsNullable == 0 {
 			if t == c.missingType {
 				includes |= TypeFlagsIncludesMissingType
@@ -28910,6 +28921,9 @@ func (c *Checker) computeBaseConstraint(t *Type, stack []baseConstraintFrame) *T
 		constraint := c.getConstraintFromTypeParameter(t)
 		if t.AsTypeParameter().isThisType {
 			return constraint
+		}
+		if constraint != nil {
+			constraint = c.withoutData(constraint)
 		}
 		return c.getNextBaseConstraint(constraint, stack)
 	case t.flags&TypeFlagsUnionOrIntersection != 0:
@@ -31290,6 +31304,12 @@ func (c *Checker) getContextualTypeForBinaryOperand(node *ast.Node, contextFlags
 	case ast.KindAmpersandAmpersandToken, ast.KindCommaToken:
 		if node == binary.Right {
 			return c.getContextualType(binary.AsNode(), contextFlags)
+		}
+	case ast.KindEqualsEqualsEqualsToken, ast.KindExclamationEqualsEqualsToken:
+		// The type of the other operand decides which literals and tuples a literal contains.
+		other := core.IfElse(node == binary.Right, binary.Left, binary.Right)
+		if c.static && isLiteralExpressionOfObject(ast.SkipParentheses(node)) && !isLiteralExpressionOfObject(ast.SkipParentheses(other)) {
+			return c.getTypeOfExpression(other)
 		}
 	}
 	return nil

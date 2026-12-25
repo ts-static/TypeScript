@@ -1,0 +1,51 @@
+// @static: true
+
+type Point = { x: double; y?: string };
+
+const same = <T extends Data>(v: T, w: T): boolean => v === w;
+const isAbsent = <T extends Data>(v: T | undefined, w: T): boolean => v !== w;
+const nan = 0.0 / 0.0;
+console.log(same("a", "a"), same(nan, nan), same({ x: 1.0, y: "a" }, { x: 1.0, y: "a" }), same([1, 2], [1, 3]), same<Point | undefined>(undefined, { x: 1.0 }), isAbsent(undefined, 1), isAbsent<bigint>(1, 1));
+
+const contains = <T extends Data>(list: T[], value: T): boolean => list.filter(v => v === value).length > 0;
+console.log(contains([{ x: 1.0 }, { x: 2.0 }], { x: 2.0 }), contains<Json>([null, 1.5], 1.5), contains(["a"], "b"), contains([[nan]], [nan]));
+
+// The constraint can also require properties.
+const sameItem = <T extends Data & { id: bigint }>(v: T, w: T): boolean => v === w && v.id === w.id;
+const byId = <T extends { id: bigint } & Data>(list: T[], id: bigint, other: T): T[] => list.filter(v => v.id === id && v !== other);
+console.log(sameItem({ id: 1, name: "a" }, { id: 1, name: "a" }), sameItem({ id: 1, name: "a" }, { id: 1, name: "b" }), byId([{ id: 1, x: 1.0 }, { id: 1, x: 2.0 }], 1, { id: 1, x: 1.0 }));
+
+// One type parameter can depend on another.
+const unique = <T extends Data>(list: T[]): T[] => match(list, ([]: []) => [], ([first, ...rest]: [T, ...T[]]) => [first, ...unique(rest.filter(v => v !== first))]);
+const pairs = <T extends Data, U extends T>(v: T, w: U, x: U): boolean[] => [same<T>(v, w), w === x, { v } === { v: w }];
+console.log(unique([1.5, 2.5, 1.5]), unique([["a"], ["b"], ["a"]]), pairs<Point, Point>({ x: 1.0 }, { x: 1.0 }, { x: 2.0 }));
+
+// Types that contain a type parameter.
+const samePair = <T extends Data>(v: [T, T[]], w: [T, T[]]): boolean => v === w;
+const sameWithout = <T extends Data & { x: double }>(v: T, w: T): boolean => ({ ...v, x: 0.0 }) === { ...w, x: 0.0 };
+console.log(samePair(["a", ["b"]], ["a", ["b"]]), sameWithout({ x: 1.0, y: "a" }, { x: 2.0, y: "a" }));
+
+// Constraints that rule functions out by themselves need no `Data`.
+const sameText = <T extends string | double>(v: T, w: T): boolean => v === w;
+const sameJson = <T extends Json>(v: T, w: T): boolean => v === w;
+console.log(sameText("a", "a"), sameText(nan, nan), sameJson([null], [null]));
+
+// Comparing with a primitive needs no constraint.
+const isThree = <T>(v: T): boolean => v === 3;
+const isHalf = <T>(v: T): boolean => v === 0.5;
+const isText = <T extends Data>(v: T): boolean => v === "3";
+const three: bigint = 3;
+const decimalThree: decimal = 3;
+console.log(isThree(three), isThree(3.0), isThree(decimalThree), isThree("3"), isThree(() => 3), isHalf<decimal>(0.5), isHalf(0.5), isText("3"), isText(three));
+
+// Generic functions as values.
+const equal: (v: Point, w: Point) => boolean = same;
+const equalLists: <T extends Data>(v: T[], w: T[]) => boolean = same;
+console.log(equal({ x: 1.0 }, { x: 1.0 }), equalLists([1], [1]));
+
+// A value that is only known by a constraint can have more properties, which don't count.
+const sameInner = <T extends { inner: { x: double } }>(v: T, w: T): boolean => v.inner === w.inner;
+console.log(sameInner({ inner: { x: 1.0, y: 1.0 } }, { inner: { x: 1.0, y: 2.0 } }));
+type Box<T extends Data> = { value: T };
+const sameBox = <T extends Data>(v: Box<T>, w: Box<T>): boolean => v === w;
+console.log(sameBox({ value: "a" }, { value: "a" }));

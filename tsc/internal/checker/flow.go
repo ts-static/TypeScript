@@ -569,10 +569,13 @@ func (c *Checker) narrowTypeByEquality(t *Type, operator ast.Kind, value *ast.No
 	valueType := c.getTypeOfExpression(value)
 	if c.static {
 		if c.getComparedType(t, valueType) != t {
-			// The reference is compared as a `double`, which says nothing about other types.
+			// The reference is compared as another type of number, which says nothing about other types.
 			return t
 		}
 		valueType = c.getComparedType(valueType, t)
+		if narrowedType, ok := c.narrowTypeByStaticEquality(t, valueType, assumeTrue); ok {
+			return narrowedType
+		}
 	}
 	doubleEquals := operator == ast.KindEqualsEqualsToken || operator == ast.KindExclamationEqualsToken
 	if valueType.flags&TypeFlagsNullable != 0 {
@@ -719,7 +722,12 @@ func (c *Checker) narrowTypeByDiscriminantProperty(t *Type, access *ast.Node, op
 			if accessedName, ok := c.getAccessedPropertyName(access); ok && keyPropertyName == accessedName {
 				valueType := c.getTypeOfExpression(value)
 				if c.static {
-					valueType = c.getComparedType(valueType, c.getTypeOfPropertyOfType(t, keyPropertyName))
+					propType := c.getTypeOfPropertyOfType(t, keyPropertyName)
+					valueType = c.getComparedType(valueType, propType)
+					if c.comparesLiterals(valueType, propType) {
+						// Several members can have a property with this value.
+						valueType = c.neverType
+					}
 				}
 				candidate := c.getConstituentTypeForKeyType(t, valueType)
 				if candidate != nil {

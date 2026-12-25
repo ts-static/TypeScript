@@ -125,6 +125,10 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 		return tx.visitClass(node)
 	case ast.KindVariableStatement:
 		return tx.visitVariableStatement(node)
+	case ast.KindBinaryExpression:
+		if comparison := tx.getComparison(node); comparison != nil {
+			return tx.emitComparison(node.AsBinaryExpression(), comparison)
+		}
 	case ast.KindCallExpression:
 		if match := tx.getMatch(node); match != nil {
 			return tx.convertAll(tx.getConversions(node), node, tx.emitMatch(match, node.Arguments()[0]))
@@ -226,6 +230,172 @@ func (tx *ConversionTransformer) emitMatch(match *printer.Match, argument *ast.E
 	}
 	parameter := f.NewParameterDeclaration(nil, nil, name, nil, nil, nil)
 	return tx.call(tx.arrow([]*ast.Node{parameter}, result), value)
+}
+
+// emitComparison emits `===` and `!==`.
+func (tx *ConversionTransformer) emitComparison(node *ast.BinaryExpression, comparison *printer.Comparison) *ast.Expression {
+	f := tx.Factory()
+	left, right := tx.Visitor().VisitNode(node.Left), tx.Visitor().VisitNode(node.Right)
+	isNegated := node.OperatorToken.Kind == ast.KindExclamationEqualsEqualsToken
+	if comparison.IsLoose {
+		return f.UpdateBinaryExpression(node, nil, left, nil, f.NewToken(core.IfElse(isNegated, ast.KindExclamationEqualsToken, ast.KindEqualsEqualsToken)), right)
+	}
+	if len(comparison.Literals) == 1 && !comparison.Literals[0].HasDecimal {
+		value, visited, literal, bigInt := node.Left, left, node.Right, right
+		if comparison.Literals[0].IsLeft {
+			value, visited, literal, bigInt = literal, bigInt, value, visited
+		}
+		if number := tx.asNumber(ast.SkipParentheses(literal)); number != nil && isNumericLiteral(literal) {
+			return tx.emitLiteralComparison(value, visited, bigInt, number, isNegated)
+		}
+	}
+	var result *ast.Expression
+	if e := (&comparisonEmitter{tx: tx, names: make(map[*printer.Comparison]*ast.IdentifierNode)}); e.countCalls(comparison) == 1 && !e.containsItself(comparison) {
+		result = e.compare(comparison, left, right)
+	} else {
+		result = tx.call(f.NewParenthesizedExpression(e.compareFunction(comparison)), left, right)
+	}
+	if isNegated {
+		return f.NewPrefixUnaryExpression(ast.KindExclamationToken, result)
+	}
+	return result
+}
+
+// emitLiteralComparison emits `v === 3n || v === 3`. A value that isn't a variable is evaluated once, as in emitMatch.
+func (tx *ConversionTransformer) emitLiteralComparison(value *ast.Expression, visited *ast.Expression, bigInt *ast.Expression, number *ast.Expression, isNegated bool) *ast.Expression {
+	f := tx.Factory()
+	isVariable := ast.IsIdentifier(ast.SkipParentheses(value)) && visited == value
+	name := visited
+	if !isVariable {
+		name = f.NewUniqueName("v")
+	}
+	operator := core.IfElse(isNegated, ast.KindExclamationEqualsEqualsToken, ast.KindEqualsEqualsEqualsToken)
+	result := f.NewBinaryExpression(nil, f.NewBinaryExpression(nil, name, nil, f.NewToken(operator), bigInt), nil,
+		f.NewToken(core.IfElse(isNegated, ast.KindAmpersandAmpersandToken, ast.KindBarBarToken)),
+		f.NewBinaryExpression(nil, name, nil, f.NewToken(operator), number))
+	if isVariable {
+		return f.NewParenthesizedExpression(result)
+	}
+	return tx.call(tx.arrow([]*ast.Node{f.NewParameterDeclaration(nil, nil, name, nil, nil, nil)}, result), visited)
+}
+
+type comparisonEmitter struct {
+	tx *ConversionTransformer
+	// The functions around the current comparison that can be called for a recursive type
+	names map[*printer.Comparison]*ast.IdentifierNode
+}
+
+// countCalls returns how often compare uses its operands.
+func (e *comparisonEmitter) countCalls(comparison *printer.Comparison) int {
+	if comparison.IsLoose {
+		return 1
+	}
+	count := len(comparison.Literals) + len(comparison.Others)
+	if count == 0 || len(comparison.Parts) != 0 || comparison.Rest != nil || len(comparison.Others) != 0 {
+		count++
+	}
+	return count
+}
+
+func (e *comparisonEmitter) containsItself(comparison *printer.Comparison) bool {
+	seen := make(map[*printer.Comparison]bool)
+	var visit func(other *printer.Comparison) bool
+	visit = func(other *printer.Comparison) bool {
+		if other == nil {
+			return false
+		}
+		if other == comparison && len(seen) != 0 {
+			return true
+		}
+		if seen[other] {
+			return false
+		}
+		seen[other] = true
+		return visit(other.Rest) || core.Some(other.Others, visit) || core.Some(other.Parts, func(part printer.ComparisonPart) bool { return visit(part.Comparison) })
+	}
+	return visit(comparison)
+}
+
+// compare emits the comparison of two values. If countCalls is more than one, they have to be variables.
+func (e *comparisonEmitter) compare(comparison *printer.Comparison, left *ast.Expression, right *ast.Expression) *ast.Expression {
+	tx := e.tx
+	f := tx.Factory()
+	if comparison.IsLoose {
+		return f.NewBinaryExpression(nil, left, nil, f.NewToken(ast.KindEqualsEqualsToken), right)
+	}
+	if len(comparison.Values) != 0 {
+		// `(a === "x" || a === "y") && a === b`
+		tests := core.Map(comparison.Values, func(value any) *ast.Expression {
+			if text, ok := value.(string); ok {
+				return f.NewStrictEqualityExpression(left, f.NewStringLiteral(text, ast.TokenFlagsNone))
+			}
+			return f.NewStrictEqualityExpression(left, core.IfElse(value == true, f.NewTrueExpression(), f.NewFalseExpression()))
+		})
+		return f.NewLogicalANDExpression(e.anyOf(tests), f.NewStrictEqualityExpression(left, right))
+	}
+	var results []*ast.Expression
+	if e.countCalls(comparison) > len(comparison.Literals)+len(comparison.Others) {
+		arguments := []*ast.Node{left, right}
+		if len(comparison.Parts) != 0 || comparison.Rest != nil {
+			properties := core.Map(comparison.Parts, func(part printer.ComparisonPart) *ast.Node {
+				return f.NewPropertyAssignment(nil, tx.propertyName(part.Name), nil, nil, e.compareFunction(part.Comparison))
+			})
+			arguments = append(arguments, f.NewObjectLiteralExpression(f.NewNodeList(properties), false /*multiLine*/))
+		}
+		if comparison.Rest != nil {
+			arguments = append(arguments, e.compareFunction(comparison.Rest))
+		}
+		results = append(results, tx.call(tx.importFromRuntime("equal"), arguments...))
+	}
+	for _, literal := range comparison.Literals {
+		arguments := []*ast.Node{right, left}
+		if !literal.IsLeft {
+			arguments = []*ast.Node{left, right}
+		}
+		if literal.ExactNumber != "" {
+			arguments = append(arguments, tx.call(tx.importFromRuntime("toDecimal"), f.NewStringLiteral(literal.ExactNumber, ast.TokenFlagsNone)))
+		} else if literal.OnlyType != "" {
+			arguments = append(arguments, f.NewVoidZeroExpression())
+		}
+		if literal.OnlyType != "" {
+			arguments = append(arguments, f.NewStringLiteral(literal.OnlyType, ast.TokenFlagsNone))
+		}
+		results = append(results, tx.call(tx.importFromRuntime("equalLiteral"), arguments...))
+	}
+	for _, other := range comparison.Others {
+		results = append(results, e.compare(other, left, right))
+	}
+	return e.anyOf(results)
+}
+
+func (e *comparisonEmitter) anyOf(expressions []*ast.Expression) *ast.Expression {
+	f := e.tx.Factory()
+	result := expressions[0]
+	for _, expression := range expressions[1:] {
+		result = f.NewLogicalORExpression(result, expression)
+	}
+	if len(expressions) > 1 {
+		return f.NewParenthesizedExpression(result)
+	}
+	return result
+}
+
+// compareFunction emits `(a, b) => a == b`, or `function same(a, b) { … }` if the comparison contains itself.
+func (e *comparisonEmitter) compareFunction(comparison *printer.Comparison) *ast.Expression {
+	tx := e.tx
+	f := tx.Factory()
+	if name := e.names[comparison]; name != nil {
+		return name
+	}
+	parameters := tx.parameters("a", "b")
+	if !e.containsItself(comparison) {
+		return tx.arrow(parameters.Nodes, e.compare(comparison, f.NewIdentifier("a"), f.NewIdentifier("b")))
+	}
+	name := f.NewUniqueName("same")
+	e.names[comparison] = name
+	defer delete(e.names, comparison)
+	body := f.NewBlock(f.NewNodeList([]*ast.Node{f.NewReturnStatement(e.compare(comparison, f.NewIdentifier("a"), f.NewIdentifier("b")))}), false /*multiLine*/)
+	return f.NewFunctionExpression(nil, nil, name, nil, parameters, nil, nil, body)
 }
 
 // visitFunction emits `(p) => { const { a } = convert(p); … }` for a parameter that is a pattern and has to be converted.
@@ -472,6 +642,13 @@ func (tx *ConversionTransformer) getConversions(node *ast.Node) []*printer.Conve
 		}
 	}
 	return result
+}
+
+func (tx *ConversionTransformer) getComparison(node *ast.Node) *printer.Comparison {
+	if comparison, ok := tx.version.Comparisons[node]; ok {
+		return comparison
+	}
+	return tx.resolver.GetComparison(node)
 }
 
 func (tx *ConversionTransformer) getMatch(node *ast.Node) *printer.Match {

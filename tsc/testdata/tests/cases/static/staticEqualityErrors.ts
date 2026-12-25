@@ -2,33 +2,86 @@
 
 type Point = { x: double };
 
-// Objects, arrays and functions would be compared by reference.
-const a = (p: Point, q: Point): boolean => p === q;
-const b = (p: Point, q: Point): boolean => p !== q;
-const c = (p: string[], q: string[]): boolean => p === q;
-const d = (p: () => double, q: () => double): boolean => p === q;
-const e = (p: Point | undefined, q: Point | string): boolean => p === q;
-const f = (p: { point: Point }): boolean => p.point === p.point;
-const g = (p: Point): boolean => p === { x: 1.0 };
+// Functions can't be compared, and neither can values that contain one on both sides.
+const a = (p: () => double, q: () => double): boolean => p === q;
+const b = (p: { x: double; f: () => double }, q: { x: double; f: () => double }): boolean => p !== q;
+const c = (p: (() => double)[], q: (() => double)[] | undefined): boolean => p === q;
+const d = (p: { f?: () => double }, q: { f?: () => double }): boolean => p === q;
+type Tree = { children: { [key: string]: Tree }; show: (v: string) => string };
+const e = (p: Tree, q: Tree): boolean => p === q;
+class Handler {
+    constructor(public name: string, private run: () => string) {}
+    show(): string { return this.run(); }
+}
+const f = (p: Handler, q: Handler): boolean => p === q;
+const g = (p: Handler): boolean => p.show === p.show;
 
-// So would the values of these type parameters.
-const h = <T>(p: T, q: T): boolean => p === q;
-const i = <T extends Point>(p: T, q: T): boolean => p === q;
-const j = <T extends Point | string>(p: T, q: T): boolean => p === q;
-const k = <T>(p: T | undefined, q: T): boolean => p === q;
-const l = <T, K extends keyof T>(p: T, key: K): boolean => p[key] === p[key];
-const m = <U, T extends U | string>(p: T, q: T): boolean => p === q;
+// These values are never equal, because their properties differ.
+const h = (p: Point, q: { x: double; y: double }): boolean => p === q;
+const i = (p: Point, q: { x: double; y?: double }): boolean => p === q;
+const j = (p: Point[], q: { y: double }[]): boolean => p === q;
+const k = (p: Point, q: { [key: string]: double }): boolean => p !== q;
+const l = (p: Point): boolean => p === { x: 1.0, y: 2.0 };
+const m = (p: { [key: string]: string }): boolean => p === { x: 1.0 };
+class Meter {
+    constructor(public x: double) {}
+}
+class Foot {
+    constructor(public x: double) {}
+}
 
-// A literal can equal a `double` and a `bigint`.
-const n = (v: double | bigint): boolean => v === 3;
-const o = (v: double | bigint): boolean => 3 !== v;
-const p = (v: double | bigint | string, w: 1 | 2): boolean => v === w;
-const q = (v: { k: 3.0; a: string } | { k: bigint }): boolean => v.k === 3;
-const r = <T extends double | bigint>(v: T): boolean => v === 3;
-const s = <T extends 1 | 2>(v: double | bigint, w: T): boolean => v === w;
-const t = <T>(v: T): boolean => v === 3;
-const u = <T extends double>(v: T): boolean => v === 3;
+// These are of different kinds, or have different types at the same place.
+const n = (p: Meter, q: Foot): boolean => p === q;
+const o = (p: Meter, q: Point): boolean => p === q;
+const p = (p: Point, q: string[]): boolean => p === q;
+const q = (p: Point, q: { x: string }): boolean => p === q;
+const r = (p: [double], q: [double, double]): boolean => p === q;
+const s = (p: double, q: bigint): boolean => p === q;
+const t = (p: { x: double }, q: { x: bigint }): boolean => p === q;
+const u = (p: { kind: "a" }, q: { kind: "b" }): boolean => p === q;
+const v = (p: double): boolean => p === 9007199254740993;
+
+// The values of these type parameters can contain functions.
+const w = <T>(p: T, q: T): boolean => p === q;
+const x = <T extends Point>(p: T, q: T): boolean => p === q;
+const y = <T extends Point | string>(p: T, q: T): boolean => p === q;
+const z = <T>(p: T | undefined, q: T): boolean => p === q;
+const aa = <T extends Data, K extends keyof T>(p: T, key: K): boolean => p[key] === p[key];
+const ab = <U, T extends U | string>(p: T, q: T): boolean => p === q;
+const ac = <T>(p: { x: T }, q: { x: T }): boolean => p === q;
+
+// The type argument can have more properties.
+const ad = <T extends Data & Point>(p: T, q: Point): boolean => p === q;
+const ae = <T extends Data, U extends Data>(p: T, q: U): boolean => p === q;
+
+// Functions aren't `Data`.
+const same = <T extends Data>(p: T, q: T): boolean => p === q;
+same(() => 1.0, () => 1.0);
+same({ x: 1.0, f: () => 1.0 }, { x: 1.0, f: () => 1.0 });
+same<(() => double) | undefined>(undefined, undefined);
+same(new Handler("a", () => "a"), new Handler("a", () => "a"));
+const af = <T>(p: T): boolean => same(p, p);
+const ag: (p: () => double, q: () => double) => boolean = same;
+const ah: <T>(p: T, q: T) => boolean = same;
+type Box<T extends Data> = { value: T };
+type ai = Box<() => double>;
+
+// `Data` can only be a constraint.
+const aj: Data = 1.5;
+type ak = Data[];
+type al = Data & Point;
+const am = <T extends Data | undefined>(p: T): T => p;
+const an = <T extends { value: Data }>(p: T): T => p;
+const ao = <T extends (Data & Point)>(p: T): T => p;
+
+// Whether `1` widens depends on the type argument, so this needs versions.
+const ap = <T extends Data>(p: T | 1, q: T): boolean => p === q;
+const stored = [ap];
 
 // Only one error is reported.
-const v = (p: Point, q: string[]): boolean => p === q;
-const w = (p: Point, q: Point): boolean => p == q;
+const aq = (p: Point, q: Point): boolean => p == q;
+
+// Nothing tells the members of `p` apart, so the runtime doesn't know whether `x` is a literal.
+const ar = (p: { x: 1.0 } | { x: double; y: string }, q: { x: decimal } | { x: bigint; y: string }): boolean => p === q;
+const as = <T extends Data>(p: { x: 1.0 } | { x: T; y: string }, q: { x: decimal } | { x: bigint; y: string }): boolean => p === q;
+as<double>({ x: 1.0 }, { x: 1 });

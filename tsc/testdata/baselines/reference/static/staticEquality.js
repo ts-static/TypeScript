@@ -28,7 +28,7 @@ console.log(read({ k: 1, a: "a" }), read({ k: 2.5, b: "b" }), read({ k: "c", c: 
 
 
 //// [staticEquality.js]
-import { console as __console } from "./ts-static-runtime.mjs";
+import { console as __console, equal as __equal } from "./ts-static-runtime.mjs";
 // An object never equals a primitive.
 const isMissing = (v) => v === undefined;
 const getX = (v) => v === undefined || null === v ? 0.0 : v.x;
@@ -40,9 +40,9 @@ console.log(isAbsent(undefined), call(undefined), call(() => "called"));
 // Primitives are compared by value.
 const same = (v, w) => v === w;
 const sameKey = (v, w) => v === w;
-const sameNumber = (v, w) => v === w;
-const either = (v, w) => v === w;
-const isThree = (v, three, whole) => [v === 3.0, v === three, v === whole];
+const sameNumber = (v, w) => __equal(v, w);
+const either = (v, w) => __equal(v, w);
+const isThree = (v, three, whole) => [v === 3.0, __equal(v, three), v === whole];
 console.log(same("a", "a"), sameKey("x", "x"), sameNumber(1.5, 1.5), either(3, 3), isThree(3.0, 3, 3n));
 const read = (v) => v.k === 1n ? v.a : v.k === 2.5 ? v.b : v.c;
 const isOne = (v) => v === 1n;
@@ -85,6 +85,32 @@ export class decimal extends Class {
     [Symbol.for("nodejs.util.inspect.custom")](depth, options) {
         return options.stylize(this.toString(), "number");
     }
+}
+
+// Compares the contents of two values. A missing property equals `undefined`, and `NaN` equals itself. `parts` has functions that
+// compare certain properties or elements, and `rest` compares all others. They don't apply to classes.
+export function equal(a, b, parts = {}, rest = (a, b) => equal(a, b)) {
+    if (a === b || a !== a && b !== b) return true;
+    if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+    const equalPart = (key, x, y) => (Object.hasOwn(parts, key) ? parts[key] : rest)(x, y);
+    if (Array.isArray(a) || Array.isArray(b)) {
+        return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => equalPart(i, x, b[i]));
+    }
+    // Some records have no prototype, so it only matters for classes.
+    if (a instanceof Class || b instanceof Class) {
+        return Object.getPrototypeOf(a) === Object.getPrototypeOf(b) && Object.keys(a).every(key => equal(a[key], b[key]));
+    }
+    return Object.keys(a).every(key => equalPart(key, a[key], Object.hasOwn(b, key) ? b[key] : undefined)) &&
+        Object.keys(b).every(key => b[key] === undefined || Object.hasOwn(a, key));
+}
+
+// Compares a value with one whose number was written as a literal, which is compared as a number of the value's type. `exact` is
+// the `decimal` if the literal is rounded. If `type` is given, only numbers of this JavaScript type come from literals.
+export function equalLiteral(value, literal, exact, type = typeof literal) {
+    const isBigInt = typeof literal === "bigint";
+    if (typeof literal !== type || !isBigInt && !Number.isFinite(literal)) return equal(value, literal);
+    if (value instanceof decimal) return equal(value, exact ?? toDecimal(literal));
+    return isBigInt && typeof value === "number" ? value == literal : value === literal;
 }
 
 // Converts a `bigint`, a finite number or the text of a number, which can also be written as `+1`, `1.` or `.5`.

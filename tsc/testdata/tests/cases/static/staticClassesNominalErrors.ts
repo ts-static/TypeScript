@@ -36,7 +36,6 @@ const prototype = Meter.prototype;
 const hidden = (v: Hidden) => v.value;
 const hiddenPattern = (v: Hidden | string) => match(v, ({ value }) => value, rest => rest);
 
-const equal = m === new Meter(1);
 const text = `${m}` + m;
 const printed = console.log(m);
 

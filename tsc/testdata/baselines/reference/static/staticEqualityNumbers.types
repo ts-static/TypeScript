@@ -1,0 +1,866 @@
+//// [tests/cases/static/staticEqualityNumbers.ts] ////
+
+=== staticEqualityNumbers.ts ===
+type Number = double | bigint;
+>Number : Number
+
+// A whole number is compared with a `double` as a `double`, and with a `bigint` as a `bigint`.
+const isThree = (v: Number): boolean => v === 3;
+>isThree : (v: Number) => boolean
+>(v: Number): boolean => v === 3 : (v: Number) => boolean
+>v : Number
+>v === 3 : boolean
+>v : Number
+>3 : 3
+
+const isNotThree = (v: Number | undefined): boolean => 3 !== v;
+>isNotThree : (v: Number | undefined) => boolean
+>(v: Number | undefined): boolean => 3 !== v : (v: Number | undefined) => boolean
+>v : Number | undefined
+>3 !== v : boolean
+>3 : 3
+>v : Number | undefined
+
+const isLarge = (v: Number): boolean => v === 9007199254740993;
+>isLarge : (v: Number) => boolean
+>(v: Number): boolean => v === 9007199254740993 : (v: Number) => boolean
+>v : Number
+>v === 9007199254740993 : boolean
+>v : Number
+>9007199254740993 : 9007199254740993
+
+const isDoubleThree = (v: Number): boolean => v === 3.0;
+>isDoubleThree : (v: Number) => boolean
+>(v: Number): boolean => v === 3.0 : (v: Number) => boolean
+>v : Number
+>v === 3.0 : boolean
+>v : Number
+>3.0 : 3.0
+
+console.log([isThree(3), isThree(3.0), isThree(4), isThree(3.5)], [isNotThree(3), isNotThree(3.0), isNotThree(undefined)], [isDoubleThree(3.0), isDoubleThree((3 satisfies bigint))]);
+>console.log([isThree(3), isThree(3.0), isThree(4), isThree(3.5)], [isNotThree(3), isNotThree(3.0), isNotThree(undefined)], [isDoubleThree(3.0), isDoubleThree((3 satisfies bigint))]) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>[isThree(3), isThree(3.0), isThree(4), isThree(3.5)] : boolean[]
+>isThree(3) : boolean
+>isThree : (v: Number) => boolean
+>3 : 3
+>isThree(3.0) : boolean
+>isThree : (v: Number) => boolean
+>3.0 : 3.0
+>isThree(4) : boolean
+>isThree : (v: Number) => boolean
+>4 : 4
+>isThree(3.5) : boolean
+>isThree : (v: Number) => boolean
+>3.5 : 3.5
+>[isNotThree(3), isNotThree(3.0), isNotThree(undefined)] : boolean[]
+>isNotThree(3) : boolean
+>isNotThree : (v: Number | undefined) => boolean
+>3 : 3
+>isNotThree(3.0) : boolean
+>isNotThree : (v: Number | undefined) => boolean
+>3.0 : 3.0
+>isNotThree(undefined) : boolean
+>isNotThree : (v: Number | undefined) => boolean
+>undefined : undefined
+>[isDoubleThree(3.0), isDoubleThree((3 satisfies bigint))] : boolean[]
+>isDoubleThree(3.0) : boolean
+>isDoubleThree : (v: Number) => boolean
+>3.0 : 3.0
+>isDoubleThree((3 satisfies bigint)) : boolean
+>isDoubleThree : (v: Number) => boolean
+>(3 satisfies bigint) : 3
+>3 satisfies bigint : 3
+>3 : 3
+
+const three: bigint = 3;
+>three : bigint
+>3 : 3
+
+const large: bigint = 9007199254740993;
+>large : bigint
+>9007199254740993 : 9007199254740993
+
+console.log(isThree(three), isDoubleThree(three), isLarge(large), isLarge(9007199254740992.0));
+>console.log(isThree(three), isDoubleThree(three), isLarge(large), isLarge(9007199254740992.0)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isThree(three) : boolean
+>isThree : (v: Number) => boolean
+>three : bigint
+>isDoubleThree(three) : boolean
+>isDoubleThree : (v: Number) => boolean
+>three : bigint
+>isLarge(large) : boolean
+>isLarge : (v: Number) => boolean
+>large : bigint
+>isLarge(9007199254740992.0) : boolean
+>isLarge : (v: Number) => boolean
+>9007199254740992.0 : 9007199254740992.0
+
+// JavaScript's `==` would be wrong for texts and booleans.
+const isOne = (v: Number | string | boolean): boolean => v === 1;
+>isOne : (v: Number | string | boolean) => boolean
+>(v: Number | string | boolean): boolean => v === 1 : (v: Number | string | boolean) => boolean
+>v : string | boolean | Number
+>v === 1 : boolean
+>v : string | boolean | Number
+>1 : 1
+
+const isMinusOne = (v: Number | string): boolean => v !== -1;
+>isMinusOne : (v: Number | string) => boolean
+>(v: Number | string): boolean => v !== -1 : (v: Number | string) => boolean
+>v : string | Number
+>v !== -1 : boolean
+>v : string | Number
+>-1 : -1
+>1 : 1
+
+const one: bigint = 1;
+>one : bigint
+>1 : 1
+
+console.log(isOne(one), isOne(1.0), isOne("1"), isOne(true), isMinusOne(-1.0), isMinusOne("-1"));
+>console.log(isOne(one), isOne(1.0), isOne("1"), isOne(true), isMinusOne(-1.0), isMinusOne("-1")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isOne(one) : boolean
+>isOne : (v: Number | string | boolean) => boolean
+>one : bigint
+>isOne(1.0) : boolean
+>isOne : (v: Number | string | boolean) => boolean
+>1.0 : 1.0
+>isOne("1") : boolean
+>isOne : (v: Number | string | boolean) => boolean
+>"1" : "1"
+>isOne(true) : boolean
+>isOne : (v: Number | string | boolean) => boolean
+>true : true
+>isMinusOne(-1.0) : boolean
+>isMinusOne : (v: Number | string) => boolean
+>-1.0 : -1.0
+>1.0 : 1.0
+>isMinusOne("-1") : boolean
+>isMinusOne : (v: Number | string) => boolean
+>"-1" : "-1"
+
+const read = (v: Number | string): Number | string => {
+>read : (v: Number | string) => Number | string
+>(v: Number | string): Number | string => {    console.log("read");    return v;} : (v: Number | string) => Number | string
+>v : string | Number
+
+    console.log("read");
+>console.log("read") : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"read" : "read"
+
+    return v;
+>v : string | Number
+
+};
+console.log(read(1.0) === 1, read("1") === 1);
+>console.log(read(1.0) === 1, read("1") === 1) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>read(1.0) === 1 : boolean
+>read(1.0) : string | Number
+>read : (v: Number | string) => Number | string
+>1.0 : 1.0
+>1 : 1
+>read("1") === 1 : boolean
+>read("1") : string | Number
+>read : (v: Number | string) => Number | string
+>"1" : "1"
+>1 : 1
+
+// Variables whose type is a literal.
+const isSmall = (v: Number, w: 1 | 2): boolean => v === w;
+>isSmall : (v: Number, w: 1 | 2) => boolean
+>(v: Number, w: 1 | 2): boolean => v === w : (v: Number, w: 1 | 2) => boolean
+>v : Number
+>w : 1 | 2
+>v === w : boolean
+>v : Number
+>w : 1 | 2
+
+const isSmallOrText = (v: Number | string, w: 1 | 2 | "1"): boolean => w === v;
+>isSmallOrText : (v: Number | string, w: 1 | 2 | "1") => boolean
+>(v: Number | string, w: 1 | 2 | "1"): boolean => w === v : (v: Number | string, w: 1 | 2 | "1") => boolean
+>v : string | Number
+>w : 1 | 2 | "1"
+>w === v : boolean
+>w : 1 | 2 | "1"
+>v : string | Number
+
+console.log(isSmall(one, 1), isSmall(2.0, 2), isSmall(2.0, 1), isSmallOrText(1.0, 1), isSmallOrText("1", 1), isSmallOrText("1", "1"));
+>console.log(isSmall(one, 1), isSmall(2.0, 2), isSmall(2.0, 1), isSmallOrText(1.0, 1), isSmallOrText("1", 1), isSmallOrText("1", "1")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isSmall(one, 1) : boolean
+>isSmall : (v: Number, w: 1 | 2) => boolean
+>one : bigint
+>1 : 1
+>isSmall(2.0, 2) : boolean
+>isSmall : (v: Number, w: 1 | 2) => boolean
+>2.0 : 2.0
+>2 : 2
+>isSmall(2.0, 1) : boolean
+>isSmall : (v: Number, w: 1 | 2) => boolean
+>2.0 : 2.0
+>1 : 1
+>isSmallOrText(1.0, 1) : boolean
+>isSmallOrText : (v: Number | string, w: 1 | 2 | "1") => boolean
+>1.0 : 1.0
+>1 : 1
+>isSmallOrText("1", 1) : boolean
+>isSmallOrText : (v: Number | string, w: 1 | 2 | "1") => boolean
+>"1" : "1"
+>1 : 1
+>isSmallOrText("1", "1") : boolean
+>isSmallOrText : (v: Number | string, w: 1 | 2 | "1") => boolean
+>"1" : "1"
+>"1" : "1"
+
+// Other values are different if one is a `bigint` and the other a `double`.
+const same = (v: Number, w: Number): boolean => v === w;
+>same : (v: Number, w: Number) => boolean
+>(v: Number, w: Number): boolean => v === w : (v: Number, w: Number) => boolean
+>v : Number
+>w : Number
+>v === w : boolean
+>v : Number
+>w : Number
+
+console.log(same(one, 1.0), same(one, one), same(1.0, 1.0));
+>console.log(same(one, 1.0), same(one, one), same(1.0, 1.0)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>same(one, 1.0) : boolean
+>same : (v: Number, w: Number) => boolean
+>one : bigint
+>1.0 : 1.0
+>same(one, one) : boolean
+>same : (v: Number, w: Number) => boolean
+>one : bigint
+>one : bigint
+>same(1.0, 1.0) : boolean
+>same : (v: Number, w: Number) => boolean
+>1.0 : 1.0
+>1.0 : 1.0
+
+// `decimal`
+const isPrice = (v: decimal): boolean => v === 1.50;
+>isPrice : (v: decimal) => boolean
+>(v: decimal): boolean => v === 1.50 : (v: decimal) => boolean
+>v : decimal
+>v === 1.50 : boolean
+>v : decimal
+>1.50 : 1.5
+
+const isWhole = (v: decimal | undefined): boolean => 3 === v;
+>isWhole : (v: decimal | undefined) => boolean
+>(v: decimal | undefined): boolean => 3 === v : (v: decimal | undefined) => boolean
+>v : decimal | undefined
+>3 === v : boolean
+>3 : 3
+>v : decimal | undefined
+
+const isAny = (v: decimal | double | string): boolean[] => [v === 1.5, v === 3, v === "3"];
+>isAny : (v: decimal | double | string) => boolean[]
+>(v: decimal | double | string): boolean[] => [v === 1.5, v === 3, v === "3"] : (v: decimal | double | string) => boolean[]
+>v : string | decimal | double
+>[v === 1.5, v === 3, v === "3"] : boolean[]
+>v === 1.5 : boolean
+>v : string | decimal | double
+>1.5 : 1.5
+>v === 3 : boolean
+>v : string | decimal | double
+>3 : 3
+>v === "3" : boolean
+>v : string | decimal | double
+>"3" : "3"
+
+const isExact = (v: decimal | double): boolean => v === 0.10000000000000000001;
+>isExact : (v: decimal | double) => boolean
+>(v: decimal | double): boolean => v === 0.10000000000000000001 : (v: decimal | double) => boolean
+>v : decimal | double
+>v === 0.10000000000000000001 : boolean
+>v : decimal | double
+>0.10000000000000000001 : 0.10000000000000000001
+
+const isJson = (v: Json): boolean[] => [v === 3, v === 1.5, v === "3", v === null];
+>isJson : (v: Json) => boolean[]
+>(v: Json): boolean[] => [v === 3, v === 1.5, v === "3", v === null] : (v: Json) => boolean[]
+>v : Json
+>[v === 3, v === 1.5, v === "3", v === null] : boolean[]
+>v === 3 : boolean
+>v : Json
+>3 : 3
+>v === 1.5 : boolean
+>v : Json
+>1.5 : 1.5
+>v === "3" : boolean
+>v : Json
+>"3" : "3"
+>v === null : boolean
+>v : Json
+
+const sameDecimal = (v: decimal, w: decimal): boolean => v === w;
+>sameDecimal : (v: decimal, w: decimal) => boolean
+>(v: decimal, w: decimal): boolean => v === w : (v: decimal, w: decimal) => boolean
+>v : decimal
+>w : decimal
+>v === w : boolean
+>v : decimal
+>w : decimal
+
+const price: decimal = 1.5;
+>price : decimal
+>1.5 : 1.5
+
+const exact: decimal = 0.10000000000000000001;
+>exact : decimal
+>0.10000000000000000001 : 0.10000000000000000001
+
+const tenth: decimal = 0.1;
+>tenth : decimal
+>0.1 : 0.1
+
+console.log(isPrice(price), isPrice(3), isWhole(3), isWhole(undefined), isAny(price), isAny(1.5), isAny(3.0), isAny("3"), sameDecimal(1.0, 1), sameDecimal(1, 2));
+>console.log(isPrice(price), isPrice(3), isWhole(3), isWhole(undefined), isAny(price), isAny(1.5), isAny(3.0), isAny("3"), sameDecimal(1.0, 1), sameDecimal(1, 2)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isPrice(price) : boolean
+>isPrice : (v: decimal) => boolean
+>price : decimal
+>isPrice(3) : boolean
+>isPrice : (v: decimal) => boolean
+>3 : 3
+>isWhole(3) : boolean
+>isWhole : (v: decimal | undefined) => boolean
+>3 : 3
+>isWhole(undefined) : boolean
+>isWhole : (v: decimal | undefined) => boolean
+>undefined : undefined
+>isAny(price) : boolean[]
+>isAny : (v: decimal | double | string) => boolean[]
+>price : decimal
+>isAny(1.5) : boolean[]
+>isAny : (v: decimal | double | string) => boolean[]
+>1.5 : 1.5
+>isAny(3.0) : boolean[]
+>isAny : (v: decimal | double | string) => boolean[]
+>3.0 : 3.0
+>isAny("3") : boolean[]
+>isAny : (v: decimal | double | string) => boolean[]
+>"3" : "3"
+>sameDecimal(1.0, 1) : boolean
+>sameDecimal : (v: decimal, w: decimal) => boolean
+>1.0 : 1.0
+>1 : 1
+>sameDecimal(1, 2) : boolean
+>sameDecimal : (v: decimal, w: decimal) => boolean
+>1 : 1
+>2 : 2
+
+console.log(isExact(exact), isExact(tenth), isExact(0.1), match(JSON.parse("3"), (e: Error) => [], rest => isJson(rest)), isJson(1.5), isJson("3"));
+>console.log(isExact(exact), isExact(tenth), isExact(0.1), match(JSON.parse("3"), (e: Error) => [], rest => isJson(rest)), isJson(1.5), isJson("3")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isExact(exact) : boolean
+>isExact : (v: decimal | double) => boolean
+>exact : decimal
+>isExact(tenth) : boolean
+>isExact : (v: decimal | double) => boolean
+>tenth : decimal
+>isExact(0.1) : boolean
+>isExact : (v: decimal | double) => boolean
+>0.1 : 0.1
+>match(JSON.parse("3"), (e: Error) => [], rest => isJson(rest)) : boolean[]
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>JSON.parse("3") : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>"3" : "3"
+>(e: Error) => [] : (e: Error) => never[]
+>e : Error
+>[] : never[]
+>rest => isJson(rest) : (rest: Json) => boolean[]
+>rest : Json
+>isJson(rest) : boolean[]
+>isJson : (v: Json) => boolean[]
+>rest : Json
+>isJson(1.5) : boolean[]
+>isJson : (v: Json) => boolean[]
+>1.5 : 1.5
+>isJson("3") : boolean[]
+>isJson : (v: Json) => boolean[]
+>"3" : "3"
+
+// Properties and elements.
+type Item = { count: Number; name: string };
+>Item : Item
+>count : Number
+>name : string
+
+const isItem = (v: Item, w: { count: 3; name: string }): boolean => v === w;
+>isItem : (v: Item, w: { count: 3; name: string; }) => boolean
+>(v: Item, w: { count: 3; name: string }): boolean => v === w : (v: Item, w: { count: 3; name: string; }) => boolean
+>v : Item
+>w : { count: 3; name: string; }
+>count : 3
+>name : string
+>v === w : boolean
+>v : Item
+>w : { count: 3; name: string; }
+
+const isLiteral = (v: Item): boolean => v === { count: 3, name: "a" };
+>isLiteral : (v: Item) => boolean
+>(v: Item): boolean => v === { count: 3, name: "a" } : (v: Item) => boolean
+>v : Item
+>v === { count: 3, name: "a" } : boolean
+>v : Item
+>{ count: 3, name: "a" } : { count: 3; name: string; }
+>count : 3
+>3 : 3
+>name : string
+>"a" : "a"
+
+const areOnes = (v: Number[], w: 1[]): boolean => v === w;
+>areOnes : (v: Number[], w: 1[]) => boolean
+>(v: Number[], w: 1[]): boolean => v === w : (v: Number[], w: 1[]) => boolean
+>v : Number[]
+>w : 1[]
+>v === w : boolean
+>v : Number[]
+>w : 1[]
+
+const isPair = (v: [Number, decimal | string]): boolean => v !== [1, 2];
+>isPair : (v: [Number, decimal | string]) => boolean
+>(v: [Number, decimal | string]): boolean => v !== [1, 2] : (v: [Number, decimal | string]) => boolean
+>v : [Number, string | decimal]
+>v !== [1, 2] : boolean
+>v : [Number, string | decimal]
+>[1, 2] : [1, 2]
+>1 : 1
+>2 : 2
+
+console.log(isItem({ count: 3.0, name: "a" }, { count: 3, name: "a" }), isItem({ count: three, name: "a" }, { count: 3, name: "b" }), isLiteral({ count: 3.0, name: "a" }), isLiteral({ count: three, name: "a" }));
+>console.log(isItem({ count: 3.0, name: "a" }, { count: 3, name: "a" }), isItem({ count: three, name: "a" }, { count: 3, name: "b" }), isLiteral({ count: 3.0, name: "a" }), isLiteral({ count: three, name: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isItem({ count: 3.0, name: "a" }, { count: 3, name: "a" }) : boolean
+>isItem : (v: Item, w: { count: 3; name: string; }) => boolean
+>{ count: 3.0, name: "a" } : { count: double; name: string; }
+>count : double
+>3.0 : 3.0
+>name : string
+>"a" : "a"
+>{ count: 3, name: "a" } : { count: 3; name: string; }
+>count : 3
+>3 : 3
+>name : string
+>"a" : "a"
+>isItem({ count: three, name: "a" }, { count: 3, name: "b" }) : boolean
+>isItem : (v: Item, w: { count: 3; name: string; }) => boolean
+>{ count: three, name: "a" } : { count: bigint; name: string; }
+>count : bigint
+>three : bigint
+>name : string
+>"a" : "a"
+>{ count: 3, name: "b" } : { count: 3; name: string; }
+>count : 3
+>3 : 3
+>name : string
+>"b" : "b"
+>isLiteral({ count: 3.0, name: "a" }) : boolean
+>isLiteral : (v: Item) => boolean
+>{ count: 3.0, name: "a" } : { count: double; name: string; }
+>count : double
+>3.0 : 3.0
+>name : string
+>"a" : "a"
+>isLiteral({ count: three, name: "a" }) : boolean
+>isLiteral : (v: Item) => boolean
+>{ count: three, name: "a" } : { count: bigint; name: string; }
+>count : bigint
+>three : bigint
+>name : string
+>"a" : "a"
+
+console.log(areOnes([1.0, one], [1, 1]), areOnes([1.0], [1, 1]), isPair([1.0, 2]), isPair([one, "2"]));
+>console.log(areOnes([1.0, one], [1, 1]), areOnes([1.0], [1, 1]), isPair([1.0, 2]), isPair([one, "2"])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>areOnes([1.0, one], [1, 1]) : boolean
+>areOnes : (v: Number[], w: 1[]) => boolean
+>[1.0, one] : (double | bigint)[]
+>1.0 : 1.0
+>one : bigint
+>[1, 1] : 1[]
+>1 : 1
+>1 : 1
+>areOnes([1.0], [1, 1]) : boolean
+>areOnes : (v: Number[], w: 1[]) => boolean
+>[1.0] : double[]
+>1.0 : 1.0
+>[1, 1] : 1[]
+>1 : 1
+>1 : 1
+>isPair([1.0, 2]) : boolean
+>isPair : (v: [Number, decimal | string]) => boolean
+>[1.0, 2] : [double, 2]
+>1.0 : 1.0
+>2 : 2
+>isPair([one, "2"]) : boolean
+>isPair : (v: [Number, decimal | string]) => boolean
+>[one, "2"] : [bigint, string]
+>one : bigint
+>"2" : "2"
+
+// Narrowing.
+const narrow = (v: 3.0 | bigint | string): 3 | 3.0 | undefined => v === 3 ? v : undefined;
+>narrow : (v: 3 | bigint | string) => 3 | 3 | undefined
+>(v: 3.0 | bigint | string): 3 | 3.0 | undefined => v === 3 ? v : undefined : (v: 3 | bigint | string) => 3 | 3 | undefined
+>v : string | 3.0 | bigint
+>v === 3 ? v : undefined : 3 | 3.0 | undefined
+>v === 3 : boolean
+>v : string | 3.0 | bigint
+>3 : 3
+>v : 3 | 3.0
+>undefined : undefined
+
+const others = (v: 3 | 3.0 | 4 | "a"): 4 | "a" | undefined => v === 3 ? undefined : v;
+>others : (v: 3 | 3 | 4 | "a") => 4 | "a" | undefined
+>(v: 3 | 3.0 | 4 | "a"): 4 | "a" | undefined => v === 3 ? undefined : v : (v: 3 | 3 | 4 | "a") => 4 | "a" | undefined
+>v : 3 | 3.0 | 4 | "a"
+>v === 3 ? undefined : v : 4 | "a" | undefined
+>v === 3 : boolean
+>v : 3 | 3.0 | 4 | "a"
+>3 : 3
+>undefined : undefined
+>v : 4 | "a"
+
+const all = (v: Number | decimal): 3 | 3.0 | decimal | undefined => v === 3 ? v : undefined;
+>all : (v: Number | decimal) => 3 | 3 | decimal | undefined
+>(v: Number | decimal): 3 | 3.0 | decimal | undefined => v === 3 ? v : undefined : (v: Number | decimal) => 3 | 3 | decimal | undefined
+>v : Number | decimal
+>v === 3 ? v : undefined : 3 | 3.0 | decimal | undefined
+>v === 3 : boolean
+>v : Number | decimal
+>3 : 3
+>v : 3 | 3.0 | decimal
+>undefined : undefined
+
+console.log(narrow(3.0), narrow(three), narrow("3"), others(3.0), others(3), others(4), others("a"), all(3.0));
+>console.log(narrow(3.0), narrow(three), narrow("3"), others(3.0), others(3), others(4), others("a"), all(3.0)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>narrow(3.0) : 3 | 3.0 | undefined
+>narrow : (v: 3 | bigint | string) => 3 | 3 | undefined
+>3.0 : 3.0
+>narrow(three) : 3 | 3.0 | undefined
+>narrow : (v: 3 | bigint | string) => 3 | 3 | undefined
+>three : bigint
+>narrow("3") : 3 | 3.0 | undefined
+>narrow : (v: 3 | bigint | string) => 3 | 3 | undefined
+>"3" : "3"
+>others(3.0) : 4 | "a" | undefined
+>others : (v: 3 | 3 | 4 | "a") => 4 | "a" | undefined
+>3.0 : 3.0
+>others(3) : 4 | "a" | undefined
+>others : (v: 3 | 3 | 4 | "a") => 4 | "a" | undefined
+>3 : 3
+>others(4) : 4 | "a" | undefined
+>others : (v: 3 | 3 | 4 | "a") => 4 | "a" | undefined
+>4 : 4
+>others("a") : 4 | "a" | undefined
+>others : (v: 3 | 3 | 4 | "a") => 4 | "a" | undefined
+>"a" : "a"
+>all(3.0) : 3 | 3.0 | decimal | undefined
+>all : (v: Number | decimal) => 3 | 3 | decimal | undefined
+>3.0 : 3.0
+
+type Tagged = { k: 3.0; a: string } | { k: 3; b: string } | { k: 4; c: string };
+>Tagged : Tagged
+>k : 3.0
+>a : string
+>k : 3
+>b : string
+>k : 4
+>c : string
+
+const tagged = (v: Tagged): string => v.k !== 3 ? v.c : match(v, ({ a }: { a: string }) => a, ({ b }) => b);
+>tagged : (v: Tagged) => string
+>(v: Tagged): string => v.k !== 3 ? v.c : match(v, ({ a }: { a: string }) => a, ({ b }) => b) : (v: Tagged) => string
+>v : Tagged
+>v.k !== 3 ? v.c : match(v, ({ a }: { a: string }) => a, ({ b }) => b) : string
+>v.k !== 3 : boolean
+>v.k : 3.0 | 3 | 4
+>v : Tagged
+>k : 3.0 | 3 | 4
+>3 : 3
+>v.c : string
+>v : { k: 4; c: string; }
+>c : string
+>match(v, ({ a }: { a: string }) => a, ({ b }) => b) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { k: 3; a: string; } | { k: 3; b: string; }
+>({ a }: { a: string }) => a : ({ a }: { a: string; }) => string
+>a : string
+>a : string
+>a : string
+>({ b }) => b : ({ b }: { k: 3; b: string; }) => string
+>b : string
+>b : string
+
+const open = (v: { k: 3.0; a: string } | { k: bigint; b: string }): string => v.k === 3 ? match(v, ({ a }) => a, ({ b }) => b) : "other";
+>open : (v: { k: 3; a: string; } | { k: bigint; b: string; }) => string
+>(v: { k: 3.0; a: string } | { k: bigint; b: string }): string => v.k === 3 ? match(v, ({ a }) => a, ({ b }) => b) : "other" : (v: { k: 3; a: string; } | { k: bigint; b: string; }) => string
+>v : { k: 3; a: string; } | { k: bigint; b: string; }
+>k : 3.0
+>a : string
+>k : bigint
+>b : string
+>v.k === 3 ? match(v, ({ a }) => a, ({ b }) => b) : "other" : string
+>v.k === 3 : boolean
+>v.k : 3.0 | bigint
+>v : { k: 3; a: string; } | { k: bigint; b: string; }
+>k : 3.0 | bigint
+>3 : 3
+>match(v, ({ a }) => a, ({ b }) => b) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { k: 3; a: string; } | { k: bigint; b: string; }
+>({ a }) => a : ({ a }: { k: 3; a: string; }) => string
+>a : string
+>a : string
+>({ b }) => b : ({ b }: { k: bigint; b: string; }) => string
+>b : string
+>b : string
+>"other" : "other"
+
+console.log(tagged({ k: 3.0, a: "a" }), tagged({ k: 3, b: "b" }), tagged({ k: 4, c: "c" }), open({ k: 3.0, a: "a" }), open({ k: three, b: "b" }), open({ k: one, b: "b" }));
+>console.log(tagged({ k: 3.0, a: "a" }), tagged({ k: 3, b: "b" }), tagged({ k: 4, c: "c" }), open({ k: 3.0, a: "a" }), open({ k: three, b: "b" }), open({ k: one, b: "b" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>tagged({ k: 3.0, a: "a" }) : string
+>tagged : (v: Tagged) => string
+>{ k: 3.0, a: "a" } : { k: 3.0; a: string; }
+>k : 3.0
+>3.0 : 3.0
+>a : string
+>"a" : "a"
+>tagged({ k: 3, b: "b" }) : string
+>tagged : (v: Tagged) => string
+>{ k: 3, b: "b" } : { k: 3; b: string; }
+>k : 3
+>3 : 3
+>b : string
+>"b" : "b"
+>tagged({ k: 4, c: "c" }) : string
+>tagged : (v: Tagged) => string
+>{ k: 4, c: "c" } : { k: 4; c: string; }
+>k : 4
+>4 : 4
+>c : string
+>"c" : "c"
+>open({ k: 3.0, a: "a" }) : string
+>open : (v: { k: 3; a: string; } | { k: bigint; b: string; }) => string
+>{ k: 3.0, a: "a" } : { k: 3.0; a: string; }
+>k : 3.0
+>3.0 : 3.0
+>a : string
+>"a" : "a"
+>open({ k: three, b: "b" }) : string
+>open : (v: { k: 3; a: string; } | { k: bigint; b: string; }) => string
+>{ k: three, b: "b" } : { k: bigint; b: string; }
+>k : bigint
+>three : bigint
+>b : string
+>"b" : "b"
+>open({ k: one, b: "b" }) : string
+>open : (v: { k: 3; a: string; } | { k: bigint; b: string; }) => string
+>{ k: one, b: "b" } : { k: bigint; b: string; }
+>k : bigint
+>one : bigint
+>b : string
+>"b" : "b"
+
+// All members of a union share one comparison, which must not compare a `double` as if it were a literal.
+const nan: double = 0.0 / 0.0;
+>nan : double
+>0.0 / 0.0 : double
+>0.0 : 0.0
+>0.0 : 0.0
+
+const isMember = (v: { k: "a"; x: 1 } | { k: "b"; x: string }, w: { k: "a"; x: double } | { k: "b"; x: string }): boolean => v === w;
+>isMember : (v: { k: "a"; x: 1; } | { k: "b"; x: string; }, w: { k: "a"; x: double; } | { k: "b"; x: string; }) => boolean
+>(v: { k: "a"; x: 1 } | { k: "b"; x: string }, w: { k: "a"; x: double } | { k: "b"; x: string }): boolean => v === w : (v: { k: "a"; x: 1; } | { k: "b"; x: string; }, w: { k: "a"; x: double; } | { k: "b"; x: string; }) => boolean
+>v : { k: "a"; x: 1; } | { k: "b"; x: string; }
+>k : "a"
+>x : 1
+>k : "b"
+>x : string
+>w : { k: "a"; x: double; } | { k: "b"; x: string; }
+>k : "a"
+>x : double
+>k : "b"
+>x : string
+>v === w : boolean
+>v : { k: "a"; x: 1; } | { k: "b"; x: string; }
+>w : { k: "a"; x: double; } | { k: "b"; x: string; }
+
+const isEntry = (v: { [key: string]: 1 | null }, w: { [key: string]: 1.0 | null }): boolean => v === w;
+>isEntry : (v: { [key: string]: 1 | null; }, w: { [key: string]: 1 | null; }) => boolean
+>(v: { [key: string]: 1 | null }, w: { [key: string]: 1.0 | null }): boolean => v === w : (v: { [key: string]: 1 | null; }, w: { [key: string]: 1 | null; }) => boolean
+>v : { [key: string]: 1 | null; }
+>key : string
+>w : { [key: string]: 1.0 | null; }
+>key : string
+>v === w : boolean
+>v : { [key: string]: 1 | null; }
+>w : { [key: string]: 1.0 | null; }
+
+const isSameList = (v: [2] | [string[]], w: [double] | [string[]]): boolean => v === w;
+>isSameList : (v: [2] | [string[]], w: [double] | [string[]]) => boolean
+>(v: [2] | [string[]], w: [double] | [string[]]): boolean => v === w : (v: [2] | [string[]], w: [double] | [string[]]) => boolean
+>v : [2] | [string[]]
+>w : [double] | [string[]]
+>v === w : boolean
+>v : [2] | [string[]]
+>w : [double] | [string[]]
+
+const isSmallList = (v: [double], w: [1 | double]): boolean => v === w;
+>isSmallList : (v: [double], w: [1 | double]) => boolean
+>(v: [double], w: [1 | double]): boolean => v === w : (v: [double], w: [1 | double]) => boolean
+>v : [double]
+>w : [1 | double]
+>v === w : boolean
+>v : [double]
+>w : [1 | double]
+
+const isCounted = (v: { [key: string]: 2.0 | null }, w: { [key: string]: decimal | null }): boolean => v === w;
+>isCounted : (v: { [key: string]: 2 | null; }, w: { [key: string]: decimal | null; }) => boolean
+>(v: { [key: string]: 2.0 | null }, w: { [key: string]: decimal | null }): boolean => v === w : (v: { [key: string]: 2 | null; }, w: { [key: string]: decimal | null; }) => boolean
+>v : { [key: string]: 2.0 | null; }
+>key : string
+>w : { [key: string]: decimal | null; }
+>key : string
+>v === w : boolean
+>v : { [key: string]: 2.0 | null; }
+>w : { [key: string]: decimal | null; }
+
+console.log(isMember({ k: "a", x: 1 }, { k: "a", x: 1.0 }), isMember({ k: "b", x: "1" }, { k: "a", x: 1.0 }), isEntry({ a: 1 }, { a: 1.0 }), isEntry({ a: null }, {}));
+>console.log(isMember({ k: "a", x: 1 }, { k: "a", x: 1.0 }), isMember({ k: "b", x: "1" }, { k: "a", x: 1.0 }), isEntry({ a: 1 }, { a: 1.0 }), isEntry({ a: null }, {})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isMember({ k: "a", x: 1 }, { k: "a", x: 1.0 }) : boolean
+>isMember : (v: { k: "a"; x: 1; } | { k: "b"; x: string; }, w: { k: "a"; x: double; } | { k: "b"; x: string; }) => boolean
+>{ k: "a", x: 1 } : { k: "a"; x: 1; }
+>k : "a"
+>"a" : "a"
+>x : 1
+>1 : 1
+>{ k: "a", x: 1.0 } : { k: "a"; x: double; }
+>k : "a"
+>"a" : "a"
+>x : double
+>1.0 : 1.0
+>isMember({ k: "b", x: "1" }, { k: "a", x: 1.0 }) : boolean
+>isMember : (v: { k: "a"; x: 1; } | { k: "b"; x: string; }, w: { k: "a"; x: double; } | { k: "b"; x: string; }) => boolean
+>{ k: "b", x: "1" } : { k: "b"; x: string; }
+>k : "b"
+>"b" : "b"
+>x : string
+>"1" : "1"
+>{ k: "a", x: 1.0 } : { k: "a"; x: double; }
+>k : "a"
+>"a" : "a"
+>x : double
+>1.0 : 1.0
+>isEntry({ a: 1 }, { a: 1.0 }) : boolean
+>isEntry : (v: { [key: string]: 1 | null; }, w: { [key: string]: 1 | null; }) => boolean
+>{ a: 1 } : { a: 1; }
+>a : 1
+>1 : 1
+>{ a: 1.0 } : { a: 1.0; }
+>a : 1.0
+>1.0 : 1.0
+>isEntry({ a: null }, {}) : boolean
+>isEntry : (v: { [key: string]: 1 | null; }, w: { [key: string]: 1 | null; }) => boolean
+>{ a: null } : { a: null; }
+>a : null
+>{} : {}
+
+console.log(isSameList([2], [2.0]), isSameList([["2"]], [["2"]]), isSameList([["2"]], [2.0]), isSmallList([nan], [nan]), isSmallList([1.0], [1]), isCounted({ a: 2.0 }, { a: 2 }), isCounted({ a: 2.0 }, { a: 3 }));
+>console.log(isSameList([2], [2.0]), isSameList([["2"]], [["2"]]), isSameList([["2"]], [2.0]), isSmallList([nan], [nan]), isSmallList([1.0], [1]), isCounted({ a: 2.0 }, { a: 2 }), isCounted({ a: 2.0 }, { a: 3 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isSameList([2], [2.0]) : boolean
+>isSameList : (v: [2] | [string[]], w: [double] | [string[]]) => boolean
+>[2] : [2]
+>2 : 2
+>[2.0] : [double]
+>2.0 : 2.0
+>isSameList([["2"]], [["2"]]) : boolean
+>isSameList : (v: [2] | [string[]], w: [double] | [string[]]) => boolean
+>[["2"]] : [string[]]
+>["2"] : string[]
+>"2" : "2"
+>[["2"]] : [string[]]
+>["2"] : string[]
+>"2" : "2"
+>isSameList([["2"]], [2.0]) : boolean
+>isSameList : (v: [2] | [string[]], w: [double] | [string[]]) => boolean
+>[["2"]] : [string[]]
+>["2"] : string[]
+>"2" : "2"
+>[2.0] : [double]
+>2.0 : 2.0
+>isSmallList([nan], [nan]) : boolean
+>isSmallList : (v: [double], w: [1 | double]) => boolean
+>[nan] : [double]
+>nan : double
+>[nan] : [double]
+>nan : double
+>isSmallList([1.0], [1]) : boolean
+>isSmallList : (v: [double], w: [1 | double]) => boolean
+>[1.0] : [double]
+>1.0 : 1.0
+>[1] : [1]
+>1 : 1
+>isCounted({ a: 2.0 }, { a: 2 }) : boolean
+>isCounted : (v: { [key: string]: 2 | null; }, w: { [key: string]: decimal | null; }) => boolean
+>{ a: 2.0 } : { a: 2.0; }
+>a : 2.0
+>2.0 : 2.0
+>{ a: 2 } : { a: 2; }
+>a : 2
+>2 : 2
+>isCounted({ a: 2.0 }, { a: 3 }) : boolean
+>isCounted : (v: { [key: string]: 2 | null; }, w: { [key: string]: decimal | null; }) => boolean
+>{ a: 2.0 } : { a: 2.0; }
+>a : 2.0
+>2.0 : 2.0
+>{ a: 3 } : { a: 3; }
+>a : 3
+>3 : 3
+

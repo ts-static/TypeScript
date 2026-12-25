@@ -142,6 +142,33 @@ const (
 	ConversionTestKindFunction   // The only operand is the body of a function, which can contain this test
 )
 
+// A Comparison says how to emit a `===` for which JavaScript's own gives a wrong answer. Two values are equal if the runtime
+// finds that their contents are, or if one of the other fields says so. It can contain itself.
+type Comparison struct {
+	Parts []ComparisonPart // Properties and elements that aren't compared by `equal`
+	Rest  *Comparison      // Applies to all other properties and elements, if it isn't nil
+	// `a == b`, for a `bigint` and a `double` that are equal if their values are. All other fields are empty.
+	IsLoose bool
+	// The numbers on a side come from literals, and are compared as values of the other side's type.
+	Literals []LiteralComparison
+	// Comparisons of certain members of a union. Each has a part with Values that tells them from the others.
+	Others []*Comparison
+	// The value is one of these texts or booleans, and equals the other one.
+	Values []any
+}
+
+type LiteralComparison struct {
+	IsLeft      bool
+	HasDecimal  bool   // The other side can be a `decimal`
+	OnlyType    string // The only JavaScript type for which this is true, if it isn't empty
+	ExactNumber string // The number that was written, if the value of the literal is rounded
+}
+
+type ComparisonPart struct {
+	Name       string
+	Comparison *Comparison
+}
+
 // A Match says how to emit a call of `match`. The value is tested by the handlers in their order.
 type Match struct {
 	Handlers []MatchHandler
@@ -162,6 +189,8 @@ type FunctionVersion struct {
 	Conversions map[*Conversion]*Conversion
 	// The calls of `match` that depend on the version
 	Matches map[*ast.Node]*Match
+	// The comparisons that depend on the version. The value is nil if `===` is enough.
+	Comparisons map[*ast.Node]*Comparison
 	// The versions that the expressions in this function refer to
 	Uses map[*ast.Node]*FunctionVersion
 	// The versions of the generic functions that are declared in this one, but not in another generic function inside of it

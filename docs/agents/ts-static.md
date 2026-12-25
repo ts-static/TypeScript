@@ -25,6 +25,7 @@ In `tsc/internal/checker`:
 | `match`: handlers and coverage; whether a value fits a type | `match.go` (`getMatch`), `fits.go` |
 | Labels of functions in ambiguous unions | `labels.go` (`getUnionLabels`), `labelwalker.go` (`getLabelUnion`) |
 | Versions of generic functions | `versions.go`, `versionplans.go`; copies for other files in `versionexports.go` |
+| `===`: errors, literals, `Data`, narrowing | `equality.go` (`checkStaticEquality`, `getComparison`) |
 | Nominal types and classes | `nominal.go`, `staticclasses.go` |
 | Methods that are read without a call; inherited properties | `methods.go`, `inherited.go` |
 | Numbers and literals; spreads in generic code | `staticnumbers.go`, `staticspread.go` |
@@ -36,7 +37,7 @@ Elsewhere in `tsc/internal`:
 | Topic | Files |
 | --- | --- |
 | What the checker tells the emitter | `printer/conversion.go`, `printer/emitresolver.go` |
-| Emitted conversions, `match` and versions | `transformers/tstransforms/conversions.go` |
+| Emitted conversions, comparisons, `match` and versions | `transformers/tstransforms/conversions.go` |
 | Library: types and JavaScript | `bundled/libs/lib.static.d.ts`, `compiler/staticruntime.mjs` |
 | Extra output files: runtime and hidden classes | `compiler/staticruntime.go`, `compiler/staticclasses.go` |
 | Running the test programs | `testrunner/static_runner.go` |

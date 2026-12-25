@@ -38,13 +38,9 @@ d < d;
 d < 3;
 const generic = <T extends decimal>(v: T) => -v;
 
-// Not compared yet.
-d === d;
-d === 3;
-d !== 1.5;
-const compareUnion = (a: decimal | string) => a === "a";
-const compareUnionWithLiteral = (a: decimal | string) => a === 3;
-const compareUnknown = <T,>(v: T) => v === 1.5;
+// Never equal.
+d === "3";
+const compareDouble = (a: decimal, b: double) => a === b;
 
 // The class.
 new decimal();
@@ -120,13 +116,9 @@ d + 1.5;
 d < d;
 d < 3n;
 const generic = (v) => -v;
-// Not compared yet.
-d === d;
-d === 3n;
-d !== 1.5;
-const compareUnion = (a) => a === "a";
-const compareUnionWithLiteral = (a) => a === 3n;
-const compareUnknown = (v) => v === 1.5;
+// Never equal.
+d === "3";
+const compareDouble = (a, b) => a === b;
 // The class.
 new __decimal();
 __decimal("3");
@@ -192,6 +184,32 @@ export class decimal extends Class {
     [Symbol.for("nodejs.util.inspect.custom")](depth, options) {
         return options.stylize(this.toString(), "number");
     }
+}
+
+// Compares the contents of two values. A missing property equals `undefined`, and `NaN` equals itself. `parts` has functions that
+// compare certain properties or elements, and `rest` compares all others. They don't apply to classes.
+export function equal(a, b, parts = {}, rest = (a, b) => equal(a, b)) {
+    if (a === b || a !== a && b !== b) return true;
+    if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+    const equalPart = (key, x, y) => (Object.hasOwn(parts, key) ? parts[key] : rest)(x, y);
+    if (Array.isArray(a) || Array.isArray(b)) {
+        return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => equalPart(i, x, b[i]));
+    }
+    // Some records have no prototype, so it only matters for classes.
+    if (a instanceof Class || b instanceof Class) {
+        return Object.getPrototypeOf(a) === Object.getPrototypeOf(b) && Object.keys(a).every(key => equal(a[key], b[key]));
+    }
+    return Object.keys(a).every(key => equalPart(key, a[key], Object.hasOwn(b, key) ? b[key] : undefined)) &&
+        Object.keys(b).every(key => b[key] === undefined || Object.hasOwn(a, key));
+}
+
+// Compares a value with one whose number was written as a literal, which is compared as a number of the value's type. `exact` is
+// the `decimal` if the literal is rounded. If `type` is given, only numbers of this JavaScript type come from literals.
+export function equalLiteral(value, literal, exact, type = typeof literal) {
+    const isBigInt = typeof literal === "bigint";
+    if (typeof literal !== type || !isBigInt && !Number.isFinite(literal)) return equal(value, literal);
+    if (value instanceof decimal) return equal(value, exact ?? toDecimal(literal));
+    return isBigInt && typeof value === "number" ? value == literal : value === literal;
 }
 
 // Converts a `bigint`, a finite number or the text of a number, which can also be written as `+1`, `1.` or `.5`.

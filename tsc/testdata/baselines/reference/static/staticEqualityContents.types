@@ -1,0 +1,995 @@
+//// [tests/cases/static/staticEqualityContents.ts] ////
+
+=== staticEqualityContents.ts ===
+type Point = { x: double; y?: string | undefined };
+>Point : Point
+>x : double
+>y : string | undefined
+
+type Line = { from: Point; to: Point };
+>Line : Line
+>from : Point
+>to : Point
+
+const same = (p: Line, q: Line): boolean => p === q;
+>same : (p: Line, q: Line) => boolean
+>(p: Line, q: Line): boolean => p === q : (p: Line, q: Line) => boolean
+>p : Line
+>q : Line
+>p === q : boolean
+>p : Line
+>q : Line
+
+const different = (p: Line, q: Line): boolean => p !== q;
+>different : (p: Line, q: Line) => boolean
+>(p: Line, q: Line): boolean => p !== q : (p: Line, q: Line) => boolean
+>p : Line
+>q : Line
+>p !== q : boolean
+>p : Line
+>q : Line
+
+const line: Line = { from: { x: 1.0 }, to: { x: 2.0, y: "b" } };
+>line : Line
+>{ from: { x: 1.0 }, to: { x: 2.0, y: "b" } } : { from: { x: double; }; to: { x: double; y: string; }; }
+>from : { x: double; }
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>to : { x: double; y: string; }
+>{ x: 2.0, y: "b" } : { x: double; y: string; }
+>x : double
+>2.0 : 2.0
+>y : string
+>"b" : "b"
+
+console.log(same(line, line), same(line, { from: { x: 1.0 }, to: { x: 2.0, y: "b" } }), different(line, { from: { x: 1.0 }, to: { x: 2.0, y: "c" } }));
+>console.log(same(line, line), same(line, { from: { x: 1.0 }, to: { x: 2.0, y: "b" } }), different(line, { from: { x: 1.0 }, to: { x: 2.0, y: "c" } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>same(line, line) : boolean
+>same : (p: Line, q: Line) => boolean
+>line : Line
+>line : Line
+>same(line, { from: { x: 1.0 }, to: { x: 2.0, y: "b" } }) : boolean
+>same : (p: Line, q: Line) => boolean
+>line : Line
+>{ from: { x: 1.0 }, to: { x: 2.0, y: "b" } } : { from: { x: double; }; to: { x: double; y: string; }; }
+>from : { x: double; }
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>to : { x: double; y: string; }
+>{ x: 2.0, y: "b" } : { x: double; y: string; }
+>x : double
+>2.0 : 2.0
+>y : string
+>"b" : "b"
+>different(line, { from: { x: 1.0 }, to: { x: 2.0, y: "c" } }) : boolean
+>different : (p: Line, q: Line) => boolean
+>line : Line
+>{ from: { x: 1.0 }, to: { x: 2.0, y: "c" } } : { from: { x: double; }; to: { x: double; y: string; }; }
+>from : { x: double; }
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>to : { x: double; y: string; }
+>{ x: 2.0, y: "c" } : { x: double; y: string; }
+>x : double
+>2.0 : 2.0
+>y : string
+>"c" : "c"
+
+// A missing optional property equals `undefined`, and the order of the properties doesn't matter.
+const samePoint = (p: Point, q: Point): boolean => p === q;
+>samePoint : (p: Point, q: Point) => boolean
+>(p: Point, q: Point): boolean => p === q : (p: Point, q: Point) => boolean
+>p : Point
+>q : Point
+>p === q : boolean
+>p : Point
+>q : Point
+
+console.log(samePoint({ x: 1.0 }, { x: 1.0, y: undefined }), samePoint({ x: 1.0, y: undefined }, { x: 1.0 }), samePoint({ x: 1.0 }, { x: 1.0, y: "" }), samePoint({ y: "a", x: 1.0 }, { x: 1.0, y: "a" }));
+>console.log(samePoint({ x: 1.0 }, { x: 1.0, y: undefined }), samePoint({ x: 1.0, y: undefined }, { x: 1.0 }), samePoint({ x: 1.0 }, { x: 1.0, y: "" }), samePoint({ y: "a", x: 1.0 }, { x: 1.0, y: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>samePoint({ x: 1.0 }, { x: 1.0, y: undefined }) : boolean
+>samePoint : (p: Point, q: Point) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 1.0, y: undefined } : { x: double; y: undefined; }
+>x : double
+>1.0 : 1.0
+>y : undefined
+>undefined : undefined
+>samePoint({ x: 1.0, y: undefined }, { x: 1.0 }) : boolean
+>samePoint : (p: Point, q: Point) => boolean
+>{ x: 1.0, y: undefined } : { x: double; y: undefined; }
+>x : double
+>1.0 : 1.0
+>y : undefined
+>undefined : undefined
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>samePoint({ x: 1.0 }, { x: 1.0, y: "" }) : boolean
+>samePoint : (p: Point, q: Point) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 1.0, y: "" } : { x: double; y: string; }
+>x : double
+>1.0 : 1.0
+>y : string
+>"" : ""
+>samePoint({ y: "a", x: 1.0 }, { x: 1.0, y: "a" }) : boolean
+>samePoint : (p: Point, q: Point) => boolean
+>{ y: "a", x: 1.0 } : { y: string; x: double; }
+>y : string
+>"a" : "a"
+>x : double
+>1.0 : 1.0
+>{ x: 1.0, y: "a" } : { x: double; y: string; }
+>x : double
+>1.0 : 1.0
+>y : string
+>"a" : "a"
+
+// Arrays and tuples. The length counts.
+const sameLists = (p: Point[][], q: Point[][]): boolean => p === q;
+>sameLists : (p: Point[][], q: Point[][]) => boolean
+>(p: Point[][], q: Point[][]): boolean => p === q : (p: Point[][], q: Point[][]) => boolean
+>p : Point[][]
+>q : Point[][]
+>p === q : boolean
+>p : Point[][]
+>q : Point[][]
+
+const sameTuples = (p: [bigint, (string | undefined)?], q: [bigint, (string | undefined)?]): boolean => p === q;
+>sameTuples : (p: [bigint, (string | undefined)?], q: [bigint, (string | undefined)?]) => boolean
+>(p: [bigint, (string | undefined)?], q: [bigint, (string | undefined)?]): boolean => p === q : (p: [bigint, (string | undefined)?], q: [bigint, (string | undefined)?]) => boolean
+>p : [bigint, (string | undefined)?]
+>q : [bigint, (string | undefined)?]
+>p === q : boolean
+>p : [bigint, (string | undefined)?]
+>q : [bigint, (string | undefined)?]
+
+const sameElements = (p: [double, double], q: double[]): boolean => p === q;
+>sameElements : (p: [double, double], q: double[]) => boolean
+>(p: [double, double], q: double[]): boolean => p === q : (p: [double, double], q: double[]) => boolean
+>p : [double, double]
+>q : double[]
+>p === q : boolean
+>p : [double, double]
+>q : double[]
+
+const isEmpty = (p: string[]): boolean => p === [];
+>isEmpty : (p: string[]) => boolean
+>(p: string[]): boolean => p === [] : (p: string[]) => boolean
+>p : string[]
+>p === [] : boolean
+>p : string[]
+>[] : never[]
+
+console.log(sameLists([[{ x: 1.0 }], []], [[{ x: 1.0 }], []]), sameLists([[]], []), sameLists([[{ x: 1.0 }]], [[{ x: 2.0 }]]));
+>console.log(sameLists([[{ x: 1.0 }], []], [[{ x: 1.0 }], []]), sameLists([[]], []), sameLists([[{ x: 1.0 }]], [[{ x: 2.0 }]])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameLists([[{ x: 1.0 }], []], [[{ x: 1.0 }], []]) : boolean
+>sameLists : (p: Point[][], q: Point[][]) => boolean
+>[[{ x: 1.0 }], []] : { x: double; }[][]
+>[{ x: 1.0 }] : { x: double; }[]
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>[] : never[]
+>[[{ x: 1.0 }], []] : { x: double; }[][]
+>[{ x: 1.0 }] : { x: double; }[]
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>[] : never[]
+>sameLists([[]], []) : boolean
+>sameLists : (p: Point[][], q: Point[][]) => boolean
+>[[]] : never[][]
+>[] : never[]
+>[] : never[]
+>sameLists([[{ x: 1.0 }]], [[{ x: 2.0 }]]) : boolean
+>sameLists : (p: Point[][], q: Point[][]) => boolean
+>[[{ x: 1.0 }]] : { x: double; }[][]
+>[{ x: 1.0 }] : { x: double; }[]
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>[[{ x: 2.0 }]] : { x: double; }[][]
+>[{ x: 2.0 }] : { x: double; }[]
+>{ x: 2.0 } : { x: double; }
+>x : double
+>2.0 : 2.0
+
+console.log(sameTuples([1], [1]), sameTuples([1], [1, undefined]), sameElements([1.0, 2.0], [1.0, 2.0]), sameElements([1.0, 2.0], [1.0]), isEmpty([]), isEmpty(["a"]));
+>console.log(sameTuples([1], [1]), sameTuples([1], [1, undefined]), sameElements([1.0, 2.0], [1.0, 2.0]), sameElements([1.0, 2.0], [1.0]), isEmpty([]), isEmpty(["a"])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameTuples([1], [1]) : boolean
+>sameTuples : (p: [bigint, (string | undefined)?], q: [bigint, (string | undefined)?]) => boolean
+>[1] : [bigint]
+>1 : 1
+>[1] : [bigint]
+>1 : 1
+>sameTuples([1], [1, undefined]) : boolean
+>sameTuples : (p: [bigint, (string | undefined)?], q: [bigint, (string | undefined)?]) => boolean
+>[1] : [bigint]
+>1 : 1
+>[1, undefined] : [bigint, undefined]
+>1 : 1
+>undefined : undefined
+>sameElements([1.0, 2.0], [1.0, 2.0]) : boolean
+>sameElements : (p: [double, double], q: double[]) => boolean
+>[1.0, 2.0] : [double, double]
+>1.0 : 1.0
+>2.0 : 2.0
+>[1.0, 2.0] : double[]
+>1.0 : 1.0
+>2.0 : 2.0
+>sameElements([1.0, 2.0], [1.0]) : boolean
+>sameElements : (p: [double, double], q: double[]) => boolean
+>[1.0, 2.0] : [double, double]
+>1.0 : 1.0
+>2.0 : 2.0
+>[1.0] : double[]
+>1.0 : 1.0
+>isEmpty([]) : boolean
+>isEmpty : (p: string[]) => boolean
+>[] : never[]
+>isEmpty(["a"]) : boolean
+>isEmpty : (p: string[]) => boolean
+>["a"] : string[]
+>"a" : "a"
+
+// Dictionaries, also with names that every JavaScript object inherits.
+type Counts = { [key: string]: bigint | undefined };
+>Counts : Counts
+>key : string
+
+const sameCounts = (p: Counts, q: Counts): boolean => p === q;
+>sameCounts : (p: Counts, q: Counts) => boolean
+>(p: Counts, q: Counts): boolean => p === q : (p: Counts, q: Counts) => boolean
+>p : Counts
+>q : Counts
+>p === q : boolean
+>p : Counts
+>q : Counts
+
+console.log(sameCounts({ a: 1, toString: 2 }, { toString: 2, a: 1 }), sameCounts({ a: 1 }, { a: 1, b: undefined }), sameCounts({}, { constructor: 1 }), sameCounts({ a: 1 }, { b: 1 }));
+>console.log(sameCounts({ a: 1, toString: 2 }, { toString: 2, a: 1 }), sameCounts({ a: 1 }, { a: 1, b: undefined }), sameCounts({}, { constructor: 1 }), sameCounts({ a: 1 }, { b: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameCounts({ a: 1, toString: 2 }, { toString: 2, a: 1 }) : boolean
+>sameCounts : (p: Counts, q: Counts) => boolean
+>{ a: 1, toString: 2 } : { a: bigint; toString: bigint; }
+>a : bigint
+>1 : 1
+>toString : bigint
+>2 : 2
+>{ toString: 2, a: 1 } : { toString: bigint; a: bigint; }
+>toString : bigint
+>2 : 2
+>a : bigint
+>1 : 1
+>sameCounts({ a: 1 }, { a: 1, b: undefined }) : boolean
+>sameCounts : (p: Counts, q: Counts) => boolean
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>{ a: 1, b: undefined } : { a: bigint; b: undefined; }
+>a : bigint
+>1 : 1
+>b : undefined
+>undefined : undefined
+>sameCounts({}, { constructor: 1 }) : boolean
+>sameCounts : (p: Counts, q: Counts) => boolean
+>{} : {}
+>{ constructor: 1 } : { constructor: bigint; }
+>constructor : bigint
+>1 : 1
+>sameCounts({ a: 1 }, { b: 1 }) : boolean
+>sameCounts : (p: Counts, q: Counts) => boolean
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>{ b: 1 } : { b: bigint; }
+>b : bigint
+>1 : 1
+
+type Odd = { toString?: string; constructor?: bigint };
+>Odd : Odd
+>toString : string | undefined
+>constructor : bigint | undefined
+
+const sameOdd = (p: Odd, q: Odd): boolean => p === q;
+>sameOdd : (p: Odd, q: Odd) => boolean
+>(p: Odd, q: Odd): boolean => p === q : (p: Odd, q: Odd) => boolean
+>p : Odd
+>q : Odd
+>p === q : boolean
+>p : Odd
+>q : Odd
+
+console.log(sameOdd({}, {}), sameOdd({ constructor: 1 }, { constructor: 1 }), sameOdd({}, { toString: "a" }));
+>console.log(sameOdd({}, {}), sameOdd({ constructor: 1 }, { constructor: 1 }), sameOdd({}, { toString: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameOdd({}, {}) : boolean
+>sameOdd : (p: Odd, q: Odd) => boolean
+>{} : {}
+>{} : {}
+>sameOdd({ constructor: 1 }, { constructor: 1 }) : boolean
+>sameOdd : (p: Odd, q: Odd) => boolean
+>{ constructor: 1 } : { constructor: bigint; }
+>constructor : bigint
+>1 : 1
+>{ constructor: 1 } : { constructor: bigint; }
+>constructor : bigint
+>1 : 1
+>sameOdd({}, { toString: "a" }) : boolean
+>sameOdd : (p: Odd, q: Odd) => boolean
+>{} : {}
+>{ toString: "a" } : { toString: string; }
+>toString : string
+>"a" : "a"
+
+// Members of unions are equal when their contents are.
+type Shape = { kind: "circle"; radius: double } | { kind: "square"; side: double } | undefined;
+>Shape : Shape
+>kind : "circle"
+>radius : double
+>kind : "square"
+>side : double
+
+const sameShape = (p: Shape, q: Shape): boolean => p === q;
+>sameShape : (p: Shape, q: Shape) => boolean
+>(p: Shape, q: Shape): boolean => p === q : (p: Shape, q: Shape) => boolean
+>p : Shape
+>q : Shape
+>p === q : boolean
+>p : Shape
+>q : Shape
+
+const isCircle = (p: Shape, q: { kind: "circle"; radius: double }): boolean => p === q;
+>isCircle : (p: Shape, q: { kind: "circle"; radius: double; }) => boolean
+>(p: Shape, q: { kind: "circle"; radius: double }): boolean => p === q : (p: Shape, q: { kind: "circle"; radius: double; }) => boolean
+>p : Shape
+>q : { kind: "circle"; radius: double; }
+>kind : "circle"
+>radius : double
+>p === q : boolean
+>p : Shape
+>q : { kind: "circle"; radius: double; }
+
+const mixed = (p: Point | string | null, q: Point | string[] | null): boolean => p === q;
+>mixed : (p: Point | string | null, q: Point | string[] | null) => boolean
+>(p: Point | string | null, q: Point | string[] | null): boolean => p === q : (p: Point | string | null, q: Point | string[] | null) => boolean
+>p : string | Point | null
+>q : Point | string[] | null
+>p === q : boolean
+>p : string | Point | null
+>q : Point | string[] | null
+
+console.log(sameShape({ kind: "circle", radius: 1.0 }, { kind: "circle", radius: 1.0 }), sameShape({ kind: "circle", radius: 1.0 }, { kind: "square", side: 1.0 }), sameShape(undefined, undefined), sameShape(undefined, { kind: "square", side: 1.0 }));
+>console.log(sameShape({ kind: "circle", radius: 1.0 }, { kind: "circle", radius: 1.0 }), sameShape({ kind: "circle", radius: 1.0 }, { kind: "square", side: 1.0 }), sameShape(undefined, undefined), sameShape(undefined, { kind: "square", side: 1.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameShape({ kind: "circle", radius: 1.0 }, { kind: "circle", radius: 1.0 }) : boolean
+>sameShape : (p: Shape, q: Shape) => boolean
+>{ kind: "circle", radius: 1.0 } : { kind: "circle"; radius: double; }
+>kind : "circle"
+>"circle" : "circle"
+>radius : double
+>1.0 : 1.0
+>{ kind: "circle", radius: 1.0 } : { kind: "circle"; radius: double; }
+>kind : "circle"
+>"circle" : "circle"
+>radius : double
+>1.0 : 1.0
+>sameShape({ kind: "circle", radius: 1.0 }, { kind: "square", side: 1.0 }) : boolean
+>sameShape : (p: Shape, q: Shape) => boolean
+>{ kind: "circle", radius: 1.0 } : { kind: "circle"; radius: double; }
+>kind : "circle"
+>"circle" : "circle"
+>radius : double
+>1.0 : 1.0
+>{ kind: "square", side: 1.0 } : { kind: "square"; side: double; }
+>kind : "square"
+>"square" : "square"
+>side : double
+>1.0 : 1.0
+>sameShape(undefined, undefined) : boolean
+>sameShape : (p: Shape, q: Shape) => boolean
+>undefined : undefined
+>undefined : undefined
+>sameShape(undefined, { kind: "square", side: 1.0 }) : boolean
+>sameShape : (p: Shape, q: Shape) => boolean
+>undefined : undefined
+>{ kind: "square", side: 1.0 } : { kind: "square"; side: double; }
+>kind : "square"
+>"square" : "square"
+>side : double
+>1.0 : 1.0
+
+console.log(isCircle({ kind: "circle", radius: 1.0 }, { kind: "circle", radius: 1.0 }), mixed(null, null), mixed("a", ["a"]), mixed({ x: 1.0 }, { x: 1.0 }), mixed({ x: 1.0 }, null));
+>console.log(isCircle({ kind: "circle", radius: 1.0 }, { kind: "circle", radius: 1.0 }), mixed(null, null), mixed("a", ["a"]), mixed({ x: 1.0 }, { x: 1.0 }), mixed({ x: 1.0 }, null)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isCircle({ kind: "circle", radius: 1.0 }, { kind: "circle", radius: 1.0 }) : boolean
+>isCircle : (p: Shape, q: { kind: "circle"; radius: double; }) => boolean
+>{ kind: "circle", radius: 1.0 } : { kind: "circle"; radius: double; }
+>kind : "circle"
+>"circle" : "circle"
+>radius : double
+>1.0 : 1.0
+>{ kind: "circle", radius: 1.0 } : { kind: "circle"; radius: double; }
+>kind : "circle"
+>"circle" : "circle"
+>radius : double
+>1.0 : 1.0
+>mixed(null, null) : boolean
+>mixed : (p: Point | string | null, q: Point | string[] | null) => boolean
+>mixed("a", ["a"]) : boolean
+>mixed : (p: Point | string | null, q: Point | string[] | null) => boolean
+>"a" : "a"
+>["a"] : string[]
+>"a" : "a"
+>mixed({ x: 1.0 }, { x: 1.0 }) : boolean
+>mixed : (p: Point | string | null, q: Point | string[] | null) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>mixed({ x: 1.0 }, null) : boolean
+>mixed : (p: Point | string | null, q: Point | string[] | null) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+
+// The records of these unions have different properties, but both can be a `string`.
+const common = (p: { x: double } | string, q: { x: double; y: double } | string): boolean => p === q;
+>common : (p: { x: double; } | string, q: { x: double; y: double; } | string) => boolean
+>(p: { x: double } | string, q: { x: double; y: double } | string): boolean => p === q : (p: { x: double; } | string, q: { x: double; y: double; } | string) => boolean
+>p : string | { x: double; }
+>x : double
+>q : string | { x: double; y: double; }
+>x : double
+>y : double
+>p === q : boolean
+>p : string | { x: double; }
+>q : string | { x: double; y: double; }
+
+console.log(common("a", "a"), common({ x: 1.0 }, { x: 1.0, y: 1.0 }));
+>console.log(common("a", "a"), common({ x: 1.0 }, { x: 1.0, y: 1.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>common("a", "a") : boolean
+>common : (p: { x: double; } | string, q: { x: double; y: double; } | string) => boolean
+>"a" : "a"
+>"a" : "a"
+>common({ x: 1.0 }, { x: 1.0, y: 1.0 }) : boolean
+>common : (p: { x: double; } | string, q: { x: double; y: double; } | string) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 1.0, y: 1.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>1.0 : 1.0
+
+// Literals.
+console.log(samePoint({ x: 1.0 }, { x: 1.0 }), ((p: Point) => p === { x: 1 })({ x: 1.0 }), ((p: Point) => p !== { y: "a", x: 1.0 })({ x: 1.0 }), ((p: Point[]) => [{ x: 1.0 }] === p)([{ x: 1.0 }]));
+>console.log(samePoint({ x: 1.0 }, { x: 1.0 }), ((p: Point) => p === { x: 1 })({ x: 1.0 }), ((p: Point) => p !== { y: "a", x: 1.0 })({ x: 1.0 }), ((p: Point[]) => [{ x: 1.0 }] === p)([{ x: 1.0 }])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>samePoint({ x: 1.0 }, { x: 1.0 }) : boolean
+>samePoint : (p: Point, q: Point) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>((p: Point) => p === { x: 1 })({ x: 1.0 }) : boolean
+>((p: Point) => p === { x: 1 }) : (p: Point) => boolean
+>(p: Point) => p === { x: 1 } : (p: Point) => boolean
+>p : Point
+>p === { x: 1 } : boolean
+>p : Point
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>((p: Point) => p !== { y: "a", x: 1.0 })({ x: 1.0 }) : boolean
+>((p: Point) => p !== { y: "a", x: 1.0 }) : (p: Point) => boolean
+>(p: Point) => p !== { y: "a", x: 1.0 } : (p: Point) => boolean
+>p : Point
+>p !== { y: "a", x: 1.0 } : boolean
+>p : Point
+>{ y: "a", x: 1.0 } : { y: string; x: double; }
+>y : string
+>"a" : "a"
+>x : double
+>1.0 : 1.0
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>((p: Point[]) => [{ x: 1.0 }] === p)([{ x: 1.0 }]) : boolean
+>((p: Point[]) => [{ x: 1.0 }] === p) : (p: Point[]) => boolean
+>(p: Point[]) => [{ x: 1.0 }] === p : (p: Point[]) => boolean
+>p : Point[]
+>[{ x: 1.0 }] === p : boolean
+>[{ x: 1.0 }] : { x: double; }[]
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>p : Point[]
+>[{ x: 1.0 }] : { x: double; }[]
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+
+const isWritten = (p: Json): boolean => p === { a: [1, null], b: "b" };
+>isWritten : (p: Json) => boolean
+>(p: Json): boolean => p === { a: [1, null], b: "b" } : (p: Json) => boolean
+>p : Json
+>p === { a: [1, null], b: "b" } : boolean
+>p : Json
+>{ a: [1, null], b: "b" } : { a: (1 | null)[]; b: string; }
+>a : (1 | null)[]
+>[1, null] : (1 | null)[]
+>1 : 1
+>b : string
+>"b" : "b"
+
+console.log(match(JSON.parse(`{ "b": "b", "a": [1.0, null] }`), (e: Error) => false, rest => isWritten(rest)), isWritten({ a: [] }), ((p: Counts) => p === { a: 1 })({ a: 1, b: undefined }));
+>console.log(match(JSON.parse(`{ "b": "b", "a": [1.0, null] }`), (e: Error) => false, rest => isWritten(rest)), isWritten({ a: [] }), ((p: Counts) => p === { a: 1 })({ a: 1, b: undefined })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>match(JSON.parse(`{ "b": "b", "a": [1.0, null] }`), (e: Error) => false, rest => isWritten(rest)) : boolean
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>JSON.parse(`{ "b": "b", "a": [1.0, null] }`) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>`{ "b": "b", "a": [1.0, null] }` : "{ \"b\": \"b\", \"a\": [1.0, null] }"
+>(e: Error) => false : (e: Error) => false
+>e : Error
+>false : false
+>rest => isWritten(rest) : (rest: Json) => boolean
+>rest : Json
+>isWritten(rest) : boolean
+>isWritten : (p: Json) => boolean
+>rest : Json
+>isWritten({ a: [] }) : boolean
+>isWritten : (p: Json) => boolean
+>{ a: [] } : { a: never[]; }
+>a : never[]
+>[] : never[]
+>((p: Counts) => p === { a: 1 })({ a: 1, b: undefined }) : boolean
+>((p: Counts) => p === { a: 1 }) : (p: Counts) => boolean
+>(p: Counts) => p === { a: 1 } : (p: Counts) => boolean
+>p : Counts
+>p === { a: 1 } : boolean
+>p : Counts
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>{ a: 1, b: undefined } : { a: bigint; b: undefined; }
+>a : bigint
+>1 : 1
+>b : undefined
+>undefined : undefined
+
+// `NaN` equals itself, and so does everything that contains it.
+const nan = 0.0 / 0.0;
+>nan : double
+>0.0 / 0.0 : double
+>0.0 : 0.0
+>0.0 : 0.0
+
+const sameDouble = (a: double, b: double): boolean => a === b;
+>sameDouble : (a: double, b: double) => boolean
+>(a: double, b: double): boolean => a === b : (a: double, b: double) => boolean
+>a : double
+>b : double
+>a === b : boolean
+>a : double
+>b : double
+
+const notSameDouble = (a: double | string, b: double | undefined): boolean => a !== b;
+>notSameDouble : (a: double | string, b: double | undefined) => boolean
+>(a: double | string, b: double | undefined): boolean => a !== b : (a: double | string, b: double | undefined) => boolean
+>a : string | double
+>b : double | undefined
+>a !== b : boolean
+>a : string | double
+>b : double | undefined
+
+console.log(sameDouble(nan, nan), notSameDouble(nan, nan), sameDouble(nan, 1.0), sameDouble(0.0, -0.0), sameDouble(1.5, 1.5), samePoint({ x: nan }, { x: nan }), samePoint({ x: 0.0 }, { x: -0.0 }));
+>console.log(sameDouble(nan, nan), notSameDouble(nan, nan), sameDouble(nan, 1.0), sameDouble(0.0, -0.0), sameDouble(1.5, 1.5), samePoint({ x: nan }, { x: nan }), samePoint({ x: 0.0 }, { x: -0.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameDouble(nan, nan) : boolean
+>sameDouble : (a: double, b: double) => boolean
+>nan : double
+>nan : double
+>notSameDouble(nan, nan) : boolean
+>notSameDouble : (a: double | string, b: double | undefined) => boolean
+>nan : double
+>nan : double
+>sameDouble(nan, 1.0) : boolean
+>sameDouble : (a: double, b: double) => boolean
+>nan : double
+>1.0 : 1.0
+>sameDouble(0.0, -0.0) : boolean
+>sameDouble : (a: double, b: double) => boolean
+>0.0 : 0.0
+>-0.0 : 0.0
+>0.0 : 0.0
+>sameDouble(1.5, 1.5) : boolean
+>sameDouble : (a: double, b: double) => boolean
+>1.5 : 1.5
+>1.5 : 1.5
+>samePoint({ x: nan }, { x: nan }) : boolean
+>samePoint : (p: Point, q: Point) => boolean
+>{ x: nan } : { x: double; }
+>x : double
+>nan : double
+>{ x: nan } : { x: double; }
+>x : double
+>nan : double
+>samePoint({ x: 0.0 }, { x: -0.0 }) : boolean
+>samePoint : (p: Point, q: Point) => boolean
+>{ x: 0.0 } : { x: double; }
+>x : double
+>0.0 : 0.0
+>{ x: -0.0 } : { x: double; }
+>x : double
+>-0.0 : 0.0
+>0.0 : 0.0
+
+// Nominal types.
+const sameError = (a: Error | string, b: Error | string): boolean => a === b;
+>sameError : (a: Error | string, b: Error | string) => boolean
+>(a: Error | string, b: Error | string): boolean => a === b : (a: Error | string, b: Error | string) => boolean
+>a : string | Error
+>b : string | Error
+>a === b : boolean
+>a : string | Error
+>b : string | Error
+
+const sameJson = (a: Json | Error, b: Json | Error): boolean => a === b;
+>sameJson : (a: Json | Error, b: Json | Error) => boolean
+>(a: Json | Error, b: Json | Error): boolean => a === b : (a: Json | Error, b: Json | Error) => boolean
+>a : Json | Error
+>b : Json | Error
+>a === b : boolean
+>a : Json | Error
+>b : Json | Error
+
+console.log(sameError(new Error("a"), new Error("a")), sameError(new Error("a"), new Error("b")), sameError(new Error("a"), "a"));
+>console.log(sameError(new Error("a"), new Error("a")), sameError(new Error("a"), new Error("b")), sameError(new Error("a"), "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameError(new Error("a"), new Error("a")) : boolean
+>sameError : (a: Error | string, b: Error | string) => boolean
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+>sameError(new Error("a"), new Error("b")) : boolean
+>sameError : (a: Error | string, b: Error | string) => boolean
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+>new Error("b") : Error
+>Error : typeof Error
+>"b" : "b"
+>sameError(new Error("a"), "a") : boolean
+>sameError : (a: Error | string, b: Error | string) => boolean
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+>"a" : "a"
+
+console.log(sameJson(JSON.parse(`{ "a": [1.0, null, { "b": 1e2 }] }`), JSON.parse(`{ "a": [1, null, { "b": 100 }] }`)), sameJson(JSON.parse("1"), JSON.parse(`"1"`)));
+>console.log(sameJson(JSON.parse(`{ "a": [1.0, null, { "b": 1e2 }] }`), JSON.parse(`{ "a": [1, null, { "b": 100 }] }`)), sameJson(JSON.parse("1"), JSON.parse(`"1"`))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameJson(JSON.parse(`{ "a": [1.0, null, { "b": 1e2 }] }`), JSON.parse(`{ "a": [1, null, { "b": 100 }] }`)) : boolean
+>sameJson : (a: Json | Error, b: Json | Error) => boolean
+>JSON.parse(`{ "a": [1.0, null, { "b": 1e2 }] }`) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>`{ "a": [1.0, null, { "b": 1e2 }] }` : "{ \"a\": [1.0, null, { \"b\": 1e2 }] }"
+>JSON.parse(`{ "a": [1, null, { "b": 100 }] }`) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>`{ "a": [1, null, { "b": 100 }] }` : "{ \"a\": [1, null, { \"b\": 100 }] }"
+>sameJson(JSON.parse("1"), JSON.parse(`"1"`)) : boolean
+>sameJson : (a: Json | Error, b: Json | Error) => boolean
+>JSON.parse("1") : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>"1" : "1"
+>JSON.parse(`"1"`) : Json | Error
+>JSON.parse : (text: string) => Json | Error
+>JSON : JSON
+>parse : (text: string) => Json | Error
+>`"1"` : "\"1\""
+
+console.log(sameJson({ message: "a" }, new Error("a")), sameJson([], {}), sameJson({ digits: "1", exponent: null }, 1.0));
+>console.log(sameJson({ message: "a" }, new Error("a")), sameJson([], {}), sameJson({ digits: "1", exponent: null }, 1.0)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameJson({ message: "a" }, new Error("a")) : boolean
+>sameJson : (a: Json | Error, b: Json | Error) => boolean
+>{ message: "a" } : { message: string; }
+>message : string
+>"a" : "a"
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+>sameJson([], {}) : boolean
+>sameJson : (a: Json | Error, b: Json | Error) => boolean
+>[] : never[]
+>{} : {}
+>sameJson({ digits: "1", exponent: null }, 1.0) : boolean
+>sameJson : (a: Json | Error, b: Json | Error) => boolean
+>{ digits: "1", exponent: null } : { digits: string; exponent: null; }
+>digits : string
+>"1" : "1"
+>exponent : null
+>1.0 : 1.0
+
+// Each operand is evaluated once.
+const noisy = (p: Point): Point => {
+>noisy : (p: Point) => Point
+>(p: Point): Point => {    console.log("called");    return p;} : (p: Point) => Point
+>p : Point
+
+    console.log("called");
+>console.log("called") : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"called" : "called"
+
+    return p;
+>p : Point
+
+};
+console.log(noisy({ x: 1.0 }) === noisy({ x: 1.0 }));
+>console.log(noisy({ x: 1.0 }) === noisy({ x: 1.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>noisy({ x: 1.0 }) === noisy({ x: 1.0 }) : boolean
+>noisy({ x: 1.0 }) : Point
+>noisy : (p: Point) => Point
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>noisy({ x: 1.0 }) : Point
+>noisy : (p: Point) => Point
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+
+// Strings, booleans and `bigint` need no more than JavaScript.
+const plain = (a: string, b: string, c: bigint, d: bigint, e: boolean, f: boolean, g: Point | undefined, h: string | undefined): boolean[] => [a === b, c === d, e !== f, g === h, g === undefined];
+>plain : (a: string, b: string, c: bigint, d: bigint, e: boolean, f: boolean, g: Point | undefined, h: string | undefined) => boolean[]
+>(a: string, b: string, c: bigint, d: bigint, e: boolean, f: boolean, g: Point | undefined, h: string | undefined): boolean[] => [a === b, c === d, e !== f, g === h, g === undefined] : (a: string, b: string, c: bigint, d: bigint, e: boolean, f: boolean, g: Point | undefined, h: string | undefined) => boolean[]
+>a : string
+>b : string
+>c : bigint
+>d : bigint
+>e : boolean
+>f : boolean
+>g : Point | undefined
+>h : string | undefined
+>[a === b, c === d, e !== f, g === h, g === undefined] : boolean[]
+>a === b : boolean
+>a : string
+>b : string
+>c === d : boolean
+>c : bigint
+>d : bigint
+>e !== f : boolean
+>e : boolean
+>f : boolean
+>g === h : boolean
+>g : Point | undefined
+>h : string | undefined
+>g === undefined : boolean
+>g : Point | undefined
+>undefined : undefined
+
+console.log(plain("a", "a", 1, 1, true, true, undefined, undefined));
+>console.log(plain("a", "a", 1, 1, true, true, undefined, undefined)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>plain("a", "a", 1, 1, true, true, undefined, undefined) : boolean[]
+>plain : (a: string, b: string, c: bigint, d: bigint, e: boolean, f: boolean, g: Point | undefined, h: string | undefined) => boolean[]
+>"a" : "a"
+>"a" : "a"
+>1 : 1
+>1 : 1
+>true : true
+>true : true
+>undefined : undefined
+>undefined : undefined
+
+// Only the value of a function on one side can be compared.
+const optional = (f: (() => string) | undefined, g: undefined, h: (() => string)[]): boolean[] => [f === g, h === []];
+>optional : (f: (() => string) | undefined, g: undefined, h: (() => string)[]) => boolean[]
+>(f: (() => string) | undefined, g: undefined, h: (() => string)[]): boolean[] => [f === g, h === []] : (f: (() => string) | undefined, g: undefined, h: (() => string)[]) => boolean[]
+>f : (() => string) | undefined
+>g : undefined
+>h : (() => string)[]
+>[f === g, h === []] : boolean[]
+>f === g : boolean
+>f : (() => string) | undefined
+>g : undefined
+>h === [] : boolean
+>h : (() => string)[]
+>[] : never[]
+
+console.log(optional(undefined, undefined, []), optional(() => "a", undefined, [() => "a"]));
+>console.log(optional(undefined, undefined, []), optional(() => "a", undefined, [() => "a"])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>optional(undefined, undefined, []) : boolean[]
+>optional : (f: (() => string) | undefined, g: undefined, h: (() => string)[]) => boolean[]
+>undefined : undefined
+>undefined : undefined
+>[] : never[]
+>optional(() => "a", undefined, [() => "a"]) : boolean[]
+>optional : (f: (() => string) | undefined, g: undefined, h: (() => string)[]) => boolean[]
+>() => "a" : () => string
+>"a" : "a"
+>undefined : undefined
+>[() => "a"] : (() => string)[]
+>() => "a" : () => string
+>"a" : "a"
+
+// Recursive types.
+type Tree = { value: bigint; children: Tree[]; parent?: Tree };
+>Tree : Tree
+>value : bigint
+>children : Tree[]
+>parent : Tree | undefined
+
+const sameTree = (p: Tree, q: Tree): boolean => p === q;
+>sameTree : (p: Tree, q: Tree) => boolean
+>(p: Tree, q: Tree): boolean => p === q : (p: Tree, q: Tree) => boolean
+>p : Tree
+>q : Tree
+>p === q : boolean
+>p : Tree
+>q : Tree
+
+const leaf: Tree = { value: 1, children: [] };
+>leaf : Tree
+>{ value: 1, children: [] } : { value: bigint; children: never[]; }
+>value : bigint
+>1 : 1
+>children : never[]
+>[] : never[]
+
+console.log(sameTree({ value: 2, children: [leaf, leaf] }, { value: 2, children: [leaf, { value: 1, children: [] }] }), sameTree(leaf, { value: 1, children: [], parent: leaf }));
+>console.log(sameTree({ value: 2, children: [leaf, leaf] }, { value: 2, children: [leaf, { value: 1, children: [] }] }), sameTree(leaf, { value: 1, children: [], parent: leaf })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameTree({ value: 2, children: [leaf, leaf] }, { value: 2, children: [leaf, { value: 1, children: [] }] }) : boolean
+>sameTree : (p: Tree, q: Tree) => boolean
+>{ value: 2, children: [leaf, leaf] } : { value: bigint; children: Tree[]; }
+>value : bigint
+>2 : 2
+>children : Tree[]
+>[leaf, leaf] : Tree[]
+>leaf : Tree
+>leaf : Tree
+>{ value: 2, children: [leaf, { value: 1, children: [] }] } : { value: bigint; children: Tree[]; }
+>value : bigint
+>2 : 2
+>children : Tree[]
+>[leaf, { value: 1, children: [] }] : Tree[]
+>leaf : Tree
+>{ value: 1, children: [] } : { value: bigint; children: never[]; }
+>value : bigint
+>1 : 1
+>children : never[]
+>[] : never[]
+>sameTree(leaf, { value: 1, children: [], parent: leaf }) : boolean
+>sameTree : (p: Tree, q: Tree) => boolean
+>leaf : Tree
+>{ value: 1, children: [], parent: leaf } : { value: bigint; children: never[]; parent: Tree; }
+>value : bigint
+>1 : 1
+>children : never[]
+>[] : never[]
+>parent : Tree
+>leaf : Tree
+
+// A comparison with an object only rules out primitive values. `{}` can belong to either member.
+type Named = { name?: string } | { size?: bigint };
+>Named : Named
+>name : string | undefined
+>size : bigint | undefined
+
+const describe = (v: Named | undefined, w: { size?: bigint }): string => v === w ? match(v, (n: { name: string }) => "name", rest => "other") : "different";
+>describe : (v: Named | undefined, w: { size?: bigint; }) => string
+>(v: Named | undefined, w: { size?: bigint }): string => v === w ? match(v, (n: { name: string }) => "name", rest => "other") : "different" : (v: Named | undefined, w: { size?: bigint; }) => string
+>v : Named | undefined
+>w : { size?: bigint; }
+>size : bigint | undefined
+>v === w ? match(v, (n: { name: string }) => "name", rest => "other") : "different" : "name" | "other" | "different"
+>v === w : boolean
+>v : Named | undefined
+>w : { size?: bigint; }
+>match(v, (n: { name: string }) => "name", rest => "other") : "name" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Named
+>(n: { name: string }) => "name" : (n: { name: string; }) => "name"
+>n : { name: string; }
+>name : string
+>"name" : "name"
+>rest => "other" : (rest: {} | { size?: bigint; }) => "other"
+>rest : {} | { size?: bigint; }
+>"other" : "other"
+>"different" : "different"
+
+console.log(describe({}, {}), describe({ name: "a" }, {}));
+>console.log(describe({}, {}), describe({ name: "a" }, {})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>describe({}, {}) : string
+>describe : (v: Named | undefined, w: { size?: bigint; }) => string
+>{} : {}
+>{} : {}
+>describe({ name: "a" }, {}) : string
+>describe : (v: Named | undefined, w: { size?: bigint; }) => string
+>{ name: "a" } : { name: string; }
+>name : string
+>"a" : "a"
+>{} : {}
+

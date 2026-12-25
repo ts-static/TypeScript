@@ -53,8 +53,6 @@ const handler = (v: string | Error) => match(v, ({ ...all }: Error) => all, rest
 type Both = Error & { code: bigint };
 
 // Comparing errors.
-const same = e === new Error("a");
-const sameUnion = (a: string | Error, b: string | Error) => a !== b;
 const sameKind = (a: Error, b: Message) => a === b;
 const allowed = (a: string | Error) => a === "a";
 

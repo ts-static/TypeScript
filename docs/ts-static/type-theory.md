@@ -71,7 +71,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 
 Notes:
 
-- `3` is a `bigint` and `3.0` a `double`. In JavaScript they are different values, `3n` and `3`, so the conversion changes the value. It goes in one direction only, and `===` between a `bigint` literal and a `double` converts the literal.
+- `3` is a `bigint` and `3.0` a `double`. In JavaScript they are different values, `3n` and `3`, so the conversion changes the value. It goes in one direction only, and `===` compares a `bigint` literal with a `double` by value, see "Equality".
 - The type of a `double` literal remembers the number that was written, although the value is rounded: `0.10000000000000000001` has the same value as `0.1`, but converts to another `decimal`. Two such types have the same values, so they convert to each other. In a union of them, the value belongs to the first one.
 - A nominal type converts to no structural type, not even `{}`, and none converts to it.
 - The value of a class is never converted, so its fields keep the types that the class declares. Assigning a field in the constructor is an ordinary conversion to the type of the field.
@@ -114,7 +114,34 @@ A union that depends on a type parameter is only checked where it is declared. W
 - **Reading** a property gives the property of the value, or `undefined`. Its type is the union of the members' property types.
 - **Comparisons** test what was read. In each branch, the compiler removes the members that no value with this outcome can belong to.
 - **Calling** a union of functions first converts it to the single function type that TypeScript computes for the call. It takes the intersection of the parameters and returns the union of the results.
-- **`===`** compares contents.
+- **`===`** compares contents, whichever members the two values belong to. See "Equality".
+
+## Equality
+
+`a === b` is true when both values have the same kind and equal contents:
+
+| Kind | Equal when |
+| --- | --- |
+| `string`, `boolean`, `null`, `undefined` | the same value |
+| `double`, `bigint`, `decimal` | the same number, also for `NaN`. `0.0` equals `-0.0`. |
+| records | every property is equal. A missing one counts as `undefined`. |
+| arrays | the same length, and every element is equal |
+| `Error` and classes | the same class, and every field is equal |
+| functions | never compared |
+
+The types decide two things only.
+
+**Whether the comparison is allowed.** Some pair of members `(Pᵢ, Qⱼ)` must be able to be equal: records with the same declared properties, or primitive types with a common value. If two members can have a function at the same place, the comparison is an error, because the program could observe which function it is. For a type parameter `T`, `T extends Data` rules this out. `Data` accepts every type that contains no function; the methods of a class aren't contents.
+
+**Which numbers widen.** Values of different number types are different. A literal type widens in `===` as it does in a conversion, so `3` equals the `double` and the `decimal` 3, and `1.5` the `decimal` 1.5. A literal without an exact `double`, such as `9007199254740993`, equals no `double`. If both sides have the same types of numbers, nothing widens: two values of type `1 | 1.0` are equal only if they have the same type.
+
+This is decided for each place in a type and each JavaScript type. If one side has `bigint` literals at a place but not `bigint` itself, every `bigint` there comes from a literal. So in `1.5 | bigint` compared with `decimal`, `1.5` widens and a `bigint` doesn't. In `1 | bigint`, which is the same type as `bigint`, nothing does.
+
+A value of type `T` never comes from a literal, even if `T` stands for one. But in `T | 1`, whether `1` widens depends on `T`: it does for `double`, and doesn't for `double | bigint`. Such a function needs versions, and can't be stored while it is generic (ADR 0006). All other comparisons are the same for every type argument.
+
+**Members of a union.** At runtime, nobody knows which member a value came from, so all pairs of members share one comparison for each property. If one pair needs a literal to widen and another doesn't allow it, the emitted code first looks at a required property with different texts or booleans, such as `kind`. If there is none, the compiler reports an error (18263) instead of choosing. A pair doesn't count if another property already makes it different.
+
+**Narrowing.** When `v === 3` is true, `v : double | bigint` has the type `3 | 3.0`. When it is false, both are removed from a union of literals. Two records of different types can be equal, so a comparison with an object only removes the primitive members, and only when it is true.
 
 ## Overloaded functions
 
@@ -320,5 +347,5 @@ Model 10 tests both theorems and fit on random recursive types with functions. I
 ## Consequences for the compiler
 
 - **Unions keep their written order.** TypeScript sorts the members, so that `A | B` and `B | A` are the same type. With `static` they are different types that convert to each other without a copy, unless labels of functions have to change. Only keywords such as `undefined`, `string` and `boolean` have no position, because no conversion depends on it. `double` and `bigint` have one. An inferred union has the order in which its parts appear in the source, and narrowing keeps the order of the declared type.
-- **Comparisons need no emitted code**, and neither do reads or spreads, unless a read gives a function that needs a label.
+- **Most comparisons are a plain `===`.** Only objects, arrays, two `double` values that can be `NaN`, and literals next to several types of numbers need more. Reads and spreads need no emitted code, unless a read gives a function that needs a label.
 - **Finding the member of a value** needs a test only if two members of the source convert differently. Data shows it by its contents. A function can't, so the index of its current type is stored with it as a label when it enters a union in which only its type tells two members apart (ADR 0007). The label is then part of the contents.

@@ -67,10 +67,15 @@ Decided by the user on 2026-12-24: `console.log` prints private fields, because 
 - The playground's `run.worker.ts` prints values itself. It shows an object with a prototype as an `Error` if it has a `message`, and otherwise with `String(value)`, which gives `[object Object]` for a class of the program.
 - **Proposed by the user:** the hidden base class (ticket 27) has a method that prints `<class name> { <fields> }`, which the playground can use. It has to format nested values itself. A symbol as its name would keep it apart from a `toString` that a class declares.
 
+## `Data` as an ordinary type
+
+Moved here from ticket 08. `Data`, everything that `===` can compare, can only be a constraint until this is built (error 18264). To decide: whether `Data` can also be the type of a parameter, an element or a property. It has the same difficulty as `Printable`: a value of this type can be of any class, which the type doesn't list, so a `match` on it needs a last handler for the other classes.
+
 ## Done when
 
 - [ ] The user has decided the open points above, and the spec, ADR 0008 and the glossary say so
 - [ ] Traits have tests for conversions, `match`, unions and constraints, also across files
 - [ ] `console.log` accepts and prints every class, also inside records and arrays, and with private fields and functions as fields
 - [ ] A `match` on a `Printable` that doesn't cover classes is an error
+- [ ] It is decided whether `Data` can be used as an ordinary type
 - [ ] The playground prints classes

@@ -45,7 +45,7 @@ type genericFunction struct {
 type versionStep struct {
 	node  *ast.Node
 	types []*Type // Everything that it depends on
-	// Stands for the result in the conversions of the node. It is nil for a call of `match`.
+	// Stands for the result in the conversions of the node. It is nil for a call of `match` and for `===`.
 	placeholder *printer.Conversion
 	// If the step fails, this is the result. It is right unless the type arguments create a union whose functions need labels,
 	// which the signature of the function shows (findChangedLabels).
@@ -58,6 +58,7 @@ type versionStep struct {
 type versionResult struct {
 	conversion *printer.Conversion
 	match      *printer.Match
+	comparison *printer.Comparison
 	problem    *versionProblem
 }
 
@@ -614,11 +615,14 @@ func (c *Checker) getVersionsOfFile(file *ast.SourceFile) *printer.FunctionVersi
 		}
 		output.Conversions = make(map[*printer.Conversion]*printer.Conversion)
 		output.Matches = make(map[*ast.Node]*printer.Match)
+		output.Comparisons = make(map[*ast.Node]*printer.Comparison)
 		output.Uses = make(map[*ast.Node]*printer.FunctionVersion)
 		output.Versions = make(map[*ast.Node][]*printer.FunctionVersion)
 		for i, result := range version.results {
 			if step := version.function.steps[i]; step.placeholder != nil {
 				output.Conversions[step.placeholder] = result.conversion
+			} else if ast.IsBinaryExpression(step.node) {
+				output.Comparisons[step.node] = result.comparison
 			} else {
 				output.Matches[step.node] = result.match
 			}
@@ -666,6 +670,7 @@ func (w *resultWriter) writeResult(result versionResult) {
 		return
 	}
 	w.writeConversion(result.conversion)
+	w.writeComparison(result.comparison)
 	if result.match != nil {
 		for _, handler := range result.match.Handlers {
 			fmt.Fprintf(&w.text, "%p", handler.Function)
@@ -701,6 +706,27 @@ func (w *resultWriter) writeConversion(conversion *printer.Conversion) {
 		w.writeConversion(conversionCase.Conversion)
 	}
 	w.text.WriteString(")")
+}
+
+func (w *resultWriter) writeComparison(comparison *printer.Comparison) {
+	if comparison == nil {
+		w.text.WriteString("-")
+		return
+	}
+	if !w.enter(comparison) {
+		return
+	}
+	fmt.Fprintf(&w.text, "<%t %v %q", comparison.IsLoose, comparison.Literals, comparison.Values)
+	for _, part := range comparison.Parts {
+		fmt.Fprintf(&w.text, "%q", part.Name)
+		w.writeComparison(part.Comparison)
+	}
+	w.text.WriteString("|")
+	w.writeComparison(comparison.Rest)
+	for _, other := range comparison.Others {
+		w.writeComparison(other)
+	}
+	w.text.WriteString(">")
 }
 
 func (w *resultWriter) writeTest(test *printer.ConversionTest) {

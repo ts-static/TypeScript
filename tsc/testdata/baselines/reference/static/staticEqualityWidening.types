@@ -1,0 +1,367 @@
+//// [tests/cases/static/staticEqualityWidening.ts] ////
+
+=== one.ts ===
+const isOneOr = <T extends Data>(v: T | 1, w: T): boolean => v === w;
+>isOneOr : <T extends Data>(v: T | 1, w: T) => boolean
+><T extends Data>(v: T | 1, w: T): boolean => v === w : <T extends Data>(v: T | 1, w: T) => boolean
+>v : T | 1
+>w : T
+>v === w : boolean
+>v : T | 1
+>w : T
+
+export const isOne = <T extends Data>(w: T): boolean => isOneOr(1, w);
+>isOne : <T extends Data>(w: T) => boolean
+><T extends Data>(w: T): boolean => isOneOr(1, w) : <T extends Data>(w: T) => boolean
+>w : T
+>isOneOr(1, w) : boolean
+>isOneOr : <T_1 extends Data>(v: T_1 | 1, w: T_1) => boolean
+>1 : 1
+>w : T
+
+export const areOnes = <T extends Data>(v: { x: T | 1 }[], w: { x: T }[]): boolean => v === w;
+>areOnes : <T extends Data>(v: { x: T | 1; }[], w: { x: T; }[]) => boolean
+><T extends Data>(v: { x: T | 1 }[], w: { x: T }[]): boolean => v === w : <T extends Data>(v: { x: T | 1; }[], w: { x: T; }[]) => boolean
+>v : { x: T | 1; }[]
+>x : T | 1
+>w : { x: T; }[]
+>x : T
+>v === w : boolean
+>v : { x: T | 1; }[]
+>w : { x: T; }[]
+
+=== main.ts ===
+import { areOnes, isOne } from "./one.js";
+>areOnes : <T extends Data>(v: { x: T | 1; }[], w: { x: T; }[]) => boolean
+>isOne : <T extends Data>(w: T) => boolean
+
+const one: bigint = 1;
+>one : bigint
+>1 : 1
+
+const two: bigint = 2;
+>two : bigint
+>2 : 2
+
+const three = 3;
+>three : 3
+>3 : 3
+
+const number = (n: double | bigint): double | bigint => n;
+>number : (n: double | bigint) => double | bigint
+>(n: double | bigint): double | bigint => n : (n: double | bigint) => double | bigint
+>n : double | bigint
+>n : double | bigint
+
+console.log("constant", number(3.0) === three, number(3) === three, number(3.0) === 3);
+>console.log("constant", number(3.0) === three, number(3) === three, number(3.0) === 3) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"constant" : "constant"
+>number(3.0) === three : boolean
+>number(3.0) : double | bigint
+>number : (n: double | bigint) => double | bigint
+>3.0 : 3.0
+>three : 3
+>number(3) === three : boolean
+>number(3) : double | bigint
+>number : (n: double | bigint) => double | bigint
+>3 : 3
+>three : 3
+>number(3.0) === 3 : boolean
+>number(3.0) : double | bigint
+>number : (n: double | bigint) => double | bigint
+>3.0 : 3.0
+>3 : 3
+
+// Generic functions act as if they were written for each type argument.
+console.log("generic", isOne(1.0), isOne(2.0), isOne(one), isOne("1"), isOne<decimal>(1), isOne<double | bigint>(one), isOne<double | bigint>(1.0));
+>console.log("generic", isOne(1.0), isOne(2.0), isOne(one), isOne("1"), isOne<decimal>(1), isOne<double | bigint>(one), isOne<double | bigint>(1.0)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"generic" : "generic"
+>isOne(1.0) : boolean
+>isOne : <T extends Data>(w: T) => boolean
+>1.0 : 1.0
+>isOne(2.0) : boolean
+>isOne : <T extends Data>(w: T) => boolean
+>2.0 : 2.0
+>isOne(one) : boolean
+>isOne : <T extends Data>(w: T) => boolean
+>one : bigint
+>isOne("1") : boolean
+>isOne : <T extends Data>(w: T) => boolean
+>"1" : "1"
+>isOne<decimal>(1) : boolean
+>isOne : <T extends Data>(w: T) => boolean
+>1 : 1
+>isOne<double | bigint>(one) : boolean
+>isOne : <T extends Data>(w: T) => boolean
+>one : bigint
+>isOne<double | bigint>(1.0) : boolean
+>isOne : <T extends Data>(w: T) => boolean
+>1.0 : 1.0
+
+console.log("part", areOnes<double>([{ x: 1 }], [{ x: 1.0 }]), areOnes<bigint>([{ x: 1 }], [{ x: one }]), areOnes<string>([{ x: 1 }], [{ x: "1" }]));
+>console.log("part", areOnes<double>([{ x: 1 }], [{ x: 1.0 }]), areOnes<bigint>([{ x: 1 }], [{ x: one }]), areOnes<string>([{ x: 1 }], [{ x: "1" }])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"part" : "part"
+>areOnes<double>([{ x: 1 }], [{ x: 1.0 }]) : boolean
+>areOnes : <T extends Data>(v: { x: T | 1; }[], w: { x: T; }[]) => boolean
+>[{ x: 1 }] : { x: 1; }[]
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>[{ x: 1.0 }] : { x: double; }[]
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>areOnes<bigint>([{ x: 1 }], [{ x: one }]) : boolean
+>areOnes : <T extends Data>(v: { x: T | 1; }[], w: { x: T; }[]) => boolean
+>[{ x: 1 }] : { x: bigint; }[]
+>{ x: 1 } : { x: bigint; }
+>x : bigint
+>1 : 1
+>[{ x: one }] : { x: bigint; }[]
+>{ x: one } : { x: bigint; }
+>x : bigint
+>one : bigint
+>areOnes<string>([{ x: 1 }], [{ x: "1" }]) : boolean
+>areOnes : <T extends Data>(v: { x: T | 1; }[], w: { x: T; }[]) => boolean
+>[{ x: 1 }] : { x: 1; }[]
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>[{ x: "1" }] : { x: string; }[]
+>{ x: "1" } : { x: string; }
+>x : string
+>"1" : "1"
+
+// In `w`, only a `double` comes from a literal.
+const isPrice = (v: { x: decimal }, w: { x: 1.5 | bigint }): boolean => v === w;
+>isPrice : (v: { x: decimal; }, w: { x: 1.5 | bigint; }) => boolean
+>(v: { x: decimal }, w: { x: 1.5 | bigint }): boolean => v === w : (v: { x: decimal; }, w: { x: 1.5 | bigint; }) => boolean
+>v : { x: decimal; }
+>x : decimal
+>w : { x: 1.5 | bigint; }
+>x : 1.5 | bigint
+>v === w : boolean
+>v : { x: decimal; }
+>w : { x: 1.5 | bigint; }
+
+console.log("literal and bigint", isPrice({ x: 1.5 }, { x: 1.5 }), isPrice({ x: 2 }, { x: two }));
+>console.log("literal and bigint", isPrice({ x: 1.5 }, { x: 1.5 }), isPrice({ x: 2 }, { x: two })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"literal and bigint" : "literal and bigint"
+>isPrice({ x: 1.5 }, { x: 1.5 }) : boolean
+>isPrice : (v: { x: decimal; }, w: { x: 1.5 | bigint; }) => boolean
+>{ x: 1.5 } : { x: 1.5; }
+>x : 1.5
+>1.5 : 1.5
+>{ x: 1.5 } : { x: 1.5; }
+>x : 1.5
+>1.5 : 1.5
+>isPrice({ x: 2 }, { x: two }) : boolean
+>isPrice : (v: { x: decimal; }, w: { x: 1.5 | bigint; }) => boolean
+>{ x: 2 } : { x: 2; }
+>x : 2
+>2 : 2
+>{ x: two } : { x: bigint; }
+>x : bigint
+>two : bigint
+
+const mixed = (v: 1 | decimal | string, w: 1 | 1.0 | boolean): boolean => v === w;
+>mixed : (v: 1 | decimal | string, w: 1 | 1 | boolean) => boolean
+>(v: 1 | decimal | string, w: 1 | 1.0 | boolean): boolean => v === w : (v: 1 | decimal | string, w: 1 | 1 | boolean) => boolean
+>v : string | 1 | decimal
+>w : boolean | 1 | 1.0
+>v === w : boolean
+>v : string | 1 | decimal
+>w : boolean | 1 | 1.0
+
+const several = (v: 2 | decimal | double, w: double): boolean => v === w;
+>several : (v: 2 | decimal | double, w: double) => boolean
+>(v: 2 | decimal | double, w: double): boolean => v === w : (v: 2 | decimal | double, w: double) => boolean
+>v : 2 | decimal | double
+>w : double
+>v === w : boolean
+>v : 2 | decimal | double
+>w : double
+
+console.log("both sides", mixed(1, 1.0), mixed("1", 1), several(2, 2.0));
+>console.log("both sides", mixed(1, 1.0), mixed("1", 1), several(2, 2.0)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"both sides" : "both sides"
+>mixed(1, 1.0) : boolean
+>mixed : (v: 1 | decimal | string, w: 1 | 1 | boolean) => boolean
+>1 : 1
+>1.0 : 1.0
+>mixed("1", 1) : boolean
+>mixed : (v: 1 | decimal | string, w: 1 | 1 | boolean) => boolean
+>"1" : "1"
+>1 : 1
+>several(2, 2.0) : boolean
+>several : (v: 2 | decimal | double, w: double) => boolean
+>2 : 2
+>2.0 : 2.0
+
+// Recursive types
+type Ones = { n: 1; next?: Ones } | { m: double; next?: Ones };
+>Ones : Ones
+>n : 1
+>next : Ones | undefined
+>m : double
+>next : Ones | undefined
+
+type Doubles = { n: double; next?: Doubles };
+>Doubles : Doubles
+>n : double
+>next : Doubles | undefined
+
+const areDoubles = (v: Ones, w: Doubles): boolean => v === w;
+>areDoubles : (v: Ones, w: Doubles) => boolean
+>(v: Ones, w: Doubles): boolean => v === w : (v: Ones, w: Doubles) => boolean
+>v : Ones
+>w : Doubles
+>v === w : boolean
+>v : Ones
+>w : Doubles
+
+console.log("recursive", areDoubles({ n: 1, next: { n: 1 } }, { n: 1.0, next: { n: 1.0 } }), areDoubles({ n: 1, next: { n: 1 } }, { n: 1.0, next: { n: 2.0 } }), areDoubles({ n: 1 }, { n: 1.0, next: { n: 1.0 } }));
+>console.log("recursive", areDoubles({ n: 1, next: { n: 1 } }, { n: 1.0, next: { n: 1.0 } }), areDoubles({ n: 1, next: { n: 1 } }, { n: 1.0, next: { n: 2.0 } }), areDoubles({ n: 1 }, { n: 1.0, next: { n: 1.0 } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"recursive" : "recursive"
+>areDoubles({ n: 1, next: { n: 1 } }, { n: 1.0, next: { n: 1.0 } }) : boolean
+>areDoubles : (v: Ones, w: Doubles) => boolean
+>{ n: 1, next: { n: 1 } } : { n: 1; next: { n: 1; }; }
+>n : 1
+>1 : 1
+>next : { n: 1; }
+>{ n: 1 } : { n: 1; }
+>n : 1
+>1 : 1
+>{ n: 1.0, next: { n: 1.0 } } : { n: double; next: { n: double; }; }
+>n : double
+>1.0 : 1.0
+>next : { n: double; }
+>{ n: 1.0 } : { n: double; }
+>n : double
+>1.0 : 1.0
+>areDoubles({ n: 1, next: { n: 1 } }, { n: 1.0, next: { n: 2.0 } }) : boolean
+>areDoubles : (v: Ones, w: Doubles) => boolean
+>{ n: 1, next: { n: 1 } } : { n: 1; next: { n: 1; }; }
+>n : 1
+>1 : 1
+>next : { n: 1; }
+>{ n: 1 } : { n: 1; }
+>n : 1
+>1 : 1
+>{ n: 1.0, next: { n: 2.0 } } : { n: double; next: { n: double; }; }
+>n : double
+>1.0 : 1.0
+>next : { n: double; }
+>{ n: 2.0 } : { n: double; }
+>n : double
+>2.0 : 2.0
+>areDoubles({ n: 1 }, { n: 1.0, next: { n: 1.0 } }) : boolean
+>areDoubles : (v: Ones, w: Doubles) => boolean
+>{ n: 1 } : { n: 1; }
+>n : 1
+>1 : 1
+>{ n: 1.0, next: { n: 1.0 } } : { n: double; next: { n: double; }; }
+>n : double
+>1.0 : 1.0
+>next : { n: double; }
+>{ n: 1.0 } : { n: double; }
+>n : double
+>1.0 : 1.0
+
+// `kind` tells the members apart, so `x` is a literal in only one of them.
+type Left = { kind: "a"; x: 1 } | { kind: "b"; x: bigint };
+>Left : Left
+>kind : "a"
+>x : 1
+>kind : "b"
+>x : bigint
+
+type Right = { kind: "a"; x: double } | { kind: "b"; x: double | bigint };
+>Right : Right
+>kind : "a"
+>x : double
+>kind : "b"
+>x : double | bigint
+
+const sameKind = (v: Left, w: Right): boolean => v === w;
+>sameKind : (v: Left, w: Right) => boolean
+>(v: Left, w: Right): boolean => v === w : (v: Left, w: Right) => boolean
+>v : Left
+>w : Right
+>v === w : boolean
+>v : Left
+>w : Right
+
+console.log("kind", sameKind({ kind: "a", x: 1 }, { kind: "a", x: 1.0 }), sameKind({ kind: "a", x: 1 }, { kind: "a", x: 2.0 }), sameKind({ kind: "b", x: one }, { kind: "b", x: 1.0 }), sameKind({ kind: "b", x: one }, { kind: "b", x: one }));
+>console.log("kind", sameKind({ kind: "a", x: 1 }, { kind: "a", x: 1.0 }), sameKind({ kind: "a", x: 1 }, { kind: "a", x: 2.0 }), sameKind({ kind: "b", x: one }, { kind: "b", x: 1.0 }), sameKind({ kind: "b", x: one }, { kind: "b", x: one })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"kind" : "kind"
+>sameKind({ kind: "a", x: 1 }, { kind: "a", x: 1.0 }) : boolean
+>sameKind : (v: Left, w: Right) => boolean
+>{ kind: "a", x: 1 } : { kind: "a"; x: 1; }
+>kind : "a"
+>"a" : "a"
+>x : 1
+>1 : 1
+>{ kind: "a", x: 1.0 } : { kind: "a"; x: double; }
+>kind : "a"
+>"a" : "a"
+>x : double
+>1.0 : 1.0
+>sameKind({ kind: "a", x: 1 }, { kind: "a", x: 2.0 }) : boolean
+>sameKind : (v: Left, w: Right) => boolean
+>{ kind: "a", x: 1 } : { kind: "a"; x: 1; }
+>kind : "a"
+>"a" : "a"
+>x : 1
+>1 : 1
+>{ kind: "a", x: 2.0 } : { kind: "a"; x: double; }
+>kind : "a"
+>"a" : "a"
+>x : double
+>2.0 : 2.0
+>sameKind({ kind: "b", x: one }, { kind: "b", x: 1.0 }) : boolean
+>sameKind : (v: Left, w: Right) => boolean
+>{ kind: "b", x: one } : { kind: "b"; x: bigint; }
+>kind : "b"
+>"b" : "b"
+>x : bigint
+>one : bigint
+>{ kind: "b", x: 1.0 } : { kind: "b"; x: double; }
+>kind : "b"
+>"b" : "b"
+>x : double
+>1.0 : 1.0
+>sameKind({ kind: "b", x: one }, { kind: "b", x: one }) : boolean
+>sameKind : (v: Left, w: Right) => boolean
+>{ kind: "b", x: one } : { kind: "b"; x: bigint; }
+>kind : "b"
+>"b" : "b"
+>x : bigint
+>one : bigint
+>{ kind: "b", x: one } : { kind: "b"; x: bigint; }
+>kind : "b"
+>"b" : "b"
+>x : bigint
+>one : bigint
+

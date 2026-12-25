@@ -4018,9 +4018,9 @@ var The_name_of_a_property_is_a_string_Write_0_instead_of_0 = &Message{code: 182
 
 var The_length_of_an_array_or_string_cannot_be_destructured_or_used_as_a_property_of_an_object_when_option_static_is_enabled_Read_it_with_length = &Message{code: 18223, category: CategoryError, key: "The_length_of_an_array_or_string_cannot_be_destructured_or_used_as_a_property_of_an_object_when_opti_18223", text: "The 'length' of an array or string cannot be destructured or used as a property of an object when option 'static' is enabled. Read it with '.length'."}
 
-var Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_both_can_be_an_object_array_or_function = &Message{code: 18224, category: CategoryError, key: "Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_both_can_18224", text: "Values of types '{0}' and '{1}' cannot be compared with '{2}' yet when option 'static' is enabled, because both can be an object, array or function."}
+var Values_of_types_0_and_1_cannot_be_compared_with_2_when_option_static_is_enabled_because_both_can_be_or_contain_a_function = &Message{code: 18224, category: CategoryError, key: "Values_of_types_0_and_1_cannot_be_compared_with_2_when_option_static_is_enabled_because_both_can_be__18224", text: "Values of types '{0}' and '{1}' cannot be compared with '{2}' when option 'static' is enabled, because both can be or contain a function."}
 
-var Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_a_bigint_literal_would_not_equal_the_same_double = &Message{code: 18225, category: CategoryError, key: "Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_a_bigint_18225", text: "Values of types '{0}' and '{1}' cannot be compared with '{2}' yet when option 'static' is enabled, because a 'bigint' literal would not equal the same 'double'."}
+var Values_of_types_0_and_1_cannot_be_compared_with_2_when_option_static_is_enabled_because_type_parameter_3_can_stand_for_a_type_with_functions_Add_Data_to_its_constraint = &Message{code: 18225, category: CategoryError, key: "Values_of_types_0_and_1_cannot_be_compared_with_2_when_option_static_is_enabled_because_type_paramet_18225", text: "Values of types '{0}' and '{1}' cannot be compared with '{2}' when option 'static' is enabled, because type parameter '{3}' can stand for a type with functions. Add 'Data' to its constraint."}
 
 var An_array_cannot_be_spread_into_an_object_when_option_static_is_enabled_because_only_its_elements_would_be_copied_not_its_length = &Message{code: 18226, category: CategoryError, key: "An_array_cannot_be_spread_into_an_object_when_option_static_is_enabled_because_only_its_elements_wou_18226", text: "An array cannot be spread into an object when option 'static' is enabled, because only its elements would be copied, not its 'length'."}
 
@@ -4093,6 +4093,12 @@ var A_constructor_cannot_return_a_value_when_option_static_is_enabled = &Message
 var Generic_classes_are_not_supported_yet_when_option_static_is_enabled = &Message{code: 18260, category: CategoryError, key: "Generic_classes_are_not_supported_yet_when_option_static_is_enabled_18260", text: "Generic classes are not supported yet when option 'static' is enabled."}
 
 var The_type_of_field_0_has_to_be_written_when_option_static_is_enabled_because_it_has_no_initial_value = &Message{code: 18261, category: CategoryError, key: "The_type_of_field_0_has_to_be_written_when_option_static_is_enabled_because_it_has_no_initial_value_18261", text: "The type of field '{0}' has to be written when option 'static' is enabled, because it has no initial value."}
+
+var Values_of_types_0_and_1_are_never_equal_because_types_2_and_3_do_not_have_the_same_properties = &Message{code: 18262, category: CategoryError, key: "Values_of_types_0_and_1_are_never_equal_because_types_2_and_3_do_not_have_the_same_properties_18262", text: "Values of types '{0}' and '{1}' are never equal, because types '{2}' and '{3}' do not have the same properties."}
+
+var Comparing_values_of_types_0_and_1_with_2_is_not_supported_yet_because_their_types_do_not_decide_whether_a_number_is_compared_as_a_bigint_double_or_decimal = &Message{code: 18263, category: CategoryError, key: "Comparing_values_of_types_0_and_1_with_2_is_not_supported_yet_because_their_types_do_not_decide_whet_18263", text: "Comparing values of types '{0}' and '{1}' with '{2}' is not supported yet, because their types do not decide whether a number is compared as a 'bigint', 'double' or 'decimal'."}
+
+var Data_can_only_be_used_as_the_constraint_of_a_type_parameter_as_in_T_extends_Data_or_T_extends_Data_id_Colon_bigint = &Message{code: 18264, category: CategoryError, key: "Data_can_only_be_used_as_the_constraint_of_a_type_parameter_as_in_T_extends_Data_or_T_extends_Data_i_18264", text: "'Data' can only be used as the constraint of a type parameter, as in '<T extends Data>' or '<T extends Data & { id: bigint }>'."}
 
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
@@ -6643,8 +6649,8 @@ var allMessages = [...]**Message{
 	&Type_0_is_not_an_array_or_string_so_it_has_no_index_of_type_1_The_name_of_a_property_is_a_string,
 	&The_name_of_a_property_is_a_string_Write_0_instead_of_0,
 	&The_length_of_an_array_or_string_cannot_be_destructured_or_used_as_a_property_of_an_object_when_option_static_is_enabled_Read_it_with_length,
-	&Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_both_can_be_an_object_array_or_function,
-	&Values_of_types_0_and_1_cannot_be_compared_with_2_yet_when_option_static_is_enabled_because_a_bigint_literal_would_not_equal_the_same_double,
+	&Values_of_types_0_and_1_cannot_be_compared_with_2_when_option_static_is_enabled_because_both_can_be_or_contain_a_function,
+	&Values_of_types_0_and_1_cannot_be_compared_with_2_when_option_static_is_enabled_because_type_parameter_3_can_stand_for_a_type_with_functions_Add_Data_to_its_constraint,
 	&An_array_cannot_be_spread_into_an_object_when_option_static_is_enabled_because_only_its_elements_would_be_copied_not_its_length,
 	&X_match_can_only_be_called_directly_when_option_static_is_enabled_as_in_match_value_s_Colon_string_s_rest,
 	&A_handler_of_match_must_be_a_function_that_is_written_in_the_call_and_has_exactly_one_parameter_without_a_default_value_or_type_parameters,
@@ -6681,6 +6687,9 @@ var allMessages = [...]**Message{
 	&A_constructor_cannot_return_a_value_when_option_static_is_enabled,
 	&Generic_classes_are_not_supported_yet_when_option_static_is_enabled,
 	&The_type_of_field_0_has_to_be_written_when_option_static_is_enabled_because_it_has_no_initial_value,
+	&Values_of_types_0_and_1_are_never_equal_because_types_2_and_3_do_not_have_the_same_properties,
+	&Comparing_values_of_types_0_and_1_with_2_is_not_supported_yet_because_their_types_do_not_decide_whether_a_number_is_compared_as_a_bigint_double_or_decimal,
+	&Data_can_only_be_used_as_the_constraint_of_a_type_parameter_as_in_T_extends_Data_or_T_extends_Data_id_Colon_bigint,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

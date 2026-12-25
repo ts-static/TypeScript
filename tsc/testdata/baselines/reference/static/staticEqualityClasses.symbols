@@ -1,0 +1,173 @@
+//// [tests/cases/static/staticEqualityClasses.ts] ////
+
+=== email.ts ===
+export class Email {
+>Email : Symbol(Email, Decl(email.ts, 0, 0))
+
+    private constructor(public domain: string, private name: string, private tags: string[]) {}
+>domain : Symbol(Email.domain, Decl(email.ts, 1, 24))
+>name : Symbol(Email.name, Decl(email.ts, 1, 46))
+>tags : Symbol(Email.tags, Decl(email.ts, 1, 68))
+
+    static create(name: string, domain: string, tags: string[]): Email { return new Email(domain, name, tags); }
+>create : Symbol(Email.create, Decl(email.ts, 1, 95))
+>name : Symbol(name, Decl(email.ts, 2, 18))
+>domain : Symbol(domain, Decl(email.ts, 2, 31))
+>tags : Symbol(tags, Decl(email.ts, 2, 47))
+>Email : Symbol(Email, Decl(email.ts, 0, 0))
+>Email : Symbol(Email, Decl(email.ts, 0, 0))
+>domain : Symbol(domain, Decl(email.ts, 2, 31))
+>name : Symbol(name, Decl(email.ts, 2, 18))
+>tags : Symbol(tags, Decl(email.ts, 2, 47))
+
+    show(): string { return `${this.name}@${this.domain}`; }
+>show : Symbol(Email.show, Decl(email.ts, 2, 112))
+>this.name : Symbol(Email.name, Decl(email.ts, 1, 46))
+>this : Symbol(Email, Decl(email.ts, 0, 0))
+>name : Symbol(Email.name, Decl(email.ts, 1, 46))
+>this.domain : Symbol(Email.domain, Decl(email.ts, 1, 24))
+>this : Symbol(Email, Decl(email.ts, 0, 0))
+>domain : Symbol(Email.domain, Decl(email.ts, 1, 24))
+
+    equals(other: Email): boolean { return this === other; }
+>equals : Symbol(Email.equals, Decl(email.ts, 3, 60))
+>other : Symbol(other, Decl(email.ts, 4, 11))
+>Email : Symbol(Email, Decl(email.ts, 0, 0))
+>this : Symbol(Email, Decl(email.ts, 0, 0))
+>other : Symbol(other, Decl(email.ts, 4, 11))
+
+    withName(name: string): boolean { return this.name === name; }
+>withName : Symbol(Email.withName, Decl(email.ts, 4, 60))
+>name : Symbol(name, Decl(email.ts, 5, 13))
+>this.name : Symbol(Email.name, Decl(email.ts, 1, 46))
+>this : Symbol(Email, Decl(email.ts, 0, 0))
+>name : Symbol(Email.name, Decl(email.ts, 1, 46))
+>name : Symbol(name, Decl(email.ts, 5, 13))
+}
+export class Other {
+>Other : Symbol(Other, Decl(email.ts, 6, 1))
+
+    constructor(public domain: string, private name: string, private tags: string[]) {}
+>domain : Symbol(Other.domain, Decl(email.ts, 8, 16))
+>name : Symbol(Other.name, Decl(email.ts, 8, 38))
+>tags : Symbol(Other.tags, Decl(email.ts, 8, 60))
+}
+
+=== main.ts ===
+import { Email, Other } from "./email.js";
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>Other : Symbol(Other, Decl(main.ts, 0, 15))
+
+const same = (a: Email, b: Email): boolean => a === b;
+>same : Symbol(same, Decl(main.ts, 2, 5))
+>a : Symbol(a, Decl(main.ts, 2, 14))
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>b : Symbol(b, Decl(main.ts, 2, 23))
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>a : Symbol(a, Decl(main.ts, 2, 14))
+>b : Symbol(b, Decl(main.ts, 2, 23))
+
+const ann = Email.create("ann", "a.at", ["x"]);
+>ann : Symbol(ann, Decl(main.ts, 3, 5))
+>Email.create : Symbol(Email.create, Decl(email.ts, 1, 95))
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>create : Symbol(Email.create, Decl(email.ts, 1, 95))
+
+console.log(same(ann, ann), same(ann, Email.create("ann", "a.at", ["x"])), same(ann, Email.create("bob", "a.at", ["x"])), same(ann, Email.create("ann", "a.at", [])));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>same : Symbol(same, Decl(main.ts, 2, 5))
+>ann : Symbol(ann, Decl(main.ts, 3, 5))
+>ann : Symbol(ann, Decl(main.ts, 3, 5))
+>same : Symbol(same, Decl(main.ts, 2, 5))
+>ann : Symbol(ann, Decl(main.ts, 3, 5))
+>Email.create : Symbol(Email.create, Decl(email.ts, 1, 95))
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>create : Symbol(Email.create, Decl(email.ts, 1, 95))
+>same : Symbol(same, Decl(main.ts, 2, 5))
+>ann : Symbol(ann, Decl(main.ts, 3, 5))
+>Email.create : Symbol(Email.create, Decl(email.ts, 1, 95))
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>create : Symbol(Email.create, Decl(email.ts, 1, 95))
+>same : Symbol(same, Decl(main.ts, 2, 5))
+>ann : Symbol(ann, Decl(main.ts, 3, 5))
+>Email.create : Symbol(Email.create, Decl(email.ts, 1, 95))
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>create : Symbol(Email.create, Decl(email.ts, 1, 95))
+
+console.log(ann.equals(Email.create("ann", "a.at", ["x"])), ann.withName("ann"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>ann.equals : Symbol(Email.equals, Decl(email.ts, 3, 60))
+>ann : Symbol(ann, Decl(main.ts, 3, 5))
+>equals : Symbol(Email.equals, Decl(email.ts, 3, 60))
+>Email.create : Symbol(Email.create, Decl(email.ts, 1, 95))
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>create : Symbol(Email.create, Decl(email.ts, 1, 95))
+>ann.withName : Symbol(Email.withName, Decl(email.ts, 4, 60))
+>ann : Symbol(ann, Decl(main.ts, 3, 5))
+>withName : Symbol(Email.withName, Decl(email.ts, 4, 60))
+
+// Classes with the same fields are different, and so is a record.
+type All = Email | Other | { domain: string } | string;
+>All : Symbol(All, Decl(main.ts, 5, 81))
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>Other : Symbol(Other, Decl(main.ts, 0, 15))
+>domain : Symbol(domain, Decl(main.ts, 8, 28))
+
+const sameAll = (a: All, b: All): boolean => a === b;
+>sameAll : Symbol(sameAll, Decl(main.ts, 9, 5))
+>a : Symbol(a, Decl(main.ts, 9, 17))
+>All : Symbol(All, Decl(main.ts, 5, 81))
+>b : Symbol(b, Decl(main.ts, 9, 24))
+>All : Symbol(All, Decl(main.ts, 5, 81))
+>a : Symbol(a, Decl(main.ts, 9, 17))
+>b : Symbol(b, Decl(main.ts, 9, 24))
+
+console.log(sameAll(ann, new Other("a.at", "ann", ["x"])), sameAll({ domain: "a.at" }, ann), sameAll(new Other("a", "b", []), new Other("a", "b", [])));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>sameAll : Symbol(sameAll, Decl(main.ts, 9, 5))
+>ann : Symbol(ann, Decl(main.ts, 3, 5))
+>Other : Symbol(Other, Decl(main.ts, 0, 15))
+>sameAll : Symbol(sameAll, Decl(main.ts, 9, 5))
+>domain : Symbol(domain, Decl(main.ts, 10, 68))
+>ann : Symbol(ann, Decl(main.ts, 3, 5))
+>sameAll : Symbol(sameAll, Decl(main.ts, 9, 5))
+>Other : Symbol(Other, Decl(main.ts, 0, 15))
+>Other : Symbol(Other, Decl(main.ts, 0, 15))
+
+const contains = <T extends Data>(list: T[], value: T): boolean => list.filter(v => v === value).length > 0;
+>contains : Symbol(contains, Decl(main.ts, 12, 5))
+>T : Symbol(T, Decl(main.ts, 12, 18))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>list : Symbol(list, Decl(main.ts, 12, 34))
+>T : Symbol(T, Decl(main.ts, 12, 18))
+>value : Symbol(value, Decl(main.ts, 12, 44))
+>T : Symbol(T, Decl(main.ts, 12, 18))
+>list.filter(v => v === value).length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>list.filter : Symbol(Array.filter, Decl(lib.static.d.ts, --, --))
+>list : Symbol(list, Decl(main.ts, 12, 34))
+>filter : Symbol(Array.filter, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(main.ts, 12, 79))
+>v : Symbol(v, Decl(main.ts, 12, 79))
+>value : Symbol(value, Decl(main.ts, 12, 44))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+
+console.log(contains([ann], Email.create("ann", "a.at", ["x"])), contains<All>([ann, "a"], { domain: "a.at" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>contains : Symbol(contains, Decl(main.ts, 12, 5))
+>ann : Symbol(ann, Decl(main.ts, 3, 5))
+>Email.create : Symbol(Email.create, Decl(email.ts, 1, 95))
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>create : Symbol(Email.create, Decl(email.ts, 1, 95))
+>contains : Symbol(contains, Decl(main.ts, 12, 5))
+>All : Symbol(All, Decl(main.ts, 5, 81))
+>ann : Symbol(ann, Decl(main.ts, 3, 5))
+>domain : Symbol(domain, Decl(main.ts, 13, 92))
+

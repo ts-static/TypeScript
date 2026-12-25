@@ -28,6 +28,7 @@ const models = {
     9: ["9-inherited-reads.mjs", [seed, "1000"]],
     11: ["11-template-strings.mjs", [seed, "3"]],
     12: ["12-template-parts.mjs", [seed, "3"]],
+    13: ["13-equality.mjs", [seed, "200"]],
 };
 if (!["quick", "full"].includes(mode) || mode === "full" && chosen.length || chosen.some(model => !Object.hasOwn(models, model))) {
     console.error(`Usage: check.mjs quick [model…] | full\nModels: ${Object.keys(models).join(", ")}`);

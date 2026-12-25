@@ -6,217 +6,539 @@ type Point = { x: double };
 >x : Symbol(x, Decl(staticEqualityErrors.ts, 0, 14))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
 
-// Objects, arrays and functions would be compared by reference.
-const a = (p: Point, q: Point): boolean => p === q;
+// Functions can't be compared, and neither can values that contain one on both sides.
+const a = (p: () => double, q: () => double): boolean => p === q;
 >a : Symbol(a, Decl(staticEqualityErrors.ts, 3, 5))
 >p : Symbol(p, Decl(staticEqualityErrors.ts, 3, 11))
->Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 3, 20))
->Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 3, 27))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
 >p : Symbol(p, Decl(staticEqualityErrors.ts, 3, 11))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 3, 20))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 3, 27))
 
-const b = (p: Point, q: Point): boolean => p !== q;
+const b = (p: { x: double; f: () => double }, q: { x: double; f: () => double }): boolean => p !== q;
 >b : Symbol(b, Decl(staticEqualityErrors.ts, 4, 5))
 >p : Symbol(p, Decl(staticEqualityErrors.ts, 4, 11))
->Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 4, 20))
->Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 4, 15))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticEqualityErrors.ts, 4, 26))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 4, 45))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 4, 50))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticEqualityErrors.ts, 4, 61))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
 >p : Symbol(p, Decl(staticEqualityErrors.ts, 4, 11))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 4, 20))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 4, 45))
 
-const c = (p: string[], q: string[]): boolean => p === q;
+const c = (p: (() => double)[], q: (() => double)[] | undefined): boolean => p === q;
 >c : Symbol(c, Decl(staticEqualityErrors.ts, 5, 5))
 >p : Symbol(p, Decl(staticEqualityErrors.ts, 5, 11))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 5, 23))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 5, 31))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
 >p : Symbol(p, Decl(staticEqualityErrors.ts, 5, 11))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 5, 23))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 5, 31))
 
-const d = (p: () => double, q: () => double): boolean => p === q;
+const d = (p: { f?: () => double }, q: { f?: () => double }): boolean => p === q;
 >d : Symbol(d, Decl(staticEqualityErrors.ts, 6, 5))
 >p : Symbol(p, Decl(staticEqualityErrors.ts, 6, 11))
+>f : Symbol(f, Decl(staticEqualityErrors.ts, 6, 15))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 6, 27))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 6, 35))
+>f : Symbol(f, Decl(staticEqualityErrors.ts, 6, 40))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
 >p : Symbol(p, Decl(staticEqualityErrors.ts, 6, 11))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 6, 27))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 6, 35))
 
-const e = (p: Point | undefined, q: Point | string): boolean => p === q;
->e : Symbol(e, Decl(staticEqualityErrors.ts, 7, 5))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 7, 11))
->Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 7, 32))
->Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 7, 11))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 7, 32))
+type Tree = { children: { [key: string]: Tree }; show: (v: string) => string };
+>Tree : Symbol(Tree, Decl(staticEqualityErrors.ts, 6, 81))
+>children : Symbol(children, Decl(staticEqualityErrors.ts, 7, 13))
+>key : Symbol(key, Decl(staticEqualityErrors.ts, 7, 27))
+>Tree : Symbol(Tree, Decl(staticEqualityErrors.ts, 6, 81))
+>show : Symbol(show, Decl(staticEqualityErrors.ts, 7, 48))
+>v : Symbol(v, Decl(staticEqualityErrors.ts, 7, 56))
 
-const f = (p: { point: Point }): boolean => p.point === p.point;
->f : Symbol(f, Decl(staticEqualityErrors.ts, 8, 5))
+const e = (p: Tree, q: Tree): boolean => p === q;
+>e : Symbol(e, Decl(staticEqualityErrors.ts, 8, 5))
 >p : Symbol(p, Decl(staticEqualityErrors.ts, 8, 11))
->point : Symbol(point, Decl(staticEqualityErrors.ts, 8, 15))
->Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
->p.point : Symbol(point, Decl(staticEqualityErrors.ts, 8, 15))
+>Tree : Symbol(Tree, Decl(staticEqualityErrors.ts, 6, 81))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 8, 19))
+>Tree : Symbol(Tree, Decl(staticEqualityErrors.ts, 6, 81))
 >p : Symbol(p, Decl(staticEqualityErrors.ts, 8, 11))
->point : Symbol(point, Decl(staticEqualityErrors.ts, 8, 15))
->p.point : Symbol(point, Decl(staticEqualityErrors.ts, 8, 15))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 8, 11))
->point : Symbol(point, Decl(staticEqualityErrors.ts, 8, 15))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 8, 19))
 
-const g = (p: Point): boolean => p === { x: 1.0 };
->g : Symbol(g, Decl(staticEqualityErrors.ts, 9, 5))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 9, 11))
+class Handler {
+>Handler : Symbol(Handler, Decl(staticEqualityErrors.ts, 8, 49))
+
+    constructor(public name: string, private run: () => string) {}
+>name : Symbol(Handler.name, Decl(staticEqualityErrors.ts, 10, 16))
+>run : Symbol(Handler.run, Decl(staticEqualityErrors.ts, 10, 36))
+
+    show(): string { return this.run(); }
+>show : Symbol(Handler.show, Decl(staticEqualityErrors.ts, 10, 66))
+>this.run : Symbol(Handler.run, Decl(staticEqualityErrors.ts, 10, 36))
+>this : Symbol(Handler, Decl(staticEqualityErrors.ts, 8, 49))
+>run : Symbol(Handler.run, Decl(staticEqualityErrors.ts, 10, 36))
+}
+const f = (p: Handler, q: Handler): boolean => p === q;
+>f : Symbol(f, Decl(staticEqualityErrors.ts, 13, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 13, 11))
+>Handler : Symbol(Handler, Decl(staticEqualityErrors.ts, 8, 49))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 13, 22))
+>Handler : Symbol(Handler, Decl(staticEqualityErrors.ts, 8, 49))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 13, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 13, 22))
+
+const g = (p: Handler): boolean => p.show === p.show;
+>g : Symbol(g, Decl(staticEqualityErrors.ts, 14, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 14, 11))
+>Handler : Symbol(Handler, Decl(staticEqualityErrors.ts, 8, 49))
+>p.show : Symbol(Handler.show, Decl(staticEqualityErrors.ts, 10, 66))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 14, 11))
+>show : Symbol(Handler.show, Decl(staticEqualityErrors.ts, 10, 66))
+>p.show : Symbol(Handler.show, Decl(staticEqualityErrors.ts, 10, 66))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 14, 11))
+>show : Symbol(Handler.show, Decl(staticEqualityErrors.ts, 10, 66))
+
+// These values are never equal, because their properties differ.
+const h = (p: Point, q: { x: double; y: double }): boolean => p === q;
+>h : Symbol(h, Decl(staticEqualityErrors.ts, 17, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 17, 11))
 >Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 9, 11))
->x : Symbol(x, Decl(staticEqualityErrors.ts, 9, 40))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 17, 20))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 17, 25))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticEqualityErrors.ts, 17, 36))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 17, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 17, 20))
 
-// So would the values of these type parameters.
-const h = <T>(p: T, q: T): boolean => p === q;
->h : Symbol(h, Decl(staticEqualityErrors.ts, 12, 5))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 12, 11))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 12, 14))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 12, 11))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 12, 19))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 12, 11))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 12, 14))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 12, 19))
-
-const i = <T extends Point>(p: T, q: T): boolean => p === q;
->i : Symbol(i, Decl(staticEqualityErrors.ts, 13, 5))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 13, 11))
+const i = (p: Point, q: { x: double; y?: double }): boolean => p === q;
+>i : Symbol(i, Decl(staticEqualityErrors.ts, 18, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 18, 11))
 >Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 13, 28))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 13, 11))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 13, 33))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 13, 11))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 13, 28))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 13, 33))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 18, 20))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 18, 25))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticEqualityErrors.ts, 18, 36))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 18, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 18, 20))
 
-const j = <T extends Point | string>(p: T, q: T): boolean => p === q;
->j : Symbol(j, Decl(staticEqualityErrors.ts, 14, 5))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 14, 11))
+const j = (p: Point[], q: { y: double }[]): boolean => p === q;
+>j : Symbol(j, Decl(staticEqualityErrors.ts, 19, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 19, 11))
 >Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 14, 37))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 14, 11))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 14, 42))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 14, 11))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 14, 37))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 14, 42))
-
-const k = <T>(p: T | undefined, q: T): boolean => p === q;
->k : Symbol(k, Decl(staticEqualityErrors.ts, 15, 5))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 15, 11))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 15, 14))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 15, 11))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 15, 31))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 15, 11))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 15, 14))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 15, 31))
-
-const l = <T, K extends keyof T>(p: T, key: K): boolean => p[key] === p[key];
->l : Symbol(l, Decl(staticEqualityErrors.ts, 16, 5))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 16, 11))
->K : Symbol(K, Decl(staticEqualityErrors.ts, 16, 13))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 16, 11))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 16, 33))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 16, 11))
->key : Symbol(key, Decl(staticEqualityErrors.ts, 16, 38))
->K : Symbol(K, Decl(staticEqualityErrors.ts, 16, 13))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 16, 33))
->key : Symbol(key, Decl(staticEqualityErrors.ts, 16, 38))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 16, 33))
->key : Symbol(key, Decl(staticEqualityErrors.ts, 16, 38))
-
-const m = <U, T extends U | string>(p: T, q: T): boolean => p === q;
->m : Symbol(m, Decl(staticEqualityErrors.ts, 17, 5))
->U : Symbol(U, Decl(staticEqualityErrors.ts, 17, 11))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 17, 13))
->U : Symbol(U, Decl(staticEqualityErrors.ts, 17, 11))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 17, 36))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 17, 13))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 17, 41))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 17, 13))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 17, 36))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 17, 41))
-
-// A literal can equal a `double` and a `bigint`.
-const n = (v: double | bigint): boolean => v === 3;
->n : Symbol(n, Decl(staticEqualityErrors.ts, 20, 5))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 20, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 19, 22))
+>y : Symbol(y, Decl(staticEqualityErrors.ts, 19, 27))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 20, 11))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 19, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 19, 22))
 
-const o = (v: double | bigint): boolean => 3 !== v;
->o : Symbol(o, Decl(staticEqualityErrors.ts, 21, 5))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 21, 11))
+const k = (p: Point, q: { [key: string]: double }): boolean => p !== q;
+>k : Symbol(k, Decl(staticEqualityErrors.ts, 20, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 20, 11))
+>Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 20, 20))
+>key : Symbol(key, Decl(staticEqualityErrors.ts, 20, 27))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 21, 11))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 20, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 20, 20))
 
-const p = (v: double | bigint | string, w: 1 | 2): boolean => v === w;
->p : Symbol(p, Decl(staticEqualityErrors.ts, 22, 5))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 22, 11))
+const l = (p: Point): boolean => p === { x: 1.0, y: 2.0 };
+>l : Symbol(l, Decl(staticEqualityErrors.ts, 21, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 21, 11))
+>Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 21, 11))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 21, 40))
+>y : Symbol(y, Decl(staticEqualityErrors.ts, 21, 48))
+
+const m = (p: { [key: string]: string }): boolean => p === { x: 1.0 };
+>m : Symbol(m, Decl(staticEqualityErrors.ts, 22, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 22, 11))
+>key : Symbol(key, Decl(staticEqualityErrors.ts, 22, 17))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 22, 11))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 22, 60))
+
+class Meter {
+>Meter : Symbol(Meter, Decl(staticEqualityErrors.ts, 22, 70))
+
+    constructor(public x: double) {}
+>x : Symbol(Meter.x, Decl(staticEqualityErrors.ts, 24, 16))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
->w : Symbol(w, Decl(staticEqualityErrors.ts, 22, 39))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 22, 11))
->w : Symbol(w, Decl(staticEqualityErrors.ts, 22, 39))
+}
+class Foot {
+>Foot : Symbol(Foot, Decl(staticEqualityErrors.ts, 25, 1))
 
-const q = (v: { k: 3.0; a: string } | { k: bigint }): boolean => v.k === 3;
->q : Symbol(q, Decl(staticEqualityErrors.ts, 23, 5))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 23, 11))
->k : Symbol(k, Decl(staticEqualityErrors.ts, 23, 15))
->a : Symbol(a, Decl(staticEqualityErrors.ts, 23, 23))
->k : Symbol(k, Decl(staticEqualityErrors.ts, 23, 39))
->v.k : Symbol(k, Decl(staticEqualityErrors.ts, 23, 15), Decl(staticEqualityErrors.ts, 23, 39))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 23, 11))
->k : Symbol(k, Decl(staticEqualityErrors.ts, 23, 15), Decl(staticEqualityErrors.ts, 23, 39))
-
-const r = <T extends double | bigint>(v: T): boolean => v === 3;
->r : Symbol(r, Decl(staticEqualityErrors.ts, 24, 5))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 24, 11))
+    constructor(public x: double) {}
+>x : Symbol(Foot.x, Decl(staticEqualityErrors.ts, 27, 16))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 24, 38))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 24, 11))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 24, 38))
+}
 
-const s = <T extends 1 | 2>(v: double | bigint, w: T): boolean => v === w;
->s : Symbol(s, Decl(staticEqualityErrors.ts, 25, 5))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 25, 11))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 25, 28))
+// These are of different kinds, or have different types at the same place.
+const n = (p: Meter, q: Foot): boolean => p === q;
+>n : Symbol(n, Decl(staticEqualityErrors.ts, 31, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 31, 11))
+>Meter : Symbol(Meter, Decl(staticEqualityErrors.ts, 22, 70))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 31, 20))
+>Foot : Symbol(Foot, Decl(staticEqualityErrors.ts, 25, 1))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 31, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 31, 20))
+
+const o = (p: Meter, q: Point): boolean => p === q;
+>o : Symbol(o, Decl(staticEqualityErrors.ts, 32, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 32, 11))
+>Meter : Symbol(Meter, Decl(staticEqualityErrors.ts, 22, 70))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 32, 20))
+>Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 32, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 32, 20))
+
+const p = (p: Point, q: string[]): boolean => p === q;
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 33, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 33, 11))
+>Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 33, 20))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 33, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 33, 20))
+
+const q = (p: Point, q: { x: string }): boolean => p === q;
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 34, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 34, 11))
+>Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 34, 20))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 34, 25))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 34, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 34, 20))
+
+const r = (p: [double], q: [double, double]): boolean => p === q;
+>r : Symbol(r, Decl(staticEqualityErrors.ts, 35, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 35, 11))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
->w : Symbol(w, Decl(staticEqualityErrors.ts, 25, 47))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 25, 11))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 25, 28))
->w : Symbol(w, Decl(staticEqualityErrors.ts, 25, 47))
-
-const t = <T>(v: T): boolean => v === 3;
->t : Symbol(t, Decl(staticEqualityErrors.ts, 26, 5))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 26, 11))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 26, 14))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 26, 11))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 26, 14))
-
-const u = <T extends double>(v: T): boolean => v === 3;
->u : Symbol(u, Decl(staticEqualityErrors.ts, 27, 5))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 27, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 35, 23))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 27, 29))
->T : Symbol(T, Decl(staticEqualityErrors.ts, 27, 11))
->v : Symbol(v, Decl(staticEqualityErrors.ts, 27, 29))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 35, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 35, 23))
+
+const s = (p: double, q: bigint): boolean => p === q;
+>s : Symbol(s, Decl(staticEqualityErrors.ts, 36, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 36, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 36, 21))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 36, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 36, 21))
+
+const t = (p: { x: double }, q: { x: bigint }): boolean => p === q;
+>t : Symbol(t, Decl(staticEqualityErrors.ts, 37, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 37, 11))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 37, 15))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 37, 28))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 37, 33))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 37, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 37, 28))
+
+const u = (p: { kind: "a" }, q: { kind: "b" }): boolean => p === q;
+>u : Symbol(u, Decl(staticEqualityErrors.ts, 38, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 38, 11))
+>kind : Symbol(kind, Decl(staticEqualityErrors.ts, 38, 15))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 38, 28))
+>kind : Symbol(kind, Decl(staticEqualityErrors.ts, 38, 33))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 38, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 38, 28))
+
+const v = (p: double): boolean => p === 9007199254740993;
+>v : Symbol(v, Decl(staticEqualityErrors.ts, 39, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 39, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 39, 11))
+
+// The values of these type parameters can contain functions.
+const w = <T>(p: T, q: T): boolean => p === q;
+>w : Symbol(w, Decl(staticEqualityErrors.ts, 42, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 42, 11))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 42, 14))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 42, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 42, 19))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 42, 11))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 42, 14))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 42, 19))
+
+const x = <T extends Point>(p: T, q: T): boolean => p === q;
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 43, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 43, 11))
+>Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 43, 28))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 43, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 43, 33))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 43, 11))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 43, 28))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 43, 33))
+
+const y = <T extends Point | string>(p: T, q: T): boolean => p === q;
+>y : Symbol(y, Decl(staticEqualityErrors.ts, 44, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 44, 11))
+>Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 44, 37))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 44, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 44, 42))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 44, 11))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 44, 37))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 44, 42))
+
+const z = <T>(p: T | undefined, q: T): boolean => p === q;
+>z : Symbol(z, Decl(staticEqualityErrors.ts, 45, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 45, 11))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 45, 14))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 45, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 45, 31))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 45, 11))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 45, 14))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 45, 31))
+
+const aa = <T extends Data, K extends keyof T>(p: T, key: K): boolean => p[key] === p[key];
+>aa : Symbol(aa, Decl(staticEqualityErrors.ts, 46, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 46, 12))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>K : Symbol(K, Decl(staticEqualityErrors.ts, 46, 27))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 46, 12))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 46, 47))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 46, 12))
+>key : Symbol(key, Decl(staticEqualityErrors.ts, 46, 52))
+>K : Symbol(K, Decl(staticEqualityErrors.ts, 46, 27))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 46, 47))
+>key : Symbol(key, Decl(staticEqualityErrors.ts, 46, 52))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 46, 47))
+>key : Symbol(key, Decl(staticEqualityErrors.ts, 46, 52))
+
+const ab = <U, T extends U | string>(p: T, q: T): boolean => p === q;
+>ab : Symbol(ab, Decl(staticEqualityErrors.ts, 47, 5))
+>U : Symbol(U, Decl(staticEqualityErrors.ts, 47, 12))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 47, 14))
+>U : Symbol(U, Decl(staticEqualityErrors.ts, 47, 12))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 47, 37))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 47, 14))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 47, 42))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 47, 14))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 47, 37))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 47, 42))
+
+const ac = <T>(p: { x: T }, q: { x: T }): boolean => p === q;
+>ac : Symbol(ac, Decl(staticEqualityErrors.ts, 48, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 48, 12))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 48, 15))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 48, 19))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 48, 12))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 48, 27))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 48, 32))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 48, 12))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 48, 15))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 48, 27))
+
+// The type argument can have more properties.
+const ad = <T extends Data & Point>(p: T, q: Point): boolean => p === q;
+>ad : Symbol(ad, Decl(staticEqualityErrors.ts, 51, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 51, 12))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 51, 36))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 51, 12))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 51, 41))
+>Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 51, 36))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 51, 41))
+
+const ae = <T extends Data, U extends Data>(p: T, q: U): boolean => p === q;
+>ae : Symbol(ae, Decl(staticEqualityErrors.ts, 52, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 52, 12))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>U : Symbol(U, Decl(staticEqualityErrors.ts, 52, 27))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 52, 44))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 52, 12))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 52, 49))
+>U : Symbol(U, Decl(staticEqualityErrors.ts, 52, 27))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 52, 44))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 52, 49))
+
+// Functions aren't `Data`.
+const same = <T extends Data>(p: T, q: T): boolean => p === q;
+>same : Symbol(same, Decl(staticEqualityErrors.ts, 55, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 55, 14))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 55, 30))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 55, 14))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 55, 35))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 55, 14))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 55, 30))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 55, 35))
+
+same(() => 1.0, () => 1.0);
+>same : Symbol(same, Decl(staticEqualityErrors.ts, 55, 5))
+
+same({ x: 1.0, f: () => 1.0 }, { x: 1.0, f: () => 1.0 });
+>same : Symbol(same, Decl(staticEqualityErrors.ts, 55, 5))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 57, 6))
+>f : Symbol(f, Decl(staticEqualityErrors.ts, 57, 14))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 57, 32))
+>f : Symbol(f, Decl(staticEqualityErrors.ts, 57, 40))
+
+same<(() => double) | undefined>(undefined, undefined);
+>same : Symbol(same, Decl(staticEqualityErrors.ts, 55, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>undefined : Symbol(undefined)
+>undefined : Symbol(undefined)
+
+same(new Handler("a", () => "a"), new Handler("a", () => "a"));
+>same : Symbol(same, Decl(staticEqualityErrors.ts, 55, 5))
+>Handler : Symbol(Handler, Decl(staticEqualityErrors.ts, 8, 49))
+>Handler : Symbol(Handler, Decl(staticEqualityErrors.ts, 8, 49))
+
+const af = <T>(p: T): boolean => same(p, p);
+>af : Symbol(af, Decl(staticEqualityErrors.ts, 60, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 60, 12))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 60, 15))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 60, 12))
+>same : Symbol(same, Decl(staticEqualityErrors.ts, 55, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 60, 15))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 60, 15))
+
+const ag: (p: () => double, q: () => double) => boolean = same;
+>ag : Symbol(ag, Decl(staticEqualityErrors.ts, 61, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 61, 11))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 61, 27))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>same : Symbol(same, Decl(staticEqualityErrors.ts, 55, 5))
+
+const ah: <T>(p: T, q: T) => boolean = same;
+>ah : Symbol(ah, Decl(staticEqualityErrors.ts, 62, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 62, 11))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 62, 14))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 62, 11))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 62, 19))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 62, 11))
+>same : Symbol(same, Decl(staticEqualityErrors.ts, 55, 5))
+
+type Box<T extends Data> = { value: T };
+>Box : Symbol(Box, Decl(staticEqualityErrors.ts, 62, 44))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 63, 9))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>value : Symbol(value, Decl(staticEqualityErrors.ts, 63, 28))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 63, 9))
+
+type ai = Box<() => double>;
+>ai : Symbol(ai, Decl(staticEqualityErrors.ts, 63, 40))
+>Box : Symbol(Box, Decl(staticEqualityErrors.ts, 62, 44))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+// `Data` can only be a constraint.
+const aj: Data = 1.5;
+>aj : Symbol(aj, Decl(staticEqualityErrors.ts, 67, 5))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+
+type ak = Data[];
+>ak : Symbol(ak, Decl(staticEqualityErrors.ts, 67, 21))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+
+type al = Data & Point;
+>al : Symbol(al, Decl(staticEqualityErrors.ts, 68, 17))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
+
+const am = <T extends Data | undefined>(p: T): T => p;
+>am : Symbol(am, Decl(staticEqualityErrors.ts, 70, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 70, 12))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 70, 40))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 70, 12))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 70, 12))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 70, 40))
+
+const an = <T extends { value: Data }>(p: T): T => p;
+>an : Symbol(an, Decl(staticEqualityErrors.ts, 71, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 71, 12))
+>value : Symbol(value, Decl(staticEqualityErrors.ts, 71, 23))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 71, 39))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 71, 12))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 71, 12))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 71, 39))
+
+const ao = <T extends (Data & Point)>(p: T): T => p;
+>ao : Symbol(ao, Decl(staticEqualityErrors.ts, 72, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 72, 12))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 72, 38))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 72, 12))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 72, 12))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 72, 38))
+
+// Whether `1` widens depends on the type argument, so this needs versions.
+const ap = <T extends Data>(p: T | 1, q: T): boolean => p === q;
+>ap : Symbol(ap, Decl(staticEqualityErrors.ts, 75, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 75, 12))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 75, 28))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 75, 12))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 75, 37))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 75, 12))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 75, 28))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 75, 37))
+
+const stored = [ap];
+>stored : Symbol(stored, Decl(staticEqualityErrors.ts, 76, 5))
+>ap : Symbol(ap, Decl(staticEqualityErrors.ts, 75, 5))
 
 // Only one error is reported.
-const v = (p: Point, q: string[]): boolean => p === q;
->v : Symbol(v, Decl(staticEqualityErrors.ts, 30, 5))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 30, 11))
+const aq = (p: Point, q: Point): boolean => p == q;
+>aq : Symbol(aq, Decl(staticEqualityErrors.ts, 79, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 79, 12))
 >Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 30, 20))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 30, 11))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 30, 20))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 79, 21))
+>Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 79, 12))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 79, 21))
 
-const w = (p: Point, q: Point): boolean => p == q;
->w : Symbol(w, Decl(staticEqualityErrors.ts, 31, 5))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 31, 11))
->Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 31, 20))
->Point : Symbol(Point, Decl(staticEqualityErrors.ts, 0, 0))
->p : Symbol(p, Decl(staticEqualityErrors.ts, 31, 11))
->q : Symbol(q, Decl(staticEqualityErrors.ts, 31, 20))
+// Nothing tells the members of `p` apart, so the runtime doesn't know whether `x` is a literal.
+const ar = (p: { x: 1.0 } | { x: double; y: string }, q: { x: decimal } | { x: bigint; y: string }): boolean => p === q;
+>ar : Symbol(ar, Decl(staticEqualityErrors.ts, 82, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 82, 12))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 82, 16))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 82, 29))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticEqualityErrors.ts, 82, 40))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 82, 53))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 82, 58))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 82, 75))
+>y : Symbol(y, Decl(staticEqualityErrors.ts, 82, 86))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 82, 12))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 82, 53))
+
+const as = <T extends Data>(p: { x: 1.0 } | { x: T; y: string }, q: { x: decimal } | { x: bigint; y: string }): boolean => p === q;
+>as : Symbol(as, Decl(staticEqualityErrors.ts, 83, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 83, 12))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 83, 28))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 83, 32))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 83, 45))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 83, 12))
+>y : Symbol(y, Decl(staticEqualityErrors.ts, 83, 51))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 83, 64))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 83, 69))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 83, 86))
+>y : Symbol(y, Decl(staticEqualityErrors.ts, 83, 97))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 83, 28))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 83, 64))
+
+as<double>({ x: 1.0 }, { x: 1 });
+>as : Symbol(as, Decl(staticEqualityErrors.ts, 83, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 84, 12))
+>x : Symbol(x, Decl(staticEqualityErrors.ts, 84, 24))
 

@@ -1,6 +1,6 @@
 # Models
 
-Throwaway random models behind `docs/ts-static/type-theory.md`. Run one with `node <file>`; it stops at the first counterexample. Models 6 to 9, 11 and 12 need a built compiler and print the first few differences instead.
+Throwaway random models behind `docs/ts-static/type-theory.md`. Run one with `node <file>`; it stops at the first counterexample. Models 6 to 9 and 11 to 13 need a built compiler and print the first few differences instead.
 
 | Model | What it tests | Result |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ Throwaway random models behind `docs/ts-static/type-theory.md`. Run one with `no
 | `10-recursive-types.mjs` | Recursive types, also in parameters: conversions, calls of the functions in the results, fit, and adding a member at the end. `≤` is the largest relation that the rules allow. Arguments: number of cases, first case, `assume`, which accepts pairs too early and has to fail. | 3.6 million conversions, 60,000 of them split, with 1.1 million calls, and 8 million values that fit: no false type. Adding a member changed about 3,500 results, all of them split. |
 | `11-template-strings.mjs` | The compiler itself: compares whether the text of a literal type converts to a template literal type with whether `match` finds that it fits. Arguments: `tsc` binary, seed, number of rounds with 2,000 texts each. | 50,000 texts, of which 22,609 fit: no difference |
 | `12-template-parts.mjs` | The compiler itself, for templates with choices, inner templates and unions of them: compares with a model of the rules whether a literal converts, whether `match` finds that a text fits, into which parts an array pattern splits it, also with nested patterns, and how `infer` splits it. Arguments: `tsc` binary, seed, number of rounds with 700 texts for patterns and 700 for `infer`. | 70,000 texts for patterns, of which 56,989 fit, and 57,878 split by `infer`: no difference. It fails if the model makes strings as long, or numbers as short as possible. |
+| `13-equality.mjs` | The compiler itself: compares the results of `===` with a model of its rules, for pairs of related types with literals, all types of numbers, `NaN`, records, dictionaries, arrays, tuples, classes and unions, also in generic functions, and for a literal next to a type parameter. For unions of primitive types, it checks that the narrowed types contain the value. Arguments: `tsc` binary, seed, number of rounds with 120 pairs of types each. | 780,000 comparisons, and 66,000 of a literal next to a type parameter: no difference. It found a `double` that was compared as if it were a literal, because another member of the union has one, a crash for `NaN`, and `null` that equalled a missing key. It skips array literals with a literal after a `double` or `decimal`, which the compiler converts wrongly, and doesn't cover recursive types. |
 
 Until ticket 21, the random numbers of all models repeated after about 10,000. Models 3, 4, 5 and 6 were run again after that was fixed. The results of models 1 and 2 are from before.
 

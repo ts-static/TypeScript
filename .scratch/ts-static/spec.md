@@ -26,8 +26,18 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - Records, arrays and functions have structural types. Primitives, `Error` and classes are nominal, see Nominal types.
 - A conversion yields exactly the target type's properties. It reaches inside arrays, and wraps functions so that arguments and results are converted. The compiler skips the work when nothing would be dropped.
 - A union value belongs to exactly one member, the first that its type converts to. So `{ x, y, z }` to `{ x } | { y }` gives `{ x }`. A union in which a later member converts to an earlier one is an error: `Dog | Animal` is allowed, `Animal | Dog` is not.
-- `===` compares contents. Both sides must have the same properties. A missing optional property equals one set to `undefined`. Comparing values that contain functions is an error. `==` is removed.
-- In generic code, `===` on a `T` needs a constraint that rules functions out. The library provides a built-in type for "anything comparable".
+- `===` compares contents, see Equality. `==` is removed.
+
+## Equality
+
+- `===` and `!==` compare contents. Every value equals itself, also `NaN`. A missing optional property equals one set to `undefined`, and arrays of different length are different.
+- Both sides must declare the same properties. An object literal can leave out optional ones, as in `p === { x: 1.0 }`, and can be compared with a dictionary. For unions, one pair of members that can be equal is enough.
+- Values of a class are equal when all fields are, including private ones. Values of two classes never are, and a class can't define its own equality.
+- It is an error if both sides can have a function at the same place. `f === undefined` is allowed.
+- In generic code, `===` on a `T` needs the constraint `Data`, which accepts every type without functions: `<T extends Data>` or `<T extends Data & { id: bigint }>`. `Data` can't be used anywhere else (ticket 44).
+- `bigint`, `double` and `decimal` values are never equal to each other, but a literal type widens as in an assignment. With `v: double | bigint`, `v === 3` is true for `3` and `3.0`, also if `3` is in a constant. With `const n: bigint = 3`, `v === n` is false for `3.0`.
+- A generic function that compares a `T` with a literal next to it, such as `T | 1`, gets versions, so that `1` equals `1.0` if `T` is `double`
+- If a property is a literal in one member of a union and any number of this type in another, a property such as `kind` has to tell the members apart. Otherwise the comparison can be an error (18263).
 
 ## Nominal types
 
@@ -37,7 +47,7 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - The type of a field is written or follows from its initial value. A field can't have the name of a property that every JavaScript object inherits, such as `toString`; a method can, except `__proto__`.
 - Only the constructor assigns fields, each one at most once and by a statement of its own. It returns no value.
 - At runtime all classes extend one hidden class, so one test tells records apart from their values. Each class also extends a hidden class of its own, and a test for the class is `instanceof` with that one. The hidden classes of `email.ts` are in `email.classes.mjs`, which imports only the runtime. So no file has to import a class of the program to test for it.
-- Values of a class are immutable and equal when all fields are, including private ones. A class can't define its own equality.
+- Values of a class are immutable
 - `this` is allowed in classes only. While a value is being created, only as `this.field` and not inside a function.
 - Reading a method without calling it, as in `const { map } = xs`, gives a function bound to its value
 
@@ -49,14 +59,14 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - A `bigint` converts to `double` implicitly only if every value it can have is proven to be exactly representable
 - In a union, a literal becomes the first member that it converts to: `3` is a `double` in `double | bigint`, and a `decimal` in `decimal | double`. `double | 3` and `decimal | 1.5` are errors.
 - `/` is always `double` division, so `1 / 2` is `0.5`
-- In arithmetic and `===`, a `bigint` literal next to a `double` converts
+- In arithmetic, a `bigint` literal next to a `double` converts. For `===`, see Equality.
 - `decimal` holds every number that JSON can contain, exactly, and neither `NaN` nor `Infinity`. It never becomes a `double` or `bigint` by itself, also not in `match`: a function converts it. `<` and `>` compare two of them, or one and a literal (ticket 38).
 - Array indexes and `length` are `bigint`. `xs[-1]` is `undefined`, like every index out of range.
 - Only a `string`, `boolean`, `bigint`, `double` or `decimal` can be inserted into a string, with `${…}` or `+`. `undefined` and `null` are errors, because they usually hide a mistake, and so is everything without a meaningful text (ticket 43).
 - The name of a property is a string: `{ 1: "a" }` and `record[1]` are errors
 - `double` includes `NaN` and `Infinity`, and arithmetic on `double` returns a `double`, as in JavaScript. Splitting them off is an optional later milestone.
 - On `bigint`, `%` by zero and `**` with a negative exponent are panics: JavaScript throws, and the type is a plain `bigint`
-- Whether `NaN === NaN` is true is open, see ticket 08. `0.0 === -0.0` is true, although `1 / 0.0` and `1 / -0.0` differ; this is the one accepted case where equal values behave differently.
+- `NaN === NaN` is true. `0.0 === -0.0` is true, although `1 / 0.0` and `1 / -0.0` differ; this is the one accepted case where equal values behave differently.
 
 ## Conditions
 
@@ -68,7 +78,7 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 
 ### Comparisons
 
-`if` and conditional expressions narrow with `===` and `!==`: a comparison with `null`, `undefined` or a literal, also of a discriminant property. Everything else, such as whether a value is a `string` or an `Error`, is a question for `match`.
+`if` and conditional expressions narrow with `===` and `!==`: a comparison with `null`, `undefined` or a literal, also of a discriminant property. When `v === 3` is true, a `double | bigint` becomes `3 | 3.0`. A comparison with an object rules out only the primitive members. Everything else, such as whether a value is a `string` or an `Error`, is a question for `match`.
 
 `typeof v`, `instanceof`, `in` and `x is T` predicates are removed, and the library has no `Array.isArray` or `Error.isError`. `typeof x` as a type stays. Calling an overloaded function that returns a `boolean` also narrows, see Type system.
 
@@ -140,7 +150,7 @@ const text = match(value,
 
 1. **End to end** (completed 2026-12-24): decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, comparisons, `match`, versions of generic functions, conversions, and the test suite.
 
-   **1b, in progress:** structural `===`, `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, `boolean` conditions (ticket 45), and the gaps in ticket 35. Until then, `===` works only on primitives, and overloads are errors. Template strings (ticket 43) and classes (ticket 27) are done. Structural `===` is next, then the rest.
+   **1b, in progress:** `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, `boolean` conditions (ticket 45), and the gaps in ticket 35. Until then, overloads are errors. Template strings (ticket 43), classes (ticket 27) and structural `===` (ticket 08) are done.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.

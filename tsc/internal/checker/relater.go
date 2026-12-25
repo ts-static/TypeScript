@@ -180,6 +180,9 @@ func (c *Checker) isTypeRelatedTo(source *Type, target *Type, relation *Relation
 	if source == target {
 		return true
 	}
+	if target == c.dataType && relation != c.identityRelation && relation != c.identityWithoutPartsRelation {
+		return c.isData(source)
+	}
 	if relation != c.identityRelation {
 		if relation == c.comparableRelation && target.flags&TypeFlagsNever == 0 && c.isSimpleTypeRelatedTo(target, source, relation, nil) || c.isSimpleTypeRelatedTo(source, target, relation, nil) {
 			return true
@@ -234,7 +237,7 @@ func (c *Checker) isSimpleTypeRelatedToWorker(source *Type, target *Type, relati
 		return true
 	}
 	if t&TypeFlagsUnknown != 0 && !(relation == c.strictSubtypeRelation && s&TypeFlagsAny != 0) {
-		return true
+		return target != c.dataType || c.isData(source)
 	}
 	if t&TypeFlagsNever != 0 {
 		return false
@@ -2796,6 +2799,15 @@ func (r *Relater) isRelatedToEx(originalSource *Type, originalTarget *Type, recu
 		}
 		r.traceUnionsOrIntersectionsTooLarge(source, target)
 		return r.recursiveTypeRelatedTo(source, target, false /*reportErrors*/, IntersectionStateNone, recursionFlags)
+	}
+	if target == r.c.dataType {
+		if r.c.isData(source) {
+			return TernaryTrue
+		}
+		if reportErrors {
+			r.reportErrorResults(originalSource, originalTarget, source, target, headMessage)
+		}
+		return TernaryFalse
 	}
 	// We fastpath comparing a type parameter to exactly its constraint, as this is _super_ common,
 	// and otherwise, for type parameters in large unions, causes us to need to compare the union to itself,

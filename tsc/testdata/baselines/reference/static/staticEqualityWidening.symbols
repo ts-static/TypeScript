@@ -1,0 +1,255 @@
+//// [tests/cases/static/staticEqualityWidening.ts] ////
+
+=== one.ts ===
+const isOneOr = <T extends Data>(v: T | 1, w: T): boolean => v === w;
+>isOneOr : Symbol(isOneOr, Decl(one.ts, 0, 5))
+>T : Symbol(T, Decl(one.ts, 0, 17))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(one.ts, 0, 33))
+>T : Symbol(T, Decl(one.ts, 0, 17))
+>w : Symbol(w, Decl(one.ts, 0, 42))
+>T : Symbol(T, Decl(one.ts, 0, 17))
+>v : Symbol(v, Decl(one.ts, 0, 33))
+>w : Symbol(w, Decl(one.ts, 0, 42))
+
+export const isOne = <T extends Data>(w: T): boolean => isOneOr(1, w);
+>isOne : Symbol(isOne, Decl(one.ts, 1, 12))
+>T : Symbol(T, Decl(one.ts, 1, 22))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>w : Symbol(w, Decl(one.ts, 1, 38))
+>T : Symbol(T, Decl(one.ts, 1, 22))
+>isOneOr : Symbol(isOneOr, Decl(one.ts, 0, 5))
+>w : Symbol(w, Decl(one.ts, 1, 38))
+
+export const areOnes = <T extends Data>(v: { x: T | 1 }[], w: { x: T }[]): boolean => v === w;
+>areOnes : Symbol(areOnes, Decl(one.ts, 2, 12))
+>T : Symbol(T, Decl(one.ts, 2, 24))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(one.ts, 2, 40))
+>x : Symbol(x, Decl(one.ts, 2, 44))
+>T : Symbol(T, Decl(one.ts, 2, 24))
+>w : Symbol(w, Decl(one.ts, 2, 58))
+>x : Symbol(x, Decl(one.ts, 2, 63))
+>T : Symbol(T, Decl(one.ts, 2, 24))
+>v : Symbol(v, Decl(one.ts, 2, 40))
+>w : Symbol(w, Decl(one.ts, 2, 58))
+
+=== main.ts ===
+import { areOnes, isOne } from "./one.js";
+>areOnes : Symbol(areOnes, Decl(main.ts, 0, 8))
+>isOne : Symbol(isOne, Decl(main.ts, 0, 17))
+
+const one: bigint = 1;
+>one : Symbol(one, Decl(main.ts, 2, 5))
+
+const two: bigint = 2;
+>two : Symbol(two, Decl(main.ts, 3, 5))
+
+const three = 3;
+>three : Symbol(three, Decl(main.ts, 4, 5))
+
+const number = (n: double | bigint): double | bigint => n;
+>number : Symbol(number, Decl(main.ts, 5, 5))
+>n : Symbol(n, Decl(main.ts, 5, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(main.ts, 5, 16))
+
+console.log("constant", number(3.0) === three, number(3) === three, number(3.0) === 3);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>number : Symbol(number, Decl(main.ts, 5, 5))
+>three : Symbol(three, Decl(main.ts, 4, 5))
+>number : Symbol(number, Decl(main.ts, 5, 5))
+>three : Symbol(three, Decl(main.ts, 4, 5))
+>number : Symbol(number, Decl(main.ts, 5, 5))
+
+// Generic functions act as if they were written for each type argument.
+console.log("generic", isOne(1.0), isOne(2.0), isOne(one), isOne("1"), isOne<decimal>(1), isOne<double | bigint>(one), isOne<double | bigint>(1.0));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isOne : Symbol(isOne, Decl(main.ts, 0, 17))
+>isOne : Symbol(isOne, Decl(main.ts, 0, 17))
+>isOne : Symbol(isOne, Decl(main.ts, 0, 17))
+>one : Symbol(one, Decl(main.ts, 2, 5))
+>isOne : Symbol(isOne, Decl(main.ts, 0, 17))
+>isOne : Symbol(isOne, Decl(main.ts, 0, 17))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>isOne : Symbol(isOne, Decl(main.ts, 0, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>one : Symbol(one, Decl(main.ts, 2, 5))
+>isOne : Symbol(isOne, Decl(main.ts, 0, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+console.log("part", areOnes<double>([{ x: 1 }], [{ x: 1.0 }]), areOnes<bigint>([{ x: 1 }], [{ x: one }]), areOnes<string>([{ x: 1 }], [{ x: "1" }]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>areOnes : Symbol(areOnes, Decl(main.ts, 0, 8))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(main.ts, 10, 38))
+>x : Symbol(x, Decl(main.ts, 10, 50))
+>areOnes : Symbol(areOnes, Decl(main.ts, 0, 8))
+>x : Symbol(x, Decl(main.ts, 10, 81))
+>x : Symbol(x, Decl(main.ts, 10, 93))
+>one : Symbol(one, Decl(main.ts, 2, 5))
+>areOnes : Symbol(areOnes, Decl(main.ts, 0, 8))
+>x : Symbol(x, Decl(main.ts, 10, 124))
+>x : Symbol(x, Decl(main.ts, 10, 136))
+
+// In `w`, only a `double` comes from a literal.
+const isPrice = (v: { x: decimal }, w: { x: 1.5 | bigint }): boolean => v === w;
+>isPrice : Symbol(isPrice, Decl(main.ts, 13, 5))
+>v : Symbol(v, Decl(main.ts, 13, 17))
+>x : Symbol(x, Decl(main.ts, 13, 21))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>w : Symbol(w, Decl(main.ts, 13, 35))
+>x : Symbol(x, Decl(main.ts, 13, 40))
+>v : Symbol(v, Decl(main.ts, 13, 17))
+>w : Symbol(w, Decl(main.ts, 13, 35))
+
+console.log("literal and bigint", isPrice({ x: 1.5 }, { x: 1.5 }), isPrice({ x: 2 }, { x: two }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isPrice : Symbol(isPrice, Decl(main.ts, 13, 5))
+>x : Symbol(x, Decl(main.ts, 14, 43))
+>x : Symbol(x, Decl(main.ts, 14, 55))
+>isPrice : Symbol(isPrice, Decl(main.ts, 13, 5))
+>x : Symbol(x, Decl(main.ts, 14, 76))
+>x : Symbol(x, Decl(main.ts, 14, 86))
+>two : Symbol(two, Decl(main.ts, 3, 5))
+
+const mixed = (v: 1 | decimal | string, w: 1 | 1.0 | boolean): boolean => v === w;
+>mixed : Symbol(mixed, Decl(main.ts, 15, 5))
+>v : Symbol(v, Decl(main.ts, 15, 15))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>w : Symbol(w, Decl(main.ts, 15, 39))
+>v : Symbol(v, Decl(main.ts, 15, 15))
+>w : Symbol(w, Decl(main.ts, 15, 39))
+
+const several = (v: 2 | decimal | double, w: double): boolean => v === w;
+>several : Symbol(several, Decl(main.ts, 16, 5))
+>v : Symbol(v, Decl(main.ts, 16, 17))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>w : Symbol(w, Decl(main.ts, 16, 41))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(main.ts, 16, 17))
+>w : Symbol(w, Decl(main.ts, 16, 41))
+
+console.log("both sides", mixed(1, 1.0), mixed("1", 1), several(2, 2.0));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>mixed : Symbol(mixed, Decl(main.ts, 15, 5))
+>mixed : Symbol(mixed, Decl(main.ts, 15, 5))
+>several : Symbol(several, Decl(main.ts, 16, 5))
+
+// Recursive types
+type Ones = { n: 1; next?: Ones } | { m: double; next?: Ones };
+>Ones : Symbol(Ones, Decl(main.ts, 17, 73))
+>n : Symbol(n, Decl(main.ts, 20, 13))
+>next : Symbol(next, Decl(main.ts, 20, 19))
+>Ones : Symbol(Ones, Decl(main.ts, 17, 73))
+>m : Symbol(m, Decl(main.ts, 20, 37))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>next : Symbol(next, Decl(main.ts, 20, 48))
+>Ones : Symbol(Ones, Decl(main.ts, 17, 73))
+
+type Doubles = { n: double; next?: Doubles };
+>Doubles : Symbol(Doubles, Decl(main.ts, 20, 63))
+>n : Symbol(n, Decl(main.ts, 21, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>next : Symbol(next, Decl(main.ts, 21, 27))
+>Doubles : Symbol(Doubles, Decl(main.ts, 20, 63))
+
+const areDoubles = (v: Ones, w: Doubles): boolean => v === w;
+>areDoubles : Symbol(areDoubles, Decl(main.ts, 22, 5))
+>v : Symbol(v, Decl(main.ts, 22, 20))
+>Ones : Symbol(Ones, Decl(main.ts, 17, 73))
+>w : Symbol(w, Decl(main.ts, 22, 28))
+>Doubles : Symbol(Doubles, Decl(main.ts, 20, 63))
+>v : Symbol(v, Decl(main.ts, 22, 20))
+>w : Symbol(w, Decl(main.ts, 22, 28))
+
+console.log("recursive", areDoubles({ n: 1, next: { n: 1 } }, { n: 1.0, next: { n: 1.0 } }), areDoubles({ n: 1, next: { n: 1 } }, { n: 1.0, next: { n: 2.0 } }), areDoubles({ n: 1 }, { n: 1.0, next: { n: 1.0 } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>areDoubles : Symbol(areDoubles, Decl(main.ts, 22, 5))
+>n : Symbol(n, Decl(main.ts, 23, 37))
+>next : Symbol(next, Decl(main.ts, 23, 43))
+>n : Symbol(n, Decl(main.ts, 23, 51))
+>n : Symbol(n, Decl(main.ts, 23, 63))
+>next : Symbol(next, Decl(main.ts, 23, 71))
+>n : Symbol(n, Decl(main.ts, 23, 79))
+>areDoubles : Symbol(areDoubles, Decl(main.ts, 22, 5))
+>n : Symbol(n, Decl(main.ts, 23, 105))
+>next : Symbol(next, Decl(main.ts, 23, 111))
+>n : Symbol(n, Decl(main.ts, 23, 119))
+>n : Symbol(n, Decl(main.ts, 23, 131))
+>next : Symbol(next, Decl(main.ts, 23, 139))
+>n : Symbol(n, Decl(main.ts, 23, 147))
+>areDoubles : Symbol(areDoubles, Decl(main.ts, 22, 5))
+>n : Symbol(n, Decl(main.ts, 23, 173))
+>n : Symbol(n, Decl(main.ts, 23, 183))
+>next : Symbol(next, Decl(main.ts, 23, 191))
+>n : Symbol(n, Decl(main.ts, 23, 199))
+
+// `kind` tells the members apart, so `x` is a literal in only one of them.
+type Left = { kind: "a"; x: 1 } | { kind: "b"; x: bigint };
+>Left : Symbol(Left, Decl(main.ts, 23, 213))
+>kind : Symbol(kind, Decl(main.ts, 26, 13))
+>x : Symbol(x, Decl(main.ts, 26, 24))
+>kind : Symbol(kind, Decl(main.ts, 26, 35))
+>x : Symbol(x, Decl(main.ts, 26, 46))
+
+type Right = { kind: "a"; x: double } | { kind: "b"; x: double | bigint };
+>Right : Symbol(Right, Decl(main.ts, 26, 59))
+>kind : Symbol(kind, Decl(main.ts, 27, 14))
+>x : Symbol(x, Decl(main.ts, 27, 25))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(main.ts, 27, 41))
+>x : Symbol(x, Decl(main.ts, 27, 52))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const sameKind = (v: Left, w: Right): boolean => v === w;
+>sameKind : Symbol(sameKind, Decl(main.ts, 28, 5))
+>v : Symbol(v, Decl(main.ts, 28, 18))
+>Left : Symbol(Left, Decl(main.ts, 23, 213))
+>w : Symbol(w, Decl(main.ts, 28, 26))
+>Right : Symbol(Right, Decl(main.ts, 26, 59))
+>v : Symbol(v, Decl(main.ts, 28, 18))
+>w : Symbol(w, Decl(main.ts, 28, 26))
+
+console.log("kind", sameKind({ kind: "a", x: 1 }, { kind: "a", x: 1.0 }), sameKind({ kind: "a", x: 1 }, { kind: "a", x: 2.0 }), sameKind({ kind: "b", x: one }, { kind: "b", x: 1.0 }), sameKind({ kind: "b", x: one }, { kind: "b", x: one }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>sameKind : Symbol(sameKind, Decl(main.ts, 28, 5))
+>kind : Symbol(kind, Decl(main.ts, 29, 30))
+>x : Symbol(x, Decl(main.ts, 29, 41))
+>kind : Symbol(kind, Decl(main.ts, 29, 51))
+>x : Symbol(x, Decl(main.ts, 29, 62))
+>sameKind : Symbol(sameKind, Decl(main.ts, 28, 5))
+>kind : Symbol(kind, Decl(main.ts, 29, 84))
+>x : Symbol(x, Decl(main.ts, 29, 95))
+>kind : Symbol(kind, Decl(main.ts, 29, 105))
+>x : Symbol(x, Decl(main.ts, 29, 116))
+>sameKind : Symbol(sameKind, Decl(main.ts, 28, 5))
+>kind : Symbol(kind, Decl(main.ts, 29, 138))
+>x : Symbol(x, Decl(main.ts, 29, 149))
+>one : Symbol(one, Decl(main.ts, 2, 5))
+>kind : Symbol(kind, Decl(main.ts, 29, 161))
+>x : Symbol(x, Decl(main.ts, 29, 172))
+>sameKind : Symbol(sameKind, Decl(main.ts, 28, 5))
+>kind : Symbol(kind, Decl(main.ts, 29, 194))
+>x : Symbol(x, Decl(main.ts, 29, 205))
+>one : Symbol(one, Decl(main.ts, 2, 5))
+>kind : Symbol(kind, Decl(main.ts, 29, 217))
+>x : Symbol(x, Decl(main.ts, 29, 228))
+>one : Symbol(one, Decl(main.ts, 2, 5))
+

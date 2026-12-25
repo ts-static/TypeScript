@@ -90,6 +90,9 @@ type EmitResolver interface {
 	// ts-static: what to emit for a call of `match`, or nil for any other node
 	GetMatch(node *ast.Node) *Match
 
+	// ts-static: how to emit a `===` or `!==`, or nil for one that stays as it is and for any other node
+	GetComparison(node *ast.Node) *Comparison
+
 	// ts-static: the versions of the generic functions in a file
 	GetVersions(file *ast.SourceFile) *FunctionVersion
 

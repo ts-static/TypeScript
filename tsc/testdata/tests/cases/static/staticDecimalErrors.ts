@@ -35,13 +35,9 @@ d < d;
 d < 3;
 const generic = <T extends decimal>(v: T) => -v;
 
-// Not compared yet.
-d === d;
-d === 3;
-d !== 1.5;
-const compareUnion = (a: decimal | string) => a === "a";
-const compareUnionWithLiteral = (a: decimal | string) => a === 3;
-const compareUnknown = <T,>(v: T) => v === 1.5;
+// Never equal.
+d === "3";
+const compareDouble = (a: decimal, b: double) => a === b;
 
 // The class.
 new decimal();

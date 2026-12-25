@@ -1,6 +1,6 @@
 # Structural `===`
 
-Status: ready-for-agent
+Status: resolved
 Milestone: 1b
 Blocked by: 05, 09, 13, 25
 
@@ -28,15 +28,56 @@ With `v: double | bigint`, `v === 3` is true for both `3` and `3.0`. The literal
 
 See `getComparedType` in `checker/staticnumbers.go`, and `narrowTypeByEquality` in `checker/flow.go`.
 
-### Open: `NaN`
+### Decided by the user on 2026-12-25
 
-`double` includes `NaN` (ticket 06). To decide: is `NaN === NaN` true, also inside objects, or false as in JavaScript? If it is true, comparing two `double` values needs more than a plain `===`. If it is false, a value that contains `NaN` doesn't equal itself.
+- `NaN === NaN` is true everywhere, also inside objects. A comparison with a literal, or of two texts or two `bigint`, stays a plain `===`.
+- The constraint is called `Data`
+- `Data` can only be a constraint, as in `<T extends Data>` or `<T extends Data & { id: bigint }>`. Its use as an ordinary type is left to ticket 44.
+- Two unions can be compared if any of their members match, such as `{ x } | string` and `{ x, y } | string`
 
 Ticket 25 makes the cases that this ticket implements errors. This ticket replaces those errors.
 
 ## Done when
 
-- [ ] Nested objects and arrays compare correctly in printed output
-- [ ] Each error case has a test
-- [ ] `v === 3` with `v: double | bigint` is true for `3` and `3.0`, and narrows to both
-- [ ] Comparing two strings emits a plain `===`
+- [x] Nested objects and arrays compare correctly in printed output
+- [x] Each error case has a test
+- [x] `v === 3` with `v: double | bigint` is true for `3` and `3.0`, and narrows to both
+- [x] Comparing two strings emits a plain `===`
+
+## Answer
+
+Implemented on 2026-12-25. The rules are in `checker/equality.go`, the emitted comparisons in `tstransforms/conversions.go` (`emitComparison`), and `equal` and `equalLiteral` in `compiler/staticruntime.mjs`. The tests are `staticEquality*`, `staticIntroEquality` and `staticIntroGenericContains`. Model 13 compares the compiler with a model of the rules.
+
+| Error | When |
+| --- | --- |
+| 18224 | Both sides can have a function at the same place |
+| 18225 | A type parameter can stand for a type with functions |
+| 18262 | The types don't declare the same properties |
+| 18263 | Members of a union need different comparisons of a number, and nothing tells them apart |
+| 18264 | `Data` is used as something else than a constraint |
+| 2367 | The types have no common value, as before |
+
+Decided while building, because the ticket didn't say:
+
+- An object literal can leave out optional properties of the other type, and can be compared with a dictionary
+- Arrays of different length are different. Tuples that can't have the same length are an error.
+- `f === undefined` is allowed for an optional function
+- Literals next to `decimal` follow the rule for `double | bigint`: `v === 1.5` with `v: decimal | double` is true for both
+- One runtime function compares contents for every type, so only comparisons with literals next to a type parameter need versions
+
+### Literals widen
+
+Decided by the user after the first version, which reported error 18263 whenever a literal was next to another type of number:
+
+- `bigint`, `double` and `decimal` values are never equal to each other. Rejected: comparing all numbers by their value.
+- A literal type widens in `===` as in an assignment, and all other values are compared strictly. The developer can see which by the type: `3` widens, `bigint` doesn't. Rejected: widening only literals that are written in the comparison, because `v === three` would then differ from `v === 3`.
+- Generic functions act as if they were written for the type argument, so `T | 1` compared with `T` gets versions
+- Members of a union that need different comparisons are told apart by a property such as `kind`
+
+Known limits:
+
+- Error 18263 remains if no property with texts or booleans tells such members apart, as in `{ x: 1.0 } | { x: double; y: string }` compared with `{ x: decimal } | { x: bigint; y: string }`. In model 13, this is one pair of types in 700.
+- It also remains for a type that contains ever larger versions of itself, such as `type G<T> = { v: T; next?: G<T[]> }`. Compared with itself, it is reported as if it contained a function (18224).
+- A function that compares `T | 1` with `T` can't be stored while it is generic (18241)
+
+Found along the way, and not fixed here: in an array literal, a literal becomes a `double` or `decimal` if one is before it, so `const list: (bigint | decimal)[] = [1.0, 1]` contains a JavaScript number. Model 13 skips such arrays.

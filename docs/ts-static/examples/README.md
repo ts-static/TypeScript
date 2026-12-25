@@ -34,7 +34,6 @@ Every calculation can be written, because functions can call themselves and data
 | Program | Why | Plan |
 | --- | --- | --- |
 | Print any JSON, or count the words of a text in a dictionary and list them | The keys of a dictionary can't be listed | Ticket 24 |
-| `contains(list, value)` for every type of element | `===` on a type parameter | Ticket 08. Until then, the caller passes a function that compares. |
 | `object({ name: text, amount: number })` as a decoder, `mapValues` for a record | The result is a mapped type | Milestones 4 and 5 |
 | One `map` for lists, trees and streams | A type parameter can't stand for a generic type. TypeScript can't do this either. | None |
 | A function that remembers its results, or a counter that others share | Nothing can change, so the state has to be passed on | None. The planned local mutability can't be captured by functions. |

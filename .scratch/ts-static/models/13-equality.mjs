@@ -1,0 +1,347 @@
+// The compiler itself: compares the results of `===` with a model of its rules, for pairs of related types with literals, all
+// types of numbers, records, dictionaries, arrays, tuples, classes and unions. Each pair is also compared in a generic function
+// if both sides have the same type. For unions of primitive types, it checks that the narrowed types contain the value.
+//
+//   node 13-equality.mjs <tsc> [seed] [rounds]
+import { spawn } from "node:child_process";
+import {
+    mkdtempSync,
+    rmSync,
+    writeFileSync,
+} from "node:fs";
+import {
+    availableParallelism,
+    tmpdir,
+} from "node:os";
+import { join } from "node:path";
+
+const [compiler, firstSeed = "1", rounds = "20"] = process.argv.slice(2);
+const casesPerRound = 120, valuesPerCase = 5;
+
+// mulberry32
+const createRandom = seed => {
+    let state = seed;
+    return n => {
+        state = state + 0x6d2b79f5 | 0;
+        let t = Math.imul(state ^ state >>> 15, 1 | state);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return Math.floor(((t ^ t >>> 14) >>> 0) / 2 ** 32 * n);
+    };
+};
+
+// A type is a list of members. A member is a literal, the name of a primitive type or class, or has parts.
+const literals = [
+    { lit: "bigint", n: 1 },
+    { lit: "bigint", n: 2 },
+    { lit: "double", n: 1 },
+    { lit: "double", n: 2 },
+    { lit: "double", n: 1.5 },
+    { lit: "string", n: "a" },
+    { lit: "string", n: "1" },
+    { lit: "boolean", n: true },
+];
+const names = ["double", "bigint", "decimal", "string", "boolean", "null", "undefined", "Email", "Other"];
+const textOfNumber = (kind, n) => kind === "double" && Number.isInteger(n) ? `${n}.0` : JSON.stringify(n);
+const isNumber = m => ["double", "bigint", "decimal"].includes(m.lit ?? m.name);
+const isObject = m => m.props !== undefined || m.item !== undefined || m.items !== undefined || m.values !== undefined || m.name === "Email" || m.name === "Other";
+const show = type => type.map(member => type.length > 1 && member.item ? `(${showMember(member)})` : showMember(member)).join(" | ");
+const showMember = m =>
+    m.lit ? textOfNumber(m.lit, m.n)
+        : m.name ? m.name
+        : m.item ? `(${show(m.item)})[]`
+        : m.items ? `[${m.items.map(show).join(", ")}]`
+        : m.values ? `{ [key: string]: ${show(m.values)} }`
+        : `{ ${m.props.map(p => `${p.name}${p.optional ? "?" : ""}: ${show(p.type)}${p.optional ? " | undefined" : ""}`).join("; ")} }`;
+
+const makeTypes = random => {
+    const pick = list => list[random(list.length)];
+    const makeMember = depth => {
+        const kind = random(depth > 0 ? 10 : 6);
+        if (kind < 3) return pick(literals);
+        if (kind < 6) return { name: pick(names) };
+        if (kind === 6) return { item: makeType(depth - 1) };
+        if (kind === 7) return { items: Array.from({ length: 1 + random(2) }, () => makeType(depth - 1)) };
+        if (kind === 8 && random(2)) return { values: makeType(depth - 1) };
+        return { props: ["k", "x", "y"].filter(() => random(2)).map(name => ({ name, optional: random(4) === 0, type: makeType(depth - 1) })) };
+    };
+    // The compiler wants literals before the types that they convert to.
+    const rank = m => m.lit === "bigint" ? 0 : m.lit ? 1 : 2;
+    const normalize = members => {
+        const seen = new Set();
+        const bases = new Set(members.map(m => m.name));
+        return members.filter(m => {
+            const text = showMember(m);
+            if (seen.has(text) || m.lit && bases.has(m.lit)) return false;
+            seen.add(text);
+            return true;
+        }).sort((a, b) => rank(a) - rank(b));
+    };
+    const makeType = depth => normalize(Array.from({ length: 1 + (random(2) ? random(3) : 0) }, () => makeMember(depth)));
+    const change = (type, depth) => {
+        const members = type.filter(() => type.length === 1 || random(6)).map(m => {
+            if (random(3) === 0 && isNumber(m)) return pick([...literals.filter(isNumber), { name: "double" }, { name: "bigint" }, { name: "decimal" }]);
+            if (m.item) return random(8) ? { item: change(m.item, depth - 1) } : { items: [change(m.item, depth - 1)] };
+            if (m.items) return { items: m.items.map(t => change(t, depth - 1)) };
+            if (m.values) return { values: change(m.values, depth - 1) };
+            if (m.props) return { props: m.props.filter(() => random(20)).map(p => ({ ...p, optional: random(8) ? p.optional : !p.optional, type: change(p.type, depth - 1) })) };
+            return m;
+        });
+        if (random(4) === 0 || members.length === 0) members.push(makeMember(0));
+        return normalize(members);
+    };
+    return { makeType, change };
+};
+
+// A value knows its member. Its text gives it exactly this type.
+const makeValue = (random, type) => {
+    const index = random(type.length), m = type[index];
+    const value = { m };
+    const part = t => makeValue(random, t);
+    if (m.lit) return { ...value, kind: m.lit, n: m.n, text: textOfNumber(m.lit, m.n) };
+    switch (m.name) {
+        case "double": {
+            const n = [1, 2, 1.5, NaN][random(4)];
+            return { ...value, kind: "double", n, text: Number.isNaN(n) ? "nan" : `double${String(n).replace(".", "_")}` };
+        }
+        case "bigint":
+        case "decimal": {
+            const n = 1 + random(2);
+            return { ...value, kind: m.name, n, text: `${m.name}${n}` };
+        }
+        case "string": {
+            const n = random(2);
+            return { ...value, kind: "string", n: ["a", "1"][n], text: `text${n}` };
+        }
+        case "boolean": {
+            const n = random(2) === 0;
+            return { ...value, kind: "boolean", n, text: String(n) };
+        }
+        case "null":
+        case "undefined":
+            return { ...value, kind: m.name, n: m.name, text: m.name };
+        case "Email":
+        case "Other": {
+            const n = 1 + random(2);
+            return { ...value, kind: m.name, n, text: `new ${m.name}(double${n})` };
+        }
+    }
+    if (m.item || m.items) {
+        const items = m.items ? m.items.map(part) : Array.from({ length: random(3) }, () => part(m.item));
+        return { ...value, kind: "array", items, text: `[${items.map(v => v.text).join(", ")}]` };
+    }
+    const entries = m.values ? ["k", "x", "z"].filter(() => random(2)).map(name => [name, part(m.values)])
+        : m.props.filter(p => !p.optional || random(2)).map(p => [p.name, part(p.type)]);
+    return { ...value, kind: "record", entries: new Map(entries), text: `{ ${entries.map(([name, v]) => `${name}: ${v.text}`).join(", ")} }` };
+};
+
+const missing = { kind: "undefined", n: "undefined", m: { name: "undefined" } };
+const undefinedType = [{ name: "undefined" }];
+const typeOfPart = (member, key) => {
+    if (member.item) return member.item;
+    if (member.items) return member.items[key];
+    if (member.values) return member.values;
+    const prop = member.props.find(p => p.name === key);
+    return prop === undefined ? undefinedType : prop.optional && !prop.type.some(m => m.name === "undefined") ? [...prop.type, ...undefinedType] : prop.type;
+};
+
+// Whether a number equals one of another type, because all its values of this JavaScript type come from literals.
+const equalNumbers = (S, T, a, b) => {
+    const key = type => type.filter(isNumber).map(showMember).sort().join();
+    if (!a.m.lit || S.some(m => m.name === a.kind) || key(S) === key(T) || a.n !== b.n) return false;
+    return a.kind === "bigint" && b.kind === "double" || (a.kind === "bigint" || a.kind === "double") && b.kind === "decimal";
+};
+
+const equal = (S, T, a, b, same = show(S) === show(T)) => {
+    // Values that can both have either type are compared as values of one type.
+    const has = (type, m) => type.some(other => showMember(other) === showMember(m));
+    same ||= isObject(a.m) && isObject(b.m) && has(S, b.m) && has(T, a.m);
+    if (a.kind !== b.kind) return !same && (equalNumbers(S, T, a, b) || equalNumbers(T, S, b, a));
+    if (a.items) return a.items.length === b.items.length && a.items.every((v, i) => equal(typeOfPart(a.m, i), typeOfPart(b.m, i), v, b.items[i], same));
+    if (a.entries) {
+        return [...new Set([...a.entries.keys(), ...b.entries.keys()])].every(key => equal(typeOfPart(a.m, key), typeOfPart(b.m, key), a.entries.get(key) ?? missing, b.entries.get(key) ?? missing, same));
+    }
+    return a.n === b.n || Number.isNaN(a.n) && Number.isNaN(b.n);
+};
+
+// Whether a value fits several members of a union. The conversion decides which one it gets, so the model doesn't know its type.
+const fits = (v, m) => {
+    if (m.lit) return isNumber(m) ? isNumber({ lit: v.kind }) && v.n === m.n : v.kind === m.lit && v.n === m.n;
+    if (m.name) return isNumber(m) ? isNumber({ lit: v.kind }) : v.kind === m.name;
+    if (m.items || m.item) return v.kind === "array" && (m.item || v.items.length === m.items.length) && v.items.every((w, i) => typeOfPart(m, i).some(n => fits(w, n)));
+    if (v.kind !== "record") return false;
+    if (m.values) return [...v.entries.values()].every(w => m.values.some(n => fits(w, n)));
+    return m.props.every(p => typeOfPart(m, p.name).some(n => fits(v.entries.get(p.name) ?? missing, n)));
+};
+const isAmbiguous = (v, type) =>
+    (v.items || v.entries) && (type.filter(m => fits(v, m)).length > 1 ||
+        (v.items ? v.items.some((w, i) => isAmbiguous(w, typeOfPart(v.m, i))) : [...v.entries].some(([key, w]) => isAmbiguous(w, typeOfPart(v.m, key)))));
+
+// A bug of the conversion: in an array literal, a literal becomes a `double` or `decimal` if one is before it.
+const isMisconverted = v =>
+    v.items && v.m.item && /(\d\.\d|double|nan|decimal).*(?<![\w.])\d(\.\d)?(?![\w.])/.test(v.text) ||
+    [...v.items ?? v.entries?.values() ?? []].some(isMisconverted);
+
+// Whether the types of two equal values overlap. Those of empty arrays and dictionaries don't have to, and records have to
+// declare the same properties.
+const overlap = (a, b) => {
+    if (a.items) return a.items.length !== 0 && a.items.every((v, i) => overlap(v, b.items[i]));
+    if (!a.entries) return true;
+    const keys = m => m.values ? "*" : m.props.map(p => p.name).sort().join();
+    return keys(a.m) === keys(b.m) && (!a.m.values || a.entries.size !== 0) && [...a.entries].every(([key, v]) => overlap(v, b.entries.get(key) ?? missing));
+};
+
+const isIn = (text, v) =>
+    text.split(" | ").some(part =>
+        part === v.kind || part === String(v.n) && v.kind !== "double" && v.kind !== "string" ||
+        ["bigint", "double", "string", "boolean"].includes(v.kind) && part === textOfNumber(v.kind, v.n)
+    );
+
+const prelude = `class Email { constructor(public x: double) {} }
+class Other { constructor(public x: double) {} }
+const double1: double = 1.0; const double2: double = 2.0; const double1_5: double = 1.5; const nan: double = 0.0 / 0.0;
+const bigint1: bigint = 1; const bigint2: bigint = 2; const decimal1: decimal = 1; const decimal2: decimal = 2;
+const text0: string = "a"; const text1: string = "1";
+const same = <T extends Data>(v: T, w: T): boolean => v === w;
+const sameOrMissing = <T extends Data>(v: T | undefined, w: T): boolean => v === w;
+`;
+
+const run = (command, commandArguments) =>
+    new Promise((resolve, reject) => {
+        const child = spawn(command, commandArguments);
+        let stdout = "", stderr = "";
+        child.stdout.on("data", data => stdout += data);
+        child.stderr.on("data", data => stderr += data);
+        child.on("error", reject);
+        child.on("close", status => resolve({ status, stdout, stderr }));
+    });
+
+const total = { cases: 0, unclear: 0, never: 0, values: 0, equal: 0, generic: 0, open: 0, narrowed: 0, differences: 0 };
+const report = (...values) => {
+    if (++total.differences <= 10) console.log("Difference:", ...values);
+};
+
+const compile = async (directory, name, text) => {
+    writeFileSync(join(directory, `${name}.ts`), text);
+    writeFileSync(join(directory, `${name}.json`), JSON.stringify({ compilerOptions: { static: true, outDir: `out-${name}`, target: "esnext", module: "esnext" }, files: [`${name}.ts`] }));
+    const { stdout, stderr } = await run(compiler, ["-p", join(directory, `${name}.json`), "--pretty", "false"]);
+    if (/panic|goroutine/.test(stdout + stderr)) throw new Error((stdout + stderr).slice(0, 3000));
+    const errors = new Map();
+    for (const [, line, code, message] of stdout.matchAll(/^\S+\((\d+),\d+\): error TS(\d+): (.*)$/gm)) {
+        errors.set(Number(line), [...errors.get(Number(line)) ?? [], { code, message }]);
+    }
+    return errors;
+};
+
+const runRound = async round => {
+    const seed = Number(firstSeed) * 100_003 + round;
+    const random = createRandom(seed);
+    const { makeType, change } = makeTypes(random);
+    const directory = mkdtempSync(join(tmpdir(), "equality-"));
+    try {
+        writeFileSync(join(directory, "package.json"), `{ "type": "module" }`);
+        let cases = Array.from({ length: casesPerRound }, () => {
+            const S = makeType(2), T = random(5) ? change(S, 2) : S;
+            const pairs = Array.from({ length: valuesPerCase }, () => [makeValue(random, S), makeValue(random, T)])
+                .filter(([a, b]) => !isAmbiguous(a, S) && !isAmbiguous(b, T) && !isMisconverted(a) && !isMisconverted(b));
+            return { S, T, pairs };
+        }).filter(({ pairs }) => pairs.length !== 0);
+        // A literal next to a type parameter, which can also be part of a record.
+        const open = Array.from({ length: casesPerRound / 4 }, () => {
+            const literal = literals.filter(isNumber)[random(5)];
+            const T = makeType(1).filter(m => !m.lit);
+            const S = T.some(m => m.name === literal.lit) ? T : [literal, ...T];
+            const isPart = random(2) === 0;
+            const pairs = Array.from({ length: valuesPerCase }, () => [makeValue(random, S), makeValue(random, T.length ? T : S)])
+                .filter(([a, b]) => ![a, b].some(v => v.items || v.entries));
+            return { S, T, pairs, literal, isPart };
+        }).filter(({ T, pairs }) => T.length !== 0 && pairs.length !== 0);
+        const start = prelude.split("\n").length;
+        const write = cases =>
+            prelude + cases.map(({ S, T, pairs }, i) => {
+                const isSame = show(S) === show(T);
+                const values = pairs.map(([a, b]) => `f${i}(${a.text}, ${b.text})${isSame ? `, same<S${i}>(${a.text}, ${b.text}), sameOrMissing<S${i}>(${a.text}, ${b.text})` : ""}`);
+                return `type S${i} = ${show(S)}; type T${i} = ${show(T)};\nconst f${i} = (v: S${i}, w: T${i}): boolean => v === w;\nconsole.log(\`${i} ${"${" + values.join("},${").replaceAll(/\), same/g, ")},${same") + "}"}\`);\n`;
+            }).join("");
+        let errors = await compile(directory, "check", write(cases));
+        const kept = [];
+        cases.forEach((c, i) => {
+            const at = line => errors.get(start + i * 3 + line) ?? [];
+            // A union that isn't allowed, or a literal that the conversion doesn't accept
+            if (at(0).length !== 0 || at(2).length !== 0) return;
+            total.cases++;
+            const [error] = at(1);
+            if (error === undefined) kept.push(c);
+            else if (error.code === "18263") total.unclear++;
+            else if (error.code === "2367" || error.code === "18262") {
+                total.never++;
+                if (error.code === "2367") { for (const [a, b] of c.pairs) if (equal(c.S, c.T, a, b) && overlap(a, b)) report(seed, "reported as never equal:", show(c.S), "and", show(c.T), "for", a.text, b.text); }
+            }
+            else throw new Error(error.message);
+        });
+        cases = kept;
+        errors = await compile(directory, "run", write(cases));
+        if (errors.size) throw new Error(JSON.stringify([...errors]));
+        const part = (isPart, text) => isPart ? `{ x: ${text} }` : text;
+        errors = await compile(
+            directory,
+            "open",
+            prelude + open.map(({ T, pairs, literal, isPart }, i) => {
+                const L = showMember(literal);
+                return `const g${i} = <T extends Data>(v: ${part(isPart, `${L} | T`)}, w: ${part(isPart, "T")}): boolean => v === w;\n` +
+                    `console.log(\`${i} ${pairs.map(([a, b]) => `\${g${i}<${show(T)}>(${part(isPart, a.text)}, ${part(isPart, b.text)})}`).join()}\`);\n`;
+            }).join(""),
+        );
+        // The union of the literal and the type argument can be one that isn't allowed.
+        const forbidden = new Set([...errors].map(([line]) => Math.floor((line - start) / 2)));
+        for (const [line, [{ code, message }]] of errors) if (!["18219", "18220", "2345", "18241", "2322"].includes(code)) throw new Error(`${seed} ${line} ${code} ${message}`);
+        const opened = await run(process.execPath, [join(directory, "out-open/open.js")]);
+        if (opened.status !== 0) throw new Error(opened.stderr);
+        opened.stdout.trim().split("\n").forEach((line, i) => {
+            if (forbidden.has(i)) return;
+            const { S, T, pairs, literal, isPart } = open[i];
+            line.split(" ")[1].split(",").forEach((actual, j) => {
+                const [a, b] = pairs[j];
+                total.open++;
+                if (actual !== String(equal(S, T, a, b))) report(seed, "generic", part(isPart, showMember(literal) + " | T"), "for", show(T), a.text, b.text, "but got", actual);
+            });
+        });
+        const { status, stdout, stderr } = await run(process.execPath, [join(directory, "out-run/run.js")]);
+        if (status !== 0) throw new Error(stderr);
+        stdout.trim().split("\n").forEach((line, i) => {
+            const { S, T, pairs } = cases[i];
+            const answers = line.slice(line.indexOf(" ") + 1).split(",");
+            const isSame = show(S) === show(T);
+            pairs.forEach(([a, b], j) => {
+                const expected = String(equal(S, T, a, b));
+                const actual = isSame ? answers.slice(j * 3, j * 3 + 3) : [answers[j]];
+                total.values++;
+                if (expected === "true") total.equal++;
+                if (isSame) total.generic++;
+                if (actual.some(answer => answer !== expected)) report(seed, show(S), "and", show(T), "for", a.text, b.text, "expected", expected, "but got", actual.join());
+            });
+        });
+
+        // The error for \`never\` names the narrowed type.
+        const narrowing = cases.filter(({ S, T }) => ![...S, ...T].some(isObject));
+        errors = await compile(directory, "narrow", prelude + narrowing.map(({ S, T }, i) => `const n${i} = (v: ${show(S)}, w: ${show(T)}): undefined => {\nif (v === w) { const t: never = v; }\nelse { const t: never = v; } };\n`).join(""));
+        narrowing.forEach(({ S, T, pairs }, i) => {
+            for (const [a, b] of pairs) {
+                const isEqual = equal(S, T, a, b);
+                const messages = errors.get(start + i * 3 + (isEqual ? 1 : 2)) ?? [];
+                const narrowed = messages.map(({ message }) => /^Type '(.*)' is not assignable to type 'never'/.exec(message)?.[1]).find(text => text !== undefined) ?? "never";
+                total.narrowed++;
+                if (!isIn(narrowed, a)) report(seed, `v: ${show(S)}`, `w: ${show(T)}`, "for", a.text, b.text, isEqual ? "equal" : "different", "but narrowed to", narrowed);
+            }
+        });
+    }
+    finally {
+        rmSync(directory, { recursive: true, force: true });
+    }
+};
+
+let next = 0;
+await Promise.all(Array.from({ length: Math.min(4, availableParallelism()) }, async () => {
+    while (next < Number(rounds)) await runRound(next++);
+}));
+console.log(total);
+process.exitCode = total.differences ? 1 : 0;

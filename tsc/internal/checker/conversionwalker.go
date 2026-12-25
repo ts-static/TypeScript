@@ -551,6 +551,14 @@ func (w *conversionWalker) visitBinary(node *ast.Node) {
 			if compared := c.getComparedType(right, left); compared != right {
 				w.convert(binary.Right, compared)
 			}
+			result := c.getEqualityOfNode(node)
+			if result.isOpen {
+				w.addEqualityStep(node)
+			}
+			if result.isOpen || result.output != nil {
+				// The runtime compares all properties, so undeclared ones have to be dropped.
+				return
+			}
 		}
 		// Other operators only look at their operands, but a comma returns the right one.
 		w.skip(binary.Left)
