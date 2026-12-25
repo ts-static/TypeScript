@@ -168,9 +168,19 @@ type conversionPlanner struct {
 	match *ast.Node   // The call of `match` that is being checked
 	// Only methods are bound, because the value was reached through the constraint of a type parameter, see buildRead.
 	onlyMethods bool
+	// The conversion of types that grow which is being planned, those that failed around the current types, and what has to hold
+	// for those that were found, see staticgrowing.go.
+	growing       *growingConversion
+	growingDepth  int
+	notSteady     []declarationPair
+	growingChecks []growingCheck
+	unsteadyFits  map[declarationPair]int // See fitsByConversion
 }
 
 func (p *conversionPlanner) build(source *Type, target *Type, open bool) *conversionPlan {
+	if p.growing != nil {
+		return p.buildGrowingPart(source, target)
+	}
 	return p.buildIn(source, target, p.fill(source), p.fill(target), open)
 }
 
@@ -180,6 +190,13 @@ func (p *conversionPlanner) buildIn(source *Type, target *Type, sourceUnion *Typ
 	target = p.normalize(target)
 	if source.flags&(TypeFlagsAny|TypeFlagsNever) != 0 || target.flags&(TypeFlagsAnyOrUnknown|TypeFlagsNonPrimitive) != 0 {
 		return nil
+	}
+	if !open {
+		notSteady := len(p.notSteady)
+		defer func() { p.notSteady = p.notSteady[:notSteady] }()
+		if plan, ok := p.buildGrowing(source, target, p.getLabelledUnion(p.fill(source), sourceUnion), p.getLabelledUnion(p.fill(target), targetUnion)); ok {
+			return plan
+		}
 	}
 	if p.env != nil {
 		return p.buildInVersion(source, target, sourceUnion, targetUnion)
@@ -571,6 +588,9 @@ func (p *conversionPlanner) fillSingle(plan *conversionPlan) {
 
 // buildPart plans the conversion of a property or element for the plan of the value that contains it.
 func (p *conversionPlanner) buildPart(plan *conversionPlan, key partKey, source *Type, target *Type) *conversionPlan {
+	if p.growing != nil {
+		return p.buildGrowingPart(source, target)
+	}
 	if !p.c.isTypeAssignableTo(source, target) {
 		// Only the part of the property's type that belongs to this member of the target.
 		source = p.c.filterType(source, func(t *Type) bool { return p.mayFit(t, target, plan.open, 0) })
@@ -691,6 +711,12 @@ func (p *conversionPlanner) splitUndefined(source *Type, target *Type) (*Type, b
 		return source, false
 	}
 	defined := p.c.withoutUndefined(source)
+	if p.growing != nil {
+		if p.keepsUndefinedWhileGrowing(source, target) {
+			return source, false
+		}
+		return defined, p.omitsUndefinedWhileGrowing(defined, defined != source, target)
+	}
 	filled := p.fill(defined)
 	return defined, defined != source || p.acceptsUndefined(filled) || p.argumentMayBeUndefined(filled)
 }
@@ -731,7 +757,7 @@ func (p *conversionPlanner) fillArray(plan *conversionPlan) {
 		if source == nil || target == nil {
 			return nil
 		}
-		if !partial && !p.c.isTypeAssignableTo(source, target) {
+		if !partial && p.growing == nil && !p.c.isTypeAssignableTo(source, target) {
 			plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
 			return nil
 		}
@@ -911,7 +937,8 @@ func (p *conversionPlanner) convertsTo(source *Type, target *Type) bool {
 // going by its contents. It errs on the side of true.
 func (p *conversionPlanner) mayFit(source *Type, target *Type, open bool, depth int) bool {
 	c := p.c
-	if depth > 5 || source == target || target.flags&TypeFlagsAnyOrUnknown != 0 {
+	if depth > 5 || source == target || target.flags&TypeFlagsAnyOrUnknown != 0 ||
+		p.growing != nil && (p.growing.parameters[source] || p.growing.parameters[target]) {
 		return true
 	}
 	if p.isGeneric(target) {
@@ -956,7 +983,7 @@ func (p *conversionPlanner) mayFit(source *Type, target *Type, open bool, depth 
 	}
 	if kind != valueKindRecord {
 		// Only the type of a function decides.
-		return open || c.isTypeAssignableTo(source, target) || c.isEndlessComparison(source, target)
+		return open || p.growing != nil || c.isTypeAssignableTo(source, target) || c.isEndlessComparison(source, target)
 	}
 	for _, prop := range c.getPropertiesOfType(target) {
 		optional := prop.Flags()&ast.SymbolFlagsOptional != 0
@@ -1179,9 +1206,28 @@ func (plan *conversionPlan) onlyRelabels() bool {
 // finish decides which of the new plans are needed. A plan is needed if it drops something itself or if a
 // part of it is needed, so the smallest solution is the right one for recursive types.
 func (p *conversionPlanner) finish() {
+	findNeeded(p.plans)
+	for i := 0; i < len(p.growingChecks); i++ {
+		if check := p.growingChecks[i]; check.plan.problem == nil && !areSameConversions(check.same) {
+			// A plan that wasn't finished turned out to be needed.
+			check.plan.fail(diagnostics.Converting_type_0_to_type_1_needs_ever_larger_types)
+			findNeeded(p.plans)
+			i = -1
+		}
+	}
+	for _, check := range p.growingChecks {
+		if p.c.growingPlans == nil {
+			p.c.growingPlans = make(map[growingKey]*conversionPlan)
+		}
+		p.c.growingPlans[check.key] = check.plan
+	}
+	p.plans, p.growingChecks = nil, nil
+}
+
+func findNeeded(plans []*conversionPlan) {
 	for changed := true; changed; {
 		changed = false
-		for _, plan := range p.plans {
+		for _, plan := range plans {
 			if plan.needed {
 				continue
 			}
@@ -1193,7 +1239,6 @@ func (p *conversionPlanner) finish() {
 			}
 		}
 	}
-	p.plans = nil
 }
 
 // isSameConversion reports whether two plans treat every value in the same way.
@@ -1412,7 +1457,9 @@ func (p *conversionPlanner) getConversion(plan *conversionPlan, seen map[*conver
 		cases, ok := p.getCases(plan)
 		if !ok {
 			plan.problem = diagnostics.Converting_type_0_to_type_1_is_not_supported_yet
-			if plan.open || core.Some(plan.members, p.isGeneric) {
+			if core.Some(plan.members, func(t *Type) bool { return p.c.growingParameters[t] }) {
+				plan.problem = diagnostics.Converting_type_0_to_type_1_needs_ever_larger_types
+			} else if plan.open || core.Some(plan.members, p.isGeneric) {
 				plan.problem = diagnostics.Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet
 			}
 			report(plan)

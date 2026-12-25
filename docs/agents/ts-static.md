@@ -58,6 +58,7 @@ In `tsc/internal/checker`:
 | Labels of functions where the parts of a tuple literal join | `staticjoins.go` |
 | Template strings: whether a text fits; its parts | `statictemplates.go`, `templateparts.go` |
 | Comparing types that contain themselves; conditional and mapped types in generic code | `staticproofs.go` |
+| Conversions between types that contain ever larger versions of themselves | `staticgrowing.go` |
 | Changes to TypeScript's own rules | `grep -n 'c\.static\b' checker.go relater.go flow.go inference.go` |
 
 Elsewhere in `tsc/internal`:

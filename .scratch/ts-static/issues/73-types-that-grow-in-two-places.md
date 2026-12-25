@@ -32,3 +32,7 @@ Nothing here is decided.
 
 - [ ] The program compiles, in a few milliseconds
 - [ ] Model 14 generates such types again
+
+## Comments
+
+On 2026-12-25, after ticket 71: the program compiles in 10 ms, and so does the type with `null | { i: S }` that took a minute and a half, both as a type argument and in a conversion. The compiler now finds out from the declarations whether a type that grows contains a function. What is left is to let model 14 generate such types again, and to look at what it finds.

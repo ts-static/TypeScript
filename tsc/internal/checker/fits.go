@@ -176,6 +176,7 @@ func (p *conversionPlanner) relateOpenFit(source *Type, target *Type, open bool)
 	var pairs []fitPair
 	depth := 0
 	isCut := false
+	failures := make(map[declarationPair]int)
 	relate := func(source *Type, target *Type, open bool) fitRelation {
 		pair := fitPair{source, target, open}
 		if relation, ok := c.fitRelations[pair]; ok {
@@ -189,6 +190,11 @@ func (p *conversionPlanner) relateOpenFit(source *Type, target *Type, open bool)
 				return fitRelation{}
 			}
 			depths[pair] = depth
+			if !open && p.fitsByConversion(source, target, failures) {
+				relation = fitRelation{always: true}
+				relations[pair] = relation
+				return relation
+			}
 			relation = fitRelation{always: true, never: true}
 			relations[pair] = relation
 			pairs = append(pairs, pair)
@@ -554,7 +560,7 @@ func (p *conversionPlanner) removeFittingMember(source *Type, target *Type, dept
 		return unchanged
 	case relation.always:
 		return nil
-	case depth > 5 || isPrimitiveConversionType(source) || p.isGeneric(target) || p.mayMentionLabels(source):
+	case depth > 5 || isPrimitiveConversionType(source) || p.isGeneric(target) || p.mayMentionLabels(source) || p.isEndless(source):
 		// The labels of functions depend on the declared type.
 		return unchanged
 	}
@@ -1279,6 +1285,9 @@ func (p *conversionPlanner) withoutConvertedNumbers(source *Type, target *Type) 
 // buildMemberFit is buildFit for a member of the type of the tested value. The tests are the same for all members, so that
 // members with the same conversions don't have to be told apart.
 func (p *conversionPlanner) buildMemberFit(source *Type, tested *Type, target *Type, sourceUnion *Type, targetUnion *Type, open bool) *conversionPlan {
+	if p.unsteadyFits == nil {
+		p.unsteadyFits = make(map[declarationPair]int)
+	}
 	source, target = p.normalize(source), p.normalize(target)
 	if open && (someType(source, p.isOpenEnded) || p.haveCommonValues(source)) {
 		source = p.c.unknownType
@@ -1309,7 +1318,7 @@ func (p *conversionPlanner) buildMemberFit(source *Type, tested *Type, target *T
 		}
 		// A literal of the target, which has the same value.
 		return nil
-	case p.kindOf(source) == valueKindFunction && p.convertsTo(source, target):
+	case p.kindOf(source) == valueKindFunction && p.convertsTo(source, target), !open && p.fitsByConversion(source, target, p.unsteadyFits):
 		return p.buildIn(source, target, sourceUnion, targetUnion, open)
 	case p.kindOf(source) == valueKindNominal || isUnknownType(source) && isPrimitiveConversionType(target):
 		return nil

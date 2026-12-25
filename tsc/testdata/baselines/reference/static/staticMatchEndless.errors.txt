@@ -1,21 +1,23 @@
-staticMatchEndless.ts(7,52): error TS18200: Converting type 'string | M<double>' to type 'N<double>' needs ever larger types.
-staticMatchEndless.ts(8,69): error TS18200: Converting type '{ a: M<double>; } | { a: string; }' to type '{ a: N<double>; }' needs ever larger types.
-staticMatchEndless.ts(11,76): error TS18200: Converting type 'M<double>' to type 'N<double>' needs ever larger types.
-staticMatchEndless.ts(12,81): error TS18200: Converting type 'M<T>' to type 'N<T>' needs ever larger types.
-staticMatchEndless.ts(14,53): error TS18229: No handler of this 'match' covers type 'null'.
-staticMatchEndless.ts(14,83): error TS18200: Converting type 'M<double> | null' to type 'N<double>' needs ever larger types.
-staticMatchEndless.ts(17,62): error TS18200: Converting type 'string | M<double>' to type 'N<double>' needs ever larger types.
-staticMatchEndless.ts(21,1): error TS18200: Converting type '{ a: M<double>; } | { a: string; }' to type '{ a: N<double>; }' needs ever larger types.
-staticMatchEndless.ts(24,38): error TS18200: Converting type '{ a: M<string>; } | { a: string; }' to type '{ a: N<string>; }' needs ever larger types.
-staticMatchEndless.ts(29,49): error TS18200: Converting type 'F<double> | G' to type 'F<double>' needs ever larger types.
+staticMatchEndless.ts(9,52): error TS18200: Converting type 'string | M<double>' to type 'N<double>' needs ever larger types.
+staticMatchEndless.ts(10,69): error TS18200: Converting type '{ a: M<double>; } | { a: string; }' to type '{ a: N<double>; }' needs ever larger types.
+staticMatchEndless.ts(13,76): error TS18200: Converting type 'M<double>' to type 'N<double>' needs ever larger types.
+staticMatchEndless.ts(14,81): error TS18200: Converting type 'M<T>' to type 'N<T>' needs ever larger types.
+staticMatchEndless.ts(16,53): error TS18229: No handler of this 'match' covers type 'null'.
+staticMatchEndless.ts(16,83): error TS18200: Converting type 'M<double> | null' to type 'N<double>' needs ever larger types.
+staticMatchEndless.ts(19,62): error TS18200: Converting type 'string | M<double>' to type 'N<double>' needs ever larger types.
+staticMatchEndless.ts(23,1): error TS18200: Converting type '{ a: M<double>; } | { a: string; }' to type '{ a: N<double>; }' needs ever larger types.
+staticMatchEndless.ts(26,38): error TS18200: Converting type '{ a: M<string>; } | { a: string; }' to type '{ a: N<string>; }' needs ever larger types.
+staticMatchEndless.ts(31,49): error TS18200: Converting type 'F<double> | G' to type 'F<double>' needs ever larger types.
 
 
 ==== staticMatchEndless.ts (10 errors) ====
     // The parts of these types never end. If the compiler can't find out which values fit, it must say so, and never emit a call of
     // `match`, which doesn't exist at runtime.
     
-    type N<T> = { v: T; n?: N<T[]> };
-    type M<T> = { v: T; more: bigint; n?: M<T[]> };
+    // Every level of a conversion from `M` to `N` needs other code.
+    type Nested<T> = { v: T; n?: Nested<T[]> };
+    type N<T> = Nested<{ p: T }>;
+    type M<T> = Nested<{ p: T; more: bigint }>;
     
     const other = (x: M<double> | string) => match(x, (m: N<double>) => "m", rest => "rest");
                                                        ~~~~~~~~~~~~

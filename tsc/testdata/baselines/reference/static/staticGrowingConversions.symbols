@@ -1,0 +1,533 @@
+//// [tests/cases/static/staticGrowingConversions.ts] ////
+
+=== staticGrowingConversions.ts ===
+// Conversions between types that contain ever larger versions of themselves. They compile if no value changes, or if every level
+// needs the same code, which is one function that calls itself. See staticGrowingConversionsErrors.ts for the errors.
+
+type Nested<T> = { v: T; n?: Nested<T[]> };
+>Nested : Symbol(Nested, Decl(staticGrowingConversions.ts, 0, 0))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 3, 12))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 3, 18))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 3, 12))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 3, 24))
+>Nested : Symbol(Nested, Decl(staticGrowingConversions.ts, 0, 0))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 3, 12))
+
+type Plain<S> = { v: S; n?: Plain<S> };
+>Plain : Symbol(Plain, Decl(staticGrowingConversions.ts, 3, 43))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 4, 11))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 4, 17))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 4, 11))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 4, 23))
+>Plain : Symbol(Plain, Decl(staticGrowingConversions.ts, 3, 43))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 4, 11))
+
+type Named<S> = { v: S; w: string; n?: Named<S> };
+>Named : Symbol(Named, Decl(staticGrowingConversions.ts, 4, 39))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 5, 11))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 5, 17))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 5, 11))
+>w : Symbol(w, Decl(staticGrowingConversions.ts, 5, 23))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 5, 34))
+>Named : Symbol(Named, Decl(staticGrowingConversions.ts, 4, 39))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 5, 11))
+
+// No value changes
+const texts = (x: Nested<"a">): Nested<string> => x;
+>texts : Symbol(texts, Decl(staticGrowingConversions.ts, 8, 5))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 8, 15))
+>Nested : Symbol(Nested, Decl(staticGrowingConversions.ts, 0, 0))
+>Nested : Symbol(Nested, Decl(staticGrowingConversions.ts, 0, 0))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 8, 15))
+
+console.log(texts({ v: "a", n: { v: ["a"] } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>texts : Symbol(texts, Decl(staticGrowingConversions.ts, 8, 5))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 9, 19))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 9, 27))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 9, 32))
+
+const literals = (x: Nested<3>): Nested<bigint> => x;
+>literals : Symbol(literals, Decl(staticGrowingConversions.ts, 10, 5))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 10, 18))
+>Nested : Symbol(Nested, Decl(staticGrowingConversions.ts, 0, 0))
+>Nested : Symbol(Nested, Decl(staticGrowingConversions.ts, 0, 0))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 10, 18))
+
+console.log(literals({ v: 3, n: { v: [3] } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>literals : Symbol(literals, Decl(staticGrowingConversions.ts, 10, 5))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 11, 22))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 11, 28))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 11, 33))
+
+const plain = (x: Plain<[]>): Nested<string[]> => x;
+>plain : Symbol(plain, Decl(staticGrowingConversions.ts, 12, 5))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 12, 15))
+>Plain : Symbol(Plain, Decl(staticGrowingConversions.ts, 3, 43))
+>Nested : Symbol(Nested, Decl(staticGrowingConversions.ts, 0, 0))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 12, 15))
+
+console.log(plain({ v: [], n: { v: [] } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>plain : Symbol(plain, Decl(staticGrowingConversions.ts, 12, 5))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 13, 19))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 13, 26))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 13, 31))
+
+// Every level loses `w`
+const named: Named<[]> = { v: [], w: "a", n: { v: [], w: "b", n: { v: [], w: "c" } } };
+>named : Symbol(named, Decl(staticGrowingConversions.ts, 16, 5))
+>Named : Symbol(Named, Decl(staticGrowingConversions.ts, 4, 39))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 16, 26))
+>w : Symbol(w, Decl(staticGrowingConversions.ts, 16, 33))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 16, 41))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 16, 46))
+>w : Symbol(w, Decl(staticGrowingConversions.ts, 16, 53))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 16, 61))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 16, 66))
+>w : Symbol(w, Decl(staticGrowingConversions.ts, 16, 73))
+
+const nested: Nested<string[]> = named;
+>nested : Symbol(nested, Decl(staticGrowingConversions.ts, 17, 5))
+>Nested : Symbol(Nested, Decl(staticGrowingConversions.ts, 0, 0))
+>named : Symbol(named, Decl(staticGrowingConversions.ts, 16, 5))
+
+console.log(nested);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>nested : Symbol(nested, Decl(staticGrowingConversions.ts, 17, 5))
+
+// In handlers of `match`
+const count = (x: Plain<[]> | string): bigint => match(x, (n: Nested<string[]>) => n.v.length, rest => 1);
+>count : Symbol(count, Decl(staticGrowingConversions.ts, 21, 5))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 21, 15))
+>Plain : Symbol(Plain, Decl(staticGrowingConversions.ts, 3, 43))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 21, 15))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 21, 59))
+>Nested : Symbol(Nested, Decl(staticGrowingConversions.ts, 0, 0))
+>n.v.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>n.v : Symbol(v, Decl(staticGrowingConversions.ts, 3, 18))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 21, 59))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 3, 18))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticGrowingConversions.ts, 21, 94))
+
+console.log(count({ v: [] }), count("a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>count : Symbol(count, Decl(staticGrowingConversions.ts, 21, 5))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 22, 19))
+>count : Symbol(count, Decl(staticGrowingConversions.ts, 21, 5))
+
+const drop = (x: Named<[]> | string) => match(x, (n: Nested<string[]>) => n, rest => rest);
+>drop : Symbol(drop, Decl(staticGrowingConversions.ts, 23, 5))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 23, 14))
+>Named : Symbol(Named, Decl(staticGrowingConversions.ts, 4, 39))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 23, 14))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 23, 50))
+>Nested : Symbol(Nested, Decl(staticGrowingConversions.ts, 0, 0))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 23, 50))
+>rest : Symbol(rest, Decl(staticGrowingConversions.ts, 23, 76))
+>rest : Symbol(rest, Decl(staticGrowingConversions.ts, 23, 76))
+
+console.log(drop(named), drop("a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>drop : Symbol(drop, Decl(staticGrowingConversions.ts, 23, 5))
+>named : Symbol(named, Decl(staticGrowingConversions.ts, 16, 5))
+>drop : Symbol(drop, Decl(staticGrowingConversions.ts, 23, 5))
+
+const inRecord = (x: { a: Named<[]> } | { a: string }) => match(x, (r: { a: Nested<string[]> }) => r, rest => rest);
+>inRecord : Symbol(inRecord, Decl(staticGrowingConversions.ts, 25, 5))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 25, 18))
+>a : Symbol(a, Decl(staticGrowingConversions.ts, 25, 22))
+>Named : Symbol(Named, Decl(staticGrowingConversions.ts, 4, 39))
+>a : Symbol(a, Decl(staticGrowingConversions.ts, 25, 41))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 25, 18))
+>r : Symbol(r, Decl(staticGrowingConversions.ts, 25, 68))
+>a : Symbol(a, Decl(staticGrowingConversions.ts, 25, 72))
+>Nested : Symbol(Nested, Decl(staticGrowingConversions.ts, 0, 0))
+>r : Symbol(r, Decl(staticGrowingConversions.ts, 25, 68))
+>rest : Symbol(rest, Decl(staticGrowingConversions.ts, 25, 101))
+>rest : Symbol(rest, Decl(staticGrowingConversions.ts, 25, 101))
+
+console.log(inRecord({ a: named }), inRecord({ a: "a" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inRecord : Symbol(inRecord, Decl(staticGrowingConversions.ts, 25, 5))
+>a : Symbol(a, Decl(staticGrowingConversions.ts, 26, 22))
+>named : Symbol(named, Decl(staticGrowingConversions.ts, 16, 5))
+>inRecord : Symbol(inRecord, Decl(staticGrowingConversions.ts, 25, 5))
+>a : Symbol(a, Decl(staticGrowingConversions.ts, 26, 46))
+
+// Inside of other types
+type Log = { at: Named<[]>; more: string; sub?: Log };
+>Log : Symbol(Log, Decl(staticGrowingConversions.ts, 26, 58))
+>at : Symbol(at, Decl(staticGrowingConversions.ts, 29, 12))
+>Named : Symbol(Named, Decl(staticGrowingConversions.ts, 4, 39))
+>more : Symbol(more, Decl(staticGrowingConversions.ts, 29, 27))
+>sub : Symbol(sub, Decl(staticGrowingConversions.ts, 29, 41))
+>Log : Symbol(Log, Decl(staticGrowingConversions.ts, 26, 58))
+
+type ShortLog = { at: Nested<string[]>; sub?: ShortLog };
+>ShortLog : Symbol(ShortLog, Decl(staticGrowingConversions.ts, 29, 54))
+>at : Symbol(at, Decl(staticGrowingConversions.ts, 30, 17))
+>Nested : Symbol(Nested, Decl(staticGrowingConversions.ts, 0, 0))
+>sub : Symbol(sub, Decl(staticGrowingConversions.ts, 30, 39))
+>ShortLog : Symbol(ShortLog, Decl(staticGrowingConversions.ts, 29, 54))
+
+const log = (x: Log): ShortLog => x;
+>log : Symbol(log, Decl(staticGrowingConversions.ts, 31, 5))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 31, 13))
+>Log : Symbol(Log, Decl(staticGrowingConversions.ts, 26, 58))
+>ShortLog : Symbol(ShortLog, Decl(staticGrowingConversions.ts, 29, 54))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 31, 13))
+
+console.log(log({ at: { v: [], w: "a" }, more: "m", sub: { at: { v: [], w: "b" }, more: "m" } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>log : Symbol(log, Decl(staticGrowingConversions.ts, 31, 5))
+>at : Symbol(at, Decl(staticGrowingConversions.ts, 32, 17))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 32, 23))
+>w : Symbol(w, Decl(staticGrowingConversions.ts, 32, 30))
+>more : Symbol(more, Decl(staticGrowingConversions.ts, 32, 40))
+>sub : Symbol(sub, Decl(staticGrowingConversions.ts, 32, 51))
+>at : Symbol(at, Decl(staticGrowingConversions.ts, 32, 58))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 32, 64))
+>w : Symbol(w, Decl(staticGrowingConversions.ts, 32, 71))
+>more : Symbol(more, Decl(staticGrowingConversions.ts, 32, 81))
+
+const all = (x: { [key: string]: Named<[]>[] }): { [key: string]: (Nested<string[]> | null)[] } => x;
+>all : Symbol(all, Decl(staticGrowingConversions.ts, 33, 5))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 33, 13))
+>key : Symbol(key, Decl(staticGrowingConversions.ts, 33, 19))
+>Named : Symbol(Named, Decl(staticGrowingConversions.ts, 4, 39))
+>key : Symbol(key, Decl(staticGrowingConversions.ts, 33, 52))
+>Nested : Symbol(Nested, Decl(staticGrowingConversions.ts, 0, 0))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 33, 13))
+
+console.log(all({ x: [named] }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>all : Symbol(all, Decl(staticGrowingConversions.ts, 33, 5))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 34, 17))
+>named : Symbol(named, Decl(staticGrowingConversions.ts, 16, 5))
+
+// Unions, tuples and dictionaries that grow
+type Tagged<T> = { kind: "leaf"; leaf: T; tag: string } | { kind: "node"; node: Tagged<[T, T]>; names: { [key: string]: T } };
+>Tagged : Symbol(Tagged, Decl(staticGrowingConversions.ts, 34, 33))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 37, 12))
+>kind : Symbol(kind, Decl(staticGrowingConversions.ts, 37, 18))
+>leaf : Symbol(leaf, Decl(staticGrowingConversions.ts, 37, 32))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 37, 12))
+>tag : Symbol(tag, Decl(staticGrowingConversions.ts, 37, 41))
+>kind : Symbol(kind, Decl(staticGrowingConversions.ts, 37, 59))
+>node : Symbol(node, Decl(staticGrowingConversions.ts, 37, 73))
+>Tagged : Symbol(Tagged, Decl(staticGrowingConversions.ts, 34, 33))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 37, 12))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 37, 12))
+>names : Symbol(names, Decl(staticGrowingConversions.ts, 37, 95))
+>key : Symbol(key, Decl(staticGrowingConversions.ts, 37, 106))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 37, 12))
+
+type Tree<T> = { kind: "leaf"; leaf: T } | { kind: "node"; node: Tree<[T, T]>; names: { [key: string]: T } };
+>Tree : Symbol(Tree, Decl(staticGrowingConversions.ts, 37, 126))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 38, 10))
+>kind : Symbol(kind, Decl(staticGrowingConversions.ts, 38, 16))
+>leaf : Symbol(leaf, Decl(staticGrowingConversions.ts, 38, 30))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 38, 10))
+>kind : Symbol(kind, Decl(staticGrowingConversions.ts, 38, 44))
+>node : Symbol(node, Decl(staticGrowingConversions.ts, 38, 58))
+>Tree : Symbol(Tree, Decl(staticGrowingConversions.ts, 37, 126))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 38, 10))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 38, 10))
+>names : Symbol(names, Decl(staticGrowingConversions.ts, 38, 78))
+>key : Symbol(key, Decl(staticGrowingConversions.ts, 38, 89))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 38, 10))
+
+const tree = (x: Tagged<"a">): Tree<string> => x;
+>tree : Symbol(tree, Decl(staticGrowingConversions.ts, 39, 5))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 39, 14))
+>Tagged : Symbol(Tagged, Decl(staticGrowingConversions.ts, 34, 33))
+>Tree : Symbol(Tree, Decl(staticGrowingConversions.ts, 37, 126))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 39, 14))
+
+console.log(tree({ kind: "node", node: { kind: "leaf", leaf: ["a", "a"], tag: "t" }, names: { x: "a" } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>tree : Symbol(tree, Decl(staticGrowingConversions.ts, 39, 5))
+>kind : Symbol(kind, Decl(staticGrowingConversions.ts, 40, 18))
+>node : Symbol(node, Decl(staticGrowingConversions.ts, 40, 32))
+>kind : Symbol(kind, Decl(staticGrowingConversions.ts, 40, 40))
+>leaf : Symbol(leaf, Decl(staticGrowingConversions.ts, 40, 54))
+>tag : Symbol(tag, Decl(staticGrowingConversions.ts, 40, 72))
+>names : Symbol(names, Decl(staticGrowingConversions.ts, 40, 84))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 40, 93))
+
+// The part that changes is the same on every level
+type Owned<S, T> = { v: S; owner: T | null; n?: Owned<S[], T> };
+>Owned : Symbol(Owned, Decl(staticGrowingConversions.ts, 40, 107))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 43, 11))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 43, 13))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 43, 20))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 43, 11))
+>owner : Symbol(owner, Decl(staticGrowingConversions.ts, 43, 26))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 43, 13))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 43, 43))
+>Owned : Symbol(Owned, Decl(staticGrowingConversions.ts, 40, 107))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 43, 11))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 43, 13))
+
+const owned = (x: Owned<"a", { name: string; mail: string }>): Owned<string, { name: string }> => x;
+>owned : Symbol(owned, Decl(staticGrowingConversions.ts, 44, 5))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 44, 15))
+>Owned : Symbol(Owned, Decl(staticGrowingConversions.ts, 40, 107))
+>name : Symbol(name, Decl(staticGrowingConversions.ts, 44, 30))
+>mail : Symbol(mail, Decl(staticGrowingConversions.ts, 44, 44))
+>Owned : Symbol(Owned, Decl(staticGrowingConversions.ts, 40, 107))
+>name : Symbol(name, Decl(staticGrowingConversions.ts, 44, 78))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 44, 15))
+
+console.log(owned({ v: "a", owner: null, n: { v: ["a"], owner: { name: "Ann", mail: "ann@example.com" } } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>owned : Symbol(owned, Decl(staticGrowingConversions.ts, 44, 5))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 45, 19))
+>owner : Symbol(owner, Decl(staticGrowingConversions.ts, 45, 27))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 45, 40))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 45, 45))
+>owner : Symbol(owner, Decl(staticGrowingConversions.ts, 45, 55))
+>name : Symbol(name, Decl(staticGrowingConversions.ts, 45, 64))
+>mail : Symbol(mail, Decl(staticGrowingConversions.ts, 45, 77))
+
+// It depends on the level which member takes a value, but none of them changes it.
+type Inner<S> = { v: S; n?: Inner<{ i: S }> };
+>Inner : Symbol(Inner, Decl(staticGrowingConversions.ts, 45, 110))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 48, 11))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 48, 17))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 48, 11))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 48, 23))
+>Inner : Symbol(Inner, Decl(staticGrowingConversions.ts, 45, 110))
+>i : Symbol(i, Decl(staticGrowingConversions.ts, 48, 35))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 48, 11))
+
+type Either<S> = { v: { i: "a" } | S; n?: Either<{ i: S }> };
+>Either : Symbol(Either, Decl(staticGrowingConversions.ts, 48, 46))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 49, 12))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 49, 18))
+>i : Symbol(i, Decl(staticGrowingConversions.ts, 49, 23))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 49, 12))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 49, 37))
+>Either : Symbol(Either, Decl(staticGrowingConversions.ts, 48, 46))
+>i : Symbol(i, Decl(staticGrowingConversions.ts, 49, 50))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 49, 12))
+
+const either = (x: Inner<"a">): Either<string> => x;
+>either : Symbol(either, Decl(staticGrowingConversions.ts, 50, 5))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 50, 16))
+>Inner : Symbol(Inner, Decl(staticGrowingConversions.ts, 45, 110))
+>Either : Symbol(Either, Decl(staticGrowingConversions.ts, 48, 46))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 50, 16))
+
+console.log(either({ v: "a", n: { v: { i: "a" } } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>either : Symbol(either, Decl(staticGrowingConversions.ts, 50, 5))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 51, 20))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 51, 28))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 51, 33))
+>i : Symbol(i, Decl(staticGrowingConversions.ts, 51, 38))
+
+// Functions: a parameter and a result lose a property on every level.
+type Wide<T> = { f: (x: { p: T }) => { p: T; q: string }; n?: Wide<T[]> };
+>Wide : Symbol(Wide, Decl(staticGrowingConversions.ts, 51, 54))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 54, 10))
+>f : Symbol(f, Decl(staticGrowingConversions.ts, 54, 16))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 54, 21))
+>p : Symbol(p, Decl(staticGrowingConversions.ts, 54, 25))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 54, 10))
+>p : Symbol(p, Decl(staticGrowingConversions.ts, 54, 38))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 54, 10))
+>q : Symbol(q, Decl(staticGrowingConversions.ts, 54, 44))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 54, 57))
+>Wide : Symbol(Wide, Decl(staticGrowingConversions.ts, 51, 54))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 54, 10))
+
+type Narrow<T> = { f: (x: { p: T; r: bigint }) => { p: T }; n?: Narrow<T[]> };
+>Narrow : Symbol(Narrow, Decl(staticGrowingConversions.ts, 54, 74))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 55, 12))
+>f : Symbol(f, Decl(staticGrowingConversions.ts, 55, 18))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 55, 23))
+>p : Symbol(p, Decl(staticGrowingConversions.ts, 55, 27))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 55, 12))
+>r : Symbol(r, Decl(staticGrowingConversions.ts, 55, 33))
+>p : Symbol(p, Decl(staticGrowingConversions.ts, 55, 51))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 55, 12))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 55, 59))
+>Narrow : Symbol(Narrow, Decl(staticGrowingConversions.ts, 54, 74))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 55, 12))
+
+const narrow = (x: Wide<string>): Narrow<string> => x;
+>narrow : Symbol(narrow, Decl(staticGrowingConversions.ts, 56, 5))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 56, 16))
+>Wide : Symbol(Wide, Decl(staticGrowingConversions.ts, 51, 54))
+>Narrow : Symbol(Narrow, Decl(staticGrowingConversions.ts, 54, 74))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 56, 16))
+
+const functions = narrow({
+>functions : Symbol(functions, Decl(staticGrowingConversions.ts, 57, 5))
+>narrow : Symbol(narrow, Decl(staticGrowingConversions.ts, 56, 5))
+
+    f: x => { console.log(x); return { p: x.p, q: "q" }; },
+>f : Symbol(f, Decl(staticGrowingConversions.ts, 57, 26))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 58, 6))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 58, 6))
+>p : Symbol(p, Decl(staticGrowingConversions.ts, 58, 38))
+>x.p : Symbol(p, Decl(staticGrowingConversions.ts, 54, 25))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 58, 6))
+>p : Symbol(p, Decl(staticGrowingConversions.ts, 54, 25))
+>q : Symbol(q, Decl(staticGrowingConversions.ts, 58, 46))
+
+    n: { f: x => { console.log(x); return { p: x.p, q: "q" }; } },
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 58, 59))
+>f : Symbol(f, Decl(staticGrowingConversions.ts, 59, 8))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 59, 11))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 59, 11))
+>p : Symbol(p, Decl(staticGrowingConversions.ts, 59, 43))
+>x.p : Symbol(p, Decl(staticGrowingConversions.ts, 54, 25))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 59, 11))
+>p : Symbol(p, Decl(staticGrowingConversions.ts, 54, 25))
+>q : Symbol(q, Decl(staticGrowingConversions.ts, 59, 51))
+
+});
+console.log(functions.f({ p: "a", r: 1 }), functions.n?.f({ p: ["b"], r: 2 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>functions.f : Symbol(f, Decl(staticGrowingConversions.ts, 55, 18))
+>functions : Symbol(functions, Decl(staticGrowingConversions.ts, 57, 5))
+>f : Symbol(f, Decl(staticGrowingConversions.ts, 55, 18))
+>p : Symbol(p, Decl(staticGrowingConversions.ts, 61, 25))
+>r : Symbol(r, Decl(staticGrowingConversions.ts, 61, 33))
+>functions.n?.f : Symbol(f, Decl(staticGrowingConversions.ts, 55, 18))
+>functions.n : Symbol(n, Decl(staticGrowingConversions.ts, 55, 59))
+>functions : Symbol(functions, Decl(staticGrowingConversions.ts, 57, 5))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 55, 59))
+>f : Symbol(f, Decl(staticGrowingConversions.ts, 55, 18))
+>p : Symbol(p, Decl(staticGrowingConversions.ts, 61, 59))
+>r : Symbol(r, Decl(staticGrowingConversions.ts, 61, 69))
+
+// Generic code
+type Named2<S> = { v: S; w: string; n?: Named2<S[]> };
+>Named2 : Symbol(Named2, Decl(staticGrowingConversions.ts, 61, 79))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 64, 12))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 64, 18))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 64, 12))
+>w : Symbol(w, Decl(staticGrowingConversions.ts, 64, 24))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 64, 35))
+>Named2 : Symbol(Named2, Decl(staticGrowingConversions.ts, 61, 79))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 64, 12))
+
+type Maybe<S> = { v?: S | null; n?: Maybe<S[]> };
+>Maybe : Symbol(Maybe, Decl(staticGrowingConversions.ts, 64, 54))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 65, 11))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 65, 17))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 65, 11))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 65, 31))
+>Maybe : Symbol(Maybe, Decl(staticGrowingConversions.ts, 64, 54))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 65, 11))
+
+const generic = <T>(x: Named2<T>): Maybe<T> => x;
+>generic : Symbol(generic, Decl(staticGrowingConversions.ts, 66, 5))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 66, 17))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 66, 20))
+>Named2 : Symbol(Named2, Decl(staticGrowingConversions.ts, 61, 79))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 66, 17))
+>Maybe : Symbol(Maybe, Decl(staticGrowingConversions.ts, 64, 54))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 66, 17))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 66, 20))
+
+console.log(generic<string>({ v: "a", w: "a", n: { v: ["b"], w: "b" } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>generic : Symbol(generic, Decl(staticGrowingConversions.ts, 66, 5))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 67, 29))
+>w : Symbol(w, Decl(staticGrowingConversions.ts, 67, 37))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 67, 45))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 67, 50))
+>w : Symbol(w, Decl(staticGrowingConversions.ts, 67, 60))
+
+// Every version is the same type
+type Left<S, T> = { v: S; n?: Left<T, S> };
+>Left : Symbol(Left, Decl(staticGrowingConversions.ts, 67, 74))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 70, 10))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 70, 12))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 70, 19))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 70, 10))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 70, 25))
+>Left : Symbol(Left, Decl(staticGrowingConversions.ts, 67, 74))
+>T : Symbol(T, Decl(staticGrowingConversions.ts, 70, 12))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 70, 10))
+
+type Right<S> = { v: { p: S }; n?: Right<S> };
+>Right : Symbol(Right, Decl(staticGrowingConversions.ts, 70, 43))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 71, 11))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 71, 17))
+>p : Symbol(p, Decl(staticGrowingConversions.ts, 71, 22))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 71, 11))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 71, 30))
+>Right : Symbol(Right, Decl(staticGrowingConversions.ts, 70, 43))
+>S : Symbol(S, Decl(staticGrowingConversions.ts, 71, 11))
+
+const swap = (x: Left<{ p: string; q: string }, { p: string; q: string }>): Right<string> => x;
+>swap : Symbol(swap, Decl(staticGrowingConversions.ts, 72, 5))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 72, 14))
+>Left : Symbol(Left, Decl(staticGrowingConversions.ts, 67, 74))
+>p : Symbol(p, Decl(staticGrowingConversions.ts, 72, 23))
+>q : Symbol(q, Decl(staticGrowingConversions.ts, 72, 34))
+>p : Symbol(p, Decl(staticGrowingConversions.ts, 72, 49))
+>q : Symbol(q, Decl(staticGrowingConversions.ts, 72, 60))
+>Right : Symbol(Right, Decl(staticGrowingConversions.ts, 70, 43))
+>x : Symbol(x, Decl(staticGrowingConversions.ts, 72, 14))
+
+console.log(swap({ v: { p: "a", q: "b" }, n: { v: { p: "c", q: "d" } } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>swap : Symbol(swap, Decl(staticGrowingConversions.ts, 72, 5))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 73, 18))
+>p : Symbol(p, Decl(staticGrowingConversions.ts, 73, 23))
+>q : Symbol(q, Decl(staticGrowingConversions.ts, 73, 31))
+>n : Symbol(n, Decl(staticGrowingConversions.ts, 73, 41))
+>v : Symbol(v, Decl(staticGrowingConversions.ts, 73, 46))
+>p : Symbol(p, Decl(staticGrowingConversions.ts, 73, 51))
+>q : Symbol(q, Decl(staticGrowingConversions.ts, 73, 59))
+
+export {};
+

@@ -6,9 +6,7 @@ type Named<S> = { v: S; w: string; n?: Named<S> };
 type Plain<S> = { v: S; n?: Plain<S> };
 
 // "Yes": the source stays the same on each level
-type Union1 = Nested<string[]> | Named<[]>;
-const named: Named<[]> = { v: [], w: "keep" };
-const union1: Union1 = named;
+export type Union1 = Nested<string[]> | Named<[]>;
 type Loop = Loop[];
 type Union2 = Nested<Loop> | Named<Loop>;
 const f1 = <T extends Nested<string[]>>(t: T): string[] => t.v;

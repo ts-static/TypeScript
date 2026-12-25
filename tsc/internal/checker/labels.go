@@ -332,9 +332,12 @@ func (p *conversionPlanner) searchNestedParts(t *Type, functions bool, limit boo
 func (p *conversionPlanner) holdsFunction(t *Type) bool {
 	result, ok := p.c.holdsFunction[t]
 	if !ok {
-		result = p.searchParts(t, false /*functions*/, true /*limit*/, func(t *Type) bool {
-			return t.flags&TypeFlagsUnion == 0 && (p.isGeneric(t) || p.kindOf(t) == valueKindFunction)
-		})
+		var isKnown bool
+		if result, isKnown = p.holdsFunctionWhileGrowing(t); !isKnown {
+			result = p.searchParts(t, false /*functions*/, true /*limit*/, func(t *Type) bool {
+				return t.flags&TypeFlagsUnion == 0 && (p.isGeneric(t) || p.kindOf(t) == valueKindFunction)
+			})
+		}
 		if p.c.holdsFunction == nil {
 			p.c.holdsFunction = make(map[*Type]bool)
 		}
@@ -348,9 +351,12 @@ func (p *conversionPlanner) holdsFunction(t *Type) bool {
 func (p *conversionPlanner) mayMentionLabels(t *Type) bool {
 	result, ok := p.c.mayMentionLabels[t]
 	if !ok {
-		result = p.searchParts(t, true /*functions*/, true /*limit*/, func(t *Type) bool {
-			return t.flags&TypeFlagsUnion != 0 && core.CountWhere(t.Types(), p.holdsFunction) > 1
-		})
+		var isKnown bool
+		if result, isKnown = p.mentionsLabelsWhileGrowing(t); !isKnown {
+			result = p.searchParts(t, true /*functions*/, true /*limit*/, func(t *Type) bool {
+				return t.flags&TypeFlagsUnion != 0 && core.CountWhere(t.Types(), p.holdsFunction) > 1
+			})
+		}
 		if p.c.mayMentionLabels == nil {
 			p.c.mayMentionLabels = make(map[*Type]bool)
 		}
@@ -501,6 +507,10 @@ type typeSurvey struct {
 	hasChoice bool
 	// A type is computed from others, so its declaration doesn't show its parts.
 	isUnknown bool
+	// There is a nominal type, whose parts are ignored.
+	hasNominal bool
+	// The type parameters that occur, and those that belong to the declarations.
+	parameters, declaredParameters []*Type
 }
 
 func (s *typeSurvey) mayHaveFunction() bool {
@@ -511,6 +521,11 @@ func (s *typeSurvey) mayHaveFunction() bool {
 // filling them in. A program has only finitely many of these, so this ends for types that grow without end. Type parameters
 // are ignored, because they have no labels until they are filled in.
 func (p *conversionPlanner) surveyTypes(types []*Type) *typeSurvey {
+	return p.surveyDeclarations(types, nil /*visitInstance*/)
+}
+
+// surveyDeclarations is surveyTypes that also calls visitInstance for each use of a declared type, with its type arguments.
+func (p *conversionPlanner) surveyDeclarations(types []*Type, visitInstance func(declared *Type, arguments []*Type)) *typeSurvey {
 	c := p.c
 	survey := &typeSurvey{}
 	visited := make(map[*Type]bool)
@@ -519,7 +534,12 @@ func (p *conversionPlanner) surveyTypes(types []*Type) *typeSurvey {
 	visitAll := func(types []*Type) bool { return core.Some(types, visit) }
 	// Returns true to stop.
 	visit = func(t *Type) bool {
-		if isPrimitiveConversionType(t) || visited[t] || t.flags&TypeFlagsTypeParameter != 0 {
+		if isPrimitiveConversionType(t) || visited[t] {
+			return false
+		}
+		if t.flags&TypeFlagsTypeParameter != 0 {
+			visited[t] = true
+			survey.parameters = append(survey.parameters, t)
 			return false
 		}
 		if t.flags&TypeFlagsInstantiable != 0 || c.isGenericMappedType(t) || len(visited) > maxConversionPlans || c.isDeeplyNestedType(t, stack, maxNestedInstantiations) {
@@ -539,11 +559,17 @@ func (p *conversionPlanner) surveyTypes(types []*Type) *typeSurvey {
 			return visitAll(t.Types())
 		case p.kindOf(t) == valueKindNominal:
 			// Its values aren't converted, and findChangedLabels doesn't look into it either.
+			survey.hasNominal = true
 			return false
 		case p.kindOf(t) == valueKindFunction:
 			survey.hasFunction = true
 		}
 		if declared, arguments := c.getDeclaredObjectType(t); declared != nil {
+			_, parameters, parameterArguments := c.getDeclarationOfInstance(t)
+			survey.declaredParameters = append(survey.declaredParameters, parameters...)
+			if visitInstance != nil {
+				visitInstance(declared, parameterArguments)
+			}
 			return visit(declared) || visitAll(arguments)
 		}
 		if p.kindOf(t) == valueKindFunction {

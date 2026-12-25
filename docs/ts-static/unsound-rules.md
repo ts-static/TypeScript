@@ -44,7 +44,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. Of these, only ti
 | A dictionary converts to optional properties of another type | bans, also for the same type | `staticUncheckedParts`, `staticDictionariesErrors`, `RulesErrors` |
 | An optional property and one that is `undefined` count as the same | fixes | `staticOptionalUndefined`, `staticOptionalUndefinedErrors` |
 | A union accepts a record that fits none of its members when a property is missing | bans | `staticUnionMissing`, `staticUnionMissingErrors` |
-| Types that grow endlessly are accepted at some depth | bans, unless their declarations show that it is right. "No" also needs a proof where it allows something, as for the first member of a union. | `staticEndlessNames`, `staticMatchEndless`, `staticConstraintsRecursiveErrors`, `staticUndecidedComparisons`, model 14 |
+| Types that grow endlessly are accepted at some depth | bans, unless their declarations show that it is right. "No" also needs a proof where it allows something, as for the first member of a union. | `staticEndlessNames`, `staticMatchEndless`, `staticConstraintsRecursiveErrors`, `staticUndecidedComparisons`, `staticGrowingConversionsErrors`, models 14 and 15 |
 | So are types with more than three levels of the same declaration | fixes | `staticConstraintsRecursiveErrors`, model 14 |
 | Every value except `null` and `undefined` converts to `{}` | bans | `staticClassesNominalErrors`, `staticConversionUnsupported`, `staticRemovedTypes` |
 | A regular expression converts to `{}` and to records with optional properties | bans regular expressions, until ticket 72 | `staticRemovedExpressions` |

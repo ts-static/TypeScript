@@ -307,10 +307,7 @@ func (p *conversionPlanner) getFit(member *Type, target *Type, union *Type) (mat
 
 // getEndlessProblem returns the problem that the parts of one of two types never end, or nil if they do.
 func (p *conversionPlanner) getEndlessProblem(source *Type, target *Type) *versionProblem {
-	isEndless := func(t *Type) bool {
-		return p.searchParts(t, true /*functions*/, true /*limit*/, func(*Type) bool { return false })
-	}
-	if !isEndless(source) && !isEndless(target) {
+	if !p.isEndless(source) && !p.isEndless(target) {
 		return nil
 	}
 	sourceName, targetName := p.c.getTypeNamesForErrorDisplay(source, target)

@@ -1,0 +1,54 @@
+staticGrowingConversionsErrors.ts(7,78): error TS18200: Converting type 'Nested<{ p: string; q: string; }>' to type 'Nested<{ p: string; }>' needs ever larger types.
+staticGrowingConversionsErrors.ts(8,50): error TS18200: Converting type 'Nested<3>' to type 'Nested<double>' needs ever larger types.
+staticGrowingConversionsErrors.ts(9,59): error TS18200: Converting type 'Nested<{ p: string; }>' to type 'Nested<{}>' needs ever larger types.
+staticGrowingConversionsErrors.ts(15,38): error TS18200: Converting type 'User' to type 'Public' needs ever larger types.
+staticGrowingConversionsErrors.ts(19,91): error TS18200: Converting type 'Nested<{ p: string; q: string; }>' to type 'Either<{ p: string; q: string; }>' needs ever larger types.
+staticGrowingConversionsErrors.ts(24,48): error TS18200: Converting type 'One<string>' to type 'Two<string>' needs ever larger types.
+staticGrowingConversionsErrors.ts(27,73): error TS18200: Converting type 'Nested<{ p: T; q: T; }>' to type 'Nested<{ p: T; }>' needs ever larger types.
+
+
+==== staticGrowingConversionsErrors.ts (7 errors) ====
+    // Conversions between types that contain ever larger versions of themselves, where every level needs other code. See
+    // staticGrowingConversions.ts for those that compile.
+    
+    type Nested<T> = { v: T; n?: Nested<T[]> };
+    
+    // The first level drops `q` from a record, the second one from each record in an array, and so on.
+    const drop = (x: Nested<{ p: string; q: string }>): Nested<{ p: string }> => x;
+                                                                                 ~
+!!! error TS18200: Converting type 'Nested<{ p: string; q: string; }>' to type 'Nested<{ p: string; }>' needs ever larger types.
+    const double = (x: Nested<3>): Nested<double> => x;
+                                                     ~
+!!! error TS18200: Converting type 'Nested<3>' to type 'Nested<double>' needs ever larger types.
+    const dropAll = (x: Nested<{ p: string }>): Nested<{}> => x;
+                                                              ~
+!!! error TS18200: Converting type 'Nested<{ p: string; }>' to type 'Nested<{}>' needs ever larger types.
+    
+    // Recursion through the type argument
+    type Friends<T> = { list: T[]; n?: Friends<T[]> };
+    type User = { name: string; mail: string; friends: Friends<User> };
+    type Public = { name: string; friends: Friends<Public> };
+    const publish = (x: User): Public => x;
+                                         ~
+!!! error TS18200: Converting type 'User' to type 'Public' needs ever larger types.
+    
+    // On the first level, `{ p: string }` takes the value and drops `q`. On the others, the second member takes it.
+    type Either<T> = { v: { p: string } | T; n?: Either<T[]> };
+    const either = (x: Nested<{ p: string; q: string }>): Either<{ p: string; q: string }> => x;
+                                                                                              ~
+!!! error TS18200: Converting type 'Nested<{ p: string; q: string; }>' to type 'Either<{ p: string; q: string; }>' needs ever larger types.
+    
+    // Functions need labels.
+    type One<T> = { f: (x: T) => string; n?: One<T[]> };
+    type Two<T> = { f: ((x: T) => string) | ((x: boolean) => string); n?: Two<T[]> };
+    const label = (x: One<string>): Two<string> => x;
+                                                   ~
+!!! error TS18200: Converting type 'One<string>' to type 'Two<string>' needs ever larger types.
+    
+    // In generic code, too
+    const dropGeneric = <T>(x: Nested<{ p: T; q: T }>): Nested<{ p: T }> => x;
+                                                                            ~
+!!! error TS18200: Converting type 'Nested<{ p: T; q: T; }>' to type 'Nested<{ p: T; }>' needs ever larger types.
+    
+    export {};
+    

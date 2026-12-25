@@ -1,0 +1,142 @@
+//// [tests/cases/static/staticGrowingConversionsErrors.ts] ////
+
+=== staticGrowingConversionsErrors.ts ===
+// Conversions between types that contain ever larger versions of themselves, where every level needs other code. See
+// staticGrowingConversions.ts for those that compile.
+
+type Nested<T> = { v: T; n?: Nested<T[]> };
+>Nested : Symbol(Nested, Decl(staticGrowingConversionsErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 3, 12))
+>v : Symbol(v, Decl(staticGrowingConversionsErrors.ts, 3, 18))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 3, 12))
+>n : Symbol(n, Decl(staticGrowingConversionsErrors.ts, 3, 24))
+>Nested : Symbol(Nested, Decl(staticGrowingConversionsErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 3, 12))
+
+// The first level drops `q` from a record, the second one from each record in an array, and so on.
+const drop = (x: Nested<{ p: string; q: string }>): Nested<{ p: string }> => x;
+>drop : Symbol(drop, Decl(staticGrowingConversionsErrors.ts, 6, 5))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 6, 14))
+>Nested : Symbol(Nested, Decl(staticGrowingConversionsErrors.ts, 0, 0))
+>p : Symbol(p, Decl(staticGrowingConversionsErrors.ts, 6, 25))
+>q : Symbol(q, Decl(staticGrowingConversionsErrors.ts, 6, 36))
+>Nested : Symbol(Nested, Decl(staticGrowingConversionsErrors.ts, 0, 0))
+>p : Symbol(p, Decl(staticGrowingConversionsErrors.ts, 6, 60))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 6, 14))
+
+const double = (x: Nested<3>): Nested<double> => x;
+>double : Symbol(double, Decl(staticGrowingConversionsErrors.ts, 7, 5))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 7, 16))
+>Nested : Symbol(Nested, Decl(staticGrowingConversionsErrors.ts, 0, 0))
+>Nested : Symbol(Nested, Decl(staticGrowingConversionsErrors.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 7, 16))
+
+const dropAll = (x: Nested<{ p: string }>): Nested<{}> => x;
+>dropAll : Symbol(dropAll, Decl(staticGrowingConversionsErrors.ts, 8, 5))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 8, 17))
+>Nested : Symbol(Nested, Decl(staticGrowingConversionsErrors.ts, 0, 0))
+>p : Symbol(p, Decl(staticGrowingConversionsErrors.ts, 8, 28))
+>Nested : Symbol(Nested, Decl(staticGrowingConversionsErrors.ts, 0, 0))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 8, 17))
+
+// Recursion through the type argument
+type Friends<T> = { list: T[]; n?: Friends<T[]> };
+>Friends : Symbol(Friends, Decl(staticGrowingConversionsErrors.ts, 8, 60))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 11, 13))
+>list : Symbol(list, Decl(staticGrowingConversionsErrors.ts, 11, 19))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 11, 13))
+>n : Symbol(n, Decl(staticGrowingConversionsErrors.ts, 11, 30))
+>Friends : Symbol(Friends, Decl(staticGrowingConversionsErrors.ts, 8, 60))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 11, 13))
+
+type User = { name: string; mail: string; friends: Friends<User> };
+>User : Symbol(User, Decl(staticGrowingConversionsErrors.ts, 11, 50))
+>name : Symbol(name, Decl(staticGrowingConversionsErrors.ts, 12, 13))
+>mail : Symbol(mail, Decl(staticGrowingConversionsErrors.ts, 12, 27))
+>friends : Symbol(friends, Decl(staticGrowingConversionsErrors.ts, 12, 41))
+>Friends : Symbol(Friends, Decl(staticGrowingConversionsErrors.ts, 8, 60))
+>User : Symbol(User, Decl(staticGrowingConversionsErrors.ts, 11, 50))
+
+type Public = { name: string; friends: Friends<Public> };
+>Public : Symbol(Public, Decl(staticGrowingConversionsErrors.ts, 12, 67))
+>name : Symbol(name, Decl(staticGrowingConversionsErrors.ts, 13, 15))
+>friends : Symbol(friends, Decl(staticGrowingConversionsErrors.ts, 13, 29))
+>Friends : Symbol(Friends, Decl(staticGrowingConversionsErrors.ts, 8, 60))
+>Public : Symbol(Public, Decl(staticGrowingConversionsErrors.ts, 12, 67))
+
+const publish = (x: User): Public => x;
+>publish : Symbol(publish, Decl(staticGrowingConversionsErrors.ts, 14, 5))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 14, 17))
+>User : Symbol(User, Decl(staticGrowingConversionsErrors.ts, 11, 50))
+>Public : Symbol(Public, Decl(staticGrowingConversionsErrors.ts, 12, 67))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 14, 17))
+
+// On the first level, `{ p: string }` takes the value and drops `q`. On the others, the second member takes it.
+type Either<T> = { v: { p: string } | T; n?: Either<T[]> };
+>Either : Symbol(Either, Decl(staticGrowingConversionsErrors.ts, 14, 39))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 17, 12))
+>v : Symbol(v, Decl(staticGrowingConversionsErrors.ts, 17, 18))
+>p : Symbol(p, Decl(staticGrowingConversionsErrors.ts, 17, 23))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 17, 12))
+>n : Symbol(n, Decl(staticGrowingConversionsErrors.ts, 17, 40))
+>Either : Symbol(Either, Decl(staticGrowingConversionsErrors.ts, 14, 39))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 17, 12))
+
+const either = (x: Nested<{ p: string; q: string }>): Either<{ p: string; q: string }> => x;
+>either : Symbol(either, Decl(staticGrowingConversionsErrors.ts, 18, 5))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 18, 16))
+>Nested : Symbol(Nested, Decl(staticGrowingConversionsErrors.ts, 0, 0))
+>p : Symbol(p, Decl(staticGrowingConversionsErrors.ts, 18, 27))
+>q : Symbol(q, Decl(staticGrowingConversionsErrors.ts, 18, 38))
+>Either : Symbol(Either, Decl(staticGrowingConversionsErrors.ts, 14, 39))
+>p : Symbol(p, Decl(staticGrowingConversionsErrors.ts, 18, 62))
+>q : Symbol(q, Decl(staticGrowingConversionsErrors.ts, 18, 73))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 18, 16))
+
+// Functions need labels.
+type One<T> = { f: (x: T) => string; n?: One<T[]> };
+>One : Symbol(One, Decl(staticGrowingConversionsErrors.ts, 18, 92))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 21, 9))
+>f : Symbol(f, Decl(staticGrowingConversionsErrors.ts, 21, 15))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 21, 20))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 21, 9))
+>n : Symbol(n, Decl(staticGrowingConversionsErrors.ts, 21, 36))
+>One : Symbol(One, Decl(staticGrowingConversionsErrors.ts, 18, 92))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 21, 9))
+
+type Two<T> = { f: ((x: T) => string) | ((x: boolean) => string); n?: Two<T[]> };
+>Two : Symbol(Two, Decl(staticGrowingConversionsErrors.ts, 21, 52))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 22, 9))
+>f : Symbol(f, Decl(staticGrowingConversionsErrors.ts, 22, 15))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 22, 21))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 22, 9))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 22, 42))
+>n : Symbol(n, Decl(staticGrowingConversionsErrors.ts, 22, 65))
+>Two : Symbol(Two, Decl(staticGrowingConversionsErrors.ts, 21, 52))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 22, 9))
+
+const label = (x: One<string>): Two<string> => x;
+>label : Symbol(label, Decl(staticGrowingConversionsErrors.ts, 23, 5))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 23, 15))
+>One : Symbol(One, Decl(staticGrowingConversionsErrors.ts, 18, 92))
+>Two : Symbol(Two, Decl(staticGrowingConversionsErrors.ts, 21, 52))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 23, 15))
+
+// In generic code, too
+const dropGeneric = <T>(x: Nested<{ p: T; q: T }>): Nested<{ p: T }> => x;
+>dropGeneric : Symbol(dropGeneric, Decl(staticGrowingConversionsErrors.ts, 26, 5))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 26, 21))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 26, 24))
+>Nested : Symbol(Nested, Decl(staticGrowingConversionsErrors.ts, 0, 0))
+>p : Symbol(p, Decl(staticGrowingConversionsErrors.ts, 26, 35))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 26, 21))
+>q : Symbol(q, Decl(staticGrowingConversionsErrors.ts, 26, 41))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 26, 21))
+>Nested : Symbol(Nested, Decl(staticGrowingConversionsErrors.ts, 0, 0))
+>p : Symbol(p, Decl(staticGrowingConversionsErrors.ts, 26, 60))
+>T : Symbol(T, Decl(staticGrowingConversionsErrors.ts, 26, 21))
+>x : Symbol(x, Decl(staticGrowingConversionsErrors.ts, 26, 24))
+
+export {};
+

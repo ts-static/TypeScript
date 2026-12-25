@@ -4,16 +4,20 @@
 // The parts of these types never end. If the compiler can't find out which values fit, it must say so, and never emit a call of
 // `match`, which doesn't exist at runtime.
 
-type N<T> = { v: T; n?: N<T[]> };
->N : N<T>
+// Every level of a conversion from `M` to `N` needs other code.
+type Nested<T> = { v: T; n?: Nested<T[]> };
+>Nested : Nested<T>
 >v : T
->n : N<T[]> | undefined
+>n : Nested<T[]> | undefined
 
-type M<T> = { v: T; more: bigint; n?: M<T[]> };
+type N<T> = Nested<{ p: T }>;
+>N : N<T>
+>p : T
+
+type M<T> = Nested<{ p: T; more: bigint }>;
 >M : M<T>
->v : T
+>p : T
 >more : bigint
->n : M<T[]> | undefined
 
 const other = (x: M<double> | string) => match(x, (m: N<double>) => "m", rest => "rest");
 >other : (x: M<double> | string) => "m" | "rest"

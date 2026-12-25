@@ -48,4 +48,4 @@ const g4: <U extends P<"x">>(u: U) => string = <U extends P<string>>(u: U): stri
 
 // Conversions
 const h1 = (v: P<"x">): P<string> => v;
-const h2 = (v: N<"a">): N<string> => v;
+const h2 = (v: N<3>): N<double> => v;

@@ -644,6 +644,10 @@ type Checker struct {
 	fitRelations                                map[fitPair]fitRelation
 	fitRemainders                               map[fitPair][]*Type
 	differences                                 map[differenceKey]int
+	growingTypes                                map[*Type]bool
+	constantParameters                          map[*Type][]bool
+	growingParameters                           map[*Type]bool
+	growingPlans                                map[growingKey]*conversionPlan
 	fitTests                                    map[string]*fitTest
 	unionLabels                                 map[*Type]*unionLabels
 	matchCalls                                  map[*ast.Node]*matchCall

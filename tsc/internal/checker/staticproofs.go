@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"maps"
 	"math"
 	"slices"
 
@@ -214,10 +215,32 @@ func (proof *declarationProof) require(source *Type, target *Type) Ternary {
 }
 
 // orderTargets returns the members of a union in the order in which a proof tries them. A type parameter is related to every type
-// by adding a requirement, so the members that may need none, or one that holds more often, come first.
-func (proof *declarationProof) orderTargets(source *Type, targets []*Type) []*Type {
-	isSame := func(t *Type) bool { return proof.parameters[t] == proof.parameters[source] }
-	return slices.Concat(core.Filter(targets, isSame), core.Filter(targets, func(t *Type) bool { return !isSame(t) }))
+// by adding a requirement, so the members that may need none, or one that holds more often, come first. For a source `{ i: S }`,
+// `{ i: T }` comes before `{ i: "a" }`, because `S` has to convert to `"a"` for all versions there.
+func (proof *declarationProof) orderTargets(c *Checker, source *Type, targets []*Type) []*Type {
+	isParameter, mentions := proof.parameters[source], c.mentionsSome(source, proof.parameters)
+	distance := func(t *Type) int {
+		switch {
+		case proof.parameters[t] != isParameter:
+			return 2
+		case c.mentionsSome(t, proof.parameters) != mentions:
+			return 1
+		}
+		return 0
+	}
+	result := slices.Clone(targets)
+	slices.SortStableFunc(result, func(a *Type, b *Type) int { return distance(a) - distance(b) })
+	return result
+}
+
+// mentionsSome is mentionsAny for new type parameters, which are in no declaration. It doesn't fill anything in where the
+// declarations show the answer, because the type arguments can be nested deeply.
+func (c *Checker) mentionsSome(t *Type, parameters map[*Type]bool) bool {
+	survey := (&conversionPlanner{c: c}).surveyTypes([]*Type{t})
+	if core.Some(survey.parameters, func(parameter *Type) bool { return parameters[parameter] }) {
+		return true
+	}
+	return (survey.isUnknown || survey.hasNominal) && c.mentionsAny(t, slices.Collect(maps.Keys(parameters)))
 }
 
 // isUndecidedInProof is true for types that can change their shape when a type argument is filled in. What holds for a type

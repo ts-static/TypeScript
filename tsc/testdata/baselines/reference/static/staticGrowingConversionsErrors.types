@@ -1,0 +1,106 @@
+//// [tests/cases/static/staticGrowingConversionsErrors.ts] ////
+
+=== staticGrowingConversionsErrors.ts ===
+// Conversions between types that contain ever larger versions of themselves, where every level needs other code. See
+// staticGrowingConversions.ts for those that compile.
+
+type Nested<T> = { v: T; n?: Nested<T[]> };
+>Nested : Nested<T>
+>v : T
+>n : Nested<T[]> | undefined
+
+// The first level drops `q` from a record, the second one from each record in an array, and so on.
+const drop = (x: Nested<{ p: string; q: string }>): Nested<{ p: string }> => x;
+>drop : (x: Nested<{ p: string; q: string; }>) => Nested<{ p: string; }>
+>(x: Nested<{ p: string; q: string }>): Nested<{ p: string }> => x : (x: Nested<{ p: string; q: string; }>) => Nested<{ p: string; }>
+>x : Nested<{ p: string; q: string; }>
+>p : string
+>q : string
+>p : string
+>x : Nested<{ p: string; q: string; }>
+
+const double = (x: Nested<3>): Nested<double> => x;
+>double : (x: Nested<3>) => Nested<double>
+>(x: Nested<3>): Nested<double> => x : (x: Nested<3>) => Nested<double>
+>x : Nested<3>
+>x : Nested<3>
+
+const dropAll = (x: Nested<{ p: string }>): Nested<{}> => x;
+>dropAll : (x: Nested<{ p: string; }>) => Nested<{}>
+>(x: Nested<{ p: string }>): Nested<{}> => x : (x: Nested<{ p: string; }>) => Nested<{}>
+>x : Nested<{ p: string; }>
+>p : string
+>x : Nested<{ p: string; }>
+
+// Recursion through the type argument
+type Friends<T> = { list: T[]; n?: Friends<T[]> };
+>Friends : Friends<T>
+>list : T[]
+>n : Friends<T[]> | undefined
+
+type User = { name: string; mail: string; friends: Friends<User> };
+>User : User
+>name : string
+>mail : string
+>friends : Friends<User>
+
+type Public = { name: string; friends: Friends<Public> };
+>Public : Public
+>name : string
+>friends : Friends<Public>
+
+const publish = (x: User): Public => x;
+>publish : (x: User) => Public
+>(x: User): Public => x : (x: User) => Public
+>x : User
+>x : User
+
+// On the first level, `{ p: string }` takes the value and drops `q`. On the others, the second member takes it.
+type Either<T> = { v: { p: string } | T; n?: Either<T[]> };
+>Either : Either<T>
+>v : { p: string; } | T
+>p : string
+>n : Either<T[]> | undefined
+
+const either = (x: Nested<{ p: string; q: string }>): Either<{ p: string; q: string }> => x;
+>either : (x: Nested<{ p: string; q: string; }>) => Either<{ p: string; q: string; }>
+>(x: Nested<{ p: string; q: string }>): Either<{ p: string; q: string }> => x : (x: Nested<{ p: string; q: string; }>) => Either<{ p: string; q: string; }>
+>x : Nested<{ p: string; q: string; }>
+>p : string
+>q : string
+>p : string
+>q : string
+>x : Nested<{ p: string; q: string; }>
+
+// Functions need labels.
+type One<T> = { f: (x: T) => string; n?: One<T[]> };
+>One : One<T>
+>f : (x: T) => string
+>x : T
+>n : One<T[]> | undefined
+
+type Two<T> = { f: ((x: T) => string) | ((x: boolean) => string); n?: Two<T[]> };
+>Two : Two<T>
+>f : ((x: T) => string) | ((x: boolean) => string)
+>x : T
+>x : boolean
+>n : Two<T[]> | undefined
+
+const label = (x: One<string>): Two<string> => x;
+>label : (x: One<string>) => Two<string>
+>(x: One<string>): Two<string> => x : (x: One<string>) => Two<string>
+>x : One<string>
+>x : One<string>
+
+// In generic code, too
+const dropGeneric = <T>(x: Nested<{ p: T; q: T }>): Nested<{ p: T }> => x;
+>dropGeneric : <T>(x: Nested<{ p: T; q: T; }>) => Nested<{ p: T; }>
+><T>(x: Nested<{ p: T; q: T }>): Nested<{ p: T }> => x : <T>(x: Nested<{ p: T; q: T; }>) => Nested<{ p: T; }>
+>x : Nested<{ p: T; q: T; }>
+>p : T
+>q : T
+>p : T
+>x : Nested<{ p: T; q: T; }>
+
+export {};
+

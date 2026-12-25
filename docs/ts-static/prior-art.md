@@ -148,12 +148,14 @@ In parametric subtyping, the rules *define* the relation. With `t<A> = [A, 1]` a
 | `{ p: "a"; q: bigint }` to `M<{ p: string; q: bigint }>` | the first member, so `q` is dropped |
 | `{ p: { p: "a"; q: bigint }; q: bigint }` to `M<{ p: { p: string; q: bigint }; q: bigint }>` | the second member, so `q` is kept |
 
-So one function for each pair of types isn't enough. But a conversion between growing types is itself a generic function that calls itself with larger types, so the versions of section 2 could apply: one for each combination of choices, which receives the conversions of the type arguments. We haven't worked out when finitely many are enough, and these conversions are errors for now.
+So one function for each pair of types isn't enough. We compile the case where it is: a conversion is **steady** if every level needs the same code, which becomes one function that calls itself. This is saturation once more, with conversions in the place of premises: a parameter gets the conversion of the first level, and each nested pair has to need the same one. See "What the compiler has to do" in [type-theory.md](type-theory.md). Among random pairs of growing types that convert, about 95 % are steady, although `O<{ p: string; q: string }>` to `N<{ p: string }>` isn't.
+
+For the others, a conversion between growing types is itself a generic function that calls itself with larger types. So the versions of section 2 could apply: one for each combination of choices, which receives the conversions of the type arguments. We haven't worked out when finitely many are enough, and these conversions are errors.
 
 ## Open problems
 
 - **Sharing versions:** prove that it keeps the behaviour, and find out whether finiteness can be decided. See section 2. Parametric subtyping suggests a fragment. If a function tests only for types without type parameters that have finitely many parts, every test of a type built from `T` should reduce to finitely many questions about `T`. We expect that finitely many versions are then enough, unless a function needs a label. `nest` is in this fragment, and `count` isn't, because it tests for `T`. This isn't proved.
-- **Conversions between growing types:** find out when finitely many versions of a conversion are enough. See section 4.
+- **Conversions between growing types:** find out when finitely many versions of a conversion are enough if the levels need different code. See section 4.
 - **Conversions in constant space:** each conversion of a function that can change a value adds a wrapper. Converting one function 32,768 times between `() => { x: double }` and `() => { x: double; y?: string }` overflowed the stack when the result was called. Gradual typing solves this by composing conversions (Herman, Tomb and Flanagan†; Siek, Thiemann and Wadler). Ours can't fail, which makes it easier. But the composed conversion must remember its steps, because going through `{ x }` drops `y`. It becomes urgent when tail calls compile to loops.
 - **Mechanisation:** none of the proofs in `type-theory.md` is checked by a machine.
 

@@ -1,21 +1,23 @@
 //// [tests/cases/static/staticEndlessNames.ts] ////
 
 === a.ts ===
-export type N<T> = { v: T; more: string; n?: N<T[]> };
+export type N<T> = { v: T; n?: N<{ i: T; more: string }> };
 >N : N<T>
 >v : T
+>n : N<{ i: T; more: string; }> | undefined
+>i : T
 >more : string
->n : N<T[]> | undefined
 
 === b.ts ===
 import { type N as Other } from "./a.js";
 >N : any
 >Other : any
 
-type N<T> = { v: T; n?: N<T[]> };
+type N<T> = { v: T; n?: N<{ i: T }> };
 >N : N<T>
 >v : T
->n : N<T[]> | undefined
+>n : N<{ i: T; }> | undefined
+>i : T
 
 export const convert = (x: Other<double>): N<double> => x;
 >convert : (x: Other<double>) => N<double>

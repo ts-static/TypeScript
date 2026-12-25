@@ -1,0 +1,584 @@
+//// [tests/cases/static/staticGrowingConversions.ts] ////
+
+=== staticGrowingConversions.ts ===
+// Conversions between types that contain ever larger versions of themselves. They compile if no value changes, or if every level
+// needs the same code, which is one function that calls itself. See staticGrowingConversionsErrors.ts for the errors.
+
+type Nested<T> = { v: T; n?: Nested<T[]> };
+>Nested : Nested<T>
+>v : T
+>n : Nested<T[]> | undefined
+
+type Plain<S> = { v: S; n?: Plain<S> };
+>Plain : Plain<S>
+>v : S
+>n : Plain<S> | undefined
+
+type Named<S> = { v: S; w: string; n?: Named<S> };
+>Named : Named<S>
+>v : S
+>w : string
+>n : Named<S> | undefined
+
+// No value changes
+const texts = (x: Nested<"a">): Nested<string> => x;
+>texts : (x: Nested<"a">) => Nested<string>
+>(x: Nested<"a">): Nested<string> => x : (x: Nested<"a">) => Nested<string>
+>x : Nested<"a">
+>x : Nested<"a">
+
+console.log(texts({ v: "a", n: { v: ["a"] } }));
+>console.log(texts({ v: "a", n: { v: ["a"] } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>texts({ v: "a", n: { v: ["a"] } }) : Nested<string>
+>texts : (x: Nested<"a">) => Nested<string>
+>{ v: "a", n: { v: ["a"] } } : { v: "a"; n: { v: "a"[]; }; }
+>v : "a"
+>"a" : "a"
+>n : { v: "a"[]; }
+>{ v: ["a"] } : { v: "a"[]; }
+>v : "a"[]
+>["a"] : "a"[]
+>"a" : "a"
+
+const literals = (x: Nested<3>): Nested<bigint> => x;
+>literals : (x: Nested<3>) => Nested<bigint>
+>(x: Nested<3>): Nested<bigint> => x : (x: Nested<3>) => Nested<bigint>
+>x : Nested<3>
+>x : Nested<3>
+
+console.log(literals({ v: 3, n: { v: [3] } }));
+>console.log(literals({ v: 3, n: { v: [3] } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>literals({ v: 3, n: { v: [3] } }) : Nested<bigint>
+>literals : (x: Nested<3>) => Nested<bigint>
+>{ v: 3, n: { v: [3] } } : { v: 3; n: { v: 3[]; }; }
+>v : 3
+>3 : 3
+>n : { v: 3[]; }
+>{ v: [3] } : { v: 3[]; }
+>v : 3[]
+>[3] : 3[]
+>3 : 3
+
+const plain = (x: Plain<[]>): Nested<string[]> => x;
+>plain : (x: Plain<[]>) => Nested<string[]>
+>(x: Plain<[]>): Nested<string[]> => x : (x: Plain<[]>) => Nested<string[]>
+>x : Plain<[]>
+>x : Plain<[]>
+
+console.log(plain({ v: [], n: { v: [] } }));
+>console.log(plain({ v: [], n: { v: [] } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>plain({ v: [], n: { v: [] } }) : Nested<string[]>
+>plain : (x: Plain<[]>) => Nested<string[]>
+>{ v: [], n: { v: [] } } : { v: []; n: { v: []; }; }
+>v : []
+>[] : []
+>n : { v: []; }
+>{ v: [] } : { v: []; }
+>v : []
+>[] : []
+
+// Every level loses `w`
+const named: Named<[]> = { v: [], w: "a", n: { v: [], w: "b", n: { v: [], w: "c" } } };
+>named : Named<[]>
+>{ v: [], w: "a", n: { v: [], w: "b", n: { v: [], w: "c" } } } : { v: []; w: string; n: { v: []; w: string; n: { v: []; w: string; }; }; }
+>v : []
+>[] : []
+>w : string
+>"a" : "a"
+>n : { v: []; w: string; n: { v: []; w: string; }; }
+>{ v: [], w: "b", n: { v: [], w: "c" } } : { v: []; w: string; n: { v: []; w: string; }; }
+>v : []
+>[] : []
+>w : string
+>"b" : "b"
+>n : { v: []; w: string; }
+>{ v: [], w: "c" } : { v: []; w: string; }
+>v : []
+>[] : []
+>w : string
+>"c" : "c"
+
+const nested: Nested<string[]> = named;
+>nested : Nested<string[]>
+>named : Named<[]>
+
+console.log(nested);
+>console.log(nested) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>nested : Nested<string[]>
+
+// In handlers of `match`
+const count = (x: Plain<[]> | string): bigint => match(x, (n: Nested<string[]>) => n.v.length, rest => 1);
+>count : (x: Plain<[]> | string) => bigint
+>(x: Plain<[]> | string): bigint => match(x, (n: Nested<string[]>) => n.v.length, rest => 1) : (x: Plain<[]> | string) => bigint
+>x : string | Plain<[]>
+>match(x, (n: Nested<string[]>) => n.v.length, rest => 1) : bigint
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>x : string | Plain<[]>
+>(n: Nested<string[]>) => n.v.length : (n: Nested<string[]>) => bigint
+>n : Nested<string[]>
+>n.v.length : bigint
+>n.v : string[]
+>n : Nested<string[]>
+>v : string[]
+>length : bigint
+>rest => 1 : (rest: string) => 1
+>rest : string
+>1 : 1
+
+console.log(count({ v: [] }), count("a"));
+>console.log(count({ v: [] }), count("a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>count({ v: [] }) : bigint
+>count : (x: Plain<[]> | string) => bigint
+>{ v: [] } : { v: []; }
+>v : []
+>[] : []
+>count("a") : bigint
+>count : (x: Plain<[]> | string) => bigint
+>"a" : "a"
+
+const drop = (x: Named<[]> | string) => match(x, (n: Nested<string[]>) => n, rest => rest);
+>drop : (x: Named<[]> | string) => string | Nested<string[]>
+>(x: Named<[]> | string) => match(x, (n: Nested<string[]>) => n, rest => rest) : (x: Named<[]> | string) => string | Nested<string[]>
+>x : string | Named<[]>
+>match(x, (n: Nested<string[]>) => n, rest => rest) : string | Nested<string[]>
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>x : string | Named<[]>
+>(n: Nested<string[]>) => n : (n: Nested<string[]>) => Nested<string[]>
+>n : Nested<string[]>
+>n : Nested<string[]>
+>rest => rest : (rest: string) => string
+>rest : string
+>rest : string
+
+console.log(drop(named), drop("a"));
+>console.log(drop(named), drop("a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>drop(named) : string | Nested<string[]>
+>drop : (x: Named<[]> | string) => string | Nested<string[]>
+>named : Named<[]>
+>drop("a") : string | Nested<string[]>
+>drop : (x: Named<[]> | string) => string | Nested<string[]>
+>"a" : "a"
+
+const inRecord = (x: { a: Named<[]> } | { a: string }) => match(x, (r: { a: Nested<string[]> }) => r, rest => rest);
+>inRecord : (x: { a: Named<[]>; } | { a: string; }) => { a: Nested<string[]>; } | { a: string; }
+>(x: { a: Named<[]> } | { a: string }) => match(x, (r: { a: Nested<string[]> }) => r, rest => rest) : (x: { a: Named<[]>; } | { a: string; }) => { a: Nested<string[]>; } | { a: string; }
+>x : { a: Named<[]>; } | { a: string; }
+>a : Named<[]>
+>a : string
+>match(x, (r: { a: Nested<string[]> }) => r, rest => rest) : { a: Nested<string[]>; } | { a: string; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>x : { a: Named<[]>; } | { a: string; }
+>(r: { a: Nested<string[]> }) => r : (r: { a: Nested<string[]>; }) => { a: Nested<string[]>; }
+>r : { a: Nested<string[]>; }
+>a : Nested<string[]>
+>r : { a: Nested<string[]>; }
+>rest => rest : (rest: { a: string; }) => { a: string; }
+>rest : { a: string; }
+>rest : { a: string; }
+
+console.log(inRecord({ a: named }), inRecord({ a: "a" }));
+>console.log(inRecord({ a: named }), inRecord({ a: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>inRecord({ a: named }) : { a: Nested<string[]>; } | { a: string; }
+>inRecord : (x: { a: Named<[]>; } | { a: string; }) => { a: Nested<string[]>; } | { a: string; }
+>{ a: named } : { a: Named<[]>; }
+>a : Named<[]>
+>named : Named<[]>
+>inRecord({ a: "a" }) : { a: Nested<string[]>; } | { a: string; }
+>inRecord : (x: { a: Named<[]>; } | { a: string; }) => { a: Nested<string[]>; } | { a: string; }
+>{ a: "a" } : { a: string; }
+>a : string
+>"a" : "a"
+
+// Inside of other types
+type Log = { at: Named<[]>; more: string; sub?: Log };
+>Log : Log
+>at : Named<[]>
+>more : string
+>sub : Log | undefined
+
+type ShortLog = { at: Nested<string[]>; sub?: ShortLog };
+>ShortLog : ShortLog
+>at : Nested<string[]>
+>sub : ShortLog | undefined
+
+const log = (x: Log): ShortLog => x;
+>log : (x: Log) => ShortLog
+>(x: Log): ShortLog => x : (x: Log) => ShortLog
+>x : Log
+>x : Log
+
+console.log(log({ at: { v: [], w: "a" }, more: "m", sub: { at: { v: [], w: "b" }, more: "m" } }));
+>console.log(log({ at: { v: [], w: "a" }, more: "m", sub: { at: { v: [], w: "b" }, more: "m" } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>log({ at: { v: [], w: "a" }, more: "m", sub: { at: { v: [], w: "b" }, more: "m" } }) : ShortLog
+>log : (x: Log) => ShortLog
+>{ at: { v: [], w: "a" }, more: "m", sub: { at: { v: [], w: "b" }, more: "m" } } : { at: { v: []; w: string; }; more: string; sub: { at: { v: []; w: string; }; more: string; }; }
+>at : { v: []; w: string; }
+>{ v: [], w: "a" } : { v: []; w: string; }
+>v : []
+>[] : []
+>w : string
+>"a" : "a"
+>more : string
+>"m" : "m"
+>sub : { at: { v: []; w: string; }; more: string; }
+>{ at: { v: [], w: "b" }, more: "m" } : { at: { v: []; w: string; }; more: string; }
+>at : { v: []; w: string; }
+>{ v: [], w: "b" } : { v: []; w: string; }
+>v : []
+>[] : []
+>w : string
+>"b" : "b"
+>more : string
+>"m" : "m"
+
+const all = (x: { [key: string]: Named<[]>[] }): { [key: string]: (Nested<string[]> | null)[] } => x;
+>all : (x: { [key: string]: Named<[]>[]; }) => { [key: string]: (Nested<string[]> | null)[]; }
+>(x: { [key: string]: Named<[]>[] }): { [key: string]: (Nested<string[]> | null)[] } => x : (x: { [key: string]: Named<[]>[]; }) => { [key: string]: (Nested<string[]> | null)[]; }
+>x : { [key: string]: Named<[]>[]; }
+>key : string
+>key : string
+>x : { [key: string]: Named<[]>[]; }
+
+console.log(all({ x: [named] }));
+>console.log(all({ x: [named] })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>all({ x: [named] }) : { [key: string]: (Nested<string[]> | null)[]; }
+>all : (x: { [key: string]: Named<[]>[]; }) => { [key: string]: (Nested<string[]> | null)[]; }
+>{ x: [named] } : { x: Named<[]>[]; }
+>x : Named<[]>[]
+>[named] : Named<[]>[]
+>named : Named<[]>
+
+// Unions, tuples and dictionaries that grow
+type Tagged<T> = { kind: "leaf"; leaf: T; tag: string } | { kind: "node"; node: Tagged<[T, T]>; names: { [key: string]: T } };
+>Tagged : Tagged<T>
+>kind : "leaf"
+>leaf : T
+>tag : string
+>kind : "node"
+>node : Tagged<[T, T]>
+>names : { [key: string]: T; }
+>key : string
+
+type Tree<T> = { kind: "leaf"; leaf: T } | { kind: "node"; node: Tree<[T, T]>; names: { [key: string]: T } };
+>Tree : Tree<T>
+>kind : "leaf"
+>leaf : T
+>kind : "node"
+>node : Tree<[T, T]>
+>names : { [key: string]: T; }
+>key : string
+
+const tree = (x: Tagged<"a">): Tree<string> => x;
+>tree : (x: Tagged<"a">) => Tree<string>
+>(x: Tagged<"a">): Tree<string> => x : (x: Tagged<"a">) => Tree<string>
+>x : Tagged<"a">
+>x : Tagged<"a">
+
+console.log(tree({ kind: "node", node: { kind: "leaf", leaf: ["a", "a"], tag: "t" }, names: { x: "a" } }));
+>console.log(tree({ kind: "node", node: { kind: "leaf", leaf: ["a", "a"], tag: "t" }, names: { x: "a" } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>tree({ kind: "node", node: { kind: "leaf", leaf: ["a", "a"], tag: "t" }, names: { x: "a" } }) : Tree<string>
+>tree : (x: Tagged<"a">) => Tree<string>
+>{ kind: "node", node: { kind: "leaf", leaf: ["a", "a"], tag: "t" }, names: { x: "a" } } : { kind: "node"; node: { kind: "leaf"; leaf: ["a", "a"]; tag: string; }; names: { x: "a"; }; }
+>kind : "node"
+>"node" : "node"
+>node : { kind: "leaf"; leaf: ["a", "a"]; tag: string; }
+>{ kind: "leaf", leaf: ["a", "a"], tag: "t" } : { kind: "leaf"; leaf: ["a", "a"]; tag: string; }
+>kind : "leaf"
+>"leaf" : "leaf"
+>leaf : ["a", "a"]
+>["a", "a"] : ["a", "a"]
+>"a" : "a"
+>"a" : "a"
+>tag : string
+>"t" : "t"
+>names : { x: "a"; }
+>{ x: "a" } : { x: "a"; }
+>x : "a"
+>"a" : "a"
+
+// The part that changes is the same on every level
+type Owned<S, T> = { v: S; owner: T | null; n?: Owned<S[], T> };
+>Owned : Owned<S, T>
+>v : S
+>owner : T | null
+>n : Owned<S[], T> | undefined
+
+const owned = (x: Owned<"a", { name: string; mail: string }>): Owned<string, { name: string }> => x;
+>owned : (x: Owned<"a", { name: string; mail: string; }>) => Owned<string, { name: string; }>
+>(x: Owned<"a", { name: string; mail: string }>): Owned<string, { name: string }> => x : (x: Owned<"a", { name: string; mail: string; }>) => Owned<string, { name: string; }>
+>x : Owned<"a", { name: string; mail: string; }>
+>name : string
+>mail : string
+>name : string
+>x : Owned<"a", { name: string; mail: string; }>
+
+console.log(owned({ v: "a", owner: null, n: { v: ["a"], owner: { name: "Ann", mail: "ann@example.com" } } }));
+>console.log(owned({ v: "a", owner: null, n: { v: ["a"], owner: { name: "Ann", mail: "ann@example.com" } } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>owned({ v: "a", owner: null, n: { v: ["a"], owner: { name: "Ann", mail: "ann@example.com" } } }) : Owned<string, { name: string; }>
+>owned : (x: Owned<"a", { name: string; mail: string; }>) => Owned<string, { name: string; }>
+>{ v: "a", owner: null, n: { v: ["a"], owner: { name: "Ann", mail: "ann@example.com" } } } : { v: "a"; owner: null; n: { v: "a"[]; owner: { name: string; mail: string; }; }; }
+>v : "a"
+>"a" : "a"
+>owner : null
+>n : { v: "a"[]; owner: { name: string; mail: string; }; }
+>{ v: ["a"], owner: { name: "Ann", mail: "ann@example.com" } } : { v: "a"[]; owner: { name: string; mail: string; }; }
+>v : "a"[]
+>["a"] : "a"[]
+>"a" : "a"
+>owner : { name: string; mail: string; }
+>{ name: "Ann", mail: "ann@example.com" } : { name: string; mail: string; }
+>name : string
+>"Ann" : "Ann"
+>mail : string
+>"ann@example.com" : "ann@example.com"
+
+// It depends on the level which member takes a value, but none of them changes it.
+type Inner<S> = { v: S; n?: Inner<{ i: S }> };
+>Inner : Inner<S>
+>v : S
+>n : Inner<{ i: S; }> | undefined
+>i : S
+
+type Either<S> = { v: { i: "a" } | S; n?: Either<{ i: S }> };
+>Either : Either<S>
+>v : { i: "a"; } | S
+>i : "a"
+>n : Either<{ i: S; }> | undefined
+>i : S
+
+const either = (x: Inner<"a">): Either<string> => x;
+>either : (x: Inner<"a">) => Either<string>
+>(x: Inner<"a">): Either<string> => x : (x: Inner<"a">) => Either<string>
+>x : Inner<"a">
+>x : Inner<"a">
+
+console.log(either({ v: "a", n: { v: { i: "a" } } }));
+>console.log(either({ v: "a", n: { v: { i: "a" } } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>either({ v: "a", n: { v: { i: "a" } } }) : Either<string>
+>either : (x: Inner<"a">) => Either<string>
+>{ v: "a", n: { v: { i: "a" } } } : { v: "a"; n: { v: { i: "a"; }; }; }
+>v : "a"
+>"a" : "a"
+>n : { v: { i: "a"; }; }
+>{ v: { i: "a" } } : { v: { i: "a"; }; }
+>v : { i: "a"; }
+>{ i: "a" } : { i: "a"; }
+>i : "a"
+>"a" : "a"
+
+// Functions: a parameter and a result lose a property on every level.
+type Wide<T> = { f: (x: { p: T }) => { p: T; q: string }; n?: Wide<T[]> };
+>Wide : Wide<T>
+>f : (x: { p: T; }) => { p: T; q: string; }
+>x : { p: T; }
+>p : T
+>p : T
+>q : string
+>n : Wide<T[]> | undefined
+
+type Narrow<T> = { f: (x: { p: T; r: bigint }) => { p: T }; n?: Narrow<T[]> };
+>Narrow : Narrow<T>
+>f : (x: { p: T; r: bigint; }) => { p: T; }
+>x : { p: T; r: bigint; }
+>p : T
+>r : bigint
+>p : T
+>n : Narrow<T[]> | undefined
+
+const narrow = (x: Wide<string>): Narrow<string> => x;
+>narrow : (x: Wide<string>) => Narrow<string>
+>(x: Wide<string>): Narrow<string> => x : (x: Wide<string>) => Narrow<string>
+>x : Wide<string>
+>x : Wide<string>
+
+const functions = narrow({
+>functions : Narrow<string>
+>narrow({    f: x => { console.log(x); return { p: x.p, q: "q" }; },    n: { f: x => { console.log(x); return { p: x.p, q: "q" }; } },}) : Narrow<string>
+>narrow : (x: Wide<string>) => Narrow<string>
+>{    f: x => { console.log(x); return { p: x.p, q: "q" }; },    n: { f: x => { console.log(x); return { p: x.p, q: "q" }; } },} : { f: (x: { p: string; }) => { p: string; q: string; }; n: { f: (x: { p: string[]; }) => { p: string[]; q: string; }; }; }
+
+    f: x => { console.log(x); return { p: x.p, q: "q" }; },
+>f : (x: { p: string; }) => { p: string; q: string; }
+>x => { console.log(x); return { p: x.p, q: "q" }; } : (x: { p: string; }) => { p: string; q: string; }
+>x : { p: string; }
+>console.log(x) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>x : { p: string; }
+>{ p: x.p, q: "q" } : { p: string; q: string; }
+>p : string
+>x.p : string
+>x : { p: string; }
+>p : string
+>q : string
+>"q" : "q"
+
+    n: { f: x => { console.log(x); return { p: x.p, q: "q" }; } },
+>n : { f: (x: { p: string[]; }) => { p: string[]; q: string; }; }
+>{ f: x => { console.log(x); return { p: x.p, q: "q" }; } } : { f: (x: { p: string[]; }) => { p: string[]; q: string; }; }
+>f : (x: { p: string[]; }) => { p: string[]; q: string; }
+>x => { console.log(x); return { p: x.p, q: "q" }; } : (x: { p: string[]; }) => { p: string[]; q: string; }
+>x : { p: string[]; }
+>console.log(x) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>x : { p: string[]; }
+>{ p: x.p, q: "q" } : { p: string[]; q: string; }
+>p : string[]
+>x.p : string[]
+>x : { p: string[]; }
+>p : string[]
+>q : string
+>"q" : "q"
+
+});
+console.log(functions.f({ p: "a", r: 1 }), functions.n?.f({ p: ["b"], r: 2 }));
+>console.log(functions.f({ p: "a", r: 1 }), functions.n?.f({ p: ["b"], r: 2 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>functions.f({ p: "a", r: 1 }) : { p: string; }
+>functions.f : (x: { p: string; r: bigint; }) => { p: string; }
+>functions : Narrow<string>
+>f : (x: { p: string; r: bigint; }) => { p: string; }
+>{ p: "a", r: 1 } : { p: string; r: bigint; }
+>p : string
+>"a" : "a"
+>r : bigint
+>1 : 1
+>functions.n?.f({ p: ["b"], r: 2 }) : { p: string[]; } | undefined
+>functions.n?.f : ((x: { p: string[]; r: bigint; }) => { p: string[]; }) | undefined
+>functions.n : Narrow<string[]> | undefined
+>functions : Narrow<string>
+>n : Narrow<string[]> | undefined
+>f : ((x: { p: string[]; r: bigint; }) => { p: string[]; }) | undefined
+>{ p: ["b"], r: 2 } : { p: string[]; r: bigint; }
+>p : string[]
+>["b"] : string[]
+>"b" : "b"
+>r : bigint
+>2 : 2
+
+// Generic code
+type Named2<S> = { v: S; w: string; n?: Named2<S[]> };
+>Named2 : Named2<S>
+>v : S
+>w : string
+>n : Named2<S[]> | undefined
+
+type Maybe<S> = { v?: S | null; n?: Maybe<S[]> };
+>Maybe : Maybe<S>
+>v : S | null | undefined
+>n : Maybe<S[]> | undefined
+
+const generic = <T>(x: Named2<T>): Maybe<T> => x;
+>generic : <T>(x: Named2<T>) => Maybe<T>
+><T>(x: Named2<T>): Maybe<T> => x : <T>(x: Named2<T>) => Maybe<T>
+>x : Named2<T>
+>x : Named2<T>
+
+console.log(generic<string>({ v: "a", w: "a", n: { v: ["b"], w: "b" } }));
+>console.log(generic<string>({ v: "a", w: "a", n: { v: ["b"], w: "b" } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>generic<string>({ v: "a", w: "a", n: { v: ["b"], w: "b" } }) : Maybe<string>
+>generic : <T>(x: Named2<T>) => Maybe<T>
+>{ v: "a", w: "a", n: { v: ["b"], w: "b" } } : { v: string; w: string; n: { v: string[]; w: string; }; }
+>v : string
+>"a" : "a"
+>w : string
+>"a" : "a"
+>n : { v: string[]; w: string; }
+>{ v: ["b"], w: "b" } : { v: string[]; w: string; }
+>v : string[]
+>["b"] : string[]
+>"b" : "b"
+>w : string
+>"b" : "b"
+
+// Every version is the same type
+type Left<S, T> = { v: S; n?: Left<T, S> };
+>Left : Left<S, T>
+>v : S
+>n : Left<T, S> | undefined
+
+type Right<S> = { v: { p: S }; n?: Right<S> };
+>Right : Right<S>
+>v : { p: S; }
+>p : S
+>n : Right<S> | undefined
+
+const swap = (x: Left<{ p: string; q: string }, { p: string; q: string }>): Right<string> => x;
+>swap : (x: Left<{ p: string; q: string; }, { p: string; q: string; }>) => Right<string>
+>(x: Left<{ p: string; q: string }, { p: string; q: string }>): Right<string> => x : (x: Left<{ p: string; q: string; }, { p: string; q: string; }>) => Right<string>
+>x : Left<{ p: string; q: string; }, { p: string; q: string; }>
+>p : string
+>q : string
+>p : string
+>q : string
+>x : Left<{ p: string; q: string; }, { p: string; q: string; }>
+
+console.log(swap({ v: { p: "a", q: "b" }, n: { v: { p: "c", q: "d" } } }));
+>console.log(swap({ v: { p: "a", q: "b" }, n: { v: { p: "c", q: "d" } } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>swap({ v: { p: "a", q: "b" }, n: { v: { p: "c", q: "d" } } }) : Right<string>
+>swap : (x: Left<{ p: string; q: string; }, { p: string; q: string; }>) => Right<string>
+>{ v: { p: "a", q: "b" }, n: { v: { p: "c", q: "d" } } } : { v: { p: string; q: string; }; n: { v: { p: string; q: string; }; }; }
+>v : { p: string; q: string; }
+>{ p: "a", q: "b" } : { p: string; q: string; }
+>p : string
+>"a" : "a"
+>q : string
+>"b" : "b"
+>n : { v: { p: string; q: string; }; }
+>{ v: { p: "c", q: "d" } } : { v: { p: string; q: string; }; }
+>v : { p: string; q: string; }
+>{ p: "c", q: "d" } : { p: string; q: string; }
+>p : string
+>"c" : "c"
+>q : string
+>"d" : "d"
+
+export {};
+

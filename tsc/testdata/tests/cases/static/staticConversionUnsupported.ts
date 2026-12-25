@@ -29,7 +29,6 @@ const l: {} = () => 1.0;
 
 // Types that grow without end.
 type Grow<T> = { value: T; next?: Grow<{ inner: T }> };
-type Longer<T> = { value: T; more: string; next?: Longer<{ inner: T }> };
-const m = (v: Longer<string>): Grow<string> => v;
+const m = (v: Grow<{ x: string; y: string }>): Grow<{ x: string }> => v;
 
 export {};

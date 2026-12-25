@@ -2883,6 +2883,11 @@ func (r *Relater) isRelatedToEx(originalSource *Type, originalTarget *Type, recu
 			if source == target {
 				return TernaryTrue
 			}
+			if r.proof != nil {
+				if result, ok := r.relateInProof(source, target); ok {
+					return result
+				}
+			}
 		}
 	}
 	if r.relation == r.c.comparableRelation && target.flags&TypeFlagsNever == 0 && r.c.isSimpleTypeRelatedTo(target, source, r.relation, nil) ||
@@ -3262,7 +3267,7 @@ func (r *Relater) typeRelatedToSomeType(source *Type, target *Type, reportErrors
 		}
 	}
 	if r.proof != nil {
-		targetTypes = r.proof.orderTargets(source, targetTypes)
+		targetTypes = r.proof.orderTargets(r.c, source, targetTypes)
 	}
 	for _, t := range targetTypes {
 		related := r.isRelatedToEx(source, t, RecursionFlagsTarget, false /*reportErrors*/, nil /*headMessage*/, intersectionState)
