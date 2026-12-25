@@ -663,14 +663,14 @@ func (c *Checker) elaborateElement(source *Type, target *Type, relation *Relatio
 }
 
 func (c *Checker) getBestMatchIndexedAccessTypeOrUndefined(source *Type, target *Type, nameType *Type) *Type {
-	idx := c.getIndexedAccessTypeOrUndefined(target, nameType, AccessFlagsNone, nil, nil)
+	idx := c.getIndexedAccessTypeOrUndefined(target, nameType, AccessFlagsPresentEntry, nil, nil)
 	if idx != nil {
 		return idx
 	}
 	if target.flags&TypeFlagsUnion != 0 {
 		best := c.getBestMatchingType(source, target, c.compareTypesAssignableSimple)
 		if best != nil {
-			return c.getIndexedAccessTypeOrUndefined(best, nameType, AccessFlagsNone, nil, nil)
+			return c.getIndexedAccessTypeOrUndefined(best, nameType, AccessFlagsPresentEntry, nil, nil)
 		}
 	}
 	return nil
@@ -972,7 +972,8 @@ func (c *Checker) findMostOverlappyType(source *Type, unionTarget *Type) *Type {
 		matchingCount := 0
 		for _, target := range unionTarget.Types() {
 			if target.flags&(TypeFlagsPrimitive|TypeFlagsInstantiablePrimitive) == 0 {
-				overlap := c.getIntersectionType([]*Type{c.getIndexType(source), c.getIndexType(target)})
+				flags := core.IfElse(c.static, IndexFlagsAllProperties, IndexFlagsNone)
+				overlap := c.getIntersectionType([]*Type{c.getIndexTypeEx(source, flags), c.getIndexTypeEx(target, flags)})
 				if overlap.flags&TypeFlagsIndex != 0 {
 					// perfect overlap of keys
 					return target

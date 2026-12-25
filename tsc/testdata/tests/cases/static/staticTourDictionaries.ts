@@ -12,3 +12,8 @@ const defaults = { host: "localhost", port: "80" };
 const complete = (settings: Settings) => ({ ...defaults, ...settings });
 console.log(connect(complete({ port: "8080" })));
 console.log(complete({ port: "8080", user: "ada" }));
+
+const get = <T, K extends keyof T>(values: T, key: K): T[K] => values[key];
+const host: string = get(defaults, "host");
+const user: string | undefined = get<Settings, string>({ port: "8080" }, "user");
+console.log(host, user);

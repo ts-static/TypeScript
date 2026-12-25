@@ -5,7 +5,7 @@ type Numbers<T> = { [P in keyof T]?: bigint };
 const empty = <T extends { a: string }>(): Optional<T> => ({});
 console.log(empty<{ a: "x"; b: bigint }>());
 const keys = <T, K extends keyof T>(): { [P in K]?: bigint } => ({});
-console.log(keys<{ a: string }, "a">(), keys<string, "length">());
+console.log(keys<{ a: string }, "a">());
 const names = <K extends string>(): { [P in K]?: bigint } => ({});
 console.log(names<"a">(), names<string>());
 const known = <T extends { a: string }>(v: { a?: bigint }): Numbers<T> => v;

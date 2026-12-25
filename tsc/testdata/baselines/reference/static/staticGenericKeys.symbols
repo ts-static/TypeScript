@@ -1,0 +1,844 @@
+//// [tests/cases/static/staticGenericKeys.ts] ////
+
+=== staticGenericKeys.ts ===
+// Reads with a generic key find nothing where the key can be missing. The type says so, but stays exact at each call.
+
+
+export {};
+
+type D = { [key: string]: string };
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>key : Symbol(key, Decl(staticGenericKeys.ts, 5, 12))
+
+type Known = { a: bigint; [key: string]: bigint };
+>Known : Symbol(Known, Decl(staticGenericKeys.ts, 5, 35))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 6, 14))
+>key : Symbol(key, Decl(staticGenericKeys.ts, 6, 27))
+
+type Person = { name: string; age: bigint; nick?: string };
+>Person : Symbol(Person, Decl(staticGenericKeys.ts, 6, 50))
+>name : Symbol(name, Decl(staticGenericKeys.ts, 7, 15))
+>age : Symbol(age, Decl(staticGenericKeys.ts, 7, 29))
+>nick : Symbol(nick, Decl(staticGenericKeys.ts, 7, 42))
+
+type Optional<T> = { [P in keyof T]?: T[P] };
+>Optional : Symbol(Optional, Decl(staticGenericKeys.ts, 7, 59))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 8, 14))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 8, 22))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 8, 14))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 8, 14))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 8, 22))
+
+type Required<T> = { [P in keyof T]-?: T[P] };
+>Required : Symbol(Required, Decl(staticGenericKeys.ts, 8, 45))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 9, 14))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 9, 22))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 9, 14))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 9, 14))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 9, 22))
+
+const get = <T, K extends keyof T>(t: T, k: K): T[K] => t[k];
+>get : Symbol(get, Decl(staticGenericKeys.ts, 11, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 11, 13))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 11, 15))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 11, 13))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 11, 35))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 11, 13))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 11, 40))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 11, 15))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 11, 13))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 11, 15))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 11, 35))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 11, 40))
+
+const person: Person = { name: "Ann", age: 3 };
+>person : Symbol(person, Decl(staticGenericKeys.ts, 12, 5))
+>Person : Symbol(Person, Decl(staticGenericKeys.ts, 6, 50))
+>name : Symbol(name, Decl(staticGenericKeys.ts, 12, 24))
+>age : Symbol(age, Decl(staticGenericKeys.ts, 12, 37))
+
+const name: string = get(person, "name");
+>name : Symbol(name, Decl(staticGenericKeys.ts, 13, 5))
+>get : Symbol(get, Decl(staticGenericKeys.ts, 11, 5))
+>person : Symbol(person, Decl(staticGenericKeys.ts, 12, 5))
+
+const age: bigint = get(person, "age");
+>age : Symbol(age, Decl(staticGenericKeys.ts, 14, 5))
+>get : Symbol(get, Decl(staticGenericKeys.ts, 11, 5))
+>person : Symbol(person, Decl(staticGenericKeys.ts, 12, 5))
+
+const nick: string | undefined = get(person, "nick");
+>nick : Symbol(nick, Decl(staticGenericKeys.ts, 15, 5))
+>get : Symbol(get, Decl(staticGenericKeys.ts, 11, 5))
+>person : Symbol(person, Decl(staticGenericKeys.ts, 12, 5))
+
+console.log("record", name, age, nick);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>name : Symbol(name, Decl(staticGenericKeys.ts, 13, 5))
+>age : Symbol(age, Decl(staticGenericKeys.ts, 14, 5))
+>nick : Symbol(nick, Decl(staticGenericKeys.ts, 15, 5))
+
+const d: D = { a: "x" };
+>d : Symbol(d, Decl(staticGenericKeys.ts, 18, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 18, 14))
+
+const known: Known = { a: 1 };
+>known : Symbol(known, Decl(staticGenericKeys.ts, 19, 5))
+>Known : Symbol(Known, Decl(staticGenericKeys.ts, 5, 35))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 19, 22))
+
+const first: bigint = get(known, "a");
+>first : Symbol(first, Decl(staticGenericKeys.ts, 20, 5))
+>get : Symbol(get, Decl(staticGenericKeys.ts, 11, 5))
+>known : Symbol(known, Decl(staticGenericKeys.ts, 19, 5))
+
+const missing: string | undefined = get(d, "b");
+>missing : Symbol(missing, Decl(staticGenericKeys.ts, 21, 5))
+>get : Symbol(get, Decl(staticGenericKeys.ts, 11, 5))
+>d : Symbol(d, Decl(staticGenericKeys.ts, 18, 5))
+
+const other: bigint | undefined = get(known, "b");
+>other : Symbol(other, Decl(staticGenericKeys.ts, 22, 5))
+>get : Symbol(get, Decl(staticGenericKeys.ts, 11, 5))
+>known : Symbol(known, Decl(staticGenericKeys.ts, 19, 5))
+
+console.log("dictionary", get(d, "a"), missing, first, other);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>get : Symbol(get, Decl(staticGenericKeys.ts, 11, 5))
+>d : Symbol(d, Decl(staticGenericKeys.ts, 18, 5))
+>missing : Symbol(missing, Decl(staticGenericKeys.ts, 21, 5))
+>first : Symbol(first, Decl(staticGenericKeys.ts, 20, 5))
+>other : Symbol(other, Decl(staticGenericKeys.ts, 22, 5))
+
+if (d.a !== undefined) {
+>d.a : Symbol(__index, Decl(staticGenericKeys.ts, 5, 10))
+>d : Symbol(d, Decl(staticGenericKeys.ts, 18, 5))
+>a : Symbol(__index, Decl(staticGenericKeys.ts, 5, 10))
+>undefined : Symbol(undefined)
+
+    const checked: string = get(d, "a");
+>checked : Symbol(checked, Decl(staticGenericKeys.ts, 25, 9))
+>get : Symbol(get, Decl(staticGenericKeys.ts, 11, 5))
+>d : Symbol(d, Decl(staticGenericKeys.ts, 18, 5))
+
+    console.log("checked", checked);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>checked : Symbol(checked, Decl(staticGenericKeys.ts, 25, 9))
+}
+
+// A constraint with a dictionary, for which the inferred type knows its keys
+const at = <T extends D, K extends keyof T>(t: T, k: K): T[K] => t[k];
+>at : Symbol(at, Decl(staticGenericKeys.ts, 30, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 30, 12))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 30, 24))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 30, 12))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 30, 44))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 30, 12))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 30, 49))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 30, 24))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 30, 12))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 30, 24))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 30, 44))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 30, 49))
+
+const read = <T extends D, K extends keyof T>(t: T, k: K): string | undefined => t[k];
+>read : Symbol(read, Decl(staticGenericKeys.ts, 31, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 31, 14))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 31, 26))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 31, 14))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 31, 46))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 31, 14))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 31, 51))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 31, 26))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 31, 46))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 31, 51))
+
+const inferred: string = at({ a: "1" }, "a");
+>inferred : Symbol(inferred, Decl(staticGenericKeys.ts, 32, 5))
+>at : Symbol(at, Decl(staticGenericKeys.ts, 30, 5))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 32, 29))
+
+console.log("constraint", inferred, at<D, string>({}, "b"), read<D, string>({}, "b"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inferred : Symbol(inferred, Decl(staticGenericKeys.ts, 32, 5))
+>at : Symbol(at, Decl(staticGenericKeys.ts, 30, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>read : Symbol(read, Decl(staticGenericKeys.ts, 31, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+
+// Types that are written out
+const entry: D[string] = undefined;
+>entry : Symbol(entry, Decl(staticGenericKeys.ts, 36, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>undefined : Symbol(undefined)
+
+const entryB: D["b"] = undefined;
+>entryB : Symbol(entryB, Decl(staticGenericKeys.ts, 37, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>undefined : Symbol(undefined)
+
+const any: D[keyof D] = undefined;
+>any : Symbol(any, Decl(staticGenericKeys.ts, 38, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>undefined : Symbol(undefined)
+
+const element: string[][bigint] = "e";
+>element : Symbol(element, Decl(staticGenericKeys.ts, 39, 5))
+
+console.log("written", entry, entryB, any, element);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>entry : Symbol(entry, Decl(staticGenericKeys.ts, 36, 5))
+>entryB : Symbol(entryB, Decl(staticGenericKeys.ts, 37, 5))
+>any : Symbol(any, Decl(staticGenericKeys.ts, 38, 5))
+>element : Symbol(element, Decl(staticGenericKeys.ts, 39, 5))
+
+// Without a type for the result, a mapped type is read exactly at each call.
+const count = <T, K extends keyof T>(m: { [P in keyof T]: bigint }, k: K) => m[k];
+>count : Symbol(count, Decl(staticGenericKeys.ts, 43, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 43, 15))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 43, 17))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 43, 15))
+>m : Symbol(m, Decl(staticGenericKeys.ts, 43, 37))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 43, 43))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 43, 15))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 43, 67))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 43, 17))
+>m : Symbol(m, Decl(staticGenericKeys.ts, 43, 37))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 43, 67))
+
+const c1: bigint = count<{ a: string }, "a">({ a: 1 }, "a");
+>c1 : Symbol(c1, Decl(staticGenericKeys.ts, 44, 5))
+>count : Symbol(count, Decl(staticGenericKeys.ts, 43, 5))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 44, 26))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 44, 46))
+
+const c2: bigint | undefined = count<{ a?: string }, "a">({}, "a");
+>c2 : Symbol(c2, Decl(staticGenericKeys.ts, 45, 5))
+>count : Symbol(count, Decl(staticGenericKeys.ts, 43, 5))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 45, 38))
+
+const c3: bigint | undefined = count<D, string>({}, "b");
+>c3 : Symbol(c3, Decl(staticGenericKeys.ts, 46, 5))
+>count : Symbol(count, Decl(staticGenericKeys.ts, 43, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+
+console.log("mapped", c1, c2, c3);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>c1 : Symbol(c1, Decl(staticGenericKeys.ts, 44, 5))
+>c2 : Symbol(c2, Decl(staticGenericKeys.ts, 45, 5))
+>c3 : Symbol(c3, Decl(staticGenericKeys.ts, 46, 5))
+
+const present = <T, K extends keyof T>(m: { [P in keyof T]-?: bigint }, k: K) => m[k];
+>present : Symbol(present, Decl(staticGenericKeys.ts, 48, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 48, 17))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 48, 19))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 48, 17))
+>m : Symbol(m, Decl(staticGenericKeys.ts, 48, 39))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 48, 45))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 48, 17))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 48, 71))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 48, 19))
+>m : Symbol(m, Decl(staticGenericKeys.ts, 48, 39))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 48, 71))
+
+const p1: bigint = present<{ a?: string }, "a">({ a: 1 }, "a");
+>p1 : Symbol(p1, Decl(staticGenericKeys.ts, 49, 5))
+>present : Symbol(present, Decl(staticGenericKeys.ts, 48, 5))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 49, 28))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 49, 49))
+
+const p2: bigint | undefined = present<D, string>({}, "b");
+>p2 : Symbol(p2, Decl(staticGenericKeys.ts, 50, 5))
+>present : Symbol(present, Decl(staticGenericKeys.ts, 48, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+
+console.log("present", p1, p2);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>p1 : Symbol(p1, Decl(staticGenericKeys.ts, 49, 5))
+>p2 : Symbol(p2, Decl(staticGenericKeys.ts, 50, 5))
+
+const record = <K extends string>(m: { [P in K]: bigint }, k: K) => m[k];
+>record : Symbol(record, Decl(staticGenericKeys.ts, 52, 5))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 52, 16))
+>m : Symbol(m, Decl(staticGenericKeys.ts, 52, 34))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 52, 40))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 52, 16))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 52, 58))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 52, 16))
+>m : Symbol(m, Decl(staticGenericKeys.ts, 52, 34))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 52, 58))
+
+const r1: bigint = record<"a">({ a: 1 }, "a");
+>r1 : Symbol(r1, Decl(staticGenericKeys.ts, 53, 5))
+>record : Symbol(record, Decl(staticGenericKeys.ts, 52, 5))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 53, 32))
+
+const r2: bigint | undefined = record<string>({}, "b");
+>r2 : Symbol(r2, Decl(staticGenericKeys.ts, 54, 5))
+>record : Symbol(record, Decl(staticGenericKeys.ts, 52, 5))
+
+console.log("over keys", r1, r2);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>r1 : Symbol(r1, Decl(staticGenericKeys.ts, 53, 5))
+>r2 : Symbol(r2, Decl(staticGenericKeys.ts, 54, 5))
+
+// A key that is certainly there
+const required = <T extends { a: string }, K extends "a">(m: { [P in keyof T]: bigint }, k: K): bigint => m[k];
+>required : Symbol(required, Decl(staticGenericKeys.ts, 58, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 58, 18))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 58, 29))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 58, 42))
+>m : Symbol(m, Decl(staticGenericKeys.ts, 58, 58))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 58, 64))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 58, 18))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 58, 88))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 58, 42))
+>m : Symbol(m, Decl(staticGenericKeys.ts, 58, 58))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 58, 88))
+
+const literal = <K extends "a" | "b">(m: { [P in K]: bigint }, k: K): bigint => m[k];
+>literal : Symbol(literal, Decl(staticGenericKeys.ts, 59, 5))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 59, 17))
+>m : Symbol(m, Decl(staticGenericKeys.ts, 59, 38))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 59, 44))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 59, 17))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 59, 62))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 59, 17))
+>m : Symbol(m, Decl(staticGenericKeys.ts, 59, 38))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 59, 62))
+
+const sure = <T extends { a: string }, K extends "a">(t: T, k: K): Required<T>[K] => t[k];
+>sure : Symbol(sure, Decl(staticGenericKeys.ts, 60, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 60, 14))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 60, 25))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 60, 38))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 60, 54))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 60, 14))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 60, 59))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 60, 38))
+>Required : Symbol(Required, Decl(staticGenericKeys.ts, 8, 45))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 60, 14))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 60, 38))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 60, 54))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 60, 59))
+
+console.log("certain", required<{ a: string }, "a">({ a: 1 }, "a"), literal<"a">({ a: 2 }, "a"), sure<{ a: string }, "a">({ a: "s" }, "a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>required : Symbol(required, Decl(staticGenericKeys.ts, 58, 5))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 61, 33))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 61, 53))
+>literal : Symbol(literal, Decl(staticGenericKeys.ts, 59, 5))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 61, 82))
+>sure : Symbol(sure, Decl(staticGenericKeys.ts, 60, 5))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 61, 103))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 61, 123))
+
+// Copies of `T` have the same types as `T`, or `undefined` in addition.
+const fromRequired = <T, K extends keyof T>(t: Required<T>, k: K): T[K] => t[k];
+>fromRequired : Symbol(fromRequired, Decl(staticGenericKeys.ts, 64, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 64, 22))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 64, 24))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 64, 22))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 64, 44))
+>Required : Symbol(Required, Decl(staticGenericKeys.ts, 8, 45))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 64, 22))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 64, 59))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 64, 24))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 64, 22))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 64, 24))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 64, 44))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 64, 59))
+
+const ownType = <T, K extends keyof T>(t: Required<T>, k: K): Required<T>[K] => t[k];
+>ownType : Symbol(ownType, Decl(staticGenericKeys.ts, 65, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 65, 17))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 65, 19))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 65, 17))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 65, 39))
+>Required : Symbol(Required, Decl(staticGenericKeys.ts, 8, 45))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 65, 17))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 65, 54))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 65, 19))
+>Required : Symbol(Required, Decl(staticGenericKeys.ts, 8, 45))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 65, 17))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 65, 19))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 65, 39))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 65, 54))
+
+const fromOptional = <T, K extends keyof T>(t: Optional<T>, k: K): T[K] | undefined => t[k];
+>fromOptional : Symbol(fromOptional, Decl(staticGenericKeys.ts, 66, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 66, 22))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 66, 24))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 66, 22))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 66, 44))
+>Optional : Symbol(Optional, Decl(staticGenericKeys.ts, 7, 59))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 66, 22))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 66, 59))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 66, 24))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 66, 22))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 66, 24))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 66, 44))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 66, 59))
+
+const fromPart = <T, K extends keyof T>(t: { [P in K]: T[P] }, k: K): T[K] => t[k];
+>fromPart : Symbol(fromPart, Decl(staticGenericKeys.ts, 67, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 67, 18))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 67, 20))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 67, 18))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 67, 40))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 67, 46))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 67, 20))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 67, 18))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 67, 46))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 67, 62))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 67, 20))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 67, 18))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 67, 20))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 67, 40))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 67, 62))
+
+const own: string = ownType<{ a?: string }, "a">({ a: "o" }, "a");
+>own : Symbol(own, Decl(staticGenericKeys.ts, 68, 5))
+>ownType : Symbol(ownType, Decl(staticGenericKeys.ts, 65, 5))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 68, 29))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 68, 50))
+
+console.log("copies", fromRequired<{ a?: string }, "a">({ a: "r" }, "a"), own, fromOptional<{ a: string }, "a">({}, "a"), fromPart<D, string>({}, "b"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>fromRequired : Symbol(fromRequired, Decl(staticGenericKeys.ts, 64, 5))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 69, 36))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 69, 57))
+>own : Symbol(own, Decl(staticGenericKeys.ts, 68, 5))
+>fromOptional : Symbol(fromOptional, Decl(staticGenericKeys.ts, 66, 5))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 69, 93))
+>fromPart : Symbol(fromPart, Decl(staticGenericKeys.ts, 67, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+
+// Other types around the read
+const all = <T>(t: T, k: keyof T): T[keyof T] => t[k];
+>all : Symbol(all, Decl(staticGenericKeys.ts, 72, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 72, 13))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 72, 16))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 72, 13))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 72, 21))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 72, 13))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 72, 13))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 72, 13))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 72, 16))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 72, 21))
+
+const chained = <T, K extends keyof T>(t: T | undefined, k: K): T[K] | undefined => t?.[k];
+>chained : Symbol(chained, Decl(staticGenericKeys.ts, 73, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 73, 17))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 73, 19))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 73, 17))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 73, 39))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 73, 17))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 73, 56))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 73, 19))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 73, 17))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 73, 19))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 73, 39))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 73, 56))
+
+const nested = <T extends { d: D }>(t: T, k: string) => t.d[k];
+>nested : Symbol(nested, Decl(staticGenericKeys.ts, 74, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 74, 16))
+>d : Symbol(d, Decl(staticGenericKeys.ts, 74, 27))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 74, 36))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 74, 16))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 74, 41))
+>t.d : Symbol(d, Decl(staticGenericKeys.ts, 74, 27))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 74, 36))
+>d : Symbol(d, Decl(staticGenericKeys.ts, 74, 27))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 74, 41))
+
+const both = <T, K extends keyof T>(t: T & { own: bigint }, k: K) => t[k];
+>both : Symbol(both, Decl(staticGenericKeys.ts, 75, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 75, 14))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 75, 16))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 75, 14))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 75, 36))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 75, 14))
+>own : Symbol(own, Decl(staticGenericKeys.ts, 75, 44))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 75, 59))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 75, 16))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 75, 36))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 75, 59))
+
+const kept = <T, K extends keyof T & string>(t: T, k: K): string => match(t[k], (u: undefined) => "nothing", rest => "something");
+>kept : Symbol(kept, Decl(staticGenericKeys.ts, 76, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 76, 14))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 76, 16))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 76, 14))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 76, 45))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 76, 14))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 76, 50))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 76, 16))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 76, 45))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 76, 50))
+>u : Symbol(u, Decl(staticGenericKeys.ts, 76, 81))
+>rest : Symbol(rest, Decl(staticGenericKeys.ts, 76, 108))
+
+const fallback = <T extends D, K extends keyof T>(t: T, k: K): string => t[k] ?? "fallback";
+>fallback : Symbol(fallback, Decl(staticGenericKeys.ts, 77, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 77, 18))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 77, 30))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 77, 18))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 77, 50))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 77, 18))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 77, 55))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 77, 30))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 77, 50))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 77, 55))
+
+console.log("around", all<D>({}, "b"), chained<D, string>({}, "b"), chained<D, string>(undefined, "b"), nested({ d: {} }, "b"), both<{ a: string }, "a">({ a: "s", own: 1 }, "a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>all : Symbol(all, Decl(staticGenericKeys.ts, 72, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>chained : Symbol(chained, Decl(staticGenericKeys.ts, 73, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>chained : Symbol(chained, Decl(staticGenericKeys.ts, 73, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>undefined : Symbol(undefined)
+>nested : Symbol(nested, Decl(staticGenericKeys.ts, 74, 5))
+>d : Symbol(d, Decl(staticGenericKeys.ts, 78, 112))
+>both : Symbol(both, Decl(staticGenericKeys.ts, 75, 5))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 78, 134))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 78, 154))
+>own : Symbol(own, Decl(staticGenericKeys.ts, 78, 162))
+
+console.log("tested", kept(d, "a"), kept(d, "b"), fallback<D, string>({}, "b"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kept : Symbol(kept, Decl(staticGenericKeys.ts, 76, 5))
+>d : Symbol(d, Decl(staticGenericKeys.ts, 18, 5))
+>kept : Symbol(kept, Decl(staticGenericKeys.ts, 76, 5))
+>d : Symbol(d, Decl(staticGenericKeys.ts, 18, 5))
+>fallback : Symbol(fallback, Decl(staticGenericKeys.ts, 77, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+
+// Mapped types over dictionaries, arrays and strings keep their entries and elements.
+type Same<T> = { [P in keyof T]: T[P] };
+>Same : Symbol(Same, Decl(staticGenericKeys.ts, 79, 80))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 82, 10))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 82, 18))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 82, 10))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 82, 10))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 82, 18))
+
+const entries: Same<D> = { a: "x" };
+>entries : Symbol(entries, Decl(staticGenericKeys.ts, 83, 5))
+>Same : Symbol(Same, Decl(staticGenericKeys.ts, 79, 80))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 83, 26))
+
+const dictionary: D = entries;
+>dictionary : Symbol(dictionary, Decl(staticGenericKeys.ts, 84, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>entries : Symbol(entries, Decl(staticGenericKeys.ts, 83, 5))
+
+const withoutA: D = ((o: Omit<D, "a">): D => o)({ b: "s" });
+>withoutA : Symbol(withoutA, Decl(staticGenericKeys.ts, 85, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>o : Symbol(o, Decl(staticGenericKeys.ts, 85, 22))
+>Omit : Symbol(Omit, Decl(lib.static.d.ts, --, --))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>o : Symbol(o, Decl(staticGenericKeys.ts, 85, 22))
+>b : Symbol(b, Decl(staticGenericKeys.ts, 85, 49))
+
+const elements: string[] = ((s: Same<string[]>): string[] => s)(["a"]);
+>elements : Symbol(elements, Decl(staticGenericKeys.ts, 86, 5))
+>s : Symbol(s, Decl(staticGenericKeys.ts, 86, 29))
+>Same : Symbol(Same, Decl(staticGenericKeys.ts, 79, 80))
+>s : Symbol(s, Decl(staticGenericKeys.ts, 86, 29))
+
+const pair: Same<[string, bigint]> = ["a", 1];
+>pair : Symbol(pair, Decl(staticGenericKeys.ts, 87, 5))
+>Same : Symbol(Same, Decl(staticGenericKeys.ts, 79, 80))
+
+const text: Same<string> = "a";
+>text : Symbol(text, Decl(staticGenericKeys.ts, 88, 5))
+>Same : Symbol(Same, Decl(staticGenericKeys.ts, 79, 80))
+
+console.log("copied", dictionary, withoutA, elements, pair, text);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>dictionary : Symbol(dictionary, Decl(staticGenericKeys.ts, 84, 5))
+>withoutA : Symbol(withoutA, Decl(staticGenericKeys.ts, 85, 5))
+>elements : Symbol(elements, Decl(staticGenericKeys.ts, 86, 5))
+>pair : Symbol(pair, Decl(staticGenericKeys.ts, 87, 5))
+>text : Symbol(text, Decl(staticGenericKeys.ts, 88, 5))
+
+// A name that is written, or in a constraint, reads a property of a string, array or class.
+class C {
+>C : Symbol(C, Decl(staticGenericKeys.ts, 89, 66))
+
+    constructor(readonly v: string) {}
+>v : Symbol(C.v, Decl(staticGenericKeys.ts, 93, 16))
+}
+class E {
+>E : Symbol(E, Decl(staticGenericKeys.ts, 94, 1))
+
+    constructor(readonly v: bigint) {}
+>v : Symbol(E.v, Decl(staticGenericKeys.ts, 96, 16))
+}
+const length = <T extends string[]>(t: T): T["length"] => t["length"];
+>length : Symbol(length, Decl(staticGenericKeys.ts, 98, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 98, 16))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 98, 36))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 98, 16))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 98, 16))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 98, 36))
+>"length" : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+
+const lengthOfPart = <T extends { a: string[] }>(t: T): T["a"]["length"] => t.a.length;
+>lengthOfPart : Symbol(lengthOfPart, Decl(staticGenericKeys.ts, 99, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 99, 22))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 99, 33))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 99, 49))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 99, 22))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 99, 22))
+>t.a.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>t.a : Symbol(a, Decl(staticGenericKeys.ts, 99, 33))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 99, 49))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 99, 33))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+
+const field = <T extends C>(t: T): T["v"] => t.v;
+>field : Symbol(field, Decl(staticGenericKeys.ts, 100, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 100, 15))
+>C : Symbol(C, Decl(staticGenericKeys.ts, 89, 66))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 100, 28))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 100, 15))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 100, 15))
+>t.v : Symbol(C.v, Decl(staticGenericKeys.ts, 93, 16))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 100, 28))
+>v : Symbol(C.v, Decl(staticGenericKeys.ts, 93, 16))
+
+const either = <T extends C | E>(t: T, vs: T["v"][]): string => `${vs.length}`;
+>either : Symbol(either, Decl(staticGenericKeys.ts, 101, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 101, 16))
+>C : Symbol(C, Decl(staticGenericKeys.ts, 89, 66))
+>E : Symbol(E, Decl(staticGenericKeys.ts, 94, 1))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 101, 33))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 101, 16))
+>vs : Symbol(vs, Decl(staticGenericKeys.ts, 101, 38))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 101, 16))
+>vs.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>vs : Symbol(vs, Decl(staticGenericKeys.ts, 101, 38))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+
+const key = <K extends "length">(k: K): bigint => "abc"[k];
+>key : Symbol(key, Decl(staticGenericKeys.ts, 102, 5))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 102, 13))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 102, 33))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 102, 13))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 102, 33))
+
+const upper = <K extends "toUpperCase">(k: K): string => "abc"[k]();
+>upper : Symbol(upper, Decl(staticGenericKeys.ts, 103, 5))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 103, 15))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 103, 40))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 103, 15))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 103, 40))
+
+const lengthByKey = <T extends string[], K extends "length">(t: T, k: K): bigint => t[k];
+>lengthByKey : Symbol(lengthByKey, Decl(staticGenericKeys.ts, 104, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 104, 21))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 104, 40))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 104, 61))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 104, 21))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 104, 66))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 104, 40))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 104, 61))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 104, 66))
+
+const classField: C["v"] = "c";
+>classField : Symbol(classField, Decl(staticGenericKeys.ts, 105, 5))
+>C : Symbol(C, Decl(staticGenericKeys.ts, 89, 66))
+
+console.log("by name", length(["a"]) === 1, lengthOfPart({ a: [] }), field(new C("f")), either<E>(new E(4), [5]), key("length") === 3, upper("toUpperCase"), lengthByKey(["a"], "length") === 1, classField);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>length : Symbol(length, Decl(staticGenericKeys.ts, 98, 5))
+>lengthOfPart : Symbol(lengthOfPart, Decl(staticGenericKeys.ts, 99, 5))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 106, 58))
+>field : Symbol(field, Decl(staticGenericKeys.ts, 100, 5))
+>C : Symbol(C, Decl(staticGenericKeys.ts, 89, 66))
+>either : Symbol(either, Decl(staticGenericKeys.ts, 101, 5))
+>E : Symbol(E, Decl(staticGenericKeys.ts, 94, 1))
+>E : Symbol(E, Decl(staticGenericKeys.ts, 94, 1))
+>key : Symbol(key, Decl(staticGenericKeys.ts, 102, 5))
+>upper : Symbol(upper, Decl(staticGenericKeys.ts, 103, 5))
+>lengthByKey : Symbol(lengthByKey, Decl(staticGenericKeys.ts, 104, 5))
+>classField : Symbol(classField, Decl(staticGenericKeys.ts, 105, 5))
+
+const tuple = <T extends [string, bigint]>(t: T): T[0] => t[0];
+>tuple : Symbol(tuple, Decl(staticGenericKeys.ts, 107, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 107, 15))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 107, 43))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 107, 15))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 107, 15))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 107, 43))
+>0 : Symbol(0)
+
+const index = <T extends string[]>(t: T, i: bigint): T[bigint] | undefined => t[i];
+>index : Symbol(index, Decl(staticGenericKeys.ts, 108, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 108, 15))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 108, 35))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 108, 15))
+>i : Symbol(i, Decl(staticGenericKeys.ts, 108, 40))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 108, 15))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 108, 35))
+>i : Symbol(i, Decl(staticGenericKeys.ts, 108, 40))
+
+const byIndex = <K extends bigint>(xs: string[], k: K): string | undefined => xs[k];
+>byIndex : Symbol(byIndex, Decl(staticGenericKeys.ts, 109, 5))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 109, 17))
+>xs : Symbol(xs, Decl(staticGenericKeys.ts, 109, 35))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 109, 48))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 109, 17))
+>xs : Symbol(xs, Decl(staticGenericKeys.ts, 109, 35))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 109, 48))
+
+console.log("by index", tuple(["t", 1]), index(["a"], 5), byIndex(["a"], 0), byIndex(["a"], 5));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>tuple : Symbol(tuple, Decl(staticGenericKeys.ts, 107, 5))
+>index : Symbol(index, Decl(staticGenericKeys.ts, 108, 5))
+>byIndex : Symbol(byIndex, Decl(staticGenericKeys.ts, 109, 5))
+>byIndex : Symbol(byIndex, Decl(staticGenericKeys.ts, 109, 5))
+
+// A copy has only entries that are present, but generic code can put what it didn't find into another type.
+type Nullable<T> = { [P in keyof T]: T[P] | null };
+>Nullable : Symbol(Nullable, Decl(staticGenericKeys.ts, 110, 96))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 113, 14))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 113, 22))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 113, 14))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 113, 14))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 113, 22))
+
+type Boxed<T> = { [P in keyof T]: { v: T[P] } };
+>Boxed : Symbol(Boxed, Decl(staticGenericKeys.ts, 113, 51))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 114, 11))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 114, 19))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 114, 11))
+>v : Symbol(v, Decl(staticGenericKeys.ts, 114, 35))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 114, 11))
+>P : Symbol(P, Decl(staticGenericKeys.ts, 114, 19))
+
+const same = <T>(e: Same<T>): Same<T> => e;
+>same : Symbol(same, Decl(staticGenericKeys.ts, 115, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 115, 14))
+>e : Symbol(e, Decl(staticGenericKeys.ts, 115, 17))
+>Same : Symbol(Same, Decl(staticGenericKeys.ts, 79, 80))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 115, 14))
+>Same : Symbol(Same, Decl(staticGenericKeys.ts, 79, 80))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 115, 14))
+>e : Symbol(e, Decl(staticGenericKeys.ts, 115, 17))
+
+const kindOfEntry = (s: Same<D>): string => match(s, (r: { a: string }) => "string", rest => "none");
+>kindOfEntry : Symbol(kindOfEntry, Decl(staticGenericKeys.ts, 116, 5))
+>s : Symbol(s, Decl(staticGenericKeys.ts, 116, 21))
+>Same : Symbol(Same, Decl(staticGenericKeys.ts, 79, 80))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticGenericKeys.ts, 116, 21))
+>r : Symbol(r, Decl(staticGenericKeys.ts, 116, 54))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 116, 58))
+>rest : Symbol(rest, Decl(staticGenericKeys.ts, 116, 84))
+
+console.log("entries", same<D>({ a: undefined }), kindOfEntry({ a: undefined }), ((n: Nullable<D>): Nullable<D> => n)({ a: null, b: undefined }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>same : Symbol(same, Decl(staticGenericKeys.ts, 115, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 117, 32))
+>undefined : Symbol(undefined)
+>kindOfEntry : Symbol(kindOfEntry, Decl(staticGenericKeys.ts, 116, 5))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 117, 63))
+>undefined : Symbol(undefined)
+>n : Symbol(n, Decl(staticGenericKeys.ts, 117, 83))
+>Nullable : Symbol(Nullable, Decl(staticGenericKeys.ts, 110, 96))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>Nullable : Symbol(Nullable, Decl(staticGenericKeys.ts, 110, 96))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+>n : Symbol(n, Decl(staticGenericKeys.ts, 117, 83))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 117, 119))
+>b : Symbol(b, Decl(staticGenericKeys.ts, 117, 128))
+>undefined : Symbol(undefined)
+
+const mentioned: Same<{ [key: string]: string | undefined }> = { a: undefined };
+>mentioned : Symbol(mentioned, Decl(staticGenericKeys.ts, 118, 5))
+>Same : Symbol(Same, Decl(staticGenericKeys.ts, 79, 80))
+>key : Symbol(key, Decl(staticGenericKeys.ts, 118, 25))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 118, 64))
+>undefined : Symbol(undefined)
+
+const box = <T, K extends keyof T>(t: T, k: K): Boxed<T>[K] => ({ v: t[k] });
+>box : Symbol(box, Decl(staticGenericKeys.ts, 119, 5))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 119, 13))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 119, 15))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 119, 13))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 119, 35))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 119, 13))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 119, 40))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 119, 15))
+>Boxed : Symbol(Boxed, Decl(staticGenericKeys.ts, 113, 51))
+>T : Symbol(T, Decl(staticGenericKeys.ts, 119, 13))
+>K : Symbol(K, Decl(staticGenericKeys.ts, 119, 15))
+>v : Symbol(v, Decl(staticGenericKeys.ts, 119, 65))
+>t : Symbol(t, Decl(staticGenericKeys.ts, 119, 35))
+>k : Symbol(k, Decl(staticGenericKeys.ts, 119, 40))
+
+const boxed: { v: string | undefined } | undefined = box<D, string>({}, "b");
+>boxed : Symbol(boxed, Decl(staticGenericKeys.ts, 120, 5))
+>v : Symbol(v, Decl(staticGenericKeys.ts, 120, 14))
+>box : Symbol(box, Decl(staticGenericKeys.ts, 119, 5))
+>D : Symbol(D, Decl(staticGenericKeys.ts, 3, 10))
+
+console.log("inside", mentioned, boxed, box({ a: "x" }, "a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>mentioned : Symbol(mentioned, Decl(staticGenericKeys.ts, 118, 5))
+>boxed : Symbol(boxed, Decl(staticGenericKeys.ts, 120, 5))
+>box : Symbol(box, Decl(staticGenericKeys.ts, 119, 5))
+>a : Symbol(a, Decl(staticGenericKeys.ts, 121, 45))
+

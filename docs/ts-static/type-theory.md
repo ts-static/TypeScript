@@ -241,6 +241,19 @@ For the same reason as with numbers, an array doesn't satisfy `T extends { lengt
 
 A spread of a `T` keeps the properties of `T` that aren't replaced: for `v: T`, `{ ...v, y: 2.0 }` has type `Omit<T, "y"> & { y: double }`. The constraint has to prove that `T` is a record, as `T extends { x: 1 }` does, because the spread of a string or an array is neither. Nothing can stand before `...v`, and what follows must always be present. Otherwise the type would have to say which properties `T` doesn't have.
 
+**Generic keys.** The body of `<T, K extends keyof T>(t: T, k: K): T[K] => t[k]` is the same JavaScript for every `T`, and it can find nothing. The types take care of both:
+
+- **Only records and dictionaries have keys.** `keyof T` is `never` for a string, a number, an array, a tuple, a function and a class, because JavaScript stores `length` as a plain number and methods without their value. A property that is named by a literal can be read, because the compiler knows what to convert: `T["length"]` for `T extends string[]`, or `"abc"[k]` for a `K extends "length"`.
+- **An entry is like an optional property.** For `D = { [key: string]: string }`, `keyof D` is `string`, and `D[string]` is `string | undefined`. So `T[K]` includes `undefined` if `T` is a dictionary, except for its known keys. `string[][bigint]` stays `string`, because no `K extends keyof T` is an index of an array.
+- **A mapped type may lack the key.** For `m: { [P in keyof T]: bigint }`, `m[k]` converts to `bigint | undefined`, but not to `bigint`. The same goes for `{ [P in K]: bigint }`, which is a dictionary if `K` is `string`, and for `-?`, which can't make the entries of a dictionary present. The key is certainly there if `K` can only be literals, and the constraint of `T` requires each of them. Without a type for the result, each call gives the exact type: `bigint` for a `T` with a required property.
+- **`T[K]` doesn't convert to `Required<T>[K]`**, unless the key is certainly there in the same sense
+- **A mapped type copies only entries that are present**, so `{ [P in keyof D]: D[P] }` is `D`. Inside of another type, as in `{ [P in keyof D]: { v: D[P] } }`, `D[P]` includes `undefined`, as it does for an optional property. Generic code can create such a value with `{ v: t[k] }`.
+
+```ts
+const box = <T, K extends keyof T>(t: T, k: K): { [P in keyof T]: { v: T[P] } }[K] => ({ v: t[k] });
+box<{ [key: string]: string }, string>({}, "b"); // { v: undefined }
+```
+
 A `T extends { x: 1 }` doesn't convert to `{ x: 1; y?: string }`, because the type argument can declare `y` with another type.
 
 If only a constraint describes a function, it may expect fewer properties than the constraint says. For `v: T` with `T extends { f: (a: X) => string }`, the argument of `v.f(o)` is first converted to `X`, and then to what the function in the type argument expects.
@@ -278,7 +291,7 @@ Each call tests `j` against a deeper type, and some `Json` value tells any two o
 
 **Conversions are sound.** If `v : S` and `S ≤ T`, then the result has type `T`. The value belongs to some `Pᵢ`, which converts to at least one `Qⱼ`. Converting to a plain type gives exactly its declared properties, each with the right type by induction. "Recursive types" below says on what.
 
-**Reads are sound.** The value belongs to one member, so the property has the type that this member declares, or is missing where it is optional.
+**Reads are sound.** The value belongs to one member, so the property has the type that this member declares, or is missing where it is optional. With a generic key, the property is one that a record declares or an entry of a dictionary, which can be missing. `T[K]` says so for each `T`.
 
 **Known keys are sound.** A value under a key is only `undefined` if the key is missing, or if the type of the entries mentions `undefined`. So after `d.a !== undefined`, the key `a` is present and its value isn't `undefined`, which is what the narrowed type of `d` says. Values never change, so this stays true in closures and copies. The value is the same one, also for a record around `d`.
 

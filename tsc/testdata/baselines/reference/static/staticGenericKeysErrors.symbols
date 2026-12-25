@@ -1,0 +1,560 @@
+//// [tests/cases/static/staticGenericKeysErrors.ts] ////
+
+=== staticGenericKeysErrors.ts ===
+// A generic key can find nothing, and strings, arrays, functions and classes have no keys that generic code can read.
+
+
+export {};
+
+type D = { [key: string]: string };
+>D : Symbol(D, Decl(staticGenericKeysErrors.ts, 3, 10))
+>key : Symbol(key, Decl(staticGenericKeysErrors.ts, 5, 12))
+
+type Required<T> = { [P in keyof T]-?: T[P] };
+>Required : Symbol(Required, Decl(staticGenericKeysErrors.ts, 5, 35))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 6, 14))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 6, 22))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 6, 14))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 6, 14))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 6, 22))
+
+class C {
+>C : Symbol(C, Decl(staticGenericKeysErrors.ts, 6, 46))
+
+    constructor(private a: string, readonly v: string) {}
+>a : Symbol(C.a, Decl(staticGenericKeysErrors.ts, 8, 16))
+>v : Symbol(C.v, Decl(staticGenericKeysErrors.ts, 8, 34))
+
+    m(): string { return this.a; }
+>m : Symbol(C.m, Decl(staticGenericKeysErrors.ts, 8, 57))
+>this.a : Symbol(C.a, Decl(staticGenericKeysErrors.ts, 8, 16))
+>this : Symbol(C, Decl(staticGenericKeysErrors.ts, 6, 46))
+>a : Symbol(C.a, Decl(staticGenericKeysErrors.ts, 8, 16))
+}
+const get = <T, K extends keyof T>(t: T, k: K): T[K] => t[k];
+>get : Symbol(get, Decl(staticGenericKeysErrors.ts, 11, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 11, 13))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 11, 15))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 11, 13))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 11, 35))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 11, 13))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 11, 40))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 11, 15))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 11, 13))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 11, 15))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 11, 35))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 11, 40))
+
+// Dictionaries
+const known: { a: bigint; [key: string]: bigint } = { a: 1 };
+>known : Symbol(known, Decl(staticGenericKeysErrors.ts, 14, 5))
+>a : Symbol(a, Decl(staticGenericKeysErrors.ts, 14, 14))
+>key : Symbol(key, Decl(staticGenericKeysErrors.ts, 14, 27))
+>a : Symbol(a, Decl(staticGenericKeysErrors.ts, 14, 53))
+
+const a1: string = get<D, string>({}, "b");
+>a1 : Symbol(a1, Decl(staticGenericKeysErrors.ts, 15, 5))
+>get : Symbol(get, Decl(staticGenericKeysErrors.ts, 11, 5))
+>D : Symbol(D, Decl(staticGenericKeysErrors.ts, 3, 10))
+
+const a2: bigint = get(known, "b");
+>a2 : Symbol(a2, Decl(staticGenericKeysErrors.ts, 16, 5))
+>get : Symbol(get, Decl(staticGenericKeysErrors.ts, 11, 5))
+>known : Symbol(known, Decl(staticGenericKeysErrors.ts, 14, 5))
+
+const a3 = <T extends D, K extends keyof T>(t: T, k: K): string => t[k];
+>a3 : Symbol(a3, Decl(staticGenericKeysErrors.ts, 17, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 17, 12))
+>D : Symbol(D, Decl(staticGenericKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 17, 24))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 17, 12))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 17, 44))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 17, 12))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 17, 49))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 17, 24))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 17, 44))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 17, 49))
+
+const a4 = <T>(t: T, k: keyof T): T[keyof T] => t[k];
+>a4 : Symbol(a4, Decl(staticGenericKeysErrors.ts, 18, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 18, 12))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 18, 15))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 18, 12))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 18, 20))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 18, 12))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 18, 12))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 18, 12))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 18, 15))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 18, 20))
+
+const a5: string = a4<D>({}, "b");
+>a5 : Symbol(a5, Decl(staticGenericKeysErrors.ts, 19, 5))
+>a4 : Symbol(a4, Decl(staticGenericKeysErrors.ts, 18, 5))
+>D : Symbol(D, Decl(staticGenericKeysErrors.ts, 3, 10))
+
+const a6 = <T extends { d: D }>(t: T, k: string): string => t.d[k];
+>a6 : Symbol(a6, Decl(staticGenericKeysErrors.ts, 20, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 20, 12))
+>d : Symbol(d, Decl(staticGenericKeysErrors.ts, 20, 23))
+>D : Symbol(D, Decl(staticGenericKeysErrors.ts, 3, 10))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 20, 32))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 20, 12))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 20, 37))
+>t.d : Symbol(d, Decl(staticGenericKeysErrors.ts, 20, 23))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 20, 32))
+>d : Symbol(d, Decl(staticGenericKeysErrors.ts, 20, 23))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 20, 37))
+
+const a7 = <T extends D, K extends keyof T>(t: T, k: K): T[K] => undefined;
+>a7 : Symbol(a7, Decl(staticGenericKeysErrors.ts, 21, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 21, 12))
+>D : Symbol(D, Decl(staticGenericKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 21, 24))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 21, 12))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 21, 44))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 21, 12))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 21, 49))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 21, 24))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 21, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 21, 24))
+>undefined : Symbol(undefined)
+
+// Types without keys
+const b1 = get(["a"], 5);
+>b1 : Symbol(b1, Decl(staticGenericKeysErrors.ts, 24, 5))
+>get : Symbol(get, Decl(staticGenericKeysErrors.ts, 11, 5))
+
+const b2 = get("abc", "length");
+>b2 : Symbol(b2, Decl(staticGenericKeysErrors.ts, 25, 5))
+>get : Symbol(get, Decl(staticGenericKeysErrors.ts, 11, 5))
+
+const b3 = get("abc", "toUpperCase");
+>b3 : Symbol(b3, Decl(staticGenericKeysErrors.ts, 26, 5))
+>get : Symbol(get, Decl(staticGenericKeysErrors.ts, 11, 5))
+
+const b4 = get(new C("x", "y"), "m");
+>b4 : Symbol(b4, Decl(staticGenericKeysErrors.ts, 27, 5))
+>get : Symbol(get, Decl(staticGenericKeysErrors.ts, 11, 5))
+>C : Symbol(C, Decl(staticGenericKeysErrors.ts, 6, 46))
+
+const b5 = get(new C("x", "y"), "v");
+>b5 : Symbol(b5, Decl(staticGenericKeysErrors.ts, 28, 5))
+>get : Symbol(get, Decl(staticGenericKeysErrors.ts, 11, 5))
+>C : Symbol(C, Decl(staticGenericKeysErrors.ts, 6, 46))
+
+const b6 = get((x: string): string => x, "name");
+>b6 : Symbol(b6, Decl(staticGenericKeysErrors.ts, 29, 5))
+>get : Symbol(get, Decl(staticGenericKeysErrors.ts, 11, 5))
+>x : Symbol(x, Decl(staticGenericKeysErrors.ts, 29, 16))
+>x : Symbol(x, Decl(staticGenericKeysErrors.ts, 29, 16))
+
+const b7 = get<[string, bigint], "0">(["a", 1], "0");
+>b7 : Symbol(b7, Decl(staticGenericKeysErrors.ts, 30, 5))
+>get : Symbol(get, Decl(staticGenericKeysErrors.ts, 11, 5))
+
+const b8: keyof string = "length";
+>b8 : Symbol(b8, Decl(staticGenericKeysErrors.ts, 31, 5))
+
+const b9: keyof C = "v";
+>b9 : Symbol(b9, Decl(staticGenericKeysErrors.ts, 32, 5))
+>C : Symbol(C, Decl(staticGenericKeysErrors.ts, 6, 46))
+
+const b10: keyof string[] = "length";
+>b10 : Symbol(b10, Decl(staticGenericKeysErrors.ts, 33, 5))
+
+const b11: keyof (string | { length: bigint }) = "length";
+>b11 : Symbol(b11, Decl(staticGenericKeysErrors.ts, 34, 5))
+>length : Symbol(length, Decl(staticGenericKeysErrors.ts, 34, 28))
+
+const b12 = <T extends string[]>(): keyof T => "length";
+>b12 : Symbol(b12, Decl(staticGenericKeysErrors.ts, 35, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 35, 13))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 35, 13))
+
+const b13 = <T extends C>(t: T): T["a"] => t.a;
+>b13 : Symbol(b13, Decl(staticGenericKeysErrors.ts, 36, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 36, 13))
+>C : Symbol(C, Decl(staticGenericKeysErrors.ts, 6, 46))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 36, 26))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 36, 13))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 36, 13))
+>t.a : Symbol(C.a, Decl(staticGenericKeysErrors.ts, 8, 16))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 36, 26))
+>a : Symbol(C.a, Decl(staticGenericKeysErrors.ts, 8, 16))
+
+const b14 = <T extends string[]>(t: T): T["size"] => t.length;
+>b14 : Symbol(b14, Decl(staticGenericKeysErrors.ts, 37, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 37, 13))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 37, 33))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 37, 13))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 37, 13))
+>t.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 37, 33))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+
+// Mapped types
+const c1 = <T, K extends keyof T>(m: { [P in keyof T]: bigint }, k: K): bigint => m[k];
+>c1 : Symbol(c1, Decl(staticGenericKeysErrors.ts, 40, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 40, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 40, 14))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 40, 12))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 40, 34))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 40, 40))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 40, 12))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 40, 64))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 40, 14))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 40, 34))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 40, 64))
+
+const c2 = <T, K extends keyof T>(m: { [P in keyof T]-?: bigint }, k: K): bigint => m[k];
+>c2 : Symbol(c2, Decl(staticGenericKeysErrors.ts, 41, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 41, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 41, 14))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 41, 12))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 41, 34))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 41, 40))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 41, 12))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 41, 66))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 41, 14))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 41, 34))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 41, 66))
+
+const c3 = <K extends string>(m: { [P in K]: bigint }, k: K): bigint => m[k];
+>c3 : Symbol(c3, Decl(staticGenericKeysErrors.ts, 42, 5))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 42, 12))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 42, 30))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 42, 36))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 42, 12))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 42, 54))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 42, 12))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 42, 30))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 42, 54))
+
+const c4 = <T extends { a?: string }, K extends "a">(m: { [P in keyof T]: bigint }, k: K): bigint => m[k];
+>c4 : Symbol(c4, Decl(staticGenericKeysErrors.ts, 43, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 43, 12))
+>a : Symbol(a, Decl(staticGenericKeysErrors.ts, 43, 23))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 43, 37))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 43, 53))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 43, 59))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 43, 12))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 43, 83))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 43, 37))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 43, 53))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 43, 83))
+
+const c5 = <T extends { a: string } | { b: string }, K extends keyof T>(m: { [P in keyof T]: bigint }, k: K): bigint => m[k];
+>c5 : Symbol(c5, Decl(staticGenericKeysErrors.ts, 44, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 44, 12))
+>a : Symbol(a, Decl(staticGenericKeysErrors.ts, 44, 23))
+>b : Symbol(b, Decl(staticGenericKeysErrors.ts, 44, 39))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 44, 52))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 44, 12))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 44, 72))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 44, 78))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 44, 12))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 44, 102))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 44, 52))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 44, 72))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 44, 102))
+
+const c6 = <T, K extends keyof T>(m: { [P in keyof T as P]: bigint }, k: K): bigint => m[k];
+>c6 : Symbol(c6, Decl(staticGenericKeysErrors.ts, 45, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 45, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 45, 14))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 45, 12))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 45, 34))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 45, 40))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 45, 12))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 45, 40))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 45, 69))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 45, 14))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 45, 34))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 45, 69))
+
+const c7 = <T extends string[]>(m: { [P in keyof T]: bigint }, i: bigint): bigint => m[i];
+>c7 : Symbol(c7, Decl(staticGenericKeysErrors.ts, 46, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 46, 12))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 46, 32))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 46, 38))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 46, 12))
+>i : Symbol(i, Decl(staticGenericKeysErrors.ts, 46, 62))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 46, 32))
+>i : Symbol(i, Decl(staticGenericKeysErrors.ts, 46, 62))
+
+const c8 = <T extends D>(m: { [P in keyof T]: bigint }): bigint => m["b"];
+>c8 : Symbol(c8, Decl(staticGenericKeysErrors.ts, 47, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 47, 12))
+>D : Symbol(D, Decl(staticGenericKeysErrors.ts, 3, 10))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 47, 25))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 47, 31))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 47, 12))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 47, 25))
+
+const c9 = <T, K extends keyof T>(m: { [P in keyof T]: { v: T[P] } }, k: K): { v: T[K] } => m[k];
+>c9 : Symbol(c9, Decl(staticGenericKeysErrors.ts, 48, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 48, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 48, 14))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 48, 12))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 48, 34))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 48, 40))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 48, 12))
+>v : Symbol(v, Decl(staticGenericKeysErrors.ts, 48, 56))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 48, 12))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 48, 40))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 48, 69))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 48, 14))
+>v : Symbol(v, Decl(staticGenericKeysErrors.ts, 48, 78))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 48, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 48, 14))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 48, 34))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 48, 69))
+
+const c10 = <K extends "a" | "b">(m: { [P in K]: bigint }): bigint => m.b;
+>c10 : Symbol(c10, Decl(staticGenericKeysErrors.ts, 49, 5))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 49, 13))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 49, 34))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 49, 40))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 49, 13))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 49, 34))
+
+// `Required<T>` promises a value where `T` has none.
+const d1 = <T, K extends keyof T>(t: T, k: K): Required<T>[K] => t[k];
+>d1 : Symbol(d1, Decl(staticGenericKeysErrors.ts, 52, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 52, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 52, 14))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 52, 12))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 52, 34))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 52, 12))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 52, 39))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 52, 14))
+>Required : Symbol(Required, Decl(staticGenericKeysErrors.ts, 5, 35))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 52, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 52, 14))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 52, 34))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 52, 39))
+
+const d2 = <T extends { a?: string }, K extends "a">(t: T, k: K): Required<T>[K] => t[k];
+>d2 : Symbol(d2, Decl(staticGenericKeysErrors.ts, 53, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 53, 12))
+>a : Symbol(a, Decl(staticGenericKeysErrors.ts, 53, 23))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 53, 37))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 53, 53))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 53, 12))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 53, 58))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 53, 37))
+>Required : Symbol(Required, Decl(staticGenericKeysErrors.ts, 5, 35))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 53, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 53, 37))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 53, 53))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 53, 58))
+
+const d3 = <T, K extends keyof T>(t: T, k: K, f: (v: Required<T>[K]) => string): string => f(t[k]);
+>d3 : Symbol(d3, Decl(staticGenericKeysErrors.ts, 54, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 54, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 54, 14))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 54, 12))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 54, 34))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 54, 12))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 54, 39))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 54, 14))
+>f : Symbol(f, Decl(staticGenericKeysErrors.ts, 54, 45))
+>v : Symbol(v, Decl(staticGenericKeysErrors.ts, 54, 50))
+>Required : Symbol(Required, Decl(staticGenericKeysErrors.ts, 5, 35))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 54, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 54, 14))
+>f : Symbol(f, Decl(staticGenericKeysErrors.ts, 54, 45))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 54, 34))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 54, 39))
+
+const d4 = <T, K extends keyof T>(t: { [P in keyof T]?: T[P] }, k: K): Required<T>[K] => t[k];
+>d4 : Symbol(d4, Decl(staticGenericKeysErrors.ts, 55, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 55, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 55, 14))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 55, 12))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 55, 34))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 55, 40))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 55, 12))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 55, 12))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 55, 40))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 55, 63))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 55, 14))
+>Required : Symbol(Required, Decl(staticGenericKeysErrors.ts, 5, 35))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 55, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 55, 14))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 55, 34))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 55, 63))
+
+type Present<T> = { [P in keyof T]-?: T[P] };
+>Present : Symbol(Present, Decl(staticGenericKeysErrors.ts, 55, 94))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 56, 13))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 56, 21))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 56, 13))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 56, 13))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 56, 21))
+
+type Partial<T> = { [P in keyof T]?: T[P] };
+>Partial : Symbol(Partial, Decl(staticGenericKeysErrors.ts, 56, 45))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 57, 13))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 57, 21))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 57, 13))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 57, 13))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 57, 21))
+
+const d5 = <T extends { a: string }, K extends "a">(t: Partial<T>, k: K): Present<Partial<T>>[K] => t[k];
+>d5 : Symbol(d5, Decl(staticGenericKeysErrors.ts, 58, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 58, 12))
+>a : Symbol(a, Decl(staticGenericKeysErrors.ts, 58, 23))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 58, 36))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 58, 52))
+>Partial : Symbol(Partial, Decl(staticGenericKeysErrors.ts, 56, 45))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 58, 12))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 58, 66))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 58, 36))
+>Present : Symbol(Present, Decl(staticGenericKeysErrors.ts, 55, 94))
+>Partial : Symbol(Partial, Decl(staticGenericKeysErrors.ts, 56, 45))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 58, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 58, 36))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 58, 52))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 58, 66))
+
+// Values without keys don't convert to a mapped type, although they have none that it doesn't know.
+const e1 = <K extends string>(): { [P in K]?: bigint } => ["a"];
+>e1 : Symbol(e1, Decl(staticGenericKeysErrors.ts, 61, 5))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 61, 12))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 61, 36))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 61, 12))
+
+const e2 = <K extends string>(): { [P in K]?: bigint } => "abc";
+>e2 : Symbol(e2, Decl(staticGenericKeysErrors.ts, 62, 5))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 62, 12))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 62, 36))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 62, 12))
+
+const e3 = <K extends string>(): { [P in K]?: bigint } => new C("x", "y");
+>e3 : Symbol(e3, Decl(staticGenericKeysErrors.ts, 63, 5))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 63, 12))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 63, 36))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 63, 12))
+>C : Symbol(C, Decl(staticGenericKeysErrors.ts, 6, 46))
+
+const e4 = <K extends string>(): { [P in K]?: bigint } => (): string => "f";
+>e4 : Symbol(e4, Decl(staticGenericKeysErrors.ts, 64, 5))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 64, 12))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 64, 36))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 64, 12))
+
+const record = <K extends string>(m: { [P in K]: bigint }): bigint => 1;
+>record : Symbol(record, Decl(staticGenericKeysErrors.ts, 65, 5))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 65, 16))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 65, 34))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 65, 40))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 65, 16))
+
+const e5 = record([1]);
+>e5 : Symbol(e5, Decl(staticGenericKeysErrors.ts, 66, 5))
+>record : Symbol(record, Decl(staticGenericKeysErrors.ts, 65, 5))
+
+const e6 = record(new C("x", "y"));
+>e6 : Symbol(e6, Decl(staticGenericKeysErrors.ts, 67, 5))
+>record : Symbol(record, Decl(staticGenericKeysErrors.ts, 65, 5))
+>C : Symbol(C, Decl(staticGenericKeysErrors.ts, 6, 46))
+
+// Patterns
+const f1 = <T, K extends keyof T>(t: T, k: K): T[K] => {
+>f1 : Symbol(f1, Decl(staticGenericKeysErrors.ts, 70, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 70, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 70, 14))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 70, 12))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 70, 34))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 70, 12))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 70, 39))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 70, 14))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 70, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 70, 14))
+
+    const { [k]: x } = t;
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 70, 39))
+>x : Symbol(x, Decl(staticGenericKeysErrors.ts, 71, 11))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 70, 34))
+
+    return x;
+>x : Symbol(x, Decl(staticGenericKeysErrors.ts, 71, 11))
+
+};
+const f2 = <T, K extends keyof T>(m: { [P in keyof T]: bigint }, k: K): bigint => {
+>f2 : Symbol(f2, Decl(staticGenericKeysErrors.ts, 74, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 74, 12))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 74, 14))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 74, 12))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 74, 34))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 74, 40))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 74, 12))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 74, 64))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 74, 14))
+
+    const { [k]: x } = m;
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 74, 64))
+>x : Symbol(x, Decl(staticGenericKeysErrors.ts, 75, 11))
+>m : Symbol(m, Decl(staticGenericKeysErrors.ts, 74, 34))
+
+    return x;
+>x : Symbol(x, Decl(staticGenericKeysErrors.ts, 75, 11))
+
+};
+
+// A value that generic code didn't find, inside of another type
+type Boxed<T> = { [P in keyof T]: { v: T[P] } };
+>Boxed : Symbol(Boxed, Decl(staticGenericKeysErrors.ts, 77, 2))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 80, 11))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 80, 19))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 80, 11))
+>v : Symbol(v, Decl(staticGenericKeysErrors.ts, 80, 35))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 80, 11))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 80, 19))
+
+const box = <T, K extends keyof T>(t: T, k: K): Boxed<T>[K] => ({ v: t[k] });
+>box : Symbol(box, Decl(staticGenericKeysErrors.ts, 81, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 81, 13))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 81, 15))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 81, 13))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 81, 35))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 81, 13))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 81, 40))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 81, 15))
+>Boxed : Symbol(Boxed, Decl(staticGenericKeysErrors.ts, 77, 2))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 81, 13))
+>K : Symbol(K, Decl(staticGenericKeysErrors.ts, 81, 15))
+>v : Symbol(v, Decl(staticGenericKeysErrors.ts, 81, 65))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 81, 35))
+>k : Symbol(k, Decl(staticGenericKeysErrors.ts, 81, 40))
+
+const g1: { v: string } | undefined = box<D, string>({}, "b");
+>g1 : Symbol(g1, Decl(staticGenericKeysErrors.ts, 82, 5))
+>v : Symbol(v, Decl(staticGenericKeysErrors.ts, 82, 11))
+>box : Symbol(box, Decl(staticGenericKeysErrors.ts, 81, 5))
+>D : Symbol(D, Decl(staticGenericKeysErrors.ts, 3, 10))
+
+const g2 = <T extends D>(t: T): { [P in keyof T]: string } => t;
+>g2 : Symbol(g2, Decl(staticGenericKeysErrors.ts, 83, 5))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 83, 12))
+>D : Symbol(D, Decl(staticGenericKeysErrors.ts, 3, 10))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 83, 25))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 83, 12))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 83, 35))
+>T : Symbol(T, Decl(staticGenericKeysErrors.ts, 83, 12))
+>t : Symbol(t, Decl(staticGenericKeysErrors.ts, 83, 25))
+
+const g3: { [P in "a"]: D[P] } = { a: undefined };
+>g3 : Symbol(g3, Decl(staticGenericKeysErrors.ts, 84, 5))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 84, 13))
+>D : Symbol(D, Decl(staticGenericKeysErrors.ts, 3, 10))
+>P : Symbol(P, Decl(staticGenericKeysErrors.ts, 84, 13))
+>a : Symbol(a, Decl(staticGenericKeysErrors.ts, 84, 34))
+>undefined : Symbol(undefined)
+
+const g4: { a: string } = g3;
+>g4 : Symbol(g4, Decl(staticGenericKeysErrors.ts, 85, 5))
+>a : Symbol(a, Decl(staticGenericKeysErrors.ts, 85, 11))
+>g3 : Symbol(g3, Decl(staticGenericKeysErrors.ts, 84, 5))
+

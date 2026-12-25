@@ -241,6 +241,7 @@ type PropertiesTypesKey struct {
 	typeId        TypeId
 	include       TypeFlags
 	includeOrigin bool
+	includeNumber bool
 }
 
 // NonExistentPropertyKey
@@ -8532,7 +8533,7 @@ func (c *Checker) checkIndexedAccessIndexType(t *Type, accessNode *ast.Node) *Ty
 	indexType := t.AsIndexedAccessType().indexType
 	hasNumberIndexInfo := c.getIndexInfoOfType(objectType, c.numberType) != nil
 	if everyType(indexType, func(t *Type) bool {
-		return c.isTypeAssignableTo(t, c.getIndexTypeEx(objectType, IndexFlagsNone)) || hasNumberIndexInfo && (c.isApplicableIndexType(t, c.numberType) || c.static && t.flags&TypeFlagsBigInt != 0 && c.isIndexable(c.getApparentType(objectType)))
+		return c.isTypeAssignableTo(t, c.getIndexTypeEx(objectType, IndexFlagsNone)) || c.static && c.namesProperty(objectType, t) || hasNumberIndexInfo && (c.isApplicableIndexType(t, c.numberType) || c.static && t.flags&TypeFlagsBigInt != 0 && c.isIndexable(c.getApparentType(objectType)))
 	}) {
 		if accessNode.Kind == ast.KindElementAccessExpression && (ast.IsAssignmentTarget(accessNode) && objectType.objectFlags&ObjectFlagsMapped != 0 && getMappedTypeModifiers(objectType)&MappedTypeModifiersIncludeReadonly != 0 ||
 			c.static && (ast.IsAssignmentTarget(accessNode) || isDeleteTarget(accessNode))) {
@@ -21886,6 +21887,9 @@ func (c *Checker) resolveMappedTypeMembers(t *Type) {
 				indexKeyType = c.numberType
 			}
 			propType := c.instantiateType(templateType, appendTypeMapping(t.AsMappedType().mapper, typeParameter, keyType))
+			if c.static {
+				propType = c.getTypeOfCopiedEntry(t, keyType, propType)
+			}
 			modifiersIndexInfo := c.getApplicableIndexInfo(modifiersType, propNameType)
 			isReadonly := templateModifiers&MappedTypeModifiersIncludeReadonly != 0 || templateModifiers&MappedTypeModifiersExcludeReadonly == 0 && modifiersIndexInfo != nil && modifiersIndexInfo.isReadonly
 			indexInfo := c.newIndexInfo(indexKeyType, propType, isReadonly, nil, nil)
@@ -28116,6 +28120,8 @@ func (c *Checker) getIndexTypeEx(t *Type, indexFlags IndexFlags) *Type {
 	switch {
 	case c.isNoInferType(t):
 		return c.getNoInferType(c.getIndexTypeEx(t.AsSubstitutionType().baseType, indexFlags))
+	case c.static && indexFlags&IndexFlagsAllProperties == 0 && c.hasNoKeys(t):
+		return c.neverType
 	case c.shouldDeferIndexType(t, indexFlags):
 		return c.getIndexTypeForGenericType(t, indexFlags)
 	case t.flags&TypeFlagsUnion != 0:
@@ -28133,7 +28139,7 @@ func (c *Checker) getIndexTypeEx(t *Type, indexFlags IndexFlags) *Type {
 	}
 	include := core.IfElse(indexFlags&IndexFlagsNoIndexSignatures != 0, TypeFlagsStringLiteral, TypeFlagsStringLike) |
 		core.IfElse(indexFlags&IndexFlagsStringsOnly != 0, TypeFlagsNone, TypeFlagsNumberLike|TypeFlagsESSymbolLike)
-	return c.getLiteralTypeFromProperties(t, include, indexFlags == IndexFlagsNone)
+	return c.getLiteralTypeFromProperties(t, include, indexFlags == IndexFlagsNone, !c.static || indexFlags&IndexFlagsAllProperties != 0 /*includeNumber*/)
 }
 
 func (c *Checker) getExtractStringType(t *Type) *Type {
@@ -28144,8 +28150,8 @@ func (c *Checker) getExtractStringType(t *Type) *Type {
 	return c.stringType
 }
 
-func (c *Checker) getLiteralTypeFromProperties(t *Type, include TypeFlags, includeOrigin bool) *Type {
-	key := PropertiesTypesKey{typeId: t.id, include: include, includeOrigin: includeOrigin}
+func (c *Checker) getLiteralTypeFromProperties(t *Type, include TypeFlags, includeOrigin bool, includeNumber bool) *Type {
+	key := PropertiesTypesKey{typeId: t.id, include: include, includeOrigin: includeOrigin, includeNumber: includeNumber}
 	if cached, ok := c.propertiesTypes[key]; ok {
 		return cached
 	}
@@ -28161,7 +28167,7 @@ func (c *Checker) getLiteralTypeFromProperties(t *Type, include TypeFlags, inclu
 	}
 	for _, info := range indexInfos {
 		if info != c.enumNumberIndexInfo && c.isKeyTypeIncluded(info.keyType, include) {
-			if info.keyType == c.stringType && include&TypeFlagsNumber != 0 {
+			if info.keyType == c.stringType && include&TypeFlagsNumber != 0 && includeNumber {
 				types = append(types, c.stringOrNumberType)
 			} else {
 				types = append(types, info.keyType)
@@ -28316,7 +28322,7 @@ func (c *Checker) getIndexTypeForMappedType(t *Type, indexFlags IndexFlags) *Typ
 		}
 		// `keyof` currently always returns `string | number` for concrete `string` index signatures - the below ternary keeps that behavior for mapped types
 		// See `getLiteralTypeFromProperties` where there's a similar ternary to cause the same behavior.
-		keyTypes = append(keyTypes, core.IfElse(propNameType == c.stringType, c.stringOrNumberType, propNameType))
+		keyTypes = append(keyTypes, core.IfElse(propNameType == c.stringType && !c.static, c.stringOrNumberType, propNameType))
 	}
 	// Calling getApparentType on the `T` of a `keyof T` in the constraint type of a generic mapped type can
 	// trigger a circularity. For example, `T extends { [P in keyof T & string as Captitalize<P>]: any }` is
@@ -28391,6 +28397,10 @@ func (c *Checker) getIndexedAccessTypeOrUndefined(objectType *Type, indexType *T
 		}
 		// Defer the operation by creating an indexed access type.
 		persistentAccessFlags := accessFlags & AccessFlagsPersistent
+		if c.static && persistentAccessFlags != 0 && !someType(c.getBaseConstraintOrType(objectType), c.isIndexable) {
+			// The type `T[K]` includes `undefined` itself where nothing can be found, so it is the same as in a declaration.
+			persistentAccessFlags = AccessFlagsNone
+		}
 		key := getIndexedAccessKey(objectType, indexType, persistentAccessFlags, alias)
 		t := c.indexedAccessTypes[key]
 		if t == nil {
@@ -28558,6 +28568,9 @@ func (c *Checker) getPropertyTypeForIndexType(originalObjectType *Type, objectTy
 						indexType.flags&TypeFlagsEnumLiteral != 0 &&
 						c.getParentOfSymbol(indexType.symbol) == objectType.symbol)) {
 				return c.getUnionType([]*Type{indexInfo.valueType, c.missingType})
+			}
+			if c.static && accessExpression == nil && accessFlags&AccessFlagsPresentEntry == 0 && c.isDictionary(objectType) {
+				return c.getUnionType([]*Type{indexInfo.valueType, c.undefinedType})
 			}
 			return indexInfo.valueType
 		}
@@ -29428,7 +29441,7 @@ func (c *Checker) getSimplifiedIndexedAccessTypeWorker(t *Type, writing bool) *T
 	// K is generic and N is assignable to P, instantiate E using a mapper that substitutes the index type for P.
 	// For example, for an index access { [P in K]: Box<T[P]> }[X], we construct the type Box<T[X]>.
 	if c.isGenericMappedType(objectType) {
-		if c.getMappedTypeNameTypeKind(objectType) != MappedTypeNameTypeKindRemapping {
+		if c.getMappedTypeNameTypeKind(objectType) != MappedTypeNameTypeKindRemapping && !(writing && c.promisesMissingKey(objectType, t.AsIndexedAccessType().indexType)) {
 			return c.mapType(c.substituteIndexedMappedType(objectType, t.AsIndexedAccessType().indexType), func(t *Type) *Type {
 				return c.getSimplifiedType(t, writing)
 			})
@@ -30793,6 +30806,7 @@ func (c *Checker) substituteIndexedMappedType(objectType *Type, index *Type) *Ty
 			isOptional = c.couldAccessOptionalProperty(objectType, index)
 		}
 	}
+	isOptional = isOptional || c.mayMissKey(objectType, index) && !c.copiesProperties(objectType)
 	return c.addOptionalityEx(instantiatedTemplateType, true /*isProperty*/, isOptional)
 }
 

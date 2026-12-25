@@ -14,7 +14,6 @@ console.log(optional({}), optional({ constructor: "c" }));
 
 const byKey = <T, K extends keyof T>(v: T, k: K): T[K] => v[k];
 console.log(byKey<{ constructor?: string; }, "constructor">({}, "constructor"), byKey({ constructor: "c" }, "constructor"));
-console.log(byKey(["a", "b"], 1.0));
 
 const pattern = <T extends { a?: string; constructor?: string; }>(v: T): string | undefined => {
     const { constructor, ...rest } = v;
@@ -47,7 +46,6 @@ const optional = (v) => __get_1(v, "constructor");
 __console.log(optional({}), optional({ constructor: "c" }));
 const byKey = (v, k) => __get_1(v, k);
 __console.log(byKey({}, "constructor"), byKey({ constructor: "c" }, "constructor"));
-console.log(byKey(["a", "b"], 1.0));
 const pattern = (v) => {
     const { constructor, ...rest } = __convert_1(v);
     console.log(typeof rest.a === "string" ? (({ a }) => a)(__convert_2(rest)) : typeof rest === "object" && rest !== null && !Array.isArray(rest) && !(rest instanceof __Class) && typeof rest.b === "string" ? (({ b }) => b)(__convert_3(rest)) : (others => "others")(rest));

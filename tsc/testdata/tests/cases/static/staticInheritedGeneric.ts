@@ -11,7 +11,6 @@ console.log(optional({}), optional({ constructor: "c" }));
 
 const byKey = <T, K extends keyof T>(v: T, k: K): T[K] => v[k];
 console.log(byKey<{ constructor?: string; }, "constructor">({}, "constructor"), byKey({ constructor: "c" }, "constructor"));
-console.log(byKey(["a", "b"], 1.0));
 
 const pattern = <T extends { a?: string; constructor?: string; }>(v: T): string | undefined => {
     const { constructor, ...rest } = v;

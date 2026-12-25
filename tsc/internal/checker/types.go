@@ -414,6 +414,7 @@ const (
 	AccessFlagsReportDeprecated           AccessFlags = 1 << 6
 	AccessFlagsSuppressNoImplicitAnyError AccessFlags = 1 << 7
 	AccessFlagsContextual                 AccessFlags = 1 << 8
+	AccessFlagsPresentEntry               AccessFlags = 1 << 9 // In ts-static, the dictionary certainly has the entry
 	AccessFlagsPersistent                             = AccessFlagsIncludeUndefined
 )
 
@@ -1533,6 +1534,7 @@ const (
 	IndexFlagsStringsOnly       IndexFlags = 1 << 0
 	IndexFlagsNoIndexSignatures IndexFlags = 1 << 1
 	IndexFlagsNoReducibleCheck  IndexFlags = 1 << 2
+	IndexFlagsAllProperties     IndexFlags = 1 << 3 // The keys as TypeScript has them, also those of strings, arrays, functions and classes in ts-static
 )
 
 // IndexType

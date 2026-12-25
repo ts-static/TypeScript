@@ -19,7 +19,7 @@ For each rule, small programs were compiled with `static` and run, about 300 in 
 
 ## Summary
 
-Of the rules below, 14 new ones are open: tickets 55 to 68. Tickets 35, 45, 48 and 49 were known before. Tickets 49, 58, 61, 62 and 64 are done. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
+Of the rules below, 14 new ones are open: tickets 55 to 68. Tickets 35, 45, 48 and 49 were known before. Tickets 49, 58, 59, 60, 61, 62 and 64 are done. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
 
 ## Claims without proof
 
@@ -60,8 +60,8 @@ Of the rules below, 14 new ones are open: tickets 55 to 68. Tickets 35, 45, 48 a
 | The same with a tuple type or an array that is spread in a call | bans | `RulesErrors` |
 | A function that returns something converts to one that returns `void` | fixes | `Rules` |
 | Type parameters are compared as `any` in methods | bans | `staticMethodParameters`, `RulesErrors` |
-| Methods lose their `this` when they are read | fixes for names | `staticMethods`, `staticMethodsGeneric` |
-| The same with a generic key | **open** | ticket 60 |
+| Methods lose their `this` when they are read | fixes for names, and for keys that are literals | `staticMethods`, `staticMethodsGeneric` |
+| The same with a generic key | bans | `staticGenericKeysErrors` |
 
 ## Reading values
 
@@ -69,10 +69,13 @@ Of the rules below, 14 new ones are open: tickets 55 to 68. Tickets 35, 45, 48 a
 | --- | --- | --- |
 | An index or key that isn't in the value | fixes, the type includes `undefined` | `staticIndexes`, `RulesErrors` |
 | The same in a union with a member that has the property | **open** | ticket 66 |
-| The same for `T[K]`, if `T` is a dictionary or an array | **open** | ticket 59 |
-| `m[k]` for a mapped type over `keyof T` ignores that `T` can have optional properties | **open** | ticket 59 |
-| `length` is a plain number in JavaScript | fixes for names | `staticBigintPlaces`, `staticIndexErrors` |
-| The same with a generic key | **open** | ticket 60 |
+| The same for `T[K]`, if `T` is a dictionary | fixes, `T[K]` includes `undefined` | `staticGenericKeys`, `staticGenericKeysErrors` |
+| The same for `T[K]`, if `T` is an array | bans, `keyof` is `never` | `staticGenericKeysErrors` |
+| `m[k]` for a mapped type over `keyof T` ignores that `T` can be a dictionary or have optional properties | fixes, the type includes `undefined` | `staticGenericKeys`, `staticGenericKeysErrors` |
+| The same for a mapped type over `K extends string`, if `K` is `string` | fixes, the type includes `undefined` | `staticGenericKeys`, `staticGenericKeysErrors` |
+| `T[K]` converts to `Required<T>[K]` | bans, unless the constraint requires the key | `staticGenericKeys`, `staticGenericKeysErrors` |
+| `length` is a plain number in JavaScript | fixes for names, and for keys that are literals | `staticBigintPlaces`, `staticIndexErrors` |
+| The same with a generic key | bans, `keyof` is `never` | `staticGenericKeysErrors` |
 | Every record has properties such as `toString` | fixes | `staticInheritedProperties`, `staticInheritedGeneric`, model 9 |
 
 ## Literals, spreads and patterns

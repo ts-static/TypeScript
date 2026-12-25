@@ -1,0 +1,916 @@
+//// [tests/cases/static/staticGenericKeys.ts] ////
+
+=== staticGenericKeys.ts ===
+// Reads with a generic key find nothing where the key can be missing. The type says so, but stays exact at each call.
+
+
+export {};
+
+type D = { [key: string]: string };
+>D : D
+>key : string
+
+type Known = { a: bigint; [key: string]: bigint };
+>Known : Known
+>a : bigint
+>key : string
+
+type Person = { name: string; age: bigint; nick?: string };
+>Person : Person
+>name : string
+>age : bigint
+>nick : string | undefined
+
+type Optional<T> = { [P in keyof T]?: T[P] };
+>Optional : Optional<T>
+
+type Required<T> = { [P in keyof T]-?: T[P] };
+>Required : Required<T>
+
+const get = <T, K extends keyof T>(t: T, k: K): T[K] => t[k];
+>get : <T, K extends keyof T>(t: T, k: K) => T[K]
+><T, K extends keyof T>(t: T, k: K): T[K] => t[k] : <T, K extends keyof T>(t: T, k: K) => T[K]
+>t : T
+>k : K
+>t[k] : T[K]
+>t : T
+>k : K
+
+const person: Person = { name: "Ann", age: 3 };
+>person : Person
+>{ name: "Ann", age: 3 } : { name: string; age: bigint; }
+>name : string
+>"Ann" : "Ann"
+>age : bigint
+>3 : 3
+
+const name: string = get(person, "name");
+>name : string
+>get(person, "name") : string
+>get : <T, K extends keyof T>(t: T, k: K) => T[K]
+>person : Person
+>"name" : "name"
+
+const age: bigint = get(person, "age");
+>age : bigint
+>get(person, "age") : bigint
+>get : <T, K extends keyof T>(t: T, k: K) => T[K]
+>person : Person
+>"age" : "age"
+
+const nick: string | undefined = get(person, "nick");
+>nick : string | undefined
+>get(person, "nick") : string | undefined
+>get : <T, K extends keyof T>(t: T, k: K) => T[K]
+>person : Person
+>"nick" : "nick"
+
+console.log("record", name, age, nick);
+>console.log("record", name, age, nick) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"record" : "record"
+>name : string
+>age : bigint
+>nick : string | undefined
+
+const d: D = { a: "x" };
+>d : D
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+
+const known: Known = { a: 1 };
+>known : Known
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+
+const first: bigint = get(known, "a");
+>first : bigint
+>get(known, "a") : bigint
+>get : <T, K extends keyof T>(t: T, k: K) => T[K]
+>known : Known
+>"a" : "a"
+
+const missing: string | undefined = get(d, "b");
+>missing : string | undefined
+>get(d, "b") : string | undefined
+>get : <T, K extends keyof T>(t: T, k: K) => T[K]
+>d : D
+>"b" : "b"
+
+const other: bigint | undefined = get(known, "b");
+>other : bigint | undefined
+>get(known, "b") : bigint | undefined
+>get : <T, K extends keyof T>(t: T, k: K) => T[K]
+>known : Known
+>"b" : "b"
+
+console.log("dictionary", get(d, "a"), missing, first, other);
+>console.log("dictionary", get(d, "a"), missing, first, other) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"dictionary" : "dictionary"
+>get(d, "a") : string | undefined
+>get : <T, K extends keyof T>(t: T, k: K) => T[K]
+>d : D
+>"a" : "a"
+>missing : string | undefined
+>first : bigint
+>other : bigint | undefined
+
+if (d.a !== undefined) {
+>d.a !== undefined : boolean
+>d.a : string | undefined
+>d : D
+>a : string | undefined
+>undefined : undefined
+
+    const checked: string = get(d, "a");
+>checked : string
+>get(d, "a") : string
+>get : <T, K extends keyof T>(t: T, k: K) => T[K]
+>d : { [key: string]: string; a: string; }
+>"a" : "a"
+
+    console.log("checked", checked);
+>console.log("checked", checked) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"checked" : "checked"
+>checked : string
+}
+
+// A constraint with a dictionary, for which the inferred type knows its keys
+const at = <T extends D, K extends keyof T>(t: T, k: K): T[K] => t[k];
+>at : <T extends D, K extends keyof T>(t: T, k: K) => T[K]
+><T extends D, K extends keyof T>(t: T, k: K): T[K] => t[k] : <T extends D, K extends keyof T>(t: T, k: K) => T[K]
+>t : T
+>k : K
+>t[k] : T[K]
+>t : T
+>k : K
+
+const read = <T extends D, K extends keyof T>(t: T, k: K): string | undefined => t[k];
+>read : <T extends D, K extends keyof T>(t: T, k: K) => string | undefined
+><T extends D, K extends keyof T>(t: T, k: K): string | undefined => t[k] : <T extends D, K extends keyof T>(t: T, k: K) => string | undefined
+>t : T
+>k : K
+>t[k] : string | undefined
+>t : T
+>k : K
+
+const inferred: string = at({ a: "1" }, "a");
+>inferred : string
+>at({ a: "1" }, "a") : string
+>at : <T extends D, K extends keyof T>(t: T, k: K) => T[K]
+>{ a: "1" } : { a: string; }
+>a : string
+>"1" : "1"
+>"a" : "a"
+
+console.log("constraint", inferred, at<D, string>({}, "b"), read<D, string>({}, "b"));
+>console.log("constraint", inferred, at<D, string>({}, "b"), read<D, string>({}, "b")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"constraint" : "constraint"
+>inferred : string
+>at<D, string>({}, "b") : string | undefined
+>at : <T extends D, K extends keyof T>(t: T, k: K) => T[K]
+>{} : {}
+>"b" : "b"
+>read<D, string>({}, "b") : string | undefined
+>read : <T extends D, K extends keyof T>(t: T, k: K) => string | undefined
+>{} : {}
+>"b" : "b"
+
+// Types that are written out
+const entry: D[string] = undefined;
+>entry : string | undefined
+>undefined : undefined
+
+const entryB: D["b"] = undefined;
+>entryB : string | undefined
+>undefined : undefined
+
+const any: D[keyof D] = undefined;
+>any : string | undefined
+>undefined : undefined
+
+const element: string[][bigint] = "e";
+>element : string
+>"e" : "e"
+
+console.log("written", entry, entryB, any, element);
+>console.log("written", entry, entryB, any, element) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"written" : "written"
+>entry : undefined
+>entryB : undefined
+>any : undefined
+>element : string
+
+// Without a type for the result, a mapped type is read exactly at each call.
+const count = <T, K extends keyof T>(m: { [P in keyof T]: bigint }, k: K) => m[k];
+>count : <T, K extends keyof T>(m: { [P in keyof T]: bigint; }, k: K) => { [P in keyof T]: bigint; }[K]
+><T, K extends keyof T>(m: { [P in keyof T]: bigint }, k: K) => m[k] : <T, K extends keyof T>(m: { [P in keyof T]: bigint; }, k: K) => { [P in keyof T]: bigint; }[K]
+>m : { [P in keyof T]: bigint; }
+>k : K
+>m[k] : { [P in keyof T]: bigint; }[K]
+>m : { [P in keyof T]: bigint; }
+>k : K
+
+const c1: bigint = count<{ a: string }, "a">({ a: 1 }, "a");
+>c1 : bigint
+>count<{ a: string }, "a">({ a: 1 }, "a") : bigint
+>count : <T, K extends keyof T>(m: { [P in keyof T]: bigint; }, k: K) => { [P in keyof T]: bigint; }[K]
+>a : string
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>"a" : "a"
+
+const c2: bigint | undefined = count<{ a?: string }, "a">({}, "a");
+>c2 : bigint | undefined
+>count<{ a?: string }, "a">({}, "a") : bigint | undefined
+>count : <T, K extends keyof T>(m: { [P in keyof T]: bigint; }, k: K) => { [P in keyof T]: bigint; }[K]
+>a : string | undefined
+>{} : {}
+>"a" : "a"
+
+const c3: bigint | undefined = count<D, string>({}, "b");
+>c3 : bigint | undefined
+>count<D, string>({}, "b") : bigint | undefined
+>count : <T, K extends keyof T>(m: { [P in keyof T]: bigint; }, k: K) => { [P in keyof T]: bigint; }[K]
+>{} : {}
+>"b" : "b"
+
+console.log("mapped", c1, c2, c3);
+>console.log("mapped", c1, c2, c3) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"mapped" : "mapped"
+>c1 : bigint
+>c2 : bigint | undefined
+>c3 : bigint | undefined
+
+const present = <T, K extends keyof T>(m: { [P in keyof T]-?: bigint }, k: K) => m[k];
+>present : <T, K extends keyof T>(m: { [P in keyof T]-?: bigint; }, k: K) => { [P in keyof T]-?: bigint; }[K]
+><T, K extends keyof T>(m: { [P in keyof T]-?: bigint }, k: K) => m[k] : <T, K extends keyof T>(m: { [P in keyof T]-?: bigint; }, k: K) => { [P in keyof T]-?: bigint; }[K]
+>m : { [P in keyof T]-?: bigint; }
+>k : K
+>m[k] : { [P in keyof T]-?: bigint; }[K]
+>m : { [P in keyof T]-?: bigint; }
+>k : K
+
+const p1: bigint = present<{ a?: string }, "a">({ a: 1 }, "a");
+>p1 : bigint
+>present<{ a?: string }, "a">({ a: 1 }, "a") : bigint
+>present : <T, K extends keyof T>(m: { [P in keyof T]-?: bigint; }, k: K) => { [P in keyof T]-?: bigint; }[K]
+>a : string | undefined
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>"a" : "a"
+
+const p2: bigint | undefined = present<D, string>({}, "b");
+>p2 : bigint | undefined
+>present<D, string>({}, "b") : bigint | undefined
+>present : <T, K extends keyof T>(m: { [P in keyof T]-?: bigint; }, k: K) => { [P in keyof T]-?: bigint; }[K]
+>{} : {}
+>"b" : "b"
+
+console.log("present", p1, p2);
+>console.log("present", p1, p2) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"present" : "present"
+>p1 : bigint
+>p2 : bigint | undefined
+
+const record = <K extends string>(m: { [P in K]: bigint }, k: K) => m[k];
+>record : <K extends string>(m: { [P in K]: bigint; }, k: K) => { [P in K]: bigint; }[K]
+><K extends string>(m: { [P in K]: bigint }, k: K) => m[k] : <K extends string>(m: { [P in K]: bigint; }, k: K) => { [P in K]: bigint; }[K]
+>m : { [P in K]: bigint; }
+>k : K
+>m[k] : { [P in K]: bigint; }[K]
+>m : { [P in K]: bigint; }
+>k : K
+
+const r1: bigint = record<"a">({ a: 1 }, "a");
+>r1 : bigint
+>record<"a">({ a: 1 }, "a") : bigint
+>record : <K extends string>(m: { [P in K]: bigint; }, k: K) => { [P in K]: bigint; }[K]
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>"a" : "a"
+
+const r2: bigint | undefined = record<string>({}, "b");
+>r2 : bigint | undefined
+>record<string>({}, "b") : bigint | undefined
+>record : <K extends string>(m: { [P in K]: bigint; }, k: K) => { [P in K]: bigint; }[K]
+>{} : {}
+>"b" : "b"
+
+console.log("over keys", r1, r2);
+>console.log("over keys", r1, r2) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"over keys" : "over keys"
+>r1 : bigint
+>r2 : bigint | undefined
+
+// A key that is certainly there
+const required = <T extends { a: string }, K extends "a">(m: { [P in keyof T]: bigint }, k: K): bigint => m[k];
+>required : <T extends { a: string; }, K extends "a">(m: { [P in keyof T]: bigint; }, k: K) => bigint
+><T extends { a: string }, K extends "a">(m: { [P in keyof T]: bigint }, k: K): bigint => m[k] : <T extends { a: string; }, K extends "a">(m: { [P in keyof T]: bigint; }, k: K) => bigint
+>a : string
+>m : { [P in keyof T]: bigint; }
+>k : K
+>m[k] : { [P in keyof T]: bigint; }[K]
+>m : { [P in keyof T]: bigint; }
+>k : K
+
+const literal = <K extends "a" | "b">(m: { [P in K]: bigint }, k: K): bigint => m[k];
+>literal : <K extends "a" | "b">(m: { [P in K]: bigint; }, k: K) => bigint
+><K extends "a" | "b">(m: { [P in K]: bigint }, k: K): bigint => m[k] : <K extends "a" | "b">(m: { [P in K]: bigint; }, k: K) => bigint
+>m : { [P in K]: bigint; }
+>k : K
+>m[k] : { [P in K]: bigint; }[K]
+>m : { [P in K]: bigint; }
+>k : K
+
+const sure = <T extends { a: string }, K extends "a">(t: T, k: K): Required<T>[K] => t[k];
+>sure : <T extends { a: string; }, K extends "a">(t: T, k: K) => Required<T>[K]
+><T extends { a: string }, K extends "a">(t: T, k: K): Required<T>[K] => t[k] : <T extends { a: string; }, K extends "a">(t: T, k: K) => Required<T>[K]
+>a : string
+>t : T
+>k : K
+>t[k] : T[K]
+>t : T
+>k : K
+
+console.log("certain", required<{ a: string }, "a">({ a: 1 }, "a"), literal<"a">({ a: 2 }, "a"), sure<{ a: string }, "a">({ a: "s" }, "a"));
+>console.log("certain", required<{ a: string }, "a">({ a: 1 }, "a"), literal<"a">({ a: 2 }, "a"), sure<{ a: string }, "a">({ a: "s" }, "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"certain" : "certain"
+>required<{ a: string }, "a">({ a: 1 }, "a") : bigint
+>required : <T extends { a: string; }, K extends "a">(m: { [P in keyof T]: bigint; }, k: K) => bigint
+>a : string
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>"a" : "a"
+>literal<"a">({ a: 2 }, "a") : bigint
+>literal : <K extends "a" | "b">(m: { [P in K]: bigint; }, k: K) => bigint
+>{ a: 2 } : { a: bigint; }
+>a : bigint
+>2 : 2
+>"a" : "a"
+>sure<{ a: string }, "a">({ a: "s" }, "a") : string
+>sure : <T extends { a: string; }, K extends "a">(t: T, k: K) => Required<T>[K]
+>a : string
+>{ a: "s" } : { a: string; }
+>a : string
+>"s" : "s"
+>"a" : "a"
+
+// Copies of `T` have the same types as `T`, or `undefined` in addition.
+const fromRequired = <T, K extends keyof T>(t: Required<T>, k: K): T[K] => t[k];
+>fromRequired : <T, K extends keyof T>(t: Required<T>, k: K) => T[K]
+><T, K extends keyof T>(t: Required<T>, k: K): T[K] => t[k] : <T, K extends keyof T>(t: Required<T>, k: K) => T[K]
+>t : Required<T>
+>k : K
+>t[k] : Required<T>[K]
+>t : Required<T>
+>k : K
+
+const ownType = <T, K extends keyof T>(t: Required<T>, k: K): Required<T>[K] => t[k];
+>ownType : <T, K extends keyof T>(t: Required<T>, k: K) => Required<T>[K]
+><T, K extends keyof T>(t: Required<T>, k: K): Required<T>[K] => t[k] : <T, K extends keyof T>(t: Required<T>, k: K) => Required<T>[K]
+>t : Required<T>
+>k : K
+>t[k] : Required<T>[K]
+>t : Required<T>
+>k : K
+
+const fromOptional = <T, K extends keyof T>(t: Optional<T>, k: K): T[K] | undefined => t[k];
+>fromOptional : <T, K extends keyof T>(t: Optional<T>, k: K) => T[K] | undefined
+><T, K extends keyof T>(t: Optional<T>, k: K): T[K] | undefined => t[k] : <T, K extends keyof T>(t: Optional<T>, k: K) => T[K] | undefined
+>t : Optional<T>
+>k : K
+>t[k] : Optional<T>[K]
+>t : Optional<T>
+>k : K
+
+const fromPart = <T, K extends keyof T>(t: { [P in K]: T[P] }, k: K): T[K] => t[k];
+>fromPart : <T, K extends keyof T>(t: { [P in K]: T[P]; }, k: K) => T[K]
+><T, K extends keyof T>(t: { [P in K]: T[P] }, k: K): T[K] => t[k] : <T, K extends keyof T>(t: { [P in K]: T[P]; }, k: K) => T[K]
+>t : { [P in K]: T[P]; }
+>k : K
+>t[k] : { [P in K]: T[P]; }[K]
+>t : { [P in K]: T[P]; }
+>k : K
+
+const own: string = ownType<{ a?: string }, "a">({ a: "o" }, "a");
+>own : string
+>ownType<{ a?: string }, "a">({ a: "o" }, "a") : string
+>ownType : <T, K extends keyof T>(t: Required<T>, k: K) => Required<T>[K]
+>a : string | undefined
+>{ a: "o" } : { a: string; }
+>a : string
+>"o" : "o"
+>"a" : "a"
+
+console.log("copies", fromRequired<{ a?: string }, "a">({ a: "r" }, "a"), own, fromOptional<{ a: string }, "a">({}, "a"), fromPart<D, string>({}, "b"));
+>console.log("copies", fromRequired<{ a?: string }, "a">({ a: "r" }, "a"), own, fromOptional<{ a: string }, "a">({}, "a"), fromPart<D, string>({}, "b")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"copies" : "copies"
+>fromRequired<{ a?: string }, "a">({ a: "r" }, "a") : string | undefined
+>fromRequired : <T, K extends keyof T>(t: Required<T>, k: K) => T[K]
+>a : string | undefined
+>{ a: "r" } : { a: string; }
+>a : string
+>"r" : "r"
+>"a" : "a"
+>own : string
+>fromOptional<{ a: string }, "a">({}, "a") : string | undefined
+>fromOptional : <T, K extends keyof T>(t: Optional<T>, k: K) => T[K] | undefined
+>a : string
+>{} : {}
+>"a" : "a"
+>fromPart<D, string>({}, "b") : string | undefined
+>fromPart : <T, K extends keyof T>(t: { [P in K]: T[P]; }, k: K) => T[K]
+>{} : {}
+>"b" : "b"
+
+// Other types around the read
+const all = <T>(t: T, k: keyof T): T[keyof T] => t[k];
+>all : <T>(t: T, k: keyof T) => T[keyof T]
+><T>(t: T, k: keyof T): T[keyof T] => t[k] : <T>(t: T, k: keyof T) => T[keyof T]
+>t : T
+>k : keyof T
+>t[k] : T[keyof T]
+>t : T
+>k : keyof T
+
+const chained = <T, K extends keyof T>(t: T | undefined, k: K): T[K] | undefined => t?.[k];
+>chained : <T, K extends keyof T>(t: T | undefined, k: K) => T[K] | undefined
+><T, K extends keyof T>(t: T | undefined, k: K): T[K] | undefined => t?.[k] : <T, K extends keyof T>(t: T | undefined, k: K) => T[K] | undefined
+>t : T | undefined
+>k : K
+>t?.[k] : (T & {})[K] | undefined
+>t : T | undefined
+>k : K
+
+const nested = <T extends { d: D }>(t: T, k: string) => t.d[k];
+>nested : <T extends { d: D; }>(t: T, k: string) => string | undefined
+><T extends { d: D }>(t: T, k: string) => t.d[k] : <T extends { d: D; }>(t: T, k: string) => string | undefined
+>d : D
+>t : T
+>k : string
+>t.d[k] : string | undefined
+>t.d : D
+>t : T
+>d : D
+>k : string
+
+const both = <T, K extends keyof T>(t: T & { own: bigint }, k: K) => t[k];
+>both : <T, K extends keyof T>(t: T & { own: bigint; }, k: K) => (T & { own: bigint; })[K]
+><T, K extends keyof T>(t: T & { own: bigint }, k: K) => t[k] : <T, K extends keyof T>(t: T & { own: bigint; }, k: K) => (T & { own: bigint; })[K]
+>t : T & { own: bigint; }
+>own : bigint
+>k : K
+>t[k] : (T & { own: bigint; })[K]
+>t : T & { own: bigint; }
+>k : K
+
+const kept = <T, K extends keyof T & string>(t: T, k: K): string => match(t[k], (u: undefined) => "nothing", rest => "something");
+>kept : <T, K extends keyof T & string>(t: T, k: K) => string
+><T, K extends keyof T & string>(t: T, k: K): string => match(t[k], (u: undefined) => "nothing", rest => "something") : <T, K extends keyof T & string>(t: T, k: K) => string
+>t : T
+>k : K
+>match(t[k], (u: undefined) => "nothing", rest => "something") : "nothing" | "something"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>t[k] : T[K]
+>t : T
+>k : K
+>(u: undefined) => "nothing" : (u: undefined) => "nothing"
+>u : undefined
+>"nothing" : "nothing"
+>rest => "something" : (rest: Unmatched<T[K], undefined>) => "something"
+>rest : Unmatched<T[K], undefined>
+>"something" : "something"
+
+const fallback = <T extends D, K extends keyof T>(t: T, k: K): string => t[k] ?? "fallback";
+>fallback : <T extends D, K extends keyof T>(t: T, k: K) => string
+><T extends D, K extends keyof T>(t: T, k: K): string => t[k] ?? "fallback" : <T extends D, K extends keyof T>(t: T, k: K) => string
+>t : T
+>k : K
+>t[k] ?? "fallback" : string
+>t[k] : string | undefined
+>t : T
+>k : K
+>"fallback" : "fallback"
+
+console.log("around", all<D>({}, "b"), chained<D, string>({}, "b"), chained<D, string>(undefined, "b"), nested({ d: {} }, "b"), both<{ a: string }, "a">({ a: "s", own: 1 }, "a"));
+>console.log("around", all<D>({}, "b"), chained<D, string>({}, "b"), chained<D, string>(undefined, "b"), nested({ d: {} }, "b"), both<{ a: string }, "a">({ a: "s", own: 1 }, "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"around" : "around"
+>all<D>({}, "b") : string | undefined
+>all : <T>(t: T, k: keyof T) => T[keyof T]
+>{} : {}
+>"b" : "b"
+>chained<D, string>({}, "b") : string | undefined
+>chained : <T, K extends keyof T>(t: T | undefined, k: K) => T[K] | undefined
+>{} : {}
+>"b" : "b"
+>chained<D, string>(undefined, "b") : string | undefined
+>chained : <T, K extends keyof T>(t: T | undefined, k: K) => T[K] | undefined
+>undefined : undefined
+>"b" : "b"
+>nested({ d: {} }, "b") : string | undefined
+>nested : <T extends { d: D; }>(t: T, k: string) => string | undefined
+>{ d: {} } : { d: {}; }
+>d : {}
+>{} : {}
+>"b" : "b"
+>both<{ a: string }, "a">({ a: "s", own: 1 }, "a") : string
+>both : <T, K extends keyof T>(t: T & { own: bigint; }, k: K) => (T & { own: bigint; })[K]
+>a : string
+>{ a: "s", own: 1 } : { a: string; own: bigint; }
+>a : string
+>"s" : "s"
+>own : bigint
+>1 : 1
+>"a" : "a"
+
+console.log("tested", kept(d, "a"), kept(d, "b"), fallback<D, string>({}, "b"));
+>console.log("tested", kept(d, "a"), kept(d, "b"), fallback<D, string>({}, "b")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"tested" : "tested"
+>kept(d, "a") : string
+>kept : <T, K extends keyof T & string>(t: T, k: K) => string
+>d : D
+>"a" : "a"
+>kept(d, "b") : string
+>kept : <T, K extends keyof T & string>(t: T, k: K) => string
+>d : D
+>"b" : "b"
+>fallback<D, string>({}, "b") : string
+>fallback : <T extends D, K extends keyof T>(t: T, k: K) => string
+>{} : {}
+>"b" : "b"
+
+// Mapped types over dictionaries, arrays and strings keep their entries and elements.
+type Same<T> = { [P in keyof T]: T[P] };
+>Same : Same<T>
+
+const entries: Same<D> = { a: "x" };
+>entries : Same<D>
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+
+const dictionary: D = entries;
+>dictionary : D
+>entries : Same<D>
+
+const withoutA: D = ((o: Omit<D, "a">): D => o)({ b: "s" });
+>withoutA : D
+>((o: Omit<D, "a">): D => o)({ b: "s" }) : D
+>((o: Omit<D, "a">): D => o) : (o: Omit<D, "a">) => D
+>(o: Omit<D, "a">): D => o : (o: Omit<D, "a">) => D
+>o : Omit<D, "a">
+>o : Omit<D, "a">
+>{ b: "s" } : { b: string; }
+>b : string
+>"s" : "s"
+
+const elements: string[] = ((s: Same<string[]>): string[] => s)(["a"]);
+>elements : string[]
+>((s: Same<string[]>): string[] => s)(["a"]) : string[]
+>((s: Same<string[]>): string[] => s) : (s: Same<string[]>) => string[]
+>(s: Same<string[]>): string[] => s : (s: Same<string[]>) => string[]
+>s : string[]
+>s : string[]
+>["a"] : string[]
+>"a" : "a"
+
+const pair: Same<[string, bigint]> = ["a", 1];
+>pair : [string, bigint]
+>["a", 1] : [string, bigint]
+>"a" : "a"
+>1 : 1
+
+const text: Same<string> = "a";
+>text : string
+>"a" : "a"
+
+console.log("copied", dictionary, withoutA, elements, pair, text);
+>console.log("copied", dictionary, withoutA, elements, pair, text) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"copied" : "copied"
+>dictionary : D
+>withoutA : D
+>elements : string[]
+>pair : [string, bigint]
+>text : string
+
+// A name that is written, or in a constraint, reads a property of a string, array or class.
+class C {
+>C : C
+
+    constructor(readonly v: string) {}
+>v : string
+}
+class E {
+>E : E
+
+    constructor(readonly v: bigint) {}
+>v : bigint
+}
+const length = <T extends string[]>(t: T): T["length"] => t["length"];
+>length : <T extends string[]>(t: T) => T["length"]
+><T extends string[]>(t: T): T["length"] => t["length"] : <T extends string[]>(t: T) => T["length"]
+>t : T
+>t["length"] : bigint
+>t : T
+>"length" : "length"
+
+const lengthOfPart = <T extends { a: string[] }>(t: T): T["a"]["length"] => t.a.length;
+>lengthOfPart : <T extends { a: string[]; }>(t: T) => T["a"]["length"]
+><T extends { a: string[] }>(t: T): T["a"]["length"] => t.a.length : <T extends { a: string[]; }>(t: T) => T["a"]["length"]
+>a : string[]
+>t : T
+>t.a.length : bigint
+>t.a : string[]
+>t : T
+>a : string[]
+>length : bigint
+
+const field = <T extends C>(t: T): T["v"] => t.v;
+>field : <T extends C>(t: T) => T["v"]
+><T extends C>(t: T): T["v"] => t.v : <T extends C>(t: T) => T["v"]
+>t : T
+>t.v : string
+>t : T
+>v : string
+
+const either = <T extends C | E>(t: T, vs: T["v"][]): string => `${vs.length}`;
+>either : <T extends C | E>(t: T, vs: T["v"][]) => string
+><T extends C | E>(t: T, vs: T["v"][]): string => `${vs.length}` : <T extends C | E>(t: T, vs: T["v"][]) => string
+>t : T
+>vs : T["v"][]
+>`${vs.length}` : string
+>vs.length : bigint
+>vs : T["v"][]
+>length : bigint
+
+const key = <K extends "length">(k: K): bigint => "abc"[k];
+>key : <K extends "length">(k: K) => bigint
+><K extends "length">(k: K): bigint => "abc"[k] : <K extends "length">(k: K) => bigint
+>k : K
+>"abc"[k] : "abc"[K]
+>"abc" : "abc"
+>k : K
+
+const upper = <K extends "toUpperCase">(k: K): string => "abc"[k]();
+>upper : <K extends "toUpperCase">(k: K) => string
+><K extends "toUpperCase">(k: K): string => "abc"[k]() : <K extends "toUpperCase">(k: K) => string
+>k : K
+>"abc"[k]() : string
+>"abc"[k] : "abc"[K]
+>"abc" : "abc"
+>k : K
+
+const lengthByKey = <T extends string[], K extends "length">(t: T, k: K): bigint => t[k];
+>lengthByKey : <T extends string[], K extends "length">(t: T, k: K) => bigint
+><T extends string[], K extends "length">(t: T, k: K): bigint => t[k] : <T extends string[], K extends "length">(t: T, k: K) => bigint
+>t : T
+>k : K
+>t[k] : T[K]
+>t : T
+>k : K
+
+const classField: C["v"] = "c";
+>classField : string
+>"c" : "c"
+
+console.log("by name", length(["a"]) === 1, lengthOfPart({ a: [] }), field(new C("f")), either<E>(new E(4), [5]), key("length") === 3, upper("toUpperCase"), lengthByKey(["a"], "length") === 1, classField);
+>console.log("by name", length(["a"]) === 1, lengthOfPart({ a: [] }), field(new C("f")), either<E>(new E(4), [5]), key("length") === 3, upper("toUpperCase"), lengthByKey(["a"], "length") === 1, classField) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"by name" : "by name"
+>length(["a"]) === 1 : boolean
+>length(["a"]) : bigint
+>length : <T extends string[]>(t: T) => T["length"]
+>["a"] : string[]
+>"a" : "a"
+>1 : 1
+>lengthOfPart({ a: [] }) : bigint
+>lengthOfPart : <T extends { a: string[]; }>(t: T) => T["a"]["length"]
+>{ a: [] } : { a: never[]; }
+>a : never[]
+>[] : never[]
+>field(new C("f")) : string
+>field : <T extends C>(t: T) => T["v"]
+>new C("f") : C
+>C : typeof C
+>"f" : "f"
+>either<E>(new E(4), [5]) : string
+>either : <T extends C | E>(t: T, vs: T["v"][]) => string
+>new E(4) : E
+>E : typeof E
+>4 : 4
+>[5] : bigint[]
+>5 : 5
+>key("length") === 3 : boolean
+>key("length") : bigint
+>key : <K extends "length">(k: K) => bigint
+>"length" : "length"
+>3 : 3
+>upper("toUpperCase") : string
+>upper : <K extends "toUpperCase">(k: K) => string
+>"toUpperCase" : "toUpperCase"
+>lengthByKey(["a"], "length") === 1 : boolean
+>lengthByKey(["a"], "length") : bigint
+>lengthByKey : <T extends string[], K extends "length">(t: T, k: K) => bigint
+>["a"] : string[]
+>"a" : "a"
+>"length" : "length"
+>1 : 1
+>classField : string
+
+const tuple = <T extends [string, bigint]>(t: T): T[0] => t[0];
+>tuple : <T extends [string, bigint]>(t: T) => T[0]
+><T extends [string, bigint]>(t: T): T[0] => t[0] : <T extends [string, bigint]>(t: T) => T[0]
+>t : T
+>t[0] : string
+>t : T
+>0 : 0
+
+const index = <T extends string[]>(t: T, i: bigint): T[bigint] | undefined => t[i];
+>index : <T extends string[]>(t: T, i: bigint) => T[bigint] | undefined
+><T extends string[]>(t: T, i: bigint): T[bigint] | undefined => t[i] : <T extends string[]>(t: T, i: bigint) => T[bigint] | undefined
+>t : T
+>i : bigint
+>t[i] : string | undefined
+>t : T
+>i : bigint
+
+const byIndex = <K extends bigint>(xs: string[], k: K): string | undefined => xs[k];
+>byIndex : <K extends bigint>(xs: string[], k: K) => string | undefined
+><K extends bigint>(xs: string[], k: K): string | undefined => xs[k] : <K extends bigint>(xs: string[], k: K) => string | undefined
+>xs : string[]
+>k : K
+>xs[k] : string | undefined
+>xs : string[]
+>k : K
+
+console.log("by index", tuple(["t", 1]), index(["a"], 5), byIndex(["a"], 0), byIndex(["a"], 5));
+>console.log("by index", tuple(["t", 1]), index(["a"], 5), byIndex(["a"], 0), byIndex(["a"], 5)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"by index" : "by index"
+>tuple(["t", 1]) : string
+>tuple : <T extends [string, bigint]>(t: T) => T[0]
+>["t", 1] : [string, bigint]
+>"t" : "t"
+>1 : 1
+>index(["a"], 5) : string | undefined
+>index : <T extends string[]>(t: T, i: bigint) => T[bigint] | undefined
+>["a"] : string[]
+>"a" : "a"
+>5 : 5
+>byIndex(["a"], 0) : string | undefined
+>byIndex : <K extends bigint>(xs: string[], k: K) => string | undefined
+>["a"] : string[]
+>"a" : "a"
+>0 : 0
+>byIndex(["a"], 5) : string | undefined
+>byIndex : <K extends bigint>(xs: string[], k: K) => string | undefined
+>["a"] : string[]
+>"a" : "a"
+>5 : 5
+
+// A copy has only entries that are present, but generic code can put what it didn't find into another type.
+type Nullable<T> = { [P in keyof T]: T[P] | null };
+>Nullable : Nullable<T>
+
+type Boxed<T> = { [P in keyof T]: { v: T[P] } };
+>Boxed : Boxed<T>
+>v : T[P]
+
+const same = <T>(e: Same<T>): Same<T> => e;
+>same : <T>(e: Same<T>) => Same<T>
+><T>(e: Same<T>): Same<T> => e : <T>(e: Same<T>) => Same<T>
+>e : Same<T>
+>e : Same<T>
+
+const kindOfEntry = (s: Same<D>): string => match(s, (r: { a: string }) => "string", rest => "none");
+>kindOfEntry : (s: Same<D>) => string
+>(s: Same<D>): string => match(s, (r: { a: string }) => "string", rest => "none") : (s: Same<D>) => string
+>s : Same<D>
+>match(s, (r: { a: string }) => "string", rest => "none") : "string" | "none"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>s : Same<D>
+>(r: { a: string }) => "string" : (r: { a: string; }) => "string"
+>r : { a: string; }
+>a : string
+>"string" : "string"
+>rest => "none" : (rest: Same<D>) => "none"
+>rest : Same<D>
+>"none" : "none"
+
+console.log("entries", same<D>({ a: undefined }), kindOfEntry({ a: undefined }), ((n: Nullable<D>): Nullable<D> => n)({ a: null, b: undefined }));
+>console.log("entries", same<D>({ a: undefined }), kindOfEntry({ a: undefined }), ((n: Nullable<D>): Nullable<D> => n)({ a: null, b: undefined })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"entries" : "entries"
+>same<D>({ a: undefined }) : Same<D>
+>same : <T>(e: Same<T>) => Same<T>
+>{ a: undefined } : { a: undefined; }
+>a : undefined
+>undefined : undefined
+>kindOfEntry({ a: undefined }) : string
+>kindOfEntry : (s: Same<D>) => string
+>{ a: undefined } : { a: undefined; }
+>a : undefined
+>undefined : undefined
+>((n: Nullable<D>): Nullable<D> => n)({ a: null, b: undefined }) : Nullable<D>
+>((n: Nullable<D>): Nullable<D> => n) : (n: Nullable<D>) => Nullable<D>
+>(n: Nullable<D>): Nullable<D> => n : (n: Nullable<D>) => Nullable<D>
+>n : Nullable<D>
+>n : Nullable<D>
+>{ a: null, b: undefined } : { a: null; b: undefined; }
+>a : null
+>b : undefined
+>undefined : undefined
+
+const mentioned: Same<{ [key: string]: string | undefined }> = { a: undefined };
+>mentioned : Same<{ [key: string]: string | undefined; }>
+>key : string
+>{ a: undefined } : { a: undefined; }
+>a : undefined
+>undefined : undefined
+
+const box = <T, K extends keyof T>(t: T, k: K): Boxed<T>[K] => ({ v: t[k] });
+>box : <T, K extends keyof T>(t: T, k: K) => Boxed<T>[K]
+><T, K extends keyof T>(t: T, k: K): Boxed<T>[K] => ({ v: t[k] }) : <T, K extends keyof T>(t: T, k: K) => Boxed<T>[K]
+>t : T
+>k : K
+>({ v: t[k] }) : { v: T[K]; }
+>{ v: t[k] } : { v: T[K]; }
+>v : T[K]
+>t[k] : T[K]
+>t : T
+>k : K
+
+const boxed: { v: string | undefined } | undefined = box<D, string>({}, "b");
+>boxed : { v: string | undefined; } | undefined
+>v : string | undefined
+>box<D, string>({}, "b") : { v: string | undefined; } | undefined
+>box : <T, K extends keyof T>(t: T, k: K) => Boxed<T>[K]
+>{} : {}
+>"b" : "b"
+
+console.log("inside", mentioned, boxed, box({ a: "x" }, "a"));
+>console.log("inside", mentioned, boxed, box({ a: "x" }, "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"inside" : "inside"
+>mentioned : Same<{ [key: string]: string | undefined; }>
+>boxed : { v: string | undefined; } | undefined
+>box({ a: "x" }, "a") : { v: string; }
+>box : <T, K extends keyof T>(t: T, k: K) => Boxed<T>[K]
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+>"a" : "a"
+

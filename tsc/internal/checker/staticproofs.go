@@ -251,11 +251,15 @@ func (c *Checker) haveSameCondition(source *ConditionalType, target *Conditional
 }
 
 // convertsToMapped reports whether a record can convert to a mapped type that depends on a type parameter. A mapped type over
-// `keyof T` is `T` itself for a string, and an array for an array. The keys of the record have to be among those of the type.
+// `keyof T` is `T` itself for a string, and an array for an array. Only records convert
+// to one, and their keys have to be among those of the type.
 func (r *Relater) convertsToMapped(source *Type, target *Type) bool {
 	c := r.c
 	if !c.static || !c.isGenericMappedType(target) || c.isGenericObjectType(source) {
 		return true
+	}
+	if c.hasNoKeys(source) {
+		return false
 	}
 	if variable := c.getHomomorphicTypeVariable(target); variable != nil && !c.isAlwaysRecord(variable) {
 		return false

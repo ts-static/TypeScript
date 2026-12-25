@@ -1,6 +1,6 @@
 # `length` and methods that are read with a generic key
 
-Status: ready-for-agent
+Status: done
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -33,7 +33,13 @@ With the user on 2026-12-25: `keyof T` is `never` if `T` isn't a record or a dic
 
 - Rejected: versions of the function for a string, an array and a class (ADR 0006), which is more work for a rare use
 
+## Result
+
+- Done with ticket 59, in `staticgenerickeys.go`. The tests are `staticGenericKeys` and `staticGenericKeysErrors`.
+- A property that is named by a literal is still read as before, also where `keyof` is `never`: `T["length"]`, `C["v"]` and `"abc"[k]` with `K extends "length"`
+- `const { [k]: x } = t` stays error 18246 for a generic `t`, because the pattern can't tell a missing key from an inherited property
+
 ## Done when
 
-- [ ] The programs work or are errors, also for an array and with `toUpperCase`
-- [ ] Patterns with a generic computed key, `const { [k]: x } = t`, are covered
+- [x] The programs work or are errors, also for an array and with `toUpperCase`
+- [x] Patterns with a generic computed key, `const { [k]: x } = t`, are covered
