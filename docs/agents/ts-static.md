@@ -23,9 +23,10 @@ A feature ticket also lists the existing features that it can meet, such as gene
 
 ## Bugs
 
-- **Write a ticket for every confirmed bug at once**, with a small program, before you suggest a session or ask the user a question. A suggestion or a question can go unanswered, and then the bug is forgotten. The same applies to every bug that a review finds.
+- **Record every confirmed bug in an open ticket at once**, with a small program, before you suggest a session or ask the user a question. A suggestion or a question can go unanswered, and then the bug is forgotten. The same applies to every bug that a review finds.
+- Search the open tickets first. If one is related, because the bug has the same general cause or the same fix would cover it, make sure that ticket covers the bug: add the program and a point to its "Done when" list, unless they are already there. Write a new ticket only if no open ticket is related. Don't add to a finished ticket: write a new one that refers to it.
 - A bug that gives a wrong result or a false type comes before new features.
-- To fix a bug, name its general cause and look for other places with the same cause. Test each of them. Fix them together, or write a ticket for the rest.
+- To fix a bug, name its general cause and look for other places with the same cause. Test each of them. Fix them together, or record the rest in a ticket as above.
 
 ## Reading
 
@@ -42,6 +43,7 @@ In `tsc/internal/checker`:
 | Versions of generic functions | `versions.go`, `versionplans.go`; copies for other files in `versionexports.go` |
 | `===`: errors, literals, `Data`, narrowing | `equality.go` (`checkStaticEquality`, `getComparison`) |
 | Dictionaries: literals, type arguments, conversions to records | `staticdictionaries.go`, `visitDictionaryLiteral` in `conversionwalker.go` |
+| `keyof`, and reads with a generic key | `staticgenerickeys.go`, `getPropertyTypeForIndexType` in `checker.go` |
 | Comparisons that make a key of a dictionary known | `staticknownkeys.go` (`narrowTypeByKnownKey`) |
 | Optional properties and `undefined` | `staticoptional.go`, `splitUndefined` in `conversions.go` |
 | Nominal types and classes | `nominal.go`, `staticclasses.go` |
@@ -73,7 +75,7 @@ The models run with another seed each time and have to stay fast: a few seconds 
 
 1. Don't run the check again to get another seed. `check.mjs` has added the failing run to `models/seeds.json` and repeats it in every check until it has a ticket.
 2. Find out whether your change causes it, by running the same command with a compiler from before the change.
-3. If it does, fix it. If it doesn't, write a ticket and add its number to the entry, as in `"ticket": "50"`. The check then lists it as a known bug and doesn't run it. If a later run fails because of the same bug, delete the entry that the check added for it.
+3. If it does, fix it. If it doesn't, record the bug in a ticket, see "Bugs", and add the ticket's number to the entry, as in `"ticket": "50"`. The check then lists it as a known bug and doesn't run it. If a later run fails because of the same bug, delete the entry that the check added for it.
 4. Remove the entry when the bug is fixed and a compiler test covers it.
 
 Both print only what failed and which baselines differ, with the path of the full log. Look at the differing baselines before you run `npx hereby baseline-accept`, which accepts everything in `baselines/local`.
@@ -115,7 +117,7 @@ Above about 200,000 tokens of context, or once the conversation has been summari
 
 ## Parallel sessions
 
-One session at a time works on ts-static. If you find a bug on the way that isn't part of your task, write a ticket. You can also suggest a session with a button, whose prompt names the ticket and says to start after the current one has committed. If another session is editing the main checkout, tell the user and wait, instead of working next to it.
+One session at a time works on ts-static. If you find a bug on the way that isn't part of your task, record it in a ticket, see "Bugs". You can also suggest a session with a button, whose prompt names the ticket and says to start after the current one has committed. If another session is editing the main checkout, tell the user and wait, instead of working next to it.
 
 The exception is work on a separate part of the code, such as the playground or documents, or when the user asks for it. Use the second worktree for that, `../TypeScript-2`, and `../ts-static-playground-2` for the playground. They are permanent: Go caches its results for each path, so every new worktree would add about 10 GB to the cache and build everything again. Don't create others.
 
