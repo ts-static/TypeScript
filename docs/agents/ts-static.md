@@ -49,7 +49,7 @@ Add new files to the map.
 ## Tests
 
 - While working: `node .scratch/ts-static/check.mjs quick`, a few seconds. `quick 7 8` also runs models 7 and 8, see `.scratch/ts-static/models/README.md`.
-- Before a commit: `node .scratch/ts-static/check.mjs full`, about half a minute, or a few minutes in a new checkout. It runs all Go tests, lint, the format check and the models that test the compiler.
+- Before a commit: `node .scratch/ts-static/check.mjs full`, one to two minutes after a change to the compiler, less if nothing has to be compiled, and a few minutes in a new checkout. It runs all Go tests, lint, the format check and the models that test the compiler.
 
 Both print only what failed and which baselines differ, with the path of the full log. Look at the differing baselines before you run `npx hereby baseline-accept`, which accepts everything in `baselines/local`.
 
