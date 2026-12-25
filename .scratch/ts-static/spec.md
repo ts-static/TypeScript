@@ -40,9 +40,9 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 ## Equality
 
 - `===` and `!==` compare contents. Every value equals itself, also `NaN`. A missing optional property equals one set to `undefined`, and arrays of different length are different.
-- Both sides must declare the same properties. An object literal can leave out optional ones, as in `p === { x: 1.0 }`, and can be compared with a dictionary. For unions, one pair of members that can be equal is enough.
+- A property that only one side declares counts as missing on the other side. The comparison is an error if that property always has a value, because the two are then never equal. So `{ text: string; note?: string }` and a dictionary can be compared with `{ text: string }`, and `{ text: string; price: double }` can't. For unions, one pair of members that can be equal is enough (ticket 50).
 - Values of a class are equal when all fields are, including private ones. Values of two classes never are, and a class can't define its own equality.
-- It is an error if both sides can have a function at the same place. `f === undefined` is allowed.
+- It is an error if both sides can have a function at the same place. A function that only one side can have is compared with a missing property, so it is no error, and neither is `f === undefined`.
 - In generic code, `===` on a `T` needs the constraint `Data`, which accepts every type without functions: `<T extends Data>` or `<T extends Data & { id: bigint }>`. `Data` can't be used anywhere else (ticket 44).
 - `bigint`, `double` and `decimal` values are never equal to each other, but a literal type widens as in an assignment. With `v: double | bigint`, `v === 3` is true for `3` and `3.0`, also if `3` is in a constant. With `const n: bigint = 3`, `v === n` is false for `3.0`.
 - A generic function that compares a `T` with a literal next to it, such as `T | 1`, gets versions, so that `1` equals `1.0` if `T` is `double`

@@ -17,11 +17,11 @@ class Handler {
 const f = (p: Handler, q: Handler): boolean => p === q;
 const g = (p: Handler): boolean => p.show === p.show;
 
-// These values are never equal, because their properties differ.
+// These values are never equal, because only one side has a property that always has a value, or both have different values.
 const h = (p: Point, q: { x: double; y: double }): boolean => p === q;
-const i = (p: Point, q: { x: double; y?: double }): boolean => p === q;
+const i = (p: Point, q: { y?: double }): boolean => p === q;
 const j = (p: Point[], q: { y: double }[]): boolean => p === q;
-const k = (p: Point, q: { [key: string]: double }): boolean => p !== q;
+const k = (p: Point, q: { [key: string]: string }): boolean => p !== q;
 const l = (p: Point): boolean => p === { x: 1.0, y: 2.0 };
 const m = (p: { [key: string]: string }): boolean => p === { x: 1.0 };
 class Meter {
@@ -141,6 +141,12 @@ const bo = <T extends Data, K extends keyof T>(p: Pick<T, K>, q: Pick<T, K>): bo
 // The type argument can have more properties than the constraint.
 const bp = <K extends string, T extends Record<K, double>>(p: T, q: T): boolean => p === q;
 
+// A primitive isn't a record, also if the record has no required property. Every type can be compared with `undefined`.
+const bq = (p: {}, q: string): boolean => p === q;
+const br = (p: { x?: double }[], q: bigint[]): boolean => p === q;
+const bs = <T extends { x?: double }>(p: T, q: string): boolean => p === q;
+const bt = (p: { x?: double }, q: undefined): boolean => p === q;
+
 
 //// [staticEqualityErrors.js]
 import { equal as __equal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
@@ -163,7 +169,7 @@ class Handler extends __Handler {
 }
 const f = (p, q) => __equal(p, q);
 const g = (p) => __equal(__bind_1(p, "show"), __bind_1(p, "show"));
-// These values are never equal, because their properties differ.
+// These values are never equal, because only one side has a property that always has a value, or both have different values.
 const h = (p, q) => __equal(p, q);
 const i = (p, q) => __equal(p, q);
 const j = (p, q) => __equal(p, q);
@@ -256,6 +262,11 @@ const bn = (p, q) => __equal(p, q);
 const bo = (p, q) => __equal(p, q);
 // The type argument can have more properties than the constraint.
 const bp = (p, q) => __equal(p, q);
+// A primitive isn't a record, also if the record has no required property. Every type can be compared with `undefined`.
+const bq = (p, q) => p === q;
+const br = (p, q) => __equal(p, q);
+const bs = (p, q) => p === q;
+const bt = (p, q) => p === q;
 function __bind_1(v, name) {
     const f = v?.[name];
     return f === void 0 || Object.hasOwn(v, name) ? f : f.bind(v);

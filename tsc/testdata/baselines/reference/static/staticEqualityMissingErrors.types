@@ -72,3 +72,138 @@ const e = (p: Text | [{ k: double; run: Run }], q: Text | [{ run: Run }]): boole
 >p : string | [{ k: double; run: Run; }]
 >q : string | [{ run: Run; }]
 
+const f = (p: { k: double; run: Run }, q: { run: Run }): boolean => p === q;
+>f : (p: { k: double; run: Run; }, q: { run: Run; }) => boolean
+>(p: { k: double; run: Run }, q: { run: Run }): boolean => p === q : (p: { k: double; run: Run; }, q: { run: Run; }) => boolean
+>p : { k: double; run: Run; }
+>k : double
+>run : Run
+>q : { run: Run; }
+>run : Run
+>p === q : boolean
+>p : { k: double; run: Run; }
+>q : { run: Run; }
+
+// Both sides can have a function at the same place, also if one of them is a dictionary.
+const g = (p: { k?: double; run?: Run }, q: { run?: Run }): boolean => p === q;
+>g : (p: { k?: double; run?: Run; }, q: { run?: Run; }) => boolean
+>(p: { k?: double; run?: Run }, q: { run?: Run }): boolean => p === q : (p: { k?: double; run?: Run; }, q: { run?: Run; }) => boolean
+>p : { k?: double; run?: Run; }
+>k : double | undefined
+>run : Run | undefined
+>q : { run?: Run; }
+>run : Run | undefined
+>p === q : boolean
+>p : { k?: double; run?: Run; }
+>q : { run?: Run; }
+
+const h = (p: { [key: string]: Run }, q: { run?: Run; stop: Run }): boolean => p === q;
+>h : (p: { [key: string]: Run; }, q: { run?: Run; stop: Run; }) => boolean
+>(p: { [key: string]: Run }, q: { run?: Run; stop: Run }): boolean => p === q : (p: { [key: string]: Run; }, q: { run?: Run; stop: Run; }) => boolean
+>p : { [key: string]: Run; }
+>key : string
+>q : { run?: Run; stop: Run; }
+>run : Run | undefined
+>stop : Run
+>p === q : boolean
+>p : { [key: string]: Run; }
+>q : { run?: Run; stop: Run; }
+
+const i = (p: { [key: string]: Run | string }, q: { k: string; run?: Run }): boolean => p === q;
+>i : (p: { [key: string]: Run | string; }, q: { k: string; run?: Run; }) => boolean
+>(p: { [key: string]: Run | string }, q: { k: string; run?: Run }): boolean => p === q : (p: { [key: string]: Run | string; }, q: { k: string; run?: Run; }) => boolean
+>p : { [key: string]: string | Run; }
+>key : string
+>q : { k: string; run?: Run; }
+>k : string
+>run : Run | undefined
+>p === q : boolean
+>p : { [key: string]: string | Run; }
+>q : { k: string; run?: Run; }
+
+const j = <T>(p: { k?: double; v?: T }, q: { [key: string]: T }): boolean => p === q;
+>j : <T>(p: { k?: double; v?: T; }, q: { [key: string]: T; }) => boolean
+><T>(p: { k?: double; v?: T }, q: { [key: string]: T }): boolean => p === q : <T>(p: { k?: double; v?: T; }, q: { [key: string]: T; }) => boolean
+>p : { k?: double; v?: T; }
+>k : double | undefined
+>v : T | undefined
+>q : { [key: string]: T; }
+>key : string
+>p === q : boolean
+>p : { k?: double; v?: T; }
+>q : { [key: string]: T; }
+
+// The known key of the dictionary always has a value, and so does the property that the keys of the dictionary don't match.
+const k = (p: { a: string; [key: string]: string }, q: { b?: string }): boolean => p === q;
+>k : (p: { a: string; [key: string]: string; }, q: { b?: string; }) => boolean
+>(p: { a: string; [key: string]: string }, q: { b?: string }): boolean => p === q : (p: { a: string; [key: string]: string; }, q: { b?: string; }) => boolean
+>p : { [key: string]: string; a: string; }
+>a : string
+>key : string
+>q : { b?: string; }
+>b : string | undefined
+>p === q : boolean
+>p : { [key: string]: string; a: string; }
+>q : { b?: string; }
+
+const l = (p: { [key: `data-${string}`]: string }, q: { id: string }): boolean => p === q;
+>l : (p: { [key: `data-${string}`]: string; }, q: { id: string; }) => boolean
+>(p: { [key: `data-${string}`]: string }, q: { id: string }): boolean => p === q : (p: { [key: `data-${string}`]: string; }, q: { id: string; }) => boolean
+>p : { [key: `data-${string}`]: string; }
+>key : `data-${string}`
+>q : { id: string; }
+>id : string
+>p === q : boolean
+>p : { [key: `data-${string}`]: string; }
+>q : { id: string; }
+
+// The constraint rules out `undefined`.
+const m = <T extends Data & { x: double }>(p: { k: string; v: T }, q: { k: string }): boolean => p === q;
+>m : <T extends Data & { x: double; }>(p: { k: string; v: T; }, q: { k: string; }) => boolean
+><T extends Data & { x: double }>(p: { k: string; v: T }, q: { k: string }): boolean => p === q : <T extends Data & { x: double; }>(p: { k: string; v: T; }, q: { k: string; }) => boolean
+>x : double
+>p : { k: string; v: T; }
+>k : string
+>v : T
+>q : { k: string; }
+>k : string
+>p === q : boolean
+>p : { k: string; v: T; }
+>q : { k: string; }
+
+const n = <T extends string>(p: { k: string; v: T }, q: { k: string }): boolean => p === q;
+>n : <T extends string>(p: { k: string; v: T; }, q: { k: string; }) => boolean
+><T extends string>(p: { k: string; v: T }, q: { k: string }): boolean => p === q : <T extends string>(p: { k: string; v: T; }, q: { k: string; }) => boolean
+>p : { k: string; v: T; }
+>k : string
+>v : T
+>q : { k: string; }
+>k : string
+>p === q : boolean
+>p : { k: string; v: T; }
+>q : { k: string; }
+
+// Two lists or dictionaries whose elements are never equal are only equal if both are empty.
+const o = (p: { k?: double; list: string[] }, q: { list: boolean[] }): boolean => p === q;
+>o : (p: { k?: double; list: string[]; }, q: { list: boolean[]; }) => boolean
+>(p: { k?: double; list: string[] }, q: { list: boolean[] }): boolean => p === q : (p: { k?: double; list: string[]; }, q: { list: boolean[]; }) => boolean
+>p : { k?: double; list: string[]; }
+>k : double | undefined
+>list : string[]
+>q : { list: boolean[]; }
+>list : boolean[]
+>p === q : boolean
+>p : { k?: double; list: string[]; }
+>q : { list: boolean[]; }
+
+const p = (p: { [key: string]: string }, q: { [key: string]: double }): boolean => p === q;
+>p : (p: { [key: string]: string; }, q: { [key: string]: double; }) => boolean
+>(p: { [key: string]: string }, q: { [key: string]: double }): boolean => p === q : (p: { [key: string]: string; }, q: { [key: string]: double; }) => boolean
+>p : { [key: string]: string; }
+>key : string
+>q : { [key: string]: double; }
+>key : string
+>p === q : boolean
+>p : { [key: string]: string; }
+>q : { [key: string]: double; }
+

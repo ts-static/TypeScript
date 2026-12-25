@@ -1,9 +1,20 @@
 staticEqualityMissingErrors.ts(5,94): error TS18224: Values of types 'string | [{ k?: double; run: Run; }, 2]' and 'string | [{ run: Run; }, 2]' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
 staticEqualityMissingErrors.ts(6,105): error TS18224: Values of types 'string | { list: string[]; run: Run; }' and 'string | { list: boolean[]; run: Run; }' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
 staticEqualityMissingErrors.ts(7,85): error TS18225: Values of types 'string | [{ k: undefined; v: T; }]' and 'string | [{ v: T; }]' cannot be compared with '===' when option 'static' is enabled, because type parameter 'T' can stand for a type with functions. Add 'Data' to its constraint.
+staticEqualityMissingErrors.ts(12,69): error TS18262: Values of types '{ k: double; run: Run; }' and '{ run: Run; }' are never equal, because types '{ k: double; run: Run; }' and '{ run: Run; }' do not have the same properties.
+staticEqualityMissingErrors.ts(15,72): error TS18224: Values of types '{ k?: double; run?: Run; }' and '{ run?: Run; }' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityMissingErrors.ts(16,80): error TS18224: Values of types '{ [key: string]: Run; }' and '{ run?: Run; stop: Run; }' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityMissingErrors.ts(17,89): error TS18224: Values of types '{ [key: string]: string | Run; }' and '{ k: string; run?: Run; }' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityMissingErrors.ts(18,78): error TS18225: Values of types '{ k?: double; v?: T; }' and '{ [key: string]: T; }' cannot be compared with '===' when option 'static' is enabled, because type parameter 'T' can stand for a type with functions. Add 'Data' to its constraint.
+staticEqualityMissingErrors.ts(21,84): error TS18262: Values of types '{ [key: string]: string; a: string; }' and '{ b?: string; }' are never equal, because types '{ [key: string]: string; a: string; }' and '{ b?: string; }' do not have the same properties.
+staticEqualityMissingErrors.ts(22,83): error TS18262: Values of types '{ [key: `data-${string}`]: string; }' and '{ id: string; }' are never equal, because types '{ [key: `data-${string}`]: string; }' and '{ id: string; }' do not have the same properties.
+staticEqualityMissingErrors.ts(25,98): error TS18262: Values of types '{ k: string; v: T; }' and '{ k: string; }' are never equal, because types '{ k: string; v: T; }' and '{ k: string; }' do not have the same properties.
+staticEqualityMissingErrors.ts(26,84): error TS18262: Values of types '{ k: string; v: T; }' and '{ k: string; }' are never equal, because types '{ k: string; v: T; }' and '{ k: string; }' do not have the same properties.
+staticEqualityMissingErrors.ts(29,83): error TS2367: This comparison appears to be unintentional because the types '{ k?: double; list: string[]; }' and '{ list: boolean[]; }' have no overlap.
+staticEqualityMissingErrors.ts(30,84): error TS2367: This comparison appears to be unintentional because the types '{ [key: string]: string; }' and '{ [key: string]: double; }' have no overlap.
 
 
-==== staticEqualityMissingErrors.ts (3 errors) ====
+==== staticEqualityMissingErrors.ts (14 errors) ====
     // These values can be equal, because `k` can be missing and the lists can be empty. So `===` would show whether both contain the
     // same function.
     type Text = string;
@@ -21,4 +32,45 @@ staticEqualityMissingErrors.ts(7,85): error TS18225: Values of types 'string | [
     // These are never equal, so the function doesn't matter.
     const d = (p: Text | { kind: "a"; run: Run }, q: Text | { kind: "b"; run: Run }): boolean => p === q;
     const e = (p: Text | [{ k: double; run: Run }], q: Text | [{ run: Run }]): boolean => p === q;
+    const f = (p: { k: double; run: Run }, q: { run: Run }): boolean => p === q;
+                                                                        ~~~~~~~
+!!! error TS18262: Values of types '{ k: double; run: Run; }' and '{ run: Run; }' are never equal, because types '{ k: double; run: Run; }' and '{ run: Run; }' do not have the same properties.
+    
+    // Both sides can have a function at the same place, also if one of them is a dictionary.
+    const g = (p: { k?: double; run?: Run }, q: { run?: Run }): boolean => p === q;
+                                                                           ~~~~~~~
+!!! error TS18224: Values of types '{ k?: double; run?: Run; }' and '{ run?: Run; }' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    const h = (p: { [key: string]: Run }, q: { run?: Run; stop: Run }): boolean => p === q;
+                                                                                   ~~~~~~~
+!!! error TS18224: Values of types '{ [key: string]: Run; }' and '{ run?: Run; stop: Run; }' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    const i = (p: { [key: string]: Run | string }, q: { k: string; run?: Run }): boolean => p === q;
+                                                                                            ~~~~~~~
+!!! error TS18224: Values of types '{ [key: string]: string | Run; }' and '{ k: string; run?: Run; }' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    const j = <T>(p: { k?: double; v?: T }, q: { [key: string]: T }): boolean => p === q;
+                                                                                 ~~~~~~~
+!!! error TS18225: Values of types '{ k?: double; v?: T; }' and '{ [key: string]: T; }' cannot be compared with '===' when option 'static' is enabled, because type parameter 'T' can stand for a type with functions. Add 'Data' to its constraint.
+    
+    // The known key of the dictionary always has a value, and so does the property that the keys of the dictionary don't match.
+    const k = (p: { a: string; [key: string]: string }, q: { b?: string }): boolean => p === q;
+                                                                                       ~~~~~~~
+!!! error TS18262: Values of types '{ [key: string]: string; a: string; }' and '{ b?: string; }' are never equal, because types '{ [key: string]: string; a: string; }' and '{ b?: string; }' do not have the same properties.
+    const l = (p: { [key: `data-${string}`]: string }, q: { id: string }): boolean => p === q;
+                                                                                      ~~~~~~~
+!!! error TS18262: Values of types '{ [key: `data-${string}`]: string; }' and '{ id: string; }' are never equal, because types '{ [key: `data-${string}`]: string; }' and '{ id: string; }' do not have the same properties.
+    
+    // The constraint rules out `undefined`.
+    const m = <T extends Data & { x: double }>(p: { k: string; v: T }, q: { k: string }): boolean => p === q;
+                                                                                                     ~~~~~~~
+!!! error TS18262: Values of types '{ k: string; v: T; }' and '{ k: string; }' are never equal, because types '{ k: string; v: T; }' and '{ k: string; }' do not have the same properties.
+    const n = <T extends string>(p: { k: string; v: T }, q: { k: string }): boolean => p === q;
+                                                                                       ~~~~~~~
+!!! error TS18262: Values of types '{ k: string; v: T; }' and '{ k: string; }' are never equal, because types '{ k: string; v: T; }' and '{ k: string; }' do not have the same properties.
+    
+    // Two lists or dictionaries whose elements are never equal are only equal if both are empty.
+    const o = (p: { k?: double; list: string[] }, q: { list: boolean[] }): boolean => p === q;
+                                                                                      ~~~~~~~
+!!! error TS2367: This comparison appears to be unintentional because the types '{ k?: double; list: string[]; }' and '{ list: boolean[]; }' have no overlap.
+    const p = (p: { [key: string]: string }, q: { [key: string]: double }): boolean => p === q;
+                                                                                       ~~~~~~~
+!!! error TS2367: This comparison appears to be unintentional because the types '{ [key: string]: string; }' and '{ [key: string]: double; }' have no overlap.
     

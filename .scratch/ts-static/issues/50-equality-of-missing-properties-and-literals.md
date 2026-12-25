@@ -1,6 +1,6 @@
 # `===` with a missing property next to a literal that widens
 
-Status: ready-for-agent
+Status: resolved
 Priority: medium, the wrong results are fixed
 Milestone: 1b
 Blocked by: 47
@@ -61,7 +61,17 @@ const isUnchanged = (draft: Draft, sent: Sent): boolean => draft === sent; // tr
 
 - [x] The first program gives `true`
 - [x] A test covers records, tuples, arrays and dictionaries: `staticEqualityMissing`, and `staticEqualityMissingErrors` for functions
-- [ ] The programs under "Decided" compile, with printed output for equal and different values, also in generic code
-- [ ] A function that only one side can have is no error, because it is compared with a missing property. If both sides can have one at the same place, it stays error 18224.
-- [ ] Model 13 follows the new rule
-- [ ] The spec, the type theory and the playground describe the new rule
+- [x] The programs under "Decided" compile, with printed output for equal and different values, also in generic code
+- [x] A function that only one side can have is no error, because it is compared with a missing property. If both sides can have one at the same place, it stays error 18224.
+- [x] Model 13 follows the new rule
+- [x] The spec, the type theory and the playground describe the new rule
+
+## Result
+
+Built on 2026-12-25 in `compareRecords` of `checker/equality.go`.
+
+- `staticEqualityUndeclared` has the programs under "Decided" and their combinations with lists, tuples, dictionaries, unions, recursive types, classes, generic code, versions and functions, with printed output. `staticEqualityMissingErrors` and `staticEqualityErrors` have the errors.
+- A property whose type is a `T` counts as one that can be missing, unless the constraint rules out `undefined`
+- Model 13 also checks which pairs of types are an error. It found that a primitive could be compared with a record that has no required property, as in `(p: {}, q: string) => p === q`, although the two are never equal. The cause was TypeScript's rule for comparable types. This is now error 2367.
+- As before, any type can be compared with `null` and `undefined`, also in a part, so `{ note?: string }` with `{ note: double }` is no error
+- As before, a `T` can't be compared with a record type, also if its constraint declares the same properties: `<T extends Data & Point>(p: T, q: Point) => p === q` is error 2367

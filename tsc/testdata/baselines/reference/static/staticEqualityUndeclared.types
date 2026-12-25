@@ -1,0 +1,1216 @@
+//// [tests/cases/static/staticEqualityUndeclared.ts] ////
+
+=== staticEqualityUndeclared.ts ===
+// A property that only one side declares counts as missing on the other side, and equals `undefined` there.
+
+type Draft = { text: string; note?: string };
+>Draft : Draft
+>text : string
+>note : string | undefined
+
+type Sent = { text: string };
+>Sent : Sent
+>text : string
+
+const isUnchanged = (draft: Draft, sent: Sent): boolean => draft === sent;
+>isUnchanged : (draft: Draft, sent: Sent) => boolean
+>(draft: Draft, sent: Sent): boolean => draft === sent : (draft: Draft, sent: Sent) => boolean
+>draft : Draft
+>sent : Sent
+>draft === sent : boolean
+>draft : Draft
+>sent : Sent
+
+console.log("optional", isUnchanged({ text: "a" }, { text: "a" }), isUnchanged({ text: "a", note: "b" }, { text: "a" }), isUnchanged({ text: "b" }, { text: "a" }));
+>console.log("optional", isUnchanged({ text: "a" }, { text: "a" }), isUnchanged({ text: "a", note: "b" }, { text: "a" }), isUnchanged({ text: "b" }, { text: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"optional" : "optional"
+>isUnchanged({ text: "a" }, { text: "a" }) : boolean
+>isUnchanged : (draft: Draft, sent: Sent) => boolean
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>isUnchanged({ text: "a", note: "b" }, { text: "a" }) : boolean
+>isUnchanged : (draft: Draft, sent: Sent) => boolean
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>isUnchanged({ text: "b" }, { text: "a" }) : boolean
+>isUnchanged : (draft: Draft, sent: Sent) => boolean
+>{ text: "b" } : { text: string; }
+>text : string
+>"b" : "b"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+
+type Noted = { text: string; note: string | undefined };
+>Noted : Noted
+>text : string
+>note : string | undefined
+
+const isWithoutNote = (noted: Noted, sent: Sent): boolean => sent === noted;
+>isWithoutNote : (noted: Noted, sent: Sent) => boolean
+>(noted: Noted, sent: Sent): boolean => sent === noted : (noted: Noted, sent: Sent) => boolean
+>noted : Noted
+>sent : Sent
+>sent === noted : boolean
+>sent : Sent
+>noted : Noted
+
+console.log("required", isWithoutNote({ text: "a", note: undefined }, { text: "a" }), isWithoutNote({ text: "a", note: "b" }, { text: "a" }));
+>console.log("required", isWithoutNote({ text: "a", note: undefined }, { text: "a" }), isWithoutNote({ text: "a", note: "b" }, { text: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"required" : "required"
+>isWithoutNote({ text: "a", note: undefined }, { text: "a" }) : boolean
+>isWithoutNote : (noted: Noted, sent: Sent) => boolean
+>{ text: "a", note: undefined } : { text: string; note: undefined; }
+>text : string
+>"a" : "a"
+>note : undefined
+>undefined : undefined
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>isWithoutNote({ text: "a", note: "b" }, { text: "a" }) : boolean
+>isWithoutNote : (noted: Noted, sent: Sent) => boolean
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+
+const isSameNote = (noted: Noted, draft: Draft): boolean => noted === draft;
+>isSameNote : (noted: Noted, draft: Draft) => boolean
+>(noted: Noted, draft: Draft): boolean => noted === draft : (noted: Noted, draft: Draft) => boolean
+>noted : Noted
+>draft : Draft
+>noted === draft : boolean
+>noted : Noted
+>draft : Draft
+
+console.log("required and optional", isSameNote({ text: "a", note: undefined }, { text: "a" }), isSameNote({ text: "a", note: "b" }, { text: "a" }));
+>console.log("required and optional", isSameNote({ text: "a", note: undefined }, { text: "a" }), isSameNote({ text: "a", note: "b" }, { text: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"required and optional" : "required and optional"
+>isSameNote({ text: "a", note: undefined }, { text: "a" }) : boolean
+>isSameNote : (noted: Noted, draft: Draft) => boolean
+>{ text: "a", note: undefined } : { text: string; note: undefined; }
+>text : string
+>"a" : "a"
+>note : undefined
+>undefined : undefined
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>isSameNote({ text: "a", note: "b" }, { text: "a" }) : boolean
+>isSameNote : (noted: Noted, draft: Draft) => boolean
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+
+type Remarked = { text: string; remark?: bigint };
+>Remarked : Remarked
+>text : string
+>remark : bigint | undefined
+
+const isPlain = (draft: Draft, remarked: Remarked): boolean => draft === remarked;
+>isPlain : (draft: Draft, remarked: Remarked) => boolean
+>(draft: Draft, remarked: Remarked): boolean => draft === remarked : (draft: Draft, remarked: Remarked) => boolean
+>draft : Draft
+>remarked : Remarked
+>draft === remarked : boolean
+>draft : Draft
+>remarked : Remarked
+
+console.log("two optional", isPlain({ text: "a" }, { text: "a" }), isPlain({ text: "a", note: "b" }, { text: "a" }), isPlain({ text: "a" }, { text: "a", remark: 1 }), isPlain({ text: "a", note: "b" }, { text: "a", remark: 1 }));
+>console.log("two optional", isPlain({ text: "a" }, { text: "a" }), isPlain({ text: "a", note: "b" }, { text: "a" }), isPlain({ text: "a" }, { text: "a", remark: 1 }), isPlain({ text: "a", note: "b" }, { text: "a", remark: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"two optional" : "two optional"
+>isPlain({ text: "a" }, { text: "a" }) : boolean
+>isPlain : (draft: Draft, remarked: Remarked) => boolean
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>isPlain({ text: "a", note: "b" }, { text: "a" }) : boolean
+>isPlain : (draft: Draft, remarked: Remarked) => boolean
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>isPlain({ text: "a" }, { text: "a", remark: 1 }) : boolean
+>isPlain : (draft: Draft, remarked: Remarked) => boolean
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>{ text: "a", remark: 1 } : { text: string; remark: bigint; }
+>text : string
+>"a" : "a"
+>remark : bigint
+>1 : 1
+>isPlain({ text: "a", note: "b" }, { text: "a", remark: 1 }) : boolean
+>isPlain : (draft: Draft, remarked: Remarked) => boolean
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>{ text: "a", remark: 1 } : { text: string; remark: bigint; }
+>text : string
+>"a" : "a"
+>remark : bigint
+>1 : 1
+
+type Texts = { [key: string]: string };
+>Texts : Texts
+>key : string
+
+const hasOnlyText = (texts: Texts, sent: Sent): boolean => texts === sent;
+>hasOnlyText : (texts: Texts, sent: Sent) => boolean
+>(texts: Texts, sent: Sent): boolean => texts === sent : (texts: Texts, sent: Sent) => boolean
+>texts : Texts
+>sent : Sent
+>texts === sent : boolean
+>texts : Texts
+>sent : Sent
+
+console.log("dictionary", hasOnlyText({ text: "a" }, { text: "a" }), hasOnlyText({ text: "a", note: "b" }, { text: "a" }), hasOnlyText({}, { text: "a" }), hasOnlyText({ note: "a" }, { text: "a" }));
+>console.log("dictionary", hasOnlyText({ text: "a" }, { text: "a" }), hasOnlyText({ text: "a", note: "b" }, { text: "a" }), hasOnlyText({}, { text: "a" }), hasOnlyText({ note: "a" }, { text: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"dictionary" : "dictionary"
+>hasOnlyText({ text: "a" }, { text: "a" }) : boolean
+>hasOnlyText : (texts: Texts, sent: Sent) => boolean
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>hasOnlyText({ text: "a", note: "b" }, { text: "a" }) : boolean
+>hasOnlyText : (texts: Texts, sent: Sent) => boolean
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>hasOnlyText({}, { text: "a" }) : boolean
+>hasOnlyText : (texts: Texts, sent: Sent) => boolean
+>{} : {}
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>hasOnlyText({ note: "a" }, { text: "a" }) : boolean
+>hasOnlyText : (texts: Texts, sent: Sent) => boolean
+>{ note: "a" } : { note: string; }
+>note : string
+>"a" : "a"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+
+const isDraft = (draft: Draft, texts: Texts): boolean => draft === texts;
+>isDraft : (draft: Draft, texts: Texts) => boolean
+>(draft: Draft, texts: Texts): boolean => draft === texts : (draft: Draft, texts: Texts) => boolean
+>draft : Draft
+>texts : Texts
+>draft === texts : boolean
+>draft : Draft
+>texts : Texts
+
+console.log("dictionary and optional", isDraft({ text: "a" }, { text: "a" }), isDraft({ text: "a", note: "b" }, { text: "a", note: "b" }), isDraft({ text: "a" }, { text: "a", note: "b" }));
+>console.log("dictionary and optional", isDraft({ text: "a" }, { text: "a" }), isDraft({ text: "a", note: "b" }, { text: "a", note: "b" }), isDraft({ text: "a" }, { text: "a", note: "b" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"dictionary and optional" : "dictionary and optional"
+>isDraft({ text: "a" }, { text: "a" }) : boolean
+>isDraft : (draft: Draft, texts: Texts) => boolean
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>isDraft({ text: "a", note: "b" }, { text: "a", note: "b" }) : boolean
+>isDraft : (draft: Draft, texts: Texts) => boolean
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>isDraft({ text: "a" }, { text: "a", note: "b" }) : boolean
+>isDraft : (draft: Draft, texts: Texts) => boolean
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+
+const isNoted = (noted: Noted, texts: Texts): boolean => noted === texts;
+>isNoted : (noted: Noted, texts: Texts) => boolean
+>(noted: Noted, texts: Texts): boolean => noted === texts : (noted: Noted, texts: Texts) => boolean
+>noted : Noted
+>texts : Texts
+>noted === texts : boolean
+>noted : Noted
+>texts : Texts
+
+console.log("dictionary and undefined", isNoted({ text: "a", note: undefined }, { text: "a" }), isNoted({ text: "a", note: "b" }, { text: "a" }));
+>console.log("dictionary and undefined", isNoted({ text: "a", note: undefined }, { text: "a" }), isNoted({ text: "a", note: "b" }, { text: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"dictionary and undefined" : "dictionary and undefined"
+>isNoted({ text: "a", note: undefined }, { text: "a" }) : boolean
+>isNoted : (noted: Noted, texts: Texts) => boolean
+>{ text: "a", note: undefined } : { text: string; note: undefined; }
+>text : string
+>"a" : "a"
+>note : undefined
+>undefined : undefined
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>isNoted({ text: "a", note: "b" }, { text: "a" }) : boolean
+>isNoted : (noted: Noted, texts: Texts) => boolean
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+
+const isEmpty = (texts: Texts): boolean => texts === {};
+>isEmpty : (texts: Texts) => boolean
+>(texts: Texts): boolean => texts === {} : (texts: Texts) => boolean
+>texts : Texts
+>texts === {} : boolean
+>texts : Texts
+>{} : {}
+
+const areEmpty = (counts: { [key: string]: double }, name: { name?: string }): boolean => counts === name;
+>areEmpty : (counts: { [key: string]: double; }, name: { name?: string; }) => boolean
+>(counts: { [key: string]: double }, name: { name?: string }): boolean => counts === name : (counts: { [key: string]: double; }, name: { name?: string; }) => boolean
+>counts : { [key: string]: double; }
+>key : string
+>name : { name?: string; }
+>name : string | undefined
+>counts === name : boolean
+>counts : { [key: string]: double; }
+>name : { name?: string; }
+
+console.log("empty", isEmpty({}), isEmpty({ a: "b" }), areEmpty({}, {}), areEmpty({ name: 1.0 }, { name: "a" }), areEmpty({}, { name: "a" }));
+>console.log("empty", isEmpty({}), isEmpty({ a: "b" }), areEmpty({}, {}), areEmpty({ name: 1.0 }, { name: "a" }), areEmpty({}, { name: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"empty" : "empty"
+>isEmpty({}) : boolean
+>isEmpty : (texts: Texts) => boolean
+>{} : {}
+>isEmpty({ a: "b" }) : boolean
+>isEmpty : (texts: Texts) => boolean
+>{ a: "b" } : { a: string; }
+>a : string
+>"b" : "b"
+>areEmpty({}, {}) : boolean
+>areEmpty : (counts: { [key: string]: double; }, name: { name?: string; }) => boolean
+>{} : {}
+>{} : {}
+>areEmpty({ name: 1.0 }, { name: "a" }) : boolean
+>areEmpty : (counts: { [key: string]: double; }, name: { name?: string; }) => boolean
+>{ name: 1.0 } : { name: double; }
+>name : double
+>1.0 : 1.0
+>{ name: "a" } : { name: string; }
+>name : string
+>"a" : "a"
+>areEmpty({}, { name: "a" }) : boolean
+>areEmpty : (counts: { [key: string]: double; }, name: { name?: string; }) => boolean
+>{} : {}
+>{ name: "a" } : { name: string; }
+>name : string
+>"a" : "a"
+
+type Known = { text: string; note: string | undefined; [key: string]: string | undefined };
+>Known : Known
+>text : string
+>note : string | undefined
+>key : string
+
+const isKnown = (known: Known, sent: Sent): boolean => known === sent;
+>isKnown : (known: Known, sent: Sent) => boolean
+>(known: Known, sent: Sent): boolean => known === sent : (known: Known, sent: Sent) => boolean
+>known : Known
+>sent : Sent
+>known === sent : boolean
+>known : Known
+>sent : Sent
+
+console.log("known keys", isKnown({ text: "a", note: undefined }, { text: "a" }), isKnown({ text: "a", note: undefined, x: undefined }, { text: "a" }), isKnown({ text: "a", note: "b" }, { text: "a" }), isKnown({ text: "a", note: undefined, x: "b" }, { text: "a" }));
+>console.log("known keys", isKnown({ text: "a", note: undefined }, { text: "a" }), isKnown({ text: "a", note: undefined, x: undefined }, { text: "a" }), isKnown({ text: "a", note: "b" }, { text: "a" }), isKnown({ text: "a", note: undefined, x: "b" }, { text: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"known keys" : "known keys"
+>isKnown({ text: "a", note: undefined }, { text: "a" }) : boolean
+>isKnown : (known: Known, sent: Sent) => boolean
+>{ text: "a", note: undefined } : { text: string; note: undefined; }
+>text : string
+>"a" : "a"
+>note : undefined
+>undefined : undefined
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>isKnown({ text: "a", note: undefined, x: undefined }, { text: "a" }) : boolean
+>isKnown : (known: Known, sent: Sent) => boolean
+>{ text: "a", note: undefined, x: undefined } : { text: string; note: undefined; x: undefined; }
+>text : string
+>"a" : "a"
+>note : undefined
+>undefined : undefined
+>x : undefined
+>undefined : undefined
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>isKnown({ text: "a", note: "b" }, { text: "a" }) : boolean
+>isKnown : (known: Known, sent: Sent) => boolean
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>isKnown({ text: "a", note: undefined, x: "b" }, { text: "a" }) : boolean
+>isKnown : (known: Known, sent: Sent) => boolean
+>{ text: "a", note: undefined, x: "b" } : { text: string; note: undefined; x: string; }
+>text : string
+>"a" : "a"
+>note : undefined
+>undefined : undefined
+>x : string
+>"b" : "b"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+
+type Attributes = { [key: `data-${string}`]: string };
+>Attributes : Attributes
+>key : `data-${string}`
+
+const isAttribute = (attributes: Attributes, other: { "data-id": string; id?: string }): boolean => attributes === other;
+>isAttribute : (attributes: Attributes, other: { "data-id": string; id?: string; }) => boolean
+>(attributes: Attributes, other: { "data-id": string; id?: string }): boolean => attributes === other : (attributes: Attributes, other: { "data-id": string; id?: string; }) => boolean
+>attributes : Attributes
+>other : { "data-id": string; id?: string; }
+>"data-id" : string
+>id : string | undefined
+>attributes === other : boolean
+>attributes : Attributes
+>other : { "data-id": string; id?: string; }
+
+console.log("keys with a pattern", isAttribute({ "data-id": "a" }, { "data-id": "a" }), isAttribute({ "data-id": "a" }, { "data-id": "a", id: "b" }));
+>console.log("keys with a pattern", isAttribute({ "data-id": "a" }, { "data-id": "a" }), isAttribute({ "data-id": "a" }, { "data-id": "a", id: "b" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"keys with a pattern" : "keys with a pattern"
+>isAttribute({ "data-id": "a" }, { "data-id": "a" }) : boolean
+>isAttribute : (attributes: Attributes, other: { "data-id": string; id?: string; }) => boolean
+>{ "data-id": "a" } : { "data-id": string; }
+>"data-id" : string
+>"a" : "a"
+>{ "data-id": "a" } : { "data-id": string; }
+>"data-id" : string
+>"a" : "a"
+>isAttribute({ "data-id": "a" }, { "data-id": "a", id: "b" }) : boolean
+>isAttribute : (attributes: Attributes, other: { "data-id": string; id?: string; }) => boolean
+>{ "data-id": "a" } : { "data-id": string; }
+>"data-id" : string
+>"a" : "a"
+>{ "data-id": "a", id: "b" } : { "data-id": string; id: string; }
+>"data-id" : string
+>"a" : "a"
+>id : string
+>"b" : "b"
+
+// The same holds inside of other values.
+const inList = (drafts: Draft[], sent: Sent[]): boolean => drafts === sent;
+>inList : (drafts: Draft[], sent: Sent[]) => boolean
+>(drafts: Draft[], sent: Sent[]): boolean => drafts === sent : (drafts: Draft[], sent: Sent[]) => boolean
+>drafts : Draft[]
+>sent : Sent[]
+>drafts === sent : boolean
+>drafts : Draft[]
+>sent : Sent[]
+
+console.log("list", inList([{ text: "a" }], [{ text: "a" }]), inList([{ text: "a", note: "b" }], [{ text: "a" }]), inList([], []), inList([{ text: "a" }], []));
+>console.log("list", inList([{ text: "a" }], [{ text: "a" }]), inList([{ text: "a", note: "b" }], [{ text: "a" }]), inList([], []), inList([{ text: "a" }], [])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"list" : "list"
+>inList([{ text: "a" }], [{ text: "a" }]) : boolean
+>inList : (drafts: Draft[], sent: Sent[]) => boolean
+>[{ text: "a" }] : { text: string; }[]
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>[{ text: "a" }] : { text: string; }[]
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>inList([{ text: "a", note: "b" }], [{ text: "a" }]) : boolean
+>inList : (drafts: Draft[], sent: Sent[]) => boolean
+>[{ text: "a", note: "b" }] : { text: string; note: string; }[]
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>[{ text: "a" }] : { text: string; }[]
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>inList([], []) : boolean
+>inList : (drafts: Draft[], sent: Sent[]) => boolean
+>[] : never[]
+>[] : never[]
+>inList([{ text: "a" }], []) : boolean
+>inList : (drafts: Draft[], sent: Sent[]) => boolean
+>[{ text: "a" }] : { text: string; }[]
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>[] : never[]
+
+const inTuple = (a: [{ k: undefined }, 2], b: [{}, 2.0]): boolean => a === b;
+>inTuple : (a: [{ k: undefined; }, 2], b: [{}, 2]) => boolean
+>(a: [{ k: undefined }, 2], b: [{}, 2.0]): boolean => a === b : (a: [{ k: undefined; }, 2], b: [{}, 2]) => boolean
+>a : [{ k: undefined; }, 2]
+>k : undefined
+>b : [{}, 2.0]
+>a === b : boolean
+>a : [{ k: undefined; }, 2]
+>b : [{}, 2.0]
+
+console.log("tuple", inTuple([{ k: undefined }, 2], [{}, 2.0]));
+>console.log("tuple", inTuple([{ k: undefined }, 2], [{}, 2.0])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"tuple" : "tuple"
+>inTuple([{ k: undefined }, 2], [{}, 2.0]) : boolean
+>inTuple : (a: [{ k: undefined; }, 2], b: [{}, 2]) => boolean
+>[{ k: undefined }, 2] : [{ k: undefined; }, 2]
+>{ k: undefined } : { k: undefined; }
+>k : undefined
+>undefined : undefined
+>2 : 2
+>[{}, 2.0] : [{}, 2.0]
+>{} : {}
+>2.0 : 2.0
+
+const inRecord = (a: { draft: Draft; count: 3 }, b: { draft: Sent; count: double }): boolean => a === b;
+>inRecord : (a: { draft: Draft; count: 3; }, b: { draft: Sent; count: double; }) => boolean
+>(a: { draft: Draft; count: 3 }, b: { draft: Sent; count: double }): boolean => a === b : (a: { draft: Draft; count: 3; }, b: { draft: Sent; count: double; }) => boolean
+>a : { draft: Draft; count: 3; }
+>draft : Draft
+>count : 3
+>b : { draft: Sent; count: double; }
+>draft : Sent
+>count : double
+>a === b : boolean
+>a : { draft: Draft; count: 3; }
+>b : { draft: Sent; count: double; }
+
+console.log("record", inRecord({ draft: { text: "a" }, count: 3 }, { draft: { text: "a" }, count: 3.0 }), inRecord({ draft: { text: "a", note: "b" }, count: 3 }, { draft: { text: "a" }, count: 3.0 }));
+>console.log("record", inRecord({ draft: { text: "a" }, count: 3 }, { draft: { text: "a" }, count: 3.0 }), inRecord({ draft: { text: "a", note: "b" }, count: 3 }, { draft: { text: "a" }, count: 3.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"record" : "record"
+>inRecord({ draft: { text: "a" }, count: 3 }, { draft: { text: "a" }, count: 3.0 }) : boolean
+>inRecord : (a: { draft: Draft; count: 3; }, b: { draft: Sent; count: double; }) => boolean
+>{ draft: { text: "a" }, count: 3 } : { draft: { text: string; }; count: 3; }
+>draft : { text: string; }
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>count : 3
+>3 : 3
+>{ draft: { text: "a" }, count: 3.0 } : { draft: { text: string; }; count: double; }
+>draft : { text: string; }
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>count : double
+>3.0 : 3.0
+>inRecord({ draft: { text: "a", note: "b" }, count: 3 }, { draft: { text: "a" }, count: 3.0 }) : boolean
+>inRecord : (a: { draft: Draft; count: 3; }, b: { draft: Sent; count: double; }) => boolean
+>{ draft: { text: "a", note: "b" }, count: 3 } : { draft: { text: string; note: string; }; count: 3; }
+>draft : { text: string; note: string; }
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>count : 3
+>3 : 3
+>{ draft: { text: "a" }, count: 3.0 } : { draft: { text: string; }; count: double; }
+>draft : { text: string; }
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>count : double
+>3.0 : 3.0
+
+const inDictionary = (a: { [key: string]: Draft }, b: { [key: string]: Sent }): boolean => a !== b;
+>inDictionary : (a: { [key: string]: Draft; }, b: { [key: string]: Sent; }) => boolean
+>(a: { [key: string]: Draft }, b: { [key: string]: Sent }): boolean => a !== b : (a: { [key: string]: Draft; }, b: { [key: string]: Sent; }) => boolean
+>a : { [key: string]: Draft; }
+>key : string
+>b : { [key: string]: Sent; }
+>key : string
+>a !== b : boolean
+>a : { [key: string]: Draft; }
+>b : { [key: string]: Sent; }
+
+console.log("in dictionary", inDictionary({ x: { text: "a" } }, { x: { text: "a" } }), inDictionary({ x: { text: "a", note: "b" } }, { x: { text: "a" } }));
+>console.log("in dictionary", inDictionary({ x: { text: "a" } }, { x: { text: "a" } }), inDictionary({ x: { text: "a", note: "b" } }, { x: { text: "a" } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"in dictionary" : "in dictionary"
+>inDictionary({ x: { text: "a" } }, { x: { text: "a" } }) : boolean
+>inDictionary : (a: { [key: string]: Draft; }, b: { [key: string]: Sent; }) => boolean
+>{ x: { text: "a" } } : { x: { text: string; }; }
+>x : { text: string; }
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>{ x: { text: "a" } } : { x: { text: string; }; }
+>x : { text: string; }
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>inDictionary({ x: { text: "a", note: "b" } }, { x: { text: "a" } }) : boolean
+>inDictionary : (a: { [key: string]: Draft; }, b: { [key: string]: Sent; }) => boolean
+>{ x: { text: "a", note: "b" } } : { x: { text: string; note: string; }; }
+>x : { text: string; note: string; }
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>{ x: { text: "a" } } : { x: { text: string; }; }
+>x : { text: string; }
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+
+const inUnion = (a: Draft | undefined, b: Sent | string): boolean => a === b;
+>inUnion : (a: Draft | undefined, b: Sent | string) => boolean
+>(a: Draft | undefined, b: Sent | string): boolean => a === b : (a: Draft | undefined, b: Sent | string) => boolean
+>a : Draft | undefined
+>b : string | Sent
+>a === b : boolean
+>a : Draft | undefined
+>b : string | Sent
+
+console.log("union", inUnion({ text: "a" }, { text: "a" }), inUnion({ text: "a", note: "b" }, { text: "a" }), inUnion(undefined, "a"));
+>console.log("union", inUnion({ text: "a" }, { text: "a" }), inUnion({ text: "a", note: "b" }, { text: "a" }), inUnion(undefined, "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"union" : "union"
+>inUnion({ text: "a" }, { text: "a" }) : boolean
+>inUnion : (a: Draft | undefined, b: Sent | string) => boolean
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>inUnion({ text: "a", note: "b" }, { text: "a" }) : boolean
+>inUnion : (a: Draft | undefined, b: Sent | string) => boolean
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>inUnion(undefined, "a") : boolean
+>inUnion : (a: Draft | undefined, b: Sent | string) => boolean
+>undefined : undefined
+>"a" : "a"
+
+type Tree = { name: string; note?: string; children: Tree[] };
+>Tree : Tree
+>name : string
+>note : string | undefined
+>children : Tree[]
+
+type Outline = { name: string; children: Outline[] };
+>Outline : Outline
+>name : string
+>children : Outline[]
+
+const isOutline = (tree: Tree, outline: Outline): boolean => tree === outline;
+>isOutline : (tree: Tree, outline: Outline) => boolean
+>(tree: Tree, outline: Outline): boolean => tree === outline : (tree: Tree, outline: Outline) => boolean
+>tree : Tree
+>outline : Outline
+>tree === outline : boolean
+>tree : Tree
+>outline : Outline
+
+console.log("recursive", isOutline({ name: "a", children: [{ name: "b", children: [] }] }, { name: "a", children: [{ name: "b", children: [] }] }), isOutline({ name: "a", children: [{ name: "b", note: "c", children: [] }] }, { name: "a", children: [{ name: "b", children: [] }] }));
+>console.log("recursive", isOutline({ name: "a", children: [{ name: "b", children: [] }] }, { name: "a", children: [{ name: "b", children: [] }] }), isOutline({ name: "a", children: [{ name: "b", note: "c", children: [] }] }, { name: "a", children: [{ name: "b", children: [] }] })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"recursive" : "recursive"
+>isOutline({ name: "a", children: [{ name: "b", children: [] }] }, { name: "a", children: [{ name: "b", children: [] }] }) : boolean
+>isOutline : (tree: Tree, outline: Outline) => boolean
+>{ name: "a", children: [{ name: "b", children: [] }] } : { name: string; children: { name: string; children: never[]; }[]; }
+>name : string
+>"a" : "a"
+>children : { name: string; children: never[]; }[]
+>[{ name: "b", children: [] }] : { name: string; children: never[]; }[]
+>{ name: "b", children: [] } : { name: string; children: never[]; }
+>name : string
+>"b" : "b"
+>children : never[]
+>[] : never[]
+>{ name: "a", children: [{ name: "b", children: [] }] } : { name: string; children: { name: string; children: never[]; }[]; }
+>name : string
+>"a" : "a"
+>children : { name: string; children: never[]; }[]
+>[{ name: "b", children: [] }] : { name: string; children: never[]; }[]
+>{ name: "b", children: [] } : { name: string; children: never[]; }
+>name : string
+>"b" : "b"
+>children : never[]
+>[] : never[]
+>isOutline({ name: "a", children: [{ name: "b", note: "c", children: [] }] }, { name: "a", children: [{ name: "b", children: [] }] }) : boolean
+>isOutline : (tree: Tree, outline: Outline) => boolean
+>{ name: "a", children: [{ name: "b", note: "c", children: [] }] } : { name: string; children: { name: string; note: string; children: never[]; }[]; }
+>name : string
+>"a" : "a"
+>children : { name: string; note: string; children: never[]; }[]
+>[{ name: "b", note: "c", children: [] }] : { name: string; note: string; children: never[]; }[]
+>{ name: "b", note: "c", children: [] } : { name: string; note: string; children: never[]; }
+>name : string
+>"b" : "b"
+>note : string
+>"c" : "c"
+>children : never[]
+>[] : never[]
+>{ name: "a", children: [{ name: "b", children: [] }] } : { name: string; children: { name: string; children: never[]; }[]; }
+>name : string
+>"a" : "a"
+>children : { name: string; children: never[]; }[]
+>[{ name: "b", children: [] }] : { name: string; children: never[]; }[]
+>{ name: "b", children: [] } : { name: string; children: never[]; }
+>name : string
+>"b" : "b"
+>children : never[]
+>[] : never[]
+
+class Post {
+>Post : Post
+
+    constructor(private draft: Draft, private sent: Sent) {}
+>draft : Draft
+>sent : Sent
+
+    isUnchanged(): boolean { return this.draft === this.sent; }
+>isUnchanged : () => boolean
+>this.draft === this.sent : boolean
+>this.draft : Draft
+>this : Post
+>draft : Draft
+>this.sent : Sent
+>this : Post
+>sent : Sent
+}
+console.log("class", new Post({ text: "a" }, { text: "a" }).isUnchanged(), new Post({ text: "a", note: "b" }, { text: "a" }).isUnchanged());
+>console.log("class", new Post({ text: "a" }, { text: "a" }).isUnchanged(), new Post({ text: "a", note: "b" }, { text: "a" }).isUnchanged()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"class" : "class"
+>new Post({ text: "a" }, { text: "a" }).isUnchanged() : boolean
+>new Post({ text: "a" }, { text: "a" }).isUnchanged : () => boolean
+>new Post({ text: "a" }, { text: "a" }) : Post
+>Post : typeof Post
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>isUnchanged : () => boolean
+>new Post({ text: "a", note: "b" }, { text: "a" }).isUnchanged() : boolean
+>new Post({ text: "a", note: "b" }, { text: "a" }).isUnchanged : () => boolean
+>new Post({ text: "a", note: "b" }, { text: "a" }) : Post
+>Post : typeof Post
+>{ text: "a", note: "b" } : { text: string; note: string; }
+>text : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>isUnchanged : () => boolean
+
+// The entry of the dictionary is a text and that of the record isn't, but both can be missing. So `2` still widens.
+const besides = (a: string | [{ note: undefined | double }, 2], b: string | [Texts, 2.0]): boolean => a === b;
+>besides : (a: string | [{ note: undefined | double; }, 2], b: string | [Texts, 2]) => boolean
+>(a: string | [{ note: undefined | double }, 2], b: string | [Texts, 2.0]): boolean => a === b : (a: string | [{ note: undefined | double; }, 2], b: string | [Texts, 2]) => boolean
+>a : string | [{ note: undefined | double; }, 2]
+>note : double | undefined
+>b : string | [Texts, 2.0]
+>a === b : boolean
+>a : string | [{ note: undefined | double; }, 2]
+>b : string | [Texts, 2.0]
+
+console.log("missing entry", besides([{ note: undefined }, 2], [{}, 2.0]), besides([{ note: 1.0 }, 2], [{ note: "a" }, 2.0]), besides([{ note: undefined }, 2], [{ note: "a" }, 2.0]));
+>console.log("missing entry", besides([{ note: undefined }, 2], [{}, 2.0]), besides([{ note: 1.0 }, 2], [{ note: "a" }, 2.0]), besides([{ note: undefined }, 2], [{ note: "a" }, 2.0])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"missing entry" : "missing entry"
+>besides([{ note: undefined }, 2], [{}, 2.0]) : boolean
+>besides : (a: string | [{ note: undefined | double; }, 2], b: string | [Texts, 2]) => boolean
+>[{ note: undefined }, 2] : [{ note: undefined; }, 2]
+>{ note: undefined } : { note: undefined; }
+>note : undefined
+>undefined : undefined
+>2 : 2
+>[{}, 2.0] : [{}, 2.0]
+>{} : {}
+>2.0 : 2.0
+>besides([{ note: 1.0 }, 2], [{ note: "a" }, 2.0]) : boolean
+>besides : (a: string | [{ note: undefined | double; }, 2], b: string | [Texts, 2]) => boolean
+>[{ note: 1.0 }, 2] : [{ note: double; }, 2]
+>{ note: 1.0 } : { note: double; }
+>note : double
+>1.0 : 1.0
+>2 : 2
+>[{ note: "a" }, 2.0] : [{ note: string; }, 2.0]
+>{ note: "a" } : { note: string; }
+>note : string
+>"a" : "a"
+>2.0 : 2.0
+>besides([{ note: undefined }, 2], [{ note: "a" }, 2.0]) : boolean
+>besides : (a: string | [{ note: undefined | double; }, 2], b: string | [Texts, 2]) => boolean
+>[{ note: undefined }, 2] : [{ note: undefined; }, 2]
+>{ note: undefined } : { note: undefined; }
+>note : undefined
+>undefined : undefined
+>2 : 2
+>[{ note: "a" }, 2.0] : [{ note: string; }, 2.0]
+>{ note: "a" } : { note: string; }
+>note : string
+>"a" : "a"
+>2.0 : 2.0
+
+// Generic code.
+type Entry<T> = { value: T; note?: string };
+>Entry : Entry<T>
+>value : T
+>note : string | undefined
+
+const isSameEntry = <T extends Data>(a: Entry<T>, b: { value: T }): boolean => a === b;
+>isSameEntry : <T extends Data>(a: Entry<T>, b: { value: T; }) => boolean
+><T extends Data>(a: Entry<T>, b: { value: T }): boolean => a === b : <T extends Data>(a: Entry<T>, b: { value: T; }) => boolean
+>a : Entry<T>
+>b : { value: T; }
+>value : T
+>a === b : boolean
+>a : Entry<T>
+>b : { value: T; }
+
+console.log("generic", isSameEntry({ value: { x: 1.0 } }, { value: { x: 1.0 } }), isSameEntry({ value: 1, note: "a" }, { value: 1 }), isSameEntry<bigint>({ value: 1 }, { value: 2 }));
+>console.log("generic", isSameEntry({ value: { x: 1.0 } }, { value: { x: 1.0 } }), isSameEntry({ value: 1, note: "a" }, { value: 1 }), isSameEntry<bigint>({ value: 1 }, { value: 2 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"generic" : "generic"
+>isSameEntry({ value: { x: 1.0 } }, { value: { x: 1.0 } }) : boolean
+>isSameEntry : <T extends Data>(a: Entry<T>, b: { value: T; }) => boolean
+>{ value: { x: 1.0 } } : { value: { x: double; }; }
+>value : { x: double; }
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ value: { x: 1.0 } } : { value: { x: double; }; }
+>value : { x: double; }
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>isSameEntry({ value: 1, note: "a" }, { value: 1 }) : boolean
+>isSameEntry : <T extends Data>(a: Entry<T>, b: { value: T; }) => boolean
+>{ value: 1, note: "a" } : { value: bigint; note: string; }
+>value : bigint
+>1 : 1
+>note : string
+>"a" : "a"
+>{ value: 1 } : { value: bigint; }
+>value : bigint
+>1 : 1
+>isSameEntry<bigint>({ value: 1 }, { value: 2 }) : boolean
+>isSameEntry : <T extends Data>(a: Entry<T>, b: { value: T; }) => boolean
+>{ value: 1 } : { value: bigint; }
+>value : bigint
+>1 : 1
+>{ value: 2 } : { value: bigint; }
+>value : bigint
+>2 : 2
+
+const isAbsent = <T extends Data>(a: { text: string; value: T }, b: Sent): boolean => a === b;
+>isAbsent : <T extends Data>(a: { text: string; value: T; }, b: Sent) => boolean
+><T extends Data>(a: { text: string; value: T }, b: Sent): boolean => a === b : <T extends Data>(a: { text: string; value: T; }, b: Sent) => boolean
+>a : { text: string; value: T; }
+>text : string
+>value : T
+>b : Sent
+>a === b : boolean
+>a : { text: string; value: T; }
+>b : Sent
+
+console.log("generic property", isAbsent<undefined>({ text: "a", value: undefined }, { text: "a" }), isAbsent({ text: "a", value: "b" }, { text: "a" }));
+>console.log("generic property", isAbsent<undefined>({ text: "a", value: undefined }, { text: "a" }), isAbsent({ text: "a", value: "b" }, { text: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"generic property" : "generic property"
+>isAbsent<undefined>({ text: "a", value: undefined }, { text: "a" }) : boolean
+>isAbsent : <T extends Data>(a: { text: string; value: T; }, b: Sent) => boolean
+>{ text: "a", value: undefined } : { text: string; value: undefined; }
+>text : string
+>"a" : "a"
+>value : undefined
+>undefined : undefined
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>isAbsent({ text: "a", value: "b" }, { text: "a" }) : boolean
+>isAbsent : <T extends Data>(a: { text: string; value: T; }, b: Sent) => boolean
+>{ text: "a", value: "b" } : { text: string; value: string; }
+>text : string
+>"a" : "a"
+>value : string
+>"b" : "b"
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+
+const isEntry = <T extends Data>(a: { [key: string]: T }, b: { value: T; other?: T }): boolean => a === b;
+>isEntry : <T extends Data>(a: { [key: string]: T; }, b: { value: T; other?: T; }) => boolean
+><T extends Data>(a: { [key: string]: T }, b: { value: T; other?: T }): boolean => a === b : <T extends Data>(a: { [key: string]: T; }, b: { value: T; other?: T; }) => boolean
+>a : { [key: string]: T; }
+>key : string
+>b : { value: T; other?: T; }
+>value : T
+>other : T | undefined
+>a === b : boolean
+>a : { [key: string]: T; }
+>b : { value: T; other?: T; }
+
+console.log("generic dictionary", isEntry<bigint>({ value: 1 }, { value: 1 }), isEntry<bigint>({ value: 1, other: 2 }, { value: 1 }), isEntry<bigint>({ value: 1, other: 2 }, { value: 1, other: 2 }));
+>console.log("generic dictionary", isEntry<bigint>({ value: 1 }, { value: 1 }), isEntry<bigint>({ value: 1, other: 2 }, { value: 1 }), isEntry<bigint>({ value: 1, other: 2 }, { value: 1, other: 2 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"generic dictionary" : "generic dictionary"
+>isEntry<bigint>({ value: 1 }, { value: 1 }) : boolean
+>isEntry : <T extends Data>(a: { [key: string]: T; }, b: { value: T; other?: T; }) => boolean
+>{ value: 1 } : { value: bigint; }
+>value : bigint
+>1 : 1
+>{ value: 1 } : { value: bigint; }
+>value : bigint
+>1 : 1
+>isEntry<bigint>({ value: 1, other: 2 }, { value: 1 }) : boolean
+>isEntry : <T extends Data>(a: { [key: string]: T; }, b: { value: T; other?: T; }) => boolean
+>{ value: 1, other: 2 } : { value: bigint; other: bigint; }
+>value : bigint
+>1 : 1
+>other : bigint
+>2 : 2
+>{ value: 1 } : { value: bigint; }
+>value : bigint
+>1 : 1
+>isEntry<bigint>({ value: 1, other: 2 }, { value: 1, other: 2 }) : boolean
+>isEntry : <T extends Data>(a: { [key: string]: T; }, b: { value: T; other?: T; }) => boolean
+>{ value: 1, other: 2 } : { value: bigint; other: bigint; }
+>value : bigint
+>1 : 1
+>other : bigint
+>2 : 2
+>{ value: 1, other: 2 } : { value: bigint; other: bigint; }
+>value : bigint
+>1 : 1
+>other : bigint
+>2 : 2
+
+const isOne = <T extends Data>(a: { value: T | 1; note?: string }, b: { value: T }): boolean => a === b;
+>isOne : <T extends Data>(a: { value: T | 1; note?: string; }, b: { value: T; }) => boolean
+><T extends Data>(a: { value: T | 1; note?: string }, b: { value: T }): boolean => a === b : <T extends Data>(a: { value: T | 1; note?: string; }, b: { value: T; }) => boolean
+>a : { value: T | 1; note?: string; }
+>value : T | 1
+>note : string | undefined
+>b : { value: T; }
+>value : T
+>a === b : boolean
+>a : { value: T | 1; note?: string; }
+>b : { value: T; }
+
+console.log("version", isOne<double>({ value: 1 }, { value: 1.0 }), isOne<double>({ value: 1, note: "a" }, { value: 1.0 }), isOne<string>({ value: 1 }, { value: "a" }));
+>console.log("version", isOne<double>({ value: 1 }, { value: 1.0 }), isOne<double>({ value: 1, note: "a" }, { value: 1.0 }), isOne<string>({ value: 1 }, { value: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"version" : "version"
+>isOne<double>({ value: 1 }, { value: 1.0 }) : boolean
+>isOne : <T extends Data>(a: { value: T | 1; note?: string; }, b: { value: T; }) => boolean
+>{ value: 1 } : { value: 1; }
+>value : 1
+>1 : 1
+>{ value: 1.0 } : { value: double; }
+>value : double
+>1.0 : 1.0
+>isOne<double>({ value: 1, note: "a" }, { value: 1.0 }) : boolean
+>isOne : <T extends Data>(a: { value: T | 1; note?: string; }, b: { value: T; }) => boolean
+>{ value: 1, note: "a" } : { value: 1; note: string; }
+>value : 1
+>1 : 1
+>note : string
+>"a" : "a"
+>{ value: 1.0 } : { value: double; }
+>value : double
+>1.0 : 1.0
+>isOne<string>({ value: 1 }, { value: "a" }) : boolean
+>isOne : <T extends Data>(a: { value: T | 1; note?: string; }, b: { value: T; }) => boolean
+>{ value: 1 } : { value: 1; }
+>value : 1
+>1 : 1
+>{ value: "a" } : { value: string; }
+>value : string
+>"a" : "a"
+
+// A function that only one side can have is compared with a missing property.
+type Button = { label: string; onPress?: () => string };
+>Button : Button
+>label : string
+>onPress : (() => string) | undefined
+
+const isInactive = (button: Button, label: { label: string }): boolean => button === label;
+>isInactive : (button: Button, label: { label: string; }) => boolean
+>(button: Button, label: { label: string }): boolean => button === label : (button: Button, label: { label: string; }) => boolean
+>button : Button
+>label : { label: string; }
+>label : string
+>button === label : boolean
+>button : Button
+>label : { label: string; }
+
+console.log("function", isInactive({ label: "a" }, { label: "a" }), isInactive({ label: "a", onPress: () => "b" }, { label: "a" }));
+>console.log("function", isInactive({ label: "a" }, { label: "a" }), isInactive({ label: "a", onPress: () => "b" }, { label: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"function" : "function"
+>isInactive({ label: "a" }, { label: "a" }) : boolean
+>isInactive : (button: Button, label: { label: string; }) => boolean
+>{ label: "a" } : { label: string; }
+>label : string
+>"a" : "a"
+>{ label: "a" } : { label: string; }
+>label : string
+>"a" : "a"
+>isInactive({ label: "a", onPress: () => "b" }, { label: "a" }) : boolean
+>isInactive : (button: Button, label: { label: string; }) => boolean
+>{ label: "a", onPress: () => "b" } : { label: string; onPress: () => string; }
+>label : string
+>"a" : "a"
+>onPress : () => string
+>() => "b" : () => string
+>"b" : "b"
+>{ label: "a" } : { label: string; }
+>label : string
+>"a" : "a"
+
+const isStored = (button: Button, stored: { label: string; [key: string]: string }): boolean => button === stored;
+>isStored : (button: Button, stored: { label: string; [key: string]: string; }) => boolean
+>(button: Button, stored: { label: string; [key: string]: string }): boolean => button === stored : (button: Button, stored: { label: string; [key: string]: string; }) => boolean
+>button : Button
+>stored : { [key: string]: string; label: string; }
+>label : string
+>key : string
+>button === stored : boolean
+>button : Button
+>stored : { [key: string]: string; label: string; }
+
+console.log("function and dictionary", isStored({ label: "a" }, { label: "a" }), isStored({ label: "a", onPress: () => "b" }, { label: "a", onPress: "b" }));
+>console.log("function and dictionary", isStored({ label: "a" }, { label: "a" }), isStored({ label: "a", onPress: () => "b" }, { label: "a", onPress: "b" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"function and dictionary" : "function and dictionary"
+>isStored({ label: "a" }, { label: "a" }) : boolean
+>isStored : (button: Button, stored: { label: string; [key: string]: string; }) => boolean
+>{ label: "a" } : { label: string; }
+>label : string
+>"a" : "a"
+>{ label: "a" } : { label: string; }
+>label : string
+>"a" : "a"
+>isStored({ label: "a", onPress: () => "b" }, { label: "a", onPress: "b" }) : boolean
+>isStored : (button: Button, stored: { label: string; [key: string]: string; }) => boolean
+>{ label: "a", onPress: () => "b" } : { label: string; onPress: () => string; }
+>label : string
+>"a" : "a"
+>onPress : () => string
+>() => "b" : () => string
+>"b" : "b"
+>{ label: "a", onPress: "b" } : { label: string; onPress: string; }
+>label : string
+>"a" : "a"
+>onPress : string
+>"b" : "b"
+
+const inButtons = (a: string | [Button], b: string | [{ label: string }]): boolean => a === b;
+>inButtons : (a: string | [Button], b: string | [{ label: string; }]) => boolean
+>(a: string | [Button], b: string | [{ label: string }]): boolean => a === b : (a: string | [Button], b: string | [{ label: string; }]) => boolean
+>a : string | [Button]
+>b : string | [{ label: string; }]
+>label : string
+>a === b : boolean
+>a : string | [Button]
+>b : string | [{ label: string; }]
+
+console.log("functions in a union", inButtons([{ label: "a" }], [{ label: "a" }]), inButtons([{ label: "a", onPress: () => "b" }], [{ label: "a" }]));
+>console.log("functions in a union", inButtons([{ label: "a" }], [{ label: "a" }]), inButtons([{ label: "a", onPress: () => "b" }], [{ label: "a" }])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"functions in a union" : "functions in a union"
+>inButtons([{ label: "a" }], [{ label: "a" }]) : boolean
+>inButtons : (a: string | [Button], b: string | [{ label: string; }]) => boolean
+>[{ label: "a" }] : [{ label: string; }]
+>{ label: "a" } : { label: string; }
+>label : string
+>"a" : "a"
+>[{ label: "a" }] : [{ label: string; }]
+>{ label: "a" } : { label: string; }
+>label : string
+>"a" : "a"
+>inButtons([{ label: "a", onPress: () => "b" }], [{ label: "a" }]) : boolean
+>inButtons : (a: string | [Button], b: string | [{ label: string; }]) => boolean
+>[{ label: "a", onPress: () => "b" }] : [{ label: string; onPress: () => string; }]
+>{ label: "a", onPress: () => "b" } : { label: string; onPress: () => string; }
+>label : string
+>"a" : "a"
+>onPress : () => string
+>() => "b" : () => string
+>"b" : "b"
+>[{ label: "a" }] : [{ label: string; }]
+>{ label: "a" } : { label: string; }
+>label : string
+>"a" : "a"
+
+const isIdle = <T>(a: { label: string; run?: T }, b: { label: string }): boolean => a === b;
+>isIdle : <T>(a: { label: string; run?: T; }, b: { label: string; }) => boolean
+><T>(a: { label: string; run?: T }, b: { label: string }): boolean => a === b : <T>(a: { label: string; run?: T; }, b: { label: string; }) => boolean
+>a : { label: string; run?: T; }
+>label : string
+>run : T | undefined
+>b : { label: string; }
+>label : string
+>a === b : boolean
+>a : { label: string; run?: T; }
+>b : { label: string; }
+
+console.log("generic function", isIdle<() => double>({ label: "a", run: () => 1.0 }, { label: "a" }), isIdle<() => double>({ label: "a" }, { label: "a" }));
+>console.log("generic function", isIdle<() => double>({ label: "a", run: () => 1.0 }, { label: "a" }), isIdle<() => double>({ label: "a" }, { label: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"generic function" : "generic function"
+>isIdle<() => double>({ label: "a", run: () => 1.0 }, { label: "a" }) : boolean
+>isIdle : <T>(a: { label: string; run?: T; }, b: { label: string; }) => boolean
+>{ label: "a", run: () => 1.0 } : { label: string; run: () => double; }
+>label : string
+>"a" : "a"
+>run : () => double
+>() => 1.0 : () => double
+>1.0 : 1.0
+>{ label: "a" } : { label: string; }
+>label : string
+>"a" : "a"
+>isIdle<() => double>({ label: "a" }, { label: "a" }) : boolean
+>isIdle : <T>(a: { label: string; run?: T; }, b: { label: string; }) => boolean
+>{ label: "a" } : { label: string; }
+>label : string
+>"a" : "a"
+>{ label: "a" } : { label: string; }
+>label : string
+>"a" : "a"
+

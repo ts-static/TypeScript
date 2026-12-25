@@ -27,8 +27,8 @@ import (
 // A comparison describes two types whose values are compared with `===`.
 type comparison struct {
 	possible bool // Two members can be equal
-	// Values can be equal although the comparison is a mistake, because a property that only one type declares can be missing, two
-	// lists can be empty, or a type argument can be the other type.
+	// Values can be equal although the comparison is a mistake, because two lists or dictionaries can be empty, or a type argument
+	// can be the other type.
 	mistaken  bool
 	different [2]*Type
 	function  bool  // Both sides can have a function at the same place
@@ -283,14 +283,11 @@ type comparer struct {
 	p     *conversionPlanner
 	pairs map[comparisonPair]*comparison
 	depth int
-	// The operand is an object or array literal. An object in it can leave out optional properties.
-	isLiteral [2]bool
 }
 
 // getComparison describes the comparison of the operands of `===`, whose types getComparedType has converted.
-func (c *Checker) getComparison(leftNode *ast.Node, rightNode *ast.Node, left *Type, right *Type) *comparison {
+func (c *Checker) getComparison(left *Type, right *Type) *comparison {
 	r := &comparer{c: c, p: &conversionPlanner{c: c}, pairs: make(map[comparisonPair]*comparison)}
-	r.isLiteral = [2]bool{isLiteralExpressionOfObject(ast.SkipParentheses(leftNode)), isLiteralExpressionOfObject(ast.SkipParentheses(rightNode))}
 	return r.compare(left, right)
 }
 
@@ -408,6 +405,15 @@ func (r *comparer) compareContents(left *Type, right *Type) *memberPair {
 
 func (r *comparer) mayBeSamePrimitive(left *Type, right *Type) bool {
 	c := r.c
+	isObject := func(t *Type) bool {
+		return everyType(r.p.constraintOf(t), func(t *Type) bool {
+			return t.flags&(TypeFlagsObject|TypeFlagsIntersection) != 0 && !r.p.isGeneric(t) && !c.isDecimal(t)
+		})
+	}
+	if (isObject(left) || isObject(right)) && (left.flags|right.flags)&(TypeFlagsNullable|TypeFlagsVoidLike|TypeFlagsNever) == 0 {
+		// TypeScript would accept a primitive for a record without required properties.
+		return false
+	}
 	if c.isTypeEqualityComparableTo(left, right) || c.isTypeEqualityComparableTo(right, left) {
 		return true
 	}
@@ -543,55 +549,53 @@ func (r *memberPair) add(name string, part *comparison, required bool) {
 
 // mayBeMissing reports whether a property can be `undefined`, which equals a missing one.
 func (r *comparer) mayBeMissing(property *ast.Symbol) bool {
-	return property.Flags()&ast.SymbolFlagsOptional != 0 || someType(r.p.constraintOf(r.c.getTypeOfSymbol(property)), func(t *Type) bool {
-		return t.flags&(TypeFlagsAnyOrUnknown|TypeFlagsVoidLike|TypeFlagsInstantiable|TypeFlagsIntersection) != 0
+	c := r.c
+	return property.Flags()&ast.SymbolFlagsOptional != 0 || someType(c.withoutData(r.p.constraintOf(c.getTypeOfSymbol(property))), func(t *Type) bool {
+		return t.flags&(TypeFlagsAnyOrUnknown|TypeFlagsVoidLike|TypeFlagsInstantiable) != 0
 	})
 }
 
+// compareRecords compares records and dictionaries. A property that only one type declares is compared with a missing one, so the
+// values are never equal if it always has a value.
 func (r *comparer) compareRecords(left *Type, right *Type) *memberPair {
 	c := r.c
 	result := &memberPair{possible: true}
+	isNeverMissing := false
+	compareUndeclared := func(t *Type, other *Type, compare func(property *Type, entry *Type) *comparison) {
+		for _, property := range c.getPropertiesOfType(t) {
+			name := property.Name()
+			if c.getPropertyOfType(other, name) != nil {
+				continue
+			}
+			isRequired := !r.mayBeMissing(property)
+			if info := c.getApplicableIndexInfoForName(other, name); info != nil {
+				result.add(name, compare(c.getTypeOfSymbol(property), info.valueType), isRequired)
+			} else {
+				isNeverMissing = isNeverMissing || isRequired
+			}
+		}
+	}
+	for _, leftProperty := range c.getPropertiesOfType(left) {
+		if rightProperty := c.getPropertyOfType(right, leftProperty.Name()); rightProperty != nil {
+			result.add(leftProperty.Name(), r.compare(c.getTypeOfSymbol(leftProperty), c.getTypeOfSymbol(rightProperty)), true /*required*/)
+		}
+	}
+	compareUndeclared(left, right, r.compare)
+	compareUndeclared(right, left, func(property *Type, entry *Type) *comparison { return r.compare(entry, property) })
 	leftInfo, leftOk := r.p.getIndexInfoOfDictionary(left)
 	rightInfo, rightOk := r.p.getIndexInfoOfDictionary(right)
-	// A value of an object literal has no other properties than those that are written.
-	leftIsWritten := r.isLiteral[0] && left.objectFlags&ObjectFlagsObjectLiteral != 0
-	rightIsWritten := r.isLiteral[1] && right.objectFlags&ObjectFlagsObjectLiteral != 0
-	isDifferent := leftInfo == nil && rightInfo != nil && !leftIsWritten || leftInfo != nil && rightInfo == nil && !rightIsWritten || !leftOk || !rightOk
-	// Whether only one of the types declares a property that every value has. It is not `undefined`, so the values are never equal.
-	isNeverMissing := false
-	for _, leftProperty := range c.getPropertiesOfType(left) {
-		rightProperty := c.getPropertyOfType(right, leftProperty.Name())
-		if rightProperty == nil {
-			isNeverMissing = isNeverMissing || rightInfo == nil && !r.mayBeMissing(leftProperty)
-			isDifferent = isDifferent || rightInfo == nil && !(rightIsWritten && leftProperty.Flags()&ast.SymbolFlagsOptional != 0)
-			if rightInfo != nil {
-				result.add(leftProperty.Name(), r.compare(c.getTypeOfSymbol(leftProperty), rightInfo.valueType), leftProperty.Flags()&ast.SymbolFlagsOptional == 0)
-			}
-			continue
-		}
-		result.add(leftProperty.Name(), r.compare(c.getTypeOfSymbol(leftProperty), c.getTypeOfSymbol(rightProperty)), true /*required*/)
-	}
-	for _, rightProperty := range c.getPropertiesOfType(right) {
-		if c.getPropertyOfType(left, rightProperty.Name()) != nil {
-			continue
-		}
-		isNeverMissing = isNeverMissing || leftInfo == nil && !r.mayBeMissing(rightProperty)
-		isDifferent = isDifferent || leftInfo == nil && !(leftIsWritten && rightProperty.Flags()&ast.SymbolFlagsOptional != 0)
-		if leftInfo != nil {
-			result.add(rightProperty.Name(), r.compare(leftInfo.valueType, c.getTypeOfSymbol(rightProperty)), rightProperty.Flags()&ast.SymbolFlagsOptional == 0)
-		}
-	}
 	if leftInfo != nil && rightInfo != nil {
 		result.add("", r.compare(leftInfo.valueType, rightInfo.valueType), true /*required*/)
 	}
-	if isDifferent {
-		// The runtime can still find them equal if the other properties are missing, so functions remain an error.
-		result.different = [2]*Type{left, right}
-	}
 	result.finish()
-	if isDifferent {
-		result.mistaken = result.mayBeEqual() && !isNeverMissing
+	if isNeverMissing {
+		return &memberPair{different: [2]*Type{left, right}, parts: result.parts, rest: result.rest, blockers: result.blockers}
+	}
+	if !leftOk || !rightOk {
+		// A dictionary with several types of keys isn't supported.
+		result.mistaken = result.mayBeEqual()
 		result.possible = false
+		result.different = [2]*Type{left, right}
 	}
 	return result
 }
@@ -885,7 +889,7 @@ func (c *Checker) checkStaticEquality(node *ast.Node, operator ast.Kind, leftNod
 		return
 	}
 	left, right := c.getComparedType(leftType, rightType), c.getComparedType(rightType, leftType)
-	comparison := c.getComparison(leftNode, rightNode, left, right)
+	comparison := c.getComparison(left, right)
 	var planned comparisonResult
 	if comparison.possible && comparison.generic == nil && !comparison.function && !comparison.endless {
 		planned = c.planComparison(comparison)
@@ -916,7 +920,7 @@ func (c *Checker) checkStaticEquality(node *ast.Node, operator ast.Kind, leftNod
 		c.error(node, diagnostics.Values_of_types_0_and_1_are_never_equal_because_types_2_and_3_do_not_have_the_same_properties,
 			leftText, rightText, c.TypeToString(comparison.different[0]), c.TypeToString(comparison.different[1]))
 	default:
-		c.reportOperatorError(left, operator, right, node, func(left *Type, right *Type) bool { return c.getComparison(leftNode, rightNode, left, right).possible })
+		c.reportOperatorError(left, operator, right, node, func(left *Type, right *Type) bool { return c.getComparison(left, right).possible })
 	}
 }
 
@@ -1247,7 +1251,7 @@ func (c *Checker) getEqualityOfNode(node *ast.Node) comparisonResult {
 		return comparisonResult{}
 	}
 	left, right := c.getOperandsOfEquality(node)
-	return c.planComparison(c.getComparison(node.AsBinaryExpression().Left, node.AsBinaryExpression().Right, left, right))
+	return c.planComparison(c.getComparison(left, right))
 }
 
 func (c *Checker) getOperandsOfEquality(node *ast.Node) (left *Type, right *Type) {
@@ -1276,7 +1280,7 @@ func (w *conversionWalker) addEqualityStep(node *ast.Node) {
 		}
 		filledLeft, filledRight := fill(left), fill(right)
 		args := []any{c.TypeToString(filledLeft), c.TypeToString(filledRight), scanner.TokenToString(binary.OperatorToken.Kind)}
-		comparison := c.getComparison(binary.Left, binary.Right, filledLeft, filledRight)
+		comparison := c.getComparison(filledLeft, filledRight)
 		result := c.planComparison(comparison)
 		if comparison.possible && comparison.endless || result.isEndless {
 			return versionResult{problem: &versionProblem{message: diagnostics.Comparing_values_of_types_0_and_1_with_2_needs_ever_larger_types, args: args}}

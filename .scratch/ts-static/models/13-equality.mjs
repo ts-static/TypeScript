@@ -1,6 +1,6 @@
 // The compiler itself: compares the results of `===` with a model of its rules, for pairs of related types with literals, all
 // types of numbers, records, dictionaries, arrays, tuples, classes and unions. Each pair is also compared in a generic function
-// if both sides have the same type. For unions of primitive types, it checks that the narrowed types contain the value.
+// if both sides have the same type. It also checks which pairs of types are an error. For unions of primitive types, it checks that the narrowed types contain the value.
 //
 //   node 13-equality.mjs <tsc> [seed] [rounds]
 import { spawn } from "node:child_process";
@@ -85,7 +85,15 @@ const makeTypes = random => {
             if (m.item) return random(8) ? { item: change(m.item, depth - 1) } : { items: [change(m.item, depth - 1)] };
             if (m.items) return { items: m.items.map(t => change(t, depth - 1)) };
             if (m.values) return makeDictionary(change(m.values, depth - 1));
-            if (m.props) return { props: m.props.filter(() => random(20)).map(p => ({ ...p, optional: random(8) ? p.optional : !p.optional, type: change(p.type, depth - 1) })) };
+            if (m.props) {
+                const known = m.props.filter(p => !p.optional);
+                if (m.props.length !== 0 && random(6) === 0) {
+                    return { values: change(normalize(m.props.flatMap(p => p.type)), depth - 1), known: random(2) ? [] : known.filter(p => p.name !== "y").map(p => ({ name: p.name, type: p.type })) };
+                }
+                // A property that only one side declares can often be missing.
+                const added = ["k", "x", "y"].filter(name => !m.props.some(p => p.name === name) && random(5) === 0).map(name => ({ name, optional: random(3) !== 0, type: makeType(0) }));
+                return { props: [...added, ...m.props.filter(p => random(p.optional ? 4 : 12))].map(p => ({ ...p, optional: random(8) ? p.optional : !p.optional, type: change(p.type, depth - 1) })) };
+            }
             return m;
         });
         if (random(4) === 0 || members.length === 0) members.push(makeMember(0));
@@ -180,13 +188,42 @@ const isAmbiguous = (v, type) =>
     (v.items || v.entries) && (type.filter(m => fits(v, m)).length > 1 ||
         (v.items ? v.items.some((w, i) => isAmbiguous(w, typeOfPart(v.m, i))) : [...v.entries].some(([key, w]) => isAmbiguous(w, typeOfPart(v.m, key)))));
 
-// Whether the types of two equal values overlap. Those of empty arrays and dictionaries don't have to, and records have to
-// declare the same properties.
-const overlap = (a, b) => {
-    if (a.items) return a.items.length !== 0 && a.items.every((v, i) => overlap(v, b.items[i]));
-    if (!a.entries) return true;
-    const keys = m => m.values ? "*" : m.props.map(p => p.name).sort().join();
-    return keys(a.m) === keys(b.m) && (!a.m.values || a.entries.size !== 0) && [...a.entries].every(([key, v]) => overlap(v, b.entries.get(key) ?? missing));
+// Whether two values of these types can be equal. If not, the comparison is an error. Two arrays or dictionaries whose elements
+// are never equal don't count, although both can be empty. As in TypeScript, every type can be compared with `null` and
+// `undefined`, also in parts.
+const samples = {
+    double: [1, 2, 1.5],
+    bigint: [1, 2],
+    decimal: [1, 2, 1.5],
+    string: ["a", "1"],
+    boolean: [true, false],
+    null: ["null"],
+    undefined: ["undefined"],
+    Email: [1],
+    Other: [1],
+};
+const samplesOf = m => m.lit ? [{ m, kind: m.lit, n: m.n }] : samples[m.name].map(n => ({ m, kind: m.name, n }));
+const canBeEqual = (S, T) => S.some(a => T.some(b => membersCanBeEqual(a, b)));
+const isNullish = m => m.name === "null" || m.name === "undefined";
+const membersCanBeEqual = (a, b) => {
+    if (isNullish(a) || isNullish(b)) return true;
+    if ([a, b].some(m => m.lit || m.name)) return ![a, b].some(m => !m.lit && !m.name) && samplesOf(a).some(v => samplesOf(b).some(w => equal([a], [b], v, w, false)));
+    if (a.items || a.item) {
+        if (!b.items && !b.item || a.items && b.items && a.items.length !== b.items.length) return false;
+        return a.items || b.items ? (a.items ?? b.items).every((_, i) => canBeEqual(typeOfPart(a, i), typeOfPart(b, i))) : canBeEqual(a.item, b.item);
+    }
+    if (b.items || b.item) return false;
+    const getType = (m, key) => m.values ? typeOfPart(m, key) : m.props.find(p => p.name === key)?.type;
+    // An entry of a dictionary can be missing, unless its key is known.
+    const mayBeMissing = (m, key) => m.values ? !isKnown(m, key) : m.props.find(p => p.name === key)?.optional ?? true;
+    const mayBeUndefined = (m, key) => mayBeMissing(m, key) || getType(m, key).some(t => t.name === "undefined");
+    const names = new Set([a, b].flatMap(m => (m.values ? m.known : m.props).map(p => p.name)));
+    return [...names].every(key => {
+        const [S, T] = [getType(a, key), getType(b, key)];
+        // The compiler treats an optional property as one that can be `undefined`.
+        const isDeclaredOptional = [a, b].some(m => m.props?.some(p => p.name === key && p.optional));
+        return S && T && (isDeclaredOptional || canBeEqual(S, T)) || mayBeUndefined(a, key) && mayBeUndefined(b, key);
+    }) && (!a.values || !b.values || canBeEqual(a.values, b.values));
 };
 
 const isIn = (text, v) =>
@@ -269,12 +306,11 @@ const runRound = async round => {
             if (at(0).length !== 0 || at(2).length !== 0) return;
             total.cases++;
             const [error] = at(1);
+            const isError = error?.code === "2367" || error?.code === "18262";
+            if (error?.code !== "18263" && isError === canBeEqual(c.S, c.T)) report(seed, isError ? "reported as never equal:" : "never equal without an error:", show(c.S), "and", show(c.T));
             if (error === undefined) kept.push(c);
             else if (error.code === "18263") total.unclear++;
-            else if (error.code === "2367" || error.code === "18262") {
-                total.never++;
-                if (error.code === "2367") { for (const [a, b] of c.pairs) if (equal(c.S, c.T, a, b) && overlap(a, b)) report(seed, "reported as never equal:", show(c.S), "and", show(c.T), "for", a.text, b.text); }
-            }
+            else if (error.code === "2367" || error.code === "18262") total.never++;
             else throw new Error(error.message);
         });
         cases = kept;
