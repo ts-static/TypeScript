@@ -1,7 +1,7 @@
 # `===` with a missing property next to a literal that widens
 
-Status: needs-triage
-Priority: low, the wrong results are fixed
+Status: ready-for-agent
+Priority: medium, the wrong results are fixed
 Milestone: 1b
 Blocked by: 47
 
@@ -37,26 +37,31 @@ A comparison now also remembers whether values can be equal although it is a mis
 
 The compiler also overlooked functions next to such parts, so `===` showed whether two of them were the same function. `string | [{ k?: double; run: () => double }]` with `string | [{ run: () => double }]` is now error 18224.
 
-## Open question
+## Decided
 
-The second program is still an error, because the spec says that both sides must declare the same properties. The first version of this ticket wanted it to compile, but no decision says so, and the error doesn't depend on the literal: `{ k: undefined } === {}` is one too. A program that meets this:
+By the user on 2026-12-25. It replaces the rule "Both sides must declare the same properties" in the spec:
+
+- A property that one side doesn't declare counts as missing there, and a missing property equals `undefined`. The comparison is an error only if the other side always has a value for it, because then the two are never equal.
 
 ```ts
 type Draft = { text: string; note?: string };
 type Sent = { text: string };
-const isUnchanged = (draft: Draft, sent: Sent): boolean => draft === sent; // error 18262
+const isUnchanged = (draft: Draft, sent: Sent): boolean => draft === sent; // true without a note, false with one
 ```
 
-| | `{ k: undefined }` with `{}` | `Draft` with `Sent` |
-| --- | --- | --- |
-| Keep the rule (**proposed**) | error | error |
-| A property that is always `undefined` can be left out | allowed | error |
-| Every property that can be missing can be left out | allowed | allowed |
-
-If the rule stays, the message should change: 18262 says that the values "are never equal", which is false for these types.
+- The same holds inside lists, tuples, dictionaries and other records, and so does the second program above
+- A required property that can be `undefined` works the same way: `{ text: string; note: string | undefined }` can be compared with `Sent`
+- Two different optional properties, `{ text; note? }` and `{ text; remark? }`, can be compared. They are equal if both are missing.
+- A dictionary and a record can be compared, also if the record isn't a literal: `{ [key: string]: string }` with `Sent`. They are equal if the dictionary has exactly the entries of the record.
+- A required property such as `price: double` that the other side lacks stays error 18262, whose text "never equal" is then right
+- Known disadvantage: a misspelled optional property in one of the two types isn't reported by the comparison
+- Rejected: to keep the error and only correct its message
 
 ## Done when
 
 - [x] The first program gives `true`
 - [x] A test covers records, tuples, arrays and dictionaries: `staticEqualityMissing`, and `staticEqualityMissingErrors` for functions
-- [ ] The question above is decided, and the second program follows the decision
+- [ ] The programs under "Decided" compile, with printed output for equal and different values, also in generic code
+- [ ] A function that only one side can have is no error, because it is compared with a missing property. If both sides can have one at the same place, it stays error 18224.
+- [ ] Model 13 follows the new rule
+- [ ] The spec, the type theory and the playground describe the new rule
