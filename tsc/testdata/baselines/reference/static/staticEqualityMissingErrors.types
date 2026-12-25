@@ -1,0 +1,74 @@
+//// [tests/cases/static/staticEqualityMissingErrors.ts] ////
+
+=== staticEqualityMissingErrors.ts ===
+// These values can be equal, because `k` can be missing and the lists can be empty. So `===` would show whether both contain the
+// same function.
+type Text = string;
+>Text : string
+
+type Run = () => double;
+>Run : Run
+
+const a = (p: Text | [{ k?: double; run: Run }, 2], q: Text | [{ run: Run }, 2]): boolean => p === q;
+>a : (p: Text | [{ k?: double; run: Run; }, 2], q: Text | [{ run: Run; }, 2]) => boolean
+>(p: Text | [{ k?: double; run: Run }, 2], q: Text | [{ run: Run }, 2]): boolean => p === q : (p: Text | [{ k?: double; run: Run; }, 2], q: Text | [{ run: Run; }, 2]) => boolean
+>p : string | [{ k?: double; run: Run; }, 2]
+>k : double | undefined
+>run : Run
+>q : string | [{ run: Run; }, 2]
+>run : Run
+>p === q : boolean
+>p : string | [{ k?: double; run: Run; }, 2]
+>q : string | [{ run: Run; }, 2]
+
+const b = (p: Text | { list: string[]; run: Run }, q: Text | { list: boolean[]; run: Run }): boolean => p === q;
+>b : (p: Text | { list: string[]; run: Run; }, q: Text | { list: boolean[]; run: Run; }) => boolean
+>(p: Text | { list: string[]; run: Run }, q: Text | { list: boolean[]; run: Run }): boolean => p === q : (p: Text | { list: string[]; run: Run; }, q: Text | { list: boolean[]; run: Run; }) => boolean
+>p : string | { list: string[]; run: Run; }
+>list : string[]
+>run : Run
+>q : string | { list: boolean[]; run: Run; }
+>list : boolean[]
+>run : Run
+>p === q : boolean
+>p : string | { list: string[]; run: Run; }
+>q : string | { list: boolean[]; run: Run; }
+
+const c = <T>(p: Text | [{ k: undefined; v: T }], q: Text | [{ v: T }]): boolean => p === q;
+>c : <T>(p: Text | [{ k: undefined; v: T; }], q: Text | [{ v: T; }]) => boolean
+><T>(p: Text | [{ k: undefined; v: T }], q: Text | [{ v: T }]): boolean => p === q : <T>(p: Text | [{ k: undefined; v: T; }], q: Text | [{ v: T; }]) => boolean
+>p : string | [{ k: undefined; v: T; }]
+>k : undefined
+>v : T
+>q : string | [{ v: T; }]
+>v : T
+>p === q : boolean
+>p : string | [{ k: undefined; v: T; }]
+>q : string | [{ v: T; }]
+
+// These are never equal, so the function doesn't matter.
+const d = (p: Text | { kind: "a"; run: Run }, q: Text | { kind: "b"; run: Run }): boolean => p === q;
+>d : (p: Text | { kind: "a"; run: Run; }, q: Text | { kind: "b"; run: Run; }) => boolean
+>(p: Text | { kind: "a"; run: Run }, q: Text | { kind: "b"; run: Run }): boolean => p === q : (p: Text | { kind: "a"; run: Run; }, q: Text | { kind: "b"; run: Run; }) => boolean
+>p : string | { kind: "a"; run: Run; }
+>kind : "a"
+>run : Run
+>q : string | { kind: "b"; run: Run; }
+>kind : "b"
+>run : Run
+>p === q : boolean
+>p : string | { kind: "a"; run: Run; }
+>q : string | { kind: "b"; run: Run; }
+
+const e = (p: Text | [{ k: double; run: Run }], q: Text | [{ run: Run }]): boolean => p === q;
+>e : (p: Text | [{ k: double; run: Run; }], q: Text | [{ run: Run; }]) => boolean
+>(p: Text | [{ k: double; run: Run }], q: Text | [{ run: Run }]): boolean => p === q : (p: Text | [{ k: double; run: Run; }], q: Text | [{ run: Run; }]) => boolean
+>p : string | [{ k: double; run: Run; }]
+>k : double
+>run : Run
+>q : string | [{ run: Run; }]
+>run : Run
+>p === q : boolean
+>p : string | [{ k: double; run: Run; }]
+>q : string | [{ run: Run; }]
+

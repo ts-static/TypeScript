@@ -1,0 +1,24 @@
+staticEqualityMissingErrors.ts(5,94): error TS18224: Values of types 'string | [{ k?: double; run: Run; }, 2]' and 'string | [{ run: Run; }, 2]' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityMissingErrors.ts(6,105): error TS18224: Values of types 'string | { list: string[]; run: Run; }' and 'string | { list: boolean[]; run: Run; }' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityMissingErrors.ts(7,85): error TS18225: Values of types 'string | [{ k: undefined; v: T; }]' and 'string | [{ v: T; }]' cannot be compared with '===' when option 'static' is enabled, because type parameter 'T' can stand for a type with functions. Add 'Data' to its constraint.
+
+
+==== staticEqualityMissingErrors.ts (3 errors) ====
+    // These values can be equal, because `k` can be missing and the lists can be empty. So `===` would show whether both contain the
+    // same function.
+    type Text = string;
+    type Run = () => double;
+    const a = (p: Text | [{ k?: double; run: Run }, 2], q: Text | [{ run: Run }, 2]): boolean => p === q;
+                                                                                                 ~~~~~~~
+!!! error TS18224: Values of types 'string | [{ k?: double; run: Run; }, 2]' and 'string | [{ run: Run; }, 2]' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    const b = (p: Text | { list: string[]; run: Run }, q: Text | { list: boolean[]; run: Run }): boolean => p === q;
+                                                                                                            ~~~~~~~
+!!! error TS18224: Values of types 'string | { list: string[]; run: Run; }' and 'string | { list: boolean[]; run: Run; }' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    const c = <T>(p: Text | [{ k: undefined; v: T }], q: Text | [{ v: T }]): boolean => p === q;
+                                                                                        ~~~~~~~
+!!! error TS18225: Values of types 'string | [{ k: undefined; v: T; }]' and 'string | [{ v: T; }]' cannot be compared with '===' when option 'static' is enabled, because type parameter 'T' can stand for a type with functions. Add 'Data' to its constraint.
+    
+    // These are never equal, so the function doesn't matter.
+    const d = (p: Text | { kind: "a"; run: Run }, q: Text | { kind: "b"; run: Run }): boolean => p === q;
+    const e = (p: Text | [{ k: double; run: Run }], q: Text | [{ run: Run }]): boolean => p === q;
+    

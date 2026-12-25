@@ -26,7 +26,10 @@ import (
 
 // A comparison describes two types whose values are compared with `===`.
 type comparison struct {
-	possible  bool // Two members can be equal
+	possible bool // Two members can be equal
+	// Values can be equal although the comparison is a mistake, because a property that only one type declares can be missing, two
+	// lists can be empty, or a type argument can be the other type.
+	mistaken  bool
 	different [2]*Type
 	function  bool  // Both sides can have a function at the same place
 	generic   *Type // The type parameter that can stand for a type with functions
@@ -38,6 +41,12 @@ type comparison struct {
 	open      bool // Whether a literal widens depends on a type parameter
 	endless   bool // The types contain ever larger types, so not all parts are known
 	pairs     []*memberPair
+}
+
+// mayBeEqual reports whether the runtime can find two values equal, also if the comparison is an error. As part of a union, such
+// a comparison is no error, and its result has to be right.
+func (r *comparison) mayBeEqual() bool {
+	return r.possible || r.mistaken
 }
 
 // A memberPair describes two members of the types in a comparison.
@@ -310,7 +319,7 @@ func (r *comparer) compare(left *Type, right *Type) *comparison {
 	result.simple = !leftKinds.others && !rightKinds.others && !leftKinds.unknown && !rightKinds.unknown && !leftKinds.decimal && !rightKinds.decimal &&
 		!(leftKinds.null && rightKinds.undefined) && !(leftKinds.undefined && rightKinds.null)
 	leftMembers, rightMembers := left.Distributed(), right.Distributed()
-	possible := false
+	possible, mistaken := false, false
 	for _, l := range leftMembers {
 		for _, m := range rightMembers {
 			pair := r.compareMembers(l, m)
@@ -319,6 +328,7 @@ func (r *comparer) compare(left *Type, right *Type) *comparison {
 			result.function = result.function || pair.function
 			result.endless = result.endless || pair.endless
 			result.generic = core.OrElse(result.generic, pair.generic)
+			mistaken = mistaken || pair.mayBeEqual()
 			if pair.possible {
 				possible = true
 			} else if result.different[0] == nil {
@@ -342,7 +352,7 @@ func (r *comparer) compare(left *Type, right *Type) *comparison {
 			result.pairs = append(result.pairs, pair)
 		}
 	}
-	result.possible = possible
+	result.possible, result.mistaken = possible, mistaken && !possible
 	return result
 }
 
@@ -424,6 +434,8 @@ func (r *comparer) requireData(result *memberPair, t *Type) {
 func (r *comparer) compareGeneric(generic *Type, other *Type) *memberPair {
 	c := r.c
 	result := &memberPair{}
+	// Two type parameters can always stand for the same type, because this doesn't look at both constraints.
+	result.mistaken = r.p.isGeneric(other) || r.mayStandFor(generic, other)
 	constraint := c.getConstraintOfType(generic)
 	if constraint == nil || isUnknownType(constraint) {
 		return result
@@ -448,6 +460,14 @@ func (r *comparer) compareGeneric(generic *Type, other *Type) *memberPair {
 		}
 	}
 	return result
+}
+
+// mayStandFor reports whether a type parameter can stand for a type that isn't generic, or for one that has equal values.
+func (r *comparer) mayStandFor(generic *Type, other *Type) bool {
+	return someType(r.p.constraintOf(generic), func(t *Type) bool {
+		t = r.c.withoutData(t)
+		return isUnknownType(t) || r.p.kindOf(t) == r.p.kindOf(other) && (t == other || !r.c.isNominalType(other))
+	})
 }
 
 func (r *comparer) compareArrays(left *Type, right *Type) *memberPair {
@@ -481,10 +501,16 @@ func (r *comparer) compareArrays(left *Type, right *Type) *memberPair {
 			result.add("", r.compare(leftElement, rightElement), max(fixed, leftMin, rightMin) == fixed)
 		}
 	}
-	if !result.possible {
-		result.function, result.generic, result.endless = false, nil, false
-	}
+	result.finish()
 	return result
+}
+
+// finish decides whether the values can be equal after all parts were added.
+func (r *memberPair) finish() {
+	r.mistaken = !r.possible && len(r.blockers) == 0
+	if !r.mayBeEqual() {
+		r.function, r.generic, r.endless = false, nil, false
+	}
 }
 
 func (r *comparer) getElementType(t *Type) *Type {
@@ -493,13 +519,15 @@ func (r *comparer) getElementType(t *Type) *Type {
 
 // add adds the comparison of a property or element, or of all others if the name is empty.
 func (r *memberPair) add(name string, part *comparison, required bool) {
-	if part.possible {
+	if part.mayBeEqual() {
 		r.function = r.function || part.function
 		r.endless = r.endless || part.endless
 		r.generic = core.OrElse(r.generic, part.generic)
-	} else if required {
+	}
+	if !part.possible && required {
 		r.possible = false
-		if name != "" {
+		// If all others are never equal, there can still be none.
+		if name != "" && !part.mayBeEqual() {
 			r.blockers = append(r.blockers, part)
 		}
 	}
@@ -513,6 +541,13 @@ func (r *memberPair) add(name string, part *comparison, required bool) {
 	r.parts[name] = part
 }
 
+// mayBeMissing reports whether a property can be `undefined`, which equals a missing one.
+func (r *comparer) mayBeMissing(property *ast.Symbol) bool {
+	return property.Flags()&ast.SymbolFlagsOptional != 0 || someType(r.p.constraintOf(r.c.getTypeOfSymbol(property)), func(t *Type) bool {
+		return t.flags&(TypeFlagsAnyOrUnknown|TypeFlagsVoidLike|TypeFlagsInstantiable|TypeFlagsIntersection) != 0
+	})
+}
+
 func (r *comparer) compareRecords(left *Type, right *Type) *memberPair {
 	c := r.c
 	result := &memberPair{possible: true}
@@ -522,9 +557,12 @@ func (r *comparer) compareRecords(left *Type, right *Type) *memberPair {
 	leftIsWritten := r.isLiteral[0] && left.objectFlags&ObjectFlagsObjectLiteral != 0
 	rightIsWritten := r.isLiteral[1] && right.objectFlags&ObjectFlagsObjectLiteral != 0
 	isDifferent := leftInfo == nil && rightInfo != nil && !leftIsWritten || leftInfo != nil && rightInfo == nil && !rightIsWritten || !leftOk || !rightOk
+	// Whether only one of the types declares a property that every value has. It is not `undefined`, so the values are never equal.
+	isNeverMissing := false
 	for _, leftProperty := range c.getPropertiesOfType(left) {
 		rightProperty := c.getPropertyOfType(right, leftProperty.Name())
 		if rightProperty == nil {
+			isNeverMissing = isNeverMissing || rightInfo == nil && !r.mayBeMissing(leftProperty)
 			isDifferent = isDifferent || rightInfo == nil && !(rightIsWritten && leftProperty.Flags()&ast.SymbolFlagsOptional != 0)
 			if rightInfo != nil {
 				result.add(leftProperty.Name(), r.compare(c.getTypeOfSymbol(leftProperty), rightInfo.valueType), leftProperty.Flags()&ast.SymbolFlagsOptional == 0)
@@ -537,6 +575,7 @@ func (r *comparer) compareRecords(left *Type, right *Type) *memberPair {
 		if c.getPropertyOfType(left, rightProperty.Name()) != nil {
 			continue
 		}
+		isNeverMissing = isNeverMissing || leftInfo == nil && !r.mayBeMissing(rightProperty)
 		isDifferent = isDifferent || leftInfo == nil && !(leftIsWritten && rightProperty.Flags()&ast.SymbolFlagsOptional != 0)
 		if leftInfo != nil {
 			result.add(rightProperty.Name(), r.compare(leftInfo.valueType, c.getTypeOfSymbol(rightProperty)), rightProperty.Flags()&ast.SymbolFlagsOptional == 0)
@@ -549,10 +588,9 @@ func (r *comparer) compareRecords(left *Type, right *Type) *memberPair {
 		// The runtime can still find them equal if the other properties are missing, so functions remain an error.
 		result.different = [2]*Type{left, right}
 	}
-	if !result.possible {
-		result.function, result.generic, result.endless = false, nil, false
-	}
+	result.finish()
 	if isDifferent {
+		result.mistaken = result.mayBeEqual() && !isNeverMissing
 		result.possible = false
 	}
 	return result
@@ -1037,14 +1075,14 @@ func (p *comparisonPlanner) planLiterals(result *plannedComparison, merged *comp
 // matters reports whether two values of these members could be found equal if the literals of other members widened.
 func (r *memberPair) matters() bool {
 	return !core.Some(r.blockers, func(part *comparison) bool {
-		return !part.possible && !part.objects && !(part.kinds[0].hasNumber() && part.kinds[1].hasNumber())
+		return !part.objects && !(part.kinds[0].hasNumber() && part.kinds[1].hasNumber())
 	})
 }
 
 // getPart returns the comparison of a property or element. For a pair that is never equal, only the parts that are different
 // matter.
 func (r *memberPair) getPart(name string) *comparison {
-	isBlocked := core.Some(r.blockers, func(part *comparison) bool { return !part.possible })
+	isBlocked := len(r.blockers) != 0
 	part, ok := r.parts[name]
 	switch {
 	case !ok:
@@ -1079,7 +1117,7 @@ func (p *comparisonPlanner) planParts(pairs []pairUse) (parts map[string]*planne
 		}
 	}
 	return parts, plan(func(pair *memberPair) *comparison {
-		if core.Some(pair.blockers, func(part *comparison) bool { return !part.possible }) {
+		if len(pair.blockers) != 0 {
 			return nil
 		}
 		return pair.rest
