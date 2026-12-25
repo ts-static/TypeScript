@@ -81,4 +81,4 @@ Known limits:
 - Values of a type that contains ever larger types, such as `type G<T> = { v: T; next?: G<T[]> }`, can't be compared (18265), because the search for functions would never end. As a type argument for `T extends Data`, it is reported as not assignable to `Data`.
 - A function that compares `T | 1` with `T` can't be stored while it is generic (18241)
 
-Found along the way, and not fixed here: in an array literal, a literal becomes a `double` or `decimal` if one is before it, so `const list: (bigint | decimal)[] = [1.0, 1]` contains a JavaScript number. Model 13 skips such arrays.
+Found along the way, and fixed separately: in an array literal, a literal became a `double` or `decimal` if one was before it, so `const list: (bigint | decimal)[] = [1.0, 1]` contained a JavaScript number. See the test `staticArrayLiteralNumbers`.

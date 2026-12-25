@@ -176,11 +176,6 @@ const isAmbiguous = (v, type) =>
     (v.items || v.entries) && (type.filter(m => fits(v, m)).length > 1 ||
         (v.items ? v.items.some((w, i) => isAmbiguous(w, typeOfPart(v.m, i))) : [...v.entries].some(([key, w]) => isAmbiguous(w, typeOfPart(v.m, key)))));
 
-// A bug of the conversion: in an array literal, a literal becomes a `double` or `decimal` if one is before it.
-const isMisconverted = v =>
-    v.items && v.m.item && /(\d\.\d|double|nan|decimal).*(?<![\w.])\d(\.\d)?(?![\w.])/.test(v.text) ||
-    [...v.items ?? v.entries?.values() ?? []].some(isMisconverted);
-
 // Whether the types of two equal values overlap. Those of empty arrays and dictionaries don't have to, and records have to
 // declare the same properties.
 const overlap = (a, b) => {
@@ -242,7 +237,7 @@ const runRound = async round => {
         let cases = Array.from({ length: casesPerRound }, () => {
             const S = makeType(2), T = random(5) ? change(S, 2) : S;
             const pairs = Array.from({ length: valuesPerCase }, () => [makeValue(random, S), makeValue(random, T)])
-                .filter(([a, b]) => !isAmbiguous(a, S) && !isAmbiguous(b, T) && !isMisconverted(a) && !isMisconverted(b));
+                .filter(([a, b]) => !isAmbiguous(a, S) && !isAmbiguous(b, T));
             return { S, T, pairs };
         }).filter(({ pairs }) => pairs.length !== 0);
         // A literal next to a type parameter, which can also be part of a record.

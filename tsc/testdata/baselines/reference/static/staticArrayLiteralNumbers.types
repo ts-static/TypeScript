@@ -1,0 +1,640 @@
+//// [tests/cases/static/staticArrayLiteralNumbers.ts] ////
+
+=== staticArrayLiteralNumbers.ts ===
+// In an array literal, a whole number becomes what the declared type of the elements says, whatever the other elements are.
+type Number = bigint | double;
+>Number : Number
+
+type Entry = { a: Number };
+>Entry : Entry
+>a : Number
+
+const kind = (v: Number | decimal): string => match(v, (n: bigint) => `bigint ${n}`, (n: double) => `double ${n}`, (n: decimal) => `decimal ${n}`);
+>kind : (v: Number | decimal) => string
+>(v: Number | decimal): string => match(v, (n: bigint) => `bigint ${n}`, (n: double) => `double ${n}`, (n: decimal) => `decimal ${n}`) : (v: Number | decimal) => string
+>v : Number | decimal
+>match(v, (n: bigint) => `bigint ${n}`, (n: double) => `double ${n}`, (n: decimal) => `decimal ${n}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Number | decimal
+>(n: bigint) => `bigint ${n}` : (n: bigint) => string
+>n : bigint
+>`bigint ${n}` : string
+>n : bigint
+>(n: double) => `double ${n}` : (n: double) => string
+>n : double
+>`double ${n}` : string
+>n : double
+>(n: decimal) => `decimal ${n}` : (n: decimal) => string
+>n : decimal
+>`decimal ${n}` : string
+>n : decimal
+
+const kinds = (vs: (Number | decimal)[]): string => vs.map(kind).join(", ");
+>kinds : (vs: (Number | decimal)[]) => string
+>(vs: (Number | decimal)[]): string => vs.map(kind).join(", ") : (vs: (Number | decimal)[]) => string
+>vs : (Number | decimal)[]
+>vs.map(kind).join(", ") : string
+>vs.map(kind).join : (this: string[], separator: string) => string
+>vs.map(kind) : string[]
+>vs.map : <R>(f: (value: Number | decimal) => R) => R[]
+>vs : (Number | decimal)[]
+>map : <R>(f: (value: Number | decimal) => R) => R[]
+>kind : (v: Number | decimal) => string
+>join : (this: string[], separator: string) => string
+>", " : ", "
+
+const kindsOf = (vs: Entry[]): string => vs.map(({ a }) => kind(a)).join(", ");
+>kindsOf : (vs: Entry[]) => string
+>(vs: Entry[]): string => vs.map(({ a }) => kind(a)).join(", ") : (vs: Entry[]) => string
+>vs : Entry[]
+>vs.map(({ a }) => kind(a)).join(", ") : string
+>vs.map(({ a }) => kind(a)).join : (this: string[], separator: string) => string
+>vs.map(({ a }) => kind(a)) : string[]
+>vs.map : <R>(f: (value: Entry) => R) => R[]
+>vs : Entry[]
+>map : <R>(f: (value: Entry) => R) => R[]
+>({ a }) => kind(a) : ({ a }: Entry) => string
+>a : Number
+>kind(a) : string
+>kind : (v: Number | decimal) => string
+>a : Number
+>join : (this: string[], separator: string) => string
+>", " : ", "
+
+const same = <T>(v: T): T => v;
+>same : <T>(v: T) => T
+><T>(v: T): T => v : <T>(v: T) => T
+>v : T
+>v : T
+
+const half = same<double>(0.5);
+>half : double
+>same<double>(0.5) : double
+>same : <T>(v: T) => T
+>0.5 : 0.5
+
+const seven = same<bigint>(7);
+>seven : bigint
+>same<bigint>(7) : bigint
+>same : <T>(v: T) => T
+>7 : 7
+
+const price = same<decimal>(2.5);
+>price : decimal
+>same<decimal>(2.5) : decimal
+>same : <T>(v: T) => T
+>2.5 : 2.5
+
+const one = 1;
+>one : 1
+>1 : 1
+
+const ones: 1[] = [1];
+>ones : 1[]
+>[1] : 1[]
+>1 : 1
+
+const record: { a: 1 } = { a: 1 };
+>record : { a: 1; }
+>a : 1
+>{ a: 1 } : { a: 1; }
+>a : 1
+>1 : 1
+
+// Literals with the same value
+const afterDouble: Number[] = [1.0, 1];
+>afterDouble : Number[]
+>[1.0, 1] : (double | 1)[]
+>1.0 : 1.0
+>1 : 1
+
+const beforeDouble: Number[] = [1, 1.0];
+>beforeDouble : Number[]
+>[1, 1.0] : (1 | double)[]
+>1 : 1
+>1.0 : 1.0
+
+const withDecimal: (bigint | decimal)[] = [1.0, 1];
+>withDecimal : (bigint | decimal)[]
+>[1.0, 1] : (1.0 | 1)[]
+>1.0 : 1.0
+>1 : 1
+
+const decimalFirst: (decimal | double)[] = [1.0, 1];
+>decimalFirst : (decimal | double)[]
+>[1.0, 1] : (1.0 | 1)[]
+>1.0 : 1.0
+>1 : 1
+
+const doubleFirst: (double | bigint)[] = [1, 1.0, 1];
+>doubleFirst : (double | bigint)[]
+>[1, 1.0, 1] : (1 | double)[]
+>1 : 1
+>1.0 : 1.0
+>1 : 1
+
+const onlyDouble: double[] = [1.0, 1, one];
+>onlyDouble : double[]
+>[1.0, 1, one] : (double | 1)[]
+>1.0 : 1.0
+>1 : 1
+>one : 1
+
+console.log(kinds(afterDouble), "|", kinds(beforeDouble), "|", kinds(withDecimal), "|", kinds(decimalFirst), "|", kinds(doubleFirst), "|", kinds(onlyDouble));
+>console.log(kinds(afterDouble), "|", kinds(beforeDouble), "|", kinds(withDecimal), "|", kinds(decimalFirst), "|", kinds(doubleFirst), "|", kinds(onlyDouble)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kinds(afterDouble) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>afterDouble : Number[]
+>"|" : "|"
+>kinds(beforeDouble) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>beforeDouble : Number[]
+>"|" : "|"
+>kinds(withDecimal) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>withDecimal : (bigint | decimal)[]
+>"|" : "|"
+>kinds(decimalFirst) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>decimalFirst : (decimal | double)[]
+>"|" : "|"
+>kinds(doubleFirst) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>doubleFirst : (double | bigint)[]
+>"|" : "|"
+>kinds(onlyDouble) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>onlyDouble : double[]
+
+// Other expressions
+const variables: Number[] = [1.0, one, (1), ...ones, ...[1, 2]];
+>variables : Number[]
+>[1.0, one, (1), ...ones, ...[1, 2]] : (double | bigint)[]
+>1.0 : 1.0
+>one : 1
+>(1) : 1
+>1 : 1
+>...ones : 1
+>ones : 1[]
+>...[1, 2] : bigint
+>[1, 2] : bigint[]
+>1 : 1
+>2 : 2
+
+const afterVariable: Number[] = [half, 1];
+>afterVariable : Number[]
+>[half, 1] : (double | 1)[]
+>half : double
+>1 : 1
+
+const absorbed: Number[] = [half, seven, 1];
+>absorbed : Number[]
+>[half, seven, 1] : (double | bigint)[]
+>half : double
+>seven : bigint
+>1 : 1
+
+const absorbedDouble: (double | bigint)[] = [seven, half, 1];
+>absorbedDouble : (double | bigint)[]
+>[seven, half, 1] : (bigint | double)[]
+>seven : bigint
+>half : double
+>1 : 1
+
+const absorbedDecimal: (bigint | decimal)[] = [price, seven, 1];
+>absorbedDecimal : (bigint | decimal)[]
+>[price, seven, 1] : (decimal | bigint)[]
+>price : decimal
+>seven : bigint
+>1 : 1
+
+const absorbedSpread: Number[] = [half, seven, ...ones];
+>absorbedSpread : Number[]
+>[half, seven, ...ones] : (double | bigint)[]
+>half : double
+>seven : bigint
+>...ones : 1
+>ones : 1[]
+
+console.log(kinds(variables), "|", kinds(afterVariable), "|", kinds(absorbed), "|", kinds(absorbedDouble), "|", kinds(absorbedDecimal), "|", kinds(absorbedSpread));
+>console.log(kinds(variables), "|", kinds(afterVariable), "|", kinds(absorbed), "|", kinds(absorbedDouble), "|", kinds(absorbedDecimal), "|", kinds(absorbedSpread)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kinds(variables) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>variables : Number[]
+>"|" : "|"
+>kinds(afterVariable) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>afterVariable : Number[]
+>"|" : "|"
+>kinds(absorbed) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>absorbed : Number[]
+>"|" : "|"
+>kinds(absorbedDouble) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>absorbedDouble : (double | bigint)[]
+>"|" : "|"
+>kinds(absorbedDecimal) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>absorbedDecimal : (bigint | decimal)[]
+>"|" : "|"
+>kinds(absorbedSpread) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>absorbedSpread : Number[]
+
+const afterDecimal: (Number | decimal)[] = [price, 1.5, 1];
+>afterDecimal : (Number | decimal)[]
+>[price, 1.5, 1] : (decimal | 1.5 | 1)[]
+>price : decimal
+>1.5 : 1.5
+>1 : 1
+
+const absorbedAfterDecimal: (double | decimal)[] = [price, half, 1.5, 1];
+>absorbedAfterDecimal : (double | decimal)[]
+>[price, half, 1.5, 1] : (decimal | double | 1)[]
+>price : decimal
+>half : double
+>1.5 : 1.5
+>1 : 1
+
+console.log(kinds(afterDecimal), "|", kinds(absorbedAfterDecimal));
+>console.log(kinds(afterDecimal), "|", kinds(absorbedAfterDecimal)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kinds(afterDecimal) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>afterDecimal : (Number | decimal)[]
+>"|" : "|"
+>kinds(absorbedAfterDecimal) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>absorbedAfterDecimal : (double | decimal)[]
+
+// Records
+const records: Entry[] = [{ a: 1.0 }, { a: 1 }, record, { a: one }];
+>records : Entry[]
+>[{ a: 1.0 }, { a: 1 }, record, { a: one }] : ({ a: double; } | { a: 1; })[]
+>{ a: 1.0 } : { a: double; }
+>a : double
+>1.0 : 1.0
+>{ a: 1 } : { a: 1; }
+>a : 1
+>1 : 1
+>record : { a: 1; }
+>{ a: one } : { a: 1; }
+>a : 1
+>one : 1
+
+const absorbedRecords: Entry[] = [{ a: half }, { a: seven }, { a: 1 }];
+>absorbedRecords : Entry[]
+>[{ a: half }, { a: seven }, { a: 1 }] : ({ a: double; } | { a: bigint; })[]
+>{ a: half } : { a: double; }
+>a : double
+>half : double
+>{ a: seven } : { a: bigint; }
+>a : bigint
+>seven : bigint
+>{ a: 1 } : { a: 1; }
+>a : 1
+>1 : 1
+
+const separate: ({ a: bigint } | { a: double })[] = [{ a: 1.0 }, { a: 1 }];
+>separate : ({ a: bigint; } | { a: double; })[]
+>a : bigint
+>a : double
+>[{ a: 1.0 }, { a: 1 }] : ({ a: double; } | { a: 1; })[]
+>{ a: 1.0 } : { a: double; }
+>a : double
+>1.0 : 1.0
+>{ a: 1 } : { a: 1; }
+>a : 1
+>1 : 1
+
+const twoNumbers: { a: Number; b: double }[] = [{ a: 1.0, b: 1 }, { a: 1, b: 1.0 }, { a: 1, b: 1 }];
+>twoNumbers : { a: Number; b: double; }[]
+>a : Number
+>b : double
+>[{ a: 1.0, b: 1 }, { a: 1, b: 1.0 }, { a: 1, b: 1 }] : ({ a: double; b: 1; } | { a: 1; b: double; } | { a: 1; b: 1; })[]
+>{ a: 1.0, b: 1 } : { a: double; b: 1; }
+>a : double
+>1.0 : 1.0
+>b : 1
+>1 : 1
+>{ a: 1, b: 1.0 } : { a: 1; b: double; }
+>a : 1
+>1 : 1
+>b : double
+>1.0 : 1.0
+>{ a: 1, b: 1 } : { a: 1; b: 1; }
+>a : 1
+>1 : 1
+>b : 1
+>1 : 1
+
+console.log(kindsOf(records), "|", kindsOf(absorbedRecords), "|", kindsOf(separate), "|", kindsOf(twoNumbers), "|", kinds(twoNumbers.map(({ b }) => b)));
+>console.log(kindsOf(records), "|", kindsOf(absorbedRecords), "|", kindsOf(separate), "|", kindsOf(twoNumbers), "|", kinds(twoNumbers.map(({ b }) => b))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kindsOf(records) : string
+>kindsOf : (vs: Entry[]) => string
+>records : Entry[]
+>"|" : "|"
+>kindsOf(absorbedRecords) : string
+>kindsOf : (vs: Entry[]) => string
+>absorbedRecords : Entry[]
+>"|" : "|"
+>kindsOf(separate) : string
+>kindsOf : (vs: Entry[]) => string
+>separate : ({ a: bigint; } | { a: double; })[]
+>"|" : "|"
+>kindsOf(twoNumbers) : string
+>kindsOf : (vs: Entry[]) => string
+>twoNumbers : { a: Number; b: double; }[]
+>"|" : "|"
+>kinds(twoNumbers.map(({ b }) => b)) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>twoNumbers.map(({ b }) => b) : double[]
+>twoNumbers.map : <R>(f: (value: { a: Number; b: double; }) => R) => R[]
+>twoNumbers : { a: Number; b: double; }[]
+>map : <R>(f: (value: { a: Number; b: double; }) => R) => R[]
+>({ b }) => b : ({ b }: { a: Number; b: double; }) => double
+>b : double
+>b : double
+
+// Functions with labels
+type Handler = { a: Number; f: ((v: string) => string) | ((v: bigint) => bigint) };
+>Handler : Handler
+>a : Number
+>f : ((v: string) => string) | ((v: bigint) => bigint)
+>v : string
+>v : bigint
+
+const handlers: Handler[] = [{ a: 1.0, f: (v: string) => v }, { a: 1, f: (v: string) => v + "!" }, { a: 1, f: (v: bigint) => v + 1 }];
+>handlers : Handler[]
+>[{ a: 1.0, f: (v: string) => v }, { a: 1, f: (v: string) => v + "!" }, { a: 1, f: (v: bigint) => v + 1 }] : ({ a: double; f: (v: string) => string; } | { a: 1; f: (v: string) => string; } | { a: 1; f: (v: bigint) => bigint; })[]
+>{ a: 1.0, f: (v: string) => v } : { a: double; f: (v: string) => string; }
+>a : double
+>1.0 : 1.0
+>f : (v: string) => string
+>(v: string) => v : (v: string) => string
+>v : string
+>v : string
+>{ a: 1, f: (v: string) => v + "!" } : { a: 1; f: (v: string) => string; }
+>a : 1
+>1 : 1
+>f : (v: string) => string
+>(v: string) => v + "!" : (v: string) => string
+>v : string
+>v + "!" : string
+>v : string
+>"!" : "!"
+>{ a: 1, f: (v: bigint) => v + 1 } : { a: 1; f: (v: bigint) => bigint; }
+>a : 1
+>1 : 1
+>f : (v: bigint) => bigint
+>(v: bigint) => v + 1 : (v: bigint) => bigint
+>v : bigint
+>v + 1 : bigint
+>v : bigint
+>1 : 1
+
+console.log(kindsOf(handlers), handlers.map(({ f }) => match(f, (g: (v: string) => string) => g("text"), (g: (v: bigint) => bigint) => `${g(1)}`)));
+>console.log(kindsOf(handlers), handlers.map(({ f }) => match(f, (g: (v: string) => string) => g("text"), (g: (v: bigint) => bigint) => `${g(1)}`))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kindsOf(handlers) : string
+>kindsOf : (vs: Entry[]) => string
+>handlers : Handler[]
+>handlers.map(({ f }) => match(f, (g: (v: string) => string) => g("text"), (g: (v: bigint) => bigint) => `${g(1)}`)) : string[]
+>handlers.map : <R>(f: (value: Handler) => R) => R[]
+>handlers : Handler[]
+>map : <R>(f: (value: Handler) => R) => R[]
+>({ f }) => match(f, (g: (v: string) => string) => g("text"), (g: (v: bigint) => bigint) => `${g(1)}`) : ({ f }: Handler) => string
+>f : ((v: string) => string) | ((v: bigint) => bigint)
+>match(f, (g: (v: string) => string) => g("text"), (g: (v: bigint) => bigint) => `${g(1)}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>f : ((v: string) => string) | ((v: bigint) => bigint)
+>(g: (v: string) => string) => g("text") : (g: (v: string) => string) => string
+>g : (v: string) => string
+>v : string
+>g("text") : string
+>g : (v: string) => string
+>"text" : "text"
+>(g: (v: bigint) => bigint) => `${g(1)}` : (g: (v: bigint) => bigint) => string
+>g : (v: bigint) => bigint
+>v : bigint
+>`${g(1)}` : string
+>g(1) : bigint
+>g : (v: bigint) => bigint
+>1 : 1
+
+// Nested, and in other places
+const nested: Number[][] = [[1.0], [1], [1.0, 1]];
+>nested : Number[][]
+>[[1.0], [1], [1.0, 1]] : (double | 1)[][]
+>[1.0] : double[]
+>1.0 : 1.0
+>[1] : 1[]
+>1 : 1
+>[1.0, 1] : (double | 1)[]
+>1.0 : 1.0
+>1 : 1
+
+const nestedDouble: (double | bigint)[][] = [[1.0], [1], [1.0, 1]];
+>nestedDouble : (double | bigint)[][]
+>[[1.0], [1], [1.0, 1]] : (double | 1)[][]
+>[1.0] : double[]
+>1.0 : 1.0
+>[1] : 1[]
+>1 : 1
+>[1.0, 1] : (double | 1)[]
+>1.0 : 1.0
+>1 : 1
+
+const nestedRecords: { x: Entry }[][] = [[{ x: { a: 1.0 } }, { x: { a: 1 } }], [{ x: { a: 1 } }]];
+>nestedRecords : { x: Entry; }[][]
+>x : Entry
+>[[{ x: { a: 1.0 } }, { x: { a: 1 } }], [{ x: { a: 1 } }]] : ({ x: { a: double; }; } | { x: { a: 1; }; })[][]
+>[{ x: { a: 1.0 } }, { x: { a: 1 } }] : ({ x: { a: double; }; } | { x: { a: 1; }; })[]
+>{ x: { a: 1.0 } } : { x: { a: double; }; }
+>x : { a: double; }
+>{ a: 1.0 } : { a: double; }
+>a : double
+>1.0 : 1.0
+>{ x: { a: 1 } } : { x: { a: 1; }; }
+>x : { a: 1; }
+>{ a: 1 } : { a: 1; }
+>a : 1
+>1 : 1
+>[{ x: { a: 1 } }] : { x: { a: 1; }; }[]
+>{ x: { a: 1 } } : { x: { a: 1; }; }
+>x : { a: 1; }
+>{ a: 1 } : { a: 1; }
+>a : 1
+>1 : 1
+
+const inRecord: { xs: Number[] } = { xs: [1.0, 1] };
+>inRecord : { xs: Number[]; }
+>xs : Number[]
+>{ xs: [1.0, 1] } : { xs: (double | 1)[]; }
+>xs : (double | 1)[]
+>[1.0, 1] : (double | 1)[]
+>1.0 : 1.0
+>1 : 1
+
+const count = (...lists: Number[][]): string => lists.map(kinds).join("; ");
+>count : (...lists: Number[][]) => string
+>(...lists: Number[][]): string => lists.map(kinds).join("; ") : (...lists: Number[][]) => string
+>lists : Number[][]
+>lists.map(kinds).join("; ") : string
+>lists.map(kinds).join : (this: string[], separator: string) => string
+>lists.map(kinds) : string[]
+>lists.map : <R>(f: (value: Number[]) => R) => R[]
+>lists : Number[][]
+>map : <R>(f: (value: Number[]) => R) => R[]
+>kinds : (vs: (Number | decimal)[]) => string
+>join : (this: string[], separator: string) => string
+>"; " : "; "
+
+const generic = <T>(v: T): Entry[] => {
+>generic : <T>(v: T) => Entry[]
+><T>(v: T): Entry[] => {    const list: { v: T; a: Number }[] = [{ v, a: 1.0 }, { v, a: 1 }];    return list;} : <T>(v: T) => Entry[]
+>v : T
+
+    const list: { v: T; a: Number }[] = [{ v, a: 1.0 }, { v, a: 1 }];
+>list : { v: T; a: Number; }[]
+>v : T
+>a : Number
+>[{ v, a: 1.0 }, { v, a: 1 }] : ({ v: T; a: double; } | { v: T; a: 1; })[]
+>{ v, a: 1.0 } : { v: T; a: double; }
+>v : T
+>a : double
+>1.0 : 1.0
+>{ v, a: 1 } : { v: T; a: 1; }
+>v : T
+>a : 1
+>1 : 1
+
+    return list;
+>list : { v: T; a: Number; }[]
+
+};
+const inferred: Number[] = same([1.0, 1]);
+>inferred : Number[]
+>same([1.0, 1]) : (double | 1)[]
+>same : <T>(v: T) => T
+>[1.0, 1] : (double | 1)[]
+>1.0 : 1.0
+>1 : 1
+
+console.log(nested.map(kinds), nestedDouble.map(kinds), nestedRecords.map(v => kindsOf(v.map(({ x }) => x))), kinds(inRecord.xs), "|", count([1.0, 1], [1, 1.0]), "|", kindsOf(generic("x")), "|", kinds(inferred));
+>console.log(nested.map(kinds), nestedDouble.map(kinds), nestedRecords.map(v => kindsOf(v.map(({ x }) => x))), kinds(inRecord.xs), "|", count([1.0, 1], [1, 1.0]), "|", kindsOf(generic("x")), "|", kinds(inferred)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>nested.map(kinds) : string[]
+>nested.map : <R>(f: (value: Number[]) => R) => R[]
+>nested : Number[][]
+>map : <R>(f: (value: Number[]) => R) => R[]
+>kinds : (vs: (Number | decimal)[]) => string
+>nestedDouble.map(kinds) : string[]
+>nestedDouble.map : <R>(f: (value: (double | bigint)[]) => R) => R[]
+>nestedDouble : (double | bigint)[][]
+>map : <R>(f: (value: (double | bigint)[]) => R) => R[]
+>kinds : (vs: (Number | decimal)[]) => string
+>nestedRecords.map(v => kindsOf(v.map(({ x }) => x))) : string[]
+>nestedRecords.map : <R>(f: (value: { x: Entry; }[]) => R) => R[]
+>nestedRecords : { x: Entry; }[][]
+>map : <R>(f: (value: { x: Entry; }[]) => R) => R[]
+>v => kindsOf(v.map(({ x }) => x)) : (v: { x: Entry; }[]) => string
+>v : { x: Entry; }[]
+>kindsOf(v.map(({ x }) => x)) : string
+>kindsOf : (vs: Entry[]) => string
+>v.map(({ x }) => x) : Entry[]
+>v.map : <R>(f: (value: { x: Entry; }) => R) => R[]
+>v : { x: Entry; }[]
+>map : <R>(f: (value: { x: Entry; }) => R) => R[]
+>({ x }) => x : ({ x }: { x: Entry; }) => Entry
+>x : Entry
+>x : Entry
+>kinds(inRecord.xs) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>inRecord.xs : Number[]
+>inRecord : { xs: Number[]; }
+>xs : Number[]
+>"|" : "|"
+>count([1.0, 1], [1, 1.0]) : string
+>count : (...lists: Number[][]) => string
+>[1.0, 1] : (double | 1)[]
+>1.0 : 1.0
+>1 : 1
+>[1, 1.0] : (1 | double)[]
+>1 : 1
+>1.0 : 1.0
+>"|" : "|"
+>kindsOf(generic("x")) : string
+>kindsOf : (vs: Entry[]) => string
+>generic("x") : Entry[]
+>generic : <T>(v: T) => Entry[]
+>"x" : "x"
+>"|" : "|"
+>kinds(inferred) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>inferred : Number[]
+
+// `console.log` expects no type, and `satisfies` declares one.
+console.log([1.5, 2], [[half, seven, 1]], [half, 3, ...ones] satisfies double[]);
+>console.log([1.5, 2], [[half, seven, 1]], [half, 3, ...ones] satisfies double[]) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>[1.5, 2] : (double | bigint)[]
+>1.5 : 1.5
+>2 : 2
+>[[half, seven, 1]] : (double | bigint)[][]
+>[half, seven, 1] : (double | bigint)[]
+>half : double
+>seven : bigint
+>1 : 1
+>[half, 3, ...ones] satisfies double[] : (double | 3 | 1)[]
+>[half, 3, ...ones] : (double | 3 | 1)[]
+>half : double
+>3 : 3
+>...ones : 1
+>ones : 1[]
+
+// Without a declared type, the first member of the union takes the literal.
+const list = [1.5, 2];
+>list : (double | bigint)[]
+>[1.5, 2] : (double | bigint)[]
+>1.5 : 1.5
+>2 : 2
+
+const listOfVariables = [half, seven, 1];
+>listOfVariables : (double | bigint)[]
+>[half, seven, 1] : (double | bigint)[]
+>half : double
+>seven : bigint
+>1 : 1
+
+console.log(kinds(list), "|", kinds(listOfVariables));
+>console.log(kinds(list), "|", kinds(listOfVariables)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kinds(list) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>list : (double | bigint)[]
+>"|" : "|"
+>kinds(listOfVariables) : string
+>kinds : (vs: (Number | decimal)[]) => string
+>listOfVariables : (double | bigint)[]
+

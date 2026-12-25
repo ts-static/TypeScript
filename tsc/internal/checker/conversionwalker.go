@@ -511,13 +511,72 @@ func (w *conversionWalker) visitArrayLiteral(node *ast.Node) {
 	for _, element := range node.Elements() {
 		switch {
 		case ast.IsSpreadElement(element):
-			if c.isArrayLikeType(w.typeOf(element.Expression())) {
-				w.convert(element.Expression(), c.createArrayType(elementType))
+			if t := w.typeOf(element.Expression()); c.isArrayLikeType(t) {
+				w.convert(element.Expression(), c.createArrayType(w.getElementTarget(node, c.getIndexTypeOfType(t, c.numberType), elementType)))
 			}
 		case !ast.IsOmittedExpression(element):
-			w.convert(element, elementType)
+			w.convert(element, w.getElementTarget(node, w.typeOf(element), elementType))
 		}
 	}
+}
+
+// getElementTarget returns the type to which an element of an array literal is converted before the array itself is. This is
+// the inferred type of the elements, but if that is a union, its order comes from the elements. An earlier member can turn a
+// literal into another number than the declared type does: `1` would become a `double` in
+// `const xs: (bigint | double)[] = [1.0, 1]`. Then the result is the member that keeps the literal, or that turns it into the
+// declared number.
+func (w *conversionWalker) getElementTarget(array *ast.Node, source *Type, elementType *Type) *Type {
+	c := w.c
+	if source == nil {
+		return elementType
+	}
+	declared := w.getDeclaredElementType(array)
+	if declared == nil || !c.isTypeAssignableTo(source, declared) || !c.isTypeAssignableTo(source, elementType) {
+		return elementType
+	}
+	p := &conversionPlanner{c: c}
+	declaredPlan := p.getPlan(source, declared, source, false /*open*/)
+	becomesDeclared := func(target *Type) bool {
+		return convertsSameNumbers(p.getPlan(source, target, source, false /*open*/), declaredPlan, make(map[[2]*conversionPlan]bool))
+	}
+	if becomesDeclared(elementType) {
+		return elementType
+	}
+	members := elementType.Distributed()
+	if everyType(source, func(t *Type) bool { return slices.Contains(members, t) }) {
+		// The conversion of the array does the rest.
+		return p.getLabelledUnion(source, elementType)
+	}
+	// The union doesn't contain a literal next to a type such as `bigint`.
+	for _, member := range members {
+		if c.isTypeAssignableTo(source, member) && becomesDeclared(member) {
+			return p.getLabelledUnion(member, elementType)
+		}
+	}
+	// A type such as `1[]` isn't a member next to `(1.0 | 1)[]`, but its values belong to that.
+	if plan := p.getPlan(source, elementType, source, false /*open*/); plan != nil && plan.onlyConvertsNumbers() && c.isTypeStrictSubtypeOf(source, elementType) {
+		return source
+	}
+	return elementType
+}
+
+// getDeclaredElementType returns the type that the context of an array literal expects of its elements, or nil.
+func (w *conversionWalker) getDeclaredElementType(array *ast.Node) *Type {
+	c := w.c
+	if c.isPrintable(c.getContextualType(array, ContextFlagsNone)) {
+		// `console.log([1.5, 2])` prints what a variable with this value holds.
+		return nil
+	}
+	contextualType := c.getApparentTypeOfContextualType(array, ContextFlagsNone)
+	if contextualType == nil {
+		return nil
+	}
+	return w.env.fill(c, c.mapType(contextualType, func(t *Type) *Type {
+		if !c.isArrayLikeType(t) {
+			return nil
+		}
+		return c.getIndexTypeOfType(t, c.numberType)
+	}))
 }
 
 func (w *conversionWalker) visitBinary(node *ast.Node) {

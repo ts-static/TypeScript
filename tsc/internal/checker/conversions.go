@@ -1147,6 +1147,61 @@ func (plan *conversionPlan) convertsNumbers() bool {
 	return plan.some(make(map[*conversionPlan]bool), (*conversionPlan).convertsNumber)
 }
 
+// convertsSameNumbers reports whether two plans for the same source type turn the same literals into a `double` or `decimal`.
+func convertsSameNumbers(a *conversionPlan, b *conversionPlan, assumed map[[2]*conversionPlan]bool) bool {
+	a, b = skipChoices(a), skipChoices(b)
+	switch {
+	case a == b:
+		return true
+	case a == nil:
+		return !b.convertsNumbers()
+	case b == nil:
+		return !a.convertsNumbers()
+	case a.convertsNumber() || b.convertsNumber():
+		return a.kind == b.kind
+	}
+	key := [2]*conversionPlan{a, b}
+	if assumed[key] {
+		return true
+	}
+	assumed[key] = true
+	if a.kind != b.kind || a.kind == conversionPlanKindSplit && !slices.Equal(a.members, b.members) {
+		// The parts of a split are for the same value.
+		if a.kind == conversionPlanKindSplit {
+			return core.Every(a.elements, func(element *conversionPlan) bool { return convertsSameNumbers(element, b, assumed) })
+		}
+		if b.kind == conversionPlanKindSplit {
+			return core.Every(b.elements, func(element *conversionPlan) bool { return convertsSameNumbers(a, element, assumed) })
+		}
+	}
+	// A property that isn't listed is dropped, or a value of a dictionary.
+	getProperty := func(plan *conversionPlan, name string) *conversionPlan {
+		if property := core.Find(plan.properties, func(p conversionPlanProperty) bool { return p.name == name }); property.name == name {
+			return property.plan
+		}
+		return plan.rest
+	}
+	for _, properties := range [][]conversionPlanProperty{a.properties, b.properties} {
+		for _, property := range properties {
+			if !convertsSameNumbers(getProperty(a, property.name), getProperty(b, property.name), assumed) {
+				return false
+			}
+		}
+	}
+	getElement := func(plan *conversionPlan, index int) *conversionPlan {
+		if index < len(plan.elements) {
+			return plan.elements[index]
+		}
+		return plan.rest
+	}
+	for i := range max(len(a.elements), len(b.elements)) {
+		if !convertsSameNumbers(getElement(a, i), getElement(b, i), assumed) {
+			return false
+		}
+	}
+	return convertsSameNumbers(a.rest, b.rest, assumed) && convertsSameNumbers(a.result, b.result, assumed)
+}
+
 // onlyConvertsNumbers reports whether a plan does nothing else.
 func (plan *conversionPlan) onlyConvertsNumbers() bool {
 	return !plan.some(make(map[*conversionPlan]bool), func(plan *conversionPlan) bool {
