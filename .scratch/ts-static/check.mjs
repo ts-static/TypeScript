@@ -95,13 +95,16 @@ async function runModels(names) {
     if (!names.length) return;
     const compiler = join(logs, process.platform === "win32" ? "tsc.exe" : "tsc");
     if (!await check("build for the models", "go", ["-C", "tsc", "build", "-o", compiler, "./cmd/tsc"])) return;
-    // One after another, because they start many processes themselves.
-    for (const name of names) {
-        const [file, ...runs] = models[name];
-        for (const args of runs) {
+    const runs = names.flatMap(name => models[name].slice(1).map(args => ({ name, file: models[name][0], args })));
+    // Model 13 takes as long as half of the others together, so it starts first.
+    runs.sort((a, b) => Number(b.name === "13") - Number(a.name === "13"));
+    // Only a few at once, because they start many processes themselves.
+    await Promise.all(Array.from({ length: 3 }, async () => {
+        for (let run = runs.shift(); run; run = runs.shift()) {
+            const { name, file, args } = run;
             await check(`model ${name} ${args.slice(2).join(" ")}`.trim(), "node", [join(".scratch/ts-static/models", file), compiler, ...args]);
         }
-    }
+    }));
 }
 
 if (mode === "quick") {
