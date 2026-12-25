@@ -1,8 +1,8 @@
 # A result of type `Sizes[K]` if `K` is `never`
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high
-Blocked by: none
+Blocked by: 92
 
 Spec: `.scratch/ts-static/spec.md`
 Read: type theory "Generic code", there also "A constraint is an upper bound", ticket 48
@@ -21,13 +21,23 @@ Conditional types had the same problem, and there no value converts to one that 
 
 Found with ticket 48 on 2026-12-25, and already there at ccd2e10012. Ticket 48 decided that `0.0` is accepted, and to check a `K` that is `never`.
 
-## Alternatives
+## Decided
 
-- A type argument of `never` is an error, where the result type mentions `Sizes[K]`. `zero([])` needs a type argument then.
-- `K` is inferred as its constraint instead of `never`, and an explicit `never` is an error
-- No value converts to `Sizes[K]`, which gives up `0.0` everywhere
+By the user on 2026-12-25. It replaces the detail of ticket 48 that `0.0` is accepted for `Sizes[K]`:
+
+- `never` stays an ordinary type argument, and still converts to everything, because it is the union without members
+- **A new value is accepted for a type only if it fits whatever the type parameters stand for, including `never`.** So no new value is accepted for `Sizes[K]`, as for `T` and `T["a"]`. The same holds for `[double, double][I]` and for a dictionary with a `K extends string`.
+- A value that already has the type `Sizes[K]` is accepted, such as `sizes[key]`
+- Known disadvantage: `(saved, key: K): Sizes[K] => saved[key] ?? 1.0` needs the result type `double`
+- `f(0.0)` is an error in a generic function if `f` expects a `Sizes[K]`. Calls with a known key, such as `set(sizes, "small", 0.5)`, still work.
+- Types that have values for `never` too stay as they are: `T[]`, `{ list: T[] }`, `T | "none"`, and `double`
+- Rejected: `never` as a type argument is an error. `K` can also become `never` inside of another generic function.
+- Rejected: `never` doesn't convert to other types. `cond ? 1 : fail("…")`, a `Result<bigint, never>`, and `return s` after all cases of a union would be errors.
 
 ## Done when
 
-- [ ] Both programs are errors, or have a true type
-- [ ] The rule is covered for `{ value: Sizes[K] }`, `Sizes[K][]` and a `K` in another generic function
+- [ ] Both programs are errors in `zero`, whose message suggests to write the type of the properties, such as `double`
+- [ ] The rule is covered for `{ value: Sizes[K] }`, `Sizes[K] | string`, `Sizes[K][]`, tuples, dictionaries, arguments, and a `K` in another generic function
+- [ ] `sizes[key]` as a result, `===` between `sizes[key]` and a literal, and calls with a known key still work, with printed output
+- [ ] The types that stay as they are are covered with `never` as a type argument
+- [ ] `unsound-rules.md` says so, and `zero` in `staticExactParts` is changed

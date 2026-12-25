@@ -1,8 +1,8 @@
 # A whole number stays a `bigint` where `Sizes[K]` is a `double`
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high
-Blocked by: none
+Blocked by: 96, which makes most of these programs errors
 
 Spec: `.scratch/ts-static/spec.md`
 Read: spec "Numbers", ticket 48
@@ -26,3 +26,4 @@ Found with ticket 48 on 2026-12-25, and already there at ccd2e10012.
 
 - [ ] The program prints 0.5
 - [ ] The other places above are covered, also `decimal`
+- [ ] If ticket 96 makes all of these programs errors, tests show that, and nothing else is left to do

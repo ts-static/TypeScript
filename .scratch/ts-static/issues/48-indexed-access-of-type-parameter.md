@@ -28,7 +28,7 @@ By the user on 2026-12-25. It replaces the decision from earlier on the same day
 - So `=> t.a` is an error for the result type `T["a"]`. A function that returns the exact type names it: `<S extends Size>(product: { size: S }): S => product.size`, which works today.
 - `t[k]` with a `K extends keyof T` keeps the exact type `T[K]`
 - An optional property stays as it is: `t.nick` is a `string | undefined`
-- For a fixed type with a generic key, such as `Sizes[K]` where every property is a `double`, `0.0` is still accepted, because it fits for every key. Check a `K` that is `never`, as in `<K extends keyof Sizes>(): Sizes[K] => 0.0`.
+- Replaced by ticket 96: for a fixed type with a generic key, such as `Sizes[K]` where every property is a `double`, `0.0` is still accepted, because it fits for every key. Check a `K` that is `never`, as in `<K extends keyof Sizes>(): Sizes[K] => 0.0`.
 - A function that computes a new value uses its own type: `{ ...v, price: v.price * 2.0 }` has the type `Omit<T, "price"> & { price: double }`, which is inferred
 - Rejected: `t.a` always has the type `T["a"]`. Then `{ unit: "cm", ...product.size }`, `a.size === b.size`, and `fold(rest, first.price, (sum, item) => sum + item.price)` are errors, and a spread or `===` can change its result.
 - Rejected: `t.a` is a `T["a"]` only where the expected type depends on a type parameter
