@@ -1,9 +1,9 @@
 # One way to search the parts of types
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: low
 Milestone: 1b
-Blocked by: 92, 90
+Blocked by: 92, 90. Together with the safeguards of ticket 91.
 
 Spec: `.scratch/ts-static/spec.md`
 Read: type theory "What the compiler has to do", ADR 0007, `docs/agents/ts-static.md` "Staying close to upstream"
@@ -22,24 +22,25 @@ Several searches look for something in the parts of a type, such as a function. 
 
 A new kind of type has to be added to each of them, and a mistake in one doesn't show in the others. No open bug has this as its only cause.
 
-## Proposed
+## Decided
 
-Nothing here is decided.
+By the user on 2026-12-25, together with ticket 73:
 
-- One walk through the parts of a type, and one through its declarations. Each search says only what it looks for, and what counts as an answer if the search doesn't end.
-- The answers themselves stay separate. For `===`, a type parameter without `Data` counts as a function. For labels, it depends on the type argument.
-- Simpler alternative: only share the walk through declarations between `surveyTypes`, `isData` and ticket 73, and leave the rest
+- Only a small step: `isData`, which `===` uses to find functions, also uses the shared search through declarations, `surveyDeclarations` in `labels.go`. Since ticket 71, labels, constraints and growing conversions already share it.
+- The other searches stay separate, because they ask different questions. For `===`, a type parameter without `Data` counts as a function. For labels, it depends on the type argument.
+- Rejected: to merge all five. Labels, `===`, `match` and versions depend on them, no bug is known that it would fix, and it would need an option for each difference.
+- Known disadvantage: a new kind of type still has to be added in several places
 
 ## Related tickets
 
-- **73** is slow because `searchParts` and the plan of a conversion look at thousands of types. It proposes to look at declarations first, which is the shared walk. Decide the two together.
+- **73** was slow because `searchParts` and the plan of a conversion looked at thousands of types. Ticket 71 solved this with the shared search.
 - **46** is too strict because `surveyTypes` ignores `kind`. The fix belongs in the shared walk, but doesn't need it.
 - **90** and **50** are about `===` that overlooks functions. Their cause is how two types are compared, not the search, so this ticket doesn't fix them. 90 is a bug and comes first.
 
 ## Done when
 
-- [ ] The user has decided which of the searches are shared
-- [ ] The shared ones have one rule for types that never end, which the type theory describes
+- [ ] `isData` uses the shared search for types that never end, and the type theory describes the one rule
+- [ ] A comment at each of the other searches says why it is separate
 - [ ] No baseline changes, except for a mistake that was found
 - [ ] Models 8, 13 and 14 find no difference
 - [ ] The difference to upstream isn't larger than before

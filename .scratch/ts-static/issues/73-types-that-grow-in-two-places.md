@@ -1,8 +1,8 @@
 # Types that grow in two places
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: low
-Blocked by: none
+Blocked by: 92. Together with ticket 94.
 
 Spec: `.scratch/ts-static/spec.md`
 Read: type theory "What the compiler has to do", tickets 40 and 62
@@ -20,17 +20,14 @@ The program is right, but the compiler reports "Type instantiation is excessivel
 
 Since ticket 62, the comparison itself decides this quickly. The time goes into the plan of the conversion, which `satisfiesWithoutConversion` needs to find literals that would become another number: `searchParts` and `getConversionPlan` look at up to 5,000 types of up to 50 levels.
 
-## Proposed
+## Decided
 
-Nothing here is decided.
-
-- Look for number literals and `undefined` in the declarations and type arguments first, as `surveyTypes` does for functions, and skip the plan if there are none
-- Simpler alternative: smaller limits for the plan. It gives up some conversions that work today.
-- Ticket 92 merges the two functions that find the declaration of a type, and ticket 94 proposes to share the search through declarations. Use these instead of adding another one.
+By the user on 2026-12-25, together with ticket 94: no new rule. Ticket 71 made such types fast, so only model 14 is left. Every difference that it finds gets a ticket.
 
 ## Done when
 
-- [ ] The program compiles, in a few milliseconds
+- [x] The program compiles, in a few milliseconds (ticket 71)
+- [ ] A compiler test covers it
 - [ ] Model 14 generates such types again
 
 ## Comments
