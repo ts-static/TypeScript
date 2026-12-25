@@ -1,0 +1,405 @@
+//// [tests/cases/static/staticEqualityParameters.ts] ////
+
+=== staticEqualityParameters.ts ===
+// Type parameters without `Data` can be compared if only one side can have a function at the same place.
+
+type Point = { x: double };
+>Point : Point
+>x : double
+
+type Run = () => double;
+>Run : Run
+
+const run = (): double => 1.0;
+>run : () => double
+>(): double => 1.0 : () => double
+>1.0 : 1.0
+
+const isPoint = <T>(a: string | T, b: string | Point): boolean => a === b;
+>isPoint : <T>(a: string | T, b: string | Point) => boolean
+><T>(a: string | T, b: string | Point): boolean => a === b : <T>(a: string | T, b: string | Point) => boolean
+>a : string | T
+>b : string | Point
+>a === b : boolean
+>a : string | T
+>b : string | Point
+
+console.log("data", isPoint<Point>({ x: 1.0 }, { x: 1.0 }), isPoint<Point>({ x: 1.0 }, { x: 2.0 }), isPoint(run, "a"), isPoint("a", "a"));
+>console.log("data", isPoint<Point>({ x: 1.0 }, { x: 1.0 }), isPoint<Point>({ x: 1.0 }, { x: 2.0 }), isPoint(run, "a"), isPoint("a", "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"data" : "data"
+>isPoint<Point>({ x: 1.0 }, { x: 1.0 }) : boolean
+>isPoint : <T>(a: string | T, b: string | Point) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>isPoint<Point>({ x: 1.0 }, { x: 2.0 }) : boolean
+>isPoint : <T>(a: string | T, b: string | Point) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 2.0 } : { x: double; }
+>x : double
+>2.0 : 2.0
+>isPoint(run, "a") : boolean
+>isPoint : <T>(a: string | T, b: string | Point) => boolean
+>run : () => double
+>"a" : "a"
+>isPoint("a", "a") : boolean
+>isPoint : <T>(a: string | T, b: string | Point) => boolean
+>"a" : "a"
+>"a" : "a"
+
+const isSameData = <T, U extends Data>(a: string | T, b: string | U): boolean => a === b;
+>isSameData : <T, U extends Data>(a: string | T, b: string | U) => boolean
+><T, U extends Data>(a: string | T, b: string | U): boolean => a === b : <T, U extends Data>(a: string | T, b: string | U) => boolean
+>a : string | T
+>b : string | U
+>a === b : boolean
+>a : string | T
+>b : string | U
+
+console.log("one parameter", isSameData<Point, Point>({ x: 1.0 }, { x: 1.0 }), isSameData(run, 1.5), isSameData(1.5, 1.5));
+>console.log("one parameter", isSameData<Point, Point>({ x: 1.0 }, { x: 1.0 }), isSameData(run, 1.5), isSameData(1.5, 1.5)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"one parameter" : "one parameter"
+>isSameData<Point, Point>({ x: 1.0 }, { x: 1.0 }) : boolean
+>isSameData : <T, U extends Data>(a: string | T, b: string | U) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>isSameData(run, 1.5) : boolean
+>isSameData : <T, U extends Data>(a: string | T, b: string | U) => boolean
+>run : () => double
+>1.5 : 1.5
+>isSameData(1.5, 1.5) : boolean
+>isSameData : <T, U extends Data>(a: string | T, b: string | U) => boolean
+>1.5 : 1.5
+>1.5 : 1.5
+
+const areSameData = <T extends Data, U extends Data>(a: string | [T], b: string | [U]): boolean => a === b;
+>areSameData : <T extends Data, U extends Data>(a: string | [T], b: string | [U]) => boolean
+><T extends Data, U extends Data>(a: string | [T], b: string | [U]): boolean => a === b : <T extends Data, U extends Data>(a: string | [T], b: string | [U]) => boolean
+>a : string | [T]
+>b : string | [U]
+>a === b : boolean
+>a : string | [T]
+>b : string | [U]
+
+console.log("both", areSameData([1.5], [1.5]), areSameData([1.5], ["a"]));
+>console.log("both", areSameData([1.5], [1.5]), areSameData([1.5], ["a"])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"both" : "both"
+>areSameData([1.5], [1.5]) : boolean
+>areSameData : <T extends Data, U extends Data>(a: string | [T], b: string | [U]) => boolean
+>[1.5] : [double]
+>1.5 : 1.5
+>[1.5] : [double]
+>1.5 : 1.5
+>areSameData([1.5], ["a"]) : boolean
+>areSameData : <T extends Data, U extends Data>(a: string | [T], b: string | [U]) => boolean
+>[1.5] : [double]
+>1.5 : 1.5
+>["a"] : [string]
+>"a" : "a"
+
+const inTuple = <T>(a: string | [T], b: string | [Point]): boolean => a === b;
+>inTuple : <T>(a: string | [T], b: string | [Point]) => boolean
+><T>(a: string | [T], b: string | [Point]): boolean => a === b : <T>(a: string | [T], b: string | [Point]) => boolean
+>a : string | [T]
+>b : string | [Point]
+>a === b : boolean
+>a : string | [T]
+>b : string | [Point]
+
+console.log("tuple", inTuple<Point>([{ x: 1.0 }], [{ x: 1.0 }]), inTuple([run], [{ x: 1.0 }]));
+>console.log("tuple", inTuple<Point>([{ x: 1.0 }], [{ x: 1.0 }]), inTuple([run], [{ x: 1.0 }])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"tuple" : "tuple"
+>inTuple<Point>([{ x: 1.0 }], [{ x: 1.0 }]) : boolean
+>inTuple : <T>(a: string | [T], b: string | [Point]) => boolean
+>[{ x: 1.0 }] : [{ x: double; }]
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>[{ x: 1.0 }] : [{ x: double; }]
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>inTuple([run], [{ x: 1.0 }]) : boolean
+>inTuple : <T>(a: string | [T], b: string | [Point]) => boolean
+>[run] : [() => double]
+>run : () => double
+>[{ x: 1.0 }] : [{ x: double; }]
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+
+const inRecord = <T>(a: string | { value?: T }, b: string | { value?: Point }): boolean => a === b;
+>inRecord : <T>(a: string | { value?: T; }, b: string | { value?: Point; }) => boolean
+><T>(a: string | { value?: T }, b: string | { value?: Point }): boolean => a === b : <T>(a: string | { value?: T; }, b: string | { value?: Point; }) => boolean
+>a : string | { value?: T; }
+>value : T | undefined
+>b : string | { value?: Point; }
+>value : Point | undefined
+>a === b : boolean
+>a : string | { value?: T; }
+>b : string | { value?: Point; }
+
+console.log("record", inRecord<Point>({ value: { x: 1.0 } }, { value: { x: 1.0 } }), inRecord<Point>({}, {}), inRecord({ value: run }, {}));
+>console.log("record", inRecord<Point>({ value: { x: 1.0 } }, { value: { x: 1.0 } }), inRecord<Point>({}, {}), inRecord({ value: run }, {})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"record" : "record"
+>inRecord<Point>({ value: { x: 1.0 } }, { value: { x: 1.0 } }) : boolean
+>inRecord : <T>(a: string | { value?: T; }, b: string | { value?: Point; }) => boolean
+>{ value: { x: 1.0 } } : { value: { x: double; }; }
+>value : { x: double; }
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ value: { x: 1.0 } } : { value: { x: double; }; }
+>value : { x: double; }
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>inRecord<Point>({}, {}) : boolean
+>inRecord : <T>(a: string | { value?: T; }, b: string | { value?: Point; }) => boolean
+>{} : {}
+>{} : {}
+>inRecord({ value: run }, {}) : boolean
+>inRecord : <T>(a: string | { value?: T; }, b: string | { value?: Point; }) => boolean
+>{ value: run } : { value: () => double; }
+>value : () => double
+>run : () => double
+>{} : {}
+
+const isMissing = <T, U>(a: { name: string; first?: T }, b: { name: string; second?: U }): boolean => a === b;
+>isMissing : <T, U>(a: { name: string; first?: T; }, b: { name: string; second?: U; }) => boolean
+><T, U>(a: { name: string; first?: T }, b: { name: string; second?: U }): boolean => a === b : <T, U>(a: { name: string; first?: T; }, b: { name: string; second?: U; }) => boolean
+>a : { name: string; first?: T; }
+>name : string
+>first : T | undefined
+>b : { name: string; second?: U; }
+>name : string
+>second : U | undefined
+>a === b : boolean
+>a : { name: string; first?: T; }
+>b : { name: string; second?: U; }
+
+console.log("missing", isMissing<Run, Run>({ name: "a" }, { name: "a" }), isMissing({ name: "a", first: run }, { name: "a", second: run }), isMissing<Run, Run>({ name: "a", first: run }, { name: "a" }));
+>console.log("missing", isMissing<Run, Run>({ name: "a" }, { name: "a" }), isMissing({ name: "a", first: run }, { name: "a", second: run }), isMissing<Run, Run>({ name: "a", first: run }, { name: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"missing" : "missing"
+>isMissing<Run, Run>({ name: "a" }, { name: "a" }) : boolean
+>isMissing : <T, U>(a: { name: string; first?: T; }, b: { name: string; second?: U; }) => boolean
+>{ name: "a" } : { name: string; }
+>name : string
+>"a" : "a"
+>{ name: "a" } : { name: string; }
+>name : string
+>"a" : "a"
+>isMissing({ name: "a", first: run }, { name: "a", second: run }) : boolean
+>isMissing : <T, U>(a: { name: string; first?: T; }, b: { name: string; second?: U; }) => boolean
+>{ name: "a", first: run } : { name: string; first: () => double; }
+>name : string
+>"a" : "a"
+>first : () => double
+>run : () => double
+>{ name: "a", second: run } : { name: string; second: () => double; }
+>name : string
+>"a" : "a"
+>second : () => double
+>run : () => double
+>isMissing<Run, Run>({ name: "a", first: run }, { name: "a" }) : boolean
+>isMissing : <T, U>(a: { name: string; first?: T; }, b: { name: string; second?: U; }) => boolean
+>{ name: "a", first: run } : { name: string; first: () => double; }
+>name : string
+>"a" : "a"
+>first : () => double
+>run : () => double
+>{ name: "a" } : { name: string; }
+>name : string
+>"a" : "a"
+
+// The constraints rule out that both have a function there.
+const kinds = <T extends Point, U extends Run>(a: string | T, b: string | U): boolean => a === b;
+>kinds : <T extends Point, U extends Run>(a: string | T, b: string | U) => boolean
+><T extends Point, U extends Run>(a: string | T, b: string | U): boolean => a === b : <T extends Point, U extends Run>(a: string | T, b: string | U) => boolean
+>a : string | T
+>b : string | U
+>a === b : boolean
+>a : string | T
+>b : string | U
+
+console.log("kinds", kinds({ x: 1.0 }, run), kinds("a", "a"));
+>console.log("kinds", kinds({ x: 1.0 }, run), kinds("a", "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"kinds" : "kinds"
+>kinds({ x: 1.0 }, run) : boolean
+>kinds : <T extends Point, U extends Run>(a: string | T, b: string | U) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>run : () => double
+>kinds("a", "a") : boolean
+>kinds : <T extends Point, U extends Run>(a: string | T, b: string | U) => boolean
+>"a" : "a"
+>"a" : "a"
+
+type First = { kind: "first"; run: Run };
+>First : First
+>kind : "first"
+>run : Run
+
+const isFirst = <T extends First, U extends { kind: "second"; run: Run }>(a: string | T, b: string | U): boolean => a === b;
+>isFirst : <T extends First, U extends { kind: "second"; run: Run; }>(a: string | T, b: string | U) => boolean
+><T extends First, U extends { kind: "second"; run: Run }>(a: string | T, b: string | U): boolean => a === b : <T extends First, U extends { kind: "second"; run: Run; }>(a: string | T, b: string | U) => boolean
+>kind : "second"
+>run : Run
+>a : string | T
+>b : string | U
+>a === b : boolean
+>a : string | T
+>b : string | U
+
+console.log("properties", isFirst({ kind: "first", run }, { kind: "second", run }), isFirst("a", "a"));
+>console.log("properties", isFirst({ kind: "first", run }, { kind: "second", run }), isFirst("a", "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"properties" : "properties"
+>isFirst({ kind: "first", run }, { kind: "second", run }) : boolean
+>isFirst : <T extends First, U extends { kind: "second"; run: Run; }>(a: string | T, b: string | U) => boolean
+>{ kind: "first", run } : { kind: "first"; run: () => double; }
+>kind : "first"
+>"first" : "first"
+>run : () => double
+>{ kind: "second", run } : { kind: "second"; run: () => double; }
+>kind : "second"
+>"second" : "second"
+>run : () => double
+>isFirst("a", "a") : boolean
+>isFirst : <T extends First, U extends { kind: "second"; run: Run; }>(a: string | T, b: string | U) => boolean
+>"a" : "a"
+>"a" : "a"
+
+const isOther = <T extends First>(a: string | T, b: string | { kind: "second"; run: Run }): boolean => a === b;
+>isOther : <T extends First>(a: string | T, b: string | { kind: "second"; run: Run; }) => boolean
+><T extends First>(a: string | T, b: string | { kind: "second"; run: Run }): boolean => a === b : <T extends First>(a: string | T, b: string | { kind: "second"; run: Run; }) => boolean
+>a : string | T
+>b : string | { kind: "second"; run: Run; }
+>kind : "second"
+>run : Run
+>a === b : boolean
+>a : string | T
+>b : string | { kind: "second"; run: Run; }
+
+console.log("one constraint", isOther({ kind: "first", run }, { kind: "second", run }), isOther("a", "a"));
+>console.log("one constraint", isOther({ kind: "first", run }, { kind: "second", run }), isOther("a", "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"one constraint" : "one constraint"
+>isOther({ kind: "first", run }, { kind: "second", run }) : boolean
+>isOther : <T extends First>(a: string | T, b: string | { kind: "second"; run: Run; }) => boolean
+>{ kind: "first", run } : { kind: "first"; run: () => double; }
+>kind : "first"
+>"first" : "first"
+>run : () => double
+>{ kind: "second", run } : { kind: "second"; run: () => double; }
+>kind : "second"
+>"second" : "second"
+>run : () => double
+>isOther("a", "a") : boolean
+>isOther : <T extends First>(a: string | T, b: string | { kind: "second"; run: Run; }) => boolean
+>"a" : "a"
+>"a" : "a"
+
+const texts = <T extends string, U>(a: T | undefined, b: U | undefined): boolean => a === b;
+>texts : <T extends string, U>(a: T | undefined, b: U | undefined) => boolean
+><T extends string, U>(a: T | undefined, b: U | undefined): boolean => a === b : <T extends string, U>(a: T | undefined, b: U | undefined) => boolean
+>a : T | undefined
+>b : U | undefined
+>a === b : boolean
+>a : T | undefined
+>b : U | undefined
+
+console.log("texts", texts("a", "a"), texts("a", run), texts(undefined, undefined));
+>console.log("texts", texts("a", "a"), texts("a", run), texts(undefined, undefined)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"texts" : "texts"
+>texts("a", "a") : boolean
+>texts : <T extends string, U>(a: T | undefined, b: U | undefined) => boolean
+>"a" : "a"
+>"a" : "a"
+>texts("a", run) : boolean
+>texts : <T extends string, U>(a: T | undefined, b: U | undefined) => boolean
+>"a" : "a"
+>run : () => double
+>texts(undefined, undefined) : boolean
+>texts : <T extends string, U>(a: T | undefined, b: U | undefined) => boolean
+>undefined : undefined
+>undefined : undefined
+
+class Email {
+>Email : Email
+
+    constructor(private text: string) {}
+>text : string
+}
+class Handler {
+>Handler : Handler
+
+    constructor(private run: Run) {}
+>run : Run
+}
+const classes = <T extends Email>(a: string | T, b: string | Handler): boolean => a === b;
+>classes : <T extends Email>(a: string | T, b: string | Handler) => boolean
+><T extends Email>(a: string | T, b: string | Handler): boolean => a === b : <T extends Email>(a: string | T, b: string | Handler) => boolean
+>a : string | T
+>b : string | Handler
+>a === b : boolean
+>a : string | T
+>b : string | Handler
+
+console.log("classes", classes(new Email("a"), new Handler(run)), classes("a", "a"));
+>console.log("classes", classes(new Email("a"), new Handler(run)), classes("a", "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"classes" : "classes"
+>classes(new Email("a"), new Handler(run)) : boolean
+>classes : <T extends Email>(a: string | T, b: string | Handler) => boolean
+>new Email("a") : Email
+>Email : typeof Email
+>"a" : "a"
+>new Handler(run) : Handler
+>Handler : typeof Handler
+>run : () => double
+>classes("a", "a") : boolean
+>classes : <T extends Email>(a: string | T, b: string | Handler) => boolean
+>"a" : "a"
+>"a" : "a"
+

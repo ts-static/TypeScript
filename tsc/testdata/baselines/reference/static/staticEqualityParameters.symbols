@@ -1,0 +1,313 @@
+//// [tests/cases/static/staticEqualityParameters.ts] ////
+
+=== staticEqualityParameters.ts ===
+// Type parameters without `Data` can be compared if only one side can have a function at the same place.
+
+type Point = { x: double };
+>Point : Symbol(Point, Decl(staticEqualityParameters.ts, 0, 0))
+>x : Symbol(x, Decl(staticEqualityParameters.ts, 2, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Run = () => double;
+>Run : Symbol(Run, Decl(staticEqualityParameters.ts, 2, 27))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const run = (): double => 1.0;
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 4, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const isPoint = <T>(a: string | T, b: string | Point): boolean => a === b;
+>isPoint : Symbol(isPoint, Decl(staticEqualityParameters.ts, 6, 5))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 6, 17))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 6, 20))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 6, 17))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 6, 34))
+>Point : Symbol(Point, Decl(staticEqualityParameters.ts, 0, 0))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 6, 20))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 6, 34))
+
+console.log("data", isPoint<Point>({ x: 1.0 }, { x: 1.0 }), isPoint<Point>({ x: 1.0 }, { x: 2.0 }), isPoint(run, "a"), isPoint("a", "a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isPoint : Symbol(isPoint, Decl(staticEqualityParameters.ts, 6, 5))
+>Point : Symbol(Point, Decl(staticEqualityParameters.ts, 0, 0))
+>x : Symbol(x, Decl(staticEqualityParameters.ts, 7, 36))
+>x : Symbol(x, Decl(staticEqualityParameters.ts, 7, 48))
+>isPoint : Symbol(isPoint, Decl(staticEqualityParameters.ts, 6, 5))
+>Point : Symbol(Point, Decl(staticEqualityParameters.ts, 0, 0))
+>x : Symbol(x, Decl(staticEqualityParameters.ts, 7, 76))
+>x : Symbol(x, Decl(staticEqualityParameters.ts, 7, 88))
+>isPoint : Symbol(isPoint, Decl(staticEqualityParameters.ts, 6, 5))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 4, 5))
+>isPoint : Symbol(isPoint, Decl(staticEqualityParameters.ts, 6, 5))
+
+const isSameData = <T, U extends Data>(a: string | T, b: string | U): boolean => a === b;
+>isSameData : Symbol(isSameData, Decl(staticEqualityParameters.ts, 8, 5))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 8, 20))
+>U : Symbol(U, Decl(staticEqualityParameters.ts, 8, 22))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 8, 39))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 8, 20))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 8, 53))
+>U : Symbol(U, Decl(staticEqualityParameters.ts, 8, 22))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 8, 39))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 8, 53))
+
+console.log("one parameter", isSameData<Point, Point>({ x: 1.0 }, { x: 1.0 }), isSameData(run, 1.5), isSameData(1.5, 1.5));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isSameData : Symbol(isSameData, Decl(staticEqualityParameters.ts, 8, 5))
+>Point : Symbol(Point, Decl(staticEqualityParameters.ts, 0, 0))
+>Point : Symbol(Point, Decl(staticEqualityParameters.ts, 0, 0))
+>x : Symbol(x, Decl(staticEqualityParameters.ts, 9, 55))
+>x : Symbol(x, Decl(staticEqualityParameters.ts, 9, 67))
+>isSameData : Symbol(isSameData, Decl(staticEqualityParameters.ts, 8, 5))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 4, 5))
+>isSameData : Symbol(isSameData, Decl(staticEqualityParameters.ts, 8, 5))
+
+const areSameData = <T extends Data, U extends Data>(a: string | [T], b: string | [U]): boolean => a === b;
+>areSameData : Symbol(areSameData, Decl(staticEqualityParameters.ts, 10, 5))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 10, 21))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>U : Symbol(U, Decl(staticEqualityParameters.ts, 10, 36))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 10, 53))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 10, 21))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 10, 69))
+>U : Symbol(U, Decl(staticEqualityParameters.ts, 10, 36))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 10, 53))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 10, 69))
+
+console.log("both", areSameData([1.5], [1.5]), areSameData([1.5], ["a"]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>areSameData : Symbol(areSameData, Decl(staticEqualityParameters.ts, 10, 5))
+>areSameData : Symbol(areSameData, Decl(staticEqualityParameters.ts, 10, 5))
+
+const inTuple = <T>(a: string | [T], b: string | [Point]): boolean => a === b;
+>inTuple : Symbol(inTuple, Decl(staticEqualityParameters.ts, 12, 5))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 12, 17))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 12, 20))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 12, 17))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 12, 36))
+>Point : Symbol(Point, Decl(staticEqualityParameters.ts, 0, 0))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 12, 20))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 12, 36))
+
+console.log("tuple", inTuple<Point>([{ x: 1.0 }], [{ x: 1.0 }]), inTuple([run], [{ x: 1.0 }]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inTuple : Symbol(inTuple, Decl(staticEqualityParameters.ts, 12, 5))
+>Point : Symbol(Point, Decl(staticEqualityParameters.ts, 0, 0))
+>x : Symbol(x, Decl(staticEqualityParameters.ts, 13, 38))
+>x : Symbol(x, Decl(staticEqualityParameters.ts, 13, 52))
+>inTuple : Symbol(inTuple, Decl(staticEqualityParameters.ts, 12, 5))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 4, 5))
+>x : Symbol(x, Decl(staticEqualityParameters.ts, 13, 82))
+
+const inRecord = <T>(a: string | { value?: T }, b: string | { value?: Point }): boolean => a === b;
+>inRecord : Symbol(inRecord, Decl(staticEqualityParameters.ts, 14, 5))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 14, 18))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 14, 21))
+>value : Symbol(value, Decl(staticEqualityParameters.ts, 14, 34))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 14, 18))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 14, 47))
+>value : Symbol(value, Decl(staticEqualityParameters.ts, 14, 61))
+>Point : Symbol(Point, Decl(staticEqualityParameters.ts, 0, 0))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 14, 21))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 14, 47))
+
+console.log("record", inRecord<Point>({ value: { x: 1.0 } }, { value: { x: 1.0 } }), inRecord<Point>({}, {}), inRecord({ value: run }, {}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inRecord : Symbol(inRecord, Decl(staticEqualityParameters.ts, 14, 5))
+>Point : Symbol(Point, Decl(staticEqualityParameters.ts, 0, 0))
+>value : Symbol(value, Decl(staticEqualityParameters.ts, 15, 39))
+>x : Symbol(x, Decl(staticEqualityParameters.ts, 15, 48))
+>value : Symbol(value, Decl(staticEqualityParameters.ts, 15, 62))
+>x : Symbol(x, Decl(staticEqualityParameters.ts, 15, 71))
+>inRecord : Symbol(inRecord, Decl(staticEqualityParameters.ts, 14, 5))
+>Point : Symbol(Point, Decl(staticEqualityParameters.ts, 0, 0))
+>inRecord : Symbol(inRecord, Decl(staticEqualityParameters.ts, 14, 5))
+>value : Symbol(value, Decl(staticEqualityParameters.ts, 15, 120))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 4, 5))
+
+const isMissing = <T, U>(a: { name: string; first?: T }, b: { name: string; second?: U }): boolean => a === b;
+>isMissing : Symbol(isMissing, Decl(staticEqualityParameters.ts, 16, 5))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 16, 19))
+>U : Symbol(U, Decl(staticEqualityParameters.ts, 16, 21))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 16, 25))
+>name : Symbol(name, Decl(staticEqualityParameters.ts, 16, 29))
+>first : Symbol(first, Decl(staticEqualityParameters.ts, 16, 43))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 16, 19))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 16, 56))
+>name : Symbol(name, Decl(staticEqualityParameters.ts, 16, 61))
+>second : Symbol(second, Decl(staticEqualityParameters.ts, 16, 75))
+>U : Symbol(U, Decl(staticEqualityParameters.ts, 16, 21))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 16, 25))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 16, 56))
+
+console.log("missing", isMissing<Run, Run>({ name: "a" }, { name: "a" }), isMissing({ name: "a", first: run }, { name: "a", second: run }), isMissing<Run, Run>({ name: "a", first: run }, { name: "a" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isMissing : Symbol(isMissing, Decl(staticEqualityParameters.ts, 16, 5))
+>Run : Symbol(Run, Decl(staticEqualityParameters.ts, 2, 27))
+>Run : Symbol(Run, Decl(staticEqualityParameters.ts, 2, 27))
+>name : Symbol(name, Decl(staticEqualityParameters.ts, 17, 44))
+>name : Symbol(name, Decl(staticEqualityParameters.ts, 17, 59))
+>isMissing : Symbol(isMissing, Decl(staticEqualityParameters.ts, 16, 5))
+>name : Symbol(name, Decl(staticEqualityParameters.ts, 17, 85))
+>first : Symbol(first, Decl(staticEqualityParameters.ts, 17, 96))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 4, 5))
+>name : Symbol(name, Decl(staticEqualityParameters.ts, 17, 112))
+>second : Symbol(second, Decl(staticEqualityParameters.ts, 17, 123))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 4, 5))
+>isMissing : Symbol(isMissing, Decl(staticEqualityParameters.ts, 16, 5))
+>Run : Symbol(Run, Decl(staticEqualityParameters.ts, 2, 27))
+>Run : Symbol(Run, Decl(staticEqualityParameters.ts, 2, 27))
+>name : Symbol(name, Decl(staticEqualityParameters.ts, 17, 161))
+>first : Symbol(first, Decl(staticEqualityParameters.ts, 17, 172))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 4, 5))
+>name : Symbol(name, Decl(staticEqualityParameters.ts, 17, 188))
+
+// The constraints rule out that both have a function there.
+const kinds = <T extends Point, U extends Run>(a: string | T, b: string | U): boolean => a === b;
+>kinds : Symbol(kinds, Decl(staticEqualityParameters.ts, 20, 5))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 20, 15))
+>Point : Symbol(Point, Decl(staticEqualityParameters.ts, 0, 0))
+>U : Symbol(U, Decl(staticEqualityParameters.ts, 20, 31))
+>Run : Symbol(Run, Decl(staticEqualityParameters.ts, 2, 27))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 20, 47))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 20, 15))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 20, 61))
+>U : Symbol(U, Decl(staticEqualityParameters.ts, 20, 31))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 20, 47))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 20, 61))
+
+console.log("kinds", kinds({ x: 1.0 }, run), kinds("a", "a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kinds : Symbol(kinds, Decl(staticEqualityParameters.ts, 20, 5))
+>x : Symbol(x, Decl(staticEqualityParameters.ts, 21, 28))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 4, 5))
+>kinds : Symbol(kinds, Decl(staticEqualityParameters.ts, 20, 5))
+
+type First = { kind: "first"; run: Run };
+>First : Symbol(First, Decl(staticEqualityParameters.ts, 21, 62))
+>kind : Symbol(kind, Decl(staticEqualityParameters.ts, 22, 14))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 22, 29))
+>Run : Symbol(Run, Decl(staticEqualityParameters.ts, 2, 27))
+
+const isFirst = <T extends First, U extends { kind: "second"; run: Run }>(a: string | T, b: string | U): boolean => a === b;
+>isFirst : Symbol(isFirst, Decl(staticEqualityParameters.ts, 23, 5))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 23, 17))
+>First : Symbol(First, Decl(staticEqualityParameters.ts, 21, 62))
+>U : Symbol(U, Decl(staticEqualityParameters.ts, 23, 33))
+>kind : Symbol(kind, Decl(staticEqualityParameters.ts, 23, 45))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 23, 61))
+>Run : Symbol(Run, Decl(staticEqualityParameters.ts, 2, 27))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 23, 74))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 23, 17))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 23, 88))
+>U : Symbol(U, Decl(staticEqualityParameters.ts, 23, 33))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 23, 74))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 23, 88))
+
+console.log("properties", isFirst({ kind: "first", run }, { kind: "second", run }), isFirst("a", "a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isFirst : Symbol(isFirst, Decl(staticEqualityParameters.ts, 23, 5))
+>kind : Symbol(kind, Decl(staticEqualityParameters.ts, 24, 35))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 24, 50))
+>kind : Symbol(kind, Decl(staticEqualityParameters.ts, 24, 59))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 24, 75))
+>isFirst : Symbol(isFirst, Decl(staticEqualityParameters.ts, 23, 5))
+
+const isOther = <T extends First>(a: string | T, b: string | { kind: "second"; run: Run }): boolean => a === b;
+>isOther : Symbol(isOther, Decl(staticEqualityParameters.ts, 25, 5))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 25, 17))
+>First : Symbol(First, Decl(staticEqualityParameters.ts, 21, 62))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 25, 34))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 25, 17))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 25, 48))
+>kind : Symbol(kind, Decl(staticEqualityParameters.ts, 25, 62))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 25, 78))
+>Run : Symbol(Run, Decl(staticEqualityParameters.ts, 2, 27))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 25, 34))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 25, 48))
+
+console.log("one constraint", isOther({ kind: "first", run }, { kind: "second", run }), isOther("a", "a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isOther : Symbol(isOther, Decl(staticEqualityParameters.ts, 25, 5))
+>kind : Symbol(kind, Decl(staticEqualityParameters.ts, 26, 39))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 26, 54))
+>kind : Symbol(kind, Decl(staticEqualityParameters.ts, 26, 63))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 26, 79))
+>isOther : Symbol(isOther, Decl(staticEqualityParameters.ts, 25, 5))
+
+const texts = <T extends string, U>(a: T | undefined, b: U | undefined): boolean => a === b;
+>texts : Symbol(texts, Decl(staticEqualityParameters.ts, 27, 5))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 27, 15))
+>U : Symbol(U, Decl(staticEqualityParameters.ts, 27, 32))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 27, 36))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 27, 15))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 27, 53))
+>U : Symbol(U, Decl(staticEqualityParameters.ts, 27, 32))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 27, 36))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 27, 53))
+
+console.log("texts", texts("a", "a"), texts("a", run), texts(undefined, undefined));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>texts : Symbol(texts, Decl(staticEqualityParameters.ts, 27, 5))
+>texts : Symbol(texts, Decl(staticEqualityParameters.ts, 27, 5))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 4, 5))
+>texts : Symbol(texts, Decl(staticEqualityParameters.ts, 27, 5))
+>undefined : Symbol(undefined)
+>undefined : Symbol(undefined)
+
+class Email {
+>Email : Symbol(Email, Decl(staticEqualityParameters.ts, 28, 84))
+
+    constructor(private text: string) {}
+>text : Symbol(Email.text, Decl(staticEqualityParameters.ts, 30, 16))
+}
+class Handler {
+>Handler : Symbol(Handler, Decl(staticEqualityParameters.ts, 31, 1))
+
+    constructor(private run: Run) {}
+>run : Symbol(Handler.run, Decl(staticEqualityParameters.ts, 33, 16))
+>Run : Symbol(Run, Decl(staticEqualityParameters.ts, 2, 27))
+}
+const classes = <T extends Email>(a: string | T, b: string | Handler): boolean => a === b;
+>classes : Symbol(classes, Decl(staticEqualityParameters.ts, 35, 5))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 35, 17))
+>Email : Symbol(Email, Decl(staticEqualityParameters.ts, 28, 84))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 35, 34))
+>T : Symbol(T, Decl(staticEqualityParameters.ts, 35, 17))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 35, 48))
+>Handler : Symbol(Handler, Decl(staticEqualityParameters.ts, 31, 1))
+>a : Symbol(a, Decl(staticEqualityParameters.ts, 35, 34))
+>b : Symbol(b, Decl(staticEqualityParameters.ts, 35, 48))
+
+console.log("classes", classes(new Email("a"), new Handler(run)), classes("a", "a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>classes : Symbol(classes, Decl(staticEqualityParameters.ts, 35, 5))
+>Email : Symbol(Email, Decl(staticEqualityParameters.ts, 28, 84))
+>Handler : Symbol(Handler, Decl(staticEqualityParameters.ts, 31, 1))
+>run : Symbol(run, Decl(staticEqualityParameters.ts, 4, 5))
+>classes : Symbol(classes, Decl(staticEqualityParameters.ts, 35, 5))
+

@@ -373,7 +373,9 @@ func (r *comparer) compareMembers(left *Type, right *Type) *memberPair {
 	case leftGeneric && rightGeneric:
 		result := r.compareGeneric(left, right)
 		if !result.possible {
-			return r.compareGeneric(right, left)
+			first := result.generic
+			result = r.compareGeneric(right, left)
+			result.generic = core.OrElse(first, result.generic)
 		}
 		return result
 	case leftGeneric && !isPrimitiveConversionType(right):
@@ -442,6 +444,10 @@ func (r *comparer) compareGeneric(generic *Type, other *Type) *memberPair {
 	result := &memberPair{}
 	// Two type parameters can always stand for the same type, because this doesn't look at both constraints.
 	result.mistaken = r.p.isGeneric(other) || r.mayStandFor(generic, other)
+	if r.mayShareFunction(generic, other) {
+		// JavaScript would show whether it is the same function.
+		r.requireData(result, generic)
+	}
 	constraint := c.getConstraintOfType(generic)
 	if constraint == nil || isUnknownType(constraint) {
 		return result
@@ -460,9 +466,6 @@ func (r *comparer) compareGeneric(generic *Type, other *Type) *memberPair {
 			result.function = result.function || inner.function
 			result.endless = result.endless || inner.endless
 			result.generic = core.OrElse(result.generic, inner.generic)
-		case !isPrimitiveConversionType(member) && !c.isNominalType(member) && !r.p.isGeneric(other) && r.p.kindOf(member) == r.p.kindOf(other) && !c.isData(other):
-			// JavaScript would show whether it is the same function.
-			r.requireData(result, generic)
 		}
 	}
 	return result
@@ -473,6 +476,56 @@ func (r *comparer) mayStandFor(generic *Type, other *Type) bool {
 	return someType(r.p.constraintOf(generic), func(t *Type) bool {
 		t = r.c.withoutData(t)
 		return isUnknownType(t) || r.p.kindOf(t) == r.p.kindOf(other) && (t == other || !r.c.isNominalType(other))
+	})
+}
+
+// mayShareFunction reports whether a type that depends on a type parameter and another type can stand for types with a function at
+// the same place. It finds out only whether their constraints rule that out, so the answer can also be true for other types that
+// are never equal.
+func (r *comparer) mayShareFunction(generic *Type, other *Type) bool {
+	c := r.c
+	if c.isData(generic) || c.isData(other) {
+		return false
+	}
+	isOpen := r.p.isGeneric(other)
+	mayHaveFunction := func(t *Type, open bool) bool {
+		return !(&dataSearch{c: c, seen: make(map[dataSearchKey]bool)}).isData(t, open)
+	}
+	// The constraint `{}` accepts every type except `null` and `undefined`, as in TypeScript.
+	isAnything := func(t *Type, open bool) bool { return isUnknownType(t) || open && c.isEmptyObjectType(t) }
+	return someType(r.p.constraintOf(generic), func(left *Type) bool {
+		return mayHaveFunction(left, true /*open*/) && someType(r.p.constraintOf(other), func(right *Type) bool {
+			if !mayHaveFunction(right, isOpen) {
+				return false
+			}
+			kind := r.p.kindOf(left)
+			switch {
+			case isAnything(left, true /*open*/) || isAnything(right, isOpen) || r.p.isGeneric(left) || r.p.isGeneric(right):
+				return true
+			case kind != r.p.kindOf(right):
+				return false
+			case kind == valueKindNominal:
+				// compareGeneric finds the class itself.
+				return isOpen && left == right
+			case kind == valueKindRecord:
+				return !r.hasOtherProperty(left, right, isOpen) && !r.hasOtherProperty(right, left, true /*open*/)
+			}
+			return true
+		})
+	})
+}
+
+// hasOtherProperty reports whether a property makes the values of two constraints different. If the second one is open, the type
+// argument can declare more properties. It can also do that for a property that is a record, so only primitive ones are compared.
+func (r *comparer) hasOtherProperty(t *Type, other *Type, open bool) bool {
+	c := r.c
+	return core.Some(c.getPropertiesOfType(t), func(property *ast.Symbol) bool {
+		otherProperty := c.getPropertyOfType(other, property.Name())
+		if otherProperty == nil {
+			return !open && !r.mayBeMissing(property) && c.getApplicableIndexInfoForName(other, property.Name()) == nil
+		}
+		propertyType, otherType := c.getTypeOfSymbol(property), c.getTypeOfSymbol(otherProperty)
+		return !(r.mayBeObject(propertyType) && r.mayBeObject(otherType)) && !r.compare(propertyType, otherType).mayBeEqual()
 	})
 }
 
