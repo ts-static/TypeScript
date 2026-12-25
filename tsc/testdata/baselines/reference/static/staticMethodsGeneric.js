@@ -43,7 +43,7 @@ console.log(length("length"));
 
 //// [staticMethodsGeneric.js]
 // Reading a method of a value whose type is a type parameter also binds it.
-import { Error as __Error, console as __console, decimal as __decimal } from "./ts-static-runtime.mjs";
+import { Class as __Class, console as __console } from "./ts-static-runtime.mjs";
 const read = (v) => __convert_1(__bind_1(v, "toUpperCase"));
 const destructure = (v) => {
     const { toUpperCase } = __convert_2(v);
@@ -56,7 +56,7 @@ const parameter = (p_1) => {
 __console.log(read("abc")(), destructure("abc"), parameter("abc"));
 const nested = (v) => {
     const { name: { toUpperCase }, ...rest } = __convert_4(v);
-    console.log(typeof rest === "object" && rest !== null && !Array.isArray(rest) && !(rest instanceof __Error) && !(rest instanceof __decimal) && typeof rest.age === "bigint" ? (({ age }) => age)(__convert_6(rest)) : (others => "others")(rest));
+    console.log(typeof rest === "object" && rest !== null && !Array.isArray(rest) && !(rest instanceof __Class) && typeof rest.age === "bigint" ? (({ age }) => age)(__convert_6(rest)) : (others => "others")(rest));
     return toUpperCase() + v.name.toUpperCase();
 };
 console.log(nested({ name: "abc", age: 3n }));
@@ -113,17 +113,22 @@ function __convert_10(v) {
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

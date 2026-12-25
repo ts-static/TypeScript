@@ -65,6 +65,16 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 				return false
 			case ast.KindAsyncKeyword:
 				r.removed(modifier, "async")
+			case ast.KindAbstractKeyword:
+				r.removed(modifier, "abstract")
+			case ast.KindProtectedKeyword:
+				r.replaced(modifier, "protected", "private")
+			case ast.KindOverrideKeyword:
+				r.removed(modifier, "override")
+			case ast.KindAccessorKeyword:
+				r.removed(modifier, "accessor")
+			case ast.KindDecorator:
+				r.removed(modifier, "@")
 			}
 		}
 	}
@@ -73,10 +83,11 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 	}
 
 	switch node.Kind {
-	// One error is enough for these, whatever they contain.
 	case ast.KindClassDeclaration, ast.KindClassExpression:
-		r.reportKeyword(node, "class")
-		return false
+		if !r.checkClass(node) {
+			return false
+		}
+	// One error is enough for these, whatever they contain.
 	case ast.KindEnumDeclaration:
 		r.reportKeyword(node, "enum")
 		return false
@@ -119,6 +130,10 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 		}
 	case ast.KindSwitchStatement:
 		r.removed(node, "switch")
+	case ast.KindReturnStatement:
+		if node.Expression() != nil && ast.IsConstructorDeclaration(ast.GetContainingFunction(node)) {
+			c.error(node, diagnostics.A_constructor_cannot_return_a_value_when_option_static_is_enabled)
+		}
 	case ast.KindTryStatement:
 		r.removed(node, "try")
 
@@ -167,6 +182,10 @@ func (r *staticRules) checkNode(node *ast.Node) bool {
 		r.replaced(node, "number", "double")
 	case ast.KindObjectKeyword:
 		r.removed(node, "object")
+	case ast.KindThisType:
+		if class := ast.GetContainingClass(node); class != nil && class.Name() != nil && !r.hasErrorIn(node) {
+			r.replaced(node, "this", class.Name().Text())
+		}
 	case ast.KindTypePredicate:
 		c.error(node, diagnostics.Type_predicates_cannot_be_used_when_option_static_is_enabled_because_they_are_not_proven)
 	case ast.KindTypeReference, ast.KindExpressionWithTypeArguments, ast.KindIntersectionType:
@@ -320,6 +339,13 @@ func (c *Checker) checkStaticEquality(node *ast.Node, operator ast.Kind, left *a
 // checkAssignment reports an assignment, unless the checker has already rejected its target. Its messages for
 // constants and properties are more specific.
 func (r *staticRules) checkAssignment(target *ast.Node, errorNode *ast.Node) {
+	if isAccessOfThis(target) && isInConstructor(target) {
+		// The assignments that are allowed are checked with the constructor.
+		if getAssignedField(target.Parent.Parent) != target && !r.hasErrorIn(target) {
+			r.c.error(target, diagnostics.A_field_can_only_be_assigned_by_a_statement_of_the_constructor_such_as_this_0_value_when_option_static_is_enabled, target.Name().Text())
+		}
+		return
+	}
 	if !r.hasErrorIn(target) {
 		r.c.error(errorNode, diagnostics.Assignments_cannot_be_used_when_option_static_is_enabled_Variables_and_values_never_change)
 	}
@@ -335,7 +361,7 @@ func (r *staticRules) checkOverloads(node *ast.Node) {
 	if symbol == nil {
 		return
 	}
-	hasOverloads := !ast.IsFunctionDeclaration(node)
+	hasOverloads := ast.IsMethodSignatureDeclaration(node) || ast.IsCallSignatureDeclaration(node)
 	var first *ast.Node
 	for _, declaration := range symbol.Declarations() {
 		if declaration.Kind == node.Kind {

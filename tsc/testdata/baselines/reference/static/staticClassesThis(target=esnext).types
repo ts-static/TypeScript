@@ -1,0 +1,258 @@
+//// [tests/cases/static/staticClassesThis.ts] ////
+
+=== staticClassesThis.ts ===
+// While a value is being created, `this` can only be used as `this.field`.
+
+
+export {};
+
+const len = (v: Uses) => v.b;
+>len : (v: Uses) => string
+>(v: Uses) => v.b : (v: Uses) => string
+>v : Uses
+>v.b : string
+>v : Uses
+>b : string
+
+const run = <T>(f: () => T): T => f();
+>run : <T>(f: () => T) => T
+><T>(f: () => T): T => f() : <T>(f: () => T) => T
+>f : () => T
+>f() : T
+>f : () => T
+
+class Uses {
+>Uses : Uses
+
+    b: string;
+>b : string
+
+    constructor() {
+        const early = this.b;
+>early : string
+>this.b : string
+>this : Uses
+>b : string
+
+        this.size();
+>this.size() : string
+>this.size : () => string
+>this : Uses
+>size : () => string
+
+        const read = this.size;
+>read : () => string
+>this.size : () => string
+>this : Uses
+>size : () => string
+
+        len(this);
+>len(this) : string
+>len : (v: Uses) => string
+>this : Uses
+
+        const self = this;
+>self : Uses
+>this : Uses
+
+        const late = () => this.b;
+>late : () => string
+>() => this.b : () => string
+>this.b : string
+>this : Uses
+>b : string
+
+        run(() => this.b);
+>run(() => this.b) : string
+>run : <T>(f: () => T) => T
+>() => this.b : () => string
+>this.b : string
+>this : Uses
+>b : string
+
+        const { b } = this;
+>b : string
+>this : Uses
+
+        const byKey = this["b"];
+>byKey : string
+>this["b"] : string
+>this : Uses
+>"b" : "b"
+
+        const inHandler = match("a", s => this.b);
+>inHandler : string
+>match("a", s => this.b) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>"a" : "a"
+>s => this.b : (s: "a") => string
+>s : "a"
+>this.b : string
+>this : Uses
+>b : string
+
+        const handler = function () { return this; };
+>handler : () => any
+>function () { return this; } : () => any
+>this : any
+
+        this.b = "b";
+>this.b = "b" : "b"
+>this.b : string
+>this : Uses
+>b : string
+>"b" : "b"
+
+        // Also after all fields have a value
+        len(this);
+>len(this) : string
+>len : (v: Uses) => string
+>this : Uses
+    }
+    size(): string { return this.b; }
+>size : () => string
+>this.b : string
+>this : Uses
+>b : string
+}
+
+class Initializers {
+>Initializers : Initializers
+
+    a = this.b;
+>a : string
+>this.b : string
+>this : Initializers
+>b : string
+
+    b: string = "b";
+>b : string
+>"b" : "b"
+
+    c = this.b;
+>c : string
+>this.b : string
+>this : Initializers
+>b : string
+
+    d: string;
+>d : string
+
+    e = this.d;
+>e : string
+>this.d : string
+>this : Initializers
+>d : string
+
+    f = this.size();
+>f : bigint
+>this.size() : bigint
+>this.size : () => bigint
+>this : Initializers
+>size : () => bigint
+
+    g = len(this);
+>g : string
+>len(this) : string
+>len : (v: Uses) => string
+>this : Initializers
+
+    h = () => this.b;
+>h : () => string
+>() => this.b : () => string
+>this.b : string
+>this : Initializers
+>b : string
+
+    i = this.last;
+>i : string
+>this.last : string
+>this : Initializers
+>last : string
+
+    constructor(public last: string) { this.d = "d"; }
+>last : string
+>this.d = "d" : "d"
+>this.d : string
+>this : Initializers
+>d : string
+>"d" : "d"
+
+    size(): bigint { return 1; }
+>size : () => bigint
+>1 : 1
+}
+
+class Parameters {
+>Parameters : Parameters
+
+    a: string = "a";
+>a : string
+>"a" : "a"
+
+    constructor(b: string = this.a) {}
+>b : string
+>this.a : string
+>this : Parameters
+>a : string
+}
+
+class Elsewhere {
+>Elsewhere : Elsewhere
+
+    a: string = "a";
+>a : string
+>"a" : "a"
+
+    static s(): string { return this.a; }
+>s : () => string
+>this.a : any
+>this : typeof Elsewhere
+>a : any
+
+    method(): string {
+>method : () => string
+
+        const f = function () { return this.a; };
+>f : () => any
+>function () { return this.a; } : () => any
+>this.a : any
+>this : any
+>a : any
+
+        function g() { return this.a; }
+>g : () => any
+>this.a : any
+>this : any
+>a : any
+
+        const o = { a: "o", get() { return this.a; } };
+>o : { a: string; get(): string; }
+>{ a: "o", get() { return this.a; } } : { a: string; get(): string; }
+>a : string
+>"o" : "o"
+>get : () => string
+>this.a : string
+>this : { a: string; get(): string; }
+>a : string
+
+        return this.a;
+>this.a : string
+>this : Elsewhere
+>a : string
+    }
+    withThis(this: { a: string }): string { return this.a; }
+>withThis : (this: { a: string; }) => string
+>this : { a: string; }
+>a : string
+>this.a : string
+>this : { a: string; }
+>a : string
+}
+console.log(this);
+>console.log(this) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>this : undefined
+

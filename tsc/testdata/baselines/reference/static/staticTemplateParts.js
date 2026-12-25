@@ -163,7 +163,7 @@ export {};
 
 //// [staticTemplateParts.js]
 // An array pattern takes a text with a template literal type apart.
-import { console as __console, decimal as __decimal, splitText as __splitText, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
+import { Class as __Class, console as __console, splitText as __splitText, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
 // In handlers, other functions, `const` and `for...of`.
 const read = (line) => /^\/users\/[^]*\/posts\/(?:[+-]?\d+)$/.test(line) ? ((p_1) => {
     const [user, post] = __convert_1(p_1);
@@ -361,7 +361,7 @@ const choices = writtenOut;
 const [, percent] = __convert_56(choices);
 console.log(five, percent);
 // `Json`, unions with other values, `===` and rest parameters.
-const decode = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __decimal) && (typeof v.at === "string" && /^[^]*:(?:[+-]?\d+)$/.test(v.at)) ? ((p_35) => {
+const decode = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Class) && (typeof v.at === "string" && /^[^]*:(?:[+-]?\d+)$/.test(v.at)) ? ((p_35) => {
     const { at: [host, port] } = __convert_57(p_35);
     return `${host} at ${port}`;
 })(__convert_59(v)) : (typeof v === "string" && /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|NaN|[+-]?Infinity)px$/.test(v)) || (typeof v === "string" && /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|NaN|[+-]?Infinity)%$/.test(v)) ? ((p_36) => {
@@ -638,17 +638,22 @@ function __bind_1(v, name) {
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

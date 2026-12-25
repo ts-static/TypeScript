@@ -103,7 +103,7 @@ console.log(lengthOf, byName({ digits: "a" }), byName(show(1.5)));
 
 //// [staticDecimal.js]
 // A literal converts to `decimal` with every digit, also one that a `double` would round.
-import { Error as __Error, console as __console, decimal as __decimal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
+import { Class as __Class, Error as __Error, console as __console, decimal as __decimal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
 const show = (d) => d;
 console.log(show(__toDecimal(3n)), show(__toDecimal(-3n)), show(__toDecimal(0x10n)), show(__toDecimal(1000n)), show(__toDecimal(9007199254740993n)), show(__toDecimal(-9007199254740993n)), show(__toDecimal(123456789012345678901234567890n)));
 console.log(show(__toDecimal(1.5)), show(__toDecimal(-1.5)), show(__toDecimal(.5)), show(__toDecimal(5.)), show(__toDecimal(1.50)), show(__toDecimal(10.25)), show(__toDecimal(0.1)), show(__toDecimal("0.10000000000000000001")), show(__toDecimal("-0.10000000000000000001")));
@@ -157,7 +157,7 @@ const kind = (v) => v === null ? ((_) => "null")(v) : Array.isArray(v) ? ((_) =>
 console.log(kind(null), kind(["a"]), kind(new __Error("e")), kind(show(__toDecimal(1n))), kind({ digits: "1" }), kind(1.5), kind(1n), kind("s"));
 const isDecimal = (v) => v instanceof __decimal ? ((_) => true)(v) : (_ => false)(v);
 console.log(isDecimal(show(__toDecimal(1n))), isDecimal(1n), isDecimal(1.5), isDecimal(new __Error("a")), isDecimal({ digits: "1", exponent: 0n }));
-const isRecord = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && !(v instanceof __decimal) && typeof v.digits === "string" ? ((_) => true)(__convert_11(v)) : (_ => false)(v);
+const isRecord = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Class) && typeof v.digits === "string" ? ((_) => true)(__convert_11(v)) : (_ => false)(v);
 console.log(isRecord(show(__toDecimal(1n))), isRecord({ digits: "1" }));
 // Type parameters.
 const same = (v) => v;
@@ -180,7 +180,7 @@ console.log(large, written(true), written(false), later(false), mixed);
 // The length of a tuple is a literal, but a plain number in JavaScript.
 const lengthOf = __toDecimal(BigInt(pair.length));
 // The private fields of a `decimal` don't count for a pattern.
-const byName = (v) => !(v instanceof __decimal) ? (({ digits }) => digits)(v) : (rest => rest)(v);
+const byName = (v) => !(v instanceof __Class) ? (({ digits }) => digits)(v) : (rest => rest)(v);
 console.log(lengthOf, byName({ digits: "a" }), byName(show(__toDecimal(1.5))));
 function __convert_1(v) {
     return __toDecimal("0.10000000000000000001");
@@ -218,17 +218,22 @@ function __convert_11(v) {
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

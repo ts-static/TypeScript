@@ -711,7 +711,7 @@ func (w *resultWriter) writeTest(test *printer.ConversionTest) {
 	if !w.enter(test) {
 		return
 	}
-	fmt.Fprintf(&w.text, "[%d %q %T %v %d %q %d", test.Kind, test.Text, test.Value, test.Value, test.Length, test.Names, test.Label)
+	fmt.Fprintf(&w.text, "[%d %q %p %T %v %d %q %d", test.Kind, test.Text, test.Class, test.Value, test.Value, test.Length, test.Names, test.Label)
 	for _, operand := range test.Operands {
 		w.writeTest(operand)
 	}

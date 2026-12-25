@@ -1,0 +1,667 @@
+//// [tests/cases/static/staticClasses.ts] ////
+
+=== staticClasses.ts ===
+// The features that a class has.
+
+
+type Point = { x: double; y: double };
+>Point : Point
+>x : double
+>y : double
+
+export class Email {
+>Email : Email
+
+    private constructor(public domain: string, private text: string) {}
+>domain : string
+>text : string
+
+    static parse(text: string): Email | Error {
+>parse : (text: string) => Email | Error
+>text : string
+
+        return text === "" ? new Error("empty") : new Email("example.org", text);
+>text === "" ? new Error("empty") : new Email("example.org", text) : Error | Email
+>text === "" : boolean
+>text : string
+>"" : ""
+>new Error("empty") : Error
+>Error : typeof Error
+>"empty" : "empty"
+>new Email("example.org", text) : Email
+>Email : typeof Email
+>"example.org" : "example.org"
+>text : string
+    }
+    static readonly(): string { return "a static function"; }
+>readonly : () => string
+>"a static function" : "a static function"
+
+    show(): string { return this.text; }
+>show : () => string
+>this.text : string
+>this : Email
+>text : string
+
+    withDomain(domain: string): Email { return new Email(domain, this.text); }
+>withDomain : (domain: string) => Email
+>domain : string
+>new Email(domain, this.text) : Email
+>Email : typeof Email
+>domain : string
+>this.text : string
+>this : Email
+>text : string
+
+    isSameText(other: Email): boolean { return this.text === other.text; }
+>isSameText : (other: Email) => boolean
+>other : Email
+>this.text === other.text : boolean
+>this.text : string
+>this : Email
+>text : string
+>other.text : string
+>other : Email
+>text : string
+}
+
+const email = Email.parse("me@example.org");
+>email : Email | Error
+>Email.parse("me@example.org") : Email | Error
+>Email.parse : (text: string) => Email | Error
+>Email : typeof Email
+>parse : (text: string) => Email | Error
+>"me@example.org" : "me@example.org"
+
+console.log(match(email, (e: Email) => `${e.show()} at ${e.domain}`, e => e.message));
+>console.log(match(email, (e: Email) => `${e.show()} at ${e.domain}`, e => e.message)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>match(email, (e: Email) => `${e.show()} at ${e.domain}`, e => e.message) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>email : Email | Error
+>(e: Email) => `${e.show()} at ${e.domain}` : (e: Email) => string
+>e : Email
+>`${e.show()} at ${e.domain}` : string
+>e.show() : string
+>e.show : () => string
+>e : Email
+>show : () => string
+>e.domain : string
+>e : Email
+>domain : string
+>e => e.message : (e: Error) => string
+>e : Error
+>e.message : string
+>e : Error
+>message : string
+
+console.log(match(Email.parse(""), (e: Email) => e.show(), e => e.message));
+>console.log(match(Email.parse(""), (e: Email) => e.show(), e => e.message)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>match(Email.parse(""), (e: Email) => e.show(), e => e.message) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>Email.parse("") : Email | Error
+>Email.parse : (text: string) => Email | Error
+>Email : typeof Email
+>parse : (text: string) => Email | Error
+>"" : ""
+>(e: Email) => e.show() : (e: Email) => string
+>e : Email
+>e.show() : string
+>e.show : () => string
+>e : Email
+>show : () => string
+>e => e.message : (e: Error) => string
+>e : Error
+>e.message : string
+>e : Error
+>message : string
+
+console.log(match(email, (e: Email) => e.withDomain("a.at").domain, e => e.message));
+>console.log(match(email, (e: Email) => e.withDomain("a.at").domain, e => e.message)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>match(email, (e: Email) => e.withDomain("a.at").domain, e => e.message) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>email : Email | Error
+>(e: Email) => e.withDomain("a.at").domain : (e: Email) => string
+>e : Email
+>e.withDomain("a.at").domain : string
+>e.withDomain("a.at") : Email
+>e.withDomain : (domain: string) => Email
+>e : Email
+>withDomain : (domain: string) => Email
+>"a.at" : "a.at"
+>domain : string
+>e => e.message : (e: Error) => string
+>e : Error
+>e.message : string
+>e : Error
+>message : string
+
+console.log(match(email, (e: Email) => e.isSameText(e.withDomain("b")), _ => false), Email.readonly());
+>console.log(match(email, (e: Email) => e.isSameText(e.withDomain("b")), _ => false), Email.readonly()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>match(email, (e: Email) => e.isSameText(e.withDomain("b")), _ => false) : boolean
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>email : Email | Error
+>(e: Email) => e.isSameText(e.withDomain("b")) : (e: Email) => boolean
+>e : Email
+>e.isSameText(e.withDomain("b")) : boolean
+>e.isSameText : (other: Email) => boolean
+>e : Email
+>isSameText : (other: Email) => boolean
+>e.withDomain("b") : Email
+>e.withDomain : (domain: string) => Email
+>e : Email
+>withDomain : (domain: string) => Email
+>"b" : "b"
+>_ => false : (_: Error) => false
+>_ : Error
+>false : false
+>Email.readonly() : string
+>Email.readonly : () => string
+>Email : typeof Email
+>readonly : () => string
+
+// Every assignment of a field converts the value, so only `x` is left.
+class Fields {
+>Fields : Fields
+
+    initial: { x: bigint } = { x: 1 };
+>initial : { x: bigint; }
+>x : bigint
+>{ x: 1 } : { x: bigint; }
+>x : bigint
+>1 : 1
+
+    computed = [1, 2].map(n => n + 1);
+>computed : bigint[]
+>[1, 2].map(n => n + 1) : bigint[]
+>[1, 2].map : <R>(f: (value: bigint) => R) => R[]
+>[1, 2] : bigint[]
+>1 : 1
+>2 : 2
+>map : <R>(f: (value: bigint) => R) => R[]
+>n => n + 1 : (n: bigint) => bigint
+>n : bigint
+>n + 1 : bigint
+>n : bigint
+>1 : 1
+
+    assigned: { x: double };
+>assigned : { x: double; }
+>x : double
+
+    optional?: string;
+>optional : string | undefined
+
+    readonly last: double;
+>last : double
+
+    private secret = "s";
+>secret : string
+>"s" : "s"
+
+    constructor(point: Point, public size: double = 3, { y }: Point = { x: 5.5, y: 6.5 }) {
+>point : Point
+>size : double
+>3 : 3
+>y : double
+>{ x: 5.5, y: 6.5 } : { x: double; y: double; }
+>x : double
+>5.5 : 5.5
+>y : double
+>6.5 : 6.5
+
+        this.assigned = point;
+>this.assigned = point : Point
+>this.assigned : { x: double; }
+>this : Fields
+>assigned : { x: double; }
+>point : Point
+
+        if (this.assigned.x === 1.5) {
+>this.assigned.x === 1.5 : boolean
+>this.assigned.x : double
+>this.assigned : { x: double; }
+>this : Fields
+>assigned : { x: double; }
+>x : double
+>1.5 : 1.5
+
+            this.last = y;
+>this.last = y : double
+>this.last : double
+>this : Fields
+>last : double
+>y : double
+
+        } else {
+            this.last = 0;
+>this.last = 0 : 0
+>this.last : double
+>this : Fields
+>last : double
+>0 : 0
+        }
+    }
+    reveal() { return this.secret; }
+>reveal : () => string
+>this.secret : string
+>this : Fields
+>secret : string
+}
+const wide = { x: 7, z: "dropped" };
+>wide : { x: bigint; z: string; }
+>{ x: 7, z: "dropped" } : { x: bigint; z: string; }
+>x : bigint
+>7 : 7
+>z : string
+>"dropped" : "dropped"
+
+const point = { x: 1.5, y: 2.5 };
+>point : { x: double; y: double; }
+>{ x: 1.5, y: 2.5 } : { x: double; y: double; }
+>x : double
+>1.5 : 1.5
+>y : double
+>2.5 : 2.5
+
+const fields = new Fields(point);
+>fields : Fields
+>new Fields(point) : Fields
+>Fields : typeof Fields
+>point : { x: double; y: double; }
+
+console.log(fields.initial, fields.computed, fields.assigned, fields.optional, fields.last, fields.size, fields.reveal());
+>console.log(fields.initial, fields.computed, fields.assigned, fields.optional, fields.last, fields.size, fields.reveal()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>fields.initial : { x: bigint; }
+>fields : Fields
+>initial : { x: bigint; }
+>fields.computed : bigint[]
+>fields : Fields
+>computed : bigint[]
+>fields.assigned : { x: double; }
+>fields : Fields
+>assigned : { x: double; }
+>fields.optional : string | undefined
+>fields : Fields
+>optional : string | undefined
+>fields.last : double
+>fields : Fields
+>last : double
+>fields.size : double
+>fields : Fields
+>size : double
+>fields.reveal() : string
+>fields.reveal : () => string
+>fields : Fields
+>reveal : () => string
+
+console.log(new Fields({ x: 0.5, y: 1.5 }, 4, point).last);
+>console.log(new Fields({ x: 0.5, y: 1.5 }, 4, point).last) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>new Fields({ x: 0.5, y: 1.5 }, 4, point).last : double
+>new Fields({ x: 0.5, y: 1.5 }, 4, point) : Fields
+>Fields : typeof Fields
+>{ x: 0.5, y: 1.5 } : { x: double; y: double; }
+>x : double
+>0.5 : 0.5
+>y : double
+>1.5 : 1.5
+>4 : 4
+>point : { x: double; y: double; }
+>last : double
+
+class FromWide {
+>FromWide : FromWide
+
+    constructor(public narrow: { x: bigint }) {}
+>narrow : { x: bigint; }
+>x : bigint
+
+    field: { x: bigint } = wide;
+>field : { x: bigint; }
+>x : bigint
+>wide : { x: bigint; z: string; }
+}
+console.log(new FromWide(wide).narrow, new FromWide(wide).field);
+>console.log(new FromWide(wide).narrow, new FromWide(wide).field) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>new FromWide(wide).narrow : { x: bigint; }
+>new FromWide(wide) : FromWide
+>FromWide : typeof FromWide
+>wide : { x: bigint; z: string; }
+>narrow : { x: bigint; }
+>new FromWide(wide).field : { x: bigint; }
+>new FromWide(wide) : FromWide
+>FromWide : typeof FromWide
+>wide : { x: bigint; z: string; }
+>field : { x: bigint; }
+
+// `this` in arrow functions of a method, and methods that are read without being called.
+class Counter {
+>Counter : Counter
+
+    constructor(private start: bigint) {}
+>start : bigint
+
+    get(): bigint { return this.start; }
+>get : () => bigint
+>this.start : bigint
+>this : Counter
+>start : bigint
+
+    addAll(numbers: bigint[]): bigint[] { return numbers.map(n => n + this.start); }
+>addAll : (numbers: bigint[]) => bigint[]
+>numbers : bigint[]
+>numbers.map(n => n + this.start) : bigint[]
+>numbers.map : <R>(f: (value: bigint) => R) => R[]
+>numbers : bigint[]
+>map : <R>(f: (value: bigint) => R) => R[]
+>n => n + this.start : (n: bigint) => bigint
+>n : bigint
+>n + this.start : bigint
+>n : bigint
+>this.start : bigint
+>this : Counter
+>start : bigint
+
+    later(): () => bigint { return () => this.get() + match(this.start, (one: 1) => 100, _ => this.start); }
+>later : () => () => bigint
+>() => this.get() + match(this.start, (one: 1) => 100, _ => this.start) : () => bigint
+>this.get() + match(this.start, (one: 1) => 100, _ => this.start) : bigint
+>this.get() : bigint
+>this.get : () => bigint
+>this : Counter
+>get : () => bigint
+>match(this.start, (one: 1) => 100, _ => this.start) : bigint
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>this.start : bigint
+>this : Counter
+>start : bigint
+>(one: 1) => 100 : (one: 1) => 100
+>one : 1
+>100 : 100
+>_ => this.start : (_: bigint) => bigint
+>_ : bigint
+>this.start : bigint
+>this : Counter
+>start : bigint
+
+    itself(): Counter { return this; }
+>itself : () => Counter
+>this : Counter
+
+    unbound(): () => bigint { return this.get; }
+>unbound : () => () => bigint
+>this.get : () => bigint
+>this : Counter
+>get : () => bigint
+
+    fromPattern(): bigint {
+>fromPattern : () => bigint
+
+        const { get, start } = this;
+>get : () => bigint
+>start : bigint
+>this : Counter
+
+        return get() + start;
+>get() + start : bigint
+>get() : bigint
+>get : () => bigint
+>start : bigint
+    }
+}
+const counter = new Counter(1);
+>counter : Counter
+>new Counter(1) : Counter
+>Counter : typeof Counter
+>1 : 1
+
+const { get } = counter;
+>get : () => bigint
+>counter : Counter
+
+const read = counter.get;
+>read : () => bigint
+>counter.get : () => bigint
+>counter : Counter
+>get : () => bigint
+
+console.log(counter.addAll([1, 2]), counter.later()(), counter.itself().get(), counter.unbound()(), counter.fromPattern(), get(), read());
+>console.log(counter.addAll([1, 2]), counter.later()(), counter.itself().get(), counter.unbound()(), counter.fromPattern(), get(), read()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>counter.addAll([1, 2]) : bigint[]
+>counter.addAll : (numbers: bigint[]) => bigint[]
+>counter : Counter
+>addAll : (numbers: bigint[]) => bigint[]
+>[1, 2] : bigint[]
+>1 : 1
+>2 : 2
+>counter.later()() : bigint
+>counter.later() : () => bigint
+>counter.later : () => () => bigint
+>counter : Counter
+>later : () => () => bigint
+>counter.itself().get() : bigint
+>counter.itself().get : () => bigint
+>counter.itself() : Counter
+>counter.itself : () => Counter
+>counter : Counter
+>itself : () => Counter
+>get : () => bigint
+>counter.unbound()() : bigint
+>counter.unbound() : () => bigint
+>counter.unbound : () => () => bigint
+>counter : Counter
+>unbound : () => () => bigint
+>counter.fromPattern() : bigint
+>counter.fromPattern : () => bigint
+>counter : Counter
+>fromPattern : () => bigint
+>get() : bigint
+>get : () => bigint
+>read() : bigint
+>read : () => bigint
+
+// A field can hold a function, which is not a method.
+class Button {
+>Button : Button
+
+    constructor(public label: string, public onClick: (at: { x: bigint }) => string) {}
+>label : string
+>onClick : (at: { x: bigint; }) => string
+>at : { x: bigint; }
+>x : bigint
+
+    click(at: { x: bigint }): string { return this.onClick(at); }
+>click : (at: { x: bigint; }) => string
+>at : { x: bigint; }
+>x : bigint
+>this.onClick(at) : string
+>this.onClick : (at: { x: bigint; }) => string
+>this : Button
+>onClick : (at: { x: bigint; }) => string
+>at : { x: bigint; }
+}
+const button = new Button("ok", ({ x }) => `clicked at ${x}`);
+>button : Button
+>new Button("ok", ({ x }) => `clicked at ${x}`) : Button
+>Button : typeof Button
+>"ok" : "ok"
+>({ x }) => `clicked at ${x}` : ({ x }: { x: bigint; }) => string
+>x : bigint
+>`clicked at ${x}` : string
+>x : bigint
+
+console.log(button.click(wide), button.onClick(wide), button.onClick({ x: 2 }));
+>console.log(button.click(wide), button.onClick(wide), button.onClick({ x: 2 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>button.click(wide) : string
+>button.click : (at: { x: bigint; }) => string
+>button : Button
+>click : (at: { x: bigint; }) => string
+>wide : { x: bigint; z: string; }
+>button.onClick(wide) : string
+>button.onClick : (at: { x: bigint; }) => string
+>button : Button
+>onClick : (at: { x: bigint; }) => string
+>wide : { x: bigint; z: string; }
+>button.onClick({ x: 2 }) : string
+>button.onClick : (at: { x: bigint; }) => string
+>button : Button
+>onClick : (at: { x: bigint; }) => string
+>{ x: 2 } : { x: bigint; }
+>x : bigint
+>2 : 2
+
+// Classes that refer to each other, and one without a constructor
+class Empty {
+>Empty : Empty
+
+    next(): Node2 { return new Node2("n", undefined); }
+>next : () => Node2
+>new Node2("n", undefined) : Node2
+>Node2 : typeof Node2
+>"n" : "n"
+>undefined : undefined
+}
+class Node2 {
+>Node2 : Node2
+
+    constructor(public name: string, public next: Node2 | undefined) {}
+>name : string
+>next : Node2 | undefined
+
+    length(): bigint { return this.next === undefined ? 1 : 1 + this.next.length(); }
+>length : () => bigint
+>this.next === undefined ? 1 : 1 + this.next.length() : bigint
+>this.next === undefined : boolean
+>this.next : Node2 | undefined
+>this : Node2
+>next : Node2 | undefined
+>undefined : undefined
+>1 : 1
+>1 + this.next.length() : bigint
+>1 : 1
+>this.next.length() : bigint
+>this.next.length : () => bigint
+>this.next : Node2
+>this : Node2
+>next : Node2
+>length : () => bigint
+}
+console.log(new Empty().next().name, new Node2("a", new Node2("b", undefined)).length());
+>console.log(new Empty().next().name, new Node2("a", new Node2("b", undefined)).length()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>new Empty().next().name : string
+>new Empty().next() : Node2
+>new Empty().next : () => Node2
+>new Empty() : Empty
+>Empty : typeof Empty
+>next : () => Node2
+>name : string
+>new Node2("a", new Node2("b", undefined)).length() : bigint
+>new Node2("a", new Node2("b", undefined)).length : () => bigint
+>new Node2("a", new Node2("b", undefined)) : Node2
+>Node2 : typeof Node2
+>"a" : "a"
+>new Node2("b", undefined) : Node2
+>Node2 : typeof Node2
+>"b" : "b"
+>undefined : undefined
+>length : () => bigint
+
+// A generic method for which one version is enough
+class Box {
+>Box : Box
+
+    constructor(private n: bigint) {}
+>n : bigint
+
+    pair<T>(v: T): { n: bigint; v: T } { return { n: this.n, v }; }
+>pair : <T>(v: T) => { n: bigint; v: T; }
+>v : T
+>n : bigint
+>v : T
+>{ n: this.n, v } : { n: bigint; v: T; }
+>n : bigint
+>this.n : bigint
+>this : Box
+>n : bigint
+>v : T
+}
+console.log(new Box(1).pair("a"), new Box(2).pair({ x: 1.5 }).v.x);
+>console.log(new Box(1).pair("a"), new Box(2).pair({ x: 1.5 }).v.x) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>new Box(1).pair("a") : { n: bigint; v: string; }
+>new Box(1).pair : <T>(v: T) => { n: bigint; v: T; }
+>new Box(1) : Box
+>Box : typeof Box
+>1 : 1
+>pair : <T>(v: T) => { n: bigint; v: T; }
+>"a" : "a"
+>new Box(2).pair({ x: 1.5 }).v.x : double
+>new Box(2).pair({ x: 1.5 }).v : { x: double; }
+>new Box(2).pair({ x: 1.5 }) : { n: bigint; v: { x: double; }; }
+>new Box(2).pair : <T>(v: T) => { n: bigint; v: T; }
+>new Box(2) : Box
+>Box : typeof Box
+>2 : 2
+>pair : <T>(v: T) => { n: bigint; v: T; }
+>{ x: 1.5 } : { x: double; }
+>x : double
+>1.5 : 1.5
+>v : { x: double; }
+>x : double
+
+// JavaScript objects inherit a method with this name.
+class Named {
+>Named : Named
+
+    constructor(private name: string) {}
+>name : string
+
+    toString(): string { return this.name; }
+>toString : () => string
+>this.name : string
+>this : Named
+>name : string
+}
+console.log(new Named("n").toString());
+>console.log(new Named("n").toString()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>new Named("n").toString() : string
+>new Named("n").toString : () => string
+>new Named("n") : Named
+>Named : typeof Named
+>"n" : "n"
+>toString : () => string
+

@@ -18,10 +18,27 @@ Programs declare nominal types with `class`, because new syntax is ruled out (AD
 - **Static functions instead of methods**: needs no `this`, but every use is longer, as in `Email.show(e)`. The library has methods anyway.
 - **Reading a method as an error**: simpler to emit, but rejects harmless programs such as `const { map } = xs`.
 - **Convert to a record with the public members**: `Error | { message: string }` would be ambiguous.
+- **Test for a class by importing it**: a file that matches a class would have to import it, also if the program only imports its type. That can close a circle of files that crashes when the program starts.
+- **Test for a class by a name** made of the path of its file and its own name: needs no import, but files that were built at different times can disagree about the path, and then a class silently counts as a record. Packages would also need their name and version in it.
+- **Labels, as functions have** (ADR 0007): need neither files nor names, but a value would be copied when it enters a union of several classes, and so would an array of them. Generic functions that match a class would need versions. Unlike the type of a function, JavaScript can see the class of a value.
 
 ## Consequences
 
 A class can only be declared at the top level of a file. Inside a function, each call would create another class in JavaScript, but there would be only one type, and `match` couldn't recognise its values.
+
+At runtime, every class extends a hidden class of its own, and a test for the class is `instanceof` with the hidden one. The hidden classes of a file are in a second file, which imports only the runtime and so can't be part of a circle:
+
+```js
+// email.classes.mjs
+import { Class as __Class } from "./ts-static-runtime.mjs";
+export class Email extends __Class {}
+
+// email.js
+import { Email as __Email } from "./email.classes.mjs";
+export class Email extends __Email { … }
+```
+
+All hidden classes extend `Class` of the runtime, so the test for a record doesn't need to know the classes of the program. A program that uses several copies of the runtime, such as one with packages that each bring their own, would take a class or an `Error` of another copy for a record. So packages will need one shared runtime.
 
 Spreading a nominal value into a record is an error, because JavaScript would also copy private fields, which the type doesn't mention.
 

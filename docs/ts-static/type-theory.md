@@ -37,7 +37,7 @@ A function has a **current type**, which is the type it was last converted to.
 
 - `v : { … }` when every required property is present, every present property is declared, and each has its declared type. A record has no undeclared properties.
 - `v : T[]` when every element has type `T`.
-- `v : N` when `v` was created as an `N`. Its members don't matter, so two classes with the same members have no value in common.
+- `v : N` when `v` was created as an `N`. Its members don't matter, so two classes with the same members have no value in common. Every class of a program is such an `N`, told apart by its declaration.
 - a function has a function type when that is its current type.
 - `v : P₁ | … | Pₙ` when `v : Pᵢ` for some `i`. We say that `v` belongs to `Pᵢ`.
 
@@ -74,6 +74,8 @@ Notes:
 - `3` is a `bigint` and `3.0` a `double`. In JavaScript they are different values, `3n` and `3`, so the conversion changes the value. It goes in one direction only, and `===` between a `bigint` literal and a `double` converts the literal.
 - The type of a `double` literal remembers the number that was written, although the value is rounded: `0.10000000000000000001` has the same value as `0.1`, but converts to another `decimal`. Two such types have the same values, so they convert to each other. In a union of them, the value belongs to the first one.
 - A nominal type converts to no structural type, not even `{}`, and none converts to it.
+- The value of a class is never converted, so its fields keep the types that the class declares. Assigning a field in the constructor is an ordinary conversion to the type of the field.
+- A class value is only used once it is complete: while it is being created, `this` can't be passed on, captured or used to call a method. So `v : N` implies that every field has its declared type.
 - An optional property of `B` that `A` doesn't declare is absent from the result. It can't be present in the value, because a value has only declared properties.
 - A record whose property has a union of literals, such as `{ kind: "a" | "b" }`, is split into one record type per literal if no member takes it whole. This is what TypeScript does for discriminated unions. So `{ kind: "a" } | { kind: "a" | "b"; x: double }` is allowed, and a value of the second type stays whole.
 - An optional property is split in the same way, and that it is missing is a part of its own, different from `undefined`. So `{ y?: true }` doesn't convert to `{ y: true } | { x: null; y?: string }`, because no member takes `{}`.

@@ -1,6 +1,6 @@
 # Classes as nominal types
 
-Status: ready-for-agent
+Status: resolved
 Milestone: 1b
 Blocked by: 09, 26, 30
 
@@ -51,21 +51,44 @@ Checked with `--strict`, for a field `b` that isn't assigned yet:
 
 ### What tickets 16 and 43 left for this ticket
 
-- `Printable` in `lib.static.d.ts` lists `Error` and `decimal` by name. The compiler has to accept every class of the program there, also inside records and arrays, and with fields that `Printable` wouldn't accept, such as functions.
+- Classes in `Printable`, and how they are printed, moved to ticket 44 on 2026-12-25. Until then, `console.log(email)` is an error, and the tests print fields or the results of methods.
 - `` `${email}` `` and `"" + email` have to stay errors (18247, `checkInsertedValue` in `checker/statictemplates.go`)
 - `nominalKinds` in `checker/nominal.go` is also used in `checker/fits.go` and `checker/conversions.go`, always by name
-- The playground's `run.worker.ts` prints values itself. It shows an object with a prototype as an `Error` if it has a `message`, and otherwise with `String(value)`, which gives `[object Object]` for a class of the program.
 
 ### Decided by the user on 2026-12-24
 
 - The constructor can assign a field only once. A second assignment, also in a loop, is an error.
-- `console.log` prints private fields, because it is for debugging. Every class has to convert to `Printable` for this (ticket 16), although a class doesn't convert to a record.
 - All classes, including `Error` and `decimal`, share a hidden base class at runtime. The test for a record then is `!(v instanceof …)` with this class, so a file needs to know no other class of the program. Programs can't see or name it.
 - Order of the work: template strings (ticket 43, done), classes, structural `===` (ticket 08)
 
+### Decided by the user on 2026-12-25
+
+- Each class of the program extends a hidden class in a small file of its own, `email.classes.mjs` for `email.ts`, and a test for the class is `instanceof` with the hidden one. The file imports only the runtime.
+- Rejected: importing the class itself, because it can close a circle of files that crashes when the program starts, also if the program only has `import type`. Comparing a name made of the file's path and the class's name, which was built first, because an incremental build could leave two files that disagree about the path. Labels as for functions, because they copy values and need versions. See ADR 0008.
+
 ## Done when
 
-- [ ] Every allowed and every forbidden feature has a test
-- [ ] Each row of the table is an error, and so is assigning a field twice
-- [ ] Two classes with the same members don't convert to each other, and `match` tells them apart in a union
-- [ ] A union of a class and a record or dictionary with the same members works with conversions and `match`
+- [x] Every allowed and every forbidden feature has a test
+- [x] Each row of the table is an error, and so is assigning a field twice
+- [x] Two classes with the same members don't convert to each other, and `match` tells them apart in a union
+- [x] A union of a class and a record or dictionary with the same members works with conversions and `match`
+
+## Answer
+
+Implemented on 2026-12-25. The rules for classes are in `checker/staticclasses.go`, the kinds in `checker/nominal.go`, and the emitted classes in `tstransforms/conversions.go` (`visitClass`). The tests are `staticClasses*` and `staticIntroClass`.
+
+- `class Email` is emitted as `class Email extends __Email`, and the test for it as `v instanceof __Email`, also within its own file. `v instanceof Email` would crash there when a test runs before the declaration of the class, and would use the wrong class when a variable hides its name. `compiler/staticclasses.go` writes the hidden classes.
+- `Error` and `decimal` are still tested with `instanceof`, because they are in the runtime, which imports nothing.
+
+Decided while building, because the ticket didn't say:
+
+- Also errors: decorators, `#private` names, computed names, fields without a type or initial value, a constructor that returns a value, optional methods, and fields named like a property that every JavaScript object inherits, such as `toString`. A method can have such a name, except `__proto__`.
+- A field can only be assigned by a statement such as `this.x = value`. An assignment in a loop is always an error, also if the loop ends right after it.
+- `this` can't be passed on in a constructor even after all fields have a value
+
+Known limits:
+
+- A generic method that needs several versions is an error (18241), like any function that can't be specialised
+- `console.log(email)` waits for ticket 44, `===` for ticket 08, and overloaded methods and constructors for ticket 17
+- `email.ts` and `email.mts` in one folder can't both declare classes, because both would write `email.classes.mjs` (error 5056)
+- Not caused by classes: an incremental build without a `tsconfig.json` or `rootDir` writes the runtime to another folder when a file outside the previous root is added. Files that aren't built again still import the old copy, so their `Error` counts as a record in the others.

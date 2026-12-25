@@ -1,0 +1,536 @@
+//// [tests/cases/static/staticClassesNominal.ts] ////
+
+=== staticClassesNominal.ts ===
+// A class is told apart by its declaration, not by its members.
+
+
+export {};
+
+class Meter { constructor(public value: double) {} }
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>value : Symbol(Meter.value, Decl(staticClassesNominal.ts, 5, 26))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+class Second { constructor(public value: double) {} }
+>Second : Symbol(Second, Decl(staticClassesNominal.ts, 5, 52))
+>value : Symbol(Second.value, Decl(staticClassesNominal.ts, 6, 27))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Value = { value: double };
+>Value : Symbol(Value, Decl(staticClassesNominal.ts, 6, 53))
+>value : Symbol(value, Decl(staticClassesNominal.ts, 7, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Dictionary = { [key: string]: double };
+>Dictionary : Symbol(Dictionary, Decl(staticClassesNominal.ts, 7, 31))
+>key : Symbol(key, Decl(staticClassesNominal.ts, 8, 21))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const kind = (v: Meter | Second | Value | bigint[] | null) => match(v,
+>kind : Symbol(kind, Decl(staticClassesNominal.ts, 10, 5))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 10, 14))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>Second : Symbol(Second, Decl(staticClassesNominal.ts, 5, 52))
+>Value : Symbol(Value, Decl(staticClassesNominal.ts, 6, 53))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 10, 14))
+
+    (m: Meter) => `meter ${m.value}`,
+>m : Symbol(m, Decl(staticClassesNominal.ts, 11, 5))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>m.value : Symbol(Meter.value, Decl(staticClassesNominal.ts, 5, 26))
+>m : Symbol(m, Decl(staticClassesNominal.ts, 11, 5))
+>value : Symbol(Meter.value, Decl(staticClassesNominal.ts, 5, 26))
+
+    (s: Second) => `second ${s.value}`,
+>s : Symbol(s, Decl(staticClassesNominal.ts, 12, 5))
+>Second : Symbol(Second, Decl(staticClassesNominal.ts, 5, 52))
+>s.value : Symbol(Second.value, Decl(staticClassesNominal.ts, 6, 27))
+>s : Symbol(s, Decl(staticClassesNominal.ts, 12, 5))
+>value : Symbol(Second.value, Decl(staticClassesNominal.ts, 6, 27))
+
+    (r: Value) => `record ${r.value}`,
+>r : Symbol(r, Decl(staticClassesNominal.ts, 13, 5))
+>Value : Symbol(Value, Decl(staticClassesNominal.ts, 6, 53))
+>r.value : Symbol(value, Decl(staticClassesNominal.ts, 7, 14))
+>r : Symbol(r, Decl(staticClassesNominal.ts, 13, 5))
+>value : Symbol(value, Decl(staticClassesNominal.ts, 7, 14))
+
+    (xs: bigint[]) => "array",
+>xs : Symbol(xs, Decl(staticClassesNominal.ts, 14, 5))
+
+    _ => "null");
+>_ : Symbol(_, Decl(staticClassesNominal.ts, 14, 30))
+
+console.log(kind(new Meter(1)), kind(new Second(2)), kind({ value: 3 }), kind([1]), kind(null));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticClassesNominal.ts, 10, 5))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>kind : Symbol(kind, Decl(staticClassesNominal.ts, 10, 5))
+>Second : Symbol(Second, Decl(staticClassesNominal.ts, 5, 52))
+>kind : Symbol(kind, Decl(staticClassesNominal.ts, 10, 5))
+>value : Symbol(value, Decl(staticClassesNominal.ts, 16, 59))
+>kind : Symbol(kind, Decl(staticClassesNominal.ts, 10, 5))
+>kind : Symbol(kind, Decl(staticClassesNominal.ts, 10, 5))
+
+const inDictionary = (v: Dictionary | Meter) => match(v, (d: Dictionary) => "dictionary", m => `meter ${m.value}`);
+>inDictionary : Symbol(inDictionary, Decl(staticClassesNominal.ts, 18, 5))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 18, 22))
+>Dictionary : Symbol(Dictionary, Decl(staticClassesNominal.ts, 7, 31))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 18, 22))
+>d : Symbol(d, Decl(staticClassesNominal.ts, 18, 58))
+>Dictionary : Symbol(Dictionary, Decl(staticClassesNominal.ts, 7, 31))
+>m : Symbol(m, Decl(staticClassesNominal.ts, 18, 89))
+>m.value : Symbol(Meter.value, Decl(staticClassesNominal.ts, 5, 26))
+>m : Symbol(m, Decl(staticClassesNominal.ts, 18, 89))
+>value : Symbol(Meter.value, Decl(staticClassesNominal.ts, 5, 26))
+
+console.log(inDictionary({ value: 1 }), inDictionary(new Meter(1)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inDictionary : Symbol(inDictionary, Decl(staticClassesNominal.ts, 18, 5))
+>value : Symbol(value, Decl(staticClassesNominal.ts, 19, 26))
+>inDictionary : Symbol(inDictionary, Decl(staticClassesNominal.ts, 18, 5))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+
+// Conversions of a union leave the values of classes as they are.
+type Wide = { value: double; extra: string };
+>Wide : Symbol(Wide, Decl(staticClassesNominal.ts, 19, 68))
+>value : Symbol(value, Decl(staticClassesNominal.ts, 22, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>extra : Symbol(extra, Decl(staticClassesNominal.ts, 22, 28))
+
+const narrow = (v: Wide | Meter | Second): Value | Second | Meter => v;
+>narrow : Symbol(narrow, Decl(staticClassesNominal.ts, 23, 5))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 23, 16))
+>Wide : Symbol(Wide, Decl(staticClassesNominal.ts, 19, 68))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>Second : Symbol(Second, Decl(staticClassesNominal.ts, 5, 52))
+>Value : Symbol(Value, Decl(staticClassesNominal.ts, 6, 53))
+>Second : Symbol(Second, Decl(staticClassesNominal.ts, 5, 52))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 23, 16))
+
+console.log(kind(narrow({ value: 1, extra: "e" })), kind(narrow(new Meter(1))), kind(narrow(new Second(1))));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticClassesNominal.ts, 10, 5))
+>narrow : Symbol(narrow, Decl(staticClassesNominal.ts, 23, 5))
+>value : Symbol(value, Decl(staticClassesNominal.ts, 24, 25))
+>extra : Symbol(extra, Decl(staticClassesNominal.ts, 24, 35))
+>kind : Symbol(kind, Decl(staticClassesNominal.ts, 10, 5))
+>narrow : Symbol(narrow, Decl(staticClassesNominal.ts, 23, 5))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>kind : Symbol(kind, Decl(staticClassesNominal.ts, 10, 5))
+>narrow : Symbol(narrow, Decl(staticClassesNominal.ts, 23, 5))
+>Second : Symbol(Second, Decl(staticClassesNominal.ts, 5, 52))
+
+const wide: Wide = { value: 1, extra: "e" };
+>wide : Symbol(wide, Decl(staticClassesNominal.ts, 25, 5))
+>Wide : Symbol(Wide, Decl(staticClassesNominal.ts, 19, 68))
+>value : Symbol(value, Decl(staticClassesNominal.ts, 25, 20))
+>extra : Symbol(extra, Decl(staticClassesNominal.ts, 25, 30))
+
+const list: (Meter | Value)[] = [new Meter(1), wide].map(v => v);
+>list : Symbol(list, Decl(staticClassesNominal.ts, 26, 5))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>Value : Symbol(Value, Decl(staticClassesNominal.ts, 6, 53))
+>[new Meter(1), wide].map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>wide : Symbol(wide, Decl(staticClassesNominal.ts, 25, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 26, 57))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 26, 57))
+
+console.log(list.map(kind).join(", "));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>list.map(kind).join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>list.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>list : Symbol(list, Decl(staticClassesNominal.ts, 26, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticClassesNominal.ts, 10, 5))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+const inRecord: { v: Meter | Value } = { v: wide };
+>inRecord : Symbol(inRecord, Decl(staticClassesNominal.ts, 28, 5))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 28, 17))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>Value : Symbol(Value, Decl(staticClassesNominal.ts, 6, 53))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 28, 40))
+>wide : Symbol(wide, Decl(staticClassesNominal.ts, 25, 5))
+
+console.log(kind(inRecord.v));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticClassesNominal.ts, 10, 5))
+>inRecord.v : Symbol(v, Decl(staticClassesNominal.ts, 28, 17))
+>inRecord : Symbol(inRecord, Decl(staticClassesNominal.ts, 28, 5))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 28, 17))
+
+// A pattern without a type selects the classes with a public member of this name, and binds methods.
+class Circle {
+>Circle : Symbol(Circle, Decl(staticClassesNominal.ts, 29, 30))
+
+    constructor(public radius: double, private name: string) {}
+>radius : Symbol(Circle.radius, Decl(staticClassesNominal.ts, 33, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>name : Symbol(Circle.name, Decl(staticClassesNominal.ts, 33, 38))
+
+    area(): double { return this.radius * this.radius * 3; }
+>area : Symbol(Circle.area, Decl(staticClassesNominal.ts, 33, 63))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>this.radius : Symbol(Circle.radius, Decl(staticClassesNominal.ts, 33, 16))
+>this : Symbol(Circle, Decl(staticClassesNominal.ts, 29, 30))
+>radius : Symbol(Circle.radius, Decl(staticClassesNominal.ts, 33, 16))
+>this.radius : Symbol(Circle.radius, Decl(staticClassesNominal.ts, 33, 16))
+>this : Symbol(Circle, Decl(staticClassesNominal.ts, 29, 30))
+>radius : Symbol(Circle.radius, Decl(staticClassesNominal.ts, 33, 16))
+}
+class Named { constructor(public name: string) {} }
+>Named : Symbol(Named, Decl(staticClassesNominal.ts, 35, 1))
+>name : Symbol(Named.name, Decl(staticClassesNominal.ts, 36, 26))
+
+const describe = (v: Circle | Named | { side: double }) => match(v,
+>describe : Symbol(describe, Decl(staticClassesNominal.ts, 37, 5))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 37, 18))
+>Circle : Symbol(Circle, Decl(staticClassesNominal.ts, 29, 30))
+>Named : Symbol(Named, Decl(staticClassesNominal.ts, 35, 1))
+>side : Symbol(side, Decl(staticClassesNominal.ts, 37, 39))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 37, 18))
+
+    ({ name }) => `named ${name}`,
+>name : Symbol(name, Decl(staticClassesNominal.ts, 38, 6))
+>name : Symbol(name, Decl(staticClassesNominal.ts, 38, 6))
+
+    ({ side }) => `square ${side}`,
+>side : Symbol(side, Decl(staticClassesNominal.ts, 39, 6))
+>side : Symbol(side, Decl(staticClassesNominal.ts, 39, 6))
+
+    ({ area, radius }) => `circle ${area()} ${radius}`);
+>area : Symbol(area, Decl(staticClassesNominal.ts, 40, 6))
+>radius : Symbol(radius, Decl(staticClassesNominal.ts, 40, 12))
+>area : Symbol(area, Decl(staticClassesNominal.ts, 40, 6))
+>radius : Symbol(radius, Decl(staticClassesNominal.ts, 40, 12))
+
+console.log(describe(new Circle(2, "c")), describe(new Named("n")), describe({ side: 2 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>describe : Symbol(describe, Decl(staticClassesNominal.ts, 37, 5))
+>Circle : Symbol(Circle, Decl(staticClassesNominal.ts, 29, 30))
+>describe : Symbol(describe, Decl(staticClassesNominal.ts, 37, 5))
+>Named : Symbol(Named, Decl(staticClassesNominal.ts, 35, 1))
+>describe : Symbol(describe, Decl(staticClassesNominal.ts, 37, 5))
+>side : Symbol(side, Decl(staticClassesNominal.ts, 41, 78))
+
+const annotated = (v: Circle | string) => match(v, ({ area }: Circle) => area(), _ => 0.0);
+>annotated : Symbol(annotated, Decl(staticClassesNominal.ts, 42, 5))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 42, 19))
+>Circle : Symbol(Circle, Decl(staticClassesNominal.ts, 29, 30))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 42, 19))
+>area : Symbol(area, Decl(staticClassesNominal.ts, 42, 53))
+>Circle : Symbol(Circle, Decl(staticClassesNominal.ts, 29, 30))
+>area : Symbol(area, Decl(staticClassesNominal.ts, 42, 53))
+>_ : Symbol(_, Decl(staticClassesNominal.ts, 42, 80))
+
+console.log(annotated(new Circle(1, "c")));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>annotated : Symbol(annotated, Decl(staticClassesNominal.ts, 42, 5))
+>Circle : Symbol(Circle, Decl(staticClassesNominal.ts, 29, 30))
+
+// In generic code, where the type of the value is only known as `T`
+const isMeter = <T>(v: T): boolean => match(v, (_: Meter) => true, _ => false);
+>isMeter : Symbol(isMeter, Decl(staticClassesNominal.ts, 46, 5))
+>T : Symbol(T, Decl(staticClassesNominal.ts, 46, 17))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 46, 20))
+>T : Symbol(T, Decl(staticClassesNominal.ts, 46, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 46, 20))
+>_ : Symbol(_, Decl(staticClassesNominal.ts, 46, 48))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>_ : Symbol(_, Decl(staticClassesNominal.ts, 46, 66))
+
+const isValue = <T>(v: T): boolean => match(v, (_: Value) => true, _ => false);
+>isValue : Symbol(isValue, Decl(staticClassesNominal.ts, 47, 5))
+>T : Symbol(T, Decl(staticClassesNominal.ts, 47, 17))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 47, 20))
+>T : Symbol(T, Decl(staticClassesNominal.ts, 47, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 47, 20))
+>_ : Symbol(_, Decl(staticClassesNominal.ts, 47, 48))
+>Value : Symbol(Value, Decl(staticClassesNominal.ts, 6, 53))
+>_ : Symbol(_, Decl(staticClassesNominal.ts, 47, 66))
+
+console.log(isMeter(new Meter(1)), isMeter(new Second(1)), isMeter({ value: 1.5 }), isMeter("a"), isMeter(null));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isMeter : Symbol(isMeter, Decl(staticClassesNominal.ts, 46, 5))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>isMeter : Symbol(isMeter, Decl(staticClassesNominal.ts, 46, 5))
+>Second : Symbol(Second, Decl(staticClassesNominal.ts, 5, 52))
+>isMeter : Symbol(isMeter, Decl(staticClassesNominal.ts, 46, 5))
+>value : Symbol(value, Decl(staticClassesNominal.ts, 48, 68))
+>isMeter : Symbol(isMeter, Decl(staticClassesNominal.ts, 46, 5))
+>isMeter : Symbol(isMeter, Decl(staticClassesNominal.ts, 46, 5))
+
+console.log(isValue(new Meter(1)), isValue(new Error("a")), isValue({ value: 1.5 }), isValue(undefined));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isValue : Symbol(isValue, Decl(staticClassesNominal.ts, 47, 5))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>isValue : Symbol(isValue, Decl(staticClassesNominal.ts, 47, 5))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>isValue : Symbol(isValue, Decl(staticClassesNominal.ts, 47, 5))
+>value : Symbol(value, Decl(staticClassesNominal.ts, 49, 69))
+>isValue : Symbol(isValue, Decl(staticClassesNominal.ts, 47, 5))
+>undefined : Symbol(undefined)
+
+const same = <T extends Meter>(v: T): T => v;
+>same : Symbol(same, Decl(staticClassesNominal.ts, 50, 5))
+>T : Symbol(T, Decl(staticClassesNominal.ts, 50, 14))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 50, 31))
+>T : Symbol(T, Decl(staticClassesNominal.ts, 50, 14))
+>T : Symbol(T, Decl(staticClassesNominal.ts, 50, 14))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 50, 31))
+
+console.log(same(new Meter(4)).value);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>same(new Meter(4)).value : Symbol(Meter.value, Decl(staticClassesNominal.ts, 5, 26))
+>same : Symbol(same, Decl(staticClassesNominal.ts, 50, 5))
+>Meter : Symbol(Meter, Decl(staticClassesNominal.ts, 3, 10))
+>value : Symbol(Meter.value, Decl(staticClassesNominal.ts, 5, 26))
+
+// A discriminant narrows classes too.
+class Cat { constructor(public lives: bigint) {} kind: "cat" = "cat"; }
+>Cat : Symbol(Cat, Decl(staticClassesNominal.ts, 51, 38))
+>lives : Symbol(Cat.lives, Decl(staticClassesNominal.ts, 54, 24))
+>kind : Symbol(Cat.kind, Decl(staticClassesNominal.ts, 54, 48))
+
+class Dog { kind: "dog" = "dog"; bark(): string { return "wau"; } }
+>Dog : Symbol(Dog, Decl(staticClassesNominal.ts, 54, 71))
+>kind : Symbol(Dog.kind, Decl(staticClassesNominal.ts, 55, 11))
+>bark : Symbol(Dog.bark, Decl(staticClassesNominal.ts, 55, 32))
+
+const speak = (v: Cat | Dog) => v.kind === "cat" ? `${v.lives}` : v.bark();
+>speak : Symbol(speak, Decl(staticClassesNominal.ts, 56, 5))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 56, 15))
+>Cat : Symbol(Cat, Decl(staticClassesNominal.ts, 51, 38))
+>Dog : Symbol(Dog, Decl(staticClassesNominal.ts, 54, 71))
+>v.kind : Symbol(kind, Decl(staticClassesNominal.ts, 54, 48), Decl(staticClassesNominal.ts, 55, 11))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 56, 15))
+>kind : Symbol(kind, Decl(staticClassesNominal.ts, 54, 48), Decl(staticClassesNominal.ts, 55, 11))
+>v.lives : Symbol(Cat.lives, Decl(staticClassesNominal.ts, 54, 24))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 56, 15))
+>lives : Symbol(Cat.lives, Decl(staticClassesNominal.ts, 54, 24))
+>v.bark : Symbol(Dog.bark, Decl(staticClassesNominal.ts, 55, 32))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 56, 15))
+>bark : Symbol(Dog.bark, Decl(staticClassesNominal.ts, 55, 32))
+
+console.log(speak(new Cat(9)), speak(new Dog()));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>speak : Symbol(speak, Decl(staticClassesNominal.ts, 56, 5))
+>Cat : Symbol(Cat, Decl(staticClassesNominal.ts, 51, 38))
+>speak : Symbol(speak, Decl(staticClassesNominal.ts, 56, 5))
+>Dog : Symbol(Dog, Decl(staticClassesNominal.ts, 54, 71))
+
+// Fields with functions that need labels
+class Labelled { constructor(public f: (() => string) | (() => double)) {} }
+>Labelled : Symbol(Labelled, Decl(staticClassesNominal.ts, 57, 49))
+>f : Symbol(Labelled.f, Decl(staticClassesNominal.ts, 60, 29))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const call = (v: Labelled) => match(v.f, (s: () => string) => s(), d => `${d()}`);
+>call : Symbol(call, Decl(staticClassesNominal.ts, 61, 5))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 61, 14))
+>Labelled : Symbol(Labelled, Decl(staticClassesNominal.ts, 57, 49))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v.f : Symbol(Labelled.f, Decl(staticClassesNominal.ts, 60, 29))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 61, 14))
+>f : Symbol(Labelled.f, Decl(staticClassesNominal.ts, 60, 29))
+>s : Symbol(s, Decl(staticClassesNominal.ts, 61, 42))
+>s : Symbol(s, Decl(staticClassesNominal.ts, 61, 42))
+>d : Symbol(d, Decl(staticClassesNominal.ts, 61, 66))
+>d : Symbol(d, Decl(staticClassesNominal.ts, 61, 66))
+
+console.log(call(new Labelled(() => "text")), call(new Labelled(() => 1.5)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>call : Symbol(call, Decl(staticClassesNominal.ts, 61, 5))
+>Labelled : Symbol(Labelled, Decl(staticClassesNominal.ts, 57, 49))
+>call : Symbol(call, Decl(staticClassesNominal.ts, 61, 5))
+>Labelled : Symbol(Labelled, Decl(staticClassesNominal.ts, 57, 49))
+
+const fromField = (v: Labelled | { f: (() => double) | (() => string) }) => match(v.f, (s: () => string) => s(), d => `${d()}`);
+>fromField : Symbol(fromField, Decl(staticClassesNominal.ts, 63, 5))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 63, 19))
+>Labelled : Symbol(Labelled, Decl(staticClassesNominal.ts, 57, 49))
+>f : Symbol(f, Decl(staticClassesNominal.ts, 63, 34))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v.f : Symbol(f, Decl(staticClassesNominal.ts, 60, 29), Decl(staticClassesNominal.ts, 63, 34))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 63, 19))
+>f : Symbol(f, Decl(staticClassesNominal.ts, 60, 29), Decl(staticClassesNominal.ts, 63, 34))
+>s : Symbol(s, Decl(staticClassesNominal.ts, 63, 88))
+>s : Symbol(s, Decl(staticClassesNominal.ts, 63, 88))
+>d : Symbol(d, Decl(staticClassesNominal.ts, 63, 112))
+>d : Symbol(d, Decl(staticClassesNominal.ts, 63, 112))
+
+console.log(fromField(new Labelled(() => "text")), fromField({ f: () => "record" }), fromField(new Labelled(() => 2.5)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>fromField : Symbol(fromField, Decl(staticClassesNominal.ts, 63, 5))
+>Labelled : Symbol(Labelled, Decl(staticClassesNominal.ts, 57, 49))
+>fromField : Symbol(fromField, Decl(staticClassesNominal.ts, 63, 5))
+>f : Symbol(f, Decl(staticClassesNominal.ts, 64, 62))
+>fromField : Symbol(fromField, Decl(staticClassesNominal.ts, 63, 5))
+>Labelled : Symbol(Labelled, Decl(staticClassesNominal.ts, 57, 49))
+
+const viaPattern = ({ f }: Labelled) => match(f, (s: () => string) => s(), d => `${d()}`);
+>viaPattern : Symbol(viaPattern, Decl(staticClassesNominal.ts, 65, 5))
+>f : Symbol(f, Decl(staticClassesNominal.ts, 65, 21))
+>Labelled : Symbol(Labelled, Decl(staticClassesNominal.ts, 57, 49))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticClassesNominal.ts, 65, 21))
+>s : Symbol(s, Decl(staticClassesNominal.ts, 65, 50))
+>s : Symbol(s, Decl(staticClassesNominal.ts, 65, 50))
+>d : Symbol(d, Decl(staticClassesNominal.ts, 65, 74))
+>d : Symbol(d, Decl(staticClassesNominal.ts, 65, 74))
+
+console.log(viaPattern(new Labelled(() => "text")), viaPattern(new Labelled(() => 1.5)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>viaPattern : Symbol(viaPattern, Decl(staticClassesNominal.ts, 65, 5))
+>Labelled : Symbol(Labelled, Decl(staticClassesNominal.ts, 57, 49))
+>viaPattern : Symbol(viaPattern, Decl(staticClassesNominal.ts, 65, 5))
+>Labelled : Symbol(Labelled, Decl(staticClassesNominal.ts, 57, 49))
+
+// The names of the program don't matter to the emitted tests, and neither does the order of the declarations.
+const before = (v: Later | string) => match(v, (Later: Later) => Later.x, s => s);
+>before : Symbol(before, Decl(staticClassesNominal.ts, 69, 5))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 69, 16))
+>Later : Symbol(Later, Decl(staticClassesNominal.ts, 70, 30))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 69, 16))
+>Later : Symbol(Later, Decl(staticClassesNominal.ts, 69, 48))
+>Later : Symbol(Later, Decl(staticClassesNominal.ts, 70, 30))
+>Later.x : Symbol(Later.x, Decl(staticClassesNominal.ts, 71, 13))
+>Later : Symbol(Later, Decl(staticClassesNominal.ts, 69, 48))
+>x : Symbol(Later.x, Decl(staticClassesNominal.ts, 71, 13))
+>s : Symbol(s, Decl(staticClassesNominal.ts, 69, 73))
+>s : Symbol(s, Decl(staticClassesNominal.ts, 69, 73))
+
+console.log(before("before"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>before : Symbol(before, Decl(staticClassesNominal.ts, 69, 5))
+
+class Later { x: string = "later"; }
+>Later : Symbol(Later, Decl(staticClassesNominal.ts, 70, 30))
+>x : Symbol(Later.x, Decl(staticClassesNominal.ts, 71, 13))
+
+console.log(before(new Later()));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>before : Symbol(before, Decl(staticClassesNominal.ts, 69, 5))
+>Later : Symbol(Later, Decl(staticClassesNominal.ts, 70, 30))
+
+class decimal { digits: string = "own"; }
+>decimal : Symbol(decimal, Decl(staticClassesNominal.ts, 72, 33))
+>digits : Symbol(decimal.digits, Decl(staticClassesNominal.ts, 73, 15))
+
+const own = (v: decimal | { digits: string }) => match(v, (d: decimal) => "class", r => "record");
+>own : Symbol(own, Decl(staticClassesNominal.ts, 74, 5))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 74, 13))
+>decimal : Symbol(decimal, Decl(staticClassesNominal.ts, 72, 33))
+>digits : Symbol(digits, Decl(staticClassesNominal.ts, 74, 27))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 74, 13))
+>d : Symbol(d, Decl(staticClassesNominal.ts, 74, 59))
+>decimal : Symbol(decimal, Decl(staticClassesNominal.ts, 72, 33))
+>r : Symbol(r, Decl(staticClassesNominal.ts, 74, 82))
+
+console.log(own(new decimal()), own({ digits: "1" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>own : Symbol(own, Decl(staticClassesNominal.ts, 74, 5))
+>decimal : Symbol(decimal, Decl(staticClassesNominal.ts, 72, 33))
+>own : Symbol(own, Decl(staticClassesNominal.ts, 74, 5))
+>digits : Symbol(digits, Decl(staticClassesNominal.ts, 75, 37))
+
+class Class { x: bigint = 1; }
+>Class : Symbol(Class, Decl(staticClassesNominal.ts, 75, 54))
+>x : Symbol(Class.x, Decl(staticClassesNominal.ts, 76, 13))
+
+class __Class { x: bigint = 2; }
+>__Class : Symbol(__Class, Decl(staticClassesNominal.ts, 76, 30))
+>x : Symbol(__Class.x, Decl(staticClassesNominal.ts, 77, 15))
+
+const which = (v: Class | __Class | { x: bigint }) => match(v, (c: Class) => "Class", (c: __Class) => "__Class", r => "record");
+>which : Symbol(which, Decl(staticClassesNominal.ts, 78, 5))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 78, 15))
+>Class : Symbol(Class, Decl(staticClassesNominal.ts, 75, 54))
+>__Class : Symbol(__Class, Decl(staticClassesNominal.ts, 76, 30))
+>x : Symbol(x, Decl(staticClassesNominal.ts, 78, 37))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticClassesNominal.ts, 78, 15))
+>c : Symbol(c, Decl(staticClassesNominal.ts, 78, 64))
+>Class : Symbol(Class, Decl(staticClassesNominal.ts, 75, 54))
+>c : Symbol(c, Decl(staticClassesNominal.ts, 78, 87))
+>__Class : Symbol(__Class, Decl(staticClassesNominal.ts, 76, 30))
+>r : Symbol(r, Decl(staticClassesNominal.ts, 78, 112))
+
+console.log(which(new Class()), which(new __Class()), which({ x: 3 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>which : Symbol(which, Decl(staticClassesNominal.ts, 78, 5))
+>Class : Symbol(Class, Decl(staticClassesNominal.ts, 75, 54))
+>which : Symbol(which, Decl(staticClassesNominal.ts, 78, 5))
+>__Class : Symbol(__Class, Decl(staticClassesNominal.ts, 76, 30))
+>which : Symbol(which, Decl(staticClassesNominal.ts, 78, 5))
+>x : Symbol(x, Decl(staticClassesNominal.ts, 79, 61))
+
+class Error2 { x: bigint = 1; }
+>Error2 : Symbol(Error2, Decl(staticClassesNominal.ts, 79, 71))
+>x : Symbol(Error2.x, Decl(staticClassesNominal.ts, 80, 14))
+
+const __Error2 = "a variable of the program";
+>__Error2 : Symbol(__Error2, Decl(staticClassesNominal.ts, 81, 5))
+
+console.log(match(new Error2(), ({ x }) => x), __Error2);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>Error2 : Symbol(Error2, Decl(staticClassesNominal.ts, 79, 71))
+>x : Symbol(x, Decl(staticClassesNominal.ts, 82, 34))
+>x : Symbol(x, Decl(staticClassesNominal.ts, 82, 34))
+>__Error2 : Symbol(__Error2, Decl(staticClassesNominal.ts, 81, 5))
+

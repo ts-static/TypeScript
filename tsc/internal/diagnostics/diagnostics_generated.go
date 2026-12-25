@@ -4074,6 +4074,26 @@ var This_pattern_reads_part_0_of_a_text_of_type_1_but_the_number_of_its_parts_is
 
 var A_text_that_is_read_both_whole_and_in_parts_by_one_pattern_is_not_supported_yet_Destructure_the_text_in_a_declaration_of_its_own = &Message{code: 18251, category: CategoryError, key: "A_text_that_is_read_both_whole_and_in_parts_by_one_pattern_is_not_supported_yet_Destructure_the_text_18251", text: "A text that is read both whole and in parts by one pattern is not supported yet. Destructure the text in a declaration of its own."}
 
+var While_a_value_is_being_created_this_can_only_be_used_in_this_field_and_not_in_a_function_when_option_static_is_enabled_Not_every_field_may_have_a_value_yet = &Message{code: 18252, category: CategoryError, key: "While_a_value_is_being_created_this_can_only_be_used_in_this_field_and_not_in_a_function_when_option_18252", text: "While a value is being created, 'this' can only be used in 'this.field', and not in a function, when option 'static' is enabled. Not every field may have a value yet."}
+
+var A_class_can_only_be_declared_at_the_top_level_of_a_file_and_it_needs_a_name_when_option_static_is_enabled = &Message{code: 18253, category: CategoryError, key: "A_class_can_only_be_declared_at_the_top_level_of_a_file_and_it_needs_a_name_when_option_static_is_en_18253", text: "A class can only be declared at the top level of a file, and it needs a name, when option 'static' is enabled."}
+
+var Field_0_may_already_have_a_value_here_When_option_static_is_enabled_the_constructor_can_assign_a_field_only_once = &Message{code: 18254, category: CategoryError, key: "Field_0_may_already_have_a_value_here_When_option_static_is_enabled_the_constructor_can_assign_a_fie_18254", text: "Field '{0}' may already have a value here. When option 'static' is enabled, the constructor can assign a field only once."}
+
+var A_field_can_only_be_assigned_by_a_statement_of_the_constructor_such_as_this_0_value_when_option_static_is_enabled = &Message{code: 18255, category: CategoryError, key: "A_field_can_only_be_assigned_by_a_statement_of_the_constructor_such_as_this_0_value_when_option_stat_18255", text: "A field can only be assigned by a statement of the constructor such as 'this.{0} = value' when option 'static' is enabled."}
+
+var A_0_cannot_be_called_1_when_option_static_is_enabled_because_every_JavaScript_object_inherits_a_property_with_this_name = &Message{code: 18256, category: CategoryError, key: "A_0_cannot_be_called_1_when_option_static_is_enabled_because_every_JavaScript_object_inherits_a_prop_18256", text: "A {0} cannot be called '{1}' when option 'static' is enabled, because every JavaScript object inherits a property with this name."}
+
+var Only_functions_can_be_static_when_option_static_is_enabled_Declare_a_constant_outside_of_the_class_instead = &Message{code: 18257, category: CategoryError, key: "Only_functions_can_be_static_when_option_static_is_enabled_Declare_a_constant_outside_of_the_class_i_18257", text: "Only functions can be static when option 'static' is enabled. Declare a constant outside of the class instead."}
+
+var The_name_of_a_member_of_a_class_cannot_be_computed_when_option_static_is_enabled = &Message{code: 18258, category: CategoryError, key: "The_name_of_a_member_of_a_class_cannot_be_computed_when_option_static_is_enabled_18258", text: "The name of a member of a class cannot be computed when option 'static' is enabled."}
+
+var A_constructor_cannot_return_a_value_when_option_static_is_enabled = &Message{code: 18259, category: CategoryError, key: "A_constructor_cannot_return_a_value_when_option_static_is_enabled_18259", text: "A constructor cannot return a value when option 'static' is enabled."}
+
+var Generic_classes_are_not_supported_yet_when_option_static_is_enabled = &Message{code: 18260, category: CategoryError, key: "Generic_classes_are_not_supported_yet_when_option_static_is_enabled_18260", text: "Generic classes are not supported yet when option 'static' is enabled."}
+
+var The_type_of_field_0_has_to_be_written_when_option_static_is_enabled_because_it_has_no_initial_value = &Message{code: 18261, category: CategoryError, key: "The_type_of_field_0_has_to_be_written_when_option_static_is_enabled_because_it_has_no_initial_value_18261", text: "The type of field '{0}' has to be written when option 'static' is enabled, because it has no initial value."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6651,6 +6671,16 @@ var allMessages = [...]**Message{
 	&An_array_pattern_on_a_text_whose_type_0_depends_on_a_type_parameter_is_not_supported_yet,
 	&This_pattern_reads_part_0_of_a_text_of_type_1_but_the_number_of_its_parts_is_2,
 	&A_text_that_is_read_both_whole_and_in_parts_by_one_pattern_is_not_supported_yet_Destructure_the_text_in_a_declaration_of_its_own,
+	&While_a_value_is_being_created_this_can_only_be_used_in_this_field_and_not_in_a_function_when_option_static_is_enabled_Not_every_field_may_have_a_value_yet,
+	&A_class_can_only_be_declared_at_the_top_level_of_a_file_and_it_needs_a_name_when_option_static_is_enabled,
+	&Field_0_may_already_have_a_value_here_When_option_static_is_enabled_the_constructor_can_assign_a_field_only_once,
+	&A_field_can_only_be_assigned_by_a_statement_of_the_constructor_such_as_this_0_value_when_option_static_is_enabled,
+	&A_0_cannot_be_called_1_when_option_static_is_enabled_because_every_JavaScript_object_inherits_a_property_with_this_name,
+	&Only_functions_can_be_static_when_option_static_is_enabled_Declare_a_constant_outside_of_the_class_instead,
+	&The_name_of_a_member_of_a_class_cannot_be_computed_when_option_static_is_enabled,
+	&A_constructor_cannot_return_a_value_when_option_static_is_enabled,
+	&Generic_classes_are_not_supported_yet_when_option_static_is_enabled,
+	&The_type_of_field_0_has_to_be_written_when_option_static_is_enabled_because_it_has_no_initial_value,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

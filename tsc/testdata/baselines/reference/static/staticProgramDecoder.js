@@ -65,7 +65,7 @@ for (const example of examples) {
 
 //// [staticProgramDecoder.js]
 // Decoding that says where data doesn't fit. Decoders are functions, and larger ones are made from smaller ones.
-import { Error as __Error, JSON as __JSON, decimal as __decimal, toDouble as __toDouble } from "./ts-static-runtime.mjs";
+import { Class as __Class, Error as __Error, JSON as __JSON, decimal as __decimal, toDouble as __toDouble } from "./ts-static-runtime.mjs";
 const expected = (what, path) => new __Error(`${path}: expected ${what}`);
 const text = (json, path) => typeof json === "string" ? ((s) => s)(json) : (_ => expected("a string", path))(json);
 const number = (json, path) => json instanceof __decimal ? ((d) => __toDouble(d))(json) : (_ => expected("a number", path))(json);
@@ -73,7 +73,7 @@ const list = (element) => {
     const decodeFrom = (items, index, path) => items.length > 0 ? (([first, ...rest]) => (v_1 => v_1 instanceof __Error ? ((e) => e)(v_1) : (v => (v_2 => v_2 instanceof __Error ? ((e) => e)(v_2) : (vs => [v, ...vs])(v_2))(decodeFrom(rest, index + 1n, path)))(v_1))(element(first, `${path}[${index}]`)))(items) : (_ => [])(items);
     return (json, path) => Array.isArray(json) ? ((items) => decodeFrom(items, 0n, path))(json) : (_ => expected("a list", path))(json);
 };
-const field = (name, decoder) => (json, path) => json !== null && typeof json === "object" && !(json instanceof __decimal) && !Array.isArray(json) ? ((record) => (v_3 => v_3 === void 0 ? ((_) => new __Error(`${path}: '${name}' is missing`))(v_3) : ((value) => decoder(value, `${path}.${name}`))(v_3))(__get_1(record, name)))(json) : (_ => expected("an object", path))(json);
+const field = (name, decoder) => (json, path) => json !== null && typeof json === "object" && !(json instanceof __Class) && !Array.isArray(json) ? ((record) => (v_3 => v_3 === void 0 ? ((_) => new __Error(`${path}: '${name}' is missing`))(v_3) : ((value) => decoder(value, `${path}.${name}`))(v_3))(__get_1(record, name)))(json) : (_ => expected("an object", path))(json);
 // `object({ name: text, amount: number })` can't be written yet: its result is a mapped type. Fields are combined in pairs.
 const both = (a, b, combine) => (json, path) => (v_4 => v_4 instanceof __Error ? ((e) => e)(v_4) : (first => (v_5 => v_5 instanceof __Error ? ((e) => e)(v_5) : (second => combine(first, second))(v_5))(b(json, path)))(v_4))(a(json, path));
 const item = both(field("name", text), field("amount", number), (name, amount) => ({ name, amount }));
@@ -95,17 +95,22 @@ function __get_1(v, name) {
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

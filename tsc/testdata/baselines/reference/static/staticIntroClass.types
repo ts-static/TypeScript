@@ -1,0 +1,88 @@
+//// [tests/cases/static/staticIntroClass.ts] ////
+
+=== staticIntroClass.ts ===
+// The playground's introduction shows this program.
+
+class Email {
+>Email : Email
+
+    private constructor(public address: string) {}
+>address : string
+
+    static parse(text: string): Email | Error {
+>parse : (text: string) => Email | Error
+>text : string
+
+        return match(text,
+>match(text,            (_: `${string}@${string}`) => new Email(text),            _ => new Error(`'${text}' is not an email address`)) : Email | Error
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>text : string
+
+            (_: `${string}@${string}`) => new Email(text),
+>(_: `${string}@${string}`) => new Email(text) : (_: `${string}@${string}`) => Email
+>_ : `${string}@${string}`
+>new Email(text) : Email
+>Email : typeof Email
+>text : string
+
+            _ => new Error(`'${text}' is not an email address`));
+>_ => new Error(`'${text}' is not an email address`) : (_: string) => Error
+>_ : string
+>new Error(`'${text}' is not an email address`) : Error
+>Error : typeof Error
+>`'${text}' is not an email address` : string
+>text : string
+    }
+}
+
+const send = (to: Email): string => `Sent to ${to.address}`;
+>send : (to: Email) => string
+>(to: Email): string => `Sent to ${to.address}` : (to: Email) => string
+>to : Email
+>`Sent to ${to.address}` : string
+>to.address : string
+>to : Email
+>address : string
+
+const sendTo = (text: string): string => match(Email.parse(text),
+>sendTo : (text: string) => string
+>(text: string): string => match(Email.parse(text),    (email: Email) => send(email),    ({ message }) => message) : (text: string) => string
+>text : string
+>match(Email.parse(text),    (email: Email) => send(email),    ({ message }) => message) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>Email.parse(text) : Email | Error
+>Email.parse : (text: string) => Email | Error
+>Email : typeof Email
+>parse : (text: string) => Email | Error
+>text : string
+
+    (email: Email) => send(email),
+>(email: Email) => send(email) : (email: Email) => string
+>email : Email
+>send(email) : string
+>send : (to: Email) => string
+>email : Email
+
+    ({ message }) => message);
+>({ message }) => message : ({ message }: Error) => string
+>message : string
+>message : string
+
+console.log(sendTo("ada@example.org"));
+>console.log(sendTo("ada@example.org")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sendTo("ada@example.org") : string
+>sendTo : (text: string) => string
+>"ada@example.org" : "ada@example.org"
+
+console.log(sendTo("ada"));
+>console.log(sendTo("ada")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sendTo("ada") : string
+>sendTo : (text: string) => string
+>"ada" : "ada"
+

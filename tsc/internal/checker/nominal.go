@@ -1,29 +1,67 @@
 package checker
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
+	"github.com/microsoft/TypeScript/tsc/internal/printer"
 )
 
-// The classes of the library. Each one is a kind of its own, and an instance of the class with the same name in the runtime
-// (compiler/staticruntime.mjs).
-var nominalKinds = []string{"Error", "decimal"}
+// Each class is a kind of its own. The runtime (compiler/staticruntime.mjs) has the classes of the library, under the same names.
+// All classes, also those of a program, extend a hidden class of the runtime, so that one test tells records apart from them.
+
+// The names of the kinds of nominal types start with this, see typeofKind.
+const nominalKindPrefix = "class "
+
+func isNominalKind(kind string) bool {
+	return strings.HasPrefix(kind, nominalKindPrefix)
+}
+
+// nominalKindOf names the kind of a nominal type. Several files can declare classes with the same name, so the declaration
+// decides.
+func (c *Checker) nominalKindOf(t *Type) string {
+	kind := fmt.Sprintf("%s%s %d", nominalKindPrefix, t.symbol.Name(), ast.GetSymbolId(t.symbol))
+	if c.nominalTypes == nil {
+		c.nominalTypes = make(map[string]*Type)
+	}
+	c.nominalTypes[kind] = t
+	return kind
+}
+
+// newInstanceTest returns a test for the values of a nominal kind.
+func (c *Checker) newInstanceTest(kind string) *printer.ConversionTest {
+	symbol := c.nominalTypes[kind].symbol
+	test := &printer.ConversionTest{Kind: printer.ConversionTestKindInstance, Text: symbol.Name()}
+	if !c.isDeclaredInLibrary(symbol) {
+		test.Class = symbol.ValueDeclaration()
+	}
+	return test
+}
+
+// notNominalTest returns a test that is false for the values of all classes.
+func notNominalTest() *printer.ConversionTest {
+	return &printer.ConversionTest{Kind: printer.ConversionTestKindNotNominal}
+}
 
 // The functions and objects of the library that are in the runtime too.
 var runtimeValues = []string{"JSON", "commandLineArguments", "console", "readTextFile", "toBigint", "toDouble"}
 
 // isNominalType reports whether a type is an object that is told apart by its declaration instead of its members, which is an
-// instance of a class. Programs can't declare classes yet.
+// instance of a class.
 func (c *Checker) isNominalType(t *Type) bool {
-	return c.static && t.objectFlags&ObjectFlagsClass != 0 && c.isDeclaredInLibrary(t.symbol)
+	if c.static && t.objectFlags&ObjectFlagsReference != 0 {
+		// The type of a generic class, which is an error
+		t = t.Target()
+	}
+	return c.static && t.objectFlags&ObjectFlagsClass != 0
 }
 
 // isDecimal reports whether a type is the `decimal` of the library.
 func (c *Checker) isDecimal(t *Type) bool {
-	return c.isNominalType(t) && t.symbol.Name() == "decimal"
+	return c.isNominalType(t) && t.symbol.Name() == "decimal" && c.isDeclaredInLibrary(t.symbol)
 }
 
 // maybeDecimal reports whether a value can be a `decimal`. JavaScript would turn it into a rounded number or compare its text.

@@ -37,7 +37,7 @@ Both replace the early returns that `match` doesn't have (ADR 0005), and are wri
 To explore with the user before building `cause`: how a program declares a specific error, returns it, and matches it by its details.
 
 - `Error<Cause>`, matched with `({ cause }: Error<NotFound>) => …`. `Error<NotFound> | Error` would be allowed and the reverse order an error, like `Dog | Animal`. This was the recommendation on 2026-12-23. `Error` hides nothing, so it can convert member by member although it is nominal.
-- A class for each error, as in `Config | NotFound | Denied`. There would be no common type for "any error".
+- A class for each error, as in `Config | NotFound | Denied`. There would be no common type for "any error", unless classes have traits (ticket 44).
 - Subtypes of `Error`. This would reopen `extends` and the rules for `this` in ADR 0008.
 
 ## Done when

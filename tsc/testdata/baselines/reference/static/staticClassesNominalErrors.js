@@ -1,0 +1,228 @@
+//// [tests/cases/static/staticClassesNominalErrors.ts] ////
+
+//// [staticClassesNominalErrors.ts]
+// A class never converts to or from anything else.
+
+
+export {};
+
+class Meter { constructor(public value: double) {} }
+class Second { constructor(public value: double) {} }
+class Hidden { constructor(private value: double) {} }
+type Value = { value: double };
+
+const m = new Meter(1);
+const toOther: Second = m;
+const toRecord: Value = m;
+const toEmpty: {} = m;
+const toDictionary: { [key: string]: double } = m;
+const fromRecord: Meter = { value: 1 };
+const inList: Second[] = [m];
+const asResult: () => Value = () => m;
+const toUnion: Second | Value = m;
+const generic = <T extends Value>(v: T): double => v.value;
+generic(m);
+
+const spread = { ...m };
+const { ...rest } = m;
+const { value, ...others } = m;
+class Copies {
+    x: bigint = 1;
+    f() { return { ...this }; }
+}
+type Both = Meter & { x: bigint };
+
+// The class itself
+const asRecord: { parse: () => bigint } = Meter;
+const prototype = Meter.prototype;
+const hidden = (v: Hidden) => v.value;
+const hiddenPattern = (v: Hidden | string) => match(v, ({ value }) => value, rest => rest);
+
+const equal = m === new Meter(1);
+const text = `${m}` + m;
+const printed = console.log(m);
+
+const missing = (v: Meter | Second) => match(v, (m: Meter) => 1);
+const never = (v: Meter) => match(v, (s: Second) => 1, m => 2);
+const neverRecord = (v: Meter) => match(v, (s: Value) => 1, m => 2);
+
+
+//// [staticClassesNominalErrors.js]
+// A class never converts to or from anything else.
+import { Meter as __Meter, Second as __Second, Hidden as __Hidden, Copies as __Copies } from "./staticClassesNominalErrors.classes.mjs";
+class Meter extends __Meter {
+    value;
+    constructor(value) {
+        super();
+        this.value = value;
+    }
+}
+class Second extends __Second {
+    value;
+    constructor(value) {
+        super();
+        this.value = value;
+    }
+}
+class Hidden extends __Hidden {
+    value;
+    constructor(value) {
+        super();
+        this.value = value;
+    }
+}
+const m = new Meter(1);
+const toOther = m;
+const toRecord = m;
+const toEmpty = m;
+const toDictionary = m;
+const fromRecord = { value: 1n };
+const inList = [m];
+const asResult = () => m;
+const toUnion = m;
+const generic = (v) => v.value;
+generic(m);
+const spread = { ...m };
+const { ...rest } = m;
+const { value, ...others } = m;
+class Copies extends __Copies {
+    x = 1n;
+    f() { return { ...this }; }
+}
+// The class itself
+const asRecord = Meter;
+const prototype = Meter.prototype;
+const hidden = (v) => v.value;
+const hiddenPattern = (v) => match(v, ({ value }) => value, rest => rest);
+const equal = m === new Meter(1);
+const text = `${m}` + m;
+const printed = console.log(m);
+const missing = (v) => match(v, (m) => 1n);
+const never = (v) => match(v, (s) => 1n, m => 2n);
+const neverRecord = (v) => match(v, (s) => 1n, m => 2n);
+//// [staticClassesNominalErrors.classes.mjs]
+import { Class as __Class } from "./ts-static-runtime.mjs";
+export class Meter extends __Class {}
+export class Second extends __Class {}
+export class Hidden extends __Class {}
+export class Copies extends __Class {}
+//// [ts-static-runtime.mjs]
+// The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
+
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
+// An expected failure. Unlike an error of JavaScript, it has no stack trace.
+export class Error extends Class {
+    constructor(message) {
+        super();
+        this.message = message;
+    }
+}
+
+// An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
+// so equal numbers have equal fields.
+export class decimal extends Class {
+    constructor(digits, exponent) {
+        super();
+        this.digits = digits;
+        this.exponent = exponent;
+    }
+    // Writes the number as JavaScript does, but with every digit.
+    toString() {
+        const sign = this.digits.startsWith("-") ? "-" : "";
+        const digits = this.digits.slice(sign.length);
+        const point = BigInt(digits.length) + this.exponent;
+        if (point <= -6n || point > 21n) {
+            const fraction = digits.length > 1 ? "." + digits.slice(1) : "";
+            return `${sign}${digits[0]}${fraction}e${point > 0n ? "+" : ""}${point - 1n}`;
+        }
+        const length = Number(point);
+        if (length <= 0) return `${sign}0.${"0".repeat(-length)}${digits}`;
+        return sign + (length < digits.length ? `${digits.slice(0, length)}.${digits.slice(length)}` : digits.padEnd(length, "0"));
+    }
+    [Symbol.for("nodejs.util.inspect.custom")](depth, options) {
+        return options.stylize(this.toString(), "number");
+    }
+}
+
+// Converts a `bigint`, a finite number or the text of a number, which can also be written as `+1`, `1.` or `.5`.
+export function toDecimal(value) {
+    const [, sign, whole, fraction = "", exponent = "0"] = /^\+?(-?)(\d*)(?:\.(\d*))?(?:[eE]([-+]?\d+))?$/.exec(String(value));
+    const digits = whole + fraction;
+    let start = 0, end = digits.length;
+    while (start < end && digits[start] === "0") start++;
+    while (end > start && digits[end - 1] === "0") end--;
+    if (start === end) return new decimal("0", 0n);
+    return new decimal(sign + digits.slice(start, end), BigInt(exponent) + BigInt(whole.length - end));
+}
+
+// Splits a text for an array pattern. `parts` has the index of a part for each group of the regular expression, and a function
+// that reads the part from its text.
+export function splitText(text, pattern, length, parts) {
+    const result = new Array(length).fill(undefined);
+    const groups = pattern.exec(text);
+    parts.forEach(([index, read], i) => {
+        const group = groups[i + 1];
+        if (group !== undefined) result[index] = read === undefined ? group : read(group);
+    });
+    return result;
+}
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
+
+export const JSON = {
+    parse(text) {
+        try {
+            return globalThis.JSON.parse(text, (key, value, context) => typeof value === "number" ? toDecimal(context.source) : value);
+        }
+        catch (error) {
+            // Everything else is a panic, such as valid JSON that is nested too deeply.
+            if (error instanceof SyntaxError) return new Error(error.message);
+            throw error;
+        }
+    },
+};
+
+export function toDouble(value) {
+    return Number(`${value.digits}e${value.exponent}`);
+}
+
+const maximumDigits = 1_000_000n;
+
+// The exponent can be so large that the result wouldn't fit into memory, so its size is checked first.
+export function toBigint(value) {
+    const sign = value.digits.startsWith("-") ? "-" : "";
+    const digits = value.digits.slice(sign.length);
+    const length = BigInt(digits.length) + value.exponent;
+    if (length > maximumDigits) return new Error(`A bigint can't be made from a number with more than ${maximumDigits} digits`);
+    if (length < 0n) return 0n;
+    const whole = digits.slice(0, Number(length)).padEnd(Number(length), "0");
+    const rounded = BigInt(whole) + (digits[Number(length)] >= "5" ? 1n : 0n);
+    return sign ? -rounded : rounded;
+}
+
+// Only Node.js has files and arguments. The rest of the runtime also works elsewhere.
+export const commandLineArguments = globalThis.process?.argv.slice(2) ?? [];
+
+export function readTextFile(path) {
+    let bytes;
+    try {
+        bytes = process.getBuiltinModule("node:fs").readFileSync(path);
+    }
+    catch (error) {
+        return new Error(error.message);
+    }
+    try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    }
+    catch {
+        return new Error(`'${path}' is not a UTF-8 text file, or it is too large`);
+    }
+}

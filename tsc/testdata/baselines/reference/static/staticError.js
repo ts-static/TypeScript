@@ -66,14 +66,14 @@ export const read = (name) => name === "missing" ? new __Error("no such file") :
 export const load = (name) => name === "missing" ? new __Error("no such file") : { message: "x", name };
 export const describe = (v) => v instanceof __Error ? ((e) => "error " + e.message)(v) : ((c) => "config " + (c["message"] ?? "undefined"))(v);
 //// [main.js]
-import { Error as __Error_1, console as __console, decimal as __decimal } from "./ts-static-runtime.mjs";
+import { Class as __Class, Error as __Error_1, console as __console } from "./ts-static-runtime.mjs";
 import { read, load, describe } from "./lib/files.js";
 const show = (v) => typeof v === "string" ? ((s) => s)(v) : (({ message }) => "error: " + message)(v);
 __console.log(show(read("a")), show(read("missing")));
 // Another file created the error, or the test.
 console.log((v_1 => v_1 instanceof __Error_1 ? ((e) => e.message)(v_1) : ((c) => "config")(v_1))(load("missing")));
 __console.log(describe(new __Error_1("local")), describe(load("a")), describe({ message: "y" }));
-const recordFirst = (v) => !(v instanceof __Error_1) ? ((m) => "record " + m.message)(v) : (rest => "error " + rest.message)(v);
+const recordFirst = (v) => !(v instanceof __Class) ? ((m) => "record " + m.message)(v) : (rest => "error " + rest.message)(v);
 const errorFirst = (v) => v instanceof __Error_1 ? ((e) => "error " + e.message)(v) : (rest => "record " + rest.message)(v);
 for (const v of [new __Error_1("a"), { message: "b" }])
     __console.log(recordFirst(v), errorFirst(v));
@@ -91,7 +91,7 @@ const inner = __convert_1((() => {
 console.log(inner);
 // In generic code, the contents decide.
 const isError = (v) => v instanceof __Error_1 ? ((_) => true)(v) : (_ => false)(v);
-const isRecord = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error_1) && !(v instanceof __decimal) && typeof v.message === "string" ? ((_) => true)(__convert_5(v)) : (_ => false)(v);
+const isRecord = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Class) && typeof v.message === "string" ? ((_) => true)(__convert_5(v)) : (_ => false)(v);
 console.log(isError(new __Error_1("a")), isError({ message: "a" }), isError("a"), isError(null));
 console.log(isRecord(new __Error_1("a")), isRecord({ message: "a" }), isRecord("a"), isRecord(null));
 const orElse = (v, other) => v instanceof __Error_1 ? ((_) => other)(v) : (rest => rest)(v);
@@ -112,7 +112,7 @@ function __convert_2(v) {
     return v.map(__convert_3);
 }
 function __convert_3(v) {
-    return !(v instanceof __Error_1) ? __convert_4(v) : v;
+    return !(v instanceof __Class) ? __convert_4(v) : v;
 }
 function __convert_4(v) {
     return { x: v.x };
@@ -123,17 +123,22 @@ function __convert_5(v) {
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

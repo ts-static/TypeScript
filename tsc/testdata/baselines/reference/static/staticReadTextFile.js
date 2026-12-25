@@ -20,14 +20,14 @@ console.log(match(readTextFile("config.json"), (_: Error) => "no file", (text: s
 
 
 //// [program.js]
-import { Error as __Error, JSON as __JSON, commandLineArguments as __commandLineArguments, decimal as __decimal, readTextFile as __readTextFile } from "./ts-static-runtime.mjs";
+import { Class as __Class, Error as __Error, JSON as __JSON, commandLineArguments as __commandLineArguments, readTextFile as __readTextFile } from "./ts-static-runtime.mjs";
 const show = (path) => (v_1 => v_1 instanceof __Error ? (({ message }) => "Error: " + message)(v_1) : ((text) => "Text: " + text)(v_1))(__readTextFile(path));
 console.log(__commandLineArguments);
 console.log(__commandLineArguments.map(show).join("\n"));
 // Failures
 console.log(["missing.json", ".", "", "a\0b", "invalid-utf8.txt"].map(show).join("\n"));
 // Decoding
-const name = (text) => (v_2 => typeof v_2 === "object" && v_2 !== null && !Array.isArray(v_2) && !(v_2 instanceof __Error) && !(v_2 instanceof __decimal) && typeof v_2.name === "string" ? (({ name }) => name)(__convert_1(v_2)) : (_ => "no name")(v_2))(__JSON.parse(text));
+const name = (text) => (v_2 => typeof v_2 === "object" && v_2 !== null && !Array.isArray(v_2) && !(v_2 instanceof __Class) && typeof v_2.name === "string" ? (({ name }) => name)(__convert_1(v_2)) : (_ => "no name")(v_2))(__JSON.parse(text));
 console.log((v_3 => v_3 instanceof __Error ? ((_) => "no file")(v_3) : ((text) => name(text))(v_3))(__readTextFile("config.json")));
 function __convert_1(v) {
     return { name: v.name };
@@ -35,17 +35,22 @@ function __convert_1(v) {
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

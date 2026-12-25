@@ -55,9 +55,16 @@ func (e *emitter) emitStaticRuntime(path tspath.RootedFilePath) *EmitResult {
 	if !e.forceEmit && e.host.IsEmitBlocked(path) {
 		return &EmitResult{EmitSkipped: true}
 	}
-	text := strings.ReplaceAll(staticRuntime, "\n", e.host.Options().NewLine.GetNewLineCharacter())
-	if err := e.writeText(path, text, &WriteFileData{}); err != nil {
-		return &EmitResult{Diagnostics: []*ast.Diagnostic{ast.NewCompilerDiagnostic(diagnostics.Could_not_write_file_0_Colon_1, path, err.Error())}}
+	if diagnostic := e.writeStaticFile(path, staticRuntime); diagnostic != nil {
+		return &EmitResult{Diagnostics: []*ast.Diagnostic{diagnostic}}
 	}
 	return &EmitResult{EmittedFiles: []tspath.RootedFilePath{path}}
+}
+
+func (e *emitter) writeStaticFile(path tspath.RootedFilePath, text string) *ast.Diagnostic {
+	text = strings.ReplaceAll(text, "\n", e.host.Options().NewLine.GetNewLineCharacter())
+	if err := e.writeText(path, text, &WriteFileData{}); err != nil {
+		return ast.NewCompilerDiagnostic(diagnostics.Could_not_write_file_0_Colon_1, path, err.Error())
+	}
+	return nil
 }

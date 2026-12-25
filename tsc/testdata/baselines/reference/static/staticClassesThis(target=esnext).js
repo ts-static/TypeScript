@@ -1,0 +1,255 @@
+//// [tests/cases/static/staticClassesThis.ts] ////
+
+//// [staticClassesThis.ts]
+// While a value is being created, `this` can only be used as `this.field`.
+
+
+export {};
+
+const len = (v: Uses) => v.b;
+const run = <T>(f: () => T): T => f();
+
+class Uses {
+    b: string;
+    constructor() {
+        const early = this.b;
+        this.size();
+        const read = this.size;
+        len(this);
+        const self = this;
+        const late = () => this.b;
+        run(() => this.b);
+        const { b } = this;
+        const byKey = this["b"];
+        const inHandler = match("a", s => this.b);
+        const handler = function () { return this; };
+        this.b = "b";
+        // Also after all fields have a value
+        len(this);
+    }
+    size(): string { return this.b; }
+}
+
+class Initializers {
+    a = this.b;
+    b: string = "b";
+    c = this.b;
+    d: string;
+    e = this.d;
+    f = this.size();
+    g = len(this);
+    h = () => this.b;
+    i = this.last;
+    constructor(public last: string) { this.d = "d"; }
+    size(): bigint { return 1; }
+}
+
+class Parameters {
+    a: string = "a";
+    constructor(b: string = this.a) {}
+}
+
+class Elsewhere {
+    a: string = "a";
+    static s(): string { return this.a; }
+    method(): string {
+        const f = function () { return this.a; };
+        function g() { return this.a; }
+        const o = { a: "o", get() { return this.a; } };
+        return this.a;
+    }
+    withThis(this: { a: string }): string { return this.a; }
+}
+console.log(this);
+
+
+//// [staticClassesThis.js]
+// While a value is being created, `this` can only be used as `this.field`.
+import { Uses as __Uses, Initializers as __Initializers, Parameters as __Parameters, Elsewhere as __Elsewhere } from "./staticClassesThis.classes.mjs";
+const len = (v) => v.b;
+const run = (f) => f();
+class Uses extends __Uses {
+    b;
+    constructor() {
+        super();
+        const early = this.b;
+        this.size();
+        const read = __bind_1(this, "size");
+        len(this);
+        const self = this;
+        const late = () => this.b;
+        run(() => this.b);
+        const { b } = this;
+        const byKey = this["b"];
+        const inHandler = (v_1 => (s => this.b)(v_1))("a");
+        const handler = function () { return this; };
+        this.b = "b";
+        // Also after all fields have a value
+        len(this);
+    }
+    size() { return this.b; }
+}
+class Initializers extends __Initializers {
+    last;
+    a = this.b;
+    b = "b";
+    c = this.b;
+    d;
+    e = this.d;
+    f = this.size();
+    g = len(this);
+    h = () => this.b;
+    i = this.last;
+    constructor(last) {
+        super();
+        this.last = last;
+        this.d = "d";
+    }
+    size() { return 1n; }
+}
+class Parameters extends __Parameters {
+    a = "a";
+    constructor(b = this.a) { super(); }
+}
+class Elsewhere extends __Elsewhere {
+    a = "a";
+    static s() { return this.a; }
+    method() {
+        const f = function () { return this.a; };
+        function g() { return this.a; }
+        const o = { a: "o", get() { return this.a; } };
+        return this.a;
+    }
+    withThis() { return this.a; }
+}
+console.log(this);
+function __bind_1(v, name) {
+    const f = v?.[name];
+    return f === void 0 || Object.hasOwn(v, name) ? f : f.bind(v);
+}
+//// [staticClassesThis.classes.mjs]
+import { Class as __Class } from "./ts-static-runtime.mjs";
+export class Uses extends __Class {}
+export class Initializers extends __Class {}
+export class Parameters extends __Class {}
+export class Elsewhere extends __Class {}
+//// [ts-static-runtime.mjs]
+// The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
+
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
+// An expected failure. Unlike an error of JavaScript, it has no stack trace.
+export class Error extends Class {
+    constructor(message) {
+        super();
+        this.message = message;
+    }
+}
+
+// An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
+// so equal numbers have equal fields.
+export class decimal extends Class {
+    constructor(digits, exponent) {
+        super();
+        this.digits = digits;
+        this.exponent = exponent;
+    }
+    // Writes the number as JavaScript does, but with every digit.
+    toString() {
+        const sign = this.digits.startsWith("-") ? "-" : "";
+        const digits = this.digits.slice(sign.length);
+        const point = BigInt(digits.length) + this.exponent;
+        if (point <= -6n || point > 21n) {
+            const fraction = digits.length > 1 ? "." + digits.slice(1) : "";
+            return `${sign}${digits[0]}${fraction}e${point > 0n ? "+" : ""}${point - 1n}`;
+        }
+        const length = Number(point);
+        if (length <= 0) return `${sign}0.${"0".repeat(-length)}${digits}`;
+        return sign + (length < digits.length ? `${digits.slice(0, length)}.${digits.slice(length)}` : digits.padEnd(length, "0"));
+    }
+    [Symbol.for("nodejs.util.inspect.custom")](depth, options) {
+        return options.stylize(this.toString(), "number");
+    }
+}
+
+// Converts a `bigint`, a finite number or the text of a number, which can also be written as `+1`, `1.` or `.5`.
+export function toDecimal(value) {
+    const [, sign, whole, fraction = "", exponent = "0"] = /^\+?(-?)(\d*)(?:\.(\d*))?(?:[eE]([-+]?\d+))?$/.exec(String(value));
+    const digits = whole + fraction;
+    let start = 0, end = digits.length;
+    while (start < end && digits[start] === "0") start++;
+    while (end > start && digits[end - 1] === "0") end--;
+    if (start === end) return new decimal("0", 0n);
+    return new decimal(sign + digits.slice(start, end), BigInt(exponent) + BigInt(whole.length - end));
+}
+
+// Splits a text for an array pattern. `parts` has the index of a part for each group of the regular expression, and a function
+// that reads the part from its text.
+export function splitText(text, pattern, length, parts) {
+    const result = new Array(length).fill(undefined);
+    const groups = pattern.exec(text);
+    parts.forEach(([index, read], i) => {
+        const group = groups[i + 1];
+        if (group !== undefined) result[index] = read === undefined ? group : read(group);
+    });
+    return result;
+}
+
+// Used if the first of several values can be a text with a `%`, which JavaScript would take as a format.
+export const console = {
+    log(...values) {
+        if (typeof values[0] === "string") values.unshift("%s");
+        globalThis.console.log(...values);
+    },
+};
+
+export const JSON = {
+    parse(text) {
+        try {
+            return globalThis.JSON.parse(text, (key, value, context) => typeof value === "number" ? toDecimal(context.source) : value);
+        }
+        catch (error) {
+            // Everything else is a panic, such as valid JSON that is nested too deeply.
+            if (error instanceof SyntaxError) return new Error(error.message);
+            throw error;
+        }
+    },
+};
+
+export function toDouble(value) {
+    return Number(`${value.digits}e${value.exponent}`);
+}
+
+const maximumDigits = 1_000_000n;
+
+// The exponent can be so large that the result wouldn't fit into memory, so its size is checked first.
+export function toBigint(value) {
+    const sign = value.digits.startsWith("-") ? "-" : "";
+    const digits = value.digits.slice(sign.length);
+    const length = BigInt(digits.length) + value.exponent;
+    if (length > maximumDigits) return new Error(`A bigint can't be made from a number with more than ${maximumDigits} digits`);
+    if (length < 0n) return 0n;
+    const whole = digits.slice(0, Number(length)).padEnd(Number(length), "0");
+    const rounded = BigInt(whole) + (digits[Number(length)] >= "5" ? 1n : 0n);
+    return sign ? -rounded : rounded;
+}
+
+// Only Node.js has files and arguments. The rest of the runtime also works elsewhere.
+export const commandLineArguments = globalThis.process?.argv.slice(2) ?? [];
+
+export function readTextFile(path) {
+    let bytes;
+    try {
+        bytes = process.getBuiltinModule("node:fs").readFileSync(path);
+    }
+    catch (error) {
+        return new Error(error.message);
+    }
+    try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    }
+    catch {
+        return new Error(`'${path}' is not a UTF-8 text file, or it is too large`);
+    }
+}

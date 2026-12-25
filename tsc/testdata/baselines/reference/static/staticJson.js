@@ -56,7 +56,7 @@ console.log(shadowed({ parse: text => text + "!" }));
 
 //// [staticJson.js]
 // `JSON.parse` returns every number as an exact `decimal`, and an `Error` only for invalid JSON.
-import { Error as __Error, JSON as __JSON, console as __console, decimal as __decimal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
+import { Class as __Class, Error as __Error, JSON as __JSON, console as __console, decimal as __decimal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
 const show = (text) => console.log(__JSON.parse(text));
 // Data that looks like an error isn't one.
 const describe = (v) => v instanceof __Error ? ((e) => "error")(v) : ((j) => "json")(v);
@@ -73,7 +73,7 @@ show("[1e999999999, 1e-999999999, 1.5e99999999999999999999999999, 100e9999999999
 const kind = (j) => j === null ? ((_) => "null")(j) : typeof j === "boolean" ? ((b) => b ? "true" : "false")(j) : j instanceof __decimal ? ((d) => "decimal")(j) : typeof j === "string" ? ((s) => "string " + s)(j) : Array.isArray(j) ? ((list) => list.length > 0 ? (([first]) => "array of " + kind(first))(list) : (rest => "empty array")(list))(j) : ((o) => "object")(j);
 const kindOf = (text) => (v_1 => v_1 instanceof __Error ? ((e) => "error")(v_1) : ((j) => kind(j))(v_1))(__JSON.parse(text));
 __console.log(kindOf("null"), kindOf("true"), kindOf("false"), kindOf("1"), kindOf(`"a"`), kindOf("[]"), kindOf("[1.5]"), kindOf("[[null]]"), kindOf("{}"), kindOf(`{"digits":"1","exponent":0}`));
-const decode = (text) => (v_2 => v_2 instanceof __Error ? ((e) => e)(v_2) : typeof v_2 === "object" && v_2 !== null && !Array.isArray(v_2) && !(v_2 instanceof __decimal) && typeof v_2.host === "string" && v_2.port instanceof __decimal && (v_2.tags === void 0 || (Array.isArray(v_2.tags) && v_2.tags.every(e => typeof e === "string"))) ? ((s) => s)(__convert_1(v_2)) : (_ => new __Error("not a server"))(v_2))(__JSON.parse(text));
+const decode = (text) => (v_2 => v_2 instanceof __Error ? ((e) => e)(v_2) : typeof v_2 === "object" && v_2 !== null && !Array.isArray(v_2) && !(v_2 instanceof __Class) && typeof v_2.host === "string" && v_2.port instanceof __decimal && (v_2.tags === void 0 || (Array.isArray(v_2.tags) && v_2.tags.every(e => typeof e === "string"))) ? ((s) => s)(__convert_1(v_2)) : (_ => new __Error("not a server"))(v_2))(__JSON.parse(text));
 console.log(decode(`{"host":"a","port":8080}`), decode(`{"host":"a","port":1,"tags":["x"]}`), decode(`{"host":"a","port":"1"}`), decode("[1]"));
 // Literals become `Json`.
 const config = { port: __toDecimal(8080n), rate: __toDecimal(1.5), precise: __toDecimal("0.10000000000000000001"), list: [__toDecimal(1n), __toDecimal(-2n), [__toDecimal(3n)]], nested: { none: null, yes: true, text: "a" } };
@@ -103,17 +103,22 @@ function __convert_3(v) {
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

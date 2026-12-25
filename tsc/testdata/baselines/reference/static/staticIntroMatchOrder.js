@@ -20,8 +20,8 @@ console.log(read(`{ "name": "Ada" }`));
 
 //// [staticIntroMatchOrder.js]
 // The playground's introduction shows this program.
-import { Error as __Error, JSON as __JSON, decimal as __decimal } from "./ts-static-runtime.mjs";
-const read = (text) => (v_1 => (typeof v_1 === "object" && v_1 !== null && !Array.isArray(v_1) && !(v_1 instanceof __Error) && !(v_1 instanceof __decimal) && typeof v_1.email === "string") || (typeof v_1 === "object" && v_1 !== null && !Array.isArray(v_1) && !(v_1 instanceof __Error) && !(v_1 instanceof __decimal) && typeof v_1.phone === "string") ? ((contact) => reach(contact))(__convert_1(v_1)) : (_ => "no contact")(v_1))(__JSON.parse(text));
+import { Class as __Class, JSON as __JSON } from "./ts-static-runtime.mjs";
+const read = (text) => (v_1 => (typeof v_1 === "object" && v_1 !== null && !Array.isArray(v_1) && !(v_1 instanceof __Class) && typeof v_1.email === "string") || (typeof v_1 === "object" && v_1 !== null && !Array.isArray(v_1) && !(v_1 instanceof __Class) && typeof v_1.phone === "string") ? ((contact) => reach(contact))(__convert_1(v_1)) : (_ => "no contact")(v_1))(__JSON.parse(text));
 const reach = (contact) => Object.hasOwn(contact, "email") ? (({ email }) => `Write to ${email}`)(contact) : (({ phone }) => `Call ${phone}`)(contact);
 console.log(read(`{ "phone": "0316 1234" }`));
 console.log(read(`{ "phone": "0316 1234", "email": "ada@example.com" }`));
@@ -38,17 +38,22 @@ function __convert_3(v) {
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

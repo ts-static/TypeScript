@@ -1,0 +1,223 @@
+//// [tests/cases/static/staticClassesThis.ts] ////
+
+=== staticClassesThis.ts ===
+// While a value is being created, `this` can only be used as `this.field`.
+
+
+export {};
+
+const len = (v: Uses) => v.b;
+>len : Symbol(len, Decl(staticClassesThis.ts, 5, 5))
+>v : Symbol(v, Decl(staticClassesThis.ts, 5, 13))
+>Uses : Symbol(Uses, Decl(staticClassesThis.ts, 6, 38))
+>v.b : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+>v : Symbol(v, Decl(staticClassesThis.ts, 5, 13))
+>b : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+
+const run = <T>(f: () => T): T => f();
+>run : Symbol(run, Decl(staticClassesThis.ts, 6, 5))
+>T : Symbol(T, Decl(staticClassesThis.ts, 6, 13))
+>f : Symbol(f, Decl(staticClassesThis.ts, 6, 16))
+>T : Symbol(T, Decl(staticClassesThis.ts, 6, 13))
+>T : Symbol(T, Decl(staticClassesThis.ts, 6, 13))
+>f : Symbol(f, Decl(staticClassesThis.ts, 6, 16))
+
+class Uses {
+>Uses : Symbol(Uses, Decl(staticClassesThis.ts, 6, 38))
+
+    b: string;
+>b : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+
+    constructor() {
+        const early = this.b;
+>early : Symbol(early, Decl(staticClassesThis.ts, 11, 13))
+>this.b : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+>this : Symbol(Uses, Decl(staticClassesThis.ts, 6, 38))
+>b : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+
+        this.size();
+>this.size : Symbol(Uses.size, Decl(staticClassesThis.ts, 25, 5))
+>this : Symbol(Uses, Decl(staticClassesThis.ts, 6, 38))
+>size : Symbol(Uses.size, Decl(staticClassesThis.ts, 25, 5))
+
+        const read = this.size;
+>read : Symbol(read, Decl(staticClassesThis.ts, 13, 13))
+>this.size : Symbol(Uses.size, Decl(staticClassesThis.ts, 25, 5))
+>this : Symbol(Uses, Decl(staticClassesThis.ts, 6, 38))
+>size : Symbol(Uses.size, Decl(staticClassesThis.ts, 25, 5))
+
+        len(this);
+>len : Symbol(len, Decl(staticClassesThis.ts, 5, 5))
+>this : Symbol(Uses, Decl(staticClassesThis.ts, 6, 38))
+
+        const self = this;
+>self : Symbol(self, Decl(staticClassesThis.ts, 15, 13))
+>this : Symbol(Uses, Decl(staticClassesThis.ts, 6, 38))
+
+        const late = () => this.b;
+>late : Symbol(late, Decl(staticClassesThis.ts, 16, 13))
+>this.b : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+>this : Symbol(Uses, Decl(staticClassesThis.ts, 6, 38))
+>b : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+
+        run(() => this.b);
+>run : Symbol(run, Decl(staticClassesThis.ts, 6, 5))
+>this.b : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+>this : Symbol(Uses, Decl(staticClassesThis.ts, 6, 38))
+>b : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+
+        const { b } = this;
+>b : Symbol(b, Decl(staticClassesThis.ts, 18, 15))
+>this : Symbol(Uses, Decl(staticClassesThis.ts, 6, 38))
+
+        const byKey = this["b"];
+>byKey : Symbol(byKey, Decl(staticClassesThis.ts, 19, 13))
+>this : Symbol(Uses, Decl(staticClassesThis.ts, 6, 38))
+>"b" : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+
+        const inHandler = match("a", s => this.b);
+>inHandler : Symbol(inHandler, Decl(staticClassesThis.ts, 20, 13))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>s : Symbol(s, Decl(staticClassesThis.ts, 20, 36))
+>this.b : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+>this : Symbol(Uses, Decl(staticClassesThis.ts, 6, 38))
+>b : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+
+        const handler = function () { return this; };
+>handler : Symbol(handler, Decl(staticClassesThis.ts, 21, 13))
+
+        this.b = "b";
+>this.b : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+>this : Symbol(Uses, Decl(staticClassesThis.ts, 6, 38))
+>b : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+
+        // Also after all fields have a value
+        len(this);
+>len : Symbol(len, Decl(staticClassesThis.ts, 5, 5))
+>this : Symbol(Uses, Decl(staticClassesThis.ts, 6, 38))
+    }
+    size(): string { return this.b; }
+>size : Symbol(Uses.size, Decl(staticClassesThis.ts, 25, 5))
+>this.b : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+>this : Symbol(Uses, Decl(staticClassesThis.ts, 6, 38))
+>b : Symbol(Uses.b, Decl(staticClassesThis.ts, 8, 12))
+}
+
+class Initializers {
+>Initializers : Symbol(Initializers, Decl(staticClassesThis.ts, 27, 1))
+
+    a = this.b;
+>a : Symbol(Initializers.a, Decl(staticClassesThis.ts, 29, 20))
+>this.b : Symbol(Initializers.b, Decl(staticClassesThis.ts, 30, 15))
+>this : Symbol(Initializers, Decl(staticClassesThis.ts, 27, 1))
+>b : Symbol(Initializers.b, Decl(staticClassesThis.ts, 30, 15))
+
+    b: string = "b";
+>b : Symbol(Initializers.b, Decl(staticClassesThis.ts, 30, 15))
+
+    c = this.b;
+>c : Symbol(Initializers.c, Decl(staticClassesThis.ts, 31, 20))
+>this.b : Symbol(Initializers.b, Decl(staticClassesThis.ts, 30, 15))
+>this : Symbol(Initializers, Decl(staticClassesThis.ts, 27, 1))
+>b : Symbol(Initializers.b, Decl(staticClassesThis.ts, 30, 15))
+
+    d: string;
+>d : Symbol(Initializers.d, Decl(staticClassesThis.ts, 32, 15))
+
+    e = this.d;
+>e : Symbol(Initializers.e, Decl(staticClassesThis.ts, 33, 14))
+>this.d : Symbol(Initializers.d, Decl(staticClassesThis.ts, 32, 15))
+>this : Symbol(Initializers, Decl(staticClassesThis.ts, 27, 1))
+>d : Symbol(Initializers.d, Decl(staticClassesThis.ts, 32, 15))
+
+    f = this.size();
+>f : Symbol(Initializers.f, Decl(staticClassesThis.ts, 34, 15))
+>this.size : Symbol(Initializers.size, Decl(staticClassesThis.ts, 39, 54))
+>this : Symbol(Initializers, Decl(staticClassesThis.ts, 27, 1))
+>size : Symbol(Initializers.size, Decl(staticClassesThis.ts, 39, 54))
+
+    g = len(this);
+>g : Symbol(Initializers.g, Decl(staticClassesThis.ts, 35, 20))
+>len : Symbol(len, Decl(staticClassesThis.ts, 5, 5))
+>this : Symbol(Initializers, Decl(staticClassesThis.ts, 27, 1))
+
+    h = () => this.b;
+>h : Symbol(Initializers.h, Decl(staticClassesThis.ts, 36, 18))
+>this.b : Symbol(Initializers.b, Decl(staticClassesThis.ts, 30, 15))
+>this : Symbol(Initializers, Decl(staticClassesThis.ts, 27, 1))
+>b : Symbol(Initializers.b, Decl(staticClassesThis.ts, 30, 15))
+
+    i = this.last;
+>i : Symbol(Initializers.i, Decl(staticClassesThis.ts, 37, 21))
+>this.last : Symbol(Initializers.last, Decl(staticClassesThis.ts, 39, 16))
+>this : Symbol(Initializers, Decl(staticClassesThis.ts, 27, 1))
+>last : Symbol(Initializers.last, Decl(staticClassesThis.ts, 39, 16))
+
+    constructor(public last: string) { this.d = "d"; }
+>last : Symbol(Initializers.last, Decl(staticClassesThis.ts, 39, 16))
+>this.d : Symbol(Initializers.d, Decl(staticClassesThis.ts, 32, 15))
+>this : Symbol(Initializers, Decl(staticClassesThis.ts, 27, 1))
+>d : Symbol(Initializers.d, Decl(staticClassesThis.ts, 32, 15))
+
+    size(): bigint { return 1; }
+>size : Symbol(Initializers.size, Decl(staticClassesThis.ts, 39, 54))
+}
+
+class Parameters {
+>Parameters : Symbol(Parameters, Decl(staticClassesThis.ts, 41, 1))
+
+    a: string = "a";
+>a : Symbol(Parameters.a, Decl(staticClassesThis.ts, 43, 18))
+
+    constructor(b: string = this.a) {}
+>b : Symbol(b, Decl(staticClassesThis.ts, 45, 16))
+>this.a : Symbol(Parameters.a, Decl(staticClassesThis.ts, 43, 18))
+>this : Symbol(Parameters, Decl(staticClassesThis.ts, 41, 1))
+>a : Symbol(Parameters.a, Decl(staticClassesThis.ts, 43, 18))
+}
+
+class Elsewhere {
+>Elsewhere : Symbol(Elsewhere, Decl(staticClassesThis.ts, 46, 1))
+
+    a: string = "a";
+>a : Symbol(Elsewhere.a, Decl(staticClassesThis.ts, 48, 17))
+
+    static s(): string { return this.a; }
+>s : Symbol(Elsewhere.s, Decl(staticClassesThis.ts, 49, 20))
+>this : Symbol(Elsewhere, Decl(staticClassesThis.ts, 46, 1))
+
+    method(): string {
+>method : Symbol(Elsewhere.method, Decl(staticClassesThis.ts, 50, 41))
+
+        const f = function () { return this.a; };
+>f : Symbol(f, Decl(staticClassesThis.ts, 52, 13))
+
+        function g() { return this.a; }
+>g : Symbol(g, Decl(staticClassesThis.ts, 52, 49))
+
+        const o = { a: "o", get() { return this.a; } };
+>o : Symbol(o, Decl(staticClassesThis.ts, 54, 13))
+>a : Symbol(a, Decl(staticClassesThis.ts, 54, 19))
+>get : Symbol(get, Decl(staticClassesThis.ts, 54, 27))
+>this.a : Symbol(a, Decl(staticClassesThis.ts, 54, 19))
+>this : Symbol(o, Decl(staticClassesThis.ts, 54, 17))
+>a : Symbol(a, Decl(staticClassesThis.ts, 54, 19))
+
+        return this.a;
+>this.a : Symbol(Elsewhere.a, Decl(staticClassesThis.ts, 48, 17))
+>this : Symbol(Elsewhere, Decl(staticClassesThis.ts, 46, 1))
+>a : Symbol(Elsewhere.a, Decl(staticClassesThis.ts, 48, 17))
+    }
+    withThis(this: { a: string }): string { return this.a; }
+>withThis : Symbol(Elsewhere.withThis, Decl(staticClassesThis.ts, 56, 5))
+>this : Symbol(this, Decl(staticClassesThis.ts, 57, 13))
+>a : Symbol(a, Decl(staticClassesThis.ts, 57, 20))
+>this.a : Symbol(a, Decl(staticClassesThis.ts, 57, 20))
+>this : Symbol(this, Decl(staticClassesThis.ts, 57, 13))
+>a : Symbol(a, Decl(staticClassesThis.ts, 57, 20))
+}
+console.log(this);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+

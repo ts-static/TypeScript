@@ -73,7 +73,7 @@ for (const config of configs) {
 //// [staticTourConfig.js]
 // The playground's tour shows this program. It is the one of `staticConfigProgram` in a single file. A browser has no files, so
 // the configs are in the program.
-import { Error as __Error, JSON as __JSON, decimal as __decimal, toBigint as __toBigint, toDecimal as __toDecimal, toDouble as __toDouble } from "./ts-static-runtime.mjs";
+import { Class as __Class, Error as __Error, JSON as __JSON, decimal as __decimal, toBigint as __toBigint, toDecimal as __toDecimal, toDouble as __toDouble } from "./ts-static-runtime.mjs";
 /** Continues with a success, and passes on a failure. */
 const andThen = (v, next) => v instanceof __Error ? ((e) => e)(v) : (rest => next(rest))(v);
 /** The first failure, or else every success. */
@@ -81,8 +81,8 @@ const all = (results) => results.length > 0 ? (([first, ...others]) => andThen(f
 const decodePort = (port) => andThen(__toBigint(port), n => n < 1n || n > 65535n ? new __Error(`the port ${port} is out of range`)
     : `${n}` !== `${port}` ? new __Error(`the port ${port} is not a whole number`)
         : n);
-const decodeServer = (json) => typeof json === "object" && json !== null && !Array.isArray(json) && !(json instanceof __decimal) && typeof json.host === "string" && (json.port === void 0 || json.port instanceof __decimal) && (json.weight === void 0 || json.weight instanceof __decimal) ? (({ host, port = __toDecimal(80n), weight = __toDecimal(1n) }) => andThen(decodePort(port), port => ({ host, port, weight: __toDouble(weight) })))(__convert_1(json)) : (_ => new __Error("a server needs a host, and its port and weight must be numbers"))(json);
-const decodeConfig = (json) => typeof json === "object" && json !== null && !Array.isArray(json) && !(json instanceof __decimal) && typeof json.name === "string" && Array.isArray(json.servers) ? (({ name, servers }) => andThen(all(servers.map(decodeServer)), servers => ({ name, servers })))(__convert_2(json)) : (_ => new __Error("a config needs a name and a list of servers"))(json);
+const decodeServer = (json) => typeof json === "object" && json !== null && !Array.isArray(json) && !(json instanceof __Class) && typeof json.host === "string" && (json.port === void 0 || json.port instanceof __decimal) && (json.weight === void 0 || json.weight instanceof __decimal) ? (({ host, port = __toDecimal(80n), weight = __toDecimal(1n) }) => andThen(decodePort(port), port => ({ host, port, weight: __toDouble(weight) })))(__convert_1(json)) : (_ => new __Error("a server needs a host, and its port and weight must be numbers"))(json);
+const decodeConfig = (json) => typeof json === "object" && json !== null && !Array.isArray(json) && !(json instanceof __Class) && typeof json.name === "string" && Array.isArray(json.servers) ? (({ name, servers }) => andThen(all(servers.map(decodeServer)), servers => ({ name, servers })))(__convert_2(json)) : (_ => new __Error("a config needs a name and a list of servers"))(json);
 const sum = (values) => values.length > 0 ? (([first, ...others]) => first + sum(others))(values) : (_ => 0.0)(values);
 const describe = ({ name, servers }) => {
     const total = sum(servers.map(s => s.weight));
@@ -107,17 +107,22 @@ function __convert_2(v) {
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

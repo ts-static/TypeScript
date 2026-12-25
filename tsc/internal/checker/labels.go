@@ -168,7 +168,13 @@ func (p *conversionPlanner) getPart(t *Type, key partKey) *Type {
 		}
 		return p.getElementTypeAt(t, key.index)
 	}
-	if p.kindOf(t) != valueKindRecord {
+	kind := p.kindOf(t)
+	if kind == valueKindNominal {
+		// A value of a nominal type is never converted, but its fields can be read.
+		if prop := c.getPropertyOfType(t, key.name); key.isRest || prop == nil || prop.Flags()&ast.SymbolFlagsMethod != 0 {
+			return nil
+		}
+	} else if kind != valueKindRecord {
 		return nil
 	}
 	if key.isRest {

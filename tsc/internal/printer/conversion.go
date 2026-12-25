@@ -112,6 +112,7 @@ type ConversionTest struct {
 	Length   int               // ConversionTestKindLonger, ConversionTestKindNotLonger, ConversionTestKindEvery
 	Names    []string          // ConversionTestKindEveryOther
 	Label    int               // ConversionTestKindLabel
+	Class    *ast.Node         // ConversionTestKindInstance: the declaration of a class of the program, or nil for one of the runtime
 }
 
 type ConversionTestKind int32
@@ -134,11 +135,11 @@ const (
 	ConversionTestKindUndefined
 	ConversionTestKindArray
 	ConversionTestKindNotArray
-	ConversionTestKindInstance // The value belongs to a class of the runtime
-	ConversionTestKindNotInstance
-	ConversionTestKindLabel    // The function has this label
-	ConversionTestKindKnown    // Applies the only operand to a part that has the kind that it expects, or tests for that first
-	ConversionTestKindFunction // The only operand is the body of a function, which can contain this test
+	ConversionTestKindInstance   // The value belongs to a class
+	ConversionTestKindNotNominal // The value belongs to no class
+	ConversionTestKindLabel      // The function has this label
+	ConversionTestKindKnown      // Applies the only operand to a part that has the kind that it expects, or tests for that first
+	ConversionTestKindFunction   // The only operand is the body of a function, which can contain this test
 )
 
 // A Match says how to emit a call of `match`. The value is tested by the handlers in their order.

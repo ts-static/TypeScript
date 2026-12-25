@@ -1,0 +1,738 @@
+//// [tests/cases/static/staticClassesNominal.ts] ////
+
+=== staticClassesNominal.ts ===
+// A class is told apart by its declaration, not by its members.
+
+
+export {};
+
+class Meter { constructor(public value: double) {} }
+>Meter : Meter
+>value : double
+
+class Second { constructor(public value: double) {} }
+>Second : Second
+>value : double
+
+type Value = { value: double };
+>Value : Value
+>value : double
+
+type Dictionary = { [key: string]: double };
+>Dictionary : Dictionary
+>key : string
+
+const kind = (v: Meter | Second | Value | bigint[] | null) => match(v,
+>kind : (v: Meter | Second | Value | bigint[] | null) => string
+>(v: Meter | Second | Value | bigint[] | null) => match(v,    (m: Meter) => `meter ${m.value}`,    (s: Second) => `second ${s.value}`,    (r: Value) => `record ${r.value}`,    (xs: bigint[]) => "array",    _ => "null") : (v: Meter | Second | Value | bigint[] | null) => string
+>v : Meter | Second | Value | bigint[] | null
+>match(v,    (m: Meter) => `meter ${m.value}`,    (s: Second) => `second ${s.value}`,    (r: Value) => `record ${r.value}`,    (xs: bigint[]) => "array",    _ => "null") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Meter | Second | Value | bigint[] | null
+
+    (m: Meter) => `meter ${m.value}`,
+>(m: Meter) => `meter ${m.value}` : (m: Meter) => string
+>m : Meter
+>`meter ${m.value}` : string
+>m.value : double
+>m : Meter
+>value : double
+
+    (s: Second) => `second ${s.value}`,
+>(s: Second) => `second ${s.value}` : (s: Second) => string
+>s : Second
+>`second ${s.value}` : string
+>s.value : double
+>s : Second
+>value : double
+
+    (r: Value) => `record ${r.value}`,
+>(r: Value) => `record ${r.value}` : (r: Value) => string
+>r : Value
+>`record ${r.value}` : string
+>r.value : double
+>r : Value
+>value : double
+
+    (xs: bigint[]) => "array",
+>(xs: bigint[]) => "array" : (xs: bigint[]) => "array"
+>xs : bigint[]
+>"array" : "array"
+
+    _ => "null");
+>_ => "null" : (_: null) => "null"
+>_ : null
+>"null" : "null"
+
+console.log(kind(new Meter(1)), kind(new Second(2)), kind({ value: 3 }), kind([1]), kind(null));
+>console.log(kind(new Meter(1)), kind(new Second(2)), kind({ value: 3 }), kind([1]), kind(null)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kind(new Meter(1)) : string
+>kind : (v: Meter | Second | Value | bigint[] | null) => string
+>new Meter(1) : Meter
+>Meter : typeof Meter
+>1 : 1
+>kind(new Second(2)) : string
+>kind : (v: Meter | Second | Value | bigint[] | null) => string
+>new Second(2) : Second
+>Second : typeof Second
+>2 : 2
+>kind({ value: 3 }) : string
+>kind : (v: Meter | Second | Value | bigint[] | null) => string
+>{ value: 3 } : { value: 3; }
+>value : 3
+>3 : 3
+>kind([1]) : string
+>kind : (v: Meter | Second | Value | bigint[] | null) => string
+>[1] : bigint[]
+>1 : 1
+>kind(null) : string
+>kind : (v: Meter | Second | Value | bigint[] | null) => string
+
+const inDictionary = (v: Dictionary | Meter) => match(v, (d: Dictionary) => "dictionary", m => `meter ${m.value}`);
+>inDictionary : (v: Dictionary | Meter) => string
+>(v: Dictionary | Meter) => match(v, (d: Dictionary) => "dictionary", m => `meter ${m.value}`) : (v: Dictionary | Meter) => string
+>v : Dictionary | Meter
+>match(v, (d: Dictionary) => "dictionary", m => `meter ${m.value}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Dictionary | Meter
+>(d: Dictionary) => "dictionary" : (d: Dictionary) => "dictionary"
+>d : Dictionary
+>"dictionary" : "dictionary"
+>m => `meter ${m.value}` : (m: Meter) => string
+>m : Meter
+>`meter ${m.value}` : string
+>m.value : double
+>m : Meter
+>value : double
+
+console.log(inDictionary({ value: 1 }), inDictionary(new Meter(1)));
+>console.log(inDictionary({ value: 1 }), inDictionary(new Meter(1))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>inDictionary({ value: 1 }) : string
+>inDictionary : (v: Dictionary | Meter) => string
+>{ value: 1 } : { value: 1; }
+>value : 1
+>1 : 1
+>inDictionary(new Meter(1)) : string
+>inDictionary : (v: Dictionary | Meter) => string
+>new Meter(1) : Meter
+>Meter : typeof Meter
+>1 : 1
+
+// Conversions of a union leave the values of classes as they are.
+type Wide = { value: double; extra: string };
+>Wide : Wide
+>value : double
+>extra : string
+
+const narrow = (v: Wide | Meter | Second): Value | Second | Meter => v;
+>narrow : (v: Wide | Meter | Second) => Value | Second | Meter
+>(v: Wide | Meter | Second): Value | Second | Meter => v : (v: Wide | Meter | Second) => Value | Second | Meter
+>v : Wide | Meter | Second
+>v : Wide | Meter | Second
+
+console.log(kind(narrow({ value: 1, extra: "e" })), kind(narrow(new Meter(1))), kind(narrow(new Second(1))));
+>console.log(kind(narrow({ value: 1, extra: "e" })), kind(narrow(new Meter(1))), kind(narrow(new Second(1)))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kind(narrow({ value: 1, extra: "e" })) : string
+>kind : (v: Meter | Second | Value | bigint[] | null) => string
+>narrow({ value: 1, extra: "e" }) : Value | Second | Meter
+>narrow : (v: Wide | Meter | Second) => Value | Second | Meter
+>{ value: 1, extra: "e" } : { value: 1; extra: string; }
+>value : 1
+>1 : 1
+>extra : string
+>"e" : "e"
+>kind(narrow(new Meter(1))) : string
+>kind : (v: Meter | Second | Value | bigint[] | null) => string
+>narrow(new Meter(1)) : Value | Second | Meter
+>narrow : (v: Wide | Meter | Second) => Value | Second | Meter
+>new Meter(1) : Meter
+>Meter : typeof Meter
+>1 : 1
+>kind(narrow(new Second(1))) : string
+>kind : (v: Meter | Second | Value | bigint[] | null) => string
+>narrow(new Second(1)) : Value | Second | Meter
+>narrow : (v: Wide | Meter | Second) => Value | Second | Meter
+>new Second(1) : Second
+>Second : typeof Second
+>1 : 1
+
+const wide: Wide = { value: 1, extra: "e" };
+>wide : Wide
+>{ value: 1, extra: "e" } : { value: 1; extra: string; }
+>value : 1
+>1 : 1
+>extra : string
+>"e" : "e"
+
+const list: (Meter | Value)[] = [new Meter(1), wide].map(v => v);
+>list : (Meter | Value)[]
+>[new Meter(1), wide].map(v => v) : (Meter | Wide)[]
+>[new Meter(1), wide].map : <R>(f: (value: Meter | Wide) => R) => R[]
+>[new Meter(1), wide] : (Meter | Wide)[]
+>new Meter(1) : Meter
+>Meter : typeof Meter
+>1 : 1
+>wide : Wide
+>map : <R>(f: (value: Meter | Wide) => R) => R[]
+>v => v : (v: Meter | Wide) => Meter | Wide
+>v : Meter | Wide
+>v : Meter | Wide
+
+console.log(list.map(kind).join(", "));
+>console.log(list.map(kind).join(", ")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>list.map(kind).join(", ") : string
+>list.map(kind).join : (this: string[], separator: string) => string
+>list.map(kind) : string[]
+>list.map : <R>(f: (value: Meter | Value) => R) => R[]
+>list : (Meter | Value)[]
+>map : <R>(f: (value: Meter | Value) => R) => R[]
+>kind : (v: Meter | Second | Value | bigint[] | null) => string
+>join : (this: string[], separator: string) => string
+>", " : ", "
+
+const inRecord: { v: Meter | Value } = { v: wide };
+>inRecord : { v: Meter | Value; }
+>v : Meter | Value
+>{ v: wide } : { v: Wide; }
+>v : Wide
+>wide : Wide
+
+console.log(kind(inRecord.v));
+>console.log(kind(inRecord.v)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kind(inRecord.v) : string
+>kind : (v: Meter | Second | Value | bigint[] | null) => string
+>inRecord.v : Meter | Value
+>inRecord : { v: Meter | Value; }
+>v : Meter | Value
+
+// A pattern without a type selects the classes with a public member of this name, and binds methods.
+class Circle {
+>Circle : Circle
+
+    constructor(public radius: double, private name: string) {}
+>radius : double
+>name : string
+
+    area(): double { return this.radius * this.radius * 3; }
+>area : () => double
+>this.radius * this.radius * 3 : double
+>this.radius * this.radius : double
+>this.radius : double
+>this : Circle
+>radius : double
+>this.radius : double
+>this : Circle
+>radius : double
+>3 : 3
+}
+class Named { constructor(public name: string) {} }
+>Named : Named
+>name : string
+
+const describe = (v: Circle | Named | { side: double }) => match(v,
+>describe : (v: Circle | Named | { side: double; }) => string
+>(v: Circle | Named | { side: double }) => match(v,    ({ name }) => `named ${name}`,    ({ side }) => `square ${side}`,    ({ area, radius }) => `circle ${area()} ${radius}`) : (v: Circle | Named | { side: double; }) => string
+>v : Circle | Named | { side: double; }
+>side : double
+>match(v,    ({ name }) => `named ${name}`,    ({ side }) => `square ${side}`,    ({ area, radius }) => `circle ${area()} ${radius}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Circle | Named | { side: double; }
+
+    ({ name }) => `named ${name}`,
+>({ name }) => `named ${name}` : ({ name }: Named) => string
+>name : string
+>`named ${name}` : string
+>name : string
+
+    ({ side }) => `square ${side}`,
+>({ side }) => `square ${side}` : ({ side }: { side: double; }) => string
+>side : double
+>`square ${side}` : string
+>side : double
+
+    ({ area, radius }) => `circle ${area()} ${radius}`);
+>({ area, radius }) => `circle ${area()} ${radius}` : ({ area, radius }: Circle) => string
+>area : () => double
+>radius : double
+>`circle ${area()} ${radius}` : string
+>area() : double
+>area : () => double
+>radius : double
+
+console.log(describe(new Circle(2, "c")), describe(new Named("n")), describe({ side: 2 }));
+>console.log(describe(new Circle(2, "c")), describe(new Named("n")), describe({ side: 2 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>describe(new Circle(2, "c")) : string
+>describe : (v: Circle | Named | { side: double; }) => string
+>new Circle(2, "c") : Circle
+>Circle : typeof Circle
+>2 : 2
+>"c" : "c"
+>describe(new Named("n")) : string
+>describe : (v: Circle | Named | { side: double; }) => string
+>new Named("n") : Named
+>Named : typeof Named
+>"n" : "n"
+>describe({ side: 2 }) : string
+>describe : (v: Circle | Named | { side: double; }) => string
+>{ side: 2 } : { side: 2; }
+>side : 2
+>2 : 2
+
+const annotated = (v: Circle | string) => match(v, ({ area }: Circle) => area(), _ => 0.0);
+>annotated : (v: Circle | string) => double
+>(v: Circle | string) => match(v, ({ area }: Circle) => area(), _ => 0.0) : (v: Circle | string) => double
+>v : string | Circle
+>match(v, ({ area }: Circle) => area(), _ => 0.0) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | Circle
+>({ area }: Circle) => area() : ({ area }: Circle) => double
+>area : () => double
+>area() : double
+>area : () => double
+>_ => 0.0 : (_: string) => 0.0
+>_ : string
+>0.0 : 0.0
+
+console.log(annotated(new Circle(1, "c")));
+>console.log(annotated(new Circle(1, "c"))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>annotated(new Circle(1, "c")) : double
+>annotated : (v: Circle | string) => double
+>new Circle(1, "c") : Circle
+>Circle : typeof Circle
+>1 : 1
+>"c" : "c"
+
+// In generic code, where the type of the value is only known as `T`
+const isMeter = <T>(v: T): boolean => match(v, (_: Meter) => true, _ => false);
+>isMeter : <T>(v: T) => boolean
+><T>(v: T): boolean => match(v, (_: Meter) => true, _ => false) : <T>(v: T) => boolean
+>v : T
+>match(v, (_: Meter) => true, _ => false) : boolean
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(_: Meter) => true : (_: Meter) => true
+>_ : Meter
+>true : true
+>_ => false : (_: Unmatched<T, Meter>) => false
+>_ : Unmatched<T, Meter>
+>false : false
+
+const isValue = <T>(v: T): boolean => match(v, (_: Value) => true, _ => false);
+>isValue : <T>(v: T) => boolean
+><T>(v: T): boolean => match(v, (_: Value) => true, _ => false) : <T>(v: T) => boolean
+>v : T
+>match(v, (_: Value) => true, _ => false) : boolean
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(_: Value) => true : (_: Value) => true
+>_ : Value
+>true : true
+>_ => false : (_: Unmatched<T, Value>) => false
+>_ : Unmatched<T, Value>
+>false : false
+
+console.log(isMeter(new Meter(1)), isMeter(new Second(1)), isMeter({ value: 1.5 }), isMeter("a"), isMeter(null));
+>console.log(isMeter(new Meter(1)), isMeter(new Second(1)), isMeter({ value: 1.5 }), isMeter("a"), isMeter(null)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isMeter(new Meter(1)) : boolean
+>isMeter : <T>(v: T) => boolean
+>new Meter(1) : Meter
+>Meter : typeof Meter
+>1 : 1
+>isMeter(new Second(1)) : boolean
+>isMeter : <T>(v: T) => boolean
+>new Second(1) : Second
+>Second : typeof Second
+>1 : 1
+>isMeter({ value: 1.5 }) : boolean
+>isMeter : <T>(v: T) => boolean
+>{ value: 1.5 } : { value: double; }
+>value : double
+>1.5 : 1.5
+>isMeter("a") : boolean
+>isMeter : <T>(v: T) => boolean
+>"a" : "a"
+>isMeter(null) : boolean
+>isMeter : <T>(v: T) => boolean
+
+console.log(isValue(new Meter(1)), isValue(new Error("a")), isValue({ value: 1.5 }), isValue(undefined));
+>console.log(isValue(new Meter(1)), isValue(new Error("a")), isValue({ value: 1.5 }), isValue(undefined)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isValue(new Meter(1)) : boolean
+>isValue : <T>(v: T) => boolean
+>new Meter(1) : Meter
+>Meter : typeof Meter
+>1 : 1
+>isValue(new Error("a")) : boolean
+>isValue : <T>(v: T) => boolean
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+>isValue({ value: 1.5 }) : boolean
+>isValue : <T>(v: T) => boolean
+>{ value: 1.5 } : { value: double; }
+>value : double
+>1.5 : 1.5
+>isValue(undefined) : boolean
+>isValue : <T>(v: T) => boolean
+>undefined : undefined
+
+const same = <T extends Meter>(v: T): T => v;
+>same : <T extends Meter>(v: T) => T
+><T extends Meter>(v: T): T => v : <T extends Meter>(v: T) => T
+>v : T
+>v : T
+
+console.log(same(new Meter(4)).value);
+>console.log(same(new Meter(4)).value) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>same(new Meter(4)).value : double
+>same(new Meter(4)) : Meter
+>same : <T extends Meter>(v: T) => T
+>new Meter(4) : Meter
+>Meter : typeof Meter
+>4 : 4
+>value : double
+
+// A discriminant narrows classes too.
+class Cat { constructor(public lives: bigint) {} kind: "cat" = "cat"; }
+>Cat : Cat
+>lives : bigint
+>kind : "cat"
+>"cat" : "cat"
+
+class Dog { kind: "dog" = "dog"; bark(): string { return "wau"; } }
+>Dog : Dog
+>kind : "dog"
+>"dog" : "dog"
+>bark : () => string
+>"wau" : "wau"
+
+const speak = (v: Cat | Dog) => v.kind === "cat" ? `${v.lives}` : v.bark();
+>speak : (v: Cat | Dog) => string
+>(v: Cat | Dog) => v.kind === "cat" ? `${v.lives}` : v.bark() : (v: Cat | Dog) => string
+>v : Cat | Dog
+>v.kind === "cat" ? `${v.lives}` : v.bark() : string
+>v.kind === "cat" : boolean
+>v.kind : "cat" | "dog"
+>v : Cat | Dog
+>kind : "cat" | "dog"
+>"cat" : "cat"
+>`${v.lives}` : string
+>v.lives : bigint
+>v : Cat
+>lives : bigint
+>v.bark() : string
+>v.bark : () => string
+>v : Dog
+>bark : () => string
+
+console.log(speak(new Cat(9)), speak(new Dog()));
+>console.log(speak(new Cat(9)), speak(new Dog())) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>speak(new Cat(9)) : string
+>speak : (v: Cat | Dog) => string
+>new Cat(9) : Cat
+>Cat : typeof Cat
+>9 : 9
+>speak(new Dog()) : string
+>speak : (v: Cat | Dog) => string
+>new Dog() : Dog
+>Dog : typeof Dog
+
+// Fields with functions that need labels
+class Labelled { constructor(public f: (() => string) | (() => double)) {} }
+>Labelled : Labelled
+>f : (() => string) | (() => double)
+
+const call = (v: Labelled) => match(v.f, (s: () => string) => s(), d => `${d()}`);
+>call : (v: Labelled) => string
+>(v: Labelled) => match(v.f, (s: () => string) => s(), d => `${d()}`) : (v: Labelled) => string
+>v : Labelled
+>match(v.f, (s: () => string) => s(), d => `${d()}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v.f : (() => string) | (() => double)
+>v : Labelled
+>f : (() => string) | (() => double)
+>(s: () => string) => s() : (s: () => string) => string
+>s : () => string
+>s() : string
+>s : () => string
+>d => `${d()}` : (d: () => double) => string
+>d : () => double
+>`${d()}` : string
+>d() : double
+>d : () => double
+
+console.log(call(new Labelled(() => "text")), call(new Labelled(() => 1.5)));
+>console.log(call(new Labelled(() => "text")), call(new Labelled(() => 1.5))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>call(new Labelled(() => "text")) : string
+>call : (v: Labelled) => string
+>new Labelled(() => "text") : Labelled
+>Labelled : typeof Labelled
+>() => "text" : () => string
+>"text" : "text"
+>call(new Labelled(() => 1.5)) : string
+>call : (v: Labelled) => string
+>new Labelled(() => 1.5) : Labelled
+>Labelled : typeof Labelled
+>() => 1.5 : () => double
+>1.5 : 1.5
+
+const fromField = (v: Labelled | { f: (() => double) | (() => string) }) => match(v.f, (s: () => string) => s(), d => `${d()}`);
+>fromField : (v: Labelled | { f: (() => double) | (() => string); }) => string
+>(v: Labelled | { f: (() => double) | (() => string) }) => match(v.f, (s: () => string) => s(), d => `${d()}`) : (v: Labelled | { f: (() => double) | (() => string); }) => string
+>v : Labelled | { f: (() => double) | (() => string); }
+>f : (() => double) | (() => string)
+>match(v.f, (s: () => string) => s(), d => `${d()}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v.f : (() => string) | (() => double) | (() => double) | (() => string)
+>v : Labelled | { f: (() => double) | (() => string); }
+>f : (() => string) | (() => double) | (() => double) | (() => string)
+>(s: () => string) => s() : (s: () => string) => string
+>s : () => string
+>s() : string
+>s : () => string
+>d => `${d()}` : (d: (() => double) | (() => double)) => string
+>d : (() => double) | (() => double)
+>`${d()}` : string
+>d() : double
+>d : (() => double) | (() => double)
+
+console.log(fromField(new Labelled(() => "text")), fromField({ f: () => "record" }), fromField(new Labelled(() => 2.5)));
+>console.log(fromField(new Labelled(() => "text")), fromField({ f: () => "record" }), fromField(new Labelled(() => 2.5))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>fromField(new Labelled(() => "text")) : string
+>fromField : (v: Labelled | { f: (() => double) | (() => string); }) => string
+>new Labelled(() => "text") : Labelled
+>Labelled : typeof Labelled
+>() => "text" : () => string
+>"text" : "text"
+>fromField({ f: () => "record" }) : string
+>fromField : (v: Labelled | { f: (() => double) | (() => string); }) => string
+>{ f: () => "record" } : { f: () => string; }
+>f : () => string
+>() => "record" : () => string
+>"record" : "record"
+>fromField(new Labelled(() => 2.5)) : string
+>fromField : (v: Labelled | { f: (() => double) | (() => string); }) => string
+>new Labelled(() => 2.5) : Labelled
+>Labelled : typeof Labelled
+>() => 2.5 : () => double
+>2.5 : 2.5
+
+const viaPattern = ({ f }: Labelled) => match(f, (s: () => string) => s(), d => `${d()}`);
+>viaPattern : ({ f }: Labelled) => string
+>({ f }: Labelled) => match(f, (s: () => string) => s(), d => `${d()}`) : ({ f }: Labelled) => string
+>f : (() => string) | (() => double)
+>match(f, (s: () => string) => s(), d => `${d()}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>f : (() => string) | (() => double)
+>(s: () => string) => s() : (s: () => string) => string
+>s : () => string
+>s() : string
+>s : () => string
+>d => `${d()}` : (d: () => double) => string
+>d : () => double
+>`${d()}` : string
+>d() : double
+>d : () => double
+
+console.log(viaPattern(new Labelled(() => "text")), viaPattern(new Labelled(() => 1.5)));
+>console.log(viaPattern(new Labelled(() => "text")), viaPattern(new Labelled(() => 1.5))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>viaPattern(new Labelled(() => "text")) : string
+>viaPattern : ({ f }: Labelled) => string
+>new Labelled(() => "text") : Labelled
+>Labelled : typeof Labelled
+>() => "text" : () => string
+>"text" : "text"
+>viaPattern(new Labelled(() => 1.5)) : string
+>viaPattern : ({ f }: Labelled) => string
+>new Labelled(() => 1.5) : Labelled
+>Labelled : typeof Labelled
+>() => 1.5 : () => double
+>1.5 : 1.5
+
+// The names of the program don't matter to the emitted tests, and neither does the order of the declarations.
+const before = (v: Later | string) => match(v, (Later: Later) => Later.x, s => s);
+>before : (v: Later | string) => string
+>(v: Later | string) => match(v, (Later: Later) => Later.x, s => s) : (v: Later | string) => string
+>v : string | Later
+>match(v, (Later: Later) => Later.x, s => s) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | Later
+>(Later: Later) => Later.x : (Later: Later) => string
+>Later : Later
+>Later.x : string
+>Later : Later
+>x : string
+>s => s : (s: string) => string
+>s : string
+>s : string
+
+console.log(before("before"));
+>console.log(before("before")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>before("before") : string
+>before : (v: Later | string) => string
+>"before" : "before"
+
+class Later { x: string = "later"; }
+>Later : Later
+>x : string
+>"later" : "later"
+
+console.log(before(new Later()));
+>console.log(before(new Later())) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>before(new Later()) : string
+>before : (v: Later | string) => string
+>new Later() : Later
+>Later : typeof Later
+
+class decimal { digits: string = "own"; }
+>decimal : decimal
+>digits : string
+>"own" : "own"
+
+const own = (v: decimal | { digits: string }) => match(v, (d: decimal) => "class", r => "record");
+>own : (v: decimal | { digits: string; }) => "class" | "record"
+>(v: decimal | { digits: string }) => match(v, (d: decimal) => "class", r => "record") : (v: decimal | { digits: string; }) => "class" | "record"
+>v : decimal | { digits: string; }
+>digits : string
+>match(v, (d: decimal) => "class", r => "record") : "class" | "record"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : decimal | { digits: string; }
+>(d: decimal) => "class" : (d: decimal) => "class"
+>d : decimal
+>"class" : "class"
+>r => "record" : (r: { digits: string; }) => "record"
+>r : { digits: string; }
+>"record" : "record"
+
+console.log(own(new decimal()), own({ digits: "1" }));
+>console.log(own(new decimal()), own({ digits: "1" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>own(new decimal()) : "class" | "record"
+>own : (v: decimal | { digits: string; }) => "class" | "record"
+>new decimal() : decimal
+>decimal : typeof decimal
+>own({ digits: "1" }) : "class" | "record"
+>own : (v: decimal | { digits: string; }) => "class" | "record"
+>{ digits: "1" } : { digits: string; }
+>digits : string
+>"1" : "1"
+
+class Class { x: bigint = 1; }
+>Class : Class
+>x : bigint
+>1 : 1
+
+class __Class { x: bigint = 2; }
+>__Class : __Class
+>x : bigint
+>2 : 2
+
+const which = (v: Class | __Class | { x: bigint }) => match(v, (c: Class) => "Class", (c: __Class) => "__Class", r => "record");
+>which : (v: Class | __Class | { x: bigint; }) => "Class" | "__Class" | "record"
+>(v: Class | __Class | { x: bigint }) => match(v, (c: Class) => "Class", (c: __Class) => "__Class", r => "record") : (v: Class | __Class | { x: bigint; }) => "Class" | "__Class" | "record"
+>v : Class | __Class | { x: bigint; }
+>x : bigint
+>match(v, (c: Class) => "Class", (c: __Class) => "__Class", r => "record") : "Class" | "__Class" | "record"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Class | __Class | { x: bigint; }
+>(c: Class) => "Class" : (c: Class) => "Class"
+>c : Class
+>"Class" : "Class"
+>(c: __Class) => "__Class" : (c: __Class) => "__Class"
+>c : __Class
+>"__Class" : "__Class"
+>r => "record" : (r: { x: bigint; }) => "record"
+>r : { x: bigint; }
+>"record" : "record"
+
+console.log(which(new Class()), which(new __Class()), which({ x: 3 }));
+>console.log(which(new Class()), which(new __Class()), which({ x: 3 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>which(new Class()) : "Class" | "__Class" | "record"
+>which : (v: Class | __Class | { x: bigint; }) => "Class" | "__Class" | "record"
+>new Class() : Class
+>Class : typeof Class
+>which(new __Class()) : "Class" | "__Class" | "record"
+>which : (v: Class | __Class | { x: bigint; }) => "Class" | "__Class" | "record"
+>new __Class() : __Class
+>__Class : typeof __Class
+>which({ x: 3 }) : "Class" | "__Class" | "record"
+>which : (v: Class | __Class | { x: bigint; }) => "Class" | "__Class" | "record"
+>{ x: 3 } : { x: bigint; }
+>x : bigint
+>3 : 3
+
+class Error2 { x: bigint = 1; }
+>Error2 : Error2
+>x : bigint
+>1 : 1
+
+const __Error2 = "a variable of the program";
+>__Error2 : "a variable of the program"
+>"a variable of the program" : "a variable of the program"
+
+console.log(match(new Error2(), ({ x }) => x), __Error2);
+>console.log(match(new Error2(), ({ x }) => x), __Error2) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>match(new Error2(), ({ x }) => x) : bigint
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>new Error2() : Error2
+>Error2 : typeof Error2
+>({ x }) => x : ({ x }: Error2) => bigint
+>x : bigint
+>x : bigint
+>__Error2 : "a variable of the program"
+

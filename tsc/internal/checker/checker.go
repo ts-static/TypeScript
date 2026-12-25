@@ -645,6 +645,7 @@ type Checker struct {
 	reportedMatches                             map[*ast.Node]bool
 	holdsFunction                               map[*Type]bool
 	mayMentionLabels                            map[*Type]bool
+	nominalTypes                                map[string]*Type
 	canCollectSymbolAliasAccessibilityData      bool
 	wasCanceled                                 bool
 	arrayVariances                              []VarianceFlags
@@ -1658,7 +1659,7 @@ func (c *Checker) checkAndReportErrorForMissingPrefix(errorLocation *ast.Node, n
 			// No static member is present.
 			// Check if we're in an instance method and look for a relevant instance member.
 			if location == container && !ast.IsStatic(location) {
-				instanceType := c.getDeclaredTypeOfSymbol(classSymbol).AsInterfaceType().thisType
+				instanceType := c.getThisTypeOfClass(classSymbol)
 				// TODO: GH#18217
 				if c.getPropertyOfType(instanceType, name) != nil {
 					c.error(errorLocation, diagnostics.Cannot_find_name_0_Did_you_mean_the_instance_member_this_0, name)
@@ -4458,7 +4459,9 @@ func (c *Checker) checkClassLikeDeclaration(node *ast.Node) {
 				}
 			}
 			baseWithThis := c.getTypeWithThisArgument(baseType, classTypeData.thisType, false)
-			if !c.checkTypeAssignableTo(typeWithThis, baseWithThis, nil, nil) {
+			if c.static {
+				// 'extends' is an error itself, and no class is assignable to another one.
+			} else if !c.checkTypeAssignableTo(typeWithThis, baseWithThis, nil, nil) {
 				c.issueMemberSpecificError(node, typeWithThis, baseWithThis, diagnostics.Class_0_incorrectly_extends_base_class_1)
 			} else {
 				// Report static side error only when instance type is assignable
@@ -4506,7 +4509,7 @@ func (c *Checker) checkClassLikeDeclaration(node *ast.Node) {
 					diagnostics.Class_0_incorrectly_implements_class_1_Did_you_mean_to_extend_1_and_inherit_its_members_as_a_subclass,
 					diagnostics.Class_0_incorrectly_implements_interface_1)
 				baseWithThis := c.getTypeWithThisArgument(t, classType.AsInterfaceType().thisType, false)
-				if !c.checkTypeAssignableTo(typeWithThis, baseWithThis, nil, nil) {
+				if !c.static && !c.checkTypeAssignableTo(typeWithThis, baseWithThis, nil, nil) {
 					c.issueMemberSpecificError(node, typeWithThis, baseWithThis, genericDiag)
 				}
 			} else {
@@ -5174,6 +5177,10 @@ func (c *Checker) checkInterfaceDeclaration(node *ast.Node) {
 		// run subsequent checks only if first set succeeded
 		if c.checkInheritedPropertiesAreIdentical(t, firstInterfaceDeclaration.Name()) {
 			for _, baseType := range c.getBaseTypes(t) {
+				if c.isNominalType(baseType) {
+					// No interface is assignable to a class. Interfaces are an error themselves.
+					continue
+				}
 				message := diagnostics.Interface_0_incorrectly_extends_interface_1
 				if baseType.flags&TypeFlagsTypeParameter != 0 {
 					message = diagnostics.Interface_0_cannot_extend_type_parameter_1
@@ -12460,8 +12467,7 @@ func (c *Checker) getContextualThisParameterType(fn *ast.Node) *Type {
 
 func (c *Checker) checkThisExpression(node *ast.Node) *Type {
 	if c.static {
-		// The object that a method is called on may have lost properties since the method was created.
-		c.error(node, diagnostics.X_this_cannot_be_used_when_option_static_is_enabled_Use_the_name_of_the_object_instead)
+		c.checkStaticThis(node)
 	}
 	// Stop at the first arrow function so that we can
 	// tell whether 'this' needs to be captured.
@@ -12556,7 +12562,7 @@ func (c *Checker) tryGetThisTypeAtEx(node *ast.Node, includeGlobalThis bool, con
 		if ast.IsStatic(container) {
 			t = c.getTypeOfSymbol(symbol)
 		} else {
-			t = c.getDeclaredTypeOfSymbol(symbol).AsInterfaceType().thisType
+			t = c.getThisTypeOfClass(symbol)
 		}
 		return c.getFlowTypeOfReference(node, t)
 	}
@@ -17996,7 +18002,8 @@ func (c *Checker) getDeclaredTypeOfClassOrInterface(symbol *ast.Symbol) *Type {
 		// property types inferred from initializers and method return types inferred from return statements are very hard
 		// to exhaustively analyze). We give interfaces a "this" type if we can't definitely determine that they are free of
 		// "this" references.
-		if typeParameters != nil || kind == ObjectFlagsClass || !c.isThislessInterface(symbol) {
+		// A class of ts-static has no subtypes, so `this` always has exactly the type of the class.
+		if typeParameters != nil || kind == ObjectFlagsClass && !c.static || kind != ObjectFlagsClass && !c.isThislessInterface(symbol) {
 			t.objectFlags |= ObjectFlagsReference
 			d := t.AsInterfaceType()
 			d.thisType = c.newTypeParameter(symbol)
@@ -23951,6 +23958,9 @@ func (c *Checker) getThisType(node *ast.Node) *Type {
 		parent := container.Parent
 		if parent != nil && (ast.IsClassLike(parent) || ast.IsInterfaceDeclaration(parent)) {
 			if !ast.IsStatic(container) && (!ast.IsConstructorDeclaration(container) || isNodeDescendantOf(node, container.Body())) {
+				if c.static && ast.IsClassLike(parent) {
+					return c.getThisTypeOfClass(c.getSymbolOfDeclaration(parent))
+				}
 				return core.Coalesce(c.getDeclaredTypeOfClassOrInterface(c.getSymbolOfDeclaration(parent)).AsInterfaceType().thisType, c.errorType)
 			}
 		}

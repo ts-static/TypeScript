@@ -20,9 +20,9 @@ console.log(match(decode<User[]>(`{ "name": "Ada" }`),
 
 //// [staticIntroGenericDecode.js]
 // The playground's introduction shows this program.
-import { Error as __Error, JSON as __JSON, decimal as __decimal } from "./ts-static-runtime.mjs";
-const decode = (text) => (v_1 => v_1 instanceof __Error ? ((error) => error)(v_1) : typeof v_1 === "object" && v_1 !== null && !Array.isArray(v_1) && !(v_1 instanceof __decimal) && typeof v_1.name === "string" ? ((value) => value)(__convert_1(v_1)) : (_ => new __Error("The data has another shape"))(v_1))(__JSON.parse(text));
-const decode_1 = (text) => (v_2 => v_2 instanceof __Error ? ((error) => error)(v_2) : Array.isArray(v_2) && v_2.every(e => typeof e === "object" && e !== null && !Array.isArray(e) && !(e instanceof __decimal) && typeof e.name === "string") ? ((value) => value)(__convert_2(v_2)) : (_ => new __Error("The data has another shape"))(v_2))(__JSON.parse(text));
+import { Class as __Class, Error as __Error, JSON as __JSON } from "./ts-static-runtime.mjs";
+const decode = (text) => (v_1 => v_1 instanceof __Error ? ((error) => error)(v_1) : typeof v_1 === "object" && v_1 !== null && !Array.isArray(v_1) && !(v_1 instanceof __Class) && typeof v_1.name === "string" ? ((value) => value)(__convert_1(v_1)) : (_ => new __Error("The data has another shape"))(v_1))(__JSON.parse(text));
+const decode_1 = (text) => (v_2 => v_2 instanceof __Error ? ((error) => error)(v_2) : Array.isArray(v_2) && v_2.every(e => typeof e === "object" && e !== null && !Array.isArray(e) && !(e instanceof __Class) && typeof e.name === "string") ? ((value) => value)(__convert_2(v_2)) : (_ => new __Error("The data has another shape"))(v_2))(__JSON.parse(text));
 console.log((v_3 => v_3 instanceof __Error ? (({ message }) => message)(v_3) : (({ name }) => `Hello, ${name}!`)(v_3))(decode(`{ "name": "Ada", "age": 36 }`)));
 console.log((v_4 => v_4 instanceof __Error ? (({ message }) => message)(v_4) : (users => `Hello, all ${BigInt(users.length)} of you!`)(v_4))(decode_1(`{ "name": "Ada" }`)));
 function __convert_1(v) {
@@ -37,17 +37,22 @@ function __convert_3(v) {
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

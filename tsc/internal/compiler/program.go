@@ -1643,6 +1643,9 @@ func (p *Program) verifyCompilerOptions() {
 		})
 		outputpaths.ForEachEmittedFile(p, options, func(emitFileNames *outputpaths.OutputPaths, sourceFile *ast.SourceFile) bool {
 			verifyEmitFilePath(emitFileNames.JsFilePath())
+			if options.Static.IsTrue() && emitFileNames.JsFilePath() != "" && len(getStaticClasses(sourceFile)) != 0 {
+				verifyEmitFilePath(getStaticClassesPath(emitFileNames.JsFilePath()))
+			}
 			verifyEmitFilePath(emitFileNames.SourceMapFilePath())
 			verifyEmitFilePath(emitFileNames.DeclarationFilePath())
 			verifyEmitFilePath(emitFileNames.DeclarationMapPath())

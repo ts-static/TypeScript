@@ -41,19 +41,23 @@ type ConversionTransformer struct {
 	// The function of another file that is being copied, or nil
 	copied *ast.Node
 	// What the copies import from other files
-	copyImports []*copyImport
+	copyImports []*fileImport
 	// Returns the module specifier of another file.
 	getModuleSpecifier func(file *ast.SourceFile) string
+	// The hidden base classes that this file extends or tests for
+	classImports []*fileImport
+	// Returns the module specifier of the file with the hidden base classes of another file, or of this one.
+	getClassesSpecifier func(file *ast.SourceFile) string
 }
 
-type copyImport struct {
+type fileImport struct {
 	file       *ast.SourceFile
 	names      map[string]*ast.IdentifierNode // By the name that the other file exports
 	specifiers []*ast.Node
 }
 
-func NewConversionTransformer(opt *transformers.TransformOptions, useRuntime func() string, getModuleSpecifier func(file *ast.SourceFile) string) *transformers.Transformer {
-	tx := &ConversionTransformer{resolver: opt.EmitResolver, useRuntime: useRuntime, getModuleSpecifier: getModuleSpecifier}
+func NewConversionTransformer(opt *transformers.TransformOptions, useRuntime func() string, getModuleSpecifier func(file *ast.SourceFile) string, getClassesSpecifier func(file *ast.SourceFile) string) *transformers.Transformer {
+	tx := &ConversionTransformer{resolver: opt.EmitResolver, useRuntime: useRuntime, getModuleSpecifier: getModuleSpecifier, getClassesSpecifier: getClassesSpecifier}
 	return tx.NewTransformer(tx.visit, opt.Context)
 }
 
@@ -117,6 +121,8 @@ func (tx *ConversionTransformer) visit(node *ast.Node) *ast.Node {
 		return visited
 	case ast.KindFunctionDeclaration:
 		return tx.visitFunctionDeclaration(node)
+	case ast.KindClassDeclaration:
+		return tx.visitClass(node)
 	case ast.KindVariableStatement:
 		return tx.visitVariableStatement(node)
 	case ast.KindCallExpression:
@@ -325,6 +331,40 @@ func (tx *ConversionTransformer) visitVariableStatement(node *ast.Node) *ast.Nod
 	return f.NewSyntaxList(slices.Insert(nodes, 0, visited))
 }
 
+// visitClass emits `class Email extends __Email`, whose constructor starts with `super();`.
+func (tx *ConversionTransformer) visitClass(node *ast.Node) *ast.Node {
+	f := tx.Factory()
+	visited := tx.Visitor().VisitEachChild(node)
+	class := visited.AsClassDeclaration()
+	if !HasHiddenBase(node) {
+		// This is an error.
+		return visited
+	}
+	extends := f.NewHeritageClause(ast.KindExtendsKeyword, f.NewNodeList([]*ast.Node{f.NewExpressionWithTypeArguments(tx.getHiddenBase(node), nil)}))
+	members := core.Map(class.Members.Nodes, func(member *ast.Node) *ast.Node {
+		if !ast.IsConstructorDeclaration(member) || member.Body() == nil {
+			return member
+		}
+		super := f.NewExpressionStatement(tx.call(f.NewKeywordExpression(ast.KindSuperKeyword)))
+		return tx.updateFunction(member, member.ParameterList(), tx.addStatements(member.Body(), []*ast.Statement{super}))
+	})
+	list := f.NewNodeList(members)
+	list.Loc = class.Members.Loc
+	return f.UpdateClassDeclaration(class, class.Modifiers(), class.Name(), class.TypeParameters, f.NewNodeList([]*ast.Node{extends}), list)
+}
+
+// HasHiddenBase reports whether a class extends a hidden class. The other classes are errors.
+func HasHiddenBase(class *ast.Node) bool {
+	return ast.IsClassDeclaration(class) && class.Name() != nil && class.ClassLikeData().HeritageClauses == nil && !ast.HasSyntacticModifier(class, ast.ModifierFlagsAmbient)
+}
+
+// getHiddenBase returns the name under which this file imports the class that a class of the program extends. It is in a file of
+// its own, see compiler/staticclasses.go.
+func (tx *ConversionTransformer) getHiddenBase(class *ast.Node) *ast.IdentifierNode {
+	name := class.Name().Text()
+	return tx.importFromFile(&tx.classImports, ast.GetSourceFileOfNode(class), name, "__"+name)
+}
+
 // newVersionName returns the name of a version that isn't the first one.
 func (tx *ConversionTransformer) newVersionName(name *ast.Node, version *printer.FunctionVersion) *ast.IdentifierNode {
 	if tx.versionNames[version] == nil {
@@ -368,18 +408,22 @@ func (tx *ConversionTransformer) getNameInCopy(node *ast.IdentifierNode) *ast.Ex
 
 // importForCopy returns the name under which this file imports something from another file.
 func (tx *ConversionTransformer) importForCopy(file *ast.SourceFile, name string) *ast.IdentifierNode {
-	index := slices.IndexFunc(tx.copyImports, func(copyImport *copyImport) bool { return copyImport.file == file })
+	return tx.importFromFile(&tx.copyImports, file, name, name)
+}
+
+func (tx *ConversionTransformer) importFromFile(imports *[]*fileImport, file *ast.SourceFile, name string, localName string) *ast.IdentifierNode {
+	index := slices.IndexFunc(*imports, func(fileImport *fileImport) bool { return fileImport.file == file })
 	if index < 0 {
-		index = len(tx.copyImports)
-		tx.copyImports = append(tx.copyImports, &copyImport{file: file, names: make(map[string]*ast.IdentifierNode)})
+		index = len(*imports)
+		*imports = append(*imports, &fileImport{file: file, names: make(map[string]*ast.IdentifierNode)})
 	}
-	copyImport := tx.copyImports[index]
-	if copyImport.names[name] == nil {
-		specifier := tx.newImportSpecifier(name, name, printer.GeneratedIdentifierFlagsNone)
-		copyImport.names[name] = specifier.Name()
-		copyImport.specifiers = append(copyImport.specifiers, specifier)
+	fileImport := (*imports)[index]
+	if fileImport.names[name] == nil {
+		specifier := tx.newImportSpecifier(name, localName)
+		fileImport.names[name] = specifier.Name()
+		fileImport.specifiers = append(fileImport.specifiers, specifier)
 	}
-	return copyImport.names[name]
+	return fileImport.names[name]
 }
 
 // emitCopy emits a version of a function from another file as a function declaration, which is hoisted.
@@ -514,6 +558,9 @@ func (tx *ConversionTransformer) updateFunction(node *ast.Node, parameters *ast.
 	case ast.KindFunctionDeclaration:
 		function := node.AsFunctionDeclaration()
 		return f.UpdateFunctionDeclaration(function, function.Modifiers(), nil, function.Name(), nil, parameters, nil, nil, body)
+	case ast.KindConstructor:
+		constructor := node.AsConstructorDeclaration()
+		return f.UpdateConstructorDeclaration(constructor, constructor.Modifiers(), nil, parameters, nil, nil, body)
 	case ast.KindMethodDeclaration:
 		method := node.AsMethodDeclaration()
 		return f.UpdateMethodDeclaration(method, method.Modifiers(), nil, method.Name(), nil, nil, parameters, nil, nil, body)
@@ -537,6 +584,7 @@ func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node
 	tx.versionNames = make(map[*printer.FunctionVersion]*ast.IdentifierNode)
 	tx.file = file
 	tx.copyImports = nil
+	tx.classImports = nil
 	if tx.version = tx.resolver.GetVersions(file); tx.version == nil {
 		tx.version = &printer.FunctionVersion{}
 	}
@@ -548,7 +596,7 @@ func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node
 
 	node := tx.Visitor().VisitEachChild(file.AsNode())
 	copies := core.Map(tx.version.Copies, tx.emitCopy)
-	if len(tx.functions) == 0 && len(tx.runtimeImports) == 0 && len(copies) == 0 && len(tx.version.Exports) == 0 {
+	if len(tx.functions) == 0 && len(tx.runtimeImports) == 0 && len(tx.classImports) == 0 && len(copies) == 0 && len(tx.version.Exports) == 0 {
 		return node
 	}
 	updated := node.AsSourceFile()
@@ -562,10 +610,14 @@ func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node
 		for index > 0 && !ast.IsImportDeclaration(nodes[index-1]) {
 			index--
 		}
-		nodes = slices.Insert(nodes, index, core.Map(tx.copyImports, func(copyImport *copyImport) *ast.Node {
+		nodes = slices.Insert(nodes, index, core.Map(tx.copyImports, func(copyImport *fileImport) *ast.Node {
 			return tx.newImport(copyImport.specifiers, tx.getModuleSpecifier(copyImport.file))
 		})...)
 	}
+	// These files run no code of the program, so they can come first.
+	nodes = slices.Insert(nodes, 0, core.Map(tx.classImports, func(classImport *fileImport) *ast.Node {
+		return tx.newImport(classImport.specifiers, tx.getClassesSpecifier(classImport.file))
+	})...)
 	if len(tx.runtimeImports) != 0 {
 		nodes = slices.Insert(nodes, 0, tx.newRuntimeImport())
 	}
@@ -578,17 +630,17 @@ func (tx *ConversionTransformer) visitSourceFile(file *ast.SourceFile) *ast.Node
 func (tx *ConversionTransformer) importFromRuntime(name string) *ast.IdentifierNode {
 	specifier := tx.runtimeImports[name]
 	if specifier == nil {
-		specifier = tx.newImportSpecifier(name, "__"+name, printer.GeneratedIdentifierFlagsFileLevel)
+		specifier = tx.newImportSpecifier(name, "__"+name)
 		tx.runtimeImports[name] = specifier
 	}
 	return specifier.Name()
 }
 
 // newImportSpecifier returns `name as localName`, where the local name is changed if the file already uses it.
-func (tx *ConversionTransformer) newImportSpecifier(name string, localName string, flags printer.GeneratedIdentifierFlags) *ast.Node {
+func (tx *ConversionTransformer) newImportSpecifier(name string, localName string) *ast.Node {
 	f := tx.Factory()
 	local := f.NewUniqueNameEx(localName, printer.AutoGenerateOptions{
-		Flags: flags | printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsAllowNameSubstitution,
+		Flags: printer.GeneratedIdentifierFlagsOptimistic | printer.GeneratedIdentifierFlagsAllowNameSubstitution,
 	})
 	specifier := f.NewImportSpecifier(false /*isTypeOnly*/, f.NewIdentifier(name), local)
 	tx.resolver.SetReferencedImportDeclaration(local, specifier)
@@ -1128,11 +1180,13 @@ func (tx *ConversionTransformer) test(test *printer.ConversionTest, value *ast.E
 		return isArray()
 	case printer.ConversionTestKindNotArray:
 		return f.NewPrefixUnaryExpression(ast.KindExclamationToken, isArray())
-	case printer.ConversionTestKindInstance, printer.ConversionTestKindNotInstance:
-		isInstance := f.NewBinaryExpression(nil, value, nil, f.NewToken(ast.KindInstanceOfKeyword), tx.importFromRuntime(test.Text))
-		if test.Kind == printer.ConversionTestKindInstance {
-			return isInstance
+	case printer.ConversionTestKindInstance:
+		if test.Class != nil {
+			return f.NewBinaryExpression(nil, value, nil, f.NewToken(ast.KindInstanceOfKeyword), tx.getHiddenBase(test.Class))
 		}
+		return f.NewBinaryExpression(nil, value, nil, f.NewToken(ast.KindInstanceOfKeyword), tx.importFromRuntime(test.Text))
+	case printer.ConversionTestKindNotNominal:
+		isInstance := f.NewBinaryExpression(nil, value, nil, f.NewToken(ast.KindInstanceOfKeyword), tx.importFromRuntime("Class"))
 		return f.NewPrefixUnaryExpression(ast.KindExclamationToken, f.NewParenthesizedExpression(isInstance))
 	}
 	panic("Unhandled conversion test")

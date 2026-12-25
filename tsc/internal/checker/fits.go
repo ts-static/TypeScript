@@ -888,7 +888,7 @@ func (p *conversionPlanner) testKind(kind string, sources []fitSource) (*printer
 	var others []string
 	for _, source := range sources {
 		if isUnknownType(source.t) {
-			for _, other := range append([]string{"undefined", "null", "array", "object"}, nominalKinds...) {
+			for _, other := range []string{"undefined", "null", "array", "object", nominalKindPrefix} {
 				if other != kind {
 					others = core.AppendIfUnique(others, other)
 				}
@@ -916,7 +916,7 @@ func (p *conversionPlanner) testKind(kind string, sources []fitSource) (*printer
 	case "object":
 		var tests []*printer.ConversionTest
 		if core.Some(others, func(other string) bool {
-			return other != "null" && other != "array" && !slices.Contains(nominalKinds, other)
+			return other != "null" && other != "array" && !isNominalKind(other)
 		}) {
 			tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindTypeof, Text: kind})
 		}
@@ -926,15 +926,13 @@ func (p *conversionPlanner) testKind(kind string, sources []fitSource) (*printer
 		if slices.Contains(others, "array") {
 			tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindNotArray})
 		}
-		for _, name := range nominalKinds {
-			if slices.Contains(others, name) {
-				tests = append(tests, &printer.ConversionTest{Kind: printer.ConversionTestKindNotInstance, Text: name})
-			}
+		if core.Some(others, isNominalKind) {
+			tests = append(tests, notNominalTest())
 		}
 		return combineConversionTests(printer.ConversionTestKindAll, tests), true
 	}
-	if slices.Contains(nominalKinds, kind) {
-		return &printer.ConversionTest{Kind: printer.ConversionTestKindInstance, Text: kind}, true
+	if isNominalKind(kind) {
+		return p.c.newInstanceTest(kind), true
 	}
 	return &printer.ConversionTest{Kind: printer.ConversionTestKindTypeof, Text: kind}, true
 }
@@ -993,7 +991,7 @@ func (p *conversionPlanner) testDataFit(sources []fitSource, target *Type) (*pri
 	var tests []*printer.ConversionTest
 	result := fitResultAlways
 	switch {
-	case slices.Contains(nominalKinds, kind):
+	case isNominalKind(kind):
 		// The kind decides.
 	case kind == "object":
 		tests, result = p.testRecordFit(sources, target)

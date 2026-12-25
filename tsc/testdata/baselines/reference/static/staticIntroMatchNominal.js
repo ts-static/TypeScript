@@ -15,24 +15,29 @@ console.log(report(new Error("No tea left")));
 
 //// [staticIntroMatchNominal.js]
 // The playground's introduction shows this program.
-import { Error as __Error } from "./ts-static-runtime.mjs";
-const report = (result) => !(result instanceof __Error) ? (({ message }) => `Message: ${message}`)(result) : (({ message }) => `Failure: ${message}`)(result);
+import { Class as __Class, Error as __Error } from "./ts-static-runtime.mjs";
+const report = (result) => !(result instanceof __Class) ? (({ message }) => `Message: ${message}`)(result) : (({ message }) => `Failure: ${message}`)(result);
 console.log(report({ message: "Tea is ready" }));
 console.log(report(new __Error("No tea left")));
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

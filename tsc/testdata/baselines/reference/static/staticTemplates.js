@@ -72,7 +72,7 @@ export {};
 
 //// [staticTemplates.js]
 // A text fits a template literal type if there is some way to split it into the fixed texts and the inserted values.
-import { console as __console, decimal as __decimal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
+import { Class as __Class, console as __console, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
 const px = (d) => `${d}px`;
 const isPx = (v) => /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|NaN|[+-]?Infinity)px$/.test(v) ? ((p) => true)(v) : (rest => false)(v);
 console.log("computed", isPx(px(1.5)), isPx(px(1e21)), isPx(px(-0.0)), isPx(px(0.0 / 0.0)), isPx(px(-1.0 / 0.0)));
@@ -112,7 +112,7 @@ const convertible = (v) => typeof v === "string" && /^a[^]*$/.test(v) ? ((s) => 
 console.log(convertible("a1"), convertible("b1"), convertible({ toString: 1n }));
 const list = (v) => v.every(e => typeof e === "string" && /^(?:[+-]?\d+)$/.test(e)) ? ((xs) => "numbers")(v) : (rest => "other")(v);
 console.log(list(["1", "2"]), list(["1", 2n]), list(["1", "a"]), list([]));
-const json = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __decimal) && (typeof v.id === "string" && /^id-[^]*$/.test(v.id)) ? (({ id }) => id)(__convert_1(v)) : typeof v === "string" && /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|NaN|[+-]?Infinity)$/.test(v) ? ((s) => "number in a text")(v) : (rest => "other")(v);
+const json = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Class) && (typeof v.id === "string" && /^id-[^]*$/.test(v.id)) ? (({ id }) => id)(__convert_1(v)) : typeof v === "string" && /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|NaN|[+-]?Infinity)$/.test(v) ? ((s) => "number in a text")(v) : (rest => "other")(v);
 __console.log(json({ id: "id-7" }), json({ id: "7" }), json({ id: __toDecimal(7n) }), json("1.0"), json(__toDecimal(1n)), json(null));
 const generic = (v) => typeof v === "string" && /^a[^]*$/.test(v) ? ((s) => "a")(v) : (rest => "other")(v);
 console.log(generic("ab"), generic("b"), generic(1n), generic({ x: "ab" }));
@@ -126,17 +126,22 @@ function __convert_1(v) {
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

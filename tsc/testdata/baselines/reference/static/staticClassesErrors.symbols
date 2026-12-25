@@ -1,0 +1,224 @@
+//// [tests/cases/static/staticClassesErrors.ts] ////
+
+=== staticClassesErrors.ts ===
+// The features of a class that ts-static doesn't have, and the places where it can't be declared.
+
+
+export {};
+
+class Base { x: bigint = 1; }
+>Base : Symbol(Base, Decl(staticClassesErrors.ts, 3, 10))
+>x : Symbol(Base.x, Decl(staticClassesErrors.ts, 5, 12))
+
+type HasX = { x: bigint };
+>HasX : Symbol(HasX, Decl(staticClassesErrors.ts, 5, 29))
+>x : Symbol(x, Decl(staticClassesErrors.ts, 6, 13))
+
+class Extended extends Base {}
+>Extended : Symbol(Extended, Decl(staticClassesErrors.ts, 6, 26))
+>Base : Symbol(Base, Decl(staticClassesErrors.ts, 3, 10))
+
+class Implemented implements HasX { x: bigint = 1; }
+>Implemented : Symbol(Implemented, Decl(staticClassesErrors.ts, 7, 30))
+>HasX : Symbol(HasX, Decl(staticClassesErrors.ts, 5, 29))
+>x : Symbol(Implemented.x, Decl(staticClassesErrors.ts, 8, 35))
+
+abstract class Abstract { abstract f(): void; }
+>Abstract : Symbol(Abstract, Decl(staticClassesErrors.ts, 8, 52))
+>f : Symbol(Abstract.f, Decl(staticClassesErrors.ts, 9, 25))
+
+class Protected {
+>Protected : Symbol(Protected, Decl(staticClassesErrors.ts, 9, 47))
+
+    protected x: bigint = 1;
+>x : Symbol(Protected.x, Decl(staticClassesErrors.ts, 10, 17))
+
+    constructor(protected y: bigint) {}
+>y : Symbol(Protected.y, Decl(staticClassesErrors.ts, 12, 16))
+}
+class Generic<T> { constructor(public v: T) {} }
+>Generic : Symbol(Generic, Decl(staticClassesErrors.ts, 13, 1))
+>T : Symbol(T, Decl(staticClassesErrors.ts, 14, 14))
+>v : Symbol(Generic.v, Decl(staticClassesErrors.ts, 14, 31))
+>T : Symbol(T, Decl(staticClassesErrors.ts, 14, 14))
+
+class Accessors {
+>Accessors : Symbol(Accessors, Decl(staticClassesErrors.ts, 14, 48))
+
+    get x(): bigint { return 1; }
+>x : Symbol(Accessors.x, Decl(staticClassesErrors.ts, 15, 17), Decl(staticClassesErrors.ts, 16, 33))
+
+    set x(v: bigint) {}
+>x : Symbol(Accessors.x, Decl(staticClassesErrors.ts, 15, 17), Decl(staticClassesErrors.ts, 16, 33))
+>v : Symbol(v, Decl(staticClassesErrors.ts, 17, 10))
+}
+class AutoAccessor { accessor x: bigint = 1; }
+>AutoAccessor : Symbol(AutoAccessor, Decl(staticClassesErrors.ts, 18, 1))
+>x : Symbol(AutoAccessor.x, Decl(staticClassesErrors.ts, 19, 20))
+
+class Static {
+>Static : Symbol(Static, Decl(staticClassesErrors.ts, 19, 46))
+
+    static count: bigint = 0;
+>count : Symbol(Static.count, Decl(staticClassesErrors.ts, 20, 14))
+
+    static { console.log("runs"); }
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+}
+class PrivateName {
+>PrivateName : Symbol(PrivateName, Decl(staticClassesErrors.ts, 23, 1))
+
+    #text = "a";
+>#text : Symbol(PrivateName.#text, Decl(staticClassesErrors.ts, 24, 19))
+
+    #show(): string { return "a"; }
+>#show : Symbol(PrivateName.#show, Decl(staticClassesErrors.ts, 25, 16))
+}
+class Computed {
+>Computed : Symbol(Computed, Decl(staticClassesErrors.ts, 27, 1))
+
+    ["a" + "b"](): bigint { return 1; }
+>["a" + "b"] : Symbol(Computed["a\" + \"b"], Decl(staticClassesErrors.ts, 28, 16))
+
+    ["c"]: bigint = 1;
+>["c"] : Symbol(Computed["c"], Decl(staticClassesErrors.ts, 29, 39))
+>"c" : Symbol(Computed["c"], Decl(staticClassesErrors.ts, 29, 39))
+
+    1: bigint = 1;
+>1 : Symbol(Computed[1], Decl(staticClassesErrors.ts, 30, 22))
+}
+class Index { [key: string]: bigint; }
+>Index : Symbol(Index, Decl(staticClassesErrors.ts, 32, 1))
+>key : Symbol(key, Decl(staticClassesErrors.ts, 33, 15))
+
+class Overloaded {
+>Overloaded : Symbol(Overloaded, Decl(staticClassesErrors.ts, 33, 38))
+
+    constructor(x: string);
+>x : Symbol(x, Decl(staticClassesErrors.ts, 35, 16))
+
+    constructor(x: bigint);
+>x : Symbol(x, Decl(staticClassesErrors.ts, 36, 16))
+
+    constructor(x: string | bigint) {}
+>x : Symbol(x, Decl(staticClassesErrors.ts, 37, 16))
+
+    f(x: string): string;
+>f : Symbol(Overloaded.f, Decl(staticClassesErrors.ts, 37, 38), Decl(staticClassesErrors.ts, 38, 25), Decl(staticClassesErrors.ts, 39, 25))
+>x : Symbol(x, Decl(staticClassesErrors.ts, 38, 6))
+
+    f(x: bigint): bigint;
+>f : Symbol(Overloaded.f, Decl(staticClassesErrors.ts, 37, 38), Decl(staticClassesErrors.ts, 38, 25), Decl(staticClassesErrors.ts, 39, 25))
+>x : Symbol(x, Decl(staticClassesErrors.ts, 39, 6))
+
+    f(x: string | bigint): string | bigint { return x; }
+>f : Symbol(Overloaded.f, Decl(staticClassesErrors.ts, 37, 38), Decl(staticClassesErrors.ts, 38, 25), Decl(staticClassesErrors.ts, 39, 25))
+>x : Symbol(x, Decl(staticClassesErrors.ts, 40, 6))
+>x : Symbol(x, Decl(staticClassesErrors.ts, 40, 6))
+}
+class OptionalMethod { f?(): void; }
+>OptionalMethod : Symbol(OptionalMethod, Decl(staticClassesErrors.ts, 41, 1))
+>f : Symbol(OptionalMethod.f, Decl(staticClassesErrors.ts, 42, 22))
+
+class Asserted { x!: bigint; }
+>Asserted : Symbol(Asserted, Decl(staticClassesErrors.ts, 42, 36))
+>x : Symbol(Asserted.x, Decl(staticClassesErrors.ts, 43, 16))
+
+class Untyped {
+>Untyped : Symbol(Untyped, Decl(staticClassesErrors.ts, 43, 30))
+
+    x;
+>x : Symbol(Untyped.x, Decl(staticClassesErrors.ts, 44, 15))
+
+    constructor() { this.x = 1; }
+>this.x : Symbol(Untyped.x, Decl(staticClassesErrors.ts, 44, 15))
+>this : Symbol(Untyped, Decl(staticClassesErrors.ts, 43, 30))
+>x : Symbol(Untyped.x, Decl(staticClassesErrors.ts, 44, 15))
+}
+class Returned {
+>Returned : Symbol(Returned, Decl(staticClassesErrors.ts, 47, 1))
+
+    constructor(v: Returned) { return v; }
+>v : Symbol(v, Decl(staticClassesErrors.ts, 49, 16))
+>Returned : Symbol(Returned, Decl(staticClassesErrors.ts, 47, 1))
+>v : Symbol(v, Decl(staticClassesErrors.ts, 49, 16))
+}
+class Inherited {
+>Inherited : Symbol(Inherited, Decl(staticClassesErrors.ts, 50, 1))
+
+    toString: string = "a";
+>toString : Symbol(Inherited.toString, Decl(staticClassesErrors.ts, 51, 17))
+
+    valueOf?: bigint;
+>valueOf : Symbol(Inherited.valueOf, Decl(staticClassesErrors.ts, 52, 27))
+
+    __proto__(): bigint { return 1; }
+>__proto__ : Symbol(Inherited.__proto__, Decl(staticClassesErrors.ts, 53, 21))
+
+    constructor(public hasOwnProperty: bigint) {}
+>hasOwnProperty : Symbol(Inherited.hasOwnProperty, Decl(staticClassesErrors.ts, 55, 16))
+}
+class Overridden { override f(): void {} }
+>Overridden : Symbol(Overridden, Decl(staticClassesErrors.ts, 56, 1))
+>f : Symbol(Overridden.f, Decl(staticClassesErrors.ts, 57, 18))
+
+class Declared { declare x: bigint; }
+>Declared : Symbol(Declared, Decl(staticClassesErrors.ts, 57, 42))
+>x : Symbol(Declared.x, Decl(staticClassesErrors.ts, 58, 16))
+
+const decorate = (v: Base): Base => v;
+>decorate : Symbol(decorate, Decl(staticClassesErrors.ts, 59, 5))
+>v : Symbol(v, Decl(staticClassesErrors.ts, 59, 18))
+>Base : Symbol(Base, Decl(staticClassesErrors.ts, 3, 10))
+>Base : Symbol(Base, Decl(staticClassesErrors.ts, 3, 10))
+>v : Symbol(v, Decl(staticClassesErrors.ts, 59, 18))
+
+@decorate
+>decorate : Symbol(decorate, Decl(staticClassesErrors.ts, 59, 5))
+
+class Decorated {}
+>Decorated : Symbol(Decorated, Decl(staticClassesErrors.ts, 59, 38))
+
+class ReturnsThis {
+>ReturnsThis : Symbol(ReturnsThis, Decl(staticClassesErrors.ts, 61, 18))
+
+    f(): this { return this; }
+>f : Symbol(ReturnsThis.f, Decl(staticClassesErrors.ts, 62, 19))
+>this : Symbol(ReturnsThis, Decl(staticClassesErrors.ts, 61, 18))
+}
+class Versions {
+>Versions : Symbol(Versions, Decl(staticClassesErrors.ts, 64, 1))
+
+    // It would need several versions.
+    isText<T>(v: T): boolean { return match(v, (_: { a: () => string }) => true, _ => false); }
+>isText : Symbol(Versions.isText, Decl(staticClassesErrors.ts, 65, 16))
+>T : Symbol(T, Decl(staticClassesErrors.ts, 67, 11))
+>v : Symbol(v, Decl(staticClassesErrors.ts, 67, 14))
+>T : Symbol(T, Decl(staticClassesErrors.ts, 67, 11))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticClassesErrors.ts, 67, 14))
+>_ : Symbol(_, Decl(staticClassesErrors.ts, 67, 48))
+>a : Symbol(a, Decl(staticClassesErrors.ts, 67, 52))
+>_ : Symbol(_, Decl(staticClassesErrors.ts, 67, 80))
+}
+
+const expression = class { x: bigint = 1; };
+>expression : Symbol(expression, Decl(staticClassesErrors.ts, 70, 5))
+>x : Symbol(expression.x, Decl(staticClassesErrors.ts, 70, 26))
+
+const nested = () => {
+>nested : Symbol(nested, Decl(staticClassesErrors.ts, 71, 5))
+
+    class Inner { x: bigint = 1; }
+>Inner : Symbol(Inner, Decl(staticClassesErrors.ts, 71, 22))
+>x : Symbol(Inner.x, Decl(staticClassesErrors.ts, 72, 17))
+
+    return 1;
+};
+{
+    class InBlock {}
+>InBlock : Symbol(InBlock, Decl(staticClassesErrors.ts, 75, 1))
+}
+

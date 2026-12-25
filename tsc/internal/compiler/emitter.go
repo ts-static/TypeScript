@@ -87,7 +87,7 @@ func (e *emitter) runScriptTransformers(emitResolver printer.EmitResolver, sourc
 	if e.tr != nil {
 		defer e.tr.Push(tracing.PhaseEmit, "transformNodes", map[string]any{"path": string(sourceFile.PathKey())}, false)()
 	}
-	for _, transformer := range getScriptTransformers(emitResolver, e.host, sourceFile, e.useStaticRuntime, e.getModuleSpecifier) {
+	for _, transformer := range getScriptTransformers(emitResolver, e.host, sourceFile, e.useStaticRuntime, e.getModuleSpecifier, e.getStaticClassesSpecifier) {
 		sourceFile = transformer.TransformSourceFile(sourceFile)
 	}
 	return sourceFile
@@ -127,7 +127,7 @@ func getModuleTransformer(opts *transformers.TransformOptions) *transformers.Tra
 	}
 }
 
-func getScriptTransformers(emitResolver printer.EmitResolver, host printer.EmitHost, sourceFile *ast.SourceFile, useStaticRuntime func() string, getModuleSpecifier func(file *ast.SourceFile) string) []*transformers.Transformer {
+func getScriptTransformers(emitResolver printer.EmitResolver, host printer.EmitHost, sourceFile *ast.SourceFile, useStaticRuntime func() string, getModuleSpecifier func(file *ast.SourceFile) string, getClassesSpecifier func(file *ast.SourceFile) string) []*transformers.Transformer {
 	if emitResolver == nil || emitResolver.EmitContext() == nil {
 		panic("Script transformers require an EmitResolver with an EmitContext")
 	}
@@ -166,7 +166,7 @@ func getScriptTransformers(emitResolver printer.EmitResolver, host printer.EmitH
 
 		// convert values to the types they are used at, while those types are still known
 		if options.Static.IsTrue() {
-			tx = append(tx, tstransforms.NewConversionTransformer(&opts, useStaticRuntime, getModuleSpecifier))
+			tx = append(tx, tstransforms.NewConversionTransformer(&opts, useStaticRuntime, getModuleSpecifier, getClassesSpecifier))
 		}
 
 		// erase types
@@ -221,6 +221,12 @@ func (e *emitter) emitJSFile(emitResolver printer.EmitResolver, sourceFile *ast.
 
 	if e.tr != nil {
 		defer e.tr.Push(tracing.PhaseEmit, "emitJsFileOrBundle", map[string]any{"jsFilePath": jsFilePath}, true)()
+	}
+
+	if options.Static.IsTrue() {
+		if names := getStaticClasses(sourceFile); len(names) != 0 {
+			e.prints = append(e.prints, func() { e.emitStaticClasses(names, getStaticClassesPath(jsFilePath)) })
+		}
 	}
 
 	sourceFile = e.runScriptTransformers(emitResolver, sourceFile)

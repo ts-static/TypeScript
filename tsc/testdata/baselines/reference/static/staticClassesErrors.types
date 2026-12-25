@@ -1,0 +1,248 @@
+//// [tests/cases/static/staticClassesErrors.ts] ////
+
+=== staticClassesErrors.ts ===
+// The features of a class that ts-static doesn't have, and the places where it can't be declared.
+
+
+export {};
+
+class Base { x: bigint = 1; }
+>Base : Base
+>x : bigint
+>1 : 1
+
+type HasX = { x: bigint };
+>HasX : HasX
+>x : bigint
+
+class Extended extends Base {}
+>Extended : Extended
+>Base : Base
+
+class Implemented implements HasX { x: bigint = 1; }
+>Implemented : Implemented
+>x : bigint
+>1 : 1
+
+abstract class Abstract { abstract f(): void; }
+>Abstract : Abstract
+>f : () => void
+
+class Protected {
+>Protected : Protected
+
+    protected x: bigint = 1;
+>x : bigint
+>1 : 1
+
+    constructor(protected y: bigint) {}
+>y : bigint
+}
+class Generic<T> { constructor(public v: T) {} }
+>Generic : Generic<T>
+>v : T
+
+class Accessors {
+>Accessors : Accessors
+
+    get x(): bigint { return 1; }
+>x : bigint
+>1 : 1
+
+    set x(v: bigint) {}
+>x : bigint
+>v : bigint
+}
+class AutoAccessor { accessor x: bigint = 1; }
+>AutoAccessor : AutoAccessor
+>x : bigint
+>1 : 1
+
+class Static {
+>Static : Static
+
+    static count: bigint = 0;
+>count : bigint
+>0 : 0
+
+    static { console.log("runs"); }
+>console.log("runs") : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"runs" : "runs"
+}
+class PrivateName {
+>PrivateName : PrivateName
+
+    #text = "a";
+>#text : string
+>"a" : "a"
+
+    #show(): string { return "a"; }
+>#show : () => string
+>"a" : "a"
+}
+class Computed {
+>Computed : Computed
+
+    ["a" + "b"](): bigint { return 1; }
+>["a" + "b"] : () => bigint
+>"a" + "b" : string
+>"a" : "a"
+>"b" : "b"
+>1 : 1
+
+    ["c"]: bigint = 1;
+>["c"] : bigint
+>"c" : "c"
+>1 : 1
+
+    1: bigint = 1;
+>1 : bigint
+>1 : 1
+}
+class Index { [key: string]: bigint; }
+>Index : Index
+>key : string
+
+class Overloaded {
+>Overloaded : Overloaded
+
+    constructor(x: string);
+>x : string
+
+    constructor(x: bigint);
+>x : bigint
+
+    constructor(x: string | bigint) {}
+>x : string | bigint
+
+    f(x: string): string;
+>f : { (x: string): string; (x: bigint): bigint; }
+>x : string
+
+    f(x: bigint): bigint;
+>f : { (x: string): string; (x: bigint): bigint; }
+>x : bigint
+
+    f(x: string | bigint): string | bigint { return x; }
+>f : { (x: string): string; (x: bigint): bigint; }
+>x : string | bigint
+>x : string | bigint
+}
+class OptionalMethod { f?(): void; }
+>OptionalMethod : OptionalMethod
+>f : (() => void) | undefined
+
+class Asserted { x!: bigint; }
+>Asserted : Asserted
+>x : bigint
+
+class Untyped {
+>Untyped : Untyped
+
+    x;
+>x : bigint
+
+    constructor() { this.x = 1; }
+>this.x = 1 : 1
+>this.x : bigint
+>this : Untyped
+>x : bigint
+>1 : 1
+}
+class Returned {
+>Returned : Returned
+
+    constructor(v: Returned) { return v; }
+>v : Returned
+>v : Returned
+}
+class Inherited {
+>Inherited : Inherited
+
+    toString: string = "a";
+>toString : string
+>"a" : "a"
+
+    valueOf?: bigint;
+>valueOf : bigint | undefined
+
+    __proto__(): bigint { return 1; }
+>__proto__ : () => bigint
+>1 : 1
+
+    constructor(public hasOwnProperty: bigint) {}
+>hasOwnProperty : bigint
+}
+class Overridden { override f(): void {} }
+>Overridden : Overridden
+>f : () => void
+
+class Declared { declare x: bigint; }
+>Declared : Declared
+>x : bigint
+
+const decorate = (v: Base): Base => v;
+>decorate : (v: Base) => Base
+>(v: Base): Base => v : (v: Base) => Base
+>v : Base
+>v : Base
+
+@decorate
+>decorate : (v: Base) => Base
+
+class Decorated {}
+>Decorated : Decorated
+
+class ReturnsThis {
+>ReturnsThis : ReturnsThis
+
+    f(): this { return this; }
+>f : () => this
+>this : ReturnsThis
+}
+class Versions {
+>Versions : Versions
+
+    // It would need several versions.
+    isText<T>(v: T): boolean { return match(v, (_: { a: () => string }) => true, _ => false); }
+>isText : <T>(v: T) => boolean
+>v : T
+>match(v, (_: { a: () => string }) => true, _ => false) : boolean
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(_: { a: () => string }) => true : (_: { a: () => string; }) => true
+>_ : { a: () => string; }
+>a : () => string
+>true : true
+>_ => false : (_: T) => false
+>_ : T
+>false : false
+}
+
+const expression = class { x: bigint = 1; };
+>expression : typeof expression
+>class { x: bigint = 1; } : typeof expression
+>x : bigint
+>1 : 1
+
+const nested = () => {
+>nested : () => bigint
+>() => {    class Inner { x: bigint = 1; }    return 1;} : () => bigint
+
+    class Inner { x: bigint = 1; }
+>Inner : Inner
+>x : bigint
+>1 : 1
+
+    return 1;
+>1 : 1
+
+};
+{
+    class InBlock {}
+>InBlock : InBlock
+}
+

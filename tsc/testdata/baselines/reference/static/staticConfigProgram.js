@@ -141,7 +141,7 @@ export const andThen = (v, next) => v instanceof __Error ? ((e) => e)(v) : (rest
 /** The first failure, or else every success. */
 export const all = (results) => results.length > 0 ? (([first, ...others]) => andThen(first, v => andThen(all(others), vs => [v, ...vs])))(results) : (_ => [])(results);
 //// [config.js]
-import { Error as __Error, JSON as __JSON, decimal as __decimal, readTextFile as __readTextFile, toBigint as __toBigint, toDecimal as __toDecimal, toDouble as __toDouble } from "./ts-static-runtime.mjs";
+import { Class as __Class, Error as __Error, JSON as __JSON, decimal as __decimal, readTextFile as __readTextFile, toBigint as __toBigint, toDecimal as __toDecimal, toDouble as __toDouble } from "./ts-static-runtime.mjs";
 import { all, andThen } from "./result.js";
 const decodePort = (port) => andThen(__toBigint(port), n => n < 1n || n > 65535n ? new __Error(`the port ${port} is out of range`)
     : `${n}` !== `${port}` ? new __Error(`the port ${port} is not a whole number`)
@@ -150,8 +150,8 @@ const decodeWeight = (weight) => {
     const w = __toDouble(weight);
     return w > 0.0 && w < 1e300 ? w : new __Error(`the weight ${weight} is out of range`);
 };
-const decodeServer = (json) => typeof json === "object" && json !== null && !Array.isArray(json) && !(json instanceof __decimal) && typeof json.host === "string" && (json.port === void 0 || json.port instanceof __decimal) && (json.weight === void 0 || json.weight instanceof __decimal) && (json.tags === void 0 || (Array.isArray(json.tags) && json.tags.every(e => typeof e === "string"))) ? (({ host, port = __toDecimal(80n), weight = __toDecimal(1n), tags = [] }) => andThen(decodePort(port), port => andThen(decodeWeight(weight), weight => ({ host, port, weight, tags }))))(__convert_1(json)) : (_ => new __Error("a server needs a host, and its port, weight and tags must have the right types"))(json);
-const decodeConfig = (json) => typeof json === "object" && json !== null && !Array.isArray(json) && !(json instanceof __decimal) && typeof json.name === "string" && Array.isArray(json.servers) && (json.labels === void 0 || (typeof json.labels === "object" && json.labels !== null && !Array.isArray(json.labels) && !(json.labels instanceof __decimal) && Object.entries(json.labels).every(([k, e]) => typeof e === "string"))) ? (({ name, servers, labels = {} }) => andThen(all(servers.map(decodeServer)), servers => ({ name, servers, owner: labels.owner, team: __get_1(labels, "constructor") })))(__convert_2(json)) : (_ => new __Error("a config needs a name and a list of servers"))(json);
+const decodeServer = (json) => typeof json === "object" && json !== null && !Array.isArray(json) && !(json instanceof __Class) && typeof json.host === "string" && (json.port === void 0 || json.port instanceof __decimal) && (json.weight === void 0 || json.weight instanceof __decimal) && (json.tags === void 0 || (Array.isArray(json.tags) && json.tags.every(e => typeof e === "string"))) ? (({ host, port = __toDecimal(80n), weight = __toDecimal(1n), tags = [] }) => andThen(decodePort(port), port => andThen(decodeWeight(weight), weight => ({ host, port, weight, tags }))))(__convert_1(json)) : (_ => new __Error("a server needs a host, and its port, weight and tags must have the right types"))(json);
+const decodeConfig = (json) => typeof json === "object" && json !== null && !Array.isArray(json) && !(json instanceof __Class) && typeof json.name === "string" && Array.isArray(json.servers) && (json.labels === void 0 || (typeof json.labels === "object" && json.labels !== null && !Array.isArray(json.labels) && !(json.labels instanceof __Class) && Object.entries(json.labels).every(([k, e]) => typeof e === "string"))) ? (({ name, servers, labels = {} }) => andThen(all(servers.map(decodeServer)), servers => ({ name, servers, owner: labels.owner, team: __get_1(labels, "constructor") })))(__convert_2(json)) : (_ => new __Error("a config needs a name and a list of servers"))(json);
 export const readConfig = (path) => andThen(andThen(__readTextFile(path), __JSON.parse), decodeConfig);
 function __convert_1(v) {
     return { host: v.host, ...(Object.hasOwn(v, "port") && { port: v.port }), ...(Object.hasOwn(v, "weight") && { weight: v.weight }), ...(Object.hasOwn(v, "tags") && { tags: v.tags }) };
@@ -182,17 +182,22 @@ console.log(main([]));
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

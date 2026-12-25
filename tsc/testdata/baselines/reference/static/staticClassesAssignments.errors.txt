@@ -1,0 +1,160 @@
+staticClassesAssignments.ts(34,9): error TS18254: Field 'a' may already have a value here. When option 'static' is enabled, the constructor can assign a field only once.
+staticClassesAssignments.ts(35,9): error TS18254: Field 'b' may already have a value here. When option 'static' is enabled, the constructor can assign a field only once.
+staticClassesAssignments.ts(36,9): error TS18254: Field 'p' may already have a value here. When option 'static' is enabled, the constructor can assign a field only once.
+staticClassesAssignments.ts(40,9): error TS18254: Field 'c' may already have a value here. When option 'static' is enabled, the constructor can assign a field only once.
+staticClassesAssignments.ts(42,29): error TS18254: Field 'e' may already have a value here. When option 'static' is enabled, the constructor can assign a field only once.
+staticClassesAssignments.ts(49,9): error TS18254: Field 'f' may already have a value here. When option 'static' is enabled, the constructor can assign a field only once.
+staticClassesAssignments.ts(54,5): error TS2564: Property 'a' has no initializer and is not definitely assigned in the constructor.
+staticClassesAssignments.ts(55,5): error TS2564: Property 'b' has no initializer and is not definitely assigned in the constructor.
+staticClassesAssignments.ts(69,18): error TS18255: A field can only be assigned by a statement of the constructor such as 'this.b = value' when option 'static' is enabled.
+staticClassesAssignments.ts(70,9): error TS18255: A field can only be assigned by a statement of the constructor such as 'this.c = value' when option 'static' is enabled.
+staticClassesAssignments.ts(71,9): error TS18255: A field can only be assigned by a statement of the constructor such as 'this.c = value' when option 'static' is enabled.
+staticClassesAssignments.ts(72,18): error TS18204: Assignments cannot be used when option 'static' is enabled. Variables and values never change.
+staticClassesAssignments.ts(73,24): error TS18204: Assignments cannot be used when option 'static' is enabled. Variables and values never change.
+staticClassesAssignments.ts(74,20): error TS18255: A field can only be assigned by a statement of the constructor such as 'this.d = value' when option 'static' is enabled.
+staticClassesAssignments.ts(75,9): error TS18252: While a value is being created, 'this' can only be used in 'this.field', and not in a function, when option 'static' is enabled. Not every field may have a value yet.
+staticClassesAssignments.ts(77,16): error TS2540: Cannot assign to 'x' because it is a read-only property.
+staticClassesAssignments.ts(78,15): error TS2540: Cannot assign to 'c' because it is a read-only property.
+staticClassesAssignments.ts(79,9): error TS18252: While a value is being created, 'this' can only be used in 'this.field', and not in a function, when option 'static' is enabled. Not every field may have a value yet.
+staticClassesAssignments.ts(79,14): error TS2540: Cannot assign to 'f' because it is a read-only property.
+staticClassesAssignments.ts(80,23): error TS18252: While a value is being created, 'this' can only be used in 'this.field', and not in a function, when option 'static' is enabled. Not every field may have a value yet.
+staticClassesAssignments.ts(80,28): error TS2540: Cannot assign to 'c' because it is a read-only property.
+staticClassesAssignments.ts(83,14): error TS2540: Cannot assign to 'c' because it is a read-only property.
+staticClassesAssignments.ts(87,33): error TS2540: Cannot assign to 'c' because it is a read-only property.
+
+
+==== staticClassesAssignments.ts (23 errors) ====
+    // The constructor assigns every field exactly once. Nothing else assigns one.
+    
+    
+    export {};
+    
+    class Allowed {
+        a: bigint;
+        b: bigint;
+        c?: bigint;
+        constructor(v: bigint) {
+            if (v === 1) {
+                this.a = 1;
+            } else if (v === 2) {
+                this.a = 2;
+                this.b = 3;
+                return;
+            } else {
+                throw new Error("a");
+            }
+            this.b = 4;
+            { this.c = 5; }
+        }
+    }
+    
+    class Twice {
+        a: bigint;
+        b: bigint = 1;
+        c: bigint;
+        d: bigint;
+        e?: bigint;
+        f?: bigint;
+        constructor(public p: bigint, xs: bigint[]) {
+            this.a = 1;
+            this.a = 2;
+            ~~~~~~
+!!! error TS18254: Field 'a' may already have a value here. When option 'static' is enabled, the constructor can assign a field only once.
+            this.b = 2;
+            ~~~~~~
+!!! error TS18254: Field 'b' may already have a value here. When option 'static' is enabled, the constructor can assign a field only once.
+            this.p = 3;
+            ~~~~~~
+!!! error TS18254: Field 'p' may already have a value here. When option 'static' is enabled, the constructor can assign a field only once.
+            if (p === 1) {
+                this.c = 1;
+            }
+            this.c = 2;
+            ~~~~~~
+!!! error TS18254: Field 'c' may already have a value here. When option 'static' is enabled, the constructor can assign a field only once.
+            this.d = 1;
+            for (const x of xs) this.e = x;
+                                ~~~~~~
+!!! error TS18254: Field 'e' may already have a value here. When option 'static' is enabled, the constructor can assign a field only once.
+            label: {
+                if (p === 1) {
+                    this.f = 1;
+                    break label;
+                }
+            }
+            this.f = 2;
+            ~~~~~~
+!!! error TS18254: Field 'f' may already have a value here. When option 'static' is enabled, the constructor can assign a field only once.
+        }
+    }
+    
+    class Missing {
+        a: bigint;
+        ~
+!!! error TS2564: Property 'a' has no initializer and is not definitely assigned in the constructor.
+        b: bigint;
+        ~
+!!! error TS2564: Property 'b' has no initializer and is not definitely assigned in the constructor.
+        constructor(v: bigint) {
+            if (v === 1) return;
+            this.a = 1;
+        }
+    }
+    
+    class Forms {
+        a: bigint;
+        b: bigint;
+        c: bigint = 1;
+        d: { x: bigint };
+        e: { x: bigint };
+        constructor(xs: bigint[], other: Forms) {
+            this.a = this.b = 1;
+                     ~~~~~~
+!!! error TS18255: A field can only be assigned by a statement of the constructor such as 'this.b = value' when option 'static' is enabled.
+            this.c += 1;
+            ~~~~~~
+!!! error TS18255: A field can only be assigned by a statement of the constructor such as 'this.c = value' when option 'static' is enabled.
+            this.c++;
+            ~~~~~~
+!!! error TS18255: A field can only be assigned by a statement of the constructor such as 'this.c = value' when option 'static' is enabled.
+            [this.c] = [1];
+                     ~
+!!! error TS18204: Assignments cannot be used when option 'static' is enabled. Variables and values never change.
+            ({ c: this.c } = { c: 1 });
+                           ~
+!!! error TS18204: Assignments cannot be used when option 'static' is enabled. Variables and values never change.
+            const v = (this.d = { x: 1 });
+                       ~~~~~~
+!!! error TS18255: A field can only be assigned by a statement of the constructor such as 'this.d = value' when option 'static' is enabled.
+            this["e"] = { x: 1 };
+            ~~~~
+!!! error TS18252: While a value is being created, 'this' can only be used in 'this.field', and not in a function, when option 'static' is enabled. Not every field may have a value yet.
+            this.e = { x: 1 };
+            this.e.x = 2;
+                   ~
+!!! error TS2540: Cannot assign to 'x' because it is a read-only property.
+            other.c = 2;
+                  ~
+!!! error TS2540: Cannot assign to 'c' because it is a read-only property.
+            this.f = () => 1;
+            ~~~~
+!!! error TS18252: While a value is being created, 'this' can only be used in 'this.field', and not in a function, when option 'static' is enabled. Not every field may have a value yet.
+                 ~
+!!! error TS2540: Cannot assign to 'f' because it is a read-only property.
+            xs.map(x => { this.c = x; return x; });
+                          ~~~~
+!!! error TS18252: While a value is being created, 'this' can only be used in 'this.field', and not in a function, when option 'static' is enabled. Not every field may have a value yet.
+                               ~
+!!! error TS2540: Cannot assign to 'c' because it is a read-only property.
+        }
+        f(): bigint {
+            this.c = 2;
+                 ~
+!!! error TS2540: Cannot assign to 'c' because it is a read-only property.
+            return 1;
+        }
+    }
+    const forms = (v: Forms) => { v.c = 2; };
+                                    ~
+!!! error TS2540: Cannot assign to 'c' because it is a read-only property.
+    

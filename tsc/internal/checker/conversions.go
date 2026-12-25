@@ -912,10 +912,10 @@ func (p *conversionPlanner) getTest(a *Type, b *Type, exact bool, depth int) *pr
 			return &printer.ConversionTest{Kind: printer.ConversionTestKindNotNull}
 		case kindA == "object" && kindB == "array":
 			return &printer.ConversionTest{Kind: printer.ConversionTestKindNotArray}
-		case slices.Contains(nominalKinds, kindA):
-			return &printer.ConversionTest{Kind: printer.ConversionTestKindInstance, Text: kindA}
-		case kindA == "object" && slices.Contains(nominalKinds, kindB):
-			return &printer.ConversionTest{Kind: printer.ConversionTestKindNotInstance, Text: kindB}
+		case isNominalKind(kindA):
+			return p.c.newInstanceTest(kindA)
+		case kindA == "object" && isNominalKind(kindB):
+			return notNominalTest()
 		}
 		return &printer.ConversionTest{Kind: printer.ConversionTestKindTypeof, Text: kindA}
 	case isUnitType(a) && isUnitType(b):
@@ -1008,7 +1008,7 @@ func isSameConversionTest(a *printer.ConversionTest, b *printer.ConversionTest) 
 		// It can contain itself.
 		return a == b
 	}
-	return a.Kind == b.Kind && a.Text == b.Text && a.Value == b.Value && a.Length == b.Length && a.Label == b.Label && slices.Equal(a.Names, b.Names) && slices.EqualFunc(a.Operands, b.Operands, isSameConversionTest)
+	return a.Kind == b.Kind && a.Text == b.Text && a.Value == b.Value && a.Length == b.Length && a.Label == b.Label && a.Class == b.Class && slices.Equal(a.Names, b.Names) && slices.EqualFunc(a.Operands, b.Operands, isSameConversionTest)
 }
 
 func combineConversionTests(kind printer.ConversionTestKind, tests []*printer.ConversionTest) *printer.ConversionTest {
@@ -1059,7 +1059,7 @@ func (p *conversionPlanner) typeofKind(t *Type) string {
 	case valueKindFunction:
 		return "function"
 	case valueKindNominal:
-		return t.symbol.Name()
+		return p.c.nominalKindOf(t)
 	}
 	return ""
 }

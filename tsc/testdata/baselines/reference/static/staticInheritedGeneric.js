@@ -39,7 +39,7 @@ export {};
 
 //// [staticInheritedGeneric.js]
 // Generic functions also give `undefined` for a property that is missing.
-import { Error as __Error, console as __console, decimal as __decimal } from "./ts-static-runtime.mjs";
+import { Class as __Class, console as __console } from "./ts-static-runtime.mjs";
 const read = (v) => __get_1(v, "constructor");
 const readByKey = (v, k) => __get_1(v, k);
 __console.log(read({}), read({ constructor: "c" }), readByKey({}, "toString"), readByKey({ toString: "s" }, "toString"));
@@ -50,7 +50,7 @@ __console.log(byKey({}, "constructor"), byKey({ constructor: "c" }, "constructor
 console.log(byKey(["a", "b"], 1.0));
 const pattern = (v) => {
     const { constructor, ...rest } = __convert_1(v);
-    console.log(typeof rest.a === "string" ? (({ a }) => a)(__convert_2(rest)) : typeof rest === "object" && rest !== null && !Array.isArray(rest) && !(rest instanceof __Error) && !(rest instanceof __decimal) && typeof rest.b === "string" ? (({ b }) => b)(__convert_3(rest)) : (others => "others")(rest));
+    console.log(typeof rest.a === "string" ? (({ a }) => a)(__convert_2(rest)) : typeof rest === "object" && rest !== null && !Array.isArray(rest) && !(rest instanceof __Class) && typeof rest.b === "string" ? (({ b }) => b)(__convert_3(rest)) : (others => "others")(rest));
     return constructor;
 };
 __console.log(pattern({ a: "a" }), pattern({ constructor: "c", b: "b" }));
@@ -97,17 +97,22 @@ function __convert_7(v) {
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

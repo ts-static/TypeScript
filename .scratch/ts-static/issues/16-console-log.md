@@ -40,4 +40,4 @@ The earlier idea was that the types of the parameters follow from the first stri
 
 `staticConsole` and `staticConsoleErrors` are the tests. Other tests printed functions or `void`, and now call the function or use `match`.
 
-Not covered: classes of the program. A class never converts to a record, so `Printable` needs a rule for them, see ticket 27.
+Not covered: classes of the program. A class never converts to a record, so `Printable` needs a rule for them, see ticket 44.

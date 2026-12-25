@@ -1,0 +1,270 @@
+//// [tests/cases/static/staticClassesFiles.ts] ////
+
+=== email.ts ===
+import { show } from "./show.js";
+>show : (v: Email | string) => string
+
+export class Email { constructor(public text: string) {} }
+>Email : Email
+>text : string
+
+class Internal { constructor(public text: string) {} }
+>Internal : Internal
+>text : string
+
+export const internal = new Internal("internal");
+>internal : Internal
+>new Internal("internal") : Internal
+>Internal : typeof Internal
+>"internal" : "internal"
+
+export const isEmail = <T>(v: T): boolean => match(v, (e: Email) => true, _ => false);
+>isEmail : <T>(v: T) => boolean
+><T>(v: T): boolean => match(v, (e: Email) => true, _ => false) : <T>(v: T) => boolean
+>v : T
+>match(v, (e: Email) => true, _ => false) : boolean
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(e: Email) => true : (e: Email) => true
+>e : Email
+>true : true
+>_ => false : (_: Unmatched<T, Email>) => false
+>_ : Unmatched<T, Email>
+>false : false
+
+export const isInternal = <T extends string | Internal>(v: T, f: () => T): string => match(f(), (e: Internal) => new Internal("i").text + e.text, _ => "other");
+>isInternal : <T extends string | Internal>(v: T, f: () => T) => string
+><T extends string | Internal>(v: T, f: () => T): string => match(f(), (e: Internal) => new Internal("i").text + e.text, _ => "other") : <T extends string | Internal>(v: T, f: () => T) => string
+>v : T
+>f : () => T
+>match(f(), (e: Internal) => new Internal("i").text + e.text, _ => "other") : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>f() : T
+>f : () => T
+>(e: Internal) => new Internal("i").text + e.text : (e: Internal) => string
+>e : Internal
+>new Internal("i").text + e.text : string
+>new Internal("i").text : string
+>new Internal("i") : Internal
+>Internal : typeof Internal
+>"i" : "i"
+>text : string
+>e.text : string
+>e : Internal
+>text : string
+>_ => "other" : (_: Unmatched<T, Internal>) => "other"
+>_ : Unmatched<T, Internal>
+>"other" : "other"
+
+// The two files need each other.
+export const shown = show(new Email("shown"));
+>shown : string
+>show(new Email("shown")) : string
+>show : (v: Email | string) => string
+>new Email("shown") : Email
+>Email : typeof Email
+>"shown" : "shown"
+
+=== other/email.ts ===
+export class Email { constructor(public text: string) {} }
+>Email : Email
+>text : string
+
+=== show.ts ===
+import type { Email } from "./email.js";
+>Email : Email
+
+export function show(v: Email | string): string { return match(v, (e: Email) => `email ${e.text}`, s => s); }
+>show : (v: Email | string) => string
+>v : string | Email
+>match(v, (e: Email) => `email ${e.text}`, s => s) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | Email
+>(e: Email) => `email ${e.text}` : (e: Email) => string
+>e : Email
+>`email ${e.text}` : string
+>e.text : string
+>e : Email
+>text : string
+>s => s : (s: string) => string
+>s : string
+>s : string
+
+=== main.ts ===
+import { Email, internal, isEmail, isInternal, shown } from "./email.js";
+>Email : typeof Email
+>internal : Internal
+>isEmail : <T>(v: T) => boolean
+>isInternal : <T extends string | Internal>(v: T, f: () => T) => string
+>shown : string
+
+import { Email as Other } from "./other/email.js";
+>Email : typeof Other
+>Other : typeof Other
+
+import { show } from "./show.js";
+>show : (v: Email | string) => string
+
+const which = (v: Email | Other | { text: string }) => match(v,
+>which : (v: Email | Other | { text: string; }) => string
+>(v: Email | Other | { text: string }) => match(v,    (e: Email) => `first ${e.text}`,    (e: Other) => `second ${e.text}`,    r => `record ${r.text}`) : (v: Email | Other | { text: string; }) => string
+>v : Email | Other | { text: string; }
+>text : string
+>match(v,    (e: Email) => `first ${e.text}`,    (e: Other) => `second ${e.text}`,    r => `record ${r.text}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Email | Other | { text: string; }
+
+    (e: Email) => `first ${e.text}`,
+>(e: Email) => `first ${e.text}` : (e: Email) => string
+>e : Email
+>`first ${e.text}` : string
+>e.text : string
+>e : Email
+>text : string
+
+    (e: Other) => `second ${e.text}`,
+>(e: Other) => `second ${e.text}` : (e: Other) => string
+>e : Other
+>`second ${e.text}` : string
+>e.text : string
+>e : Other
+>text : string
+
+    r => `record ${r.text}`);
+>r => `record ${r.text}` : (r: { text: string; }) => string
+>r : { text: string; }
+>`record ${r.text}` : string
+>r.text : string
+>r : { text: string; }
+>text : string
+
+console.log(which(new Email("a")), which(new Other("b")), which({ text: "c" }));
+>console.log(which(new Email("a")), which(new Other("b")), which({ text: "c" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>which(new Email("a")) : string
+>which : (v: Email | Other | { text: string; }) => string
+>new Email("a") : Email
+>Email : typeof Email
+>"a" : "a"
+>which(new Other("b")) : string
+>which : (v: Email | Other | { text: string; }) => string
+>new Other("b") : Other
+>Other : typeof Other
+>"b" : "b"
+>which({ text: "c" }) : string
+>which : (v: Email | Other | { text: string; }) => string
+>{ text: "c" } : { text: string; }
+>text : string
+>"c" : "c"
+
+console.log(isEmail(new Email("a")), isEmail(new Other("b")), isEmail({ text: "c" }));
+>console.log(isEmail(new Email("a")), isEmail(new Other("b")), isEmail({ text: "c" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isEmail(new Email("a")) : boolean
+>isEmail : <T>(v: T) => boolean
+>new Email("a") : Email
+>Email : typeof Email
+>"a" : "a"
+>isEmail(new Other("b")) : boolean
+>isEmail : <T>(v: T) => boolean
+>new Other("b") : Other
+>Other : typeof Other
+>"b" : "b"
+>isEmail({ text: "c" }) : boolean
+>isEmail : <T>(v: T) => boolean
+>{ text: "c" } : { text: string; }
+>text : string
+>"c" : "c"
+
+console.log(show(new Email("d")), show("e"), shown);
+>console.log(show(new Email("d")), show("e"), shown) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>show(new Email("d")) : string
+>show : (v: Email | string) => string
+>new Email("d") : Email
+>Email : typeof Email
+>"d" : "d"
+>show("e") : string
+>show : (v: Email | string) => string
+>"e" : "e"
+>shown : string
+
+console.log(match(internal, ({ text }) => text), isInternal("a", () => "b"), isInternal(internal, () => internal));
+>console.log(match(internal, ({ text }) => text), isInternal("a", () => "b"), isInternal(internal, () => internal)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>match(internal, ({ text }) => text) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>internal : Internal
+>({ text }) => text : ({ text }: Internal) => string
+>text : string
+>text : string
+>isInternal("a", () => "b") : string
+>isInternal : <T extends string | Internal>(v: T, f: () => T) => string
+>"a" : "a"
+>() => "b" : () => "b"
+>"b" : "b"
+>isInternal(internal, () => internal) : string
+>isInternal : <T extends string | Internal>(v: T, f: () => T) => string
+>internal : Internal
+>() => internal : () => Internal
+>internal : Internal
+
+const maybe = (v: string | typeof internal) => match(v, (s: string) => s, i => i.text);
+>maybe : (v: string | typeof internal) => string
+>(v: string | typeof internal) => match(v, (s: string) => s, i => i.text) : (v: string | typeof internal) => string
+>v : string | Internal
+>internal : Internal
+>match(v, (s: string) => s, i => i.text) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | Internal
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>i => i.text : (i: Internal) => string
+>i : Internal
+>i.text : string
+>i : Internal
+>text : string
+
+const inferred = (v: { text: string } | typeof internal) => match(v, (i: typeof internal) => "internal", _ => "record");
+>inferred : (v: { text: string; } | typeof internal) => "internal" | "record"
+>(v: { text: string } | typeof internal) => match(v, (i: typeof internal) => "internal", _ => "record") : (v: { text: string; } | typeof internal) => "internal" | "record"
+>v : { text: string; } | Internal
+>text : string
+>internal : Internal
+>match(v, (i: typeof internal) => "internal", _ => "record") : "internal" | "record"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { text: string; } | Internal
+>(i: typeof internal) => "internal" : (i: typeof internal) => "internal"
+>i : Internal
+>internal : Internal
+>"internal" : "internal"
+>_ => "record" : (_: { text: string; }) => "record"
+>_ : { text: string; }
+>"record" : "record"
+
+console.log(maybe(internal), inferred(internal), inferred({ text: "r" }));
+>console.log(maybe(internal), inferred(internal), inferred({ text: "r" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>maybe(internal) : string
+>maybe : (v: string | typeof internal) => string
+>internal : Internal
+>inferred(internal) : "internal" | "record"
+>inferred : (v: { text: string; } | typeof internal) => "internal" | "record"
+>internal : Internal
+>inferred({ text: "r" }) : "internal" | "record"
+>inferred : (v: { text: string; } | typeof internal) => "internal" | "record"
+>{ text: "r" } : { text: string; }
+>text : string
+>"r" : "r"
+

@@ -1,0 +1,201 @@
+//// [tests/cases/static/staticClassesFiles.ts] ////
+
+=== email.ts ===
+import { show } from "./show.js";
+>show : Symbol(show, Decl(email.ts, 0, 8))
+
+export class Email { constructor(public text: string) {} }
+>Email : Symbol(Email, Decl(email.ts, 0, 33))
+>text : Symbol(Email.text, Decl(email.ts, 1, 33))
+
+class Internal { constructor(public text: string) {} }
+>Internal : Symbol(Internal, Decl(email.ts, 1, 58))
+>text : Symbol(Internal.text, Decl(email.ts, 2, 29))
+
+export const internal = new Internal("internal");
+>internal : Symbol(internal, Decl(email.ts, 3, 12))
+>Internal : Symbol(Internal, Decl(email.ts, 1, 58))
+
+export const isEmail = <T>(v: T): boolean => match(v, (e: Email) => true, _ => false);
+>isEmail : Symbol(isEmail, Decl(email.ts, 4, 12))
+>T : Symbol(T, Decl(email.ts, 4, 24))
+>v : Symbol(v, Decl(email.ts, 4, 27))
+>T : Symbol(T, Decl(email.ts, 4, 24))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(email.ts, 4, 27))
+>e : Symbol(e, Decl(email.ts, 4, 55))
+>Email : Symbol(Email, Decl(email.ts, 0, 33))
+>_ : Symbol(_, Decl(email.ts, 4, 73))
+
+export const isInternal = <T extends string | Internal>(v: T, f: () => T): string => match(f(), (e: Internal) => new Internal("i").text + e.text, _ => "other");
+>isInternal : Symbol(isInternal, Decl(email.ts, 5, 12))
+>T : Symbol(T, Decl(email.ts, 5, 27))
+>Internal : Symbol(Internal, Decl(email.ts, 1, 58))
+>v : Symbol(v, Decl(email.ts, 5, 56))
+>T : Symbol(T, Decl(email.ts, 5, 27))
+>f : Symbol(f, Decl(email.ts, 5, 61))
+>T : Symbol(T, Decl(email.ts, 5, 27))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(email.ts, 5, 61))
+>e : Symbol(e, Decl(email.ts, 5, 97))
+>Internal : Symbol(Internal, Decl(email.ts, 1, 58))
+>new Internal("i").text : Symbol(Internal.text, Decl(email.ts, 2, 29))
+>Internal : Symbol(Internal, Decl(email.ts, 1, 58))
+>text : Symbol(Internal.text, Decl(email.ts, 2, 29))
+>e.text : Symbol(Internal.text, Decl(email.ts, 2, 29))
+>e : Symbol(e, Decl(email.ts, 5, 97))
+>text : Symbol(Internal.text, Decl(email.ts, 2, 29))
+>_ : Symbol(_, Decl(email.ts, 5, 145))
+
+// The two files need each other.
+export const shown = show(new Email("shown"));
+>shown : Symbol(shown, Decl(email.ts, 7, 12))
+>show : Symbol(show, Decl(email.ts, 0, 8))
+>Email : Symbol(Email, Decl(email.ts, 0, 33))
+
+=== other/email.ts ===
+export class Email { constructor(public text: string) {} }
+>Email : Symbol(Email, Decl(email.ts, 0, 0))
+>text : Symbol(Email.text, Decl(email.ts, 0, 33))
+
+=== show.ts ===
+import type { Email } from "./email.js";
+>Email : Symbol(Email, Decl(show.ts, 0, 13))
+
+export function show(v: Email | string): string { return match(v, (e: Email) => `email ${e.text}`, s => s); }
+>show : Symbol(show, Decl(show.ts, 0, 40))
+>v : Symbol(v, Decl(show.ts, 1, 21))
+>Email : Symbol(Email, Decl(show.ts, 0, 13))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(show.ts, 1, 21))
+>e : Symbol(e, Decl(show.ts, 1, 67))
+>Email : Symbol(Email, Decl(show.ts, 0, 13))
+>e.text : Symbol(Email.text, Decl(email.ts, 1, 33))
+>e : Symbol(e, Decl(show.ts, 1, 67))
+>text : Symbol(Email.text, Decl(email.ts, 1, 33))
+>s : Symbol(s, Decl(show.ts, 1, 98))
+>s : Symbol(s, Decl(show.ts, 1, 98))
+
+=== main.ts ===
+import { Email, internal, isEmail, isInternal, shown } from "./email.js";
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>internal : Symbol(internal, Decl(main.ts, 0, 15))
+>isEmail : Symbol(isEmail, Decl(main.ts, 0, 25))
+>isInternal : Symbol(isInternal, Decl(main.ts, 0, 34))
+>shown : Symbol(shown, Decl(main.ts, 0, 46))
+
+import { Email as Other } from "./other/email.js";
+>Email : Symbol(Other, Decl(email.ts, 0, 0))
+>Other : Symbol(Other, Decl(main.ts, 1, 8))
+
+import { show } from "./show.js";
+>show : Symbol(show, Decl(main.ts, 2, 8))
+
+const which = (v: Email | Other | { text: string }) => match(v,
+>which : Symbol(which, Decl(main.ts, 4, 5))
+>v : Symbol(v, Decl(main.ts, 4, 15))
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>Other : Symbol(Other, Decl(main.ts, 1, 8))
+>text : Symbol(text, Decl(main.ts, 4, 35))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(main.ts, 4, 15))
+
+    (e: Email) => `first ${e.text}`,
+>e : Symbol(e, Decl(main.ts, 5, 5))
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>e.text : Symbol(Email.text, Decl(email.ts, 1, 33))
+>e : Symbol(e, Decl(main.ts, 5, 5))
+>text : Symbol(Email.text, Decl(email.ts, 1, 33))
+
+    (e: Other) => `second ${e.text}`,
+>e : Symbol(e, Decl(main.ts, 6, 5))
+>Other : Symbol(Other, Decl(main.ts, 1, 8))
+>e.text : Symbol(Other.text, Decl(email.ts, 0, 33))
+>e : Symbol(e, Decl(main.ts, 6, 5))
+>text : Symbol(Other.text, Decl(email.ts, 0, 33))
+
+    r => `record ${r.text}`);
+>r : Symbol(r, Decl(main.ts, 6, 37))
+>r.text : Symbol(text, Decl(main.ts, 4, 35))
+>r : Symbol(r, Decl(main.ts, 6, 37))
+>text : Symbol(text, Decl(main.ts, 4, 35))
+
+console.log(which(new Email("a")), which(new Other("b")), which({ text: "c" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>which : Symbol(which, Decl(main.ts, 4, 5))
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>which : Symbol(which, Decl(main.ts, 4, 5))
+>Other : Symbol(Other, Decl(main.ts, 1, 8))
+>which : Symbol(which, Decl(main.ts, 4, 5))
+>text : Symbol(text, Decl(main.ts, 8, 65))
+
+console.log(isEmail(new Email("a")), isEmail(new Other("b")), isEmail({ text: "c" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isEmail : Symbol(isEmail, Decl(main.ts, 0, 25))
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>isEmail : Symbol(isEmail, Decl(main.ts, 0, 25))
+>Other : Symbol(Other, Decl(main.ts, 1, 8))
+>isEmail : Symbol(isEmail, Decl(main.ts, 0, 25))
+>text : Symbol(text, Decl(main.ts, 9, 71))
+
+console.log(show(new Email("d")), show("e"), shown);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(main.ts, 2, 8))
+>Email : Symbol(Email, Decl(main.ts, 0, 8))
+>show : Symbol(show, Decl(main.ts, 2, 8))
+>shown : Symbol(shown, Decl(main.ts, 0, 46))
+
+console.log(match(internal, ({ text }) => text), isInternal("a", () => "b"), isInternal(internal, () => internal));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>internal : Symbol(internal, Decl(main.ts, 0, 15))
+>text : Symbol(text, Decl(main.ts, 11, 30))
+>text : Symbol(text, Decl(main.ts, 11, 30))
+>isInternal : Symbol(isInternal, Decl(main.ts, 0, 34))
+>isInternal : Symbol(isInternal, Decl(main.ts, 0, 34))
+>internal : Symbol(internal, Decl(main.ts, 0, 15))
+>internal : Symbol(internal, Decl(main.ts, 0, 15))
+
+const maybe = (v: string | typeof internal) => match(v, (s: string) => s, i => i.text);
+>maybe : Symbol(maybe, Decl(main.ts, 12, 5))
+>v : Symbol(v, Decl(main.ts, 12, 15))
+>internal : Symbol(internal, Decl(main.ts, 0, 15))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(main.ts, 12, 15))
+>s : Symbol(s, Decl(main.ts, 12, 57))
+>s : Symbol(s, Decl(main.ts, 12, 57))
+>i : Symbol(i, Decl(main.ts, 12, 73))
+>i.text : Symbol(Internal.text, Decl(email.ts, 2, 29))
+>i : Symbol(i, Decl(main.ts, 12, 73))
+>text : Symbol(Internal.text, Decl(email.ts, 2, 29))
+
+const inferred = (v: { text: string } | typeof internal) => match(v, (i: typeof internal) => "internal", _ => "record");
+>inferred : Symbol(inferred, Decl(main.ts, 13, 5))
+>v : Symbol(v, Decl(main.ts, 13, 18))
+>text : Symbol(text, Decl(main.ts, 13, 22))
+>internal : Symbol(internal, Decl(main.ts, 0, 15))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(main.ts, 13, 18))
+>i : Symbol(i, Decl(main.ts, 13, 70))
+>internal : Symbol(internal, Decl(main.ts, 0, 15))
+>_ : Symbol(_, Decl(main.ts, 13, 104))
+
+console.log(maybe(internal), inferred(internal), inferred({ text: "r" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>maybe : Symbol(maybe, Decl(main.ts, 12, 5))
+>internal : Symbol(internal, Decl(main.ts, 0, 15))
+>inferred : Symbol(inferred, Decl(main.ts, 13, 5))
+>internal : Symbol(internal, Decl(main.ts, 0, 15))
+>inferred : Symbol(inferred, Decl(main.ts, 13, 5))
+>text : Symbol(text, Decl(main.ts, 14, 59))
+

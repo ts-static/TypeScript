@@ -1,0 +1,128 @@
+staticClassesNominalErrors.ts(12,7): error TS2322: Type 'Meter' is not assignable to type 'Second'.
+staticClassesNominalErrors.ts(13,7): error TS2322: Type 'Meter' is not assignable to type 'Value'.
+staticClassesNominalErrors.ts(14,21): error TS18196: Type 'Meter' cannot be converted to type '{}' because they are different kinds of values.
+staticClassesNominalErrors.ts(15,7): error TS2322: Type 'Meter' is not assignable to type '{ [key: string]: double; }'.
+staticClassesNominalErrors.ts(16,7): error TS2322: Type '{ value: 1; }' is not assignable to type 'Meter'.
+staticClassesNominalErrors.ts(17,27): error TS2322: Type 'Meter' is not assignable to type 'Second'.
+staticClassesNominalErrors.ts(18,37): error TS2322: Type 'Meter' is not assignable to type 'Value'.
+staticClassesNominalErrors.ts(19,7): error TS2322: Type 'Meter' is not assignable to type 'Second | Value'.
+  Type 'Meter' is not assignable to type 'Value'.
+staticClassesNominalErrors.ts(21,9): error TS2345: Argument of type 'Meter' is not assignable to parameter of type 'Value'.
+staticClassesNominalErrors.ts(23,18): error TS18236: A value of type 'Meter' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+staticClassesNominalErrors.ts(24,12): error TS18236: A value of type 'Meter' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+staticClassesNominalErrors.ts(25,19): error TS18236: A value of type 'Meter' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+staticClassesNominalErrors.ts(28,20): error TS18236: A value of type 'Copies' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+staticClassesNominalErrors.ts(30,13): error TS18237: Type 'Both' cannot be used when option 'static' is enabled. No value belongs to all of its parts.
+staticClassesNominalErrors.ts(33,7): error TS2322: Type 'typeof Meter' is not assignable to type '{ parse: () => bigint; }'.
+staticClassesNominalErrors.ts(34,25): error TS2339: Property 'prototype' does not exist on type 'typeof Meter'.
+staticClassesNominalErrors.ts(35,33): error TS2341: Property 'value' is private and only accessible within class 'Hidden'.
+staticClassesNominalErrors.ts(36,57): error TS18235: This handler can never be reached, because no member of type 'string | Hidden' declares all properties of this pattern.
+staticClassesNominalErrors.ts(38,15): error TS18224: Values of types 'Meter' and 'Meter' cannot be compared with '===' yet when option 'static' is enabled, because both can be an object, array or function.
+staticClassesNominalErrors.ts(39,17): error TS18247: A value of type 'Meter' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+staticClassesNominalErrors.ts(39,23): error TS18247: A value of type 'Meter' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+staticClassesNominalErrors.ts(40,29): error TS2345: Argument of type 'Meter' is not assignable to parameter of type 'Printable'.
+  Type 'Meter' is not assignable to type '{ [key: string]: Printable; }'.
+staticClassesNominalErrors.ts(42,40): error TS18229: No handler of this 'match' covers type 'Second'.
+staticClassesNominalErrors.ts(43,42): error TS18230: This handler can never be reached, because the value has type 'Meter' here, which never fits type 'Second'.
+staticClassesNominalErrors.ts(44,48): error TS18230: This handler can never be reached, because the value has type 'Meter' here, which never fits type 'Value'.
+
+
+==== staticClassesNominalErrors.ts (25 errors) ====
+    // A class never converts to or from anything else.
+    
+    
+    export {};
+    
+    class Meter { constructor(public value: double) {} }
+    class Second { constructor(public value: double) {} }
+    class Hidden { constructor(private value: double) {} }
+    type Value = { value: double };
+    
+    const m = new Meter(1);
+    const toOther: Second = m;
+          ~~~~~~~
+!!! error TS2322: Type 'Meter' is not assignable to type 'Second'.
+    const toRecord: Value = m;
+          ~~~~~~~~
+!!! error TS2322: Type 'Meter' is not assignable to type 'Value'.
+    const toEmpty: {} = m;
+                        ~
+!!! error TS18196: Type 'Meter' cannot be converted to type '{}' because they are different kinds of values.
+    const toDictionary: { [key: string]: double } = m;
+          ~~~~~~~~~~~~
+!!! error TS2322: Type 'Meter' is not assignable to type '{ [key: string]: double; }'.
+    const fromRecord: Meter = { value: 1 };
+          ~~~~~~~~~~
+!!! error TS2322: Type '{ value: 1; }' is not assignable to type 'Meter'.
+    const inList: Second[] = [m];
+                              ~
+!!! error TS2322: Type 'Meter' is not assignable to type 'Second'.
+    const asResult: () => Value = () => m;
+                                        ~
+!!! error TS2322: Type 'Meter' is not assignable to type 'Value'.
+!!! related TS6502 staticClassesNominalErrors.ts:18:17: The expected type comes from the return type of this signature.
+    const toUnion: Second | Value = m;
+          ~~~~~~~
+!!! error TS2322: Type 'Meter' is not assignable to type 'Second | Value'.
+!!! error TS2322:   Type 'Meter' is not assignable to type 'Value'.
+    const generic = <T extends Value>(v: T): double => v.value;
+    generic(m);
+            ~
+!!! error TS2345: Argument of type 'Meter' is not assignable to parameter of type 'Value'.
+    
+    const spread = { ...m };
+                     ~~~~
+!!! error TS18236: A value of type 'Meter' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+    const { ...rest } = m;
+               ~~~~
+!!! error TS18236: A value of type 'Meter' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+    const { value, ...others } = m;
+                      ~~~~~~
+!!! error TS18236: A value of type 'Meter' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+    class Copies {
+        x: bigint = 1;
+        f() { return { ...this }; }
+                       ~~~~~~~
+!!! error TS18236: A value of type 'Copies' cannot be copied into an object when option 'static' is enabled. Read the properties that are needed one by one.
+    }
+    type Both = Meter & { x: bigint };
+                ~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18237: Type 'Both' cannot be used when option 'static' is enabled. No value belongs to all of its parts.
+    
+    // The class itself
+    const asRecord: { parse: () => bigint } = Meter;
+          ~~~~~~~~
+!!! error TS2322: Type 'typeof Meter' is not assignable to type '{ parse: () => bigint; }'.
+    const prototype = Meter.prototype;
+                            ~~~~~~~~~
+!!! error TS2339: Property 'prototype' does not exist on type 'typeof Meter'.
+    const hidden = (v: Hidden) => v.value;
+                                    ~~~~~
+!!! error TS2341: Property 'value' is private and only accessible within class 'Hidden'.
+    const hiddenPattern = (v: Hidden | string) => match(v, ({ value }) => value, rest => rest);
+                                                            ~~~~~~~~~
+!!! error TS18235: This handler can never be reached, because no member of type 'string | Hidden' declares all properties of this pattern.
+    
+    const equal = m === new Meter(1);
+                  ~~~~~~~~~~~~~~~~~~
+!!! error TS18224: Values of types 'Meter' and 'Meter' cannot be compared with '===' yet when option 'static' is enabled, because both can be an object, array or function.
+    const text = `${m}` + m;
+                    ~
+!!! error TS18247: A value of type 'Meter' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+                          ~
+!!! error TS18247: A value of type 'Meter' cannot be inserted into a string when option 'static' is enabled. Only a string, boolean, bigint, double or decimal can.
+    const printed = console.log(m);
+                                ~
+!!! error TS2345: Argument of type 'Meter' is not assignable to parameter of type 'Printable'.
+!!! error TS2345:   Type 'Meter' is not assignable to type '{ [key: string]: Printable; }'.
+    
+    const missing = (v: Meter | Second) => match(v, (m: Meter) => 1);
+                                           ~~~~~
+!!! error TS18229: No handler of this 'match' covers type 'Second'.
+    const never = (v: Meter) => match(v, (s: Second) => 1, m => 2);
+                                             ~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'Meter' here, which never fits type 'Second'.
+    const neverRecord = (v: Meter) => match(v, (s: Value) => 1, m => 2);
+                                                   ~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type 'Meter' here, which never fits type 'Value'.
+    

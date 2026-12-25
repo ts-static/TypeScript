@@ -33,7 +33,10 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 
 - A nominal type is told apart by its declaration: `string`, `double`, `decimal`, `Error`, and classes of the program. Each is its own kind (ADR 0008).
 - It never converts to or from a structural type, also not to `{}` or a dictionary. Spreading its value into a record is an error.
-- A class has fields, private members, a constructor, methods and static functions. It has no `extends`, and at first no type parameters.
+- A class has fields, private members, a constructor, methods and static functions. It has no `extends`, and at first no type parameters. It is declared at the top level of a file, with a name.
+- The type of a field is written or follows from its initial value. A field can't have the name of a property that every JavaScript object inherits, such as `toString`; a method can, except `__proto__`.
+- Only the constructor assigns fields, each one at most once and by a statement of its own. It returns no value.
+- At runtime all classes extend one hidden class, so one test tells records apart from their values. Each class also extends a hidden class of its own, and a test for the class is `instanceof` with that one. The hidden classes of `email.ts` are in `email.classes.mjs`, which imports only the runtime. So no file has to import a class of the program to test for it.
 - Values of a class are immutable and equal when all fields are, including private ones. A class can't define its own equality.
 - `this` is allowed in classes only. While a value is being created, only as `this.field` and not inside a function.
 - Reading a method without calling it, as in `const { map } = xs`, gives a function bound to its value
@@ -117,7 +120,7 @@ const text = match(value,
 ## Standard library
 
 - Strings, `double` and `bigint` maths, array functions
-- `console.log` prints values of the type `Printable`, which is everything except functions, and records and arrays that contain functions. A `%` in a text has no special meaning (ticket 16).
+- `console.log` prints values of the type `Printable`, which is everything except functions, and records and arrays that contain functions. A `%` in a text has no special meaning (ticket 16). Classes of the program follow with ticket 44.
 - `Json`: `null`, booleans, `decimal`, strings, arrays and string-keyed objects
 - `JSON.parse` returns `Json | Error`. Numbers of any size and precision are kept exactly.
 - `divide(a, b)` on `bigint` returns `bigint | undefined`, or `bigint` when the divisor is proven not to be zero
@@ -131,7 +134,7 @@ const text = match(value,
 
 1. **End to end** (completed 2026-12-24): decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, comparisons, `match`, versions of generic functions, conversions, and the test suite.
 
-   **1b, in progress:** structural `===`, `<` for `decimal`, `?.` for `Error`, overloads, classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, and the gaps in ticket 35. Until then, `===` works only on primitives, and overloads are errors. Template strings (ticket 43) are done. The order of the others is: classes, structural `===`, then the rest.
+   **1b, in progress:** structural `===`, `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, and the gaps in ticket 35. Until then, `===` works only on primitives, and overloads are errors. Template strings (ticket 43) and classes (ticket 27) are done. Structural `===` is next, then the rest.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.

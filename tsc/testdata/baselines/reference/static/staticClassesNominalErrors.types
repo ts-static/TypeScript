@@ -1,0 +1,206 @@
+//// [tests/cases/static/staticClassesNominalErrors.ts] ////
+
+=== staticClassesNominalErrors.ts ===
+// A class never converts to or from anything else.
+
+
+export {};
+
+class Meter { constructor(public value: double) {} }
+>Meter : Meter
+>value : double
+
+class Second { constructor(public value: double) {} }
+>Second : Second
+>value : double
+
+class Hidden { constructor(private value: double) {} }
+>Hidden : Hidden
+>value : double
+
+type Value = { value: double };
+>Value : Value
+>value : double
+
+const m = new Meter(1);
+>m : Meter
+>new Meter(1) : Meter
+>Meter : typeof Meter
+>1 : 1
+
+const toOther: Second = m;
+>toOther : Second
+>m : Meter
+
+const toRecord: Value = m;
+>toRecord : Value
+>m : Meter
+
+const toEmpty: {} = m;
+>toEmpty : {}
+>m : Meter
+
+const toDictionary: { [key: string]: double } = m;
+>toDictionary : { [key: string]: double; }
+>key : string
+>m : Meter
+
+const fromRecord: Meter = { value: 1 };
+>fromRecord : Meter
+>{ value: 1 } : { value: 1; }
+>value : 1
+>1 : 1
+
+const inList: Second[] = [m];
+>inList : Second[]
+>[m] : Meter[]
+>m : Meter
+
+const asResult: () => Value = () => m;
+>asResult : () => Value
+>() => m : () => Meter
+>m : Meter
+
+const toUnion: Second | Value = m;
+>toUnion : Second | Value
+>m : Meter
+
+const generic = <T extends Value>(v: T): double => v.value;
+>generic : <T extends Value>(v: T) => double
+><T extends Value>(v: T): double => v.value : <T extends Value>(v: T) => double
+>v : T
+>v.value : double
+>v : T
+>value : double
+
+generic(m);
+>generic(m) : double
+>generic : <T extends Value>(v: T) => double
+>m : Meter
+
+const spread = { ...m };
+>spread : { value: double; }
+>{ ...m } : { value: double; }
+>m : Meter
+
+const { ...rest } = m;
+>rest : { value: double; }
+>m : Meter
+
+const { value, ...others } = m;
+>value : double
+>others : {}
+>m : Meter
+
+class Copies {
+>Copies : Copies
+
+    x: bigint = 1;
+>x : bigint
+>1 : 1
+
+    f() { return { ...this }; }
+>f : () => { x: bigint; }
+>{ ...this } : { x: bigint; }
+>this : Copies
+}
+type Both = Meter & { x: bigint };
+>Both : Both
+>x : bigint
+
+// The class itself
+const asRecord: { parse: () => bigint } = Meter;
+>asRecord : { parse: () => bigint; }
+>parse : () => bigint
+>Meter : typeof Meter
+
+const prototype = Meter.prototype;
+>prototype : any
+>Meter.prototype : any
+>Meter : typeof Meter
+>prototype : any
+
+const hidden = (v: Hidden) => v.value;
+>hidden : (v: Hidden) => double
+>(v: Hidden) => v.value : (v: Hidden) => double
+>v : Hidden
+>v.value : double
+>v : Hidden
+>value : double
+
+const hiddenPattern = (v: Hidden | string) => match(v, ({ value }) => value, rest => rest);
+>hiddenPattern : (v: Hidden | string) => any
+>(v: Hidden | string) => match(v, ({ value }) => value, rest => rest) : (v: Hidden | string) => any
+>v : string | Hidden
+>match(v, ({ value }) => value, rest => rest) : any
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | Hidden
+>({ value }) => value : ({ value }: any) => any
+>value : any
+>value : any
+>rest => rest : (rest: string | Hidden) => string | Hidden
+>rest : string | Hidden
+>rest : string | Hidden
+
+const equal = m === new Meter(1);
+>equal : boolean
+>m === new Meter(1) : boolean
+>m : Meter
+>new Meter(1) : Meter
+>Meter : typeof Meter
+>1 : 1
+
+const text = `${m}` + m;
+>text : string
+>`${m}` + m : string
+>`${m}` : string
+>m : Meter
+>m : Meter
+
+const printed = console.log(m);
+>printed : void
+>console.log(m) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>m : Meter
+
+const missing = (v: Meter | Second) => match(v, (m: Meter) => 1);
+>missing : (v: Meter | Second) => 1
+>(v: Meter | Second) => match(v, (m: Meter) => 1) : (v: Meter | Second) => 1
+>v : Meter | Second
+>match(v, (m: Meter) => 1) : 1
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Meter | Second
+>(m: Meter) => 1 : (m: Meter) => 1
+>m : Meter
+>1 : 1
+
+const never = (v: Meter) => match(v, (s: Second) => 1, m => 2);
+>never : (v: Meter) => 1 | 2
+>(v: Meter) => match(v, (s: Second) => 1, m => 2) : (v: Meter) => 1 | 2
+>v : Meter
+>match(v, (s: Second) => 1, m => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Meter
+>(s: Second) => 1 : (s: Second) => 1
+>s : Second
+>1 : 1
+>m => 2 : (m: Meter) => 2
+>m : Meter
+>2 : 2
+
+const neverRecord = (v: Meter) => match(v, (s: Value) => 1, m => 2);
+>neverRecord : (v: Meter) => 1 | 2
+>(v: Meter) => match(v, (s: Value) => 1, m => 2) : (v: Meter) => 1 | 2
+>v : Meter
+>match(v, (s: Value) => 1, m => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Meter
+>(s: Value) => 1 : (s: Value) => 1
+>s : Value
+>1 : 1
+>m => 2 : (m: Meter) => 2
+>m : Meter
+>2 : 2
+

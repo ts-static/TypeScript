@@ -57,13 +57,13 @@ export {};
 
 //// [staticInheritedMatch.js]
 // `match` and conversions don't mistake an inherited property for one of the value.
-import { Error as __Error, JSON as __JSON, console as __console, decimal as __decimal } from "./ts-static-runtime.mjs";
+import { Class as __Class, JSON as __JSON, console as __console, decimal as __decimal } from "./ts-static-runtime.mjs";
 const parsed = __JSON.parse('{ "a": "1", "__proto__": "p" }');
-typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) && !(parsed instanceof __Error) && !(parsed instanceof __decimal) && Object.entries(parsed).every(([k, e]) => typeof e === "string") ? ((v) => {
+typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) && !(parsed instanceof __Class) && Object.entries(parsed).every(([k, e]) => typeof e === "string") ? ((v) => {
     const { constructor, a, __proto__: p, ...rest } = __convert_1(v);
     __console.log(__get_1(v, "constructor"), __get_1(v, "toString"), __get_1(v, "__proto__"), constructor, a, p, rest);
 })(parsed) : (v => console.log("other"))(parsed);
-(v_1 => typeof v_1 === "object" && v_1 !== null && !Array.isArray(v_1) && !(v_1 instanceof __Error) && !(v_1 instanceof __decimal) && (__get_1(v_1, "constructor") === null || typeof __get_1(v_1, "constructor") === "string" || typeof __get_1(v_1, "constructor") === "boolean" || __get_1(v_1, "constructor") instanceof __decimal || Array.isArray(__get_1(v_1, "constructor")) || (typeof __get_1(v_1, "constructor") === "object" && __get_1(v_1, "constructor") !== null && !Array.isArray(__get_1(v_1, "constructor")) && !(__get_1(v_1, "constructor") instanceof __decimal))) ? ((v) => console.log("constructor", v.constructor))(__convert_2(v_1)) : typeof v_1 === "object" && v_1 !== null && !Array.isArray(v_1) && !(v_1 instanceof __Error) && !(v_1 instanceof __decimal) && (__get_1(v_1, "__proto__") === null || typeof __get_1(v_1, "__proto__") === "string" || typeof __get_1(v_1, "__proto__") === "boolean" || __get_1(v_1, "__proto__") instanceof __decimal || Array.isArray(__get_1(v_1, "__proto__")) || (typeof __get_1(v_1, "__proto__") === "object" && __get_1(v_1, "__proto__") !== null && !Array.isArray(__get_1(v_1, "__proto__")) && !(__get_1(v_1, "__proto__") instanceof __decimal))) ? ((v) => console.log("__proto__"))(__convert_3(v_1)) : (v => console.log("other"))(v_1))(__JSON.parse("{}"));
+(v_1 => typeof v_1 === "object" && v_1 !== null && !Array.isArray(v_1) && !(v_1 instanceof __Class) && (__get_1(v_1, "constructor") === null || typeof __get_1(v_1, "constructor") === "string" || typeof __get_1(v_1, "constructor") === "boolean" || __get_1(v_1, "constructor") instanceof __decimal || Array.isArray(__get_1(v_1, "constructor")) || (typeof __get_1(v_1, "constructor") === "object" && __get_1(v_1, "constructor") !== null && !Array.isArray(__get_1(v_1, "constructor")) && !(__get_1(v_1, "constructor") instanceof __Class))) ? ((v) => console.log("constructor", v.constructor))(__convert_2(v_1)) : typeof v_1 === "object" && v_1 !== null && !Array.isArray(v_1) && !(v_1 instanceof __Class) && (__get_1(v_1, "__proto__") === null || typeof __get_1(v_1, "__proto__") === "string" || typeof __get_1(v_1, "__proto__") === "boolean" || __get_1(v_1, "__proto__") instanceof __decimal || Array.isArray(__get_1(v_1, "__proto__")) || (typeof __get_1(v_1, "__proto__") === "object" && __get_1(v_1, "__proto__") !== null && !Array.isArray(__get_1(v_1, "__proto__")) && !(__get_1(v_1, "__proto__") instanceof __Class))) ? ((v) => console.log("__proto__"))(__convert_3(v_1)) : (v => console.log("other"))(v_1))(__JSON.parse("{}"));
 // Handlers with a pattern
 (v_2 => ((p_1) => {
     const { constructor } = __convert_4(p_1);
@@ -132,17 +132,22 @@ function __convert_12(v) {
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

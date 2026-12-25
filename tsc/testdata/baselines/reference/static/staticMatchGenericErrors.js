@@ -37,7 +37,7 @@ export {};
 
 //// [staticMatchGenericErrors.js]
 // A handler can be unreachable for every T.
-import { Error as __Error, decimal as __decimal } from "./ts-static-runtime.mjs";
+import { Class as __Class } from "./ts-static-runtime.mjs";
 const again = (v) => match(v, (s) => 1n, (s) => 2n, rest => 3n);
 const smaller = (v) => match(v, (s) => 1n, (a) => 2n, rest => 3n);
 const smallerRecord = (v) => match(v, (o) => 1n, (o) => 2n, rest => 3n);
@@ -50,7 +50,7 @@ const wrongRest = (v) => typeof v === "string" ? ((s) => s)(v) : (rest => rest)(
 const wrongLiteral = (v) => typeof v === "string" ? ((s) => "x")(v) : (rest => rest)(v);
 const wrongUnmatched = (v) => v;
 const wrongResult = ((v) => v === null ? ((n) => "none")(v) : (rest => rest)(v))(null);
-const cut = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Error) && !(v instanceof __decimal) && v.k === "a" ? ((o) => null)(__convert_1(v)) : (rest => rest)(v);
+const cut = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Class) && v.k === "a" ? ((o) => null)(__convert_1(v)) : (rest => rest)(v);
 const wrongLabels = (v) => cut(v);
 // These need versions of the function, which is no error.
 const parameter = () => { };
@@ -66,17 +66,22 @@ function __convert_1(v) {
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }

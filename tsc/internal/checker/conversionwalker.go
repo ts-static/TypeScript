@@ -424,6 +424,10 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 				})
 			}
 		}
+	case ast.KindPropertyDeclaration:
+		if initializer := node.Initializer(); initializer != nil {
+			w.convert(initializer, c.getTypeOfSymbol(c.getSymbolOfDeclaration(node)))
+		}
 	case ast.KindBindingElement:
 		if initializer := node.Initializer(); initializer != nil {
 			if ast.IsIdentifier(node.Name()) {

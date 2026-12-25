@@ -1,0 +1,381 @@
+//// [tests/cases/static/staticClassesAssignments.ts] ////
+
+=== staticClassesAssignments.ts ===
+// The constructor assigns every field exactly once. Nothing else assigns one.
+
+
+export {};
+
+class Allowed {
+>Allowed : Allowed
+
+    a: bigint;
+>a : bigint
+
+    b: bigint;
+>b : bigint
+
+    c?: bigint;
+>c : bigint | undefined
+
+    constructor(v: bigint) {
+>v : bigint
+
+        if (v === 1) {
+>v === 1 : boolean
+>v : bigint
+>1 : 1
+
+            this.a = 1;
+>this.a = 1 : 1
+>this.a : bigint
+>this : Allowed
+>a : bigint
+>1 : 1
+
+        } else if (v === 2) {
+>v === 2 : boolean
+>v : bigint
+>2 : 2
+
+            this.a = 2;
+>this.a = 2 : 2
+>this.a : bigint
+>this : Allowed
+>a : bigint
+>2 : 2
+
+            this.b = 3;
+>this.b = 3 : 3
+>this.b : bigint
+>this : Allowed
+>b : bigint
+>3 : 3
+
+            return;
+        } else {
+            throw new Error("a");
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+        }
+        this.b = 4;
+>this.b = 4 : 4
+>this.b : bigint
+>this : Allowed
+>b : bigint
+>4 : 4
+
+        { this.c = 5; }
+>this.c = 5 : 5
+>this.c : bigint
+>this : Allowed
+>c : bigint
+>5 : 5
+    }
+}
+
+class Twice {
+>Twice : Twice
+
+    a: bigint;
+>a : bigint
+
+    b: bigint = 1;
+>b : bigint
+>1 : 1
+
+    c: bigint;
+>c : bigint
+
+    d: bigint;
+>d : bigint
+
+    e?: bigint;
+>e : bigint | undefined
+
+    f?: bigint;
+>f : bigint | undefined
+
+    constructor(public p: bigint, xs: bigint[]) {
+>p : bigint
+>xs : bigint[]
+
+        this.a = 1;
+>this.a = 1 : 1
+>this.a : bigint
+>this : Twice
+>a : bigint
+>1 : 1
+
+        this.a = 2;
+>this.a = 2 : 2
+>this.a : bigint
+>this : Twice
+>a : bigint
+>2 : 2
+
+        this.b = 2;
+>this.b = 2 : 2
+>this.b : bigint
+>this : Twice
+>b : bigint
+>2 : 2
+
+        this.p = 3;
+>this.p = 3 : 3
+>this.p : bigint
+>this : Twice
+>p : bigint
+>3 : 3
+
+        if (p === 1) {
+>p === 1 : boolean
+>p : bigint
+>1 : 1
+
+            this.c = 1;
+>this.c = 1 : 1
+>this.c : bigint
+>this : Twice
+>c : bigint
+>1 : 1
+        }
+        this.c = 2;
+>this.c = 2 : 2
+>this.c : bigint
+>this : Twice
+>c : bigint
+>2 : 2
+
+        this.d = 1;
+>this.d = 1 : 1
+>this.d : bigint
+>this : Twice
+>d : bigint
+>1 : 1
+
+        for (const x of xs) this.e = x;
+>x : bigint
+>xs : bigint[]
+>this.e = x : bigint
+>this.e : bigint
+>this : Twice
+>e : bigint
+>x : bigint
+
+        label: {
+>label : any
+
+            if (p === 1) {
+>p === 1 : boolean
+>p : bigint
+>1 : 1
+
+                this.f = 1;
+>this.f = 1 : 1
+>this.f : bigint
+>this : Twice
+>f : bigint
+>1 : 1
+
+                break label;
+>label : any
+            }
+        }
+        this.f = 2;
+>this.f = 2 : 2
+>this.f : bigint
+>this : Twice
+>f : bigint
+>2 : 2
+    }
+}
+
+class Missing {
+>Missing : Missing
+
+    a: bigint;
+>a : bigint
+
+    b: bigint;
+>b : bigint
+
+    constructor(v: bigint) {
+>v : bigint
+
+        if (v === 1) return;
+>v === 1 : boolean
+>v : bigint
+>1 : 1
+
+        this.a = 1;
+>this.a = 1 : 1
+>this.a : bigint
+>this : Missing
+>a : bigint
+>1 : 1
+    }
+}
+
+class Forms {
+>Forms : Forms
+
+    a: bigint;
+>a : bigint
+
+    b: bigint;
+>b : bigint
+
+    c: bigint = 1;
+>c : bigint
+>1 : 1
+
+    d: { x: bigint };
+>d : { x: bigint; }
+>x : bigint
+
+    e: { x: bigint };
+>e : { x: bigint; }
+>x : bigint
+
+    constructor(xs: bigint[], other: Forms) {
+>xs : bigint[]
+>other : Forms
+
+        this.a = this.b = 1;
+>this.a = this.b = 1 : 1
+>this.a : bigint
+>this : Forms
+>a : bigint
+>this.b = 1 : 1
+>this.b : bigint
+>this : Forms
+>b : bigint
+>1 : 1
+
+        this.c += 1;
+>this.c += 1 : bigint
+>this.c : bigint
+>this : Forms
+>c : bigint
+>1 : 1
+
+        this.c++;
+>this.c++ : bigint
+>this.c : bigint
+>this : Forms
+>c : bigint
+
+        [this.c] = [1];
+>[this.c] = [1] : [bigint]
+>[this.c] : [bigint]
+>this.c : bigint
+>this : Forms
+>c : bigint
+>[1] : [bigint]
+>1 : 1
+
+        ({ c: this.c } = { c: 1 });
+>({ c: this.c } = { c: 1 }) : { c: bigint; }
+>{ c: this.c } = { c: 1 } : { c: bigint; }
+>{ c: this.c } : { c: bigint; }
+>c : bigint
+>this.c : bigint
+>this : Forms
+>c : bigint
+>{ c: 1 } : { c: bigint; }
+>c : bigint
+>1 : 1
+
+        const v = (this.d = { x: 1 });
+>v : { x: bigint; }
+>(this.d = { x: 1 }) : { x: bigint; }
+>this.d = { x: 1 } : { x: bigint; }
+>this.d : { x: bigint; }
+>this : Forms
+>d : { x: bigint; }
+>{ x: 1 } : { x: bigint; }
+>x : bigint
+>1 : 1
+
+        this["e"] = { x: 1 };
+>this["e"] = { x: 1 } : { x: bigint; }
+>this["e"] : { x: bigint; }
+>this : Forms
+>"e" : "e"
+>{ x: 1 } : { x: bigint; }
+>x : bigint
+>1 : 1
+
+        this.e = { x: 1 };
+>this.e = { x: 1 } : { x: bigint; }
+>this.e : { x: bigint; }
+>this : Forms
+>e : { x: bigint; }
+>{ x: 1 } : { x: bigint; }
+>x : bigint
+>1 : 1
+
+        this.e.x = 2;
+>this.e.x = 2 : 2
+>this.e.x : any
+>this.e : { x: bigint; }
+>this : Forms
+>e : { x: bigint; }
+>x : any
+>2 : 2
+
+        other.c = 2;
+>other.c = 2 : 2
+>other.c : any
+>other : Forms
+>c : any
+>2 : 2
+
+        this.f = () => 1;
+>this.f = () => 1 : () => bigint
+>this.f : any
+>this : Forms
+>f : any
+>() => 1 : () => bigint
+>1 : 1
+
+        xs.map(x => { this.c = x; return x; });
+>xs.map(x => { this.c = x; return x; }) : bigint[]
+>xs.map : <R>(f: (value: bigint) => R) => R[]
+>xs : bigint[]
+>map : <R>(f: (value: bigint) => R) => R[]
+>x => { this.c = x; return x; } : (x: bigint) => bigint
+>x : bigint
+>this.c = x : bigint
+>this.c : any
+>this : Forms
+>c : any
+>x : bigint
+>x : bigint
+    }
+    f(): bigint {
+>f : () => bigint
+
+        this.c = 2;
+>this.c = 2 : 2
+>this.c : any
+>this : Forms
+>c : any
+>2 : 2
+
+        return 1;
+>1 : 1
+    }
+}
+const forms = (v: Forms) => { v.c = 2; };
+>forms : (v: Forms) => void
+>(v: Forms) => { v.c = 2; } : (v: Forms) => void
+>v : Forms
+>v.c = 2 : 2
+>v.c : any
+>v : Forms
+>c : any
+>2 : 2
+

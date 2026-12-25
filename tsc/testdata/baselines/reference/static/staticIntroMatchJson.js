@@ -19,8 +19,8 @@ console.log(greet(`{ "name": `));
 
 //// [staticIntroMatchJson.js]
 // The playground's introduction shows this program.
-import { Error as __Error, JSON as __JSON, decimal as __decimal } from "./ts-static-runtime.mjs";
-const greet = (text) => (v_1 => typeof v_1 === "object" && v_1 !== null && !Array.isArray(v_1) && !(v_1 instanceof __Error) && !(v_1 instanceof __decimal) && typeof v_1.name === "string" ? (({ name }) => `Hello, ${name}!`)(__convert_1(v_1)) : Array.isArray(v_1) && v_1.every(e => typeof e === "object" && e !== null && !Array.isArray(e) && !(e instanceof __decimal) && typeof e.name === "string") ? ((users) => `Hello, all ${BigInt(users.length)} of you!`)(__convert_2(v_1)) : v_1 instanceof __Error ? ((_) => "This is no JSON.")(v_1) : (_ => "Who are you?")(v_1))(__JSON.parse(text));
+import { Class as __Class, Error as __Error, JSON as __JSON } from "./ts-static-runtime.mjs";
+const greet = (text) => (v_1 => typeof v_1 === "object" && v_1 !== null && !Array.isArray(v_1) && !(v_1 instanceof __Class) && typeof v_1.name === "string" ? (({ name }) => `Hello, ${name}!`)(__convert_1(v_1)) : Array.isArray(v_1) && v_1.every(e => typeof e === "object" && e !== null && !Array.isArray(e) && !(e instanceof __Class) && typeof e.name === "string") ? ((users) => `Hello, all ${BigInt(users.length)} of you!`)(__convert_2(v_1)) : v_1 instanceof __Error ? ((_) => "This is no JSON.")(v_1) : (_ => "Who are you?")(v_1))(__JSON.parse(text));
 console.log(greet(`{ "name": "Ada", "age": 36 }`));
 console.log(greet(`[{ "name": "Ada" }, { "name": "Bob" }]`));
 console.log(greet(`{ "name": 36 }`));
@@ -37,17 +37,22 @@ function __convert_3(v) {
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 
+// All classes extend this one, also those of the program. So `v instanceof Class` tells their values apart from records.
+export class Class {}
+
 // An expected failure. Unlike an error of JavaScript, it has no stack trace.
-export class Error {
+export class Error extends Class {
     constructor(message) {
+        super();
         this.message = message;
     }
 }
 
 // An exact number: `digits` times ten to the power of `exponent`. The digits are a whole number that doesn't end in a zero,
 // so equal numbers have equal fields.
-export class decimal {
+export class decimal extends Class {
     constructor(digits, exponent) {
+        super();
         this.digits = digits;
         this.exponent = exponent;
     }
