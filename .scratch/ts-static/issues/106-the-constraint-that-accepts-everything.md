@@ -1,9 +1,9 @@
 # `T extends {}` accepts values that aren't records
 
-Status: needs-info
+Status: ready-for-agent
 Priority: high, wrong results
 Milestone: 1b
-Blocked by: none
+Blocked by: 96, which changes the same files
 
 Spec: `.scratch/ts-static/spec.md`
 Read: spec "Type system" and "Equality", ticket 50
@@ -27,13 +27,29 @@ The type `{}` accepts only records and dictionaries, but as a constraint it acce
 
 Found with ticket 90 on 2026-12-25, and already there at ccd2e10012.
 
-## To decide
+The same cause has other effects:
 
-- **The constraint accepts only records and dictionaries**, as the type does. `isPair<bigint>` and `isThree(3.0)` are errors then, and so are the calls in the two tests. A function that wants to rule out `undefined` needs another way to say so.
-- **The constraint keeps its meaning**, and `===` treats such a `T` as any value: `getNumberKinds`, `mayStandFor`, `compareGeneric` and `mayBeSamePrimitive` in `checker/equality.go`. `mayShareFunction` does so already. The spec then says that `{}` means something else as a constraint.
+```ts
+const toRecord = <T extends {}>(v: T): {} => v;
+console.log(toRecord("x")); // {}, the text is lost
+const withSize = <T extends { size?: double }>(v: T): double => v.size ?? 1.0;
+withSize(3.0); // no error, while withSize("text") is error 2559
+```
+
+## Decided
+
+By the user on 2026-12-25:
+
+- **A type argument satisfies a constraint only if it converts to it.** So `T extends {}` accepts only records and dictionaries, as the type `{}` does, and a number is no type argument for a record with only optional properties. The type theory says so already: "`T extends C` says that every value of `T` converts to `C`".
+- Lists, functions, classes, texts and numbers are errors for `T extends {}`, where the function is called. `never` stays a type argument for every constraint.
+- `<T>` without a constraint accepts everything, as today. The tests that use `{}` for that change to `<T>`.
+- Known disadvantage: `T extends {}` no longer means "anything except `null` and `undefined`". A function that needs this lists what it accepts, as in `T extends {} | string | double`.
+- Rejected: the constraint keeps its meaning, and only `===` treats such a `T` as any value
 
 ## Done when
 
 - [ ] The programs above give the right result, or are errors where the functions are called
+- [ ] The programs under "Decided" are errors at the call. This is covered for unions, intersections with `{}` or `Data`, nested types, a `T` with the constraint `U`, type arguments of types, and explicit and inferred type arguments.
+- [ ] A message suggests `<T>` for the constraint `{}`
 - [ ] The spec describes the constraint `{}`
 - [ ] Conversions, `match` and spreads of such a `T` are checked for the same assumption
