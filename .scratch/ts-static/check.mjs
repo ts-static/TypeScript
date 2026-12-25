@@ -91,10 +91,17 @@ function summarizeTests(output) {
     return parts.length ? parts.join("\n") : lastLines(output);
 }
 
+const compiler = join(logs, process.platform === "win32" ? "tsc.exe" : "tsc");
+
+/**
+ * Builds the compiler for the models. Without `-pgo=off`, Go would compile all packages once more for `cmd/tsc`, with its profile
+ * `default.pgo`, which changes only the speed of the compiler.
+ */
+function build() {
+    return check("build for the models", "go", ["-C", "tsc", "build", "-pgo=off", "-o", compiler, "./cmd/tsc"]);
+}
+
 async function runModels(names) {
-    if (!names.length) return;
-    const compiler = join(logs, process.platform === "win32" ? "tsc.exe" : "tsc");
-    if (!await check("build for the models", "go", ["-C", "tsc", "build", "-o", compiler, "./cmd/tsc"])) return;
     const runs = names.flatMap(name => models[name].slice(1).map(args => ({ name, file: models[name][0], args })));
     // Model 13 takes as long as half of the others together, so it starts first.
     runs.sort((a, b) => Number(b.name === "13") - Number(a.name === "13"));
@@ -109,14 +116,19 @@ async function runModels(names) {
 
 if (mode === "quick") {
     await check("static tests", "go", ["-C", "tsc", "test", "-run=TestLocal/static", "./internal/testrunner"], summarizeTests);
-    await runModels(chosen);
+    if (chosen.length && await build()) await runModels(chosen);
 }
 else {
+    // Lint generates files if they are out of date, and deletes some of them first. Nothing else can compile during that time.
+    await check("generated files", "npx", ["hereby", "generate"]);
+    // The tests wait for the build, because Go compiles a package twice if two builds need it at the same time. Lint doesn't have
+    // to wait, because it builds the compiler with the profile.
+    const building = build();
     await Promise.all([
-        check("Go tests", "go", ["-C", "tsc", "test", "./..."], summarizeTests),
+        building.then(() => check("Go tests", "go", ["-C", "tsc", "test", "-pgo=off", "./..."], summarizeTests)),
         check("lint", "npx", ["hereby", "lint"]),
         check("format", "npx", ["hereby", "check:format"]),
-        runModels(Object.keys(models)),
+        building.then(built => built && runModels(Object.keys(models))),
     ]);
 }
 console.log(failures ? `${failures} check(s) failed` : "All checks passed");
