@@ -58,6 +58,12 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - On `bigint`, `%` by zero and `**` with a negative exponent are panics: JavaScript throws, and the type is a plain `bigint`
 - Whether `NaN === NaN` is true is open, see ticket 08. `0.0 === -0.0` is true, although `1 / 0.0` and `1 / -0.0` differ; this is the one accepted case where equal values behave differently.
 
+## Conditions
+
+- The condition of `if` and `?:`, and the operands of `!`, `&&` and `||`, must be `boolean`. Unlike in TypeScript, everything else is an error, so a program writes `v !== undefined` or `s !== ""` (ticket 45).
+- This applies to both sides of `&&` and `||`, so their result is always a `boolean`. `v ?? w` replaces `v || w` for a missing value, and `c ? v : w` replaces `c && v`.
+- `??` tests for `null` and `undefined`, so it takes any type
+
 ## Telling union members apart
 
 ### Comparisons
@@ -134,7 +140,7 @@ const text = match(value,
 
 1. **End to end** (completed 2026-12-24): decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, comparisons, `match`, versions of generic functions, conversions, and the test suite.
 
-   **1b, in progress:** structural `===`, `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, and the gaps in ticket 35. Until then, `===` works only on primitives, and overloads are errors. Template strings (ticket 43) and classes (ticket 27) are done. Structural `===` is next, then the rest.
+   **1b, in progress:** structural `===`, `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, `boolean` conditions (ticket 45), and the gaps in ticket 35. Until then, `===` works only on primitives, and overloads are errors. Template strings (ticket 43) and classes (ticket 27) are done. Structural `===` is next, then the rest.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.
