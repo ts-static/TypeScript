@@ -52,12 +52,25 @@ const makeTemplate = depth => {
         between.push(pick(fixed));
     }
     const template = { fixed: between, parts };
-    return canBeAnyString(template) ? makeTemplate(depth) : template;
+    return canBeAnyString(template) || countMembers(template) >= 100_000 ? makeTemplate(depth) : template;
 };
 // Such a template is the type `string`, which has no parts.
 const canBeAnyString = ({ fixed, parts }) =>
     fixed.every(text => text === "") &&
     parts.every(part => part.kind === "string" || part.kind === "choice" && part.literals.includes("") || part.kind === "inner" && part.templates.some(canBeAnyString));
+// The compiler makes a union of all combinations of the members of the placeholders, and reports TS2590 from 100,000 on.
+const countMembers = ({ parts }) =>
+    parts.reduce((count, part) => {
+        switch (part.kind) {
+            case "boolean":
+                return count * 2;
+            case "choice":
+                return count * part.literals.length;
+            case "inner":
+                return count * part.templates.reduce((sum, template) => sum + countMembers(template), part.auto ? 1 : 0);
+        }
+        return count;
+    }, 1);
 
 const writePlaceholder = part => {
     switch (part.kind) {

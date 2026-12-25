@@ -1,6 +1,6 @@
 # Model 12 stops at types with too many members
 
-Status: ready-for-agent
+Status: resolved
 Milestone: 1b
 Blocked by: none
 
@@ -27,6 +27,8 @@ A simpler alternative is to skip every case with TS2590. It would hide a wrong T
 
 ## Done when
 
-- [ ] The command above passes. The change gives this seed other cases, so also check that no template has 100,000 members or more.
-- [ ] 20 other seeds pass
-- [ ] Types with many members, but fewer than the limit, still occur
+- [x] The command above passes. The change gives this seed other cases, so also check that no template has 100,000 members or more.
+- [x] 20 other seeds pass
+- [x] Types with many members, but fewer than the limit, still occur
+
+Implemented on 2026-12-25 as proposed. The seed above and 20 others pass, and the largest type among them has 43,416 members.
