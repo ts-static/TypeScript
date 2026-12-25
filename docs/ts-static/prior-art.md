@@ -133,6 +133,10 @@ We check type arguments against constraints in the same way, with two difference
 - **Premises can relate a parameter to any type.** Their fragment has no rule for `intlist ≤ list<T>`, whose premise would be `int ≤ T`. Ours accepts it, and also their example of a stack that tracks its own shape, `rstack ≤ stack`, which they give as a correct subtyping outside the fragment. The price is that saturation may not end, so we need a limit, and an error for "undecided".
 - **Unions and optional properties.** They leave unions to future work. For us, a parameter compared with a union can meet the requirement in several ways. We take the first, which is sound but incomplete.
 
+### What specialisation adds
+
+In parametric subtyping, the rules *define* the relation. With `t<A> = [A, 1]` and `u<B> = [1, B]`, `t<1>` isn't a subtype of `u<1>`, although both are `[1, 1]`. In ts-static, a generic type means the same as its written-out form, so `t<1>` has to convert to `u<1>`. The rules are only a way to prove what the written-out types already determine. Where they fail, the answer is therefore "undecided" and never "no", and the undecidability can't be avoided by choosing another definition.
+
 ### What ordered unions add
 
 **"Undecided" is not a safe answer.** For subtyping alone, a compiler can treat it as "no". But the first member that a type converts to is also defined by the members *before* it, to which it does *not* convert. The same holds for the error about members that lose their own values. If "undecided" counts as "no" there, a value silently becomes a later member. So these places need the answer "no", and have to report an error otherwise.
@@ -144,12 +148,12 @@ We check type arguments against constraints in the same way, with two difference
 | `{ p: "a"; q: bigint }` to `M<{ p: string; q: bigint }>` | the first member, so `q` is dropped |
 | `{ p: { p: "a"; q: bigint }; q: bigint }` to `M<{ p: { p: string; q: bigint }; q: bigint }>` | the second member, so `q` is kept |
 
-So conversion needs a smaller fragment than `≤`, in which each choice is the same for all type arguments. We haven't worked it out, and conversions between growing types are errors.
+So one function for each pair of types isn't enough. But a conversion between growing types is itself a generic function that calls itself with larger types, so the versions of section 2 could apply: one for each combination of choices, which receives the conversions of the type arguments. We haven't worked out when finitely many are enough, and these conversions are errors for now.
 
 ## Open problems
 
 - **Sharing versions:** prove that it keeps the behaviour, and find out whether finiteness can be decided. See section 2. Parametric subtyping suggests a fragment. If a function tests only for types without type parameters that have finitely many parts, every test of a type built from `T` should reduce to finitely many questions about `T`. We expect that finitely many versions are then enough, unless a function needs a label. `nest` is in this fragment, and `count` isn't, because it tests for `T`. This isn't proved.
-- **Conversions between growing types:** find the fragment in which a parametric rule determines the conversion. See section 4.
+- **Conversions between growing types:** find out when finitely many versions of a conversion are enough. See section 4.
 - **Conversions in constant space:** each conversion of a function that can change a value adds a wrapper. Converting one function 32,768 times between `() => { x: double }` and `() => { x: double; y?: string }` overflowed the stack when the result was called. Gradual typing solves this by composing conversions (Herman, Tomb and Flanagan†; Siek, Thiemann and Wadler). Ours can't fail, which makes it easier. But the composed conversion must remember its steps, because going through `{ x }` drops `y`. It becomes urgent when tail calls compile to loops.
 - **Mechanisation:** none of the proofs in `type-theory.md` is checked by a machine.
 
