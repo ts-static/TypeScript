@@ -1,0 +1,479 @@
+//// [tests/cases/static/staticSpreadMoves.ts] ////
+
+=== staticSpreadMoves.ts ===
+// An element after the spread of an optional one moves to its place if that one is missing, so it adds its type to all places
+// that it can move to.
+type A = [string?];
+>A : A
+
+type B = [bigint?];
+>B : B
+
+const both = (a: A, b: B) => [...a, ...b] as const;
+>both : (a: A, b: B) => [(string | bigint)?, bigint?]
+>(a: A, b: B) => [...a, ...b] as const : (a: A, b: B) => [(string | bigint)?, bigint?]
+>a : A
+>b : B
+>[...a, ...b] as const : [(string | bigint)?, bigint?]
+>[...a, ...b] : [(string | bigint)?, bigint?]
+>...a : string | undefined
+>a : A
+>...b : bigint | undefined
+>b : B
+
+const typed = (a: A, b: B): [...A, ...B] => [...a, ...b];
+>typed : (a: A, b: B) => [...A, ...B]
+>(a: A, b: B): [...A, ...B] => [...a, ...b] : (a: A, b: B) => [...A, ...B]
+>a : A
+>b : B
+>[...a, ...b] : [(string | bigint)?, bigint?]
+>...a : string | undefined
+>a : A
+>...b : bigint | undefined
+>b : B
+
+const wide: [(string | bigint)?, bigint?][] = [both([], [1]), typed(["a"], [1]), typed([], [])];
+>wide : [(string | bigint)?, bigint?][]
+>[both([], [1]), typed(["a"], [1]), typed([], [])] : [(string | bigint)?, bigint?][]
+>both([], [1]) : [(string | bigint)?, bigint?]
+>both : (a: A, b: B) => [(string | bigint)?, bigint?]
+>[] : []
+>[1] : [bigint]
+>1 : 1
+>typed(["a"], [1]) : [(string | bigint)?, bigint?]
+>typed : (a: A, b: B) => [...A, ...B]
+>["a"] : [string]
+>"a" : "a"
+>[1] : [bigint]
+>1 : 1
+>typed([], []) : [(string | bigint)?, bigint?]
+>typed : (a: A, b: B) => [...A, ...B]
+>[] : []
+>[] : []
+
+const first: string | bigint | undefined = both([], [1])[0];
+>first : string | bigint | undefined
+>both([], [1])[0] : string | bigint | undefined
+>both([], [1]) : [(string | bigint)?, bigint?]
+>both : (a: A, b: B) => [(string | bigint)?, bigint?]
+>[] : []
+>[1] : [bigint]
+>1 : 1
+>0 : 0
+
+console.log(wide, first);
+>console.log(wide, first) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>wide : [(string | bigint)?, bigint?][]
+>first : string | bigint | undefined
+
+// Required elements move too. The first place is never empty, but the second one can be.
+const one = (a: A): [string | bigint, bigint?] => [...a, 1];
+>one : (a: A) => [string | bigint, bigint?]
+>(a: A): [string | bigint, bigint?] => [...a, 1] : (a: A) => [string | bigint, bigint?]
+>a : A
+>[...a, 1] : [string | bigint, bigint?]
+>...a : string | undefined
+>a : A
+>1 : 1
+
+const [x, y] = one([]);
+>x : string | bigint
+>y : bigint | undefined
+>one([]) : [string | bigint, bigint?]
+>one : (a: A) => [string | bigint, bigint?]
+>[] : []
+
+console.log(x, y, one(["a"]));
+>console.log(x, y, one(["a"])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>x : string | bigint
+>y : bigint | undefined
+>one(["a"]) : [string | bigint, bigint?]
+>one : (a: A) => [string | bigint, bigint?]
+>["a"] : [string]
+>"a" : "a"
+
+const array = (a: A): (string | bigint | undefined)[] => [...a, 1];
+>array : (a: A) => (string | bigint | undefined)[]
+>(a: A): (string | bigint | undefined)[] => [...a, 1] : (a: A) => (string | bigint | undefined)[]
+>a : A
+>[...a, 1] : (string | bigint | undefined)[]
+>...a : string | undefined
+>a : A
+>1 : 1
+
+console.log(array([]));
+>console.log(array([])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>array([]) : (string | bigint | undefined)[]
+>array : (a: A) => (string | bigint | undefined)[]
+>[] : []
+
+// Rest elements
+const rest = (a: A, b: bigint[]): [(string | bigint)?, ...bigint[]] => [...a, ...b];
+>rest : (a: A, b: bigint[]) => [(string | bigint)?, ...bigint[]]
+>(a: A, b: bigint[]): [(string | bigint)?, ...bigint[]] => [...a, ...b] : (a: A, b: bigint[]) => [(string | bigint)?, ...bigint[]]
+>a : A
+>b : bigint[]
+>[...a, ...b] : [(string | bigint)?, ...bigint[]]
+>...a : string | undefined
+>a : A
+>...b : bigint
+>b : bigint[]
+
+const middle = (a: A, b: [bigint, ...boolean[]]): [string | bigint, (bigint | boolean)?, ...boolean[]] => [...a, ...b];
+>middle : (a: A, b: [bigint, ...boolean[]]) => [string | bigint, (bigint | boolean)?, ...boolean[]]
+>(a: A, b: [bigint, ...boolean[]]): [string | bigint, (bigint | boolean)?, ...boolean[]] => [...a, ...b] : (a: A, b: [bigint, ...boolean[]]) => [string | bigint, (bigint | boolean)?, ...boolean[]]
+>a : A
+>b : [bigint, ...boolean[]]
+>[...a, ...b] : [string | bigint, (boolean | bigint)?, ...boolean[]]
+>...a : string | undefined
+>a : A
+>...b : boolean | bigint
+>b : [bigint, ...boolean[]]
+
+const atEnd = (a: A, b: bigint[]) => [...a, ...b, true] as const;
+>atEnd : (a: A, b: bigint[]) => [...(string | bigint)[], true]
+>(a: A, b: bigint[]) => [...a, ...b, true] as const : (a: A, b: bigint[]) => [...(string | bigint)[], true]
+>a : A
+>b : bigint[]
+>[...a, ...b, true] as const : [...(string | bigint)[], true]
+>[...a, ...b, true] : [...(string | bigint)[], true]
+>...a : string | undefined
+>a : A
+>...b : bigint
+>b : bigint[]
+>true : true
+
+const last: [...(string | bigint)[], true] = atEnd([], [1]);
+>last : [...(string | bigint)[], true]
+>true : true
+>atEnd([], [1]) : [...(string | bigint)[], true]
+>atEnd : (a: A, b: bigint[]) => [...(string | bigint)[], true]
+>[] : []
+>[1] : bigint[]
+>1 : 1
+
+console.log(rest([], [1, 2]), rest(["a"], [1]), middle([], [1, true]), middle(["a"], [1]), last.length);
+>console.log(rest([], [1, 2]), rest(["a"], [1]), middle([], [1, true]), middle(["a"], [1]), last.length) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>rest([], [1, 2]) : [(string | bigint)?, ...bigint[]]
+>rest : (a: A, b: bigint[]) => [(string | bigint)?, ...bigint[]]
+>[] : []
+>[1, 2] : bigint[]
+>1 : 1
+>2 : 2
+>rest(["a"], [1]) : [(string | bigint)?, ...bigint[]]
+>rest : (a: A, b: bigint[]) => [(string | bigint)?, ...bigint[]]
+>["a"] : [string]
+>"a" : "a"
+>[1] : bigint[]
+>1 : 1
+>middle([], [1, true]) : [string | bigint, (boolean | bigint)?, ...boolean[]]
+>middle : (a: A, b: [bigint, ...boolean[]]) => [string | bigint, (bigint | boolean)?, ...boolean[]]
+>[] : []
+>[1, true] : [bigint, true]
+>1 : 1
+>true : true
+>middle(["a"], [1]) : [string | bigint, (boolean | bigint)?, ...boolean[]]
+>middle : (a: A, b: [bigint, ...boolean[]]) => [string | bigint, (bigint | boolean)?, ...boolean[]]
+>["a"] : [string]
+>"a" : "a"
+>[1] : [bigint]
+>1 : 1
+>last.length : bigint
+>last : [...(string | bigint)[], true]
+>length : bigint
+
+// Three spreads, and elements that can't move
+const three = (a: [boolean, string?], b: B, c: A): [boolean, (string | bigint)?, (string | bigint)?, string?] => [...a, ...b, ...c];
+>three : (a: [boolean, string?], b: B, c: A) => [boolean, (string | bigint)?, (string | bigint)?, string?]
+>(a: [boolean, string?], b: B, c: A): [boolean, (string | bigint)?, (string | bigint)?, string?] => [...a, ...b, ...c] : (a: [boolean, string?], b: B, c: A) => [boolean, (string | bigint)?, (string | bigint)?, string?]
+>a : [boolean, string?]
+>b : B
+>c : A
+>[...a, ...b, ...c] : [boolean, (string | bigint)?, (string | bigint)?, string?]
+>...a : string | boolean | undefined
+>a : [boolean, string?]
+>...b : bigint | undefined
+>b : B
+>...c : string | undefined
+>c : A
+
+const unmoved = (a: [string, bigint], b: A): [boolean, string, bigint, string?] => [true, ...a, ...b];
+>unmoved : (a: [string, bigint], b: A) => [boolean, string, bigint, string?]
+>(a: [string, bigint], b: A): [boolean, string, bigint, string?] => [true, ...a, ...b] : (a: [string, bigint], b: A) => [boolean, string, bigint, string?]
+>a : [string, bigint]
+>b : A
+>[true, ...a, ...b] : [true, string, bigint, string?]
+>true : true
+>...a : string | bigint
+>a : [string, bigint]
+>...b : string | undefined
+>b : A
+
+const alone = (a: [string?, bigint?]): [string?, bigint?] => [...a];
+>alone : (a: [string?, bigint?]) => [string?, bigint?]
+>(a: [string?, bigint?]): [string?, bigint?] => [...a] : (a: [string?, bigint?]) => [string?, bigint?]
+>a : [string?, bigint?]
+>[...a] : [string?, bigint?]
+>...a : string | bigint | undefined
+>a : [string?, bigint?]
+
+console.log(three([true], [], ["c"]), three([true, "a"], [1], ["c"]), unmoved(["a", 1], []), alone(["a"]));
+>console.log(three([true], [], ["c"]), three([true, "a"], [1], ["c"]), unmoved(["a", 1], []), alone(["a"])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>three([true], [], ["c"]) : [boolean, (string | bigint)?, (string | bigint)?, string?]
+>three : (a: [boolean, string?], b: B, c: A) => [boolean, (string | bigint)?, (string | bigint)?, string?]
+>[true] : [true]
+>true : true
+>[] : []
+>["c"] : [string]
+>"c" : "c"
+>three([true, "a"], [1], ["c"]) : [boolean, (string | bigint)?, (string | bigint)?, string?]
+>three : (a: [boolean, string?], b: B, c: A) => [boolean, (string | bigint)?, (string | bigint)?, string?]
+>[true, "a"] : [true, string]
+>true : true
+>"a" : "a"
+>[1] : [bigint]
+>1 : 1
+>["c"] : [string]
+>"c" : "c"
+>unmoved(["a", 1], []) : [boolean, string, bigint, string?]
+>unmoved : (a: [string, bigint], b: A) => [boolean, string, bigint, string?]
+>["a", 1] : [string, bigint]
+>"a" : "a"
+>1 : 1
+>[] : []
+>alone(["a"]) : [string?, bigint?]
+>alone : (a: [string?, bigint?]) => [string?, bigint?]
+>["a"] : [string]
+>"a" : "a"
+
+// In generic code, the places depend on the type arguments.
+type Values = (string | bigint | undefined)[];
+>Values : Values
+
+type Join<X extends Values, Y extends Values> = [...X, ...Y];
+>Join : [...X, ...Y]
+
+const join = <X extends Values, Y extends Values>(x: X, y: Y): Join<X, Y> => [...x, ...y];
+>join : <X extends Values, Y extends Values>(x: X, y: Y) => Join<X, Y>
+><X extends Values, Y extends Values>(x: X, y: Y): Join<X, Y> => [...x, ...y] : <X extends Values, Y extends Values>(x: X, y: Y) => Join<X, Y>
+>x : X
+>y : Y
+>[...x, ...y] : [...X, ...Y]
+>...x : string | bigint | undefined
+>x : X
+>...y : string | bigint | undefined
+>y : Y
+
+const joined: [(string | bigint)?, bigint?] = join<A, B>([], [1]);
+>joined : [(string | bigint)?, bigint?]
+>join<A, B>([], [1]) : [(string | bigint)?, bigint?]
+>join : <X extends Values, Y extends Values>(x: X, y: Y) => Join<X, Y>
+>[] : []
+>[1] : [bigint]
+>1 : 1
+
+const before = <T extends bigint[]>(a: A, t: T): [...A, ...T] => [...a, ...t];
+>before : <T extends bigint[]>(a: A, t: T) => [...A, ...T]
+><T extends bigint[]>(a: A, t: T): [...A, ...T] => [...a, ...t] : <T extends bigint[]>(a: A, t: T) => [...A, ...T]
+>a : A
+>t : T
+>[...a, ...t] : [...[string?], ...T]
+>...a : string | undefined
+>a : A
+>...t : bigint
+>t : T
+
+const fixed: [string | bigint, bigint?] = before<[bigint]>([], [1]);
+>fixed : [string | bigint, bigint?]
+>before<[bigint]>([], [1]) : [string | bigint, bigint?]
+>before : <T extends bigint[]>(a: A, t: T) => [...A, ...T]
+>[] : []
+>[1] : [bigint]
+>1 : 1
+
+const open: [(string | bigint)?, ...bigint[]] = before([], [1, 2]);
+>open : [(string | bigint)?, ...bigint[]]
+>before([], [1, 2]) : [(string | bigint)?, ...bigint[]]
+>before : <T extends bigint[]>(a: A, t: T) => [...A, ...T]
+>[] : []
+>[1, 2] : bigint[]
+>1 : 1
+>2 : 2
+
+const between = <T extends bigint[]>(a: A, t: T): string | bigint => ([...a, ...t, "end"] as const)[0];
+>between : <T extends bigint[]>(a: A, t: T) => string | bigint
+><T extends bigint[]>(a: A, t: T): string | bigint => ([...a, ...t, "end"] as const)[0] : <T extends bigint[]>(a: A, t: T) => string | bigint
+>a : A
+>t : T
+>([...a, ...t, "end"] as const)[0] : string | bigint
+>([...a, ...t, "end"] as const) : [...[string?], ...T, "end"]
+>[...a, ...t, "end"] as const : [...[string?], ...T, "end"]
+>[...a, ...t, "end"] : [...[string?], ...T, "end"]
+>...a : string | undefined
+>a : A
+>...t : bigint
+>t : T
+>"end" : "end"
+>0 : 0
+
+console.log(joined, fixed, open, between([], []), between([], [1]), between(["a"], [1]));
+>console.log(joined, fixed, open, between([], []), between([], [1]), between(["a"], [1])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>joined : [(string | bigint)?, bigint?]
+>fixed : [string | bigint, bigint?]
+>open : [(string | bigint)?, ...bigint[]]
+>between([], []) : string | bigint
+>between : <T extends bigint[]>(a: A, t: T) => string | bigint
+>[] : []
+>[] : never[]
+>between([], [1]) : string | bigint
+>between : <T extends bigint[]>(a: A, t: T) => string | bigint
+>[] : []
+>[1] : bigint[]
+>1 : 1
+>between(["a"], [1]) : string | bigint
+>between : <T extends bigint[]>(a: A, t: T) => string | bigint
+>["a"] : [string]
+>"a" : "a"
+>[1] : bigint[]
+>1 : 1
+
+// The moved elements are converted at their new places.
+type Point = { x: bigint; y: bigint };
+>Point : Point
+>x : bigint
+>y : bigint
+
+type Named = { x: bigint; name: string };
+>Named : Named
+>x : bigint
+>name : string
+
+const points = (a: [Point?], b: [Named?]): [{ x: bigint }?, { x: bigint }?] => [...a, ...b];
+>points : (a: [Point?], b: [Named?]) => [{ x: bigint; }?, { x: bigint; }?]
+>(a: [Point?], b: [Named?]): [{ x: bigint }?, { x: bigint }?] => [...a, ...b] : (a: [Point?], b: [Named?]) => [{ x: bigint; }?, { x: bigint; }?]
+>a : [Point?]
+>b : [Named?]
+>x : bigint
+>x : bigint
+>[...a, ...b] : [(Point | Named)?, Named?]
+>...a : Point | undefined
+>a : [Point?]
+>...b : Named | undefined
+>b : [Named?]
+
+const parts = (a: [Point?], b: [Named?]): [({ y: bigint } | { name: string })?, { name: string }?] => [...a, ...b];
+>parts : (a: [Point?], b: [Named?]) => [({ y: bigint; } | { name: string; })?, { name: string; }?]
+>(a: [Point?], b: [Named?]): [({ y: bigint } | { name: string })?, { name: string }?] => [...a, ...b] : (a: [Point?], b: [Named?]) => [({ y: bigint; } | { name: string; })?, { name: string; }?]
+>a : [Point?]
+>b : [Named?]
+>y : bigint
+>name : string
+>name : string
+>[...a, ...b] : [(Point | Named)?, Named?]
+>...a : Point | undefined
+>a : [Point?]
+>...b : Named | undefined
+>b : [Named?]
+
+console.log(points([], [{ x: 1, name: "a" }]), parts([], [{ x: 1, name: "a" }]), parts([{ x: 1, y: 2 }], [{ x: 3, name: "b" }]));
+>console.log(points([], [{ x: 1, name: "a" }]), parts([], [{ x: 1, name: "a" }]), parts([{ x: 1, y: 2 }], [{ x: 3, name: "b" }])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>points([], [{ x: 1, name: "a" }]) : [{ x: bigint; }?, { x: bigint; }?]
+>points : (a: [Point?], b: [Named?]) => [{ x: bigint; }?, { x: bigint; }?]
+>[] : []
+>[{ x: 1, name: "a" }] : [{ x: bigint; name: string; }]
+>{ x: 1, name: "a" } : { x: bigint; name: string; }
+>x : bigint
+>1 : 1
+>name : string
+>"a" : "a"
+>parts([], [{ x: 1, name: "a" }]) : [({ y: bigint; } | { name: string; })?, { name: string; }?]
+>parts : (a: [Point?], b: [Named?]) => [({ y: bigint; } | { name: string; })?, { name: string; }?]
+>[] : []
+>[{ x: 1, name: "a" }] : [{ x: bigint; name: string; }]
+>{ x: 1, name: "a" } : { x: bigint; name: string; }
+>x : bigint
+>1 : 1
+>name : string
+>"a" : "a"
+>parts([{ x: 1, y: 2 }], [{ x: 3, name: "b" }]) : [({ y: bigint; } | { name: string; })?, { name: string; }?]
+>parts : (a: [Point?], b: [Named?]) => [({ y: bigint; } | { name: string; })?, { name: string; }?]
+>[{ x: 1, y: 2 }] : [{ x: bigint; y: bigint; }]
+>{ x: 1, y: 2 } : { x: bigint; y: bigint; }
+>x : bigint
+>1 : 1
+>y : bigint
+>2 : 2
+>[{ x: 3, name: "b" }] : [{ x: bigint; name: string; }]
+>{ x: 3, name: "b" } : { x: bigint; name: string; }
+>x : bigint
+>3 : 3
+>name : string
+>"b" : "b"
+
+const doubles = (a: A): [string | double, double?] => [...a, 1];
+>doubles : (a: A) => [string | double, double?]
+>(a: A): [string | double, double?] => [...a, 1] : (a: A) => [string | double, double?]
+>a : A
+>[...a, 1] : [string | 1, 1?]
+>...a : string | undefined
+>a : A
+>1 : 1
+
+console.log(doubles([]), doubles(["a"]));
+>console.log(doubles([]), doubles(["a"])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>doubles([]) : [string | double, double?]
+>doubles : (a: A) => [string | double, double?]
+>[] : []
+>doubles(["a"]) : [string | double, double?]
+>doubles : (a: A) => [string | double, double?]
+>["a"] : [string]
+>"a" : "a"
+
+// Parameters
+const parameters = (...values: [...A, ...B]): string | bigint | undefined => values[0];
+>parameters : (values_0?: string | bigint | undefined, values_1?: bigint | undefined) => string | bigint | undefined
+>(...values: [...A, ...B]): string | bigint | undefined => values[0] : (values_0?: string | bigint | undefined, values_1?: bigint | undefined) => string | bigint | undefined
+>values : [(string | bigint)?, bigint?]
+>values[0] : string | bigint | undefined
+>values : [(string | bigint)?, bigint?]
+>0 : 0
+
+console.log(parameters(), parameters(1), parameters("a", 1));
+>console.log(parameters(), parameters(1), parameters("a", 1)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>parameters() : string | bigint | undefined
+>parameters : (values_0?: string | bigint | undefined, values_1?: bigint | undefined) => string | bigint | undefined
+>parameters(1) : string | bigint | undefined
+>parameters : (values_0?: string | bigint | undefined, values_1?: bigint | undefined) => string | bigint | undefined
+>1 : 1
+>parameters("a", 1) : string | bigint | undefined
+>parameters : (values_0?: string | bigint | undefined, values_1?: bigint | undefined) => string | bigint | undefined
+>"a" : "a"
+>1 : 1
+

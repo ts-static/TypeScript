@@ -1,0 +1,317 @@
+//// [tests/cases/static/staticSpreadMoves.ts] ////
+
+=== staticSpreadMoves.ts ===
+// An element after the spread of an optional one moves to its place if that one is missing, so it adds its type to all places
+// that it can move to.
+type A = [string?];
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+
+type B = [bigint?];
+>B : Symbol(B, Decl(staticSpreadMoves.ts, 2, 19))
+
+const both = (a: A, b: B) => [...a, ...b] as const;
+>both : Symbol(both, Decl(staticSpreadMoves.ts, 5, 5))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 5, 14))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 5, 19))
+>B : Symbol(B, Decl(staticSpreadMoves.ts, 2, 19))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 5, 14))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 5, 19))
+>const : Symbol(const)
+
+const typed = (a: A, b: B): [...A, ...B] => [...a, ...b];
+>typed : Symbol(typed, Decl(staticSpreadMoves.ts, 6, 5))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 6, 15))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 6, 20))
+>B : Symbol(B, Decl(staticSpreadMoves.ts, 2, 19))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>B : Symbol(B, Decl(staticSpreadMoves.ts, 2, 19))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 6, 15))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 6, 20))
+
+const wide: [(string | bigint)?, bigint?][] = [both([], [1]), typed(["a"], [1]), typed([], [])];
+>wide : Symbol(wide, Decl(staticSpreadMoves.ts, 7, 5))
+>both : Symbol(both, Decl(staticSpreadMoves.ts, 5, 5))
+>typed : Symbol(typed, Decl(staticSpreadMoves.ts, 6, 5))
+>typed : Symbol(typed, Decl(staticSpreadMoves.ts, 6, 5))
+
+const first: string | bigint | undefined = both([], [1])[0];
+>first : Symbol(first, Decl(staticSpreadMoves.ts, 8, 5))
+>both : Symbol(both, Decl(staticSpreadMoves.ts, 5, 5))
+>0 : Symbol(0)
+
+console.log(wide, first);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>wide : Symbol(wide, Decl(staticSpreadMoves.ts, 7, 5))
+>first : Symbol(first, Decl(staticSpreadMoves.ts, 8, 5))
+
+// Required elements move too. The first place is never empty, but the second one can be.
+const one = (a: A): [string | bigint, bigint?] => [...a, 1];
+>one : Symbol(one, Decl(staticSpreadMoves.ts, 12, 5))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 12, 13))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 12, 13))
+
+const [x, y] = one([]);
+>x : Symbol(x, Decl(staticSpreadMoves.ts, 13, 7))
+>y : Symbol(y, Decl(staticSpreadMoves.ts, 13, 9))
+>one : Symbol(one, Decl(staticSpreadMoves.ts, 12, 5))
+
+console.log(x, y, one(["a"]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticSpreadMoves.ts, 13, 7))
+>y : Symbol(y, Decl(staticSpreadMoves.ts, 13, 9))
+>one : Symbol(one, Decl(staticSpreadMoves.ts, 12, 5))
+
+const array = (a: A): (string | bigint | undefined)[] => [...a, 1];
+>array : Symbol(array, Decl(staticSpreadMoves.ts, 15, 5))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 15, 15))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 15, 15))
+
+console.log(array([]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>array : Symbol(array, Decl(staticSpreadMoves.ts, 15, 5))
+
+// Rest elements
+const rest = (a: A, b: bigint[]): [(string | bigint)?, ...bigint[]] => [...a, ...b];
+>rest : Symbol(rest, Decl(staticSpreadMoves.ts, 19, 5))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 19, 14))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 19, 19))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 19, 14))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 19, 19))
+
+const middle = (a: A, b: [bigint, ...boolean[]]): [string | bigint, (bigint | boolean)?, ...boolean[]] => [...a, ...b];
+>middle : Symbol(middle, Decl(staticSpreadMoves.ts, 20, 5))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 20, 16))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 20, 21))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 20, 16))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 20, 21))
+
+const atEnd = (a: A, b: bigint[]) => [...a, ...b, true] as const;
+>atEnd : Symbol(atEnd, Decl(staticSpreadMoves.ts, 21, 5))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 21, 15))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 21, 20))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 21, 15))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 21, 20))
+>const : Symbol(const)
+
+const last: [...(string | bigint)[], true] = atEnd([], [1]);
+>last : Symbol(last, Decl(staticSpreadMoves.ts, 22, 5))
+>atEnd : Symbol(atEnd, Decl(staticSpreadMoves.ts, 21, 5))
+
+console.log(rest([], [1, 2]), rest(["a"], [1]), middle([], [1, true]), middle(["a"], [1]), last.length);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticSpreadMoves.ts, 19, 5))
+>rest : Symbol(rest, Decl(staticSpreadMoves.ts, 19, 5))
+>middle : Symbol(middle, Decl(staticSpreadMoves.ts, 20, 5))
+>middle : Symbol(middle, Decl(staticSpreadMoves.ts, 20, 5))
+>last.length : Symbol(length)
+>last : Symbol(last, Decl(staticSpreadMoves.ts, 22, 5))
+>length : Symbol(length)
+
+// Three spreads, and elements that can't move
+const three = (a: [boolean, string?], b: B, c: A): [boolean, (string | bigint)?, (string | bigint)?, string?] => [...a, ...b, ...c];
+>three : Symbol(three, Decl(staticSpreadMoves.ts, 26, 5))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 26, 15))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 26, 37))
+>B : Symbol(B, Decl(staticSpreadMoves.ts, 2, 19))
+>c : Symbol(c, Decl(staticSpreadMoves.ts, 26, 43))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 26, 15))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 26, 37))
+>c : Symbol(c, Decl(staticSpreadMoves.ts, 26, 43))
+
+const unmoved = (a: [string, bigint], b: A): [boolean, string, bigint, string?] => [true, ...a, ...b];
+>unmoved : Symbol(unmoved, Decl(staticSpreadMoves.ts, 27, 5))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 27, 17))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 27, 37))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 27, 17))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 27, 37))
+
+const alone = (a: [string?, bigint?]): [string?, bigint?] => [...a];
+>alone : Symbol(alone, Decl(staticSpreadMoves.ts, 28, 5))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 28, 15))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 28, 15))
+
+console.log(three([true], [], ["c"]), three([true, "a"], [1], ["c"]), unmoved(["a", 1], []), alone(["a"]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>three : Symbol(three, Decl(staticSpreadMoves.ts, 26, 5))
+>three : Symbol(three, Decl(staticSpreadMoves.ts, 26, 5))
+>unmoved : Symbol(unmoved, Decl(staticSpreadMoves.ts, 27, 5))
+>alone : Symbol(alone, Decl(staticSpreadMoves.ts, 28, 5))
+
+// In generic code, the places depend on the type arguments.
+type Values = (string | bigint | undefined)[];
+>Values : Symbol(Values, Decl(staticSpreadMoves.ts, 29, 107))
+
+type Join<X extends Values, Y extends Values> = [...X, ...Y];
+>Join : Symbol(Join, Decl(staticSpreadMoves.ts, 32, 46))
+>X : Symbol(X, Decl(staticSpreadMoves.ts, 33, 10))
+>Values : Symbol(Values, Decl(staticSpreadMoves.ts, 29, 107))
+>Y : Symbol(Y, Decl(staticSpreadMoves.ts, 33, 27))
+>Values : Symbol(Values, Decl(staticSpreadMoves.ts, 29, 107))
+>X : Symbol(X, Decl(staticSpreadMoves.ts, 33, 10))
+>Y : Symbol(Y, Decl(staticSpreadMoves.ts, 33, 27))
+
+const join = <X extends Values, Y extends Values>(x: X, y: Y): Join<X, Y> => [...x, ...y];
+>join : Symbol(join, Decl(staticSpreadMoves.ts, 34, 5))
+>X : Symbol(X, Decl(staticSpreadMoves.ts, 34, 14))
+>Values : Symbol(Values, Decl(staticSpreadMoves.ts, 29, 107))
+>Y : Symbol(Y, Decl(staticSpreadMoves.ts, 34, 31))
+>Values : Symbol(Values, Decl(staticSpreadMoves.ts, 29, 107))
+>x : Symbol(x, Decl(staticSpreadMoves.ts, 34, 50))
+>X : Symbol(X, Decl(staticSpreadMoves.ts, 34, 14))
+>y : Symbol(y, Decl(staticSpreadMoves.ts, 34, 55))
+>Y : Symbol(Y, Decl(staticSpreadMoves.ts, 34, 31))
+>Join : Symbol(Join, Decl(staticSpreadMoves.ts, 32, 46))
+>X : Symbol(X, Decl(staticSpreadMoves.ts, 34, 14))
+>Y : Symbol(Y, Decl(staticSpreadMoves.ts, 34, 31))
+>x : Symbol(x, Decl(staticSpreadMoves.ts, 34, 50))
+>y : Symbol(y, Decl(staticSpreadMoves.ts, 34, 55))
+
+const joined: [(string | bigint)?, bigint?] = join<A, B>([], [1]);
+>joined : Symbol(joined, Decl(staticSpreadMoves.ts, 35, 5))
+>join : Symbol(join, Decl(staticSpreadMoves.ts, 34, 5))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>B : Symbol(B, Decl(staticSpreadMoves.ts, 2, 19))
+
+const before = <T extends bigint[]>(a: A, t: T): [...A, ...T] => [...a, ...t];
+>before : Symbol(before, Decl(staticSpreadMoves.ts, 36, 5))
+>T : Symbol(T, Decl(staticSpreadMoves.ts, 36, 16))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 36, 36))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>t : Symbol(t, Decl(staticSpreadMoves.ts, 36, 41))
+>T : Symbol(T, Decl(staticSpreadMoves.ts, 36, 16))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>T : Symbol(T, Decl(staticSpreadMoves.ts, 36, 16))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 36, 36))
+>t : Symbol(t, Decl(staticSpreadMoves.ts, 36, 41))
+
+const fixed: [string | bigint, bigint?] = before<[bigint]>([], [1]);
+>fixed : Symbol(fixed, Decl(staticSpreadMoves.ts, 37, 5))
+>before : Symbol(before, Decl(staticSpreadMoves.ts, 36, 5))
+
+const open: [(string | bigint)?, ...bigint[]] = before([], [1, 2]);
+>open : Symbol(open, Decl(staticSpreadMoves.ts, 38, 5))
+>before : Symbol(before, Decl(staticSpreadMoves.ts, 36, 5))
+
+const between = <T extends bigint[]>(a: A, t: T): string | bigint => ([...a, ...t, "end"] as const)[0];
+>between : Symbol(between, Decl(staticSpreadMoves.ts, 39, 5))
+>T : Symbol(T, Decl(staticSpreadMoves.ts, 39, 17))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 39, 37))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>t : Symbol(t, Decl(staticSpreadMoves.ts, 39, 42))
+>T : Symbol(T, Decl(staticSpreadMoves.ts, 39, 17))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 39, 37))
+>t : Symbol(t, Decl(staticSpreadMoves.ts, 39, 42))
+>const : Symbol(const)
+
+console.log(joined, fixed, open, between([], []), between([], [1]), between(["a"], [1]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>joined : Symbol(joined, Decl(staticSpreadMoves.ts, 35, 5))
+>fixed : Symbol(fixed, Decl(staticSpreadMoves.ts, 37, 5))
+>open : Symbol(open, Decl(staticSpreadMoves.ts, 38, 5))
+>between : Symbol(between, Decl(staticSpreadMoves.ts, 39, 5))
+>between : Symbol(between, Decl(staticSpreadMoves.ts, 39, 5))
+>between : Symbol(between, Decl(staticSpreadMoves.ts, 39, 5))
+
+// The moved elements are converted at their new places.
+type Point = { x: bigint; y: bigint };
+>Point : Symbol(Point, Decl(staticSpreadMoves.ts, 40, 89))
+>x : Symbol(x, Decl(staticSpreadMoves.ts, 43, 14))
+>y : Symbol(y, Decl(staticSpreadMoves.ts, 43, 25))
+
+type Named = { x: bigint; name: string };
+>Named : Symbol(Named, Decl(staticSpreadMoves.ts, 43, 38))
+>x : Symbol(x, Decl(staticSpreadMoves.ts, 44, 14))
+>name : Symbol(name, Decl(staticSpreadMoves.ts, 44, 25))
+
+const points = (a: [Point?], b: [Named?]): [{ x: bigint }?, { x: bigint }?] => [...a, ...b];
+>points : Symbol(points, Decl(staticSpreadMoves.ts, 45, 5))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 45, 16))
+>Point : Symbol(Point, Decl(staticSpreadMoves.ts, 40, 89))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 45, 28))
+>Named : Symbol(Named, Decl(staticSpreadMoves.ts, 43, 38))
+>x : Symbol(x, Decl(staticSpreadMoves.ts, 45, 45))
+>x : Symbol(x, Decl(staticSpreadMoves.ts, 45, 61))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 45, 16))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 45, 28))
+
+const parts = (a: [Point?], b: [Named?]): [({ y: bigint } | { name: string })?, { name: string }?] => [...a, ...b];
+>parts : Symbol(parts, Decl(staticSpreadMoves.ts, 46, 5))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 46, 15))
+>Point : Symbol(Point, Decl(staticSpreadMoves.ts, 40, 89))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 46, 27))
+>Named : Symbol(Named, Decl(staticSpreadMoves.ts, 43, 38))
+>y : Symbol(y, Decl(staticSpreadMoves.ts, 46, 45))
+>name : Symbol(name, Decl(staticSpreadMoves.ts, 46, 61))
+>name : Symbol(name, Decl(staticSpreadMoves.ts, 46, 81))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 46, 15))
+>b : Symbol(b, Decl(staticSpreadMoves.ts, 46, 27))
+
+console.log(points([], [{ x: 1, name: "a" }]), parts([], [{ x: 1, name: "a" }]), parts([{ x: 1, y: 2 }], [{ x: 3, name: "b" }]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>points : Symbol(points, Decl(staticSpreadMoves.ts, 45, 5))
+>x : Symbol(x, Decl(staticSpreadMoves.ts, 47, 25))
+>name : Symbol(name, Decl(staticSpreadMoves.ts, 47, 31))
+>parts : Symbol(parts, Decl(staticSpreadMoves.ts, 46, 5))
+>x : Symbol(x, Decl(staticSpreadMoves.ts, 47, 59))
+>name : Symbol(name, Decl(staticSpreadMoves.ts, 47, 65))
+>parts : Symbol(parts, Decl(staticSpreadMoves.ts, 46, 5))
+>x : Symbol(x, Decl(staticSpreadMoves.ts, 47, 89))
+>y : Symbol(y, Decl(staticSpreadMoves.ts, 47, 95))
+>x : Symbol(x, Decl(staticSpreadMoves.ts, 47, 107))
+>name : Symbol(name, Decl(staticSpreadMoves.ts, 47, 113))
+
+const doubles = (a: A): [string | double, double?] => [...a, 1];
+>doubles : Symbol(doubles, Decl(staticSpreadMoves.ts, 48, 5))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 48, 17))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticSpreadMoves.ts, 48, 17))
+
+console.log(doubles([]), doubles(["a"]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>doubles : Symbol(doubles, Decl(staticSpreadMoves.ts, 48, 5))
+>doubles : Symbol(doubles, Decl(staticSpreadMoves.ts, 48, 5))
+
+// Parameters
+const parameters = (...values: [...A, ...B]): string | bigint | undefined => values[0];
+>parameters : Symbol(parameters, Decl(staticSpreadMoves.ts, 52, 5))
+>values : Symbol(values, Decl(staticSpreadMoves.ts, 52, 20))
+>A : Symbol(A, Decl(staticSpreadMoves.ts, 0, 0))
+>B : Symbol(B, Decl(staticSpreadMoves.ts, 2, 19))
+>values : Symbol(values, Decl(staticSpreadMoves.ts, 52, 20))
+>0 : Symbol(0)
+
+console.log(parameters(), parameters(1), parameters("a", 1));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>parameters : Symbol(parameters, Decl(staticSpreadMoves.ts, 52, 5))
+>parameters : Symbol(parameters, Decl(staticSpreadMoves.ts, 52, 5))
+>parameters : Symbol(parameters, Decl(staticSpreadMoves.ts, 52, 5))
+

@@ -566,7 +566,8 @@ func (w *conversionWalker) visitArrayLiteral(node *ast.Node) {
 	w.visitSpreads(node)
 	t := w.typeOf(node)
 	if !c.isArrayType(t) {
-		// Each element of a tuple keeps its own type.
+		// Each element of a tuple keeps its own type, unless it can be at the place of another one.
+		w.checkMovedElements(node, t)
 		return
 	}
 	elementType, declared := c.getElementTypeOfArrayType(t), w.getDeclaredElementType(node)
@@ -578,6 +579,48 @@ func (w *conversionWalker) visitArrayLiteral(node *ast.Node) {
 			}
 		case !ast.IsOmittedExpression(element):
 			w.convert(element, w.getPartTarget(w.typeOf(element), elementType, declared))
+		}
+	}
+}
+
+// checkMovedElements reports functions that would need another label because a spread moves them to a place with other types.
+func (w *conversionWalker) checkMovedElements(node *ast.Node, literalType *Type) {
+	c := w.c
+	p := &conversionPlanner{c: c}
+	if !isTupleType(literalType) || !p.mayMentionLabels(literalType) || ast.IsAssignmentTarget(node) || !core.Some(node.Elements(), ast.IsSpreadElement) {
+		return
+	}
+	var parts []*Type
+	addTuple := func(t *Type) {
+		infos := t.TargetTupleType().elementInfos
+		for i, part := range c.getElementTypes(t) {
+			parts = append(parts, c.removeMissingType(part, infos[i].flags&ElementFlagsOptional != 0))
+		}
+	}
+	for _, element := range node.Elements() {
+		if !ast.IsSpreadElement(element) {
+			parts = append(parts, w.typeOf(element))
+			continue
+		}
+		for _, t := range w.typeOf(element.Expression()).Distributed() {
+			if isTupleType(t) {
+				addTuple(t)
+			} else if c.isArrayType(t) {
+				parts = append(parts, c.getElementTypeOfArrayType(t))
+			}
+		}
+	}
+	infos := literalType.TargetTupleType().elementInfos
+	for i, joined := range c.getElementTypes(literalType) {
+		joined = c.removeMissingType(joined, infos[i].flags&ElementFlagsOptional != 0)
+		if !p.mayMentionLabels(joined) || core.Some(parts, func(part *Type) bool { return part == joined || c.isTypeIdenticalTo(part, joined) }) {
+			continue
+		}
+		if w.dependsOnLabels(joined) || core.Some(parts, func(part *Type) bool {
+			return p.holdsFunction(part) && c.isTypeAssignableTo(part, joined) && !p.haveSameLabels(part, part, joined)
+		}) {
+			c.error(node, diagnostics.Converting_type_0_to_type_1_is_not_supported_yet, c.TypeToString(literalType), c.TypeToString(joined))
+			return
 		}
 	}
 }

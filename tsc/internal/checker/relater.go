@@ -571,6 +571,10 @@ func (c *Checker) elaborateArrayLiteral(node *ast.Node, source *Type, target *Ty
 	}
 	reportedError := false
 	for i, element := range node.Elements() {
+		if c.static && ast.IsSpreadElement(element) {
+			// The places of this element and the later ones aren't those in the literal.
+			break
+		}
 		if ast.IsOmittedExpression(element) || c.isTupleLikeType(target) && c.getPropertyOfType(target, jsnum.Number(i).String()) == nil {
 			continue
 		}

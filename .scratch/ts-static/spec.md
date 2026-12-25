@@ -26,6 +26,7 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - Records, arrays and functions have structural types. Primitives, `Error` and classes are nominal, see Nominal types.
 - A conversion yields exactly the target type's properties. It reaches inside arrays, and wraps functions so that arguments and results are converted. The compiler skips the work when nothing would be dropped.
 - An optional property accepts `undefined`, and is left out then. So it never contains `undefined`, and `y?: T | undefined` means the same as `y?: T`. An entry of a dictionary that is `undefined` is left out too, unless its type mentions `undefined`. A required property must be present, also if its type allows `undefined` (ticket 47).
+- An element after the spread of an optional one adds its type to all places that it can move to: `[...a, ...b]` is a `[(string | bigint)?, bigint?]` for `a: [string?]` and `b: [bigint?]` (ticket 68)
 - A hole in an array literal, as in `[1, , 2]`, is filled with `undefined`. A hole in a pattern skips an element (ticket 56).
 - A type with an index signature is a dictionary, and any other object type is a record. `{ a: string; [key: string]: string }` is a dictionary with the known key `a`, which is always present. A record converts to a dictionary. A dictionary converts to a record only if it knows all of its properties, also the optional ones (ticket 70).
 - A comparison such as `d.a !== undefined` makes `a` known in the type of `d`, and of every record around it
@@ -161,7 +162,7 @@ const text = match(value,
 
    **1b, in progress:** `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments. Until then, overloads are errors. Template strings (ticket 43), classes (ticket 27), structural `===` (ticket 08), `boolean` conditions (ticket 45), and names of JavaScript's globals and unary and bitwise operators (ticket 35) are done.
 
-   Known false types and wrong results come before new features: tickets 38, 50 and 74, and the open ones of tickets 55 to 68 (56, 63 and 66 are done) from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done. Tickets 48 and 57 come after the other bugs. Then the tests that should find the others: tickets 51 and 52.
+   Known false types and wrong results come before new features: tickets 38, 50 and 74, and the open ones of tickets 55 to 68 (56, 63, 66 and 68 are done), and tickets 77 and 78, from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done. Tickets 48 and 57 come after the other bugs. Then the tests that should find the others: tickets 51 and 52.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.

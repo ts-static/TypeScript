@@ -1,0 +1,187 @@
+//// [tests/cases/static/staticSpreadMovesErrors.ts] ////
+
+=== staticSpreadMovesErrors.ts ===
+// An element after the spread of an optional one can move to its place, so the literal doesn't have the type of the parts.
+type A = [string?];
+>A : A
+
+type B = [bigint?];
+>B : B
+
+const a1 = (a: A, b: B): [string?, bigint?] => [...a, ...b];
+>a1 : (a: A, b: B) => [string?, bigint?]
+>(a: A, b: B): [string?, bigint?] => [...a, ...b] : (a: A, b: B) => [string?, bigint?]
+>a : A
+>b : B
+>[...a, ...b] : [(string | bigint)?, bigint?]
+>...a : string | undefined
+>a : A
+>...b : bigint | undefined
+>b : B
+
+const a2 = (a: A): [string | undefined, bigint] => [...a, 1];
+>a2 : (a: A) => [string | undefined, bigint]
+>(a: A): [string | undefined, bigint] => [...a, 1] : (a: A) => [string | undefined, bigint]
+>a : A
+>[...a, 1] : [string | bigint, bigint?]
+>...a : string | undefined
+>a : A
+>1 : 1
+
+const a3 = (a: A, b: bigint[]): [string?, ...bigint[]] => [...a, ...b];
+>a3 : (a: A, b: bigint[]) => [string?, ...bigint[]]
+>(a: A, b: bigint[]): [string?, ...bigint[]] => [...a, ...b] : (a: A, b: bigint[]) => [string?, ...bigint[]]
+>a : A
+>b : bigint[]
+>[...a, ...b] : [(string | bigint)?, ...bigint[]]
+>...a : string | undefined
+>a : A
+>...b : bigint
+>b : bigint[]
+
+const a4 = (a: A, b: [bigint, ...boolean[]]): [string | undefined, bigint, ...boolean[]] => [...a, ...b];
+>a4 : (a: A, b: [bigint, ...boolean[]]) => [string | undefined, bigint, ...boolean[]]
+>(a: A, b: [bigint, ...boolean[]]): [string | undefined, bigint, ...boolean[]] => [...a, ...b] : (a: A, b: [bigint, ...boolean[]]) => [string | undefined, bigint, ...boolean[]]
+>a : A
+>b : [bigint, ...boolean[]]
+>[...a, ...b] : [string | bigint, (boolean | bigint)?, ...boolean[]]
+>...a : string | undefined
+>a : A
+>...b : boolean | bigint
+>b : [bigint, ...boolean[]]
+
+const a5 = (a: A, b: B): string | undefined => ([...a, ...b] as const)[0];
+>a5 : (a: A, b: B) => string | undefined
+>(a: A, b: B): string | undefined => ([...a, ...b] as const)[0] : (a: A, b: B) => string | undefined
+>a : A
+>b : B
+>([...a, ...b] as const)[0] : string | bigint | undefined
+>([...a, ...b] as const) : [(string | bigint)?, bigint?]
+>[...a, ...b] as const : [(string | bigint)?, bigint?]
+>[...a, ...b] : [(string | bigint)?, bigint?]
+>...a : string | undefined
+>a : A
+>...b : bigint | undefined
+>b : B
+>0 : 0
+
+// Types
+const b1 = (v: [...A, ...B]): [string?, bigint?] => v;
+>b1 : (v: [...A, ...B]) => [string?, bigint?]
+>(v: [...A, ...B]): [string?, bigint?] => v : (v: [...A, ...B]) => [string?, bigint?]
+>v : [(string | bigint)?, bigint?]
+>v : [(string | bigint)?, bigint?]
+
+const b2 = (v: [...A, bigint]): string | undefined => v[0];
+>b2 : (v: [...A, bigint]) => string | undefined
+>(v: [...A, bigint]): string | undefined => v[0] : (v: [...A, bigint]) => string | undefined
+>v : [string | bigint, bigint?]
+>v[0] : string | bigint
+>v : [string | bigint, bigint?]
+>0 : 0
+
+const b3 = (v: [...A, ...bigint[]]): string | undefined => v[0];
+>b3 : (v: [...A, ...bigint[]]) => string | undefined
+>(v: [...A, ...bigint[]]): string | undefined => v[0] : (v: [...A, ...bigint[]]) => string | undefined
+>v : [(string | bigint)?, ...bigint[]]
+>v[0] : string | bigint | undefined
+>v : [(string | bigint)?, ...bigint[]]
+>0 : 0
+
+const b4 = (v: [...A, ...bigint[], boolean]): string | undefined => v[0];
+>b4 : (v: [...A, ...bigint[], boolean]) => string | undefined
+>(v: [...A, ...bigint[], boolean]): string | undefined => v[0] : (v: [...A, ...bigint[], boolean]) => string | undefined
+>v : [...(string | bigint)[], boolean]
+>v[0] : string | boolean | bigint
+>v : [...(string | bigint)[], boolean]
+>0 : 0
+
+const b5 = (...values: [...A, ...B]): string | undefined => values[0];
+>b5 : (values_0?: string | bigint | undefined, values_1?: bigint | undefined) => string | undefined
+>(...values: [...A, ...B]): string | undefined => values[0] : (values_0?: string | bigint | undefined, values_1?: bigint | undefined) => string | undefined
+>values : [(string | bigint)?, bigint?]
+>values[0] : string | bigint | undefined
+>values : [(string | bigint)?, bigint?]
+>0 : 0
+
+// Generic code
+type Join<X extends (string | bigint | undefined)[], Y extends (string | bigint | undefined)[]> = [...X, ...Y];
+>Join : [...X, ...Y]
+
+const c1 = (v: Join<A, B>): [string?, bigint?] => v;
+>c1 : (v: Join<A, B>) => [string?, bigint?]
+>(v: Join<A, B>): [string?, bigint?] => v : (v: Join<A, B>) => [string?, bigint?]
+>v : [(string | bigint)?, bigint?]
+>v : [(string | bigint)?, bigint?]
+
+const c2 = <T extends bigint[]>(a: A, t: T): [string?, ...T] => [...a, ...t];
+>c2 : <T extends bigint[]>(a: A, t: T) => [string?, ...T]
+><T extends bigint[]>(a: A, t: T): [string?, ...T] => [...a, ...t] : <T extends bigint[]>(a: A, t: T) => [string?, ...T]
+>a : A
+>t : T
+>[...a, ...t] : [...[string?], ...T]
+>...a : string | undefined
+>a : A
+>...t : bigint
+>t : T
+
+const c3 = <T extends bigint[]>(v: [...A, ...T]): string | undefined => v[0];
+>c3 : <T extends bigint[]>(v: [...A, ...T]) => string | undefined
+><T extends bigint[]>(v: [...A, ...T]): string | undefined => v[0] : <T extends bigint[]>(v: [...A, ...T]) => string | undefined
+>v : [...[string?], ...T]
+>v[0] : string | bigint | undefined
+>v : [...[string?], ...T]
+>0 : 0
+
+const c4 = (v: Join<A, [bigint]>): string | undefined => v[0];
+>c4 : (v: Join<A, [bigint]>) => string | undefined
+>(v: Join<A, [bigint]>): string | undefined => v[0] : (v: Join<A, [bigint]>) => string | undefined
+>v : [string | bigint, bigint?]
+>v[0] : string | bigint
+>v : [string | bigint, bigint?]
+>0 : 0
+
+// A function would need another label at its new place.
+type F = (x: bigint) => bigint;
+>F : F
+>x : bigint
+
+type G = (x: string) => string;
+>G : G
+>x : string
+
+const d1 = (a: [F?], b: [G?]) => [...a, ...b] as const;
+>d1 : (a: [F?], b: [G?]) => [(F | G)?, G?]
+>(a: [F?], b: [G?]) => [...a, ...b] as const : (a: [F?], b: [G?]) => [(F | G)?, G?]
+>a : [F?]
+>b : [G?]
+>[...a, ...b] as const : [(F | G)?, G?]
+>[...a, ...b] : [(F | G)?, G?]
+>...a : F | undefined
+>a : [F?]
+>...b : G | undefined
+>b : [G?]
+
+const d2 = (a: [F, ...F[]], b: G[]): [F, ...(F | G)[]] => [...a, ...b];
+>d2 : (a: [F, ...F[]], b: G[]) => [F, ...(F | G)[]]
+>(a: [F, ...F[]], b: G[]): [F, ...(F | G)[]] => [...a, ...b] : (a: [F, ...F[]], b: G[]) => [F, ...(F | G)[]]
+>a : [F, ...F[]]
+>b : G[]
+>[...a, ...b] : [F, ...(F | G)[]]
+>...a : F
+>a : [F, ...F[]]
+>...b : G
+>b : G[]
+
+const d3 = <T>(a: [T?], b: [F?]) => [...a, ...b] as const;
+>d3 : <T>(a: [T?], b: [F?]) => [(T | F)?, F?]
+><T>(a: [T?], b: [F?]) => [...a, ...b] as const : <T>(a: [T?], b: [F?]) => [(T | F)?, F?]
+>a : [T?]
+>b : [F?]
+>[...a, ...b] as const : [(T | F)?, F?]
+>[...a, ...b] : [(T | F)?, F?]
+>...a : T | undefined
+>a : [T?]
+>...b : F | undefined
+>b : [F?]
+

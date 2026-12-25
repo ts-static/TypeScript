@@ -49,6 +49,7 @@ In `tsc/internal/checker`:
 | Nominal types and classes | `nominal.go`, `staticclasses.go` |
 | Methods that are read without a call; inherited properties | `methods.go`, `inherited.go` |
 | Numbers and literals; spreads in generic code | `staticnumbers.go`, `staticspread.go` |
+| Tuple types: elements that move after the spread of an optional one | `staticmoves.go` |
 | Template strings: whether a text fits; its parts | `statictemplates.go`, `templateparts.go` |
 | Comparing types that contain themselves; conditional and mapped types in generic code | `staticproofs.go` |
 | Changes to TypeScript's own rules | `grep -n 'c\.static\b' checker.go relater.go flow.go inference.go` |

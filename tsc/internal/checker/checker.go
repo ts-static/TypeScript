@@ -24571,14 +24571,15 @@ func (n *TupleNormalizer) normalize(c *Checker, elementTypes []*Type, elementInf
 	n.lastRequiredIndex = -1
 	n.firstRestIndex = -1
 	n.lastOptionalOrRestIndex = -1
+	if c.static {
+		elementTypes, elementInfos = c.moveTupleElements(elementTypes, elementInfos)
+	}
 	for i, t := range elementTypes {
 		info := elementInfos[i]
 		if info.flags&ElementFlagsVariadic != 0 {
 			if t.flags&TypeFlagsAny != 0 {
 				n.add(t, TupleElementInfo{flags: ElementFlagsRest, labeledDeclaration: info.labeledDeclaration})
-			} else if someContainedType(t, func(t *Type) bool {
-				return t.flags&TypeFlagsInstantiableNonPrimitive != 0 || c.isGenericMappedType(t)
-			}) {
+			} else if c.isGenericSpread(t) || c.static && isMovingSpread(t, info) {
 				// Generic variadic elements stay as they are.
 				n.add(t, info)
 			} else if isTupleType(t) {

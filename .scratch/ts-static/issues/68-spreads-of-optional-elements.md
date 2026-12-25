@@ -1,6 +1,6 @@
 # Elements after the spread of an optional one
 
-Status: ready-for-agent
+Status: resolved
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -31,5 +31,19 @@ By the user on 2026-12-25:
 
 ## Done when
 
-- [ ] The program is an error where it converts to `[string?, bigint?]`
-- [ ] Tuples in type positions, `[...A, ...B]`, and with rest elements are covered
+- [x] The program is an error where it converts to `[string?, bigint?]`
+- [x] Tuples in type positions, `[...A, ...B]`, and with rest elements are covered
+
+## Comments
+
+Built on 2026-12-25 in `checker/staticmoves.go`. The tests are `staticSpreadMoves.ts` and `staticSpreadMovesErrors.ts`.
+
+- **General cause:** the place of an element in a tuple type counts the optional elements before it as if they were always there.
+- Required and rest elements had the same bug where a tuple is expected: `[...a, 1]` had the type `[string | undefined, bigint]`, and `[...a, ...bigints]` the type `[string?, ...bigint[]]`. The decided rule covers them too: `[string | bigint, bigint?]` and `[(string | bigint)?, ...bigint[]]`. Without an expected tuple, `[...a, 1]` is an array as before.
+- If a rest element follows, required elements at the end keep their distance from the end: `[...a, ...bigints, true]` is a `[...(string | bigint)[], true]`
+- The elements of one spread don't move relative to each other. A written type such as `[string?, ...bigint[]]` keeps its places, because nothing is spread.
+- In generic code, `[...A, ...T]` keeps the spread of `A` in its type, shown as `[...[string?], ...T]`, until `T` is known
+- A function that would need another label at its new place is error 18199, as in literals with computed keys. Before, it had a wrong label, also in `[F, ...(F | G)[]]`, where no element is optional.
+- Error messages for a literal with a spread name the places in the tuple, and no longer those in the literal
+- **Test with random types:** 2,400 tuples from up to 4 spreads, written out and through type parameters that are filled in at once or one after the other. Each of 6 random values per type was accepted. The compiler from before ticket 66 rejected most of them.
+- Arguments of calls have the same bug, see ticket 77. Functions in `[...X, ...Y]` lose their labels, see ticket 78, which isn't new.

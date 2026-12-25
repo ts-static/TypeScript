@@ -137,6 +137,19 @@ const g = (d: { [key: string]: string }) => ({ a: 1, ...d }); // { a: string | b
 
 The last part that certainly has a key decides its type, together with every later part that may have it. So nothing that is still in the value is missing in its type, and no later part can replace a property unnoticed.
 
+## Elements that move
+
+An element after the spread of an optional one moves to its place if that one is missing. So its type is added to all places that it can move to:
+
+```ts
+const f = (a: [string?], b: [bigint?]) => [...a, ...b] as const; // [(string | bigint)?, bigint?]
+const g = (a: [string?]): [string | bigint, bigint?] => [...a, 1];
+```
+
+- `[...A, ...B]` as a type means the same as in a literal. In generic code, the places depend on the type arguments, so the type is worked out when they are known.
+- The elements of one spread keep their places relative to each other. After a rest element, only required elements at the end have a known place, counted from the end.
+- A place is optional if the value can be too short for it. So `g` never returns an empty tuple, but its second element can be missing.
+
 ## Equality
 
 `a === b` is true when both values have the same kind and equal contents:
