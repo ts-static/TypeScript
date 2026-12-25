@@ -1,6 +1,6 @@
 # Holes in array literals
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -24,12 +24,13 @@ console.log(zs.filter(z => true).length); // 1
 
 Found by the review of TypeScript's rules (ticket 53) on 2026-12-25 at 45269b19cb. See also `docs/ts-static/unsound-rules.md`.
 
-## Proposed
+## Decided
 
-Nothing here is decided.
+By the user on 2026-12-25:
 
-- An array literal with a hole is an error that suggests `undefined`
-- Alternative: emit `undefined` for the hole. The program works, but the syntax is easily a typing error.
+- A hole in an array literal is filled with `undefined`, in the emitted code and in its type. `[1, , 2]` means the same as `[1, undefined, 2]`, and has type `(bigint | undefined)[]`.
+- So `[, 1]` converts to `[string | undefined, bigint]`, which is an error today (`j3` in `staticUnsoundRulesErrors.ts`). To `[string?, bigint?]` it converts only if `[undefined, 1]` does.
+- Rejected: an error that suggests `undefined`
 - Holes in patterns, such as `const [, b] = xs`, only skip an element and stay
 
 ## Done when

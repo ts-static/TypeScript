@@ -1,0 +1,66 @@
+//// [tests/cases/static/staticConditionalGenericErrors.ts] ////
+
+=== staticConditionalGenericErrors.ts ===
+// A conditional type that is distributed over the members of `T` has no values if `T` is `never`.
+type Each<T> = T extends string ? 1 : 2;
+>Each : Each<T>
+
+const a1 = <T>(): T extends string ? 1 : 1 => 1;
+>a1 : <T>() => T extends string ? 1 : 1
+><T>(): T extends string ? 1 : 1 => 1 : <T>() => T extends string ? 1 : 1
+>1 : 1
+
+const a2 = <T extends string>(): Each<T> => 1;
+>a2 : <T extends string>() => Each<T>
+><T extends string>(): Each<T> => 1 : <T extends string>() => Each<T>
+>1 : 1
+
+const a3 = <T>(v: { a: 1 }): { a: T extends string ? 1 : 1 } => v;
+>a3 : <T>(v: { a: 1; }) => { a: T extends string ? 1 : 1; }
+><T>(v: { a: 1 }): { a: T extends string ? 1 : 1 } => v : <T>(v: { a: 1; }) => { a: T extends string ? 1 : 1; }
+>v : { a: 1; }
+>a : 1
+>a : T extends string ? 1 : 1
+>v : { a: 1; }
+
+// Two conditions about different types can have different answers
+type IsText<T> = [T] extends [string] ? 1 : 2;
+>IsText : IsText<T>
+
+const b1 = <T, U extends T>(x: IsText<T>): IsText<U> => x;
+>b1 : <T, U extends T>(x: IsText<T>) => IsText<U>
+><T, U extends T>(x: IsText<T>): IsText<U> => x : <T, U extends T>(x: IsText<T>) => IsText<U>
+>x : IsText<T>
+>x : IsText<T>
+
+const b2 = <T, U extends T>(x: IsText<U>): IsText<T> => x;
+>b2 : <T, U extends T>(x: IsText<U>) => IsText<T>
+><T, U extends T>(x: IsText<U>): IsText<T> => x : <T, U extends T>(x: IsText<U>) => IsText<T>
+>x : IsText<U>
+>x : IsText<U>
+
+const b3 = <T, U extends T>(x: Each<T>): Each<U> => x;
+>b3 : <T, U extends T>(x: Each<T>) => Each<U>
+><T, U extends T>(x: Each<T>): Each<U> => x : <T, U extends T>(x: Each<T>) => Each<U>
+>x : Each<T>
+>x : Each<T>
+
+// Only one of them is distributed
+type OfA<X extends { a: string | bigint }> = X["a"] extends string ? 1 : 2;
+>OfA : OfA<X>
+>a : string | bigint
+
+const c1 = <T extends string | bigint>(x: OfA<{ a: T }>): Each<T> => x;
+>c1 : <T extends string | bigint>(x: OfA<{ a: T; }>) => Each<T>
+><T extends string | bigint>(x: OfA<{ a: T }>): Each<T> => x : <T extends string | bigint>(x: OfA<{ a: T; }>) => Each<T>
+>x : OfA<{ a: T; }>
+>a : T
+>x : OfA<{ a: T; }>
+
+const c2 = <T extends string | bigint>(x: Each<T>): OfA<{ a: T }> => x;
+>c2 : <T extends string | bigint>(x: Each<T>) => OfA<{ a: T; }>
+><T extends string | bigint>(x: Each<T>): OfA<{ a: T }> => x : <T extends string | bigint>(x: Each<T>) => OfA<{ a: T; }>
+>x : Each<T>
+>a : T
+>x : Each<T>
+

@@ -1,6 +1,6 @@
 # Operators on a type parameter that can be a `bigint`
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -24,9 +24,9 @@ The result has type `double`, but is a `bigint`. `h<double | bigint>(2, 1.5)` al
 
 Found by the review of TypeScript's rules (ticket 53) on 2026-12-25 at 45269b19cb. See also `docs/ts-static/unsound-rules.md`.
 
-## Proposed
+## Decided
 
-Nothing here is decided.
+By the user on 2026-12-25:
 
 - An operator on a `T` has the same result and the same errors as on a value of its constraint
 - So `-a` is a `bigint` for `T extends bigint`, and `a * b` is an error for `T extends double | bigint`. A function that needs both can use `match`.

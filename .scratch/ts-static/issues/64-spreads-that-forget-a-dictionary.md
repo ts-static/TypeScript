@@ -1,9 +1,9 @@
 # Entries of a dictionary that a later part of an object literal hides
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high, before new features
 Milestone: 1b
-Blocked by: none
+Blocked by: 70
 
 Spec: `.scratch/ts-static/spec.md`
 Read: type theory "Types and values", tickets 33 and 49
@@ -29,9 +29,11 @@ A spread keeps the index signature of a dictionary only if both sides have one. 
 
 Found by the review of TypeScript's rules (ticket 53) on 2026-12-25 at 45269b19cb. See also `docs/ts-static/unsound-rules.md`.
 
-## Proposed
+## Decided
 
-Nothing here is decided.
+By the user on 2026-12-25: a literal with a computed key or the spread of a dictionary is a dictionary, see ticket 70. The whole literal is then a dictionary, with the types of all its parts. `r` and `t` are errors, and `g` returns `bigint | string | undefined`, which is an error too.
+
+## Rejected
 
 - The type of the literal keeps the index signature, with the types of all properties: `{ [key: string]: string | bigint; a: bigint }` for `f`. `{ [k]: "x", a: 1 }` already works like this. An optional property that follows gets the types of the entries, so `g` is an error.
 - Alternative: an error if a dictionary or a computed key is followed by something other than a dictionary. It gives up `{ ...d, a: 1 }`, which is useful.

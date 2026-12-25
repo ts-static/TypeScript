@@ -1,6 +1,6 @@
 # Required parameters behind a rest parameter
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -26,13 +26,13 @@ TypeScript treats a rest parameter as endlessly many optional ones, and lets req
 
 Found by the review of TypeScript's rules (ticket 53) on 2026-12-25 at 45269b19cb. See also `docs/ts-static/unsound-rules.md`.
 
-## Proposed
+## Decided
 
-Nothing here is decided.
+By the user on 2026-12-25:
 
 - A parameter that takes its value from the rest parameter of the target must accept `undefined`. Otherwise the conversion is an error.
 - A parameter without a type annotation gets the type `string | undefined` there, so `g` is an error where it returns `y`
-- Simpler alternative: only a function with a rest parameter converts to a type with one. It gives up `(x?: string) => …` for `(...r: string[]) => …`, and callbacks that ignore the arguments.
+- Rejected: only a function with a rest parameter converts to a type with one. It gives up `(x?: string) => …` for `(...r: string[]) => …`, and callbacks that ignore the arguments.
 - The rule is in `compareSignaturesRelated` in `checker/relater.go`. The type of parameters without an annotation comes from the contextual signature.
 
 ## Done when

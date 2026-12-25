@@ -1,6 +1,6 @@
 # Reads from a union with a dictionary or an array
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -27,9 +27,9 @@ A read from a dictionary or an array includes `undefined`, and so does one from 
 
 Found by the review of TypeScript's rules (ticket 53) on 2026-12-25 at 45269b19cb. See also `docs/ts-static/unsound-rules.md`.
 
-## Proposed
+## Decided
 
-Nothing here is decided.
+By the user on 2026-12-25:
 
 - The type of the read includes `undefined` if any member has the property only by its index signature
 - See `createUnionOrIntersectionProperty` in `checker/checker.go`

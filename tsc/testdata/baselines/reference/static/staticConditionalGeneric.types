@@ -1,0 +1,111 @@
+//// [tests/cases/static/staticConditionalGeneric.ts] ////
+
+=== staticConditionalGeneric.ts ===
+// Values of conditional types that depend on a type parameter.
+type IsText<T> = [T] extends [string] ? 1 : 2;
+>IsText : IsText<T>
+
+type Each<T> = T extends string ? 1 : 2;
+>Each : Each<T>
+
+const same = <T>(x: IsText<T>): IsText<T> => x;
+>same : <T>(x: IsText<T>) => IsText<T>
+><T>(x: IsText<T>): IsText<T> => x : <T>(x: IsText<T>) => IsText<T>
+>x : IsText<T>
+>x : IsText<T>
+
+const sameEach = <T>(x: Each<T>): Each<T> => x;
+>sameEach : <T>(x: Each<T>) => Each<T>
+><T>(x: Each<T>): Each<T> => x : <T>(x: Each<T>) => Each<T>
+>x : Each<T>
+>x : Each<T>
+
+console.log(same<string>(1), sameEach<string | bigint>(2));
+>console.log(same<string>(1), sameEach<string | bigint>(2)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>same<string>(1) : 1
+>same : <T>(x: IsText<T>) => IsText<T>
+>1 : 1
+>sameEach<string | bigint>(2) : 1 | 2
+>sameEach : <T>(x: Each<T>) => Each<T>
+>2 : 2
+
+const wider = <T>(x: IsText<T>): 1 | 2 => x;
+>wider : <T>(x: IsText<T>) => 1 | 2
+><T>(x: IsText<T>): 1 | 2 => x : <T>(x: IsText<T>) => 1 | 2
+>x : IsText<T>
+>x : 1 | 2
+
+const widerEach = <T>(x: Each<T>): 1 | 2 => x;
+>widerEach : <T>(x: Each<T>) => 1 | 2
+><T>(x: Each<T>): 1 | 2 => x : <T>(x: Each<T>) => 1 | 2
+>x : Each<T>
+>x : 1 | 2
+
+console.log(wider<bigint>(2), widerEach<bigint>(2));
+>console.log(wider<bigint>(2), widerEach<bigint>(2)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>wider<bigint>(2) : 1 | 2
+>wider : <T>(x: IsText<T>) => 1 | 2
+>2 : 2
+>widerEach<bigint>(2) : 1 | 2
+>widerEach : <T>(x: Each<T>) => 1 | 2
+>2 : 2
+
+const results = <T>(x: Each<T>): T extends string ? 1 | 3 : 2 | 4 => x;
+>results : <T>(x: Each<T>) => T extends string ? 1 | 3 : 2 | 4
+><T>(x: Each<T>): T extends string ? 1 | 3 : 2 | 4 => x : <T>(x: Each<T>) => T extends string ? 1 | 3 : 2 | 4
+>x : Each<T>
+>x : Each<T>
+
+console.log(results<string>(1));
+>console.log(results<string>(1)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>results<string>(1) : 1 | 3
+>results : <T>(x: Each<T>) => T extends string ? 1 | 3 : 2 | 4
+>1 : 1
+
+const both = <T>(): [T] extends [string] ? 1 : 1 => 1;
+>both : <T>() => [T] extends [string] ? 1 : 1
+><T>(): [T] extends [string] ? 1 : 1 => 1 : <T>() => [T] extends [string] ? 1 : 1
+>1 : 1
+
+console.log(both<never>());
+>console.log(both<never>()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>both<never>() : 1
+>both : <T>() => [T] extends [string] ? 1 : 1
+
+// With type arguments, the results are known
+type Kind<T> = { v: T extends string ? "s" : "n"; w: T };
+>Kind : Kind<T>
+>v : T extends string ? "s" : "n"
+>w : T
+
+const convert = (x: Kind<"a">): Kind<string> => x;
+>convert : (x: Kind<"a">) => Kind<string>
+>(x: Kind<"a">): Kind<string> => x : (x: Kind<"a">) => Kind<string>
+>x : Kind<"a">
+>x : Kind<"a">
+
+console.log(convert({ v: "s", w: "a" }));
+>console.log(convert({ v: "s", w: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>convert({ v: "s", w: "a" }) : Kind<string>
+>convert : (x: Kind<"a">) => Kind<string>
+>{ v: "s", w: "a" } : { v: "s"; w: "a"; }
+>v : "s"
+>"s" : "s"
+>w : "a"
+>"a" : "a"
+

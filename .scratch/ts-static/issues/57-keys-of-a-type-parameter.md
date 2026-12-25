@@ -1,7 +1,7 @@
 # Keys that a type parameter may not have
 
 Status: needs-triage
-Priority: high, before new features
+Priority: postponed by the user on 2026-12-25
 Milestone: 1b
 Blocked by: none
 
@@ -37,3 +37,7 @@ Nothing here is decided.
 - [ ] Both programs are errors
 - [ ] A required key still works, also from a constraint that is an intersection
 - [ ] A literal as an argument or type argument for `K extends keyof T` inside of the generic function is covered
+
+## Comments
+
+**Decided** (user, 2026-12-25): postponed. The same rule decides whether `{ a: 1 }` converts to `{ [P in keyof T]?: bigint }`, see ticket 58. The recommendation was to accept only the keys that every member of the constraint requires. Ticket 70 solves the second program, because a record no longer satisfies the constraint of a dictionary.

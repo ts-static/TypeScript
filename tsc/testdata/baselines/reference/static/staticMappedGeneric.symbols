@@ -1,0 +1,101 @@
+//// [tests/cases/static/staticMappedGeneric.ts] ////
+
+=== staticMappedGeneric.ts ===
+// Conversions to a mapped type over the keys of a type parameter that can be left out.
+type Optional<T> = { [P in keyof T]?: T[P] };
+>Optional : Symbol(Optional, Decl(staticMappedGeneric.ts, 0, 0))
+>T : Symbol(T, Decl(staticMappedGeneric.ts, 1, 14))
+>P : Symbol(P, Decl(staticMappedGeneric.ts, 1, 22))
+>T : Symbol(T, Decl(staticMappedGeneric.ts, 1, 14))
+>T : Symbol(T, Decl(staticMappedGeneric.ts, 1, 14))
+>P : Symbol(P, Decl(staticMappedGeneric.ts, 1, 22))
+
+type Numbers<T> = { [P in keyof T]?: bigint };
+>Numbers : Symbol(Numbers, Decl(staticMappedGeneric.ts, 1, 45))
+>T : Symbol(T, Decl(staticMappedGeneric.ts, 2, 13))
+>P : Symbol(P, Decl(staticMappedGeneric.ts, 2, 21))
+>T : Symbol(T, Decl(staticMappedGeneric.ts, 2, 13))
+
+const empty = <T extends { a: string }>(): Optional<T> => ({});
+>empty : Symbol(empty, Decl(staticMappedGeneric.ts, 4, 5))
+>T : Symbol(T, Decl(staticMappedGeneric.ts, 4, 15))
+>a : Symbol(a, Decl(staticMappedGeneric.ts, 4, 26))
+>Optional : Symbol(Optional, Decl(staticMappedGeneric.ts, 0, 0))
+>T : Symbol(T, Decl(staticMappedGeneric.ts, 4, 15))
+
+console.log(empty<{ a: "x"; b: bigint }>());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>empty : Symbol(empty, Decl(staticMappedGeneric.ts, 4, 5))
+>a : Symbol(a, Decl(staticMappedGeneric.ts, 5, 19))
+>b : Symbol(b, Decl(staticMappedGeneric.ts, 5, 27))
+
+const keys = <T, K extends keyof T>(): { [P in K]?: bigint } => ({});
+>keys : Symbol(keys, Decl(staticMappedGeneric.ts, 6, 5))
+>T : Symbol(T, Decl(staticMappedGeneric.ts, 6, 14))
+>K : Symbol(K, Decl(staticMappedGeneric.ts, 6, 16))
+>T : Symbol(T, Decl(staticMappedGeneric.ts, 6, 14))
+>P : Symbol(P, Decl(staticMappedGeneric.ts, 6, 42))
+>K : Symbol(K, Decl(staticMappedGeneric.ts, 6, 16))
+
+console.log(keys<{ a: string }, "a">(), keys<string, "length">());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>keys : Symbol(keys, Decl(staticMappedGeneric.ts, 6, 5))
+>a : Symbol(a, Decl(staticMappedGeneric.ts, 7, 18))
+>keys : Symbol(keys, Decl(staticMappedGeneric.ts, 6, 5))
+
+const names = <K extends string>(): { [P in K]?: bigint } => ({});
+>names : Symbol(names, Decl(staticMappedGeneric.ts, 8, 5))
+>K : Symbol(K, Decl(staticMappedGeneric.ts, 8, 15))
+>P : Symbol(P, Decl(staticMappedGeneric.ts, 8, 39))
+>K : Symbol(K, Decl(staticMappedGeneric.ts, 8, 15))
+
+console.log(names<"a">(), names<string>());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>names : Symbol(names, Decl(staticMappedGeneric.ts, 8, 5))
+>names : Symbol(names, Decl(staticMappedGeneric.ts, 8, 5))
+
+const known = <T extends { a: string }>(v: { a?: bigint }): Numbers<T> => v;
+>known : Symbol(known, Decl(staticMappedGeneric.ts, 10, 5))
+>T : Symbol(T, Decl(staticMappedGeneric.ts, 10, 15))
+>a : Symbol(a, Decl(staticMappedGeneric.ts, 10, 26))
+>v : Symbol(v, Decl(staticMappedGeneric.ts, 10, 40))
+>a : Symbol(a, Decl(staticMappedGeneric.ts, 10, 44))
+>Numbers : Symbol(Numbers, Decl(staticMappedGeneric.ts, 1, 45))
+>T : Symbol(T, Decl(staticMappedGeneric.ts, 10, 15))
+>v : Symbol(v, Decl(staticMappedGeneric.ts, 10, 40))
+
+console.log(known<{ a: string; b: string }>({ a: 1 }), known<{ a: string }>({}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>known : Symbol(known, Decl(staticMappedGeneric.ts, 10, 5))
+>a : Symbol(a, Decl(staticMappedGeneric.ts, 11, 19))
+>b : Symbol(b, Decl(staticMappedGeneric.ts, 11, 30))
+>a : Symbol(a, Decl(staticMappedGeneric.ts, 11, 45))
+>known : Symbol(known, Decl(staticMappedGeneric.ts, 10, 5))
+>a : Symbol(a, Decl(staticMappedGeneric.ts, 11, 62))
+
+const itself = <T>(v: T): Optional<T> => v;
+>itself : Symbol(itself, Decl(staticMappedGeneric.ts, 12, 5))
+>T : Symbol(T, Decl(staticMappedGeneric.ts, 12, 16))
+>v : Symbol(v, Decl(staticMappedGeneric.ts, 12, 19))
+>T : Symbol(T, Decl(staticMappedGeneric.ts, 12, 16))
+>Optional : Symbol(Optional, Decl(staticMappedGeneric.ts, 0, 0))
+>T : Symbol(T, Decl(staticMappedGeneric.ts, 12, 16))
+>v : Symbol(v, Decl(staticMappedGeneric.ts, 12, 19))
+
+console.log(itself("text"), itself([1, 2]), itself({ a: "x" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>itself : Symbol(itself, Decl(staticMappedGeneric.ts, 12, 5))
+>itself : Symbol(itself, Decl(staticMappedGeneric.ts, 12, 5))
+>itself : Symbol(itself, Decl(staticMappedGeneric.ts, 12, 5))
+>a : Symbol(a, Decl(staticMappedGeneric.ts, 13, 52))
+

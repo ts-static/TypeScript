@@ -1,0 +1,114 @@
+//// [tests/cases/static/staticConditionalGeneric.ts] ////
+
+=== staticConditionalGeneric.ts ===
+// Values of conditional types that depend on a type parameter.
+type IsText<T> = [T] extends [string] ? 1 : 2;
+>IsText : Symbol(IsText, Decl(staticConditionalGeneric.ts, 0, 0))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 1, 12))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 1, 12))
+
+type Each<T> = T extends string ? 1 : 2;
+>Each : Symbol(Each, Decl(staticConditionalGeneric.ts, 1, 46))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 2, 10))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 2, 10))
+
+const same = <T>(x: IsText<T>): IsText<T> => x;
+>same : Symbol(same, Decl(staticConditionalGeneric.ts, 4, 5))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 4, 14))
+>x : Symbol(x, Decl(staticConditionalGeneric.ts, 4, 17))
+>IsText : Symbol(IsText, Decl(staticConditionalGeneric.ts, 0, 0))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 4, 14))
+>IsText : Symbol(IsText, Decl(staticConditionalGeneric.ts, 0, 0))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 4, 14))
+>x : Symbol(x, Decl(staticConditionalGeneric.ts, 4, 17))
+
+const sameEach = <T>(x: Each<T>): Each<T> => x;
+>sameEach : Symbol(sameEach, Decl(staticConditionalGeneric.ts, 5, 5))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 5, 18))
+>x : Symbol(x, Decl(staticConditionalGeneric.ts, 5, 21))
+>Each : Symbol(Each, Decl(staticConditionalGeneric.ts, 1, 46))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 5, 18))
+>Each : Symbol(Each, Decl(staticConditionalGeneric.ts, 1, 46))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 5, 18))
+>x : Symbol(x, Decl(staticConditionalGeneric.ts, 5, 21))
+
+console.log(same<string>(1), sameEach<string | bigint>(2));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>same : Symbol(same, Decl(staticConditionalGeneric.ts, 4, 5))
+>sameEach : Symbol(sameEach, Decl(staticConditionalGeneric.ts, 5, 5))
+
+const wider = <T>(x: IsText<T>): 1 | 2 => x;
+>wider : Symbol(wider, Decl(staticConditionalGeneric.ts, 7, 5))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 7, 15))
+>x : Symbol(x, Decl(staticConditionalGeneric.ts, 7, 18))
+>IsText : Symbol(IsText, Decl(staticConditionalGeneric.ts, 0, 0))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 7, 15))
+>x : Symbol(x, Decl(staticConditionalGeneric.ts, 7, 18))
+
+const widerEach = <T>(x: Each<T>): 1 | 2 => x;
+>widerEach : Symbol(widerEach, Decl(staticConditionalGeneric.ts, 8, 5))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 8, 19))
+>x : Symbol(x, Decl(staticConditionalGeneric.ts, 8, 22))
+>Each : Symbol(Each, Decl(staticConditionalGeneric.ts, 1, 46))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 8, 19))
+>x : Symbol(x, Decl(staticConditionalGeneric.ts, 8, 22))
+
+console.log(wider<bigint>(2), widerEach<bigint>(2));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>wider : Symbol(wider, Decl(staticConditionalGeneric.ts, 7, 5))
+>widerEach : Symbol(widerEach, Decl(staticConditionalGeneric.ts, 8, 5))
+
+const results = <T>(x: Each<T>): T extends string ? 1 | 3 : 2 | 4 => x;
+>results : Symbol(results, Decl(staticConditionalGeneric.ts, 10, 5))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 10, 17))
+>x : Symbol(x, Decl(staticConditionalGeneric.ts, 10, 20))
+>Each : Symbol(Each, Decl(staticConditionalGeneric.ts, 1, 46))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 10, 17))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 10, 17))
+>x : Symbol(x, Decl(staticConditionalGeneric.ts, 10, 20))
+
+console.log(results<string>(1));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>results : Symbol(results, Decl(staticConditionalGeneric.ts, 10, 5))
+
+const both = <T>(): [T] extends [string] ? 1 : 1 => 1;
+>both : Symbol(both, Decl(staticConditionalGeneric.ts, 12, 5))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 12, 14))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 12, 14))
+
+console.log(both<never>());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>both : Symbol(both, Decl(staticConditionalGeneric.ts, 12, 5))
+
+// With type arguments, the results are known
+type Kind<T> = { v: T extends string ? "s" : "n"; w: T };
+>Kind : Symbol(Kind, Decl(staticConditionalGeneric.ts, 13, 27))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 16, 10))
+>v : Symbol(v, Decl(staticConditionalGeneric.ts, 16, 16))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 16, 10))
+>w : Symbol(w, Decl(staticConditionalGeneric.ts, 16, 49))
+>T : Symbol(T, Decl(staticConditionalGeneric.ts, 16, 10))
+
+const convert = (x: Kind<"a">): Kind<string> => x;
+>convert : Symbol(convert, Decl(staticConditionalGeneric.ts, 17, 5))
+>x : Symbol(x, Decl(staticConditionalGeneric.ts, 17, 17))
+>Kind : Symbol(Kind, Decl(staticConditionalGeneric.ts, 13, 27))
+>Kind : Symbol(Kind, Decl(staticConditionalGeneric.ts, 13, 27))
+>x : Symbol(x, Decl(staticConditionalGeneric.ts, 17, 17))
+
+console.log(convert({ v: "s", w: "a" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>convert : Symbol(convert, Decl(staticConditionalGeneric.ts, 17, 5))
+>v : Symbol(v, Decl(staticConditionalGeneric.ts, 18, 21))
+>w : Symbol(w, Decl(staticConditionalGeneric.ts, 18, 29))
+

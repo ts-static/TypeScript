@@ -1,0 +1,282 @@
+//// [tests/cases/static/staticConstraintsRecursiveErrors.ts] ////
+
+=== staticConstraintsRecursiveErrors.ts ===
+// Types that contain themselves and don't satisfy a constraint. See staticConstraintsRecursive.ts.
+
+// The difference is on a deep level of ever larger types
+type N<T> = { v: T; n?: N<T[]> };
+>N : N<T>
+>v : T
+>n : N<T[]> | undefined
+
+type M<T> = { v: T extends string[][][][][] ? bigint : T; n?: M<T[]> };
+>M : M<T>
+>v : T extends string[][][][][] ? bigint : T
+>n : M<T[]> | undefined
+
+const a1 = <T extends M<string>>(t: T): bigint | undefined => t.n?.n?.n?.n?.n?.v;
+>a1 : <T extends M<string>>(t: T) => bigint | undefined
+><T extends M<string>>(t: T): bigint | undefined => t.n?.n?.n?.n?.n?.v : <T extends M<string>>(t: T) => bigint | undefined
+>t : T
+>t.n?.n?.n?.n?.n?.v : bigint | undefined
+>t.n?.n?.n?.n?.n : M<string[][][][][]> | undefined
+>t.n?.n?.n?.n : M<string[][][][]> | undefined
+>t.n?.n?.n : M<string[][][]> | undefined
+>t.n?.n : M<string[][]> | undefined
+>t.n : M<string[]> | undefined
+>t : T
+>n : M<string[]> | undefined
+>n : M<string[][]> | undefined
+>n : M<string[][][]> | undefined
+>n : M<string[][][][]> | undefined
+>n : M<string[][][][][]> | undefined
+>v : bigint | undefined
+
+const deep: N<string> = { v: "a" };
+>deep : N<string>
+>{ v: "a" } : { v: string; }
+>v : string
+>"a" : "a"
+
+a1<N<string>>(deep);
+>a1<N<string>>(deep) : bigint | undefined
+>a1 : <T extends M<string>>(t: T) => bigint | undefined
+>deep : N<string>
+
+a1(deep);
+>a1(deep) : bigint | undefined
+>a1 : <T extends M<string>>(t: T) => bigint | undefined
+>deep : N<string>
+
+// Only the nested type depends on the parameter in this way
+type P<T> = { a: T; n?: P<(x: T) => string> };
+>P : P<T>
+>a : T
+>n : P<(x: T) => string> | undefined
+>x : T
+
+const b1 = <T extends P<string>>(t: T): string => { const n = t.n; return n === undefined ? "none" : n.a("y"); };
+>b1 : <T extends P<string>>(t: T) => string
+><T extends P<string>>(t: T): string => { const n = t.n; return n === undefined ? "none" : n.a("y"); } : <T extends P<string>>(t: T) => string
+>t : T
+>n : P<(x: string) => string> | undefined
+>t.n : P<(x: string) => string> | undefined
+>t : T
+>n : P<(x: string) => string> | undefined
+>n === undefined ? "none" : n.a("y") : string
+>n === undefined : boolean
+>n : P<(x: string) => string> | undefined
+>undefined : undefined
+>"none" : "none"
+>n.a("y") : string
+>n.a : (x: string) => string
+>n : P<(x: string) => string>
+>a : (x: string) => string
+>"y" : "y"
+
+const p: P<"x"> = { a: "x", n: { a: (x: "x"): string => x } };
+>p : P<"x">
+>{ a: "x", n: { a: (x: "x"): string => x } } : { a: "x"; n: { a: (x: "x") => string; }; }
+>a : "x"
+>"x" : "x"
+>n : { a: (x: "x") => string; }
+>{ a: (x: "x"): string => x } : { a: (x: "x") => string; }
+>a : (x: "x") => string
+>(x: "x"): string => x : (x: "x") => string
+>x : "x"
+>x : "x"
+
+b1<P<"x">>(p);
+>b1<P<"x">>(p) : string
+>b1 : <T extends P<string>>(t: T) => string
+>p : P<"x">
+
+b1(p);
+>b1(p) : string
+>b1 : <T extends P<string>>(t: T) => string
+>p : P<"x">
+
+// The parameters are swapped
+type Swap<A, B> = { a: A; n?: Swap<B, A> };
+>Swap : Swap<A, B>
+>a : A
+>n : Swap<B, A> | undefined
+
+const c1 = <T extends Swap<"a", bigint>>(t: T): bigint | undefined => t.n?.a;
+>c1 : <T extends Swap<"a", bigint>>(t: T) => bigint | undefined
+><T extends Swap<"a", bigint>>(t: T): bigint | undefined => t.n?.a : <T extends Swap<"a", bigint>>(t: T) => bigint | undefined
+>t : T
+>t.n?.a : bigint | undefined
+>t.n : Swap<bigint, "a"> | undefined
+>t : T
+>n : Swap<bigint, "a"> | undefined
+>a : bigint | undefined
+
+c1<Swap<"a", string>>({ a: "a", n: { a: "b" } });
+>c1<Swap<"a", string>>({ a: "a", n: { a: "b" } }) : bigint | undefined
+>c1 : <T extends Swap<"a", bigint>>(t: T) => bigint | undefined
+>{ a: "a", n: { a: "b" } } : { a: "a"; n: { a: string; }; }
+>a : "a"
+>"a" : "a"
+>n : { a: string; }
+>{ a: "b" } : { a: string; }
+>a : string
+>"b" : "b"
+
+// Two types use each other
+type A1<T> = { b?: B1<T>; f: (x: T) => string };
+>A1 : A1<T>
+>b : B1<T> | undefined
+>f : (x: T) => string
+>x : T
+
+type B1<T> = { a?: A1<T> };
+>B1 : B1<T>
+>a : A1<T> | undefined
+
+const d1 = <T extends B1<string>>(t: T): string => t.a?.f("y") ?? "none";
+>d1 : <T extends B1<string>>(t: T) => string
+><T extends B1<string>>(t: T): string => t.a?.f("y") ?? "none" : <T extends B1<string>>(t: T) => string
+>t : T
+>t.a?.f("y") ?? "none" : string
+>t.a?.f("y") : string | undefined
+>t.a?.f : ((x: string) => string) | undefined
+>t.a : A1<string> | undefined
+>t : T
+>a : A1<string> | undefined
+>f : ((x: string) => string) | undefined
+>"y" : "y"
+>"none" : "none"
+
+d1<B1<"x">>({ a: { f: (x: "x"): string => x } });
+>d1<B1<"x">>({ a: { f: (x: "x"): string => x } }) : string
+>d1 : <T extends B1<string>>(t: T) => string
+>{ a: { f: (x: "x"): string => x } } : { a: { f: (x: "x") => string; }; }
+>a : { f: (x: "x") => string; }
+>{ f: (x: "x"): string => x } : { f: (x: "x") => string; }
+>f : (x: "x") => string
+>(x: "x"): string => x : (x: "x") => string
+>x : "x"
+>x : "x"
+
+// The types end, but have more than three levels
+type Each<T> = T extends [infer H, ...infer R] ? { v: H; n: Each<R> } : null;
+>Each : Each<T>
+>v : H
+>n : Each<R>
+
+const e1 = <T extends Each<[1, 2, 3, 4, 5, bigint]>>(t: T): bigint => t.n.n.n.n.n.v;
+>e1 : <T extends Each<[1, 2, 3, 4, 5, bigint]>>(t: T) => bigint
+><T extends Each<[1, 2, 3, 4, 5, bigint]>>(t: T): bigint => t.n.n.n.n.n.v : <T extends Each<[1, 2, 3, 4, 5, bigint]>>(t: T) => bigint
+>t : T
+>t.n.n.n.n.n.v : bigint
+>t.n.n.n.n.n : { v: bigint; n: null; }
+>t.n.n.n.n : { v: 5; n: { v: bigint; n: null; }; }
+>t.n.n.n : { v: 4; n: { v: 5; n: { v: bigint; n: null; }; }; }
+>t.n.n : { v: 3; n: { v: 4; n: { v: 5; n: { v: bigint; n: null; }; }; }; }
+>t.n : { v: 2; n: { v: 3; n: { v: 4; n: { v: 5; n: { v: bigint; n: null; }; }; }; }; }
+>t : T
+>n : { v: 2; n: { v: 3; n: { v: 4; n: { v: 5; n: { v: bigint; n: null; }; }; }; }; }
+>n : { v: 3; n: { v: 4; n: { v: 5; n: { v: bigint; n: null; }; }; }; }
+>n : { v: 4; n: { v: 5; n: { v: bigint; n: null; }; }; }
+>n : { v: 5; n: { v: bigint; n: null; }; }
+>n : { v: bigint; n: null; }
+>v : bigint
+
+e1<Each<[1, 2, 3, 4, 5, string]>>({ v: 1, n: { v: 2, n: { v: 3, n: { v: 4, n: { v: 5, n: { v: "a", n: null } } } } } });
+>e1<Each<[1, 2, 3, 4, 5, string]>>({ v: 1, n: { v: 2, n: { v: 3, n: { v: 4, n: { v: 5, n: { v: "a", n: null } } } } } }) : bigint
+>e1 : <T extends Each<[1, 2, 3, 4, 5, bigint]>>(t: T) => bigint
+>{ v: 1, n: { v: 2, n: { v: 3, n: { v: 4, n: { v: 5, n: { v: "a", n: null } } } } } } : { v: 1; n: { v: 2; n: { v: 3; n: { v: 4; n: { v: 5; n: { v: string; n: null; }; }; }; }; }; }
+>v : 1
+>1 : 1
+>n : { v: 2; n: { v: 3; n: { v: 4; n: { v: 5; n: { v: string; n: null; }; }; }; }; }
+>{ v: 2, n: { v: 3, n: { v: 4, n: { v: 5, n: { v: "a", n: null } } } } } : { v: 2; n: { v: 3; n: { v: 4; n: { v: 5; n: { v: string; n: null; }; }; }; }; }
+>v : 2
+>2 : 2
+>n : { v: 3; n: { v: 4; n: { v: 5; n: { v: string; n: null; }; }; }; }
+>{ v: 3, n: { v: 4, n: { v: 5, n: { v: "a", n: null } } } } : { v: 3; n: { v: 4; n: { v: 5; n: { v: string; n: null; }; }; }; }
+>v : 3
+>3 : 3
+>n : { v: 4; n: { v: 5; n: { v: string; n: null; }; }; }
+>{ v: 4, n: { v: 5, n: { v: "a", n: null } } } : { v: 4; n: { v: 5; n: { v: string; n: null; }; }; }
+>v : 4
+>4 : 4
+>n : { v: 5; n: { v: string; n: null; }; }
+>{ v: 5, n: { v: "a", n: null } } : { v: 5; n: { v: string; n: null; }; }
+>v : 5
+>5 : 5
+>n : { v: string; n: null; }
+>{ v: "a", n: null } : { v: string; n: null; }
+>v : string
+>"a" : "a"
+>n : null
+
+// Nothing is wrong on the first levels, and the declarations don't show that this is so on all levels
+type Q<T> = { v: T extends { never: "ever" } ? bigint : string; n?: Q<T[]> };
+>Q : Q<T>
+>v : T extends { never: "ever"; } ? bigint : string
+>never : "ever"
+>n : Q<T[]> | undefined
+
+type R<T> = { v: string; n?: R<T[]> };
+>R : R<T>
+>v : string
+>n : R<T[]> | undefined
+
+const f1 = <T extends R<string>>(t: T): string => t.v;
+>f1 : <T extends R<string>>(t: T) => string
+><T extends R<string>>(t: T): string => t.v : <T extends R<string>>(t: T) => string
+>t : T
+>t.v : string
+>t : T
+>v : string
+
+f1<Q<string>>({ v: "a" });
+>f1<Q<string>>({ v: "a" }) : string
+>f1 : <T extends R<string>>(t: T) => string
+>{ v: "a" } : { v: string; }
+>v : string
+>"a" : "a"
+
+// Other places with a constraint
+type OfP<T extends P<string>> = T["a"];
+>OfP : OfP<T>
+
+const g1: OfP<P<"x">> = "x";
+>g1 : "x"
+>"x" : "x"
+
+type Default<T extends P<string> = P<"x">> = T["a"];
+>Default : Default<T>
+
+type Inferred<T> = T extends infer U extends P<string> ? U["a"] : "no";
+>Inferred : Inferred<T>
+
+const g2: Inferred<P<"x">> = "no";
+>g2 : "no"
+>"no" : "no"
+
+const g3: Inferred<P<"x">> = "x";
+>g3 : "no"
+>"x" : "x"
+
+const g4: <U extends P<"x">>(u: U) => string = <U extends P<string>>(u: U): string => "";
+>g4 : <U extends P<"x">>(u: U) => string
+>u : U
+><U extends P<string>>(u: U): string => "" : <U extends P<string>>(u: U) => string
+>u : U
+>"" : ""
+
+// Conversions
+const h1 = (v: P<"x">): P<string> => v;
+>h1 : (v: P<"x">) => P<string>
+>(v: P<"x">): P<string> => v : (v: P<"x">) => P<string>
+>v : P<"x">
+>v : P<"x">
+
+const h2 = (v: N<"a">): N<string> => v;
+>h2 : (v: N<"a">) => N<string>
+>(v: N<"a">): N<string> => v : (v: N<"a">) => N<string>
+>v : N<"a">
+>v : N<"a">
+

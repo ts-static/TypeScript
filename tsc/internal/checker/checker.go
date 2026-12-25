@@ -2744,7 +2744,7 @@ func (c *Checker) checkTypeParameter(node *ast.Node) {
 	constraintType := c.getConstraintOfTypeParameter(typeParameter)
 	defaultType := c.getDefaultFromTypeParameter(typeParameter)
 	if constraintType != nil && defaultType != nil {
-		c.checkTypeAssignableTo(defaultType, c.getTypeWithThisArgument(c.instantiateType(constraintType, newSimpleTypeMapper(typeParameter, defaultType)), defaultType, false), tpNode.DefaultType, diagnostics.Type_0_does_not_satisfy_the_constraint_1)
+		c.checkConstraint(defaultType, c.getTypeWithThisArgument(c.instantiateType(constraintType, newSimpleTypeMapper(typeParameter, defaultType)), defaultType, false), tpNode.DefaultType)
 	}
 	c.checkTypeNameIsReserved(node.Name(), diagnostics.Type_parameter_name_cannot_be_0)
 	c.checkNodeDeferred(node)
@@ -3158,7 +3158,7 @@ func (c *Checker) checkTypeArgumentConstraints(node *ast.Node, typeParameters []
 				mapper = newTypeMapper(typeParameters, typeArguments)
 			}
 			instantiatedConstraint := c.instantiateType(constraint, mapper)
-			result = result && c.checkTypeAssignableTo(typeArguments[i], instantiatedConstraint, core.ElementOrNil(node.TypeArguments(), i), diagnostics.Type_0_does_not_satisfy_the_constraint_1)
+			result = result && c.checkConstraint(typeArguments[i], instantiatedConstraint, core.ElementOrNil(node.TypeArguments(), i))
 			if result && !c.satisfiesWithoutConversion(typeArguments[i], instantiatedConstraint) {
 				c.error(core.OrElse(core.ElementOrNil(node.TypeArguments(), i), node), diagnostics.Type_0_does_not_satisfy_the_constraint_1, c.TypeToString(typeArguments[i]), c.TypeToString(instantiatedConstraint))
 				result = false
@@ -9593,6 +9593,12 @@ func (c *Checker) checkTypeArguments(signature *Signature, typeArgumentNodes []*
 				if reportErrors {
 					diags = append(diags, createDiagnosticForNode(errorNode, diagnostics.Type_0_does_not_satisfy_the_constraint_1, c.TypeToString(typeArgument), c.TypeToString(instantiatedConstraint)))
 					c.addDiagnostic(diags[0])
+				}
+				return nil
+			}
+			if c.isEndlessComparison(typeArgument, instantiatedConstraint) {
+				if reportErrors {
+					c.checkConstraint(typeArgument, instantiatedConstraint, errorNode)
 				}
 				return nil
 			}

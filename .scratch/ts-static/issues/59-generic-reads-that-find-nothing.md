@@ -1,6 +1,6 @@
 # Reads with a generic key that find nothing
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -38,14 +38,15 @@ For a `T` that isn't a record, `count<string, "length">("abc", "length")` also g
 
 Found by the review of TypeScript's rules (ticket 53) on 2026-12-25 at 45269b19cb. See also `docs/ts-static/unsound-rules.md`.
 
-## Proposed
+## Decided
 
-Nothing here is decided.
+With the user on 2026-12-25. The user asked that `keyof` supports dictionaries.
 
-- For 1: when `T[K]` gets a dictionary or an array and a key that isn't known to be present, its type includes `undefined`. So `get(d, "b")` is a `string | undefined`.
-- Alternative for 1: `t[k]` is an error unless the constraint of `T` proves that it is a record without an index signature. It is simpler, and also solves ticket 60, but gives up generic reads from dictionaries.
+- For 1, dictionaries: an entry is like an optional property, so `T[K]` includes `undefined` if `T` is a dictionary. The same goes for a written `D[string]`. `keyof D` stays `string`, so `get(d, "b")` compiles and is a `string | undefined`. An experiment did this in three lines at the end of `getPropertyTypeForIndexType` in `checker/checker.go`, for accesses in types. `{ [P in keyof D]: D[P] }` and `Omit` kept their types, and one test changed the position of an error (`staticJsonErrors`).
+- For 1, arrays: `keyof T` is `never` if `T` is a string, a number, an array, a tuple, a function or a class. So `get(["a"], 5)` is an error, and generic code needs no constraint. This also solves ticket 60.
 - For 2: `m[k]` has type `bigint | undefined`, unless the mapped type removes the `?` or the constraint of `T` rules it out. See `substituteIndexedMappedType` in `checker/checker.go`.
 - For 3: `T[K]` doesn't convert to an access of a mapped type that removes the `?`
+- Rejected: `t[k]` is an error unless the constraint of `T` proves that it is a record. Then `<T, K extends keyof T>(t: T, k: K) => t[k]` would be an error.
 
 ## Done when
 

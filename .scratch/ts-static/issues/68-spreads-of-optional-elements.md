@@ -1,6 +1,6 @@
 # Elements after the spread of an optional one
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -21,12 +21,12 @@ If `a` is empty, the element of `b` moves to its place. TypeScript handles this 
 
 Found by the review of TypeScript's rules (ticket 53) on 2026-12-25 at 45269b19cb. See also `docs/ts-static/unsound-rules.md`.
 
-## Proposed
+## Decided
 
-Nothing here is decided.
+By the user on 2026-12-25:
 
 - An element that can move adds its type to all places that it can move to: the literal has type `[(string | bigint)?, bigint?]`
-- Simpler alternative: such a spread gives an array, as for required elements
+- Rejected: such a spread gives an array, as for required elements
 - See `createNormalizedTupleType` in `checker/checker.go`
 
 ## Done when

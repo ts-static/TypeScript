@@ -1,6 +1,6 @@
 # `length` and methods that are read with a generic key
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -27,12 +27,11 @@ JavaScript stores `length` as a plain number and methods without their value. Re
 
 Found by the review of TypeScript's rules (ticket 53) on 2026-12-25 at 45269b19cb. See also `docs/ts-static/unsound-rules.md`.
 
-## Proposed
+## Decided
 
-Nothing here is decided.
+With the user on 2026-12-25: `keyof T` is `never` if `T` isn't a record or a dictionary, see ticket 59. So both programs are errors at the call. A key with a literal constraint, as in `<K extends "length">(s: string, k: K) => s[k]`, already works.
 
-- `t[k]` is an error unless the constraint of `T` proves that it is a record
-- Alternative: the function gets versions (ADR 0006) for a string, an array and a class. No program is rejected, but it is more work for a rare use.
+- Rejected: versions of the function for a string, an array and a class (ADR 0006), which is more work for a rare use
 
 ## Done when
 

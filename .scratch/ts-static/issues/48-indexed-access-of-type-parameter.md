@@ -1,7 +1,7 @@
 # Values of type `T["a"]` in generic code
 
-Status: ready-for-agent
-Priority: high, before new features
+Status: needs-triage
+Priority: postponed by the user on 2026-12-25
 Milestone: 1b
 Blocked by: none
 
@@ -29,3 +29,13 @@ TypeScript accepts a value for `T["a"]` if it fits the constraint's `a`. With `s
 - [ ] Both programs are errors, and so is the same with `T extends string[]` and `T[0]`
 - [ ] Returning `t.a`, `t[k]` or a value of another variable of type `T["a"]` still works, with printed output
 - [ ] Conversions, arguments and results of `match` with such a target are covered
+
+## Comments
+
+**Decided** (user, 2026-12-25): postponed.
+
+Found on 2026-12-25 with an experiment, which was reverted: `t.a` has the type `string`, so `=> t.a` only compiles because of the unsound rule. Removing the rule needs a decision about the type of `t.a`. Nothing here is decided:
+
+- `t.a` has type `T["a"]` where the expected type depends on a type parameter. No existing test changes. `const x = t.a; return x` becomes an error, unless `x` has the type annotation `T["a"]`. `t.p.q` and patterns such as `{ a }: T` need extra code.
+- `t.a` always has type `T["a"]`. `const x = t.a; return x` works too, but 14 tests change, 3 of them in their errors.
+- `t.a` stays a `string`, and only `t[k]` gives a `T[K]`.

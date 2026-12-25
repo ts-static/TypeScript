@@ -1,0 +1,95 @@
+//// [tests/cases/static/staticMappedGenericErrors.ts] ////
+
+=== staticMappedGenericErrors.ts ===
+// A mapped type over `keyof T` is `T` itself for a string and other primitive types, and an array for an array.
+type Optional<T> = { [P in keyof T]?: T[P] };
+>Optional : Symbol(Optional, Decl(staticMappedGenericErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 1, 14))
+>P : Symbol(P, Decl(staticMappedGenericErrors.ts, 1, 22))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 1, 14))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 1, 14))
+>P : Symbol(P, Decl(staticMappedGenericErrors.ts, 1, 22))
+
+type Numbers<T> = { [P in keyof T]?: bigint };
+>Numbers : Symbol(Numbers, Decl(staticMappedGenericErrors.ts, 1, 45))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 2, 13))
+>P : Symbol(P, Decl(staticMappedGenericErrors.ts, 2, 21))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 2, 13))
+
+class C {
+>C : Symbol(C, Decl(staticMappedGenericErrors.ts, 2, 46))
+
+    constructor(readonly a: string) {}
+>a : Symbol(C.a, Decl(staticMappedGenericErrors.ts, 4, 16))
+}
+
+const a1 = <T>(): Optional<T> => ({});
+>a1 : Symbol(a1, Decl(staticMappedGenericErrors.ts, 7, 5))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 7, 12))
+>Optional : Symbol(Optional, Decl(staticMappedGenericErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 7, 12))
+
+const a2 = <T extends string[]>(): Optional<T> => ({});
+>a2 : Symbol(a2, Decl(staticMappedGenericErrors.ts, 8, 5))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 8, 12))
+>Optional : Symbol(Optional, Decl(staticMappedGenericErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 8, 12))
+
+const a3 = <T extends C>(): Optional<T> => ({});
+>a3 : Symbol(a3, Decl(staticMappedGenericErrors.ts, 9, 5))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 9, 12))
+>C : Symbol(C, Decl(staticMappedGenericErrors.ts, 2, 46))
+>Optional : Symbol(Optional, Decl(staticMappedGenericErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 9, 12))
+
+const a4 = <T extends { length: bigint }>(): Optional<T> => ({});
+>a4 : Symbol(a4, Decl(staticMappedGenericErrors.ts, 10, 5))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 10, 12))
+>length : Symbol(length, Decl(staticMappedGenericErrors.ts, 10, 23))
+>Optional : Symbol(Optional, Decl(staticMappedGenericErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 10, 12))
+
+const a5 = <T extends { a: string } | string>(): Optional<T> => ({});
+>a5 : Symbol(a5, Decl(staticMappedGenericErrors.ts, 11, 5))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 11, 12))
+>a : Symbol(a, Decl(staticMappedGenericErrors.ts, 11, 23))
+>Optional : Symbol(Optional, Decl(staticMappedGenericErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 11, 12))
+
+const a6 = <T>(v: {}): Optional<T> => v;
+>a6 : Symbol(a6, Decl(staticMappedGenericErrors.ts, 12, 5))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 12, 12))
+>v : Symbol(v, Decl(staticMappedGenericErrors.ts, 12, 15))
+>Optional : Symbol(Optional, Decl(staticMappedGenericErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 12, 12))
+>v : Symbol(v, Decl(staticMappedGenericErrors.ts, 12, 15))
+
+// The value has a property that the type may not declare
+const b1 = <T>(v: { a?: bigint }): Numbers<T> => v;
+>b1 : Symbol(b1, Decl(staticMappedGenericErrors.ts, 15, 5))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 15, 12))
+>v : Symbol(v, Decl(staticMappedGenericErrors.ts, 15, 15))
+>a : Symbol(a, Decl(staticMappedGenericErrors.ts, 15, 19))
+>Numbers : Symbol(Numbers, Decl(staticMappedGenericErrors.ts, 1, 45))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 15, 12))
+>v : Symbol(v, Decl(staticMappedGenericErrors.ts, 15, 15))
+
+const b2 = <T extends { b: string }>(v: { a?: bigint }): Numbers<T> => v;
+>b2 : Symbol(b2, Decl(staticMappedGenericErrors.ts, 16, 5))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 16, 12))
+>b : Symbol(b, Decl(staticMappedGenericErrors.ts, 16, 23))
+>v : Symbol(v, Decl(staticMappedGenericErrors.ts, 16, 37))
+>a : Symbol(a, Decl(staticMappedGenericErrors.ts, 16, 41))
+>Numbers : Symbol(Numbers, Decl(staticMappedGenericErrors.ts, 1, 45))
+>T : Symbol(T, Decl(staticMappedGenericErrors.ts, 16, 12))
+>v : Symbol(v, Decl(staticMappedGenericErrors.ts, 16, 37))
+
+const b3 = <K extends "a" | "b">(v: { a?: bigint }): { [P in K]?: bigint } => v;
+>b3 : Symbol(b3, Decl(staticMappedGenericErrors.ts, 17, 5))
+>K : Symbol(K, Decl(staticMappedGenericErrors.ts, 17, 12))
+>v : Symbol(v, Decl(staticMappedGenericErrors.ts, 17, 33))
+>a : Symbol(a, Decl(staticMappedGenericErrors.ts, 17, 37))
+>P : Symbol(P, Decl(staticMappedGenericErrors.ts, 17, 56))
+>K : Symbol(K, Decl(staticMappedGenericErrors.ts, 17, 12))
+>v : Symbol(v, Decl(staticMappedGenericErrors.ts, 17, 33))
+

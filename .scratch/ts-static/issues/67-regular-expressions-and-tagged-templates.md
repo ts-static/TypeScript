@@ -1,6 +1,6 @@
 # Regular expressions and tagged templates
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -23,12 +23,12 @@ A regular expression counts as a record without properties, because `RegExp` in 
 
 Found by the review of TypeScript's rules (ticket 53) on 2026-12-25 at 45269b19cb. See also `docs/ts-static/unsound-rules.md`.
 
-## Proposed
+## Decided
 
-Nothing here is decided.
+By the user on 2026-12-25:
 
 - Both are errors of their own in `checker/staticrules.go`, like the other removed features
-- Alternative for regular expressions: a nominal type with a few functions. That is a new feature, and can follow later.
+- Regular expressions come back in a later milestone, with a kind of their own, see ticket 72
 
 ## Done when
 

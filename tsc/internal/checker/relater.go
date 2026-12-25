@@ -71,7 +71,8 @@ const (
 	RelationComparisonResultReportsUnmeasurable RelationComparisonResult = 1 << 3
 	RelationComparisonResultReportsUnreliable   RelationComparisonResult = 1 << 4
 	RelationComparisonResultComplexityOverflow  RelationComparisonResult = 1 << 5
-	RelationComparisonResultReportsMask                                  = RelationComparisonResultReportsUnmeasurable | RelationComparisonResultReportsUnreliable
+	RelationComparisonResultReportsEndless      RelationComparisonResult = 1 << 6 // Only with static: some types are taken to be unrelated because comparing them finds no end
+	RelationComparisonResultReportsMask                                  = RelationComparisonResultReportsUnmeasurable | RelationComparisonResultReportsUnreliable | RelationComparisonResultReportsEndless
 	RelationComparisonResultOverflow                                     = RelationComparisonResultComplexityOverflow
 )
 
@@ -202,7 +203,7 @@ func (c *Checker) isTypeRelatedTo(source *Type, target *Type, relation *Relation
 		if related != RelationComparisonResultNone {
 			// Propagate the reliability flags recorded with the cached result so that variance measurement
 			// doesn't lose `Unmeasurable`/`Unreliable` when a probe is answered from the cache.
-			c.reliabilityFlags |= related & (RelationComparisonResultReportsUnmeasurable | RelationComparisonResultReportsUnreliable)
+			c.reliabilityFlags |= related & RelationComparisonResultReportsMask
 			return related&RelationComparisonResultSucceeded != 0
 		}
 	}
@@ -1462,6 +1463,10 @@ func (c *Checker) getVariancesWorker(symbol *ast.Symbol, typeParameters []*Type)
 						}
 					}
 					if c.reliabilityFlags&RelationComparisonResultReportsUnmeasurable != 0 {
+						if c.static && variance == VarianceFlagsIndependent {
+							// Its type arguments wouldn't be compared at all, but it can depend on them through itself.
+							variance = VarianceFlagsBivariant
+						}
 						variance |= VarianceFlagsUnmeasurable
 					}
 					if c.reliabilityFlags&RelationComparisonResultReportsUnreliable != 0 {
@@ -2729,6 +2734,9 @@ type Relater struct {
 	expandingFlags ExpandingFlags
 	overflow       bool
 	relationCount  int
+	isEndless      bool              // See relateEndless
+	endlessSteps   int               // See relateEndless
+	proof          *declarationProof // Set while types are compared by their declarations
 	next           *Relater
 }
 
@@ -2752,6 +2760,14 @@ func (c *Checker) putRelater(r *Relater) {
 		next:         c.freeRelater,
 	}
 	c.freeRelater = r
+}
+
+// results returns where the results of comparisons are stored.
+func (r *Relater) results() *Relation {
+	if r.proof != nil {
+		return r.proof.results
+	}
+	return r.relation
 }
 
 func (r *Relater) isRelatedToSimple(source *Type, target *Type) Ternary {
@@ -2801,6 +2817,11 @@ func (r *Relater) isRelatedToEx(originalSource *Type, originalTarget *Type, recu
 	}
 	if source == target {
 		return TernaryTrue
+	}
+	if r.proof != nil {
+		if result, ok := r.relateInProof(source, target); ok {
+			return result
+		}
 	}
 	if r.relation == r.c.identityRelation {
 		if source.flags != target.flags {
@@ -3276,12 +3297,12 @@ func (r *Relater) recursiveTypeRelatedTo(source *Type, target *Type, reportError
 		return TernaryFalse
 	}
 	id, constrained := getRelationKey(source, target, intersectionState, r.relation == r.c.identityRelation, false /*ignoreConstraints*/)
-	if entry := r.relation.get(id); entry != RelationComparisonResultNone {
+	if entry := r.results().get(id); entry != RelationComparisonResultNone {
 		if reportErrors && entry&RelationComparisonResultFailed != 0 && entry&RelationComparisonResultOverflow == 0 {
 			// We are elaborating errors and the cached result is a failure not due to a comparison overflow,
 			// so we will do the comparison again to generate an error message.
 		} else {
-			r.c.reliabilityFlags |= entry & (RelationComparisonResultReportsUnmeasurable | RelationComparisonResultReportsUnreliable)
+			r.c.reliabilityFlags |= entry & RelationComparisonResultReportsMask
 			if reportErrors && entry&RelationComparisonResultOverflow != 0 {
 				r.reportError(diagnostics.Excessive_complexity_comparing_types_0_and_1, r.c.TypeToString(source), r.c.TypeToString(target))
 			}
@@ -3312,6 +3333,9 @@ func (r *Relater) recursiveTypeRelatedTo(source *Type, target *Type, reportError
 		// We stop relating if we reach 100 levels of nesting. This is a backstop to catch infinite recursion
 		// that wasn't caught by isDeeplyNestedType. It will also stop relating types that truly are over 100
 		// levels deep, but those are exceedingly rare.
+		if r.c.static && r.relation != r.c.comparableRelation {
+			return r.failEndless()
+		}
 		return TernaryMaybe
 	}
 	maybeStart := len(r.maybeKeys)
@@ -3333,7 +3357,13 @@ func (r *Relater) recursiveTypeRelatedTo(source *Type, target *Type, reportError
 	saveReliabilityFlags := r.c.reliabilityFlags
 	r.c.reliabilityFlags = 0
 	var result Ternary
-	if r.expandingFlags == ExpandingFlagsBoth {
+	if r.expandingFlags == ExpandingFlagsBoth && r.c.static && r.relation != r.c.comparableRelation {
+		if r.proof != nil {
+			result = r.structuredTypeRelatedTo(source, target, reportErrors, intersectionState)
+		} else {
+			result = r.relateEndless(source, target, reportErrors, intersectionState)
+		}
+	} else if r.expandingFlags == ExpandingFlagsBoth {
 		if tr := r.c.tracer; tr != nil {
 			tr.Instant(tracing.PhaseCheckTypes, "recursiveTypeRelatedTo_DepthLimit", map[string]any{"sourceId": source.id, "targetId": target.id, "depth": len(r.sourceStack), "targetDepth": len(r.targetStack)})
 		}
@@ -3369,7 +3399,7 @@ func (r *Relater) recursiveTypeRelatedTo(source *Type, target *Type, reportError
 	} else {
 		// A false result goes straight into global cache (when something is false under
 		// assumptions it will also be false without assumptions)
-		r.relation.set(id, RelationComparisonResultFailed|propagatingVarianceFlags)
+		r.results().set(id, RelationComparisonResultFailed|propagatingVarianceFlags)
 		r.relationCount--
 		r.resetMaybeStack(maybeStart, propagatingVarianceFlags, false)
 	}
@@ -3380,7 +3410,7 @@ func (r *Relater) resetMaybeStack(maybeStart int, propagatingVarianceFlags Relat
 	for i := maybeStart; i < len(r.maybeKeys); i++ {
 		r.maybeKeysSet.Delete(r.maybeKeys[i])
 		if markAllAsSucceeded {
-			r.relation.set(r.maybeKeys[i], RelationComparisonResultSucceeded|propagatingVarianceFlags)
+			r.results().set(r.maybeKeys[i], RelationComparisonResultSucceeded|propagatingVarianceFlags)
 			r.relationCount--
 		}
 	}
@@ -3647,9 +3677,10 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 	// is more predictable than other, interned types, which may or may not have an alias depending on
 	// the order in which things were checked.
 	if source.flags&(TypeFlagsObject|TypeFlagsConditional) != 0 && source.alias != nil && len(source.alias.typeArguments) != 0 &&
-		target.alias != nil && source.alias.symbol == target.alias.symbol && !(r.c.isMarkerType(source) || r.c.isMarkerType(target)) {
+		target.alias != nil && source.alias.symbol == target.alias.symbol && r.proof == nil && !(r.c.isMarkerType(source) || r.c.isMarkerType(target)) {
 		variances := r.c.getAliasVariances(source.alias.symbol)
 		if len(variances) == 0 {
+			r.checkMeasuredArguments(source.alias.symbol, r.c.typeAliasLinks.Get(source.alias.symbol).typeParameters, source.alias.typeArguments, target.alias.typeArguments)
 			return TernaryUnknown
 		}
 		params := r.c.typeAliasLinks.Get(source.alias.symbol).typeParameters
@@ -3800,6 +3831,9 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 		// If we reach 10 levels of nesting for the same conditional type, assume it is an infinitely expanding recursive
 		// conditional type and bail out with a Ternary.Maybe result.
 		if r.c.isDeeplyNestedType(target, r.targetStack, 10) {
+			if r.c.static && r.relation != r.c.comparableRelation {
+				return r.failEndless()
+			}
 			return TernaryMaybe
 		}
 		c := target.AsConditionalType()
@@ -3807,9 +3841,12 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 		// 'infer' positions, is not distributive or is distributive but doesn't reference the check type
 		// parameter in either of the result types, and the source isn't an instantiation of the same
 		// conditional type (as happens when computing variance).
-		if c.root.inferTypeParameters == nil && !r.c.isDistributionDependent(c.root) && !(source.flags&TypeFlagsConditional != 0 && source.AsConditionalType().root == c.root) {
+		if r.c.convertsToConditional(c) && c.root.inferTypeParameters == nil && !r.c.isDistributionDependent(c.root) && !(source.flags&TypeFlagsConditional != 0 && source.AsConditionalType().root == c.root) {
 			// Check if the conditional is always true or always false but still deferred for distribution purposes.
 			skipTrue := !r.c.isTypeAssignableTo(r.c.getPermissiveInstantiation(c.checkType), r.c.getPermissiveInstantiation(c.extendsType))
+			if skipTrue && r.c.isEndlessComparison(r.c.getPermissiveInstantiation(c.checkType), r.c.getPermissiveInstantiation(c.extendsType)) {
+				skipTrue = false
+			}
 			skipFalse := !skipTrue && r.c.isTypeAssignableTo(r.c.getRestrictiveInstantiation(c.checkType), r.c.getRestrictiveInstantiation(c.extendsType))
 			// TODO: Find a nice way to include potential conditional type breakdowns in error output, if they seem good (they usually don't)
 			if skipTrue {
@@ -3880,7 +3917,7 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 				// A source type `S` is related to a target type `{ [P in Q as R]: T }` if `R` is related to `keyof S` and `S[R]` is related to `T.
 				// A source type `S` is related to a target type `{ [P in Q]?: T }` if some constituent `Q'` of `Q` is related to `keyof S` and `S[Q']` is related to `T`.
 				// A source type `S` is related to a target type `{ [P in Q as R]?: T }` if some constituent `R'` of `R` is related to `keyof S` and `S[R']` is related to `T`.
-				if includeOptional && filteredByApplicability.flags&TypeFlagsNever == 0 || !includeOptional && r.isRelatedTo(targetKeys, sourceKeys, RecursionFlagsBoth, false) != TernaryFalse {
+				if includeOptional && filteredByApplicability.flags&TypeFlagsNever == 0 && r.convertsToMapped(source, target) || !includeOptional && r.isRelatedTo(targetKeys, sourceKeys, RecursionFlagsBoth, false) != TernaryFalse {
 					templateType := r.c.getTemplateTypeFromMappedType(target)
 					typeParameter := r.c.getTypeParameterFromMappedType(target)
 					// Fastpath: When the template type has the form `Obj[P]` where `P` is the mapped type parameter, directly compare source `S` with `Obj`
@@ -3981,6 +4018,9 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 		// If we reach 10 levels of nesting for the same conditional type, assume it is an infinitely expanding recursive
 		// conditional type and bail out with a Ternary.Maybe result.
 		if r.c.isDeeplyNestedType(source, r.sourceStack, 10) {
+			if r.c.static && r.relation != r.c.comparableRelation {
+				return r.failEndless()
+			}
 			return TernaryMaybe
 		}
 		if target.flags&TypeFlagsConditional != 0 {
@@ -4002,7 +4042,7 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 				sourceExtends = r.c.instantiateType(sourceExtends, ctx.mapper)
 				mapper = ctx.mapper
 			}
-			if r.c.isTypeIdenticalTo(sourceExtends, t.AsConditionalType().extendsType) && (r.isRelatedTo(s.AsConditionalType().checkType, t.AsConditionalType().checkType, RecursionFlagsBoth, false) != 0 || r.isRelatedTo(t.AsConditionalType().checkType, s.AsConditionalType().checkType, RecursionFlagsBoth, false) != 0) {
+			if r.c.isTypeIdenticalTo(sourceExtends, t.AsConditionalType().extendsType) && (!r.c.static && (r.isRelatedTo(s.AsConditionalType().checkType, t.AsConditionalType().checkType, RecursionFlagsBoth, false) != 0 || r.isRelatedTo(t.AsConditionalType().checkType, s.AsConditionalType().checkType, RecursionFlagsBoth, false) != 0) || r.c.static && r.c.haveSameCondition(s.AsConditionalType(), t.AsConditionalType())) {
 				result = r.isRelatedTo(r.c.instantiateType(r.c.getTrueTypeFromConditionalType(s), mapper), r.c.getTrueTypeFromConditionalType(t), RecursionFlagsBoth, reportErrors)
 				if result != TernaryFalse {
 					result &= r.isRelatedTo(r.c.getFalseTypeFromConditionalType(s), r.c.getFalseTypeFromConditionalType(t), RecursionFlagsBoth, reportErrors)
@@ -4063,7 +4103,7 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 		}
 	default:
 		// An empty object type is related to any mapped type that includes a '?' modifier.
-		if r.relation != r.c.subtypeRelation && r.relation != r.c.strictSubtypeRelation && isPartialMappedType(target) && r.c.isEmptyObjectType(source) {
+		if r.relation != r.c.subtypeRelation && r.relation != r.c.strictSubtypeRelation && isPartialMappedType(target) && r.c.isEmptyObjectType(source) && r.convertsToMapped(source, target) {
 			return TernaryTrue
 		}
 		if r.c.isGenericMappedType(target) {
@@ -4082,7 +4122,7 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 			return TernaryFalse
 		}
 		switch {
-		case source.objectFlags&ObjectFlagsReference != 0 && target.objectFlags&ObjectFlagsReference != 0 && source.Target() == target.Target() && !isTupleType(source) && !r.c.isMarkerType(source) && !r.c.isMarkerType(target):
+		case source.objectFlags&ObjectFlagsReference != 0 && target.objectFlags&ObjectFlagsReference != 0 && source.Target() == target.Target() && r.proof == nil && !isTupleType(source) && !r.c.isMarkerType(source) && !r.c.isMarkerType(target):
 			// When strictNullChecks is disabled, the element type of the empty array literal is undefinedWideningType,
 			// and an empty array literal wouldn't be assignable to a `never[]` without this check.
 			if r.c.isEmptyArrayLiteralType(source) {
@@ -4096,6 +4136,7 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 			// effectively means we measure variance only from type parameter occurrences that aren't nested in
 			// recursive instantiations of the generic type.
 			if len(variances) == 0 {
+				r.checkMeasuredArguments(source.Target().symbol, source.Target().AsInterfaceType().TypeParameters(), r.c.getTypeArguments(source), r.c.getTypeArguments(target))
 				return TernaryUnknown
 			}
 			varianceResult, ok := r.relateVariances(r.c.getTypeArguments(source), r.c.getTypeArguments(target), variances, reportErrors, intersectionState, saveErrorState, &varianceCheckFailed, &originalErrorChain)

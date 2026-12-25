@@ -1,0 +1,319 @@
+//// [tests/cases/static/staticConstraintsRecursiveErrors.ts] ////
+
+=== staticConstraintsRecursiveErrors.ts ===
+// Types that contain themselves and don't satisfy a constraint. See staticConstraintsRecursive.ts.
+
+// The difference is on a deep level of ever larger types
+type N<T> = { v: T; n?: N<T[]> };
+>N : Symbol(N, Decl(staticConstraintsRecursiveErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 3, 7))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 3, 13))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 3, 7))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 3, 19))
+>N : Symbol(N, Decl(staticConstraintsRecursiveErrors.ts, 0, 0))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 3, 7))
+
+type M<T> = { v: T extends string[][][][][] ? bigint : T; n?: M<T[]> };
+>M : Symbol(M, Decl(staticConstraintsRecursiveErrors.ts, 3, 33))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 4, 7))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 4, 13))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 4, 7))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 4, 7))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 4, 57))
+>M : Symbol(M, Decl(staticConstraintsRecursiveErrors.ts, 3, 33))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 4, 7))
+
+const a1 = <T extends M<string>>(t: T): bigint | undefined => t.n?.n?.n?.n?.n?.v;
+>a1 : Symbol(a1, Decl(staticConstraintsRecursiveErrors.ts, 5, 5))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 5, 12))
+>M : Symbol(M, Decl(staticConstraintsRecursiveErrors.ts, 3, 33))
+>t : Symbol(t, Decl(staticConstraintsRecursiveErrors.ts, 5, 33))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 5, 12))
+>t.n?.n?.n?.n?.n?.v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 4, 13))
+>t.n?.n?.n?.n?.n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 4, 57))
+>t.n?.n?.n?.n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 4, 57))
+>t.n?.n?.n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 4, 57))
+>t.n?.n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 4, 57))
+>t.n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 4, 57))
+>t : Symbol(t, Decl(staticConstraintsRecursiveErrors.ts, 5, 33))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 4, 57))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 4, 57))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 4, 57))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 4, 57))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 4, 57))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 4, 13))
+
+const deep: N<string> = { v: "a" };
+>deep : Symbol(deep, Decl(staticConstraintsRecursiveErrors.ts, 6, 5))
+>N : Symbol(N, Decl(staticConstraintsRecursiveErrors.ts, 0, 0))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 6, 25))
+
+a1<N<string>>(deep);
+>a1 : Symbol(a1, Decl(staticConstraintsRecursiveErrors.ts, 5, 5))
+>N : Symbol(N, Decl(staticConstraintsRecursiveErrors.ts, 0, 0))
+>deep : Symbol(deep, Decl(staticConstraintsRecursiveErrors.ts, 6, 5))
+
+a1(deep);
+>a1 : Symbol(a1, Decl(staticConstraintsRecursiveErrors.ts, 5, 5))
+>deep : Symbol(deep, Decl(staticConstraintsRecursiveErrors.ts, 6, 5))
+
+// Only the nested type depends on the parameter in this way
+type P<T> = { a: T; n?: P<(x: T) => string> };
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 11, 7))
+>a : Symbol(a, Decl(staticConstraintsRecursiveErrors.ts, 11, 13))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 11, 7))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 11, 19))
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+>x : Symbol(x, Decl(staticConstraintsRecursiveErrors.ts, 11, 27))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 11, 7))
+
+const b1 = <T extends P<string>>(t: T): string => { const n = t.n; return n === undefined ? "none" : n.a("y"); };
+>b1 : Symbol(b1, Decl(staticConstraintsRecursiveErrors.ts, 12, 5))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 12, 12))
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+>t : Symbol(t, Decl(staticConstraintsRecursiveErrors.ts, 12, 33))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 12, 12))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 12, 57))
+>t.n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 11, 19))
+>t : Symbol(t, Decl(staticConstraintsRecursiveErrors.ts, 12, 33))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 11, 19))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 12, 57))
+>undefined : Symbol(undefined)
+>n.a : Symbol(a, Decl(staticConstraintsRecursiveErrors.ts, 11, 13))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 12, 57))
+>a : Symbol(a, Decl(staticConstraintsRecursiveErrors.ts, 11, 13))
+
+const p: P<"x"> = { a: "x", n: { a: (x: "x"): string => x } };
+>p : Symbol(p, Decl(staticConstraintsRecursiveErrors.ts, 13, 5))
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+>a : Symbol(a, Decl(staticConstraintsRecursiveErrors.ts, 13, 19))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 13, 27))
+>a : Symbol(a, Decl(staticConstraintsRecursiveErrors.ts, 13, 32))
+>x : Symbol(x, Decl(staticConstraintsRecursiveErrors.ts, 13, 37))
+>x : Symbol(x, Decl(staticConstraintsRecursiveErrors.ts, 13, 37))
+
+b1<P<"x">>(p);
+>b1 : Symbol(b1, Decl(staticConstraintsRecursiveErrors.ts, 12, 5))
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+>p : Symbol(p, Decl(staticConstraintsRecursiveErrors.ts, 13, 5))
+
+b1(p);
+>b1 : Symbol(b1, Decl(staticConstraintsRecursiveErrors.ts, 12, 5))
+>p : Symbol(p, Decl(staticConstraintsRecursiveErrors.ts, 13, 5))
+
+// The parameters are swapped
+type Swap<A, B> = { a: A; n?: Swap<B, A> };
+>Swap : Symbol(Swap, Decl(staticConstraintsRecursiveErrors.ts, 15, 6))
+>A : Symbol(A, Decl(staticConstraintsRecursiveErrors.ts, 18, 10))
+>B : Symbol(B, Decl(staticConstraintsRecursiveErrors.ts, 18, 12))
+>a : Symbol(a, Decl(staticConstraintsRecursiveErrors.ts, 18, 19))
+>A : Symbol(A, Decl(staticConstraintsRecursiveErrors.ts, 18, 10))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 18, 25))
+>Swap : Symbol(Swap, Decl(staticConstraintsRecursiveErrors.ts, 15, 6))
+>B : Symbol(B, Decl(staticConstraintsRecursiveErrors.ts, 18, 12))
+>A : Symbol(A, Decl(staticConstraintsRecursiveErrors.ts, 18, 10))
+
+const c1 = <T extends Swap<"a", bigint>>(t: T): bigint | undefined => t.n?.a;
+>c1 : Symbol(c1, Decl(staticConstraintsRecursiveErrors.ts, 19, 5))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 19, 12))
+>Swap : Symbol(Swap, Decl(staticConstraintsRecursiveErrors.ts, 15, 6))
+>t : Symbol(t, Decl(staticConstraintsRecursiveErrors.ts, 19, 41))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 19, 12))
+>t.n?.a : Symbol(a, Decl(staticConstraintsRecursiveErrors.ts, 18, 19))
+>t.n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 18, 25))
+>t : Symbol(t, Decl(staticConstraintsRecursiveErrors.ts, 19, 41))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 18, 25))
+>a : Symbol(a, Decl(staticConstraintsRecursiveErrors.ts, 18, 19))
+
+c1<Swap<"a", string>>({ a: "a", n: { a: "b" } });
+>c1 : Symbol(c1, Decl(staticConstraintsRecursiveErrors.ts, 19, 5))
+>Swap : Symbol(Swap, Decl(staticConstraintsRecursiveErrors.ts, 15, 6))
+>a : Symbol(a, Decl(staticConstraintsRecursiveErrors.ts, 20, 23))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 20, 31))
+>a : Symbol(a, Decl(staticConstraintsRecursiveErrors.ts, 20, 36))
+
+// Two types use each other
+type A1<T> = { b?: B1<T>; f: (x: T) => string };
+>A1 : Symbol(A1, Decl(staticConstraintsRecursiveErrors.ts, 20, 49))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 23, 8))
+>b : Symbol(b, Decl(staticConstraintsRecursiveErrors.ts, 23, 14))
+>B1 : Symbol(B1, Decl(staticConstraintsRecursiveErrors.ts, 23, 48))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 23, 8))
+>f : Symbol(f, Decl(staticConstraintsRecursiveErrors.ts, 23, 25))
+>x : Symbol(x, Decl(staticConstraintsRecursiveErrors.ts, 23, 30))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 23, 8))
+
+type B1<T> = { a?: A1<T> };
+>B1 : Symbol(B1, Decl(staticConstraintsRecursiveErrors.ts, 23, 48))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 24, 8))
+>a : Symbol(a, Decl(staticConstraintsRecursiveErrors.ts, 24, 14))
+>A1 : Symbol(A1, Decl(staticConstraintsRecursiveErrors.ts, 20, 49))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 24, 8))
+
+const d1 = <T extends B1<string>>(t: T): string => t.a?.f("y") ?? "none";
+>d1 : Symbol(d1, Decl(staticConstraintsRecursiveErrors.ts, 25, 5))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 25, 12))
+>B1 : Symbol(B1, Decl(staticConstraintsRecursiveErrors.ts, 23, 48))
+>t : Symbol(t, Decl(staticConstraintsRecursiveErrors.ts, 25, 34))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 25, 12))
+>t.a?.f : Symbol(f, Decl(staticConstraintsRecursiveErrors.ts, 23, 25))
+>t.a : Symbol(a, Decl(staticConstraintsRecursiveErrors.ts, 24, 14))
+>t : Symbol(t, Decl(staticConstraintsRecursiveErrors.ts, 25, 34))
+>a : Symbol(a, Decl(staticConstraintsRecursiveErrors.ts, 24, 14))
+>f : Symbol(f, Decl(staticConstraintsRecursiveErrors.ts, 23, 25))
+
+d1<B1<"x">>({ a: { f: (x: "x"): string => x } });
+>d1 : Symbol(d1, Decl(staticConstraintsRecursiveErrors.ts, 25, 5))
+>B1 : Symbol(B1, Decl(staticConstraintsRecursiveErrors.ts, 23, 48))
+>a : Symbol(a, Decl(staticConstraintsRecursiveErrors.ts, 26, 13))
+>f : Symbol(f, Decl(staticConstraintsRecursiveErrors.ts, 26, 18))
+>x : Symbol(x, Decl(staticConstraintsRecursiveErrors.ts, 26, 23))
+>x : Symbol(x, Decl(staticConstraintsRecursiveErrors.ts, 26, 23))
+
+// The types end, but have more than three levels
+type Each<T> = T extends [infer H, ...infer R] ? { v: H; n: Each<R> } : null;
+>Each : Symbol(Each, Decl(staticConstraintsRecursiveErrors.ts, 26, 49))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 29, 10))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 29, 10))
+>H : Symbol(H, Decl(staticConstraintsRecursiveErrors.ts, 29, 31))
+>R : Symbol(R, Decl(staticConstraintsRecursiveErrors.ts, 29, 43))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 29, 50))
+>H : Symbol(H, Decl(staticConstraintsRecursiveErrors.ts, 29, 31))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 29, 56))
+>Each : Symbol(Each, Decl(staticConstraintsRecursiveErrors.ts, 26, 49))
+>R : Symbol(R, Decl(staticConstraintsRecursiveErrors.ts, 29, 43))
+
+const e1 = <T extends Each<[1, 2, 3, 4, 5, bigint]>>(t: T): bigint => t.n.n.n.n.n.v;
+>e1 : Symbol(e1, Decl(staticConstraintsRecursiveErrors.ts, 30, 5))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 30, 12))
+>Each : Symbol(Each, Decl(staticConstraintsRecursiveErrors.ts, 26, 49))
+>t : Symbol(t, Decl(staticConstraintsRecursiveErrors.ts, 30, 53))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 30, 12))
+>t.n.n.n.n.n.v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 29, 50))
+>t.n.n.n.n.n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 29, 56))
+>t.n.n.n.n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 29, 56))
+>t.n.n.n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 29, 56))
+>t.n.n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 29, 56))
+>t.n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 29, 56))
+>t : Symbol(t, Decl(staticConstraintsRecursiveErrors.ts, 30, 53))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 29, 56))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 29, 56))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 29, 56))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 29, 56))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 29, 56))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 29, 50))
+
+e1<Each<[1, 2, 3, 4, 5, string]>>({ v: 1, n: { v: 2, n: { v: 3, n: { v: 4, n: { v: 5, n: { v: "a", n: null } } } } } });
+>e1 : Symbol(e1, Decl(staticConstraintsRecursiveErrors.ts, 30, 5))
+>Each : Symbol(Each, Decl(staticConstraintsRecursiveErrors.ts, 26, 49))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 31, 35))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 31, 41))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 31, 46))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 31, 52))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 31, 57))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 31, 63))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 31, 68))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 31, 74))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 31, 79))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 31, 85))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 31, 90))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 31, 98))
+
+// Nothing is wrong on the first levels, and the declarations don't show that this is so on all levels
+type Q<T> = { v: T extends { never: "ever" } ? bigint : string; n?: Q<T[]> };
+>Q : Symbol(Q, Decl(staticConstraintsRecursiveErrors.ts, 31, 120))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 34, 7))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 34, 13))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 34, 7))
+>never : Symbol(never, Decl(staticConstraintsRecursiveErrors.ts, 34, 28))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 34, 63))
+>Q : Symbol(Q, Decl(staticConstraintsRecursiveErrors.ts, 31, 120))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 34, 7))
+
+type R<T> = { v: string; n?: R<T[]> };
+>R : Symbol(R, Decl(staticConstraintsRecursiveErrors.ts, 34, 77))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 35, 7))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 35, 13))
+>n : Symbol(n, Decl(staticConstraintsRecursiveErrors.ts, 35, 24))
+>R : Symbol(R, Decl(staticConstraintsRecursiveErrors.ts, 34, 77))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 35, 7))
+
+const f1 = <T extends R<string>>(t: T): string => t.v;
+>f1 : Symbol(f1, Decl(staticConstraintsRecursiveErrors.ts, 36, 5))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 36, 12))
+>R : Symbol(R, Decl(staticConstraintsRecursiveErrors.ts, 34, 77))
+>t : Symbol(t, Decl(staticConstraintsRecursiveErrors.ts, 36, 33))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 36, 12))
+>t.v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 35, 13))
+>t : Symbol(t, Decl(staticConstraintsRecursiveErrors.ts, 36, 33))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 35, 13))
+
+f1<Q<string>>({ v: "a" });
+>f1 : Symbol(f1, Decl(staticConstraintsRecursiveErrors.ts, 36, 5))
+>Q : Symbol(Q, Decl(staticConstraintsRecursiveErrors.ts, 31, 120))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 37, 15))
+
+// Other places with a constraint
+type OfP<T extends P<string>> = T["a"];
+>OfP : Symbol(OfP, Decl(staticConstraintsRecursiveErrors.ts, 37, 26))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 40, 9))
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 40, 9))
+
+const g1: OfP<P<"x">> = "x";
+>g1 : Symbol(g1, Decl(staticConstraintsRecursiveErrors.ts, 41, 5))
+>OfP : Symbol(OfP, Decl(staticConstraintsRecursiveErrors.ts, 37, 26))
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+
+type Default<T extends P<string> = P<"x">> = T["a"];
+>Default : Symbol(Default, Decl(staticConstraintsRecursiveErrors.ts, 41, 28))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 42, 13))
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 42, 13))
+
+type Inferred<T> = T extends infer U extends P<string> ? U["a"] : "no";
+>Inferred : Symbol(Inferred, Decl(staticConstraintsRecursiveErrors.ts, 42, 52))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 43, 14))
+>T : Symbol(T, Decl(staticConstraintsRecursiveErrors.ts, 43, 14))
+>U : Symbol(U, Decl(staticConstraintsRecursiveErrors.ts, 43, 34))
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+>U : Symbol(U, Decl(staticConstraintsRecursiveErrors.ts, 43, 34))
+
+const g2: Inferred<P<"x">> = "no";
+>g2 : Symbol(g2, Decl(staticConstraintsRecursiveErrors.ts, 44, 5))
+>Inferred : Symbol(Inferred, Decl(staticConstraintsRecursiveErrors.ts, 42, 52))
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+
+const g3: Inferred<P<"x">> = "x";
+>g3 : Symbol(g3, Decl(staticConstraintsRecursiveErrors.ts, 45, 5))
+>Inferred : Symbol(Inferred, Decl(staticConstraintsRecursiveErrors.ts, 42, 52))
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+
+const g4: <U extends P<"x">>(u: U) => string = <U extends P<string>>(u: U): string => "";
+>g4 : Symbol(g4, Decl(staticConstraintsRecursiveErrors.ts, 46, 5))
+>U : Symbol(U, Decl(staticConstraintsRecursiveErrors.ts, 46, 11))
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+>u : Symbol(u, Decl(staticConstraintsRecursiveErrors.ts, 46, 29))
+>U : Symbol(U, Decl(staticConstraintsRecursiveErrors.ts, 46, 11))
+>U : Symbol(U, Decl(staticConstraintsRecursiveErrors.ts, 46, 48))
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+>u : Symbol(u, Decl(staticConstraintsRecursiveErrors.ts, 46, 69))
+>U : Symbol(U, Decl(staticConstraintsRecursiveErrors.ts, 46, 48))
+
+// Conversions
+const h1 = (v: P<"x">): P<string> => v;
+>h1 : Symbol(h1, Decl(staticConstraintsRecursiveErrors.ts, 49, 5))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 49, 12))
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+>P : Symbol(P, Decl(staticConstraintsRecursiveErrors.ts, 8, 9))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 49, 12))
+
+const h2 = (v: N<"a">): N<string> => v;
+>h2 : Symbol(h2, Decl(staticConstraintsRecursiveErrors.ts, 50, 5))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 50, 12))
+>N : Symbol(N, Decl(staticConstraintsRecursiveErrors.ts, 0, 0))
+>N : Symbol(N, Decl(staticConstraintsRecursiveErrors.ts, 0, 0))
+>v : Symbol(v, Decl(staticConstraintsRecursiveErrors.ts, 50, 12))
+

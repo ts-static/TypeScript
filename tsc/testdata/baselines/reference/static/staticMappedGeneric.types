@@ -1,0 +1,110 @@
+//// [tests/cases/static/staticMappedGeneric.ts] ////
+
+=== staticMappedGeneric.ts ===
+// Conversions to a mapped type over the keys of a type parameter that can be left out.
+type Optional<T> = { [P in keyof T]?: T[P] };
+>Optional : Optional<T>
+
+type Numbers<T> = { [P in keyof T]?: bigint };
+>Numbers : Numbers<T>
+
+const empty = <T extends { a: string }>(): Optional<T> => ({});
+>empty : <T extends { a: string; }>() => Optional<T>
+><T extends { a: string }>(): Optional<T> => ({}) : <T extends { a: string; }>() => Optional<T>
+>a : string
+>({}) : {}
+>{} : {}
+
+console.log(empty<{ a: "x"; b: bigint }>());
+>console.log(empty<{ a: "x"; b: bigint }>()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>empty<{ a: "x"; b: bigint }>() : Optional<{ a: "x"; b: bigint; }>
+>empty : <T extends { a: string; }>() => Optional<T>
+>a : "x"
+>b : bigint
+
+const keys = <T, K extends keyof T>(): { [P in K]?: bigint } => ({});
+>keys : <T, K extends keyof T>() => { [P in K]?: bigint; }
+><T, K extends keyof T>(): { [P in K]?: bigint } => ({}) : <T, K extends keyof T>() => { [P in K]?: bigint; }
+>({}) : {}
+>{} : {}
+
+console.log(keys<{ a: string }, "a">(), keys<string, "length">());
+>console.log(keys<{ a: string }, "a">(), keys<string, "length">()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>keys<{ a: string }, "a">() : { a?: bigint; }
+>keys : <T, K extends keyof T>() => { [P in K]?: bigint; }
+>a : string
+>keys<string, "length">() : { length?: bigint; }
+>keys : <T, K extends keyof T>() => { [P in K]?: bigint; }
+
+const names = <K extends string>(): { [P in K]?: bigint } => ({});
+>names : <K extends string>() => { [P in K]?: bigint; }
+><K extends string>(): { [P in K]?: bigint } => ({}) : <K extends string>() => { [P in K]?: bigint; }
+>({}) : {}
+>{} : {}
+
+console.log(names<"a">(), names<string>());
+>console.log(names<"a">(), names<string>()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>names<"a">() : { a?: bigint; }
+>names : <K extends string>() => { [P in K]?: bigint; }
+>names<string>() : { [x: string]: bigint | undefined; }
+>names : <K extends string>() => { [P in K]?: bigint; }
+
+const known = <T extends { a: string }>(v: { a?: bigint }): Numbers<T> => v;
+>known : <T extends { a: string; }>(v: { a?: bigint; }) => Numbers<T>
+><T extends { a: string }>(v: { a?: bigint }): Numbers<T> => v : <T extends { a: string; }>(v: { a?: bigint; }) => Numbers<T>
+>a : string
+>v : { a?: bigint; }
+>a : bigint | undefined
+>v : { a?: bigint; }
+
+console.log(known<{ a: string; b: string }>({ a: 1 }), known<{ a: string }>({}));
+>console.log(known<{ a: string; b: string }>({ a: 1 }), known<{ a: string }>({})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>known<{ a: string; b: string }>({ a: 1 }) : Numbers<{ a: string; b: string; }>
+>known : <T extends { a: string; }>(v: { a?: bigint; }) => Numbers<T>
+>a : string
+>b : string
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>known<{ a: string }>({}) : Numbers<{ a: string; }>
+>known : <T extends { a: string; }>(v: { a?: bigint; }) => Numbers<T>
+>a : string
+>{} : {}
+
+const itself = <T>(v: T): Optional<T> => v;
+>itself : <T>(v: T) => Optional<T>
+><T>(v: T): Optional<T> => v : <T>(v: T) => Optional<T>
+>v : T
+>v : T
+
+console.log(itself("text"), itself([1, 2]), itself({ a: "x" }));
+>console.log(itself("text"), itself([1, 2]), itself({ a: "x" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>itself("text") : string
+>itself : <T>(v: T) => Optional<T>
+>"text" : "text"
+>itself([1, 2]) : (bigint | undefined)[]
+>itself : <T>(v: T) => Optional<T>
+>[1, 2] : bigint[]
+>1 : 1
+>2 : 2
+>itself({ a: "x" }) : Optional<{ a: string; }>
+>itself : <T>(v: T) => Optional<T>
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+

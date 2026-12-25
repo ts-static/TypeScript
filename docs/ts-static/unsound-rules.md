@@ -19,7 +19,7 @@ For each rule, small programs were compiled with `static` and run, about 300 in 
 
 ## Summary
 
-Of the rules below, 14 new ones are open: tickets 55 to 68. Tickets 35, 45, 48 and 49 were known before. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
+Of the rules below, 14 new ones are open: tickets 55 to 68. Tickets 35, 45, 48 and 49 were known before. Tickets 58, 61 and 62 are done. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
 
 ## Claims without proof
 
@@ -44,8 +44,8 @@ Of the rules below, 14 new ones are open: tickets 55 to 68. Tickets 35, 45, 48 a
 | A dictionary converts to optional properties of another type | bans | `staticUncheckedParts`, `RulesErrors` |
 | An optional property and one that is `undefined` count as the same | fixes | `staticOptionalUndefined`, `staticOptionalUndefinedErrors` |
 | A union accepts a record that fits none of its members when a property is missing | bans | `staticUnionMissing`, `staticUnionMissingErrors` |
-| Types that grow endlessly are accepted at some depth | bans in conversions | `staticEndlessNames`, `staticMatchEndless` |
-| The same when a type argument has to satisfy a constraint | **open** | ticket 62 |
+| Types that grow endlessly are accepted at some depth | bans, unless their declarations show that it is right | `staticEndlessNames`, `staticMatchEndless`, `staticConstraintsRecursiveErrors`, model 14 |
+| So are types with more than three levels of the same declaration | fixes | `staticConstraintsRecursiveErrors`, model 14 |
 | Every value except `null` and `undefined` converts to `{}` | bans | `staticClassesNominalErrors`, `staticConversionUnsupported`, `staticRemovedTypes` |
 | A regular expression converts to `{}` and to records with optional properties | **open** | ticket 67 |
 
@@ -92,11 +92,13 @@ Of the rules below, 14 new ones are open: tickets 55 to 68. Tickets 35, 45, 48 a
 
 | Rule | ts-static | Where |
 | --- | --- | --- |
-| A value converts to `T["a"]` if it fits the constraint | **open** | ticket 48 |
-| A key converts to `keyof T` if it fits the constraint | **open** | ticket 57 |
-| `{}` converts to `{ [P in keyof T]?: … }` | **open** | ticket 58 |
-| A value converts to a conditional type that is `never` for `T = never` | **open** | ticket 61 |
-| Conditional types with related conditions convert to each other | **open** | ticket 61 |
+| A value converts to `T["a"]` if it fits the constraint | **open**, postponed | ticket 48 |
+| A key converts to `keyof T` if it fits the constraint | **open**, postponed | ticket 57 |
+| `{}` converts to `{ [P in keyof T]?: … }`, also if `T` can be a string or an array | bans | `staticMappedGenericErrors` |
+| A record converts to it, also if `T` doesn't have its keys | bans, except for optional keys of the constraint, see ticket 57 | `staticMappedGenericErrors` |
+| A value converts to a conditional type that is `never` for `T = never` | bans | `staticConditionalGenericErrors` |
+| Conditional types with related conditions convert to each other | bans | `staticConditionalGenericErrors` |
+| The variance of a type parameter ignores that a type contains itself with other type arguments | fixes, by comparing the types | `staticConstraintsRecursiveErrors`, model 14 |
 | Values convert to other conditional and mapped types | bans | `RulesErrors` |
 | Type arguments of an alias are compared by a variance that was worked out before | fixes, by comparing the types | `RulesErrors` |
 | A type parameter that can't be inferred is `unknown` | bans | `staticInferredAny` |

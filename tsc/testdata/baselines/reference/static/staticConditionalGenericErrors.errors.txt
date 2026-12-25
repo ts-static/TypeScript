@@ -1,0 +1,68 @@
+staticConditionalGenericErrors.ts(3,47): error TS2322: Type '1' is not assignable to type 'T extends string ? 1 : 1'.
+staticConditionalGenericErrors.ts(4,45): error TS2322: Type '1' is not assignable to type 'Each<T>'.
+staticConditionalGenericErrors.ts(5,65): error TS2322: Type '{ a: 1; }' is not assignable to type '{ a: T extends string ? 1 : 1; }'.
+  Types of property 'a' are incompatible.
+    Type '1' is not assignable to type 'T extends string ? 1 : 1'.
+staticConditionalGenericErrors.ts(9,57): error TS2322: Type 'IsText<T>' is not assignable to type 'IsText<U>'.
+  Type '1 | 2' is not assignable to type 'IsText<U>'.
+    Type '1' is not assignable to type 'IsText<U>'.
+staticConditionalGenericErrors.ts(10,57): error TS2322: Type 'IsText<U>' is not assignable to type 'IsText<T>'.
+  Type '1 | 2' is not assignable to type 'IsText<T>'.
+    Type '1' is not assignable to type 'IsText<T>'.
+staticConditionalGenericErrors.ts(11,53): error TS2322: Type 'Each<T>' is not assignable to type 'Each<U>'.
+  Type '1 | 2' is not assignable to type 'Each<U>'.
+    Type '1' is not assignable to type 'Each<U>'.
+staticConditionalGenericErrors.ts(15,70): error TS2322: Type 'OfA<{ a: T; }>' is not assignable to type 'Each<T>'.
+  Type '1 | 2' is not assignable to type 'Each<T>'.
+    Type '1' is not assignable to type 'Each<T>'.
+staticConditionalGenericErrors.ts(16,70): error TS2322: Type 'Each<T>' is not assignable to type 'OfA<{ a: T; }>'.
+  Type '1 | 2' is not assignable to type 'OfA<{ a: T; }>'.
+    Type '1' is not assignable to type 'OfA<{ a: T; }>'.
+
+
+==== staticConditionalGenericErrors.ts (8 errors) ====
+    // A conditional type that is distributed over the members of `T` has no values if `T` is `never`.
+    type Each<T> = T extends string ? 1 : 2;
+    const a1 = <T>(): T extends string ? 1 : 1 => 1;
+                                                  ~
+!!! error TS2322: Type '1' is not assignable to type 'T extends string ? 1 : 1'.
+    const a2 = <T extends string>(): Each<T> => 1;
+                                                ~
+!!! error TS2322: Type '1' is not assignable to type 'Each<T>'.
+    const a3 = <T>(v: { a: 1 }): { a: T extends string ? 1 : 1 } => v;
+                                                                    ~
+!!! error TS2322: Type '{ a: 1; }' is not assignable to type '{ a: T extends string ? 1 : 1; }'.
+!!! error TS2322:   Types of property 'a' are incompatible.
+!!! error TS2322:     Type '1' is not assignable to type 'T extends string ? 1 : 1'.
+    
+    // Two conditions about different types can have different answers
+    type IsText<T> = [T] extends [string] ? 1 : 2;
+    const b1 = <T, U extends T>(x: IsText<T>): IsText<U> => x;
+                                                            ~
+!!! error TS2322: Type 'IsText<T>' is not assignable to type 'IsText<U>'.
+!!! error TS2322:   Type '1 | 2' is not assignable to type 'IsText<U>'.
+!!! error TS2322:     Type '1' is not assignable to type 'IsText<U>'.
+    const b2 = <T, U extends T>(x: IsText<U>): IsText<T> => x;
+                                                            ~
+!!! error TS2322: Type 'IsText<U>' is not assignable to type 'IsText<T>'.
+!!! error TS2322:   Type '1 | 2' is not assignable to type 'IsText<T>'.
+!!! error TS2322:     Type '1' is not assignable to type 'IsText<T>'.
+    const b3 = <T, U extends T>(x: Each<T>): Each<U> => x;
+                                                        ~
+!!! error TS2322: Type 'Each<T>' is not assignable to type 'Each<U>'.
+!!! error TS2322:   Type '1 | 2' is not assignable to type 'Each<U>'.
+!!! error TS2322:     Type '1' is not assignable to type 'Each<U>'.
+    
+    // Only one of them is distributed
+    type OfA<X extends { a: string | bigint }> = X["a"] extends string ? 1 : 2;
+    const c1 = <T extends string | bigint>(x: OfA<{ a: T }>): Each<T> => x;
+                                                                         ~
+!!! error TS2322: Type 'OfA<{ a: T; }>' is not assignable to type 'Each<T>'.
+!!! error TS2322:   Type '1 | 2' is not assignable to type 'Each<T>'.
+!!! error TS2322:     Type '1' is not assignable to type 'Each<T>'.
+    const c2 = <T extends string | bigint>(x: Each<T>): OfA<{ a: T }> => x;
+                                                                         ~
+!!! error TS2322: Type 'Each<T>' is not assignable to type 'OfA<{ a: T; }>'.
+!!! error TS2322:   Type '1 | 2' is not assignable to type 'OfA<{ a: T; }>'.
+!!! error TS2322:     Type '1' is not assignable to type 'OfA<{ a: T; }>'.
+    

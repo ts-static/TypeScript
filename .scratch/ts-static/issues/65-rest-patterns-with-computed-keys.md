@@ -1,6 +1,6 @@
 # Rest patterns after a computed key
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -24,12 +24,12 @@ The type of `r` has neither `a` nor `b`, but only one of them is missing in the 
 
 Found by the review of TypeScript's rules (ticket 53) on 2026-12-25 at 45269b19cb. See also `docs/ts-static/unsound-rules.md`.
 
-## Proposed
+## Decided
 
-Nothing here is decided.
+By the user on 2026-12-25:
 
 - A rest element next to a computed key is an error, unless the type of the key is a single literal
-- Alternative: `r` has a type for each key, `{ b: bigint; c: bigint } | { a: bigint; c: bigint }`. This doesn't work for `K extends keyof T`.
+- Rejected: `r` has a type for each key, `{ b: bigint; c: bigint } | { a: bigint; c: bigint }`. This doesn't work for `K extends keyof T`.
 
 ## Done when
 

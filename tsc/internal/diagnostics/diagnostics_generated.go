@@ -4104,6 +4104,8 @@ var Comparing_values_of_types_0_and_1_with_2_needs_ever_larger_types = &Message{
 
 var This_generic_function_cannot_be_used_with_these_type_arguments_because_type_0_contains_ever_larger_types = &Message{code: 18266, category: CategoryError, key: "This_generic_function_cannot_be_used_with_these_type_arguments_because_type_0_contains_ever_larger_t_18266", text: "This generic function cannot be used with these type arguments, because type '{0}' contains ever larger types."}
 
+var Checking_whether_type_0_satisfies_the_constraint_1_needs_ever_larger_types = &Message{code: 18267, category: CategoryError, key: "Checking_whether_type_0_satisfies_the_constraint_1_needs_ever_larger_types_18267", text: "Checking whether type '{0}' satisfies the constraint '{1}' needs ever larger types."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6696,6 +6698,7 @@ var allMessages = [...]**Message{
 	&Data_can_only_be_used_as_the_constraint_of_a_type_parameter_as_in_T_extends_Data_or_T_extends_Data_id_Colon_bigint,
 	&Comparing_values_of_types_0_and_1_with_2_needs_ever_larger_types,
 	&This_generic_function_cannot_be_used_with_these_type_arguments_because_type_0_contains_ever_larger_types,
+	&Checking_whether_type_0_satisfies_the_constraint_1_needs_ever_larger_types,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

@@ -1,9 +1,9 @@
 # Properties that a later part of an object literal overwrites
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high, before new features
 Milestone: 1b
-Blocked by: none
+Blocked by: 70
 
 Spec: `.scratch/ts-static/spec.md`
 Read: type theory "Types and values", ticket 33
@@ -32,9 +32,11 @@ i("b"); // "x"
 
 Ticket 64 is about the opposite order, in which the dictionary comes first. Decide both together.
 
-## Proposed
+## Decided
 
-Nothing here is decided. The user decides when work on this ticket starts (2026-12-25), so ask then, before building.
+By the user on 2026-12-25: a literal with a computed key or the spread of a dictionary is a dictionary, see ticket 70. The whole literal is then a dictionary, so `.a` has type `bigint | string | undefined`, and program 3 is an error.
+
+## Rejected
 
 - Report an error if a computed key or a spread dictionary can overwrite an earlier property with a type that doesn't convert to that property's type. `{ a: 1, ...d }` stays allowed for a dictionary of `bigint`. The message suggests writing the property last.
 - Simpler alternative: report every property before such a part. It gives up defaults, as in `{ a: 1, ...d }` with a dictionary of `bigint`.

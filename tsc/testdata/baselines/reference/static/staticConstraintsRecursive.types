@@ -1,0 +1,363 @@
+//// [tests/cases/static/staticConstraintsRecursive.ts] ////
+
+=== staticConstraintsRecursive.ts ===
+// Whether a type argument satisfies its constraint, for types that contain themselves. TypeScript assumes that it does when
+// it has looked at three levels, or when a type is compared with itself with other type arguments.
+
+// Ever larger types are compared by their declarations
+type N<T> = { v: T; n?: N<T[]> };
+>N : N<T>
+>v : T
+>n : N<T[]> | undefined
+
+type O<T> = { v: T; w: string; n?: O<T[]> };
+>O : O<T>
+>v : T
+>w : string
+>n : O<T[]> | undefined
+
+const first = <T extends N<string>>(t: T): string => t.v;
+>first : <T extends N<string>>(t: T) => string
+><T extends N<string>>(t: T): string => t.v : <T extends N<string>>(t: T) => string
+>t : T
+>t.v : string
+>t : T
+>v : string
+
+const second = <T extends N<string>>(t: T): string[] | undefined => t.n?.v;
+>second : <T extends N<string>>(t: T) => string[] | undefined
+><T extends N<string>>(t: T): string[] | undefined => t.n?.v : <T extends N<string>>(t: T) => string[] | undefined
+>t : T
+>t.n?.v : string[] | undefined
+>t.n : N<string[]> | undefined
+>t : T
+>n : N<string[]> | undefined
+>v : string[] | undefined
+
+console.log(first<N<"a">>({ v: "a" }), second<N<"a">>({ v: "a", n: { v: ["a", "a"] } }));
+>console.log(first<N<"a">>({ v: "a" }), second<N<"a">>({ v: "a", n: { v: ["a", "a"] } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>first<N<"a">>({ v: "a" }) : string
+>first : <T extends N<string>>(t: T) => string
+>{ v: "a" } : { v: "a"; }
+>v : "a"
+>"a" : "a"
+>second<N<"a">>({ v: "a", n: { v: ["a", "a"] } }) : string[] | undefined
+>second : <T extends N<string>>(t: T) => string[] | undefined
+>{ v: "a", n: { v: ["a", "a"] } } : { v: "a"; n: { v: "a"[]; }; }
+>v : "a"
+>"a" : "a"
+>n : { v: "a"[]; }
+>{ v: ["a", "a"] } : { v: "a"[]; }
+>v : "a"[]
+>["a", "a"] : "a"[]
+>"a" : "a"
+>"a" : "a"
+
+console.log(first<O<string>>({ v: "b", w: "w" }), second({ v: "b", n: { v: ["c"] } }));
+>console.log(first<O<string>>({ v: "b", w: "w" }), second({ v: "b", n: { v: ["c"] } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>first<O<string>>({ v: "b", w: "w" }) : string
+>first : <T extends N<string>>(t: T) => string
+>{ v: "b", w: "w" } : { v: string; w: string; }
+>v : string
+>"b" : "b"
+>w : string
+>"w" : "w"
+>second({ v: "b", n: { v: ["c"] } }) : string[] | undefined
+>second : <T extends N<string>>(t: T) => string[] | undefined
+>{ v: "b", n: { v: ["c"] } } : { v: string; n: { v: string[]; }; }
+>v : string
+>"b" : "b"
+>n : { v: string[]; }
+>{ v: ["c"] } : { v: string[]; }
+>v : string[]
+>["c"] : string[]
+>"c" : "c"
+
+// Also in unions, functions, dictionaries and tuples
+type Tree<T> = null | { kind: "leaf"; leaf: T } | { kind: "node"; node: Tree<[T, T]>; names: { [key: string]: T } };
+>Tree : Tree<T>
+>kind : "leaf"
+>leaf : T
+>kind : "node"
+>node : Tree<[T, T]>
+>names : { [key: string]: T; }
+>key : string
+
+const isNode = <T extends Tree<string>>(t: T): boolean => match(t, (t: { kind: "node" }) => true, rest => false);
+>isNode : <T extends Tree<string>>(t: T) => boolean
+><T extends Tree<string>>(t: T): boolean => match(t, (t: { kind: "node" }) => true, rest => false) : <T extends Tree<string>>(t: T) => boolean
+>t : T
+>match(t, (t: { kind: "node" }) => true, rest => false) : boolean
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>t : T
+>(t: { kind: "node" }) => true : (t: { kind: "node"; }) => true
+>t : { kind: "node"; }
+>kind : "node"
+>true : true
+>rest => false : (rest: Unmatched<T, { kind: "node"; }>) => false
+>rest : Unmatched<T, { kind: "node"; }>
+>false : false
+
+console.log(isNode<Tree<"a">>(null), isNode<Tree<"a">>({ kind: "node", node: null, names: {} }));
+>console.log(isNode<Tree<"a">>(null), isNode<Tree<"a">>({ kind: "node", node: null, names: {} })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>isNode<Tree<"a">>(null) : boolean
+>isNode : <T extends Tree<string>>(t: T) => boolean
+>isNode<Tree<"a">>({ kind: "node", node: null, names: {} }) : boolean
+>isNode : <T extends Tree<string>>(t: T) => boolean
+>{ kind: "node", node: null, names: {} } : { kind: "node"; node: null; names: {}; }
+>kind : "node"
+>"node" : "node"
+>node : null
+>names : {}
+>{} : {}
+
+type Calls<T> = { call: (f: (v: T) => bigint) => bigint; n?: Calls<{ inner: T }> };
+>Calls : Calls<T>
+>call : (f: (v: T) => bigint) => bigint
+>f : (v: T) => bigint
+>v : T
+>n : Calls<{ inner: T; }> | undefined
+>inner : T
+
+const call = <T extends Calls<string>>(t: T): bigint => t.call(v => v.length);
+>call : <T extends Calls<string>>(t: T) => bigint
+><T extends Calls<string>>(t: T): bigint => t.call(v => v.length) : <T extends Calls<string>>(t: T) => bigint
+>t : T
+>t.call(v => v.length) : bigint
+>t.call : (f: (v: string) => bigint) => bigint
+>t : T
+>call : (f: (v: string) => bigint) => bigint
+>v => v.length : (v: string) => bigint
+>v : string
+>v.length : bigint
+>v : string
+>length : bigint
+
+console.log(call<Calls<"a">>({ call: f => f("a") }));
+>console.log(call<Calls<"a">>({ call: f => f("a") })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>call<Calls<"a">>({ call: f => f("a") }) : bigint
+>call : <T extends Calls<string>>(t: T) => bigint
+>{ call: f => f("a") } : { call: (f: (v: "a") => bigint) => bigint; }
+>call : (f: (v: "a") => bigint) => bigint
+>f => f("a") : (f: (v: "a") => bigint) => bigint
+>f : (v: "a") => bigint
+>f("a") : bigint
+>f : (v: "a") => bigint
+>"a" : "a"
+
+// Two declarations that use each other
+type Even<T> = { v: T; n?: Odd<T[]> };
+>Even : Even<T>
+>v : T
+>n : Odd<T[]> | undefined
+
+type Odd<T> = { v: T; n?: Even<T[]>; odd?: true };
+>Odd : Odd<T>
+>v : T
+>n : Even<T[]> | undefined
+>odd : true | undefined
+>true : true
+
+const even = <T extends Even<string>>(t: T): string => t.v;
+>even : <T extends Even<string>>(t: T) => string
+><T extends Even<string>>(t: T): string => t.v : <T extends Even<string>>(t: T) => string
+>t : T
+>t.v : string
+>t : T
+>v : string
+
+console.log(even<Even<"a">>({ v: "a" }), even<Odd<"b">>({ v: "b", odd: true }));
+>console.log(even<Even<"a">>({ v: "a" }), even<Odd<"b">>({ v: "b", odd: true })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>even<Even<"a">>({ v: "a" }) : string
+>even : <T extends Even<string>>(t: T) => string
+>{ v: "a" } : { v: "a"; }
+>v : "a"
+>"a" : "a"
+>even<Odd<"b">>({ v: "b", odd: true }) : string
+>even : <T extends Even<string>>(t: T) => string
+>{ v: "b", odd: true } : { v: "b"; odd: true; }
+>v : "b"
+>"b" : "b"
+>odd : true
+>true : true
+
+// A type parameter of the function around
+const outer = <U>(u: U): U => {
+>outer : <U>(u: U) => U
+><U>(u: U): U => {    const inner = <T extends N<U>>(t: T): U => t.v;    return inner<O<U>>({ v: u, w: "w" });} : <U>(u: U) => U
+>u : U
+
+    const inner = <T extends N<U>>(t: T): U => t.v;
+>inner : <T extends N<U>>(t: T) => U
+><T extends N<U>>(t: T): U => t.v : <T extends N<U>>(t: T) => U
+>t : T
+>t.v : U
+>t : T
+>v : U
+
+    return inner<O<U>>({ v: u, w: "w" });
+>inner<O<U>>({ v: u, w: "w" }) : U
+>inner : <T extends N<U>>(t: T) => U
+>{ v: u, w: "w" } : { v: U; w: string; }
+>v : U
+>u : U
+>w : string
+>"w" : "w"
+
+};
+console.log(outer("u"));
+>console.log(outer("u")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>outer("u") : "u"
+>outer : <U>(u: U) => U
+>"u" : "u"
+
+// Types that don't grow
+type List<T> = { v: T; n?: List<T> };
+>List : List<T>
+>v : T
+>n : List<T> | undefined
+
+const list = <T extends List<string>>(t: T): string | undefined => t.n?.v;
+>list : <T extends List<string>>(t: T) => string | undefined
+><T extends List<string>>(t: T): string | undefined => t.n?.v : <T extends List<string>>(t: T) => string | undefined
+>t : T
+>t.n?.v : string | undefined
+>t.n : List<string> | undefined
+>t : T
+>n : List<string> | undefined
+>v : string | undefined
+
+console.log(list<List<"a" | "b">>({ v: "a", n: { v: "b" } }));
+>console.log(list<List<"a" | "b">>({ v: "a", n: { v: "b" } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>list<List<"a" | "b">>({ v: "a", n: { v: "b" } }) : string | undefined
+>list : <T extends List<string>>(t: T) => string | undefined
+>{ v: "a", n: { v: "b" } } : { v: "a"; n: { v: "b"; }; }
+>v : "a"
+>"a" : "a"
+>n : { v: "b"; }
+>{ v: "b" } : { v: "b"; }
+>v : "b"
+>"b" : "b"
+
+type Swap<A, B> = { a: A; n?: Swap<B, A> };
+>Swap : Swap<A, B>
+>a : A
+>n : Swap<B, A> | undefined
+
+const swap = <T extends Swap<string, bigint>>(t: T): bigint | undefined => t.n?.a;
+>swap : <T extends Swap<string, bigint>>(t: T) => bigint | undefined
+><T extends Swap<string, bigint>>(t: T): bigint | undefined => t.n?.a : <T extends Swap<string, bigint>>(t: T) => bigint | undefined
+>t : T
+>t.n?.a : bigint | undefined
+>t.n : Swap<bigint, string> | undefined
+>t : T
+>n : Swap<bigint, string> | undefined
+>a : bigint | undefined
+
+console.log(swap<Swap<"a", 1>>({ a: "a", n: { a: 1 } }));
+>console.log(swap<Swap<"a", 1>>({ a: "a", n: { a: 1 } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>swap<Swap<"a", 1>>({ a: "a", n: { a: 1 } }) : bigint | undefined
+>swap : <T extends Swap<string, bigint>>(t: T) => bigint | undefined
+>{ a: "a", n: { a: 1 } } : { a: "a"; n: { a: 1; }; }
+>a : "a"
+>"a" : "a"
+>n : { a: 1; }
+>{ a: 1 } : { a: 1; }
+>a : 1
+>1 : 1
+
+type Each<T> = T extends [infer H, ...infer R] ? { v: H; n: Each<R> } : null;
+>Each : Each<T>
+>v : H
+>n : Each<R>
+
+const fifth = <T extends Each<[1, 2, 3, 4, bigint]>>(t: T): bigint => t.n.n.n.n.v;
+>fifth : <T extends Each<[1, 2, 3, 4, bigint]>>(t: T) => bigint
+><T extends Each<[1, 2, 3, 4, bigint]>>(t: T): bigint => t.n.n.n.n.v : <T extends Each<[1, 2, 3, 4, bigint]>>(t: T) => bigint
+>t : T
+>t.n.n.n.n.v : bigint
+>t.n.n.n.n : { v: bigint; n: null; }
+>t.n.n.n : { v: 4; n: { v: bigint; n: null; }; }
+>t.n.n : { v: 3; n: { v: 4; n: { v: bigint; n: null; }; }; }
+>t.n : { v: 2; n: { v: 3; n: { v: 4; n: { v: bigint; n: null; }; }; }; }
+>t : T
+>n : { v: 2; n: { v: 3; n: { v: 4; n: { v: bigint; n: null; }; }; }; }
+>n : { v: 3; n: { v: 4; n: { v: bigint; n: null; }; }; }
+>n : { v: 4; n: { v: bigint; n: null; }; }
+>n : { v: bigint; n: null; }
+>v : bigint
+
+console.log(fifth<Each<[1, 2, 3, 4, 5]>>({ v: 1, n: { v: 2, n: { v: 3, n: { v: 4, n: { v: 5, n: null } } } } }));
+>console.log(fifth<Each<[1, 2, 3, 4, 5]>>({ v: 1, n: { v: 2, n: { v: 3, n: { v: 4, n: { v: 5, n: null } } } } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>fifth<Each<[1, 2, 3, 4, 5]>>({ v: 1, n: { v: 2, n: { v: 3, n: { v: 4, n: { v: 5, n: null } } } } }) : bigint
+>fifth : <T extends Each<[1, 2, 3, 4, bigint]>>(t: T) => bigint
+>{ v: 1, n: { v: 2, n: { v: 3, n: { v: 4, n: { v: 5, n: null } } } } } : { v: 1; n: { v: 2; n: { v: 3; n: { v: 4; n: { v: 5; n: null; }; }; }; }; }
+>v : 1
+>1 : 1
+>n : { v: 2; n: { v: 3; n: { v: 4; n: { v: 5; n: null; }; }; }; }
+>{ v: 2, n: { v: 3, n: { v: 4, n: { v: 5, n: null } } } } : { v: 2; n: { v: 3; n: { v: 4; n: { v: 5; n: null; }; }; }; }
+>v : 2
+>2 : 2
+>n : { v: 3; n: { v: 4; n: { v: 5; n: null; }; }; }
+>{ v: 3, n: { v: 4, n: { v: 5, n: null } } } : { v: 3; n: { v: 4; n: { v: 5; n: null; }; }; }
+>v : 3
+>3 : 3
+>n : { v: 4; n: { v: 5; n: null; }; }
+>{ v: 4, n: { v: 5, n: null } } : { v: 4; n: { v: 5; n: null; }; }
+>v : 4
+>4 : 4
+>n : { v: 5; n: null; }
+>{ v: 5, n: null } : { v: 5; n: null; }
+>v : 5
+>5 : 5
+>n : null
+
+const json = <T extends Json>(t: T): T => t;
+>json : <T extends Json>(t: T) => T
+><T extends Json>(t: T): T => t : <T extends Json>(t: T) => T
+>t : T
+>t : T
+
+console.log(json<{ a: string; b: (string | null)[] }>({ a: "x", b: ["y", null] }));
+>console.log(json<{ a: string; b: (string | null)[] }>({ a: "x", b: ["y", null] })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>json<{ a: string; b: (string | null)[] }>({ a: "x", b: ["y", null] }) : { a: string; b: (string | null)[]; }
+>json : <T extends Json>(t: T) => T
+>a : string
+>b : (string | null)[]
+>{ a: "x", b: ["y", null] } : { a: string; b: (string | null)[]; }
+>a : string
+>"x" : "x"
+>b : (string | null)[]
+>["y", null] : (string | null)[]
+>"y" : "y"
+
