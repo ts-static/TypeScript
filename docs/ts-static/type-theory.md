@@ -76,6 +76,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 
 Notes:
 
+- A call can pass no argument to a rest parameter. So a parameter that takes its value from the rest parameter of the target must accept `undefined`: `(x?: string) => string` converts to `(...r: string[]) => string`, but `(x: string) => string` doesn't. Without an annotation, `x` has the type `string | undefined` there. A rest parameter with a tuple type is one parameter for each element, and only the elements that may be missing count.
 - `3` is a `bigint` and `3.0` a `double`. In JavaScript they are different values, `3n` and `3`, so the conversion changes the value. It goes in one direction only, and `===` compares a `bigint` literal with a `double` by value, see "Equality".
 - The type of a `double` literal remembers the number that was written, although the value is rounded: `0.10000000000000000001` has the same value as `0.1`, but converts to another `decimal`. Two such types have the same values, so they convert to each other. In a union of them, the value belongs to the first one.
 - A nominal type converts to no structural type, not even `{}`, and none converts to it.

@@ -1,0 +1,220 @@
+//// [tests/cases/static/staticRestParametersErrors.ts] ////
+
+=== staticRestParametersErrors.ts ===
+// A parameter that takes its value from the rest parameter of a function type can be missing, so it has to accept `undefined`.
+type V = { v: string };
+>V : Symbol(V, Decl(staticRestParametersErrors.ts, 0, 0))
+>v : Symbol(v, Decl(staticRestParametersErrors.ts, 1, 10))
+
+type F = (...r: string[]) => string;
+>F : Symbol(F, Decl(staticRestParametersErrors.ts, 1, 23))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 2, 10))
+
+// A parameter with a type annotation
+const e1: (...r: string[]) => V = (x: string, y: string) => ({ v: y });
+>e1 : Symbol(e1, Decl(staticRestParametersErrors.ts, 5, 5))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 5, 11))
+>V : Symbol(V, Decl(staticRestParametersErrors.ts, 0, 0))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 5, 35))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 5, 45))
+>v : Symbol(v, Decl(staticRestParametersErrors.ts, 5, 62))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 5, 45))
+
+const e2: F = (x, y) => y;
+>e2 : Symbol(e2, Decl(staticRestParametersErrors.ts, 6, 5))
+>F : Symbol(F, Decl(staticRestParametersErrors.ts, 1, 23))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 6, 15))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 6, 17))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 6, 17))
+
+const e3: (x: string, ...r: string[]) => V = (x: string, y: string) => ({ v: y });
+>e3 : Symbol(e3, Decl(staticRestParametersErrors.ts, 7, 5))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 7, 11))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 7, 21))
+>V : Symbol(V, Decl(staticRestParametersErrors.ts, 0, 0))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 7, 46))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 7, 56))
+>v : Symbol(v, Decl(staticRestParametersErrors.ts, 7, 73))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 7, 56))
+
+const e4: F = <T extends string>(x: T): T => x;
+>e4 : Symbol(e4, Decl(staticRestParametersErrors.ts, 8, 5))
+>F : Symbol(F, Decl(staticRestParametersErrors.ts, 1, 23))
+>T : Symbol(T, Decl(staticRestParametersErrors.ts, 8, 15))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 8, 33))
+>T : Symbol(T, Decl(staticRestParametersErrors.ts, 8, 15))
+>T : Symbol(T, Decl(staticRestParametersErrors.ts, 8, 15))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 8, 33))
+
+const e5: (...r: string[]) => string[] = <T>(x: T, y: T): T[] => [x, y];
+>e5 : Symbol(e5, Decl(staticRestParametersErrors.ts, 9, 5))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 9, 11))
+>T : Symbol(T, Decl(staticRestParametersErrors.ts, 9, 42))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 9, 45))
+>T : Symbol(T, Decl(staticRestParametersErrors.ts, 9, 42))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 9, 50))
+>T : Symbol(T, Decl(staticRestParametersErrors.ts, 9, 42))
+>T : Symbol(T, Decl(staticRestParametersErrors.ts, 9, 42))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 9, 45))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 9, 50))
+
+const e6: (...r: { a: string }[]) => string = ({ a }) => a;
+>e6 : Symbol(e6, Decl(staticRestParametersErrors.ts, 10, 5))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 10, 11))
+>a : Symbol(a, Decl(staticRestParametersErrors.ts, 10, 18))
+>a : Symbol(a, Decl(staticRestParametersErrors.ts, 10, 48))
+>a : Symbol(a, Decl(staticRestParametersErrors.ts, 10, 48))
+
+const e7: F = (x: string, ...r: string[]) => x;
+>e7 : Symbol(e7, Decl(staticRestParametersErrors.ts, 11, 5))
+>F : Symbol(F, Decl(staticRestParametersErrors.ts, 1, 23))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 11, 15))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 11, 25))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 11, 15))
+
+const e8: F = (...r: [string, ...string[]]) => r[0];
+>e8 : Symbol(e8, Decl(staticRestParametersErrors.ts, 12, 5))
+>F : Symbol(F, Decl(staticRestParametersErrors.ts, 1, 23))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 12, 15))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 12, 15))
+>0 : Symbol(0)
+
+const e9: (...r: [string, ...string[]]) => string = (x, y) => y;
+>e9 : Symbol(e9, Decl(staticRestParametersErrors.ts, 13, 5))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 13, 11))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 13, 53))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 13, 55))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 13, 55))
+
+const e10: (...r: [string, ...string[]]) => string = (x: string, y: string) => y;
+>e10 : Symbol(e10, Decl(staticRestParametersErrors.ts, 14, 5))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 14, 12))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 14, 54))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 14, 64))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 14, 64))
+
+const e11: F = (...r: [string]) => r[0];
+>e11 : Symbol(e11, Decl(staticRestParametersErrors.ts, 15, 5))
+>F : Symbol(F, Decl(staticRestParametersErrors.ts, 1, 23))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 15, 16))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 15, 16))
+>0 : Symbol(0)
+
+const e12: (f: (x: string) => string) => string = (g: F) => g();
+>e12 : Symbol(e12, Decl(staticRestParametersErrors.ts, 16, 5))
+>f : Symbol(f, Decl(staticRestParametersErrors.ts, 16, 12))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 16, 16))
+>g : Symbol(g, Decl(staticRestParametersErrors.ts, 16, 51))
+>F : Symbol(F, Decl(staticRestParametersErrors.ts, 1, 23))
+>g : Symbol(g, Decl(staticRestParametersErrors.ts, 16, 51))
+
+const e13 = <T extends string[]>(): ((...r: T) => string) => (x: string) => x;
+>e13 : Symbol(e13, Decl(staticRestParametersErrors.ts, 17, 5))
+>T : Symbol(T, Decl(staticRestParametersErrors.ts, 17, 13))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 17, 38))
+>T : Symbol(T, Decl(staticRestParametersErrors.ts, 17, 13))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 17, 62))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 17, 62))
+
+const e14 = <T extends string[]>(): ((x: string, ...r: T) => string) => (x: string, y: string) => y;
+>e14 : Symbol(e14, Decl(staticRestParametersErrors.ts, 18, 5))
+>T : Symbol(T, Decl(staticRestParametersErrors.ts, 18, 13))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 18, 38))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 18, 48))
+>T : Symbol(T, Decl(staticRestParametersErrors.ts, 18, 13))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 18, 73))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 18, 83))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 18, 83))
+
+const e15 = <T extends string[]>(): ((...r: T) => string) => (x) => x;
+>e15 : Symbol(e15, Decl(staticRestParametersErrors.ts, 19, 5))
+>T : Symbol(T, Decl(staticRestParametersErrors.ts, 19, 13))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 19, 38))
+>T : Symbol(T, Decl(staticRestParametersErrors.ts, 19, 13))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 19, 62))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 19, 62))
+
+const call = (f: F): string => f();
+>call : Symbol(call, Decl(staticRestParametersErrors.ts, 20, 5))
+>f : Symbol(f, Decl(staticRestParametersErrors.ts, 20, 14))
+>F : Symbol(F, Decl(staticRestParametersErrors.ts, 1, 23))
+>f : Symbol(f, Decl(staticRestParametersErrors.ts, 20, 14))
+
+const e16 = call(x => x);
+>e16 : Symbol(e16, Decl(staticRestParametersErrors.ts, 21, 5))
+>call : Symbol(call, Decl(staticRestParametersErrors.ts, 20, 5))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 21, 17))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 21, 17))
+
+const e17 = call((x: string) => x);
+>e17 : Symbol(e17, Decl(staticRestParametersErrors.ts, 22, 5))
+>call : Symbol(call, Decl(staticRestParametersErrors.ts, 20, 5))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 22, 18))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 22, 18))
+
+const e18: { f: F }[] = [{ f: (x: string) => x }];
+>e18 : Symbol(e18, Decl(staticRestParametersErrors.ts, 23, 5))
+>f : Symbol(f, Decl(staticRestParametersErrors.ts, 23, 12))
+>F : Symbol(F, Decl(staticRestParametersErrors.ts, 1, 23))
+>f : Symbol(f, Decl(staticRestParametersErrors.ts, 23, 26))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 23, 31))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 23, 31))
+
+const e19: (...r: [string?, ...string[]]) => string = (x, y) => y;
+>e19 : Symbol(e19, Decl(staticRestParametersErrors.ts, 24, 5))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 24, 12))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 24, 55))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 24, 57))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 24, 57))
+
+const e20: (...r: [string, ...string[], bigint]) => string = (x, y) => "";
+>e20 : Symbol(e20, Decl(staticRestParametersErrors.ts, 25, 5))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 25, 12))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 25, 62))
+>y : Symbol(y, Decl(staticRestParametersErrors.ts, 25, 64))
+
+const e21: (...r: { f: string[] }[]) => string[] = (r: { f: string[] }) => r.f;
+>e21 : Symbol(e21, Decl(staticRestParametersErrors.ts, 26, 5))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 26, 12))
+>f : Symbol(f, Decl(staticRestParametersErrors.ts, 26, 19))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 26, 52))
+>f : Symbol(f, Decl(staticRestParametersErrors.ts, 26, 56))
+>r.f : Symbol(f, Decl(staticRestParametersErrors.ts, 26, 56))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 26, 52))
+>f : Symbol(f, Decl(staticRestParametersErrors.ts, 26, 56))
+
+const e22: (...r: ((x: string) => string)[]) => string = (f: (x: string) => string) => f("x");
+>e22 : Symbol(e22, Decl(staticRestParametersErrors.ts, 27, 5))
+>r : Symbol(r, Decl(staticRestParametersErrors.ts, 27, 12))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 27, 20))
+>f : Symbol(f, Decl(staticRestParametersErrors.ts, 27, 58))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 27, 62))
+>f : Symbol(f, Decl(staticRestParametersErrors.ts, 27, 58))
+
+type Handles<H> = H extends F ? "yes" : "no";
+>Handles : Symbol(Handles, Decl(staticRestParametersErrors.ts, 27, 94))
+>H : Symbol(H, Decl(staticRestParametersErrors.ts, 28, 13))
+>H : Symbol(H, Decl(staticRestParametersErrors.ts, 28, 13))
+>F : Symbol(F, Decl(staticRestParametersErrors.ts, 1, 23))
+
+const e23: Handles<(x: string) => string> = "yes";
+>e23 : Symbol(e23, Decl(staticRestParametersErrors.ts, 29, 5))
+>Handles : Symbol(Handles, Decl(staticRestParametersErrors.ts, 27, 94))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 29, 20))
+
+const needs = <H extends F>(h: H): string => h();
+>needs : Symbol(needs, Decl(staticRestParametersErrors.ts, 30, 5))
+>H : Symbol(H, Decl(staticRestParametersErrors.ts, 30, 15))
+>F : Symbol(F, Decl(staticRestParametersErrors.ts, 1, 23))
+>h : Symbol(h, Decl(staticRestParametersErrors.ts, 30, 28))
+>H : Symbol(H, Decl(staticRestParametersErrors.ts, 30, 15))
+>h : Symbol(h, Decl(staticRestParametersErrors.ts, 30, 28))
+
+const e24 = needs((x: string): string => x);
+>e24 : Symbol(e24, Decl(staticRestParametersErrors.ts, 31, 5))
+>needs : Symbol(needs, Decl(staticRestParametersErrors.ts, 30, 5))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 31, 19))
+>x : Symbol(x, Decl(staticRestParametersErrors.ts, 31, 19))
+
+export {};
+

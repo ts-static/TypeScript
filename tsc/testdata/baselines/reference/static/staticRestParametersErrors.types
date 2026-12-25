@@ -1,0 +1,237 @@
+//// [tests/cases/static/staticRestParametersErrors.ts] ////
+
+=== staticRestParametersErrors.ts ===
+// A parameter that takes its value from the rest parameter of a function type can be missing, so it has to accept `undefined`.
+type V = { v: string };
+>V : V
+>v : string
+
+type F = (...r: string[]) => string;
+>F : F
+>r : string[]
+
+// A parameter with a type annotation
+const e1: (...r: string[]) => V = (x: string, y: string) => ({ v: y });
+>e1 : (...r: string[]) => V
+>r : string[]
+>(x: string, y: string) => ({ v: y }) : (x: string, y: string) => { v: string; }
+>x : string
+>y : string
+>({ v: y }) : { v: string; }
+>{ v: y } : { v: string; }
+>v : string
+>y : string
+
+const e2: F = (x, y) => y;
+>e2 : F
+>(x, y) => y : (x: string | undefined, y: string | undefined) => string | undefined
+>x : string | undefined
+>y : string | undefined
+>y : string | undefined
+
+const e3: (x: string, ...r: string[]) => V = (x: string, y: string) => ({ v: y });
+>e3 : (x: string, ...r: string[]) => V
+>x : string
+>r : string[]
+>(x: string, y: string) => ({ v: y }) : (x: string, y: string) => { v: string; }
+>x : string
+>y : string
+>({ v: y }) : { v: string; }
+>{ v: y } : { v: string; }
+>v : string
+>y : string
+
+const e4: F = <T extends string>(x: T): T => x;
+>e4 : F
+><T extends string>(x: T): T => x : <T extends string>(x: T) => T
+>x : T
+>x : T
+
+const e5: (...r: string[]) => string[] = <T>(x: T, y: T): T[] => [x, y];
+>e5 : (...r: string[]) => string[]
+>r : string[]
+><T>(x: T, y: T): T[] => [x, y] : <T>(x: T, y: T) => T[]
+>x : T
+>y : T
+>[x, y] : T[]
+>x : T
+>y : T
+
+const e6: (...r: { a: string }[]) => string = ({ a }) => a;
+>e6 : (...r: { a: string; }[]) => string
+>r : { a: string; }[]
+>a : string
+>({ a }) => a : ({ a }: { a: string; } | undefined) => any
+>a : any
+>a : any
+
+const e7: F = (x: string, ...r: string[]) => x;
+>e7 : F
+>(x: string, ...r: string[]) => x : (x: string, ...r: string[]) => string
+>x : string
+>r : string[]
+>x : string
+
+const e8: F = (...r: [string, ...string[]]) => r[0];
+>e8 : F
+>(...r: [string, ...string[]]) => r[0] : (r_0: string, ...r: string[]) => string
+>r : [string, ...string[]]
+>r[0] : string
+>r : [string, ...string[]]
+>0 : 0
+
+const e9: (...r: [string, ...string[]]) => string = (x, y) => y;
+>e9 : (r_0: string, ...r: string[]) => string
+>r : [string, ...string[]]
+>(x, y) => y : (x: string, y: string | undefined) => string | undefined
+>x : string
+>y : string | undefined
+>y : string | undefined
+
+const e10: (...r: [string, ...string[]]) => string = (x: string, y: string) => y;
+>e10 : (r_0: string, ...r: string[]) => string
+>r : [string, ...string[]]
+>(x: string, y: string) => y : (x: string, y: string) => string
+>x : string
+>y : string
+>y : string
+
+const e11: F = (...r: [string]) => r[0];
+>e11 : F
+>(...r: [string]) => r[0] : (r_0: string) => string
+>r : [string]
+>r[0] : string
+>r : [string]
+>0 : 0
+
+const e12: (f: (x: string) => string) => string = (g: F) => g();
+>e12 : (f: (x: string) => string) => string
+>f : (x: string) => string
+>x : string
+>(g: F) => g() : (g: F) => string
+>g : F
+>g() : string
+>g : F
+
+const e13 = <T extends string[]>(): ((...r: T) => string) => (x: string) => x;
+>e13 : <T extends string[]>() => ((...r: T) => string)
+><T extends string[]>(): ((...r: T) => string) => (x: string) => x : <T extends string[]>() => ((...r: T) => string)
+>r : T
+>(x: string) => x : (x: string) => string
+>x : string
+>x : string
+
+const e14 = <T extends string[]>(): ((x: string, ...r: T) => string) => (x: string, y: string) => y;
+>e14 : <T extends string[]>() => ((x: string, ...r: T) => string)
+><T extends string[]>(): ((x: string, ...r: T) => string) => (x: string, y: string) => y : <T extends string[]>() => ((x: string, ...r: T) => string)
+>x : string
+>r : T
+>(x: string, y: string) => y : (x: string, y: string) => string
+>x : string
+>y : string
+>y : string
+
+const e15 = <T extends string[]>(): ((...r: T) => string) => (x) => x;
+>e15 : <T extends string[]>() => ((...r: T) => string)
+><T extends string[]>(): ((...r: T) => string) => (x) => x : <T extends string[]>() => ((...r: T) => string)
+>r : T
+>(x) => x : (x: T[0.0] | undefined) => T[0.0] | undefined
+>x : T[0.0] | undefined
+>x : T[0.0] | undefined
+
+const call = (f: F): string => f();
+>call : (f: F) => string
+>(f: F): string => f() : (f: F) => string
+>f : F
+>f() : string
+>f : F
+
+const e16 = call(x => x);
+>e16 : string
+>call(x => x) : string
+>call : (f: F) => string
+>x => x : (x: string | undefined) => string | undefined
+>x : string | undefined
+>x : string | undefined
+
+const e17 = call((x: string) => x);
+>e17 : string
+>call((x: string) => x) : string
+>call : (f: F) => string
+>(x: string) => x : (x: string) => string
+>x : string
+>x : string
+
+const e18: { f: F }[] = [{ f: (x: string) => x }];
+>e18 : { f: F; }[]
+>f : F
+>[{ f: (x: string) => x }] : { f: (x: string) => string; }[]
+>{ f: (x: string) => x } : { f: (x: string) => string; }
+>f : (x: string) => string
+>(x: string) => x : (x: string) => string
+>x : string
+>x : string
+
+const e19: (...r: [string?, ...string[]]) => string = (x, y) => y;
+>e19 : (r_0?: string | undefined, ...r: string[]) => string
+>r : [string?, ...string[]]
+>(x, y) => y : (x: string | undefined, y: string | undefined) => string | undefined
+>x : string | undefined
+>y : string | undefined
+>y : string | undefined
+
+const e20: (...r: [string, ...string[], bigint]) => string = (x, y) => "";
+>e20 : (...r: [string, ...string[], bigint]) => string
+>r : [string, ...string[], bigint]
+>(x, y) => "" : (x: string, y: string | bigint | undefined) => string
+>x : string
+>y : string | bigint | undefined
+>"" : ""
+
+const e21: (...r: { f: string[] }[]) => string[] = (r: { f: string[] }) => r.f;
+>e21 : (...r: { f: string[]; }[]) => string[]
+>r : { f: string[]; }[]
+>f : string[]
+>(r: { f: string[] }) => r.f : (r: { f: string[]; }) => string[]
+>r : { f: string[]; }
+>f : string[]
+>r.f : string[]
+>r : { f: string[]; }
+>f : string[]
+
+const e22: (...r: ((x: string) => string)[]) => string = (f: (x: string) => string) => f("x");
+>e22 : (...r: ((x: string) => string)[]) => string
+>r : ((x: string) => string)[]
+>x : string
+>(f: (x: string) => string) => f("x") : (f: (x: string) => string) => string
+>f : (x: string) => string
+>x : string
+>f("x") : string
+>f : (x: string) => string
+>"x" : "x"
+
+type Handles<H> = H extends F ? "yes" : "no";
+>Handles : Handles<H>
+
+const e23: Handles<(x: string) => string> = "yes";
+>e23 : "no"
+>x : string
+>"yes" : "yes"
+
+const needs = <H extends F>(h: H): string => h();
+>needs : <H extends F>(h: H) => string
+><H extends F>(h: H): string => h() : <H extends F>(h: H) => string
+>h : H
+>h() : string
+>h : H
+
+const e24 = needs((x: string): string => x);
+>e24 : string
+>needs((x: string): string => x) : string
+>needs : <H extends F>(h: H) => string
+>(x: string): string => x : (x: string) => string
+>x : string
+>x : string
+
+export {};
+

@@ -10755,7 +10755,7 @@ func (c *Checker) assignContextualParameterTypes(sig *Signature, context *Signat
 		parameter := sig.parameters[i]
 		declaration := parameter.ValueDeclaration()
 		if declaration.Type() == nil {
-			t := c.tryGetTypeAtPosition(context, i)
+			t := c.getTypeOfArgumentFor(sig, context, i)
 			if t != nil && declaration.Initializer() != nil {
 				initializerType := c.checkDeclarationInitializer(declaration, CheckModeNormal, nil)
 				if !c.isTypeAssignableTo(initializerType, t) {
@@ -20412,7 +20412,10 @@ func (c *Checker) instantiateSignatureInContextOf(signature *Signature, contextu
 	} else {
 		sourceSignature = contextualSignature
 	}
-	c.applyToParameterTypes(sourceSignature, signature, func(source *Type, target *Type) {
+	getSourceType := func(pos int) *Type {
+		return core.OrElse(c.getTypeOfArgumentFor(signature, sourceSignature, pos), c.anyType)
+	}
+	c.applyToParameterTypesEx(sourceSignature, signature, getSourceType, func(source *Type, target *Type) {
 		// Type parameters from outer context referenced by source type are fixed by instantiation of the source type
 		c.inferTypes(context.inferences, source, target, InferencePriorityNone, false)
 	})
@@ -31045,6 +31048,9 @@ func (c *Checker) getContextuallyTypedParameterType(parameter *ast.Node) *Type {
 		index := slices.Index(fn.Parameters(), parameter) - core.IfElse(ast.GetThisParameter(fn) != nil, 1, 0)
 		if hasDotDotDotToken(parameter) && core.LastOrNil(fn.Parameters()) == parameter {
 			return c.getRestTypeAtPosition(contextualSignature, index, false)
+		}
+		if c.static {
+			return c.getTypeOfArgumentFor(c.getSignatureFromDeclaration(fn), contextualSignature, index)
 		}
 		return c.tryGetTypeAtPosition(contextualSignature, index)
 	}

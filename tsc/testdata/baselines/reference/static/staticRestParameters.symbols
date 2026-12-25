@@ -1,0 +1,407 @@
+//// [tests/cases/static/staticRestParameters.ts] ////
+
+=== staticRestParameters.ts ===
+// Functions that convert to a type with a rest parameter. A parameter that takes its value from there is `undefined` if it is missing.
+type F = (...r: string[]) => string;
+>F : Symbol(F, Decl(staticRestParameters.ts, 0, 0))
+>r : Symbol(r, Decl(staticRestParameters.ts, 1, 10))
+
+type R = string | undefined;
+>R : Symbol(R, Decl(staticRestParameters.ts, 1, 36))
+
+const show = (f: F): void => console.log(f(), f("x"), f("x", "y"));
+>show : Symbol(show, Decl(staticRestParameters.ts, 3, 5))
+>f : Symbol(f, Decl(staticRestParameters.ts, 3, 14))
+>F : Symbol(F, Decl(staticRestParameters.ts, 0, 0))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticRestParameters.ts, 3, 14))
+>f : Symbol(f, Decl(staticRestParameters.ts, 3, 14))
+>f : Symbol(f, Decl(staticRestParameters.ts, 3, 14))
+
+show(() => "none");
+>show : Symbol(show, Decl(staticRestParameters.ts, 3, 5))
+
+show((x?: string) => x ?? "-");
+>show : Symbol(show, Decl(staticRestParameters.ts, 3, 5))
+>x : Symbol(x, Decl(staticRestParameters.ts, 5, 6))
+>x : Symbol(x, Decl(staticRestParameters.ts, 5, 6))
+
+show((x: string | undefined, y: string | undefined) => `${x ?? "-"}${y ?? "-"}`);
+>show : Symbol(show, Decl(staticRestParameters.ts, 3, 5))
+>x : Symbol(x, Decl(staticRestParameters.ts, 6, 6))
+>y : Symbol(y, Decl(staticRestParameters.ts, 6, 28))
+>x : Symbol(x, Decl(staticRestParameters.ts, 6, 6))
+>y : Symbol(y, Decl(staticRestParameters.ts, 6, 28))
+
+show(x => x ?? "-");
+>show : Symbol(show, Decl(staticRestParameters.ts, 3, 5))
+>x : Symbol(x, Decl(staticRestParameters.ts, 7, 5))
+>x : Symbol(x, Decl(staticRestParameters.ts, 7, 5))
+
+show((x, y = "d") => `${x ?? "-"}${y}`);
+>show : Symbol(show, Decl(staticRestParameters.ts, 3, 5))
+>x : Symbol(x, Decl(staticRestParameters.ts, 8, 6))
+>y : Symbol(y, Decl(staticRestParameters.ts, 8, 8))
+>x : Symbol(x, Decl(staticRestParameters.ts, 8, 6))
+>y : Symbol(y, Decl(staticRestParameters.ts, 8, 8))
+
+show((x = "a", y: string = "d") => `${x}${y}`);
+>show : Symbol(show, Decl(staticRestParameters.ts, 3, 5))
+>x : Symbol(x, Decl(staticRestParameters.ts, 9, 6))
+>y : Symbol(y, Decl(staticRestParameters.ts, 9, 14))
+>x : Symbol(x, Decl(staticRestParameters.ts, 9, 6))
+>y : Symbol(y, Decl(staticRestParameters.ts, 9, 14))
+
+show((...r) => r.join("+"));
+>show : Symbol(show, Decl(staticRestParameters.ts, 3, 5))
+>r : Symbol(r, Decl(staticRestParameters.ts, 10, 6))
+>r.join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>r : Symbol(r, Decl(staticRestParameters.ts, 10, 6))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+show((x, ...r) => `${x ?? "-"}${r.join("+")}`);
+>show : Symbol(show, Decl(staticRestParameters.ts, 3, 5))
+>x : Symbol(x, Decl(staticRestParameters.ts, 11, 6))
+>r : Symbol(r, Decl(staticRestParameters.ts, 11, 8))
+>x : Symbol(x, Decl(staticRestParameters.ts, 11, 6))
+>r.join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>r : Symbol(r, Decl(staticRestParameters.ts, 11, 8))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+show((x?: string, ...r: string[]) => `${x ?? "-"}${r.join("+")}`);
+>show : Symbol(show, Decl(staticRestParameters.ts, 3, 5))
+>x : Symbol(x, Decl(staticRestParameters.ts, 12, 6))
+>r : Symbol(r, Decl(staticRestParameters.ts, 12, 17))
+>x : Symbol(x, Decl(staticRestParameters.ts, 12, 6))
+>r.join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>r : Symbol(r, Decl(staticRestParameters.ts, 12, 17))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+const id: (...r: string[]) => R = <T>(x: T): T => x;
+>id : Symbol(id, Decl(staticRestParameters.ts, 13, 5))
+>r : Symbol(r, Decl(staticRestParameters.ts, 13, 11))
+>R : Symbol(R, Decl(staticRestParameters.ts, 1, 36))
+>T : Symbol(T, Decl(staticRestParameters.ts, 13, 35))
+>x : Symbol(x, Decl(staticRestParameters.ts, 13, 38))
+>T : Symbol(T, Decl(staticRestParameters.ts, 13, 35))
+>T : Symbol(T, Decl(staticRestParameters.ts, 13, 35))
+>x : Symbol(x, Decl(staticRestParameters.ts, 13, 38))
+
+const first: (...r: string[]) => R = <T>(...x: T[]): T | undefined => x[0];
+>first : Symbol(first, Decl(staticRestParameters.ts, 14, 5))
+>r : Symbol(r, Decl(staticRestParameters.ts, 14, 14))
+>R : Symbol(R, Decl(staticRestParameters.ts, 1, 36))
+>T : Symbol(T, Decl(staticRestParameters.ts, 14, 38))
+>x : Symbol(x, Decl(staticRestParameters.ts, 14, 41))
+>T : Symbol(T, Decl(staticRestParameters.ts, 14, 38))
+>T : Symbol(T, Decl(staticRestParameters.ts, 14, 38))
+>x : Symbol(x, Decl(staticRestParameters.ts, 14, 41))
+
+const pair: (...r: string[]) => R[] = <T>(x: T, y: T): T[] => [x, y];
+>pair : Symbol(pair, Decl(staticRestParameters.ts, 15, 5))
+>r : Symbol(r, Decl(staticRestParameters.ts, 15, 13))
+>R : Symbol(R, Decl(staticRestParameters.ts, 1, 36))
+>T : Symbol(T, Decl(staticRestParameters.ts, 15, 39))
+>x : Symbol(x, Decl(staticRestParameters.ts, 15, 42))
+>T : Symbol(T, Decl(staticRestParameters.ts, 15, 39))
+>y : Symbol(y, Decl(staticRestParameters.ts, 15, 47))
+>T : Symbol(T, Decl(staticRestParameters.ts, 15, 39))
+>T : Symbol(T, Decl(staticRestParameters.ts, 15, 39))
+>x : Symbol(x, Decl(staticRestParameters.ts, 15, 42))
+>y : Symbol(y, Decl(staticRestParameters.ts, 15, 47))
+
+console.log(id(), id("x"), first(), first("x"), pair("x"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>id : Symbol(id, Decl(staticRestParameters.ts, 13, 5))
+>id : Symbol(id, Decl(staticRestParameters.ts, 13, 5))
+>first : Symbol(first, Decl(staticRestParameters.ts, 14, 5))
+>first : Symbol(first, Decl(staticRestParameters.ts, 14, 5))
+>pair : Symbol(pair, Decl(staticRestParameters.ts, 15, 5))
+
+const fixed: (x: string, ...r: string[]) => string = (x: string) => x;
+>fixed : Symbol(fixed, Decl(staticRestParameters.ts, 17, 5))
+>x : Symbol(x, Decl(staticRestParameters.ts, 17, 14))
+>r : Symbol(r, Decl(staticRestParameters.ts, 17, 24))
+>x : Symbol(x, Decl(staticRestParameters.ts, 17, 54))
+>x : Symbol(x, Decl(staticRestParameters.ts, 17, 54))
+
+const fixed2: (x: string, ...r: string[]) => string = (x, y) => y ?? x;
+>fixed2 : Symbol(fixed2, Decl(staticRestParameters.ts, 18, 5))
+>x : Symbol(x, Decl(staticRestParameters.ts, 18, 15))
+>r : Symbol(r, Decl(staticRestParameters.ts, 18, 25))
+>x : Symbol(x, Decl(staticRestParameters.ts, 18, 55))
+>y : Symbol(y, Decl(staticRestParameters.ts, 18, 57))
+>y : Symbol(y, Decl(staticRestParameters.ts, 18, 57))
+>x : Symbol(x, Decl(staticRestParameters.ts, 18, 55))
+
+console.log(fixed("a", "b"), fixed2("a"), fixed2("a", "b"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>fixed : Symbol(fixed, Decl(staticRestParameters.ts, 17, 5))
+>fixed2 : Symbol(fixed2, Decl(staticRestParameters.ts, 18, 5))
+>fixed2 : Symbol(fixed2, Decl(staticRestParameters.ts, 18, 5))
+
+const tuple: (...r: [string, ...string[]]) => string = (x, y) => y ?? x;
+>tuple : Symbol(tuple, Decl(staticRestParameters.ts, 20, 5))
+>r : Symbol(r, Decl(staticRestParameters.ts, 20, 14))
+>x : Symbol(x, Decl(staticRestParameters.ts, 20, 56))
+>y : Symbol(y, Decl(staticRestParameters.ts, 20, 58))
+>y : Symbol(y, Decl(staticRestParameters.ts, 20, 58))
+>x : Symbol(x, Decl(staticRestParameters.ts, 20, 56))
+
+console.log(tuple("a"), tuple("a", "b"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>tuple : Symbol(tuple, Decl(staticRestParameters.ts, 20, 5))
+>tuple : Symbol(tuple, Decl(staticRestParameters.ts, 20, 5))
+
+const tupleOnly: (...r: [string, string]) => string = (x: string, y: string) => y;
+>tupleOnly : Symbol(tupleOnly, Decl(staticRestParameters.ts, 22, 5))
+>r : Symbol(r, Decl(staticRestParameters.ts, 22, 18))
+>x : Symbol(x, Decl(staticRestParameters.ts, 22, 55))
+>y : Symbol(y, Decl(staticRestParameters.ts, 22, 65))
+>y : Symbol(y, Decl(staticRestParameters.ts, 22, 65))
+
+const tupleOptional: (...r: [string, string?]) => string = (x, y) => y ?? x;
+>tupleOptional : Symbol(tupleOptional, Decl(staticRestParameters.ts, 23, 5))
+>r : Symbol(r, Decl(staticRestParameters.ts, 23, 22))
+>x : Symbol(x, Decl(staticRestParameters.ts, 23, 60))
+>y : Symbol(y, Decl(staticRestParameters.ts, 23, 62))
+>y : Symbol(y, Decl(staticRestParameters.ts, 23, 62))
+>x : Symbol(x, Decl(staticRestParameters.ts, 23, 60))
+
+console.log(tupleOnly("a", "b"), tupleOptional("a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>tupleOnly : Symbol(tupleOnly, Decl(staticRestParameters.ts, 22, 5))
+>tupleOptional : Symbol(tupleOptional, Decl(staticRestParameters.ts, 23, 5))
+
+const generic = <T extends string[]>(...r: T): string => r.join("+");
+>generic : Symbol(generic, Decl(staticRestParameters.ts, 25, 5))
+>T : Symbol(T, Decl(staticRestParameters.ts, 25, 17))
+>r : Symbol(r, Decl(staticRestParameters.ts, 25, 37))
+>T : Symbol(T, Decl(staticRestParameters.ts, 25, 17))
+>r.join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>r : Symbol(r, Decl(staticRestParameters.ts, 25, 37))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+const g1 = <T extends string[]>(f: (...r: T) => string, ...r: T): string => f(...r);
+>g1 : Symbol(g1, Decl(staticRestParameters.ts, 26, 5))
+>T : Symbol(T, Decl(staticRestParameters.ts, 26, 12))
+>f : Symbol(f, Decl(staticRestParameters.ts, 26, 32))
+>r : Symbol(r, Decl(staticRestParameters.ts, 26, 36))
+>T : Symbol(T, Decl(staticRestParameters.ts, 26, 12))
+>r : Symbol(r, Decl(staticRestParameters.ts, 26, 55))
+>T : Symbol(T, Decl(staticRestParameters.ts, 26, 12))
+>f : Symbol(f, Decl(staticRestParameters.ts, 26, 32))
+>r : Symbol(r, Decl(staticRestParameters.ts, 26, 55))
+
+console.log(g1((x: string, y: string) => y, "a", "b"), g1((x, y) => y, "a", "b"), g1(() => "none"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>g1 : Symbol(g1, Decl(staticRestParameters.ts, 26, 5))
+>x : Symbol(x, Decl(staticRestParameters.ts, 27, 16))
+>y : Symbol(y, Decl(staticRestParameters.ts, 27, 26))
+>y : Symbol(y, Decl(staticRestParameters.ts, 27, 26))
+>g1 : Symbol(g1, Decl(staticRestParameters.ts, 26, 5))
+>x : Symbol(x, Decl(staticRestParameters.ts, 27, 59))
+>y : Symbol(y, Decl(staticRestParameters.ts, 27, 61))
+>y : Symbol(y, Decl(staticRestParameters.ts, 27, 61))
+>g1 : Symbol(g1, Decl(staticRestParameters.ts, 26, 5))
+
+type P = { a: bigint; b: bigint };
+>P : Symbol(P, Decl(staticRestParameters.ts, 27, 100))
+>a : Symbol(a, Decl(staticRestParameters.ts, 28, 10))
+>b : Symbol(b, Decl(staticRestParameters.ts, 28, 21))
+
+const rec: (...r: P[]) => { a: bigint } | undefined = (x?: { a: bigint }) => x;
+>rec : Symbol(rec, Decl(staticRestParameters.ts, 29, 5))
+>r : Symbol(r, Decl(staticRestParameters.ts, 29, 12))
+>P : Symbol(P, Decl(staticRestParameters.ts, 27, 100))
+>a : Symbol(a, Decl(staticRestParameters.ts, 29, 27))
+>x : Symbol(x, Decl(staticRestParameters.ts, 29, 55))
+>a : Symbol(a, Decl(staticRestParameters.ts, 29, 60))
+>x : Symbol(x, Decl(staticRestParameters.ts, 29, 55))
+
+console.log(rec(), rec({ a: 1, b: 2 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>rec : Symbol(rec, Decl(staticRestParameters.ts, 29, 5))
+>rec : Symbol(rec, Decl(staticRestParameters.ts, 29, 5))
+>a : Symbol(a, Decl(staticRestParameters.ts, 30, 24))
+>b : Symbol(b, Decl(staticRestParameters.ts, 30, 30))
+
+const cb: (f: (x: string | undefined) => string) => string = (g: F) => g("q");
+>cb : Symbol(cb, Decl(staticRestParameters.ts, 31, 5))
+>f : Symbol(f, Decl(staticRestParameters.ts, 31, 11))
+>x : Symbol(x, Decl(staticRestParameters.ts, 31, 15))
+>g : Symbol(g, Decl(staticRestParameters.ts, 31, 62))
+>F : Symbol(F, Decl(staticRestParameters.ts, 0, 0))
+>g : Symbol(g, Decl(staticRestParameters.ts, 31, 62))
+
+console.log(cb(x => x ?? "-"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>cb : Symbol(cb, Decl(staticRestParameters.ts, 31, 5))
+>x : Symbol(x, Decl(staticRestParameters.ts, 32, 15))
+>x : Symbol(x, Decl(staticRestParameters.ts, 32, 15))
+
+// Functions as arguments, versions and labels
+type S = () => string;
+>S : Symbol(S, Decl(staticRestParameters.ts, 32, 31))
+
+type B = () => bigint;
+>B : Symbol(B, Decl(staticRestParameters.ts, 35, 22))
+
+const name = (f: S | B | undefined): string => match(f, (g: S) => "S " + g(), (g: B) => `B ${g()}`, (u: undefined) => "none");
+>name : Symbol(name, Decl(staticRestParameters.ts, 37, 5))
+>f : Symbol(f, Decl(staticRestParameters.ts, 37, 14))
+>S : Symbol(S, Decl(staticRestParameters.ts, 32, 31))
+>B : Symbol(B, Decl(staticRestParameters.ts, 35, 22))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticRestParameters.ts, 37, 14))
+>g : Symbol(g, Decl(staticRestParameters.ts, 37, 57))
+>S : Symbol(S, Decl(staticRestParameters.ts, 32, 31))
+>g : Symbol(g, Decl(staticRestParameters.ts, 37, 57))
+>g : Symbol(g, Decl(staticRestParameters.ts, 37, 79))
+>B : Symbol(B, Decl(staticRestParameters.ts, 35, 22))
+>g : Symbol(g, Decl(staticRestParameters.ts, 37, 79))
+>u : Symbol(u, Decl(staticRestParameters.ts, 37, 101))
+
+const labels: (...r: B[]) => string = (f?: S | B) => name(f);
+>labels : Symbol(labels, Decl(staticRestParameters.ts, 38, 5))
+>r : Symbol(r, Decl(staticRestParameters.ts, 38, 15))
+>B : Symbol(B, Decl(staticRestParameters.ts, 35, 22))
+>f : Symbol(f, Decl(staticRestParameters.ts, 38, 39))
+>S : Symbol(S, Decl(staticRestParameters.ts, 32, 31))
+>B : Symbol(B, Decl(staticRestParameters.ts, 35, 22))
+>name : Symbol(name, Decl(staticRestParameters.ts, 37, 5))
+>f : Symbol(f, Decl(staticRestParameters.ts, 38, 39))
+
+const inferred: (...r: (S | B)[]) => string = f => name(f);
+>inferred : Symbol(inferred, Decl(staticRestParameters.ts, 39, 5))
+>r : Symbol(r, Decl(staticRestParameters.ts, 39, 17))
+>S : Symbol(S, Decl(staticRestParameters.ts, 32, 31))
+>B : Symbol(B, Decl(staticRestParameters.ts, 35, 22))
+>f : Symbol(f, Decl(staticRestParameters.ts, 39, 45))
+>name : Symbol(name, Decl(staticRestParameters.ts, 37, 5))
+>f : Symbol(f, Decl(staticRestParameters.ts, 39, 45))
+
+const version = <T>(f: (...r: T[]) => T | undefined, x: T): (T | undefined)[] => [f(), f(x)];
+>version : Symbol(version, Decl(staticRestParameters.ts, 40, 5))
+>T : Symbol(T, Decl(staticRestParameters.ts, 40, 17))
+>f : Symbol(f, Decl(staticRestParameters.ts, 40, 20))
+>r : Symbol(r, Decl(staticRestParameters.ts, 40, 24))
+>T : Symbol(T, Decl(staticRestParameters.ts, 40, 17))
+>T : Symbol(T, Decl(staticRestParameters.ts, 40, 17))
+>x : Symbol(x, Decl(staticRestParameters.ts, 40, 52))
+>T : Symbol(T, Decl(staticRestParameters.ts, 40, 17))
+>T : Symbol(T, Decl(staticRestParameters.ts, 40, 17))
+>f : Symbol(f, Decl(staticRestParameters.ts, 40, 20))
+>f : Symbol(f, Decl(staticRestParameters.ts, 40, 20))
+>x : Symbol(x, Decl(staticRestParameters.ts, 40, 52))
+
+console.log(labels(), labels(() => 1), inferred(), inferred(() => "s"), version<B>(f => f, () => 1).map(name), version((x?: bigint) => x, 5));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>labels : Symbol(labels, Decl(staticRestParameters.ts, 38, 5))
+>labels : Symbol(labels, Decl(staticRestParameters.ts, 38, 5))
+>inferred : Symbol(inferred, Decl(staticRestParameters.ts, 39, 5))
+>inferred : Symbol(inferred, Decl(staticRestParameters.ts, 39, 5))
+>version<B>(f => f, () => 1).map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>version : Symbol(version, Decl(staticRestParameters.ts, 40, 5))
+>B : Symbol(B, Decl(staticRestParameters.ts, 35, 22))
+>f : Symbol(f, Decl(staticRestParameters.ts, 41, 83))
+>f : Symbol(f, Decl(staticRestParameters.ts, 41, 83))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>name : Symbol(name, Decl(staticRestParameters.ts, 37, 5))
+>version : Symbol(version, Decl(staticRestParameters.ts, 40, 5))
+>x : Symbol(x, Decl(staticRestParameters.ts, 41, 120))
+>x : Symbol(x, Decl(staticRestParameters.ts, 41, 120))
+
+// Conditional types and constraints use the same rule.
+type Handles<H> = H extends F ? "yes" : "no";
+>Handles : Symbol(Handles, Decl(staticRestParameters.ts, 41, 142))
+>H : Symbol(H, Decl(staticRestParameters.ts, 44, 13))
+>H : Symbol(H, Decl(staticRestParameters.ts, 44, 13))
+>F : Symbol(F, Decl(staticRestParameters.ts, 0, 0))
+
+const yes: Handles<(x?: string) => string> = "yes";
+>yes : Symbol(yes, Decl(staticRestParameters.ts, 45, 5))
+>Handles : Symbol(Handles, Decl(staticRestParameters.ts, 41, 142))
+>x : Symbol(x, Decl(staticRestParameters.ts, 45, 20))
+
+const no: Handles<(x: string) => string> = "no";
+>no : Symbol(no, Decl(staticRestParameters.ts, 46, 5))
+>Handles : Symbol(Handles, Decl(staticRestParameters.ts, 41, 142))
+>x : Symbol(x, Decl(staticRestParameters.ts, 46, 19))
+
+const needs = <H extends F>(h: H): string => h();
+>needs : Symbol(needs, Decl(staticRestParameters.ts, 47, 5))
+>H : Symbol(H, Decl(staticRestParameters.ts, 47, 15))
+>F : Symbol(F, Decl(staticRestParameters.ts, 0, 0))
+>h : Symbol(h, Decl(staticRestParameters.ts, 47, 28))
+>H : Symbol(H, Decl(staticRestParameters.ts, 47, 15))
+>h : Symbol(h, Decl(staticRestParameters.ts, 47, 28))
+
+console.log(yes, no, needs((x?: string): string => x ?? "missing"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>yes : Symbol(yes, Decl(staticRestParameters.ts, 45, 5))
+>no : Symbol(no, Decl(staticRestParameters.ts, 46, 5))
+>needs : Symbol(needs, Decl(staticRestParameters.ts, 47, 5))
+>x : Symbol(x, Decl(staticRestParameters.ts, 48, 28))
+>x : Symbol(x, Decl(staticRestParameters.ts, 48, 28))
+
+// The function of a class, and a parameter that is a pattern
+class C { v: string; constructor(v: string) { this.v = v; } get1(x?: string): string { return this.v + (x ?? "-"); } }
+>C : Symbol(C, Decl(staticRestParameters.ts, 48, 68))
+>v : Symbol(C.v, Decl(staticRestParameters.ts, 51, 9))
+>v : Symbol(v, Decl(staticRestParameters.ts, 51, 33))
+>this.v : Symbol(C.v, Decl(staticRestParameters.ts, 51, 9))
+>this : Symbol(C, Decl(staticRestParameters.ts, 48, 68))
+>v : Symbol(C.v, Decl(staticRestParameters.ts, 51, 9))
+>v : Symbol(v, Decl(staticRestParameters.ts, 51, 33))
+>get1 : Symbol(C.get1, Decl(staticRestParameters.ts, 51, 59))
+>x : Symbol(x, Decl(staticRestParameters.ts, 51, 65))
+>this.v : Symbol(C.v, Decl(staticRestParameters.ts, 51, 9))
+>this : Symbol(C, Decl(staticRestParameters.ts, 48, 68))
+>v : Symbol(C.v, Decl(staticRestParameters.ts, 51, 9))
+>x : Symbol(x, Decl(staticRestParameters.ts, 51, 65))
+
+const { get1 } = new C("c");
+>get1 : Symbol(get1, Decl(staticRestParameters.ts, 52, 7))
+>C : Symbol(C, Decl(staticRestParameters.ts, 48, 68))
+
+show(get1);
+>show : Symbol(show, Decl(staticRestParameters.ts, 3, 5))
+>get1 : Symbol(get1, Decl(staticRestParameters.ts, 52, 7))
+
+const pattern: (...r: { a: string }[]) => string = ({ a } = { a: "default" }) => a;
+>pattern : Symbol(pattern, Decl(staticRestParameters.ts, 54, 5))
+>r : Symbol(r, Decl(staticRestParameters.ts, 54, 16))
+>a : Symbol(a, Decl(staticRestParameters.ts, 54, 23))
+>a : Symbol(a, Decl(staticRestParameters.ts, 54, 53))
+>a : Symbol(a, Decl(staticRestParameters.ts, 54, 61))
+>a : Symbol(a, Decl(staticRestParameters.ts, 54, 53))
+
+console.log(pattern(), pattern({ a: "x" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>pattern : Symbol(pattern, Decl(staticRestParameters.ts, 54, 5))
+>pattern : Symbol(pattern, Decl(staticRestParameters.ts, 54, 5))
+>a : Symbol(a, Decl(staticRestParameters.ts, 55, 32))
+

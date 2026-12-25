@@ -881,6 +881,11 @@ func (c *Checker) inferFromSignature(n *InferenceState, source *Signature, targe
 }
 
 func (c *Checker) applyToParameterTypes(source *Signature, target *Signature, callback func(s *Type, t *Type)) {
+	c.applyToParameterTypesEx(source, target, func(pos int) *Type { return c.getTypeAtPosition(source, pos) }, callback)
+}
+
+// applyToParameterTypesEx is applyToParameterTypes with another way to get the types of the source.
+func (c *Checker) applyToParameterTypesEx(source *Signature, target *Signature, getSourceType func(pos int) *Type, callback func(s *Type, t *Type)) {
 	sourceCount := c.getParameterCount(source)
 	targetCount := c.getParameterCount(target)
 	sourceRestType := c.getEffectiveRestType(source)
@@ -901,7 +906,7 @@ func (c *Checker) applyToParameterTypes(source *Signature, target *Signature, ca
 		}
 	}
 	for i := range paramCount {
-		callback(c.getTypeAtPosition(source, i), c.getTypeAtPosition(target, i))
+		callback(getSourceType(i), c.getTypeAtPosition(target, i))
 	}
 	if targetRestType != nil {
 		callback(c.getRestTypeAtPosition(source, paramCount, c.isConstTypeVariable(targetRestType, 0) && !someType(targetRestType, c.isMutableArrayLikeType) /*readonly*/), targetRestType)

@@ -19,7 +19,7 @@ For each rule, small programs were compiled with `static` and run, about 300 in 
 
 ## Summary
 
-The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets 55, 57 and 67 are still open. Ticket 77, which the work on ticket 68 found, is open too. Tickets 35, 45, 48 and 49 were known before, of which only ticket 48 is still open. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
+The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets 57 and 67 are still open. Ticket 77, which the work on ticket 68 found, is open too. Tickets 35, 45, 48 and 49 were known before, of which only ticket 48 is still open. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
 
 ## Claims without proof
 
@@ -56,7 +56,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets
 | Parameters of methods are bivariant | bans | `staticMethodParameters` |
 | An optional parameter changes its type through a function type that doesn't mention it | fixes | `staticConversionFunctions`, `Rules` |
 | JavaScript passes more arguments than the type of a callback says | fixes | `staticHiddenArguments`, `Rules` |
-| A rest parameter counts as endlessly many arguments, so required parameters accept it | **open** | ticket 55 |
+| A rest parameter counts as endlessly many arguments, so required parameters accept it | bans, unless they accept `undefined` | `staticRestParametersErrors`, `staticRestParameters` |
 | The same with a tuple type or an array that is spread in a call | bans | `RulesErrors` |
 | A function that returns something converts to one that returns `void` | fixes | `Rules` |
 | Type parameters are compared as `any` in methods | bans | `staticMethodParameters`, `RulesErrors` |

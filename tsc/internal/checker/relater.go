@@ -1667,7 +1667,7 @@ func (c *Checker) compareSignaturesRelated(source *Signature, target *Signature,
 		if i == restIndex {
 			targetType = c.getRestOrAnyTypeAtPosition(target, i)
 		} else {
-			targetType = c.tryGetTypeAtPosition(target, i)
+			targetType = c.getTypeOfArgumentFor(source, target, i)
 		}
 		if sourceType != nil && targetType != nil && (sourceType != targetType || checkMode&SignatureCheckModeStrictArity != 0) {
 			// In order to ensure that any generic type Foo<T> is at least co-variant with respect to T no matter

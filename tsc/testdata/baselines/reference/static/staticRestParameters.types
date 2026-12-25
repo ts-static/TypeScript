@@ -1,0 +1,556 @@
+//// [tests/cases/static/staticRestParameters.ts] ////
+
+=== staticRestParameters.ts ===
+// Functions that convert to a type with a rest parameter. A parameter that takes its value from there is `undefined` if it is missing.
+type F = (...r: string[]) => string;
+>F : F
+>r : string[]
+
+type R = string | undefined;
+>R : R
+
+const show = (f: F): void => console.log(f(), f("x"), f("x", "y"));
+>show : (f: F) => void
+>(f: F): void => console.log(f(), f("x"), f("x", "y")) : (f: F) => void
+>f : F
+>console.log(f(), f("x"), f("x", "y")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>f() : string
+>f : F
+>f("x") : string
+>f : F
+>"x" : "x"
+>f("x", "y") : string
+>f : F
+>"x" : "x"
+>"y" : "y"
+
+show(() => "none");
+>show(() => "none") : void
+>show : (f: F) => void
+>() => "none" : () => string
+>"none" : "none"
+
+show((x?: string) => x ?? "-");
+>show((x?: string) => x ?? "-") : void
+>show : (f: F) => void
+>(x?: string) => x ?? "-" : (x?: string) => string
+>x : string | undefined
+>x ?? "-" : string
+>x : string | undefined
+>"-" : "-"
+
+show((x: string | undefined, y: string | undefined) => `${x ?? "-"}${y ?? "-"}`);
+>show((x: string | undefined, y: string | undefined) => `${x ?? "-"}${y ?? "-"}`) : void
+>show : (f: F) => void
+>(x: string | undefined, y: string | undefined) => `${x ?? "-"}${y ?? "-"}` : (x: string | undefined, y: string | undefined) => string
+>x : string | undefined
+>y : string | undefined
+>`${x ?? "-"}${y ?? "-"}` : string
+>x ?? "-" : string
+>x : string | undefined
+>"-" : "-"
+>y ?? "-" : string
+>y : string | undefined
+>"-" : "-"
+
+show(x => x ?? "-");
+>show(x => x ?? "-") : void
+>show : (f: F) => void
+>x => x ?? "-" : (x: string | undefined) => string
+>x : string | undefined
+>x ?? "-" : string
+>x : string | undefined
+>"-" : "-"
+
+show((x, y = "d") => `${x ?? "-"}${y}`);
+>show((x, y = "d") => `${x ?? "-"}${y}`) : void
+>show : (f: F) => void
+>(x, y = "d") => `${x ?? "-"}${y}` : (x: string | undefined, y?: string | undefined) => string
+>x : string | undefined
+>y : string | undefined
+>"d" : "d"
+>`${x ?? "-"}${y}` : string
+>x ?? "-" : string
+>x : string | undefined
+>"-" : "-"
+>y : string
+
+show((x = "a", y: string = "d") => `${x}${y}`);
+>show((x = "a", y: string = "d") => `${x}${y}`) : void
+>show : (f: F) => void
+>(x = "a", y: string = "d") => `${x}${y}` : (x?: string | undefined, y?: string) => string
+>x : string | undefined
+>"a" : "a"
+>y : string
+>"d" : "d"
+>`${x}${y}` : string
+>x : string
+>y : string
+
+show((...r) => r.join("+"));
+>show((...r) => r.join("+")) : void
+>show : (f: F) => void
+>(...r) => r.join("+") : (...r: string[]) => string
+>r : string[]
+>r.join("+") : string
+>r.join : (this: string[], separator: string) => string
+>r : string[]
+>join : (this: string[], separator: string) => string
+>"+" : "+"
+
+show((x, ...r) => `${x ?? "-"}${r.join("+")}`);
+>show((x, ...r) => `${x ?? "-"}${r.join("+")}`) : void
+>show : (f: F) => void
+>(x, ...r) => `${x ?? "-"}${r.join("+")}` : (x: string | undefined, ...r: string[]) => string
+>x : string | undefined
+>r : string[]
+>`${x ?? "-"}${r.join("+")}` : string
+>x ?? "-" : string
+>x : string | undefined
+>"-" : "-"
+>r.join("+") : string
+>r.join : (this: string[], separator: string) => string
+>r : string[]
+>join : (this: string[], separator: string) => string
+>"+" : "+"
+
+show((x?: string, ...r: string[]) => `${x ?? "-"}${r.join("+")}`);
+>show((x?: string, ...r: string[]) => `${x ?? "-"}${r.join("+")}`) : void
+>show : (f: F) => void
+>(x?: string, ...r: string[]) => `${x ?? "-"}${r.join("+")}` : (x?: string, ...r: string[]) => string
+>x : string | undefined
+>r : string[]
+>`${x ?? "-"}${r.join("+")}` : string
+>x ?? "-" : string
+>x : string | undefined
+>"-" : "-"
+>r.join("+") : string
+>r.join : (this: string[], separator: string) => string
+>r : string[]
+>join : (this: string[], separator: string) => string
+>"+" : "+"
+
+const id: (...r: string[]) => R = <T>(x: T): T => x;
+>id : (...r: string[]) => R
+>r : string[]
+><T>(x: T): T => x : <T>(x: T) => T
+>x : T
+>x : T
+
+const first: (...r: string[]) => R = <T>(...x: T[]): T | undefined => x[0];
+>first : (...r: string[]) => R
+>r : string[]
+><T>(...x: T[]): T | undefined => x[0] : <T>(...x: T[]) => T | undefined
+>x : T[]
+>x[0] : T | undefined
+>x : T[]
+>0 : 0
+
+const pair: (...r: string[]) => R[] = <T>(x: T, y: T): T[] => [x, y];
+>pair : (...r: string[]) => R[]
+>r : string[]
+><T>(x: T, y: T): T[] => [x, y] : <T>(x: T, y: T) => T[]
+>x : T
+>y : T
+>[x, y] : T[]
+>x : T
+>y : T
+
+console.log(id(), id("x"), first(), first("x"), pair("x"));
+>console.log(id(), id("x"), first(), first("x"), pair("x")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>id() : R
+>id : (...r: string[]) => R
+>id("x") : R
+>id : (...r: string[]) => R
+>"x" : "x"
+>first() : R
+>first : (...r: string[]) => R
+>first("x") : R
+>first : (...r: string[]) => R
+>"x" : "x"
+>pair("x") : R[]
+>pair : (...r: string[]) => R[]
+>"x" : "x"
+
+const fixed: (x: string, ...r: string[]) => string = (x: string) => x;
+>fixed : (x: string, ...r: string[]) => string
+>x : string
+>r : string[]
+>(x: string) => x : (x: string) => string
+>x : string
+>x : string
+
+const fixed2: (x: string, ...r: string[]) => string = (x, y) => y ?? x;
+>fixed2 : (x: string, ...r: string[]) => string
+>x : string
+>r : string[]
+>(x, y) => y ?? x : (x: string, y: string | undefined) => string
+>x : string
+>y : string | undefined
+>y ?? x : string
+>y : string | undefined
+>x : string
+
+console.log(fixed("a", "b"), fixed2("a"), fixed2("a", "b"));
+>console.log(fixed("a", "b"), fixed2("a"), fixed2("a", "b")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>fixed("a", "b") : string
+>fixed : (x: string, ...r: string[]) => string
+>"a" : "a"
+>"b" : "b"
+>fixed2("a") : string
+>fixed2 : (x: string, ...r: string[]) => string
+>"a" : "a"
+>fixed2("a", "b") : string
+>fixed2 : (x: string, ...r: string[]) => string
+>"a" : "a"
+>"b" : "b"
+
+const tuple: (...r: [string, ...string[]]) => string = (x, y) => y ?? x;
+>tuple : (r_0: string, ...r: string[]) => string
+>r : [string, ...string[]]
+>(x, y) => y ?? x : (x: string, y: string | undefined) => string
+>x : string
+>y : string | undefined
+>y ?? x : string
+>y : string | undefined
+>x : string
+
+console.log(tuple("a"), tuple("a", "b"));
+>console.log(tuple("a"), tuple("a", "b")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>tuple("a") : string
+>tuple : (r_0: string, ...r: string[]) => string
+>"a" : "a"
+>tuple("a", "b") : string
+>tuple : (r_0: string, ...r: string[]) => string
+>"a" : "a"
+>"b" : "b"
+
+const tupleOnly: (...r: [string, string]) => string = (x: string, y: string) => y;
+>tupleOnly : (r_0: string, r_1: string) => string
+>r : [string, string]
+>(x: string, y: string) => y : (x: string, y: string) => string
+>x : string
+>y : string
+>y : string
+
+const tupleOptional: (...r: [string, string?]) => string = (x, y) => y ?? x;
+>tupleOptional : (r_0: string, r_1?: string | undefined) => string
+>r : [string, string?]
+>(x, y) => y ?? x : (x: string, y: string | undefined) => string
+>x : string
+>y : string | undefined
+>y ?? x : string
+>y : string | undefined
+>x : string
+
+console.log(tupleOnly("a", "b"), tupleOptional("a"));
+>console.log(tupleOnly("a", "b"), tupleOptional("a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>tupleOnly("a", "b") : string
+>tupleOnly : (r_0: string, r_1: string) => string
+>"a" : "a"
+>"b" : "b"
+>tupleOptional("a") : string
+>tupleOptional : (r_0: string, r_1?: string | undefined) => string
+>"a" : "a"
+
+const generic = <T extends string[]>(...r: T): string => r.join("+");
+>generic : <T extends string[]>(...r: T) => string
+><T extends string[]>(...r: T): string => r.join("+") : <T extends string[]>(...r: T) => string
+>r : T
+>r.join("+") : string
+>r.join : (this: string[], separator: string) => string
+>r : T
+>join : (this: string[], separator: string) => string
+>"+" : "+"
+
+const g1 = <T extends string[]>(f: (...r: T) => string, ...r: T): string => f(...r);
+>g1 : <T extends string[]>(f: (...r: T) => string, ...r: T) => string
+><T extends string[]>(f: (...r: T) => string, ...r: T): string => f(...r) : <T extends string[]>(f: (...r: T) => string, ...r: T) => string
+>f : (...r: T) => string
+>r : T
+>r : T
+>f(...r) : string
+>f : (...r: T) => string
+>...r : string
+>r : T
+
+console.log(g1((x: string, y: string) => y, "a", "b"), g1((x, y) => y, "a", "b"), g1(() => "none"));
+>console.log(g1((x: string, y: string) => y, "a", "b"), g1((x, y) => y, "a", "b"), g1(() => "none")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>g1((x: string, y: string) => y, "a", "b") : string
+>g1 : <T extends string[]>(f: (...r: T) => string, ...r: T) => string
+>(x: string, y: string) => y : (x: string, y: string) => string
+>x : string
+>y : string
+>y : string
+>"a" : "a"
+>"b" : "b"
+>g1((x, y) => y, "a", "b") : string
+>g1 : <T extends string[]>(f: (...r: T) => string, ...r: T) => string
+>(x, y) => y : (x: "a", y: "b") => "b"
+>x : "a"
+>y : "b"
+>y : "b"
+>"a" : "a"
+>"b" : "b"
+>g1(() => "none") : string
+>g1 : <T extends string[]>(f: (...r: T) => string, ...r: T) => string
+>() => "none" : () => string
+>"none" : "none"
+
+type P = { a: bigint; b: bigint };
+>P : P
+>a : bigint
+>b : bigint
+
+const rec: (...r: P[]) => { a: bigint } | undefined = (x?: { a: bigint }) => x;
+>rec : (...r: P[]) => { a: bigint; } | undefined
+>r : P[]
+>a : bigint
+>(x?: { a: bigint }) => x : (x?: { a: bigint; }) => { a: bigint; } | undefined
+>x : { a: bigint; } | undefined
+>a : bigint
+>x : { a: bigint; } | undefined
+
+console.log(rec(), rec({ a: 1, b: 2 }));
+>console.log(rec(), rec({ a: 1, b: 2 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>rec() : { a: bigint; } | undefined
+>rec : (...r: P[]) => { a: bigint; } | undefined
+>rec({ a: 1, b: 2 }) : { a: bigint; } | undefined
+>rec : (...r: P[]) => { a: bigint; } | undefined
+>{ a: 1, b: 2 } : { a: bigint; b: bigint; }
+>a : bigint
+>1 : 1
+>b : bigint
+>2 : 2
+
+const cb: (f: (x: string | undefined) => string) => string = (g: F) => g("q");
+>cb : (f: (x: string | undefined) => string) => string
+>f : (x: string | undefined) => string
+>x : string | undefined
+>(g: F) => g("q") : (g: F) => string
+>g : F
+>g("q") : string
+>g : F
+>"q" : "q"
+
+console.log(cb(x => x ?? "-"));
+>console.log(cb(x => x ?? "-")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>cb(x => x ?? "-") : string
+>cb : (f: (x: string | undefined) => string) => string
+>x => x ?? "-" : (x: string | undefined) => string
+>x : string | undefined
+>x ?? "-" : string
+>x : string | undefined
+>"-" : "-"
+
+// Functions as arguments, versions and labels
+type S = () => string;
+>S : S
+
+type B = () => bigint;
+>B : B
+
+const name = (f: S | B | undefined): string => match(f, (g: S) => "S " + g(), (g: B) => `B ${g()}`, (u: undefined) => "none");
+>name : (f: S | B | undefined) => string
+>(f: S | B | undefined): string => match(f, (g: S) => "S " + g(), (g: B) => `B ${g()}`, (u: undefined) => "none") : (f: S | B | undefined) => string
+>f : S | B | undefined
+>match(f, (g: S) => "S " + g(), (g: B) => `B ${g()}`, (u: undefined) => "none") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>f : S | B | undefined
+>(g: S) => "S " + g() : (g: S) => string
+>g : S
+>"S " + g() : string
+>"S " : "S "
+>g() : string
+>g : S
+>(g: B) => `B ${g()}` : (g: B) => string
+>g : B
+>`B ${g()}` : string
+>g() : bigint
+>g : B
+>(u: undefined) => "none" : (u: undefined) => "none"
+>u : undefined
+>"none" : "none"
+
+const labels: (...r: B[]) => string = (f?: S | B) => name(f);
+>labels : (...r: B[]) => string
+>r : B[]
+>(f?: S | B) => name(f) : (f?: S | B) => string
+>f : S | B | undefined
+>name(f) : string
+>name : (f: S | B | undefined) => string
+>f : S | B | undefined
+
+const inferred: (...r: (S | B)[]) => string = f => name(f);
+>inferred : (...r: (S | B)[]) => string
+>r : (S | B)[]
+>f => name(f) : (f: S | B | undefined) => string
+>f : S | B | undefined
+>name(f) : string
+>name : (f: S | B | undefined) => string
+>f : S | B | undefined
+
+const version = <T>(f: (...r: T[]) => T | undefined, x: T): (T | undefined)[] => [f(), f(x)];
+>version : <T>(f: (...r: T[]) => T | undefined, x: T) => (T | undefined)[]
+><T>(f: (...r: T[]) => T | undefined, x: T): (T | undefined)[] => [f(), f(x)] : <T>(f: (...r: T[]) => T | undefined, x: T) => (T | undefined)[]
+>f : (...r: T[]) => T | undefined
+>r : T[]
+>x : T
+>[f(), f(x)] : (T | undefined)[]
+>f() : T | undefined
+>f : (...r: T[]) => T | undefined
+>f(x) : T | undefined
+>f : (...r: T[]) => T | undefined
+>x : T
+
+console.log(labels(), labels(() => 1), inferred(), inferred(() => "s"), version<B>(f => f, () => 1).map(name), version((x?: bigint) => x, 5));
+>console.log(labels(), labels(() => 1), inferred(), inferred(() => "s"), version<B>(f => f, () => 1).map(name), version((x?: bigint) => x, 5)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>labels() : string
+>labels : (...r: B[]) => string
+>labels(() => 1) : string
+>labels : (...r: B[]) => string
+>() => 1 : () => bigint
+>1 : 1
+>inferred() : string
+>inferred : (...r: (S | B)[]) => string
+>inferred(() => "s") : string
+>inferred : (...r: (S | B)[]) => string
+>() => "s" : () => string
+>"s" : "s"
+>version<B>(f => f, () => 1).map(name) : string[]
+>version<B>(f => f, () => 1).map : <R>(f: (value: B | undefined) => R) => R[]
+>version<B>(f => f, () => 1) : (B | undefined)[]
+>version : <T>(f: (...r: T[]) => T | undefined, x: T) => (T | undefined)[]
+>f => f : (f: B | undefined) => B | undefined
+>f : B | undefined
+>f : B | undefined
+>() => 1 : () => bigint
+>1 : 1
+>map : <R>(f: (value: B | undefined) => R) => R[]
+>name : (f: S | B | undefined) => string
+>version((x?: bigint) => x, 5) : (bigint | undefined)[]
+>version : <T>(f: (...r: T[]) => T | undefined, x: T) => (T | undefined)[]
+>(x?: bigint) => x : (x?: bigint) => bigint | undefined
+>x : bigint | undefined
+>x : bigint | undefined
+>5 : 5
+
+// Conditional types and constraints use the same rule.
+type Handles<H> = H extends F ? "yes" : "no";
+>Handles : Handles<H>
+
+const yes: Handles<(x?: string) => string> = "yes";
+>yes : "yes"
+>x : string | undefined
+>"yes" : "yes"
+
+const no: Handles<(x: string) => string> = "no";
+>no : "no"
+>x : string
+>"no" : "no"
+
+const needs = <H extends F>(h: H): string => h();
+>needs : <H extends F>(h: H) => string
+><H extends F>(h: H): string => h() : <H extends F>(h: H) => string
+>h : H
+>h() : string
+>h : H
+
+console.log(yes, no, needs((x?: string): string => x ?? "missing"));
+>console.log(yes, no, needs((x?: string): string => x ?? "missing")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>yes : "yes"
+>no : "no"
+>needs((x?: string): string => x ?? "missing") : string
+>needs : <H extends F>(h: H) => string
+>(x?: string): string => x ?? "missing" : (x?: string) => string
+>x : string | undefined
+>x ?? "missing" : string
+>x : string | undefined
+>"missing" : "missing"
+
+// The function of a class, and a parameter that is a pattern
+class C { v: string; constructor(v: string) { this.v = v; } get1(x?: string): string { return this.v + (x ?? "-"); } }
+>C : C
+>v : string
+>v : string
+>this.v = v : string
+>this.v : string
+>this : C
+>v : string
+>v : string
+>get1 : (x?: string) => string
+>x : string | undefined
+>this.v + (x ?? "-") : string
+>this.v : string
+>this : C
+>v : string
+>(x ?? "-") : string
+>x ?? "-" : string
+>x : string | undefined
+>"-" : "-"
+
+const { get1 } = new C("c");
+>get1 : (x?: string) => string
+>new C("c") : C
+>C : typeof C
+>"c" : "c"
+
+show(get1);
+>show(get1) : void
+>show : (f: F) => void
+>get1 : (x?: string) => string
+
+const pattern: (...r: { a: string }[]) => string = ({ a } = { a: "default" }) => a;
+>pattern : (...r: { a: string; }[]) => string
+>r : { a: string; }[]
+>a : string
+>({ a } = { a: "default" }) => a : ({ a }?: { a: string; } | undefined) => string
+>a : string
+>{ a: "default" } : { a: string; }
+>a : string
+>"default" : "default"
+>a : string
+
+console.log(pattern(), pattern({ a: "x" }));
+>console.log(pattern(), pattern({ a: "x" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>pattern() : string
+>pattern : (...r: { a: string; }[]) => string
+>pattern({ a: "x" }) : string
+>pattern : (...r: { a: string; }[]) => string
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+
