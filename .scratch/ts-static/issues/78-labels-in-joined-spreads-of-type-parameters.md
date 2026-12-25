@@ -40,9 +40,9 @@ The design of labels holds: a function gets its label when it is converted to th
 - **Joined spreads:** `visitArrayLiteral` takes every element of a tuple to keep its type. `[...X, ...Y]` has no union until `X` and `Y` are known, so `dependsOnLabels` doesn't see one either.
 - **`??`:** `visitBinary` converts `X | undefined` to `(X & {}) | Y | undefined`. `X` isn't assignable to `X & {}`, and `convertFrom` then returns without a conversion, because it expects that the checker has reported an error. It hasn't.
 
-## What to build
+## Decided
 
-The user confirmed on 2026-12-25 that labels have to be added by the conversion to the type with the union.
+By the user on 2026-12-25. Labels have to be added by the conversion to the type with the union, so the design stays, and all of this is built together with ticket 77:
 
 - The parts of `[...x, ...y]` are converted to an array of the union of all parts, `X[bigint] | Y[bigint]`, if that can need labels. The left side of `??` is converted to a union with `X` itself.
 - **No silent skip:** if `convertFrom` finds that a value doesn't fit its target and the checker hasn't reported an error, that is an error, so that the next forgotten place can't give a wrong result. Look for the same assumption elsewhere in the files of ts-static.
