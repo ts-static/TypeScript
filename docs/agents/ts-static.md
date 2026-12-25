@@ -2,15 +2,22 @@
 
 ## Before building: settle the design
 
-For every ticket that changes the language, show the user before writing compiler code:
+For every ticket that changes the language, show the user a proposal before writing compiler code:
 
-- 3 to 5 short example programs, with the types, errors and printed results that matter. Leave out the emitted JavaScript, unless the user asks for it.
-- At least one simpler alternative, and what it would give up
-- Every decision, marked as **decided** by the user or **proposed**. That includes details that the ticket lists without saying who decided them.
+- Settle one question per message. Tickets share a message only if one rule answers them all. Small independent fixes can share one table, with a line each.
+- Start with the problem: a small realistic program, what it does today, and why that is wrong.
+- Then give the proposed rule in one or two sentences without compiler terms, and the reason for it.
+- Show the same programs side by side in a table: today, with the proposal, and with at least one simpler alternative. Use names with a meaning, such as `counts` and `key` instead of `m` and `k`, and include a program that gets worse. Leave out the emitted JavaScript, unless the user asks for it.
+- Ask only about what changes the programs people write. List the rest under "Follows from this" or "Stays as it is", so that the user can object.
+- Say at the top if the proposal changes an earlier decision.
+- Say what a ticket is about when you mention its number.
+- End with one question and a recommendation.
 
-Build when the user has confirmed. If the ticket already contains all of this and marks nothing as proposed, start directly. If it is unclear whether a mechanism can work, try it in an experiment first, and report the result.
+If the user's answer leaves a question open, ask again instead of assuming that they agree.
 
-Write tickets the same way: keep decided and proposed apart, and name the sections to read in a `Read:` line.
+Build when the user has confirmed. If the ticket already settles the design and marks nothing as proposed, start directly. If it is unclear whether a mechanism can work, try it in an experiment first, and report the result.
+
+The ticket records every decision, also the details that the message only listed, and marks each as **decided** by the user or **proposed**. That includes details that the ticket lists without saying who decided them. What the user saw under "Follows from this" or "Stays as it is" and didn't object to counts as decided when they confirm the proposal. Name the sections to read in a `Read:` line.
 
 A feature ticket also lists the existing features that it can meet, such as generic code, versions, unions, optional properties, literals, inferred types, recursive types and classes. Each one gets a test or a model that covers the combination, or a sentence that says why they can't affect each other. Most bugs so far were in such combinations.
 
