@@ -104,7 +104,12 @@ Ticket 91 has the measurements, and proposes safeguards against changes that bre
 ## Tests
 
 - While working: `node .scratch/ts-static/check.mjs quick`, a few seconds. `quick 7 8` also runs models 7 and 8, see `.scratch/ts-static/models/README.md`.
-- Before a commit: `node .scratch/ts-static/check.mjs full`, one to two minutes after a change to the compiler, less if nothing has to be compiled, and a few minutes in a new checkout. It runs all Go tests, lint, the format check and the models that test the compiler.
+- To try a program: `node .scratch/ts-static/run.mjs program.ts`, which builds the compiler, prints the program's errors and runs it. `--show` also prints the JavaScript. Without a file, it only builds, and prints the compiler's path for the models. Use it instead of your own `go build`: without `-pgo=off`, that compiles everything twice.
+- Before a commit, or once per batch for a subagent, see "Subagents": `node .scratch/ts-static/check.mjs full`, one to two minutes after a change to the compiler, less if nothing has to be compiled, and a few minutes in a new checkout. It runs all Go tests, lint, the format check and the models that test the compiler.
+
+Don't sit through long commands. Run the full check in the background, and meanwhile write the ticket and the documents. Don't change the compiler, the library, the tests or the baselines until it has finished, or it checks a mixture. Don't build the playground at the same time either, because both need the whole processor.
+
+While you develop a model or fix what it found, keep each run under about 30 seconds, with few rounds or only the failing seed. Do one long run at the end, in the background.
 
 The models run with another seed each time and have to stay fast: a few seconds for each run. If a model fails:
 
@@ -126,7 +131,7 @@ Pitfalls:
 
 ## Update the playground with every change
 
-Every change to ts-static also updates the playground's examples, in `../ts-static-playground/packages/playground-v2`. `docs/ts-static/playground.md` describes the setup.
+Every change to ts-static also updates the playground's examples, in `../ts-static-playground/packages/playground-v2`. In a batch of tickets, that happens once at its end, see "Subagents". `docs/ts-static/playground.md` describes the setup.
 
 The playground copies the compiler and the test programs `staticIntro*`, `staticTour*` and `staticProgram*`. Its suggested changes find text in these programs, so a syntax change, such as banning `interface`, silently breaks them.
 
@@ -149,6 +154,24 @@ The user has given standing permission to commit. Do it without asking when the 
 If something is open, ask instead of committing.
 
 Above about 200,000 tokens of context, or once the conversation has been summarised, finish the current ticket but don't start another one. Suggest a new session. Don't split a ticket only for its size below that, because every new session has to read everything again.
+
+## Subagents
+
+When an orchestrating agent gives tickets to subagents, checks and builds take most of the time. So the slow steps run once per batch. Where these rules differ from "Finishing a task", they apply instead.
+
+The orchestrator:
+
+- Gives each subagent one ticket, or two that change the same code. A subagent that has passed 200,000 tokens of context gets no other ticket.
+- Names in the prompt the files and functions to change, an earlier commit that is similar, and the sections to read, if it knows them.
+- Runs at most two subagents that change the compiler at once, each in its own worktree, see "Parallel sessions".
+- Updates the playground once, after the last ticket of the batch, or gives that to the last subagent. The batch is finished only then.
+
+A subagent:
+
+- Commits each ticket after `check.mjs quick` with the models that cover the change.
+- Runs `check.mjs full` once, after its last ticket and before it reports. It fixes a failure in a new commit, because tickets can already refer to the earlier ones, and then repeats the full check.
+- Leaves the playground alone, unless the prompt asks for it. It reports which examples, errors or syntax changed, so that the orchestrator knows what to update.
+- Reports the result of the full check. If it couldn't run or didn't pass, it says so.
 
 ## Parallel sessions
 
