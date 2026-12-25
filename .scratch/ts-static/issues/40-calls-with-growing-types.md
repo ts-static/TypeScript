@@ -36,5 +36,5 @@ Found on 2026-12-24 while writing the programs in `docs/ts-static/examples`.
 
 Limits:
 
-- A recursive function over `Perfect<() => string>` is error 18242, because its union has two members and there is a function. The discriminant `kind` isn't considered, although it makes labels unnecessary.
+- A recursive function over `Perfect<() => string>` is error 18242, because its union has two members and there is a function. The discriminant `kind` isn't considered, although it makes labels unnecessary. See ticket 46.
 - A type that wraps its type argument about 20 times in each step can still be error 2589.
