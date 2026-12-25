@@ -1,6 +1,6 @@
 # Names of types that only the compiler needs
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: low
 Milestone: 1b
 Blocked by: none
@@ -24,15 +24,17 @@ The library declares `Object`, `IArguments`, `RegExp`, `Boolean`, `Number`, `Big
 
 Found with ticket 67 on 2026-12-25 at 53cd84d0e7.
 
-## Open question
+## Decided
 
-Nothing here is decided. The options:
+By the user on 2026-12-25:
 
-- Each name is an error, which suggests the right type where there is one: `boolean` for `Boolean`, `{}` for `Object`. A program can still declare a type with this name.
-- They stay as they are
-
-`String` has the members of a string and isn't empty, but the same question applies to it.
+- `Object`, `String`, `Boolean`, `Number`, `BigInt`, `Symbol`, `RegExp` and `IArguments` are errors when a program uses them as a type, as `Function` already is (18202)
+- The message suggests the right type where there is one: `{}` for `Object`, `string`, `boolean`, `double` or `bigint` for `Number`, `bigint` for `BigInt`
+- A program can still declare a type with such a name, and use it. The library's own declarations and values with these names aren't affected.
+- Rejected: to leave them as they are. `type User = { active: Boolean }` compiles today, and only the value `true` is an error, whose message doesn't point to the cause.
 
 ## Done when
 
-- [ ] Decided, and tested
+- [ ] Each name is an error with its suggestion, also inside other types, type arguments, constraints and `extends`
+- [ ] A type that the program declares with such a name works, in a module and in a script, with printed output
+- [ ] The spec and the playground describe the rule
