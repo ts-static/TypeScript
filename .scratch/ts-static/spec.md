@@ -152,6 +152,8 @@ const text = match(value,
 1. **End to end** (completed 2026-12-24): decode a JSON config, transform it and print the result. Covers the option, a minimal library, `double` and `bigint`, `decimal` for JSON, the removals, comparisons, `match`, versions of generic functions, conversions, and the test suite.
 
    **1b, in progress:** `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, `boolean` conditions (ticket 45), and the gaps in ticket 35. Until then, overloads are errors. Template strings (ticket 43), classes (ticket 27) and structural `===` (ticket 08) are done.
+
+   Known false types and wrong results come before new features: tickets 48, 49, 50 and 45. Then the tests that should find the others: tickets 11, 51, 52 and 53.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.

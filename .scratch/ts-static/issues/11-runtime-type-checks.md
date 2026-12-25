@@ -1,6 +1,7 @@
 # Runtime type checks for tests
 
 Status: ready-for-agent
+Priority: high, after tickets 45 and 48 to 50
 Milestone: 1b
 Blocked by: 09, 13, 14, 30
 

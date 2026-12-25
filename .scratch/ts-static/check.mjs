@@ -4,12 +4,14 @@
 //   node .scratch/ts-static/check.mjs full             all Go tests, lint, format and the models that test the compiler
 //
 // `quick 7 8` also runs models 7 and 8. See models/README.md for what they test. Every run uses another seed, which is part of the
-// command that is printed when a model fails.
+// command that is printed when a model fails. That command is also added to models/seeds.json and runs again in every check, so that
+// another seed doesn't hide the bug. With a `ticket` in its entry, it is a known bug and doesn't run.
 import { spawn } from "node:child_process";
 import {
     createWriteStream,
     mkdtempSync,
     readFileSync,
+    writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import {
@@ -20,15 +22,16 @@ import {
 const root = resolve(import.meta.dirname, "../..");
 const [mode, ...chosen] = process.argv.slice(2);
 const seed = String(Date.now() % 1_000_000);
-// The arguments after the compiler. The numbers are small, so that all of them together take less time than the Go tests.
+const seedsFile = join(root, ".scratch/ts-static/models/seeds.json");
+// The arguments after the compiler. The numbers are small, so that each run takes only a few seconds.
 const models = {
     6: ["6-emitted-conversions.mjs", [seed, "1000"], [seed, "300", "functions"], [seed, "1000", "inherited"]],
-    7: ["7-match-contents.mjs", [seed, "10"], [seed, "10", "generic"], [seed, "10", "inherited"]],
-    8: ["8-versions.mjs", [seed, "300", "match"], [seed, "300", "conversions"]],
+    7: ["7-match-contents.mjs", [seed, "10"], [seed, "20", "generic"], [seed, "10", "inherited"]],
+    8: ["8-versions.mjs", [seed, "600", "match"], [seed, "600", "conversions"]],
     9: ["9-inherited-reads.mjs", [seed, "1000"]],
     11: ["11-template-strings.mjs", [seed, "3"]],
     12: ["12-template-parts.mjs", [seed, "3"]],
-    13: ["13-equality.mjs", [seed, "200"]],
+    13: ["13-equality.mjs", [seed, "40"]],
 };
 if (!["quick", "full"].includes(mode) || mode === "full" && chosen.length || chosen.some(model => !Object.hasOwn(models, model))) {
     console.error(`Usage: check.mjs quick [model…] | full\nModels: ${Object.keys(models).join(", ")}`);
@@ -101,15 +104,34 @@ function build() {
     return check("build for the models", "go", ["-C", "tsc", "build", "-pgo=off", "-o", compiler, "./cmd/tsc"]);
 }
 
+/** Remembers the run of a model that failed, unless one with the same mode is already waiting for a fix or a ticket. */
+function addSeed(name, args) {
+    const seeds = JSON.parse(readFileSync(seedsFile, "utf8"));
+    if (seeds.some(s => s.model === name && s.args[2] === args[2] && !s.ticket)) return;
+    seeds.push({ model: name, args });
+    // One entry per line, as dprint formats it
+    const lines = seeds.map(s => `    { "model": "${s.model}", "args": [${s.args.map(a => `"${a}"`).join(", ")}]${s.ticket ? `, "ticket": "${s.ticket}"` : ""} }`);
+    writeFileSync(seedsFile, `[\n${lines.join(",\n")}\n]\n`);
+    console.log(`      Added to models/seeds.json. See "Tests" in docs/agents/ts-static.md.`);
+}
+
 async function runModels(names) {
-    const runs = names.flatMap(name => models[name].slice(1).map(args => ({ name, file: models[name][0], args })));
-    // Model 13 takes as long as half of the others together, so it starts first.
+    const runs = names.flatMap(name => models[name].slice(1).map(args => ({ name, args, isSaved: false })));
+    for (const { model, args, ticket } of JSON.parse(readFileSync(seedsFile, "utf8"))) {
+        if (!names.includes(model)) continue;
+        if (ticket) console.log(`known model ${model} seed ${args[0]}, see ticket ${ticket}`);
+        else runs.push({ name: model, args, isSaved: true });
+    }
+    // Model 13 takes longest, so it starts first.
     runs.sort((a, b) => Number(b.name === "13") - Number(a.name === "13"));
     // Only a few at once, because they start many processes themselves.
     await Promise.all(Array.from({ length: 3 }, async () => {
         for (let run = runs.shift(); run; run = runs.shift()) {
-            const { name, file, args } = run;
-            await check(`model ${name} ${args.slice(2).join(" ")}`.trim(), "node", [join(".scratch/ts-static/models", file), compiler, ...args]);
+            const { name, args, isSaved } = run;
+            const title = ["model", name, ...args.slice(2), ...isSaved ? [`seed ${args[0]}`] : []].join(" ");
+            const passed = await check(title, "node", [join(".scratch/ts-static/models", models[name][0]), compiler, ...args]);
+            if (passed && isSaved) console.log(`      Its bug seems fixed. If a compiler test covers it, remove the entry from models/seeds.json.`);
+            if (!passed && !isSaved) addSeed(name, args);
         }
     }));
 }

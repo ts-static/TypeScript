@@ -48,5 +48,6 @@ A simpler alternative was to check only the left operand of `&&` and `||`. It wo
 ## Done when
 
 - [ ] Error cases cover `if`, `?:`, `!` and each side of `&&` and `||`, for a `string`, `bigint`, `double`, record, `Error`, `boolean | undefined` and an unconstrained `T`
+- [ ] `const r: 0.0 | "x" = (0.0 / 0.0) && "x"` is an error. Until then it compiles and gives `NaN`, a false type that the review on 2026-12-24 found.
 - [ ] A test with printed output covers `boolean` operands, and that `&&` and `||` still narrow and skip the right operand
 - [ ] The existing tests and the playground's examples use only `boolean` conditions

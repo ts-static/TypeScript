@@ -12,6 +12,14 @@ Build when the user has confirmed. If the ticket already contains all of this an
 
 Write tickets the same way: keep decided and proposed apart, and name the sections to read in a `Read:` line.
 
+A feature ticket also lists the existing features that it can meet, such as generic code, versions, unions, optional properties, literals, inferred types, recursive types and classes. Each one gets a test or a model that covers the combination, or a sentence that says why they can't affect each other. Most bugs so far were in such combinations.
+
+## Bugs
+
+- **Write a ticket for every confirmed bug at once**, with a small program, before you suggest a session or ask the user a question. A suggestion or a question can go unanswered, and then the bug is forgotten. The same applies to every bug that a review finds.
+- A bug that gives a wrong result or a false type comes before new features.
+- To fix a bug, name its general cause and look for other places with the same cause. Test each of them. Fix them together, or write a ticket for the rest.
+
 ## Reading
 
 Read `GLOSSARY.md`, the ticket, and what its `Read:` line names. Read sections of `spec.md` and `type-theory.md`, not the whole files: `grep -n '^#'` lists them. Then use this map instead of searching the compiler. Each file starts with a comment that explains it.
@@ -51,6 +59,13 @@ Add new files to the map.
 - While working: `node .scratch/ts-static/check.mjs quick`, a few seconds. `quick 7 8` also runs models 7 and 8, see `.scratch/ts-static/models/README.md`.
 - Before a commit: `node .scratch/ts-static/check.mjs full`, one to two minutes after a change to the compiler, less if nothing has to be compiled, and a few minutes in a new checkout. It runs all Go tests, lint, the format check and the models that test the compiler.
 
+The models run with another seed each time and have to stay fast: a few seconds for each run. If a model fails:
+
+1. Don't run the check again to get another seed. `check.mjs` has added the failing run to `models/seeds.json` and repeats it in every check until it has a ticket.
+2. Find out whether your change causes it, by running the same command with a compiler from before the change.
+3. If it does, fix it. If it doesn't, write a ticket and add its number to the entry, as in `"ticket": "50"`. The check then lists it as a known bug and doesn't run it. If a later run fails because of the same bug, delete the entry that the check added for it.
+4. Remove the entry when the bug is fixed and a compiler test covers it.
+
 Both print only what failed and which baselines differ, with the path of the full log. Look at the differing baselines before you run `npx hereby baseline-accept`, which accepts everything in `baselines/local`.
 
 Pitfalls:
@@ -77,7 +92,7 @@ After a change to the language, its errors or these programs:
 
 ## Finishing a task
 
-The user has given standing permission to commit. Do it without asking when the "Done when" list is met, the full check passes, the playground is up to date and no question is open:
+The user has given standing permission to commit. Do it without asking when the "Done when" list is met, the combinations with other features or the other places of a bug are covered, the full check passes, the playground is up to date and no question is open:
 
 1. Set the ticket's status, and tick its list.
 2. Commit locally, on the `ts-static` branches of both repositories. Commit only your own files. Never push.
@@ -90,7 +105,7 @@ Above about 200,000 tokens of context, or once the conversation has been summari
 
 ## Parallel sessions
 
-One session at a time works on ts-static. If you find a bug on the way that isn't part of your task, write a ticket, or suggest a session with a button whose prompt says to start after the current one has committed. If another session is editing the main checkout, tell the user and wait, instead of working next to it.
+One session at a time works on ts-static. If you find a bug on the way that isn't part of your task, write a ticket. You can also suggest a session with a button, whose prompt names the ticket and says to start after the current one has committed. If another session is editing the main checkout, tell the user and wait, instead of working next to it.
 
 The exception is work on a separate part of the code, such as the playground or documents, or when the user asks for it. Use the second worktree for that, `../TypeScript-2`, and `../ts-static-playground-2` for the playground. They are permanent: Go caches its results for each path, so every new worktree would add about 10 GB to the cache and build everything again. Don't create others.
 
