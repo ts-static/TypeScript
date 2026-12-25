@@ -1,6 +1,6 @@
 # Names of types that only the compiler needs
 
-Status: ready-for-agent
+Status: resolved
 Priority: low
 Milestone: 1b
 Blocked by: none
@@ -35,6 +35,14 @@ By the user on 2026-12-25:
 
 ## Done when
 
-- [ ] Each name is an error with its suggestion, also inside other types, type arguments, constraints and `extends`
-- [ ] A type that the program declares with such a name works, in a module and in a script, with printed output
-- [ ] The spec and the playground describe the rule
+- [x] Each name is an error with its suggestion, also inside other types, type arguments, constraints and `extends`
+- [x] A type that the program declares with such a name works, in a module and in a script, with printed output
+- [x] The spec and the playground describe the rule
+
+## Result
+
+Built on 2026-12-25: `checkLibraryName` in `checker/staticrules.go`, with error 18203, 18202 for the names without a suggestion, and 18292 for `Number`.
+
+- `staticLibraryNamesErrors` has each name, also in other types, type arguments, constraints and `extends`, and as `globalThis.Boolean`. An alias such as `type Flag = Boolean` is an error only where it is declared.
+- `staticLibraryNames` declares types with all names in a script, and some in a module, imported, in a function and as a type parameter, with printed output
+- A use can have a second error, such as 18196 for a value that doesn't convert to `Boolean`, as with `Function`

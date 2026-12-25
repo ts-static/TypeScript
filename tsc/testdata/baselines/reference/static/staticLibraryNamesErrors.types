@@ -1,0 +1,114 @@
+//// [tests/cases/static/staticLibraryNamesErrors.ts] ////
+
+=== staticLibraryNamesErrors.ts ===
+// The library declares these types only because the compiler looks them up.
+
+const a = (v: Object): {} => v;
+>a : (v: Object) => {}
+>(v: Object): {} => v : (v: Object) => {}
+>v : Object
+>v : Object
+
+const b = (v: String): bigint => v.length;
+>b : (v: String) => bigint
+>(v: String): bigint => v.length : (v: String) => bigint
+>v : String
+>v.length : bigint
+>v : String
+>length : bigint
+
+type User = { active: Boolean };
+>User : User
+>active : Boolean
+
+const user: User = { active: true };
+>user : User
+>{ active: true } : { active: boolean; }
+>active : boolean
+>true : true
+
+const c = (v: Number[]): void => undefined;
+>c : (v: Number[]) => void
+>(v: Number[]): void => undefined : (v: Number[]) => void
+>v : Number[]
+>undefined : undefined
+
+type d = { [key: string]: BigInt };
+>d : d
+>key : string
+
+type e = (v: Symbol) => RegExp;
+>e : e
+>v : Symbol
+
+type f = [IArguments, IArguments | string];
+>f : f
+
+const g = <T extends Object>(v: T): T => v;
+>g : <T extends Object>(v: T) => T
+><T extends Object>(v: T): T => v : <T extends Object>(v: T) => T
+>v : T
+>v : T
+
+type Box<T> = { value: T };
+>Box : Box<T>
+>value : T
+
+type h = Box<Boolean>;
+>h : h
+
+const i = <T extends Box<String>>(v: T): T => v;
+>i : <T extends Box<String>>(v: T) => T
+><T extends Box<String>>(v: T): T => v : <T extends Box<String>>(v: T) => T
+>v : T
+>v : T
+
+interface Wrapper extends Object {}
+type j = keyof Number;
+>j : never
+
+type k = Boolean["valueOf"];
+>k : any
+
+type l<T> = T extends String ? Number : { [K in keyof T]: Boolean };
+>l : l<T>
+
+const m = match(1.5, (v: Number) => "number", _ => "other");
+>m : "number" | "other"
+>match(1.5, (v: Number) => "number", _ => "other") : "number" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>1.5 : 1.5
+>(v: Number) => "number" : (v: Number) => "number"
+>v : Number
+>"number" : "number"
+>_ => "other" : (_: 1.5) => "other"
+>_ : 1.5
+>"other" : "other"
+
+type n = globalThis.Boolean;
+>n : Boolean
+>globalThis : any
+
+class Email {
+>Email : Email
+
+    constructor(private text: String) {}
+>text : String
+}
+// An alias is an error only where it is declared.
+type Flag = Boolean;
+>Flag : Boolean
+
+const o = (v: Flag): Flag => v;
+>o : (v: Flag) => Flag
+>(v: Flag): Flag => v : (v: Flag) => Flag
+>v : Boolean
+>v : Boolean
+
+// The other types of the library can be used.
+const p = (v: Error | Json | decimal | Printable): void => undefined;
+>p : (v: Error | Json | decimal | Printable) => void
+>(v: Error | Json | decimal | Printable): void => undefined : (v: Error | Json | decimal | Printable) => void
+>v : string | boolean | Error | decimal | Json[] | { [key: string]: Json; } | bigint | double | Printable[] | { [key: string]: Printable; } | null | undefined
+>undefined : undefined
+

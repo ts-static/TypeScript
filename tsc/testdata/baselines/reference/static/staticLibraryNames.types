@@ -1,0 +1,213 @@
+//// [tests/cases/static/staticLibraryNames.ts] ////
+
+=== types.ts ===
+export type Symbol = { name: string; value: double };
+>Symbol : Symbol
+>name : string
+>value : double
+
+export type RegExp<T> = { pattern: T };
+>RegExp : RegExp<T>
+>pattern : T
+
+export class Boolean {
+>Boolean : Boolean
+
+    constructor(public isTrue: boolean) {}
+>isTrue : boolean
+}
+
+=== script.ts ===
+type Object = { size: double };
+>Object : Object
+>size : double
+
+type String = { text: string };
+>String : String
+>text : string
+
+type Number = double | bigint;
+>Number : Number
+
+type BigInt = bigint;
+>BigInt : bigint
+
+type Boolean = { active: boolean };
+>Boolean : Boolean
+>active : boolean
+
+type Symbol = "a" | "b";
+>Symbol : Symbol
+
+type RegExp = { source: string };
+>RegExp : RegExp
+>source : string
+
+type IArguments = string[];
+>IArguments : IArguments
+
+const object: Object = { size: 1.5 };
+>object : Object
+>{ size: 1.5 } : { size: double; }
+>size : double
+>1.5 : 1.5
+
+const text: String = { text: "a" };
+>text : String
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+
+const numbers: Number[] = [1, 1.5];
+>numbers : Number[]
+>[1, 1.5] : (1 | double)[]
+>1 : 1
+>1.5 : 1.5
+
+const big: BigInt = 2;
+>big : bigint
+>2 : 2
+
+const flag: Boolean = { active: true };
+>flag : Boolean
+>{ active: true } : { active: true; }
+>active : true
+>true : true
+
+const symbols: { [key: string]: Symbol } = { x: "a" };
+>symbols : { [key: string]: Symbol; }
+>key : string
+>{ x: "a" } : { x: "a"; }
+>x : "a"
+>"a" : "a"
+
+const pattern: RegExp = { source: "a+" };
+>pattern : RegExp
+>{ source: "a+" } : { source: string; }
+>source : string
+>"a+" : "a+"
+
+const list: IArguments = ["a"];
+>list : IArguments
+>["a"] : string[]
+>"a" : "a"
+
+const first = <T extends Object>(value: T): double => value.size;
+>first : <T extends Object>(value: T) => double
+><T extends Object>(value: T): double => value.size : <T extends Object>(value: T) => double
+>value : T
+>value.size : double
+>value : T
+>size : double
+
+console.log(object, text, numbers, big, flag, symbols, pattern, list, first({ size: 2.5, x: 1 }));
+>console.log(object, text, numbers, big, flag, symbols, pattern, list, first({ size: 2.5, x: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>object : Object
+>text : String
+>numbers : Number[]
+>big : bigint
+>flag : Boolean
+>symbols : { [key: string]: Symbol; }
+>pattern : RegExp
+>list : IArguments
+>first({ size: 2.5, x: 1 }) : double
+>first : <T extends Object>(value: T) => double
+>{ size: 2.5, x: 1 } : { size: double; x: bigint; }
+>size : double
+>2.5 : 2.5
+>x : bigint
+>1 : 1
+
+=== main.ts ===
+import { Boolean, type RegExp, type Symbol } from "./types.js";
+>Boolean : typeof Boolean
+>RegExp : any
+>Symbol : any
+
+import type * as types from "./types.js";
+>types : typeof types
+
+import "./script.js";
+type Object = { kind: "own" };
+>Object : Object
+>kind : "own"
+
+const symbol: Symbol = { name: "a", value: 1.0 };
+>symbol : Symbol
+>{ name: "a", value: 1.0 } : { name: string; value: double; }
+>name : string
+>"a" : "a"
+>value : double
+>1.0 : 1.0
+
+const pattern: RegExp<string> = { pattern: "a" };
+>pattern : RegExp<string>
+>{ pattern: "a" } : { pattern: string; }
+>pattern : string
+>"a" : "a"
+
+const flag: Boolean = new Boolean(true);
+>flag : Boolean
+>new Boolean(true) : Boolean
+>Boolean : typeof Boolean
+>true : true
+
+const object: Object = { kind: "own" };
+>object : Object
+>{ kind: "own" } : { kind: "own"; }
+>kind : "own"
+>"own" : "own"
+
+const other: types.Symbol = symbol;
+>other : Symbol
+>types : any
+>symbol : Symbol
+
+const inner = (): string => {
+>inner : () => string
+>(): string => {    type String = { inner: string };    const text: String = { inner: "b" };    return text.inner;} : () => string
+
+    type String = { inner: string };
+>String : { inner: string; }
+>inner : string
+
+    const text: String = { inner: "b" };
+>text : { inner: string; }
+>{ inner: "b" } : { inner: string; }
+>inner : string
+>"b" : "b"
+
+    return text.inner;
+>text.inner : string
+>text : { inner: string; }
+>inner : string
+
+};
+const generic = <Number>(value: Number): Number[] => [value];
+>generic : <Number>(value: Number) => Number[]
+><Number>(value: Number): Number[] => [value] : <Number>(value: Number) => Number[]
+>value : Number
+>[value] : Number[]
+>value : Number
+
+console.log(symbol, pattern, flag.isTrue, object, other, inner(), generic(1));
+>console.log(symbol, pattern, flag.isTrue, object, other, inner(), generic(1)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>symbol : Symbol
+>pattern : RegExp<string>
+>flag.isTrue : boolean
+>flag : Boolean
+>isTrue : boolean
+>object : Object
+>other : Symbol
+>inner() : string
+>inner : () => string
+>generic(1) : bigint[]
+>generic : <Number>(value: Number) => Number[]
+>1 : 1
+

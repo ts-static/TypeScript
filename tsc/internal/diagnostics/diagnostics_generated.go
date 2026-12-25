@@ -4134,6 +4134,8 @@ var Checking_whether_type_0_converts_to_the_earlier_member_1_of_this_union_needs
 
 var This_value_was_read_from_a_0_so_it_has_the_type_1_that_the_constraint_declares_without_what_the_type_argument_adds_To_keep_the_exact_type_name_it_as_in_S_extends_1_value_Colon_2 = &Message{code: 18286, category: CategoryError, key: "This_value_was_read_from_a_0_so_it_has_the_type_1_that_the_constraint_declares_without_what_the_type_18286", text: "This value was read from a '{0}', so it has the type '{1}' that the constraint declares, without what the type argument adds. To keep the exact type, name it, as in '<S extends {1}>(value: {2})'."}
 
+var X_0_cannot_be_used_when_option_static_is_enabled_Use_1_or_2_instead = &Message{code: 18292, category: CategoryError, key: "_0_cannot_be_used_when_option_static_is_enabled_Use_1_or_2_instead_18292", text: "'{0}' cannot be used when option 'static' is enabled. Use '{1}' or '{2}' instead."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6741,6 +6743,7 @@ var allMessages = [...]**Message{
 	&This_argument_of_type_0_needs_a_different_conversion_for_each_parameter_that_it_can_reach_because_the_number_of_arguments_before_it_is_not_known_A_single_element_as_in_f_xs_0_y_keeps_the_others_in_their_places,
 	&Checking_whether_type_0_converts_to_the_earlier_member_1_of_this_union_needs_ever_larger_types,
 	&This_value_was_read_from_a_0_so_it_has_the_type_1_that_the_constraint_declares_without_what_the_type_argument_adds_To_keep_the_exact_type_name_it_as_in_S_extends_1_value_Colon_2,
+	&X_0_cannot_be_used_when_option_static_is_enabled_Use_1_or_2_instead,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

@@ -79,13 +79,11 @@ const small = (x: 0.0000001): "1e-7" => `${x}` as const;
 const zero = (x: -0.0): "0" => `${x}` as const;
 console.log(large(1e21), small(0.0000001), zero(-0.0));
 
-// Types of the library that the compiler looks up have no members, so a value loses its properties like for `{}`.
-const asObject: Object = { a: 1 };
-const asRegExp: RegExp = { a: 1 };
-const fromObject: { a?: string } = asObject;
-const fromRegExp: {} = asRegExp;
-const constrained = <T extends Object>(v: T): {} => v;
-console.log(fromObject, fromRegExp, constrained({ a: 1 }), constrained(1), constrained("a")); // {} each time
+// A value loses its properties as a `{}`, so they don't come back with another type.
+const empty: {} = { a: 1 };
+const fromEmpty: { a?: string } = empty;
+const constrained = <T extends {}>(v: T): {} => v;
+console.log(fromEmpty, constrained({ a: 1 }), constrained(1), constrained("a")); // {} each time
 
 
 //// [staticUnsoundRules.js]
@@ -148,13 +146,11 @@ const large = (x) => `${x}`;
 const small = (x) => `${x}`;
 const zero = (x) => `${x}`;
 console.log(large(1e21), small(0.0000001), zero(-0.0));
-// Types of the library that the compiler looks up have no members, so a value loses its properties like for `{}`.
-const asObject = __convert_16({ a: 1n });
-const asRegExp = __convert_17({ a: 1n });
-const fromObject = asObject;
-const fromRegExp = asRegExp;
-const constrained = (v) => __convert_18(v);
-console.log(fromObject, fromRegExp, constrained({ a: 1n }), constrained(1n), constrained("a")); // {} each time
+// A value loses its properties as a `{}`, so they don't come back with another type.
+const empty = __convert_16({ a: 1n });
+const fromEmpty = empty;
+const constrained = (v) => __convert_17(v);
+console.log(fromEmpty, constrained({ a: 1n }), constrained(1n), constrained("a")); // {} each time
 function __convert_1(f) {
     return () => f();
 }
@@ -208,9 +204,6 @@ function __convert_16(v) {
     return {};
 }
 function __convert_17(v) {
-    return {};
-}
-function __convert_18(v) {
     return {};
 }
 //// [ts-static-runtime.mjs]

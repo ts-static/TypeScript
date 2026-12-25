@@ -442,8 +442,38 @@ func (r *staticRules) isOverloaded(t *Type) bool {
 	return len(r.c.getSignaturesOfType(t, SignatureKindCall)) > 1
 }
 
+// checkLibraryName reports the name of a type that the library declares only because the compiler looks it up, and returns
+// whether it did. A program can declare types with these names.
+func (r *staticRules) checkLibraryName(node *ast.Node) bool {
+	c := r.c
+	if !ast.IsTypeReferenceNode(node) && !ast.IsExpressionWithTypeArguments(node) {
+		return false
+	}
+	symbol := c.resolveTypeReferenceName(node, ast.SymbolFlagsType, true /*ignoreErrors*/)
+	name := symbol.Name()
+	if !c.isLibrarySymbol(symbol, name) {
+		return false
+	}
+	switch name {
+	case "Object":
+		r.replaced(node, name, "{}")
+	case "String", "Boolean", "BigInt":
+		r.replaced(node, name, strings.ToLower(name))
+	case "Number":
+		r.reportToken(node.Pos(), diagnostics.X_0_cannot_be_used_when_option_static_is_enabled_Use_1_or_2_instead, name, "double", "bigint")
+	case "Symbol", "RegExp", "IArguments":
+		r.removed(node, name)
+	default:
+		return false
+	}
+	return true
+}
+
 func (r *staticRules) checkTypeNode(node *ast.Node) {
 	c := r.c
+	if r.checkLibraryName(node) {
+		return
+	}
 	t := c.getTypeFromTypeNode(node)
 	if t == c.globalFunctionType || t == c.globalCallableFunctionType || t == c.globalNewableFunctionType {
 		r.removed(node, "Function")

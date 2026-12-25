@@ -76,10 +76,8 @@ const small = (x: 0.0000001): "1e-7" => `${x}` as const;
 const zero = (x: -0.0): "0" => `${x}` as const;
 console.log(large(1e21), small(0.0000001), zero(-0.0));
 
-// Types of the library that the compiler looks up have no members, so a value loses its properties like for `{}`.
-const asObject: Object = { a: 1 };
-const asRegExp: RegExp = { a: 1 };
-const fromObject: { a?: string } = asObject;
-const fromRegExp: {} = asRegExp;
-const constrained = <T extends Object>(v: T): {} => v;
-console.log(fromObject, fromRegExp, constrained({ a: 1 }), constrained(1), constrained("a")); // {} each time
+// A value loses its properties as a `{}`, so they don't come back with another type.
+const empty: {} = { a: 1 };
+const fromEmpty: { a?: string } = empty;
+const constrained = <T extends {}>(v: T): {} => v;
+console.log(fromEmpty, constrained({ a: 1 }), constrained(1), constrained("a")); // {} each time

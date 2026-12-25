@@ -147,6 +147,7 @@ const text = match(value,
 - **Rest parameters:** a function converts to `(...r: string[]) => …` only if each of its parameters that takes its value from `r` accepts `undefined`, because a call can pass fewer arguments. A parameter without an annotation gets the type `string | undefined` there (ticket 55).
 - **Overloads** are intersections of function types. Their parameter types must be exclusive, and the implementation is checked against every signature. A call uses the first signature that its argument converts to, and a signature whose parameter type converts to an earlier one is an error. A function that returns a `boolean` for a union gets an inferred overload, such as `((x: undefined) => false) & ((x: string) => true)`, so testing its result narrows the argument. This replaces type predicates.
 - **Removed:** getters and setters, `this` outside classes, `any`, `unknown`, `object`, `Function`, other uses of `as`, `!`, `enum`, `namespace`, intersections with primitives, tagged templates, `import.meta`, and regular expressions, which come back later (tickets 67 and 72)
+- **Names that only the compiler needs:** `Object`, `String`, `Boolean`, `Number`, `BigInt`, `Symbol`, `RegExp` and `IArguments` are errors as types, with a suggestion such as `string` for `String`. A program can declare types with these names (ticket 80).
 - **`type` only:** `interface` is an error that suggests `type`. `A & { … }` replaces `extends`, and declarations with the same name never merge (ticket 42).
 
 ## Standard library

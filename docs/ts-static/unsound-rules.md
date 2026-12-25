@@ -154,7 +154,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. All of these are 
 | Declarations with `any`, such as `JSON.parse` | fixes, the library is its own | `staticJson` |
 | Functions that can fail, but don't say so in their type | fixes | `staticReadTextFile`, `staticJson`, `staticDecimalConversions` |
 | Iterators change with every call of `next` | bans their use | `staticSymbolErrors` |
-| Strings and arrays convert to `String`, `Iterable` and records with their members | bans | `RulesErrors`, `staticConversionUnsupported` |
+| Strings and arrays convert to `String`, `Iterable` and records with their members | bans, also the name `String` | `RulesErrors`, `staticConversionUnsupported`, `staticLibraryNamesErrors` |
 
 ## Keeping this list
 
