@@ -1,0 +1,204 @@
+//// [tests/cases/static/staticRestKeysErrors.ts] ////
+
+=== staticRestKeysErrors.ts ===
+// A rest element next to a computed key, whose type doesn't say which property is left out
+
+type D = { [key: string]: bigint };
+>D : D
+>key : string
+
+const union = (k: "a" | "b") => { const { [k]: _, ...r } = { a: 1, b: 2, c: 3 }; return r; };
+>union : (k: "a" | "b") => { c: bigint; }
+>(k: "a" | "b") => { const { [k]: _, ...r } = { a: 1, b: 2, c: 3 }; return r; } : (k: "a" | "b") => { c: bigint; }
+>k : "a" | "b"
+>k : "a" | "b"
+>_ : bigint
+>r : { c: bigint; }
+>{ a: 1, b: 2, c: 3 } : { a: bigint; b: bigint; c: bigint; }
+>a : bigint
+>1 : 1
+>b : bigint
+>2 : 2
+>c : bigint
+>3 : 3
+>r : { c: bigint; }
+
+const r: { c: bigint } = union("a");
+>r : { c: bigint; }
+>c : bigint
+>union("a") : { c: bigint; }
+>union : (k: "a" | "b") => { c: bigint; }
+>"a" : "a"
+
+const generic = <T extends { a: bigint }, K extends keyof T>(t: T, k: K): Omit<T, K> => { const { [k]: _, ...r } = t; return r; };
+>generic : <T extends { a: bigint; }, K extends keyof T>(t: T, k: K) => Omit<T, K>
+><T extends { a: bigint }, K extends keyof T>(t: T, k: K): Omit<T, K> => { const { [k]: _, ...r } = t; return r; } : <T extends { a: bigint; }, K extends keyof T>(t: T, k: K) => Omit<T, K>
+>a : bigint
+>t : T
+>k : K
+>k : K
+>_ : T[K]
+>r : Omit<T, K>
+>t : T
+>r : Omit<T, K>
+
+const single = <K extends "a">(k: K) => { const { [k]: _, ...r } = { a: 1, b: 2 }; return r; };
+>single : <K extends "a">(k: K) => Omit<{ a: bigint; b: bigint; }, K>
+><K extends "a">(k: K) => { const { [k]: _, ...r } = { a: 1, b: 2 }; return r; } : <K extends "a">(k: K) => Omit<{ a: bigint; b: bigint; }, K>
+>k : K
+>k : K
+>_ : { a: bigint; b: bigint; }[K]
+>r : Omit<{ a: bigint; b: bigint; }, K>
+>{ a: 1, b: 2 } : { a: bigint; b: bigint; }
+>a : bigint
+>1 : 1
+>b : bigint
+>2 : 2
+>r : Omit<{ a: bigint; b: bigint; }, K>
+
+const text = (k: string) => { const { [k]: _, ...r } = { a: 1, [k]: 2 }; return r; };
+>text : (k: string) => { [x: string]: bigint; }
+>(k: string) => { const { [k]: _, ...r } = { a: 1, [k]: 2 }; return r; } : (k: string) => { [x: string]: bigint; }
+>k : string
+>k : string
+>_ : bigint | undefined
+>r : { [x: string]: bigint; }
+>{ a: 1, [k]: 2 } : { [x: string]: bigint; a: bigint; }
+>a : bigint
+>1 : 1
+>[k] : bigint
+>k : string
+>2 : 2
+>r : { [x: string]: bigint; }
+
+const dictionary = (d: D, k: string): D => { const { [k]: _, ...r } = d; return r; };
+>dictionary : (d: D, k: string) => D
+>(d: D, k: string): D => { const { [k]: _, ...r } = d; return r; } : (d: D, k: string) => D
+>d : D
+>k : string
+>k : string
+>_ : bigint | undefined
+>r : { [key: string]: bigint; }
+>d : D
+>r : { [key: string]: bigint; }
+
+const template = (v: { a1: bigint; [key: `a${string}`]: bigint }, k: `a${string}`) => { const { [k]: _, ...r } = v; return r; };
+>template : (v: { a1: bigint; [key: `a${string}`]: bigint; }, k: `a${string}`) => { [key: `a${string}`]: bigint; }
+>(v: { a1: bigint; [key: `a${string}`]: bigint }, k: `a${string}`) => { const { [k]: _, ...r } = v; return r; } : (v: { a1: bigint; [key: `a${string}`]: bigint; }, k: `a${string}`) => { [key: `a${string}`]: bigint; }
+>v : { [key: `a${string}`]: bigint; a1: bigint; }
+>a1 : bigint
+>key : `a${string}`
+>k : `a${string}`
+>k : `a${string}`
+>_ : bigint | undefined
+>r : { [key: `a${string}`]: bigint; }
+>v : { [key: `a${string}`]: bigint; a1: bigint; }
+>r : { [key: `a${string}`]: bigint; }
+
+const never = (k: never) => { const { [k]: _, ...r } = { a: 1 }; return r; };
+>never : (k: never) => { a: bigint; }
+>(k: never) => { const { [k]: _, ...r } = { a: 1 }; return r; } : (k: never) => { a: bigint; }
+>k : never
+>k : never
+>_ : never
+>r : { a: bigint; }
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>r : { a: bigint; }
+
+// In every place that has a pattern
+const parameter = (k: "a" | "b", { [k]: x, ...r }: { a: bigint; b: bigint }) => r;
+>parameter : (k: "a" | "b", { [k]: x, ...r }: { a: bigint; b: bigint; }) => {}
+>(k: "a" | "b", { [k]: x, ...r }: { a: bigint; b: bigint }) => r : (k: "a" | "b", { [k]: x, ...r }: { a: bigint; b: bigint; }) => {}
+>k : "a" | "b"
+>k : "a" | "b"
+>x : bigint
+>r : {}
+>a : bigint
+>b : bigint
+>r : {}
+
+const nested = (k: "a" | "b", v: { v: { a: bigint; b: bigint } }[]) => { const [{ v: { [k]: x, ...r } } = { v: { a: 1, b: 2 } }] = v; return r; };
+>nested : (k: "a" | "b", v: { v: { a: bigint; b: bigint; }; }[]) => {} | {}
+>(k: "a" | "b", v: { v: { a: bigint; b: bigint } }[]) => { const [{ v: { [k]: x, ...r } } = { v: { a: 1, b: 2 } }] = v; return r; } : (k: "a" | "b", v: { v: { a: bigint; b: bigint; }; }[]) => {} | {}
+>k : "a" | "b"
+>v : { v: { a: bigint; b: bigint; }; }[]
+>v : { a: bigint; b: bigint; }
+>a : bigint
+>b : bigint
+>v : any
+>k : "a" | "b"
+>x : bigint
+>r : {} | {}
+>{ v: { a: 1, b: 2 } } : { v: { a: bigint; b: bigint; }; }
+>v : { a: bigint; b: bigint; }
+>{ a: 1, b: 2 } : { a: bigint; b: bigint; }
+>a : bigint
+>1 : 1
+>b : bigint
+>2 : 2
+>v : { v: { a: bigint; b: bigint; }; }[]
+>r : {} | {}
+
+const loop = (k: "a" | "b", vs: { a: bigint; b: bigint }[]) => { for (const { [k]: x, ...r } of vs) console.log(r); };
+>loop : (k: "a" | "b", vs: { a: bigint; b: bigint; }[]) => void
+>(k: "a" | "b", vs: { a: bigint; b: bigint }[]) => { for (const { [k]: x, ...r } of vs) console.log(r); } : (k: "a" | "b", vs: { a: bigint; b: bigint; }[]) => void
+>k : "a" | "b"
+>vs : { a: bigint; b: bigint; }[]
+>a : bigint
+>b : bigint
+>k : "a" | "b"
+>x : bigint
+>r : {}
+>vs : { a: bigint; b: bigint; }[]
+>console.log(r) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>r : {}
+
+const handler = (k: "a" | "b", v: { a: bigint; b: bigint } | null) => match(v, (n: null) => n, ({ [k]: x, ...r }: { a: bigint; b: bigint }) => r);
+>handler : (k: "a" | "b", v: { a: bigint; b: bigint; } | null) => {} | null
+>(k: "a" | "b", v: { a: bigint; b: bigint } | null) => match(v, (n: null) => n, ({ [k]: x, ...r }: { a: bigint; b: bigint }) => r) : (k: "a" | "b", v: { a: bigint; b: bigint; } | null) => {} | null
+>k : "a" | "b"
+>v : { a: bigint; b: bigint; } | null
+>a : bigint
+>b : bigint
+>match(v, (n: null) => n, ({ [k]: x, ...r }: { a: bigint; b: bigint }) => r) : {} | null
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : { a: bigint; b: bigint; } | null
+>(n: null) => n : (n: null) => null
+>n : null
+>n : null
+>({ [k]: x, ...r }: { a: bigint; b: bigint }) => r : ({ [k]: x, ...r }: { a: bigint; b: bigint; }) => {}
+>k : "a" | "b"
+>x : bigint
+>r : {}
+>a : bigint
+>b : bigint
+>r : {}
+
+const names = (k: "a" | "b") => { const { c, [k]: x, ["b"]: b, ...r } = { a: 1, b: 2, c: 3, d: 4 }; return r; };
+>names : (k: "a" | "b") => { d: bigint; }
+>(k: "a" | "b") => { const { c, [k]: x, ["b"]: b, ...r } = { a: 1, b: 2, c: 3, d: 4 }; return r; } : (k: "a" | "b") => { d: bigint; }
+>k : "a" | "b"
+>c : bigint
+>k : "a" | "b"
+>x : bigint
+>"b" : "b"
+>b : bigint
+>r : { d: bigint; }
+>{ a: 1, b: 2, c: 3, d: 4 } : { a: bigint; b: bigint; c: bigint; d: bigint; }
+>a : bigint
+>1 : 1
+>b : bigint
+>2 : 2
+>c : bigint
+>3 : 3
+>d : bigint
+>4 : 4
+>r : { d: bigint; }
+
+export {};
+

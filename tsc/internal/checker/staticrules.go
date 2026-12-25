@@ -234,6 +234,7 @@ func (r *staticRules) checkObjectPattern(node *ast.Node) {
 	if t != nil {
 		for _, element := range node.Elements() {
 			if hasDotDotDotToken(element) {
+				r.checkKeysNextToRest(node, element)
 				r.checkCopiedProperties(element, t)
 				if !everyType(t, func(t *Type) bool { return !c.isGenericObjectType(t) || c.isAlwaysRecord(t) }) {
 					r.reportNoRecord(element, t)
@@ -247,6 +248,21 @@ func (r *staticRules) checkObjectPattern(node *ast.Node) {
 	for _, element := range node.Elements() {
 		if hasDotDotDotToken(element) || ast.IsPropertyName(element.PropertyNameOrName()) && ast.GetPropertyNameForPropertyNameNode(element.PropertyNameOrName()) == "length" {
 			c.error(element, diagnostics.The_length_of_an_array_or_string_cannot_be_destructured_or_used_as_a_property_of_an_object_when_option_static_is_enabled_Read_it_with_length)
+		}
+	}
+}
+
+// checkKeysNextToRest reports a rest element next to a computed key that can have several names. Its type would leave out the
+// properties with all of these names, but the value lacks only one of them.
+func (r *staticRules) checkKeysNextToRest(pattern *ast.Node, rest *ast.Node) {
+	for _, element := range pattern.Elements() {
+		name := element.PropertyName()
+		if name == nil || !ast.IsComputedPropertyName(name) || hasDotDotDotToken(element) {
+			continue
+		}
+		if t := r.c.getTypeOfExpression(name.Expression()); !r.c.isErrorType(t) && !isTypeUsableAsPropertyName(t) {
+			r.c.error(rest, diagnostics.A_rest_element_cannot_be_used_next_to_a_computed_key_when_option_static_is_enabled_unless_the_type_of_the_key_is_a_single_literal_The_type_0_does_not_say_which_property_is_left_out, r.c.TypeToString(t))
+			return
 		}
 	}
 }

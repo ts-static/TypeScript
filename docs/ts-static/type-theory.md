@@ -137,6 +137,8 @@ const g = (d: { [key: string]: string }) => ({ a: 1, ...d }); // { a: string | b
 
 The last part that certainly has a key decides its type, together with every later part that may have it. So nothing that is still in the value is missing in its type, and no later part can replace a property unnoticed.
 
+In a pattern, a rest element next to a computed key is an error, unless the type of the key is a single literal. After `const { [k]: _, ...r } = v` with `k: "a" | "b"`, `r` lacks only one of the two properties, and a type without both would hide the other.
+
 ## Elements that move
 
 An element after the spread of an optional one moves to its place if that one is missing. So its type is added to all places that it can move to:

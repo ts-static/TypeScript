@@ -19,7 +19,7 @@ For each rule, small programs were compiled with `static` and run, about 300 in 
 
 ## Summary
 
-The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets 55, 57, 65 and 67 are still open. Ticket 77, which the work on ticket 68 found, is open too. Tickets 35, 45, 48 and 49 were known before, of which only ticket 48 is still open. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
+The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets 55, 57 and 67 are still open. Ticket 77, which the work on ticket 68 found, is open too. Tickets 35, 45, 48 and 49 were known before, of which only ticket 48 is still open. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
 
 ## Claims without proof
 
@@ -86,7 +86,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. Of these, tickets
 | `{ ...t, ...u }` has type `T & U` | bans | `staticSpreadGenericErrors` |
 | A computed key or a dictionary overwrites an earlier property | fixes, the type has both | `staticDictionaries`, `staticDictionariesErrors` |
 | A later part of the literal hides that the entries of a dictionary are still there | fixes, the literal is a dictionary | `staticDictionaries`, `staticDictionariesErrors` |
-| A rest pattern after a computed key claims that all possible keys are gone | **open** | ticket 65 |
+| A rest pattern after a computed key claims that all possible keys are gone | bans, unless the key is a single literal | `staticRestKeysErrors`, `staticRestKeys` |
 | A hole in an array is skipped by `map` and `filter` | fixes, it is filled with `undefined` | `staticArrayHoles`, `staticArrayHolesErrors` |
 | Elements move when an optional one before them is missing | fixes, a type is added to all places that its element can move to | `staticSpreadMoves`, `staticSpreadMovesErrors`, `Rules` |
 | The same for arguments after a spread in a call | **open** | ticket 77 |

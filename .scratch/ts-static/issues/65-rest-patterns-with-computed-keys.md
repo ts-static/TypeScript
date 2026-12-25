@@ -1,6 +1,6 @@
 # Rest patterns after a computed key
 
-Status: ready-for-agent
+Status: done
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -31,7 +31,14 @@ By the user on 2026-12-25:
 - A rest element next to a computed key is an error, unless the type of the key is a single literal
 - Rejected: `r` has a type for each key, `{ b: bigint; c: bigint } | { a: bigint; c: bigint }`. This doesn't work for `K extends keyof T`.
 
+## Result
+
+- Error 18273 in `checkKeysNextToRest` in `checker/staticrules.go`, tested in `staticRestKeysErrors` and `staticRestKeys`
+- A key with a type parameter such as `K extends "a"` is an error too, and so is one of type `never`, because neither is a single literal
+- The rule also bans a rest that had a true type: `const { [k]: _, ...rest } = d` for a dictionary without known keys, where `rest` is a dictionary of the same type. This is how a program leaves out one entry.
+- Other places with the same cause, a key with several possible names, were checked: `Omit<T, K>` as the target of a conversion drops every key of `K`, and computed keys in literals are ticket 49.
+
 ## Done when
 
-- [ ] Both programs are errors, or have a true type. That includes a key of type `string`.
-- [ ] A computed key with a literal type still works, and so does one without a rest element, with printed output
+- [x] Both programs are errors, or have a true type. That includes a key of type `string`.
+- [x] A computed key with a literal type still works, and so does one without a rest element, with printed output

@@ -1,0 +1,245 @@
+//// [tests/cases/static/staticRestKeys.ts] ////
+
+=== staticRestKeys.ts ===
+// A rest element next to a computed key with a single literal type, and computed keys without a rest element
+
+const a = "a";
+>a : "a"
+>"a" : "a"
+
+const key: "b" = "b";
+>key : "b"
+>"b" : "b"
+
+const { [a]: x, ...withoutA } = { a: 1, b: 2, c: 3 };
+>a : "a"
+>x : bigint
+>withoutA : { b: bigint; c: bigint; }
+>{ a: 1, b: 2, c: 3 } : { a: bigint; b: bigint; c: bigint; }
+>a : bigint
+>1 : 1
+>b : bigint
+>2 : 2
+>c : bigint
+>3 : 3
+
+const { [a]: y, [key]: z, ["c"]: w, ...rest } = { a: 1, b: 2, c: 3, d: 4 };
+>a : "a"
+>y : bigint
+>key : "b"
+>z : bigint
+>"c" : "c"
+>w : bigint
+>rest : { d: bigint; }
+>{ a: 1, b: 2, c: 3, d: 4 } : { a: bigint; b: bigint; c: bigint; d: bigint; }
+>a : bigint
+>1 : 1
+>b : bigint
+>2 : 2
+>c : bigint
+>3 : 3
+>d : bigint
+>4 : 4
+
+const exact: { b: bigint; c: bigint } = withoutA;
+>exact : { b: bigint; c: bigint; }
+>b : bigint
+>c : bigint
+>withoutA : { b: bigint; c: bigint; }
+
+console.log(x, withoutA, exact === { b: 2, c: 3 }, y, z, w, rest === { d: 4 });
+>console.log(x, withoutA, exact === { b: 2, c: 3 }, y, z, w, rest === { d: 4 }) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>x : bigint
+>withoutA : { b: bigint; c: bigint; }
+>exact === { b: 2, c: 3 } : boolean
+>exact : { b: bigint; c: bigint; }
+>{ b: 2, c: 3 } : { b: bigint; c: bigint; }
+>b : bigint
+>2 : 2
+>c : bigint
+>3 : 3
+>y : bigint
+>z : bigint
+>w : bigint
+>rest === { d: 4 } : boolean
+>rest : { d: bigint; }
+>{ d: 4 } : { d: bigint; }
+>d : bigint
+>4 : 4
+
+type D = { a: string; [key: string]: string };
+>D : D
+>a : string
+>key : string
+
+const forget = (d: D): { [key: string]: string } => { const { [a]: _, ...r } = d; return r; };
+>forget : (d: D) => { [key: string]: string; }
+>(d: D): { [key: string]: string } => { const { [a]: _, ...r } = d; return r; } : (d: D) => { [key: string]: string; }
+>d : D
+>key : string
+>a : "a"
+>_ : string
+>r : { [key: string]: string; }
+>d : D
+>r : { [key: string]: string; }
+
+const generic = <T extends { a: bigint }>(t: T): Omit<T, "a"> => { const { [a]: _, ...r } = t; return r; };
+>generic : <T extends { a: bigint; }>(t: T) => Omit<T, "a">
+><T extends { a: bigint }>(t: T): Omit<T, "a"> => { const { [a]: _, ...r } = t; return r; } : <T extends { a: bigint; }>(t: T) => Omit<T, "a">
+>a : bigint
+>t : T
+>a : "a"
+>_ : bigint
+>r : Omit<T, "a">
+>t : T
+>r : Omit<T, "a">
+
+const g: { b: string } = generic({ a: 1, b: "s" });
+>g : { b: string; }
+>b : string
+>generic({ a: 1, b: "s" }) : Omit<{ a: bigint; b: string; }, "a">
+>generic : <T extends { a: bigint; }>(t: T) => Omit<T, "a">
+>{ a: 1, b: "s" } : { a: bigint; b: string; }
+>a : bigint
+>1 : 1
+>b : string
+>"s" : "s"
+
+const parameter = (k: "a", { [k]: x, ...r }: { a: bigint; b: bigint }): { b: bigint } => r;
+>parameter : (k: "a", { [k]: x, ...r }: { a: bigint; b: bigint; }) => { b: bigint; }
+>(k: "a", { [k]: x, ...r }: { a: bigint; b: bigint }): { b: bigint } => r : (k: "a", { [k]: x, ...r }: { a: bigint; b: bigint; }) => { b: bigint; }
+>k : "a"
+>k : "a"
+>x : bigint
+>r : { b: bigint; }
+>a : bigint
+>b : bigint
+>b : bigint
+>r : { b: bigint; }
+
+const inKey = (k: "b"): { c: bigint } => { const { v: { [k]: _, ...r } } = { v: { b: 1, c: 2 } }; return r; };
+>inKey : (k: "b") => { c: bigint; }
+>(k: "b"): { c: bigint } => { const { v: { [k]: _, ...r } } = { v: { b: 1, c: 2 } }; return r; } : (k: "b") => { c: bigint; }
+>k : "b"
+>c : bigint
+>v : any
+>k : "b"
+>_ : bigint
+>r : { c: bigint; }
+>{ v: { b: 1, c: 2 } } : { v: { b: bigint; c: bigint; }; }
+>v : { b: bigint; c: bigint; }
+>{ b: 1, c: 2 } : { b: bigint; c: bigint; }
+>b : bigint
+>1 : 1
+>c : bigint
+>2 : 2
+>r : { c: bigint; }
+
+console.log(forget({ a: "x", b: "y" }), g, parameter("a", { a: 1, b: 2 }), inKey("b")); // { b: 'y' } { b: 's' } { b: 2n } { c: 2n }
+>console.log(forget({ a: "x", b: "y" }), g, parameter("a", { a: 1, b: 2 }), inKey("b")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>forget({ a: "x", b: "y" }) : { [key: string]: string; }
+>forget : (d: D) => { [key: string]: string; }
+>{ a: "x", b: "y" } : { a: string; b: string; }
+>a : string
+>"x" : "x"
+>b : string
+>"y" : "y"
+>g : { b: string; }
+>parameter("a", { a: 1, b: 2 }) : { b: bigint; }
+>parameter : (k: "a", { [k]: x, ...r }: { a: bigint; b: bigint; }) => { b: bigint; }
+>"a" : "a"
+>{ a: 1, b: 2 } : { a: bigint; b: bigint; }
+>a : bigint
+>1 : 1
+>b : bigint
+>2 : 2
+>inKey("b") : { c: bigint; }
+>inKey : (k: "b") => { c: bigint; }
+>"b" : "b"
+
+// Without a rest element, the key can have any type.
+const choice = (k: "a" | "b"): bigint => { const { [k]: v, c } = { a: 1, b: 2, c: 3 }; return v + c; };
+>choice : (k: "a" | "b") => bigint
+>(k: "a" | "b"): bigint => { const { [k]: v, c } = { a: 1, b: 2, c: 3 }; return v + c; } : (k: "a" | "b") => bigint
+>k : "a" | "b"
+>k : "a" | "b"
+>v : bigint
+>c : bigint
+>{ a: 1, b: 2, c: 3 } : { a: bigint; b: bigint; c: bigint; }
+>a : bigint
+>1 : 1
+>b : bigint
+>2 : 2
+>c : bigint
+>3 : 3
+>v + c : bigint
+>v : bigint
+>c : bigint
+
+const text = (d: D, k: string): string | undefined => { const { [k]: v } = d; return v; };
+>text : (d: D, k: string) => string | undefined
+>(d: D, k: string): string | undefined => { const { [k]: v } = d; return v; } : (d: D, k: string) => string | undefined
+>d : D
+>k : string
+>k : string
+>v : string | undefined
+>d : D
+>v : string | undefined
+
+console.log(choice("a"), choice("b"), text({ a: "x" }, "a"), text({ a: "x" }, "b")); // 4n 5n x undefined
+>console.log(choice("a"), choice("b"), text({ a: "x" }, "a"), text({ a: "x" }, "b")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>choice("a") : bigint
+>choice : (k: "a" | "b") => bigint
+>"a" : "a"
+>choice("b") : bigint
+>choice : (k: "a" | "b") => bigint
+>"b" : "b"
+>text({ a: "x" }, "a") : string | undefined
+>text : (d: D, k: string) => string | undefined
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+>"a" : "a"
+>text({ a: "x" }, "b") : string | undefined
+>text : (d: D, k: string) => string | undefined
+>{ a: "x" } : { a: string; }
+>a : string
+>"x" : "x"
+>"b" : "b"
+
+// A rest element of an array has nothing to do with keys.
+const [first, { [a]: inner }, ...others] = [{ a: 1 }, { a: 2 }, { a: 3 }] as const;
+>first : { a: 1; }
+>a : "a"
+>inner : 2
+>others : [{ a: 3; }]
+>[{ a: 1 }, { a: 2 }, { a: 3 }] as const : [{ a: 1; }, { a: 2; }, { a: 3; }]
+>[{ a: 1 }, { a: 2 }, { a: 3 }] : [{ a: 1; }, { a: 2; }, { a: 3; }]
+>{ a: 1 } : { a: 1; }
+>a : 1
+>1 : 1
+>{ a: 2 } : { a: 2; }
+>a : 2
+>2 : 2
+>{ a: 3 } : { a: 3; }
+>a : 3
+>3 : 3
+
+console.log(first, inner, others);
+>console.log(first, inner, others) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>first : { a: 1; }
+>inner : 2
+>others : [{ a: 3; }]
+

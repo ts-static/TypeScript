@@ -31,6 +31,7 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - A type with an index signature is a dictionary, and any other object type is a record. `{ a: string; [key: string]: string }` is a dictionary with the known key `a`, which is always present. A record converts to a dictionary. A dictionary converts to a record only if it knows all of its properties, also the optional ones (ticket 70).
 - A comparison such as `d.a !== undefined` makes `a` known in the type of `d`, and of every record around it
 - An object literal with a computed key or the spread of a dictionary is a dictionary, which knows the keys that it certainly has
+- A rest element next to a computed key, as in `const { [key]: _, ...rest } = v`, is an error, unless the type of the key is a single literal. The type of `rest` couldn't say which property is left out (ticket 65).
 - A union value belongs to exactly one member, the first that its type converts to. So `{ x, y, z }` to `{ x } | { y }` gives `{ x }`. A union in which a later member converts to an earlier one is an error: `Dog | Animal` is allowed, `Animal | Dog` is not.
 - `===` compares contents, see Equality. `==` is removed.
 
@@ -162,7 +163,7 @@ const text = match(value,
 
    **1b, in progress:** `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments. Until then, overloads are errors. Template strings (ticket 43), classes (ticket 27), structural `===` (ticket 08), `boolean` conditions (ticket 45), and names of JavaScript's globals and unary and bitwise operators (ticket 35) are done.
 
-   Known false types and wrong results come before new features: tickets 38, 50 and 74, and the open ones of tickets 55 to 68 (56, 63, 66 and 68 are done), and tickets 77 and 78, from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done. Tickets 48 and 57 come after the other bugs. Then the tests that should find the others: tickets 51 and 52.
+   Known false types and wrong results come before new features: tickets 38, 50 and 74, and the open ones of tickets 55 to 68 (56, 63, 65, 66 and 68 are done), and tickets 77 and 78, from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done. Tickets 48 and 57 come after the other bugs. Then the tests that should find the others: tickets 51 and 52.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.

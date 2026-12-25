@@ -1,0 +1,180 @@
+//// [tests/cases/static/staticRestKeys.ts] ////
+
+=== staticRestKeys.ts ===
+// A rest element next to a computed key with a single literal type, and computed keys without a rest element
+
+const a = "a";
+>a : Symbol(a, Decl(staticRestKeys.ts, 2, 5))
+
+const key: "b" = "b";
+>key : Symbol(key, Decl(staticRestKeys.ts, 3, 5))
+
+const { [a]: x, ...withoutA } = { a: 1, b: 2, c: 3 };
+>a : Symbol(a, Decl(staticRestKeys.ts, 2, 5))
+>x : Symbol(x, Decl(staticRestKeys.ts, 4, 7))
+>withoutA : Symbol(withoutA, Decl(staticRestKeys.ts, 4, 15))
+>a : Symbol(a, Decl(staticRestKeys.ts, 4, 33))
+>b : Symbol(b, Decl(staticRestKeys.ts, 4, 39))
+>c : Symbol(c, Decl(staticRestKeys.ts, 4, 45))
+
+const { [a]: y, [key]: z, ["c"]: w, ...rest } = { a: 1, b: 2, c: 3, d: 4 };
+>a : Symbol(a, Decl(staticRestKeys.ts, 2, 5))
+>y : Symbol(y, Decl(staticRestKeys.ts, 5, 7))
+>key : Symbol(key, Decl(staticRestKeys.ts, 3, 5))
+>z : Symbol(z, Decl(staticRestKeys.ts, 5, 15))
+>"c" : Symbol(w, Decl(staticRestKeys.ts, 5, 25))
+>w : Symbol(w, Decl(staticRestKeys.ts, 5, 25))
+>rest : Symbol(rest, Decl(staticRestKeys.ts, 5, 35))
+>a : Symbol(a, Decl(staticRestKeys.ts, 5, 49))
+>b : Symbol(b, Decl(staticRestKeys.ts, 5, 55))
+>c : Symbol(c, Decl(staticRestKeys.ts, 5, 61))
+>d : Symbol(d, Decl(staticRestKeys.ts, 5, 67))
+
+const exact: { b: bigint; c: bigint } = withoutA;
+>exact : Symbol(exact, Decl(staticRestKeys.ts, 6, 5))
+>b : Symbol(b, Decl(staticRestKeys.ts, 6, 14))
+>c : Symbol(c, Decl(staticRestKeys.ts, 6, 25))
+>withoutA : Symbol(withoutA, Decl(staticRestKeys.ts, 4, 15))
+
+console.log(x, withoutA, exact === { b: 2, c: 3 }, y, z, w, rest === { d: 4 });
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticRestKeys.ts, 4, 7))
+>withoutA : Symbol(withoutA, Decl(staticRestKeys.ts, 4, 15))
+>exact : Symbol(exact, Decl(staticRestKeys.ts, 6, 5))
+>b : Symbol(b, Decl(staticRestKeys.ts, 7, 36))
+>c : Symbol(c, Decl(staticRestKeys.ts, 7, 42))
+>y : Symbol(y, Decl(staticRestKeys.ts, 5, 7))
+>z : Symbol(z, Decl(staticRestKeys.ts, 5, 15))
+>w : Symbol(w, Decl(staticRestKeys.ts, 5, 25))
+>rest : Symbol(rest, Decl(staticRestKeys.ts, 5, 35))
+>d : Symbol(d, Decl(staticRestKeys.ts, 7, 70))
+
+type D = { a: string; [key: string]: string };
+>D : Symbol(D, Decl(staticRestKeys.ts, 7, 79))
+>a : Symbol(a, Decl(staticRestKeys.ts, 9, 10))
+>key : Symbol(key, Decl(staticRestKeys.ts, 9, 23))
+
+const forget = (d: D): { [key: string]: string } => { const { [a]: _, ...r } = d; return r; };
+>forget : Symbol(forget, Decl(staticRestKeys.ts, 10, 5))
+>d : Symbol(d, Decl(staticRestKeys.ts, 10, 16))
+>D : Symbol(D, Decl(staticRestKeys.ts, 7, 79))
+>key : Symbol(key, Decl(staticRestKeys.ts, 10, 26))
+>a : Symbol(a, Decl(staticRestKeys.ts, 2, 5))
+>_ : Symbol(_, Decl(staticRestKeys.ts, 10, 61))
+>r : Symbol(r, Decl(staticRestKeys.ts, 10, 69))
+>d : Symbol(d, Decl(staticRestKeys.ts, 10, 16))
+>r : Symbol(r, Decl(staticRestKeys.ts, 10, 69))
+
+const generic = <T extends { a: bigint }>(t: T): Omit<T, "a"> => { const { [a]: _, ...r } = t; return r; };
+>generic : Symbol(generic, Decl(staticRestKeys.ts, 11, 5))
+>T : Symbol(T, Decl(staticRestKeys.ts, 11, 17))
+>a : Symbol(a, Decl(staticRestKeys.ts, 11, 28))
+>t : Symbol(t, Decl(staticRestKeys.ts, 11, 42))
+>T : Symbol(T, Decl(staticRestKeys.ts, 11, 17))
+>Omit : Symbol(Omit, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticRestKeys.ts, 11, 17))
+>a : Symbol(a, Decl(staticRestKeys.ts, 2, 5))
+>_ : Symbol(_, Decl(staticRestKeys.ts, 11, 74))
+>r : Symbol(r, Decl(staticRestKeys.ts, 11, 82))
+>t : Symbol(t, Decl(staticRestKeys.ts, 11, 42))
+>r : Symbol(r, Decl(staticRestKeys.ts, 11, 82))
+
+const g: { b: string } = generic({ a: 1, b: "s" });
+>g : Symbol(g, Decl(staticRestKeys.ts, 12, 5))
+>b : Symbol(b, Decl(staticRestKeys.ts, 12, 10))
+>generic : Symbol(generic, Decl(staticRestKeys.ts, 11, 5))
+>a : Symbol(a, Decl(staticRestKeys.ts, 12, 34))
+>b : Symbol(b, Decl(staticRestKeys.ts, 12, 40))
+
+const parameter = (k: "a", { [k]: x, ...r }: { a: bigint; b: bigint }): { b: bigint } => r;
+>parameter : Symbol(parameter, Decl(staticRestKeys.ts, 13, 5))
+>k : Symbol(k, Decl(staticRestKeys.ts, 13, 19))
+>k : Symbol(k, Decl(staticRestKeys.ts, 13, 19))
+>x : Symbol(x, Decl(staticRestKeys.ts, 13, 28))
+>r : Symbol(r, Decl(staticRestKeys.ts, 13, 36))
+>a : Symbol(a, Decl(staticRestKeys.ts, 13, 46))
+>b : Symbol(b, Decl(staticRestKeys.ts, 13, 57))
+>b : Symbol(b, Decl(staticRestKeys.ts, 13, 73))
+>r : Symbol(r, Decl(staticRestKeys.ts, 13, 36))
+
+const inKey = (k: "b"): { c: bigint } => { const { v: { [k]: _, ...r } } = { v: { b: 1, c: 2 } }; return r; };
+>inKey : Symbol(inKey, Decl(staticRestKeys.ts, 14, 5))
+>k : Symbol(k, Decl(staticRestKeys.ts, 14, 15))
+>c : Symbol(c, Decl(staticRestKeys.ts, 14, 25))
+>v : Symbol(v, Decl(staticRestKeys.ts, 14, 76))
+>k : Symbol(k, Decl(staticRestKeys.ts, 14, 15))
+>_ : Symbol(_, Decl(staticRestKeys.ts, 14, 55))
+>r : Symbol(r, Decl(staticRestKeys.ts, 14, 63))
+>v : Symbol(v, Decl(staticRestKeys.ts, 14, 76))
+>b : Symbol(b, Decl(staticRestKeys.ts, 14, 81))
+>c : Symbol(c, Decl(staticRestKeys.ts, 14, 87))
+>r : Symbol(r, Decl(staticRestKeys.ts, 14, 63))
+
+console.log(forget({ a: "x", b: "y" }), g, parameter("a", { a: 1, b: 2 }), inKey("b")); // { b: 'y' } { b: 's' } { b: 2n } { c: 2n }
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>forget : Symbol(forget, Decl(staticRestKeys.ts, 10, 5))
+>a : Symbol(a, Decl(staticRestKeys.ts, 15, 20))
+>b : Symbol(b, Decl(staticRestKeys.ts, 15, 28))
+>g : Symbol(g, Decl(staticRestKeys.ts, 12, 5))
+>parameter : Symbol(parameter, Decl(staticRestKeys.ts, 13, 5))
+>a : Symbol(a, Decl(staticRestKeys.ts, 15, 59))
+>b : Symbol(b, Decl(staticRestKeys.ts, 15, 65))
+>inKey : Symbol(inKey, Decl(staticRestKeys.ts, 14, 5))
+
+// Without a rest element, the key can have any type.
+const choice = (k: "a" | "b"): bigint => { const { [k]: v, c } = { a: 1, b: 2, c: 3 }; return v + c; };
+>choice : Symbol(choice, Decl(staticRestKeys.ts, 18, 5))
+>k : Symbol(k, Decl(staticRestKeys.ts, 18, 16))
+>k : Symbol(k, Decl(staticRestKeys.ts, 18, 16))
+>v : Symbol(v, Decl(staticRestKeys.ts, 18, 50))
+>c : Symbol(c, Decl(staticRestKeys.ts, 18, 58))
+>a : Symbol(a, Decl(staticRestKeys.ts, 18, 66))
+>b : Symbol(b, Decl(staticRestKeys.ts, 18, 72))
+>c : Symbol(c, Decl(staticRestKeys.ts, 18, 78))
+>v : Symbol(v, Decl(staticRestKeys.ts, 18, 50))
+>c : Symbol(c, Decl(staticRestKeys.ts, 18, 58))
+
+const text = (d: D, k: string): string | undefined => { const { [k]: v } = d; return v; };
+>text : Symbol(text, Decl(staticRestKeys.ts, 19, 5))
+>d : Symbol(d, Decl(staticRestKeys.ts, 19, 14))
+>D : Symbol(D, Decl(staticRestKeys.ts, 7, 79))
+>k : Symbol(k, Decl(staticRestKeys.ts, 19, 19))
+>k : Symbol(k, Decl(staticRestKeys.ts, 19, 19))
+>v : Symbol(v, Decl(staticRestKeys.ts, 19, 63))
+>d : Symbol(d, Decl(staticRestKeys.ts, 19, 14))
+>v : Symbol(v, Decl(staticRestKeys.ts, 19, 63))
+
+console.log(choice("a"), choice("b"), text({ a: "x" }, "a"), text({ a: "x" }, "b")); // 4n 5n x undefined
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>choice : Symbol(choice, Decl(staticRestKeys.ts, 18, 5))
+>choice : Symbol(choice, Decl(staticRestKeys.ts, 18, 5))
+>text : Symbol(text, Decl(staticRestKeys.ts, 19, 5))
+>a : Symbol(a, Decl(staticRestKeys.ts, 20, 44))
+>text : Symbol(text, Decl(staticRestKeys.ts, 19, 5))
+>a : Symbol(a, Decl(staticRestKeys.ts, 20, 67))
+
+// A rest element of an array has nothing to do with keys.
+const [first, { [a]: inner }, ...others] = [{ a: 1 }, { a: 2 }, { a: 3 }] as const;
+>first : Symbol(first, Decl(staticRestKeys.ts, 23, 7))
+>a : Symbol(a, Decl(staticRestKeys.ts, 2, 5))
+>inner : Symbol(inner, Decl(staticRestKeys.ts, 23, 15))
+>others : Symbol(others, Decl(staticRestKeys.ts, 23, 29))
+>a : Symbol(a, Decl(staticRestKeys.ts, 23, 45))
+>a : Symbol(a, Decl(staticRestKeys.ts, 23, 55))
+>a : Symbol(a, Decl(staticRestKeys.ts, 23, 65))
+>const : Symbol(const)
+
+console.log(first, inner, others);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>first : Symbol(first, Decl(staticRestKeys.ts, 23, 7))
+>inner : Symbol(inner, Decl(staticRestKeys.ts, 23, 15))
+>others : Symbol(others, Decl(staticRestKeys.ts, 23, 29))
+
