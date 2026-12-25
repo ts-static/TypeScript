@@ -332,6 +332,8 @@ type snapshot struct {
 	// Looked up package.json files from
 	packageJsons        []tspath.RootedFilePath
 	missingPackageJsons []tspath.RootedFilePath
+	// The directory of the ts-static runtime if it depends on which files the program has, see getMovableStaticRoot
+	staticRoot tspath.RootedDirectoryPath
 
 	// Additional fields that are not serialized but needed to track state
 

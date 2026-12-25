@@ -36,6 +36,7 @@ type readableBuildInfo struct {
 	LatestChangedDtsFile       string                                    `json:"latestChangedDtsFile,omitzero"` // Because this is only output file in the program, we dont need fileId to deduplicate name
 	EmitSignatures             []*readableBuildInfoEmitSignature         `json:"emitSignatures,omitzero"`
 	ResolvedRoot               []*readableBuildInfoResolvedRoot          `json:"resolvedRoot,omitzero"`
+	StaticRoot                 string                                    `json:"staticRoot,omitzero"`
 	Size                       int                                       `json:"size,omitzero"` // Size of the build info file
 
 	// NonIncrementalProgram info
@@ -224,6 +225,7 @@ func toReadableBuildInfo(buildInfo *incremental.BuildInfo, buildInfoText string)
 		FileNames:            buildInfoPathsAsStrings(buildInfo.FileNames),
 		LatestChangedDtsFile: buildInfo.LatestChangedDtsFile.AsString(),
 		SemanticErrors:       buildInfo.SemanticErrors,
+		StaticRoot:           buildInfo.StaticRoot.AsString(),
 		PackageJsons:         buildInfoPathsAsStrings(buildInfo.PackageJsons),
 		MissingPackageJsons:  buildInfoPathsAsStrings(buildInfo.MissingPackageJsons),
 		Size:                 len(buildInfoText),

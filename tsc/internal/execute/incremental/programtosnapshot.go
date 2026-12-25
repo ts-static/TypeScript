@@ -24,6 +24,7 @@ func programToSnapshot(program *compiler.Program, oldProgram *Program, hashWithT
 		fileOrder: core.Map(program.GetSourceFiles(), func(file *ast.SourceFile) tspath.PathKey {
 			return file.PathKey()
 		}),
+		staticRoot: getMovableStaticRoot(program),
 	}
 	to := &toProgramSnapshot{
 		program:    program,
@@ -41,6 +42,16 @@ func programToSnapshot(program *compiler.Program, oldProgram *Program, hashWithT
 		to.handlePendingCheck()
 	}
 	return snapshot
+}
+
+// getMovableStaticRoot returns the directory of the ts-static runtime if it is the common directory of all files, because neither
+// `rootDir` nor a configuration file decides it. It can then change when a file is added or removed.
+func getMovableStaticRoot(program *compiler.Program) tspath.RootedDirectoryPath {
+	options := program.Options()
+	if !options.Static.IsTrue() || options.RootDir != "" || options.ConfigFilePath != "" {
+		return ""
+	}
+	return program.CommonSourceDirectory()
 }
 
 type toProgramSnapshot struct {
@@ -269,7 +280,9 @@ func (t *toProgramSnapshot) handlePendingEmit() {
 		// If options affect emit, then we need to do complete emit per compiler options
 		// otherwise only the js or dts that needs to emitted because its different from previously emitted options
 		var pendingEmitKind FileEmitKind
-		if tsoptions.CompilerOptionsAffectEmit(t.oldProgram.snapshot.options, t.snapshot.options) {
+		if tsoptions.CompilerOptionsAffectEmit(t.oldProgram.snapshot.options, t.snapshot.options) ||
+			// Every file has to import the runtime from its new place, because the files wouldn't recognise the values of another copy.
+			t.oldProgram.snapshot.staticRoot != t.snapshot.staticRoot {
 			pendingEmitKind = GetFileEmitKind(t.snapshot.options)
 		} else {
 			pendingEmitKind = getPendingEmitKindWithOptions(t.snapshot.options, t.oldProgram.snapshot.options)

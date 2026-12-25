@@ -91,4 +91,5 @@ Known limits:
 - A generic method that needs several versions is an error (18241), like any function that can't be specialised
 - `console.log(email)` waits for ticket 44, `===` for ticket 08, and overloaded methods and constructors for ticket 17
 - `email.ts` and `email.mts` in one folder can't both declare classes, because both would write `email.classes.mjs` (error 5056)
-- Not caused by classes: an incremental build without a `tsconfig.json` or `rootDir` writes the runtime to another folder when a file outside the previous root is added. Files that aren't built again still import the old copy, so their `Error` counts as a record in the others.
+
+Found along the way, and fixed separately: in an incremental build without a `tsconfig.json` or `rootDir`, adding a file outside the previous root moved the runtime, but files that weren't built again still imported the old copy, so their `Error` counted as a record. The build info now remembers this folder, and all files are emitted again when it changes (`getMovableStaticRoot`, scenario "static runtime moves").

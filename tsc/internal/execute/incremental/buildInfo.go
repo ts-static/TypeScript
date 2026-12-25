@@ -502,6 +502,7 @@ type BuildInfo struct {
 	LatestChangedDtsFile       BuildInfoPath                  `json:"latestChangedDtsFile,omitzero"` // Because this is only output file in the program, we dont need fileId to deduplicate name
 	EmitSignatures             []*BuildInfoEmitSignature      `json:"emitSignatures,omitzero"`
 	ResolvedRoot               []*BuildInfoResolvedRoot       `json:"resolvedRoot,omitzero"`
+	StaticRoot                 BuildInfoPath                  `json:"staticRoot,omitzero"`
 
 	// NonIncrementalProgram info
 	SemanticErrors bool `json:"semanticErrors,omitzero"`

@@ -2712,6 +2712,30 @@ func TestTscIncrementalStaticVersions(t *testing.T) {
 			noChange,
 		},
 	}).run(t, "incremental")
+
+	// Without a configuration file, the runtime is in the common directory of the files. All files have to import the same one, or
+	// an `Error` of `fail.ts` is a record in `main.ts`.
+	args := []string{"--static", "--incremental", "--tsBuildInfoFile", "main.tsbuildinfo", "--module", "esnext", "--target", "esnext", "src/main.ts"}
+	(&tscInput{
+		subScenario:     "static runtime moves",
+		commandLineArgs: args,
+		files: FileMap{
+			project + "src/fail.ts":     "export class Email { x: bigint = 1; }\nexport const fail = (): Error | Email | { message: string } => new Error(\"e\");",
+			project + "src/main.ts":     "import { fail, Email } from \"./fail.js\";\nconsole.log(match(fail(), (e: Error) => \"error\", (e: Email) => \"email\", _ => \"record\"));",
+			getTestLibPathFor("static"): string(lib),
+		},
+		edits: []*tscEdit{
+			noChange,
+			{
+				caption:         "a file outside of src is added",
+				commandLineArgs: append(slices.Clip(args), "extra.ts"),
+				edit:            func(sys *TestSys) { sys.writeFileNoError(project+"extra.ts", "export const x = 1;") },
+			},
+			{caption: "no change with the added file", commandLineArgs: append(slices.Clip(args), "extra.ts")},
+			{caption: "the file is no longer part of the program", commandLineArgs: args},
+			noChange,
+		},
+	}).run(t, "incremental")
 }
 
 func TestTscIncrementalDeletion(t *testing.T) {

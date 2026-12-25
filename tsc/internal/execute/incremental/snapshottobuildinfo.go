@@ -47,6 +47,9 @@ func snapshotToBuildInfo(snapshot *snapshot, program *compiler.Program, buildInf
 		if snapshot.latestChangedDtsFile != "" {
 			buildInfo.LatestChangedDtsFile = to.fileNameRelativeToBuildInfo(snapshot.latestChangedDtsFile)
 		}
+		if snapshot.staticRoot != "" {
+			buildInfo.StaticRoot = to.directoryRelativeToBuildInfo(snapshot.staticRoot)
+		}
 	} else {
 		to.setRootOfNonIncrementalProgram()
 	}
@@ -80,6 +83,14 @@ func (t *toBuildInfo) fileNameRelativeToBuildInfo(path tspath.RootedFilePath) Bu
 		return BuildInfoPath(relativePath.AsModuleSpecifier())
 	}
 	return BuildInfoPath(path)
+}
+
+func (t *toBuildInfo) directoryRelativeToBuildInfo(directory tspath.RootedDirectoryPath) BuildInfoPath {
+	return BuildInfoPath(tspath.EnsurePathIsNonModuleName(tspath.GetRelativePathFromDirectory(
+		t.buildInfoDirectory.AsString(),
+		directory.AsString(),
+		t.caseSensitivity,
+	)))
 }
 
 func (t *toBuildInfo) serializedPathKeyRelativeToBuildInfo(path tspath.PathKey) BuildInfoPath {
