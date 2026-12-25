@@ -176,6 +176,10 @@ So one function for each pair of types isn't enough. But a conversion between gr
 - **`Unmatched<T, Q>`:** the difference `T \ Q` with type variables in CDuce and Elixir, and Xu et al. for records. Ours removes what fits `Q`, not what is a subtype of `Q`.
 - **Choosing a member before type arguments are filled in:** C#† and Java† choose overloads in generic code once. Alpuim et al. avoid the question: a type parameter can require that it is disjoint from another type.
 - **Generics checked once and compiled per type:** Rust†
+- **Constraints as conversions:** Breazu-Tannen et al. translate a bounded type parameter to a function that receives the conversion to the bound. Ours doesn't receive it, so a type argument may only differ from its constraint by properties that are forgotten.
+- **Reading a property through a constraint:** with `T extends { size: Size }`, the value has the declared type `Size`, as in Java. In Swift, it has an exact type of its own, the associated type `T.S`. Then a function can return it without another type parameter, but can't compare two of them with `==` or add numbers to one without further constraints. Go has no such reads: a field access on a type parameter is an error. We get the exact type by naming it, as in `<S extends Size>(product: { size: S }): S`.
+- **Lower bounds:** Scala's `U >: T` and Java's† `? super T`. We don't need them for functions, because a call converts its arguments, also inside lists.
+- **Changing one property of a `T`:** Robinson and Tennent showed in 1988 that bounded quantification can't type it as a function from `T` to `T`, because in their model, such a function can only return its argument. Wand's answer was a type for "all other fields", a row. With us, the result has another type, `Omit<T, "y"> & { y: double }`.
 - **Recursive types:** conversion as the largest consistent relation, and an algorithm that assumes the pair it checks, are from Amadio and Cardelli, and Brandt and Henglein†. Types of finite values, defined by induction, are as in CDuce. For ever larger types, see section 4. Soundness by induction on the steps of a program is from Wright and Felleisen†, and Siek, Thiemann and Wadler for gradual typing.
 - **Exact literals:** Go's untyped constants and Zig's `comptime_int`
 
@@ -206,7 +210,7 @@ Sources marked † are cited from memory. The others were opened and checked, so
 - Baker: Equal Rights for Functional Objects, OOPS Messenger 1993 (abstract only)
 - Benzaken, Castagna, Frisch: [CDuce: An XML-Centric General-Purpose Language](https://www.irif.fr/~gc/papers/icfp03.pdf), ICFP 2003
 - Brandt, Henglein†: Coinductive Axiomatization of Recursive Type Equality and Subtyping, Fundamenta Informaticae 1998
-- Breazu-Tannen, Coquand, Gunter, Scedrov†: [Inheritance as Implicit Coercion](https://doi.org/10.1016/0890-5401(91)90055-7), Information and Computation 1991
+- Breazu-Tannen, Coquand, Gunter, Scedrov†: [Inheritance as Implicit Coercion](https://doi.org/10.1016/0890-5401(91)90055-7), Information and Computation 1991. The translation of bounded type parameters is from their [announcement of 1988](https://seas.upenn.edu/~sweirich/types/archive/1988/msg00119.html), which was read.
 - Castagna: [Programming with Union, Intersection, and Negation Types](https://arxiv.org/pdf/2111.03354), 2024. Section 4.2 covers type tests on functions.
 - Castagna, Duboc, Valim: [The Design Principles of the Elixir Type System](https://arxiv.org/pdf/2306.06391), 2023
 - Castagna, Lanvin, Laurent, Nguyen: [Revisiting Occurrence Typing](https://arxiv.org/pdf/1907.05590), Science of Computer Programming 2022
@@ -223,6 +227,7 @@ Sources marked † are cited from memory. The others were opened and checked, so
 - Lutze, Schuster, Brachthäuser: [The Simple Essence of Monomorphization](https://se.cs.uni-tuebingen.de/publications/lutze25simple/), OOPSLA 2025 (excerpts only)
 - Malayeri, Aldrich: [Integrating Nominal and Structural Subtyping](https://doi.org/10.1007/978-3-540-70592-5_12), ECOOP 2008 (abstract only)
 - Rehman, Huang, Xie, Oliveira: [Union Types with Disjoint Switches](https://doi.org/10.4230/LIPIcs.ECOOP.2022.25), ECOOP 2022. This is λu, and also describes Ceylon.
+- Robinson, Tennent: [Bounded quantification and record-update problems](https://www.seas.upenn.edu/~sweirich/types/archive/1988/msg00148.html), and the [answer by Wand](https://www.seas.upenn.edu/~sweirich/types/archive/1988/msg00150.html), Types mailing list 1988
 - Siek, Thiemann, Wadler: [Blame and Coercion](https://homepages.inf.ed.ac.uk/wadler/papers/coercions-jfp/coercions-jfp.pdf), JFP
 - Tobin-Hochstadt, Felleisen: [Logical Types for Untyped Languages](https://www2.ccs.neu.edu/racket/pubs/icfp10-thf.pdf), ICFP 2010
 - Wright, Felleisen†: A Syntactic Approach to Type Soundness, Information and Computation 1994
@@ -239,7 +244,9 @@ Sources marked † are cited from memory. The others were opened and checked, so
 - JSON Structure: [Why Union Order Matters](https://json-structure.org/2026/09/14/why-union-order-matters.html)
 - Pydantic: [Unions](https://docs.pydantic.dev/latest/concepts/unions/)
 - Serde: [Enum representations](https://serde.rs/enum-representations.html)
-- Swift: [Dynamic Casting](https://github.com/swiftlang/swift/blob/main/docs/DynamicCasting.md#functions). The example was also run.
+- Java 11 and Go: the examples about constraints were run. Go: [issue 51576](https://golang.org/issue/51576) (search result only)
+- Scala: [Lower Type Bounds](https://docs.scala-lang.org/tour/lower-type-bounds.html) (search result only)
+- Swift: [Dynamic Casting](https://github.com/swiftlang/swift/blob/main/docs/DynamicCasting.md#functions). The example was also run, and so was the one about associated types.
 - TypeScript: [pull request 30779](https://github.com/microsoft/TypeScript/pull/30779), [release notes of 4.6](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-6.html)
 - Whiley: [Implicit Coercions in Whiley](https://whileydave.com/2011/07/21/implicit-coercions-in-whiley/), and [Language Specification](https://whiley.org/pdfs/WhileyLanguageSpec.pdf), section 9.6.4
 - Zig: [Language Reference](https://ziglang.org/documentation/master/)

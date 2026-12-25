@@ -6,7 +6,7 @@ Milestone: 1b
 Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
-Read: type theory "Generic code" and "Why types stay true"
+Read: type theory "Generic code", there also "A constraint is an upper bound"
 
 ## Problem
 
@@ -21,23 +21,31 @@ TypeScript accepts a value for `T["a"]` if it fits the constraint's `a`. With `s
 
 ## Decided
 
-By the user on 2026-12-25, for tickets 48 and 57 together, which replaces the decision to postpone them:
+By the user on 2026-12-25. It replaces the decision from earlier on the same day that `t.a` always has the exact type `T["a"]`:
 
-- A value is accepted for a type that depends on `T`, such as `T["a"]` or `keyof T`, only if it fits for every possible `T`
-- Reading `t.a` always has the exact type `T["a"]`, not `string`, and can be used like a `string`. So `const x = t.a; return x` works without an annotation. The same holds for `t[k]`, for patterns such as `{ a }: T`, for `t.p.q` and for elements such as `T[0]`.
-- An optional property keeps the type of the constraint: `t.nick` is a `string | undefined`, because `T` may not have `nick` at all
+- A value is accepted for a type that depends on `T`, such as `T["a"]` or `keyof T`, only if it fits for every possible `T` (together with ticket 57)
+- **`t.a` has the type that the constraint declares**, `string` in the example, as it does today. Properties that the declared type doesn't have are dropped. The same holds for patterns such as `{ a }: T`, for `t.p.q`, `t["a"]`, and for elements such as `t[0]`.
+- So `=> t.a` is an error for the result type `T["a"]`. A function that returns the exact type names it: `<S extends Size>(product: { size: S }): S => product.size`, which works today.
+- `t[k]` with a `K extends keyof T` keeps the exact type `T[K]`
+- An optional property stays as it is: `t.nick` is a `string | undefined`
 - For a fixed type with a generic key, such as `Sizes[K]` where every property is a `double`, `0.0` is still accepted, because it fits for every key. Check a `K` that is `never`, as in `<K extends keyof Sizes>(): Sizes[K] => 0.0`.
 - A function that computes a new value uses its own type: `{ ...v, price: v.price * 2.0 }` has the type `Omit<T, "price"> & { price: double }`, which is inferred
+- Rejected: `t.a` always has the type `T["a"]`. Then `{ unit: "cm", ...product.size }`, `a.size === b.size`, and `fold(rest, first.price, (sum, item) => sum + item.price)` are errors, and a spread or `===` can change its result.
 - Rejected: `t.a` is a `T["a"]` only where the expected type depends on a type parameter
-- In an earlier experiment, 14 tests changed, 3 of them in their errors. If a sensible program breaks, ask the user.
 
-The rule is probably in `structuredTypeRelatedToWorker` in `checker/relater.go`, in the case for a target with `TypeFlagsIndexedAccess`.
+The theory is in "Generic code" of the type theory, "A constraint is an upper bound".
+
+The rule is probably in `structuredTypeRelatedToWorker` in `checker/relater.go`, in the case for a target with `TypeFlagsIndexedAccess`. An experiment on 2026-12-25 didn't use the constraint there if the type of the object is generic, which made the programs above errors.
+
+The error should suggest to name the type, if the value was read from a `T`.
 
 ## Done when
 
 - [ ] Both programs are errors, and so is the same with `T extends string[]` and `T[0]`
-- [ ] Returning `t.a`, `t[k]` or a value of another variable of type `T["a"]` still works, with printed output
-- [ ] `const x = t.a; return x`, patterns, `t.p.q`, `t.nick` and `Sizes[K]` are covered
+- [ ] `return t.a` for the result type `T["a"]` is an error that suggests to name the type. Existing tests that do this are changed, such as `length`, `field`, `tuple` and `index` in `staticGenericKeys`, and `staticJoinedLabels`.
+- [ ] Returning `t[k]` as `T[K]`, a value of another variable of type `T["a"]`, and a property with a named type still work, with printed output
+- [ ] Reads by name, patterns, `t.p.q`, `t["a"]`, `t[0]`, `t.nick` and `Sizes[K]` are covered, with printed output that shows that undeclared properties are dropped
+- [ ] A spread of `t.a` before and after other properties, `===` and the `fold` above still work
 - [ ] Changing one property and keeping the others of `T` works, with printed output
 - [ ] Conversions, arguments and results of `match` with such a target are covered
 
@@ -45,4 +53,4 @@ The rule is probably in `structuredTypeRelatedToWorker` in `checker/relater.go`,
 
 Postponed by the user on 2026-12-25, and decided later on the same day.
 
-An experiment on 2026-12-25, which was reverted, showed that `t.a` has the type `string`, so `=> t.a` only compiles because of the unsound rule. Therefore the type of `t.a` has to change too.
+An experiment on 2026-12-25, which was reverted, showed that `t.a` has the type `string`, so `=> t.a` only compiles because of the unsound rule. The decision above makes such functions errors instead.

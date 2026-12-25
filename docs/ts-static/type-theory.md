@@ -284,6 +284,24 @@ For the same reason as with numbers, an array doesn't satisfy `T extends { lengt
 
 A spread of a `T` keeps the properties of `T` that aren't replaced: for `v: T`, `{ ...v, y: 2.0 }` has type `Omit<T, "y"> & { y: double }`. The constraint has to prove that `T` is a record, as `T extends { x: 1 }` does, because the spread of a string or an array is neither. Nothing can stand before `...v`, and what follows must always be present. Otherwise the type would have to say which properties `T` doesn't have.
 
+**A constraint is an upper bound.** `T extends C` says that every value of `T` converts to `C`, and nothing else about `T`. For subtyping as conversion, Breazu-Tannen et al. translate such a type to a function that receives the conversion, `ForAll a<r. s = ForAll a. (a -> r) -> s`. In ts-static, the function doesn't receive it, because the body uses the value as it is. That is why a type argument has to satisfy its constraint without converting numbers. What is left of the conversion is to forget properties, which works the same for every `T`.
+
+The rules for reading a value and for creating one follow from this:
+
+```ts
+type Size = { width: double; height: double };
+const label = <T extends { size: Size }>(product: T) => ({ unit: "cm", ...product.size }); // product.size is a Size
+const getSize = <S extends Size>(product: { size: S }): S => product.size; // keeps all of it
+```
+
+- **Reading goes through the constraint.** `product.size` has the declared type `Size`, as if `product` were converted to `{ size: Size }` first. If the type argument declares more, such as a `unit`, it is dropped. The same holds for patterns, for `v.p.q`, for `v["size"]`, and for elements such as `v[0]`.
+- **A type that has a name stays exact.** A `v: T` keeps all of its properties when it is passed on, and so does the `size: S` in `getSize`. A generic key names the type too: `v[k]` has type `T[K]`, see below.
+- **Creating a value needs a lower bound**, a type that converts to `T` whatever `T` is. There is none except `never`, because a type argument can always be smaller than the constraint. So nothing converts to `T` or `T["size"]` but values that already have this type. Neither does `product.size`, whose type is `Size`: a function that returns the exact type has to name it, as `getSize` does. For a fixed type with a generic key, such as `Sizes[K]`, the lower bound is what fits for every key.
+- **`keyof` turns the direction around.** If `T` converts to `C`, `T` has at least the keys that `C` requires. So these keys are a lower bound of `keyof T`, and convert to it. An optional key of `C` doesn't, because `T` may not declare it.
+- **Type parameters need no lower bounds of their own**, such as `U >: T` in Scala. They would let a function accept a list and an element of a wider type. Here `<U>(list: U[], item: U): U[]` does, because the call converts the list to `U[]`.
+
+The translation of Breazu-Tannen et al. relies on coherence: every way to convert a value gives the same result. Ours doesn't have this property, so the body has to fix the way. A read converts from the type argument to the constraint in one step, and the member of a union is chosen before `T` is known (ADR 0004).
+
 **Generic keys.** `<T, K extends keyof T>(t: T, k: K): T[K] => t[k]` works for every `T`, although it can find nothing, or a value that needs a conversion:
 
 - **Only records and dictionaries have keys.** `keyof T` is `never` for a string, a number, an array, a tuple, a function and a class, because JavaScript stores `length` as a plain number and methods without their value. A property that is named by a literal can be read, because the compiler knows what to convert: `T["length"]` for `T extends string[]`, or `"abc"[k]` for a `K extends "length"`.
@@ -335,7 +353,7 @@ Each call tests `j` against a deeper type, and some `Json` value tells any two o
 
 **Conversions are sound.** If `v : S` and `S ≤ T`, then the result has type `T`. The value belongs to some `Pᵢ`, which converts to at least one `Qⱼ`. Converting to a plain type gives exactly its declared properties, each with the right type by induction. "Recursive types" below says on what.
 
-**Reads are sound.** The value belongs to one member, so the property has the type that this member declares, or is missing where it is optional. With a key that isn't known, the property is one that a record declares, or an entry of a dictionary, which can be missing, or a known key, whose value is converted to the type of the entries. With a generic key, the version for `T` and `K` does the same.
+**Reads are sound.** The value belongs to one member, so the property has the type that this member declares, or is missing where it is optional. With a key that isn't known, the property is one that a record declares, or an entry of a dictionary, which can be missing, or a known key, whose value is converted to the type of the entries. With a generic key, the version for `T` and `K` does the same. A read from a `T` with a known key converts the value to the type that the constraint declares, which every type argument allows. And no value is created for `T`, `T["a"]` or `keyof T` unless it has this type for every type argument.
 
 **Known keys are sound.** A value under a key is only `undefined` if the key is missing, or if the type of the entries mentions `undefined`. So after `d.a !== undefined`, the key `a` is present and its value isn't `undefined`, which is what the narrowed type of `d` says. Values never change, so this stays true in closures and copies. The value is the same one, also for a record around `d`.
 
