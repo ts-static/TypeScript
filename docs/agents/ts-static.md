@@ -89,13 +89,23 @@ Above about 200,000 tokens of context, or once the conversation has been summari
 
 ## Parallel sessions
 
-Only one session at a time edits code in a checkout. If `git status` shows changes that aren't yours, or another session is working there, use a worktree with a branch of its own:
+One session at a time works on ts-static. If you find a bug on the way that isn't part of your task, write a ticket, or suggest a session with a button whose prompt says to start after the current one has committed. If another session is editing the main checkout, tell the user and wait, instead of working next to it.
+
+The exception is work on a separate part of the code, such as the playground or documents, or when the user asks for it. Use the second worktree for that, `../TypeScript-2`, and `../ts-static-playground-2` for the playground. They are permanent: Go caches its results for each path, so every new worktree would add about 10 GB to the cache and build everything again. Don't create others.
+
+A worktree is free if `git status` is clean and no branch is checked out. If it isn't free, wait or ask the user. To start, in `../TypeScript-2`:
 
 ```sh
-git worktree add -b ts-static-<topic> ../TypeScript-<topic> ts-static
-cp -cR node_modules ../TypeScript-<topic>/node_modules   # macOS: a copy that takes no space
+git switch -c ts-static-<topic> ts-static
+git clean -fdXq tsc/testdata/baselines/local     # results of the previous task, which baseline-accept would accept
 ```
 
-- For the playground, do the same in `../ts-static-playground`, and copy `packages/playground-v2/node_modules`. Run its scripts with `TS_STATIC_REPO=<path of the compiler's worktree>`.
-- When done, rebase the branch onto `ts-static` and run the full check again. Then run `git merge --ff-only ts-static-<topic>` in the main checkout. If it refuses because of another session's changes, leave the branch and tell the user.
-- Remove your worktree and branch after the merge.
+If `package-lock.json` has changed since the last task, replace `node_modules` with a copy of the main checkout's: `cp -cR`, which takes no space on macOS. Run the playground's scripts with `TS_STATIC_REPO=<path of the compiler's worktree>`.
+
+To finish, one full check is enough:
+
+1. Commit, and rebase onto `ts-static`.
+2. Run the full check, and amend the commit if something needs a fix.
+3. In the main checkout, run `git merge --ff-only ts-static-<topic>`. If `ts-static` has moved in the meantime, rebase again and run only `check.mjs quick`. Repeat the full check only if the rebase had conflicts.
+4. If git refuses because of another session's uncommitted changes, leave the branch and tell the user.
+5. Free the worktree: `git switch --detach`, then `git branch -d ts-static-<topic>`.
