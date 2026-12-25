@@ -71,6 +71,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. Of these, only ti
 | The same in a union with a member that has the property | fixes, the type includes `undefined` | `staticUnionReads`, `staticUnionReadsErrors` |
 | The same for `T[K]`, if `T` is a dictionary | fixes, `T[K]` includes `undefined` | `staticGenericKeys`, `staticGenericKeysErrors` |
 | The same for `T[K]`, if `T` is an array | bans, `keyof` is `never` | `staticGenericKeysErrors` |
+| `T[K]` is the type of the entries for `K = string`, also if the key finds a property with a narrower type | fixes, the value is converted in a version for `K` | `staticGenericKnownKeys`, `staticGenericKnownKeysErrors` |
 | `m[k]` for a mapped type over `keyof T` ignores that `T` can be a dictionary or have optional properties | fixes, the type includes `undefined` | `staticGenericKeys`, `staticGenericKeysErrors` |
 | The same for a mapped type over `K extends string`, if `K` is `string` | fixes, the type includes `undefined` | `staticGenericKeys`, `staticGenericKeysErrors` |
 | `T[K]` converts to `Required<T>[K]` | bans, unless the constraint requires the key | `staticGenericKeys`, `staticGenericKeysErrors` |

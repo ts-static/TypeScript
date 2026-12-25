@@ -107,7 +107,7 @@ const get = (t, k) => __get_1(t, k);
 const known = { a: 1n };
 const a1 = get({}, "b");
 const a2 = get(known, "b");
-const a3 = (t, k) => __get_1(t, k);
+const a3 = () => { };
 const a4 = (t, k) => __get_1(t, k);
 const a5 = a4({}, "b");
 const a6 = (t, k) => __get_1(t.d, k);
@@ -136,13 +136,13 @@ const c5 = (m, k) => __get_1(m, k);
 const c6 = (m, k) => __get_1(m, k);
 const c7 = (m, i) => __get_1(m, Number(i));
 const c8 = (m) => __get_1(m, "b");
-const c9 = (m, k) => __get_1(m, k);
+const c9 = () => { };
 const c10 = (m) => __get_1(m, "b");
 // `Required<T>` promises a value where `T` has none.
-const d1 = (t, k) => __get_1(t, k);
+const d1 = () => { };
 const d2 = (t, k) => t[k];
-const d3 = (t, k, f) => f(__get_1(t, k));
-const d4 = (t, k) => __get_1(t, k);
+const d3 = () => { };
+const d4 = () => { };
 const d5 = (t, k) => __get_1(t, k);
 // Values without keys don't convert to a mapped type, although they have none that it doesn't know.
 const e1 = () => ["a"];

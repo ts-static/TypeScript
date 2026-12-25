@@ -84,12 +84,7 @@ function modify(p, q, xs, ys, pair, d) {
     ({ x: p.x } = q);
     for (p.x of xs) { }
 }
-function modifyGeneric(value, key, replacement, xs) {
-    value.x = 1.0;
-    value[key] = replacement;
-    delete value[key];
-    xs[0] = value;
-}
+function modifyGeneric() { }
 function modifyMapped(p, t, key, replacement) {
     p.x = 2.0;
     t[key] = replacement;

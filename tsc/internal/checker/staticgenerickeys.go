@@ -5,8 +5,8 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 )
 
-// Generic code can read a value with a key that it doesn't know, as in `<T, K extends keyof T>(t: T, k: K) => t[k]`. The emitted
-// code is the same for every `T`, so in ts-static, the types make sure that it is right:
+// Generic code can read a value with a key that it doesn't know, as in `<T, K extends keyof T>(t: T, k: K) => t[k]`. In ts-static,
+// the types say what it can find. Whether the value needs a conversion is decided in staticgenericreads.go.
 //
 //   - Only records and dictionaries have keys. For a string, an array, a function or a class, `keyof` is `never`, because
 //     `length` and methods need a conversion that depends on `T`. A property that is named by a literal can still be read.

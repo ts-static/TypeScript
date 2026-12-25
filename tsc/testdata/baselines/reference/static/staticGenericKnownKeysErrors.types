@@ -1,0 +1,234 @@
+//// [tests/cases/static/staticGenericKnownKeysErrors.ts] ////
+
+=== staticGenericKnownKeysErrors.ts ===
+// A pattern with a generic key is an error if the key can find a value that has to be converted, because the conversion depends on
+// the type arguments. `values[key]` works in all of these places, see staticGenericKnownKeys.
+
+
+export {};
+
+type OnNumber = () => bigint;
+>OnNumber : OnNumber
+
+type OnText = () => string;
+>OnText : OnText
+
+type Prices = { shipping: 5; [item: string]: double };
+>Prices : Prices
+>shipping : 5
+>item : string
+
+type Handlers = { first: OnNumber; [name: string]: OnNumber | OnText };
+>Handlers : Handlers
+>first : OnNumber
+>name : string
+
+const a1 = <T, K extends keyof T>(values: T, key: K): T[K] => { const { [key]: x } = values; return x; };
+>a1 : <T, K extends keyof T>(values: T, key: K) => T[K]
+><T, K extends keyof T>(values: T, key: K): T[K] => { const { [key]: x } = values; return x; } : <T, K extends keyof T>(values: T, key: K) => T[K]
+>values : T
+>key : K
+>key : K
+>x : T[K]
+>values : T
+>x : T[K]
+
+const a2 = <T extends { a: 1 }, K extends keyof T>(values: T, key: K): T[K] => { const { [key]: x } = values; return x; };
+>a2 : <T extends { a: 1; }, K extends keyof T>(values: T, key: K) => T[K]
+><T extends { a: 1 }, K extends keyof T>(values: T, key: K): T[K] => { const { [key]: x } = values; return x; } : <T extends { a: 1; }, K extends keyof T>(values: T, key: K) => T[K]
+>a : 1
+>values : T
+>key : K
+>key : K
+>x : T[K]
+>values : T
+>x : T[K]
+
+const a3 = <K extends string>(values: Prices, key: K) => { const { [key]: x } = values; return x; };
+>a3 : <K extends string>(values: Prices, key: K) => Prices[K]
+><K extends string>(values: Prices, key: K) => { const { [key]: x } = values; return x; } : <K extends string>(values: Prices, key: K) => Prices[K]
+>values : Prices
+>key : K
+>key : K
+>x : Prices[K]
+>values : Prices
+>x : Prices[K]
+
+const a4 = <T extends { v: Prices }, K extends string>(values: T, key: K) => { const { v: { [key]: x } } = values; return x; };
+>a4 : <T extends { v: Prices; }, K extends string>(values: T, key: K) => Prices[K]
+><T extends { v: Prices }, K extends string>(values: T, key: K) => { const { v: { [key]: x } } = values; return x; } : <T extends { v: Prices; }, K extends string>(values: T, key: K) => Prices[K]
+>v : Prices
+>values : T
+>key : K
+>v : any
+>key : K
+>x : Prices[K]
+>values : T
+>x : Prices[K]
+
+const a5 = <T, K extends keyof T>(values: { [P in keyof T]: { v: T[P] } }, key: K) => { const { [key]: x } = values; return x; };
+>a5 : <T, K extends keyof T>(values: { [P in keyof T]: { v: T[P]; }; }, key: K) => { [P in keyof T]: { v: T[P]; }; }[K]
+><T, K extends keyof T>(values: { [P in keyof T]: { v: T[P] } }, key: K) => { const { [key]: x } = values; return x; } : <T, K extends keyof T>(values: { [P in keyof T]: { v: T[P]; }; }, key: K) => { [P in keyof T]: { v: T[P]; }; }[K]
+>values : { [P in keyof T]: { v: T[P]; }; }
+>v : T[P]
+>key : K
+>key : K
+>x : { [P in keyof T]: { v: T[P]; }; }[K]
+>values : { [P in keyof T]: { v: T[P]; }; }
+>x : { [P in keyof T]: { v: T[P]; }; }[K]
+
+// In every place that has a pattern
+const b1 = <T extends { a: 1 }, K extends keyof T>(key: K, { [key]: x }: T) => x;
+>b1 : <T extends { a: 1; }, K extends keyof T>(key: K, { [key]: x }: T) => T[K]
+><T extends { a: 1 }, K extends keyof T>(key: K, { [key]: x }: T) => x : <T extends { a: 1; }, K extends keyof T>(key: K, { [key]: x }: T) => T[K]
+>a : 1
+>key : K
+>key : K
+>x : T[K]
+>x : T[K]
+
+const b2 = <T extends { a: 1 }, K extends keyof T>(values: { v: T }, key: K) => { const { v: { [key]: x } } = values; return x; };
+>b2 : <T extends { a: 1; }, K extends keyof T>(values: { v: T; }, key: K) => T[K]
+><T extends { a: 1 }, K extends keyof T>(values: { v: T }, key: K) => { const { v: { [key]: x } } = values; return x; } : <T extends { a: 1; }, K extends keyof T>(values: { v: T; }, key: K) => T[K]
+>a : 1
+>values : { v: T; }
+>v : T
+>key : K
+>v : any
+>key : K
+>x : T[K]
+>values : { v: T; }
+>x : T[K]
+
+const b3 = <T extends { a: 1 }, K extends keyof T>(all: T[], key: K) => { for (const { [key]: x } of all) console.log(x === undefined); };
+>b3 : <T extends { a: 1; }, K extends keyof T>(all: T[], key: K) => void
+><T extends { a: 1 }, K extends keyof T>(all: T[], key: K) => { for (const { [key]: x } of all) console.log(x === undefined); } : <T extends { a: 1; }, K extends keyof T>(all: T[], key: K) => void
+>a : 1
+>all : T[]
+>key : K
+>key : K
+>x : T[K]
+>all : T[]
+>console.log(x === undefined) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>x === undefined : boolean
+>x : T[K]
+>undefined : undefined
+
+// Functions that can need a label
+const c1 = <K extends string>(values: Handlers, key: K) => { const { [key]: f } = values; return f; };
+>c1 : <K extends string>(values: Handlers, key: K) => Handlers[K]
+><K extends string>(values: Handlers, key: K) => { const { [key]: f } = values; return f; } : <K extends string>(values: Handlers, key: K) => Handlers[K]
+>values : Handlers
+>key : K
+>key : K
+>f : Handlers[K]
+>values : Handlers
+>f : Handlers[K]
+
+const c2 = <K extends "a" | "b">(values: { a: OnNumber; b: OnText }, key: K) => { const { [key]: f } = values; return f; };
+>c2 : <K extends "a" | "b">(values: { a: OnNumber; b: OnText; }, key: K) => { a: OnNumber; b: OnText; }[K]
+><K extends "a" | "b">(values: { a: OnNumber; b: OnText }, key: K) => { const { [key]: f } = values; return f; } : <K extends "a" | "b">(values: { a: OnNumber; b: OnText; }, key: K) => { a: OnNumber; b: OnText; }[K]
+>values : { a: OnNumber; b: OnText; }
+>a : OnNumber
+>b : OnText
+>key : K
+>key : K
+>f : { a: OnNumber; b: OnText; }[K]
+>values : { a: OnNumber; b: OnText; }
+>f : { a: OnNumber; b: OnText; }[K]
+
+const c3 = <T extends { a: OnNumber; b: OnText }, K extends "a" | "b">(values: T, key: K) => { const { [key]: f } = values; return f; };
+>c3 : <T extends { a: OnNumber; b: OnText; }, K extends "a" | "b">(values: T, key: K) => T[K]
+><T extends { a: OnNumber; b: OnText }, K extends "a" | "b">(values: T, key: K) => { const { [key]: f } = values; return f; } : <T extends { a: OnNumber; b: OnText; }, K extends "a" | "b">(values: T, key: K) => T[K]
+>a : OnNumber
+>b : OnText
+>values : T
+>key : K
+>key : K
+>f : T[K]
+>values : T
+>f : T[K]
+
+// These need no conversion.
+const d1 = <T extends { a: bigint }, K extends "a">(values: T, key: K) => { const { [key]: x } = values; return x; };
+>d1 : <T extends { a: bigint; }, K extends "a">(values: T, key: K) => T[K]
+><T extends { a: bigint }, K extends "a">(values: T, key: K) => { const { [key]: x } = values; return x; } : <T extends { a: bigint; }, K extends "a">(values: T, key: K) => T[K]
+>a : bigint
+>values : T
+>key : K
+>key : K
+>x : T[K]
+>values : T
+>x : T[K]
+
+const d2 = <T extends { a: bigint; b: string }, K extends "a" | "b">(values: T, key: K) => { const { [key]: x } = values; return x; };
+>d2 : <T extends { a: bigint; b: string; }, K extends "a" | "b">(values: T, key: K) => T[K]
+><T extends { a: bigint; b: string }, K extends "a" | "b">(values: T, key: K) => { const { [key]: x } = values; return x; } : <T extends { a: bigint; b: string; }, K extends "a" | "b">(values: T, key: K) => T[K]
+>a : bigint
+>b : string
+>values : T
+>key : K
+>key : K
+>x : T[K]
+>values : T
+>x : T[K]
+
+const d3 = <K extends string>(values: { [name: string]: OnNumber | OnText }, key: K) => { const { [key]: f } = values; return f; };
+>d3 : <K extends string>(values: { [name: string]: OnNumber | OnText; }, key: K) => OnNumber | OnText | undefined
+><K extends string>(values: { [name: string]: OnNumber | OnText }, key: K) => { const { [key]: f } = values; return f; } : <K extends string>(values: { [name: string]: OnNumber | OnText; }, key: K) => OnNumber | OnText | undefined
+>values : { [name: string]: OnNumber | OnText; }
+>name : string
+>key : K
+>key : K
+>f : OnNumber | OnText | undefined
+>values : { [name: string]: OnNumber | OnText; }
+>f : OnNumber | OnText | undefined
+
+// `read` depends on the type arguments, so it can't be stored or passed while it is generic.
+const read = <T, K extends keyof T>(values: T, key: K): T[K] => values[key];
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+><T, K extends keyof T>(values: T, key: K): T[K] => values[key] : <T, K extends keyof T>(values: T, key: K) => T[K]
+>values : T
+>key : K
+>values[key] : T[K]
+>values : T
+>key : K
+
+const tools = { read: <T, K extends keyof T>(values: T, key: K): T[K] => values[key] };
+>tools : { read: <T, K extends keyof T>(values: T, key: K) => T[K]; }
+>{ read: <T, K extends keyof T>(values: T, key: K): T[K] => values[key] } : { read: <T, K extends keyof T>(values: T, key: K) => T[K]; }
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+><T, K extends keyof T>(values: T, key: K): T[K] => values[key] : <T, K extends keyof T>(values: T, key: K) => T[K]
+>values : T
+>key : K
+>values[key] : T[K]
+>values : T
+>key : K
+
+const pass = (f: <T, K extends keyof T>(values: T, key: K) => T[K]) => f;
+>pass : (f: <T, K extends keyof T>(values: T, key: K) => T[K]) => <T, K extends keyof T>(values: T, key: K) => T[K]
+>(f: <T, K extends keyof T>(values: T, key: K) => T[K]) => f : (f: <T, K extends keyof T>(values: T, key: K) => T[K]) => <T, K extends keyof T>(values: T, key: K) => T[K]
+>f : <T, K extends keyof T>(values: T, key: K) => T[K]
+>values : T
+>key : K
+>f : <T, K extends keyof T>(values: T, key: K) => T[K]
+
+pass(read);
+>pass(read) : <T, K extends keyof T>(values: T, key: K) => T[K]
+>pass : (f: <T, K extends keyof T>(values: T, key: K) => T[K]) => <T, K extends keyof T>(values: T, key: K) => T[K]
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+
+const curried = <K extends string>(key: K) => <T extends { [name: string]: bigint }>(values: T) => values[key];
+>curried : <K extends string>(key: K) => <T extends { [name: string]: bigint; }>(values: T) => T[K]
+><K extends string>(key: K) => <T extends { [name: string]: bigint }>(values: T) => values[key] : <K extends string>(key: K) => <T extends { [name: string]: bigint; }>(values: T) => T[K]
+>key : K
+><T extends { [name: string]: bigint }>(values: T) => values[key] : <T extends { [name: string]: bigint; }>(values: T) => T[K]
+>name : string
+>values : T
+>values[key] : T[K]
+>values : T
+>key : K
+

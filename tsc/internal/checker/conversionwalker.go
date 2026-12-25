@@ -249,17 +249,25 @@ func (w *conversionWalker) getSource(node *ast.Node) (*Type, bool) {
 // also reach, or nil. They may have more properties than the type of the index signature.
 func (w *conversionWalker) getIndexedType(node *ast.Node) *Type {
 	c := w.c
-	indexType := c.getTypeOfExpression(node.AsElementAccessExpression().ArgumentExpression)
-	if everyType(indexType, isTypeUsableAsPropertyName) {
+	if w.hasGenericKey(node) {
+		// The value was converted already, see visitGenericRead.
 		return nil
 	}
 	objectType := (&conversionPlanner{c: c}).constraintOf(c.GetNonNullableType(w.typeOf(node.Expression())))
+	return c.getKnownTypes(objectType, c.getTypeOfExpression(node.AsElementAccessExpression().ArgumentExpression))
+}
+
+// getKnownTypes is getIndexedType for an object and a key of given types.
+func (c *Checker) getKnownTypes(objectType *Type, keyType *Type) *Type {
+	if everyType(keyType, isTypeUsableAsPropertyName) {
+		return nil
+	}
 	var types []*Type
 	for _, t := range objectType.Distributed() {
-		if t.flags&TypeFlagsObject == 0 || c.isArrayOrTupleType(t) || c.isGenericObjectType(t) {
+		if t.flags&(TypeFlagsObject|TypeFlagsIntersection) == 0 || c.isArrayOrTupleType(t) || c.isGenericObjectType(t) {
 			continue
 		}
-		info := c.getApplicableIndexInfo(t, indexType)
+		info := c.getApplicableIndexInfo(t, keyType)
 		if info == nil {
 			continue
 		}
@@ -290,6 +298,10 @@ func (w *conversionWalker) isOpen(node *ast.Node) bool {
 		return symbol != nil && symbol != c.unknownSymbol && symbol != c.undefinedSymbol &&
 			(w.isGeneric(c.getTypeOfSymbol(symbol)) || w.isOpenBinding(symbol.ValueDeclaration()))
 	case ast.KindPropertyAccessExpression, ast.KindElementAccessExpression:
+		if w.hasGenericKey(node) {
+			// The value has the type `T[K]`, see visitGenericRead. The checker can replace this by its constraint.
+			return w.isGeneric(c.getTypeOfExpression(node.Expression()))
+		}
 		if w.isOpenReceiver(node.Expression()) {
 			return true
 		}
@@ -465,6 +477,7 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 			w.convert(initializer, c.getTypeOfSymbol(c.getSymbolOfDeclaration(node)))
 		}
 	case ast.KindBindingElement:
+		w.checkGenericKeyOfPattern(node)
 		if initializer := node.Initializer(); initializer != nil {
 			if ast.IsIdentifier(node.Name()) {
 				w.convert(initializer, c.getTypeOfSymbol(c.getSymbolOfDeclaration(node)))
@@ -497,6 +510,10 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 		w.visitBinary(node)
 	case ast.KindPropertyAccessExpression, ast.KindElementAccessExpression:
 		w.skip(node.Expression())
+		if w.hasGenericKey(node) {
+			w.visitGenericRead(node)
+			break
+		}
 		w.read(node.Expression(), func(w *conversionWalker) (*Type, *Type, *valueReader) {
 			_, reader := w.getAccess(node)
 			if reader == nil {

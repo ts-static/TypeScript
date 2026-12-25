@@ -97,11 +97,15 @@ func (w *conversionWalker) getKeysOfAccess(node *ast.Node, member *Type) []partK
 	if ast.IsPropertyAccessExpression(node) {
 		return []partKey{propertyKey(node.Name().Text())}
 	}
-	indexType := c.getTypeOfExpression(node.AsElementAccessExpression().ArgumentExpression)
-	if !everyType(indexType, isTypeUsableAsPropertyName) {
+	return p.getKeysOfType(member, c.getTypeOfExpression(node.AsElementAccessExpression().ArgumentExpression))
+}
+
+// getKeysOfType returns the parts of a value that a key of a type can find.
+func (p *conversionPlanner) getKeysOfType(member *Type, keyType *Type) []partKey {
+	if !everyType(keyType, isTypeUsableAsPropertyName) {
 		return p.getPartKeys(member)
 	}
-	return core.Map(indexType.Distributed(), func(t *Type) partKey {
+	return core.Map(keyType.Distributed(), func(t *Type) partKey {
 		return p.getKeyOfName(member, getPropertyNameFromType(t))
 	})
 }
@@ -126,6 +130,10 @@ func (w *conversionWalker) getAccess(node *ast.Node) (*Type, *valueReader) {
 	c := w.c
 	p := &conversionPlanner{c: c}
 	result := w.typeOf(node)
+	if w.hasGenericKey(node) {
+		// See visitGenericRead.
+		return result, nil
+	}
 	object := node.Expression()
 	objectType := c.GetNonNullableType(w.typeOf(object))
 	if c.isErrorType(objectType) || p.isGeneric(objectType) || w.isOpen(object) {
@@ -137,7 +145,16 @@ func (w *conversionWalker) getAccess(node *ast.Node) (*Type, *valueReader) {
 		// The library uses the whole object at its type.
 		return result, &valueReader{union: w.typeOf(object)}
 	}
-	objectUnion := w.getLabelUnion(object)
+	names, _ := w.getNamesOfAccess(node)
+	union, reader := w.getPartsOfAccess(objectType, w.getLabelUnion(object), names, methods, func(member *Type) []partKey { return w.getKeysOfAccess(node, member) })
+	return core.OrElse(union, result), reader
+}
+
+// getPartsOfAccess is getAccess for an object of a known type, of which certain methods and parts can be read. The names are nil if
+// they aren't known, and the union is nil if nothing can be read.
+func (w *conversionWalker) getPartsOfAccess(objectType *Type, objectUnion *Type, names []string, methods []*Type, getKeys func(member *Type) []partKey) (*Type, *valueReader) {
+	c := w.c
+	p := &conversionPlanner{c: c}
 	var types, unions []*Type
 	for _, method := range methods {
 		// The function that is bound has no label yet.
@@ -148,7 +165,7 @@ func (w *conversionWalker) getAccess(node *ast.Node) (*Type, *valueReader) {
 		if isPrimitiveConversionType(member) {
 			continue
 		}
-		for _, key := range w.getKeysOfAccess(node, member) {
+		for _, key := range getKeys(member) {
 			if part := p.getPart(member, key); part != nil {
 				types = append(types, part)
 				unions = core.AppendIfUnique(unions, p.getLabelledUnion(part, p.getPartUnion(member, objectUnion, key)))
@@ -157,14 +174,13 @@ func (w *conversionWalker) getAccess(node *ast.Node) (*Type, *valueReader) {
 	}
 	switch len(unions) {
 	case 0:
-		return result, nil
+		return nil, nil
 	case 1:
 		return unions[0], nil
 	}
 	union := c.getUnionType(types)
-	names, _ := w.getNamesOfAccess(node)
 	return union, &valueReader{names: names, part: func(member *Type, key partKey, partType *Type) *valueReader {
-		for _, other := range w.getKeysOfAccess(node, member) {
+		for _, other := range getKeys(member) {
 			if key == other || key.isRest && !other.isElement && c.getPropertyOfType(member, other.name) == nil {
 				return &valueReader{union: union, isAccess: true}
 			}
@@ -258,9 +274,16 @@ func (w *conversionWalker) getPatternReader(pattern *ast.Node) *valueReader {
 func (w *conversionWalker) getComputedReader(element *ast.Node, partType *Type) *valueReader {
 	c := w.c
 	reader := w.getVariableReader(element)
-	declared := w.getTypeOfComputedRead(element)
+	parentType, keyType := w.getOperandsOfComputedRead(element)
+	if parentType == nil {
+		return reader
+	}
+	declared := c.getIndexedAccessTypeOrUndefined(parentType, keyType, AccessFlagsExpressionPosition|AccessFlagsAllowMissing, nil /*accessNode*/, nil /*alias*/)
 	if declared == nil {
 		return reader
+	}
+	if c.isGenericIndexType(keyType) && w.keyChoosesLabels(parentType, keyType) {
+		return &valueReader{failed: true, target: declared}
 	}
 	// With a generic key, the type is `V[K]`.
 	target := (&conversionPlanner{c: c}).constraintOf(declared)
@@ -283,20 +306,19 @@ func (w *conversionWalker) getComputedReader(element *ast.Node, partType *Type) 
 	return &valueReader{target: target, union: core.OrElse(reader.union, target)}
 }
 
-// getTypeOfComputedRead returns the type that an element of a pattern with a computed key reads, before a default value or a
-// comparison changes it.
-func (w *conversionWalker) getTypeOfComputedRead(element *ast.Node) *Type {
+// getOperandsOfComputedRead returns the types of the object and the key that an element of a pattern with a computed key reads, or
+// nil. The element itself has another type if there is a default value or a comparison.
+func (w *conversionWalker) getOperandsOfComputedRead(element *ast.Node) (objectType *Type, keyType *Type) {
 	c := w.c
 	parentType := c.getTypeForBindingElementParent(element.Parent.Parent, CheckModeNormal)
 	if parentType == nil {
-		return nil
+		return nil, nil
 	}
 	parentType = (&conversionPlanner{c: c}).constraintOf(c.GetNonNullableType(w.env.fill(c, parentType)))
 	if c.isErrorType(parentType) {
-		return nil
+		return nil, nil
 	}
-	keyType := w.env.fill(c, c.getLiteralTypeFromPropertyName(element.PropertyName()))
-	return c.getIndexedAccessTypeOrUndefined(parentType, keyType, AccessFlagsExpressionPosition|AccessFlagsAllowMissing, nil /*accessNode*/, nil /*alias*/)
+	return parentType, w.env.fill(c, c.getLiteralTypeFromPropertyName(element.PropertyName()))
 }
 
 // combineReaders returns a reader for a part that is read several times, or nil if it isn't read.

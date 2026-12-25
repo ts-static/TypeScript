@@ -320,6 +320,12 @@ func (f *actualTypeFinder) getType(node *ast.Node) *Type {
 	switch {
 	case ast.IsPropertyAccessExpression(node):
 		actual = f.getPart(f.getType(node.Expression()), func(*Type) partKey { return propertyKey(node.Name().Text()) })
+	case (&conversionWalker{c: c}).hasGenericKey(node):
+		// The value was converted to this type, see visitGenericRead.
+		if actual = f.env.fill(c, (&conversionWalker{c: c}).getTypeOfGenericRead(node)); p.isGeneric(actual) {
+			f.isOpen = true
+			return filled
+		}
 	case ast.IsElementAccessExpression(node):
 		index := c.getTypeOfExpression(node.AsElementAccessExpression().ArgumentExpression)
 		if !isTypeUsableAsPropertyName(index) {

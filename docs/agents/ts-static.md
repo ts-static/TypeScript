@@ -45,6 +45,7 @@ In `tsc/internal/checker`:
 | `<`, `>`, `<=` and `>=` | `staticorder.go` (`getOrder`) |
 | Dictionaries: literals, type arguments, conversions to records | `staticdictionaries.go`, `visitDictionaryLiteral` in `conversionwalker.go` |
 | `keyof`, and reads with a generic key | `staticgenerickeys.go`, `getPropertyTypeForIndexType` in `checker.go` |
+| Values that a generic key finds | `staticgenericreads.go` (`visitGenericRead`) |
 | Comparisons that make a key of a dictionary known | `staticknownkeys.go` (`narrowTypeByKnownKey`) |
 | Optional properties and `undefined` | `staticoptional.go`, `splitUndefined` in `conversions.go` |
 | Nominal types and classes | `nominal.go`, `staticclasses.go` |

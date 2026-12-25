@@ -1,0 +1,826 @@
+//// [tests/cases/static/staticGenericKnownKeys.ts] ////
+
+=== read.ts ===
+export const read = <T, K extends keyof T>(values: T, key: K): T[K] => values[key];
+>read : Symbol(read, Decl(read.ts, 0, 12))
+>T : Symbol(T, Decl(read.ts, 0, 21))
+>K : Symbol(K, Decl(read.ts, 0, 23))
+>T : Symbol(T, Decl(read.ts, 0, 21))
+>values : Symbol(values, Decl(read.ts, 0, 43))
+>T : Symbol(T, Decl(read.ts, 0, 21))
+>key : Symbol(key, Decl(read.ts, 0, 53))
+>K : Symbol(K, Decl(read.ts, 0, 23))
+>T : Symbol(T, Decl(read.ts, 0, 21))
+>K : Symbol(K, Decl(read.ts, 0, 23))
+>values : Symbol(values, Decl(read.ts, 0, 43))
+>key : Symbol(key, Decl(read.ts, 0, 53))
+
+=== main.ts ===
+import { read as readOfOtherFile } from "./read.js";
+>read : Symbol(readOfOtherFile, Decl(read.ts, 0, 12))
+>readOfOtherFile : Symbol(readOfOtherFile, Decl(main.ts, 0, 8))
+
+type Prices = { shipping: 5; [item: string]: double };
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>shipping : Symbol(shipping, Decl(main.ts, 2, 15))
+>item : Symbol(item, Decl(main.ts, 2, 30))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const prices: Prices = { shipping: 5, tea: 2.5 };
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>shipping : Symbol(shipping, Decl(main.ts, 3, 24))
+>tea : Symbol(tea, Decl(main.ts, 3, 37))
+
+const item: string = "shipping";
+>item : Symbol(item, Decl(main.ts, 4, 5))
+
+const read = <T, K extends keyof T>(values: T, key: K): T[K] => values[key];
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>T : Symbol(T, Decl(main.ts, 5, 14))
+>K : Symbol(K, Decl(main.ts, 5, 16))
+>T : Symbol(T, Decl(main.ts, 5, 14))
+>values : Symbol(values, Decl(main.ts, 5, 36))
+>T : Symbol(T, Decl(main.ts, 5, 14))
+>key : Symbol(key, Decl(main.ts, 5, 46))
+>K : Symbol(K, Decl(main.ts, 5, 16))
+>T : Symbol(T, Decl(main.ts, 5, 14))
+>K : Symbol(K, Decl(main.ts, 5, 16))
+>values : Symbol(values, Decl(main.ts, 5, 36))
+>key : Symbol(key, Decl(main.ts, 5, 46))
+
+// A literal widens only when the read forgets its type.
+const five: 5 = read(prices, "shipping");
+>five : Symbol(five, Decl(main.ts, 8, 5))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+
+const forgotten: double | undefined = read<Prices, string>(prices, "shipping");
+>forgotten : Symbol(forgotten, Decl(main.ts, 9, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+
+console.log("literal", five, forgotten, read(prices, item), read(prices, "tea"), read<Prices, "shipping" | "tea">(prices, "shipping"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>five : Symbol(five, Decl(main.ts, 8, 5))
+>forgotten : Symbol(forgotten, Decl(main.ts, 9, 5))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>item : Symbol(item, Decl(main.ts, 4, 5))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+
+console.log("other file", readOfOtherFile(prices, "shipping"), readOfOtherFile(prices, item));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>readOfOtherFile : Symbol(readOfOtherFile, Decl(main.ts, 0, 8))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>readOfOtherFile : Symbol(readOfOtherFile, Decl(main.ts, 0, 8))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>item : Symbol(item, Decl(main.ts, 4, 5))
+
+const record: { a: 1; b: double } = { a: 1, b: 2 };
+>record : Symbol(record, Decl(main.ts, 12, 5))
+>a : Symbol(a, Decl(main.ts, 12, 15))
+>b : Symbol(b, Decl(main.ts, 12, 21))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(main.ts, 12, 37))
+>b : Symbol(b, Decl(main.ts, 12, 43))
+
+console.log("record", read(record, "a"), read<{ a: 1; b: double }, "a" | "b">(record, "a"), read(record, "b"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>record : Symbol(record, Decl(main.ts, 12, 5))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>a : Symbol(a, Decl(main.ts, 13, 47))
+>b : Symbol(b, Decl(main.ts, 13, 53))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>record : Symbol(record, Decl(main.ts, 12, 5))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>record : Symbol(record, Decl(main.ts, 12, 5))
+
+// The object or the key is known in part.
+const byConstraint = <T extends Prices, K extends string>(values: T, key: K) => values[key];
+>byConstraint : Symbol(byConstraint, Decl(main.ts, 16, 5))
+>T : Symbol(T, Decl(main.ts, 16, 22))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>K : Symbol(K, Decl(main.ts, 16, 39))
+>values : Symbol(values, Decl(main.ts, 16, 58))
+>T : Symbol(T, Decl(main.ts, 16, 22))
+>key : Symbol(key, Decl(main.ts, 16, 68))
+>K : Symbol(K, Decl(main.ts, 16, 39))
+>values : Symbol(values, Decl(main.ts, 16, 58))
+>key : Symbol(key, Decl(main.ts, 16, 68))
+
+const ofPrices = <K extends string>(key: K) => prices[key];
+>ofPrices : Symbol(ofPrices, Decl(main.ts, 17, 5))
+>K : Symbol(K, Decl(main.ts, 17, 18))
+>key : Symbol(key, Decl(main.ts, 17, 36))
+>K : Symbol(K, Decl(main.ts, 17, 18))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>key : Symbol(key, Decl(main.ts, 17, 36))
+
+const ofPart = <T extends { prices: Prices }, K extends string>(values: T, key: K) => values.prices[key];
+>ofPart : Symbol(ofPart, Decl(main.ts, 18, 5))
+>T : Symbol(T, Decl(main.ts, 18, 16))
+>prices : Symbol(prices, Decl(main.ts, 18, 27))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>K : Symbol(K, Decl(main.ts, 18, 45))
+>values : Symbol(values, Decl(main.ts, 18, 64))
+>T : Symbol(T, Decl(main.ts, 18, 16))
+>key : Symbol(key, Decl(main.ts, 18, 74))
+>K : Symbol(K, Decl(main.ts, 18, 45))
+>values.prices : Symbol(prices, Decl(main.ts, 18, 27))
+>values : Symbol(values, Decl(main.ts, 18, 64))
+>prices : Symbol(prices, Decl(main.ts, 18, 27))
+>key : Symbol(key, Decl(main.ts, 18, 74))
+
+const anyKey = <T>(values: T, key: keyof T): T[keyof T] => values[key];
+>anyKey : Symbol(anyKey, Decl(main.ts, 19, 5))
+>T : Symbol(T, Decl(main.ts, 19, 16))
+>values : Symbol(values, Decl(main.ts, 19, 19))
+>T : Symbol(T, Decl(main.ts, 19, 16))
+>key : Symbol(key, Decl(main.ts, 19, 29))
+>T : Symbol(T, Decl(main.ts, 19, 16))
+>T : Symbol(T, Decl(main.ts, 19, 16))
+>T : Symbol(T, Decl(main.ts, 19, 16))
+>values : Symbol(values, Decl(main.ts, 19, 19))
+>key : Symbol(key, Decl(main.ts, 19, 29))
+
+const intersection = <T, K extends keyof (T & { own: 1 })>(values: T & { own: 1 }, key: K) => values[key];
+>intersection : Symbol(intersection, Decl(main.ts, 20, 5))
+>T : Symbol(T, Decl(main.ts, 20, 22))
+>K : Symbol(K, Decl(main.ts, 20, 24))
+>T : Symbol(T, Decl(main.ts, 20, 22))
+>own : Symbol(own, Decl(main.ts, 20, 47))
+>values : Symbol(values, Decl(main.ts, 20, 59))
+>T : Symbol(T, Decl(main.ts, 20, 22))
+>own : Symbol(own, Decl(main.ts, 20, 72))
+>key : Symbol(key, Decl(main.ts, 20, 82))
+>K : Symbol(K, Decl(main.ts, 20, 24))
+>values : Symbol(values, Decl(main.ts, 20, 59))
+>key : Symbol(key, Decl(main.ts, 20, 82))
+
+console.log("constraint", byConstraint(prices, "shipping"), byConstraint(prices, item), ofPrices("shipping"), ofPrices(item));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>byConstraint : Symbol(byConstraint, Decl(main.ts, 16, 5))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>byConstraint : Symbol(byConstraint, Decl(main.ts, 16, 5))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>item : Symbol(item, Decl(main.ts, 4, 5))
+>ofPrices : Symbol(ofPrices, Decl(main.ts, 17, 5))
+>ofPrices : Symbol(ofPrices, Decl(main.ts, 17, 5))
+>item : Symbol(item, Decl(main.ts, 4, 5))
+
+console.log("part", ofPart({ prices }, "shipping"), ofPart({ prices }, item), anyKey(prices, item));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>ofPart : Symbol(ofPart, Decl(main.ts, 18, 5))
+>prices : Symbol(prices, Decl(main.ts, 22, 28))
+>ofPart : Symbol(ofPart, Decl(main.ts, 18, 5))
+>prices : Symbol(prices, Decl(main.ts, 22, 60))
+>item : Symbol(item, Decl(main.ts, 4, 5))
+>anyKey : Symbol(anyKey, Decl(main.ts, 19, 5))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>item : Symbol(item, Decl(main.ts, 4, 5))
+
+console.log("intersection", intersection<{ [key: string]: double }, string>({ own: 1 }, "own"), intersection<{ [key: string]: double }, "own">({ own: 1 }, "own"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>intersection : Symbol(intersection, Decl(main.ts, 20, 5))
+>key : Symbol(key, Decl(main.ts, 23, 44))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>own : Symbol(own, Decl(main.ts, 23, 77))
+>intersection : Symbol(intersection, Decl(main.ts, 20, 5))
+>key : Symbol(key, Decl(main.ts, 23, 112))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>own : Symbol(own, Decl(main.ts, 23, 144))
+
+const written = (values: { own: 1 } & { [key: string]: double }, key: string) => values[key];
+>written : Symbol(written, Decl(main.ts, 24, 5))
+>values : Symbol(values, Decl(main.ts, 24, 17))
+>own : Symbol(own, Decl(main.ts, 24, 26))
+>key : Symbol(key, Decl(main.ts, 24, 41))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>key : Symbol(key, Decl(main.ts, 24, 64))
+>values : Symbol(values, Decl(main.ts, 24, 17))
+>key : Symbol(key, Decl(main.ts, 24, 64))
+
+console.log("without generic code", written({ own: 1 }, "own"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>written : Symbol(written, Decl(main.ts, 24, 5))
+>own : Symbol(own, Decl(main.ts, 25, 45))
+
+const template = <K extends `a${string}`>(values: { a1: 1; b: "s"; [key: `a${string}`]: double }, key: K) => values[key];
+>template : Symbol(template, Decl(main.ts, 26, 5))
+>K : Symbol(K, Decl(main.ts, 26, 18))
+>values : Symbol(values, Decl(main.ts, 26, 42))
+>a1 : Symbol(a1, Decl(main.ts, 26, 51))
+>b : Symbol(b, Decl(main.ts, 26, 58))
+>key : Symbol(key, Decl(main.ts, 26, 68))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>key : Symbol(key, Decl(main.ts, 26, 97))
+>K : Symbol(K, Decl(main.ts, 26, 18))
+>values : Symbol(values, Decl(main.ts, 26, 42))
+>key : Symbol(key, Decl(main.ts, 26, 97))
+
+console.log("template", template<`a${string}`>({ a1: 1, b: "s" }, "a1"), template({ a1: 1, b: "s" }, "a1"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>template : Symbol(template, Decl(main.ts, 26, 5))
+>a1 : Symbol(a1, Decl(main.ts, 27, 48))
+>b : Symbol(b, Decl(main.ts, 27, 55))
+>template : Symbol(template, Decl(main.ts, 26, 5))
+>a1 : Symbol(a1, Decl(main.ts, 27, 83))
+>b : Symbol(b, Decl(main.ts, 27, 90))
+
+const amounts = <K extends string>(values: { a: 1.5; [key: string]: decimal }, key: K) => values[key];
+>amounts : Symbol(amounts, Decl(main.ts, 28, 5))
+>K : Symbol(K, Decl(main.ts, 28, 17))
+>values : Symbol(values, Decl(main.ts, 28, 35))
+>a : Symbol(a, Decl(main.ts, 28, 44))
+>key : Symbol(key, Decl(main.ts, 28, 54))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>key : Symbol(key, Decl(main.ts, 28, 78))
+>K : Symbol(K, Decl(main.ts, 28, 17))
+>values : Symbol(values, Decl(main.ts, 28, 35))
+>key : Symbol(key, Decl(main.ts, 28, 78))
+
+console.log("decimal", amounts<string>({ a: 1.5 }, "a") === 1.5, amounts({ a: 1.5 }, "a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>amounts : Symbol(amounts, Decl(main.ts, 28, 5))
+>a : Symbol(a, Decl(main.ts, 29, 40))
+>amounts : Symbol(amounts, Decl(main.ts, 28, 5))
+>a : Symbol(a, Decl(main.ts, 29, 74))
+
+// Around the read
+const optional = <T, K extends keyof T>(values: T | undefined, key: K) => values?.[key];
+>optional : Symbol(optional, Decl(main.ts, 32, 5))
+>T : Symbol(T, Decl(main.ts, 32, 18))
+>K : Symbol(K, Decl(main.ts, 32, 20))
+>T : Symbol(T, Decl(main.ts, 32, 18))
+>values : Symbol(values, Decl(main.ts, 32, 40))
+>T : Symbol(T, Decl(main.ts, 32, 18))
+>key : Symbol(key, Decl(main.ts, 32, 62))
+>K : Symbol(K, Decl(main.ts, 32, 20))
+>values : Symbol(values, Decl(main.ts, 32, 40))
+>key : Symbol(key, Decl(main.ts, 32, 62))
+
+const inLiteral = <T, K extends keyof T>(values: T, key: K) => ({ value: values[key], list: [values[key]], isMissing: values[key] === undefined });
+>inLiteral : Symbol(inLiteral, Decl(main.ts, 33, 5))
+>T : Symbol(T, Decl(main.ts, 33, 19))
+>K : Symbol(K, Decl(main.ts, 33, 21))
+>T : Symbol(T, Decl(main.ts, 33, 19))
+>values : Symbol(values, Decl(main.ts, 33, 41))
+>T : Symbol(T, Decl(main.ts, 33, 19))
+>key : Symbol(key, Decl(main.ts, 33, 51))
+>K : Symbol(K, Decl(main.ts, 33, 21))
+>value : Symbol(value, Decl(main.ts, 33, 65))
+>values : Symbol(values, Decl(main.ts, 33, 41))
+>key : Symbol(key, Decl(main.ts, 33, 51))
+>list : Symbol(list, Decl(main.ts, 33, 85))
+>values : Symbol(values, Decl(main.ts, 33, 41))
+>key : Symbol(key, Decl(main.ts, 33, 51))
+>isMissing : Symbol(isMissing, Decl(main.ts, 33, 106))
+>values : Symbol(values, Decl(main.ts, 33, 41))
+>key : Symbol(key, Decl(main.ts, 33, 51))
+>undefined : Symbol(undefined)
+
+const byDefault = <T, K extends keyof T>(values: T, key: K, other: T[K]) => values[key] ?? other;
+>byDefault : Symbol(byDefault, Decl(main.ts, 34, 5))
+>T : Symbol(T, Decl(main.ts, 34, 19))
+>K : Symbol(K, Decl(main.ts, 34, 21))
+>T : Symbol(T, Decl(main.ts, 34, 19))
+>values : Symbol(values, Decl(main.ts, 34, 41))
+>T : Symbol(T, Decl(main.ts, 34, 19))
+>key : Symbol(key, Decl(main.ts, 34, 51))
+>K : Symbol(K, Decl(main.ts, 34, 21))
+>other : Symbol(other, Decl(main.ts, 34, 59))
+>T : Symbol(T, Decl(main.ts, 34, 19))
+>K : Symbol(K, Decl(main.ts, 34, 21))
+>values : Symbol(values, Decl(main.ts, 34, 41))
+>key : Symbol(key, Decl(main.ts, 34, 51))
+>other : Symbol(other, Decl(main.ts, 34, 59))
+
+const matched = <T, K extends keyof T>(values: T, key: K) => match(values[key], (u: undefined) => "none", rest => [rest]);
+>matched : Symbol(matched, Decl(main.ts, 35, 5))
+>T : Symbol(T, Decl(main.ts, 35, 17))
+>K : Symbol(K, Decl(main.ts, 35, 19))
+>T : Symbol(T, Decl(main.ts, 35, 17))
+>values : Symbol(values, Decl(main.ts, 35, 39))
+>T : Symbol(T, Decl(main.ts, 35, 17))
+>key : Symbol(key, Decl(main.ts, 35, 49))
+>K : Symbol(K, Decl(main.ts, 35, 19))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>values : Symbol(values, Decl(main.ts, 35, 39))
+>key : Symbol(key, Decl(main.ts, 35, 49))
+>u : Symbol(u, Decl(main.ts, 35, 81))
+>rest : Symbol(rest, Decl(main.ts, 35, 105))
+>rest : Symbol(rest, Decl(main.ts, 35, 105))
+
+const twice = <K extends string>(values: { [key: string]: Prices }, key: K, item: K) => values[key]?.[item];
+>twice : Symbol(twice, Decl(main.ts, 36, 5))
+>K : Symbol(K, Decl(main.ts, 36, 15))
+>values : Symbol(values, Decl(main.ts, 36, 33))
+>key : Symbol(key, Decl(main.ts, 36, 44))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>key : Symbol(key, Decl(main.ts, 36, 67))
+>K : Symbol(K, Decl(main.ts, 36, 15))
+>item : Symbol(item, Decl(main.ts, 36, 75))
+>K : Symbol(K, Decl(main.ts, 36, 15))
+>values : Symbol(values, Decl(main.ts, 36, 33))
+>key : Symbol(key, Decl(main.ts, 36, 67))
+>item : Symbol(item, Decl(main.ts, 36, 75))
+
+console.log("optional", optional<Prices, string>(prices, "shipping"), optional<Prices, string>(undefined, "shipping"), optional<Prices, "shipping">(prices, "shipping"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>optional : Symbol(optional, Decl(main.ts, 32, 5))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>optional : Symbol(optional, Decl(main.ts, 32, 5))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>undefined : Symbol(undefined)
+>optional : Symbol(optional, Decl(main.ts, 32, 5))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+
+console.log("literals", inLiteral(prices, item), inLiteral(prices, "shipping"), inLiteral<Prices, string>(prices, "z"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inLiteral : Symbol(inLiteral, Decl(main.ts, 33, 5))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>item : Symbol(item, Decl(main.ts, 4, 5))
+>inLiteral : Symbol(inLiteral, Decl(main.ts, 33, 5))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>inLiteral : Symbol(inLiteral, Decl(main.ts, 33, 5))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+
+console.log("operators", byDefault<Prices, string>(prices, "shipping", 1), byDefault<Prices, string>(prices, "z", 1), matched(prices, item), matched(prices, "shipping"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>byDefault : Symbol(byDefault, Decl(main.ts, 34, 5))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>byDefault : Symbol(byDefault, Decl(main.ts, 34, 5))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>matched : Symbol(matched, Decl(main.ts, 35, 5))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>item : Symbol(item, Decl(main.ts, 4, 5))
+>matched : Symbol(matched, Decl(main.ts, 35, 5))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+
+console.log("twice", twice({ shipping: prices }, item, item));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>twice : Symbol(twice, Decl(main.ts, 36, 5))
+>shipping : Symbol(shipping, Decl(main.ts, 40, 28))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>item : Symbol(item, Decl(main.ts, 4, 5))
+>item : Symbol(item, Decl(main.ts, 4, 5))
+
+// Calls inside of other generic functions, and functions that are used as values
+const inner = <T, K extends keyof T>(values: T, key: K) => {
+>inner : Symbol(inner, Decl(main.ts, 43, 5))
+>T : Symbol(T, Decl(main.ts, 43, 15))
+>K : Symbol(K, Decl(main.ts, 43, 17))
+>T : Symbol(T, Decl(main.ts, 43, 15))
+>values : Symbol(values, Decl(main.ts, 43, 37))
+>T : Symbol(T, Decl(main.ts, 43, 15))
+>key : Symbol(key, Decl(main.ts, 43, 47))
+>K : Symbol(K, Decl(main.ts, 43, 17))
+
+    const again = <L extends keyof T>(other: L) => [values[key], values[other]];
+>again : Symbol(again, Decl(main.ts, 44, 9))
+>L : Symbol(L, Decl(main.ts, 44, 19))
+>T : Symbol(T, Decl(main.ts, 43, 15))
+>other : Symbol(other, Decl(main.ts, 44, 38))
+>L : Symbol(L, Decl(main.ts, 44, 19))
+>values : Symbol(values, Decl(main.ts, 43, 37))
+>key : Symbol(key, Decl(main.ts, 43, 47))
+>values : Symbol(values, Decl(main.ts, 43, 37))
+>other : Symbol(other, Decl(main.ts, 44, 38))
+
+    return again<K>(key);
+>again : Symbol(again, Decl(main.ts, 44, 9))
+>K : Symbol(K, Decl(main.ts, 43, 17))
+>key : Symbol(key, Decl(main.ts, 43, 47))
+
+};
+const outer = <T extends Prices>(values: T, key: string) => read<T, string>(values, key);
+>outer : Symbol(outer, Decl(main.ts, 47, 5))
+>T : Symbol(T, Decl(main.ts, 47, 15))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>values : Symbol(values, Decl(main.ts, 47, 33))
+>T : Symbol(T, Decl(main.ts, 47, 15))
+>key : Symbol(key, Decl(main.ts, 47, 43))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>T : Symbol(T, Decl(main.ts, 47, 15))
+>values : Symbol(values, Decl(main.ts, 47, 33))
+>key : Symbol(key, Decl(main.ts, 47, 43))
+
+const curried = <T, K extends keyof T>(key: K) => (values: T): T[K] => values[key];
+>curried : Symbol(curried, Decl(main.ts, 48, 5))
+>T : Symbol(T, Decl(main.ts, 48, 17))
+>K : Symbol(K, Decl(main.ts, 48, 19))
+>T : Symbol(T, Decl(main.ts, 48, 17))
+>key : Symbol(key, Decl(main.ts, 48, 39))
+>K : Symbol(K, Decl(main.ts, 48, 19))
+>values : Symbol(values, Decl(main.ts, 48, 51))
+>T : Symbol(T, Decl(main.ts, 48, 17))
+>T : Symbol(T, Decl(main.ts, 48, 17))
+>K : Symbol(K, Decl(main.ts, 48, 19))
+>values : Symbol(values, Decl(main.ts, 48, 51))
+>key : Symbol(key, Decl(main.ts, 48, 39))
+
+const asValue: (values: Prices, key: string) => double | undefined = read;
+>asValue : Symbol(asValue, Decl(main.ts, 49, 5))
+>values : Symbol(values, Decl(main.ts, 49, 16))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>key : Symbol(key, Decl(main.ts, 49, 31))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+
+const instantiated = read<Prices, string>;
+>instantiated : Symbol(instantiated, Decl(main.ts, 50, 5))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+
+console.log("inner", inner(prices, item), inner(prices, "shipping"), outer(prices, "shipping"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inner : Symbol(inner, Decl(main.ts, 43, 5))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>item : Symbol(item, Decl(main.ts, 4, 5))
+>inner : Symbol(inner, Decl(main.ts, 43, 5))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>outer : Symbol(outer, Decl(main.ts, 47, 5))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+
+console.log("values", curried<Prices, string>("shipping")(prices), asValue(prices, "shipping"), instantiated(prices, "shipping"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>curried : Symbol(curried, Decl(main.ts, 48, 5))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>asValue : Symbol(asValue, Decl(main.ts, 49, 5))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+>instantiated : Symbol(instantiated, Decl(main.ts, 50, 5))
+>prices : Symbol(prices, Decl(main.ts, 3, 5))
+
+const mapped = <T, K extends keyof T>(values: { [P in keyof T]: { v: T[P] } }, key: K) => values[key];
+>mapped : Symbol(mapped, Decl(main.ts, 53, 5))
+>T : Symbol(T, Decl(main.ts, 53, 16))
+>K : Symbol(K, Decl(main.ts, 53, 18))
+>T : Symbol(T, Decl(main.ts, 53, 16))
+>values : Symbol(values, Decl(main.ts, 53, 38))
+>P : Symbol(P, Decl(main.ts, 53, 49))
+>T : Symbol(T, Decl(main.ts, 53, 16))
+>v : Symbol(v, Decl(main.ts, 53, 65))
+>T : Symbol(T, Decl(main.ts, 53, 16))
+>P : Symbol(P, Decl(main.ts, 53, 49))
+>key : Symbol(key, Decl(main.ts, 53, 78))
+>K : Symbol(K, Decl(main.ts, 53, 18))
+>values : Symbol(values, Decl(main.ts, 53, 38))
+>key : Symbol(key, Decl(main.ts, 53, 78))
+
+console.log("mapped", mapped<Prices, string>({ shipping: { v: 5 } }, "shipping"), mapped<Prices, "shipping">({ shipping: { v: 5 } }, "shipping"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>mapped : Symbol(mapped, Decl(main.ts, 53, 5))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>shipping : Symbol(shipping, Decl(main.ts, 54, 46))
+>v : Symbol(v, Decl(main.ts, 54, 58))
+>mapped : Symbol(mapped, Decl(main.ts, 53, 5))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>shipping : Symbol(shipping, Decl(main.ts, 54, 110))
+>v : Symbol(v, Decl(main.ts, 54, 122))
+
+// Records lose the properties that the type of the entries doesn't declare.
+type Item = { price: double };
+>Item : Symbol(Item, Decl(main.ts, 54, 146))
+>price : Symbol(price, Decl(main.ts, 57, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Items = { tea: { price: 3; origin: string }; [name: string]: Item };
+>Items : Symbol(Items, Decl(main.ts, 57, 30))
+>tea : Symbol(tea, Decl(main.ts, 58, 14))
+>price : Symbol(price, Decl(main.ts, 58, 21))
+>origin : Symbol(origin, Decl(main.ts, 58, 31))
+>name : Symbol(name, Decl(main.ts, 58, 51))
+>Item : Symbol(Item, Decl(main.ts, 54, 146))
+
+const items: Items = { tea: { price: 3, origin: "Assam" }, milk: { price: 1 } };
+>items : Symbol(items, Decl(main.ts, 59, 5))
+>Items : Symbol(Items, Decl(main.ts, 57, 30))
+>tea : Symbol(tea, Decl(main.ts, 59, 22))
+>price : Symbol(price, Decl(main.ts, 59, 29))
+>origin : Symbol(origin, Decl(main.ts, 59, 39))
+>milk : Symbol(milk, Decl(main.ts, 59, 58))
+>price : Symbol(price, Decl(main.ts, 59, 66))
+
+const name: string = "tea";
+>name : Symbol(name, Decl(main.ts, 60, 5))
+
+const tea: { price: 3; origin: string } = read(items, "tea");
+>tea : Symbol(tea, Decl(main.ts, 61, 5))
+>price : Symbol(price, Decl(main.ts, 61, 12))
+>origin : Symbol(origin, Decl(main.ts, 61, 22))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>items : Symbol(items, Decl(main.ts, 59, 5))
+
+console.log("records", tea, read(items, name), read(items, "milk"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>tea : Symbol(tea, Decl(main.ts, 61, 5))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>items : Symbol(items, Decl(main.ts, 59, 5))
+>name : Symbol(name, Decl(main.ts, 60, 5))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>items : Symbol(items, Decl(main.ts, 59, 5))
+
+console.log("some keys", read<Items, "tea" | "milk">(items, "tea"), read(items, name) === { price: 3 });
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>Items : Symbol(Items, Decl(main.ts, 57, 30))
+>items : Symbol(items, Decl(main.ts, 59, 5))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>items : Symbol(items, Decl(main.ts, 59, 5))
+>name : Symbol(name, Decl(main.ts, 60, 5))
+>price : Symbol(price, Decl(main.ts, 63, 91))
+
+// Functions get the labels that the type `T[K]` needs.
+type OnNumber = () => bigint;
+>OnNumber : Symbol(OnNumber, Decl(main.ts, 63, 104))
+
+type OnText = () => string;
+>OnText : Symbol(OnText, Decl(main.ts, 66, 29))
+
+type Handlers = { first: OnNumber; [name: string]: OnNumber | OnText };
+>Handlers : Symbol(Handlers, Decl(main.ts, 67, 27))
+>first : Symbol(first, Decl(main.ts, 68, 17))
+>OnNumber : Symbol(OnNumber, Decl(main.ts, 63, 104))
+>name : Symbol(name, Decl(main.ts, 68, 36))
+>OnNumber : Symbol(OnNumber, Decl(main.ts, 63, 104))
+>OnText : Symbol(OnText, Decl(main.ts, 66, 29))
+
+const show = (f: OnNumber | OnText | undefined): string => match(f, (g: OnNumber) => `number ${g() + 1}`, (g: OnText) => `text ${g()}`, (u: undefined) => "none");
+>show : Symbol(show, Decl(main.ts, 69, 5))
+>f : Symbol(f, Decl(main.ts, 69, 14))
+>OnNumber : Symbol(OnNumber, Decl(main.ts, 63, 104))
+>OnText : Symbol(OnText, Decl(main.ts, 66, 29))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(main.ts, 69, 14))
+>g : Symbol(g, Decl(main.ts, 69, 69))
+>OnNumber : Symbol(OnNumber, Decl(main.ts, 63, 104))
+>g : Symbol(g, Decl(main.ts, 69, 69))
+>g : Symbol(g, Decl(main.ts, 69, 107))
+>OnText : Symbol(OnText, Decl(main.ts, 66, 29))
+>g : Symbol(g, Decl(main.ts, 69, 107))
+>u : Symbol(u, Decl(main.ts, 69, 137))
+
+const handlers: Handlers = { first: () => 1, second: () => "b", third: () => 3 };
+>handlers : Symbol(handlers, Decl(main.ts, 70, 5))
+>Handlers : Symbol(Handlers, Decl(main.ts, 67, 27))
+>first : Symbol(first, Decl(main.ts, 70, 28))
+>second : Symbol(second, Decl(main.ts, 70, 44))
+>third : Symbol(third, Decl(main.ts, 70, 63))
+
+const ofHandlers = <K extends string>(key: K) => show(handlers[key]);
+>ofHandlers : Symbol(ofHandlers, Decl(main.ts, 71, 5))
+>K : Symbol(K, Decl(main.ts, 71, 20))
+>key : Symbol(key, Decl(main.ts, 71, 38))
+>K : Symbol(K, Decl(main.ts, 71, 20))
+>show : Symbol(show, Decl(main.ts, 69, 5))
+>handlers : Symbol(handlers, Decl(main.ts, 70, 5))
+>key : Symbol(key, Decl(main.ts, 71, 38))
+
+const inConstraint = <T extends { handlers: Handlers }, K extends string>(v: T, key: K) => show(v.handlers[key]);
+>inConstraint : Symbol(inConstraint, Decl(main.ts, 72, 5))
+>T : Symbol(T, Decl(main.ts, 72, 22))
+>handlers : Symbol(handlers, Decl(main.ts, 72, 33))
+>Handlers : Symbol(Handlers, Decl(main.ts, 67, 27))
+>K : Symbol(K, Decl(main.ts, 72, 55))
+>v : Symbol(v, Decl(main.ts, 72, 74))
+>T : Symbol(T, Decl(main.ts, 72, 22))
+>key : Symbol(key, Decl(main.ts, 72, 79))
+>K : Symbol(K, Decl(main.ts, 72, 55))
+>show : Symbol(show, Decl(main.ts, 69, 5))
+>v.handlers : Symbol(handlers, Decl(main.ts, 72, 33))
+>v : Symbol(v, Decl(main.ts, 72, 74))
+>handlers : Symbol(handlers, Decl(main.ts, 72, 33))
+>key : Symbol(key, Decl(main.ts, 72, 79))
+
+for (const key of ["first", "second", "third", "z"]) console.log("labels", show(read(handlers, key)), ofHandlers(key), inConstraint({ handlers }, key));
+>key : Symbol(key, Decl(main.ts, 73, 10))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(main.ts, 69, 5))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>handlers : Symbol(handlers, Decl(main.ts, 70, 5))
+>key : Symbol(key, Decl(main.ts, 73, 10))
+>ofHandlers : Symbol(ofHandlers, Decl(main.ts, 71, 5))
+>key : Symbol(key, Decl(main.ts, 73, 10))
+>inConstraint : Symbol(inConstraint, Decl(main.ts, 72, 5))
+>handlers : Symbol(handlers, Decl(main.ts, 73, 133))
+>key : Symbol(key, Decl(main.ts, 73, 10))
+
+console.log("known", show(read(handlers, "first")), read(handlers, "first")(), show(read<Handlers, "first" | "second">(handlers, "first")));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(main.ts, 69, 5))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>handlers : Symbol(handlers, Decl(main.ts, 70, 5))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>handlers : Symbol(handlers, Decl(main.ts, 70, 5))
+>show : Symbol(show, Decl(main.ts, 69, 5))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>Handlers : Symbol(Handlers, Decl(main.ts, 67, 27))
+>handlers : Symbol(handlers, Decl(main.ts, 70, 5))
+
+const pair: { a: OnNumber; b: OnText } = { a: () => 1, b: () => "b" };
+>pair : Symbol(pair, Decl(main.ts, 75, 5))
+>a : Symbol(a, Decl(main.ts, 75, 13))
+>OnNumber : Symbol(OnNumber, Decl(main.ts, 63, 104))
+>b : Symbol(b, Decl(main.ts, 75, 26))
+>OnText : Symbol(OnText, Decl(main.ts, 66, 29))
+>a : Symbol(a, Decl(main.ts, 75, 42))
+>b : Symbol(b, Decl(main.ts, 75, 54))
+
+const names: ("a" | "b")[] = ["a", "b"];
+>names : Symbol(names, Decl(main.ts, 76, 5))
+
+for (const key of names) console.log("labels in a record", show(read(pair, key)));
+>key : Symbol(key, Decl(main.ts, 77, 10))
+>names : Symbol(names, Decl(main.ts, 76, 5))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(main.ts, 69, 5))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>pair : Symbol(pair, Decl(main.ts, 75, 5))
+>key : Symbol(key, Decl(main.ts, 77, 10))
+
+type Nested = { a: { run: OnNumber; x: bigint }; [key: string]: { run: OnNumber | OnText } };
+>Nested : Symbol(Nested, Decl(main.ts, 77, 82))
+>a : Symbol(a, Decl(main.ts, 78, 15))
+>run : Symbol(run, Decl(main.ts, 78, 20))
+>OnNumber : Symbol(OnNumber, Decl(main.ts, 63, 104))
+>x : Symbol(x, Decl(main.ts, 78, 35))
+>key : Symbol(key, Decl(main.ts, 78, 50))
+>run : Symbol(run, Decl(main.ts, 78, 65))
+>OnNumber : Symbol(OnNumber, Decl(main.ts, 63, 104))
+>OnText : Symbol(OnText, Decl(main.ts, 66, 29))
+
+const nested: Nested = { a: { run: () => 1, x: 1 }, b: { run: () => "b" } };
+>nested : Symbol(nested, Decl(main.ts, 79, 5))
+>Nested : Symbol(Nested, Decl(main.ts, 77, 82))
+>a : Symbol(a, Decl(main.ts, 79, 24))
+>run : Symbol(run, Decl(main.ts, 79, 29))
+>x : Symbol(x, Decl(main.ts, 79, 43))
+>b : Symbol(b, Decl(main.ts, 79, 51))
+>run : Symbol(run, Decl(main.ts, 79, 56))
+
+for (const key of ["a", "b"]) console.log("labels in records", show(read(nested, key)?.run));
+>key : Symbol(key, Decl(main.ts, 80, 10))
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(main.ts, 69, 5))
+>read(nested, key)?.run : Symbol(run, Decl(main.ts, 78, 65))
+>read : Symbol(read, Decl(main.ts, 5, 5))
+>nested : Symbol(nested, Decl(main.ts, 79, 5))
+>key : Symbol(key, Decl(main.ts, 80, 10))
+>run : Symbol(run, Decl(main.ts, 78, 65))
+
+// These need no versions, so they can still be stored while they are generic.
+export const stored = {
+>stored : Symbol(stored, Decl(main.ts, 83, 12))
+
+    literals: <T extends { a: bigint; b: string }, K extends "a" | "b">(values: T, key: K) => values[key],
+>literals : Symbol(literals, Decl(main.ts, 83, 23))
+>T : Symbol(T, Decl(main.ts, 84, 15))
+>a : Symbol(a, Decl(main.ts, 84, 26))
+>b : Symbol(b, Decl(main.ts, 84, 37))
+>K : Symbol(K, Decl(main.ts, 84, 50))
+>values : Symbol(values, Decl(main.ts, 84, 72))
+>T : Symbol(T, Decl(main.ts, 84, 15))
+>key : Symbol(key, Decl(main.ts, 84, 82))
+>K : Symbol(K, Decl(main.ts, 84, 50))
+>values : Symbol(values, Decl(main.ts, 84, 72))
+>key : Symbol(key, Decl(main.ts, 84, 82))
+
+    single: <T, K extends "a">(values: { a: T }, key: K) => values[key],
+>single : Symbol(single, Decl(main.ts, 84, 106))
+>T : Symbol(T, Decl(main.ts, 85, 13))
+>K : Symbol(K, Decl(main.ts, 85, 15))
+>values : Symbol(values, Decl(main.ts, 85, 31))
+>a : Symbol(a, Decl(main.ts, 85, 40))
+>T : Symbol(T, Decl(main.ts, 85, 13))
+>key : Symbol(key, Decl(main.ts, 85, 48))
+>K : Symbol(K, Decl(main.ts, 85, 15))
+>values : Symbol(values, Decl(main.ts, 85, 31))
+>key : Symbol(key, Decl(main.ts, 85, 48))
+
+    sameEntries: <T, K extends keyof T>(values: { [P in keyof T]: bigint }, key: K) => values[key],
+>sameEntries : Symbol(sameEntries, Decl(main.ts, 85, 72))
+>T : Symbol(T, Decl(main.ts, 86, 18))
+>K : Symbol(K, Decl(main.ts, 86, 20))
+>T : Symbol(T, Decl(main.ts, 86, 18))
+>values : Symbol(values, Decl(main.ts, 86, 40))
+>P : Symbol(P, Decl(main.ts, 86, 51))
+>T : Symbol(T, Decl(main.ts, 86, 18))
+>key : Symbol(key, Decl(main.ts, 86, 75))
+>K : Symbol(K, Decl(main.ts, 86, 20))
+>values : Symbol(values, Decl(main.ts, 86, 40))
+>key : Symbol(key, Decl(main.ts, 86, 75))
+
+    dictionary: <T, K extends string>(values: { [key: string]: T }, key: K) => values[key],
+>dictionary : Symbol(dictionary, Decl(main.ts, 86, 99))
+>T : Symbol(T, Decl(main.ts, 87, 17))
+>K : Symbol(K, Decl(main.ts, 87, 19))
+>values : Symbol(values, Decl(main.ts, 87, 38))
+>key : Symbol(key, Decl(main.ts, 87, 49))
+>T : Symbol(T, Decl(main.ts, 87, 17))
+>key : Symbol(key, Decl(main.ts, 87, 67))
+>K : Symbol(K, Decl(main.ts, 87, 19))
+>values : Symbol(values, Decl(main.ts, 87, 38))
+>key : Symbol(key, Decl(main.ts, 87, 67))
+
+    known: <K extends string>(values: { a: OnNumber; [key: string]: OnNumber }, key: K) => values[key],
+>known : Symbol(known, Decl(main.ts, 87, 91))
+>K : Symbol(K, Decl(main.ts, 88, 12))
+>values : Symbol(values, Decl(main.ts, 88, 30))
+>a : Symbol(a, Decl(main.ts, 88, 39))
+>OnNumber : Symbol(OnNumber, Decl(main.ts, 63, 104))
+>key : Symbol(key, Decl(main.ts, 88, 54))
+>OnNumber : Symbol(OnNumber, Decl(main.ts, 63, 104))
+>key : Symbol(key, Decl(main.ts, 88, 79))
+>K : Symbol(K, Decl(main.ts, 88, 12))
+>values : Symbol(values, Decl(main.ts, 88, 30))
+>key : Symbol(key, Decl(main.ts, 88, 79))
+
+    length: <T extends string[], K extends "length">(values: T, key: K) => values[key],
+>length : Symbol(length, Decl(main.ts, 88, 103))
+>T : Symbol(T, Decl(main.ts, 89, 13))
+>K : Symbol(K, Decl(main.ts, 89, 32))
+>values : Symbol(values, Decl(main.ts, 89, 53))
+>T : Symbol(T, Decl(main.ts, 89, 13))
+>key : Symbol(key, Decl(main.ts, 89, 63))
+>K : Symbol(K, Decl(main.ts, 89, 32))
+>values : Symbol(values, Decl(main.ts, 89, 53))
+>key : Symbol(key, Decl(main.ts, 89, 63))
+
+};
+console.log("stored", stored.literals({ a: 1, b: "s" }, "b"), stored.dictionary({ a: 1 }, "a"), stored.sameEntries<Prices, string>({ shipping: 2 }, "shipping"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>stored.literals : Symbol(literals, Decl(main.ts, 83, 23))
+>stored : Symbol(stored, Decl(main.ts, 83, 12))
+>literals : Symbol(literals, Decl(main.ts, 83, 23))
+>a : Symbol(a, Decl(main.ts, 91, 39))
+>b : Symbol(b, Decl(main.ts, 91, 45))
+>stored.dictionary : Symbol(dictionary, Decl(main.ts, 86, 99))
+>stored : Symbol(stored, Decl(main.ts, 83, 12))
+>dictionary : Symbol(dictionary, Decl(main.ts, 86, 99))
+>a : Symbol(a, Decl(main.ts, 91, 81))
+>stored.sameEntries : Symbol(sameEntries, Decl(main.ts, 85, 72))
+>stored : Symbol(stored, Decl(main.ts, 83, 12))
+>sameEntries : Symbol(sameEntries, Decl(main.ts, 85, 72))
+>Prices : Symbol(Prices, Decl(main.ts, 0, 52))
+>shipping : Symbol(shipping, Decl(main.ts, 91, 132))
+

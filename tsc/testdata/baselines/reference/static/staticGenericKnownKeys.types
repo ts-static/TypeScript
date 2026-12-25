@@ -1,0 +1,982 @@
+//// [tests/cases/static/staticGenericKnownKeys.ts] ////
+
+=== read.ts ===
+export const read = <T, K extends keyof T>(values: T, key: K): T[K] => values[key];
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+><T, K extends keyof T>(values: T, key: K): T[K] => values[key] : <T, K extends keyof T>(values: T, key: K) => T[K]
+>values : T
+>key : K
+>values[key] : T[K]
+>values : T
+>key : K
+
+=== main.ts ===
+import { read as readOfOtherFile } from "./read.js";
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>readOfOtherFile : <T, K extends keyof T>(values: T, key: K) => T[K]
+
+type Prices = { shipping: 5; [item: string]: double };
+>Prices : Prices
+>shipping : 5
+>item : string
+
+const prices: Prices = { shipping: 5, tea: 2.5 };
+>prices : Prices
+>{ shipping: 5, tea: 2.5 } : { shipping: 5; tea: double; }
+>shipping : 5
+>5 : 5
+>tea : double
+>2.5 : 2.5
+
+const item: string = "shipping";
+>item : string
+>"shipping" : "shipping"
+
+const read = <T, K extends keyof T>(values: T, key: K): T[K] => values[key];
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+><T, K extends keyof T>(values: T, key: K): T[K] => values[key] : <T, K extends keyof T>(values: T, key: K) => T[K]
+>values : T
+>key : K
+>values[key] : T[K]
+>values : T
+>key : K
+
+// A literal widens only when the read forgets its type.
+const five: 5 = read(prices, "shipping");
+>five : 5
+>read(prices, "shipping") : 5
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>prices : Prices
+>"shipping" : "shipping"
+
+const forgotten: double | undefined = read<Prices, string>(prices, "shipping");
+>forgotten : double | undefined
+>read<Prices, string>(prices, "shipping") : double | undefined
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>prices : Prices
+>"shipping" : "shipping"
+
+console.log("literal", five, forgotten, read(prices, item), read(prices, "tea"), read<Prices, "shipping" | "tea">(prices, "shipping"));
+>console.log("literal", five, forgotten, read(prices, item), read(prices, "tea"), read<Prices, "shipping" | "tea">(prices, "shipping")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"literal" : "literal"
+>five : 5
+>forgotten : double | undefined
+>read(prices, item) : double | undefined
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>prices : Prices
+>item : string
+>read(prices, "tea") : double | undefined
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>prices : Prices
+>"tea" : "tea"
+>read<Prices, "shipping" | "tea">(prices, "shipping") : 5 | double | undefined
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>prices : Prices
+>"shipping" : "shipping"
+
+console.log("other file", readOfOtherFile(prices, "shipping"), readOfOtherFile(prices, item));
+>console.log("other file", readOfOtherFile(prices, "shipping"), readOfOtherFile(prices, item)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"other file" : "other file"
+>readOfOtherFile(prices, "shipping") : 5
+>readOfOtherFile : <T, K extends keyof T>(values: T, key: K) => T[K]
+>prices : Prices
+>"shipping" : "shipping"
+>readOfOtherFile(prices, item) : double | undefined
+>readOfOtherFile : <T, K extends keyof T>(values: T, key: K) => T[K]
+>prices : Prices
+>item : string
+
+const record: { a: 1; b: double } = { a: 1, b: 2 };
+>record : { a: 1; b: double; }
+>a : 1
+>b : double
+>{ a: 1, b: 2 } : { a: 1; b: 2; }
+>a : 1
+>1 : 1
+>b : 2
+>2 : 2
+
+console.log("record", read(record, "a"), read<{ a: 1; b: double }, "a" | "b">(record, "a"), read(record, "b"));
+>console.log("record", read(record, "a"), read<{ a: 1; b: double }, "a" | "b">(record, "a"), read(record, "b")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"record" : "record"
+>read(record, "a") : 1
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>record : { a: 1; b: double; }
+>"a" : "a"
+>read<{ a: 1; b: double }, "a" | "b">(record, "a") : 1 | double
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>a : 1
+>b : double
+>record : { a: 1; b: double; }
+>"a" : "a"
+>read(record, "b") : double
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>record : { a: 1; b: double; }
+>"b" : "b"
+
+// The object or the key is known in part.
+const byConstraint = <T extends Prices, K extends string>(values: T, key: K) => values[key];
+>byConstraint : <T extends Prices, K extends string>(values: T, key: K) => T[K]
+><T extends Prices, K extends string>(values: T, key: K) => values[key] : <T extends Prices, K extends string>(values: T, key: K) => T[K]
+>values : T
+>key : K
+>values[key] : T[K]
+>values : T
+>key : K
+
+const ofPrices = <K extends string>(key: K) => prices[key];
+>ofPrices : <K extends string>(key: K) => Prices[K]
+><K extends string>(key: K) => prices[key] : <K extends string>(key: K) => Prices[K]
+>key : K
+>prices[key] : Prices[K]
+>prices : Prices
+>key : K
+
+const ofPart = <T extends { prices: Prices }, K extends string>(values: T, key: K) => values.prices[key];
+>ofPart : <T extends { prices: Prices; }, K extends string>(values: T, key: K) => Prices[K]
+><T extends { prices: Prices }, K extends string>(values: T, key: K) => values.prices[key] : <T extends { prices: Prices; }, K extends string>(values: T, key: K) => Prices[K]
+>prices : Prices
+>values : T
+>key : K
+>values.prices[key] : Prices[K]
+>values.prices : Prices
+>values : T
+>prices : Prices
+>key : K
+
+const anyKey = <T>(values: T, key: keyof T): T[keyof T] => values[key];
+>anyKey : <T>(values: T, key: keyof T) => T[keyof T]
+><T>(values: T, key: keyof T): T[keyof T] => values[key] : <T>(values: T, key: keyof T) => T[keyof T]
+>values : T
+>key : keyof T
+>values[key] : T[keyof T]
+>values : T
+>key : keyof T
+
+const intersection = <T, K extends keyof (T & { own: 1 })>(values: T & { own: 1 }, key: K) => values[key];
+>intersection : <T, K extends keyof (T & { own: 1; })>(values: T & { own: 1; }, key: K) => (T & { own: 1; })[K]
+><T, K extends keyof (T & { own: 1 })>(values: T & { own: 1 }, key: K) => values[key] : <T, K extends keyof (T & { own: 1; })>(values: T & { own: 1; }, key: K) => (T & { own: 1; })[K]
+>own : 1
+>values : T & { own: 1; }
+>own : 1
+>key : K
+>values[key] : (T & { own: 1; })[K]
+>values : T & { own: 1; }
+>key : K
+
+console.log("constraint", byConstraint(prices, "shipping"), byConstraint(prices, item), ofPrices("shipping"), ofPrices(item));
+>console.log("constraint", byConstraint(prices, "shipping"), byConstraint(prices, item), ofPrices("shipping"), ofPrices(item)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"constraint" : "constraint"
+>byConstraint(prices, "shipping") : 5
+>byConstraint : <T extends Prices, K extends string>(values: T, key: K) => T[K]
+>prices : Prices
+>"shipping" : "shipping"
+>byConstraint(prices, item) : double | undefined
+>byConstraint : <T extends Prices, K extends string>(values: T, key: K) => T[K]
+>prices : Prices
+>item : string
+>ofPrices("shipping") : 5
+>ofPrices : <K extends string>(key: K) => Prices[K]
+>"shipping" : "shipping"
+>ofPrices(item) : double | undefined
+>ofPrices : <K extends string>(key: K) => Prices[K]
+>item : string
+
+console.log("part", ofPart({ prices }, "shipping"), ofPart({ prices }, item), anyKey(prices, item));
+>console.log("part", ofPart({ prices }, "shipping"), ofPart({ prices }, item), anyKey(prices, item)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"part" : "part"
+>ofPart({ prices }, "shipping") : 5
+>ofPart : <T extends { prices: Prices; }, K extends string>(values: T, key: K) => Prices[K]
+>{ prices } : { prices: Prices; }
+>prices : Prices
+>"shipping" : "shipping"
+>ofPart({ prices }, item) : double | undefined
+>ofPart : <T extends { prices: Prices; }, K extends string>(values: T, key: K) => Prices[K]
+>{ prices } : { prices: Prices; }
+>prices : Prices
+>item : string
+>anyKey(prices, item) : double | undefined
+>anyKey : <T>(values: T, key: keyof T) => T[keyof T]
+>prices : Prices
+>item : string
+
+console.log("intersection", intersection<{ [key: string]: double }, string>({ own: 1 }, "own"), intersection<{ [key: string]: double }, "own">({ own: 1 }, "own"));
+>console.log("intersection", intersection<{ [key: string]: double }, string>({ own: 1 }, "own"), intersection<{ [key: string]: double }, "own">({ own: 1 }, "own")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"intersection" : "intersection"
+>intersection<{ [key: string]: double }, string>({ own: 1 }, "own") : double | undefined
+>intersection : <T, K extends keyof (T & { own: 1; })>(values: T & { own: 1; }, key: K) => (T & { own: 1; })[K]
+>key : string
+>{ own: 1 } : { own: 1; }
+>own : 1
+>1 : 1
+>"own" : "own"
+>intersection<{ [key: string]: double }, "own">({ own: 1 }, "own") : 1
+>intersection : <T, K extends keyof (T & { own: 1; })>(values: T & { own: 1; }, key: K) => (T & { own: 1; })[K]
+>key : string
+>{ own: 1 } : { own: 1; }
+>own : 1
+>1 : 1
+>"own" : "own"
+
+const written = (values: { own: 1 } & { [key: string]: double }, key: string) => values[key];
+>written : (values: { own: 1; } & { [key: string]: double; }, key: string) => double | undefined
+>(values: { own: 1 } & { [key: string]: double }, key: string) => values[key] : (values: { own: 1; } & { [key: string]: double; }, key: string) => double | undefined
+>values : { own: 1; } & { [key: string]: double; }
+>own : 1
+>key : string
+>key : string
+>values[key] : double | undefined
+>values : { own: 1; } & { [key: string]: double; }
+>key : string
+
+console.log("without generic code", written({ own: 1 }, "own"));
+>console.log("without generic code", written({ own: 1 }, "own")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"without generic code" : "without generic code"
+>written({ own: 1 }, "own") : double | undefined
+>written : (values: { own: 1; } & { [key: string]: double; }, key: string) => double | undefined
+>{ own: 1 } : { own: 1; }
+>own : 1
+>1 : 1
+>"own" : "own"
+
+const template = <K extends `a${string}`>(values: { a1: 1; b: "s"; [key: `a${string}`]: double }, key: K) => values[key];
+>template : <K extends `a${string}`>(values: { a1: 1; b: "s"; [key: `a${string}`]: double; }, key: K) => { [key: `a${string}`]: double; a1: 1; b: "s"; }[K]
+><K extends `a${string}`>(values: { a1: 1; b: "s"; [key: `a${string}`]: double }, key: K) => values[key] : <K extends `a${string}`>(values: { a1: 1; b: "s"; [key: `a${string}`]: double; }, key: K) => { [key: `a${string}`]: double; a1: 1; b: "s"; }[K]
+>values : { [key: `a${string}`]: double; a1: 1; b: "s"; }
+>a1 : 1
+>b : "s"
+>key : `a${string}`
+>key : K
+>values[key] : { [key: `a${string}`]: double; a1: 1; b: "s"; }[K]
+>values : { [key: `a${string}`]: double; a1: 1; b: "s"; }
+>key : K
+
+console.log("template", template<`a${string}`>({ a1: 1, b: "s" }, "a1"), template({ a1: 1, b: "s" }, "a1"));
+>console.log("template", template<`a${string}`>({ a1: 1, b: "s" }, "a1"), template({ a1: 1, b: "s" }, "a1")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"template" : "template"
+>template<`a${string}`>({ a1: 1, b: "s" }, "a1") : double | undefined
+>template : <K extends `a${string}`>(values: { a1: 1; b: "s"; [key: `a${string}`]: double; }, key: K) => { [key: `a${string}`]: double; a1: 1; b: "s"; }[K]
+>{ a1: 1, b: "s" } : { a1: 1; b: "s"; }
+>a1 : 1
+>1 : 1
+>b : "s"
+>"s" : "s"
+>"a1" : "a1"
+>template({ a1: 1, b: "s" }, "a1") : 1
+>template : <K extends `a${string}`>(values: { a1: 1; b: "s"; [key: `a${string}`]: double; }, key: K) => { [key: `a${string}`]: double; a1: 1; b: "s"; }[K]
+>{ a1: 1, b: "s" } : { a1: 1; b: "s"; }
+>a1 : 1
+>1 : 1
+>b : "s"
+>"s" : "s"
+>"a1" : "a1"
+
+const amounts = <K extends string>(values: { a: 1.5; [key: string]: decimal }, key: K) => values[key];
+>amounts : <K extends string>(values: { a: 1.5; [key: string]: decimal; }, key: K) => { [key: string]: decimal; a: 1.5; }[K]
+><K extends string>(values: { a: 1.5; [key: string]: decimal }, key: K) => values[key] : <K extends string>(values: { a: 1.5; [key: string]: decimal; }, key: K) => { [key: string]: decimal; a: 1.5; }[K]
+>values : { [key: string]: decimal; a: 1.5; }
+>a : 1.5
+>key : string
+>key : K
+>values[key] : { [key: string]: decimal; a: 1.5; }[K]
+>values : { [key: string]: decimal; a: 1.5; }
+>key : K
+
+console.log("decimal", amounts<string>({ a: 1.5 }, "a") === 1.5, amounts({ a: 1.5 }, "a"));
+>console.log("decimal", amounts<string>({ a: 1.5 }, "a") === 1.5, amounts({ a: 1.5 }, "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"decimal" : "decimal"
+>amounts<string>({ a: 1.5 }, "a") === 1.5 : boolean
+>amounts<string>({ a: 1.5 }, "a") : decimal | undefined
+>amounts : <K extends string>(values: { a: 1.5; [key: string]: decimal; }, key: K) => { [key: string]: decimal; a: 1.5; }[K]
+>{ a: 1.5 } : { a: 1.5; }
+>a : 1.5
+>1.5 : 1.5
+>"a" : "a"
+>1.5 : 1.5
+>amounts({ a: 1.5 }, "a") : 1.5
+>amounts : <K extends string>(values: { a: 1.5; [key: string]: decimal; }, key: K) => { [key: string]: decimal; a: 1.5; }[K]
+>{ a: 1.5 } : { a: 1.5; }
+>a : 1.5
+>1.5 : 1.5
+>"a" : "a"
+
+// Around the read
+const optional = <T, K extends keyof T>(values: T | undefined, key: K) => values?.[key];
+>optional : <T, K extends keyof T>(values: T | undefined, key: K) => (T & {})[K] | undefined
+><T, K extends keyof T>(values: T | undefined, key: K) => values?.[key] : <T, K extends keyof T>(values: T | undefined, key: K) => (T & {})[K] | undefined
+>values : T | undefined
+>key : K
+>values?.[key] : (T & {})[K] | undefined
+>values : T | undefined
+>key : K
+
+const inLiteral = <T, K extends keyof T>(values: T, key: K) => ({ value: values[key], list: [values[key]], isMissing: values[key] === undefined });
+>inLiteral : <T, K extends keyof T>(values: T, key: K) => { value: T[K]; list: T[K][]; isMissing: boolean; }
+><T, K extends keyof T>(values: T, key: K) => ({ value: values[key], list: [values[key]], isMissing: values[key] === undefined }) : <T, K extends keyof T>(values: T, key: K) => { value: T[K]; list: T[K][]; isMissing: boolean; }
+>values : T
+>key : K
+>({ value: values[key], list: [values[key]], isMissing: values[key] === undefined }) : { value: T[K]; list: T[K][]; isMissing: boolean; }
+>{ value: values[key], list: [values[key]], isMissing: values[key] === undefined } : { value: T[K]; list: T[K][]; isMissing: boolean; }
+>value : T[K]
+>values[key] : T[K]
+>values : T
+>key : K
+>list : T[K][]
+>[values[key]] : T[K][]
+>values[key] : T[K]
+>values : T
+>key : K
+>isMissing : boolean
+>values[key] === undefined : boolean
+>values[key] : T[K]
+>values : T
+>key : K
+>undefined : undefined
+
+const byDefault = <T, K extends keyof T>(values: T, key: K, other: T[K]) => values[key] ?? other;
+>byDefault : <T, K extends keyof T>(values: T, key: K, other: T[K]) => T[K]
+><T, K extends keyof T>(values: T, key: K, other: T[K]) => values[key] ?? other : <T, K extends keyof T>(values: T, key: K, other: T[K]) => T[K]
+>values : T
+>key : K
+>other : T[K]
+>values[key] ?? other : T[K]
+>values[key] : T[K]
+>values : T
+>key : K
+>other : T[K]
+
+const matched = <T, K extends keyof T>(values: T, key: K) => match(values[key], (u: undefined) => "none", rest => [rest]);
+>matched : <T, K extends keyof T>(values: T, key: K) => "none" | Unmatched<T[K], undefined>[]
+><T, K extends keyof T>(values: T, key: K) => match(values[key], (u: undefined) => "none", rest => [rest]) : <T, K extends keyof T>(values: T, key: K) => "none" | Unmatched<T[K], undefined>[]
+>values : T
+>key : K
+>match(values[key], (u: undefined) => "none", rest => [rest]) : "none" | Unmatched<T[K], undefined>[]
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>values[key] : T[K]
+>values : T
+>key : K
+>(u: undefined) => "none" : (u: undefined) => "none"
+>u : undefined
+>"none" : "none"
+>rest => [rest] : (rest: Unmatched<T[K], undefined>) => Unmatched<T[K], undefined>[]
+>rest : Unmatched<T[K], undefined>
+>[rest] : Unmatched<T[K], undefined>[]
+>rest : Unmatched<T[K], undefined>
+
+const twice = <K extends string>(values: { [key: string]: Prices }, key: K, item: K) => values[key]?.[item];
+>twice : <K extends string>(values: { [key: string]: Prices; }, key: K, item: K) => Prices[K] | undefined
+><K extends string>(values: { [key: string]: Prices }, key: K, item: K) => values[key]?.[item] : <K extends string>(values: { [key: string]: Prices; }, key: K, item: K) => Prices[K] | undefined
+>values : { [key: string]: Prices; }
+>key : string
+>key : K
+>item : K
+>values[key]?.[item] : Prices[K] | undefined
+>values[key] : Prices | undefined
+>values : { [key: string]: Prices; }
+>key : K
+>item : K
+
+console.log("optional", optional<Prices, string>(prices, "shipping"), optional<Prices, string>(undefined, "shipping"), optional<Prices, "shipping">(prices, "shipping"));
+>console.log("optional", optional<Prices, string>(prices, "shipping"), optional<Prices, string>(undefined, "shipping"), optional<Prices, "shipping">(prices, "shipping")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"optional" : "optional"
+>optional<Prices, string>(prices, "shipping") : double | undefined
+>optional : <T, K extends keyof T>(values: T | undefined, key: K) => (T & {})[K] | undefined
+>prices : Prices
+>"shipping" : "shipping"
+>optional<Prices, string>(undefined, "shipping") : double | undefined
+>optional : <T, K extends keyof T>(values: T | undefined, key: K) => (T & {})[K] | undefined
+>undefined : undefined
+>"shipping" : "shipping"
+>optional<Prices, "shipping">(prices, "shipping") : 5 | undefined
+>optional : <T, K extends keyof T>(values: T | undefined, key: K) => (T & {})[K] | undefined
+>prices : Prices
+>"shipping" : "shipping"
+
+console.log("literals", inLiteral(prices, item), inLiteral(prices, "shipping"), inLiteral<Prices, string>(prices, "z"));
+>console.log("literals", inLiteral(prices, item), inLiteral(prices, "shipping"), inLiteral<Prices, string>(prices, "z")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"literals" : "literals"
+>inLiteral(prices, item) : { value: double | undefined; list: (double | undefined)[]; isMissing: boolean; }
+>inLiteral : <T, K extends keyof T>(values: T, key: K) => { value: T[K]; list: T[K][]; isMissing: boolean; }
+>prices : Prices
+>item : string
+>inLiteral(prices, "shipping") : { value: 5; list: 5[]; isMissing: boolean; }
+>inLiteral : <T, K extends keyof T>(values: T, key: K) => { value: T[K]; list: T[K][]; isMissing: boolean; }
+>prices : Prices
+>"shipping" : "shipping"
+>inLiteral<Prices, string>(prices, "z") : { value: double | undefined; list: (double | undefined)[]; isMissing: boolean; }
+>inLiteral : <T, K extends keyof T>(values: T, key: K) => { value: T[K]; list: T[K][]; isMissing: boolean; }
+>prices : Prices
+>"z" : "z"
+
+console.log("operators", byDefault<Prices, string>(prices, "shipping", 1), byDefault<Prices, string>(prices, "z", 1), matched(prices, item), matched(prices, "shipping"));
+>console.log("operators", byDefault<Prices, string>(prices, "shipping", 1), byDefault<Prices, string>(prices, "z", 1), matched(prices, item), matched(prices, "shipping")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"operators" : "operators"
+>byDefault<Prices, string>(prices, "shipping", 1) : double | undefined
+>byDefault : <T, K extends keyof T>(values: T, key: K, other: T[K]) => T[K]
+>prices : Prices
+>"shipping" : "shipping"
+>1 : 1
+>byDefault<Prices, string>(prices, "z", 1) : double | undefined
+>byDefault : <T, K extends keyof T>(values: T, key: K, other: T[K]) => T[K]
+>prices : Prices
+>"z" : "z"
+>1 : 1
+>matched(prices, item) : "none" | double[]
+>matched : <T, K extends keyof T>(values: T, key: K) => "none" | Unmatched<T[K], undefined>[]
+>prices : Prices
+>item : string
+>matched(prices, "shipping") : "none" | 5[]
+>matched : <T, K extends keyof T>(values: T, key: K) => "none" | Unmatched<T[K], undefined>[]
+>prices : Prices
+>"shipping" : "shipping"
+
+console.log("twice", twice({ shipping: prices }, item, item));
+>console.log("twice", twice({ shipping: prices }, item, item)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"twice" : "twice"
+>twice({ shipping: prices }, item, item) : double | undefined
+>twice : <K extends string>(values: { [key: string]: Prices; }, key: K, item: K) => Prices[K] | undefined
+>{ shipping: prices } : { shipping: Prices; }
+>shipping : Prices
+>prices : Prices
+>item : string
+>item : string
+
+// Calls inside of other generic functions, and functions that are used as values
+const inner = <T, K extends keyof T>(values: T, key: K) => {
+>inner : <T, K extends keyof T>(values: T, key: K) => T[K][]
+><T, K extends keyof T>(values: T, key: K) => {    const again = <L extends keyof T>(other: L) => [values[key], values[other]];    return again<K>(key);} : <T, K extends keyof T>(values: T, key: K) => T[K][]
+>values : T
+>key : K
+
+    const again = <L extends keyof T>(other: L) => [values[key], values[other]];
+>again : <L extends keyof T>(other: L) => (T[K] | T[L])[]
+><L extends keyof T>(other: L) => [values[key], values[other]] : <L extends keyof T>(other: L) => (T[K] | T[L])[]
+>other : L
+>[values[key], values[other]] : (T[K] | T[L])[]
+>values[key] : T[K]
+>values : T
+>key : K
+>values[other] : T[L]
+>values : T
+>other : L
+
+    return again<K>(key);
+>again<K>(key) : T[K][]
+>again : <L extends keyof T>(other: L) => (T[K] | T[L])[]
+>key : K
+
+};
+const outer = <T extends Prices>(values: T, key: string) => read<T, string>(values, key);
+>outer : <T extends Prices>(values: T, key: string) => T[string]
+><T extends Prices>(values: T, key: string) => read<T, string>(values, key) : <T extends Prices>(values: T, key: string) => T[string]
+>values : T
+>key : string
+>read<T, string>(values, key) : T[string]
+>read : <T_1, K extends keyof T_1>(values: T_1, key: K) => T_1[K]
+>values : T
+>key : string
+
+const curried = <T, K extends keyof T>(key: K) => (values: T): T[K] => values[key];
+>curried : <T, K extends keyof T>(key: K) => (values: T) => T[K]
+><T, K extends keyof T>(key: K) => (values: T): T[K] => values[key] : <T, K extends keyof T>(key: K) => (values: T) => T[K]
+>key : K
+>(values: T): T[K] => values[key] : (values: T) => T[K]
+>values : T
+>values[key] : T[K]
+>values : T
+>key : K
+
+const asValue: (values: Prices, key: string) => double | undefined = read;
+>asValue : (values: Prices, key: string) => double | undefined
+>values : Prices
+>key : string
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+
+const instantiated = read<Prices, string>;
+>instantiated : (values: Prices, key: string) => double | undefined
+>read<Prices, string> : (values: Prices, key: string) => double | undefined
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+
+console.log("inner", inner(prices, item), inner(prices, "shipping"), outer(prices, "shipping"));
+>console.log("inner", inner(prices, item), inner(prices, "shipping"), outer(prices, "shipping")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"inner" : "inner"
+>inner(prices, item) : (double | undefined)[]
+>inner : <T, K extends keyof T>(values: T, key: K) => T[K][]
+>prices : Prices
+>item : string
+>inner(prices, "shipping") : 5[]
+>inner : <T, K extends keyof T>(values: T, key: K) => T[K][]
+>prices : Prices
+>"shipping" : "shipping"
+>outer(prices, "shipping") : double | undefined
+>outer : <T extends Prices>(values: T, key: string) => T[string]
+>prices : Prices
+>"shipping" : "shipping"
+
+console.log("values", curried<Prices, string>("shipping")(prices), asValue(prices, "shipping"), instantiated(prices, "shipping"));
+>console.log("values", curried<Prices, string>("shipping")(prices), asValue(prices, "shipping"), instantiated(prices, "shipping")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"values" : "values"
+>curried<Prices, string>("shipping")(prices) : double | undefined
+>curried<Prices, string>("shipping") : (values: Prices) => double | undefined
+>curried : <T, K extends keyof T>(key: K) => (values: T) => T[K]
+>"shipping" : "shipping"
+>prices : Prices
+>asValue(prices, "shipping") : double | undefined
+>asValue : (values: Prices, key: string) => double | undefined
+>prices : Prices
+>"shipping" : "shipping"
+>instantiated(prices, "shipping") : double | undefined
+>instantiated : (values: Prices, key: string) => double | undefined
+>prices : Prices
+>"shipping" : "shipping"
+
+const mapped = <T, K extends keyof T>(values: { [P in keyof T]: { v: T[P] } }, key: K) => values[key];
+>mapped : <T, K extends keyof T>(values: { [P in keyof T]: { v: T[P]; }; }, key: K) => { [P in keyof T]: { v: T[P]; }; }[K]
+><T, K extends keyof T>(values: { [P in keyof T]: { v: T[P] } }, key: K) => values[key] : <T, K extends keyof T>(values: { [P in keyof T]: { v: T[P]; }; }, key: K) => { [P in keyof T]: { v: T[P]; }; }[K]
+>values : { [P in keyof T]: { v: T[P]; }; }
+>v : T[P]
+>key : K
+>values[key] : { [P in keyof T]: { v: T[P]; }; }[K]
+>values : { [P in keyof T]: { v: T[P]; }; }
+>key : K
+
+console.log("mapped", mapped<Prices, string>({ shipping: { v: 5 } }, "shipping"), mapped<Prices, "shipping">({ shipping: { v: 5 } }, "shipping"));
+>console.log("mapped", mapped<Prices, string>({ shipping: { v: 5 } }, "shipping"), mapped<Prices, "shipping">({ shipping: { v: 5 } }, "shipping")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"mapped" : "mapped"
+>mapped<Prices, string>({ shipping: { v: 5 } }, "shipping") : { v: double | undefined; } | undefined
+>mapped : <T, K extends keyof T>(values: { [P in keyof T]: { v: T[P]; }; }, key: K) => { [P in keyof T]: { v: T[P]; }; }[K]
+>{ shipping: { v: 5 } } : { shipping: { v: 5; }; }
+>shipping : { v: 5; }
+>{ v: 5 } : { v: 5; }
+>v : 5
+>5 : 5
+>"shipping" : "shipping"
+>mapped<Prices, "shipping">({ shipping: { v: 5 } }, "shipping") : { v: 5; }
+>mapped : <T, K extends keyof T>(values: { [P in keyof T]: { v: T[P]; }; }, key: K) => { [P in keyof T]: { v: T[P]; }; }[K]
+>{ shipping: { v: 5 } } : { shipping: { v: 5; }; }
+>shipping : { v: 5; }
+>{ v: 5 } : { v: 5; }
+>v : 5
+>5 : 5
+>"shipping" : "shipping"
+
+// Records lose the properties that the type of the entries doesn't declare.
+type Item = { price: double };
+>Item : Item
+>price : double
+
+type Items = { tea: { price: 3; origin: string }; [name: string]: Item };
+>Items : Items
+>tea : { price: 3; origin: string; }
+>price : 3
+>origin : string
+>name : string
+
+const items: Items = { tea: { price: 3, origin: "Assam" }, milk: { price: 1 } };
+>items : Items
+>{ tea: { price: 3, origin: "Assam" }, milk: { price: 1 } } : { tea: { price: 3; origin: string; }; milk: { price: 1; }; }
+>tea : { price: 3; origin: string; }
+>{ price: 3, origin: "Assam" } : { price: 3; origin: string; }
+>price : 3
+>3 : 3
+>origin : string
+>"Assam" : "Assam"
+>milk : { price: 1; }
+>{ price: 1 } : { price: 1; }
+>price : 1
+>1 : 1
+
+const name: string = "tea";
+>name : string
+>"tea" : "tea"
+
+const tea: { price: 3; origin: string } = read(items, "tea");
+>tea : { price: 3; origin: string; }
+>price : 3
+>origin : string
+>read(items, "tea") : { price: 3; origin: string; }
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>items : Items
+>"tea" : "tea"
+
+console.log("records", tea, read(items, name), read(items, "milk"));
+>console.log("records", tea, read(items, name), read(items, "milk")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"records" : "records"
+>tea : { price: 3; origin: string; }
+>read(items, name) : Item | undefined
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>items : Items
+>name : string
+>read(items, "milk") : Item | undefined
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>items : Items
+>"milk" : "milk"
+
+console.log("some keys", read<Items, "tea" | "milk">(items, "tea"), read(items, name) === { price: 3 });
+>console.log("some keys", read<Items, "tea" | "milk">(items, "tea"), read(items, name) === { price: 3 }) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"some keys" : "some keys"
+>read<Items, "tea" | "milk">(items, "tea") : { price: 3; origin: string; } | Item | undefined
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>items : Items
+>"tea" : "tea"
+>read(items, name) === { price: 3 } : boolean
+>read(items, name) : Item | undefined
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>items : Items
+>name : string
+>{ price: 3 } : { price: 3; }
+>price : 3
+>3 : 3
+
+// Functions get the labels that the type `T[K]` needs.
+type OnNumber = () => bigint;
+>OnNumber : OnNumber
+
+type OnText = () => string;
+>OnText : OnText
+
+type Handlers = { first: OnNumber; [name: string]: OnNumber | OnText };
+>Handlers : Handlers
+>first : OnNumber
+>name : string
+
+const show = (f: OnNumber | OnText | undefined): string => match(f, (g: OnNumber) => `number ${g() + 1}`, (g: OnText) => `text ${g()}`, (u: undefined) => "none");
+>show : (f: OnNumber | OnText | undefined) => string
+>(f: OnNumber | OnText | undefined): string => match(f, (g: OnNumber) => `number ${g() + 1}`, (g: OnText) => `text ${g()}`, (u: undefined) => "none") : (f: OnNumber | OnText | undefined) => string
+>f : OnNumber | OnText | undefined
+>match(f, (g: OnNumber) => `number ${g() + 1}`, (g: OnText) => `text ${g()}`, (u: undefined) => "none") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>f : OnNumber | OnText | undefined
+>(g: OnNumber) => `number ${g() + 1}` : (g: OnNumber) => string
+>g : OnNumber
+>`number ${g() + 1}` : string
+>g() + 1 : bigint
+>g() : bigint
+>g : OnNumber
+>1 : 1
+>(g: OnText) => `text ${g()}` : (g: OnText) => string
+>g : OnText
+>`text ${g()}` : string
+>g() : string
+>g : OnText
+>(u: undefined) => "none" : (u: undefined) => "none"
+>u : undefined
+>"none" : "none"
+
+const handlers: Handlers = { first: () => 1, second: () => "b", third: () => 3 };
+>handlers : Handlers
+>{ first: () => 1, second: () => "b", third: () => 3 } : { first: () => bigint; second: () => string; third: () => bigint; }
+>first : () => bigint
+>() => 1 : () => bigint
+>1 : 1
+>second : () => string
+>() => "b" : () => string
+>"b" : "b"
+>third : () => bigint
+>() => 3 : () => bigint
+>3 : 3
+
+const ofHandlers = <K extends string>(key: K) => show(handlers[key]);
+>ofHandlers : <K extends string>(key: K) => string
+><K extends string>(key: K) => show(handlers[key]) : <K extends string>(key: K) => string
+>key : K
+>show(handlers[key]) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>handlers[key] : OnNumber | OnText | undefined
+>handlers : Handlers
+>key : K
+
+const inConstraint = <T extends { handlers: Handlers }, K extends string>(v: T, key: K) => show(v.handlers[key]);
+>inConstraint : <T extends { handlers: Handlers; }, K extends string>(v: T, key: K) => string
+><T extends { handlers: Handlers }, K extends string>(v: T, key: K) => show(v.handlers[key]) : <T extends { handlers: Handlers; }, K extends string>(v: T, key: K) => string
+>handlers : Handlers
+>v : T
+>key : K
+>show(v.handlers[key]) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>v.handlers[key] : OnNumber | OnText | undefined
+>v.handlers : Handlers
+>v : T
+>handlers : Handlers
+>key : K
+
+for (const key of ["first", "second", "third", "z"]) console.log("labels", show(read(handlers, key)), ofHandlers(key), inConstraint({ handlers }, key));
+>key : string
+>["first", "second", "third", "z"] : string[]
+>"first" : "first"
+>"second" : "second"
+>"third" : "third"
+>"z" : "z"
+>console.log("labels", show(read(handlers, key)), ofHandlers(key), inConstraint({ handlers }, key)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"labels" : "labels"
+>show(read(handlers, key)) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>read(handlers, key) : OnNumber | OnText | undefined
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>handlers : Handlers
+>key : string
+>ofHandlers(key) : string
+>ofHandlers : <K extends string>(key: K) => string
+>key : string
+>inConstraint({ handlers }, key) : string
+>inConstraint : <T extends { handlers: Handlers; }, K extends string>(v: T, key: K) => string
+>{ handlers } : { handlers: Handlers; }
+>handlers : Handlers
+>key : string
+
+console.log("known", show(read(handlers, "first")), read(handlers, "first")(), show(read<Handlers, "first" | "second">(handlers, "first")));
+>console.log("known", show(read(handlers, "first")), read(handlers, "first")(), show(read<Handlers, "first" | "second">(handlers, "first"))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"known" : "known"
+>show(read(handlers, "first")) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>read(handlers, "first") : OnNumber
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>handlers : Handlers
+>"first" : "first"
+>read(handlers, "first")() : bigint
+>read(handlers, "first") : OnNumber
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>handlers : Handlers
+>"first" : "first"
+>show(read<Handlers, "first" | "second">(handlers, "first")) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>read<Handlers, "first" | "second">(handlers, "first") : OnNumber | OnText | undefined
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>handlers : Handlers
+>"first" : "first"
+
+const pair: { a: OnNumber; b: OnText } = { a: () => 1, b: () => "b" };
+>pair : { a: OnNumber; b: OnText; }
+>a : OnNumber
+>b : OnText
+>{ a: () => 1, b: () => "b" } : { a: () => bigint; b: () => string; }
+>a : () => bigint
+>() => 1 : () => bigint
+>1 : 1
+>b : () => string
+>() => "b" : () => string
+>"b" : "b"
+
+const names: ("a" | "b")[] = ["a", "b"];
+>names : ("a" | "b")[]
+>["a", "b"] : ("a" | "b")[]
+>"a" : "a"
+>"b" : "b"
+
+for (const key of names) console.log("labels in a record", show(read(pair, key)));
+>key : "a" | "b"
+>names : ("a" | "b")[]
+>console.log("labels in a record", show(read(pair, key))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"labels in a record" : "labels in a record"
+>show(read(pair, key)) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>read(pair, key) : OnNumber | OnText
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>pair : { a: OnNumber; b: OnText; }
+>key : "a" | "b"
+
+type Nested = { a: { run: OnNumber; x: bigint }; [key: string]: { run: OnNumber | OnText } };
+>Nested : Nested
+>a : { run: OnNumber; x: bigint; }
+>run : OnNumber
+>x : bigint
+>key : string
+>run : OnNumber | OnText
+
+const nested: Nested = { a: { run: () => 1, x: 1 }, b: { run: () => "b" } };
+>nested : Nested
+>{ a: { run: () => 1, x: 1 }, b: { run: () => "b" } } : { a: { run: () => bigint; x: bigint; }; b: { run: () => string; }; }
+>a : { run: () => bigint; x: bigint; }
+>{ run: () => 1, x: 1 } : { run: () => bigint; x: bigint; }
+>run : () => bigint
+>() => 1 : () => bigint
+>1 : 1
+>x : bigint
+>1 : 1
+>b : { run: () => string; }
+>{ run: () => "b" } : { run: () => string; }
+>run : () => string
+>() => "b" : () => string
+>"b" : "b"
+
+for (const key of ["a", "b"]) console.log("labels in records", show(read(nested, key)?.run));
+>key : string
+>["a", "b"] : string[]
+>"a" : "a"
+>"b" : "b"
+>console.log("labels in records", show(read(nested, key)?.run)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"labels in records" : "labels in records"
+>show(read(nested, key)?.run) : string
+>show : (f: OnNumber | OnText | undefined) => string
+>read(nested, key)?.run : OnNumber | OnText | undefined
+>read(nested, key) : { run: OnNumber | OnText; } | undefined
+>read : <T, K extends keyof T>(values: T, key: K) => T[K]
+>nested : Nested
+>key : string
+>run : OnNumber | OnText | undefined
+
+// These need no versions, so they can still be stored while they are generic.
+export const stored = {
+>stored : { literals: <T extends { a: bigint; b: string; }, K extends "a" | "b">(values: T, key: K) => T[K]; single: <T, K extends "a">(values: { a: T; }, key: K) => { a: T; }[K]; sameEntries: <T, K extends keyof T>(values: { [P in keyof T]: bigint; }, key: K) => { [P in keyof T]: bigint; }[K]; dictionary: <T, K extends string>(values: { [key: string]: T; }, key: K) => T | undefined; known: <K extends string>(values: { a: OnNumber; [key: string]: OnNumber; }, key: K) => { [key: string]: OnNumber; a: OnNumber; }[K]; length: <T extends string[], K extends "length">(values: T, key: K) => T[K]; }
+>{    literals: <T extends { a: bigint; b: string }, K extends "a" | "b">(values: T, key: K) => values[key],    single: <T, K extends "a">(values: { a: T }, key: K) => values[key],    sameEntries: <T, K extends keyof T>(values: { [P in keyof T]: bigint }, key: K) => values[key],    dictionary: <T, K extends string>(values: { [key: string]: T }, key: K) => values[key],    known: <K extends string>(values: { a: OnNumber; [key: string]: OnNumber }, key: K) => values[key],    length: <T extends string[], K extends "length">(values: T, key: K) => values[key],} : { literals: <T extends { a: bigint; b: string; }, K extends "a" | "b">(values: T, key: K) => T[K]; single: <T, K extends "a">(values: { a: T; }, key: K) => { a: T; }[K]; sameEntries: <T, K extends keyof T>(values: { [P in keyof T]: bigint; }, key: K) => { [P in keyof T]: bigint; }[K]; dictionary: <T, K extends string>(values: { [key: string]: T; }, key: K) => T | undefined; known: <K extends string>(values: { a: OnNumber; [key: string]: OnNumber; }, key: K) => { [key: string]: OnNumber; a: OnNumber; }[K]; length: <T extends string[], K extends "length">(values: T, key: K) => T[K]; }
+
+    literals: <T extends { a: bigint; b: string }, K extends "a" | "b">(values: T, key: K) => values[key],
+>literals : <T extends { a: bigint; b: string; }, K extends "a" | "b">(values: T, key: K) => T[K]
+><T extends { a: bigint; b: string }, K extends "a" | "b">(values: T, key: K) => values[key] : <T extends { a: bigint; b: string; }, K extends "a" | "b">(values: T, key: K) => T[K]
+>a : bigint
+>b : string
+>values : T
+>key : K
+>values[key] : T[K]
+>values : T
+>key : K
+
+    single: <T, K extends "a">(values: { a: T }, key: K) => values[key],
+>single : <T, K extends "a">(values: { a: T; }, key: K) => { a: T; }[K]
+><T, K extends "a">(values: { a: T }, key: K) => values[key] : <T, K extends "a">(values: { a: T; }, key: K) => { a: T; }[K]
+>values : { a: T; }
+>a : T
+>key : K
+>values[key] : { a: T; }[K]
+>values : { a: T; }
+>key : K
+
+    sameEntries: <T, K extends keyof T>(values: { [P in keyof T]: bigint }, key: K) => values[key],
+>sameEntries : <T, K extends keyof T>(values: { [P in keyof T]: bigint; }, key: K) => { [P in keyof T]: bigint; }[K]
+><T, K extends keyof T>(values: { [P in keyof T]: bigint }, key: K) => values[key] : <T, K extends keyof T>(values: { [P in keyof T]: bigint; }, key: K) => { [P in keyof T]: bigint; }[K]
+>values : { [P in keyof T]: bigint; }
+>key : K
+>values[key] : { [P in keyof T]: bigint; }[K]
+>values : { [P in keyof T]: bigint; }
+>key : K
+
+    dictionary: <T, K extends string>(values: { [key: string]: T }, key: K) => values[key],
+>dictionary : <T, K extends string>(values: { [key: string]: T; }, key: K) => T | undefined
+><T, K extends string>(values: { [key: string]: T }, key: K) => values[key] : <T, K extends string>(values: { [key: string]: T; }, key: K) => T | undefined
+>values : { [key: string]: T; }
+>key : string
+>key : K
+>values[key] : T | undefined
+>values : { [key: string]: T; }
+>key : K
+
+    known: <K extends string>(values: { a: OnNumber; [key: string]: OnNumber }, key: K) => values[key],
+>known : <K extends string>(values: { a: OnNumber; [key: string]: OnNumber; }, key: K) => { [key: string]: OnNumber; a: OnNumber; }[K]
+><K extends string>(values: { a: OnNumber; [key: string]: OnNumber }, key: K) => values[key] : <K extends string>(values: { a: OnNumber; [key: string]: OnNumber; }, key: K) => { [key: string]: OnNumber; a: OnNumber; }[K]
+>values : { [key: string]: OnNumber; a: OnNumber; }
+>a : OnNumber
+>key : string
+>key : K
+>values[key] : { [key: string]: OnNumber; a: OnNumber; }[K]
+>values : { [key: string]: OnNumber; a: OnNumber; }
+>key : K
+
+    length: <T extends string[], K extends "length">(values: T, key: K) => values[key],
+>length : <T extends string[], K extends "length">(values: T, key: K) => T[K]
+><T extends string[], K extends "length">(values: T, key: K) => values[key] : <T extends string[], K extends "length">(values: T, key: K) => T[K]
+>values : T
+>key : K
+>values[key] : T[K]
+>values : T
+>key : K
+
+};
+console.log("stored", stored.literals({ a: 1, b: "s" }, "b"), stored.dictionary({ a: 1 }, "a"), stored.sameEntries<Prices, string>({ shipping: 2 }, "shipping"));
+>console.log("stored", stored.literals({ a: 1, b: "s" }, "b"), stored.dictionary({ a: 1 }, "a"), stored.sameEntries<Prices, string>({ shipping: 2 }, "shipping")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"stored" : "stored"
+>stored.literals({ a: 1, b: "s" }, "b") : string
+>stored.literals : <T extends { a: bigint; b: string; }, K extends "a" | "b">(values: T, key: K) => T[K]
+>stored : { literals: <T extends { a: bigint; b: string; }, K extends "a" | "b">(values: T, key: K) => T[K]; single: <T, K extends "a">(values: { a: T; }, key: K) => { a: T; }[K]; sameEntries: <T, K extends keyof T>(values: { [P in keyof T]: bigint; }, key: K) => { [P in keyof T]: bigint; }[K]; dictionary: <T, K extends string>(values: { [key: string]: T; }, key: K) => T | undefined; known: <K extends string>(values: { a: OnNumber; [key: string]: OnNumber; }, key: K) => { [key: string]: OnNumber; a: OnNumber; }[K]; length: <T extends string[], K extends "length">(values: T, key: K) => T[K]; }
+>literals : <T extends { a: bigint; b: string; }, K extends "a" | "b">(values: T, key: K) => T[K]
+>{ a: 1, b: "s" } : { a: bigint; b: string; }
+>a : bigint
+>1 : 1
+>b : string
+>"s" : "s"
+>"b" : "b"
+>stored.dictionary({ a: 1 }, "a") : bigint | undefined
+>stored.dictionary : <T, K extends string>(values: { [key: string]: T; }, key: K) => T | undefined
+>stored : { literals: <T extends { a: bigint; b: string; }, K extends "a" | "b">(values: T, key: K) => T[K]; single: <T, K extends "a">(values: { a: T; }, key: K) => { a: T; }[K]; sameEntries: <T, K extends keyof T>(values: { [P in keyof T]: bigint; }, key: K) => { [P in keyof T]: bigint; }[K]; dictionary: <T, K extends string>(values: { [key: string]: T; }, key: K) => T | undefined; known: <K extends string>(values: { a: OnNumber; [key: string]: OnNumber; }, key: K) => { [key: string]: OnNumber; a: OnNumber; }[K]; length: <T extends string[], K extends "length">(values: T, key: K) => T[K]; }
+>dictionary : <T, K extends string>(values: { [key: string]: T; }, key: K) => T | undefined
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>"a" : "a"
+>stored.sameEntries<Prices, string>({ shipping: 2 }, "shipping") : bigint | undefined
+>stored.sameEntries : <T, K extends keyof T>(values: { [P in keyof T]: bigint; }, key: K) => { [P in keyof T]: bigint; }[K]
+>stored : { literals: <T extends { a: bigint; b: string; }, K extends "a" | "b">(values: T, key: K) => T[K]; single: <T, K extends "a">(values: { a: T; }, key: K) => { a: T; }[K]; sameEntries: <T, K extends keyof T>(values: { [P in keyof T]: bigint; }, key: K) => { [P in keyof T]: bigint; }[K]; dictionary: <T, K extends string>(values: { [key: string]: T; }, key: K) => T | undefined; known: <K extends string>(values: { a: OnNumber; [key: string]: OnNumber; }, key: K) => { [key: string]: OnNumber; a: OnNumber; }[K]; length: <T extends string[], K extends "length">(values: T, key: K) => T[K]; }
+>sameEntries : <T, K extends keyof T>(values: { [P in keyof T]: bigint; }, key: K) => { [P in keyof T]: bigint; }[K]
+>{ shipping: 2 } : { shipping: bigint; }
+>shipping : bigint
+>2 : 2
+>"shipping" : "shipping"
+

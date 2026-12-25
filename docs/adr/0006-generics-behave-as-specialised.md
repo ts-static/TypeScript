@@ -19,6 +19,8 @@ Two kinds of program type-check but are errors when versions are created:
 
 Whether one version is right can also depend on the parts of a type, which never end in `type P<T> = { v: T; n?: P<[T, T]> }`. The compiler never accepts such a type because it is tired of looking. It looks at the declarations instead, of which there are finitely many: nothing can need a label (ADR 0007) if no union has several members that aren't primitive, or if there is no function, also not in the type arguments. If this shows nothing, a function that is used by its name gets a version for these type arguments. It is an error for a function that is a value, and where the parts are computed, as by `Omit`.
 
+A read `values[key]` with a `K extends keyof T` is such a function: `T` can be a dictionary with a known key, whose value is converted for some `K` and not for others. So `{ get: <T, K extends keyof T>(values: T, key: K) => values[key] }` is an error, while `get` as a function with a name works for all types. An error at the calls that need a conversion was rejected, because inside of another generic function it would appear far from the cause.
+
 Adding a function pattern to a generic function can therefore cause an error where that function is stored.
 
 ## Versions across files

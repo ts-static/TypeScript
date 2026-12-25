@@ -1,6 +1,6 @@
 # Generic keys that find a known key of another type
 
-Status: ready-for-agent
+Status: done
 Priority: high, before new features
 Milestone: 1b
 Blocked by: 78, which changes the same code
@@ -39,6 +39,16 @@ By the user on 2026-12-25:
 
 ## Done when
 
-- [ ] Neither program gives a false type
-- [ ] `K = "a"`, `K = string` and a union of keys are covered, also for records in the entries that would lose properties, and for functions that need labels
-- [ ] The error 18274 for patterns suggests `values[key]` only where it works
+- [x] Neither program gives a false type
+- [x] `K = "a"`, `K = string` and a union of keys are covered, also for records in the entries that would lose properties, and for functions that need labels
+- [x] The error 18274 for patterns suggests `values[key]` only where it works
+
+## Result
+
+- `visitGenericRead` in `checker/staticgenericreads.go` converts the value before anything else uses it, so it has exactly the type `T[K]`. The tests are `staticGenericKnownKeys` and `staticGenericKnownKeysErrors`.
+- `values[key]` with `K extends string` for a `values: Prices`, or for a property of a `T`, was an error (18196) and works now. So does a read of functions that need labels, which was an error (18199 or 18241) or gave the wrong label. The latter also happened for a record, as with `{ a: () => bigint; b: () => string }` and `K = "a" | "b"`.
+- **Stored functions:** a function with such a read can't be stored or passed any more while it is generic (18241), as in `{ get: <T, K extends keyof T>(values: T, key: K) => values[key] }`, because it needs versions (ADR 0006). It still can if the constraints rule out every conversion: keys with known names for values that are primitive, entries that all have the same type, and mapped types such as `{ [P in keyof T]: bigint }`.
+- **Patterns:** `const { [key]: x } = values` is now an error (18274) for every `T` that can have such a known key. With `T extends { a: 1 }` and `K extends keyof T`, it compiled and gave a false type. The error suggests `values[key]`, which works in all of these places.
+- Fixed on the way, with the same cause: `v[k]` returned `1n` as a `double` for `v: { a: 1 } & { [key: string]: double }`, also without generic code
+- 2,700 random reads through four kinds of generic functions gave the same values as the reads written for the actual types. Before, about 5 % differed.
+- Other ways to forget a key were checked, and were right: `T[K]` to `T[keyof T]` or `T[L]`, also inside of a record or array, and `T` to `{ [P in K]: T[P] }`

@@ -199,7 +199,7 @@ const w = (p, q) => __equal(p, q);
 const x = (p, q) => __equal(p, q);
 const y = (p, q) => __equal(p, q);
 const z = (p, q) => __equal(p, q);
-const aa = (p, key) => __equal(__get_1(p, key), __get_1(p, key));
+const aa = () => { };
 const ab = (p, q) => __equal(p, q);
 const ac = (p, q) => __equal(p, q);
 // The type argument can have more properties.
@@ -259,10 +259,6 @@ const bp = (p, q) => __equal(p, q);
 function __bind_1(v, name) {
     const f = v?.[name];
     return f === void 0 || Object.hasOwn(v, name) ? f : f.bind(v);
-}
-function __get_1(v, name) {
-    const p = v?.[name];
-    return p === void 0 || Object.hasOwn(v, name) || Object.getPrototypeOf(v) !== Object.prototype ? p : void 0;
 }
 //// [staticEqualityErrors.classes.mjs]
 import { Class as __Class } from "./ts-static-runtime.mjs";
