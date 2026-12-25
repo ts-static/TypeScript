@@ -24,6 +24,8 @@ Ticket 02 reports "Overloads are not supported yet" (`checkOverloads`, `checkInt
 
 Not part of this ticket: `xs.filter(isDefined)` returning an array of the narrowed type. Its result type has to be computed from the callback's type, which belongs in milestone 4.
 
+Ticket 93 gives conversions and `match` one way to test which member a value belongs to. Overloads should use it, so build 93 first.
+
 ## Done when
 
 - [ ] `f(x: string): string; f(x: double): double` rejects an implementation that returns a `double` for a `string`

@@ -72,6 +72,24 @@ Elsewhere in `tsc/internal`:
 
 Add new files to the map.
 
+## Staying close to upstream
+
+The branch has to take in changes from upstream's `main` for a long time. Every line of upstream's code that it changes can conflict then, or stop working without a conflict.
+
+- **New code goes into files of ts-static.** An edit in one of upstream's files is a hook, if possible one line: it calls a function in a file of ts-static, which does nothing without `static`.
+- **Leave the rest of upstream's code as it is**, also where it could be better: don't rename, move, reorder or reformat it, and don't extract functions from it. If ts-static needs an upstream function to behave differently, add a hook to it instead of copying it, because a copy misses upstream's fixes.
+- **Refactoring touches only code that is new in the branch.** An edit in an upstream file is fine if it makes the difference to upstream smaller, such as moving a block of ts-static into a file of its own. Merge duplicates only within ts-static, never between ts-static and upstream.
+- **Check the difference** before a commit that touches upstream's files. It should contain only what the task needs:
+
+  ```sh
+  git diff --stat --diff-filter=M $(git merge-base main HEAD) -- tsc packages tools ':!tsc/testdata'
+  ```
+
+- **Rules of the checker that ts-static changes** can break without a conflict when upstream adds code: unions keep their written order instead of being sorted, `UnionReductionSubtype` can drop properties, and `conversionwalker.go` has to know every expression whose value meets an expected type.
+- **Generated files** are generated again, not merged by hand.
+
+How and how often to update is ticket 91.
+
 ## Tests
 
 - While working: `node .scratch/ts-static/check.mjs quick`, a few seconds. `quick 7 8` also runs models 7 and 8, see `.scratch/ts-static/models/README.md`.

@@ -26,6 +26,7 @@ Nothing here is decided.
 
 - Look for number literals and `undefined` in the declarations and type arguments first, as `surveyTypes` does for functions, and skip the plan if there are none
 - Simpler alternative: smaller limits for the plan. It gives up some conversions that work today.
+- Ticket 92 merges the two functions that find the declaration of a type, and ticket 94 proposes to share the search through declarations. Use these instead of adding another one.
 
 ## Done when
 
