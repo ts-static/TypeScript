@@ -1,6 +1,6 @@
 # Labels of functions where spreads of type parameters join
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
