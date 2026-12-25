@@ -51,24 +51,23 @@ func (w *conversionWalker) read(node *ast.Node, find readFinder) {
 	getResult := func(t *Type, union *Type, reader *valueReader) versionResult {
 		return (&conversionPlanner{c: c}).getResult(c.getReadPlan(t, union, reader), t, core.OrElse(reader.union, t))
 	}
-	result := getResult(t, union, reader)
-	if types := []*Type{t, union, core.OrElse(reader.union, t)}; result.problem == nil && w.dependsOnLabels(types...) || result.problem != nil && result.problem.isOpen && w.dependsOnVersion(types...) {
-		step := w.addConversionStep(node, types, func(env *versionEnv) versionResult {
-			return getResult(find(&conversionWalker{c: c, env: env}))
-		})
-		step.hasDefault, step.fallback = result.problem == nil, result.conversion
-		w.conversions[node] = append(w.conversions[node], step.placeholder)
-		return
-	}
-	if result.problem != nil {
-		c.error(node, result.problem.message, result.problem.args...)
-	} else if result.conversion != nil {
-		w.conversions[node] = append(w.conversions[node], result.conversion)
-	}
+	w.addResult(node, []*Type{t, union, core.OrElse(reader.union, t)}, false /*open*/, getResult(t, union, reader), func(env *versionEnv) versionResult {
+		return getResult(find(&conversionWalker{c: c, env: env}))
+	})
 }
 
 // readExpression is read for an expression at a place where no type is expected.
 func (w *conversionWalker) readExpression(node *ast.Node, getReader func(w *conversionWalker) *valueReader) {
+	getTypes := w.prepareRead(node)
+	w.read(node, func(w *conversionWalker) (*Type, *Type, *valueReader) {
+		t, union := getTypes(w)
+		return t, union, getReader(w)
+	})
+}
+
+// prepareRead converts the value of an expression to the type of the expression, if it has another one, because no type is
+// expected at its place. It returns a function that finds the type of the value, and the union whose labels its functions have.
+func (w *conversionWalker) prepareRead(node *ast.Node) func(w *conversionWalker) (t *Type, union *Type) {
 	source, open := w.getSource(node)
 	isConverted := open || source != w.typeOf(node)
 	if isConverted {
@@ -76,13 +75,13 @@ func (w *conversionWalker) readExpression(node *ast.Node, getReader func(w *conv
 	} else {
 		w.skip(node)
 	}
-	w.read(node, func(w *conversionWalker) (*Type, *Type, *valueReader) {
+	return func(w *conversionWalker) (*Type, *Type) {
 		t := w.typeOf(node)
 		if isConverted {
-			return t, t, getReader(w)
+			return t, t
 		}
-		return t, w.getLabelUnion(node), getReader(w)
-	})
+		return t, w.getLabelUnion(node)
+	}
 }
 
 // typeOfVariable returns the type of a variable, parameter or element of a pattern.

@@ -1,0 +1,111 @@
+//// [tests/cases/static/staticVersionTypeofLabels.ts] ////
+
+=== staticVersionTypeofLabels.ts ===
+// `typeof get<T>` in a type whose parts never end. In `lift`, the result of `get` can need another label for some type arguments, so
+// the function needs a version for them, as if the type of the function were written out.
+
+const get = <V>(): V | null => null;
+>get : Symbol(get, Decl(staticVersionTypeofLabels.ts, 3, 5))
+>V : Symbol(V, Decl(staticVersionTypeofLabels.ts, 3, 13))
+>V : Symbol(V, Decl(staticVersionTypeofLabels.ts, 3, 13))
+
+type Get<V> = typeof get<V>;
+>Get : Symbol(Get, Decl(staticVersionTypeofLabels.ts, 3, 36))
+>V : Symbol(V, Decl(staticVersionTypeofLabels.ts, 4, 9))
+>get : Symbol(get, Decl(staticVersionTypeofLabels.ts, 3, 5))
+>V : Symbol(V, Decl(staticVersionTypeofLabels.ts, 4, 9))
+
+type Written<V> = () => V | null;
+>Written : Symbol(Written, Decl(staticVersionTypeofLabels.ts, 4, 28))
+>V : Symbol(V, Decl(staticVersionTypeofLabels.ts, 5, 13))
+>V : Symbol(V, Decl(staticVersionTypeofLabels.ts, 5, 13))
+
+type Chain<T> = { next: Chain<T[]> | null; get: Get<(() => string) | T> };
+>Chain : Symbol(Chain, Decl(staticVersionTypeofLabels.ts, 5, 33))
+>T : Symbol(T, Decl(staticVersionTypeofLabels.ts, 6, 11))
+>next : Symbol(next, Decl(staticVersionTypeofLabels.ts, 6, 17))
+>Chain : Symbol(Chain, Decl(staticVersionTypeofLabels.ts, 5, 33))
+>T : Symbol(T, Decl(staticVersionTypeofLabels.ts, 6, 11))
+>get : Symbol(get, Decl(staticVersionTypeofLabels.ts, 6, 42))
+>Get : Symbol(Get, Decl(staticVersionTypeofLabels.ts, 3, 36))
+>T : Symbol(T, Decl(staticVersionTypeofLabels.ts, 6, 11))
+
+type WrittenChain<T> = { next: WrittenChain<T[]> | null; get: Written<(() => string) | T> };
+>WrittenChain : Symbol(WrittenChain, Decl(staticVersionTypeofLabels.ts, 6, 74))
+>T : Symbol(T, Decl(staticVersionTypeofLabels.ts, 7, 18))
+>next : Symbol(next, Decl(staticVersionTypeofLabels.ts, 7, 24))
+>WrittenChain : Symbol(WrittenChain, Decl(staticVersionTypeofLabels.ts, 6, 74))
+>T : Symbol(T, Decl(staticVersionTypeofLabels.ts, 7, 18))
+>get : Symbol(get, Decl(staticVersionTypeofLabels.ts, 7, 56))
+>Written : Symbol(Written, Decl(staticVersionTypeofLabels.ts, 4, 28))
+>T : Symbol(T, Decl(staticVersionTypeofLabels.ts, 7, 18))
+
+const lift = <T>(value: { next: null; get: () => T }): Chain<T> => value;
+>lift : Symbol(lift, Decl(staticVersionTypeofLabels.ts, 9, 5))
+>T : Symbol(T, Decl(staticVersionTypeofLabels.ts, 9, 14))
+>value : Symbol(value, Decl(staticVersionTypeofLabels.ts, 9, 17))
+>next : Symbol(next, Decl(staticVersionTypeofLabels.ts, 9, 25))
+>get : Symbol(get, Decl(staticVersionTypeofLabels.ts, 9, 37))
+>T : Symbol(T, Decl(staticVersionTypeofLabels.ts, 9, 14))
+>Chain : Symbol(Chain, Decl(staticVersionTypeofLabels.ts, 5, 33))
+>T : Symbol(T, Decl(staticVersionTypeofLabels.ts, 9, 14))
+>value : Symbol(value, Decl(staticVersionTypeofLabels.ts, 9, 17))
+
+const liftWritten = <T>(value: { next: null; get: () => T }): WrittenChain<T> => value;
+>liftWritten : Symbol(liftWritten, Decl(staticVersionTypeofLabels.ts, 10, 5))
+>T : Symbol(T, Decl(staticVersionTypeofLabels.ts, 10, 21))
+>value : Symbol(value, Decl(staticVersionTypeofLabels.ts, 10, 24))
+>next : Symbol(next, Decl(staticVersionTypeofLabels.ts, 10, 32))
+>get : Symbol(get, Decl(staticVersionTypeofLabels.ts, 10, 44))
+>T : Symbol(T, Decl(staticVersionTypeofLabels.ts, 10, 21))
+>WrittenChain : Symbol(WrittenChain, Decl(staticVersionTypeofLabels.ts, 6, 74))
+>T : Symbol(T, Decl(staticVersionTypeofLabels.ts, 10, 21))
+>value : Symbol(value, Decl(staticVersionTypeofLabels.ts, 10, 24))
+
+// The labels of these functions have the opposite order in the chains.
+type Either = (() => bigint) | (() => string);
+>Either : Symbol(Either, Decl(staticVersionTypeofLabels.ts, 10, 87))
+
+const getBigint: () => Either = () => () => 1n;
+>getBigint : Symbol(getBigint, Decl(staticVersionTypeofLabels.ts, 14, 5))
+>Either : Symbol(Either, Decl(staticVersionTypeofLabels.ts, 10, 87))
+
+const show = (found: (() => string) | (() => bigint) | null): string =>
+>show : Symbol(show, Decl(staticVersionTypeofLabels.ts, 15, 5))
+>found : Symbol(found, Decl(staticVersionTypeofLabels.ts, 15, 14))
+
+    match(found, (f: () => string) => "string " + f(), (f: () => bigint) => `bigint ${f()}`, _ => "null");
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>found : Symbol(found, Decl(staticVersionTypeofLabels.ts, 15, 14))
+>f : Symbol(f, Decl(staticVersionTypeofLabels.ts, 16, 18))
+>f : Symbol(f, Decl(staticVersionTypeofLabels.ts, 16, 18))
+>f : Symbol(f, Decl(staticVersionTypeofLabels.ts, 16, 56))
+>f : Symbol(f, Decl(staticVersionTypeofLabels.ts, 16, 56))
+>_ : Symbol(_, Decl(staticVersionTypeofLabels.ts, 16, 92))
+
+console.log(show(lift<Either>({ next: null, get: getBigint }).get()));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(staticVersionTypeofLabels.ts, 15, 5))
+>lift<Either>({ next: null, get: getBigint }).get : Symbol(get, Decl(staticVersionTypeofLabels.ts, 6, 42))
+>lift : Symbol(lift, Decl(staticVersionTypeofLabels.ts, 9, 5))
+>Either : Symbol(Either, Decl(staticVersionTypeofLabels.ts, 10, 87))
+>next : Symbol(next, Decl(staticVersionTypeofLabels.ts, 17, 31))
+>get : Symbol(get, Decl(staticVersionTypeofLabels.ts, 17, 43))
+>getBigint : Symbol(getBigint, Decl(staticVersionTypeofLabels.ts, 14, 5))
+>get : Symbol(get, Decl(staticVersionTypeofLabels.ts, 6, 42))
+
+console.log(show(liftWritten<Either>({ next: null, get: getBigint }).get()));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>show : Symbol(show, Decl(staticVersionTypeofLabels.ts, 15, 5))
+>liftWritten<Either>({ next: null, get: getBigint }).get : Symbol(get, Decl(staticVersionTypeofLabels.ts, 7, 56))
+>liftWritten : Symbol(liftWritten, Decl(staticVersionTypeofLabels.ts, 10, 5))
+>Either : Symbol(Either, Decl(staticVersionTypeofLabels.ts, 10, 87))
+>next : Symbol(next, Decl(staticVersionTypeofLabels.ts, 18, 38))
+>get : Symbol(get, Decl(staticVersionTypeofLabels.ts, 18, 50))
+>getBigint : Symbol(getBigint, Decl(staticVersionTypeofLabels.ts, 14, 5))
+>get : Symbol(get, Decl(staticVersionTypeofLabels.ts, 7, 56))
+

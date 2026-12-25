@@ -236,6 +236,27 @@ func (w *conversionWalker) addConversionStep(node *ast.Node, types []*Type, run 
 	return step
 }
 
+// addResult records the conversion of an expression, or reports why there is none. If the type arguments of the functions around it
+// can change that, it adds a step instead, which finds the result again for each version. The types are all those that the result
+// depends on. The value can also be open, see conversionWalker. `match` and `===` add their own steps, whose results aren't conversions.
+func (w *conversionWalker) addResult(node *ast.Node, types []*Type, open bool, result versionResult, run func(env *versionEnv) versionResult) {
+	problem := result.problem
+	if problem == nil && w.dependsOnLabels(types...) || problem != nil && problem.isOpen && (open || w.dependsOnVersion(types...)) {
+		if open {
+			types = append(types, w.getParametersInScope()...)
+		}
+		step := w.addConversionStep(node, types, run)
+		step.hasDefault, step.fallback = problem == nil, result.conversion
+		w.conversions[node] = append(w.conversions[node], step.placeholder)
+		return
+	}
+	if problem != nil {
+		w.c.error(node, problem.message, problem.args...)
+	} else if result.conversion != nil {
+		w.conversions[node] = append(w.conversions[node], result.conversion)
+	}
+}
+
 // getResult returns the conversion for a plan as the result of a step.
 func (p *conversionPlanner) getResult(plan *conversionPlan, source *Type, target *Type) versionResult {
 	if plan == nil {

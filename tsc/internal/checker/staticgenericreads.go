@@ -60,7 +60,8 @@ func (w *conversionWalker) visitGenericRead(node *ast.Node) {
 		return (&conversionWalker{c: c, env: env}).getKeyedRead(node, env.fill(c, keyType))
 	}
 	w.conversions[object] = append(w.conversions[object], w.addConversionStep(object, types, func(env *versionEnv) versionResult { return run(env).object }).placeholder)
-	// Other conversions of the node expect the type `T[K]`.
+	// These are always steps, because the key is generic, so addResult has nothing to decide. Other conversions of the node expect the
+	// type `T[K]`, so this one comes first.
 	step := w.addConversionStep(node, types, func(env *versionEnv) versionResult { return run(env).value })
 	w.conversions[node] = append([]*printer.Conversion{step.placeholder}, w.conversions[node]...)
 }

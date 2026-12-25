@@ -1,6 +1,6 @@
 # Merge small duplicates in the checker
 
-Status: ready-for-agent
+Status: resolved
 Priority: normal, before tickets 73 and 93
 Milestone: 1b
 Blocked by: 79, which changes the same code
@@ -25,6 +25,24 @@ Nothing changes in the language, the errors or the emitted code, unless a differ
 
 The definition of "fit" is out of date in two places. `GLOSSARY.md` and ADR 0005 say that a value fits a type when it could be converted to it. By the type theory, the literal `3` converts to `double` but doesn't fit it, and no literal fits `decimal`. Add this exception to both.
 
+## Result
+
+- **Conversions:** `addResult` in `versionplans.go` records a conversion, adds a step for versions or reports the problem. `convertFrom`, `read` and `readJoined` use it. Open values are a parameter of it, so `convertFrom` shares all of it. `readExpression` and `readJoined` start with `prepareRead` in `labelwalker.go`.
+- `visitGenericRead` (ticket 79) stays separate: it always adds steps, and one of them has to come before the other conversions of the node.
+- **Declarations:** `getDeclarationOfInstance` in `labels.go` is the only function. `getDeclaredObjectType` is gone.
+
+The differences between the two functions:
+
+| Difference | Result |
+| --- | --- |
+| Only the one for labels accepted `typeof f<T>` | **Mistake.** It lost the type arguments, because it looked for them at the declaration of `f`. In a type whose parts never end, a function then got no version, and a value of type `() => string` could return a `bigint`. Test: `staticVersionTypeofLabels.ts` |
+| Only the one for labels left out a declared type itself | Needed: the survey would take the type for an instance of itself, and never look at its parts. Today only generic types of the library such as `IteratorYieldResult` reach this. It makes no difference to the other callers. |
+| Only the one for labels left out arrays and tuples | Kept. All other callers handle arrays before, or leave them out themselves. |
+| Mapped types | No difference: the one for `===` didn't accept them either |
+| Only the one for `===` left out the type argument for `this`, and types without type parameters | Kept. Neither changes a result. |
+
+Because of the mistake, `typeof f<T>` in such types can now also be error 18200, where the same type was already an error when written out.
+
 ## Related tickets
 
 - **73** proposes to look at declarations before a plan is made. It should use the shared function, instead of adding a third one.
@@ -33,7 +51,7 @@ The definition of "fit" is out of date in two places. `GLOSSARY.md` and ADR 0005
 
 ## Done when
 
-- [ ] Each mechanism exists once, or a comment says why a difference is needed
-- [ ] No baseline changes, except for a mistake that was found
-- [ ] The difference to upstream isn't larger than before
-- [ ] `GLOSSARY.md` and ADR 0005 mention the exception
+- [x] Each mechanism exists once, or a comment says why a difference is needed
+- [x] No baseline changes, except for a mistake that was found
+- [x] The difference to upstream isn't larger than before
+- [x] `GLOSSARY.md` and ADR 0005 mention the exception

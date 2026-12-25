@@ -1,0 +1,111 @@
+//// [tests/cases/static/staticVersionTypeofLabels.ts] ////
+
+=== staticVersionTypeofLabels.ts ===
+// `typeof get<T>` in a type whose parts never end. In `lift`, the result of `get` can need another label for some type arguments, so
+// the function needs a version for them, as if the type of the function were written out.
+
+const get = <V>(): V | null => null;
+>get : <V>() => V | null
+><V>(): V | null => null : <V>() => V | null
+
+type Get<V> = typeof get<V>;
+>Get : typeof get<V>
+>get : <V_1>() => V_1 | null
+
+type Written<V> = () => V | null;
+>Written : Written<V>
+
+type Chain<T> = { next: Chain<T[]> | null; get: Get<(() => string) | T> };
+>Chain : Chain<T>
+>next : Chain<T[]> | null
+>get : () => (() => string) | T | null
+
+type WrittenChain<T> = { next: WrittenChain<T[]> | null; get: Written<(() => string) | T> };
+>WrittenChain : WrittenChain<T>
+>next : WrittenChain<T[]> | null
+>get : Written<(() => string) | T>
+
+const lift = <T>(value: { next: null; get: () => T }): Chain<T> => value;
+>lift : <T>(value: { next: null; get: () => T; }) => Chain<T>
+><T>(value: { next: null; get: () => T }): Chain<T> => value : <T>(value: { next: null; get: () => T; }) => Chain<T>
+>value : { next: null; get: () => T; }
+>next : null
+>get : () => T
+>value : { next: null; get: () => T; }
+
+const liftWritten = <T>(value: { next: null; get: () => T }): WrittenChain<T> => value;
+>liftWritten : <T>(value: { next: null; get: () => T; }) => WrittenChain<T>
+><T>(value: { next: null; get: () => T }): WrittenChain<T> => value : <T>(value: { next: null; get: () => T; }) => WrittenChain<T>
+>value : { next: null; get: () => T; }
+>next : null
+>get : () => T
+>value : { next: null; get: () => T; }
+
+// The labels of these functions have the opposite order in the chains.
+type Either = (() => bigint) | (() => string);
+>Either : Either
+
+const getBigint: () => Either = () => () => 1n;
+>getBigint : () => Either
+>() => () => 1n : () => () => bigint
+>() => 1n : () => bigint
+>1n : 1
+
+const show = (found: (() => string) | (() => bigint) | null): string =>
+>show : (found: (() => string) | (() => bigint) | null) => string
+>(found: (() => string) | (() => bigint) | null): string =>    match(found, (f: () => string) => "string " + f(), (f: () => bigint) => `bigint ${f()}`, _ => "null") : (found: (() => string) | (() => bigint) | null) => string
+>found : (() => string) | (() => bigint) | null
+
+    match(found, (f: () => string) => "string " + f(), (f: () => bigint) => `bigint ${f()}`, _ => "null");
+>match(found, (f: () => string) => "string " + f(), (f: () => bigint) => `bigint ${f()}`, _ => "null") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>found : (() => string) | (() => bigint) | null
+>(f: () => string) => "string " + f() : (f: () => string) => string
+>f : () => string
+>"string " + f() : string
+>"string " : "string "
+>f() : string
+>f : () => string
+>(f: () => bigint) => `bigint ${f()}` : (f: () => bigint) => string
+>f : () => bigint
+>`bigint ${f()}` : string
+>f() : bigint
+>f : () => bigint
+>_ => "null" : (_: null) => "null"
+>_ : null
+>"null" : "null"
+
+console.log(show(lift<Either>({ next: null, get: getBigint }).get()));
+>console.log(show(lift<Either>({ next: null, get: getBigint }).get())) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>show(lift<Either>({ next: null, get: getBigint }).get()) : string
+>show : (found: (() => string) | (() => bigint) | null) => string
+>lift<Either>({ next: null, get: getBigint }).get() : (() => string) | Either | null
+>lift<Either>({ next: null, get: getBigint }).get : () => (() => string) | Either | null
+>lift<Either>({ next: null, get: getBigint }) : Chain<Either>
+>lift : <T>(value: { next: null; get: () => T; }) => Chain<T>
+>{ next: null, get: getBigint } : { next: null; get: () => Either; }
+>next : null
+>get : () => Either
+>getBigint : () => Either
+>get : () => (() => string) | Either | null
+
+console.log(show(liftWritten<Either>({ next: null, get: getBigint }).get()));
+>console.log(show(liftWritten<Either>({ next: null, get: getBigint }).get())) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>show(liftWritten<Either>({ next: null, get: getBigint }).get()) : string
+>show : (found: (() => string) | (() => bigint) | null) => string
+>liftWritten<Either>({ next: null, get: getBigint }).get() : (() => string) | Either | null
+>liftWritten<Either>({ next: null, get: getBigint }).get : Written<(() => string) | Either>
+>liftWritten<Either>({ next: null, get: getBigint }) : WrittenChain<Either>
+>liftWritten : <T>(value: { next: null; get: () => T; }) => WrittenChain<T>
+>{ next: null, get: getBigint } : { next: null; get: () => Either; }
+>next : null
+>get : () => Either
+>getBigint : () => Either
+>get : Written<(() => string) | Either>
+

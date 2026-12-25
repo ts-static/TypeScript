@@ -115,28 +115,12 @@ func (w *conversionWalker) convertFrom(node *ast.Node, source *Type, target *Typ
 		w.convertNumbers(node, plan, source, target)
 		return
 	}
-	conversion, failed := (*printer.Conversion)(nil), (*conversionPlan)(nil)
-	if plan != nil {
-		conversion, failed = (&conversionPlanner{c: c}).tryConversion(plan)
-	}
-	types := []*Type{source, target, union}
-	if failed == nil && w.dependsOnLabels(types...) || failed != nil && isOpenProblem(failed.problem) && (open || w.dependsOnVersion(types...)) {
-		step := w.addConversionStep(node, types, func(env *versionEnv) versionResult {
-			if open {
-				return c.convertActual(env, node, target)
-			}
-			return c.convertInVersion(env, source, target, union)
-		})
+	w.addResult(node, []*Type{source, target, union}, open, (&conversionPlanner{c: c}).getResult(plan, source, target), func(env *versionEnv) versionResult {
 		if open {
-			step.types = append(step.types, w.getParametersInScope()...)
+			return c.convertActual(env, node, target)
 		}
-		step.hasDefault, step.fallback = failed == nil, conversion
-		w.conversions[node] = append(w.conversions[node], step.placeholder)
-		return
-	}
-	if conversion := w.getConversion(node, plan, source, target); conversion != nil {
-		w.conversions[node] = append(w.conversions[node], conversion)
-	}
+		return c.convertInVersion(env, source, target, union)
+	})
 }
 
 // getParametersInScope returns the type parameters of all functions around the current expression.

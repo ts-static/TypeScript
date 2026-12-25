@@ -564,11 +564,10 @@ func (p *conversionPlanner) surveyDeclarations(types []*Type, visitInstance func
 		case p.kindOf(t) == valueKindFunction:
 			survey.hasFunction = true
 		}
-		if declared, arguments := c.getDeclaredObjectType(t); declared != nil {
-			_, parameters, parameterArguments := c.getDeclarationOfInstance(t)
+		if declared, parameters, arguments := c.getDeclarationOfInstance(t); declared != nil {
 			survey.declaredParameters = append(survey.declaredParameters, parameters...)
 			if visitInstance != nil {
-				visitInstance(declared, parameterArguments)
+				visitInstance(declared, arguments)
 			}
 			return visit(declared) || visitAll(arguments)
 		}
@@ -581,22 +580,32 @@ func (p *conversionPlanner) surveyDeclarations(types []*Type, visitInstance func
 	return survey
 }
 
-// getDeclaredObjectType returns the declaration of an instantiated object type, with its own type parameters, and the type
-// arguments. It returns nil for other types, and for arrays and mapped types, whose parts show their type arguments.
-func (c *Checker) getDeclaredObjectType(t *Type) (declared *Type, arguments []*Type) {
+// getDeclarationOfInstance returns the declared type of which an object type is an instance, with its type parameters and the
+// type arguments that replace them. The declaration is nil for other types, whose parts are known only by looking at them. These
+// include:
+//   - Arrays, tuples and mapped types, whose parts show their type arguments
+//   - A declared type itself, whose type arguments would be its own type parameters
+//   - `typeof f<T>`, because its symbol is that of `f`, which knows nothing about the `T` around the type
+func (c *Checker) getDeclarationOfInstance(t *Type) (declaration *Type, parameters []*Type, arguments []*Type) {
+	const anonymousInstance = ObjectFlagsAnonymous | ObjectFlagsInstantiated
 	switch {
-	case c.isArrayOrTupleType(t) || t.objectFlags&ObjectFlagsMapped != 0:
-		return nil, nil
-	case t.objectFlags&ObjectFlagsReference != 0:
-		if t.Target() == t {
-			return nil, nil
+	case c.isArrayOrTupleType(t):
+		return nil, nil, nil
+	case t.objectFlags&ObjectFlagsReference != 0 && t.Target() != t && t.Target().objectFlags&ObjectFlagsClassOrInterface != 0:
+		parameters = t.TargetInterfaceType().TypeParameters()
+		// The last type argument can be the one for `this`.
+		if arguments = c.getTypeArguments(t); len(arguments) >= len(parameters) {
+			arguments = arguments[:len(parameters)]
 		}
-		return t.Target(), c.getTypeArguments(t)
-	case t.objectFlags&ObjectFlagsAnonymous != 0 && t.objectFlags&ObjectFlagsInstantiated != 0:
-		parameters := c.typeNodeLinks.Get(t.symbol.Declarations()[0]).getOuterTypeParameters()
-		return t.Target(), core.Map(parameters, func(parameter *Type) *Type { return c.instantiateType(parameter, t.Mapper()) })
+	case t.objectFlags&anonymousInstance == anonymousInstance && t.objectFlags&ObjectFlagsInstantiationExpressionType == 0 && t.Target() != nil:
+		// See getObjectTypeInstantiation. An alias doesn't have the type parameters of a function around it.
+		parameters = c.typeNodeLinks.Get(t.symbol.Declarations()[0]).getOuterTypeParameters()
+		arguments = core.Map(parameters, func(parameter *Type) *Type { return c.instantiateType(parameter, t.Mapper()) })
 	}
-	return nil, nil
+	if len(parameters) == 0 || len(arguments) != len(parameters) {
+		return nil, nil, nil
+	}
+	return t.Target(), parameters, arguments
 }
 
 // A valueReader describes which parts of a value are read, and which labels they need there. Without union and part, the

@@ -37,7 +37,7 @@ A value that contains no function, so that it can be compared with `===`. As a c
 _Avoid_: Comparable, Eq, plain object
 
 **Fit**:
-A value fits a type when it could be converted to it. Data is judged by its contents, and a function by its current type, which is the type it was last converted to.
+A value fits a type when it could be converted to it. Data is judged by its contents, and a function by its current type, which is the type it was last converted to. The exception is a literal that converts to another value: `3` doesn't fit `double`, and no literal fits `decimal`.
 _Avoid_: Instance of, conform, satisfy
 
 **Match**:

@@ -60,22 +60,12 @@ func (w *conversionWalker) visitJoinedTuple(node *ast.Node) {
 // callback returns how the value is read, and the type for error messages. It is called again for each version.
 func (w *conversionWalker) readJoined(node *ast.Node, types []*Type, find func(w *conversionWalker, t *Type, union *Type) (*valueReader, *Type, *versionProblem)) {
 	c := w.c
-	source, open := w.getSource(node)
-	isConverted := open || source != w.typeOf(node)
-	if isConverted {
-		w.convert(node, w.typeOf(node))
-	} else {
-		w.skip(node)
-	}
+	getTypes := w.prepareRead(node)
 	getResult := func(w *conversionWalker) versionResult {
-		t := w.typeOf(node)
+		t, union := getTypes(w)
 		if c.isErrorType(t) {
 			// The checker has reported this.
 			return versionResult{}
-		}
-		union := t
-		if !isConverted {
-			union = w.getLabelUnion(node)
 		}
 		reader, target, problem := find(w, t, union)
 		if problem != nil {
@@ -84,20 +74,9 @@ func (w *conversionWalker) readJoined(node *ast.Node, types []*Type, find func(w
 		}
 		return (&conversionPlanner{c: c}).getResult(c.getReadPlan(t, union, reader), t, target)
 	}
-	result := getResult(w)
-	if result.problem == nil && w.dependsOnLabels(types...) || result.problem != nil && result.problem.isOpen && w.dependsOnVersion(types...) {
-		step := w.addConversionStep(node, types, func(env *versionEnv) versionResult {
-			return getResult(&conversionWalker{c: c, env: env})
-		})
-		step.hasDefault, step.fallback = result.problem == nil, result.conversion
-		w.conversions[node] = append(w.conversions[node], step.placeholder)
-		return
-	}
-	if result.problem != nil {
-		c.error(node, result.problem.message, result.problem.args...)
-	} else if result.conversion != nil {
-		w.conversions[node] = append(w.conversions[node], result.conversion)
-	}
+	w.addResult(node, types, false /*open*/, getResult(w), func(env *versionEnv) versionResult {
+		return getResult(&conversionWalker{c: c, env: env})
+	})
 }
 
 // The largest number of combinations of tuples that is looked at if several parts are unions of them.

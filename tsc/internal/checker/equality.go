@@ -787,7 +787,7 @@ func (s *dataSearch) isData(t *Type, open bool) bool {
 	case valueKindArray:
 		return all(c.getTypeArguments(t), open)
 	}
-	if s.byDeclaration && !open && t != s.declaration {
+	if s.byDeclaration && !open {
 		if declaration, parameters, arguments := c.getDeclarationOfInstance(t); declaration != nil {
 			return all(arguments, false /*open*/) && s.isDataDeclaration(declaration, parameters)
 		}
@@ -810,25 +810,6 @@ func (s *dataSearch) isDataDeclaration(declaration *Type, parameters []*Type) bo
 	defer func() { s.declaration, s.parameters = outer, outerParameters }()
 	s.declaration, s.parameters = declaration, parameters
 	return s.isData(declaration, false /*open*/)
-}
-
-// getDeclarationOfInstance returns the declared type of which an object type is an instance, with its type parameters and the
-// type arguments that replace them. The declaration is nil for other types, whose parts are known only by looking at them.
-func (c *Checker) getDeclarationOfInstance(t *Type) (declaration *Type, parameters []*Type, arguments []*Type) {
-	const anonymousInstance = ObjectFlagsAnonymous | ObjectFlagsInstantiated
-	switch {
-	case t.objectFlags&ObjectFlagsReference != 0 && t.Target().objectFlags&ObjectFlagsClassOrInterface != 0:
-		parameters = t.TargetInterfaceType().TypeParameters()
-		if arguments = c.getTypeArguments(t); len(parameters) == 0 || len(arguments) < len(parameters) {
-			return nil, nil, nil
-		}
-		return t.Target(), parameters, arguments[:len(parameters)]
-	case t.objectFlags&anonymousInstance == anonymousInstance && t.objectFlags&ObjectFlagsInstantiationExpressionType == 0 && t.Target() != nil:
-		// See getObjectTypeInstantiation. An alias doesn't have the type parameters of a function around it.
-		parameters = c.typeNodeLinks.Get(t.symbol.Declarations()[0]).getOuterTypeParameters()
-		return t.Target(), parameters, core.Map(parameters, func(parameter *Type) *Type { return c.instantiateType(parameter, t.Mapper()) })
-	}
-	return nil, nil, nil
 }
 
 // findOpenParameter returns the type parameter because of which a type isn't data, or nil if it contains a function anyway.
