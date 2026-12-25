@@ -121,3 +121,21 @@ same<GrowingUnused<double>>({ value: 1.0 }, { value: 1.0 });
 
 // A literal widens next to the ever larger type, whose parts aren't all known.
 const bh = (p: { value: 3; next?: undefined } | Growing<double>, q: Growing<double>): boolean => p === q;
+
+// The properties of these types aren't known, but all of them can be functions.
+type Calls<T> = { [K in keyof T]: () => T[K] };
+type Record<K extends string, T> = { [P in K]: T };
+const bi = <T extends Data>(p: Calls<T>, q: Calls<T>): boolean => p === q;
+const bj = <T extends Data>(p: Calls<T>, q: Calls<T>): boolean => same(p, q);
+const bk = <T extends Data>(p: { x: Calls<T> }[], q: { x: Calls<T> }[]): boolean => p === q;
+const bl = <K extends string>(p: Record<K, () => double>, q: Record<K, () => double>): boolean => p === q;
+const bm = <T>(p: { [K in keyof T]: T }, q: { [K in keyof T]: T }): boolean => p === q;
+
+// If the type argument is a class, its methods are properties of these types.
+type Partial<T> = { [K in keyof T]?: T[K] };
+type Pick<T, K extends keyof T> = { [P in K]: T[P] };
+const bn = <T extends Data>(p: Partial<T>, q: Partial<T>): boolean => p === q;
+const bo = <T extends Data, K extends keyof T>(p: Pick<T, K>, q: Pick<T, K>): boolean => p === q;
+
+// The type argument can have more properties than the constraint.
+const bp = <K extends string, T extends Record<K, double>>(p: T, q: T): boolean => p === q;

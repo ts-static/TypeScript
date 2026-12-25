@@ -851,3 +851,118 @@ console.log(sameCount({ count: 3, list: one }, { count: 3.0, list: one }), sameC
 >list : Growing<double>
 >other : Growing<double>
 
+// The properties of a mapped type aren't known, but all of them are data.
+type Names<T> = { [K in keyof T]: string };
+>Names : Names<T>
+
+type Record<K extends string, T> = { [P in K]: T };
+>Record : Record<K, T>
+
+const sameNames = <T>(v: Names<T>, w: Names<T>): boolean => v === w;
+>sameNames : <T>(v: Names<T>, w: Names<T>) => boolean
+><T>(v: Names<T>, w: Names<T>): boolean => v === w : <T>(v: Names<T>, w: Names<T>) => boolean
+>v : Names<T>
+>w : Names<T>
+>v === w : boolean
+>v : Names<T>
+>w : Names<T>
+
+const sameNamesByCall = <T>(v: Names<T>, w: Names<T>): boolean => same(v, w);
+>sameNamesByCall : <T>(v: Names<T>, w: Names<T>) => boolean
+><T>(v: Names<T>, w: Names<T>): boolean => same(v, w) : <T>(v: Names<T>, w: Names<T>) => boolean
+>v : Names<T>
+>w : Names<T>
+>same(v, w) : boolean
+>same : <T_1 extends Data>(v: T_1, w: T_1) => boolean
+>v : Names<T>
+>w : Names<T>
+
+const sameLists = <T extends Data>(v: { [K in keyof T]?: T[] }, w: { [K in keyof T]?: T[] }): boolean => v === w;
+>sameLists : <T extends Data>(v: { [K in keyof T]?: T[]; }, w: { [K in keyof T]?: T[]; }) => boolean
+><T extends Data>(v: { [K in keyof T]?: T[] }, w: { [K in keyof T]?: T[] }): boolean => v === w : <T extends Data>(v: { [K in keyof T]?: T[]; }, w: { [K in keyof T]?: T[]; }) => boolean
+>v : { [K in keyof T]?: T[]; }
+>w : { [K in keyof T]?: T[]; }
+>v === w : boolean
+>v : { [K in keyof T]?: T[]; }
+>w : { [K in keyof T]?: T[]; }
+
+const sameRecord = <K extends string>(v: Record<K, double>, w: Record<K, double>): boolean => v === w;
+>sameRecord : <K extends string>(v: Record<K, double>, w: Record<K, double>) => boolean
+><K extends string>(v: Record<K, double>, w: Record<K, double>): boolean => v === w : <K extends string>(v: Record<K, double>, w: Record<K, double>) => boolean
+>v : Record<K, double>
+>w : Record<K, double>
+>v === w : boolean
+>v : Record<K, double>
+>w : Record<K, double>
+
+console.log(sameNames<Point>({ x: "a" }, { x: "a" }), sameNames<Point>({ x: "a" }, { x: "b" }), sameNamesByCall<Point>({ x: "a" }, { x: "a" }));
+>console.log(sameNames<Point>({ x: "a" }, { x: "a" }), sameNames<Point>({ x: "a" }, { x: "b" }), sameNamesByCall<Point>({ x: "a" }, { x: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameNames<Point>({ x: "a" }, { x: "a" }) : boolean
+>sameNames : <T>(v: Names<T>, w: Names<T>) => boolean
+>{ x: "a" } : { x: string; }
+>x : string
+>"a" : "a"
+>{ x: "a" } : { x: string; }
+>x : string
+>"a" : "a"
+>sameNames<Point>({ x: "a" }, { x: "b" }) : boolean
+>sameNames : <T>(v: Names<T>, w: Names<T>) => boolean
+>{ x: "a" } : { x: string; }
+>x : string
+>"a" : "a"
+>{ x: "b" } : { x: string; }
+>x : string
+>"b" : "b"
+>sameNamesByCall<Point>({ x: "a" }, { x: "a" }) : boolean
+>sameNamesByCall : <T>(v: Names<T>, w: Names<T>) => boolean
+>{ x: "a" } : { x: string; }
+>x : string
+>"a" : "a"
+>{ x: "a" } : { x: string; }
+>x : string
+>"a" : "a"
+
+console.log(sameLists<Point>({ x: [{ x: 1.0 }] }, { x: [{ x: 1.0 }] }), sameLists<Point>({ x: [{ x: 1.0 }] }, {}), sameRecord<"a" | "b">({ a: 1.0, b: nan }, { a: 1.0, b: nan }));
+>console.log(sameLists<Point>({ x: [{ x: 1.0 }] }, { x: [{ x: 1.0 }] }), sameLists<Point>({ x: [{ x: 1.0 }] }, {}), sameRecord<"a" | "b">({ a: 1.0, b: nan }, { a: 1.0, b: nan })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameLists<Point>({ x: [{ x: 1.0 }] }, { x: [{ x: 1.0 }] }) : boolean
+>sameLists : <T extends Data>(v: { [K in keyof T]?: T[]; }, w: { [K in keyof T]?: T[]; }) => boolean
+>{ x: [{ x: 1.0 }] } : { x: { x: double; }[]; }
+>x : { x: double; }[]
+>[{ x: 1.0 }] : { x: double; }[]
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: [{ x: 1.0 }] } : { x: { x: double; }[]; }
+>x : { x: double; }[]
+>[{ x: 1.0 }] : { x: double; }[]
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>sameLists<Point>({ x: [{ x: 1.0 }] }, {}) : boolean
+>sameLists : <T extends Data>(v: { [K in keyof T]?: T[]; }, w: { [K in keyof T]?: T[]; }) => boolean
+>{ x: [{ x: 1.0 }] } : { x: { x: double; }[]; }
+>x : { x: double; }[]
+>[{ x: 1.0 }] : { x: double; }[]
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{} : {}
+>sameRecord<"a" | "b">({ a: 1.0, b: nan }, { a: 1.0, b: nan }) : boolean
+>sameRecord : <K extends string>(v: Record<K, double>, w: Record<K, double>) => boolean
+>{ a: 1.0, b: nan } : { a: double; b: double; }
+>a : double
+>1.0 : 1.0
+>b : double
+>nan : double
+>{ a: 1.0, b: nan } : { a: double; b: double; }
+>a : double
+>1.0 : 1.0
+>b : double
+>nan : double
+

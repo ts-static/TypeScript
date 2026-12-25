@@ -64,9 +64,17 @@ staticEqualityErrors.ts(115,87): error TS18265: Comparing values of types 'Growi
 staticEqualityErrors.ts(117,73): error TS18265: Comparing values of types 'GrowingDeep<double>' and 'GrowingDeep<double>' with '===' needs ever larger types.
 staticEqualityErrors.ts(118,6): error TS2344: Type 'GrowingUnused<double>' does not satisfy the constraint 'Data'.
 staticEqualityErrors.ts(121,98): error TS18265: Comparing values of types '{ value: 3; next?: undefined; } | Growing<double>' and 'Growing<double>' with '===' needs ever larger types.
+staticEqualityErrors.ts(126,67): error TS18224: Values of types 'Calls<T>' and 'Calls<T>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityErrors.ts(127,72): error TS2345: Argument of type 'Calls<T>' is not assignable to parameter of type 'Data'.
+staticEqualityErrors.ts(128,85): error TS18224: Values of types '{ x: Calls<T>; }[]' and '{ x: Calls<T>; }[]' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityErrors.ts(129,99): error TS18224: Values of types 'Record<K, () => double>' and 'Record<K, () => double>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityErrors.ts(130,80): error TS18224: Values of types '{ [K in keyof T]: T; }' and '{ [K in keyof T]: T; }' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityErrors.ts(135,71): error TS18224: Values of types 'Partial<T>' and 'Partial<T>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityErrors.ts(136,90): error TS18224: Values of types 'Pick<T, K>' and 'Pick<T, K>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityErrors.ts(139,84): error TS18225: Values of types 'T' and 'T' cannot be compared with '===' when option 'static' is enabled, because type parameter 'T' can stand for a type with functions. Add 'Data' to its constraint.
 
 
-==== staticEqualityErrors.ts (62 errors) ====
+==== staticEqualityErrors.ts (70 errors) ====
     type Point = { x: double };
     
     // Functions can't be compared, and neither can values that contain one on both sides.
@@ -319,4 +327,38 @@ staticEqualityErrors.ts(121,98): error TS18265: Comparing values of types '{ val
     const bh = (p: { value: 3; next?: undefined } | Growing<double>, q: Growing<double>): boolean => p === q;
                                                                                                      ~~~~~~~
 !!! error TS18265: Comparing values of types '{ value: 3; next?: undefined; } | Growing<double>' and 'Growing<double>' with '===' needs ever larger types.
+    
+    // The properties of these types aren't known, but all of them can be functions.
+    type Calls<T> = { [K in keyof T]: () => T[K] };
+    type Record<K extends string, T> = { [P in K]: T };
+    const bi = <T extends Data>(p: Calls<T>, q: Calls<T>): boolean => p === q;
+                                                                      ~~~~~~~
+!!! error TS18224: Values of types 'Calls<T>' and 'Calls<T>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    const bj = <T extends Data>(p: Calls<T>, q: Calls<T>): boolean => same(p, q);
+                                                                           ~
+!!! error TS2345: Argument of type 'Calls<T>' is not assignable to parameter of type 'Data'.
+    const bk = <T extends Data>(p: { x: Calls<T> }[], q: { x: Calls<T> }[]): boolean => p === q;
+                                                                                        ~~~~~~~
+!!! error TS18224: Values of types '{ x: Calls<T>; }[]' and '{ x: Calls<T>; }[]' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    const bl = <K extends string>(p: Record<K, () => double>, q: Record<K, () => double>): boolean => p === q;
+                                                                                                      ~~~~~~~
+!!! error TS18224: Values of types 'Record<K, () => double>' and 'Record<K, () => double>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    const bm = <T>(p: { [K in keyof T]: T }, q: { [K in keyof T]: T }): boolean => p === q;
+                                                                                   ~~~~~~~
+!!! error TS18224: Values of types '{ [K in keyof T]: T; }' and '{ [K in keyof T]: T; }' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    
+    // If the type argument is a class, its methods are properties of these types.
+    type Partial<T> = { [K in keyof T]?: T[K] };
+    type Pick<T, K extends keyof T> = { [P in K]: T[P] };
+    const bn = <T extends Data>(p: Partial<T>, q: Partial<T>): boolean => p === q;
+                                                                          ~~~~~~~
+!!! error TS18224: Values of types 'Partial<T>' and 'Partial<T>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    const bo = <T extends Data, K extends keyof T>(p: Pick<T, K>, q: Pick<T, K>): boolean => p === q;
+                                                                                             ~~~~~~~
+!!! error TS18224: Values of types 'Pick<T, K>' and 'Pick<T, K>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    
+    // The type argument can have more properties than the constraint.
+    const bp = <K extends string, T extends Record<K, double>>(p: T, q: T): boolean => p === q;
+                                                                                       ~~~~~~~
+!!! error TS18225: Values of types 'T' and 'T' cannot be compared with '===' when option 'static' is enabled, because type parameter 'T' can stand for a type with functions. Add 'Data' to its constraint.
     

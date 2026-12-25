@@ -85,6 +85,7 @@ Known limits:
   - A literal widens in a union in which another member contains ever larger types.
 
   As a type argument for `T extends Data`, such a type is reported as not assignable to `Data` in the second and third case.
+- A mapped type over unknown keys, such as `{ [K in keyof T]: X }` or `{ [P in K]: X }`, can be compared if `X` is data. So `{ [K in keyof T]: string }` can, and `{ [K in keyof T]: () => T[K] }` can't. `T[K]` isn't data, because `K` can be the name of a method if `T` is a class. That also excludes `{ [K in keyof T]?: T[K] }`, even with `T extends Data`. The library's `Omit` is an exception, because it is the type of a spread.
 - A function that compares `T | 1` with `T` can't be stored while it is generic (18241)
 
 Found along the way, and fixed separately: in an array literal, a literal became a `double` or `decimal` if one was before it, so `const list: (bigint | decimal)[] = [1.0, 1]` contained a JavaScript number. See the test `staticArrayLiteralNumbers`.

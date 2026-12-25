@@ -72,3 +72,13 @@ console.log(sameEven(makeEven(4), makeEven(4)), sameEven(makeEven(4), makeEven(5
 // A literal widens next to an ever larger type.
 const sameCount = (v: { count: 3; list: Growing<double> }, w: { count: double; list: Growing<double> }): boolean => v === w;
 console.log(sameCount({ count: 3, list: one }, { count: 3.0, list: one }), sameCount({ count: 3, list: one }, { count: 3.0, list: other }));
+
+// The properties of a mapped type aren't known, but all of them are data.
+type Names<T> = { [K in keyof T]: string };
+type Record<K extends string, T> = { [P in K]: T };
+const sameNames = <T>(v: Names<T>, w: Names<T>): boolean => v === w;
+const sameNamesByCall = <T>(v: Names<T>, w: Names<T>): boolean => same(v, w);
+const sameLists = <T extends Data>(v: { [K in keyof T]?: T[] }, w: { [K in keyof T]?: T[] }): boolean => v === w;
+const sameRecord = <K extends string>(v: Record<K, double>, w: Record<K, double>): boolean => v === w;
+console.log(sameNames<Point>({ x: "a" }, { x: "a" }), sameNames<Point>({ x: "a" }, { x: "b" }), sameNamesByCall<Point>({ x: "a" }, { x: "a" }));
+console.log(sameLists<Point>({ x: [{ x: 1.0 }] }, { x: [{ x: 1.0 }] }), sameLists<Point>({ x: [{ x: 1.0 }] }, {}), sameRecord<"a" | "b">({ a: 1.0, b: nan }, { a: 1.0, b: nan }));

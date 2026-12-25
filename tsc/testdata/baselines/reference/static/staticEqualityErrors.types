@@ -751,3 +751,93 @@ const bh = (p: { value: 3; next?: undefined } | Growing<double>, q: Growing<doub
 >p : { value: 3; next?: undefined; } | Growing<double>
 >q : Growing<double>
 
+// The properties of these types aren't known, but all of them can be functions.
+type Calls<T> = { [K in keyof T]: () => T[K] };
+>Calls : Calls<T>
+
+type Record<K extends string, T> = { [P in K]: T };
+>Record : Record<K, T>
+
+const bi = <T extends Data>(p: Calls<T>, q: Calls<T>): boolean => p === q;
+>bi : <T extends Data>(p: Calls<T>, q: Calls<T>) => boolean
+><T extends Data>(p: Calls<T>, q: Calls<T>): boolean => p === q : <T extends Data>(p: Calls<T>, q: Calls<T>) => boolean
+>p : Calls<T>
+>q : Calls<T>
+>p === q : boolean
+>p : Calls<T>
+>q : Calls<T>
+
+const bj = <T extends Data>(p: Calls<T>, q: Calls<T>): boolean => same(p, q);
+>bj : <T extends Data>(p: Calls<T>, q: Calls<T>) => boolean
+><T extends Data>(p: Calls<T>, q: Calls<T>): boolean => same(p, q) : <T extends Data>(p: Calls<T>, q: Calls<T>) => boolean
+>p : Calls<T>
+>q : Calls<T>
+>same(p, q) : boolean
+>same : <T_1 extends Data>(p: T_1, q: T_1) => boolean
+>p : Calls<T>
+>q : Calls<T>
+
+const bk = <T extends Data>(p: { x: Calls<T> }[], q: { x: Calls<T> }[]): boolean => p === q;
+>bk : <T extends Data>(p: { x: Calls<T>; }[], q: { x: Calls<T>; }[]) => boolean
+><T extends Data>(p: { x: Calls<T> }[], q: { x: Calls<T> }[]): boolean => p === q : <T extends Data>(p: { x: Calls<T>; }[], q: { x: Calls<T>; }[]) => boolean
+>p : { x: Calls<T>; }[]
+>x : Calls<T>
+>q : { x: Calls<T>; }[]
+>x : Calls<T>
+>p === q : boolean
+>p : { x: Calls<T>; }[]
+>q : { x: Calls<T>; }[]
+
+const bl = <K extends string>(p: Record<K, () => double>, q: Record<K, () => double>): boolean => p === q;
+>bl : <K extends string>(p: Record<K, () => double>, q: Record<K, () => double>) => boolean
+><K extends string>(p: Record<K, () => double>, q: Record<K, () => double>): boolean => p === q : <K extends string>(p: Record<K, () => double>, q: Record<K, () => double>) => boolean
+>p : Record<K, () => double>
+>q : Record<K, () => double>
+>p === q : boolean
+>p : Record<K, () => double>
+>q : Record<K, () => double>
+
+const bm = <T>(p: { [K in keyof T]: T }, q: { [K in keyof T]: T }): boolean => p === q;
+>bm : <T>(p: { [K in keyof T]: T; }, q: { [K in keyof T]: T; }) => boolean
+><T>(p: { [K in keyof T]: T }, q: { [K in keyof T]: T }): boolean => p === q : <T>(p: { [K in keyof T]: T; }, q: { [K in keyof T]: T; }) => boolean
+>p : { [K in keyof T]: T; }
+>q : { [K in keyof T]: T; }
+>p === q : boolean
+>p : { [K in keyof T]: T; }
+>q : { [K in keyof T]: T; }
+
+// If the type argument is a class, its methods are properties of these types.
+type Partial<T> = { [K in keyof T]?: T[K] };
+>Partial : Partial<T>
+
+type Pick<T, K extends keyof T> = { [P in K]: T[P] };
+>Pick : Pick<T, K>
+
+const bn = <T extends Data>(p: Partial<T>, q: Partial<T>): boolean => p === q;
+>bn : <T extends Data>(p: Partial<T>, q: Partial<T>) => boolean
+><T extends Data>(p: Partial<T>, q: Partial<T>): boolean => p === q : <T extends Data>(p: Partial<T>, q: Partial<T>) => boolean
+>p : Partial<T>
+>q : Partial<T>
+>p === q : boolean
+>p : Partial<T>
+>q : Partial<T>
+
+const bo = <T extends Data, K extends keyof T>(p: Pick<T, K>, q: Pick<T, K>): boolean => p === q;
+>bo : <T extends Data, K extends keyof T>(p: Pick<T, K>, q: Pick<T, K>) => boolean
+><T extends Data, K extends keyof T>(p: Pick<T, K>, q: Pick<T, K>): boolean => p === q : <T extends Data, K extends keyof T>(p: Pick<T, K>, q: Pick<T, K>) => boolean
+>p : Pick<T, K>
+>q : Pick<T, K>
+>p === q : boolean
+>p : Pick<T, K>
+>q : Pick<T, K>
+
+// The type argument can have more properties than the constraint.
+const bp = <K extends string, T extends Record<K, double>>(p: T, q: T): boolean => p === q;
+>bp : <K extends string, T extends Record<K, double>>(p: T, q: T) => boolean
+><K extends string, T extends Record<K, double>>(p: T, q: T): boolean => p === q : <K extends string, T extends Record<K, double>>(p: T, q: T) => boolean
+>p : T
+>q : T
+>p === q : boolean
+>p : T
+>q : T
+

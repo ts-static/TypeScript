@@ -681,6 +681,11 @@ func (s *dataSearch) isData(t *Type, open bool) bool {
 	if source, _ := c.getOmitArguments(t); source != nil {
 		return s.isData(source, open)
 	}
+	if c.isGenericMappedType(t) {
+		// Its properties aren't known yet, but all of them have the type of the template. If it is only a constraint, there can be
+		// others. A template such as `T[K]` isn't data, because the key can be that of a method.
+		return !open && s.isData(c.getTemplateTypeFromMappedType(t), false /*open*/)
+	}
 	switch (&conversionPlanner{c: c}).kindOf(t) {
 	case valueKindFunction:
 		return false
