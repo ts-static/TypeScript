@@ -28980,6 +28980,8 @@ func (c *Checker) computeBaseConstraint(t *Type, stack []baseConstraintFrame) *T
 			return nil
 		}
 		return c.getNextBaseConstraint(c.getIndexedAccessTypeOrUndefined(baseObjectType, baseIndexType, t.AsIndexedAccessType().accessFlags, nil, nil), stack)
+	case c.static && c.isUnmatchedType(t):
+		return c.computeBaseConstraintOfUnmatched(t, stack)
 	case t.flags&TypeFlagsConditional != 0:
 		if c.conditionalConstraintDepth >= 100 {
 			return nil

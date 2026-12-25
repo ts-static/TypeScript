@@ -1,0 +1,268 @@
+//// [tests/cases/static/staticMatchManyMembers.ts] ////
+
+=== staticMatchManyMembers.ts ===
+// In generic code, every member of a handler's type rules out more values of T. There is no limit of ten.
+
+type Letter = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l";
+>Letter : Letter
+
+const inOneHandler = <T>(v: T) => match(v, (l: Letter) => "letter", (o: { x: string }) => o.x, rest => "rest");
+>inOneHandler : <T>(v: T) => string
+><T>(v: T) => match(v, (l: Letter) => "letter", (o: { x: string }) => o.x, rest => "rest") : <T>(v: T) => string
+>v : T
+>match(v, (l: Letter) => "letter", (o: { x: string }) => o.x, rest => "rest") : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(l: Letter) => "letter" : (l: Letter) => "letter"
+>l : Letter
+>"letter" : "letter"
+>(o: { x: string }) => o.x : (o: { x: string; }) => string
+>o : { x: string; }
+>x : string
+>o.x : string
+>o : { x: string; }
+>x : string
+>rest => "rest" : (rest: Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">, { x: string; }>) => "rest"
+>rest : Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">, { x: string; }>
+>"rest" : "rest"
+
+console.log(inOneHandler("l"), inOneHandler({ x: "record" }), inOneHandler("m"), inOneHandler(null));
+>console.log(inOneHandler("l"), inOneHandler({ x: "record" }), inOneHandler("m"), inOneHandler(null)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>inOneHandler("l") : string
+>inOneHandler : <T>(v: T) => string
+>"l" : "l"
+>inOneHandler({ x: "record" }) : string
+>inOneHandler : <T>(v: T) => string
+>{ x: "record" } : { x: string; }
+>x : string
+>"record" : "record"
+>inOneHandler("m") : string
+>inOneHandler : <T>(v: T) => string
+>"m" : "m"
+>inOneHandler(null) : string
+>inOneHandler : <T>(v: T) => string
+
+const inManyHandlers = <T>(v: T) =>
+>inManyHandlers : <T>(v: T) => 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
+><T>(v: T) =>    match(        v,        (l: "a") => 1,        (l: "b") => 2,        (l: "c") => 3,        (l: "d") => 4,        (l: "e") => 5,        (l: "f") => 6,        (l: "g") => 7,        (l: "h") => 8,        (l: "i") => 9,        (l: "j") => 10,        (l: "k") => 11,        (o: { x: string }) => 12,        rest => 13,    ) : <T>(v: T) => 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
+>v : T
+
+    match(
+>match(        v,        (l: "a") => 1,        (l: "b") => 2,        (l: "c") => 3,        (l: "d") => 4,        (l: "e") => 5,        (l: "f") => 6,        (l: "g") => 7,        (l: "h") => 8,        (l: "i") => 9,        (l: "j") => 10,        (l: "k") => 11,        (o: { x: string }) => 12,        rest => 13,    ) : 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+
+        v,
+>v : T
+
+        (l: "a") => 1,
+>(l: "a") => 1 : (l: "a") => 1
+>l : "a"
+>1 : 1
+
+        (l: "b") => 2,
+>(l: "b") => 2 : (l: "b") => 2
+>l : "b"
+>2 : 2
+
+        (l: "c") => 3,
+>(l: "c") => 3 : (l: "c") => 3
+>l : "c"
+>3 : 3
+
+        (l: "d") => 4,
+>(l: "d") => 4 : (l: "d") => 4
+>l : "d"
+>4 : 4
+
+        (l: "e") => 5,
+>(l: "e") => 5 : (l: "e") => 5
+>l : "e"
+>5 : 5
+
+        (l: "f") => 6,
+>(l: "f") => 6 : (l: "f") => 6
+>l : "f"
+>6 : 6
+
+        (l: "g") => 7,
+>(l: "g") => 7 : (l: "g") => 7
+>l : "g"
+>7 : 7
+
+        (l: "h") => 8,
+>(l: "h") => 8 : (l: "h") => 8
+>l : "h"
+>8 : 8
+
+        (l: "i") => 9,
+>(l: "i") => 9 : (l: "i") => 9
+>l : "i"
+>9 : 9
+
+        (l: "j") => 10,
+>(l: "j") => 10 : (l: "j") => 10
+>l : "j"
+>10 : 10
+
+        (l: "k") => 11,
+>(l: "k") => 11 : (l: "k") => 11
+>l : "k"
+>11 : 11
+
+        (o: { x: string }) => 12,
+>(o: { x: string }) => 12 : (o: { x: string; }) => 12
+>o : { x: string; }
+>x : string
+>12 : 12
+
+        rest => 13,
+>rest => 13 : (rest: Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, { x: string; }>) => 13
+>rest : Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, { x: string; }>
+>13 : 13
+
+    );
+console.log(inManyHandlers("a"), inManyHandlers("k"), inManyHandlers({ x: "" }), inManyHandlers("l"));
+>console.log(inManyHandlers("a"), inManyHandlers("k"), inManyHandlers({ x: "" }), inManyHandlers("l")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>inManyHandlers("a") : 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
+>inManyHandlers : <T>(v: T) => 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
+>"a" : "a"
+>inManyHandlers("k") : 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
+>inManyHandlers : <T>(v: T) => 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
+>"k" : "k"
+>inManyHandlers({ x: "" }) : 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
+>inManyHandlers : <T>(v: T) => 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
+>{ x: "" } : { x: string; }
+>x : string
+>"" : ""
+>inManyHandlers("l") : 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
+>inManyHandlers : <T>(v: T) => 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
+>"l" : "l"
+
+// Found by model 7.
+type Json = string | double | null | Json[] | { [key: string]: Json };
+>Json : Json
+>key : string
+
+const dictionary = <T>(v: T) =>
+>dictionary : <T>(v: T) => 1 | 2 | 3 | 4
+><T>(v: T) =>    match(v, (a: bigint | { y: string } | boolean) => 1, (a: { z: "a" } | Json | true[]) => 2, (a: { [key: string]: {} }) => 3, rest => 4) : <T>(v: T) => 1 | 2 | 3 | 4
+>v : T
+
+    match(v, (a: bigint | { y: string } | boolean) => 1, (a: { z: "a" } | Json | true[]) => 2, (a: { [key: string]: {} }) => 3, rest => 4);
+>match(v, (a: bigint | { y: string } | boolean) => 1, (a: { z: "a" } | Json | true[]) => 2, (a: { [key: string]: {} }) => 3, rest => 4) : 1 | 2 | 3 | 4
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(a: bigint | { y: string } | boolean) => 1 : (a: bigint | { y: string; } | boolean) => 1
+>a : boolean | bigint | { y: string; }
+>y : string
+>1 : 1
+>(a: { z: "a" } | Json | true[]) => 2 : (a: { z: "a"; } | Json | true[]) => 2
+>a : { z: "a"; } | Json | true[]
+>z : "a"
+>true : true
+>2 : 2
+>(a: { [key: string]: {} }) => 3 : (a: { [key: string]: {}; }) => 3
+>a : { [key: string]: {}; }
+>key : string
+>3 : 3
+>rest => 4 : (rest: Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, false>, true>, bigint>, { y: string; }>, null>, string>, { z: "a"; }>, double>, Json[]>, { [key: string]: Json; }>, true[]>, { [key: string]: {}; }>) => 4
+>rest : Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, false>, true>, bigint>, { y: string; }>, null>, string>, { z: "a"; }>, double>, Json[]>, { [key: string]: Json; }>, true[]>, { [key: string]: {}; }>
+>4 : 4
+
+console.log(dictionary({ y: "" }), dictionary({ x: "" }), dictionary({ x: { x: true } }), dictionary({ x: true }));
+>console.log(dictionary({ y: "" }), dictionary({ x: "" }), dictionary({ x: { x: true } }), dictionary({ x: true })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>dictionary({ y: "" }) : 1 | 2 | 3 | 4
+>dictionary : <T>(v: T) => 1 | 2 | 3 | 4
+>{ y: "" } : { y: string; }
+>y : string
+>"" : ""
+>dictionary({ x: "" }) : 1 | 2 | 3 | 4
+>dictionary : <T>(v: T) => 1 | 2 | 3 | 4
+>{ x: "" } : { x: string; }
+>x : string
+>"" : ""
+>dictionary({ x: { x: true } }) : 1 | 2 | 3 | 4
+>dictionary : <T>(v: T) => 1 | 2 | 3 | 4
+>{ x: { x: true } } : { x: { x: true; }; }
+>x : { x: true; }
+>{ x: true } : { x: true; }
+>x : true
+>true : true
+>dictionary({ x: true }) : 1 | 2 | 3 | 4
+>dictionary : <T>(v: T) => 1 | 2 | 3 | 4
+>{ x: true } : { x: true; }
+>x : true
+>true : true
+
+// What is left is still a T, and what its constraint leaves.
+const restIsT = <T>(v: T, other: T): T => match(v, (l: Letter) => other, rest => rest);
+>restIsT : <T>(v: T, other: T) => T
+><T>(v: T, other: T): T => match(v, (l: Letter) => other, rest => rest) : <T>(v: T, other: T) => T
+>v : T
+>other : T
+>match(v, (l: Letter) => other, rest => rest) : T
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(l: Letter) => other : (l: Letter) => T
+>l : Letter
+>other : T
+>rest => rest : (rest: Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">) => Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">
+>rest : Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">
+>rest : Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">
+
+console.log(restIsT<string>("a", "other"), restIsT<string>("m", "other"));
+>console.log(restIsT<string>("a", "other"), restIsT<string>("m", "other")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>restIsT<string>("a", "other") : string
+>restIsT : <T>(v: T, other: T) => T
+>"a" : "a"
+>"other" : "other"
+>restIsT<string>("m", "other") : string
+>restIsT : <T>(v: T, other: T) => T
+>"m" : "m"
+>"other" : "other"
+
+const restOfConstraint = <T extends Letter | { x: string }>(v: T): string => match(v, (l: Letter) => l, rest => rest.x);
+>restOfConstraint : <T extends Letter | { x: string; }>(v: T) => string
+><T extends Letter | { x: string }>(v: T): string => match(v, (l: Letter) => l, rest => rest.x) : <T extends Letter | { x: string; }>(v: T) => string
+>x : string
+>v : T
+>match(v, (l: Letter) => l, rest => rest.x) : string
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(l: Letter) => l : (l: Letter) => Letter
+>l : Letter
+>l : Letter
+>rest => rest.x : (rest: Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">) => string
+>rest : Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">
+>rest.x : string
+>rest : Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">
+>x : string
+
+console.log(restOfConstraint("l"), restOfConstraint({ x: "record" }));
+>console.log(restOfConstraint("l"), restOfConstraint({ x: "record" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>restOfConstraint("l") : string
+>restOfConstraint : <T extends Letter | { x: string; }>(v: T) => string
+>"l" : "l"
+>restOfConstraint({ x: "record" }) : string
+>restOfConstraint : <T extends Letter | { x: string; }>(v: T) => string
+>{ x: "record" } : { x: string; }
+>x : string
+>"record" : "record"
+
+export {};
+

@@ -34,4 +34,5 @@ Spec: `.scratch/ts-static/spec.md`
 - `checker/fits.go` starts from the constraint of `T`, or from `unknown`, and assumes that a value can have undeclared properties (`open`). If a value could belong to several members of the constraint, only its contents choose.
 - When `T` is filled in, `Unmatched` keeps all members if removing one would change the label of a function. Otherwise, a `() => double` was read as a `() => boolean` (`callChanged` in `staticMatchGeneric.ts`).
 - Compared with model 7: 2,786 generic programs with 111,000 values, no difference.
+- Fixed later: TypeScript takes ten nested conditional types for endless recursion. From ten ruled out members on, `Unmatched` converted to every type, and from eleven on, later handlers were reported as never reached (18230). Model 7 found the second one. A chain now works up to 99 members in one `match`. From 100 on, TypeScript reports 2589, sometimes along with a wrong 18230.
 - Still "not supported yet": handlers for functions, `T` itself or types that contain them (18233, ticket 14), and about 2 of 100 random generic programs, mostly with dictionaries (18198 and 18199).

@@ -168,6 +168,55 @@ const wrongResult: string = (<T>(v: T) => match(v, (n: null) => "none", rest => 
 >rest : Unmatched<T, null>
 >rest : Unmatched<T, null>
 
+// Also after more than ten members.
+type Letter = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l";
+>Letter : Letter
+
+const wrongAfterMany = <T>(v: T): string => match(v, (l: Letter) => l, rest => rest);
+>wrongAfterMany : <T>(v: T) => string
+><T>(v: T): string => match(v, (l: Letter) => l, rest => rest) : <T>(v: T) => string
+>v : T
+>match(v, (l: Letter) => l, rest => rest) : Letter | Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(l: Letter) => l : (l: Letter) => Letter
+>l : Letter
+>l : Letter
+>rest => rest : (rest: Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">) => Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">
+>rest : Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">
+>rest : Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">
+
+const wrongConstraintAfterMany = <T extends string | double>(v: T): boolean => match(v, (l: Letter) => true, rest => rest);
+>wrongConstraintAfterMany : <T extends string | double>(v: T) => boolean
+><T extends string | double>(v: T): boolean => match(v, (l: Letter) => true, rest => rest) : <T extends string | double>(v: T) => boolean
+>v : T
+>match(v, (l: Letter) => true, rest => rest) : string | true | double
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(l: Letter) => true : (l: Letter) => true
+>l : Letter
+>true : true
+>rest => rest : (rest: Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">) => string | double
+>rest : Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">
+>rest : string | double
+
+const smallerAfterMany = <T>(v: T) => match(v, (l: Letter) => 1, (l: "l") => 2, rest => 3);
+>smallerAfterMany : <T>(v: T) => 1 | 2 | 3
+><T>(v: T) => match(v, (l: Letter) => 1, (l: "l") => 2, rest => 3) : <T>(v: T) => 1 | 2 | 3
+>v : T
+>match(v, (l: Letter) => 1, (l: "l") => 2, rest => 3) : 1 | 2 | 3
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(l: Letter) => 1 : (l: Letter) => 1
+>l : Letter
+>1 : 1
+>(l: "l") => 2 : (l: "l") => 2
+>l : "l"
+>2 : 2
+>rest => 3 : (rest: Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">) => 3
+>rest : Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">
+>3 : 3
+
 // Without the first member, the functions would need other labels, so it stays.
 type Changed = { k: "a"; f: () => string } | { k: string; f: () => double } | { k: string; f: () => boolean };
 >Changed : Changed

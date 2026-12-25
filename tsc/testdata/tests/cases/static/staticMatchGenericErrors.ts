@@ -14,6 +14,12 @@ const wrongLiteral = <T>(v: T): T => match(v, (s: string) => "x", rest => rest);
 const wrongUnmatched = <T>(v: T): Unmatched<T, null> => v;
 const wrongResult: string = (<T>(v: T) => match(v, (n: null) => "none", rest => rest))<double | null>(null);
 
+// Also after more than ten members.
+type Letter = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l";
+const wrongAfterMany = <T>(v: T): string => match(v, (l: Letter) => l, rest => rest);
+const wrongConstraintAfterMany = <T extends string | double>(v: T): boolean => match(v, (l: Letter) => true, rest => rest);
+const smallerAfterMany = <T>(v: T) => match(v, (l: Letter) => 1, (l: "l") => 2, rest => 3);
+
 // Without the first member, the functions would need other labels, so it stays.
 type Changed = { k: "a"; f: () => string } | { k: string; f: () => double } | { k: string; f: () => boolean };
 const cut = <T>(v: T) => match(v, (o: { k: "a" }) => null, rest => rest);

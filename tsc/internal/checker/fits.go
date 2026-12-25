@@ -368,6 +368,28 @@ func (c *Checker) isUnmatchedRoot(root *ConditionalRoot) bool {
 	return c.static && root.alias != nil && root.alias.symbol != nil && root.alias.symbol.Name() == "Unmatched" && c.isDeclaredInLibrary(root.alias.symbol)
 }
 
+// computeBaseConstraintOfUnmatched computes the base constraint of an `Unmatched` type. Every member of a handler's type can
+// add another `Unmatched`, so this doesn't go through getResolvedBaseConstraint for each of them, which stops at 10 levels.
+func (c *Checker) computeBaseConstraintOfUnmatched(t *Type, stack []baseConstraintFrame) *Type {
+	var chain []*Type
+	for ; c.isUnmatchedType(t); t = t.AsConditionalType().checkType {
+		chain = append(chain, t)
+	}
+	constraint := c.getNextBaseConstraint(t, stack)
+	if constraint == nil {
+		return nil
+	}
+	for _, unmatched := range slices.Backward(chain) {
+		d := unmatched.AsConditionalType()
+		left := c.getConditionalTypeInstantiation(unmatched, prependTypeMapping(d.root.checkType, constraint, d.mapper), true /*forConstraint*/, nil)
+		// As for other conditional types, a constraint that would be `never`, or that can't be decided yet, isn't narrowed.
+		if left.flags&TypeFlagsNever == 0 && !someType(left, c.isUnmatchedType) {
+			constraint = left
+		}
+	}
+	return constraint
+}
+
 // getUnmatchedMember returns `Unmatched` for a type that isn't generic, and isn't a union: `never` if all of its values fit.
 func (c *Checker) getUnmatchedMember(t *Type, target *Type) *Type {
 	p := &conversionPlanner{c: c}

@@ -17,6 +17,12 @@ const wrongLiteral = <T>(v: T): T => match(v, (s: string) => "x", rest => rest);
 const wrongUnmatched = <T>(v: T): Unmatched<T, null> => v;
 const wrongResult: string = (<T>(v: T) => match(v, (n: null) => "none", rest => rest))<double | null>(null);
 
+// Also after more than ten members.
+type Letter = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l";
+const wrongAfterMany = <T>(v: T): string => match(v, (l: Letter) => l, rest => rest);
+const wrongConstraintAfterMany = <T extends string | double>(v: T): boolean => match(v, (l: Letter) => true, rest => rest);
+const smallerAfterMany = <T>(v: T) => match(v, (l: Letter) => 1, (l: "l") => 2, rest => 3);
+
 // Without the first member, the functions would need other labels, so it stays.
 type Changed = { k: "a"; f: () => string } | { k: string; f: () => double } | { k: string; f: () => boolean };
 const cut = <T>(v: T) => match(v, (o: { k: "a" }) => null, rest => rest);
@@ -50,6 +56,9 @@ const wrongRest = (v) => typeof v === "string" ? ((s) => s)(v) : (rest => rest)(
 const wrongLiteral = (v) => typeof v === "string" ? ((s) => "x")(v) : (rest => rest)(v);
 const wrongUnmatched = (v) => v;
 const wrongResult = ((v) => v === null ? ((n) => "none")(v) : (rest => rest)(v))(null);
+const wrongAfterMany = (v) => v === "a" || v === "b" || v === "c" || v === "d" || v === "e" || v === "f" || v === "g" || v === "h" || v === "i" || v === "j" || v === "k" || v === "l" ? ((l) => l)(v) : (rest => rest)(v);
+const wrongConstraintAfterMany = (v) => v === "a" || v === "b" || v === "c" || v === "d" || v === "e" || v === "f" || v === "g" || v === "h" || v === "i" || v === "j" || v === "k" || v === "l" ? ((l) => true)(v) : (rest => rest)(v);
+const smallerAfterMany = (v) => match(v, (l) => 1n, (l) => 2n, rest => 3n);
 const cut = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof __Class) && v.k === "a" ? ((o) => null)(__convert_1(v)) : (rest => rest)(v);
 const wrongLabels = (v) => cut(v);
 // These need versions of the function, which is no error.

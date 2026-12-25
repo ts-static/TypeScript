@@ -903,6 +903,11 @@ func getRecursionIdentityFromTarget(t *Type) RecursionId {
 		return asRecursionId(t.symbol)
 	}
 	if t.flags&TypeFlagsConditional != 0 {
+		if t.checker.isUnmatchedType(t) {
+			// `match` nests one `Unmatched` for every type that its handlers rule out. This isn't recursion, and assuming so
+			// would relate a type with ten of them to everything.
+			return asRecursionId(t)
+		}
 		// The root object represents the origin of the conditional type
 		return asRecursionId(t.AsConditionalType().root.node.AsNode())
 	}
