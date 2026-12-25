@@ -1,20 +1,67 @@
-# Prior art of the ts-static type theory
+# ts-static and research on type systems
 
-This compares the rules in `type-theory.md` with the literature and with other languages, as of 2026-12-24. It lists what the comparison says against our rules, where each rule was done before, and what seems to be new.
+ts-static is a language that parses as TypeScript, but whose types are meant to be sound. Values are immutable and have no identity, and conversions can change them: a value converted to a record type loses the properties that the type doesn't declare. This document describes what may interest researchers in type systems and language design, and which problems are open. `type-theory.md` has the full rules.
 
-Sources marked † are cited from memory. All others were opened and checked. "New" means that we found nothing earlier, which is weaker than knowing that nothing exists.
+Three ideas seem to be new:
 
-## Summary
+1. **Ordered unions.** Members can overlap and the first one that fits is chosen, but an order in which a member would lose its own values is a type error.
+2. **Versions shared by answers.** A generic function that tests types is compiled once for all type arguments that give its tests the same answers. This also covers some polymorphic recursion.
+3. **Labels only where needed.** Functions can be matched by their type, although only those in ambiguous unions carry anything at runtime.
 
-- Most rules have a close precedent. The central one, converting to the first member that fits and dropping undeclared properties, is how Avro has resolved schemas for years.
-- Two statements in `type-theory.md` were false and are corrected. One cost is still open. As far as we can tell, none of them makes a type false.
-- Three ideas seem to be new: the order-sensitive check that makes "first member" safe, labels only where static types can't be told apart, and sharing versions of generic functions by the answers of their type tests.
+"New" means that we found nothing earlier as of 2026-12-24. The soundness arguments are proofs on paper, supported by random tests, and not mechanised. They are about the rules: the compiler still has known bugs, see `unsound-rules.md`. Sources marked † are cited from memory. The rules with well-known precedents are under "Notes".
 
-## Problems found
+## 1. Ordered unions
 
-### Adding a member at the end can change a result
+A value converted to a union becomes the first member that its static type converts to, and keeps exactly the properties of that member:
 
-"Members that lose their own values" and ADR 0004 used to say that it never does. This fails when a record is split by a union of literals, because a new member can take the record whole:
+```ts
+const a: { x: 1; y: 2 } = { x: 1, y: 2 };
+const b: { x: 1 } | { y: 2 } = a; // { x: 1 }
+```
+
+### Between disjointness and first match
+
+If the members of an untagged union overlap, something has to decide which one a value becomes. We found two usual answers:
+
+| Approach | Examples | Overlapping members |
+| --- | --- | --- |
+| Forbid the ambiguity | λu (Rehman et al.), Ceylon, Algol 68, Whiley | rejected, or an error where a value is converted |
+| Take the first match | Avro, Zod, Serde, Pydantic | accepted, and the programmer has to get the order right. Pydantic's documentation calls the results "surprising". |
+
+ts-static allows the overlap and checks the order. A union is an error when a later member converts to an earlier one, unless both are primitive and the value stays the same:
+
+```ts
+type Animal = { name: string };
+type Dog = { name: string; bark: string };
+type Good = Dog | Animal;
+type Bad = Animal | Dog; // error: every Dog would become an Animal
+```
+
+So a value whose type is a member of the union always stays whole. Algol 68 has the closest rule: it forbids "incestuous" unions, in which one member can be coerced to another, but in both orders.
+
+### Narrowing without tags
+
+A value has no undeclared properties, so a property that is present belongs to the chosen member. Narrowing by properties is therefore sound without a tag in the data, also across variables that were destructured together:
+
+```ts
+const f = (c: { x: 1; y?: "s" } | { y: 2; x?: "t" }) => {
+    const { x, y } = c;
+    if (y === 2) {
+        // x: "t" | undefined
+    }
+};
+f(b); // y is missing, although a had y: 2
+```
+
+TypeScript narrows in the same way, but there `y: 2` could still be in the value without being in its type.
+
+### What it costs
+
+**Conversion is neither transitive nor coherent.** `{ x: bigint; y: bigint }` converts to `{ x: bigint }`, and that to `{ x: bigint; y?: string }`, but the first doesn't convert to the last. Where both paths exist, they can differ: `{ x, y }` converted to `{ x; y?: string }` keeps `y`, but loses it on the way through `{ x }`. So a type annotation can change what a program prints. Coherence is usually required (Breazu-Tannen et al.†). We give it up on purpose, as λi and CDuce do.
+
+**Disjoint values aren't enough for overloads.** No value belongs to both `{ x: 1 }` and `{ y: 2 }`, because each requires a property that the other doesn't declare. But a call *converts* its argument, and `{ x: 1, y: 2 }` converts to both. The same holds for `bigint` and `double` with the literal `3`. For a related reason, Rehman et al. define disjointness by common subtypes and not by common values. We take the first signature, as for unions, and need disjoint values only to check the body of an overloaded function and to narrow by its result.
+
+**Adding a member at the end isn't always harmless.** One would expect that it never changes a result, because earlier members win. This fails when a record is split by a union of literals, as TypeScript does for discriminated unions:
 
 ```ts
 type P = { kind: "a" | "b"; x: double };
@@ -25,104 +72,92 @@ const two: Two = p({ kind: "a", x: 1.0 }); // { kind: "a" }
 const three: Three = p({ kind: "a", x: 1.0 }); // { kind: "a", x: 1 }
 ```
 
-The compiler accepts this and prints these results. Model 5 can't find it, because its conversions don't split records. Model 10 does.
+In `Two`, no member takes a `P` whole, so it is split. In `Three`, the new member takes it. What does hold: a new last member never changes the result for a type that some member took whole before.
 
-**Decided:** the statement is limited to types that some member took whole before, which changes no behaviour. The alternative was to always split first, and choose the first member for each part. Then the statement holds. But a member keeps its own values only if `{ kind: "a" } | { kind: "a" | "b"; x: double }` becomes an error, which is allowed today.
+## 2. Versions shared by answers
 
-Reporting a member that converts to the earlier ones taken together isn't enough: with `{ kind: string; x: double }` as the third member, the result changes as well.
+Generic functions in ts-static can test types, as in intensional type analysis (Harper and Morrisett). They behave as if their type arguments were written out, but no types are passed at runtime. So a function may have to be compiled several times, and the question is how often.
 
-### An argument can fit several overloads
+.NET and Go share code between type arguments with the same memory layout. We share it between type arguments for which every type test and conversion in the function gives the same answer. That can be enough for polymorphic recursion:
 
-"Overloaded functions" used to say that an argument of a plain type fits at most one signature, because the parameter types are exclusive. But exclusive means that no *value belongs* to both types, while a call *converts* its argument:
+```ts
+const show = <T>(v: T): string => match(v, (s: string) => s, (f: () => string) => f(), rest => "other");
+const nest = <T>(v: T, n: bigint): string => n === 0 ? show(v) : nest({ inner: v }, n - 1);
+```
 
-| Parameter types | Exclusive | Argument that converts to both |
-| --- | --- | --- |
-| `{ x: 1 }` and `{ y: 2 }` | yes, each requires a property that the other doesn't declare | `{ x: 1, y: 2 }` |
-| `bigint` and `double` | yes, different nominal types | `3` |
+`nest` uses the types `T`, `{ inner: T }`, `{ inner: { inner: T } }` and so on. All but the first are records, for which `show` gives the same answer, so two versions are enough. The compiler finds this by leaving `T` open in `{ inner: T }`: no answer depends on it.
 
-So the order of the signatures matters, or the call is ambiguous. Rehman et al. define disjoint types by their common *subtypes*, not their common values, for this reason. With conversions, the counterpart is: no plain type converts to both.
+Featherweight Go conservatively rejects programs that need endlessly many instances, and Lutze et al. detect them as cyclic flow. Both count type arguments, not answers. This function has no finite set of versions for us either, and is an error:
 
-**Decided:** the first signature that the argument converts to is chosen, as for unions. This keeps overloads for `bigint` and `double`. The alternative was to require that no plain type converts to both, which makes both rows of the table errors. Creating a function and narrowing by its result still need exclusive types.
+```ts
+const count = <T>(j: Json, n: bigint): bigint =>
+    match(j, (x: T) => n, rest => count<{ inner: T }>(rest, n + 1));
+```
 
-### Wrappers of functions can pile up
+**Open:** we have no theorem that sharing keeps the behaviour, only random comparisons with specialised functions. We also don't know whether it can be decided that finitely many versions are enough. The compiler gives up after 50, which hides the question. Partial evaluation† has similar techniques and is the most likely place for earlier work.
 
-Each conversion of a function that can change a value adds a wrapper, and nothing removes one. A program that converted the same function 32,768 times between `() => { x: double }` and `() => { x: double; y?: string }` overflowed the stack when it called the result.
+## 3. Labels only where needed
 
-This is a known problem of contracts and gradual typing. Herman, Tomb and Flanagan† solved it by storing a composed conversion instead of a chain, and Siek, Thiemann and Wadler give a version that is ready to implement. Ours would be easier, because no conversion can fail. The composed one must keep all steps: going through `{ x }` drops `y`, which the direct conversion wouldn't.
+JavaScript can't tell a `() => string` from a `() => double`, but `match` can test for them:
 
-It matters most from milestone 3 on, when tail calls become loops that can run without limit.
+```ts
+const run = (u: (() => string) | (() => double)): string =>
+    match(u, (f: () => string) => f(), (g: () => double) => "number");
+```
 
-### Recursive types weren't covered
+Known systems store a type with every function (CDuce, Swift), or can't tell functions in a union apart (TypeScript, λu). Here, a function gets a label when it enters a union in which nothing else tells its member apart. The label is the index of a member. All types are compared at compile time, and other functions carry nothing.
 
-`type-theory.md` now has a section with two theorems. Its parts are all known:
+The price is that an index is only valid in one union, so moving to another can need a new wrapper.
 
-- **Conversion as the largest consistent relation**, and an algorithm that assumes the pair it checks: Amadio and Cardelli, Brandt and Henglein†
-- **Types of finite values**, defined by induction although the types are infinite: semantic subtyping, as in CDuce
-- **Soundness by induction on the steps of a program**, with converted functions as values that carry their types: Wright and Felleisen†, and Siek, Thiemann and Wadler for gradual typing. A logical relation, as an earlier version of this document suggested, isn't needed, because a function has a type by its label and not by its behaviour.
+The label stands for the type that the function was **last converted to**, as in Swift, and not for the type it was written with, as in CDuce. This also keeps the soundness proof simple when types refer to themselves in parameters, as in `type Self = (f: Self) => bigint`. A function has a type by comparison with its current type and not by its behaviour, so induction on the steps of the program is enough, and no logical relation is needed.
 
-### The result depends on the path
+## Open problems
 
-`{ x, y }` converted to `{ x; y?: string }` keeps `y`, but loses it on the way through `{ x }`. The literature calls the opposite *coherence* and usually requires it (Breazu-Tannen et al.†). We give it up on purpose. `type-theory.md` says so for `≤`, but not the consequence: adding a type annotation can change what a program prints. λi and CDuce accept the same.
+- **Sharing versions:** prove that it keeps the behaviour, and find out whether finiteness can be decided. See section 2.
+- **Conversions in constant space:** each conversion of a function that can change a value adds a wrapper. Converting one function 32,768 times between `() => { x: double }` and `() => { x: double; y?: string }` overflowed the stack when the result was called. Gradual typing solves this by composing conversions (Herman, Tomb and Flanagan†; Siek, Thiemann and Wadler). Ours can't fail, which makes it easier. But the composed conversion must remember its steps, because going through `{ x }` drops `y`. It becomes urgent when tail calls compile to loops.
+- **Mechanisation:** none of the proofs in `type-theory.md` is checked by a machine.
 
-## Prior art by rule
+## Notes
 
-| Rule | Earlier work | Difference |
-| --- | --- | --- |
-| A conversion drops undeclared properties | Subtyping as conversion: Breazu-Tannen et al.†, Crary†. Whiley planned `{int x, int y}` to `{int y}` in 2011. | None in the idea. We make the result observable through `===` and printing. |
-| A union value becomes the first member that its type converts to | **Avro**: "The first schema in the reader's union that matches", also for each member of a union, with undeclared fields ignored. At runtime: Zod, Serde (`untagged`), Pydantic (`left_to_right`), JSON Structure. | Avro resolves data between two schemas. We do it for every conversion in a language, including functions and generics. |
-| A later member that converts to an earlier one is an error | **Algol 68** forbids "incestuous" unions, in which one member can be coerced to another. | Algol 68 forbids both orders. We allow `Dog \| Animal`. |
-| Alternatives to the first member | Whiley reports an ambiguous coercion. C++ `std::variant` and C# 15 choose by overload resolution, and Pydantic by default the best match. | ADR 0004 considered and rejected both kinds. |
-| Records are split by unions of literals | TypeScript (pull request 30779) | We also split by whether an optional property is missing. |
-| Values have no identity, and `===` compares contents | Baker, "Equal Rights for Functional Objects"; Whiley; Ballerina's shapes | None |
-| A value fits a type by its contents | **Ballerina**: a value "looks like" a type if its shape is in the type. | There the value stays as it is. Ours loses its undeclared properties. |
-| `match` takes the first handler that fits, checks that all cases are covered, and narrows the rest | XDuce and CDuce, with the remaining type computed as a difference; Elixir | Our handler receives a converted value. |
-| Alternative to the first handler | Ceylon and Rehman et al. require disjoint cases, so that their order doesn't matter. | We need the order, as function types are never exclusive. |
-| Functions are matched by a type stored with them | CDuce tests the type that a function was written with. In λi, a cast replaces the result type. **Swift** goes by the type it was last converted to: a `() -> String` stored as `() -> Any` is no longer a `() -> String`. | Swift requires identical parameter and result types. We accept every type that the current one converts to. |
-| Overloads as intersections, checked for each signature | Semantic subtyping (Frisch, Castagna and Benzaken†), CDuce | They allow overlapping parameters, where the result must have all matching types. |
-| Testing the result of an overloaded function narrows its argument | **Castagna et al., "Revisiting Occurrence Typing"**, which also infers these overloads | None in the idea. Typed Racket has stated separately what "true" and "false" prove since 2010. |
-| Narrowing one destructured variable by another | TypeScript 4.6 | We can state it as sound, because a value belongs to one member. |
-| Nominal types next to structural ones | Malayeri and Aldrich, Modula-3† | Ours have no subtypes, so the two never mix. |
-| `Unmatched<T, Q>` | The difference `T \ Q` with type variables in CDuce and Elixir; Xu et al. for records | It removes what fits `Q`, not what is a subtype of `Q`. |
-| The member is chosen before type arguments are filled in | C#† and Java† choose overloads in generic code once. Alpuim et al. avoid the question: a type parameter can require that it is disjoint from another type. | None in the idea |
-| Generics behave as if written out, but are checked once | Rust† | We allow type tests in them, as intensional type analysis does (Harper and Morrisett). |
-| Exact literals that convert if the value can be represented | Go's untyped constants, Zig's `comptime_int` | See "Smaller variations". |
+### Rules with known precedents
 
-## What seems to be new
+- **Conversions that drop properties:** subtyping as conversion in Breazu-Tannen et al.† and Crary†, and planned for Whiley in 2011. We make the result observable through `===` and printing.
+- **First member of a union:** Avro resolves data between two schemas by "the first schema in the reader's union that matches", and ignores undeclared fields. JSON Structure, Zod, Serde (`untagged`) and Pydantic (`left_to_right`) do it at runtime. We do it for every conversion, including functions and generics.
+- **Other ways to choose a member:** overload resolution in C++ `std::variant` and C# 15, and the best match, Pydantic's default. Whiley reports an ambiguous coercion. ADR 0004 has our reasons.
+- **Splitting records by literals:** TypeScript, pull request 30779. We also split by whether an optional property is missing.
+- **Values without identity:** Baker, Whiley, and the shapes of Ballerina
+- **Fit by contents:** in Ballerina, a value "looks like" a type if its shape is in the type. There the value stays as it is.
+- **`match`:** first match, coverage and a narrowed rest as in XDuce, CDuce and Elixir. Our handlers receive a converted value. Ceylon and λu require disjoint cases instead, but function types are never exclusive for us.
+- **Type tests on functions:** in λi, a cast replaces the result type. Swift requires identical parameter and result types: a `() -> String` stored as `() -> Any` is no longer a `() -> String`. We accept every type that the current one converts to.
+- **Overloads as intersections:** semantic subtyping (Frisch, Castagna and Benzaken†) and CDuce. They allow overlapping parameters, where the result must have all matching types.
+- **Narrowing an argument by the result of a call:** Castagna et al., "Revisiting Occurrence Typing", which also infers the overloads. Typed Racket has stated separately what "true" and "false" prove since 2010.
+- **Narrowing one destructured variable by another:** TypeScript 4.6
+- **Nominal next to structural types:** Malayeri and Aldrich, Modula-3†. Our nominal types have no subtypes, so the two never mix.
+- **`Unmatched<T, Q>`:** the difference `T \ Q` with type variables in CDuce and Elixir, and Xu et al. for records. Ours removes what fits `Q`, not what is a subtype of `Q`.
+- **Choosing a member before type arguments are filled in:** C#† and Java† choose overloads in generic code once. Alpuim et al. avoid the question: a type parameter can require that it is disjoint from another type.
+- **Generics checked once and compiled per type:** Rust†
+- **Recursive types:** conversion as the largest consistent relation, and an algorithm that assumes the pair it checks, are from Amadio and Cardelli, and Brandt and Henglein†. Types of finite values, defined by induction, are as in CDuce. Soundness by induction on the steps of a program is from Wright and Felleisen†, and Siek, Thiemann and Wadler for gradual typing.
+- **Exact literals:** Go's untyped constants and Zig's `comptime_int`
 
-### Order as a checked part of the type
+### Smaller variations that may be new
 
-Systems that take the first member leave its dangers to the programmer. Pydantic's documentation calls the results "surprising", and Zod's shows an option that silently strips a property. Languages that care about ambiguity forbid the overlap instead, as Algol 68, Whiley and Ceylon do.
+- **A literal type that knows more than its value.** `0.10000000000000000001` has the value of `0.1`, but converts to another `decimal`. Go keeps constants exact only until they are stored in a variable. With us, the exact number stays in the type.
+- **Fit with a veto by optional properties.** `{ x: 1, y: 2 }` fits `{ x: bigint }` but not `{ x: bigint; y?: string }`, although `y` could be dropped. Zod and Ballerina also reject it. We haven't seen described that this follows from the conversion rules and makes conversion non-transitive.
 
-We found no system between the two: overlaps are allowed, the order decides, and exactly those orders are errors in which a member would lose its own values. Because a value then has only the properties of one member, the usual narrowing is sound without tags in the data.
+### Alternatives that we rejected
 
-### Labels only where static types can't be told apart
+- **Always split records first**, and choose the first member for each part. Then adding a member at the end never changes a result. But a member keeps its own values only if `{ kind: "a" } | { kind: "a" | "b"; x: double }` becomes an error, which is allowed today. It isn't enough to report a member that converts to the earlier ones taken together: with `{ kind: string; x: double }` as the third member of `Three`, the result changes as well.
+- **Require that no plain type converts to two signatures** of an overloaded function. Then their order wouldn't matter, but overloads for `bigint` and `double` would be errors.
 
-Known systems store a type with every function (CDuce, Swift), or can't tell functions in a union apart (TypeScript, λu). We store the index of a member, only on functions that enter a union in which nothing else decides. All comparisons of types happen at compile time.
+### Extending this comparison
 
-The price is that an index is only valid in one union, so moving to another one can need a new wrapper.
-
-### Versions shared by the answers of type tests
-
-.NET and Go share code between type arguments with the same memory layout. We share it if every type test and conversion in the function gives the same answer.
-
-This also accepts some functions that call themselves with ever larger types, such as `nest`. Featherweight Go rejects all of these by a conservative check, and Lutze et al. as cyclic flow. We found no precise description of our approach. Partial evaluation† has similar techniques, and is the most likely place for an earlier one.
-
-What is missing is a theorem. We don't know whether it can be decided that finitely many versions are enough, and the limit of 50 hides the question.
-
-### Smaller variations
-
-- **A literal type that knows more than its value.** `0.10000000000000000001` has the value of `0.1`, but converts to another `decimal`. Go keeps constants exact too, but only until they are stored in a variable. With us, the exact number stays in the type.
-- **Fit with a veto by optional properties.** `{ x: 1, y: 2 }` fits `{ x: bigint }` but not `{ x: bigint; y?: string }`, although `y` could be dropped. Zod and Ballerina also reject it. That it follows from the conversion rules, and makes `≤` non-transitive, is the part we haven't seen described.
-
-Each of these is small. What is most distinctive is the combination: exact values, ordered unions and no runtime types, in a language that parses as TypeScript.
-
-## Extending this comparison
-
-- Include Elixir's set-theoretic type system (Castagna, Duboc and Valim, see "Sources"). It has unions, negation (`a and not list()`), narrowing by patterns, and checks for unreachable and missing branches, which is close to `match`.
+- Include Elixir's set-theoretic type system (Castagna, Duboc and Valim). It has unions, negation (`a and not list()`), narrowing by patterns, and checks for unreachable and missing branches, which is close to `match`.
 - Read the papers themselves, not only search results. If a tool can't read a PDF, convert it to text first, on macOS for example with a small Swift script that uses PDFKit.
 - Where a language is installed, such as Go or Swift, run the question in it. That was more reliable than its documentation.
 
 ## Sources
+
+Sources marked † are cited from memory. The others were opened and checked, some only in part, as noted.
 
 **Papers**
 
