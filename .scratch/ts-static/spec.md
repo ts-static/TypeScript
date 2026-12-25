@@ -63,6 +63,8 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - A `bigint` converts to `double` implicitly only if every value it can have is proven to be exactly representable
 - In a union, a literal becomes the first member that it converts to: `3` is a `double` in `double | bigint`, and a `decimal` in `decimal | double`. `double | 3` and `decimal | 1.5` are errors.
 - `/` is always `double` division, so `1 / 2` is `0.5`
+- An operator on a `T` has the same result and the same errors as on a value of its constraint. So `-a` is a `bigint` for `T extends bigint`, `a * b` is an error for `T extends double | bigint`, and without a constraint every operator is an error, also `<` (ticket 63).
+- The bitwise operators `~`, `&`, `|`, `^`, `<<` and `>>` accept only `bigint`. On a `double`, JavaScript drops the fraction, wraps to 32 bits and turns `NaN` into 0. `>>>` is always an error, because JavaScript doesn't have it for `bigint` (ticket 35).
 - In arithmetic, a `bigint` literal next to a `double` converts. For `===`, see Equality.
 - `decimal` holds every number that JSON can contain, exactly, and neither `NaN` nor `Infinity`. It never becomes a `double` or `bigint` by itself, also not in `match`: a function converts it. `<` and `>` compare two of them, or one and a literal (ticket 38).
 - Array indexes and `length` are `bigint`. `xs[-1]` is `undefined`, like every index out of range.
@@ -157,7 +159,7 @@ const text = match(value,
 
    **1b, in progress:** `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments, runtime type checks in the tests, and the gaps in ticket 35. Until then, overloads are errors. Template strings (ticket 43), classes (ticket 27), structural `===` (ticket 08) and `boolean` conditions (ticket 45) are done.
 
-   Known false types and wrong results come before new features: tickets 35, 50 and 74, and the open ones of tickets 55 to 68 from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done. Tickets 48 and 57 are postponed. Then the tests that should find the others: tickets 11, 51 and 52.
+   Known false types and wrong results come before new features: tickets 35, 50 and 74, and the open ones of tickets 55 to 68 (63 is done) from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done. Tickets 48 and 57 are postponed. Then the tests that should find the others: tickets 11, 51 and 52.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.

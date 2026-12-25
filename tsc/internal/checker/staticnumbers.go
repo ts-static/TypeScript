@@ -116,18 +116,78 @@ func (c *Checker) getConvertedNumber(source *Type, target *Type) *Type {
 	return first
 }
 
+// getOperandType returns the type that an operator sees for an operand. For a type parameter, that is its constraint, so an operator
+// gives the same result and the same errors as on a value of the constraint. The type stays the same if there is no constraint, and
+// isUnknownOperand rejects it.
+func (c *Checker) getOperandType(t *Type) *Type {
+	if !c.static {
+		return t
+	}
+	if constraint := c.withoutData(c.getBaseConstraintOrType(t)); constraint.flags&TypeFlagsUnknown == 0 {
+		return constraint
+	}
+	return t
+}
+
+// isUnknownOperand reports whether an operand can have any type, because it is a type parameter without a constraint. It could be a
+// `decimal`, for example, which no operator accepts.
+func (c *Checker) isUnknownOperand(t *Type) bool {
+	isGeneric := func(t *Type) bool { return t.flags&(TypeFlagsInstantiableNonPrimitive|TypeFlagsIntersection) != 0 }
+	return c.static && someType(t, isGeneric) && someType(c.withoutData(c.getBaseConstraintOrType(t)), func(t *Type) bool {
+		// `T & {}` is what remains of a `T` that isn't `null` or `undefined`.
+		return t.flags&(TypeFlagsUnknown|TypeFlagsInstantiableNonPrimitive) != 0 || c.IsEmptyAnonymousObjectType(t)
+	})
+}
+
+// checkBitwiseOperand reports an operand of a bitwise operator that isn't a `bigint`. JavaScript would drop the fraction of a
+// `double` and wrap it to 32 bits.
+func (c *Checker) checkBitwiseOperand(operator ast.Kind, operand *ast.Node, t *Type) {
+	if t = c.checkNonNullType(t, operand); !c.isTypeAssignableTo(t, c.bigintType) {
+		c.error(operand, diagnostics.Operator_0_can_only_be_applied_to_a_bigint_when_option_static_is_enabled_but_this_has_type_1, scanner.TokenToString(operator), c.TypeToString(c.getOperandType(t)))
+	}
+}
+
+// checkBitwiseExpression checks and returns the type of a bitwise operator with two operands.
+func (c *Checker) checkBitwiseExpression(left *ast.Node, operatorToken *ast.Node, right *ast.Node, leftType *Type, rightType *Type) *Type {
+	operator := operatorToken.Kind
+	if leftType == c.silentNeverType || rightType == c.silentNeverType {
+		return c.silentNeverType
+	}
+	if operator == ast.KindGreaterThanGreaterThanGreaterThanToken {
+		c.error(operatorToken, diagnostics.X_0_cannot_be_used_when_option_static_is_enabled_Use_1_instead, ">>>", ">>")
+		return c.bigintType
+	}
+	if suggested := c.getSuggestedBooleanOperator(operator); suggested != ast.KindUnknown && leftType.flags&TypeFlagsBooleanLike != 0 && rightType.flags&TypeFlagsBooleanLike != 0 {
+		c.error(operatorToken, diagnostics.The_0_operator_is_not_allowed_for_boolean_types_Consider_using_1_instead, scanner.TokenToString(operator), scanner.TokenToString(suggested))
+		return c.bigintType
+	}
+	c.checkBitwiseOperand(operator, left, leftType)
+	c.checkBitwiseOperand(operator, right, rightType)
+	return c.bigintType
+}
+
 // hasDoubleOperands reports whether an arithmetic operator works on `double`, so that `bigint` literals are converted.
 // Division always does.
 func (c *Checker) hasDoubleOperands(operator ast.Kind, left *Type, right *Type) bool {
+	left, right = c.getOperandType(left), c.getOperandType(right)
 	return c.static && (left.flags|right.flags)&(TypeFlagsAnyOrUnknown|TypeFlagsNever) == 0 &&
 		(operator == ast.KindSlashToken || c.maybeTypeOfKind(left, TypeFlagsNumberLike) || c.maybeTypeOfKind(right, TypeFlagsNumberLike)) &&
 		c.isTypeAssignableTo(left, c.numberType) && c.isTypeAssignableTo(right, c.numberType)
 }
 
+// isArithmeticOperator leaves out the bitwise operators, which work only on `bigint`.
 func isArithmeticOperator(operator ast.Kind) bool {
 	switch operator {
-	case ast.KindPlusToken, ast.KindMinusToken, ast.KindAsteriskToken, ast.KindAsteriskAsteriskToken, ast.KindSlashToken, ast.KindPercentToken,
-		ast.KindLessThanLessThanToken, ast.KindGreaterThanGreaterThanToken, ast.KindGreaterThanGreaterThanGreaterThanToken,
+	case ast.KindPlusToken, ast.KindMinusToken, ast.KindAsteriskToken, ast.KindAsteriskAsteriskToken, ast.KindSlashToken, ast.KindPercentToken:
+		return true
+	}
+	return false
+}
+
+// isBigIntOperator reports whether an operator is one of the bitwise operators, including shifts.
+func isBigIntOperator(operator ast.Kind) bool {
+	switch operator {
+	case ast.KindLessThanLessThanToken, ast.KindGreaterThanGreaterThanToken, ast.KindGreaterThanGreaterThanGreaterThanToken,
 		ast.KindBarToken, ast.KindCaretToken, ast.KindAmpersandToken:
 		return true
 	}

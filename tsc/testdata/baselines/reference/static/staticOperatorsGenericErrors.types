@@ -1,0 +1,290 @@
+//// [tests/cases/static/staticOperatorsGenericErrors.ts] ////
+
+=== staticOperatorsGenericErrors.ts ===
+// An operator on a type parameter has the same errors as on a value of its constraint.
+
+// The result can be a `bigint`.
+const a1 = <T extends double | bigint>(a: T): double => -a;
+>a1 : <T extends double | bigint>(a: T) => double
+><T extends double | bigint>(a: T): double => -a : <T extends double | bigint>(a: T) => double
+>a : T
+>-a : double | bigint
+>a : T
+
+const a2 = <T extends bigint>(a: T): double => -a;
+>a2 : <T extends bigint>(a: T) => double
+><T extends bigint>(a: T): double => -a : <T extends bigint>(a: T) => double
+>a : T
+>-a : bigint
+>a : T
+
+const a3 = <T extends { n: bigint }, K extends "n">(a: T, k: K): double => -a[k];
+>a3 : <T extends { n: bigint; }, K extends "n">(a: T, k: K) => double
+><T extends { n: bigint }, K extends "n">(a: T, k: K): double => -a[k] : <T extends { n: bigint; }, K extends "n">(a: T, k: K) => double
+>n : bigint
+>a : T
+>k : K
+>-a[k] : bigint
+>a[k] : T[K]
+>a : T
+>k : K
+
+const a4 = <T extends 3>(a: T, b: T): double => a + b;
+>a4 : <T extends 3>(a: T, b: T) => double
+><T extends 3>(a: T, b: T): double => a + b : <T extends 3>(a: T, b: T) => double
+>a : T
+>b : T
+>a + b : bigint
+>a : T
+>b : T
+
+// A `double` and a `bigint` don't mix.
+const b1 = <T extends double | bigint>(a: T, b: T) => [a + b, a - b, a * b, a / b, a % b, a ** b];
+>b1 : <T extends double | bigint>(a: T, b: T) => any[]
+><T extends double | bigint>(a: T, b: T) => [a + b, a - b, a * b, a / b, a % b, a ** b] : <T extends double | bigint>(a: T, b: T) => any[]
+>a : T
+>b : T
+>[a + b, a - b, a * b, a / b, a % b, a ** b] : any[]
+>a + b : any
+>a : T
+>b : T
+>a - b : any
+>a : T
+>b : T
+>a * b : any
+>a : T
+>b : T
+>a / b : any
+>a : T
+>b : T
+>a % b : any
+>a : T
+>b : T
+>a ** b : any
+>a : T
+>b : T
+
+const b2 = <T extends double | bigint>(a: T) => [a + 1, a * 1.5, a / 2];
+>b2 : <T extends double | bigint>(a: T) => any[]
+><T extends double | bigint>(a: T) => [a + 1, a * 1.5, a / 2] : <T extends double | bigint>(a: T) => any[]
+>a : T
+>[a + 1, a * 1.5, a / 2] : any[]
+>a + 1 : any
+>a : T
+>1 : 1
+>a * 1.5 : any
+>a : T
+>1.5 : 1.5
+>a / 2 : any
+>a : T
+>2 : 2
+
+const b3 = <T extends double, U extends bigint>(a: T, b: U) => [a + b, a * b, b / b, b / 2];
+>b3 : <T extends double, U extends bigint>(a: T, b: U) => any[]
+><T extends double, U extends bigint>(a: T, b: U) => [a + b, a * b, b / b, b / 2] : <T extends double, U extends bigint>(a: T, b: U) => any[]
+>a : T
+>b : U
+>[a + b, a * b, b / b, b / 2] : any[]
+>a + b : any
+>a : T
+>b : U
+>a * b : any
+>a : T
+>b : U
+>b / b : double
+>b : U
+>b : U
+>b / 2 : double
+>b : U
+>2 : 2
+
+const b4 = <T extends 3, U extends double>(a: T, b: U): bigint => a * b;
+>b4 : <T extends 3, U extends double>(a: T, b: U) => bigint
+><T extends 3, U extends double>(a: T, b: U): bigint => a * b : <T extends 3, U extends double>(a: T, b: U) => bigint
+>a : T
+>b : U
+>a * b : double
+>a : T
+>b : U
+
+// Without a constraint, a value can be anything, such as a `decimal`.
+const c1 = <T>(a: T, b: T) => [-a, a + b, a * b, a < b, a >= b];
+>c1 : <T>(a: T, b: T) => any[]
+><T>(a: T, b: T) => [-a, a + b, a * b, a < b, a >= b] : <T>(a: T, b: T) => any[]
+>a : T
+>b : T
+>[-a, a + b, a * b, a < b, a >= b] : any[]
+>-a : double
+>a : T
+>a + b : any
+>a : T
+>b : T
+>a * b : double
+>a : T
+>b : T
+>a < b : boolean
+>a : T
+>b : T
+>a >= b : boolean
+>a : T
+>b : T
+
+const c2 = <T extends Data>(a: T, b: T) => [-a, a + b, a * b, a < b, a >= b];
+>c2 : <T extends Data>(a: T, b: T) => any[]
+><T extends Data>(a: T, b: T) => [-a, a + b, a * b, a < b, a >= b] : <T extends Data>(a: T, b: T) => any[]
+>a : T
+>b : T
+>[-a, a + b, a * b, a < b, a >= b] : any[]
+>-a : double
+>a : T
+>a + b : any
+>a : T
+>b : T
+>a * b : double
+>a : T
+>b : T
+>a < b : boolean
+>a : T
+>b : T
+>a >= b : boolean
+>a : T
+>b : T
+
+const c3 = <T>(a: T | double) => [-a, a * a, a < a];
+>c3 : <T>(a: T | double) => (boolean | double)[]
+><T>(a: T | double) => [-a, a * a, a < a] : <T>(a: T | double) => (boolean | double)[]
+>a : T | double
+>[-a, a * a, a < a] : (boolean | double)[]
+>-a : double
+>a : T | double
+>a * a : double
+>a : T | double
+>a : T | double
+>a < a : boolean
+>a : T | double
+>a : T | double
+
+const c4 = <T>(a: T) => match(a, (_: undefined | null) => 1.0, rest => -rest);
+>c4 : <T>(a: T) => double
+><T>(a: T) => match(a, (_: undefined | null) => 1.0, rest => -rest) : <T>(a: T) => double
+>a : T
+>match(a, (_: undefined | null) => 1.0, rest => -rest) : double
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>a : T
+>(_: undefined | null) => 1.0 : (_: undefined | null) => 1.0
+>_ : null | undefined
+>1.0 : 1.0
+>rest => -rest : (rest: Unmatched<Unmatched<T, undefined>, null>) => double
+>rest : Unmatched<Unmatched<T, undefined>, null>
+>-rest : double
+>rest : Unmatched<Unmatched<T, undefined>, null>
+
+const c5 = <T>(a: T | undefined) => a === undefined ? 1.0 : -a;
+>c5 : <T>(a: T | undefined) => double
+><T>(a: T | undefined) => a === undefined ? 1.0 : -a : <T>(a: T | undefined) => double
+>a : T | undefined
+>a === undefined ? 1.0 : -a : double
+>a === undefined : boolean
+>a : T | undefined
+>undefined : undefined
+>1.0 : 1.0
+>-a : double
+>a : T & ({} | null)
+
+// Only a `bigint` has bits.
+const d1 = <T extends double>(a: T, b: T) => [~a, a & b, a | b, a ^ b, a << b, a >> b, a >>> b];
+>d1 : <T extends double>(a: T, b: T) => bigint[]
+><T extends double>(a: T, b: T) => [~a, a & b, a | b, a ^ b, a << b, a >> b, a >>> b] : <T extends double>(a: T, b: T) => bigint[]
+>a : T
+>b : T
+>[~a, a & b, a | b, a ^ b, a << b, a >> b, a >>> b] : bigint[]
+>~a : bigint
+>a : T
+>a & b : bigint
+>a : T
+>b : T
+>a | b : bigint
+>a : T
+>b : T
+>a ^ b : bigint
+>a : T
+>b : T
+>a << b : bigint
+>a : T
+>b : T
+>a >> b : bigint
+>a : T
+>b : T
+>a >>> b : bigint
+>a : T
+>b : T
+
+const d2 = <T extends double | bigint>(a: T, b: T) => [~a, a & b, a | b, a ^ b, a << b, a >> b, a >>> b];
+>d2 : <T extends double | bigint>(a: T, b: T) => bigint[]
+><T extends double | bigint>(a: T, b: T) => [~a, a & b, a | b, a ^ b, a << b, a >> b, a >>> b] : <T extends double | bigint>(a: T, b: T) => bigint[]
+>a : T
+>b : T
+>[~a, a & b, a | b, a ^ b, a << b, a >> b, a >>> b] : bigint[]
+>~a : bigint
+>a : T
+>a & b : bigint
+>a : T
+>b : T
+>a | b : bigint
+>a : T
+>b : T
+>a ^ b : bigint
+>a : T
+>b : T
+>a << b : bigint
+>a : T
+>b : T
+>a >> b : bigint
+>a : T
+>b : T
+>a >>> b : bigint
+>a : T
+>b : T
+
+const d3 = <T extends 1 | 1.5>(a: T, b: T) => [~a, a & b, a | b, a ^ b, a << b, a >> b, a >>> b];
+>d3 : <T extends 1 | 1.5>(a: T, b: T) => bigint[]
+><T extends 1 | 1.5>(a: T, b: T) => [~a, a & b, a | b, a ^ b, a << b, a >> b, a >>> b] : <T extends 1 | 1.5>(a: T, b: T) => bigint[]
+>a : T
+>b : T
+>[~a, a & b, a | b, a ^ b, a << b, a >> b, a >>> b] : bigint[]
+>~a : bigint
+>a : T
+>a & b : bigint
+>a : T
+>b : T
+>a | b : bigint
+>a : T
+>b : T
+>a ^ b : bigint
+>a : T
+>b : T
+>a << b : bigint
+>a : T
+>b : T
+>a >> b : bigint
+>a : T
+>b : T
+>a >>> b : bigint
+>a : T
+>b : T
+
+const d4 = <T>(a: T, b: T) => [~a, a & b, a >>> b];
+>d4 : <T>(a: T, b: T) => bigint[]
+><T>(a: T, b: T) => [~a, a & b, a >>> b] : <T>(a: T, b: T) => bigint[]
+>a : T
+>b : T
+>[~a, a & b, a >>> b] : bigint[]
+>~a : bigint
+>a : T
+>a & b : bigint
+>a : T
+>b : T
+>a >>> b : bigint
+>a : T
+>b : T
+

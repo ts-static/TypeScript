@@ -1,0 +1,508 @@
+//// [tests/cases/static/staticOperatorsGeneric.ts] ////
+
+=== staticOperatorsGeneric.ts ===
+// An operator on a type parameter gives the same type as on a value of its constraint.
+const kind = (v: double | bigint): string => match(v, (n: bigint) => `bigint ${n}`, (d: double) => `double ${d}`);
+>kind : (v: double | bigint) => string
+>(v: double | bigint): string => match(v, (n: bigint) => `bigint ${n}`, (d: double) => `double ${d}`) : (v: double | bigint) => string
+>v : double | bigint
+>match(v, (n: bigint) => `bigint ${n}`, (d: double) => `double ${d}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : double | bigint
+>(n: bigint) => `bigint ${n}` : (n: bigint) => string
+>n : bigint
+>`bigint ${n}` : string
+>n : bigint
+>(d: double) => `double ${d}` : (d: double) => string
+>d : double
+>`double ${d}` : string
+>d : double
+
+const kinds = (vs: (double | bigint)[]): string => vs.map(kind).join(", ");
+>kinds : (vs: (double | bigint)[]) => string
+>(vs: (double | bigint)[]): string => vs.map(kind).join(", ") : (vs: (double | bigint)[]) => string
+>vs : (double | bigint)[]
+>vs.map(kind).join(", ") : string
+>vs.map(kind).join : (this: string[], separator: string) => string
+>vs.map(kind) : string[]
+>vs.map : <R>(f: (value: double | bigint) => R) => R[]
+>vs : (double | bigint)[]
+>map : <R>(f: (value: double | bigint) => R) => R[]
+>kind : (v: double | bigint) => string
+>join : (this: string[], separator: string) => string
+>", " : ", "
+
+// `bigint`
+const ofBigint = <T extends bigint>(a: T, b: T): bigint[] => [a + b, a - b, a * b, a % b, a ** b, -a, a + 1, 2 * a];
+>ofBigint : <T extends bigint>(a: T, b: T) => bigint[]
+><T extends bigint>(a: T, b: T): bigint[] => [a + b, a - b, a * b, a % b, a ** b, -a, a + 1, 2 * a] : <T extends bigint>(a: T, b: T) => bigint[]
+>a : T
+>b : T
+>[a + b, a - b, a * b, a % b, a ** b, -a, a + 1, 2 * a] : bigint[]
+>a + b : bigint
+>a : T
+>b : T
+>a - b : bigint
+>a : T
+>b : T
+>a * b : bigint
+>a : T
+>b : T
+>a % b : bigint
+>a : T
+>b : T
+>a ** b : bigint
+>a : T
+>b : T
+>-a : bigint
+>a : T
+>a + 1 : bigint
+>a : T
+>1 : 1
+>2 * a : bigint
+>2 : 2
+>a : T
+
+const bitsOfBigint = <T extends bigint>(a: T, b: T): bigint[] => [a & b, a | b, a ^ b, a << b, a >> b, ~a, a & 1];
+>bitsOfBigint : <T extends bigint>(a: T, b: T) => bigint[]
+><T extends bigint>(a: T, b: T): bigint[] => [a & b, a | b, a ^ b, a << b, a >> b, ~a, a & 1] : <T extends bigint>(a: T, b: T) => bigint[]
+>a : T
+>b : T
+>[a & b, a | b, a ^ b, a << b, a >> b, ~a, a & 1] : bigint[]
+>a & b : bigint
+>a : T
+>b : T
+>a | b : bigint
+>a : T
+>b : T
+>a ^ b : bigint
+>a : T
+>b : T
+>a << b : bigint
+>a : T
+>b : T
+>a >> b : bigint
+>a : T
+>b : T
+>~a : bigint
+>a : T
+>a & 1 : bigint
+>a : T
+>1 : 1
+
+console.log(ofBigint(7, 2), bitsOfBigint(6, 3), ofBigint<bigint>(-7, 2));
+>console.log(ofBigint(7, 2), bitsOfBigint(6, 3), ofBigint<bigint>(-7, 2)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>ofBigint(7, 2) : bigint[]
+>ofBigint : <T extends bigint>(a: T, b: T) => bigint[]
+>7 : 7
+>2 : 2
+>bitsOfBigint(6, 3) : bigint[]
+>bitsOfBigint : <T extends bigint>(a: T, b: T) => bigint[]
+>6 : 6
+>3 : 3
+>ofBigint<bigint>(-7, 2) : bigint[]
+>ofBigint : <T extends bigint>(a: T, b: T) => bigint[]
+>-7 : -7
+>7 : 7
+>2 : 2
+
+// `double`, also next to a literal
+const ofDouble = <T extends double>(a: T, b: T): double[] => [a + b, a - b, a * b, a / b, a % b, a ** b, -a, +a];
+>ofDouble : <T extends double>(a: T, b: T) => double[]
+><T extends double>(a: T, b: T): double[] => [a + b, a - b, a * b, a / b, a % b, a ** b, -a, +a] : <T extends double>(a: T, b: T) => double[]
+>a : T
+>b : T
+>[a + b, a - b, a * b, a / b, a % b, a ** b, -a, +a] : double[]
+>a + b : double
+>a : T
+>b : T
+>a - b : double
+>a : T
+>b : T
+>a * b : double
+>a : T
+>b : T
+>a / b : double
+>a : T
+>b : T
+>a % b : double
+>a : T
+>b : T
+>a ** b : double
+>a : T
+>b : T
+>-a : double
+>a : T
+>+a : double
+>a : T
+
+const withLiteral = <T extends double>(a: T): double[] => [a + 1, 1 - a, a * 2, a / 2, a % 2, a ** 2];
+>withLiteral : <T extends double>(a: T) => double[]
+><T extends double>(a: T): double[] => [a + 1, 1 - a, a * 2, a / 2, a % 2, a ** 2] : <T extends double>(a: T) => double[]
+>a : T
+>[a + 1, 1 - a, a * 2, a / 2, a % 2, a ** 2] : double[]
+>a + 1 : double
+>a : T
+>1 : 1
+>1 - a : double
+>1 : 1
+>a : T
+>a * 2 : double
+>a : T
+>2 : 2
+>a / 2 : double
+>a : T
+>2 : 2
+>a % 2 : double
+>a : T
+>2 : 2
+>a ** 2 : double
+>a : T
+>2 : 2
+
+console.log(ofDouble(7.5, 2.0), withLiteral(1.5));
+>console.log(ofDouble(7.5, 2.0), withLiteral(1.5)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>ofDouble(7.5, 2.0) : double[]
+>ofDouble : <T extends double>(a: T, b: T) => double[]
+>7.5 : 7.5
+>2.0 : 2.0
+>withLiteral(1.5) : double[]
+>withLiteral : <T extends double>(a: T) => double[]
+>1.5 : 1.5
+
+// Literals
+const ofThree = <T extends 3>(a: T, b: T): bigint[] => [a + b, a - b, a * b, a % b, a ** b, -a, ~a, a & b];
+>ofThree : <T extends 3>(a: T, b: T) => bigint[]
+><T extends 3>(a: T, b: T): bigint[] => [a + b, a - b, a * b, a % b, a ** b, -a, ~a, a & b] : <T extends 3>(a: T, b: T) => bigint[]
+>a : T
+>b : T
+>[a + b, a - b, a * b, a % b, a ** b, -a, ~a, a & b] : bigint[]
+>a + b : bigint
+>a : T
+>b : T
+>a - b : bigint
+>a : T
+>b : T
+>a * b : bigint
+>a : T
+>b : T
+>a % b : bigint
+>a : T
+>b : T
+>a ** b : bigint
+>a : T
+>b : T
+>-a : bigint
+>a : T
+>~a : bigint
+>a : T
+>a & b : bigint
+>a : T
+>b : T
+
+const quotient = <T extends 3 | 4>(a: T, b: T): double[] => [a / b, a / 2, a * 1.5, 1.5 + a];
+>quotient : <T extends 3 | 4>(a: T, b: T) => double[]
+><T extends 3 | 4>(a: T, b: T): double[] => [a / b, a / 2, a * 1.5, 1.5 + a] : <T extends 3 | 4>(a: T, b: T) => double[]
+>a : T
+>b : T
+>[a / b, a / 2, a * 1.5, 1.5 + a] : double[]
+>a / b : double
+>a : T
+>b : T
+>a / 2 : double
+>a : T
+>2 : 2
+>a * 1.5 : double
+>a : T
+>1.5 : 1.5
+>1.5 + a : double
+>1.5 : 1.5
+>a : T
+
+const ofHalf = <T extends 0.5 | 1.5>(a: T): double[] => [a + a, a * 2, -a];
+>ofHalf : <T extends 0.5 | 1.5>(a: T) => double[]
+><T extends 0.5 | 1.5>(a: T): double[] => [a + a, a * 2, -a] : <T extends 0.5 | 1.5>(a: T) => double[]
+>a : T
+>[a + a, a * 2, -a] : double[]
+>a + a : double
+>a : T
+>a : T
+>a * 2 : double
+>a : T
+>2 : 2
+>-a : double
+>a : T
+
+console.log(ofThree(3, 3), quotient(3, 4), ofHalf(0.5));
+>console.log(ofThree(3, 3), quotient(3, 4), ofHalf(0.5)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>ofThree(3, 3) : bigint[]
+>ofThree : <T extends 3>(a: T, b: T) => bigint[]
+>3 : 3
+>3 : 3
+>quotient(3, 4) : double[]
+>quotient : <T extends 3 | 4>(a: T, b: T) => double[]
+>3 : 3
+>4 : 4
+>ofHalf(0.5) : double[]
+>ofHalf : <T extends 0.5 | 1.5>(a: T) => double[]
+>0.5 : 0.5
+
+// A union can be negated, and its literals become a `double` if one of them is.
+const negated = <T extends double | bigint>(a: T): double | bigint => -a;
+>negated : <T extends double | bigint>(a: T) => double | bigint
+><T extends double | bigint>(a: T): double | bigint => -a : <T extends double | bigint>(a: T) => double | bigint
+>a : T
+>-a : double | bigint
+>a : T
+
+const mixed = <T extends 1 | 2.5>(a: T): double[] => [a + a, a - 1, a * a, a / 2, a * 2.0];
+>mixed : <T extends 1 | 2.5>(a: T) => double[]
+><T extends 1 | 2.5>(a: T): double[] => [a + a, a - 1, a * a, a / 2, a * 2.0] : <T extends 1 | 2.5>(a: T) => double[]
+>a : T
+>[a + a, a - 1, a * a, a / 2, a * 2.0] : double[]
+>a + a : double
+>a : T
+>a : T
+>a - 1 : double
+>a : T
+>1 : 1
+>a * a : double
+>a : T
+>a : T
+>a / 2 : double
+>a : T
+>2 : 2
+>a * 2.0 : double
+>a : T
+>2.0 : 2.0
+
+const negatedLiteral = <T extends 1 | 2.5>(a: T): double | bigint => -a;
+>negatedLiteral : <T extends 1 | 2.5>(a: T) => double | bigint
+><T extends 1 | 2.5>(a: T): double | bigint => -a : <T extends 1 | 2.5>(a: T) => double | bigint
+>a : T
+>-a : double | bigint
+>a : T
+
+console.log(kinds([negated<bigint>(1), negated(1.5), negated<double | bigint>(2)]));
+>console.log(kinds([negated<bigint>(1), negated(1.5), negated<double | bigint>(2)])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kinds([negated<bigint>(1), negated(1.5), negated<double | bigint>(2)]) : string
+>kinds : (vs: (double | bigint)[]) => string
+>[negated<bigint>(1), negated(1.5), negated<double | bigint>(2)] : (double | bigint)[]
+>negated<bigint>(1) : double | bigint
+>negated : <T extends double | bigint>(a: T) => double | bigint
+>1 : 1
+>negated(1.5) : double | bigint
+>negated : <T extends double | bigint>(a: T) => double | bigint
+>1.5 : 1.5
+>negated<double | bigint>(2) : double | bigint
+>negated : <T extends double | bigint>(a: T) => double | bigint
+>2 : 2
+
+console.log(kinds(mixed(1)), "|", kinds(mixed(2.5)), "|", kinds([negatedLiteral(1), negatedLiteral(2.5)]));
+>console.log(kinds(mixed(1)), "|", kinds(mixed(2.5)), "|", kinds([negatedLiteral(1), negatedLiteral(2.5)])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kinds(mixed(1)) : string
+>kinds : (vs: (double | bigint)[]) => string
+>mixed(1) : double[]
+>mixed : <T extends 1 | 2.5>(a: T) => double[]
+>1 : 1
+>"|" : "|"
+>kinds(mixed(2.5)) : string
+>kinds : (vs: (double | bigint)[]) => string
+>mixed(2.5) : double[]
+>mixed : <T extends 1 | 2.5>(a: T) => double[]
+>2.5 : 2.5
+>"|" : "|"
+>kinds([negatedLiteral(1), negatedLiteral(2.5)]) : string
+>kinds : (vs: (double | bigint)[]) => string
+>[negatedLiteral(1), negatedLiteral(2.5)] : (double | bigint)[]
+>negatedLiteral(1) : double | bigint
+>negatedLiteral : <T extends 1 | 2.5>(a: T) => double | bigint
+>1 : 1
+>negatedLiteral(2.5) : double | bigint
+>negatedLiteral : <T extends 1 | 2.5>(a: T) => double | bigint
+>2.5 : 2.5
+
+// Each member can be used after a `match`.
+const twice = <T extends double | bigint>(a: T): double | bigint => match(a, (n: bigint) => n * 2, (d: double) => d * 2.0);
+>twice : <T extends double | bigint>(a: T) => double | bigint
+><T extends double | bigint>(a: T): double | bigint => match(a, (n: bigint) => n * 2, (d: double) => d * 2.0) : <T extends double | bigint>(a: T) => double | bigint
+>a : T
+>match(a, (n: bigint) => n * 2, (d: double) => d * 2.0) : bigint | double
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>a : T
+>(n: bigint) => n * 2 : (n: bigint) => bigint
+>n : bigint
+>n * 2 : bigint
+>n : bigint
+>2 : 2
+>(d: double) => d * 2.0 : (d: double) => double
+>d : double
+>d * 2.0 : double
+>d : double
+>2.0 : 2.0
+
+console.log(kinds([twice<bigint>(3), twice(1.5)]));
+>console.log(kinds([twice<bigint>(3), twice(1.5)])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kinds([twice<bigint>(3), twice(1.5)]) : string
+>kinds : (vs: (double | bigint)[]) => string
+>[twice<bigint>(3), twice(1.5)] : (double | bigint)[]
+>twice<bigint>(3) : double | bigint
+>twice : <T extends double | bigint>(a: T) => double | bigint
+>3 : 3
+>twice(1.5) : double | bigint
+>twice : <T extends double | bigint>(a: T) => double | bigint
+>1.5 : 1.5
+
+// Texts, comparisons and types that contain the parameter
+const text = <T extends string>(a: T, n: bigint): string => a + a + n + "!";
+>text : <T extends string>(a: T, n: bigint) => string
+><T extends string>(a: T, n: bigint): string => a + a + n + "!" : <T extends string>(a: T, n: bigint) => string
+>a : T
+>n : bigint
+>a + a + n + "!" : string
+>a + a + n : string
+>a + a : string
+>a : T
+>a : T
+>n : bigint
+>"!" : "!"
+
+const less = <T extends double | bigint, U extends bigint>(a: T, b: U): boolean => a < b && !(a >= b);
+>less : <T extends double | bigint, U extends bigint>(a: T, b: U) => boolean
+><T extends double | bigint, U extends bigint>(a: T, b: U): boolean => a < b && !(a >= b) : <T extends double | bigint, U extends bigint>(a: T, b: U) => boolean
+>a : T
+>b : U
+>a < b && !(a >= b) : boolean
+>a < b : boolean
+>a : T
+>b : U
+>!(a >= b) : boolean
+>(a >= b) : boolean
+>a >= b : boolean
+>a : T
+>b : U
+
+const lessText = <T extends "a", U extends "b">(a: T, b: U): boolean => a < b;
+>lessText : <T extends "a", U extends "b">(a: T, b: U) => boolean
+><T extends "a", U extends "b">(a: T, b: U): boolean => a < b : <T extends "a", U extends "b">(a: T, b: U) => boolean
+>a : T
+>b : U
+>a < b : boolean
+>a : T
+>b : U
+
+const property = <T extends { n: bigint; d: double }>(v: T): [bigint, double] => [-v["n"] * 2, -v.d * 2];
+>property : <T extends { n: bigint; d: double; }>(v: T) => [bigint, double]
+><T extends { n: bigint; d: double }>(v: T): [bigint, double] => [-v["n"] * 2, -v.d * 2] : <T extends { n: bigint; d: double; }>(v: T) => [bigint, double]
+>n : bigint
+>d : double
+>v : T
+>[-v["n"] * 2, -v.d * 2] : [bigint, double]
+>-v["n"] * 2 : bigint
+>-v["n"] : bigint
+>v["n"] : bigint
+>v : T
+>"n" : "n"
+>2 : 2
+>-v.d * 2 : double
+>-v.d : double
+>v.d : double
+>v : T
+>d : double
+>2 : 2
+
+const byKey = <T extends { n: bigint; m: bigint }, K extends "n" | "m">(v: T, k: K): bigint => v[k] + ~v[k];
+>byKey : <T extends { n: bigint; m: bigint; }, K extends "n" | "m">(v: T, k: K) => bigint
+><T extends { n: bigint; m: bigint }, K extends "n" | "m">(v: T, k: K): bigint => v[k] + ~v[k] : <T extends { n: bigint; m: bigint; }, K extends "n" | "m">(v: T, k: K) => bigint
+>n : bigint
+>m : bigint
+>v : T
+>k : K
+>v[k] + ~v[k] : bigint
+>v[k] : T[K]
+>v : T
+>k : K
+>~v[k] : bigint
+>v[k] : T[K]
+>v : T
+>k : K
+
+const defined = <T extends bigint>(a: T | undefined): bigint => a === undefined ? 0 : -a;
+>defined : <T extends bigint>(a: T | undefined) => bigint
+><T extends bigint>(a: T | undefined): bigint => a === undefined ? 0 : -a : <T extends bigint>(a: T | undefined) => bigint
+>a : T | undefined
+>a === undefined ? 0 : -a : bigint
+>a === undefined : boolean
+>a : T | undefined
+>undefined : undefined
+>0 : 0
+>-a : bigint
+>a : T
+
+console.log(text("a", 1), less<bigint, bigint>(1, 2), less(2.5, 2), lessText("a", "b"));
+>console.log(text("a", 1), less<bigint, bigint>(1, 2), less(2.5, 2), lessText("a", "b")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>text("a", 1) : string
+>text : <T extends string>(a: T, n: bigint) => string
+>"a" : "a"
+>1 : 1
+>less<bigint, bigint>(1, 2) : boolean
+>less : <T extends double | bigint, U extends bigint>(a: T, b: U) => boolean
+>1 : 1
+>2 : 2
+>less(2.5, 2) : boolean
+>less : <T extends double | bigint, U extends bigint>(a: T, b: U) => boolean
+>2.5 : 2.5
+>2 : 2
+>lessText("a", "b") : boolean
+>lessText : <T extends "a", U extends "b">(a: T, b: U) => boolean
+>"a" : "a"
+>"b" : "b"
+
+console.log(property({ n: 1, d: 1.5 }), byKey({ n: 4, m: 5 }, "m"), defined(undefined), defined(3));
+>console.log(property({ n: 1, d: 1.5 }), byKey({ n: 4, m: 5 }, "m"), defined(undefined), defined(3)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>property({ n: 1, d: 1.5 }) : [bigint, double]
+>property : <T extends { n: bigint; d: double; }>(v: T) => [bigint, double]
+>{ n: 1, d: 1.5 } : { n: bigint; d: double; }
+>n : bigint
+>1 : 1
+>d : double
+>1.5 : 1.5
+>byKey({ n: 4, m: 5 }, "m") : bigint
+>byKey : <T extends { n: bigint; m: bigint; }, K extends "n" | "m">(v: T, k: K) => bigint
+>{ n: 4, m: 5 } : { n: bigint; m: bigint; }
+>n : bigint
+>4 : 4
+>m : bigint
+>5 : 5
+>"m" : "m"
+>defined(undefined) : bigint
+>defined : <T extends bigint>(a: T | undefined) => bigint
+>undefined : undefined
+>defined(3) : bigint
+>defined : <T extends bigint>(a: T | undefined) => bigint
+>3 : 3
+

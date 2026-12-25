@@ -7,6 +7,8 @@ const a = xs[1.0];
 const b = (x: double) => xs[x];
 const c = "text"[0.5];
 type D = string[][double];
+const q = <K extends double>(k: K) => xs[k];
+type R<K extends double> = string[][K];
 
 const pair: [string, boolean] = ["a", true];
 const e = pair[-1];
@@ -34,6 +36,7 @@ const n = 1n;
 const a = xs[1.0];
 const b = (x) => xs[x];
 const c = "text"[0.5];
+const q = (k) => xs[k];
 const pair = ["a", true];
 const e = pair[-1];
 const f = pair[2];

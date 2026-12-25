@@ -1,0 +1,135 @@
+//// [tests/cases/static/staticBitwiseErrors.ts] ////
+
+=== staticBitwiseErrors.ts ===
+// On a `double`, JavaScript would drop the fraction, wrap it to 32 bits and turn `NaN` into 0.
+const a = (v: double) => [~v, v & v, v | v, v ^ v, v << v, v >> v, v >>> v];
+>a : (v: double) => bigint[]
+>(v: double) => [~v, v & v, v | v, v ^ v, v << v, v >> v, v >>> v] : (v: double) => bigint[]
+>v : double
+>[~v, v & v, v | v, v ^ v, v << v, v >> v, v >>> v] : bigint[]
+>~v : bigint
+>v : double
+>v & v : bigint
+>v : double
+>v : double
+>v | v : bigint
+>v : double
+>v : double
+>v ^ v : bigint
+>v : double
+>v : double
+>v << v : bigint
+>v : double
+>v : double
+>v >> v : bigint
+>v : double
+>v : double
+>v >>> v : bigint
+>v : double
+>v : double
+
+const b = (v: double | bigint) => [~v, v & v, v | v, v ^ v, v << v, v >> v, v >>> v];
+>b : (v: double | bigint) => bigint[]
+>(v: double | bigint) => [~v, v & v, v | v, v ^ v, v << v, v >> v, v >>> v] : (v: double | bigint) => bigint[]
+>v : double | bigint
+>[~v, v & v, v | v, v ^ v, v << v, v >> v, v >>> v] : bigint[]
+>~v : bigint
+>v : double | bigint
+>v & v : bigint
+>v : double | bigint
+>v : double | bigint
+>v | v : bigint
+>v : double | bigint
+>v : double | bigint
+>v ^ v : bigint
+>v : double | bigint
+>v : double | bigint
+>v << v : bigint
+>v : double | bigint
+>v : double | bigint
+>v >> v : bigint
+>v : double | bigint
+>v : double | bigint
+>v >>> v : bigint
+>v : double | bigint
+>v : double | bigint
+
+const c = (v: double, n: bigint) => [v | 0, 1 & v, n << v, v >> n, 1.0 ^ 1, ~1.0, ~-1.0];
+>c : (v: double, n: bigint) => bigint[]
+>(v: double, n: bigint) => [v | 0, 1 & v, n << v, v >> n, 1.0 ^ 1, ~1.0, ~-1.0] : (v: double, n: bigint) => bigint[]
+>v : double
+>n : bigint
+>[v | 0, 1 & v, n << v, v >> n, 1.0 ^ 1, ~1.0, ~-1.0] : bigint[]
+>v | 0 : bigint
+>v : double
+>0 : 0
+>1 & v : bigint
+>1 : 1
+>v : double
+>n << v : bigint
+>n : bigint
+>v : double
+>v >> n : bigint
+>v : double
+>n : bigint
+>1.0 ^ 1 : bigint
+>1.0 : 1.0
+>1 : 1
+>~1.0 : bigint
+>1.0 : 1.0
+>~-1.0 : bigint
+>-1.0 : -1.0
+>1.0 : 1.0
+
+const d = (v: decimal, s: string, b: boolean, u: bigint | undefined, o: { x: bigint }) => [~v, ~s, ~b, ~u, ~o, v & 1, s | 1, b ^ 1, u << 1, o >> 1, b & b];
+>d : (v: decimal, s: string, b: boolean, u: bigint | undefined, o: { x: bigint; }) => bigint[]
+>(v: decimal, s: string, b: boolean, u: bigint | undefined, o: { x: bigint }) => [~v, ~s, ~b, ~u, ~o, v & 1, s | 1, b ^ 1, u << 1, o >> 1, b & b] : (v: decimal, s: string, b: boolean, u: bigint | undefined, o: { x: bigint; }) => bigint[]
+>v : decimal
+>s : string
+>b : boolean
+>u : bigint | undefined
+>o : { x: bigint; }
+>x : bigint
+>[~v, ~s, ~b, ~u, ~o, v & 1, s | 1, b ^ 1, u << 1, o >> 1, b & b] : bigint[]
+>~v : bigint
+>v : decimal
+>~s : bigint
+>s : string
+>~b : bigint
+>b : boolean
+>~u : bigint
+>u : bigint | undefined
+>~o : bigint
+>o : { x: bigint; }
+>v & 1 : bigint
+>v : decimal
+>1 : 1
+>s | 1 : bigint
+>s : string
+>1 : 1
+>b ^ 1 : bigint
+>b : boolean
+>1 : 1
+>u << 1 : bigint
+>u : bigint | undefined
+>1 : 1
+>o >> 1 : bigint
+>o : { x: bigint; }
+>1 : 1
+>b & b : bigint
+>b : boolean
+>b : boolean
+
+// JavaScript doesn't have it for `bigint`.
+const e = (n: bigint) => [n >>> 1, 8 >>> 1];
+>e : (n: bigint) => bigint[]
+>(n: bigint) => [n >>> 1, 8 >>> 1] : (n: bigint) => bigint[]
+>n : bigint
+>[n >>> 1, 8 >>> 1] : bigint[]
+>n >>> 1 : bigint
+>n : bigint
+>1 : 1
+>8 >>> 1 : bigint
+>8 : 8
+>1 : 1
+

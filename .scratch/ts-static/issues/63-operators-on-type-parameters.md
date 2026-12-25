@@ -1,6 +1,6 @@
 # Operators on a type parameter that can be a `bigint`
 
-Status: ready-for-agent
+Status: resolved
 Priority: high, before new features
 Milestone: 1b
 Blocked by: none
@@ -33,5 +33,13 @@ By the user on 2026-12-25:
 
 ## Done when
 
-- [ ] The programs are errors, or have a true type
-- [ ] All arithmetic, bitwise and unary operators are covered, for `T extends bigint`, `double`, `double | bigint` and a union of literals
+- [x] The programs are errors, or have a true type
+- [x] All arithmetic, bitwise and unary operators are covered, for `T extends bigint`, `double`, `double | bigint` and a union of literals
+
+## Comments
+
+- The rule that bitwise operators accept only `bigint` (ticket 35) was built together with this one, because both change the same operators. So `~a` is an error for `T extends double | bigint`, and not a `double | bigint`.
+- General cause: the types of operators look at the kind of an operand's type, and a type parameter has none, so it counted as a `double`. `getOperandType` in `checker/staticnumbers.go` replaces it with its constraint, for the errors, the result and the conversion of literals.
+- More programs compile now: `a * 2` and `a / 2` for `T extends double` were errors
+- An operand without a constraint, or with only `Data`, is an error. `-a` gave a `double` for a `bigint`, and `a < b` compiled, although a `decimal` can't be compared with `<` yet (ticket 38).
+- Other places with the same cause: `t && u` for a `T extends boolean`, fixed with ticket 45, and `xs[k]` for `K extends double`, which is an error now as for a `double`. Its type was right.

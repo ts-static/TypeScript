@@ -8531,6 +8531,11 @@ func (c *Checker) checkIndexedAccessIndexType(t *Type, accessNode *ast.Node) *Ty
 	// Check if the index type is assignable to 'keyof T' for the object type.
 	objectType := t.AsIndexedAccessType().objectType
 	indexType := t.AsIndexedAccessType().indexType
+	if c.static && c.isIndexable(c.getApparentType(objectType)) && c.maybeTypeOfKind(c.getOperandType(indexType), TypeFlagsNumberLike) {
+		// This is getIndexOfAccess for a type parameter such as `K extends double`.
+		c.error(getIndexNodeForAccessExpression(accessNode), diagnostics.The_index_of_an_array_or_string_must_be_of_type_bigint)
+		return c.errorType
+	}
 	hasNumberIndexInfo := c.getIndexInfoOfType(objectType, c.numberType) != nil
 	if everyType(indexType, func(t *Type) bool {
 		return c.isTypeAssignableTo(t, c.getIndexTypeEx(objectType, IndexFlagsNone)) || c.static && c.namesProperty(objectType, t) || hasNumberIndexInfo && (c.isApplicableIndexType(t, c.numberType) || c.static && t.flags&TypeFlagsBigInt != 0 && c.isIndexable(c.getApparentType(objectType)))
@@ -11265,11 +11270,15 @@ func (c *Checker) checkPrefixUnaryExpression(node *ast.Node) *Type {
 	}
 	switch expr.Operator {
 	case ast.KindPlusToken, ast.KindMinusToken, ast.KindTildeToken:
+		if c.static && expr.Operator == ast.KindTildeToken {
+			c.checkBitwiseOperand(expr.Operator, expr.Operand, operandType)
+			return c.bigintType
+		}
 		c.checkNonNullType(operandType, expr.Operand)
 		if c.maybeTypeOfKindConsideringBaseConstraint(operandType, TypeFlagsESSymbolLike) {
 			c.error(expr.Operand, diagnostics.The_0_operator_cannot_be_applied_to_type_symbol, scanner.TokenToString(expr.Operator))
 		}
-		if c.maybeDecimal(operandType) {
+		if c.maybeDecimal(operandType) || c.isUnknownOperand(operandType) {
 			c.error(expr.Operand, diagnostics.Operator_0_cannot_be_applied_to_type_1, scanner.TokenToString(expr.Operator), c.TypeToString(operandType))
 		}
 		if expr.Operator == ast.KindPlusToken {
@@ -11316,6 +11325,7 @@ func (c *Checker) checkPostfixUnaryExpression(node *ast.Node) *Type {
 }
 
 func (c *Checker) getUnaryResultType(operandType *Type) *Type {
+	operandType = c.getOperandType(operandType)
 	if c.maybeTypeOfKind(operandType, TypeFlagsBigIntLike) {
 		if c.isTypeAssignableToKind(operandType, TypeFlagsAnyOrUnknown) || c.maybeTypeOfKind(operandType, TypeFlagsNumberLike) {
 			return c.numberOrBigIntType
@@ -12765,8 +12775,19 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 			c.checkTruthinessOfType(leftType, left)
 		}
 	}
+	if c.static && isBigIntOperator(operator) {
+		return c.checkBitwiseExpression(left, operatorToken, right, leftType, rightType)
+	}
 	if isArithmeticOperator(operator) && c.hasDoubleOperands(operator, leftType, rightType) {
 		return c.numberType
+	}
+	switch operator {
+	case ast.KindLessThanToken, ast.KindGreaterThanToken, ast.KindLessThanEqualsToken, ast.KindGreaterThanEqualsToken:
+		leftType, rightType = c.getOperandType(leftType), c.getOperandType(rightType)
+	default:
+		if isArithmeticOperator(operator) {
+			leftType, rightType = c.getOperandType(leftType), c.getOperandType(rightType)
+		}
 	}
 	switch operator {
 	case ast.KindAsteriskToken, ast.KindAsteriskAsteriskToken, ast.KindAsteriskEqualsToken, ast.KindAsteriskAsteriskEqualsToken,
@@ -12885,7 +12906,7 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 				if IsTypeAny(left) || IsTypeAny(right) {
 					return true
 				}
-				if c.maybeDecimal(left) || c.maybeDecimal(right) {
+				if c.maybeDecimal(left) || c.maybeDecimal(right) || c.isUnknownOperand(left) || c.isUnknownOperand(right) {
 					return false
 				}
 				leftAssignableToNumber := c.isTypeAssignableTo(left, c.numberOrBigIntType)
