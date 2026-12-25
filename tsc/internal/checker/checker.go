@@ -631,6 +631,7 @@ type Checker struct {
 	static                                      bool
 	numberTypeName                              string
 	conversionsOfFile                           map[*ast.SourceFile]fileConversions
+	declaredContext                             *declaredContext // Only set by conversionWalker.withDeclaredContext
 	genericFunctions                            map[*ast.Node]*genericFunction
 	versionsOfFile                              map[*ast.SourceFile]*printer.FunctionVersion
 	versionEnvs                                 map[string]*versionEnv
@@ -30834,7 +30835,11 @@ func (c *Checker) getContextualType(node *ast.Node, contextFlags ContextFlags) *
 		ast.KindShorthandPropertyAssignment:
 		return c.getContextualTypeForObjectLiteralElement(parent, contextFlags)
 	case ast.KindSpreadAssignment:
-		return c.getContextualType(parent.Parent, contextFlags)
+		t := c.getContextualType(parent.Parent, contextFlags)
+		if c.declaredContext != nil && t != nil {
+			return c.declaredContext.getPartial(c, t)
+		}
+		return t
 	case ast.KindArrayLiteralExpression:
 		t := c.getApparentTypeOfContextualType(parent, contextFlags)
 		elementIndex := ast.IndexOfNode(parent.Elements(), node)
@@ -30843,6 +30848,10 @@ func (c *Checker) getContextualType(node *ast.Node, contextFlags ContextFlags) *
 		}
 		firstSpreadIndex, lastSpreadIndex := c.getSpreadIndices(parent)
 		return c.getContextualTypeForElementExpression(t, elementIndex, len(parent.Elements()), firstSpreadIndex, lastSpreadIndex)
+	case ast.KindSpreadElement:
+		if c.declaredContext != nil {
+			return c.declaredContext.spreads[parent]
+		}
 	case ast.KindConditionalExpression:
 		return c.getContextualTypeForConditionalOperand(node, contextFlags)
 	case ast.KindTemplateSpan:
@@ -31256,6 +31265,9 @@ func (c *Checker) getContextualTypeForArgumentAtIndex(callTarget *ast.Node, argI
 		signature = c.resolvingSignature
 	} else {
 		signature = c.getResolvedSignature(callTarget, nil, CheckModeNormal)
+	}
+	if c.declaredContext != nil && c.declaredContext.signatures[callTarget] != nil {
+		signature = c.declaredContext.signatures[callTarget]
 	}
 	if ast.IsJsxOpeningLikeElement(callTarget) && argIndex == 0 {
 		return c.getEffectiveFirstArgumentForJsxSignature(signature, callTarget)

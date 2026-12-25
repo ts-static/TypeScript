@@ -160,7 +160,7 @@ const block = (b) => {
 };
 const parameter = (v = no ? half : 1n) => kind(v);
 const generic = (v, b) => b ? { v, a: half } : { v, a: 1n };
-const inferred = same(no ? half : 1);
+const inferred = same(no ? half : 1n);
 __console.log(argument(no ? half : 1n), "|", kinds([result(false), block(false)]), "|", parameter(), "|", kind(generic("x", false).a), "|", kind(inferred));
 const handlers = [yes, no].map((b) => __convert_1(b ? { a: half, f: (v) => v } : { a: 1n, f: (v) => v + 1n }));
 __console.log(kindsOf(__convert_4(handlers)), handlers.map(({ f }) => f.label === 0 ? ((g) => g("text"))(f) : ((g) => `${g(1n)}`)(f)));

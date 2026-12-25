@@ -121,7 +121,7 @@ const generic = (v) => {
     const list = [{ v, a: 1.0 }, { v, a: 1n }];
     return __convert_10(list);
 };
-const inferred = same([1.0, 1]);
+const inferred = same([1.0, 1n]);
 console.log(nested.map(kinds), nestedDouble.map(kinds), nestedRecords.map(v => kindsOf(v.map(({ x }) => x))), kinds(inRecord.xs), "|", count([1.0, 1n], [1n, 1.0]), "|", kindsOf(generic("x")), "|", kinds(inferred));
 // `console.log` expects no type, and `satisfies` declares one.
 console.log([1.5, 2], [[half, seven, 1]], [half, 3, ...__convert_12(ones)]);

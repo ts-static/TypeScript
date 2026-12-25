@@ -1,0 +1,505 @@
+//// [tests/cases/static/staticInferredLiteralNumbers.ts] ////
+
+=== staticInferredLiteralNumbers.ts ===
+// A value can reach its declared type through an inferred one: the return type of a function, the result of `match`, or a type
+// argument. A literal then still becomes the number that the declared type asks for.
+type Number = bigint | double;
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Entry = { a: Number };
+>Entry : Symbol(Entry, Decl(staticInferredLiteralNumbers.ts, 2, 30))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 3, 14))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+
+const same = <T>(v: T): T => v;
+>same : Symbol(same, Decl(staticInferredLiteralNumbers.ts, 5, 5))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 5, 14))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 5, 17))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 5, 14))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 5, 14))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 5, 17))
+
+const no = same<boolean>(false);
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>same : Symbol(same, Decl(staticInferredLiteralNumbers.ts, 5, 5))
+
+const half = same<double>(0.5);
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>same : Symbol(same, Decl(staticInferredLiteralNumbers.ts, 5, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const missing = same<double | undefined>(undefined);
+>missing : Symbol(missing, Decl(staticInferredLiteralNumbers.ts, 8, 5))
+>same : Symbol(same, Decl(staticInferredLiteralNumbers.ts, 5, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>undefined : Symbol(undefined)
+
+const kind = (v: Number): string => match(v, (n: bigint) => `bigint ${n}`, (n: double) => `double ${n}`);
+>kind : Symbol(kind, Decl(staticInferredLiteralNumbers.ts, 9, 5))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 9, 14))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 9, 14))
+>n : Symbol(n, Decl(staticInferredLiteralNumbers.ts, 9, 46))
+>n : Symbol(n, Decl(staticInferredLiteralNumbers.ts, 9, 46))
+>n : Symbol(n, Decl(staticInferredLiteralNumbers.ts, 9, 76))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticInferredLiteralNumbers.ts, 9, 76))
+
+const kinds = (...vs: Number[]): string => vs.map(kind).join(", ");
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>vs : Symbol(vs, Decl(staticInferredLiteralNumbers.ts, 10, 15))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>vs.map(kind).join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+>vs.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>vs : Symbol(vs, Decl(staticInferredLiteralNumbers.ts, 10, 15))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticInferredLiteralNumbers.ts, 9, 5))
+>join : Symbol(Array.join, Decl(lib.static.d.ts, --, --))
+
+// Return types
+const block: () => Number = () => { if (no) { return half; } return 1; };
+>block : Symbol(block, Decl(staticInferredLiteralNumbers.ts, 13, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const literals: () => Number = () => { if (no) { return 1.0; } return 1; };
+>literals : Symbol(literals, Decl(staticInferredLiteralNumbers.ts, 14, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+
+const records: () => Entry = () => { if (no) { return { a: half }; } return { a: 1 }; };
+>records : Symbol(records, Decl(staticInferredLiteralNumbers.ts, 15, 5))
+>Entry : Symbol(Entry, Decl(staticInferredLiteralNumbers.ts, 2, 30))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 15, 55))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 15, 77))
+
+const arrays: () => Number[] = () => { if (no) { return [half]; } return [1]; };
+>arrays : Symbol(arrays, Decl(staticInferredLiteralNumbers.ts, 16, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const nested: () => () => Number = () => () => { if (no) { return half; } return 1; };
+>nested : Symbol(nested, Decl(staticInferredLiteralNumbers.ts, 17, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const property: { f: () => Number } = { f: () => { if (no) { return half; } return 1; } };
+>property : Symbol(property, Decl(staticInferredLiteralNumbers.ts, 18, 5))
+>f : Symbol(f, Decl(staticInferredLiteralNumbers.ts, 18, 17))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>f : Symbol(f, Decl(staticInferredLiteralNumbers.ts, 18, 39))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const method: { f(): Number } = { f() { if (no) { return half; } return 1; } };
+>method : Symbol(method, Decl(staticInferredLiteralNumbers.ts, 19, 5))
+>f : Symbol(f, Decl(staticInferredLiteralNumbers.ts, 19, 15))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>f : Symbol(f, Decl(staticInferredLiteralNumbers.ts, 19, 33))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const call = (f: () => Number): Number => f();
+>call : Symbol(call, Decl(staticInferredLiteralNumbers.ts, 20, 5))
+>f : Symbol(f, Decl(staticInferredLiteralNumbers.ts, 20, 14))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>f : Symbol(f, Decl(staticInferredLiteralNumbers.ts, 20, 14))
+
+const immediate: Number = (() => { if (no) { return half; } return 1; })();
+>immediate : Symbol(immediate, Decl(staticInferredLiteralNumbers.ts, 21, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+console.log(kinds(block(), literals(), records().a, ...arrays()), "|", kinds(nested()(), property.f(), method.f()), "|", kinds(call(() => { if (no) { return half; } return 1; }), immediate));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>block : Symbol(block, Decl(staticInferredLiteralNumbers.ts, 13, 5))
+>literals : Symbol(literals, Decl(staticInferredLiteralNumbers.ts, 14, 5))
+>records().a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 3, 14))
+>records : Symbol(records, Decl(staticInferredLiteralNumbers.ts, 15, 5))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 3, 14))
+>arrays : Symbol(arrays, Decl(staticInferredLiteralNumbers.ts, 16, 5))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>nested : Symbol(nested, Decl(staticInferredLiteralNumbers.ts, 17, 5))
+>property.f : Symbol(f, Decl(staticInferredLiteralNumbers.ts, 18, 17))
+>property : Symbol(property, Decl(staticInferredLiteralNumbers.ts, 18, 5))
+>f : Symbol(f, Decl(staticInferredLiteralNumbers.ts, 18, 17))
+>method.f : Symbol(f, Decl(staticInferredLiteralNumbers.ts, 19, 15))
+>method : Symbol(method, Decl(staticInferredLiteralNumbers.ts, 19, 5))
+>f : Symbol(f, Decl(staticInferredLiteralNumbers.ts, 19, 15))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>call : Symbol(call, Decl(staticInferredLiteralNumbers.ts, 20, 5))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>immediate : Symbol(immediate, Decl(staticInferredLiteralNumbers.ts, 21, 5))
+
+// `match`
+const matched: Number = match(no, (v: true) => half, (v: false) => 1);
+>matched : Symbol(matched, Decl(staticInferredLiteralNumbers.ts, 25, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 25, 35))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 25, 54))
+
+const matchedRecord: Entry = match(no, (v: true) => ({ a: half }), (v: false) => ({ a: 1 }));
+>matchedRecord : Symbol(matchedRecord, Decl(staticInferredLiteralNumbers.ts, 26, 5))
+>Entry : Symbol(Entry, Decl(staticInferredLiteralNumbers.ts, 2, 30))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 26, 40))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 26, 54))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 26, 68))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 26, 83))
+
+const matchedBlock: Number = match(no, (v: true) => half, (v: false) => { if (no) { return half; } return 1; });
+>matchedBlock : Symbol(matchedBlock, Decl(staticInferredLiteralNumbers.ts, 27, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 27, 40))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 27, 59))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const matchedTwice: Number = match(no, (v: true) => half, (v: false) => match(no, (w: true) => half, (w: false) => 1));
+>matchedTwice : Symbol(matchedTwice, Decl(staticInferredLiteralNumbers.ts, 28, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 28, 40))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 28, 59))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>w : Symbol(w, Decl(staticInferredLiteralNumbers.ts, 28, 83))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>w : Symbol(w, Decl(staticInferredLiteralNumbers.ts, 28, 102))
+
+const matchedLater: Number = missing ?? match(no, (v: true) => half, (v: false) => 1);
+>matchedLater : Symbol(matchedLater, Decl(staticInferredLiteralNumbers.ts, 29, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>missing : Symbol(missing, Decl(staticInferredLiteralNumbers.ts, 8, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 29, 51))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 29, 70))
+
+const matchedGeneric = <T>(v: T, w: T | string): { v: T; a: Number } => match(w, (s: string) => ({ v, a: half }), (t) => ({ v: t, a: 1 }));
+>matchedGeneric : Symbol(matchedGeneric, Decl(staticInferredLiteralNumbers.ts, 30, 5))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 30, 24))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 30, 27))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 30, 24))
+>w : Symbol(w, Decl(staticInferredLiteralNumbers.ts, 30, 32))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 30, 24))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 30, 50))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 30, 24))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 30, 56))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>w : Symbol(w, Decl(staticInferredLiteralNumbers.ts, 30, 32))
+>s : Symbol(s, Decl(staticInferredLiteralNumbers.ts, 30, 82))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 30, 98))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 30, 101))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>t : Symbol(t, Decl(staticInferredLiteralNumbers.ts, 30, 115))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 30, 123))
+>t : Symbol(t, Decl(staticInferredLiteralNumbers.ts, 30, 115))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 30, 129))
+
+console.log(kinds(matched, matchedRecord.a, matchedBlock, matchedTwice, matchedLater), "|", kinds(matchedGeneric(true, true).a));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>matched : Symbol(matched, Decl(staticInferredLiteralNumbers.ts, 25, 5))
+>matchedRecord.a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 3, 14))
+>matchedRecord : Symbol(matchedRecord, Decl(staticInferredLiteralNumbers.ts, 26, 5))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 3, 14))
+>matchedBlock : Symbol(matchedBlock, Decl(staticInferredLiteralNumbers.ts, 27, 5))
+>matchedTwice : Symbol(matchedTwice, Decl(staticInferredLiteralNumbers.ts, 28, 5))
+>matchedLater : Symbol(matchedLater, Decl(staticInferredLiteralNumbers.ts, 29, 5))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>matchedGeneric(true, true).a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 30, 56))
+>matchedGeneric : Symbol(matchedGeneric, Decl(staticInferredLiteralNumbers.ts, 30, 5))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 30, 56))
+
+// Type arguments
+const wrap = <T>(v: T): { a: T } => ({ a: v });
+>wrap : Symbol(wrap, Decl(staticInferredLiteralNumbers.ts, 34, 5))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 34, 14))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 34, 17))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 34, 14))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 34, 25))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 34, 14))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 34, 38))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 34, 17))
+
+const run = <T>(f: () => T): T => f();
+>run : Symbol(run, Decl(staticInferredLiteralNumbers.ts, 35, 5))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 35, 13))
+>f : Symbol(f, Decl(staticInferredLiteralNumbers.ts, 35, 16))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 35, 13))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 35, 13))
+>f : Symbol(f, Decl(staticInferredLiteralNumbers.ts, 35, 16))
+
+const list = <T>(...vs: T[]): T[] => vs;
+>list : Symbol(list, Decl(staticInferredLiteralNumbers.ts, 36, 5))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 36, 14))
+>vs : Symbol(vs, Decl(staticInferredLiteralNumbers.ts, 36, 17))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 36, 14))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 36, 14))
+>vs : Symbol(vs, Decl(staticInferredLiteralNumbers.ts, 36, 17))
+
+const argument: Number = same(no ? half : 1);
+>argument : Symbol(argument, Decl(staticInferredLiteralNumbers.ts, 37, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>same : Symbol(same, Decl(staticInferredLiteralNumbers.ts, 5, 5))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const inner: Number = same(same(no ? half : 1));
+>inner : Symbol(inner, Decl(staticInferredLiteralNumbers.ts, 38, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>same : Symbol(same, Decl(staticInferredLiteralNumbers.ts, 5, 5))
+>same : Symbol(same, Decl(staticInferredLiteralNumbers.ts, 5, 5))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const wrapped: Entry = wrap(no ? half : 1);
+>wrapped : Symbol(wrapped, Decl(staticInferredLiteralNumbers.ts, 39, 5))
+>Entry : Symbol(Entry, Decl(staticInferredLiteralNumbers.ts, 2, 30))
+>wrap : Symbol(wrap, Decl(staticInferredLiteralNumbers.ts, 34, 5))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const callback: Number = run(() => no ? half : 1);
+>callback : Symbol(callback, Decl(staticInferredLiteralNumbers.ts, 40, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>run : Symbol(run, Decl(staticInferredLiteralNumbers.ts, 35, 5))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const callbackBlock: Number = run(() => { if (no) { return half; } return 1; });
+>callbackBlock : Symbol(callbackBlock, Decl(staticInferredLiteralNumbers.ts, 41, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>run : Symbol(run, Decl(staticInferredLiteralNumbers.ts, 35, 5))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const mapped: Number[] = [1, 2].map(v => no ? half : 1);
+>mapped : Symbol(mapped, Decl(staticInferredLiteralNumbers.ts, 42, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>[1, 2].map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 42, 36))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const spread: Number[] = list(...[no ? half : 1]);
+>spread : Symbol(spread, Decl(staticInferredLiteralNumbers.ts, 43, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>list : Symbol(list, Decl(staticInferredLiteralNumbers.ts, 36, 5))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const passed = kinds(same(no ? half : 1));
+>passed : Symbol(passed, Decl(staticInferredLiteralNumbers.ts, 44, 5))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>same : Symbol(same, Decl(staticInferredLiteralNumbers.ts, 5, 5))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+console.log(kinds(argument, inner, wrapped.a, callback, callbackBlock), "|", kinds(...mapped), "|", kinds(...spread), "|", passed);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>argument : Symbol(argument, Decl(staticInferredLiteralNumbers.ts, 37, 5))
+>inner : Symbol(inner, Decl(staticInferredLiteralNumbers.ts, 38, 5))
+>wrapped.a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 3, 14))
+>wrapped : Symbol(wrapped, Decl(staticInferredLiteralNumbers.ts, 39, 5))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 3, 14))
+>callback : Symbol(callback, Decl(staticInferredLiteralNumbers.ts, 40, 5))
+>callbackBlock : Symbol(callbackBlock, Decl(staticInferredLiteralNumbers.ts, 41, 5))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>mapped : Symbol(mapped, Decl(staticInferredLiteralNumbers.ts, 42, 5))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>spread : Symbol(spread, Decl(staticInferredLiteralNumbers.ts, 43, 5))
+>passed : Symbol(passed, Decl(staticInferredLiteralNumbers.ts, 44, 5))
+
+// Spreads
+const spreadLiteral: Number[] = [half, ...[no ? half : 1]];
+>spreadLiteral : Symbol(spreadLiteral, Decl(staticInferredLiteralNumbers.ts, 48, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const spreadBranches: Number[] = [half, ...(no ? [half] : [half, 1])];
+>spreadBranches : Symbol(spreadBranches, Decl(staticInferredLiteralNumbers.ts, 49, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const spreadTuple: [double, ...Number[]] = [1, ...[half, 1]];
+>spreadTuple : Symbol(spreadTuple, Decl(staticInferredLiteralNumbers.ts, 50, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const spreadRecord: { a: Number; b: Number } = { a: half, ...(no ? { b: half } : { b: 1 }) };
+>spreadRecord : Symbol(spreadRecord, Decl(staticInferredLiteralNumbers.ts, 51, 5))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 51, 21))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>b : Symbol(b, Decl(staticInferredLiteralNumbers.ts, 51, 32))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 51, 48))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>b : Symbol(b, Decl(staticInferredLiteralNumbers.ts, 51, 68))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>b : Symbol(b, Decl(staticInferredLiteralNumbers.ts, 51, 82))
+
+const spreadCall: { a: Number; b: Number } = { a: half, ...same({ b: no ? half : 1 }) };
+>spreadCall : Symbol(spreadCall, Decl(staticInferredLiteralNumbers.ts, 52, 5))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 52, 19))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>b : Symbol(b, Decl(staticInferredLiteralNumbers.ts, 52, 30))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>a : Symbol(a, Decl(staticInferredLiteralNumbers.ts, 52, 46))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>same : Symbol(same, Decl(staticInferredLiteralNumbers.ts, 5, 5))
+>b : Symbol(b, Decl(staticInferredLiteralNumbers.ts, 52, 65))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const spreadArguments = kinds(...[half, 1], ...[no ? half : 1]);
+>spreadArguments : Symbol(spreadArguments, Decl(staticInferredLiteralNumbers.ts, 53, 5))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const spreadTwice: Number[] = list(half, ...[1.5, ...[half, 1]]);
+>spreadTwice : Symbol(spreadTwice, Decl(staticInferredLiteralNumbers.ts, 54, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>list : Symbol(list, Decl(staticInferredLiteralNumbers.ts, 36, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+console.log(kinds(...spreadLiteral), "|", kinds(...spreadBranches), "|", kinds(...spreadTuple), "|", kinds(spreadRecord.b, spreadCall.b), "|", spreadArguments, "|", kinds(...spreadTwice));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>spreadLiteral : Symbol(spreadLiteral, Decl(staticInferredLiteralNumbers.ts, 48, 5))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>spreadBranches : Symbol(spreadBranches, Decl(staticInferredLiteralNumbers.ts, 49, 5))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>spreadTuple : Symbol(spreadTuple, Decl(staticInferredLiteralNumbers.ts, 50, 5))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>spreadRecord.b : Symbol(b, Decl(staticInferredLiteralNumbers.ts, 51, 32))
+>spreadRecord : Symbol(spreadRecord, Decl(staticInferredLiteralNumbers.ts, 51, 5))
+>b : Symbol(b, Decl(staticInferredLiteralNumbers.ts, 51, 32))
+>spreadCall.b : Symbol(b, Decl(staticInferredLiteralNumbers.ts, 52, 30))
+>spreadCall : Symbol(spreadCall, Decl(staticInferredLiteralNumbers.ts, 52, 5))
+>b : Symbol(b, Decl(staticInferredLiteralNumbers.ts, 52, 30))
+>spreadArguments : Symbol(spreadArguments, Decl(staticInferredLiteralNumbers.ts, 53, 5))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>spreadTwice : Symbol(spreadTwice, Decl(staticInferredLiteralNumbers.ts, 54, 5))
+
+// If the type argument itself is `double`, so is the value.
+const second = <T>(v: T, w: T): T => w;
+>second : Symbol(second, Decl(staticInferredLiteralNumbers.ts, 58, 5))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 58, 16))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 58, 19))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 58, 16))
+>w : Symbol(w, Decl(staticInferredLiteralNumbers.ts, 58, 24))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 58, 16))
+>T : Symbol(T, Decl(staticInferredLiteralNumbers.ts, 58, 16))
+>w : Symbol(w, Decl(staticInferredLiteralNumbers.ts, 58, 24))
+
+const onlyDouble: Number = second(half, 1);
+>onlyDouble : Symbol(onlyDouble, Decl(staticInferredLiteralNumbers.ts, 59, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>second : Symbol(second, Decl(staticInferredLiteralNumbers.ts, 58, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const explicit: Number = same<double>(1);
+>explicit : Symbol(explicit, Decl(staticInferredLiteralNumbers.ts, 60, 5))
+>Number : Symbol(Number, Decl(staticInferredLiteralNumbers.ts, 0, 0))
+>same : Symbol(same, Decl(staticInferredLiteralNumbers.ts, 5, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+console.log(kinds(onlyDouble, explicit));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>onlyDouble : Symbol(onlyDouble, Decl(staticInferredLiteralNumbers.ts, 59, 5))
+>explicit : Symbol(explicit, Decl(staticInferredLiteralNumbers.ts, 60, 5))
+
+// Without a declared type, nothing changes.
+const undeclaredBlock = () => { if (no) { return half; } return 1; };
+>undeclaredBlock : Symbol(undeclaredBlock, Decl(staticInferredLiteralNumbers.ts, 64, 5))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const undeclaredMatch = match(no, (v: true) => half, (v: false) => 1);
+>undeclaredMatch : Symbol(undeclaredMatch, Decl(staticInferredLiteralNumbers.ts, 65, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 65, 35))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 65, 54))
+
+const undeclaredArgument = same(no ? half : 1);
+>undeclaredArgument : Symbol(undeclaredArgument, Decl(staticInferredLiteralNumbers.ts, 66, 5))
+>same : Symbol(same, Decl(staticInferredLiteralNumbers.ts, 5, 5))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+const undeclaredMapped = [1, 2].map(v => no ? half : 1);
+>undeclaredMapped : Symbol(undeclaredMapped, Decl(staticInferredLiteralNumbers.ts, 67, 5))
+>[1, 2].map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticInferredLiteralNumbers.ts, 67, 36))
+>no : Symbol(no, Decl(staticInferredLiteralNumbers.ts, 6, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+
+console.log(kinds(undeclaredBlock(), undeclaredMatch, undeclaredArgument, ...undeclaredMapped));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kinds : Symbol(kinds, Decl(staticInferredLiteralNumbers.ts, 10, 5))
+>undeclaredBlock : Symbol(undeclaredBlock, Decl(staticInferredLiteralNumbers.ts, 64, 5))
+>undeclaredMatch : Symbol(undeclaredMatch, Decl(staticInferredLiteralNumbers.ts, 65, 5))
+>undeclaredArgument : Symbol(undeclaredArgument, Decl(staticInferredLiteralNumbers.ts, 66, 5))
+>undeclaredMapped : Symbol(undeclaredMapped, Decl(staticInferredLiteralNumbers.ts, 67, 5))
+
+console.log([...[half, 1]], [...[1.5, 1]], same([half, 1]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+>same : Symbol(same, Decl(staticInferredLiteralNumbers.ts, 5, 5))
+>half : Symbol(half, Decl(staticInferredLiteralNumbers.ts, 7, 5))
+

@@ -32,8 +32,34 @@ type conversionWalker struct {
 	function *genericFunction
 	// The type arguments of generic functions that are used as values of a type that isn't generic.
 	valueArguments map[*ast.Node][]*Type
+	declared       declaredContext
 	// If this isn't nil, the type arguments are known, and the types of all expressions are filled in.
 	env *versionEnv
+}
+
+// A declaredContext adds declared types to the contextual types of the checker.
+type declaredContext struct {
+	// The signatures that generic calls would have if the declared type of their result decided about the type arguments.
+	signatures map[*ast.Node]*Signature
+	// The types of the arrays that are expected where one is spread in an array literal or call.
+	spreads map[*ast.Node]*Type
+}
+
+// getPartial returns the type that is expected of a record that is spread in an object literal. It doesn't have to have all
+// properties of the object.
+func (d *declaredContext) getPartial(c *Checker, t *Type) *Type {
+	return c.mapType(t, func(t *Type) *Type {
+		if t.flags&TypeFlagsObject == 0 || c.isNominalType(t) || c.isArrayLikeType(t) || c.isGenericObjectType(t) {
+			return t
+		}
+		members := ast.NewSymbolTable()
+		for _, property := range c.getPropertiesOfType(t) {
+			optional := c.newSymbol(ast.SymbolFlagsProperty|ast.SymbolFlagsOptional, property.Name())
+			c.valueSymbolLinks.Get(optional).resolvedType = c.getOptionalType(c.getTypeOfSymbol(property), true /*isProperty*/)
+			members.Set(property.Name(), optional)
+		}
+		return c.newAnonymousType(nil /*symbol*/, members, nil /*callSignatures*/, nil /*constructSignatures*/, c.getIndexInfosOfType(t))
+	})
 }
 
 type movedConversion struct {
@@ -496,11 +522,13 @@ func (w *conversionWalker) convertResult(expression *ast.Node, function *ast.Nod
 	if function == nil || ast.GetFunctionFlags(function)&^ast.FunctionFlagsNormal != 0 {
 		return
 	}
-	w.convert(expression, w.c.getReturnTypeOfSignature(w.c.getSignatureFromDeclaration(function)))
+	returnType := w.c.getReturnTypeOfSignature(w.c.getSignatureFromDeclaration(function))
+	w.convert(expression, w.getPartTarget(w.typeOf(expression), returnType, w.getDeclaredType(expression)))
 }
 
 func (w *conversionWalker) visitArrayLiteral(node *ast.Node) {
 	c := w.c
+	w.visitSpreads(node)
 	t := w.typeOf(node)
 	if !c.isArrayType(t) {
 		// Each element of a tuple keeps its own type.
@@ -519,9 +547,48 @@ func (w *conversionWalker) visitArrayLiteral(node *ast.Node) {
 	}
 }
 
-// getPartTarget returns the type to which a part of an expression is converted before the expression itself is: an element of an
-// array literal, or an operand such as a branch of a conditional expression. This is the inferred type of all parts, but if that
-// is a union, its order comes from the parts. An earlier member can turn a literal into another number than the declared type
+// visitSpreads finds the types that are expected of the arrays that are spread in an array literal.
+func (w *conversionWalker) visitSpreads(node *ast.Node) {
+	c := w.c
+	elements := node.Elements()
+	first := slices.IndexFunc(elements, ast.IsSpreadElement)
+	if first < 0 {
+		return
+	}
+	expected := w.getDeclaredArrayType(node)
+	if expected == nil {
+		return
+	}
+	for i, element := range elements {
+		if !ast.IsSpreadElement(element) {
+			continue
+		}
+		w.setDeclaredSpread(element, c.mapType(expected, func(t *Type) *Type {
+			switch {
+			case !isTupleType(t):
+				return c.createArrayType(c.getIndexTypeOfType(t, c.numberType))
+			case i == first && i == len(elements)-1 && i <= t.TargetTupleType().fixedLength:
+				return c.sliceTupleType(t, i, 0 /*endSkipCount*/)
+			}
+			// It isn't known which elements of the tuple these are.
+			return nil
+		}))
+	}
+}
+
+func (w *conversionWalker) setDeclaredSpread(spread *ast.Node, t *Type) {
+	if t == nil {
+		return
+	}
+	if w.declared.spreads == nil {
+		w.declared.spreads = make(map[*ast.Node]*Type)
+	}
+	w.declared.spreads[spread] = t
+}
+
+// getPartTarget returns the type to which a value is converted first if it reaches its declared type only through an inferred
+// one. It can be an element of an array literal, an operand such as a branch of a conditional expression, a result of a function
+// or handler, or an argument of a generic function. This is the inferred type, but if that is a union of the types of several parts, its order comes from the parts. An earlier member can turn a literal into another number than the declared type
 // does: `1` would become a `double` in `const xs: (bigint | double)[] = [1.0, 1]`. Then the result is the member that keeps the
 // literal, or that turns it into the declared number. The declared type is nil if there is none.
 func (w *conversionWalker) getPartTarget(source *Type, inferred *Type, declared *Type) *Type {
@@ -571,7 +638,7 @@ func (w *conversionWalker) getDeclaredType(node *ast.Node) *Type {
 			return w.getDeclaredType(parent)
 		}
 	}
-	contextualType := c.getContextualType(node, ContextFlagsSkipBindingPatterns)
+	contextualType := w.withDeclaredContext(func() *Type { return c.getContextualType(node, ContextFlagsSkipBindingPatterns) })
 	if contextualType == nil || c.isPrintable(contextualType) || contextualType.flags&TypeFlagsAnyOrUnknown != 0 {
 		// `console.log(b ? 1.5 : 2)` prints what a variable with this value holds.
 		return nil
@@ -584,14 +651,66 @@ func (w *conversionWalker) getDeclaredType(node *ast.Node) *Type {
 	return declared
 }
 
+// withDeclaredContext finds a contextual type with the help of the declared types that the walker has found so far.
+func (w *conversionWalker) withDeclaredContext(getContextualType func() *Type) *Type {
+	c := w.c
+	outer := c.declaredContext
+	defer func() { c.declaredContext = outer }()
+	c.declaredContext = &w.declared
+	return getContextualType()
+}
+
+// getDeclaredSignature returns the signature that a generic call would have if the declared type of its result decided about the
+// type arguments, or nil. In `const x: bigint | double = same(b ? 1.0 : 1)`, the type argument is `1.0 | 1`, but the declared
+// type of the argument is `bigint | double`.
+func (w *conversionWalker) getDeclaredSignature(node *ast.Node, signature *Signature) *Signature {
+	c := w.c
+	if signature.target == nil || signature.mapper == nil || len(signature.target.TypeParameters()) == 0 || len(node.TypeArguments()) != 0 {
+		return nil
+	}
+	declared := w.getDeclaredType(node)
+	if declared == nil {
+		return nil
+	}
+	parameters := signature.target.TypeParameters()
+	context := c.newInferenceContext(parameters, signature.target, InferenceFlagsNone, nil /*compareTypes*/)
+	c.inferTypes(context.inferences, declared, c.getReturnTypeOfSignature(signature.target), InferencePriorityReturnType, false /*contravariant*/)
+	changed := false
+	arguments := make([]*Type, len(parameters))
+	for i, parameter := range parameters {
+		arguments[i] = c.instantiateType(parameter, signature.mapper)
+		if !hasInferenceCandidates(context.inferences[i]) {
+			continue
+		}
+		if t := c.getInferredType(context, i); t != arguments[i] {
+			arguments[i] = t
+			changed = true
+		}
+	}
+	if !changed {
+		return nil
+	}
+	return c.getSignatureInstantiation(signature.target, arguments, false /*isJavaScript*/, nil /*inferredTypeParameters*/)
+}
+
 // getDeclaredElementType returns the type that the context of an array literal expects of its elements, or nil.
 func (w *conversionWalker) getDeclaredElementType(array *ast.Node) *Type {
+	c := w.c
+	declared := w.getDeclaredArrayType(array)
+	if declared == nil {
+		return nil
+	}
+	return c.mapType(declared, func(t *Type) *Type { return c.getIndexTypeOfType(t, c.numberType) })
+}
+
+// getDeclaredArrayType returns the types of arrays and tuples that the context of an array literal expects, or nil.
+func (w *conversionWalker) getDeclaredArrayType(array *ast.Node) *Type {
 	c := w.c
 	if c.isPrintable(c.getContextualType(array, ContextFlagsNone)) {
 		// `console.log([1.5, 2])` prints what a variable with this value holds.
 		return nil
 	}
-	contextualType := c.getApparentTypeOfContextualType(array, ContextFlagsNone)
+	contextualType := w.withDeclaredContext(func() *Type { return c.getApparentTypeOfContextualType(array, ContextFlagsNone) })
 	if contextualType == nil {
 		return nil
 	}
@@ -599,7 +718,7 @@ func (w *conversionWalker) getDeclaredElementType(array *ast.Node) *Type {
 		if !c.isArrayLikeType(t) {
 			return nil
 		}
-		return c.getIndexTypeOfType(t, c.numberType)
+		return t
 	}))
 }
 
@@ -679,24 +798,53 @@ func (w *conversionWalker) visitCall(node *ast.Node) {
 		w.convertCallee(callee, signature)
 	}
 
+	targets := w.getArgumentTargets(node, signature)
+	var declaredTargets []*Type
+	if !open {
+		if declared := w.getDeclaredSignature(node, signature); declared != nil {
+			if w.declared.signatures == nil {
+				w.declared.signatures = make(map[*ast.Node]*Signature)
+			}
+			w.declared.signatures[node] = declared
+			declaredTargets = w.getArgumentTargets(node, declared)
+		}
+	}
+	for i, argument := range node.Arguments() {
+		target, expected := targets[i], targets[i]
+		if declaredTargets != nil {
+			expected = declaredTargets[i]
+		}
+		index := i
+		if ast.IsSpreadElement(argument) {
+			w.setDeclaredSpread(argument, expected)
+			argument, index = argument.Expression(), -1
+		}
+		if target != nil && declaredTargets != nil {
+			target = w.getPartTarget(w.typeOf(argument), target, expected)
+		}
+		w.convertArgument(argument, target, callee, index, open)
+	}
+}
+
+// getArgumentTargets returns the type that a signature expects of each argument of a call, or of the array that is spread. It is
+// nil if there is none.
+func (w *conversionWalker) getArgumentTargets(node *ast.Node, signature *Signature) []*Type {
+	c := w.c
 	// The number of arguments before the current one, or -1 after a spread of unknown length.
 	position := 0
 	arguments := node.Arguments()
+	targets := make([]*Type, len(arguments))
 	for i, argument := range arguments {
 		if !ast.IsSpreadElement(argument) {
-			var target *Type
 			if position >= 0 {
-				target = c.tryGetTypeAtPosition(signature, position)
+				targets[i] = c.tryGetTypeAtPosition(signature, position)
 				position++
 			} else {
-				target = w.getRestElementType(signature)
+				targets[i] = w.getRestElementType(signature)
 			}
-			w.convertArgument(argument, target, callee, i, open)
 			continue
 		}
-		expression := argument.Expression()
-		t := w.typeOf(expression)
-		var target *Type
+		t := w.typeOf(argument.Expression())
 		switch {
 		case position >= 0 && isTupleType(t) && t.TargetTupleType().combinedFlags&ElementFlagsVariable == 0:
 			length := t.TargetTupleType().fixedLength
@@ -707,20 +855,20 @@ func (w *conversionWalker) visitCall(node *ast.Node) {
 				}
 			}
 			if len(types) == length {
-				target = c.createTupleTypeEx(types, t.TargetTupleType().elementInfos, false)
+				targets[i] = c.createTupleTypeEx(types, t.TargetTupleType().elementInfos, false)
 			}
 			position += length
 		case position >= 0 && i == len(arguments)-1:
-			target = c.getRestTypeAtPosition(signature, position, false)
+			targets[i] = c.getRestTypeAtPosition(signature, position, false)
 			position = -1
 		default:
 			if elementType := w.getRestElementType(signature); elementType != nil {
-				target = c.createArrayType(elementType)
+				targets[i] = c.createArrayType(elementType)
 			}
 			position = -1
 		}
-		w.convertArgument(expression, target, callee, -1, open)
 	}
+	return targets
 }
 
 func (w *conversionWalker) getRestElementType(signature *Signature) *Type {

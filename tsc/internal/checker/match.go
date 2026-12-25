@@ -407,11 +407,16 @@ func (w *conversionWalker) visitMatch(node *ast.Node, m *matchCall) {
 	for _, h := range m.handlers {
 		types = append(types, h.target)
 	}
-	match, failed, problem := c.getMatchOfCall(m, result)
+	declared := w.getDeclaredType(node)
+	// The types to which the results of the handlers are converted.
+	results := core.Map(m.handlers, func(h *matchHandler) *Type {
+		return w.getPartTarget(c.getReturnTypeOfSignature(c.getSignatureFromDeclaration(h.function)), result, declared)
+	})
+	match, failed, problem := c.getMatchOfCall(m, results)
 	isOpen := problem != nil && problem.isOpen && w.dependsOnVersion(types...)
 	if isOpen || problem == nil && w.dependsOnLabels(types...) {
 		w.addStep(&versionStep{node: node, types: types, hasDefault: problem == nil, fallbackOf: match, run: func(env *versionEnv) versionResult {
-			found, reason := c.getMatchInVersion(env, m, result)
+			found, reason := c.getMatchInVersion(env, m, results)
 			return versionResult{match: found, problem: reason}
 		}})
 	}
@@ -438,9 +443,9 @@ func (c *Checker) setMatchReported(node *ast.Node) {
 
 // getMatchOfCall returns what to emit for a call of `match` if this is the same for every type argument, or else the node to
 // blame and the problem.
-func (c *Checker) getMatchOfCall(m *matchCall, result *Type) (*printer.Match, *ast.Node, *versionProblem) {
+func (c *Checker) getMatchOfCall(m *matchCall, results []*Type) (*printer.Match, *ast.Node, *versionProblem) {
 	match := &printer.Match{}
-	for _, h := range m.handlers {
+	for i, h := range m.handlers {
 		p := &conversionPlanner{c: c}
 		parameter := h.function.Parameters()[0]
 		if h.dependsOnVersion {
@@ -481,8 +486,8 @@ func (c *Checker) getMatchOfCall(m *matchCall, result *Type) (*printer.Match, *a
 			return nil, parameter, argument.problem
 		}
 		handler.Argument = argument.conversion
-		if returnType := c.getReturnTypeOfSignature(c.getSignatureFromDeclaration(h.function)); !c.isErrorType(returnType) && !c.isErrorType(result) {
-			converted := p.getResult(c.getConversionPlan(returnType, result, false /*open*/), returnType, result)
+		if returnType := c.getReturnTypeOfSignature(c.getSignatureFromDeclaration(h.function)); !c.isErrorType(returnType) && !c.isErrorType(results[i]) {
+			converted := p.getResult(c.getConversionPlan(returnType, results[i], false /*open*/), returnType, results[i])
 			if converted.problem != nil {
 				return nil, h.function, converted.problem
 			}
@@ -494,7 +499,7 @@ func (c *Checker) getMatchOfCall(m *matchCall, result *Type) (*printer.Match, *a
 }
 
 // getMatchInVersion is getMatchOfCall for a call that depends on the type arguments.
-func (c *Checker) getMatchInVersion(env *versionEnv, m *matchCall, result *Type) (*printer.Match, *versionProblem) {
+func (c *Checker) getMatchInVersion(env *versionEnv, m *matchCall, results []*Type) (*printer.Match, *versionProblem) {
 	match := &printer.Match{}
 	value := env.fill(c, m.value)
 	for i, h := range m.handlers {
@@ -521,8 +526,8 @@ func (c *Checker) getMatchInVersion(env *versionEnv, m *matchCall, result *Type)
 			return nil, argument.problem
 		}
 		handler.Argument = argument.conversion
-		if returnType := c.getReturnTypeOfSignature(c.getSignatureFromDeclaration(h.function)); !c.isErrorType(returnType) && !c.isErrorType(result) {
-			converted := c.convertInVersion(env, returnType, result, returnType)
+		if returnType := c.getReturnTypeOfSignature(c.getSignatureFromDeclaration(h.function)); !c.isErrorType(returnType) && !c.isErrorType(results[i]) {
+			converted := c.convertInVersion(env, returnType, results[i], returnType)
 			if converted.problem != nil {
 				return nil, converted.problem
 			}

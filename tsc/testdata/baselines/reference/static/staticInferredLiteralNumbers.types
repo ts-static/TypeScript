@@ -1,0 +1,708 @@
+//// [tests/cases/static/staticInferredLiteralNumbers.ts] ////
+
+=== staticInferredLiteralNumbers.ts ===
+// A value can reach its declared type through an inferred one: the return type of a function, the result of `match`, or a type
+// argument. A literal then still becomes the number that the declared type asks for.
+type Number = bigint | double;
+>Number : Number
+
+type Entry = { a: Number };
+>Entry : Entry
+>a : Number
+
+const same = <T>(v: T): T => v;
+>same : <T>(v: T) => T
+><T>(v: T): T => v : <T>(v: T) => T
+>v : T
+>v : T
+
+const no = same<boolean>(false);
+>no : boolean
+>same<boolean>(false) : boolean
+>same : <T>(v: T) => T
+>false : false
+
+const half = same<double>(0.5);
+>half : double
+>same<double>(0.5) : double
+>same : <T>(v: T) => T
+>0.5 : 0.5
+
+const missing = same<double | undefined>(undefined);
+>missing : double | undefined
+>same<double | undefined>(undefined) : double | undefined
+>same : <T>(v: T) => T
+>undefined : undefined
+
+const kind = (v: Number): string => match(v, (n: bigint) => `bigint ${n}`, (n: double) => `double ${n}`);
+>kind : (v: Number) => string
+>(v: Number): string => match(v, (n: bigint) => `bigint ${n}`, (n: double) => `double ${n}`) : (v: Number) => string
+>v : Number
+>match(v, (n: bigint) => `bigint ${n}`, (n: double) => `double ${n}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Number
+>(n: bigint) => `bigint ${n}` : (n: bigint) => string
+>n : bigint
+>`bigint ${n}` : string
+>n : bigint
+>(n: double) => `double ${n}` : (n: double) => string
+>n : double
+>`double ${n}` : string
+>n : double
+
+const kinds = (...vs: Number[]): string => vs.map(kind).join(", ");
+>kinds : (...vs: Number[]) => string
+>(...vs: Number[]): string => vs.map(kind).join(", ") : (...vs: Number[]) => string
+>vs : Number[]
+>vs.map(kind).join(", ") : string
+>vs.map(kind).join : (this: string[], separator: string) => string
+>vs.map(kind) : string[]
+>vs.map : <R>(f: (value: Number) => R) => R[]
+>vs : Number[]
+>map : <R>(f: (value: Number) => R) => R[]
+>kind : (v: Number) => string
+>join : (this: string[], separator: string) => string
+>", " : ", "
+
+// Return types
+const block: () => Number = () => { if (no) { return half; } return 1; };
+>block : () => Number
+>() => { if (no) { return half; } return 1; } : () => double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const literals: () => Number = () => { if (no) { return 1.0; } return 1; };
+>literals : () => Number
+>() => { if (no) { return 1.0; } return 1; } : () => 1.0 | 1
+>no : boolean
+>1.0 : 1.0
+>1 : 1
+
+const records: () => Entry = () => { if (no) { return { a: half }; } return { a: 1 }; };
+>records : () => Entry
+>() => { if (no) { return { a: half }; } return { a: 1 }; } : () => { a: double; } | { a: 1; }
+>no : boolean
+>{ a: half } : { a: double; }
+>a : double
+>half : double
+>{ a: 1 } : { a: 1; }
+>a : 1
+>1 : 1
+
+const arrays: () => Number[] = () => { if (no) { return [half]; } return [1]; };
+>arrays : () => Number[]
+>() => { if (no) { return [half]; } return [1]; } : () => double[] | 1[]
+>no : boolean
+>[half] : double[]
+>half : double
+>[1] : 1[]
+>1 : 1
+
+const nested: () => () => Number = () => () => { if (no) { return half; } return 1; };
+>nested : () => () => Number
+>() => () => { if (no) { return half; } return 1; } : () => () => double | 1
+>() => { if (no) { return half; } return 1; } : () => double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const property: { f: () => Number } = { f: () => { if (no) { return half; } return 1; } };
+>property : { f: () => Number; }
+>f : () => Number
+>{ f: () => { if (no) { return half; } return 1; } } : { f: () => double | 1; }
+>f : () => double | 1
+>() => { if (no) { return half; } return 1; } : () => double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const method: { f(): Number } = { f() { if (no) { return half; } return 1; } };
+>method : { f(): Number; }
+>f : () => Number
+>{ f() { if (no) { return half; } return 1; } } : { f(): double | 1; }
+>f : () => double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const call = (f: () => Number): Number => f();
+>call : (f: () => Number) => Number
+>(f: () => Number): Number => f() : (f: () => Number) => Number
+>f : () => Number
+>f() : Number
+>f : () => Number
+
+const immediate: Number = (() => { if (no) { return half; } return 1; })();
+>immediate : Number
+>(() => { if (no) { return half; } return 1; })() : double | 1
+>(() => { if (no) { return half; } return 1; }) : () => double | 1
+>() => { if (no) { return half; } return 1; } : () => double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+console.log(kinds(block(), literals(), records().a, ...arrays()), "|", kinds(nested()(), property.f(), method.f()), "|", kinds(call(() => { if (no) { return half; } return 1; }), immediate));
+>console.log(kinds(block(), literals(), records().a, ...arrays()), "|", kinds(nested()(), property.f(), method.f()), "|", kinds(call(() => { if (no) { return half; } return 1; }), immediate)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kinds(block(), literals(), records().a, ...arrays()) : string
+>kinds : (...vs: Number[]) => string
+>block() : Number
+>block : () => Number
+>literals() : Number
+>literals : () => Number
+>records().a : Number
+>records() : Entry
+>records : () => Entry
+>a : Number
+>...arrays() : Number
+>arrays() : Number[]
+>arrays : () => Number[]
+>"|" : "|"
+>kinds(nested()(), property.f(), method.f()) : string
+>kinds : (...vs: Number[]) => string
+>nested()() : Number
+>nested() : () => Number
+>nested : () => () => Number
+>property.f() : Number
+>property.f : () => Number
+>property : { f: () => Number; }
+>f : () => Number
+>method.f() : Number
+>method.f : () => Number
+>method : { f(): Number; }
+>f : () => Number
+>"|" : "|"
+>kinds(call(() => { if (no) { return half; } return 1; }), immediate) : string
+>kinds : (...vs: Number[]) => string
+>call(() => { if (no) { return half; } return 1; }) : Number
+>call : (f: () => Number) => Number
+>() => { if (no) { return half; } return 1; } : () => double | 1
+>no : boolean
+>half : double
+>1 : 1
+>immediate : Number
+
+// `match`
+const matched: Number = match(no, (v: true) => half, (v: false) => 1);
+>matched : Number
+>match(no, (v: true) => half, (v: false) => 1) : double | 1
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>no : boolean
+>(v: true) => half : (v: true) => double
+>v : true
+>true : true
+>half : double
+>(v: false) => 1 : (v: false) => 1
+>v : false
+>false : false
+>1 : 1
+
+const matchedRecord: Entry = match(no, (v: true) => ({ a: half }), (v: false) => ({ a: 1 }));
+>matchedRecord : Entry
+>match(no, (v: true) => ({ a: half }), (v: false) => ({ a: 1 })) : { a: double; } | { a: 1; }
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>no : boolean
+>(v: true) => ({ a: half }) : (v: true) => { a: double; }
+>v : true
+>true : true
+>({ a: half }) : { a: double; }
+>{ a: half } : { a: double; }
+>a : double
+>half : double
+>(v: false) => ({ a: 1 }) : (v: false) => { a: 1; }
+>v : false
+>false : false
+>({ a: 1 }) : { a: 1; }
+>{ a: 1 } : { a: 1; }
+>a : 1
+>1 : 1
+
+const matchedBlock: Number = match(no, (v: true) => half, (v: false) => { if (no) { return half; } return 1; });
+>matchedBlock : Number
+>match(no, (v: true) => half, (v: false) => { if (no) { return half; } return 1; }) : double | 1
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>no : boolean
+>(v: true) => half : (v: true) => double
+>v : true
+>true : true
+>half : double
+>(v: false) => { if (no) { return half; } return 1; } : (v: false) => double | 1
+>v : false
+>false : false
+>no : boolean
+>half : double
+>1 : 1
+
+const matchedTwice: Number = match(no, (v: true) => half, (v: false) => match(no, (w: true) => half, (w: false) => 1));
+>matchedTwice : Number
+>match(no, (v: true) => half, (v: false) => match(no, (w: true) => half, (w: false) => 1)) : double | 1
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>no : boolean
+>(v: true) => half : (v: true) => double
+>v : true
+>true : true
+>half : double
+>(v: false) => match(no, (w: true) => half, (w: false) => 1) : (v: false) => double | 1
+>v : false
+>false : false
+>match(no, (w: true) => half, (w: false) => 1) : double | 1
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>no : boolean
+>(w: true) => half : (w: true) => double
+>w : true
+>true : true
+>half : double
+>(w: false) => 1 : (w: false) => 1
+>w : false
+>false : false
+>1 : 1
+
+const matchedLater: Number = missing ?? match(no, (v: true) => half, (v: false) => 1);
+>matchedLater : Number
+>missing ?? match(no, (v: true) => half, (v: false) => 1) : double | 1
+>missing : double | undefined
+>match(no, (v: true) => half, (v: false) => 1) : double | 1
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>no : boolean
+>(v: true) => half : (v: true) => double
+>v : true
+>true : true
+>half : double
+>(v: false) => 1 : (v: false) => 1
+>v : false
+>false : false
+>1 : 1
+
+const matchedGeneric = <T>(v: T, w: T | string): { v: T; a: Number } => match(w, (s: string) => ({ v, a: half }), (t) => ({ v: t, a: 1 }));
+>matchedGeneric : <T>(v: T, w: T | string) => { v: T; a: Number; }
+><T>(v: T, w: T | string): { v: T; a: Number } => match(w, (s: string) => ({ v, a: half }), (t) => ({ v: t, a: 1 })) : <T>(v: T, w: T | string) => { v: T; a: Number; }
+>v : T
+>w : string | T
+>v : T
+>a : Number
+>match(w, (s: string) => ({ v, a: half }), (t) => ({ v: t, a: 1 })) : { v: T; a: double; } | { v: Unmatched<T, string>; a: 1; }
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>w : string | T
+>(s: string) => ({ v, a: half }) : (s: string) => { v: T; a: double; }
+>s : string
+>({ v, a: half }) : { v: T; a: double; }
+>{ v, a: half } : { v: T; a: double; }
+>v : T
+>a : double
+>half : double
+>(t) => ({ v: t, a: 1 }) : (t: Unmatched<T, string>) => { v: Unmatched<T, string>; a: 1; }
+>t : Unmatched<T, string>
+>({ v: t, a: 1 }) : { v: Unmatched<T, string>; a: 1; }
+>{ v: t, a: 1 } : { v: Unmatched<T, string>; a: 1; }
+>v : Unmatched<T, string>
+>t : Unmatched<T, string>
+>a : 1
+>1 : 1
+
+console.log(kinds(matched, matchedRecord.a, matchedBlock, matchedTwice, matchedLater), "|", kinds(matchedGeneric(true, true).a));
+>console.log(kinds(matched, matchedRecord.a, matchedBlock, matchedTwice, matchedLater), "|", kinds(matchedGeneric(true, true).a)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kinds(matched, matchedRecord.a, matchedBlock, matchedTwice, matchedLater) : string
+>kinds : (...vs: Number[]) => string
+>matched : Number
+>matchedRecord.a : Number
+>matchedRecord : Entry
+>a : Number
+>matchedBlock : Number
+>matchedTwice : Number
+>matchedLater : Number
+>"|" : "|"
+>kinds(matchedGeneric(true, true).a) : string
+>kinds : (...vs: Number[]) => string
+>matchedGeneric(true, true).a : Number
+>matchedGeneric(true, true) : { v: boolean; a: Number; }
+>matchedGeneric : <T>(v: T, w: T | string) => { v: T; a: Number; }
+>true : true
+>true : true
+>a : Number
+
+// Type arguments
+const wrap = <T>(v: T): { a: T } => ({ a: v });
+>wrap : <T>(v: T) => { a: T; }
+><T>(v: T): { a: T } => ({ a: v }) : <T>(v: T) => { a: T; }
+>v : T
+>a : T
+>({ a: v }) : { a: T; }
+>{ a: v } : { a: T; }
+>a : T
+>v : T
+
+const run = <T>(f: () => T): T => f();
+>run : <T>(f: () => T) => T
+><T>(f: () => T): T => f() : <T>(f: () => T) => T
+>f : () => T
+>f() : T
+>f : () => T
+
+const list = <T>(...vs: T[]): T[] => vs;
+>list : <T>(...vs: T[]) => T[]
+><T>(...vs: T[]): T[] => vs : <T>(...vs: T[]) => T[]
+>vs : T[]
+>vs : T[]
+
+const argument: Number = same(no ? half : 1);
+>argument : Number
+>same(no ? half : 1) : double | 1
+>same : <T>(v: T) => T
+>no ? half : 1 : double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const inner: Number = same(same(no ? half : 1));
+>inner : Number
+>same(same(no ? half : 1)) : double | 1
+>same : <T>(v: T) => T
+>same(no ? half : 1) : double | 1
+>same : <T>(v: T) => T
+>no ? half : 1 : double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const wrapped: Entry = wrap(no ? half : 1);
+>wrapped : Entry
+>wrap(no ? half : 1) : { a: double | 1; }
+>wrap : <T>(v: T) => { a: T; }
+>no ? half : 1 : double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const callback: Number = run(() => no ? half : 1);
+>callback : Number
+>run(() => no ? half : 1) : double | 1
+>run : <T>(f: () => T) => T
+>() => no ? half : 1 : () => double | 1
+>no ? half : 1 : double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const callbackBlock: Number = run(() => { if (no) { return half; } return 1; });
+>callbackBlock : Number
+>run(() => { if (no) { return half; } return 1; }) : double | 1
+>run : <T>(f: () => T) => T
+>() => { if (no) { return half; } return 1; } : () => double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const mapped: Number[] = [1, 2].map(v => no ? half : 1);
+>mapped : Number[]
+>[1, 2].map(v => no ? half : 1) : (double | 1)[]
+>[1, 2].map : <R>(f: (value: bigint) => R) => R[]
+>[1, 2] : bigint[]
+>1 : 1
+>2 : 2
+>map : <R>(f: (value: bigint) => R) => R[]
+>v => no ? half : 1 : (v: bigint) => double | 1
+>v : bigint
+>no ? half : 1 : double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const spread: Number[] = list(...[no ? half : 1]);
+>spread : Number[]
+>list(...[no ? half : 1]) : (double | bigint)[]
+>list : <T>(...vs: T[]) => T[]
+>...[no ? half : 1] : double | bigint
+>[no ? half : 1] : [double | bigint]
+>no ? half : 1 : double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const passed = kinds(same(no ? half : 1));
+>passed : string
+>kinds(same(no ? half : 1)) : string
+>kinds : (...vs: Number[]) => string
+>same(no ? half : 1) : double | 1
+>same : <T>(v: T) => T
+>no ? half : 1 : double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+console.log(kinds(argument, inner, wrapped.a, callback, callbackBlock), "|", kinds(...mapped), "|", kinds(...spread), "|", passed);
+>console.log(kinds(argument, inner, wrapped.a, callback, callbackBlock), "|", kinds(...mapped), "|", kinds(...spread), "|", passed) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kinds(argument, inner, wrapped.a, callback, callbackBlock) : string
+>kinds : (...vs: Number[]) => string
+>argument : Number
+>inner : Number
+>wrapped.a : Number
+>wrapped : Entry
+>a : Number
+>callback : Number
+>callbackBlock : Number
+>"|" : "|"
+>kinds(...mapped) : string
+>kinds : (...vs: Number[]) => string
+>...mapped : Number
+>mapped : Number[]
+>"|" : "|"
+>kinds(...spread) : string
+>kinds : (...vs: Number[]) => string
+>...spread : Number
+>spread : Number[]
+>"|" : "|"
+>passed : string
+
+// Spreads
+const spreadLiteral: Number[] = [half, ...[no ? half : 1]];
+>spreadLiteral : Number[]
+>[half, ...[no ? half : 1]] : (double | bigint)[]
+>half : double
+>...[no ? half : 1] : double | bigint
+>[no ? half : 1] : (double | bigint)[]
+>no ? half : 1 : double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const spreadBranches: Number[] = [half, ...(no ? [half] : [half, 1])];
+>spreadBranches : Number[]
+>[half, ...(no ? [half] : [half, 1])] : (double | bigint)[]
+>half : double
+>...(no ? [half] : [half, 1]) : double | bigint
+>(no ? [half] : [half, 1]) : (double | bigint)[]
+>no ? [half] : [half, 1] : (double | bigint)[]
+>no : boolean
+>[half] : double[]
+>half : double
+>[half, 1] : (double | bigint)[]
+>half : double
+>1 : 1
+
+const spreadTuple: [double, ...Number[]] = [1, ...[half, 1]];
+>spreadTuple : [double, ...Number[]]
+>[1, ...[half, 1]] : [1, ...(double | bigint)[]]
+>1 : 1
+>...[half, 1] : double | bigint
+>[half, 1] : (double | bigint)[]
+>half : double
+>1 : 1
+
+const spreadRecord: { a: Number; b: Number } = { a: half, ...(no ? { b: half } : { b: 1 }) };
+>spreadRecord : { a: Number; b: Number; }
+>a : Number
+>b : Number
+>{ a: half, ...(no ? { b: half } : { b: 1 }) } : { a: double; b: double; } | { a: double; b: 1; }
+>a : double
+>half : double
+>(no ? { b: half } : { b: 1 }) : { b: double; } | { b: 1; }
+>no ? { b: half } : { b: 1 } : { b: double; } | { b: 1; }
+>no : boolean
+>{ b: half } : { b: double; }
+>b : double
+>half : double
+>{ b: 1 } : { b: 1; }
+>b : 1
+>1 : 1
+
+const spreadCall: { a: Number; b: Number } = { a: half, ...same({ b: no ? half : 1 }) };
+>spreadCall : { a: Number; b: Number; }
+>a : Number
+>b : Number
+>{ a: half, ...same({ b: no ? half : 1 }) } : { a: double; b: double | 1; }
+>a : double
+>half : double
+>same({ b: no ? half : 1 }) : { b: double | 1; }
+>same : <T>(v: T) => T
+>{ b: no ? half : 1 } : { b: double | 1; }
+>b : double | 1
+>no ? half : 1 : double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const spreadArguments = kinds(...[half, 1], ...[no ? half : 1]);
+>spreadArguments : string
+>kinds(...[half, 1], ...[no ? half : 1]) : string
+>kinds : (...vs: Number[]) => string
+>...[half, 1] : double | bigint
+>[half, 1] : [double, bigint]
+>half : double
+>1 : 1
+>...[no ? half : 1] : double | bigint
+>[no ? half : 1] : [double | bigint]
+>no ? half : 1 : double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const spreadTwice: Number[] = list(half, ...[1.5, ...[half, 1]]);
+>spreadTwice : Number[]
+>list(half, ...[1.5, ...[half, 1]]) : (double | bigint)[]
+>list : <T>(...vs: T[]) => T[]
+>half : double
+>...[1.5, ...[half, 1]] : double | bigint
+>[1.5, ...[half, 1]] : [double, ...(double | bigint)[]]
+>1.5 : 1.5
+>...[half, 1] : double | bigint
+>[half, 1] : (double | bigint)[]
+>half : double
+>1 : 1
+
+console.log(kinds(...spreadLiteral), "|", kinds(...spreadBranches), "|", kinds(...spreadTuple), "|", kinds(spreadRecord.b, spreadCall.b), "|", spreadArguments, "|", kinds(...spreadTwice));
+>console.log(kinds(...spreadLiteral), "|", kinds(...spreadBranches), "|", kinds(...spreadTuple), "|", kinds(spreadRecord.b, spreadCall.b), "|", spreadArguments, "|", kinds(...spreadTwice)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kinds(...spreadLiteral) : string
+>kinds : (...vs: Number[]) => string
+>...spreadLiteral : Number
+>spreadLiteral : Number[]
+>"|" : "|"
+>kinds(...spreadBranches) : string
+>kinds : (...vs: Number[]) => string
+>...spreadBranches : Number
+>spreadBranches : Number[]
+>"|" : "|"
+>kinds(...spreadTuple) : string
+>kinds : (...vs: Number[]) => string
+>...spreadTuple : double | bigint
+>spreadTuple : [double, ...Number[]]
+>"|" : "|"
+>kinds(spreadRecord.b, spreadCall.b) : string
+>kinds : (...vs: Number[]) => string
+>spreadRecord.b : Number
+>spreadRecord : { a: Number; b: Number; }
+>b : Number
+>spreadCall.b : Number
+>spreadCall : { a: Number; b: Number; }
+>b : Number
+>"|" : "|"
+>spreadArguments : string
+>"|" : "|"
+>kinds(...spreadTwice) : string
+>kinds : (...vs: Number[]) => string
+>...spreadTwice : Number
+>spreadTwice : Number[]
+
+// If the type argument itself is `double`, so is the value.
+const second = <T>(v: T, w: T): T => w;
+>second : <T>(v: T, w: T) => T
+><T>(v: T, w: T): T => w : <T>(v: T, w: T) => T
+>v : T
+>w : T
+>w : T
+
+const onlyDouble: Number = second(half, 1);
+>onlyDouble : Number
+>second(half, 1) : double
+>second : <T>(v: T, w: T) => T
+>half : double
+>1 : 1
+
+const explicit: Number = same<double>(1);
+>explicit : Number
+>same<double>(1) : double
+>same : <T>(v: T) => T
+>1 : 1
+
+console.log(kinds(onlyDouble, explicit));
+>console.log(kinds(onlyDouble, explicit)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kinds(onlyDouble, explicit) : string
+>kinds : (...vs: Number[]) => string
+>onlyDouble : double
+>explicit : double
+
+// Without a declared type, nothing changes.
+const undeclaredBlock = () => { if (no) { return half; } return 1; };
+>undeclaredBlock : () => double | 1
+>() => { if (no) { return half; } return 1; } : () => double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const undeclaredMatch = match(no, (v: true) => half, (v: false) => 1);
+>undeclaredMatch : double | 1
+>match(no, (v: true) => half, (v: false) => 1) : double | 1
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>no : boolean
+>(v: true) => half : (v: true) => double
+>v : true
+>true : true
+>half : double
+>(v: false) => 1 : (v: false) => 1
+>v : false
+>false : false
+>1 : 1
+
+const undeclaredArgument = same(no ? half : 1);
+>undeclaredArgument : double | 1
+>same(no ? half : 1) : double | 1
+>same : <T>(v: T) => T
+>no ? half : 1 : double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+const undeclaredMapped = [1, 2].map(v => no ? half : 1);
+>undeclaredMapped : (double | 1)[]
+>[1, 2].map(v => no ? half : 1) : (double | 1)[]
+>[1, 2].map : <R>(f: (value: bigint) => R) => R[]
+>[1, 2] : bigint[]
+>1 : 1
+>2 : 2
+>map : <R>(f: (value: bigint) => R) => R[]
+>v => no ? half : 1 : (v: bigint) => double | 1
+>v : bigint
+>no ? half : 1 : double | 1
+>no : boolean
+>half : double
+>1 : 1
+
+console.log(kinds(undeclaredBlock(), undeclaredMatch, undeclaredArgument, ...undeclaredMapped));
+>console.log(kinds(undeclaredBlock(), undeclaredMatch, undeclaredArgument, ...undeclaredMapped)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kinds(undeclaredBlock(), undeclaredMatch, undeclaredArgument, ...undeclaredMapped) : string
+>kinds : (...vs: Number[]) => string
+>undeclaredBlock() : double | 1
+>undeclaredBlock : () => double | 1
+>undeclaredMatch : double | 1
+>undeclaredArgument : double | 1
+>...undeclaredMapped : double | 1
+>undeclaredMapped : (double | 1)[]
+
+console.log([...[half, 1]], [...[1.5, 1]], same([half, 1]));
+>console.log([...[half, 1]], [...[1.5, 1]], same([half, 1])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>[...[half, 1]] : (double | bigint)[]
+>...[half, 1] : double | bigint
+>[half, 1] : (double | bigint)[]
+>half : double
+>1 : 1
+>[...[1.5, 1]] : (double | bigint)[]
+>...[1.5, 1] : double | bigint
+>[1.5, 1] : (double | bigint)[]
+>1.5 : 1.5
+>1 : 1
+>same([half, 1]) : (double | bigint)[]
+>same : <T>(v: T) => T
+>[half, 1] : (double | 1)[]
+>half : double
+>1 : 1
+
