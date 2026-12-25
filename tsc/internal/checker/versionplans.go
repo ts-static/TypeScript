@@ -344,13 +344,22 @@ func (f *actualTypeFinder) getType(node *ast.Node) *Type {
 		actual = c.getUnionType(results)
 	case ast.IsIdentifier(node):
 		if symbol := c.getResolvedSymbol(node); symbol != nil && symbol.ValueDeclaration() != nil {
-			actual = f.getTypeOfVariable(symbol.ValueDeclaration())
+			if t := c.getTypeOfSymbol(symbol); p.isGeneric(t) {
+				// Where a property is read, the checker replaces the declared type T by its constraint.
+				if actual = f.env.fill(c, t); p.isGeneric(actual) {
+					f.isOpen = true
+					return filled
+				}
+			} else {
+				actual = f.getTypeOfVariable(symbol.ValueDeclaration())
+			}
 		}
 	}
 	if actual == nil || f.failed {
 		return filled
 	}
-	if ast.IsOptionalChain(node) && p.acceptsUndefined(declared) {
+	if p.acceptsUndefined(declared) {
+		// The parts that were found don't mention that a property or element can be missing.
 		actual = c.getUnionType([]*Type{actual, c.undefinedType})
 	}
 	// Narrowing can have ruled out some members.

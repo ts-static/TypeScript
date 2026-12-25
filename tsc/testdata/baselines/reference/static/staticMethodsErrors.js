@@ -25,7 +25,7 @@ const { "0": { toUpperCase: ofCharacter } = __convert_1("none") } = "abc";
 const { toUpperCase: ofString, ...rest } = __convert_2("abc");
 const length = (key) => __bind_1("abc", key);
 const generic = (key) => __bind_1("abc", key);
-const labels = (v) => __label_1(v.toUpperCase, 1);
+const labels = (v) => __convert_3(v.toUpperCase);
 function __convert_1(v) {
     return { toUpperCase: __bind_1(v, "toUpperCase") };
 }
@@ -36,8 +36,7 @@ function __bind_1(v, name) {
 function __convert_2(v) {
     return { ...v, toUpperCase: __bind_1(v, "toUpperCase") };
 }
-function __label_1(f, label) {
-    const original = f.original ?? f;
-    return Object.defineProperties((...a) => original(...a), { label: { value: label }, original: { value: original } });
+function __convert_3(f) {
+    return Object.defineProperty(() => f(), "label", { value: 1 });
 }
 export {};

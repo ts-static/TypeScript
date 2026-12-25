@@ -1,0 +1,219 @@
+//// [tests/cases/static/staticVersionReads.ts] ////
+
+=== staticVersionReads.ts ===
+// A property is read from a value of type T. The result has the type that the constraint gives it, for every type argument.
+
+type A = { tag: "a"; q?: { p: { x?: string } } };
+>A : Symbol(A, Decl(staticVersionReads.ts, 0, 0))
+>tag : Symbol(tag, Decl(staticVersionReads.ts, 2, 10))
+>q : Symbol(q, Decl(staticVersionReads.ts, 2, 20))
+>p : Symbol(p, Decl(staticVersionReads.ts, 2, 26))
+>x : Symbol(x, Decl(staticVersionReads.ts, 2, 31))
+
+type B = { tag: "b"; q: { p: { tag: "a"; x: string } | { tag: "b"; x: string }; t: string } };
+>B : Symbol(B, Decl(staticVersionReads.ts, 2, 49))
+>tag : Symbol(tag, Decl(staticVersionReads.ts, 3, 10))
+>q : Symbol(q, Decl(staticVersionReads.ts, 3, 20))
+>p : Symbol(p, Decl(staticVersionReads.ts, 3, 25))
+>tag : Symbol(tag, Decl(staticVersionReads.ts, 3, 30))
+>x : Symbol(x, Decl(staticVersionReads.ts, 3, 40))
+>tag : Symbol(tag, Decl(staticVersionReads.ts, 3, 56))
+>x : Symbol(x, Decl(staticVersionReads.ts, 3, 66))
+>t : Symbol(t, Decl(staticVersionReads.ts, 3, 79))
+
+const access = <T extends A | B>(v: T) => v.q;
+>access : Symbol(access, Decl(staticVersionReads.ts, 5, 5))
+>T : Symbol(T, Decl(staticVersionReads.ts, 5, 16))
+>A : Symbol(A, Decl(staticVersionReads.ts, 0, 0))
+>B : Symbol(B, Decl(staticVersionReads.ts, 2, 49))
+>v : Symbol(v, Decl(staticVersionReads.ts, 5, 33))
+>T : Symbol(T, Decl(staticVersionReads.ts, 5, 16))
+>v.q : Symbol(q, Decl(staticVersionReads.ts, 2, 20), Decl(staticVersionReads.ts, 3, 20))
+>v : Symbol(v, Decl(staticVersionReads.ts, 5, 33))
+>q : Symbol(q, Decl(staticVersionReads.ts, 2, 20), Decl(staticVersionReads.ts, 3, 20))
+
+const element = <T extends A | B>(v: T) => v["q"];
+>element : Symbol(element, Decl(staticVersionReads.ts, 6, 5))
+>T : Symbol(T, Decl(staticVersionReads.ts, 6, 17))
+>A : Symbol(A, Decl(staticVersionReads.ts, 0, 0))
+>B : Symbol(B, Decl(staticVersionReads.ts, 2, 49))
+>v : Symbol(v, Decl(staticVersionReads.ts, 6, 34))
+>T : Symbol(T, Decl(staticVersionReads.ts, 6, 17))
+>v : Symbol(v, Decl(staticVersionReads.ts, 6, 34))
+>"q" : Symbol(q, Decl(staticVersionReads.ts, 2, 20), Decl(staticVersionReads.ts, 3, 20))
+
+const variable = <T extends A | B>(v: T) => {
+>variable : Symbol(variable, Decl(staticVersionReads.ts, 7, 5))
+>T : Symbol(T, Decl(staticVersionReads.ts, 7, 18))
+>A : Symbol(A, Decl(staticVersionReads.ts, 0, 0))
+>B : Symbol(B, Decl(staticVersionReads.ts, 2, 49))
+>v : Symbol(v, Decl(staticVersionReads.ts, 7, 35))
+>T : Symbol(T, Decl(staticVersionReads.ts, 7, 18))
+
+    const { q } = v;
+>q : Symbol(q, Decl(staticVersionReads.ts, 8, 11))
+>v : Symbol(v, Decl(staticVersionReads.ts, 7, 35))
+
+    return q;
+>q : Symbol(q, Decl(staticVersionReads.ts, 8, 11))
+
+};
+const parameter = <T extends A | B>({ q }: T) => q;
+>parameter : Symbol(parameter, Decl(staticVersionReads.ts, 11, 5))
+>T : Symbol(T, Decl(staticVersionReads.ts, 11, 19))
+>A : Symbol(A, Decl(staticVersionReads.ts, 0, 0))
+>B : Symbol(B, Decl(staticVersionReads.ts, 2, 49))
+>q : Symbol(q, Decl(staticVersionReads.ts, 11, 37))
+>T : Symbol(T, Decl(staticVersionReads.ts, 11, 19))
+>q : Symbol(q, Decl(staticVersionReads.ts, 11, 37))
+
+const narrowed = <T extends A | B>(v: T | undefined) => v === undefined ? undefined : v.q;
+>narrowed : Symbol(narrowed, Decl(staticVersionReads.ts, 12, 5))
+>T : Symbol(T, Decl(staticVersionReads.ts, 12, 18))
+>A : Symbol(A, Decl(staticVersionReads.ts, 0, 0))
+>B : Symbol(B, Decl(staticVersionReads.ts, 2, 49))
+>v : Symbol(v, Decl(staticVersionReads.ts, 12, 35))
+>T : Symbol(T, Decl(staticVersionReads.ts, 12, 18))
+>v : Symbol(v, Decl(staticVersionReads.ts, 12, 35))
+>undefined : Symbol(undefined)
+>undefined : Symbol(undefined)
+>v.q : Symbol(q, Decl(staticVersionReads.ts, 2, 20), Decl(staticVersionReads.ts, 3, 20))
+>v : Symbol(v, Decl(staticVersionReads.ts, 12, 35))
+>q : Symbol(q, Decl(staticVersionReads.ts, 2, 20), Decl(staticVersionReads.ts, 3, 20))
+
+const chain = <T extends { r?: A | B }>(v: T) => v.r?.q;
+>chain : Symbol(chain, Decl(staticVersionReads.ts, 13, 5))
+>T : Symbol(T, Decl(staticVersionReads.ts, 13, 15))
+>r : Symbol(r, Decl(staticVersionReads.ts, 13, 26))
+>A : Symbol(A, Decl(staticVersionReads.ts, 0, 0))
+>B : Symbol(B, Decl(staticVersionReads.ts, 2, 49))
+>v : Symbol(v, Decl(staticVersionReads.ts, 13, 40))
+>T : Symbol(T, Decl(staticVersionReads.ts, 13, 15))
+>v.r?.q : Symbol(q, Decl(staticVersionReads.ts, 2, 20), Decl(staticVersionReads.ts, 3, 20))
+>v.r : Symbol(r, Decl(staticVersionReads.ts, 13, 26))
+>v : Symbol(v, Decl(staticVersionReads.ts, 13, 40))
+>r : Symbol(r, Decl(staticVersionReads.ts, 13, 26))
+>q : Symbol(q, Decl(staticVersionReads.ts, 2, 20), Decl(staticVersionReads.ts, 3, 20))
+
+// The property can be missing.
+const none: A = { tag: "a" };
+>none : Symbol(none, Decl(staticVersionReads.ts, 16, 5))
+>A : Symbol(A, Decl(staticVersionReads.ts, 0, 0))
+>tag : Symbol(tag, Decl(staticVersionReads.ts, 16, 17))
+
+console.log(access(none), element(none), variable(none), parameter(none), narrowed(none), chain({ r: none }), chain({}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>access : Symbol(access, Decl(staticVersionReads.ts, 5, 5))
+>none : Symbol(none, Decl(staticVersionReads.ts, 16, 5))
+>element : Symbol(element, Decl(staticVersionReads.ts, 6, 5))
+>none : Symbol(none, Decl(staticVersionReads.ts, 16, 5))
+>variable : Symbol(variable, Decl(staticVersionReads.ts, 7, 5))
+>none : Symbol(none, Decl(staticVersionReads.ts, 16, 5))
+>parameter : Symbol(parameter, Decl(staticVersionReads.ts, 11, 5))
+>none : Symbol(none, Decl(staticVersionReads.ts, 16, 5))
+>narrowed : Symbol(narrowed, Decl(staticVersionReads.ts, 12, 5))
+>none : Symbol(none, Decl(staticVersionReads.ts, 16, 5))
+>chain : Symbol(chain, Decl(staticVersionReads.ts, 13, 5))
+>r : Symbol(r, Decl(staticVersionReads.ts, 17, 97))
+>none : Symbol(none, Decl(staticVersionReads.ts, 16, 5))
+>chain : Symbol(chain, Decl(staticVersionReads.ts, 13, 5))
+
+const b: B = { tag: "b", q: { p: { tag: "a", x: "x" }, t: "t" } };
+>b : Symbol(b, Decl(staticVersionReads.ts, 19, 5))
+>B : Symbol(B, Decl(staticVersionReads.ts, 2, 49))
+>tag : Symbol(tag, Decl(staticVersionReads.ts, 19, 14))
+>q : Symbol(q, Decl(staticVersionReads.ts, 19, 24))
+>p : Symbol(p, Decl(staticVersionReads.ts, 19, 29))
+>tag : Symbol(tag, Decl(staticVersionReads.ts, 19, 34))
+>x : Symbol(x, Decl(staticVersionReads.ts, 19, 44))
+>t : Symbol(t, Decl(staticVersionReads.ts, 19, 54))
+
+console.log(access(b), element(b), variable(b), parameter(b), narrowed(b), chain({ r: b }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>access : Symbol(access, Decl(staticVersionReads.ts, 5, 5))
+>b : Symbol(b, Decl(staticVersionReads.ts, 19, 5))
+>element : Symbol(element, Decl(staticVersionReads.ts, 6, 5))
+>b : Symbol(b, Decl(staticVersionReads.ts, 19, 5))
+>variable : Symbol(variable, Decl(staticVersionReads.ts, 7, 5))
+>b : Symbol(b, Decl(staticVersionReads.ts, 19, 5))
+>parameter : Symbol(parameter, Decl(staticVersionReads.ts, 11, 5))
+>b : Symbol(b, Decl(staticVersionReads.ts, 19, 5))
+>narrowed : Symbol(narrowed, Decl(staticVersionReads.ts, 12, 5))
+>b : Symbol(b, Decl(staticVersionReads.ts, 19, 5))
+>chain : Symbol(chain, Decl(staticVersionReads.ts, 13, 5))
+>r : Symbol(r, Decl(staticVersionReads.ts, 20, 82))
+>b : Symbol(b, Decl(staticVersionReads.ts, 19, 5))
+
+// Properties that the constraint doesn't declare are dropped.
+const more = { tag: "a", q: { p: { x: "x", y: "y" }, z: "z" } } as const;
+>more : Symbol(more, Decl(staticVersionReads.ts, 23, 5))
+>tag : Symbol(tag, Decl(staticVersionReads.ts, 23, 14))
+>q : Symbol(q, Decl(staticVersionReads.ts, 23, 24))
+>p : Symbol(p, Decl(staticVersionReads.ts, 23, 29))
+>x : Symbol(x, Decl(staticVersionReads.ts, 23, 34))
+>y : Symbol(y, Decl(staticVersionReads.ts, 23, 42))
+>z : Symbol(z, Decl(staticVersionReads.ts, 23, 52))
+>const : Symbol(const)
+
+console.log(access(more), element(more), variable(more), parameter(more), narrowed(more), chain({ r: more }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>access : Symbol(access, Decl(staticVersionReads.ts, 5, 5))
+>more : Symbol(more, Decl(staticVersionReads.ts, 23, 5))
+>element : Symbol(element, Decl(staticVersionReads.ts, 6, 5))
+>more : Symbol(more, Decl(staticVersionReads.ts, 23, 5))
+>variable : Symbol(variable, Decl(staticVersionReads.ts, 7, 5))
+>more : Symbol(more, Decl(staticVersionReads.ts, 23, 5))
+>parameter : Symbol(parameter, Decl(staticVersionReads.ts, 11, 5))
+>more : Symbol(more, Decl(staticVersionReads.ts, 23, 5))
+>narrowed : Symbol(narrowed, Decl(staticVersionReads.ts, 12, 5))
+>more : Symbol(more, Decl(staticVersionReads.ts, 23, 5))
+>chain : Symbol(chain, Decl(staticVersionReads.ts, 13, 5))
+>r : Symbol(r, Decl(staticVersionReads.ts, 24, 97))
+>more : Symbol(more, Decl(staticVersionReads.ts, 23, 5))
+
+// The type argument says which function it is.
+type F = (() => string) | (() => bigint);
+>F : Symbol(F, Decl(staticVersionReads.ts, 24, 110))
+
+const read = <T extends { f: () => string } | { f: () => bigint }>(v: T): F => v.f;
+>read : Symbol(read, Decl(staticVersionReads.ts, 28, 5))
+>T : Symbol(T, Decl(staticVersionReads.ts, 28, 14))
+>f : Symbol(f, Decl(staticVersionReads.ts, 28, 25))
+>f : Symbol(f, Decl(staticVersionReads.ts, 28, 47))
+>v : Symbol(v, Decl(staticVersionReads.ts, 28, 67))
+>T : Symbol(T, Decl(staticVersionReads.ts, 28, 14))
+>F : Symbol(F, Decl(staticVersionReads.ts, 24, 110))
+>v.f : Symbol(f, Decl(staticVersionReads.ts, 28, 25), Decl(staticVersionReads.ts, 28, 47))
+>v : Symbol(v, Decl(staticVersionReads.ts, 28, 67))
+>f : Symbol(f, Decl(staticVersionReads.ts, 28, 25), Decl(staticVersionReads.ts, 28, 47))
+
+const call = (f: F) => match(f, (g: () => string) => `string ${g()}`, (g: () => bigint) => `bigint ${g()}`);
+>call : Symbol(call, Decl(staticVersionReads.ts, 29, 5))
+>f : Symbol(f, Decl(staticVersionReads.ts, 29, 14))
+>F : Symbol(F, Decl(staticVersionReads.ts, 24, 110))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticVersionReads.ts, 29, 14))
+>g : Symbol(g, Decl(staticVersionReads.ts, 29, 33))
+>g : Symbol(g, Decl(staticVersionReads.ts, 29, 33))
+>g : Symbol(g, Decl(staticVersionReads.ts, 29, 71))
+>g : Symbol(g, Decl(staticVersionReads.ts, 29, 71))
+
+console.log(call(read({ f: () => "s" })), call(read({ f: () => 1 })));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>call : Symbol(call, Decl(staticVersionReads.ts, 29, 5))
+>read : Symbol(read, Decl(staticVersionReads.ts, 28, 5))
+>f : Symbol(f, Decl(staticVersionReads.ts, 30, 23))
+>call : Symbol(call, Decl(staticVersionReads.ts, 29, 5))
+>read : Symbol(read, Decl(staticVersionReads.ts, 28, 5))
+>f : Symbol(f, Decl(staticVersionReads.ts, 30, 53))
+
+export {};
+

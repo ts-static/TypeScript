@@ -1,0 +1,260 @@
+//// [tests/cases/static/staticVersionReads.ts] ////
+
+=== staticVersionReads.ts ===
+// A property is read from a value of type T. The result has the type that the constraint gives it, for every type argument.
+
+type A = { tag: "a"; q?: { p: { x?: string } } };
+>A : A
+>tag : "a"
+>q : { p: { x?: string; }; } | undefined
+>p : { x?: string; }
+>x : string | undefined
+
+type B = { tag: "b"; q: { p: { tag: "a"; x: string } | { tag: "b"; x: string }; t: string } };
+>B : B
+>tag : "b"
+>q : { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; }
+>p : { tag: "a"; x: string; } | { tag: "b"; x: string; }
+>tag : "a"
+>x : string
+>tag : "b"
+>x : string
+>t : string
+
+const access = <T extends A | B>(v: T) => v.q;
+>access : <T extends A | B>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+><T extends A | B>(v: T) => v.q : <T extends A | B>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>v : T
+>v.q : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>v : A | B
+>q : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+
+const element = <T extends A | B>(v: T) => v["q"];
+>element : <T extends A | B>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+><T extends A | B>(v: T) => v["q"] : <T extends A | B>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>v : T
+>v["q"] : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>v : A | B
+>"q" : "q"
+
+const variable = <T extends A | B>(v: T) => {
+>variable : <T extends A | B>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+><T extends A | B>(v: T) => {    const { q } = v;    return q;} : <T extends A | B>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>v : T
+
+    const { q } = v;
+>q : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>v : A | B
+
+    return q;
+>q : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+
+};
+const parameter = <T extends A | B>({ q }: T) => q;
+>parameter : <T extends A | B>({ q }: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+><T extends A | B>({ q }: T) => q : <T extends A | B>({ q }: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>q : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>q : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+
+const narrowed = <T extends A | B>(v: T | undefined) => v === undefined ? undefined : v.q;
+>narrowed : <T extends A | B>(v: T | undefined) => { p: { x?: string; }; } | undefined
+><T extends A | B>(v: T | undefined) => v === undefined ? undefined : v.q : <T extends A | B>(v: T | undefined) => { p: { x?: string; }; } | undefined
+>v : T | undefined
+>v === undefined ? undefined : v.q : { p: { x?: string; }; } | undefined
+>v === undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>undefined : undefined
+>v.q : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>v : A | B
+>q : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+
+const chain = <T extends { r?: A | B }>(v: T) => v.r?.q;
+>chain : <T extends { r?: A | B; }>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+><T extends { r?: A | B }>(v: T) => v.r?.q : <T extends { r?: A | B; }>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>r : A | B | undefined
+>v : T
+>v.r?.q : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>v.r : A | B | undefined
+>v : T
+>r : A | B | undefined
+>q : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+
+// The property can be missing.
+const none: A = { tag: "a" };
+>none : A
+>{ tag: "a" } : { tag: "a"; }
+>tag : "a"
+>"a" : "a"
+
+console.log(access(none), element(none), variable(none), parameter(none), narrowed(none), chain({ r: none }), chain({}));
+>console.log(access(none), element(none), variable(none), parameter(none), narrowed(none), chain({ r: none }), chain({})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>access(none) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>access : <T extends A | B>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>none : A
+>element(none) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>element : <T extends A | B>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>none : A
+>variable(none) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>variable : <T extends A | B>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>none : A
+>parameter(none) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>parameter : <T extends A | B>({ q }: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>none : A
+>narrowed(none) : { p: { x?: string; }; } | undefined
+>narrowed : <T extends A | B>(v: T | undefined) => { p: { x?: string; }; } | undefined
+>none : A
+>chain({ r: none }) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>chain : <T extends { r?: A | B; }>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>{ r: none } : { r: A; }
+>r : A
+>none : A
+>chain({}) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>chain : <T extends { r?: A | B; }>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>{} : {}
+
+const b: B = { tag: "b", q: { p: { tag: "a", x: "x" }, t: "t" } };
+>b : B
+>{ tag: "b", q: { p: { tag: "a", x: "x" }, t: "t" } } : { tag: "b"; q: { p: { tag: "a"; x: string; }; t: string; }; }
+>tag : "b"
+>"b" : "b"
+>q : { p: { tag: "a"; x: string; }; t: string; }
+>{ p: { tag: "a", x: "x" }, t: "t" } : { p: { tag: "a"; x: string; }; t: string; }
+>p : { tag: "a"; x: string; }
+>{ tag: "a", x: "x" } : { tag: "a"; x: string; }
+>tag : "a"
+>"a" : "a"
+>x : string
+>"x" : "x"
+>t : string
+>"t" : "t"
+
+console.log(access(b), element(b), variable(b), parameter(b), narrowed(b), chain({ r: b }));
+>console.log(access(b), element(b), variable(b), parameter(b), narrowed(b), chain({ r: b })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>access(b) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>access : <T extends A | B>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>b : B
+>element(b) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>element : <T extends A | B>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>b : B
+>variable(b) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>variable : <T extends A | B>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>b : B
+>parameter(b) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>parameter : <T extends A | B>({ q }: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>b : B
+>narrowed(b) : { p: { x?: string; }; } | undefined
+>narrowed : <T extends A | B>(v: T | undefined) => { p: { x?: string; }; } | undefined
+>b : B
+>chain({ r: b }) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>chain : <T extends { r?: A | B; }>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>{ r: b } : { r: B; }
+>r : B
+>b : B
+
+// Properties that the constraint doesn't declare are dropped.
+const more = { tag: "a", q: { p: { x: "x", y: "y" }, z: "z" } } as const;
+>more : { tag: "a"; q: { readonly p: { readonly x: "x"; readonly y: "y"; }; readonly z: "z"; }; }
+>{ tag: "a", q: { p: { x: "x", y: "y" }, z: "z" } } as const : { tag: "a"; q: { p: { x: "x"; y: "y"; }; z: "z"; }; }
+>{ tag: "a", q: { p: { x: "x", y: "y" }, z: "z" } } : { tag: "a"; q: { p: { x: "x"; y: "y"; }; z: "z"; }; }
+>tag : "a"
+>"a" : "a"
+>q : { p: { x: "x"; y: "y"; }; z: "z"; }
+>{ p: { x: "x", y: "y" }, z: "z" } : { p: { x: "x"; y: "y"; }; z: "z"; }
+>p : { x: "x"; y: "y"; }
+>{ x: "x", y: "y" } : { x: "x"; y: "y"; }
+>x : "x"
+>"x" : "x"
+>y : "y"
+>"y" : "y"
+>z : "z"
+>"z" : "z"
+
+console.log(access(more), element(more), variable(more), parameter(more), narrowed(more), chain({ r: more }));
+>console.log(access(more), element(more), variable(more), parameter(more), narrowed(more), chain({ r: more })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>access(more) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>access : <T extends A | B>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>more : { tag: "a"; q: { readonly p: { readonly x: "x"; readonly y: "y"; }; readonly z: "z"; }; }
+>element(more) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>element : <T extends A | B>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>more : { tag: "a"; q: { readonly p: { readonly x: "x"; readonly y: "y"; }; readonly z: "z"; }; }
+>variable(more) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>variable : <T extends A | B>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>more : { tag: "a"; q: { readonly p: { readonly x: "x"; readonly y: "y"; }; readonly z: "z"; }; }
+>parameter(more) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>parameter : <T extends A | B>({ q }: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>more : { tag: "a"; q: { readonly p: { readonly x: "x"; readonly y: "y"; }; readonly z: "z"; }; }
+>narrowed(more) : { p: { x?: string; }; } | undefined
+>narrowed : <T extends A | B>(v: T | undefined) => { p: { x?: string; }; } | undefined
+>more : { tag: "a"; q: { readonly p: { readonly x: "x"; readonly y: "y"; }; readonly z: "z"; }; }
+>chain({ r: more }) : { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>chain : <T extends { r?: A | B; }>(v: T) => { p: { x?: string; }; } | { p: { tag: "a"; x: string; } | { tag: "b"; x: string; }; t: string; } | undefined
+>{ r: more } : { r: { tag: "a"; q: { readonly p: { readonly x: "x"; readonly y: "y"; }; readonly z: "z"; }; }; }
+>r : { tag: "a"; q: { readonly p: { readonly x: "x"; readonly y: "y"; }; readonly z: "z"; }; }
+>more : { tag: "a"; q: { readonly p: { readonly x: "x"; readonly y: "y"; }; readonly z: "z"; }; }
+
+// The type argument says which function it is.
+type F = (() => string) | (() => bigint);
+>F : F
+
+const read = <T extends { f: () => string } | { f: () => bigint }>(v: T): F => v.f;
+>read : <T extends { f: () => string; } | { f: () => bigint; }>(v: T) => F
+><T extends { f: () => string } | { f: () => bigint }>(v: T): F => v.f : <T extends { f: () => string; } | { f: () => bigint; }>(v: T) => F
+>f : () => string
+>f : () => bigint
+>v : T
+>v.f : (() => string) | (() => bigint)
+>v : { f: () => string; } | { f: () => bigint; }
+>f : (() => string) | (() => bigint)
+
+const call = (f: F) => match(f, (g: () => string) => `string ${g()}`, (g: () => bigint) => `bigint ${g()}`);
+>call : (f: F) => string
+>(f: F) => match(f, (g: () => string) => `string ${g()}`, (g: () => bigint) => `bigint ${g()}`) : (f: F) => string
+>f : F
+>match(f, (g: () => string) => `string ${g()}`, (g: () => bigint) => `bigint ${g()}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>f : F
+>(g: () => string) => `string ${g()}` : (g: () => string) => string
+>g : () => string
+>`string ${g()}` : string
+>g() : string
+>g : () => string
+>(g: () => bigint) => `bigint ${g()}` : (g: () => bigint) => string
+>g : () => bigint
+>`bigint ${g()}` : string
+>g() : bigint
+>g : () => bigint
+
+console.log(call(read({ f: () => "s" })), call(read({ f: () => 1 })));
+>console.log(call(read({ f: () => "s" })), call(read({ f: () => 1 }))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>call(read({ f: () => "s" })) : string
+>call : (f: F) => string
+>read({ f: () => "s" }) : F
+>read : <T extends { f: () => string; } | { f: () => bigint; }>(v: T) => F
+>{ f: () => "s" } : { f: () => string; }
+>f : () => string
+>() => "s" : () => string
+>"s" : "s"
+>call(read({ f: () => 1 })) : string
+>call : (f: F) => string
+>read({ f: () => 1 }) : F
+>read : <T extends { f: () => string; } | { f: () => bigint; }>(v: T) => F
+>{ f: () => 1 } : { f: () => bigint; }
+>f : () => bigint
+>() => 1 : () => bigint
+>1 : 1
+
+export {};
+
