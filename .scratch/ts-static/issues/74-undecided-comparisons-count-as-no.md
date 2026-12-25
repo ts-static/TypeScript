@@ -1,6 +1,6 @@
 # Undecided comparisons count as "no"
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high, before new features
 Milestone: 1b
 Blocked by: 62
@@ -29,21 +29,27 @@ Found on 2026-12-25 by comparing the design with DeYoung et al., in the uncommit
 
 `failEndless` returns "not related". That is right where the answer "yes" allows something, such as a constraint. It is wrong where "no" does: choosing the first member, `checkUnionPart`, and possibly other callers of `isTypeAssignableTo` in `conversions.go`, `match.go`, `labels.go` and `versionplans.go`. `isEndlessComparison` tells the two apart, but only the check of constraints uses it.
 
-## Proposed
+## Decided
 
-Nothing here is decided.
+By the user on 2026-12-25:
 
-- Every place that relies on "no" asks `isEndlessComparison` first, and reports error 18200 or a similar one. Go through all callers of `isTypeAssignableTo` in the files of ts-static.
-- Simpler alternative: `convertsTo` in the planner fails the plan if the comparison is undecided. This gives up precise error messages.
+- The compiler proves more: "yes" by keeping the type arguments of one side, as in the experiment below, and "no" by searching for a difference level by level
+- If a comparison stays undecided and the result depends on it, it is an error that says so. This holds for the order of a union, the first member, `match`, labels and versions, and for overloads when they are built (ticket 17). Constraints already do this.
+- Rejected: to guess "yes" or "no"
+- `const b: B<string[]> = a` reports error 18200 until ticket 71 is built, not error 2322 with 50 levels
+
+Every place that relies on "no" has to ask `isEndlessComparison`. Go through all callers of `isTypeAssignableTo` in the files of ts-static.
 
 ## Done when
 
-- [ ] The program is an error, for the union and for the conversion
+- [ ] The program is error 18219, also with `Loop` from the comments, and the conversion is error 18200
+- [ ] `B<T>`-like types without `w` satisfy the constraint, see the experiment
+- [ ] Model 14 leaves far fewer than 3 % of the pairs undecided, accepts none that it shouldn't, and has no new error 2589
 - [ ] Each caller that relies on "no" is covered by a test, or by a sentence that says why it can't be reached with such types: first member, order of a union, unreachable handlers and what they rule out in `match`, labels, versions, overloads
 
 ## Comments
 
-Found on 2026-12-25 at aad98187b8, before asking the user. Nothing here is decided.
+Found on 2026-12-25 at aad98187b8, before the decision:
 
 - The problem isn't specific to `[]`. With `type Loop = Loop[]`, `B<Loop> | A<Loop>` has no error either, although every `A<Loop>` converts to `B<Loop>`.
 - `const b: B<string[]> = a` is error 2322 with 50 levels of `n.n.n`, although every value fits
