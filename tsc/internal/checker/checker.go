@@ -643,6 +643,7 @@ type Checker struct {
 	derivations                                 map[*Type]derivedType
 	fitRelations                                map[fitPair]fitRelation
 	fitRemainders                               map[fitPair][]*Type
+	differences                                 map[differenceKey]int
 	fitTests                                    map[string]*fitTest
 	unionLabels                                 map[*Type]*unionLabels
 	matchCalls                                  map[*ast.Node]*matchCall

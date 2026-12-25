@@ -569,7 +569,11 @@ func (p *conversionPlanner) getFitPlanInVersion(h *matchHandler, value *Type) *c
 					plan.members = append(plan.members, filled)
 					// All values of a member can fit the target although its type doesn't convert to it, because a missing
 					// property counts as `undefined`. Then the contents decide.
-					if slices.Contains(chosen, member) && p.chooseInVersion(member, filled, h.target) != nil {
+					match, isUndecided := (*Type)(nil), false
+					if slices.Contains(chosen, member) {
+						match, isUndecided = p.chooseInVersion(member, filled, h.target)
+					}
+					if match != nil || isUndecided {
 						plan.elements = append(plan.elements, p.buildMemberInVersion(member, filled, h.target, target, value, target))
 					} else {
 						plan.elements = append(plan.elements, fit(filled))

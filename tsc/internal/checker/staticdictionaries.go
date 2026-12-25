@@ -358,7 +358,7 @@ func (c *Checker) keepKeysAsDictionary(source *Type, constraint *Type) *Type {
 		if source.flags&TypeFlagsUnion != 0 {
 			return c.mapType(source, func(t *Type) *Type { return visit(t, target) })
 		}
-		if target = p.firstMatch(source, target.Distributed()); target == nil {
+		if target, _ = p.firstMatch(source, target.Distributed()); target == nil {
 			return source
 		}
 		switch {

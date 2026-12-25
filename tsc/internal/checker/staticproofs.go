@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"math"
 	"slices"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
@@ -20,12 +21,34 @@ import (
 // this adds nothing new. If it does, everything is checked again until nothing changes. A program has finitely many
 // declarations, and a proof with too many requirements fails, so this ends.
 //
+// If that fails, the type arguments of one side are kept as they are. With `type A<S> = { v: S; w: string; n?: A<S> }`, every
+// `A<[]>` converts to `N<string[]>`, because the source stays the same on each level, and `[]` converts to `string[]`,
+// `string[][]` and so on.
+//
 // The result is a consistent set of pairs, as described under "Recursive types" in docs/ts-static/type-theory.md: all pairs of
 // versions whose type arguments meet the requirements.
+//
+// A failed proof doesn't show that the types aren't related. That needs a difference between them, which a differenceSearch
+// looks for on the first levels. If there is none, the comparison is undecided, see isEndlessComparison. The answer "no" isn't
+// safe then: a value would become a later member of a union, although an earlier one takes it.
 
 const (
 	maxDeclarationRequirements = 20
 	maxDeclarationRounds       = 50
+	// How many versions of one declaration a proof keeps, before it takes them to grow without end
+	maxKeptVersions = 10
+	// How many levels, and how many pairs for each number of levels, a search for a difference looks at
+	maxDifferenceDepth = 40
+	maxDifferencePairs = 2000
+)
+
+// proofSide says for which type a proof keeps the type arguments, instead of proving something about all of them.
+type proofSide int32
+
+const (
+	proofSideNone proofSide = iota
+	proofSideSource
+	proofSideTarget
 )
 
 type declarationPair struct {
@@ -48,13 +71,19 @@ type declarationProof struct {
 	results    *Relation                // They only hold while the same bodies are compared
 	steps      int
 	changed    bool
+	kept       proofSide
+	versions   map[*Type]int // How often a declaration is among the types that are kept
 }
 
 // proveByDeclaration reports whether the declarations of two types show that they are related.
 func (r *Relater) proveByDeclaration(source *Type, target *Type) bool {
+	return r.proveKeeping(proofSideNone, source, target) || r.proveKeeping(proofSideSource, source, target) || r.proveKeeping(proofSideTarget, source, target)
+}
+
+func (r *Relater) proveKeeping(kept proofSide, source *Type, target *Type) bool {
 	saveReliabilityFlags := r.c.reliabilityFlags
 	defer func() { r.c.reliabilityFlags = saveReliabilityFlags }()
-	proof := &declarationProof{pairs: make(map[declarationPair]*declarationRequirements), parameters: make(map[*Type]bool)}
+	proof := &declarationProof{kept: kept, pairs: make(map[declarationPair]*declarationRequirements), parameters: make(map[*Type]bool), versions: make(map[*Type]int)}
 	compare := func(current *declarationRequirements, compare func(inner *Relater) Ternary) bool {
 		proof.current, proof.results = current, &Relation{}
 		inner := r.c.getRelater()
@@ -110,6 +139,13 @@ func (r *Relater) relateInProof(source *Type, target *Type) (Ternary, bool) {
 	if len(sourceParameters) == 0 && len(targetParameters) == 0 || c.isArrayOrTupleType(source) || c.isArrayOrTupleType(target) {
 		return TernaryFalse, false
 	}
+	var keptDeclaration *Type
+	switch proof.kept {
+	case proofSideSource:
+		keptDeclaration, sourceParameters, sourceArguments = sourceDeclaration, nil, nil
+	case proofSideTarget:
+		keptDeclaration, targetParameters, targetArguments = targetDeclaration, nil, nil
+	}
 	if len(sourceParameters) == 0 {
 		sourceDeclaration = source
 	}
@@ -119,6 +155,13 @@ func (r *Relater) relateInProof(source *Type, target *Type) (Ternary, bool) {
 	key := declarationPair{sourceDeclaration, targetDeclaration}
 	pair := proof.pairs[key]
 	if pair == nil {
+		if keptDeclaration != nil {
+			if proof.versions[keptDeclaration]++; proof.versions[keptDeclaration] > maxKeptVersions {
+				// The type grows, so there is always another pair.
+				proof.steps = maxConversionPlans
+				return TernaryFalse, true
+			}
+		}
 		pair = &declarationRequirements{}
 		pair.source, pair.sourceParameters = proof.renameParameters(c, sourceDeclaration, sourceParameters)
 		var parameters []*Type
@@ -170,6 +213,13 @@ func (proof *declarationProof) require(source *Type, target *Type) Ternary {
 	return TernaryTrue
 }
 
+// orderTargets returns the members of a union in the order in which a proof tries them. A type parameter is related to every type
+// by adding a requirement, so the members that may need none, or one that holds more often, come first.
+func (proof *declarationProof) orderTargets(source *Type, targets []*Type) []*Type {
+	isSame := func(t *Type) bool { return proof.parameters[t] == proof.parameters[source] }
+	return slices.Concat(core.Filter(targets, isSame), core.Filter(targets, func(t *Type) bool { return !isSame(t) }))
+}
+
 // isUndecidedInProof is true for types that can change their shape when a type argument is filled in. What holds for a type
 // parameter doesn't have to hold for all versions then.
 func isUndecidedInProof(c *Checker, t *Type) bool {
@@ -182,6 +232,12 @@ func (r *Relater) relateEndless(source *Type, target *Type, reportErrors bool, i
 		if r.proveByDeclaration(source, target) {
 			return TernaryTrue
 		}
+		if r.c.findDifference(source, target, r.relation) != 0 {
+			// The declarations don't say so, so a variance doesn't either.
+			r.c.reliabilityFlags |= RelationComparisonResultReportsUnmeasurable
+			r.hasDeepDifference = true
+			return TernaryFalse
+		}
 		r.isEndless = true
 	}
 	if r.endlessSteps++; r.endlessSteps > maxConversionPlans || max(len(r.sourceStack), len(r.targetStack)) >= maxConversionDepth {
@@ -192,8 +248,113 @@ func (r *Relater) relateEndless(source *Type, target *Type, reportErrors bool, i
 
 // failEndless takes two types to be unrelated because their comparison finds no end.
 func (r *Relater) failEndless() Ternary {
+	if r.search != nil {
+		return TernaryTrue
+	}
 	r.c.reliabilityFlags |= RelationComparisonResultReportsEndless | RelationComparisonResultReportsUnmeasurable
 	return TernaryFalse
+}
+
+// A differenceSearch compares two types down to a number of levels, and takes everything below to be related. So a failure shows
+// that the types aren't related, however deep they are.
+type differenceSearch struct {
+	limit   int
+	pairs   int
+	results Relation             // Only failures, which hold on every level
+	depths  map[CacheHashKey]int // The level on which a pair was compared last
+	related map[CacheHashKey]int // The highest level on which no difference was found
+}
+
+type differenceKey struct {
+	source, target *Type
+	relation       *Relation
+}
+
+// enter reports whether a pair has to be compared on a level.
+func (s *differenceSearch) enter(id CacheHashKey, depth int) bool {
+	if depth >= s.limit || s.pairs >= maxDifferencePairs {
+		return false
+	}
+	if related, ok := s.related[id]; ok && related <= depth {
+		return false
+	}
+	s.pairs++
+	s.depths[id] = depth
+	return true
+}
+
+// leave records that no difference was found.
+func (s *differenceSearch) leave(id CacheHashKey) {
+	s.related[id] = s.depths[id]
+}
+
+// findDifference returns the number of levels after which two types are found to be unrelated, or 0 if this isn't found out.
+func (c *Checker) findDifference(source *Type, target *Type, relation *Relation) int {
+	key := differenceKey{source, target, relation}
+	if limit, ok := c.differences[key]; ok {
+		return limit
+	}
+	result := 0
+	for limit := 5; limit <= maxDifferenceDepth && result == 0; limit *= 2 {
+		r := c.getRelater()
+		r.relation = relation
+		if !r.isRelatedWithin(limit, source, target, false /*reportErrors*/, nil /*headMessage*/) {
+			result = limit
+		}
+		isCut := r.search.pairs >= maxDifferencePairs
+		c.putRelater(r)
+		if isCut {
+			break
+		}
+	}
+	if c.differences == nil {
+		c.differences = make(map[differenceKey]int)
+	}
+	c.differences[key] = result
+	return result
+}
+
+// isRelatedWithin compares two types down to a number of levels.
+func (r *Relater) isRelatedWithin(limit int, source *Type, target *Type, reportErrors bool, headMessage *diagnostics.Message) bool {
+	c := r.c
+	saveReliabilityFlags := c.reliabilityFlags
+	defer func() { c.reliabilityFlags = saveReliabilityFlags }()
+	c.reliabilityFlags = 0
+	r.search = &differenceSearch{limit: limit, depths: make(map[CacheHashKey]int), related: make(map[CacheHashKey]int)}
+	r.relationCount = math.MaxInt
+	// The comparison can need the answer for other types, such as those of a condition, which can be undecided.
+	return r.isRelatedToEx(source, target, RecursionFlagsBoth, reportErrors, headMessage, IntersectionStateNone) != TernaryFalse ||
+		c.reliabilityFlags&RelationComparisonResultReportsEndless != 0
+}
+
+// explainEndless replaces the error for two types that grow by one that names a difference, or says that none was found.
+func (r *Relater) explainEndless(source *Type, target *Type, headMessage *diagnostics.Message) {
+	c := r.c
+	limit := c.findDifference(source, target, r.relation)
+	if limit == 0 {
+		if r.relation == c.assignableRelation {
+			r.errorChain = nil
+			r.reportError(diagnostics.Converting_type_0_to_type_1_needs_ever_larger_types, c.TypeToString(source), c.TypeToString(target))
+		}
+		return
+	}
+	for first := 1; first < limit; first++ {
+		// The difference that is closest to the top is the easiest one to understand.
+		nearest := c.getRelater()
+		nearest.relation = r.relation
+		isRelated := nearest.isRelatedWithin(first, source, target, false /*reportErrors*/, nil /*headMessage*/)
+		c.putRelater(nearest)
+		if !isRelated {
+			limit = first
+			break
+		}
+	}
+	other := c.getRelater()
+	other.relation, other.errorNode = r.relation, r.errorNode
+	if !other.isRelatedWithin(limit, source, target, true /*reportErrors*/, headMessage) && other.errorChain != nil {
+		r.errorNode, r.errorChain, r.relatedInfo = other.errorNode, other.errorChain, other.relatedInfo
+	}
+	c.putRelater(other)
 }
 
 // checkMeasuredArguments is called when the variance of a generic type depends on itself. TypeScript ignores this use, which is
@@ -214,7 +375,8 @@ func (r *Relater) checkMeasuredArguments(symbol *ast.Symbol, parameters []*Type,
 	}
 }
 
-// isEndlessComparison reports whether two types aren't assignable only because their comparison finds no end.
+// isEndlessComparison reports whether it is unknown if two types are assignable, because their comparison finds no end. Where the
+// answer "no" allows something, such as skipping a member of a union, this has to be an error.
 func (c *Checker) isEndlessComparison(source *Type, target *Type) bool {
 	if !c.static {
 		return false
@@ -222,7 +384,8 @@ func (c *Checker) isEndlessComparison(source *Type, target *Type) bool {
 	saveReliabilityFlags := c.reliabilityFlags
 	defer func() { c.reliabilityFlags = saveReliabilityFlags }()
 	c.reliabilityFlags = 0
-	return !c.isTypeAssignableTo(source, target) && c.reliabilityFlags&RelationComparisonResultReportsEndless != 0
+	return !c.isTypeAssignableTo(source, target) && c.reliabilityFlags&RelationComparisonResultReportsEndless != 0 &&
+		c.findDifference(source, target, c.assignableRelation) == 0
 }
 
 // checkConstraint reports a type argument that doesn't satisfy its constraint, if there is a node.

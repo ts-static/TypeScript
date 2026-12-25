@@ -4130,6 +4130,8 @@ var A_parameter_of_type_1_can_get_the_value_0_because_the_number_of_arguments_is
 
 var This_argument_of_type_0_needs_a_different_conversion_for_each_parameter_that_it_can_reach_because_the_number_of_arguments_before_it_is_not_known_A_single_element_as_in_f_xs_0_y_keeps_the_others_in_their_places = &Message{code: 18279, category: CategoryError, key: "This_argument_of_type_0_needs_a_different_conversion_for_each_parameter_that_it_can_reach_because_th_18279", text: "This argument of type '{0}' needs a different conversion for each parameter that it can reach, because the number of arguments before it is not known. A single element, as in 'f(xs[0], y)', keeps the others in their places."}
 
+var Checking_whether_type_0_converts_to_the_earlier_member_1_of_this_union_needs_ever_larger_types = &Message{code: 18285, category: CategoryError, key: "Checking_whether_type_0_converts_to_the_earlier_member_1_of_this_union_needs_ever_larger_types_18285", text: "Checking whether type '{0}' converts to the earlier member '{1}' of this union needs ever larger types."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6735,6 +6737,7 @@ var allMessages = [...]**Message{
 	&An_argument_of_type_0_can_also_reach_a_parameter_of_type_1_because_the_number_of_arguments_before_it_is_not_known_A_single_element_as_in_f_xs_0_y_keeps_the_others_in_their_places,
 	&A_parameter_of_type_1_can_get_the_value_0_because_the_number_of_arguments_is_not_known,
 	&This_argument_of_type_0_needs_a_different_conversion_for_each_parameter_that_it_can_reach_because_the_number_of_arguments_before_it_is_not_known_A_single_element_as_in_f_xs_0_y_keeps_the_others_in_their_places,
+	&Checking_whether_type_0_converts_to_the_earlier_member_1_of_this_union_needs_ever_larger_types,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

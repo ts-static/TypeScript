@@ -1,0 +1,229 @@
+//// [tests/cases/static/staticUndecidedComparisonsDecided.ts] ////
+
+=== staticUndecidedComparisonsDecided.ts ===
+// Unions of types that contain ever larger versions of themselves, where the compiler finds out which member takes a value. See
+// staticUndecidedComparisons.ts for the errors.
+
+type Nested<T> = { v: T; n?: Nested<T[]> };
+>Nested : Nested<T>
+>v : T
+>n : Nested<T[]> | undefined
+
+type Plain<S> = { v: S; n?: Plain<S> };
+>Plain : Plain<S>
+>v : S
+>n : Plain<S> | undefined
+
+type Named<S> = { v: S; w: string; n?: Named<S> };
+>Named : Named<S>
+>v : S
+>w : string
+>n : Named<S> | undefined
+
+type Numbered<S> = { n?: Numbered<S[]>; w: bigint; v: S };
+>Numbered : Numbered<S>
+>n : Numbered<S[]> | undefined
+>w : bigint
+>v : S
+
+// The first member takes nothing, because `w` differs. The comparison finds `n` first, which has no end.
+const named: Named<[]> = { v: [], w: "keep" };
+>named : Named<[]>
+>{ v: [], w: "keep" } : { v: []; w: string; }
+>v : []
+>[] : []
+>w : string
+>"keep" : "keep"
+
+const keep = (n: Named<[]>): Numbered<string[]> | Named<[]> => n;
+>keep : (n: Named<[]>) => Numbered<string[]> | Named<[]>
+>(n: Named<[]>): Numbered<string[]> | Named<[]> => n : (n: Named<[]>) => Numbered<string[]> | Named<[]>
+>n : Named<[]>
+>n : Named<[]>
+
+console.log(match(keep(named), (n: { w: bigint }) => "numbered", (n: { w: string }) => n.w));
+>console.log(match(keep(named), (n: { w: bigint }) => "numbered", (n: { w: string }) => n.w)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>match(keep(named), (n: { w: bigint }) => "numbered", (n: { w: string }) => n.w) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>keep(named) : Numbered<string[]> | Named<[]>
+>keep : (n: Named<[]>) => Numbered<string[]> | Named<[]>
+>named : Named<[]>
+>(n: { w: bigint }) => "numbered" : (n: { w: bigint; }) => "numbered"
+>n : { w: bigint; }
+>w : bigint
+>"numbered" : "numbered"
+>(n: { w: string }) => n.w : (n: { w: string; }) => string
+>n : { w: string; }
+>w : string
+>n.w : string
+>n : { w: string; }
+>w : string
+
+// The difference is on a level below
+type Deep<T> = { v: T extends string[][][] ? bigint : T; n?: Deep<T[]> };
+>Deep : Deep<T>
+>v : T extends string[][][] ? bigint : T
+>n : Deep<T[]> | undefined
+
+const plain: Plain<string> = { v: "a", n: { v: "b" } };
+>plain : Plain<string>
+>{ v: "a", n: { v: "b" } } : { v: string; n: { v: string; }; }
+>v : string
+>"a" : "a"
+>n : { v: string; }
+>{ v: "b" } : { v: string; }
+>v : string
+>"b" : "b"
+
+const deepen = (p: Plain<string>): Deep<string> | Plain<string> => p;
+>deepen : (p: Plain<string>) => Deep<string> | Plain<string>
+>(p: Plain<string>): Deep<string> | Plain<string> => p : (p: Plain<string>) => Deep<string> | Plain<string>
+>p : Plain<string>
+>p : Plain<string>
+
+console.log(deepen(plain).v, deepen(plain).n?.v);
+>console.log(deepen(plain).v, deepen(plain).n?.v) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>deepen(plain).v : string
+>deepen(plain) : Deep<string> | Plain<string>
+>deepen : (p: Plain<string>) => Deep<string> | Plain<string>
+>plain : Plain<string>
+>v : string
+>deepen(plain).n?.v : string | string[] | undefined
+>deepen(plain).n : Deep<string[]> | Plain<string> | undefined
+>deepen(plain) : Deep<string> | Plain<string>
+>deepen : (p: Plain<string>) => Deep<string> | Plain<string>
+>plain : Plain<string>
+>n : Deep<string[]> | Plain<string> | undefined
+>v : string | string[] | undefined
+
+// One of the types stays the same on each level
+const first = <T extends Nested<string[]>>(t: T): string[] => t.n?.v[0] ?? t.v;
+>first : <T extends Nested<string[]>>(t: T) => string[]
+><T extends Nested<string[]>>(t: T): string[] => t.n?.v[0] ?? t.v : <T extends Nested<string[]>>(t: T) => string[]
+>t : T
+>t.n?.v[0] ?? t.v : string[]
+>t.n?.v[0] : string[] | undefined
+>t.n?.v : string[][] | undefined
+>t.n : Nested<string[][]> | undefined
+>t : T
+>n : Nested<string[][]> | undefined
+>v : string[][] | undefined
+>0 : 0
+>t.v : string[]
+>t : T
+>v : string[]
+
+console.log(first<Plain<[]>>({ v: [], n: { v: [] } }));
+>console.log(first<Plain<[]>>({ v: [], n: { v: [] } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>first<Plain<[]>>({ v: [], n: { v: [] } }) : string[]
+>first : <T extends Nested<string[]>>(t: T) => string[]
+>{ v: [], n: { v: [] } } : { v: []; n: { v: []; }; }
+>v : []
+>[] : []
+>n : { v: []; }
+>{ v: [] } : { v: []; }
+>v : []
+>[] : []
+
+type Texts = string | Texts[];
+>Texts : Texts
+
+const count = (t: Texts): bigint => match(t, (t: string) => 1, (ts: Texts[]) => ts.length);
+>count : (t: Texts) => bigint
+>(t: Texts): bigint => match(t, (t: string) => 1, (ts: Texts[]) => ts.length) : (t: Texts) => bigint
+>t : Texts
+>match(t, (t: string) => 1, (ts: Texts[]) => ts.length) : bigint
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>t : Texts
+>(t: string) => 1 : (t: string) => 1
+>t : string
+>1 : 1
+>(ts: Texts[]) => ts.length : (ts: Texts[]) => bigint
+>ts : Texts[]
+>ts.length : bigint
+>ts : Texts[]
+>length : bigint
+
+const sum = <T extends Plain<Texts>>(t: T): bigint => count(t.v) + count(t.n?.v ?? "");
+>sum : <T extends Plain<Texts>>(t: T) => bigint
+><T extends Plain<Texts>>(t: T): bigint => count(t.v) + count(t.n?.v ?? "") : <T extends Plain<Texts>>(t: T) => bigint
+>t : T
+>count(t.v) + count(t.n?.v ?? "") : bigint
+>count(t.v) : bigint
+>count : (t: Texts) => bigint
+>t.v : Texts
+>t : T
+>v : Texts
+>count(t.n?.v ?? "") : bigint
+>count : (t: Texts) => bigint
+>t.n?.v ?? "" : Texts
+>t.n?.v : Texts | undefined
+>t.n : Plain<Texts> | undefined
+>t : T
+>n : Plain<Texts> | undefined
+>v : Texts | undefined
+>"" : ""
+
+console.log(sum<Nested<string>>({ v: "a", n: { v: ["b", "c", "d"] } }));
+>console.log(sum<Nested<string>>({ v: "a", n: { v: ["b", "c", "d"] } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sum<Nested<string>>({ v: "a", n: { v: ["b", "c", "d"] } }) : bigint
+>sum : <T extends Plain<Texts>>(t: T) => bigint
+>{ v: "a", n: { v: ["b", "c", "d"] } } : { v: string; n: { v: string[]; }; }
+>v : string
+>"a" : "a"
+>n : { v: string[]; }
+>{ v: ["b", "c", "d"] } : { v: string[]; }
+>v : string[]
+>["b", "c", "d"] : string[]
+>"b" : "b"
+>"c" : "c"
+>"d" : "d"
+
+// A union as a type argument
+type Pair<S, T> = { v: [S, "a"]; n?: Pair<(x: T) => string, S> };
+>Pair : Pair<S, T>
+>v : [S, "a"]
+>n : Pair<(x: T) => string, S> | undefined
+>x : T
+
+type Wider<S, T> = { v: [S, string]; n?: Wider<(x: T) => string, S> };
+>Wider : Wider<S, T>
+>v : [S, string]
+>n : Wider<(x: T) => string, S> | undefined
+>x : T
+
+const pair = <T extends Wider<string, string>>(t: T): string => t.v[1];
+>pair : <T extends Wider<string, string>>(t: T) => string
+><T extends Wider<string, string>>(t: T): string => t.v[1] : <T extends Wider<string, string>>(t: T) => string
+>t : T
+>t.v[1] : string
+>t.v : [string, string]
+>t : T
+>v : [string, string]
+>1 : 1
+
+console.log(pair<Pair<string, string>>({ v: ["b", "a"] }));
+>console.log(pair<Pair<string, string>>({ v: ["b", "a"] })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>pair<Pair<string, string>>({ v: ["b", "a"] }) : string
+>pair : <T extends Wider<string, string>>(t: T) => string
+>{ v: ["b", "a"] } : { v: [string, "a"]; }
+>v : [string, "a"]
+>["b", "a"] : [string, "a"]
+>"b" : "b"
+>"a" : "a"
+

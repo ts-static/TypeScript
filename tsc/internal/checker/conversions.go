@@ -320,7 +320,11 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 	source, target, open := plan.source, plan.target, plan.open
 	targets := target.Distributed()
 	if p.isGeneric(source) {
-		first := p.firstMatch(source, targets)
+		first, isUndecided := p.firstMatch(source, targets)
+		if isUndecided {
+			plan.fail(diagnostics.Converting_type_0_to_type_1_needs_ever_larger_types)
+			return
+		}
 		if first != nil && (p.c.isTypeIdenticalTo(source, first) || p.c.isTypeIdenticalTo(p.getMatchedType(source), first)) {
 			// A value that has type T is unchanged, also if `match` ruled out some values of T.
 			plan.kind = conversionPlanKindChoice
@@ -369,13 +373,19 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 
 	// The members that a value of the source type could fit, going by its contents.
 	candidates := core.Filter(targets, func(t *Type) bool { return p.mayFit(source, t, open, 0) })
-	match := p.firstMatch(source, candidates)
+	match, isUndecided := p.firstMatch(source, candidates)
 	switch {
+	case isUndecided:
+		plan.fail(diagnostics.Converting_type_0_to_type_1_needs_ever_larger_types)
 	case len(candidates) == 0:
 		plan.fail(diagnostics.Type_0_cannot_be_converted_to_type_1_because_they_are_different_kinds_of_values)
 	case match == nil:
 		// No member takes the whole type, so a property with a union of types decides.
-		candidates = p.selectPartTargets(source, candidates)
+		candidates, isUndecided = p.selectPartTargets(source, candidates)
+		if isUndecided {
+			plan.fail(diagnostics.Converting_type_0_to_type_1_needs_ever_larger_types)
+			return
+		}
 		if len(candidates) == 0 {
 			plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
 			return
@@ -400,17 +410,29 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 	}
 }
 
-// firstMatch returns the first of several types to which the whole source type converts, or nil.
-func (p *conversionPlanner) firstMatch(source *Type, targets []*Type) *Type {
-	return core.Find(targets, func(t *Type) bool { return p.mayFit(source, t, false /*open*/, 0) && p.c.isTypeAssignableTo(source, t) })
+// firstMatch returns the first of several types to which the whole source type converts, or nil. It is undecided if the source
+// could also convert to an earlier type, because comparing them finds no end.
+func (p *conversionPlanner) firstMatch(source *Type, targets []*Type) (match *Type, isUndecided bool) {
+	for _, t := range targets {
+		if !p.mayFit(source, t, false /*open*/, 0) {
+			continue
+		}
+		if p.c.isTypeAssignableTo(source, t) {
+			return t, false
+		}
+		if p.c.isEndlessComparison(source, t) {
+			return nil, true
+		}
+	}
+	return nil, false
 }
 
 // selectPartTargets removes the members of a union that no part of a record or tuple converts to first. A part has one
-// type of the union for each property, such as one literal.
-func (p *conversionPlanner) selectPartTargets(source *Type, candidates []*Type) []*Type {
+// type of the union for each property, such as one literal. As in firstMatch, the answer can be undecided.
+func (p *conversionPlanner) selectPartTargets(source *Type, candidates []*Type) (selected []*Type, isUndecided bool) {
 	c := p.c
 	if p.kindOf(source) != valueKindRecord && !isTupleType(source) || core.Some(candidates, p.isGeneric) {
-		return candidates
+		return candidates, false
 	}
 	properties := p.getDataProperties(source)
 	// The types that a property has in the parts that convert to the target.
@@ -421,7 +443,16 @@ func (p *conversionPlanner) selectPartTargets(source *Type, candidates []*Type) 
 			// A tuple can't drop an element.
 			return core.IfElse(isTupleType(source), nil, types)
 		}
-		return core.Filter(types, func(t *Type) bool { return p.partConvertsTo(t, targetProp) })
+		return core.Filter(types, func(t *Type) bool {
+			if p.partConvertsTo(t, targetProp) {
+				return true
+			}
+			if t == c.missingType || !c.isEndlessComparison(t, c.getNonMissingTypeOfSymbol(targetProp)) {
+				return false
+			}
+			isUndecided = true
+			return true
+		})
 	}
 	minLength, maxLength, _ := p.getLengths(source)
 	converts := func(target *Type) bool {
@@ -436,16 +467,22 @@ func (p *conversionPlanner) selectPartTargets(source *Type, candidates []*Type) 
 			return core.Every(getTypes(prop, other), func(t *Type) bool { return slices.Contains(types, t) })
 		})
 	}
-	var selected []*Type
 	for _, t := range candidates {
-		if converts(t) && !core.Some(selected, func(earlier *Type) bool { return takesPartsOf(earlier, t) }) {
+		isUndecided = false
+		if !converts(t) {
+			continue
+		}
+		if isUndecided {
+			return nil, true
+		}
+		if !core.Some(selected, func(earlier *Type) bool { return takesPartsOf(earlier, t) }) {
 			selected = append(selected, t)
 		}
 	}
 	if len(selected) == 0 && !isTupleType(source) {
-		return candidates
+		return candidates, false
 	}
-	return selected
+	return selected, false
 }
 
 // getPartTypes returns the types that a property has in the parts of a record or tuple. For an optional property, one of them
@@ -919,7 +956,7 @@ func (p *conversionPlanner) mayFit(source *Type, target *Type, open bool, depth 
 	}
 	if kind != valueKindRecord {
 		// Only the type of a function decides.
-		return open || c.isTypeAssignableTo(source, target)
+		return open || c.isTypeAssignableTo(source, target) || c.isEndlessComparison(source, target)
 	}
 	for _, prop := range c.getPropertiesOfType(target) {
 		optional := prop.Flags()&ast.SymbolFlagsOptional != 0

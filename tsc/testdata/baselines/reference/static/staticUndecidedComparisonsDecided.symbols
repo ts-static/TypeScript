@@ -1,0 +1,230 @@
+//// [tests/cases/static/staticUndecidedComparisonsDecided.ts] ////
+
+=== staticUndecidedComparisonsDecided.ts ===
+// Unions of types that contain ever larger versions of themselves, where the compiler finds out which member takes a value. See
+// staticUndecidedComparisons.ts for the errors.
+
+type Nested<T> = { v: T; n?: Nested<T[]> };
+>Nested : Symbol(Nested, Decl(staticUndecidedComparisonsDecided.ts, 0, 0))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 3, 12))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 3, 18))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 3, 12))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 3, 24))
+>Nested : Symbol(Nested, Decl(staticUndecidedComparisonsDecided.ts, 0, 0))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 3, 12))
+
+type Plain<S> = { v: S; n?: Plain<S> };
+>Plain : Symbol(Plain, Decl(staticUndecidedComparisonsDecided.ts, 3, 43))
+>S : Symbol(S, Decl(staticUndecidedComparisonsDecided.ts, 4, 11))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 4, 17))
+>S : Symbol(S, Decl(staticUndecidedComparisonsDecided.ts, 4, 11))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 4, 23))
+>Plain : Symbol(Plain, Decl(staticUndecidedComparisonsDecided.ts, 3, 43))
+>S : Symbol(S, Decl(staticUndecidedComparisonsDecided.ts, 4, 11))
+
+type Named<S> = { v: S; w: string; n?: Named<S> };
+>Named : Symbol(Named, Decl(staticUndecidedComparisonsDecided.ts, 4, 39))
+>S : Symbol(S, Decl(staticUndecidedComparisonsDecided.ts, 5, 11))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 5, 17))
+>S : Symbol(S, Decl(staticUndecidedComparisonsDecided.ts, 5, 11))
+>w : Symbol(w, Decl(staticUndecidedComparisonsDecided.ts, 5, 23))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 5, 34))
+>Named : Symbol(Named, Decl(staticUndecidedComparisonsDecided.ts, 4, 39))
+>S : Symbol(S, Decl(staticUndecidedComparisonsDecided.ts, 5, 11))
+
+type Numbered<S> = { n?: Numbered<S[]>; w: bigint; v: S };
+>Numbered : Symbol(Numbered, Decl(staticUndecidedComparisonsDecided.ts, 5, 50))
+>S : Symbol(S, Decl(staticUndecidedComparisonsDecided.ts, 6, 14))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 6, 20))
+>Numbered : Symbol(Numbered, Decl(staticUndecidedComparisonsDecided.ts, 5, 50))
+>S : Symbol(S, Decl(staticUndecidedComparisonsDecided.ts, 6, 14))
+>w : Symbol(w, Decl(staticUndecidedComparisonsDecided.ts, 6, 39))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 6, 50))
+>S : Symbol(S, Decl(staticUndecidedComparisonsDecided.ts, 6, 14))
+
+// The first member takes nothing, because `w` differs. The comparison finds `n` first, which has no end.
+const named: Named<[]> = { v: [], w: "keep" };
+>named : Symbol(named, Decl(staticUndecidedComparisonsDecided.ts, 9, 5))
+>Named : Symbol(Named, Decl(staticUndecidedComparisonsDecided.ts, 4, 39))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 9, 26))
+>w : Symbol(w, Decl(staticUndecidedComparisonsDecided.ts, 9, 33))
+
+const keep = (n: Named<[]>): Numbered<string[]> | Named<[]> => n;
+>keep : Symbol(keep, Decl(staticUndecidedComparisonsDecided.ts, 10, 5))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 10, 14))
+>Named : Symbol(Named, Decl(staticUndecidedComparisonsDecided.ts, 4, 39))
+>Numbered : Symbol(Numbered, Decl(staticUndecidedComparisonsDecided.ts, 5, 50))
+>Named : Symbol(Named, Decl(staticUndecidedComparisonsDecided.ts, 4, 39))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 10, 14))
+
+console.log(match(keep(named), (n: { w: bigint }) => "numbered", (n: { w: string }) => n.w));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>keep : Symbol(keep, Decl(staticUndecidedComparisonsDecided.ts, 10, 5))
+>named : Symbol(named, Decl(staticUndecidedComparisonsDecided.ts, 9, 5))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 11, 32))
+>w : Symbol(w, Decl(staticUndecidedComparisonsDecided.ts, 11, 36))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 11, 66))
+>w : Symbol(w, Decl(staticUndecidedComparisonsDecided.ts, 11, 70))
+>n.w : Symbol(w, Decl(staticUndecidedComparisonsDecided.ts, 11, 70))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 11, 66))
+>w : Symbol(w, Decl(staticUndecidedComparisonsDecided.ts, 11, 70))
+
+// The difference is on a level below
+type Deep<T> = { v: T extends string[][][] ? bigint : T; n?: Deep<T[]> };
+>Deep : Symbol(Deep, Decl(staticUndecidedComparisonsDecided.ts, 11, 93))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 14, 10))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 14, 16))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 14, 10))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 14, 10))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 14, 56))
+>Deep : Symbol(Deep, Decl(staticUndecidedComparisonsDecided.ts, 11, 93))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 14, 10))
+
+const plain: Plain<string> = { v: "a", n: { v: "b" } };
+>plain : Symbol(plain, Decl(staticUndecidedComparisonsDecided.ts, 15, 5))
+>Plain : Symbol(Plain, Decl(staticUndecidedComparisonsDecided.ts, 3, 43))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 15, 30))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 15, 38))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 15, 43))
+
+const deepen = (p: Plain<string>): Deep<string> | Plain<string> => p;
+>deepen : Symbol(deepen, Decl(staticUndecidedComparisonsDecided.ts, 16, 5))
+>p : Symbol(p, Decl(staticUndecidedComparisonsDecided.ts, 16, 16))
+>Plain : Symbol(Plain, Decl(staticUndecidedComparisonsDecided.ts, 3, 43))
+>Deep : Symbol(Deep, Decl(staticUndecidedComparisonsDecided.ts, 11, 93))
+>Plain : Symbol(Plain, Decl(staticUndecidedComparisonsDecided.ts, 3, 43))
+>p : Symbol(p, Decl(staticUndecidedComparisonsDecided.ts, 16, 16))
+
+console.log(deepen(plain).v, deepen(plain).n?.v);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>deepen(plain).v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 14, 16), Decl(staticUndecidedComparisonsDecided.ts, 4, 17))
+>deepen : Symbol(deepen, Decl(staticUndecidedComparisonsDecided.ts, 16, 5))
+>plain : Symbol(plain, Decl(staticUndecidedComparisonsDecided.ts, 15, 5))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 14, 16), Decl(staticUndecidedComparisonsDecided.ts, 4, 17))
+>deepen(plain).n?.v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 14, 16), Decl(staticUndecidedComparisonsDecided.ts, 4, 17))
+>deepen(plain).n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 14, 56), Decl(staticUndecidedComparisonsDecided.ts, 4, 23))
+>deepen : Symbol(deepen, Decl(staticUndecidedComparisonsDecided.ts, 16, 5))
+>plain : Symbol(plain, Decl(staticUndecidedComparisonsDecided.ts, 15, 5))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 14, 56), Decl(staticUndecidedComparisonsDecided.ts, 4, 23))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 14, 16), Decl(staticUndecidedComparisonsDecided.ts, 4, 17))
+
+// One of the types stays the same on each level
+const first = <T extends Nested<string[]>>(t: T): string[] => t.n?.v[0] ?? t.v;
+>first : Symbol(first, Decl(staticUndecidedComparisonsDecided.ts, 20, 5))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 20, 15))
+>Nested : Symbol(Nested, Decl(staticUndecidedComparisonsDecided.ts, 0, 0))
+>t : Symbol(t, Decl(staticUndecidedComparisonsDecided.ts, 20, 43))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 20, 15))
+>t.n?.v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 3, 18))
+>t.n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 3, 24))
+>t : Symbol(t, Decl(staticUndecidedComparisonsDecided.ts, 20, 43))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 3, 24))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 3, 18))
+>t.v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 3, 18))
+>t : Symbol(t, Decl(staticUndecidedComparisonsDecided.ts, 20, 43))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 3, 18))
+
+console.log(first<Plain<[]>>({ v: [], n: { v: [] } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>first : Symbol(first, Decl(staticUndecidedComparisonsDecided.ts, 20, 5))
+>Plain : Symbol(Plain, Decl(staticUndecidedComparisonsDecided.ts, 3, 43))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 21, 30))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 21, 37))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 21, 42))
+
+type Texts = string | Texts[];
+>Texts : Symbol(Texts, Decl(staticUndecidedComparisonsDecided.ts, 21, 55))
+>Texts : Symbol(Texts, Decl(staticUndecidedComparisonsDecided.ts, 21, 55))
+
+const count = (t: Texts): bigint => match(t, (t: string) => 1, (ts: Texts[]) => ts.length);
+>count : Symbol(count, Decl(staticUndecidedComparisonsDecided.ts, 23, 5))
+>t : Symbol(t, Decl(staticUndecidedComparisonsDecided.ts, 23, 15))
+>Texts : Symbol(Texts, Decl(staticUndecidedComparisonsDecided.ts, 21, 55))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>t : Symbol(t, Decl(staticUndecidedComparisonsDecided.ts, 23, 15))
+>t : Symbol(t, Decl(staticUndecidedComparisonsDecided.ts, 23, 46))
+>ts : Symbol(ts, Decl(staticUndecidedComparisonsDecided.ts, 23, 64))
+>Texts : Symbol(Texts, Decl(staticUndecidedComparisonsDecided.ts, 21, 55))
+>ts.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>ts : Symbol(ts, Decl(staticUndecidedComparisonsDecided.ts, 23, 64))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+
+const sum = <T extends Plain<Texts>>(t: T): bigint => count(t.v) + count(t.n?.v ?? "");
+>sum : Symbol(sum, Decl(staticUndecidedComparisonsDecided.ts, 24, 5))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 24, 13))
+>Plain : Symbol(Plain, Decl(staticUndecidedComparisonsDecided.ts, 3, 43))
+>Texts : Symbol(Texts, Decl(staticUndecidedComparisonsDecided.ts, 21, 55))
+>t : Symbol(t, Decl(staticUndecidedComparisonsDecided.ts, 24, 37))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 24, 13))
+>count : Symbol(count, Decl(staticUndecidedComparisonsDecided.ts, 23, 5))
+>t.v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 4, 17))
+>t : Symbol(t, Decl(staticUndecidedComparisonsDecided.ts, 24, 37))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 4, 17))
+>count : Symbol(count, Decl(staticUndecidedComparisonsDecided.ts, 23, 5))
+>t.n?.v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 4, 17))
+>t.n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 4, 23))
+>t : Symbol(t, Decl(staticUndecidedComparisonsDecided.ts, 24, 37))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 4, 23))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 4, 17))
+
+console.log(sum<Nested<string>>({ v: "a", n: { v: ["b", "c", "d"] } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>sum : Symbol(sum, Decl(staticUndecidedComparisonsDecided.ts, 24, 5))
+>Nested : Symbol(Nested, Decl(staticUndecidedComparisonsDecided.ts, 0, 0))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 25, 33))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 25, 41))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 25, 46))
+
+// A union as a type argument
+type Pair<S, T> = { v: [S, "a"]; n?: Pair<(x: T) => string, S> };
+>Pair : Symbol(Pair, Decl(staticUndecidedComparisonsDecided.ts, 25, 72))
+>S : Symbol(S, Decl(staticUndecidedComparisonsDecided.ts, 28, 10))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 28, 12))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 28, 19))
+>S : Symbol(S, Decl(staticUndecidedComparisonsDecided.ts, 28, 10))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 28, 32))
+>Pair : Symbol(Pair, Decl(staticUndecidedComparisonsDecided.ts, 25, 72))
+>x : Symbol(x, Decl(staticUndecidedComparisonsDecided.ts, 28, 43))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 28, 12))
+>S : Symbol(S, Decl(staticUndecidedComparisonsDecided.ts, 28, 10))
+
+type Wider<S, T> = { v: [S, string]; n?: Wider<(x: T) => string, S> };
+>Wider : Symbol(Wider, Decl(staticUndecidedComparisonsDecided.ts, 28, 65))
+>S : Symbol(S, Decl(staticUndecidedComparisonsDecided.ts, 29, 11))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 29, 13))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 29, 20))
+>S : Symbol(S, Decl(staticUndecidedComparisonsDecided.ts, 29, 11))
+>n : Symbol(n, Decl(staticUndecidedComparisonsDecided.ts, 29, 36))
+>Wider : Symbol(Wider, Decl(staticUndecidedComparisonsDecided.ts, 28, 65))
+>x : Symbol(x, Decl(staticUndecidedComparisonsDecided.ts, 29, 48))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 29, 13))
+>S : Symbol(S, Decl(staticUndecidedComparisonsDecided.ts, 29, 11))
+
+const pair = <T extends Wider<string, string>>(t: T): string => t.v[1];
+>pair : Symbol(pair, Decl(staticUndecidedComparisonsDecided.ts, 30, 5))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 30, 14))
+>Wider : Symbol(Wider, Decl(staticUndecidedComparisonsDecided.ts, 28, 65))
+>t : Symbol(t, Decl(staticUndecidedComparisonsDecided.ts, 30, 47))
+>T : Symbol(T, Decl(staticUndecidedComparisonsDecided.ts, 30, 14))
+>t.v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 29, 20))
+>t : Symbol(t, Decl(staticUndecidedComparisonsDecided.ts, 30, 47))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 29, 20))
+>1 : Symbol(1)
+
+console.log(pair<Pair<string, string>>({ v: ["b", "a"] }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>pair : Symbol(pair, Decl(staticUndecidedComparisonsDecided.ts, 30, 5))
+>Pair : Symbol(Pair, Decl(staticUndecidedComparisonsDecided.ts, 25, 72))
+>v : Symbol(v, Decl(staticUndecidedComparisonsDecided.ts, 31, 40))
+

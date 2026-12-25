@@ -130,7 +130,7 @@ Whether `O<S>` converts to `N<T>` leads to `O<S[]>` and `N<T[]>`, then to `O<S[]
 
 We check type arguments against constraints in the same way, with two differences:
 
-- **Premises can relate a parameter to any type.** Their fragment has no rule for `intlist ≤ list<T>`, whose premise would be `int ≤ T`. Ours accepts it, and also their example of a stack that tracks its own shape, `rstack ≤ stack`, which they give as a correct subtyping outside the fragment. The price is that saturation may not end, so we need a limit, and an error for "undecided".
+- **Premises can relate a parameter to any type.** Their fragment has no rule for `intlist ≤ list<T>`, whose premise would be `int ≤ T`. Ours accepts it, and also their example of a stack that tracks its own shape, `rstack ≤ stack`, which they give as a correct subtyping outside the fragment. The price is that saturation may not end, so we need a limit, and an error for "undecided". If the proof for all type arguments fails, we try again with the arguments of one side kept as they are. This proves `A<[]> ≤ N<string[]>` for `type A<S> = { v: S; n?: A<S> }`, where only one side grows.
 - **Unions and optional properties.** They leave unions to future work. For us, a parameter compared with a union can meet the requirement in several ways. We take the first, which is sound but incomplete.
 
 ### What specialisation adds
@@ -139,7 +139,7 @@ In parametric subtyping, the rules *define* the relation. With `t<A> = [A, 1]` a
 
 ### What ordered unions add
 
-**"Undecided" is not a safe answer.** For subtyping alone, a compiler can treat it as "no". But the first member that a type converts to is also defined by the members *before* it, to which it does *not* convert. The same holds for the error about members that lose their own values. If "undecided" counts as "no" there, a value silently becomes a later member. So these places need the answer "no", and have to report an error otherwise.
+**"Undecided" is not a safe answer.** For subtyping alone, a compiler can treat it as "no". But the first member that a type converts to is also defined by the members *before* it, to which it does *not* convert. The same holds for the error about members that lose their own values. If "undecided" counts as "no" there, a value silently becomes a later member. So these places need the answer "no", and have to report an error otherwise. We prove it by a difference within a limited number of levels. Among 12,000 random pairs, 333 were undecided without this search, and all of them differ. With it, and with proofs that keep one side, about one pair in 10,000 stays undecided.
 
 **A proof of `≤` doesn't determine the conversion.** Read as code, a parametric rule is a function that receives the conversions of the type arguments and returns the conversion of the whole. That would compile a conversion between growing types to finitely many functions. But with `type M<T> = { p: string } | T`, the chosen member can depend on the type argument:
 

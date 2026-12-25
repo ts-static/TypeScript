@@ -407,7 +407,14 @@ func (c *Checker) checkTypeRelatedToEx(
 	r.relation = relation
 	r.errorNode = errorNode
 	r.relationCount = (16_000_000 - relation.size()) / 8
+	saveReliabilityFlags := c.reliabilityFlags
+	c.reliabilityFlags &^= RelationComparisonResultReportsEndless
 	result := r.isRelatedToEx(source, target, RecursionFlagsBoth, errorNode != nil /*reportErrors*/, headMessage, IntersectionStateNone)
+	isEndless := result == TernaryFalse && c.reliabilityFlags&RelationComparisonResultReportsEndless != 0
+	c.reliabilityFlags |= saveReliabilityFlags
+	if (isEndless || r.hasDeepDifference && result == TernaryFalse) && errorNode != nil && !r.overflow && r.errorChain != nil {
+		r.explainEndless(source, target, headMessage)
+	}
 	if r.overflow {
 		// Record this relation as having failed such that we don't attempt the overflowing operation again.
 		id, _ := getRelationKey(source, target, IntersectionStateNone, relation == c.identityRelation, false /*ignoreConstraints*/)
@@ -2724,25 +2731,27 @@ type ErrorChain struct {
 }
 
 type Relater struct {
-	c              *Checker
-	relation       *Relation
-	errorNode      *ast.Node
-	errorChain     *ErrorChain
-	relatedInfo    []*ast.Diagnostic
-	maybeKeys      []CacheHashKey
-	maybeKeysSet   collections.Set[CacheHashKey]
-	sourceStack    []*Type
-	targetStack    []*Type
-	maybeCount     int
-	sourceDepth    int
-	targetDepth    int
-	expandingFlags ExpandingFlags
-	overflow       bool
-	relationCount  int
-	isEndless      bool              // See relateEndless
-	endlessSteps   int               // See relateEndless
-	proof          *declarationProof // Set while types are compared by their declarations
-	next           *Relater
+	c                 *Checker
+	relation          *Relation
+	errorNode         *ast.Node
+	errorChain        *ErrorChain
+	relatedInfo       []*ast.Diagnostic
+	maybeKeys         []CacheHashKey
+	maybeKeysSet      collections.Set[CacheHashKey]
+	sourceStack       []*Type
+	targetStack       []*Type
+	maybeCount        int
+	sourceDepth       int
+	targetDepth       int
+	expandingFlags    ExpandingFlags
+	overflow          bool
+	relationCount     int
+	isEndless         bool              // See relateEndless
+	endlessSteps      int               // See relateEndless
+	hasDeepDifference bool              // Two types that grow are unrelated, see explainEndless
+	proof             *declarationProof // Set while types are compared by their declarations
+	search            *differenceSearch // Set while looking for a difference between types that grow
+	next              *Relater
 }
 
 func (c *Checker) getRelater() *Relater {
@@ -2771,6 +2780,9 @@ func (c *Checker) putRelater(r *Relater) {
 func (r *Relater) results() *Relation {
 	if r.proof != nil {
 		return r.proof.results
+	}
+	if r.search != nil {
+		return &r.search.results
 	}
 	return r.relation
 }
@@ -3177,7 +3189,8 @@ func (r *Relater) eachTypeRelatedToType(source *Type, target *Type, reportErrors
 		strippedTypes = strippedTarget.Types()
 	}
 	for i, sourceType := range sourceTypes {
-		if strippedTarget.flags&TypeFlagsUnion != 0 && len(sourceTypes) >= len(strippedTypes) && len(sourceTypes)%len(strippedTypes) == 0 {
+		if strippedTarget.flags&TypeFlagsUnion != 0 && len(sourceTypes) >= len(strippedTypes) && len(sourceTypes)%len(strippedTypes) == 0 &&
+			(r.proof == nil || r.proof.parameters[sourceType] == r.proof.parameters[strippedTypes[i%len(strippedTypes)]]) {
 			// many unions are mappings of one another; in such cases, simply comparing members at the same index can shortcut the comparison
 			// such unions will have identical lengths, and their corresponding elements will match up. Another common scenario is where a large
 			// union has a union of objects intersected with it. In such cases, if the input was, eg `("a" | "b" | "c") & (string | boolean | {} | {whatever})`,
@@ -3247,6 +3260,9 @@ func (r *Relater) typeRelatedToSomeType(source *Type, target *Type, reportErrors
 				return related
 			}
 		}
+	}
+	if r.proof != nil {
+		targetTypes = r.proof.orderTargets(source, targetTypes)
 	}
 	for _, t := range targetTypes {
 		related := r.isRelatedToEx(source, t, RecursionFlagsTarget, false /*reportErrors*/, nil /*headMessage*/, intersectionState)
@@ -3343,6 +3359,9 @@ func (r *Relater) recursiveTypeRelatedTo(source *Type, target *Type, reportError
 		}
 		return TernaryMaybe
 	}
+	if r.search != nil && !r.search.enter(id, max(len(r.sourceStack), len(r.targetStack))) {
+		return TernaryTrue
+	}
 	maybeStart := len(r.maybeKeys)
 	r.maybeKeys = append(r.maybeKeys, id)
 	r.maybeKeysSet.Add(id)
@@ -3363,7 +3382,7 @@ func (r *Relater) recursiveTypeRelatedTo(source *Type, target *Type, reportError
 	r.c.reliabilityFlags = 0
 	var result Ternary
 	if r.expandingFlags == ExpandingFlagsBoth && r.c.static && r.relation != r.c.comparableRelation {
-		if r.proof != nil {
+		if r.proof != nil || r.search != nil {
 			result = r.structuredTypeRelatedTo(source, target, reportErrors, intersectionState)
 		} else {
 			result = r.relateEndless(source, target, reportErrors, intersectionState)
@@ -3414,7 +3433,9 @@ func (r *Relater) recursiveTypeRelatedTo(source *Type, target *Type, reportError
 func (r *Relater) resetMaybeStack(maybeStart int, propagatingVarianceFlags RelationComparisonResult, markAllAsSucceeded bool) {
 	for i := maybeStart; i < len(r.maybeKeys); i++ {
 		r.maybeKeysSet.Delete(r.maybeKeys[i])
-		if markAllAsSucceeded {
+		if markAllAsSucceeded && r.search != nil {
+			r.search.leave(r.maybeKeys[i])
+		} else if markAllAsSucceeded {
 			r.results().set(r.maybeKeys[i], RelationComparisonResultSucceeded|propagatingVarianceFlags)
 			r.relationCount--
 		}

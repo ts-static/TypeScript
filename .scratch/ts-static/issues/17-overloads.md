@@ -35,3 +35,4 @@ Ticket 93 gives conversions and `match` one way to test which member a value bel
 - [ ] `{ x: 1 }` before `{ x: 1; y: 2 }` is an error, and allowed in the other order
 - [ ] `isDefined(v) ? v : "none"` narrows `v`, and so does `x !== undefined && x !== ""` in the true branch only
 - [ ] `(x: string) => x === "a"` compiles and doesn't narrow
+- [ ] A comparison that finds no end is an error that says so, as `isEndlessComparison` does since ticket 74

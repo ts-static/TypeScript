@@ -184,9 +184,10 @@ func (w *conversionWalker) getTypeOfValueUse(node *ast.Node, source *Type, targe
 	if len(signature.TypeParameters()) != 0 {
 		// The first function type decides, as in a conversion.
 		index := core.FindIndex(target.Distributed(), func(t *Type) bool {
-			return !p.isGeneric(t) && p.kindOf(t) == valueKindFunction && c.isTypeAssignableTo(source, t)
+			return !p.isGeneric(t) && p.kindOf(t) == valueKindFunction && (c.isTypeAssignableTo(source, t) || c.isEndlessComparison(source, t))
 		})
-		if index < 0 {
+		if index < 0 || !c.isTypeAssignableTo(source, target.Distributed()[index]) {
+			// If the first one is undecided, the conversion reports it.
 			return nil
 		}
 		expected := p.getSingleSignature(target.Distributed()[index])
@@ -369,7 +370,7 @@ func (f *actualTypeFinder) getType(node *ast.Node) *Type {
 		actual = c.getUnionType([]*Type{actual, c.undefinedType})
 	}
 	// Narrowing can have ruled out some members.
-	if narrowed := c.filterType(actual, func(t *Type) bool { return c.isTypeAssignableTo(t, filled) }); narrowed.flags&TypeFlagsNever == 0 {
+	if narrowed := c.filterType(actual, func(t *Type) bool { return c.isTypeAssignableTo(t, filled) || c.isEndlessComparison(t, filled) }); narrowed.flags&TypeFlagsNever == 0 {
 		return narrowed
 	}
 	return actual
@@ -492,10 +493,9 @@ func (p *conversionPlanner) buildInVersion(source *Type, target *Type, sourceUni
 }
 
 // chooseInVersion returns the member of the target that a member of the source converts to, going by the types before the type
-// arguments are filled in. It returns nil if only the filled types decide.
-func (p *conversionPlanner) chooseInVersion(source *Type, filledSource *Type, target *Type) *Type {
+// arguments are filled in. It returns nil if only the filled types decide. As in firstMatch, the answer can be undecided.
+func (p *conversionPlanner) chooseInVersion(source *Type, filledSource *Type, target *Type) (chosen *Type, isUndecided bool) {
 	c := p.c
-	var chosen *Type
 	if targets := target.Distributed(); p.isGeneric(source) {
 		// A value that has type T is unchanged, also if `match` ruled out some values of T.
 		chosen = core.Find(targets, func(t *Type) bool {
@@ -503,20 +503,26 @@ func (p *conversionPlanner) chooseInVersion(source *Type, filledSource *Type, ta
 		})
 		if chosen == nil {
 			constraint := p.constraintOf(source)
-			chosen = core.Find(targets, func(t *Type) bool { return !p.isGeneric(t) && p.convertsTo(constraint, t) })
+			chosen, isUndecided = p.firstMatch(constraint, core.Filter(targets, func(t *Type) bool {
+				return !p.isGeneric(t) && (constraint.flags|t.flags)&TypeFlagsAnyOrUnknown == 0
+			}))
 		}
 	} else {
-		chosen = p.firstMatch(source, targets)
+		chosen, isUndecided = p.firstMatch(source, targets)
 	}
 	if chosen == nil || !c.isTypeAssignableTo(filledSource, p.fill(chosen)) {
-		return nil
+		return nil, isUndecided || chosen != nil && c.isEndlessComparison(filledSource, p.fill(chosen))
 	}
-	return chosen
+	return chosen, false
 }
 
 func (p *conversionPlanner) buildMemberInVersion(source *Type, filledSource *Type, target *Type, filledTarget *Type, sourceUnion *Type, targetUnion *Type) *conversionPlan {
 	c := p.c
-	chosen := p.chooseInVersion(source, filledSource, target)
+	chosen, isUndecided := p.chooseInVersion(source, filledSource, target)
+	if isUndecided {
+		key := conversionPlanKey{source: source, target: target, env: p.env, sourceUnion: sourceUnion, targetUnion: targetUnion}
+		return p.plan(key, func(plan *conversionPlan) { plan.fail(diagnostics.Converting_type_0_to_type_1_needs_ever_larger_types) })
+	}
 	if chosen == nil {
 		return p.buildFilled(filledSource, filledTarget, sourceUnion, targetUnion)
 	}

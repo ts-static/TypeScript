@@ -485,6 +485,10 @@ func (r *staticRules) checkUnionPart(part *ast.Node, members []*Type, earlier []
 			continue
 		}
 		for _, other := range earlier {
+			if !isPrimitive && p.mayFit(member, other, false /*open*/, 0) && c.isEndlessComparison(member, other) {
+				c.error(part, diagnostics.Checking_whether_type_0_converts_to_the_earlier_member_1_of_this_union_needs_ever_larger_types, c.TypeToString(member), c.TypeToString(other))
+				return
+			}
 			if !p.convertsTo(member, other) || isPrimitive && c.getConvertedNumber(member, other) == nil {
 				continue
 			}

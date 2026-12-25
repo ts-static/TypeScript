@@ -1,6 +1,7 @@
 // The compiler itself: compares whether it accepts a type argument for a constraint with whether the two types differ
 // somewhere when they are written out. The types contain themselves, often with other type arguments, so that many of them
-// grow without end: `type A0<S, T> = { v: S; n?: B0<T[], S> }`.
+// grow without end: `type A0<S, T> = { v: S; n?: B0<T[], S> }`. It also checks whether a union of the two types is an error, because
+// one converts to the other, which comes first. There, the answer "no" allows something.
 // Usage: node 14-recursive-constraints.mjs <tsc> [seed] [number of rounds with 40 pairs each]
 import { spawn } from "node:child_process";
 import {
@@ -82,7 +83,7 @@ function map(t, f) {
 const fill = (t, args) => t.kind === "parameter" ? args[t.i] : map(t, part => fill(part, args));
 
 const WIDER = { "'a'": "string", "3": "bigint" };
-let declarations, steps;
+let declarations, steps, isConversion, isIdentity;
 /** Whether no difference is found within some levels. Returns null if this takes too long. */
 function converts(s, t, levels) {
     if (--steps < 0) return null;
@@ -96,6 +97,11 @@ function converts(s, t, levels) {
         }
         return true;
     };
+    if (isIdentity) {
+        const parts = t => t.kind === "tuple" ? t.elements.length : t.kind === "record" ? Object.entries(t.properties).map(([name, p]) => name + (p.optional ? "?" : "")).sort().join() : t.members?.length;
+        if (s.kind !== t.kind || s.kind === "base" && s.name !== t.name || parts(s) !== parts(t)) return false;
+        if (s.kind === "union") return all(s.members.map((member, i) => () => converts(member, t.members[i], levels)));
+    }
     if (s.kind === "union") return all(s.members.map(member => () => converts(member, t, levels)));
     if (t.kind === "union") {
         for (const member of t.members) {
@@ -105,6 +111,7 @@ function converts(s, t, levels) {
         return false;
     }
     // A record converts to a dictionary, but it isn't a type argument for one.
+    if (isConversion && t.kind === "dictionary" && s.kind === "record") return all(Object.values(s.properties).map(p => () => converts(p.type, t.value, levels)));
     if (t.kind === "array" && s.kind === "tuple") return all(s.elements.map(element => () => converts(element, t.element, levels)));
     if (s.kind !== t.kind) return false;
     switch (s.kind) {
@@ -117,7 +124,7 @@ function converts(s, t, levels) {
         case "dictionary":
             return converts(s.value, t.value, levels);
         case "tuple":
-            return all(s.elements.map((element, i) => () => converts(element, t.elements[i], levels)));
+            return s.elements.length === t.elements.length && all(s.elements.map((element, i) => () => converts(element, t.elements[i], levels)));
         case "record":
             return all(
                 Object.entries(t.properties).map(([name, p]) => () => {
@@ -161,11 +168,14 @@ function pair(i) {
         const type = p.type.kind === "reference" ? reference(pick([a, b, b, b]), random(8) ? p.type.args : name === "n" && !source.m ? nested() : same()) : change(p.type);
         target[name] = { optional: p.optional, type };
     }
+    // Often, one of the types stays the same on each level.
+    if (!source.m && !random(5)) pick([source, target]).n.type.args = [S, T];
     declarations[a] = record(source);
     declarations[b] = record(target);
-    const argument = () => pick([base("'a'"), base("3"), base("string"), record({ p: { type: base("'a'") } })]);
+    const argument = () => pick([base("'a'"), base("3"), base("string"), record({ p: { type: base("'a'") } }), tuple([])]);
     const args = [argument(), argument()];
-    const wider = random(6) ? t => t.kind === "record" ? record({ p: { type: widen(t.properties.p.type) } }) : widen(t) : argument;
+    // An empty array converts to every array, so only one of the types has to grow.
+    const wider = random(6) ? t => t.kind === "tuple" ? pick([t, array(base("string"))]) : t.kind === "record" ? record({ p: { type: widen(t.properties.p.type) } }) : widen(t) : argument;
     return { source: reference(a, args), target: reference(random(3) ? b : a, args.map(wider)) };
 }
 
@@ -181,7 +191,7 @@ function start(args, cwd) {
     });
 }
 
-const count = { pairs: 0, accepted: 0, undecided: 0, unknown: 0 };
+const count = { pairs: 0, accepted: 0, undecided: 0, tooDeep: 0, unknown: 0 };
 const differences = [];
 async function run(round) {
     // The rounds run at the same time, so each has its own random numbers and declarations.
@@ -191,6 +201,7 @@ async function run(round) {
     const lines = pairs.flatMap(({ source, target }, i) => [
         `type A${i}<S, T> = ${print(declarations[`A${i}`])}; type B${i}<S, T> = ${print(declarations[`B${i}`])}; type C${i}<X extends ${print(target)}> = [X];`,
         `type R${i} = C${i}<${print(source)}>;`,
+        `type U${i} = ${print(target)} | ${print(source)};`,
     ]);
     const dir = mkdtempSync(join(tmpdir(), "ts-static-model-"));
     writeFileSync(join(dir, "a.ts"), lines.join("\n") + "\nexport {};\n");
@@ -199,29 +210,41 @@ async function run(round) {
     declarations = own;
     rmSync(dir, { recursive: true });
     if (stderr) throw new Error(stderr.slice(0, 2000));
-    const codes = new Map(), others = [];
+    const codes = new Map(), unionCodes = new Map(), others = [];
     for (const [, line, code] of stdout.matchAll(/^a\.ts\((\d+),\d+\): error TS(\d+)/gm)) {
-        if (line % 2 === 0 && ["2344", "18267", "2589"].includes(code)) codes.set(line / 2 - 1, code);
+        if (line % 3 === 2 && ["2344", "18267", "2589"].includes(code)) codes.set((line - 2) / 3, code);
+        else if (line % 3 === 0 && ["18219", "18220", "18285", "2589"].includes(code)) unionCodes.set(line / 3 - 1, code);
         else others.push(`${lines[line - 1]}\n    error ${code}`);
     }
     if (others.length || /^error/m.test(stdout)) throw new Error(`Unexpected errors:\n${others.slice(0, 3).join("\n") || stdout.slice(0, 1000)}`);
     pairs.forEach(({ source, target }, i) => {
-        steps = 100_000;
-        const expected = converts(source, target, LEVELS), code = codes.get(i);
+        const compare = (code, isConversion_, line) => {
+            steps = 100_000;
+            isConversion = isConversion_;
+            const expected = converts(source, target, LEVELS);
+            const isUndecided = ["18267", "18285", "2589"].includes(code);
+            if (isUndecided) count.undecided++;
+            if (code === "2589") count.tooDeep++;
+            if (expected === null) count.unknown++;
+            // These errors are never wrong, although they should be rare.
+            else if (!isUndecided && expected !== (isConversion ? !!code : !code)) differences.push(`${lines[3 * i]}\n${lines[line]}\n    ${code ? `is error ${code}` : "is accepted"}, but the types ${expected ? "don't differ" : "differ"}`);
+        };
         count.pairs++;
-        if (!code) count.accepted++;
-        const isUndecided = code === "18267" || code === "2589";
-        if (isUndecided) count.undecided++;
-        if (expected === null) count.unknown++;
-        // These errors are never wrong, although they should be rare.
-        else if (!isUndecided && expected !== !code) differences.push(`${lines[2 * i]}\n${lines[2 * i + 1]}\n    ${code ? "is an error, but there is no difference" : "is accepted, but the types differ"}`);
+        if (!codes.has(i)) count.accepted++;
+        compare(codes.get(i), false, 3 * i + 1);
+        // Identical types can be written twice.
+        steps = 100_000;
+        isIdentity = true;
+        const isIdentical = converts(source, target, LEVELS);
+        isIdentity = false;
+        if (!isIdentical) compare(unionCodes.get(i), true, 3 * i + 2);
     });
 }
 let next = 0;
 await Promise.all(Array.from({ length: Math.max(1, Math.floor(availableParallelism() / 3)) }, async () => {
     while (next < Number(rounds)) await run(next++);
 }));
-console.log(`${count.pairs} pairs: ${count.accepted} accepted, ${count.undecided} undecided, ${count.unknown} too large to write out, ${differences.length} differences`);
+console.log(`${count.pairs} pairs: ${count.accepted} accepted, ${count.undecided} undecided (${count.tooDeep} with error 2589), ${count.unknown} too large to write out, ${differences.length} differences`);
 if (differences.length) {
     console.log(differences.sort((a, b) => a.length - b.length).slice(0, 5).join("\n"));
     process.exit(1);
