@@ -80,5 +80,6 @@ Found with model 17 (ticket 51) on 2026-12-26, in functions that aren't generic 
 - [ ] No program above loses a property, with tests for `?:`, `??`, lists, several `return`s, `match`, spreads and `rest => rest`, and with functions and literals
 - [ ] A written return type can be such a union, and a parameter, a handler and a declared type can't
 - [ ] The error for new values has a test for `return`, an inferred type, literals, and values that lose nothing
+- [ ] The playground's tour has the new behavior in "Change only some properties", which was written for ticket 144
 - [ ] `usesOfUnionOrder` lists each remaining use of `UnionReductionSubtype` with a reason
 - [ ] `losesMembers` in `17-generic-bodies.mjs` excludes only what stays, and the model finds no difference
