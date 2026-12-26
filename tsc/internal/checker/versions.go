@@ -273,6 +273,46 @@ func (f *versionFinder) checkSettled(function *genericFunction, env *versionEnv,
 	return result
 }
 
+// findOpenComparison returns the first `===` because of which a function isn't settled, also in the functions that it uses, or nil if
+// there is none.
+func (f *versionFinder) findOpenComparison(function *genericFunction, env *versionEnv, open []*Type, seen map[string]bool) *versionStep {
+	c := f.c
+	key := versionKey(function, env)
+	if seen[key] || len(seen) >= maxOpenVersions {
+		return nil
+	}
+	seen[key] = true
+	for _, step := range function.steps {
+		if step.placeholder != nil || !ast.IsBinaryExpression(step.node) {
+			continue
+		}
+		if result := f.runStep(step, env); result.problem != nil && result.problem.isOpen && core.Some(step.types, func(t *Type) bool { return c.mentionsAny(env.fill(c, t), open) }) {
+			return step
+		}
+	}
+	for _, inner := range function.inner {
+		if inner.isNamed {
+			continue
+		}
+		if step := f.findOpenComparison(inner, env.extend(c, inner.parameters, inner.parameters), slices.Concat(open, inner.parameters), seen); step != nil {
+			return step
+		}
+	}
+	for _, use := range function.uses {
+		envs := f.getEnvsOfUse(use, function, env)
+		if core.Some(envs, func(target envOfUse) bool {
+			return f.isSettled(use.target, target.env, slices.Concat(open, target.open))
+		}) {
+			continue
+		}
+		target := envs[len(envs)-1]
+		if step := f.findOpenComparison(use.target, target.env, slices.Concat(open, target.open), seen); step != nil {
+			return step
+		}
+	}
+	return nil
+}
+
 type envOfUse struct {
 	env *versionEnv
 	// The type parameters that are left open, although the version knows them.
@@ -418,16 +458,27 @@ func (f *versionFinder) isEmittedHere(function *genericFunction) bool {
 func (f *versionFinder) checkFunction(function *genericFunction, outer *versionEnv) {
 	c := f.c
 	env := outer.extend(c, function.parameters, function.parameters)
-	isSettled := func(function *genericFunction, env *versionEnv) bool {
-		return f.isSettled(function, f.getOuterEnv(function, env).extend(c, function.parameters, function.parameters), function.parameters)
+	getOpenEnv := func(function *genericFunction) *versionEnv {
+		return f.getOuterEnv(function, env).extend(c, function.parameters, function.parameters)
 	}
-	if !function.isNamed && len(function.parameters) != 0 && !isSettled(function, env) {
+	isSettled := func(function *genericFunction) bool {
+		return f.isSettled(function, getOpenEnv(function), function.parameters)
+	}
+	report := func(node *ast.Node, function *genericFunction, message *diagnostics.Message, args ...any) {
+		diagnostic := c.error(node, message, args...)
+		if step := f.findOpenComparison(function, getOpenEnv(function), function.parameters, make(map[string]bool)); step != nil {
+			operator := step.node.AsBinaryExpression().OperatorToken.Kind
+			diagnostic.AddRelatedInfo(createDiagnosticForNode(step.node, diagnostics.The_type_arguments_decide_whether_a_literal_in_the_types_0_and_1_can_equal_another_type_of_number_in_this_comparison_with_2,
+				c.TypeToString(step.types[0]), c.TypeToString(step.types[1]), scanner.TokenToString(operator)))
+		}
+	}
+	if !function.isNamed && len(function.parameters) != 0 && !isSettled(function) {
 		f.reportedOpen = true
-		c.error(function.node, diagnostics.A_function_that_is_still_generic_cannot_be_stored_or_passed_if_its_behavior_depends_on_the_type_arguments)
+		report(function.node, function, diagnostics.A_function_that_is_still_generic_cannot_be_stored_or_passed_if_its_behavior_depends_on_the_type_arguments)
 	}
 	var reportedModule *ast.Node
 	for _, use := range function.uses {
-		if use.arguments == nil && !isSettled(use.target, env) {
+		if use.arguments == nil && !isSettled(use.target) {
 			use.reported = true
 			f.reportedOpen = true
 			if use.member != "" {
@@ -435,10 +486,10 @@ func (f *versionFinder) checkFunction(function *genericFunction, outer *versionE
 					continue
 				}
 				reportedModule = use.node
-				c.error(use.node, diagnostics.X_0_cannot_be_used_as_a_value_because_its_function_1_is_still_generic_and_its_behavior_depends_on_the_type_arguments, scanner.GetTextOfNode(use.node), use.member)
+				report(use.node, use.target, diagnostics.X_0_cannot_be_used_as_a_value_because_its_function_1_is_still_generic_and_its_behavior_depends_on_the_type_arguments, scanner.GetTextOfNode(use.node), use.member)
 				continue
 			}
-			c.error(use.node, diagnostics.A_function_that_is_still_generic_cannot_be_stored_or_passed_if_its_behavior_depends_on_the_type_arguments)
+			report(use.node, use.target, diagnostics.A_function_that_is_still_generic_cannot_be_stored_or_passed_if_its_behavior_depends_on_the_type_arguments)
 		}
 	}
 	if len(function.parameters) != 0 {

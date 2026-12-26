@@ -309,7 +309,6 @@ const newCase = () => {
     for (const name in wrappers) types[name] = wrappers[name](types[name]);
     const bounds = Object.fromEntries(names.map(name => [name, constraints[name].type ?? named("unknown")]));
     const steps = [];
-    const hasNumberLiteral = Object.values(types).some(type => contains(type, isNumberLiteral));
     // Every variable is a parameter or a step.
     const parameters = some(pick([1, 2, 2, 3]), (_, i) => {
         let type = i === 0 && chance(0.5) ? leaves[0] : pick(leaves);
@@ -552,15 +551,12 @@ const newCase = () => {
             const isData = type => !contains(type, isFunction) && !contains(type, t => isParameter(t) && !/Data/.test(constraints[t.name].text) && (!constraints[t.name].type || contains(constraints[t.name].type, isFunction)));
             const v = variable(isData);
             if (!v) return;
-            // A number literal in a type argument doesn't widen in generic code, but does in the written function. That is known: ticket 135.
-            const w = variable(type => isData(type) && (!hasNumberLiteral || print(type) === print(v.type)));
-            // A number next to a spread of a `T` is said to have no overlap with that of the `T`: ticket 165
-            if (w && isLeftOut("165") && [v.type, w.type].some(type => contains(type, t => t.kind === "omit") && contains(filled(type), isNumberLiteral))) return;
+            const w = variable(isData);
             const r = random();
             newStep([v, ...r < 0.6 && w ? [w] : []], step => {
                 const top = fillTop(v.type, types);
                 // Its type is filled in, because a new value never becomes a `T` (ADR 0004).
-                const other = fill(hasNumberLiteral || chance(0.5) ? pick([string, literals[0], nothing, missing]) : r < 0.8 ? pick(members(top)) : widen(top, []), types);
+                const other = fill(chance(0.5) ? pick([string, literals[0], nothing, missing]) : r < 0.8 ? pick(members(top)) : widen(top, []), types);
                 const right = r < 0.6 && w ? w.name : `((c: ${print(other)}) => c)(${value(other, types)})`;
                 step.lines.push({ isComparison: true, text: text(`${v.name} ${chance(0.8) ? "===" : "!=="} ${right}`) });
                 return { type: boolean, annotation: false };

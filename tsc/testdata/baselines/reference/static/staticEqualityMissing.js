@@ -84,7 +84,8 @@ console.log("recursive", recursive([{ n: 2n, note: undefined, children: [{ n: 2n
 const generic = (a, b) => __equal(a, b, { "1": (a, b) => a == b });
 console.log("generic", generic([{ x: 1.0 }, 2n], [{ x: 1.0 }, 2.0]), generic([{ x: 1.0 }, 2n], [{ x: 3.0 }, 2.0]));
 const twoGeneric = (a, b) => __equal(a, b, { "1": (a, b) => a == b });
-console.log("two generic", twoGeneric(["a", 2n], ["a", 2.0]), twoGeneric(["a", 2n], [1.0, 2.0]));
+const twoGeneric_1 = (a, b) => __equal(a, b);
+console.log("two generic", twoGeneric(["a", 2n], ["a", 2.0]), twoGeneric_1(["a", 2n], [1.0, 2.0]));
 const genericText = (a, b) => __equal(a, b, { "1": (a, b) => a == b });
 console.log("generic text", genericText(["a", 2n], ["a", 2.0]));
 const constrained = (a, b) => __equal(a, b, { "1": (a, b) => a == b });

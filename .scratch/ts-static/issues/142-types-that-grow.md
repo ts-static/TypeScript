@@ -38,6 +38,15 @@ const size = <T>(v: T, n: bigint): string =>
 
 Checked on 2026-12-26 with 248acafb9a, while another change to `equality.go` had begun.
 
+Since ticket 135, a comparison can also need versions for ever larger types. This is error 18242, because every level compares a larger type:
+
+```ts
+// 5. Before, one version was right for every type argument
+const nest = <T extends Data, U extends Data>(a: T, b: U, depth: bigint): boolean => a === b || depth > 0 && nest([a], [b], depth - 1);
+```
+
+Each version compares lists of another depth, whose innermost elements widen or not. Only a comparison that is passed as an argument could cover it, as in step 7. A `T` next to a fixed `double` is no problem, because a list never equals one.
+
 ## Decided
 
 By the user on 2026-12-26:

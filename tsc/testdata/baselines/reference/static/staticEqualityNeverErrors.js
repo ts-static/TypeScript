@@ -26,9 +26,6 @@ const q = <T extends {}>(p: T, q: double): boolean => p === q;
 const r = <T extends Data>(p: T, q: () => double): boolean => p === q;
 const s = <T extends Data & Point>(p: T[], q: [{ x: string }]): boolean => p === q;
 const t = <T extends Data & Point>(p: { place: T }, q: { place: undefined }): boolean => p === q;
-// The value of a type parameter isn't a literal, so it doesn't widen.
-const u = <T extends Data & { x: 1 }>(p: T, q: { x: double }): boolean => p === q;
-
 // The last values of two such chains are always different.
 type Chain = { name: string; next: Chain | undefined };
 type Other = { name: string; next: Other | null };
@@ -63,8 +60,6 @@ const q = (p, q) => p === q;
 const r = (p, q) => __equal(p, q);
 const s = (p, q) => __equal(p, q);
 const t = (p, q) => __equal(p, q);
-// The value of a type parameter isn't a literal, so it doesn't widen.
-const u = (p, q) => __equal(p, q);
 const v = (p, q) => __equal(p, q);
 // `===` needs `Data` if both can have a function in a property that the constraint doesn't declare.
 const w = (p, q) => __equal(p, q);

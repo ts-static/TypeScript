@@ -47,7 +47,7 @@ staticEqualityErrors.ts(68,32): error TS18264: 'Data' can only be used as the co
 staticEqualityErrors.ts(73,17): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
 staticEqualityErrors.ts(76,47): error TS18203: '==' cannot be used when option 'static' is enabled. Use '===' instead.
 staticEqualityErrors.ts(79,113): error TS18263: Comparing values of types '{ x: 1.0; } | { x: double; y: string; }' and '{ x: decimal; } | { x: bigint; y: string; }' with '===' is not supported yet, because their types do not decide whether a number is compared as a 'bigint', 'double' or 'decimal'.
-staticEqualityErrors.ts(80,124): error TS18263: Comparing values of types '{ x: 1.0; } | { x: T; y: string; }' and '{ x: decimal; } | { x: bigint; y: string; }' with '===' is not supported yet, because their types do not decide whether a number is compared as a 'bigint', 'double' or 'decimal'.
+staticEqualityErrors.ts(81,1): error TS18263: Comparing values of types '{ x: 1.0; } | { x: double; y: string; }' and '{ x: decimal; } | { x: bigint; y: string; }' with '===' is not supported yet, because their types do not decide whether a number is compared as a 'bigint', 'double' or 'decimal'.
 staticEqualityErrors.ts(90,60): error TS18265: Comparing values of types 'Growing<double>' and 'Growing<3>' with '!==' needs ever larger types.
 staticEqualityErrors.ts(92,78): error TS18265: Comparing values of types 'Branching<double>' and 'Branching<bigint | double>' with '===' needs ever larger types.
 staticEqualityErrors.ts(96,75): error TS18224: Values of types 'GrowingCalls<double>' and 'GrowingCalls<double>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
@@ -245,6 +245,7 @@ staticEqualityErrors.ts(158,12): error TS18225: Values of types 'Local<double>' 
     const stored = [ap];
                     ~~
 !!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+!!! related TS18298 staticEqualityErrors.ts:72:57: The type arguments decide whether a literal in the types 'T | 1' and 'T' can equal another type of number in this comparison with '==='.
     
     // Only one error is reported.
     const aq = (p: Point, q: Point): boolean => p == q;
@@ -256,9 +257,9 @@ staticEqualityErrors.ts(158,12): error TS18225: Values of types 'Local<double>' 
                                                                                                                     ~~~~~~~
 !!! error TS18263: Comparing values of types '{ x: 1.0; } | { x: double; y: string; }' and '{ x: decimal; } | { x: bigint; y: string; }' with '===' is not supported yet, because their types do not decide whether a number is compared as a 'bigint', 'double' or 'decimal'.
     const as = <T extends Data>(p: { x: 1.0 } | { x: T; y: string }, q: { x: decimal } | { x: bigint; y: string }): boolean => p === q;
-                                                                                                                               ~~~~~~~
-!!! error TS18263: Comparing values of types '{ x: 1.0; } | { x: T; y: string; }' and '{ x: decimal; } | { x: bigint; y: string; }' with '===' is not supported yet, because their types do not decide whether a number is compared as a 'bigint', 'double' or 'decimal'.
     as<double>({ x: 1.0 }, { x: 1 });
+    ~~
+!!! error TS18263: Comparing values of types '{ x: 1.0; } | { x: double; y: string; }' and '{ x: decimal; } | { x: bigint; y: string; }' with '===' is not supported yet, because their types do not decide whether a number is compared as a 'bigint', 'double' or 'decimal'.
     
     // These types contain ever larger types. No version of them has a function, so two values of the same type can be compared.
     type Growing<T> = { value: T; next?: Growing<T[]> };

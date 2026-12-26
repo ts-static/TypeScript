@@ -215,11 +215,24 @@ If two members can have a function at the same place, the comparison is an error
 
 This is decided for each place in a type and each JavaScript type. If one side has `bigint` literals at a place but not `bigint` itself, every `bigint` there comes from a literal. So in `1.5 | bigint` compared with `decimal`, `1.5` widens and a `bigint` doesn't. In `1 | bigint`, which is the same type as `bigint`, nothing does.
 
-A value of type `T` never comes from a literal, even if `T` stands for one, and neither do its parts. A literal on the other side widens as usual, also inside of a record: `{ x: 1 }` equals a `T` with the value `{ x: 1.0 }`. But in `T | 1`, whether `1` widens depends on `T`: it does for `double`, and doesn't for `double | bigint`. Such a function needs versions, and can't be stored while it is generic (ADR 0006). All other comparisons are the same for every type argument.
+**Literals in a type argument** count as literals, whether the type argument is one or contains one. So a generic function compares like the same function written for the type argument: `item === n` with an `n: double` is true for `T = 1` and the values `1` and `1.0`, and false for `T = bigint`. The type arguments decide the result if a number of `T` is next to a number of another type that a literal can equal, at any place in the types:
+
+- a `T` next to a `double`, a `decimal`, a type with one of these inside, or a whole number written as `3.0`
+- a `T` next to a `U`, or to a record with a spread of a `T`, such as `{ ...v, x: 0.0 }` (ticket 150)
+- a `T | 1` next to a `T`, where `1` widens for `double`, and doesn't for `double | bigint`
+
+Such a function needs versions, and can't be stored while it is generic (ADR 0006, error 18241). All type arguments for which nothing widens share one. The comparison is the same for every type argument, so it needs no versions, in all other cases:
+
+- two values of type `T`, also after a test, as in `Unmatched<T, undefined>`
+- a `T` next to a `bigint`, a text or another type without numbers
+- a `T` next to a literal such as `3`, `1.5` or `{ x: 1 }`, which widens for every `T`
+- a constraint that rules out numbers, or allows only literals, which widen for every type argument, as in `T extends 1 | 2`
+
+For the same reason, a `T extends bigint` can equal a `double`, because `T` can be `1`. The type of a value whose property is read is that of the constraint: for `T extends { n: bigint }`, `item.n` is a `bigint` (ticket 148).
 
 **Members of a union.** At runtime, nobody knows which member a value came from, so all pairs of members share one comparison for each property. If one pair needs a literal to widen and another doesn't allow it, the emitted code first looks at a required property with different texts or booleans, such as `kind`. If there is none, the compiler reports an error (18263) instead of choosing. A pair doesn't count if another property already makes it different. Two lists that can be empty do count, whatever their elements are.
 
-**Narrowing.** When `v === 3` is true, `v : double | bigint` has the type `3 | 3.0`. When it is false, both are removed from a union of literals. Two records of different types can be equal, so a comparison with an object only removes the primitive members, and only when it is true.
+**Narrowing.** When `v === 3` is true, `v : double | bigint` has the type `3 | 3.0`. When it is false, both are removed from a union of literals. Two records of different types can be equal, so a comparison with an object only removes the primitive members, and only when it is true. For a `T extends bigint | string`, `item === n` with an `n: double | string` rules out nothing, because `T` can be `1`.
 
 ## Overloaded functions
 

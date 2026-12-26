@@ -1,0 +1,261 @@
+//// [tests/cases/static/staticEqualityLiteralsErrors.ts] ////
+
+=== staticEqualityLiteralsErrors.ts ===
+// The type arguments decide whether a literal widens, so these functions can't be stored while they are generic.
+const isNumber = <T extends Data>(item: T, n: double): boolean => item === n;
+>isNumber : <T extends Data>(item: T, n: double) => boolean
+><T extends Data>(item: T, n: double): boolean => item === n : <T extends Data>(item: T, n: double) => boolean
+>item : T
+>n : double
+>item === n : boolean
+>item : T
+>n : double
+
+const isPlace = <T extends Data>(items: T[], place: { x: decimal }): boolean => items.filter(item => item !== place).length === 0;
+>isPlace : <T extends Data>(items: T[], place: { x: decimal; }) => boolean
+><T extends Data>(items: T[], place: { x: decimal }): boolean => items.filter(item => item !== place).length === 0 : <T extends Data>(items: T[], place: { x: decimal; }) => boolean
+>items : T[]
+>place : { x: decimal; }
+>x : decimal
+>items.filter(item => item !== place).length === 0 : boolean
+>items.filter(item => item !== place).length : bigint
+>items.filter(item => item !== place) : T[]
+>items.filter : (f: (value: T) => boolean) => T[]
+>items : T[]
+>filter : (f: (value: T) => boolean) => T[]
+>item => item !== place : (item: T) => boolean
+>item : T
+>item !== place : boolean
+>item : T
+>place : { x: decimal; }
+>length : bigint
+>0 : 0
+
+const areEqual = <T extends Data, U extends Data>(a: T, b: U): boolean => a === b;
+>areEqual : <T extends Data, U extends Data>(a: T, b: U) => boolean
+><T extends Data, U extends Data>(a: T, b: U): boolean => a === b : <T extends Data, U extends Data>(a: T, b: U) => boolean
+>a : T
+>b : U
+>a === b : boolean
+>a : T
+>b : U
+
+const isThree = <T extends Data>(item: T): boolean => item === 3.0;
+>isThree : <T extends Data>(item: T) => boolean
+><T extends Data>(item: T): boolean => item === 3.0 : <T extends Data>(item: T) => boolean
+>item : T
+>item === 3.0 : boolean
+>item : T
+>3.0 : 3.0
+
+const isOne = <T extends Data>(item: T): boolean => isNumber(item, 1.0);
+>isOne : <T extends Data>(item: T) => boolean
+><T extends Data>(item: T): boolean => isNumber(item, 1.0) : <T extends Data>(item: T) => boolean
+>item : T
+>isNumber(item, 1.0) : boolean
+>isNumber : <T_1 extends Data>(item: T_1, n: double) => boolean
+>item : T
+>1.0 : 1.0
+
+const stored = { isNumber, isPlace, areEqual, isThree, isOne };
+>stored : { isNumber: <T extends Data>(item: T, n: double) => boolean; isPlace: <T extends Data>(items: T[], place: { x: decimal; }) => boolean; areEqual: <T extends Data, U extends Data>(a: T, b: U) => boolean; isThree: <T extends Data>(item: T) => boolean; isOne: <T extends Data>(item: T) => boolean; }
+>{ isNumber, isPlace, areEqual, isThree, isOne } : { isNumber: <T extends Data>(item: T, n: double) => boolean; isPlace: <T extends Data>(items: T[], place: { x: decimal; }) => boolean; areEqual: <T extends Data, U extends Data>(a: T, b: U) => boolean; isThree: <T extends Data>(item: T) => boolean; isOne: <T extends Data>(item: T) => boolean; }
+>isNumber : <T extends Data>(item: T, n: double) => boolean
+>isPlace : <T extends Data>(items: T[], place: { x: decimal; }) => boolean
+>areEqual : <T extends Data, U extends Data>(a: T, b: U) => boolean
+>isThree : <T extends Data>(item: T) => boolean
+>isOne : <T extends Data>(item: T) => boolean
+
+const unnamed = [<T extends Data>(item: T, n: double): boolean => item === n];
+>unnamed : (<T extends Data>(item: T, n: double) => boolean)[]
+>[<T extends Data>(item: T, n: double): boolean => item === n] : (<T extends Data>(item: T, n: double) => boolean)[]
+><T extends Data>(item: T, n: double): boolean => item === n : <T extends Data>(item: T, n: double) => boolean
+>item : T
+>n : double
+>item === n : boolean
+>item : T
+>n : double
+
+// With type arguments, they can.
+const fixed: (item: 1, n: double) => boolean = isNumber;
+>fixed : (item: 1, n: double) => boolean
+>item : 1
+>n : double
+>isNumber : <T extends Data>(item: T, n: double) => boolean
+
+// The constraint rules out that they are equal, also with literals.
+const isHalf = <T extends bigint>(item: T): boolean => item === 1.5;
+>isHalf : <T extends bigint>(item: T) => boolean
+><T extends bigint>(item: T): boolean => item === 1.5 : <T extends bigint>(item: T) => boolean
+>item : T
+>item === 1.5 : boolean
+>item : T
+>1.5 : 1.5
+
+const isText = <T extends string>(item: T, n: double): boolean => item === n;
+>isText : <T extends string>(item: T, n: double) => boolean
+><T extends string>(item: T, n: double): boolean => item === n : <T extends string>(item: T, n: double) => boolean
+>item : T
+>n : double
+>item === n : boolean
+>item : T
+>n : double
+
+const isFraction = <T extends double>(item: T, n: bigint): boolean => item === n;
+>isFraction : <T extends double>(item: T, n: bigint) => boolean
+><T extends double>(item: T, n: bigint): boolean => item === n : <T extends double>(item: T, n: bigint) => boolean
+>item : T
+>n : bigint
+>item === n : boolean
+>item : T
+>n : bigint
+
+// Nothing tells whether `x` is a literal, but only for some type arguments.
+const isEither = <T extends Data>(a: { x: 1.0 } | { x: T; y: string }, b: { x: decimal }): boolean => a === b;
+>isEither : <T extends Data>(a: { x: 1; } | { x: T; y: string; }, b: { x: decimal; }) => boolean
+><T extends Data>(a: { x: 1.0 } | { x: T; y: string }, b: { x: decimal }): boolean => a === b : <T extends Data>(a: { x: 1; } | { x: T; y: string; }, b: { x: decimal; }) => boolean
+>a : { x: 1; } | { x: T; y: string; }
+>x : 1.0
+>x : T
+>y : string
+>b : { x: decimal; }
+>x : decimal
+>a === b : boolean
+>a : { x: 1; } | { x: T; y: string; }
+>b : { x: decimal; }
+
+isEither<string>({ x: 1.0 }, { x: 1 });
+>isEither<string>({ x: 1.0 }, { x: 1 }) : boolean
+>isEither : <T extends Data>(a: { x: 1; } | { x: T; y: string; }, b: { x: decimal; }) => boolean
+>{ x: 1.0 } : { x: 1.0; }
+>x : 1.0
+>1.0 : 1.0
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+
+isEither<double>({ x: 1.0 }, { x: 1 });
+>isEither<double>({ x: 1.0 }, { x: 1 }) : boolean
+>isEither : <T extends Data>(a: { x: 1; } | { x: T; y: string; }, b: { x: decimal; }) => boolean
+>{ x: 1.0 } : { x: 1.0; }
+>x : 1.0
+>1.0 : 1.0
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+
+// The type of `n` is still `double` afterwards.
+const narrow = <T extends bigint | string>(item: T, n: double | string): string => {
+>narrow : <T extends bigint | string>(item: T, n: double | string) => string
+><T extends bigint | string>(item: T, n: double | string): string => {    if (item === n) {        const text: string = n;        const none: never = item;        return text;    }    return "";} : <T extends bigint | string>(item: T, n: double | string) => string
+>item : T
+>n : string | double
+
+    if (item === n) {
+>item === n : boolean
+>item : T
+>n : string | double
+
+        const text: string = n;
+>text : string
+>n : string | double
+
+        const none: never = item;
+>none : never
+>item : string | bigint
+
+        return text;
+>text : string
+    }
+    return "";
+>"" : ""
+
+};
+
+// Every call compares larger types, and each of these comparisons needs another version.
+const nest = <T extends Data, U extends Data>(a: T, b: U, depth: bigint): boolean => a === b || depth > 0 && nest([a], [b], depth - 1);
+>nest : <T extends Data, U extends Data>(a: T, b: U, depth: bigint) => boolean
+><T extends Data, U extends Data>(a: T, b: U, depth: bigint): boolean => a === b || depth > 0 && nest([a], [b], depth - 1) : <T extends Data, U extends Data>(a: T, b: U, depth: bigint) => boolean
+>a : T
+>b : U
+>depth : bigint
+>a === b || depth > 0 && nest([a], [b], depth - 1) : boolean
+>a === b : boolean
+>a : T
+>b : U
+>depth > 0 && nest([a], [b], depth - 1) : boolean
+>depth > 0 : boolean
+>depth : bigint
+>0 : 0
+>nest([a], [b], depth - 1) : boolean
+>nest : <T extends Data, U extends Data>(a: T, b: U, depth: bigint) => boolean
+>[a] : T[]
+>a : T
+>[b] : U[]
+>b : U
+>depth - 1 : bigint
+>depth : bigint
+>1 : 1
+
+nest<1, double>(1, 1.0, 2);
+>nest<1, double>(1, 1.0, 2) : boolean
+>nest : <T extends Data, U extends Data>(a: T, b: U, depth: bigint) => boolean
+>1 : 1
+>1.0 : 1.0
+>2 : 2
+
+// A list never equals a `double`, so this needs no version for larger types.
+const nestOne = <T extends Data>(item: T, n: double, depth: bigint): boolean => item === n || depth > 0 && nestOne([item], n, depth - 1);
+>nestOne : <T extends Data>(item: T, n: double, depth: bigint) => boolean
+><T extends Data>(item: T, n: double, depth: bigint): boolean => item === n || depth > 0 && nestOne([item], n, depth - 1) : <T extends Data>(item: T, n: double, depth: bigint) => boolean
+>item : T
+>n : double
+>depth : bigint
+>item === n || depth > 0 && nestOne([item], n, depth - 1) : boolean
+>item === n : boolean
+>item : T
+>n : double
+>depth > 0 && nestOne([item], n, depth - 1) : boolean
+>depth > 0 : boolean
+>depth : bigint
+>0 : 0
+>nestOne([item], n, depth - 1) : boolean
+>nestOne : <T extends Data>(item: T, n: double, depth: bigint) => boolean
+>[item] : T[]
+>item : T
+>n : double
+>depth - 1 : bigint
+>depth : bigint
+>1 : 1
+
+nestOne<1>(1, 1.0, 2);
+>nestOne<1>(1, 1.0, 2) : boolean
+>nestOne : <T extends Data>(item: T, n: double, depth: bigint) => boolean
+>1 : 1
+>1.0 : 1.0
+>2 : 2
+
+type Growing<T> = { value: T; next?: Growing<T[]> };
+>Growing : Growing<T>
+>value : T
+>next : Growing<T[]> | undefined
+
+const isGrowing = <T extends Data>(item: T, other: Growing<double>): boolean => item === other;
+>isGrowing : <T extends Data>(item: T, other: Growing<double>) => boolean
+><T extends Data>(item: T, other: Growing<double>): boolean => item === other : <T extends Data>(item: T, other: Growing<double>) => boolean
+>item : T
+>other : Growing<double>
+>item === other : boolean
+>item : T
+>other : Growing<double>
+
+isGrowing<Growing<1>>({ value: 1 }, { value: 1.0 });
+>isGrowing<Growing<1>>({ value: 1 }, { value: 1.0 }) : boolean
+>isGrowing : <T extends Data>(item: T, other: Growing<double>) => boolean
+>{ value: 1 } : { value: 1; }
+>value : 1
+>1 : 1
+>{ value: 1.0 } : { value: double; }
+>value : double
+>1.0 : 1.0
+

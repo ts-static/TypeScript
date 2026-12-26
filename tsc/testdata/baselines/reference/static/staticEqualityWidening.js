@@ -51,7 +51,7 @@ const three = 3n;
 const number = (n) => n;
 console.log("constant", number(3.0) == three, number(3) == three, number(3.0) == 3n);
 // Generic functions act as if they were written for each type argument.
-console.log("generic", isOne_1(1.0), isOne_1(2.0), isOne_2(one), isOne_2("1"), isOne_3(__toDecimal(1n)), isOne_4(one), isOne_4(1.0));
+console.log("generic", isOne_1(1.0), isOne_1(2.0), isOne_2(one), isOne_2("1"), isOne_3(__toDecimal(1n)), isOne_2(one), isOne_2(1.0));
 console.log("part", areOnes_1([{ x: 1 }], [{ x: 1.0 }]), areOnes_2([{ x: 1n }], [{ x: one }]), areOnes_2([{ x: 1n }], [{ x: "1" }]));
 // In `w`, only a `double` comes from a literal.
 const isPrice = (v, w) => __equal(v, w, { x: (a, b) => __equalLiteral(a, b, void 0, "number") });
@@ -66,11 +66,9 @@ console.log("kind", sameKind({ kind: "a", x: 1n }, { kind: "a", x: 1.0 }), sameK
 function isOne_1(w) { return isOneOr_1(1n, w); }
 function isOneOr_1(v, w) { return __equalLiteral(w, v); }
 function isOne_2(w) { return isOneOr_2(1n, w); }
-function isOneOr_2(v, w) { return v === w; }
+function isOneOr_2(v, w) { return __equal(v, w); }
 function isOne_3(w) { return isOneOr_3(1n, w); }
 function isOneOr_3(v, w) { return __equalLiteral(w, v); }
-function isOne_4(w) { return isOneOr_4(1n, w); }
-function isOneOr_4(v, w) { return __equal(v, w); }
 function areOnes_1(v, w) { return __equal(v, w, {}, (a, b) => __equal(a, b, { x: (a, b) => __equalLiteral(b, a) })); }
 function areOnes_2(v, w) { return __equal(v, w); }
 //// [ts-static-runtime.mjs]

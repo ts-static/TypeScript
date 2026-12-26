@@ -1,6 +1,8 @@
 // The compiler itself: compares the results of `===` with a model of its rules, for pairs of related types with literals, all
-// types of numbers, records, dictionaries, arrays, tuples, classes and unions. Each pair is also compared in a generic function
-// if both sides have the same type. For unions of primitive types, it checks that the narrowed types contain the value.
+// types of numbers, records, dictionaries, arrays, tuples, classes and unions. Each pair is also compared in generic
+// functions, where a type parameter stands for one side, for both, or for a part of one. They have to give the same result, also if
+// the type argument contains literals. For unions of primitive types, it checks that the narrowed types contain the value, also if
+// one of them is the constraint of a type parameter.
 //
 // It also checks which pairs of types are an error, in both directions: it searches for two equal values of the types. If it finds
 // some, there must be no error, and `===` must give `true` for them. If it finds none, there must be an error. The same is done for
@@ -193,7 +195,7 @@ const isAmbiguous = (v, type) =>
         (v.items ? v.items.some((w, i) => isAmbiguous(w, typeOfPart(v.m, i))) : [...v.entries].some(([key, w]) => isAmbiguous(w, typeOfPart(v.m, key)))));
 
 // Searches for two equal values of these types. If the left type is a constraint, the left value can belong to any type that it
-// allows, which is returned as `type`. A number of a type argument never counts as a literal.
+// allows, which is returned as `type`. If isConstraint is "literals", its numbers are literals.
 const samples = {
     double: [1, 2, 1.5],
     bigint: [1, 2],
@@ -228,6 +230,11 @@ const findEqualMembers = (a, b, isConstraint) => {
     const isUnknown = a.name === "unknown";
     if (isUnknown && !isObject(b)) {
         const [w] = samplesOf(b);
+        if (isConstraint === "literals" && ["bigint", "double", "decimal"].includes(w.kind)) {
+            // `1` equals a `bigint`, `double` and `decimal`.
+            const m = { lit: Number.isInteger(w.n) ? "bigint" : "double", n: w.n };
+            return { a: samplesOf(m)[0], b: w, type: [m] };
+        }
         // A `bigint` literal also equals the `double`.
         const name = w.kind === "bigint" && b.lit ? "double" : w.kind;
         return { a: { m: { name }, kind: name, n: w.n, text: textOfSample(name, w.n) }, b: w, type: [{ name }] };
@@ -239,8 +246,8 @@ const findEqualMembers = (a, b, isConstraint) => {
     if ([a, b].some(m => m.lit || m.name && m.name !== "unknown")) {
         if (![a, b].every(m => m.lit || m.name)) return undefined;
         for (const v of samplesOf(a)) {
-            const own = isConstraint ? { ...v, m: { name: v.kind } } : v;
-            for (const w of samplesOf(b)) if (equal([own.m], [b], own, w, false)) return { a: v, b: w, type: [a] };
+            const own = isConstraint === "literals" && ["bigint", "double"].includes(v.kind) ? { ...v, m: { lit: v.kind, n: v.n } } : v;
+            for (const w of samplesOf(b)) if (equal([own.m], [b], own, w, false)) return { a: v, b: w, type: [own.m] };
         }
         return undefined;
     }
@@ -300,6 +307,8 @@ const bigint1: bigint = 1; const bigint2: bigint = 2; const decimal1: decimal = 
 const text0: string = "a"; const text1: string = "1";
 const same = <T extends Data>(v: T, w: T): boolean => v === w;
 const sameOrMissing = <T extends Data>(v: T | undefined, w: T): boolean => v === w;
+const both = <V extends Data, W extends Data>(v: V, w: W): boolean => v === w;
+const parts = <V extends Data, W extends Data>(v: { p: V[] }, w: { p: W[] } | null): boolean => v === w;
 `;
 
 const run = (command, commandArguments) =>
@@ -347,8 +356,9 @@ const runRound = async round => {
         // A literal next to a type parameter, which can also be part of a record.
         const open = Array.from({ length: casesPerRound / 4 }, () => {
             const literal = literals.filter(isNumber)[random(5)];
-            const T = makeType(1).filter(m => !m.lit);
-            const S = T.some(m => m.name === literal.lit) ? T : [literal, ...T];
+            // In `1.0 | 1`, a `1` would become a `1.0`.
+            const T = makeType(1).filter(m => !(m.lit === "bigint" && literal.lit === "double" && m.n === literal.n));
+            const S = T.some(m => m.name === literal.lit || showMember(m) === showMember(literal)) ? T : [literal, ...T];
             const isPart = random(2) === 0;
             const pairs = Array.from({ length: valuesPerCase }, () => [makeValue(random, S), makeValue(random, T.length ? T : S)])
                 .filter(([a, b]) => ![a, b].some(v => v.items || v.entries));
@@ -380,6 +390,36 @@ const runRound = async round => {
             else throw new Error(error.message);
         });
         cases = kept;
+        // The same comparisons in generic functions, which are written for the type arguments.
+        const writeGeneric = cases =>
+            prelude + cases.map(({ S, T, pairs }, i) => {
+                const values = pairs.flatMap(([a, b]) => [
+                    `l${i}<S${i}>(${a.text}, ${b.text})`,
+                    `r${i}<T${i}>(${a.text}, ${b.text})`,
+                    `both<S${i}, T${i}>(${a.text}, ${b.text})`,
+                    `parts<S${i}, T${i}>({ p: [${a.text}] }, { p: [${b.text}] })`,
+                ]);
+                return `type S${i} = ${show(S)}; type T${i} = ${show(T)}; const l${i} = <V extends Data>(v: V, w: T${i}): boolean => v === w; const r${i} = <W extends Data>(v: S${i}, w: W): boolean => v === w;\n` +
+                    `console.log(\`${i} ${values.map(v => "${" + v + "}").join()}\`);\n`;
+            }).join("");
+        const generic = cases.filter(({ S, T }) => ![S, T].some(type => type.every(m => m.name === "null" || m.name === "undefined")));
+        errors = await compile(directory, "generic", writeGeneric(generic));
+        for (const [line, [{ code, message }]] of errors) {
+            const { S, T } = generic[Math.floor((line - start) / 2)];
+            report(seed, "error in a generic function:", show(S), "and", show(T), code, message);
+        }
+        const specialised = await run(process.execPath, [join(directory, "out-generic/generic.js")]);
+        if (specialised.status !== 0) throw new Error(specialised.stderr);
+        specialised.stdout.trim().split("\n").forEach((line, i) => {
+            const { S, T, pairs } = generic[i];
+            const answers = line.slice(line.indexOf(" ") + 1).split(",");
+            pairs.forEach(([a, b], j) => {
+                const expected = String(equal(S, T, a, b));
+                const actual = answers.slice(j * 4, j * 4 + 4);
+                total.generic++;
+                if (actual.some(answer => answer !== expected)) report(seed, "generic", show(S), "and", show(T), "for", a.text, b.text, "expected", expected, "but got", actual.join());
+            });
+        });
         errors = await compile(directory, "run", write(cases));
         if (errors.size) throw new Error(JSON.stringify([...errors]));
         const part = (isPart, text) => isPart ? `{ x: ${text} }` : text;
@@ -394,7 +434,7 @@ const runRound = async round => {
         );
         // The union of the literal and the type argument can be one that isn't allowed.
         const forbidden = new Set([...errors].map(([line]) => Math.floor((line - start) / 2)));
-        for (const [line, [{ code, message }]] of errors) if (!["18219", "18220", "2345", "18241", "2322"].includes(code)) throw new Error(`${seed} ${line} ${code} ${message}`);
+        for (const [line, [{ code, message }]] of errors) if (!["18219", "18220", "2345", "18241", "2322", "18263"].includes(code)) throw new Error(`${seed} ${line} ${code} ${message}`);
         const opened = await run(process.execPath, [join(directory, "out-open/open.js")]);
         if (opened.status !== 0) throw new Error(opened.stderr);
         opened.stdout.trim().split("\n").forEach((line, i) => {
@@ -409,7 +449,8 @@ const runRound = async round => {
         // A type parameter with a constraint
         const constraints = Array.from({ length: casesPerRound / 2 }, () => {
             const S = makeType(2), T = random(6) ? change(S, 2) : makeType(2);
-            return { S, T, found: findEqual(S, T, true) };
+            const literal = findEqual(S, T, "literals"), plain = findEqual(S, T, true);
+            return { S, T, found: random(2) && plain || literal };
         });
         const writeConstraints = cases =>
             prelude + cases.map(({ S, T, found }, i) => {
@@ -466,6 +507,25 @@ const runRound = async round => {
                 const narrowed = messages.map(({ message }) => /^Type '(.*)' is not assignable to type 'never'/.exec(message)?.[1]).find(text => text !== undefined) ?? "never";
                 total.narrowed++;
                 if (!isIn(narrowed, a)) report(seed, `v: ${show(S)}`, `w: ${show(T)}`, "for", a.text, b.text, isEqual ? "equal" : "different", "but narrowed to", narrowed);
+            }
+        });
+
+        // The same for constraints. The type argument has the literal of the value, which can be equal although the constraint isn't.
+        const constrainedCases = narrowing.filter(({ S, T, pairs }) => S.length > 1 && pairs.length);
+        errors = await compile(directory, "narrow-constraint", prelude + constrainedCases.map(({ S, T }, i) => `const n${i} = <V extends ${show(S)}>(v: V, w: ${show(T)}): undefined => {\nif (v === w) { const t: never = v; }\nelse { const t: never = v; }\nif (v === w) { const t: never = w; }\nelse { const t: never = w; } };\n`).join(""));
+        constrainedCases.forEach(({ S, T, pairs }, i) => {
+            const first = start + i * 5;
+            if ((errors.get(first) ?? []).length) return;
+            for (const [a, b] of pairs) {
+                const own = ["bigint", "double"].includes(a.kind) && !Number.isNaN(a.n) ? { ...a, m: { lit: a.kind, n: a.n } } : a;
+                const isEqual = equal([own.m], T, own, b);
+                [a, b].forEach((value, side) => {
+                    const messages = errors.get(first + side * 2 + (isEqual ? 1 : 2)) ?? [];
+                    if (messages.some(({ code }) => ["2367", "18263"].includes(code))) return;
+                    const narrowed = messages.map(({ message }) => /^Type '(.*)' is not assignable to type 'never'/.exec(message)?.[1]).find(text => text !== undefined) ?? "never";
+                    total.narrowed++;
+                    if (narrowed !== "V" && !isIn(narrowed, value)) report(seed, `v: V extends ${show(S)}`, `w: ${show(T)}`, "for", a.text, b.text, isEqual ? "equal" : "different", "but", side ? "w" : "v", "narrowed to", narrowed);
+                });
             }
         });
     }

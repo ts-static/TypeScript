@@ -83,7 +83,7 @@ console.log(texts("a", "b"), texts("Z", "b"), texts("ä", "b"), genericTexts<str
 
 
 //// [staticOrder.js]
-import { Class as __Class, JSON as __JSON, compare as __compare, console as __console, decimal as __decimal, equalLiteral as __equalLiteral, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
+import { Class as __Class, JSON as __JSON, compare as __compare, console as __console, decimal as __decimal, equal as __equal, equalLiteral as __equalLiteral, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
 // `<`, `>`, `<=` and `>=` compare two `decimal` values exactly.
 const order = (a, b) => `${a} ${__compare(a, b) < 0 ? "<" : __compare(a, b) > 0 ? ">" : "="} ${b}, ${__compare(a, b) <= 0}, ${__compare(a, b) >= 0}`;
 // Signs and zeros
@@ -132,7 +132,7 @@ const firstBelow = (a, b) => __compare(a, b) < 0;
 console.log(firstBelow(__toDecimal(1n), __toDecimal(2n)));
 // A function with versions
 const isEqualAndSmall = (a, b, d) => __equalLiteral(b, a) && __compare(d, __toDecimal(2n)) < 0;
-const isEqualAndSmall_1 = (a, b, d) => a === b && __compare(d, __toDecimal(2n)) < 0;
+const isEqualAndSmall_1 = (a, b, d) => __equal(a, b) && __compare(d, __toDecimal(2n)) < 0;
 const sizeOf = (v) => v instanceof __decimal ? ((d) => __compare(d, __toDecimal(1n)) < 0 ? "small" : "large")(v) : typeof v === "string" ? ((s) => s < "m" ? "early" : "late")(v) : (_ => "other")(v);
 console.log(isEqualAndSmall(1, 1.0, __toDecimal(1.5)), isEqualAndSmall_1(1n, 1n, __toDecimal(2.5)), sizeOf(__toDecimal(0.5)), sizeOf(__toDecimal(1n)), sizeOf("a"), sizeOf(0.5));
 // A union of `decimal` and a literal

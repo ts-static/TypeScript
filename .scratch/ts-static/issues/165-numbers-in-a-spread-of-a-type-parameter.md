@@ -1,6 +1,6 @@
 # `===` between a `T` and its spread is an error for some numbers
 
-Status: ready-for-agent
+Status: resolved
 Priority: low, a right program is an error
 Milestone: 1b
 Blocked by: none
@@ -22,6 +22,10 @@ Found with model 17 (ticket 51) on 2026-12-26, at 6547f4e2c5.
 
 ## Done when
 
-- [ ] `generic` gives the same results as `written`
-- [ ] Tests cover `bigint`, `double` and `decimal`, and constraints with several members
-- [ ] Model 17 finds no difference without its exclusion for 165, `isLeftOut("165")`, which is then removed
+- [x] `generic` gives the same results as `written`
+- [x] Tests cover `bigint`, `double` and `decimal`, and constraints with several members
+- [x] Model 17 finds no difference without its exclusion for 165, `isLeftOut("165")`, which is then removed
+
+## Result
+
+Fixed on 2026-12-26 by ticket 135, because literals in a constraint now count as literals. `generic` needs the constraint `Data & Price`, because it could be called with a type that has functions. `staticEqualityLiterals` has the tests under "spread". Such a function can't be stored while it is generic, see ticket 150.

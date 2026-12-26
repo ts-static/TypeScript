@@ -21,7 +21,7 @@ Whether one version is right can also depend on the parts of a type, which never
 
 A read `values[key]` with a `K extends keyof T` is such a function: `T` can be a dictionary with a known key, whose value is converted for some `K` and not for others. So `{ get: <T, K extends keyof T>(values: T, key: K) => values[key] }` is an error, while `get` as a function with a name works for all types. An error at the calls that need a conversion was rejected, because inside of another generic function it would appear far from the cause.
 
-Adding a function pattern to a generic function can therefore cause an error where that function is stored.
+Adding a function pattern to a generic function can therefore cause an error where that function is stored. So can a comparison of a `T` with a `double`, a `decimal` or a `U`, because a literal in the type argument counts as one in `===`: `<T extends Data>(item: T, n: double) => item === n` is true for `1` and `1.0` if `T` is `1`, and false if it is `bigint`. That a value of type `T` never counts as a literal was the rule before. It needed no versions, but the same comparison gave another result in a generic function.
 
 ## Versions across files
 

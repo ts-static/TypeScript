@@ -1,0 +1,98 @@
+staticEqualityLiteralsErrors.ts(7,18): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+staticEqualityLiteralsErrors.ts(7,28): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+staticEqualityLiteralsErrors.ts(7,37): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+staticEqualityLiteralsErrors.ts(7,47): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+staticEqualityLiteralsErrors.ts(7,56): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+staticEqualityLiteralsErrors.ts(8,18): error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+staticEqualityLiteralsErrors.ts(14,56): error TS2367: This comparison appears to be unintentional because the types 'T' and '1.5' have no overlap.
+staticEqualityLiteralsErrors.ts(15,67): error TS2367: This comparison appears to be unintentional because the types 'T' and 'double' have no overlap.
+staticEqualityLiteralsErrors.ts(16,71): error TS2367: This comparison appears to be unintentional because the types 'T' and 'bigint' have no overlap.
+staticEqualityLiteralsErrors.ts(21,1): error TS18263: Comparing values of types '{ x: 1.0; } | { x: double; y: string; }' and '{ x: decimal; }' with '===' is not supported yet, because their types do not decide whether a number is compared as a 'bigint', 'double' or 'decimal'.
+staticEqualityLiteralsErrors.ts(26,15): error TS2322: Type 'string | double' is not assignable to type 'string'.
+  Type 'double' is not assignable to type 'string'.
+staticEqualityLiteralsErrors.ts(27,15): error TS2322: Type 'string | bigint' is not assignable to type 'never'.
+  Type 'string' is not assignable to type 'never'.
+staticEqualityLiteralsErrors.ts(34,110): error TS18242: 'nest' would need versions for ever larger types, such as 'T[][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][], U[][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][]'.
+staticEqualityLiteralsErrors.ts(42,1): error TS18265: Comparing values of types 'Growing<1>' and 'Growing<double>' with '===' needs ever larger types.
+
+
+==== staticEqualityLiteralsErrors.ts (14 errors) ====
+    // The type arguments decide whether a literal widens, so these functions can't be stored while they are generic.
+    const isNumber = <T extends Data>(item: T, n: double): boolean => item === n;
+    const isPlace = <T extends Data>(items: T[], place: { x: decimal }): boolean => items.filter(item => item !== place).length === 0;
+    const areEqual = <T extends Data, U extends Data>(a: T, b: U): boolean => a === b;
+    const isThree = <T extends Data>(item: T): boolean => item === 3.0;
+    const isOne = <T extends Data>(item: T): boolean => isNumber(item, 1.0);
+    const stored = { isNumber, isPlace, areEqual, isThree, isOne };
+                     ~~~~~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+!!! related TS18298 staticEqualityLiteralsErrors.ts:2:67: The type arguments decide whether a literal in the types 'T' and 'double' can equal another type of number in this comparison with '==='.
+                               ~~~~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+!!! related TS18298 staticEqualityLiteralsErrors.ts:3:102: The type arguments decide whether a literal in the types 'T' and '{ x: decimal; }' can equal another type of number in this comparison with '!=='.
+                                        ~~~~~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+!!! related TS18298 staticEqualityLiteralsErrors.ts:4:75: The type arguments decide whether a literal in the types 'T' and 'U' can equal another type of number in this comparison with '==='.
+                                                  ~~~~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+!!! related TS18298 staticEqualityLiteralsErrors.ts:5:55: The type arguments decide whether a literal in the types 'T' and '3.0' can equal another type of number in this comparison with '==='.
+                                                           ~~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+!!! related TS18298 staticEqualityLiteralsErrors.ts:2:67: The type arguments decide whether a literal in the types 'T' and 'double' can equal another type of number in this comparison with '==='.
+    const unnamed = [<T extends Data>(item: T, n: double): boolean => item === n];
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18241: A function that is still generic cannot be stored or passed if its behavior depends on the type arguments.
+!!! related TS18298 staticEqualityLiteralsErrors.ts:8:67: The type arguments decide whether a literal in the types 'T' and 'double' can equal another type of number in this comparison with '==='.
+    
+    // With type arguments, they can.
+    const fixed: (item: 1, n: double) => boolean = isNumber;
+    
+    // The constraint rules out that they are equal, also with literals.
+    const isHalf = <T extends bigint>(item: T): boolean => item === 1.5;
+                                                           ~~~~~~~~~~~~
+!!! error TS2367: This comparison appears to be unintentional because the types 'T' and '1.5' have no overlap.
+    const isText = <T extends string>(item: T, n: double): boolean => item === n;
+                                                                      ~~~~~~~~~~
+!!! error TS2367: This comparison appears to be unintentional because the types 'T' and 'double' have no overlap.
+    const isFraction = <T extends double>(item: T, n: bigint): boolean => item === n;
+                                                                          ~~~~~~~~~~
+!!! error TS2367: This comparison appears to be unintentional because the types 'T' and 'bigint' have no overlap.
+    
+    // Nothing tells whether `x` is a literal, but only for some type arguments.
+    const isEither = <T extends Data>(a: { x: 1.0 } | { x: T; y: string }, b: { x: decimal }): boolean => a === b;
+    isEither<string>({ x: 1.0 }, { x: 1 });
+    isEither<double>({ x: 1.0 }, { x: 1 });
+    ~~~~~~~~
+!!! error TS18263: Comparing values of types '{ x: 1.0; } | { x: double; y: string; }' and '{ x: decimal; }' with '===' is not supported yet, because their types do not decide whether a number is compared as a 'bigint', 'double' or 'decimal'.
+    
+    // The type of `n` is still `double` afterwards.
+    const narrow = <T extends bigint | string>(item: T, n: double | string): string => {
+        if (item === n) {
+            const text: string = n;
+                  ~~~~
+!!! error TS2322: Type 'string | double' is not assignable to type 'string'.
+!!! error TS2322:   Type 'double' is not assignable to type 'string'.
+            const none: never = item;
+                  ~~~~
+!!! error TS2322: Type 'string | bigint' is not assignable to type 'never'.
+!!! error TS2322:   Type 'string' is not assignable to type 'never'.
+            return text;
+        }
+        return "";
+    };
+    
+    // Every call compares larger types, and each of these comparisons needs another version.
+    const nest = <T extends Data, U extends Data>(a: T, b: U, depth: bigint): boolean => a === b || depth > 0 && nest([a], [b], depth - 1);
+                                                                                                                 ~~~~
+!!! error TS18242: 'nest' would need versions for ever larger types, such as 'T[][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][], U[][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][][]'.
+    nest<1, double>(1, 1.0, 2);
+    // A list never equals a `double`, so this needs no version for larger types.
+    const nestOne = <T extends Data>(item: T, n: double, depth: bigint): boolean => item === n || depth > 0 && nestOne([item], n, depth - 1);
+    nestOne<1>(1, 1.0, 2);
+    
+    type Growing<T> = { value: T; next?: Growing<T[]> };
+    const isGrowing = <T extends Data>(item: T, other: Growing<double>): boolean => item === other;
+    isGrowing<Growing<1>>({ value: 1 }, { value: 1.0 });
+    ~~~~~~~~~
+!!! error TS18265: Comparing values of types 'Growing<1>' and 'Growing<double>' with '===' needs ever larger types.
+    

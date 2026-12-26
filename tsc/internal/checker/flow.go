@@ -577,7 +577,7 @@ func (c *Checker) narrowTypeByEquality(t *Type, operator ast.Kind, value *ast.No
 			return t
 		}
 		valueType = c.getComparedType(valueType, t)
-		if narrowedType, ok := c.narrowTypeByStaticEquality(t, valueType, assumeTrue); ok {
+		if narrowedType, ok := c.narrowTypeByStaticEquality(t, value, valueType, assumeTrue); ok {
 			return narrowedType
 		}
 	}

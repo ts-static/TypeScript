@@ -4140,6 +4140,8 @@ var X_0_has_no_values_if_1_is_never_so_only_a_value_that_already_has_this_type_i
 
 var The_constraint_accepts_only_records_and_dictionaries_Leave_it_out_as_in_T_to_accept_every_value_or_list_the_types_as_in_T_extends_string_double = &Message{code: 18297, category: CategoryError, key: "The_constraint_accepts_only_records_and_dictionaries_Leave_it_out_as_in_T_to_accept_every_value_or_l_18297", text: "The constraint '{}' accepts only records and dictionaries. Leave it out, as in '<T>', to accept every value, or list the types, as in '<T extends {} | string | double>'."}
 
+var The_type_arguments_decide_whether_a_literal_in_the_types_0_and_1_can_equal_another_type_of_number_in_this_comparison_with_2 = &Message{code: 18298, category: CategoryMessage, key: "The_type_arguments_decide_whether_a_literal_in_the_types_0_and_1_can_equal_another_type_of_number_in_18298", text: "The type arguments decide whether a literal in the types '{0}' and '{1}' can equal another type of number in this comparison with '{2}'."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6750,6 +6752,7 @@ var allMessages = [...]**Message{
 	&X_0_cannot_be_used_when_option_static_is_enabled_Use_1_or_2_instead,
 	&X_0_has_no_values_if_1_is_never_so_only_a_value_that_already_has_this_type_is_accepted_For_a_new_value_write_the_type_of_the_properties_which_is_2,
 	&The_constraint_accepts_only_records_and_dictionaries_Leave_it_out_as_in_T_to_accept_every_value_or_list_the_types_as_in_T_extends_string_double,
+	&The_type_arguments_decide_whether_a_literal_in_the_types_0_and_1_can_equal_another_type_of_number_in_this_comparison_with_2,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

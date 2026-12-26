@@ -1,6 +1,6 @@
 # `===` with a type argument that contains literals
 
-Status: ready-for-agent
+Status: resolved
 Priority: normal
 Milestone: 1b
 Blocked by: 109, which may change the same files
@@ -50,8 +50,32 @@ The rule until now is in the type theory under "Which numbers widen": "A value o
 
 ## Done when
 
-- [ ] The programs above give the result of the same function written for the type argument, with explicit and inferred type arguments
-- [ ] Type arguments that behave the same share a version, and a function whose comparisons can't depend on the type argument gets none
-- [ ] Storing such a function while it is generic is an error that names the comparison
-- [ ] Model 13 has type arguments with literals, and the random functions of ticket 51 no longer leave them out
-- [ ] The type theory, ADR 0006 and the spec describe the rule
+- [x] The programs above give the result of the same function written for the type argument, with explicit and inferred type arguments
+- [x] Type arguments that behave the same share a version, and a function whose comparisons can't depend on the type argument gets none
+- [x] Storing such a function while it is generic is an error that names the comparison
+- [x] Model 13 has type arguments with literals, and the random functions of ticket 51 no longer leave them out
+- [x] The type theory, ADR 0006 and the spec describe the rule
+
+## Result
+
+Built on 2026-12-26 in `checker/equality.go`. `compareLiterals` finds out whether a literal widens for all, some or no type arguments. For some, the comparison is a step of the function, which gets versions.
+
+- `staticEqualityLiterals` has the programs above and their combinations with printed output, also for a function of another file, and functions that need no versions and are stored. `staticEqualityLiteralsErrors` has the errors.
+- Error 18241 has a hint at the comparison (18298), also if another function contains it
+- Type arguments for which nothing widens share one version, also those for which JavaScript's `===` would be enough
+- Model 13 calls generic functions for every pair of types and compares with the function written for them, with a type parameter for one side, for both, and inside of records and lists. It also checks narrowing with a constraint. Model 17 no longer leaves out such comparisons.
+
+Follows from the decision, and could surprise:
+
+- `T extends bigint` can be compared with a `double`, and `T extends 1` with a `decimal`. Both were error 2367. They are equal for `T = 1`, and "never equal" is the only reason for an error (ticket 108).
+- A `T` next to `3.0` depends on the type argument, because `3 === 3.0` is true. A `T` next to `3` or `1.5` doesn't.
+- `T extends 1 | 2` next to a `double` needs no versions, because every type argument is a literal
+- `isNumber(1, 1.0)` is false for `<T extends Data>(item: T, n: double) => item === n`, because TypeScript infers `T = bigint` for a `1` that is written in the call. For a constant with the type `1`, it infers `1`, and the result is true.
+- After `item === n` with `T extends bigint | string` and `n: double | string`, `n` can still be a `double`, and `item` a `bigint`
+- An error 18263 can appear at a call instead of in the function, if only some type arguments make a comparison unclear
+
+- `v === { ...v, count: 0.0 }` for a `v: T` can't be stored any more while the function is generic (ticket 150)
+
+It also fixes ticket 165, a `T` next to its spread with another type of number.
+
+Open: a property that is read from a `T` (ticket 148), storing a comparison with a spread (ticket 150), and types that grow on both sides (ticket 142).

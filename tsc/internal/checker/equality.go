@@ -10,6 +10,7 @@ import (
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
 	"github.com/microsoft/TypeScript/tsc/internal/core"
 	"github.com/microsoft/TypeScript/tsc/internal/diagnostics"
+	"github.com/microsoft/TypeScript/tsc/internal/jsnum"
 	"github.com/microsoft/TypeScript/tsc/internal/printer"
 	"github.com/microsoft/TypeScript/tsc/internal/scanner"
 )
@@ -36,7 +37,6 @@ type comparison struct {
 	objects   bool          // Both sides can be an object
 	doubles   bool          // Both sides can be `NaN`
 	simple    bool          // JavaScript's `==` is right for the values that can be equal
-	open      bool          // Whether a literal widens depends on a type parameter
 	endless   bool          // The types contain ever larger types, so not all parts are known
 	members   []*memberPair // All pairs of members, which decide whether values can be equal
 	pairs     []*memberPair // Those that can both be objects, whose contents are compared
@@ -76,6 +76,7 @@ type literalComparisons struct {
 	bigints, doubles literalComparison
 }
 
+// widens reports whether a literal widens, at least for some members or type arguments.
 func (l literalComparisons) widens() bool {
 	return max(l.bigints, l.doubles) >= literalComparisonLoose
 }
@@ -92,6 +93,7 @@ const (
 	literalComparisonStrict                          // They are different
 	literalComparisonLoose                           // They come from literals, which widen
 	literalComparisonBoth                            // It depends on the members of a union
+	literalComparisonOpen                            // It depends on a type argument
 )
 
 func (l literalComparison) merge(other literalComparison) literalComparison {
@@ -108,8 +110,9 @@ func (l literalComparison) merge(other literalComparison) literalComparison {
 type numberKinds struct {
 	double, bigint, decimal bool // Any number of this type
 	unknown                 bool // A type parameter can stand for any type
-	genericBigInt           bool // A type parameter can stand for a `bigint` or `double`
-	genericDouble           bool
+	fixedBigInt             bool // It is `bigint` or `double` for every type argument
+	fixedDouble             bool
+	varies                  bool // It is part of a constraint, so the type argument can have fewer of these numbers, or only literals
 	parameters              []*Type
 	literals                []*Type
 	others                  bool // Values that are neither numbers nor `null` or `undefined`
@@ -124,13 +127,13 @@ func (c *Checker) getNumberKinds(t *Type) numberKinds {
 		for _, t := range t.Distributed() {
 			switch {
 			case t.flags&TypeFlagsAnyOrUnknown != 0:
-				kinds.unknown = true
+				kinds.unknown, kinds.fixedBigInt, kinds.fixedDouble = true, true, true
 			case t.flags&(TypeFlagsBigIntLiteral|TypeFlagsNumberLiteral) != 0:
 				kinds.literals = append(kinds.literals, c.getRegularTypeOfLiteralType(t))
 			case t.flags&TypeFlagsNumberLike != 0:
-				kinds.double = true
+				kinds.double, kinds.fixedDouble = true, true
 			case t.flags&TypeFlagsBigIntLike != 0:
-				kinds.bigint = true
+				kinds.bigint, kinds.fixedBigInt = true, true
 			case t.flags&TypeFlagsNull != 0:
 				kinds.null = true
 			case t.flags&TypeFlagsVoidLike != 0:
@@ -148,9 +151,9 @@ func (c *Checker) getNumberKinds(t *Type) numberKinds {
 					continue
 				}
 				own := c.getNumberKindsOfConstraint(constraint)
-				own.genericBigInt, own.genericDouble = own.hasBigInt(), own.hasDouble()
-				if own.genericBigInt || own.genericDouble || own.decimal {
-					own.parameters = []*Type{t}
+				own.varies = false
+				if own.hasNumber() {
+					own.parameters = []*Type{c.getTypeBeforeTests(t)}
 				}
 				kinds = kinds.merge(own)
 			default:
@@ -162,11 +165,33 @@ func (c *Checker) getNumberKinds(t *Type) numberKinds {
 	return kinds
 }
 
-// getNumberKindsOfConstraint returns the numbers of a type parameter, which isn't a literal type, also if its constraint is one.
+// getNumberKindsOfConstraint returns the numbers of a type that is only a constraint. The type argument can have literals instead,
+// which count as literals in `===`.
 func (c *Checker) getNumberKindsOfConstraint(constraint *Type) numberKinds {
 	k := c.getNumberKinds(constraint)
-	k.bigint, k.double, k.literals = k.bigint || k.hasLiteral(TypeFlagsBigIntLiteral), k.double || k.hasLiteral(TypeFlagsNumberLiteral), nil
+	k.fixedBigInt, k.fixedDouble, k.varies = false, false, k.hasNumber()
 	return k
+}
+
+// getTypeBeforeTests returns `T` for `Unmatched<T, undefined>` and `T & {}`. Tests that say nothing about numbers and leave out
+// whole members of a union don't change how the other members are compared.
+func (c *Checker) getTypeBeforeTests(t *Type) *Type {
+	for {
+		switch {
+		case c.isUnmatchedType(t) && everyType(t.AsConditionalType().extendsType, func(t *Type) bool {
+			return t.flags&(TypeFlagsStringLike|TypeFlagsBooleanLike|TypeFlagsNullable|TypeFlagsVoidLike) != 0
+		}):
+			t = t.AsConditionalType().checkType
+		case t.flags&TypeFlagsIntersection != 0:
+			others := core.Filter(t.Types(), func(t *Type) bool { return !c.IsEmptyAnonymousObjectType(t) })
+			if len(others) != 1 {
+				return t
+			}
+			t = others[0]
+		default:
+			return t
+		}
+	}
 }
 
 func (k numberKinds) merge(other numberKinds) numberKinds {
@@ -177,8 +202,9 @@ func (k numberKinds) merge(other numberKinds) numberKinds {
 	k.others = k.others || other.others
 	k.null = k.null || other.null
 	k.undefined = k.undefined || other.undefined
-	k.genericBigInt = k.genericBigInt || other.genericBigInt
-	k.genericDouble = k.genericDouble || other.genericDouble
+	k.fixedBigInt = k.fixedBigInt || other.fixedBigInt
+	k.fixedDouble = k.fixedDouble || other.fixedDouble
+	k.varies = k.varies || other.varies
 	k.parameters = slices.Clip(k.parameters)
 	for _, parameter := range other.parameters {
 		k.parameters = core.AppendIfUnique(k.parameters, parameter)
@@ -224,38 +250,80 @@ func (k *numberKinds) hasSameNumbers(other *numberKinds) bool {
 		isSame(k.literals, other.literals) && isSame(k.parameters, other.parameters)
 }
 
-// compareLiterals decides how the numbers of one side are compared with those of the other side that have another type.
-func (c *Checker) compareLiterals(kinds *numberKinds, other *numberKinds) literalComparisons {
-	var result literalComparisons
-	isSame := kinds.hasSameNumbers(other)
-	if kinds.hasBigInt() && (other.hasDouble() || other.hasDecimal()) {
-		switch {
-		case isSame || kinds.bigint || kinds.unknown:
-			result.bigints = literalComparisonStrict
-		case other.hasDecimal() || core.Some(kinds.literals, func(t *Type) bool {
+// isOpen reports whether the numbers depend on a type argument.
+func (k *numberKinds) isOpen() bool {
+	return k.varies || len(k.parameters) != 0
+}
+
+// mayWidenBigInt reports whether some `bigint` equals a number of another type on the other side if it comes from a literal.
+func (c *Checker) mayWidenBigInt(kinds *numberKinds, other *numberKinds) bool {
+	isAny := kinds.bigint || kinds.unknown
+	if other.hasDecimal() {
+		return kinds.hasBigInt()
+	}
+	hasDouble := func(value func(double jsnum.Number) bool) bool {
+		return other.double || other.unknown || core.Some(other.literals, func(t *Type) bool {
+			return t.flags&TypeFlagsNumberLiteral != 0 && value(getNumberLiteralValue(t))
+		})
+	}
+	return isAny && hasDouble(func(value jsnum.Number) bool { return value.Remainder(1) == 0 }) ||
+		core.Some(kinds.literals, func(t *Type) bool {
 			if t.flags&TypeFlagsBigIntLiteral == 0 {
 				return false
 			}
 			double := c.getDoubleOfBigInt(t)
-			return double != nil && (other.double || core.Some(other.literals, func(t *Type) bool {
-				return t.flags&TypeFlagsNumberLiteral != 0 && getNumberLiteralValue(t) == getNumberLiteralValue(double)
-			}))
-		}):
-			result.bigints = literalComparisonLoose
+			return double != nil && hasDouble(func(value jsnum.Number) bool { return value == getNumberLiteralValue(double) })
+		})
+}
+
+// compareLiterals decides how the numbers of one side are compared with those of the other side that have another type. Literals
+// in a type argument count as literals.
+func (c *Checker) compareLiterals(kinds *numberKinds, other *numberKinds) literalComparisons {
+	var result literalComparisons
+	// The same type parameters stand for the same types, but two constraints can stand for different ones.
+	isSame := kinds.hasSameNumbers(other) && !kinds.varies && !other.varies
+	mayBeSame := isSame || kinds.isOpen() || other.isOpen()
+	decide := func(isFixed bool, isAny bool, mayWiden bool, isDifferentIfSame bool) literalComparison {
+		isStrict := isSame || isFixed || isAny || mayBeSame && isDifferentIfSame
+		isLoose := mayWiden && !isSame && !isFixed
+		switch {
+		case isStrict && isLoose:
+			return literalComparisonOpen
+		case isStrict:
+			return literalComparisonStrict
+		case isLoose:
+			return literalComparisonLoose
 		}
+		return literalComparisonNone
+	}
+	if kinds.hasBigInt() && (other.hasDouble() || other.hasDecimal()) {
+		// Nothing widens if both sides have the same numbers. This only matters if they have equal ones of different types.
+		isDifferentIfSame := other.hasBigInt() && c.mayWidenBigInt(kinds, kinds) && c.mayWidenBigInt(other, other)
+		result.bigints = decide(kinds.fixedBigInt, kinds.bigint || kinds.unknown, c.mayWidenBigInt(kinds, other), isDifferentIfSame)
 	}
 	if kinds.hasDouble() && other.hasDecimal() {
-		result.doubles = core.IfElse(isSame || kinds.double || kinds.unknown, literalComparisonStrict, literalComparisonLoose)
+		result.doubles = decide(kinds.fixedDouble, kinds.double || kinds.unknown, true /*mayWiden*/, kinds.hasDecimal() && other.hasDouble())
+		if result.doubles == literalComparisonLoose && kinds.isOpen() && len(kinds.literals) > 1 && core.Some(kinds.literals, isInexactLiteral) {
+			// The type argument can tell which literal was written, see planLiterals.
+			result.doubles = literalComparisonOpen
+		}
 	}
 	return result
 }
 
-// hasOpenLiterals reports whether a type parameter decides if the literals of one side widen: it can stand for the type that
-// they are compared as otherwise.
-func (k *numberKinds) hasOpenLiterals(other *numberKinds) bool {
-	return !k.hasSameNumbers(other) &&
-		(k.genericBigInt && k.hasLiteral(TypeFlagsBigIntLiteral) && (other.hasDouble() || other.hasDecimal()) ||
-			k.genericDouble && k.hasLiteral(TypeFlagsNumberLiteral) && other.hasDecimal())
+// mayWidenTo reports whether a literal on the first side can equal a number of another type on the other side.
+func (c *Checker) mayWidenTo(kinds *numberKinds, other *numberKinds) bool {
+	return c.mayWidenBigInt(kinds, other) || kinds.hasDouble() && other.hasDecimal()
+}
+
+// mayWiden reports whether a literal on one side can equal a number of another type on the other side, for some type arguments.
+func (c *Checker) mayWiden(left *numberKinds, right *numberKinds) bool {
+	return c.compareLiterals(left, right).widens() || c.compareLiterals(right, left).widens()
+}
+
+// isInexactLiteral reports whether a literal is a `double` that differs from the `decimal` with the same digits.
+func isInexactLiteral(t *Type) bool {
+	return t.flags&TypeFlagsNumberLiteral != 0 && t.AsLiteralType().exactNumber != ""
 }
 
 // getComparedType returns the type to which one operand of `===` is converted. A literal becomes a `double` or `decimal` if
@@ -264,7 +332,7 @@ func (c *Checker) getComparedType(t *Type, other *Type) *Type {
 	if !c.static || !c.maybeTypeOfKind(t, TypeFlagsBigIntLiteral|TypeFlagsNumberLiteral) {
 		return t
 	}
-	if own := c.getNumberKinds(t); own.double || own.bigint || own.decimal || own.unknown {
+	if own := c.getNumberKinds(t); own.double || own.bigint || own.decimal || own.unknown || own.isOpen() {
 		// The conversion could make another member of the literal. The comparison widens it instead.
 		return t
 	}
@@ -333,16 +401,9 @@ func (r *comparer) compare(left *Type, leftSide comparedSide, right *Type, right
 	r.depth++
 	defer func() { r.depth-- }()
 
-	getKinds := func(t *Type, side comparedSide) numberKinds {
-		if side.isConstraint {
-			return c.getNumberKindsOfConstraint(t)
-		}
-		return c.getNumberKinds(t)
-	}
-	leftKinds, rightKinds := getKinds(left, leftSide), getKinds(right, rightSide)
+	leftKinds, rightKinds := r.getKinds(left, leftSide), r.getKinds(right, rightSide)
 	result.kinds = [2]numberKinds{leftKinds, rightKinds}
 	result.literals = [2]literalComparisons{c.compareLiterals(&leftKinds, &rightKinds), c.compareLiterals(&rightKinds, &leftKinds)}
-	result.open = leftKinds.hasOpenLiterals(&rightKinds) || rightKinds.hasOpenLiterals(&leftKinds)
 	result.doubles = (leftKinds.double || leftKinds.unknown) && (rightKinds.double || rightKinds.unknown)
 	result.simple = !leftKinds.others && !rightKinds.others && !leftKinds.unknown && !rightKinds.unknown && !leftKinds.decimal && !rightKinds.decimal &&
 		!(leftKinds.null && rightKinds.undefined) && !(leftKinds.undefined && rightKinds.null)
@@ -373,6 +434,13 @@ func (r *comparer) compare(left *Type, leftSide comparedSide, right *Type, right
 		}
 	}
 	return result
+}
+
+func (r *comparer) getKinds(t *Type, side comparedSide) numberKinds {
+	if side.isConstraint {
+		return r.c.getNumberKindsOfConstraint(t)
+	}
+	return r.c.getNumberKinds(t)
 }
 
 // settle decides which values can be equal after all types were compared. Values are finite, so two recursive types only have
@@ -473,7 +541,7 @@ func (r *comparer) compareMembers(left *Type, leftSide comparedSide, right *Type
 	switch {
 	case (left.flags|right.flags)&TypeFlagsNever != 0:
 		return &memberPair{never: true}
-	case (left == right || leftOpen && rightOpen && c.isTypeIdenticalTo(left, right)) && (leftOpen || !leftSide.isConstraint && !rightSide.isConstraint):
+	case (left == right || leftOpen && rightOpen && c.isTypeIdenticalTo(c.getTypeBeforeTests(left), c.getTypeBeforeTests(right))) && (leftOpen || !leftSide.isConstraint && !rightSide.isConstraint):
 		result := &memberPair{}
 		if mayHaveFunction {
 			r.requireData(result, left)
@@ -492,8 +560,8 @@ func (r *comparer) compareMembers(left *Type, leftSide comparedSide, right *Type
 		return &memberPair{never: !isLeftUnknown && !isRightUnknown && !r.mayBeSamePrimitive(left, leftSide, right, rightSide)}
 	}
 	if other := core.IfElse(isLeftUnknown, right, left); (isLeftUnknown || isRightUnknown) && c.isData(other) && c.dataTypes[other].grows {
-		// Its parts never end, but none is a function. The type argument decides whether one is a literal that widens.
-		return &memberPair{isOpaque: true, mayWiden: r.hasNumericLiteral(other)}
+		// Its parts never end, but none is a function. The type argument decides whether a literal widens in one of them.
+		return &memberPair{isOpaque: true, mayWiden: r.mayWidenInside(left, leftSide, right, rightSide)}
 	}
 	if (isLeftUnknown || r.p.kindOf(left) == valueKindFunction) && (isRightUnknown || r.p.kindOf(right) == valueKindFunction) {
 		return &memberPair{never: !mayHaveFunction, function: true}
@@ -526,7 +594,7 @@ func (r *comparer) compareConstraints(left *Type, leftSide comparedSide, right *
 		return result
 	}
 	// The properties of a mapped type such as `{ [K in keyof T]: 1 }` aren't known, so the values could be equal.
-	result.isOpaque, result.mayWiden = true, r.hasNumericLiteral(left) || r.hasNumericLiteral(right)
+	result.isOpaque, result.mayWiden = true, r.mayWidenInside(left, leftSide, right, rightSide)
 	mayHaveFunction := func(t *Type, side comparedSide) bool { return !side.isData && !c.isData(t) }
 	if mayHaveFunction(left, leftSide) && mayHaveFunction(right, rightSide) {
 		r.requireDataOfParameters(result)
@@ -534,14 +602,29 @@ func (r *comparer) compareConstraints(left *Type, leftSide comparedSide, right *
 	return result
 }
 
-// hasNumericLiteral reports whether a type is or contains a literal that can widen.
-func (r *comparer) hasNumericLiteral(t *Type) bool {
+// mayWidenInside reports whether two types whose parts aren't all known can have a literal that widens in one of them.
+func (r *comparer) mayWidenInside(left *Type, leftSide comparedSide, right *Type, rightSide comparedSide) bool {
+	leftKinds, rightKinds := r.getKindsInside(left, leftSide), r.getKindsInside(right, rightSide)
+	// Nobody knows which parts are compared with each other, so other numbers of the same type say nothing.
+	leftKinds.fixedBigInt, leftKinds.fixedDouble, rightKinds.fixedBigInt, rightKinds.fixedDouble = false, false, false, false
+	mayBeLiteral := func(kinds *numberKinds) bool { return kinds.isOpen() || len(kinds.literals) != 0 }
+	return mayBeLiteral(&leftKinds) && r.c.mayWidenTo(&leftKinds, &rightKinds) || mayBeLiteral(&rightKinds) && r.c.mayWidenTo(&rightKinds, &leftKinds)
+}
+
+// getKindsInside returns the numbers in all parts of a type.
+func (r *comparer) getKindsInside(t *Type, side comparedSide) numberKinds {
 	if r.c.isGenericMappedType(t) {
 		t = r.c.getTemplateTypeFromMappedType(t)
 	}
-	isLiteral := func(t *Type) bool { return someType(t, r.c.isNumericLiteral) }
+	kinds := r.getKinds(t, side)
 	// The search leaves out primitive types.
-	return isLiteral(t) || r.p.searchParts(t, false /*functions*/, true /*limit*/, func(t *Type) bool { return r.p.someDataPart(t, isLiteral) })
+	r.p.searchParts(t, false /*functions*/, true /*limit*/, func(t *Type) bool {
+		return r.p.someDataPart(t, func(part *Type) bool {
+			kinds = kinds.merge(r.getKinds(part, side))
+			return false
+		})
+	})
+	return kinds
 }
 
 // requireDataOfParameters reports the type parameter because of which two values can have a function at the same place.
@@ -595,13 +678,11 @@ func (r *comparer) mayBeSamePrimitive(left *Type, leftSide comparedSide, right *
 	}
 	// The keys of a type parameter can be any texts.
 	getKeys := func(t *Type) *Type { return core.IfElse(t.flags&TypeFlagsIndex != 0, c.stringType, t) }
-	// A literal converts to a `decimal`, but one that a constraint mentions doesn't widen.
-	isConverted := c.isDecimal(left) && c.isNumericLiteral(right) || c.isDecimal(right) && c.isNumericLiteral(left)
-	if !isConverted && c.areTypesComparable(getKeys(left), getKeys(right)) {
+	if c.areTypesComparable(getKeys(left), getKeys(right)) {
 		return true
 	}
-	leftKinds, rightKinds := c.getNumberKinds(left), c.getNumberKinds(right)
-	return !leftSide.isConstraint && c.compareLiterals(&leftKinds, &rightKinds).widens() || !rightSide.isConstraint && c.compareLiterals(&rightKinds, &leftKinds).widens()
+	leftKinds, rightKinds := r.getKinds(left, leftSide), r.getKinds(right, rightSide)
+	return c.mayWiden(&leftKinds, &rightKinds)
 }
 
 // requireData reports a type whose values can contain functions.
@@ -978,10 +1059,10 @@ func (r *staticRules) checkDataReference(node *ast.Node) {
 
 // Narrowing
 
-// comparesLiterals reports whether the numbers of either type come from literals that are compared with other types of numbers.
+// comparesLiterals reports whether the numbers of either type can come from literals that are compared with other types of numbers.
 func (c *Checker) comparesLiterals(left *Type, right *Type) bool {
 	leftKinds, rightKinds := c.getNumberKinds(left), c.getNumberKinds(right)
-	return c.compareLiterals(&leftKinds, &rightKinds).widens() || c.compareLiterals(&rightKinds, &leftKinds).widens()
+	return c.mayWiden(&leftKinds, &rightKinds)
 }
 
 // withLiteralsFirst orders a union that nobody wrote so that its literals keep their values in a conversion: `3` would become a
@@ -1006,8 +1087,29 @@ func (c *Checker) withLiteralsFirst(t *Type) *Type {
 	return c.getUnionType(types)
 }
 
+// isWidenedTypeArgument reports whether a comparison with a value can be true for a literal in a type argument, although the type to
+// narrow is only the constraint, which has no such literal: `1` for `T extends bigint | string` next to `1.0`.
+func (c *Checker) isWidenedTypeArgument(t *Type, value *ast.Node, valueType *Type) bool {
+	kinds, valueKinds := c.getNumberKindsOfConstraint(t), c.getNumberKinds(valueType)
+	if !c.compareLiterals(&kinds, &valueKinds).widens() {
+		return false
+	}
+	for ast.IsParenthesizedExpression(value.Parent) {
+		value = value.Parent
+	}
+	if !ast.IsBinaryExpression(value.Parent) {
+		return false
+	}
+	binary := value.Parent.AsBinaryExpression()
+	operand := core.IfElse(binary.Left == value, binary.Right, binary.Left)
+	return someType(c.getTypeOfExpression(operand), func(t *Type) bool { return t.flags&TypeFlagsInstantiable != 0 })
+}
+
 // narrowTypeByStaticEquality narrows a type by a comparison for which TypeScript's rules give a false type.
-func (c *Checker) narrowTypeByStaticEquality(t *Type, valueType *Type, assumeTrue bool) (*Type, bool) {
+func (c *Checker) narrowTypeByStaticEquality(t *Type, value *ast.Node, valueType *Type, assumeTrue bool) (*Type, bool) {
+	if c.isWidenedTypeArgument(t, value, valueType) {
+		return t, true
+	}
 	p := &conversionPlanner{c: c}
 	mayBeObject := func(t *Type) bool { return !everyType(p.constraintOf(t), isPrimitiveConversionType) }
 	comparesLiterals := c.comparesLiterals(t, valueType)
@@ -1031,7 +1133,7 @@ func (c *Checker) narrowTypeByStaticEquality(t *Type, valueType *Type, assumeTru
 	}
 	kinds, valueKinds := c.getNumberKinds(t), c.getNumberKinds(valueType)
 	literals := c.compareLiterals(&valueKinds, &kinds)
-	if t.flags&TypeFlagsUnknown != 0 || !literals.widens() || literals.isStrict() || c.compareLiterals(&kinds, &valueKinds) != (literalComparisons{}) {
+	if t.flags&TypeFlagsUnknown != 0 || valueKinds.isOpen() || !literals.widens() || literals.isStrict() || c.compareLiterals(&kinds, &valueKinds) != (literalComparisons{}) {
 		return t, true
 	}
 	equal := slices.Clone(valueType.Distributed())
@@ -1180,16 +1282,20 @@ func (p *comparisonPlanner) plan(uses []comparisonUse, isPart bool) *plannedComp
 			if use.strict {
 				literals = literalComparisons{min(literals.bigints, literalComparisonStrict), min(literals.doubles, literalComparisonStrict)}
 			}
+			for _, literal := range []*literalComparison{&literals.bigints, &literals.doubles} {
+				if *literal == literalComparisonOpen {
+					*literal, result.isOpen = literalComparisonNone, true
+				}
+			}
 			merged.literals[side].bigints = merged.literals[side].bigints.merge(literals.bigints)
 			merged.literals[side].doubles = merged.literals[side].doubles.merge(literals.doubles)
 			merged.kinds[side] = merged.kinds[side].merge(other.kinds[side])
 		}
 		merged.simple = merged.simple && other.simple
 		merged.doubles = merged.doubles || other.doubles
-		result.isOpen = result.isOpen || other.open && !use.strict
-		other.visitPairs(func(pair *memberPair) {
+		other.visitPairs(use.strict, func(pair *memberPair, strict bool) {
 			if pair.isOpaque || pair.matters() {
-				pairs = append(pairs, pairUse{pair, use.strict || pair.isShared})
+				pairs = append(pairs, pairUse{pair, strict})
 				result.isPartial = result.isPartial || pair.endless
 				result.isOpen = result.isOpen || pair.mayWiden
 			}
@@ -1273,13 +1379,15 @@ func (r *memberPair) matters() bool {
 	})
 }
 
-// visitPairs calls a function for the pairs whose contents are compared, which are those of the constraint for a type parameter.
-func (r *comparison) visitPairs(visit func(pair *memberPair)) {
+// visitPairs calls a function for the pairs whose contents are compared, which are those of the constraint for a type parameter. No
+// literal widens in a pair if strict is set.
+func (r *comparison) visitPairs(strict bool, visit func(pair *memberPair, strict bool)) {
 	for _, pair := range r.pairs {
+		isStrict := strict || pair.isShared
 		if pair.constraint != nil {
-			pair.constraint.visitPairs(visit)
+			pair.constraint.visitPairs(isStrict, visit)
 		} else {
-			visit(pair)
+			visit(pair, isStrict)
 		}
 	}
 }
@@ -1461,7 +1569,8 @@ func (c *Checker) getOperandsOfEquality(node *ast.Node) (left *Type, right *Type
 	return c.getComparedType(left, right), c.getComparedType(right, left)
 }
 
-// addEqualityStep records a comparison for which the type arguments decide whether a literal widens.
+// addEqualityStep records a comparison for which the type arguments decide whether a literal widens. That can be a literal in the
+// function or one in a type argument, so the comparison is the same as in a function written for the type argument.
 func (w *conversionWalker) addEqualityStep(node *ast.Node) {
 	c := w.c
 	binary := node.AsBinaryExpression()
@@ -1470,16 +1579,9 @@ func (w *conversionWalker) addEqualityStep(node *ast.Node) {
 	if !w.dependsOnVersion(types...) {
 		return
 	}
+	open := c.getComparison(left, right)
 	w.addStep(&versionStep{node: node, types: types, run: func(env *versionEnv) versionResult {
-		// A type parameter isn't a literal type, also if it stands for one.
-		arguments := core.Map(env.arguments, c.getBaseTypeOfLiteralType)
-		fill := func(t *Type) *Type {
-			if len(arguments) == 0 {
-				return t
-			}
-			return c.getReducedType(c.instantiateType(t, newTypeMapper(env.parameters, arguments)))
-		}
-		filledLeft, filledRight := fill(left), fill(right)
+		filledLeft, filledRight := env.fill(c, left), env.fill(c, right)
 		args := []any{c.TypeToString(filledLeft), c.TypeToString(filledRight), scanner.TokenToString(binary.OperatorToken.Kind)}
 		comparison := c.getComparison(filledLeft, filledRight)
 		result := c.planComparison(comparison)
@@ -1492,6 +1594,10 @@ func (w *conversionWalker) addEqualityStep(node *ast.Node) {
 				args:    args,
 				isOpen:  result.isOpen,
 			}}
+		}
+		if result.output == nil && (open.objects || open.doubles) {
+			// `===` would be enough, but then these type arguments couldn't share a version with others.
+			result.output = &printer.Comparison{}
 		}
 		return versionResult{comparison: result.output}
 	}})
