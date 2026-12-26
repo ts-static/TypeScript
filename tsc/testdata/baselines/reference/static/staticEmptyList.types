@@ -1,0 +1,604 @@
+//// [tests/cases/static/staticEmptyList.ts] ////
+
+=== staticEmptyList.ts ===
+// `[]` has the type `[]`, as `3` has the type `3`. It converts to every list and to every tuple without required elements.
+
+
+export {};
+
+type Named = { id: bigint; name: string };
+>Named : Named
+>id : bigint
+>name : string
+
+type F = () => string;
+>F : F
+
+type G = () => bigint;
+>G : G
+
+// Variables and records
+const empty = [];
+>empty : []
+>[] : []
+
+const names: string[] = empty;
+>names : string[]
+>empty : []
+
+const text = match(empty, (_: []) => "empty");
+>text : "empty"
+>match(empty, (_: []) => "empty") : "empty"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>empty : []
+>(_: []) => "empty" : (_: []) => "empty"
+>_ : []
+>"empty" : "empty"
+
+const state = { items: [] };
+>state : { items: []; }
+>{ items: [] } : { items: []; }
+>items : []
+>[] : []
+
+const same: { items: [] } = state;
+>same : { items: []; }
+>items : []
+>state : { items: []; }
+
+const numbers: { items: double[] } = state;
+>numbers : { items: double[]; }
+>items : double[]
+>state : { items: []; }
+
+const optional: [string?] = empty;
+>optional : [string?]
+>empty : []
+
+const dictionary: { [name: string]: string[] } = { a: empty, ...{ b: [] } };
+>dictionary : { [name: string]: string[]; }
+>name : string
+>{ a: empty, ...{ b: [] } } : { a: []; b: []; }
+>a : []
+>empty : []
+>{ b: [] } : { b: []; }
+>b : []
+>[] : []
+
+const functions: F[] | G[] = empty;
+>functions : F[] | G[]
+>empty : []
+
+const { items } = state;
+>items : []
+>state : { items: []; }
+
+const later: { items: string[]; n: bigint } = { ...{ items: [], n: 1 }, items: ["x"] };
+>later : { items: string[]; n: bigint; }
+>items : string[]
+>n : bigint
+>{ ...{ items: [], n: 1 }, items: ["x"] } : { n: bigint; items: string[]; }
+>{ items: [], n: 1 } : { items: []; n: bigint; }
+>items : []
+>[] : []
+>n : bigint
+>1 : 1
+>items : string[]
+>["x"] : string[]
+>"x" : "x"
+
+console.log("variables", names, text, same, numbers, optional, dictionary, functions.length, items, later);
+>console.log("variables", names, text, same, numbers, optional, dictionary, functions.length, items, later) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"variables" : "variables"
+>names : string[]
+>text : "empty"
+>same : { items: []; }
+>numbers : { items: double[]; }
+>optional : [string?]
+>dictionary : { [name: string]: string[]; }
+>functions.length : bigint
+>functions : F[] | G[]
+>length : bigint
+>items : []
+>later : { items: string[]; n: bigint; }
+
+// Nested lists
+type Tree = { value: bigint; children: Tree[] };
+>Tree : Tree
+>value : bigint
+>children : Tree[]
+
+const leaf = { value: 1, children: [] };
+>leaf : { value: bigint; children: []; }
+>{ value: 1, children: [] } : { value: bigint; children: []; }
+>value : bigint
+>1 : 1
+>children : []
+>[] : []
+
+const tree: Tree = { value: 2, children: [leaf, { value: 3, children: [leaf] }] };
+>tree : Tree
+>{ value: 2, children: [leaf, { value: 3, children: [leaf] }] } : { value: bigint; children: { value: bigint; children: { value: bigint; children: []; }[]; }[]; }
+>value : bigint
+>2 : 2
+>children : { value: bigint; children: { value: bigint; children: []; }[]; }[]
+>[leaf, { value: 3, children: [leaf] }] : { value: bigint; children: { value: bigint; children: []; }[]; }[]
+>leaf : { value: bigint; children: []; }
+>{ value: 3, children: [leaf] } : { value: bigint; children: { value: bigint; children: []; }[]; }
+>value : bigint
+>3 : 3
+>children : { value: bigint; children: []; }[]
+>[leaf] : { value: bigint; children: []; }[]
+>leaf : { value: bigint; children: []; }
+
+const nested = [[], [1]];
+>nested : bigint[][]
+>[[], [1]] : bigint[][]
+>[] : []
+>[1] : bigint[]
+>1 : 1
+
+const nestedLater = [["x"], []];
+>nestedLater : string[][]
+>[["x"], []] : string[][]
+>["x"] : string[]
+>"x" : "x"
+>[] : []
+
+const onlyEmpty = [[], []];
+>onlyEmpty : [][]
+>[[], []] : [][]
+>[] : []
+>[] : []
+
+const lists: bigint[][] = nested;
+>lists : bigint[][]
+>nested : bigint[][]
+
+const texts: string[][] = onlyEmpty;
+>texts : string[][]
+>onlyEmpty : [][]
+
+const records = [{ list: [] }, { list: ["x"] }];
+>records : { list: string[]; }[]
+>[{ list: [] }, { list: ["x"] }] : { list: string[]; }[]
+>{ list: [] } : { list: []; }
+>list : []
+>[] : []
+>{ list: ["x"] } : { list: string[]; }
+>list : string[]
+>["x"] : string[]
+>"x" : "x"
+
+console.log("nested", tree, lists, nestedLater, texts, records);
+>console.log("nested", tree, lists, nestedLater, texts, records) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"nested" : "nested"
+>tree : Tree
+>lists : bigint[][]
+>nestedLater : string[][]
+>texts : string[][]
+>records : { list: string[]; }[]
+
+// Choices, spreads and reads
+const choose = (use: boolean) => use ? [] : ["x"];
+>choose : (use: boolean) => string[]
+>(use: boolean) => use ? [] : ["x"] : (use: boolean) => string[]
+>use : boolean
+>use ? [] : ["x"] : string[]
+>use : boolean
+>[] : []
+>["x"] : string[]
+>"x" : "x"
+
+const chosen: string[] = choose(true);
+>chosen : string[]
+>choose(true) : string[]
+>choose : (use: boolean) => string[]
+>true : true
+
+const orEmpty = (list: string[] | undefined) => list ?? [];
+>orEmpty : (list: string[] | undefined) => string[]
+>(list: string[] | undefined) => list ?? [] : (list: string[] | undefined) => string[]
+>list : string[] | undefined
+>list ?? [] : string[]
+>list : string[] | undefined
+>[] : []
+
+const branches = (use: boolean) => { if (use) { return []; } return [1]; };
+>branches : (use: boolean) => bigint[]
+>(use: boolean) => { if (use) { return []; } return [1]; } : (use: boolean) => bigint[]
+>use : boolean
+>use : boolean
+>[] : []
+>[1] : bigint[]
+>1 : 1
+
+const result = () => [];
+>result : () => []
+>() => [] : () => []
+>[] : []
+
+const ofResult: string[] = result();
+>ofResult : string[]
+>result() : []
+>result : () => []
+
+const withDefault = ({ list = [] }: { list?: string[] }): string[] => list;
+>withDefault : ({ list }: { list?: string[]; }) => string[]
+>({ list = [] }: { list?: string[] }): string[] => list : ({ list }: { list?: string[]; }) => string[]
+>list : string[]
+>[] : []
+>list : string[] | undefined
+>list : string[]
+
+const spread = [...empty, 1, ...[]];
+>spread : bigint[]
+>[...empty, 1, ...[]] : bigint[]
+>...empty : never
+>empty : []
+>1 : 1
+>...[] : never
+>[] : []
+
+const spreadEmpty: string[] = [...empty, ...[]];
+>spreadEmpty : string[]
+>[...empty, ...[]] : never[]
+>...empty : never
+>empty : []
+>...[] : never
+>[] : []
+
+console.log("choices", chosen, choose(false), orEmpty(undefined), orEmpty(["y"]), branches(true), branches(false), ofResult);
+>console.log("choices", chosen, choose(false), orEmpty(undefined), orEmpty(["y"]), branches(true), branches(false), ofResult) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"choices" : "choices"
+>chosen : string[]
+>choose(false) : string[]
+>choose : (use: boolean) => string[]
+>false : false
+>orEmpty(undefined) : string[]
+>orEmpty : (list: string[] | undefined) => string[]
+>undefined : undefined
+>orEmpty(["y"]) : string[]
+>orEmpty : (list: string[] | undefined) => string[]
+>["y"] : string[]
+>"y" : "y"
+>branches(true) : bigint[]
+>branches : (use: boolean) => bigint[]
+>true : true
+>branches(false) : bigint[]
+>branches : (use: boolean) => bigint[]
+>false : false
+>ofResult : string[]
+
+console.log("spreads", withDefault({}), spread, spreadEmpty, empty.length, empty.map(x => 1));
+>console.log("spreads", withDefault({}), spread, spreadEmpty, empty.length, empty.map(x => 1)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"spreads" : "spreads"
+>withDefault({}) : string[]
+>withDefault : ({ list }: { list?: string[]; }) => string[]
+>{} : {}
+>spread : bigint[]
+>spreadEmpty : string[]
+>empty.length : 0
+>empty : []
+>length : 0
+>empty.map(x => 1) : bigint[]
+>empty.map : <R>(f: (value: never) => R) => R[]
+>empty : []
+>map : <R>(f: (value: never) => R) => R[]
+>x => 1 : (x: never) => bigint
+>x : never
+>1 : 1
+
+// Equality
+const xs = ["x"];
+>xs : string[]
+>["x"] : string[]
+>"x" : "x"
+
+console.log("equality", empty === [], xs === [], names === empty, state === { items: [] }, numbers === state);
+>console.log("equality", empty === [], xs === [], names === empty, state === { items: [] }, numbers === state) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"equality" : "equality"
+>empty === [] : boolean
+>empty : []
+>[] : []
+>xs === [] : boolean
+>xs : string[]
+>[] : []
+>names === empty : boolean
+>names : string[]
+>empty : []
+>state === { items: [] } : boolean
+>state : { items: []; }
+>{ items: [] } : { items: []; }
+>items : []
+>[] : []
+>numbers === state : boolean
+>numbers : { items: double[]; }
+>state : { items: []; }
+
+// Type arguments: a type parameter isn't widened to its constraint.
+const sorted = <T extends { id: bigint }>(list: T[]): T[] => list;
+>sorted : <T extends { id: bigint; }>(list: T[]) => T[]
+><T extends { id: bigint }>(list: T[]): T[] => list : <T extends { id: bigint; }>(list: T[]) => T[]
+>id : bigint
+>list : T[]
+>list : T[]
+
+const direct: Named[] = sorted([]);
+>direct : Named[]
+>sorted([]) : never[]
+>sorted : <T extends { id: bigint; }>(list: T[]) => T[]
+>[] : []
+
+const variable = sorted([]);
+>variable : never[]
+>sorted([]) : never[]
+>sorted : <T extends { id: bigint; }>(list: T[]) => T[]
+>[] : []
+
+const throughVariable: Named[] = variable;
+>throughVariable : Named[]
+>variable : never[]
+
+const ofVariable: Named[] = sorted(empty);
+>ofVariable : Named[]
+>sorted(empty) : never[]
+>sorted : <T extends { id: bigint; }>(list: T[]) => T[]
+>empty : []
+
+const identity = <T>(value: T): T => value;
+>identity : <T>(value: T) => T
+><T>(value: T): T => value : <T>(value: T) => T
+>value : T
+>value : T
+
+const inferred: [] = identity([]);
+>inferred : []
+>identity([]) : []
+>identity : <T>(value: T) => T
+>[] : []
+
+const explicit: string[] = identity<string[]>([]);
+>explicit : string[]
+>identity<string[]>([]) : string[]
+>identity : <T>(value: T) => T
+>[] : []
+
+const both = <T>(a: T[], b: T[]): T[] => [...a, ...b];
+>both : <T>(a: T[], b: T[]) => T[]
+><T>(a: T[], b: T[]): T[] => [...a, ...b] : <T>(a: T[], b: T[]) => T[]
+>a : T[]
+>b : T[]
+>[...a, ...b] : T[]
+>...a : T
+>a : T[]
+>...b : T
+>b : T[]
+
+const pair = <T>(a: T, b: T): T[] => [a, b];
+>pair : <T>(a: T, b: T) => T[]
+><T>(a: T, b: T): T[] => [a, b] : <T>(a: T, b: T) => T[]
+>a : T
+>b : T
+>[a, b] : T[]
+>a : T
+>b : T
+
+const keep = <T extends { list: string[] }>(value: T): T => value;
+>keep : <T extends { list: string[]; }>(value: T) => T
+><T extends { list: string[] }>(value: T): T => value : <T extends { list: string[]; }>(value: T) => T
+>list : string[]
+>value : T
+>value : T
+
+const constrained = <T extends string[]>(value: T): T => value;
+>constrained : <T extends string[]>(value: T) => T
+><T extends string[]>(value: T): T => value : <T extends string[]>(value: T) => T
+>value : T
+>value : T
+
+const none = <T>(values: T[]) => match(values, (_: []) => [], ([first, ...rest]: [T, ...T[]]) => rest);
+>none : <T>(values: T[]) => T[]
+><T>(values: T[]) => match(values, (_: []) => [], ([first, ...rest]: [T, ...T[]]) => rest) : <T>(values: T[]) => T[]
+>values : T[]
+>match(values, (_: []) => [], ([first, ...rest]: [T, ...T[]]) => rest) : T[]
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>values : T[]
+>(_: []) => [] : (_: []) => []
+>_ : []
+>[] : []
+>([first, ...rest]: [T, ...T[]]) => rest : ([first, ...rest]: [T, ...T[]]) => T[]
+>first : T
+>rest : T[]
+>rest : T[]
+
+const fold = <T, R>(values: T[], start: R, f: (result: R, value: T) => R): R =>
+>fold : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
+><T, R>(values: T[], start: R, f: (result: R, value: T) => R): R =>    match(values, ([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f), _ => start) : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
+>values : T[]
+>start : R
+>f : (result: R, value: T) => R
+>result : R
+>value : T
+
+    match(values, ([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f), _ => start);
+>match(values, ([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f), _ => start) : R
+>match : <T_1, R_1>(value: T_1, ...handlers: readonly ((value: never) => R_1)[]) => R_1
+>values : T[]
+>([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f) : ([first, ...rest]: [T, ...T[]]) => R
+>first : T
+>rest : T[]
+>fold(rest, f(start, first), f) : R
+>fold : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
+>rest : T[]
+>f(start, first) : R
+>f : (result: R, value: T) => R
+>start : R
+>first : T
+>f : (result: R, value: T) => R
+>_ => start : (_: []) => R
+>_ : []
+>start : R
+
+console.log("type arguments", direct, throughVariable, ofVariable, inferred, explicit, both([], ["x"]), both([], []), pair([], [1]));
+>console.log("type arguments", direct, throughVariable, ofVariable, inferred, explicit, both([], ["x"]), both([], []), pair([], [1])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"type arguments" : "type arguments"
+>direct : Named[]
+>throughVariable : Named[]
+>ofVariable : Named[]
+>inferred : []
+>explicit : string[]
+>both([], ["x"]) : string[]
+>both : <T>(a: T[], b: T[]) => T[]
+>[] : []
+>["x"] : string[]
+>"x" : "x"
+>both([], []) : never[]
+>both : <T>(a: T[], b: T[]) => T[]
+>[] : []
+>[] : []
+>pair([], [1]) : bigint[][]
+>pair : <T>(a: T, b: T) => T[]
+>[] : []
+>[1] : bigint[]
+>1 : 1
+
+console.log("constraints", keep({ list: [] }), constrained([]), none(["a", "b"]), none<string>([]), fold<bigint, bigint[]>([1, 2], [], (list, n) => [...list, n]));
+>console.log("constraints", keep({ list: [] }), constrained([]), none(["a", "b"]), none<string>([]), fold<bigint, bigint[]>([1, 2], [], (list, n) => [...list, n])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"constraints" : "constraints"
+>keep({ list: [] }) : { list: []; }
+>keep : <T extends { list: string[]; }>(value: T) => T
+>{ list: [] } : { list: []; }
+>list : []
+>[] : []
+>constrained([]) : []
+>constrained : <T extends string[]>(value: T) => T
+>[] : []
+>none(["a", "b"]) : string[]
+>none : <T>(values: T[]) => T[]
+>["a", "b"] : string[]
+>"a" : "a"
+>"b" : "b"
+>none<string>([]) : string[]
+>none : <T>(values: T[]) => T[]
+>[] : []
+>fold<bigint, bigint[]>([1, 2], [], (list, n) => [...list, n]) : bigint[]
+>fold : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
+>[1, 2] : bigint[]
+>1 : 1
+>2 : 2
+>[] : []
+>(list, n) => [...list, n] : (list: bigint[], n: bigint) => bigint[]
+>list : bigint[]
+>n : bigint
+>[...list, n] : bigint[]
+>...list : bigint
+>list : bigint[]
+>n : bigint
+
+// `match`
+const first = (list: string[]): string => match(list, (_: []) => "nothing", ([first, ...rest]: [string, ...string[]]) => first);
+>first : (list: string[]) => string
+>(list: string[]): string => match(list, (_: []) => "nothing", ([first, ...rest]: [string, ...string[]]) => first) : (list: string[]) => string
+>list : string[]
+>match(list, (_: []) => "nothing", ([first, ...rest]: [string, ...string[]]) => first) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>list : string[]
+>(_: []) => "nothing" : (_: []) => "nothing"
+>_ : []
+>"nothing" : "nothing"
+>([first, ...rest]: [string, ...string[]]) => first : ([first, ...rest]: [string, ...string[]]) => string
+>first : string
+>rest : string[]
+>first : string
+
+const handlers = (value: null | string) => match(value, (n: null) => [], (s: string) => [s]);
+>handlers : (value: null | string) => string[]
+>(value: null | string) => match(value, (n: null) => [], (s: string) => [s]) : (value: null | string) => string[]
+>value : string | null
+>match(value, (n: null) => [], (s: string) => [s]) : string[]
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>value : string | null
+>(n: null) => [] : (n: null) => []
+>n : null
+>[] : []
+>(s: string) => [s] : (s: string) => string[]
+>s : string
+>[s] : string[]
+>s : string
+
+const generic = <T>(value: T): string => match(value, (_: []) => "empty", rest => "other");
+>generic : <T>(value: T) => string
+><T>(value: T): string => match(value, (_: []) => "empty", rest => "other") : <T>(value: T) => string
+>value : T
+>match(value, (_: []) => "empty", rest => "other") : "empty" | "other"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>value : T
+>(_: []) => "empty" : (_: []) => "empty"
+>_ : []
+>"empty" : "empty"
+>rest => "other" : (rest: Unmatched<T, []>) => "other"
+>rest : Unmatched<T, []>
+>"other" : "other"
+
+console.log("match", first([]), first(empty), first(["a"]), handlers(null), handlers("x"), generic([]), generic(empty), generic(["x"]), match([], (list: string[]) => list.length));
+>console.log("match", first([]), first(empty), first(["a"]), handlers(null), handlers("x"), generic([]), generic(empty), generic(["x"]), match([], (list: string[]) => list.length)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"match" : "match"
+>first([]) : string
+>first : (list: string[]) => string
+>[] : []
+>first(empty) : string
+>first : (list: string[]) => string
+>empty : []
+>first(["a"]) : string
+>first : (list: string[]) => string
+>["a"] : string[]
+>"a" : "a"
+>handlers(null) : string[]
+>handlers : (value: null | string) => string[]
+>handlers("x") : string[]
+>handlers : (value: null | string) => string[]
+>"x" : "x"
+>generic([]) : string
+>generic : <T>(value: T) => string
+>[] : []
+>generic(empty) : string
+>generic : <T>(value: T) => string
+>empty : []
+>generic(["x"]) : string
+>generic : <T>(value: T) => string
+>["x"] : string[]
+>"x" : "x"
+>match([], (list: string[]) => list.length) : bigint
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>[] : []
+>(list: string[]) => list.length : (list: string[]) => bigint
+>list : string[]
+>list.length : bigint
+>list : string[]
+>length : bigint
+

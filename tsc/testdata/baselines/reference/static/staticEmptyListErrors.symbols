@@ -1,0 +1,113 @@
+//// [tests/cases/static/staticEmptyListErrors.ts] ////
+
+=== staticEmptyListErrors.ts ===
+// The compiler knows that `[]` is empty.
+
+
+export {};
+
+const empty = [];
+>empty : Symbol(empty, Decl(staticEmptyListErrors.ts, 5, 5))
+
+const state = { items: [] };
+>state : Symbol(state, Decl(staticEmptyListErrors.ts, 6, 5))
+>items : Symbol(items, Decl(staticEmptyListErrors.ts, 6, 15))
+
+const required: [string] = empty;
+>required : Symbol(required, Decl(staticEmptyListErrors.ts, 8, 5))
+>empty : Symbol(empty, Decl(staticEmptyListErrors.ts, 5, 5))
+
+const notEmpty: { items: [string, ...string[]] } = state;
+>notEmpty : Symbol(notEmpty, Decl(staticEmptyListErrors.ts, 9, 5))
+>items : Symbol(items, Decl(staticEmptyListErrors.ts, 9, 17))
+>state : Symbol(state, Decl(staticEmptyListErrors.ts, 6, 5))
+
+const first = empty[0];
+>first : Symbol(first, Decl(staticEmptyListErrors.ts, 10, 5))
+>empty : Symbol(empty, Decl(staticEmptyListErrors.ts, 5, 5))
+
+const inRecord = state.items[0];
+>inRecord : Symbol(inRecord, Decl(staticEmptyListErrors.ts, 11, 5))
+>state.items : Symbol(items, Decl(staticEmptyListErrors.ts, 6, 15))
+>state : Symbol(state, Decl(staticEmptyListErrors.ts, 6, 5))
+>items : Symbol(items, Decl(staticEmptyListErrors.ts, 6, 15))
+
+const unreachable = match(empty, (_: []) => 1, (list: bigint[]) => 2);
+>unreachable : Symbol(unreachable, Decl(staticEmptyListErrors.ts, 12, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>empty : Symbol(empty, Decl(staticEmptyListErrors.ts, 5, 5))
+>_ : Symbol(_, Decl(staticEmptyListErrors.ts, 12, 34))
+>list : Symbol(list, Decl(staticEmptyListErrors.ts, 12, 48))
+
+const neverFits = match(empty, ([first, ...rest]: [string, ...string[]]) => 1, (_: []) => 2);
+>neverFits : Symbol(neverFits, Decl(staticEmptyListErrors.ts, 13, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>empty : Symbol(empty, Decl(staticEmptyListErrors.ts, 5, 5))
+>first : Symbol(first, Decl(staticEmptyListErrors.ts, 13, 33))
+>rest : Symbol(rest, Decl(staticEmptyListErrors.ts, 13, 39))
+>_ : Symbol(_, Decl(staticEmptyListErrors.ts, 13, 80))
+
+const never = state === { items: ["x"] };
+>never : Symbol(never, Decl(staticEmptyListErrors.ts, 14, 5))
+>state : Symbol(state, Decl(staticEmptyListErrors.ts, 6, 5))
+>items : Symbol(items, Decl(staticEmptyListErrors.ts, 14, 25))
+
+const other: string[] = match(empty, (_: []) => [1]);
+>other : Symbol(other, Decl(staticEmptyListErrors.ts, 15, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>empty : Symbol(empty, Decl(staticEmptyListErrors.ts, 5, 5))
+>_ : Symbol(_, Decl(staticEmptyListErrors.ts, 15, 38))
+
+// `[]` isn't widened, so later elements need a type argument.
+const fold = <T, R>(values: T[], start: R, f: (result: R, value: T) => R): R =>
+>fold : Symbol(fold, Decl(staticEmptyListErrors.ts, 18, 5))
+>T : Symbol(T, Decl(staticEmptyListErrors.ts, 18, 14))
+>R : Symbol(R, Decl(staticEmptyListErrors.ts, 18, 16))
+>values : Symbol(values, Decl(staticEmptyListErrors.ts, 18, 20))
+>T : Symbol(T, Decl(staticEmptyListErrors.ts, 18, 14))
+>start : Symbol(start, Decl(staticEmptyListErrors.ts, 18, 32))
+>R : Symbol(R, Decl(staticEmptyListErrors.ts, 18, 16))
+>f : Symbol(f, Decl(staticEmptyListErrors.ts, 18, 42))
+>result : Symbol(result, Decl(staticEmptyListErrors.ts, 18, 47))
+>R : Symbol(R, Decl(staticEmptyListErrors.ts, 18, 16))
+>value : Symbol(value, Decl(staticEmptyListErrors.ts, 18, 57))
+>T : Symbol(T, Decl(staticEmptyListErrors.ts, 18, 14))
+>R : Symbol(R, Decl(staticEmptyListErrors.ts, 18, 16))
+>R : Symbol(R, Decl(staticEmptyListErrors.ts, 18, 16))
+
+    match(values, ([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f), _ => start);
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>values : Symbol(values, Decl(staticEmptyListErrors.ts, 18, 20))
+>first : Symbol(first, Decl(staticEmptyListErrors.ts, 19, 20))
+>rest : Symbol(rest, Decl(staticEmptyListErrors.ts, 19, 26))
+>T : Symbol(T, Decl(staticEmptyListErrors.ts, 18, 14))
+>T : Symbol(T, Decl(staticEmptyListErrors.ts, 18, 14))
+>fold : Symbol(fold, Decl(staticEmptyListErrors.ts, 18, 5))
+>rest : Symbol(rest, Decl(staticEmptyListErrors.ts, 19, 26))
+>f : Symbol(f, Decl(staticEmptyListErrors.ts, 18, 42))
+>start : Symbol(start, Decl(staticEmptyListErrors.ts, 18, 32))
+>first : Symbol(first, Decl(staticEmptyListErrors.ts, 19, 20))
+>f : Symbol(f, Decl(staticEmptyListErrors.ts, 18, 42))
+>_ : Symbol(_, Decl(staticEmptyListErrors.ts, 19, 84))
+>start : Symbol(start, Decl(staticEmptyListErrors.ts, 18, 32))
+
+const list = fold([1, 2], [], (list, n) => [...list, n]);
+>list : Symbol(list, Decl(staticEmptyListErrors.ts, 20, 5))
+>fold : Symbol(fold, Decl(staticEmptyListErrors.ts, 18, 5))
+>list : Symbol(list, Decl(staticEmptyListErrors.ts, 20, 31))
+>n : Symbol(n, Decl(staticEmptyListErrors.ts, 20, 36))
+>list : Symbol(list, Decl(staticEmptyListErrors.ts, 20, 31))
+>n : Symbol(n, Decl(staticEmptyListErrors.ts, 20, 36))
+
+const constrained = <T extends [string, ...string[]]>(value: T): T => value;
+>constrained : Symbol(constrained, Decl(staticEmptyListErrors.ts, 21, 5))
+>T : Symbol(T, Decl(staticEmptyListErrors.ts, 21, 21))
+>value : Symbol(value, Decl(staticEmptyListErrors.ts, 21, 54))
+>T : Symbol(T, Decl(staticEmptyListErrors.ts, 21, 21))
+>T : Symbol(T, Decl(staticEmptyListErrors.ts, 21, 21))
+>value : Symbol(value, Decl(staticEmptyListErrors.ts, 21, 54))
+
+const result = constrained([]);
+>result : Symbol(result, Decl(staticEmptyListErrors.ts, 22, 5))
+>constrained : Symbol(constrained, Decl(staticEmptyListErrors.ts, 21, 5))
+

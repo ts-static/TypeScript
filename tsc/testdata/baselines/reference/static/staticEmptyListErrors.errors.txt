@@ -1,0 +1,72 @@
+staticEmptyListErrors.ts(9,7): error TS2322: Type '[]' is not assignable to type '[string]'.
+  Source has 0 element(s) but target requires 1.
+staticEmptyListErrors.ts(10,7): error TS2322: Type '{ items: []; }' is not assignable to type '{ items: [string, ...string[]]; }'.
+  Types of property 'items' are incompatible.
+    Type '[]' is not assignable to type '[string, ...string[]]'.
+      Source has 0 element(s) but target requires 1.
+staticEmptyListErrors.ts(11,21): error TS2493: Tuple type '[]' of length '0' has no element at index '0'.
+staticEmptyListErrors.ts(12,30): error TS2493: Tuple type '[]' of length '0' has no element at index '0'.
+staticEmptyListErrors.ts(13,49): error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+staticEmptyListErrors.ts(14,51): error TS18230: This handler can never be reached, because the value has type '[]' here, which never fits type '[string, ...string[]]'.
+staticEmptyListErrors.ts(15,15): error TS2367: This comparison appears to be unintentional because the types '{ items: []; }' and '{ items: [string]; }' have no overlap.
+staticEmptyListErrors.ts(16,7): error TS2322: Type 'bigint[]' is not assignable to type 'string[]'.
+  Type 'bigint' is not assignable to type 'string'.
+staticEmptyListErrors.ts(21,44): error TS2322: Type 'bigint[]' is not assignable to type '[]'.
+  Target allows only 0 element(s) but source may have more.
+staticEmptyListErrors.ts(23,28): error TS2345: Argument of type '[]' is not assignable to parameter of type '[string, ...string[]]'.
+  Source has 0 element(s) but target requires 1.
+
+
+==== staticEmptyListErrors.ts (10 errors) ====
+    // The compiler knows that `[]` is empty.
+    
+    
+    export {};
+    
+    const empty = [];
+    const state = { items: [] };
+    
+    const required: [string] = empty;
+          ~~~~~~~~
+!!! error TS2322: Type '[]' is not assignable to type '[string]'.
+!!! error TS2322:   Source has 0 element(s) but target requires 1.
+    const notEmpty: { items: [string, ...string[]] } = state;
+          ~~~~~~~~
+!!! error TS2322: Type '{ items: []; }' is not assignable to type '{ items: [string, ...string[]]; }'.
+!!! error TS2322:   Types of property 'items' are incompatible.
+!!! error TS2322:     Type '[]' is not assignable to type '[string, ...string[]]'.
+!!! error TS2322:       Source has 0 element(s) but target requires 1.
+    const first = empty[0];
+                        ~
+!!! error TS2493: Tuple type '[]' of length '0' has no element at index '0'.
+    const inRecord = state.items[0];
+                                 ~
+!!! error TS2493: Tuple type '[]' of length '0' has no element at index '0'.
+    const unreachable = match(empty, (_: []) => 1, (list: bigint[]) => 2);
+                                                    ~~~~~~~~~~~~~~
+!!! error TS18231: This handler can never be reached, because the earlier handlers cover every value.
+    const neverFits = match(empty, ([first, ...rest]: [string, ...string[]]) => 1, (_: []) => 2);
+                                                      ~~~~~~~~~~~~~~~~~~~~~
+!!! error TS18230: This handler can never be reached, because the value has type '[]' here, which never fits type '[string, ...string[]]'.
+    const never = state === { items: ["x"] };
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2367: This comparison appears to be unintentional because the types '{ items: []; }' and '{ items: [string]; }' have no overlap.
+    const other: string[] = match(empty, (_: []) => [1]);
+          ~~~~~
+!!! error TS2322: Type 'bigint[]' is not assignable to type 'string[]'.
+!!! error TS2322:   Type 'bigint' is not assignable to type 'string'.
+    
+    // `[]` isn't widened, so later elements need a type argument.
+    const fold = <T, R>(values: T[], start: R, f: (result: R, value: T) => R): R =>
+        match(values, ([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f), _ => start);
+    const list = fold([1, 2], [], (list, n) => [...list, n]);
+                                               ~~~~~~~~~~~~
+!!! error TS2322: Type 'bigint[]' is not assignable to type '[]'.
+!!! error TS2322:   Target allows only 0 element(s) but source may have more.
+!!! related TS6502 staticEmptyListErrors.ts:19:47: The expected type comes from the return type of this signature.
+    const constrained = <T extends [string, ...string[]]>(value: T): T => value;
+    const result = constrained([]);
+                               ~~
+!!! error TS2345: Argument of type '[]' is not assignable to parameter of type '[string, ...string[]]'.
+!!! error TS2345:   Source has 0 element(s) but target requires 1.
+    

@@ -1,6 +1,6 @@
 # The type of `[]`
 
-Status: ready-for-agent
+Status: resolved
 Priority: normal, together with ticket 96
 Milestone: 1b
 Blocked by: 92
@@ -36,7 +36,15 @@ On 2026-12-25, not in the repository. Two changes were enough: in ts-static, `ch
 
 ## Done when
 
-- [ ] The programs above compile, with printed output
-- [ ] Tests cover `[]` in records, nested lists, `?:`, `??`, spreads, `===`, results of functions, declaration files, type arguments with and without a constraint, and `match`, also where a handler becomes unreachable
-- [ ] `Named[]` from `sorted([])` works, directly, through a variable, and with a variable that holds `[]`
-- [ ] The spec and the type theory describe the type of `[]`
+- [x] The programs above compile, with printed output
+- [x] Tests cover `[]` in records, nested lists, `?:`, `??`, spreads, `===`, results of functions, declaration files, type arguments with and without a constraint, and `match`, also where a handler becomes unreachable
+- [x] `Named[]` from `sorted([])` works, directly, through a variable, and with a variable that holds `[]`
+- [x] The spec and the type theory describe the type of `[]`
+
+## Comments
+
+Done on 2026-12-26, in `checkArrayLiteral` in `checker.go`. Covered by `staticEmptyList`, `staticEmptyListErrors` and `staticEmptyListDeclaration`. The emitted code of the existing tests didn't change. Follows from the type:
+
+- `[][0]` and `state.items[0]` are error 2493, "Tuple type '[]' of length '0' has no element", which was `undefined` before
+- `state === { items: ["x"] }` is error 2367, because the two are never equal
+- A default value `(list = []) => …` without a type gives a parameter of type `[]`, as it was `never[]` before

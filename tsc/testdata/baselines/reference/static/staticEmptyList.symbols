@@ -1,0 +1,442 @@
+//// [tests/cases/static/staticEmptyList.ts] ////
+
+=== staticEmptyList.ts ===
+// `[]` has the type `[]`, as `3` has the type `3`. It converts to every list and to every tuple without required elements.
+
+
+export {};
+
+type Named = { id: bigint; name: string };
+>Named : Symbol(Named, Decl(staticEmptyList.ts, 3, 10))
+>id : Symbol(id, Decl(staticEmptyList.ts, 5, 14))
+>name : Symbol(name, Decl(staticEmptyList.ts, 5, 26))
+
+type F = () => string;
+>F : Symbol(F, Decl(staticEmptyList.ts, 5, 42))
+
+type G = () => bigint;
+>G : Symbol(G, Decl(staticEmptyList.ts, 6, 22))
+
+// Variables and records
+const empty = [];
+>empty : Symbol(empty, Decl(staticEmptyList.ts, 10, 5))
+
+const names: string[] = empty;
+>names : Symbol(names, Decl(staticEmptyList.ts, 11, 5))
+>empty : Symbol(empty, Decl(staticEmptyList.ts, 10, 5))
+
+const text = match(empty, (_: []) => "empty");
+>text : Symbol(text, Decl(staticEmptyList.ts, 12, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>empty : Symbol(empty, Decl(staticEmptyList.ts, 10, 5))
+>_ : Symbol(_, Decl(staticEmptyList.ts, 12, 27))
+
+const state = { items: [] };
+>state : Symbol(state, Decl(staticEmptyList.ts, 13, 5))
+>items : Symbol(items, Decl(staticEmptyList.ts, 13, 15))
+
+const same: { items: [] } = state;
+>same : Symbol(same, Decl(staticEmptyList.ts, 14, 5))
+>items : Symbol(items, Decl(staticEmptyList.ts, 14, 13))
+>state : Symbol(state, Decl(staticEmptyList.ts, 13, 5))
+
+const numbers: { items: double[] } = state;
+>numbers : Symbol(numbers, Decl(staticEmptyList.ts, 15, 5))
+>items : Symbol(items, Decl(staticEmptyList.ts, 15, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>state : Symbol(state, Decl(staticEmptyList.ts, 13, 5))
+
+const optional: [string?] = empty;
+>optional : Symbol(optional, Decl(staticEmptyList.ts, 16, 5))
+>empty : Symbol(empty, Decl(staticEmptyList.ts, 10, 5))
+
+const dictionary: { [name: string]: string[] } = { a: empty, ...{ b: [] } };
+>dictionary : Symbol(dictionary, Decl(staticEmptyList.ts, 17, 5))
+>name : Symbol(name, Decl(staticEmptyList.ts, 17, 21))
+>a : Symbol(a, Decl(staticEmptyList.ts, 17, 50))
+>empty : Symbol(empty, Decl(staticEmptyList.ts, 10, 5))
+>b : Symbol(b, Decl(staticEmptyList.ts, 17, 65))
+
+const functions: F[] | G[] = empty;
+>functions : Symbol(functions, Decl(staticEmptyList.ts, 18, 5))
+>F : Symbol(F, Decl(staticEmptyList.ts, 5, 42))
+>G : Symbol(G, Decl(staticEmptyList.ts, 6, 22))
+>empty : Symbol(empty, Decl(staticEmptyList.ts, 10, 5))
+
+const { items } = state;
+>items : Symbol(items, Decl(staticEmptyList.ts, 19, 7))
+>state : Symbol(state, Decl(staticEmptyList.ts, 13, 5))
+
+const later: { items: string[]; n: bigint } = { ...{ items: [], n: 1 }, items: ["x"] };
+>later : Symbol(later, Decl(staticEmptyList.ts, 20, 5))
+>items : Symbol(items, Decl(staticEmptyList.ts, 20, 14))
+>n : Symbol(n, Decl(staticEmptyList.ts, 20, 31))
+>items : Symbol(items, Decl(staticEmptyList.ts, 20, 52))
+>n : Symbol(n, Decl(staticEmptyList.ts, 20, 63))
+>items : Symbol(items, Decl(staticEmptyList.ts, 20, 71))
+
+console.log("variables", names, text, same, numbers, optional, dictionary, functions.length, items, later);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>names : Symbol(names, Decl(staticEmptyList.ts, 11, 5))
+>text : Symbol(text, Decl(staticEmptyList.ts, 12, 5))
+>same : Symbol(same, Decl(staticEmptyList.ts, 14, 5))
+>numbers : Symbol(numbers, Decl(staticEmptyList.ts, 15, 5))
+>optional : Symbol(optional, Decl(staticEmptyList.ts, 16, 5))
+>dictionary : Symbol(dictionary, Decl(staticEmptyList.ts, 17, 5))
+>functions.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>functions : Symbol(functions, Decl(staticEmptyList.ts, 18, 5))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>items : Symbol(items, Decl(staticEmptyList.ts, 19, 7))
+>later : Symbol(later, Decl(staticEmptyList.ts, 20, 5))
+
+// Nested lists
+type Tree = { value: bigint; children: Tree[] };
+>Tree : Symbol(Tree, Decl(staticEmptyList.ts, 21, 107))
+>value : Symbol(value, Decl(staticEmptyList.ts, 24, 13))
+>children : Symbol(children, Decl(staticEmptyList.ts, 24, 28))
+>Tree : Symbol(Tree, Decl(staticEmptyList.ts, 21, 107))
+
+const leaf = { value: 1, children: [] };
+>leaf : Symbol(leaf, Decl(staticEmptyList.ts, 25, 5))
+>value : Symbol(value, Decl(staticEmptyList.ts, 25, 14))
+>children : Symbol(children, Decl(staticEmptyList.ts, 25, 24))
+
+const tree: Tree = { value: 2, children: [leaf, { value: 3, children: [leaf] }] };
+>tree : Symbol(tree, Decl(staticEmptyList.ts, 26, 5))
+>Tree : Symbol(Tree, Decl(staticEmptyList.ts, 21, 107))
+>value : Symbol(value, Decl(staticEmptyList.ts, 26, 20))
+>children : Symbol(children, Decl(staticEmptyList.ts, 26, 30))
+>leaf : Symbol(leaf, Decl(staticEmptyList.ts, 25, 5))
+>value : Symbol(value, Decl(staticEmptyList.ts, 26, 49))
+>children : Symbol(children, Decl(staticEmptyList.ts, 26, 59))
+>leaf : Symbol(leaf, Decl(staticEmptyList.ts, 25, 5))
+
+const nested = [[], [1]];
+>nested : Symbol(nested, Decl(staticEmptyList.ts, 27, 5))
+
+const nestedLater = [["x"], []];
+>nestedLater : Symbol(nestedLater, Decl(staticEmptyList.ts, 28, 5))
+
+const onlyEmpty = [[], []];
+>onlyEmpty : Symbol(onlyEmpty, Decl(staticEmptyList.ts, 29, 5))
+
+const lists: bigint[][] = nested;
+>lists : Symbol(lists, Decl(staticEmptyList.ts, 30, 5))
+>nested : Symbol(nested, Decl(staticEmptyList.ts, 27, 5))
+
+const texts: string[][] = onlyEmpty;
+>texts : Symbol(texts, Decl(staticEmptyList.ts, 31, 5))
+>onlyEmpty : Symbol(onlyEmpty, Decl(staticEmptyList.ts, 29, 5))
+
+const records = [{ list: [] }, { list: ["x"] }];
+>records : Symbol(records, Decl(staticEmptyList.ts, 32, 5))
+>list : Symbol(list, Decl(staticEmptyList.ts, 32, 18))
+>list : Symbol(list, Decl(staticEmptyList.ts, 32, 32))
+
+console.log("nested", tree, lists, nestedLater, texts, records);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>tree : Symbol(tree, Decl(staticEmptyList.ts, 26, 5))
+>lists : Symbol(lists, Decl(staticEmptyList.ts, 30, 5))
+>nestedLater : Symbol(nestedLater, Decl(staticEmptyList.ts, 28, 5))
+>texts : Symbol(texts, Decl(staticEmptyList.ts, 31, 5))
+>records : Symbol(records, Decl(staticEmptyList.ts, 32, 5))
+
+// Choices, spreads and reads
+const choose = (use: boolean) => use ? [] : ["x"];
+>choose : Symbol(choose, Decl(staticEmptyList.ts, 36, 5))
+>use : Symbol(use, Decl(staticEmptyList.ts, 36, 16))
+>use : Symbol(use, Decl(staticEmptyList.ts, 36, 16))
+
+const chosen: string[] = choose(true);
+>chosen : Symbol(chosen, Decl(staticEmptyList.ts, 37, 5))
+>choose : Symbol(choose, Decl(staticEmptyList.ts, 36, 5))
+
+const orEmpty = (list: string[] | undefined) => list ?? [];
+>orEmpty : Symbol(orEmpty, Decl(staticEmptyList.ts, 38, 5))
+>list : Symbol(list, Decl(staticEmptyList.ts, 38, 17))
+>list : Symbol(list, Decl(staticEmptyList.ts, 38, 17))
+
+const branches = (use: boolean) => { if (use) { return []; } return [1]; };
+>branches : Symbol(branches, Decl(staticEmptyList.ts, 39, 5))
+>use : Symbol(use, Decl(staticEmptyList.ts, 39, 18))
+>use : Symbol(use, Decl(staticEmptyList.ts, 39, 18))
+
+const result = () => [];
+>result : Symbol(result, Decl(staticEmptyList.ts, 40, 5))
+
+const ofResult: string[] = result();
+>ofResult : Symbol(ofResult, Decl(staticEmptyList.ts, 41, 5))
+>result : Symbol(result, Decl(staticEmptyList.ts, 40, 5))
+
+const withDefault = ({ list = [] }: { list?: string[] }): string[] => list;
+>withDefault : Symbol(withDefault, Decl(staticEmptyList.ts, 42, 5))
+>list : Symbol(list, Decl(staticEmptyList.ts, 42, 22))
+>list : Symbol(list, Decl(staticEmptyList.ts, 42, 37))
+>list : Symbol(list, Decl(staticEmptyList.ts, 42, 22))
+
+const spread = [...empty, 1, ...[]];
+>spread : Symbol(spread, Decl(staticEmptyList.ts, 43, 5))
+>empty : Symbol(empty, Decl(staticEmptyList.ts, 10, 5))
+
+const spreadEmpty: string[] = [...empty, ...[]];
+>spreadEmpty : Symbol(spreadEmpty, Decl(staticEmptyList.ts, 44, 5))
+>empty : Symbol(empty, Decl(staticEmptyList.ts, 10, 5))
+
+console.log("choices", chosen, choose(false), orEmpty(undefined), orEmpty(["y"]), branches(true), branches(false), ofResult);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>chosen : Symbol(chosen, Decl(staticEmptyList.ts, 37, 5))
+>choose : Symbol(choose, Decl(staticEmptyList.ts, 36, 5))
+>orEmpty : Symbol(orEmpty, Decl(staticEmptyList.ts, 38, 5))
+>undefined : Symbol(undefined)
+>orEmpty : Symbol(orEmpty, Decl(staticEmptyList.ts, 38, 5))
+>branches : Symbol(branches, Decl(staticEmptyList.ts, 39, 5))
+>branches : Symbol(branches, Decl(staticEmptyList.ts, 39, 5))
+>ofResult : Symbol(ofResult, Decl(staticEmptyList.ts, 41, 5))
+
+console.log("spreads", withDefault({}), spread, spreadEmpty, empty.length, empty.map(x => 1));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>withDefault : Symbol(withDefault, Decl(staticEmptyList.ts, 42, 5))
+>spread : Symbol(spread, Decl(staticEmptyList.ts, 43, 5))
+>spreadEmpty : Symbol(spreadEmpty, Decl(staticEmptyList.ts, 44, 5))
+>empty.length : Symbol(length)
+>empty : Symbol(empty, Decl(staticEmptyList.ts, 10, 5))
+>length : Symbol(length)
+>empty.map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>empty : Symbol(empty, Decl(staticEmptyList.ts, 10, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticEmptyList.ts, 46, 85))
+
+// Equality
+const xs = ["x"];
+>xs : Symbol(xs, Decl(staticEmptyList.ts, 49, 5))
+
+console.log("equality", empty === [], xs === [], names === empty, state === { items: [] }, numbers === state);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>empty : Symbol(empty, Decl(staticEmptyList.ts, 10, 5))
+>xs : Symbol(xs, Decl(staticEmptyList.ts, 49, 5))
+>names : Symbol(names, Decl(staticEmptyList.ts, 11, 5))
+>empty : Symbol(empty, Decl(staticEmptyList.ts, 10, 5))
+>state : Symbol(state, Decl(staticEmptyList.ts, 13, 5))
+>items : Symbol(items, Decl(staticEmptyList.ts, 50, 77))
+>numbers : Symbol(numbers, Decl(staticEmptyList.ts, 15, 5))
+>state : Symbol(state, Decl(staticEmptyList.ts, 13, 5))
+
+// Type arguments: a type parameter isn't widened to its constraint.
+const sorted = <T extends { id: bigint }>(list: T[]): T[] => list;
+>sorted : Symbol(sorted, Decl(staticEmptyList.ts, 53, 5))
+>T : Symbol(T, Decl(staticEmptyList.ts, 53, 16))
+>id : Symbol(id, Decl(staticEmptyList.ts, 53, 27))
+>list : Symbol(list, Decl(staticEmptyList.ts, 53, 42))
+>T : Symbol(T, Decl(staticEmptyList.ts, 53, 16))
+>T : Symbol(T, Decl(staticEmptyList.ts, 53, 16))
+>list : Symbol(list, Decl(staticEmptyList.ts, 53, 42))
+
+const direct: Named[] = sorted([]);
+>direct : Symbol(direct, Decl(staticEmptyList.ts, 54, 5))
+>Named : Symbol(Named, Decl(staticEmptyList.ts, 3, 10))
+>sorted : Symbol(sorted, Decl(staticEmptyList.ts, 53, 5))
+
+const variable = sorted([]);
+>variable : Symbol(variable, Decl(staticEmptyList.ts, 55, 5))
+>sorted : Symbol(sorted, Decl(staticEmptyList.ts, 53, 5))
+
+const throughVariable: Named[] = variable;
+>throughVariable : Symbol(throughVariable, Decl(staticEmptyList.ts, 56, 5))
+>Named : Symbol(Named, Decl(staticEmptyList.ts, 3, 10))
+>variable : Symbol(variable, Decl(staticEmptyList.ts, 55, 5))
+
+const ofVariable: Named[] = sorted(empty);
+>ofVariable : Symbol(ofVariable, Decl(staticEmptyList.ts, 57, 5))
+>Named : Symbol(Named, Decl(staticEmptyList.ts, 3, 10))
+>sorted : Symbol(sorted, Decl(staticEmptyList.ts, 53, 5))
+>empty : Symbol(empty, Decl(staticEmptyList.ts, 10, 5))
+
+const identity = <T>(value: T): T => value;
+>identity : Symbol(identity, Decl(staticEmptyList.ts, 58, 5))
+>T : Symbol(T, Decl(staticEmptyList.ts, 58, 18))
+>value : Symbol(value, Decl(staticEmptyList.ts, 58, 21))
+>T : Symbol(T, Decl(staticEmptyList.ts, 58, 18))
+>T : Symbol(T, Decl(staticEmptyList.ts, 58, 18))
+>value : Symbol(value, Decl(staticEmptyList.ts, 58, 21))
+
+const inferred: [] = identity([]);
+>inferred : Symbol(inferred, Decl(staticEmptyList.ts, 59, 5))
+>identity : Symbol(identity, Decl(staticEmptyList.ts, 58, 5))
+
+const explicit: string[] = identity<string[]>([]);
+>explicit : Symbol(explicit, Decl(staticEmptyList.ts, 60, 5))
+>identity : Symbol(identity, Decl(staticEmptyList.ts, 58, 5))
+
+const both = <T>(a: T[], b: T[]): T[] => [...a, ...b];
+>both : Symbol(both, Decl(staticEmptyList.ts, 61, 5))
+>T : Symbol(T, Decl(staticEmptyList.ts, 61, 14))
+>a : Symbol(a, Decl(staticEmptyList.ts, 61, 17))
+>T : Symbol(T, Decl(staticEmptyList.ts, 61, 14))
+>b : Symbol(b, Decl(staticEmptyList.ts, 61, 24))
+>T : Symbol(T, Decl(staticEmptyList.ts, 61, 14))
+>T : Symbol(T, Decl(staticEmptyList.ts, 61, 14))
+>a : Symbol(a, Decl(staticEmptyList.ts, 61, 17))
+>b : Symbol(b, Decl(staticEmptyList.ts, 61, 24))
+
+const pair = <T>(a: T, b: T): T[] => [a, b];
+>pair : Symbol(pair, Decl(staticEmptyList.ts, 62, 5))
+>T : Symbol(T, Decl(staticEmptyList.ts, 62, 14))
+>a : Symbol(a, Decl(staticEmptyList.ts, 62, 17))
+>T : Symbol(T, Decl(staticEmptyList.ts, 62, 14))
+>b : Symbol(b, Decl(staticEmptyList.ts, 62, 22))
+>T : Symbol(T, Decl(staticEmptyList.ts, 62, 14))
+>T : Symbol(T, Decl(staticEmptyList.ts, 62, 14))
+>a : Symbol(a, Decl(staticEmptyList.ts, 62, 17))
+>b : Symbol(b, Decl(staticEmptyList.ts, 62, 22))
+
+const keep = <T extends { list: string[] }>(value: T): T => value;
+>keep : Symbol(keep, Decl(staticEmptyList.ts, 63, 5))
+>T : Symbol(T, Decl(staticEmptyList.ts, 63, 14))
+>list : Symbol(list, Decl(staticEmptyList.ts, 63, 25))
+>value : Symbol(value, Decl(staticEmptyList.ts, 63, 44))
+>T : Symbol(T, Decl(staticEmptyList.ts, 63, 14))
+>T : Symbol(T, Decl(staticEmptyList.ts, 63, 14))
+>value : Symbol(value, Decl(staticEmptyList.ts, 63, 44))
+
+const constrained = <T extends string[]>(value: T): T => value;
+>constrained : Symbol(constrained, Decl(staticEmptyList.ts, 64, 5))
+>T : Symbol(T, Decl(staticEmptyList.ts, 64, 21))
+>value : Symbol(value, Decl(staticEmptyList.ts, 64, 41))
+>T : Symbol(T, Decl(staticEmptyList.ts, 64, 21))
+>T : Symbol(T, Decl(staticEmptyList.ts, 64, 21))
+>value : Symbol(value, Decl(staticEmptyList.ts, 64, 41))
+
+const none = <T>(values: T[]) => match(values, (_: []) => [], ([first, ...rest]: [T, ...T[]]) => rest);
+>none : Symbol(none, Decl(staticEmptyList.ts, 65, 5))
+>T : Symbol(T, Decl(staticEmptyList.ts, 65, 14))
+>values : Symbol(values, Decl(staticEmptyList.ts, 65, 17))
+>T : Symbol(T, Decl(staticEmptyList.ts, 65, 14))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>values : Symbol(values, Decl(staticEmptyList.ts, 65, 17))
+>_ : Symbol(_, Decl(staticEmptyList.ts, 65, 48))
+>first : Symbol(first, Decl(staticEmptyList.ts, 65, 64))
+>rest : Symbol(rest, Decl(staticEmptyList.ts, 65, 70))
+>T : Symbol(T, Decl(staticEmptyList.ts, 65, 14))
+>T : Symbol(T, Decl(staticEmptyList.ts, 65, 14))
+>rest : Symbol(rest, Decl(staticEmptyList.ts, 65, 70))
+
+const fold = <T, R>(values: T[], start: R, f: (result: R, value: T) => R): R =>
+>fold : Symbol(fold, Decl(staticEmptyList.ts, 66, 5))
+>T : Symbol(T, Decl(staticEmptyList.ts, 66, 14))
+>R : Symbol(R, Decl(staticEmptyList.ts, 66, 16))
+>values : Symbol(values, Decl(staticEmptyList.ts, 66, 20))
+>T : Symbol(T, Decl(staticEmptyList.ts, 66, 14))
+>start : Symbol(start, Decl(staticEmptyList.ts, 66, 32))
+>R : Symbol(R, Decl(staticEmptyList.ts, 66, 16))
+>f : Symbol(f, Decl(staticEmptyList.ts, 66, 42))
+>result : Symbol(result, Decl(staticEmptyList.ts, 66, 47))
+>R : Symbol(R, Decl(staticEmptyList.ts, 66, 16))
+>value : Symbol(value, Decl(staticEmptyList.ts, 66, 57))
+>T : Symbol(T, Decl(staticEmptyList.ts, 66, 14))
+>R : Symbol(R, Decl(staticEmptyList.ts, 66, 16))
+>R : Symbol(R, Decl(staticEmptyList.ts, 66, 16))
+
+    match(values, ([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f), _ => start);
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>values : Symbol(values, Decl(staticEmptyList.ts, 66, 20))
+>first : Symbol(first, Decl(staticEmptyList.ts, 67, 20))
+>rest : Symbol(rest, Decl(staticEmptyList.ts, 67, 26))
+>T : Symbol(T, Decl(staticEmptyList.ts, 66, 14))
+>T : Symbol(T, Decl(staticEmptyList.ts, 66, 14))
+>fold : Symbol(fold, Decl(staticEmptyList.ts, 66, 5))
+>rest : Symbol(rest, Decl(staticEmptyList.ts, 67, 26))
+>f : Symbol(f, Decl(staticEmptyList.ts, 66, 42))
+>start : Symbol(start, Decl(staticEmptyList.ts, 66, 32))
+>first : Symbol(first, Decl(staticEmptyList.ts, 67, 20))
+>f : Symbol(f, Decl(staticEmptyList.ts, 66, 42))
+>_ : Symbol(_, Decl(staticEmptyList.ts, 67, 84))
+>start : Symbol(start, Decl(staticEmptyList.ts, 66, 32))
+
+console.log("type arguments", direct, throughVariable, ofVariable, inferred, explicit, both([], ["x"]), both([], []), pair([], [1]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>direct : Symbol(direct, Decl(staticEmptyList.ts, 54, 5))
+>throughVariable : Symbol(throughVariable, Decl(staticEmptyList.ts, 56, 5))
+>ofVariable : Symbol(ofVariable, Decl(staticEmptyList.ts, 57, 5))
+>inferred : Symbol(inferred, Decl(staticEmptyList.ts, 59, 5))
+>explicit : Symbol(explicit, Decl(staticEmptyList.ts, 60, 5))
+>both : Symbol(both, Decl(staticEmptyList.ts, 61, 5))
+>both : Symbol(both, Decl(staticEmptyList.ts, 61, 5))
+>pair : Symbol(pair, Decl(staticEmptyList.ts, 62, 5))
+
+console.log("constraints", keep({ list: [] }), constrained([]), none(["a", "b"]), none<string>([]), fold<bigint, bigint[]>([1, 2], [], (list, n) => [...list, n]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>keep : Symbol(keep, Decl(staticEmptyList.ts, 63, 5))
+>list : Symbol(list, Decl(staticEmptyList.ts, 69, 33))
+>constrained : Symbol(constrained, Decl(staticEmptyList.ts, 64, 5))
+>none : Symbol(none, Decl(staticEmptyList.ts, 65, 5))
+>none : Symbol(none, Decl(staticEmptyList.ts, 65, 5))
+>fold : Symbol(fold, Decl(staticEmptyList.ts, 66, 5))
+>list : Symbol(list, Decl(staticEmptyList.ts, 69, 136))
+>n : Symbol(n, Decl(staticEmptyList.ts, 69, 141))
+>list : Symbol(list, Decl(staticEmptyList.ts, 69, 136))
+>n : Symbol(n, Decl(staticEmptyList.ts, 69, 141))
+
+// `match`
+const first = (list: string[]): string => match(list, (_: []) => "nothing", ([first, ...rest]: [string, ...string[]]) => first);
+>first : Symbol(first, Decl(staticEmptyList.ts, 72, 5))
+>list : Symbol(list, Decl(staticEmptyList.ts, 72, 15))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>list : Symbol(list, Decl(staticEmptyList.ts, 72, 15))
+>_ : Symbol(_, Decl(staticEmptyList.ts, 72, 55))
+>first : Symbol(first, Decl(staticEmptyList.ts, 72, 78))
+>rest : Symbol(rest, Decl(staticEmptyList.ts, 72, 84))
+>first : Symbol(first, Decl(staticEmptyList.ts, 72, 78))
+
+const handlers = (value: null | string) => match(value, (n: null) => [], (s: string) => [s]);
+>handlers : Symbol(handlers, Decl(staticEmptyList.ts, 73, 5))
+>value : Symbol(value, Decl(staticEmptyList.ts, 73, 18))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>value : Symbol(value, Decl(staticEmptyList.ts, 73, 18))
+>n : Symbol(n, Decl(staticEmptyList.ts, 73, 57))
+>s : Symbol(s, Decl(staticEmptyList.ts, 73, 74))
+>s : Symbol(s, Decl(staticEmptyList.ts, 73, 74))
+
+const generic = <T>(value: T): string => match(value, (_: []) => "empty", rest => "other");
+>generic : Symbol(generic, Decl(staticEmptyList.ts, 74, 5))
+>T : Symbol(T, Decl(staticEmptyList.ts, 74, 17))
+>value : Symbol(value, Decl(staticEmptyList.ts, 74, 20))
+>T : Symbol(T, Decl(staticEmptyList.ts, 74, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>value : Symbol(value, Decl(staticEmptyList.ts, 74, 20))
+>_ : Symbol(_, Decl(staticEmptyList.ts, 74, 55))
+>rest : Symbol(rest, Decl(staticEmptyList.ts, 74, 73))
+
+console.log("match", first([]), first(empty), first(["a"]), handlers(null), handlers("x"), generic([]), generic(empty), generic(["x"]), match([], (list: string[]) => list.length));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>first : Symbol(first, Decl(staticEmptyList.ts, 72, 5))
+>first : Symbol(first, Decl(staticEmptyList.ts, 72, 5))
+>empty : Symbol(empty, Decl(staticEmptyList.ts, 10, 5))
+>first : Symbol(first, Decl(staticEmptyList.ts, 72, 5))
+>handlers : Symbol(handlers, Decl(staticEmptyList.ts, 73, 5))
+>handlers : Symbol(handlers, Decl(staticEmptyList.ts, 73, 5))
+>generic : Symbol(generic, Decl(staticEmptyList.ts, 74, 5))
+>generic : Symbol(generic, Decl(staticEmptyList.ts, 74, 5))
+>empty : Symbol(empty, Decl(staticEmptyList.ts, 10, 5))
+>generic : Symbol(generic, Decl(staticEmptyList.ts, 74, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>list : Symbol(list, Decl(staticEmptyList.ts, 75, 147))
+>list.length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+>list : Symbol(list, Decl(staticEmptyList.ts, 75, 147))
+>length : Symbol(Array.length, Decl(lib.static.d.ts, --, --))
+

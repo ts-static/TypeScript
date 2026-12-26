@@ -8402,7 +8402,8 @@ func (c *Checker) checkArrayLiteral(node *ast.Node, checkMode CheckMode) *Type {
 	if inDestructuringPattern {
 		return c.createTupleTypeEx(elementTypes, elementInfos, false)
 	}
-	if checkMode&CheckModeForceTuple != 0 || inConstContext || inTupleContext {
+	// In ts-static, `[]` has the type `[]`, as `3` has the type `3`.
+	if checkMode&CheckModeForceTuple != 0 || inConstContext || inTupleContext || c.static && len(elements) == 0 {
 		return c.createArrayLiteralType(c.createTupleTypeEx(elementTypes, elementInfos, inConstContext && !(contextualType != nil && someType(contextualType, c.isMutableArrayLikeType)) /*readonly*/))
 	}
 	var elementType *Type
@@ -17458,7 +17459,7 @@ func (c *Checker) getTypeForVariableLikeDeclaration(declaration *ast.Node, inclu
 		}
 		// Use control flow tracked 'any[]' type for non-ambient, non-exported variables with an empty array
 		// literal initializer.
-		if initializer != nil && isEmptyArrayLiteral(initializer) {
+		if initializer != nil && isEmptyArrayLiteral(initializer) && !c.static {
 			return c.autoArrayType
 		}
 	}

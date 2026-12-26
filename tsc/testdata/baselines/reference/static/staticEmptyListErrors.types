@@ -1,0 +1,142 @@
+//// [tests/cases/static/staticEmptyListErrors.ts] ////
+
+=== staticEmptyListErrors.ts ===
+// The compiler knows that `[]` is empty.
+
+
+export {};
+
+const empty = [];
+>empty : []
+>[] : []
+
+const state = { items: [] };
+>state : { items: []; }
+>{ items: [] } : { items: []; }
+>items : []
+>[] : []
+
+const required: [string] = empty;
+>required : [string]
+>empty : []
+
+const notEmpty: { items: [string, ...string[]] } = state;
+>notEmpty : { items: [string, ...string[]]; }
+>items : [string, ...string[]]
+>state : { items: []; }
+
+const first = empty[0];
+>first : undefined
+>empty[0] : undefined
+>empty : []
+>0 : 0
+
+const inRecord = state.items[0];
+>inRecord : undefined
+>state.items[0] : undefined
+>state.items : []
+>state : { items: []; }
+>items : []
+>0 : 0
+
+const unreachable = match(empty, (_: []) => 1, (list: bigint[]) => 2);
+>unreachable : 1 | 2
+>match(empty, (_: []) => 1, (list: bigint[]) => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>empty : []
+>(_: []) => 1 : (_: []) => 1
+>_ : []
+>1 : 1
+>(list: bigint[]) => 2 : (list: bigint[]) => 2
+>list : bigint[]
+>2 : 2
+
+const neverFits = match(empty, ([first, ...rest]: [string, ...string[]]) => 1, (_: []) => 2);
+>neverFits : 1 | 2
+>match(empty, ([first, ...rest]: [string, ...string[]]) => 1, (_: []) => 2) : 1 | 2
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>empty : []
+>([first, ...rest]: [string, ...string[]]) => 1 : ([first, ...rest]: [string, ...string[]]) => 1
+>first : string
+>rest : string[]
+>1 : 1
+>(_: []) => 2 : (_: []) => 2
+>_ : []
+>2 : 2
+
+const never = state === { items: ["x"] };
+>never : boolean
+>state === { items: ["x"] } : boolean
+>state : { items: []; }
+>{ items: ["x"] } : { items: [string]; }
+>items : [string]
+>["x"] : [string]
+>"x" : "x"
+
+const other: string[] = match(empty, (_: []) => [1]);
+>other : string[]
+>match(empty, (_: []) => [1]) : bigint[]
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>empty : []
+>(_: []) => [1] : (_: []) => bigint[]
+>_ : []
+>[1] : bigint[]
+>1 : 1
+
+// `[]` isn't widened, so later elements need a type argument.
+const fold = <T, R>(values: T[], start: R, f: (result: R, value: T) => R): R =>
+>fold : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
+><T, R>(values: T[], start: R, f: (result: R, value: T) => R): R =>    match(values, ([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f), _ => start) : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
+>values : T[]
+>start : R
+>f : (result: R, value: T) => R
+>result : R
+>value : T
+
+    match(values, ([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f), _ => start);
+>match(values, ([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f), _ => start) : R
+>match : <T_1, R_1>(value: T_1, ...handlers: readonly ((value: never) => R_1)[]) => R_1
+>values : T[]
+>([first, ...rest]: [T, ...T[]]) => fold(rest, f(start, first), f) : ([first, ...rest]: [T, ...T[]]) => R
+>first : T
+>rest : T[]
+>fold(rest, f(start, first), f) : R
+>fold : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
+>rest : T[]
+>f(start, first) : R
+>f : (result: R, value: T) => R
+>start : R
+>first : T
+>f : (result: R, value: T) => R
+>_ => start : (_: []) => R
+>_ : []
+>start : R
+
+const list = fold([1, 2], [], (list, n) => [...list, n]);
+>list : []
+>fold([1, 2], [], (list, n) => [...list, n]) : []
+>fold : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
+>[1, 2] : bigint[]
+>1 : 1
+>2 : 2
+>[] : []
+>(list, n) => [...list, n] : (list: [], n: bigint) => bigint[]
+>list : []
+>n : bigint
+>[...list, n] : [bigint]
+>...list : never
+>list : []
+>n : bigint
+
+const constrained = <T extends [string, ...string[]]>(value: T): T => value;
+>constrained : <T extends [string, ...string[]]>(value: T) => T
+><T extends [string, ...string[]]>(value: T): T => value : <T extends [string, ...string[]]>(value: T) => T
+>value : T
+>value : T
+
+const result = constrained([]);
+>result : [string, ...string[]]
+>constrained([]) : [string, ...string[]]
+>constrained : <T extends [string, ...string[]]>(value: T) => T
+>[] : []
+
