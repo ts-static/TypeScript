@@ -1,6 +1,6 @@
 # `T extends {}` accepts values that aren't records
 
-Status: ready-for-agent
+Status: resolved
 Priority: high, wrong results
 Milestone: 1b
 Blocked by: 96, which changes the same files
@@ -48,8 +48,29 @@ By the user on 2026-12-25:
 
 ## Done when
 
-- [ ] The programs above give the right result, or are errors where the functions are called
-- [ ] The programs under "Decided" are errors at the call. This is covered for unions, intersections with `{}` or `Data`, nested types, a `T` with the constraint `U`, type arguments of types, and explicit and inferred type arguments.
-- [ ] A message suggests `<T>` for the constraint `{}`
-- [ ] The spec describes the constraint `{}`
-- [ ] Conversions, `match` and spreads of such a `T` are checked for the same assumption
+- [x] The programs above give the right result, or are errors where the functions are called
+- [x] The programs under "Decided" are errors at the call. This is covered for unions, intersections with `{}` or `Data`, nested types, a `T` with the constraint `U`, type arguments of types, and explicit and inferred type arguments.
+- [x] A message suggests `<T>` for the constraint `{}`
+- [x] The spec describes the constraint `{}`
+- [x] Conversions, `match` and spreads of such a `T` are checked for the same assumption
+
+## Built
+
+- `satisfiesWithoutConversion` in `checker/staticconstraints.go` decides for explicit, inferred and default type arguments, and for those of types. An inferred one that doesn't fit is replaced by the constraint, as before, so the error is at the argument.
+- The default of a type parameter wasn't checked for conversions at all, so `T extends double = 3` was accepted. It is an error now.
+- Error 18297 explains the constraint `{}`, below error 2344 or 18196.
+
+The same assumption in other places, found on 2026-12-26:
+
+- **After `v !== undefined`**, a `v: T` has the type `T & {}`, and this `{}` counted as a record. So `<T extends Data>(v: T) => v !== undefined && v === 3` gave `false` for `3.0`. Such a `{}` now stands for any value.
+- **`v ?? {}`** with a `v: T | undefined` had the type `{}`, so a text got the type `{}`. It is now `(T & {}) | {}`.
+- **Spreads:** a `T extends {}` or `T extends { length: bigint }` can be spread now, because it is always a record. `{}` also converts to `{ [P in keyof T]?: … }` for such a `T`.
+- **`match`:** a handler for texts can never be reached for a `T extends {}`, so it is an error.
+- `{ a: T }` with `T extends string | bigint` didn't convert to `{ a: string | bigint }`. This would have rejected right type arguments, so it is fixed too.
+- `===` with functions still takes `T extends {}` for any value, see ticket 141.
+
+Tests: `staticRecordConstraint` and `staticRecordConstraintErrors`.
+
+## Open
+
+A written `T & {}` still accepts texts, as in `<T>(v: T & {}) => …` called with `<string>("a")`. It means "a `T` that isn't `null` or `undefined`", also where TypeScript infers it, although `string & {}` is an error when it is written.

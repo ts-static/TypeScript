@@ -56,7 +56,7 @@ const decimal = (v, b) => [v ? 1n : 2n, !v, v && b, b && v, v || b, b || v];
 const record = (v, b) => [v ? 1n : 2n, !v, v && b, b && v, v || b, b || v];
 const error = (v, b) => [v ? 1n : 2n, !v, v && b, b && v, v || b, b || v];
 const optional = (v, b) => [v ? 1n : 2n, !v, v && b, b && v, v || b, b || v];
-const generic = () => { };
+const generic = (v, b) => [v ? 1n : 2n, !v, v && b, b && v, v || b, b || v];
 const stringIf = (v) => { if (v)
     return 1n; return 2n; };
 const bigintIf = (v) => { if (v)

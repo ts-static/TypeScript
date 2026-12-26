@@ -2754,7 +2754,10 @@ func (c *Checker) checkTypeParameter(node *ast.Node) {
 	constraintType := c.getConstraintOfTypeParameter(typeParameter)
 	defaultType := c.getDefaultFromTypeParameter(typeParameter)
 	if constraintType != nil && defaultType != nil {
-		c.checkConstraint(defaultType, c.getTypeWithThisArgument(c.instantiateType(constraintType, newSimpleTypeMapper(typeParameter, defaultType)), defaultType, false), tpNode.DefaultType)
+		instantiatedConstraint := c.getTypeWithThisArgument(c.instantiateType(constraintType, newSimpleTypeMapper(typeParameter, defaultType)), defaultType, false)
+		if c.checkConstraint(defaultType, instantiatedConstraint, tpNode.DefaultType) {
+			c.checkWithoutConversion(defaultType, instantiatedConstraint, tpNode.DefaultType)
+		}
 	}
 	c.checkTypeNameIsReserved(node.Name(), diagnostics.Type_parameter_name_cannot_be_0)
 	c.checkNodeDeferred(node)
@@ -3169,10 +3172,7 @@ func (c *Checker) checkTypeArgumentConstraints(node *ast.Node, typeParameters []
 			}
 			instantiatedConstraint := c.instantiateType(constraint, mapper)
 			result = result && c.checkConstraint(typeArguments[i], instantiatedConstraint, core.ElementOrNil(node.TypeArguments(), i))
-			if result && !c.satisfiesWithoutConversion(typeArguments[i], instantiatedConstraint) {
-				c.error(core.OrElse(core.ElementOrNil(node.TypeArguments(), i), node), diagnostics.Type_0_does_not_satisfy_the_constraint_1, c.TypeToString(typeArguments[i]), c.TypeToString(instantiatedConstraint))
-				result = false
-			}
+			result = result && c.checkWithoutConversion(typeArguments[i], instantiatedConstraint, core.OrElse(core.ElementOrNil(node.TypeArguments(), i), node))
 		}
 	}
 	return result
@@ -9613,11 +9613,7 @@ func (c *Checker) checkTypeArguments(signature *Signature, typeArgumentNodes []*
 			}
 			var diags []*ast.Diagnostic
 			instantiatedConstraint := c.getTypeWithThisArgument(c.instantiateType(constraint, mapper), typeArgument, false)
-			if !c.satisfiesWithoutConversion(typeArgument, instantiatedConstraint) {
-				if reportErrors {
-					diags = append(diags, createDiagnosticForNode(errorNode, diagnostics.Type_0_does_not_satisfy_the_constraint_1, c.TypeToString(typeArgument), c.TypeToString(instantiatedConstraint)))
-					c.addDiagnostic(diags[0])
-				}
+			if !c.checkWithoutConversion(typeArgument, instantiatedConstraint, errorNode) {
 				return nil
 			}
 			if c.isEndlessComparison(typeArgument, instantiatedConstraint) {
@@ -27414,7 +27410,7 @@ func (c *Checker) removeSubtypes(types []*Type, hasObjectTypes bool) []*Type {
 					if (source == c.emptyObjectType || source == c.unknownEmptyObjectType) && target.symbol != nil && c.IsEmptyAnonymousObjectType(target) {
 						continue
 					}
-					if c.isTypeRelatedTo(source, target, c.strictSubtypeRelation) && (c.getTargetType(source).objectFlags&ObjectFlagsClass == 0 ||
+					if c.isTypeRelatedTo(source, target, c.strictSubtypeRelation) && !c.keepsBesideRecord(source, target) && (c.getTargetType(source).objectFlags&ObjectFlagsClass == 0 ||
 						c.getTargetType(target).objectFlags&ObjectFlagsClass == 0 ||
 						c.isTypeDerivedFrom(source, target)) {
 						types = slices.Delete(types, i, i+1)
@@ -29075,7 +29071,7 @@ func (c *Checker) computeBaseConstraint(t *Type, stack []baseConstraintFrame) *T
 		case t.flags&TypeFlagsUnion != 0 && len(constraints) == len(types):
 			return c.getUnionType(constraints)
 		case t.flags&TypeFlagsIntersection != 0 && len(constraints) != 0:
-			return c.getIntersectionType(constraints)
+			return c.getPresentConstraint(types, constraints, c.getIntersectionType(constraints))
 		}
 		return nil
 	case t.flags&TypeFlagsIndex != 0:

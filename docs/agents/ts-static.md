@@ -51,6 +51,7 @@ In `tsc/internal/checker`:
 | Optional properties and `undefined` | `staticoptional.go`, `splitUndefined` in `conversions.go` |
 | Nominal types and classes | `nominal.go`, `staticclasses.go` |
 | Methods that are read without a call; inherited properties | `methods.go`, `inherited.go` |
+| Whether a type argument satisfies its constraint; the `{}` in `T & {}` | `staticconstraints.go` (`satisfiesWithoutConversion`) |
 | Numbers and literals; spreads in generic code | `staticnumbers.go`, `staticspread.go` |
 | Parameters that take their value from a rest parameter | `staticrestparameters.go` |
 | Tuple types: elements that move after the spread of an optional one | `staticmoves.go` |

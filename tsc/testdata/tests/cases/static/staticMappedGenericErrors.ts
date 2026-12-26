@@ -8,7 +8,7 @@ class C {
 const a1 = <T>(): Optional<T> => ({});
 const a2 = <T extends string[]>(): Optional<T> => ({});
 const a3 = <T extends C>(): Optional<T> => ({});
-const a4 = <T extends { length: bigint }>(): Optional<T> => ({});
+const a4 = <T extends { length: bigint } | string[]>(): Optional<T> => ({});
 const a5 = <T extends { a: string } | string>(): Optional<T> => ({});
 const a6 = <T>(v: {}): Optional<T> => v;
 

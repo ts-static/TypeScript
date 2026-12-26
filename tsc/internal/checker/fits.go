@@ -138,11 +138,10 @@ func (p *conversionPlanner) getOpenTypes(t *Type) []*Type {
 	return types
 }
 
-// isOpenEnded reports whether a constraint says nothing about the kind of a value. For `{}`, it can also be a string or an
-// array.
+// isOpenEnded reports whether a constraint says nothing about the kind of a value. A written `{}` accepts only records and
+// dictionaries.
 func (p *conversionPlanner) isOpenEnded(t *Type) bool {
-	return t.flags&(TypeFlagsAnyOrUnknown|TypeFlagsNonPrimitive) != 0 ||
-		p.kindOf(t) == valueKindRecord && len(p.c.getPropertiesOfType(t)) == 0 && len(p.c.getIndexInfosOfType(t)) == 0
+	return t.flags&(TypeFlagsAnyOrUnknown|TypeFlagsNonPrimitive) != 0 || p.c.isAnyPresentType(t)
 }
 
 // getTargetProperty returns the type that a property has to fit, or nil if the type doesn't declare it.
@@ -396,7 +395,7 @@ func (c *Checker) computeBaseConstraintOfUnmatched(t *Type, stack []baseConstrai
 func (c *Checker) getUnmatchedMember(t *Type, target *Type) *Type {
 	p := &conversionPlanner{c: c}
 	// The type can be the constraint of a type parameter, whose values can have other properties.
-	if !isUnknownType(t) && p.relateOpenFit(t, target, true /*open*/).always {
+	if !p.isOpenEnded(t) && p.relateOpenFit(t, target, true /*open*/).always {
 		return c.neverType
 	}
 	return t

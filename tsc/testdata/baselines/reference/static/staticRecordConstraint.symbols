@@ -1,0 +1,526 @@
+//// [tests/cases/static/staticRecordConstraint.ts] ////
+
+=== staticRecordConstraint.ts ===
+// `T extends {}` accepts only records and dictionaries, as the type `{}` does. `<T>` accepts every value.
+
+type Named = { [key: string]: string };
+>Named : Symbol(Named, Decl(staticRecordConstraint.ts, 0, 0))
+>key : Symbol(key, Decl(staticRecordConstraint.ts, 2, 16))
+
+const forget = <T extends {}>(v: T): {} => v;
+>forget : Symbol(forget, Decl(staticRecordConstraint.ts, 3, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 3, 16))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 3, 30))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 3, 16))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 3, 30))
+
+const same = <T extends {}>(v: T): T => v;
+>same : Symbol(same, Decl(staticRecordConstraint.ts, 4, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 4, 14))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 4, 28))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 4, 14))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 4, 14))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 4, 28))
+
+const names: Named = { a: "x" };
+>names : Symbol(names, Decl(staticRecordConstraint.ts, 5, 5))
+>Named : Symbol(Named, Decl(staticRecordConstraint.ts, 0, 0))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 5, 22))
+
+console.log(forget({ a: 1 }), forget<Named>(names), same({ a: 1 }), same<Named>(names), same({}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>forget : Symbol(forget, Decl(staticRecordConstraint.ts, 3, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 6, 20))
+>forget : Symbol(forget, Decl(staticRecordConstraint.ts, 3, 5))
+>Named : Symbol(Named, Decl(staticRecordConstraint.ts, 0, 0))
+>names : Symbol(names, Decl(staticRecordConstraint.ts, 5, 5))
+>same : Symbol(same, Decl(staticRecordConstraint.ts, 4, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 6, 58))
+>same : Symbol(same, Decl(staticRecordConstraint.ts, 4, 5))
+>Named : Symbol(Named, Decl(staticRecordConstraint.ts, 0, 0))
+>names : Symbol(names, Decl(staticRecordConstraint.ts, 5, 5))
+>same : Symbol(same, Decl(staticRecordConstraint.ts, 4, 5))
+
+// Without the constraint, a literal widens next to a `T` that can be a number.
+const isPair = <T extends Data>(v: string | [T, 2], w: string | [bigint, 2.0]): boolean => v === w;
+>isPair : Symbol(isPair, Decl(staticRecordConstraint.ts, 9, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 9, 16))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 9, 32))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 9, 16))
+>w : Symbol(w, Decl(staticRecordConstraint.ts, 9, 51))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 9, 32))
+>w : Symbol(w, Decl(staticRecordConstraint.ts, 9, 51))
+
+const one: bigint = 1;
+>one : Symbol(one, Decl(staticRecordConstraint.ts, 10, 5))
+
+console.log(isPair<bigint>([one, 2], [one, 2.0]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isPair : Symbol(isPair, Decl(staticRecordConstraint.ts, 9, 5))
+>one : Symbol(one, Decl(staticRecordConstraint.ts, 10, 5))
+>one : Symbol(one, Decl(staticRecordConstraint.ts, 10, 5))
+
+const isThree = <T extends Data>(v: T | undefined): boolean => v === 3;
+>isThree : Symbol(isThree, Decl(staticRecordConstraint.ts, 12, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 12, 17))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 12, 33))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 12, 17))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 12, 33))
+
+console.log(isThree(3.0), isThree(3), isThree(4), isThree({ a: 3 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isThree : Symbol(isThree, Decl(staticRecordConstraint.ts, 12, 5))
+>isThree : Symbol(isThree, Decl(staticRecordConstraint.ts, 12, 5))
+>isThree : Symbol(isThree, Decl(staticRecordConstraint.ts, 12, 5))
+>isThree : Symbol(isThree, Decl(staticRecordConstraint.ts, 12, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 13, 59))
+
+const isText = <T extends Data>(v: T, text: string): boolean => v === text;
+>isText : Symbol(isText, Decl(staticRecordConstraint.ts, 14, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 14, 16))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 14, 32))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 14, 16))
+>text : Symbol(text, Decl(staticRecordConstraint.ts, 14, 37))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 14, 32))
+>text : Symbol(text, Decl(staticRecordConstraint.ts, 14, 37))
+
+console.log(isText("a", "a"), isText({ a: "a" }, "a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isText : Symbol(isText, Decl(staticRecordConstraint.ts, 14, 5))
+>isText : Symbol(isText, Decl(staticRecordConstraint.ts, 14, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 15, 38))
+
+// `{}` as one of several types
+const kind = <T extends {} | string | double>(v: T): string => match(v, (s: string) => "text", (d: double) => "number", (r: {}) => "record");
+>kind : Symbol(kind, Decl(staticRecordConstraint.ts, 18, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 18, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 18, 46))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 18, 14))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 18, 46))
+>s : Symbol(s, Decl(staticRecordConstraint.ts, 18, 73))
+>d : Symbol(d, Decl(staticRecordConstraint.ts, 18, 96))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>r : Symbol(r, Decl(staticRecordConstraint.ts, 18, 121))
+
+console.log(kind("a"), kind(1), kind(1.5), kind({}), kind({ a: 1 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticRecordConstraint.ts, 18, 5))
+>kind : Symbol(kind, Decl(staticRecordConstraint.ts, 18, 5))
+>kind : Symbol(kind, Decl(staticRecordConstraint.ts, 18, 5))
+>kind : Symbol(kind, Decl(staticRecordConstraint.ts, 18, 5))
+>kind : Symbol(kind, Decl(staticRecordConstraint.ts, 18, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 19, 59))
+
+// Optional properties, nested types, and constraints that depend on each other
+const withSize = <T extends { size?: double }>(v: T): double => v.size ?? 1.0;
+>withSize : Symbol(withSize, Decl(staticRecordConstraint.ts, 22, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 22, 18))
+>size : Symbol(size, Decl(staticRecordConstraint.ts, 22, 29))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 22, 47))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 22, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v.size : Symbol(size, Decl(staticRecordConstraint.ts, 22, 29))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 22, 47))
+>size : Symbol(size, Decl(staticRecordConstraint.ts, 22, 29))
+
+console.log(withSize({}), withSize({ size: 2 }), withSize({ size: 2.5, name: "x" }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>withSize : Symbol(withSize, Decl(staticRecordConstraint.ts, 22, 5))
+>withSize : Symbol(withSize, Decl(staticRecordConstraint.ts, 22, 5))
+>size : Symbol(size, Decl(staticRecordConstraint.ts, 23, 36))
+>withSize : Symbol(withSize, Decl(staticRecordConstraint.ts, 22, 5))
+>size : Symbol(size, Decl(staticRecordConstraint.ts, 23, 59))
+>name : Symbol(name, Decl(staticRecordConstraint.ts, 23, 70))
+
+const inner = <T extends { a: {}; f: () => {} }>(v: T): T => v;
+>inner : Symbol(inner, Decl(staticRecordConstraint.ts, 24, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 24, 15))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 24, 26))
+>f : Symbol(f, Decl(staticRecordConstraint.ts, 24, 33))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 24, 49))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 24, 15))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 24, 15))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 24, 49))
+
+console.log(inner({ a: { b: 1 }, f: () => ({}) }).a);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>inner({ a: { b: 1 }, f: () => ({}) }).a : Symbol(a, Decl(staticRecordConstraint.ts, 25, 19))
+>inner : Symbol(inner, Decl(staticRecordConstraint.ts, 24, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 25, 19))
+>b : Symbol(b, Decl(staticRecordConstraint.ts, 25, 24))
+>f : Symbol(f, Decl(staticRecordConstraint.ts, 25, 32))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 25, 19))
+
+const list = <T extends {}[]>(v: T): T => v;
+>list : Symbol(list, Decl(staticRecordConstraint.ts, 26, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 26, 14))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 26, 30))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 26, 14))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 26, 14))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 26, 30))
+
+console.log(list([]), list([{ a: 1 }]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>list : Symbol(list, Decl(staticRecordConstraint.ts, 26, 5))
+>list : Symbol(list, Decl(staticRecordConstraint.ts, 26, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 27, 29))
+
+const second = <U, T extends U>(u: U, t: T): T => t;
+>second : Symbol(second, Decl(staticRecordConstraint.ts, 28, 5))
+>U : Symbol(U, Decl(staticRecordConstraint.ts, 28, 16))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 28, 18))
+>U : Symbol(U, Decl(staticRecordConstraint.ts, 28, 16))
+>u : Symbol(u, Decl(staticRecordConstraint.ts, 28, 32))
+>U : Symbol(U, Decl(staticRecordConstraint.ts, 28, 16))
+>t : Symbol(t, Decl(staticRecordConstraint.ts, 28, 37))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 28, 18))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 28, 18))
+>t : Symbol(t, Decl(staticRecordConstraint.ts, 28, 37))
+
+console.log(second<{}, { a: 1 }>({}, { a: 1 }), second<string, "a">("b", "a"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>second : Symbol(second, Decl(staticRecordConstraint.ts, 28, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 29, 24))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 29, 38))
+>second : Symbol(second, Decl(staticRecordConstraint.ts, 28, 5))
+
+const passed = <T extends { x: 1 }, U extends T>(v: T, w: U): {}[] => [forget(v), forget(w)];
+>passed : Symbol(passed, Decl(staticRecordConstraint.ts, 30, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 30, 16))
+>x : Symbol(x, Decl(staticRecordConstraint.ts, 30, 27))
+>U : Symbol(U, Decl(staticRecordConstraint.ts, 30, 35))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 30, 16))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 30, 49))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 30, 16))
+>w : Symbol(w, Decl(staticRecordConstraint.ts, 30, 54))
+>U : Symbol(U, Decl(staticRecordConstraint.ts, 30, 35))
+>forget : Symbol(forget, Decl(staticRecordConstraint.ts, 3, 5))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 30, 49))
+>forget : Symbol(forget, Decl(staticRecordConstraint.ts, 3, 5))
+>w : Symbol(w, Decl(staticRecordConstraint.ts, 30, 54))
+
+console.log(passed({ x: 1 }, { x: 1 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>passed : Symbol(passed, Decl(staticRecordConstraint.ts, 30, 5))
+>x : Symbol(x, Decl(staticRecordConstraint.ts, 31, 20))
+>x : Symbol(x, Decl(staticRecordConstraint.ts, 31, 30))
+
+const either = <T extends string | bigint>(v: { a: T }): { a: string | bigint } => v;
+>either : Symbol(either, Decl(staticRecordConstraint.ts, 32, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 32, 16))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 32, 43))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 32, 47))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 32, 16))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 32, 58))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 32, 43))
+
+console.log(either({ a: "x" }), either({ a: 1 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>either : Symbol(either, Decl(staticRecordConstraint.ts, 32, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 33, 20))
+>either : Symbol(either, Decl(staticRecordConstraint.ts, 32, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 33, 40))
+
+// Type arguments of types
+type Box<T extends {}> = { v: T };
+>Box : Symbol(Box, Decl(staticRecordConstraint.ts, 33, 50))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 36, 9))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 36, 26))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 36, 9))
+
+type Default<T extends {} = { a: bigint }> = { v: T };
+>Default : Symbol(Default, Decl(staticRecordConstraint.ts, 36, 34))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 37, 13))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 37, 29))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 37, 46))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 37, 13))
+
+const box: Box<{ a: bigint }> = { v: { a: 1 } };
+>box : Symbol(box, Decl(staticRecordConstraint.ts, 38, 5))
+>Box : Symbol(Box, Decl(staticRecordConstraint.ts, 33, 50))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 38, 16))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 38, 33))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 38, 38))
+
+const byDefault: Default = box;
+>byDefault : Symbol(byDefault, Decl(staticRecordConstraint.ts, 39, 5))
+>Default : Symbol(Default, Decl(staticRecordConstraint.ts, 36, 34))
+>box : Symbol(box, Decl(staticRecordConstraint.ts, 38, 5))
+
+console.log(byDefault);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>byDefault : Symbol(byDefault, Decl(staticRecordConstraint.ts, 39, 5))
+
+// `never` satisfies every constraint.
+const none = <T extends {}>(): T[] => [];
+>none : Symbol(none, Decl(staticRecordConstraint.ts, 43, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 43, 14))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 43, 14))
+
+console.log(none<never>());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>none : Symbol(none, Decl(staticRecordConstraint.ts, 43, 5))
+
+const noBox: Box<never>[] = [];
+>noBox : Symbol(noBox, Decl(staticRecordConstraint.ts, 45, 5))
+>Box : Symbol(Box, Decl(staticRecordConstraint.ts, 33, 50))
+
+console.log(noBox);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>noBox : Symbol(noBox, Decl(staticRecordConstraint.ts, 45, 5))
+
+// The value is a record, so it can be spread, and an empty record is part of every mapped type.
+const withY = <T extends {}>(v: T) => ({ ...v, y: 2.0 });
+>withY : Symbol(withY, Decl(staticRecordConstraint.ts, 49, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 49, 15))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 49, 29))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 49, 15))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 49, 29))
+>y : Symbol(y, Decl(staticRecordConstraint.ts, 49, 46))
+
+console.log(withY({ x: 1 }), withY({ y: "replaced", x: 1 }), withY({}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>withY : Symbol(withY, Decl(staticRecordConstraint.ts, 49, 5))
+>x : Symbol(x, Decl(staticRecordConstraint.ts, 50, 19))
+>withY : Symbol(withY, Decl(staticRecordConstraint.ts, 49, 5))
+>y : Symbol(y, Decl(staticRecordConstraint.ts, 50, 36))
+>x : Symbol(x, Decl(staticRecordConstraint.ts, 50, 51))
+>withY : Symbol(withY, Decl(staticRecordConstraint.ts, 49, 5))
+
+const measured = <T extends { length: bigint }>(v: T) => ({ ...v, unit: "cm" });
+>measured : Symbol(measured, Decl(staticRecordConstraint.ts, 51, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 51, 18))
+>length : Symbol(length, Decl(staticRecordConstraint.ts, 51, 29))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 51, 48))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 51, 18))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 51, 48))
+>unit : Symbol(unit, Decl(staticRecordConstraint.ts, 51, 65))
+
+console.log(measured({ length: 2, width: 3 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>measured : Symbol(measured, Decl(staticRecordConstraint.ts, 51, 5))
+>length : Symbol(length, Decl(staticRecordConstraint.ts, 52, 22))
+>width : Symbol(width, Decl(staticRecordConstraint.ts, 52, 33))
+
+type Partially<T> = { [P in keyof T]?: T[P] };
+>Partially : Symbol(Partially, Decl(staticRecordConstraint.ts, 52, 47))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 53, 15))
+>P : Symbol(P, Decl(staticRecordConstraint.ts, 53, 23))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 53, 15))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 53, 15))
+>P : Symbol(P, Decl(staticRecordConstraint.ts, 53, 23))
+
+const nothing = <T extends {}>(): Partially<T> => ({});
+>nothing : Symbol(nothing, Decl(staticRecordConstraint.ts, 54, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 54, 17))
+>Partially : Symbol(Partially, Decl(staticRecordConstraint.ts, 52, 47))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 54, 17))
+
+console.log(nothing<{ a: 1 }>());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>nothing : Symbol(nothing, Decl(staticRecordConstraint.ts, 54, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 55, 21))
+
+const byName = <T extends {}>(v: T): string => match(v, (r: { name: string }) => r.name, rest => "none");
+>byName : Symbol(byName, Decl(staticRecordConstraint.ts, 56, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 56, 16))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 56, 30))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 56, 16))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 56, 30))
+>r : Symbol(r, Decl(staticRecordConstraint.ts, 56, 57))
+>name : Symbol(name, Decl(staticRecordConstraint.ts, 56, 61))
+>r.name : Symbol(name, Decl(staticRecordConstraint.ts, 56, 61))
+>r : Symbol(r, Decl(staticRecordConstraint.ts, 56, 57))
+>name : Symbol(name, Decl(staticRecordConstraint.ts, 56, 61))
+>rest : Symbol(rest, Decl(staticRecordConstraint.ts, 56, 88))
+
+console.log(byName({ name: "x", age: 1 }), byName({ name: 1 }), byName({}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>byName : Symbol(byName, Decl(staticRecordConstraint.ts, 56, 5))
+>name : Symbol(name, Decl(staticRecordConstraint.ts, 57, 20))
+>age : Symbol(age, Decl(staticRecordConstraint.ts, 57, 31))
+>byName : Symbol(byName, Decl(staticRecordConstraint.ts, 56, 5))
+>name : Symbol(name, Decl(staticRecordConstraint.ts, 57, 51))
+>byName : Symbol(byName, Decl(staticRecordConstraint.ts, 56, 5))
+
+// A comparison with `undefined` or `null` adds a `{}` that every other value has.
+const isDefinedThree = <T extends Data>(v: T | undefined): boolean => v !== undefined && v === 3;
+>isDefinedThree : Symbol(isDefinedThree, Decl(staticRecordConstraint.ts, 60, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 60, 24))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 60, 40))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 60, 24))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 60, 40))
+>undefined : Symbol(undefined)
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 60, 40))
+
+console.log(isDefinedThree(3.0), isDefinedThree(3), isDefinedThree(undefined));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isDefinedThree : Symbol(isDefinedThree, Decl(staticRecordConstraint.ts, 60, 5))
+>isDefinedThree : Symbol(isDefinedThree, Decl(staticRecordConstraint.ts, 60, 5))
+>isDefinedThree : Symbol(isDefinedThree, Decl(staticRecordConstraint.ts, 60, 5))
+>undefined : Symbol(undefined)
+
+const isPresentThree = <T extends Data>(v: T): boolean => v !== undefined && v !== null && v === 3;
+>isPresentThree : Symbol(isPresentThree, Decl(staticRecordConstraint.ts, 62, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 62, 24))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 62, 40))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 62, 24))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 62, 40))
+>undefined : Symbol(undefined)
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 62, 40))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 62, 40))
+
+console.log(isPresentThree(3.0), isPresentThree(3), isPresentThree(null));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isPresentThree : Symbol(isPresentThree, Decl(staticRecordConstraint.ts, 62, 5))
+>isPresentThree : Symbol(isPresentThree, Decl(staticRecordConstraint.ts, 62, 5))
+>isPresentThree : Symbol(isPresentThree, Decl(staticRecordConstraint.ts, 62, 5))
+
+const isSame = <T extends Data>(v: T, w: T): boolean => v !== null && v === w;
+>isSame : Symbol(isSame, Decl(staticRecordConstraint.ts, 64, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 64, 16))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 64, 32))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 64, 16))
+>w : Symbol(w, Decl(staticRecordConstraint.ts, 64, 37))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 64, 16))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 64, 32))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 64, 32))
+>w : Symbol(w, Decl(staticRecordConstraint.ts, 64, 37))
+
+console.log(isSame(3.0, 3.0), isSame("a", "a"), isSame({ a: 1 }, { a: 1 }), isSame({ a: 1 }, { a: 2 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isSame : Symbol(isSame, Decl(staticRecordConstraint.ts, 64, 5))
+>isSame : Symbol(isSame, Decl(staticRecordConstraint.ts, 64, 5))
+>isSame : Symbol(isSame, Decl(staticRecordConstraint.ts, 64, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 65, 56))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 65, 66))
+>isSame : Symbol(isSame, Decl(staticRecordConstraint.ts, 64, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 65, 84))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 65, 94))
+
+const describe = <T>(v: T | undefined): string => v !== undefined ? match(v, (s: string) => "text", (r: {}) => "record", rest => "other") : "missing";
+>describe : Symbol(describe, Decl(staticRecordConstraint.ts, 66, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 66, 18))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 66, 21))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 66, 18))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 66, 21))
+>undefined : Symbol(undefined)
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 66, 21))
+>s : Symbol(s, Decl(staticRecordConstraint.ts, 66, 78))
+>r : Symbol(r, Decl(staticRecordConstraint.ts, 66, 101))
+>rest : Symbol(rest, Decl(staticRecordConstraint.ts, 66, 120))
+
+console.log(describe("a"), describe({ a: 1 }), describe([1]), describe(1), describe(undefined));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>describe : Symbol(describe, Decl(staticRecordConstraint.ts, 66, 5))
+>describe : Symbol(describe, Decl(staticRecordConstraint.ts, 66, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 67, 37))
+>describe : Symbol(describe, Decl(staticRecordConstraint.ts, 66, 5))
+>describe : Symbol(describe, Decl(staticRecordConstraint.ts, 66, 5))
+>describe : Symbol(describe, Decl(staticRecordConstraint.ts, 66, 5))
+>undefined : Symbol(undefined)
+
+const present = <T>(v: T & {}): string => match(v, (s: string) => "text", (r: {}) => "record", rest => "other");
+>present : Symbol(present, Decl(staticRecordConstraint.ts, 68, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 68, 17))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 68, 20))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 68, 17))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 68, 20))
+>s : Symbol(s, Decl(staticRecordConstraint.ts, 68, 52))
+>r : Symbol(r, Decl(staticRecordConstraint.ts, 68, 75))
+>rest : Symbol(rest, Decl(staticRecordConstraint.ts, 68, 94))
+
+console.log(present<string>("a"), present<{ a: bigint }>({ a: 1 }), present<bigint[]>([1]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>present : Symbol(present, Decl(staticRecordConstraint.ts, 68, 5))
+>present : Symbol(present, Decl(staticRecordConstraint.ts, 68, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 69, 43))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 69, 58))
+>present : Symbol(present, Decl(staticRecordConstraint.ts, 68, 5))
+
+// So a default value keeps the type of a value that is there.
+const orEmpty = <T>(v: T | undefined) => v ?? {};
+>orEmpty : Symbol(orEmpty, Decl(staticRecordConstraint.ts, 72, 5))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 72, 17))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 72, 20))
+>T : Symbol(T, Decl(staticRecordConstraint.ts, 72, 17))
+>v : Symbol(v, Decl(staticRecordConstraint.ts, 72, 20))
+
+const text: string | {} = orEmpty("a");
+>text : Symbol(text, Decl(staticRecordConstraint.ts, 73, 5))
+>orEmpty : Symbol(orEmpty, Decl(staticRecordConstraint.ts, 72, 5))
+
+const record: {} = orEmpty({ a: 1 });
+>record : Symbol(record, Decl(staticRecordConstraint.ts, 74, 5))
+>orEmpty : Symbol(orEmpty, Decl(staticRecordConstraint.ts, 72, 5))
+>a : Symbol(a, Decl(staticRecordConstraint.ts, 74, 28))
+
+console.log(text, record, orEmpty(undefined));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>text : Symbol(text, Decl(staticRecordConstraint.ts, 73, 5))
+>record : Symbol(record, Decl(staticRecordConstraint.ts, 74, 5))
+>orEmpty : Symbol(orEmpty, Decl(staticRecordConstraint.ts, 72, 5))
+>undefined : Symbol(undefined)
+
+export {};
+

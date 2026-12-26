@@ -80,4 +80,4 @@ console.log(large(1e21), small(0.0000001), zero(-0.0));
 const empty: {} = { a: 1 };
 const fromEmpty: { a?: string } = empty;
 const constrained = <T extends {}>(v: T): {} => v;
-console.log(fromEmpty, constrained({ a: 1 }), constrained(1), constrained("a")); // {} each time
+console.log(fromEmpty, constrained({ a: 1 })); // {} each time

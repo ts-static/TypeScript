@@ -24,13 +24,13 @@ const b = <T extends double[]>(v: T): T => ({ ...v });
 >{ ...v } : T
 >v : T
 
-const c = <T extends {}>(v: T) => ({ ...v, y: 2.0 });
->c : <T extends {}>(v: T) => Omit<T, "y"> & { y: double; }
-><T extends {}>(v: T) => ({ ...v, y: 2.0 }) : <T extends {}>(v: T) => Omit<T, "y"> & { y: double; }
->v : T
+const c = <T>(v: T & {}) => ({ ...v, y: 2.0 });
+>c : <T>(v: T & {}) => Omit<T, "y"> & { y: double; }
+><T>(v: T & {}) => ({ ...v, y: 2.0 }) : <T>(v: T & {}) => Omit<T, "y"> & { y: double; }
+>v : T & {}
 >({ ...v, y: 2.0 }) : Omit<T, "y"> & { y: double; }
 >{ ...v, y: 2.0 } : Omit<T, "y"> & { y: double; }
->v : T
+>v : T & {}
 >y : double
 >2.0 : 2.0
 
@@ -65,9 +65,9 @@ const f = <T, U extends T>(v: U) => ({ ...v });
 >{ ...v } : U
 >v : U
 
-const g = <T extends { length: bigint }>(v: T) => ({ ...v });
->g : <T extends { length: bigint; }>(v: T) => T
-><T extends { length: bigint }>(v: T) => ({ ...v }) : <T extends { length: bigint; }>(v: T) => T
+const g = <T extends { length: bigint } | string[]>(v: T) => ({ ...v });
+>g : <T extends { length: bigint; } | string[]>(v: T) => T
+><T extends { length: bigint } | string[]>(v: T) => ({ ...v }) : <T extends { length: bigint; } | string[]>(v: T) => T
 >length : bigint
 >v : T
 >({ ...v }) : T

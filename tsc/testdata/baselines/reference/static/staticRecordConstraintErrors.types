@@ -1,0 +1,571 @@
+//// [tests/cases/static/staticRecordConstraintErrors.ts] ////
+
+=== staticRecordConstraintErrors.ts ===
+// A type argument satisfies a constraint only if it converts to it. `{}` accepts only records and dictionaries.
+
+const forget = <T extends {}>(v: T): {} => v;
+>forget : <T extends {}>(v: T) => {}
+><T extends {}>(v: T): {} => v : <T extends {}>(v: T) => {}
+>v : T
+>v : T
+
+class Point {
+>Point : Point
+
+    constructor(readonly x: bigint) {}
+>x : bigint
+}
+
+// Inferred type arguments
+forget("x");
+>forget("x") : {}
+>forget : <T extends {}>(v: T) => {}
+>"x" : "x"
+
+forget(3);
+>forget(3) : {}
+>forget : <T extends {}>(v: T) => {}
+>3 : 3
+
+forget(3.0);
+>forget(3.0) : {}
+>forget : <T extends {}>(v: T) => {}
+>3.0 : 3.0
+
+forget(true);
+>forget(true) : {}
+>forget : <T extends {}>(v: T) => {}
+>true : true
+
+forget(["x"]);
+>forget(["x"]) : {}
+>forget : <T extends {}>(v: T) => {}
+>["x"] : string[]
+>"x" : "x"
+
+forget([]);
+>forget([]) : {}
+>forget : <T extends {}>(v: T) => {}
+>[] : []
+
+forget(() => 1);
+>forget(() => 1) : {}
+>forget : <T extends {}>(v: T) => {}
+>() => 1 : () => bigint
+>1 : 1
+
+forget(new Point(1));
+>forget(new Point(1)) : {}
+>forget : <T extends {}>(v: T) => {}
+>new Point(1) : Point
+>Point : typeof Point
+>1 : 1
+
+forget(new Error("a"));
+>forget(new Error("a")) : {}
+>forget : <T extends {}>(v: T) => {}
+>new Error("a") : Error
+>Error : typeof Error
+>"a" : "a"
+
+const inferUnion = (v: string | {}) => forget(v);
+>inferUnion : (v: string | {}) => {}
+>(v: string | {}) => forget(v) : (v: string | {}) => {}
+>v : string | {}
+>forget(v) : {}
+>forget : <T extends {}>(v: T) => {}
+>v : string | {}
+
+const fromResult = <T extends {}>(f: () => T): T => f();
+>fromResult : <T extends {}>(f: () => T) => T
+><T extends {}>(f: () => T): T => f() : <T extends {}>(f: () => T) => T
+>f : () => T
+>f() : T
+>f : () => T
+
+fromResult(() => "x");
+>fromResult(() => "x") : {}
+>fromResult : <T extends {}>(f: () => T) => T
+>() => "x" : () => string
+>"x" : "x"
+
+const create = <T extends {}>(): T[] => [];
+>create : <T extends {}>() => T[]
+><T extends {}>(): T[] => [] : <T extends {}>() => T[]
+>[] : []
+
+const texts: string[] = create();
+>texts : string[]
+>create() : {}[]
+>create : <T extends {}>() => T[]
+
+// Explicit ones
+forget<string>("x");
+>forget<string>("x") : {}
+>forget : <T extends {}>(v: T) => {}
+>"x" : "x"
+
+forget<3>(3);
+>forget<3>(3) : {}
+>forget : <T extends {}>(v: T) => {}
+>3 : 3
+
+forget<string[]>([]);
+>forget<string[]>([]) : {}
+>forget : <T extends {}>(v: T) => {}
+>[] : []
+
+forget<() => void>(() => undefined);
+>forget<() => void>(() => undefined) : {}
+>forget : <T extends {}>(v: T) => {}
+>() => undefined : () => undefined
+>undefined : undefined
+
+forget<Point>(new Point(1));
+>forget<Point>(new Point(1)) : {}
+>forget : <T extends {}>(v: T) => {}
+>new Point(1) : Point
+>Point : typeof Point
+>1 : 1
+
+forget<string | { x: 1 }>("x");
+>forget<string | { x: 1 }>("x") : {}
+>forget : <T extends {}>(v: T) => {}
+>x : 1
+>"x" : "x"
+
+const forgetText = forget<string>;
+>forgetText : <T extends {}>(v: T) => {}
+>forget<string> : <T extends {}>(v: T) => {}
+>forget : <T extends {}>(v: T) => {}
+
+// Functions that are passed on
+["x"].map(forget);
+>["x"].map(forget) : {}[]
+>["x"].map : <R>(f: (value: string) => R) => R[]
+>["x"] : string[]
+>"x" : "x"
+>map : <R>(f: (value: string) => R) => R[]
+>forget : <T extends {}>(v: T) => {}
+
+const forText: (v: string) => {} = forget;
+>forText : (v: string) => {}
+>v : string
+>forget : <T extends {}>(v: T) => {}
+
+const forTexts: <T extends string>(v: T) => {} = forget;
+>forTexts : <T extends string>(v: T) => {}
+>v : T
+>forget : <T extends {}>(v: T) => {}
+
+const forAll: <T>(v: T) => {} = forget;
+>forAll : <T>(v: T) => {}
+>v : T
+>forget : <T extends {}>(v: T) => {}
+
+// Programs that gave wrong results
+const isPair = <T extends {}>(v: string | [T, 2], w: string | [bigint, 2.0]): boolean => v === w;
+>isPair : <T extends {}>(v: string | [T, 2], w: string | [bigint, 2]) => boolean
+><T extends {}>(v: string | [T, 2], w: string | [bigint, 2.0]): boolean => v === w : <T extends {}>(v: string | [T, 2], w: string | [bigint, 2]) => boolean
+>v : string | [T, 2]
+>w : string | [bigint, 2.0]
+>v === w : boolean
+>v : string | [T, 2]
+>w : string | [bigint, 2.0]
+
+const one: bigint = 1;
+>one : bigint
+>1 : 1
+
+isPair<bigint>([one, 2], [one, 2.0]);
+>isPair<bigint>([one, 2], [one, 2.0]) : boolean
+>isPair : <T extends {}>(v: string | [T, 2], w: string | [bigint, 2]) => boolean
+>[one, 2] : [bigint, 2]
+>one : bigint
+>2 : 2
+>[one, 2.0] : [bigint, 2.0]
+>one : bigint
+>2.0 : 2.0
+
+const isThree = <T extends {}>(v: T | undefined): boolean => v === 3;
+>isThree : <T extends {}>(v: T | undefined) => boolean
+><T extends {}>(v: T | undefined): boolean => v === 3 : <T extends {}>(v: T | undefined) => boolean
+>v : T | undefined
+>v === 3 : boolean
+>v : T | undefined
+>3 : 3
+
+isThree(3.0);
+>isThree(3.0) : boolean
+>isThree : <T extends {}>(v: T | undefined) => boolean
+>3.0 : 3.0
+
+// Constraints that contain `{}` or only optional properties
+const withSize = <T extends { size?: double }>(v: T): double => v.size ?? 1.0;
+>withSize : <T extends { size?: double; }>(v: T) => double
+><T extends { size?: double }>(v: T): double => v.size ?? 1.0 : <T extends { size?: double; }>(v: T) => double
+>size : double | undefined
+>v : T
+>v.size ?? 1.0 : double
+>v.size : double | undefined
+>v : T
+>size : double | undefined
+>1.0 : 1.0
+
+withSize(3.0);
+>withSize(3.0) : double
+>withSize : <T extends { size?: double; }>(v: T) => double
+>3.0 : 3.0
+
+withSize("text");
+>withSize("text") : double
+>withSize : <T extends { size?: double; }>(v: T) => double
+>"text" : "text"
+
+withSize<double>(3.0);
+>withSize<double>(3.0) : double
+>withSize : <T extends { size?: double; }>(v: T) => double
+>3.0 : 3.0
+
+const oneOf = <T extends {} | string>(v: T): T => v;
+>oneOf : <T extends {} | string>(v: T) => T
+><T extends {} | string>(v: T): T => v : <T extends {} | string>(v: T) => T
+>v : T
+>v : T
+
+oneOf(3);
+>oneOf(3) : string | {}
+>oneOf : <T extends {} | string>(v: T) => T
+>3 : 3
+
+oneOf<bigint[]>([]);
+>oneOf<bigint[]>([]) : bigint[]
+>oneOf : <T extends {} | string>(v: T) => T
+>[] : []
+
+const data = <T extends Data & {}>(v: T): boolean => v === v;
+>data : <T extends Data & {}>(v: T) => boolean
+><T extends Data & {}>(v: T): boolean => v === v : <T extends Data & {}>(v: T) => boolean
+>v : T
+>v === v : boolean
+>v : T
+>v : T
+
+data("x");
+>data("x") : boolean
+>data : <T extends Data & {}>(v: T) => boolean
+>"x" : "x"
+
+data<string>("x");
+>data<string>("x") : boolean
+>data : <T extends Data & {}>(v: T) => boolean
+>"x" : "x"
+
+const inner = <T extends { a: {}; f: () => {} }>(v: T): T => v;
+>inner : <T extends { a: {}; f: () => {}; }>(v: T) => T
+><T extends { a: {}; f: () => {} }>(v: T): T => v : <T extends { a: {}; f: () => {}; }>(v: T) => T
+>a : {}
+>f : () => {}
+>v : T
+>v : T
+
+inner({ a: "x", f: () => ({}) });
+>inner({ a: "x", f: () => ({}) }) : { a: {}; f: () => {}; }
+>inner : <T extends { a: {}; f: () => {}; }>(v: T) => T
+>{ a: "x", f: () => ({}) } : { a: string; f: () => {}; }
+>a : string
+>"x" : "x"
+>f : () => {}
+>() => ({}) : () => {}
+>({}) : {}
+>{} : {}
+
+inner({ a: {}, f: () => "x" });
+>inner({ a: {}, f: () => "x" }) : { a: {}; f: () => {}; }
+>inner : <T extends { a: {}; f: () => {}; }>(v: T) => T
+>{ a: {}, f: () => "x" } : { a: {}; f: () => string; }
+>a : {}
+>{} : {}
+>f : () => string
+>() => "x" : () => string
+>"x" : "x"
+
+inner<{ a: {}; f: () => string }>({ a: {}, f: () => "x" });
+>inner<{ a: {}; f: () => string }>({ a: {}, f: () => "x" }) : { a: {}; f: () => string; }
+>inner : <T extends { a: {}; f: () => {}; }>(v: T) => T
+>a : {}
+>f : () => string
+>{ a: {}, f: () => "x" } : { a: {}; f: () => string; }
+>a : {}
+>{} : {}
+>f : () => string
+>() => "x" : () => string
+>"x" : "x"
+
+const list = <T extends {}[]>(v: T): T => v;
+>list : <T extends {}[]>(v: T) => T
+><T extends {}[]>(v: T): T => v : <T extends {}[]>(v: T) => T
+>v : T
+>v : T
+
+list(["x"]);
+>list(["x"]) : {}[]
+>list : <T extends {}[]>(v: T) => T
+>["x"] : string[]
+>"x" : "x"
+
+list<string[]>([]);
+>list<string[]>([]) : string[]
+>list : <T extends {}[]>(v: T) => T
+>[] : []
+
+const dictionary = <T extends { [key: string]: {} }>(v: T): T => v;
+>dictionary : <T extends { [key: string]: {}; }>(v: T) => T
+><T extends { [key: string]: {} }>(v: T): T => v : <T extends { [key: string]: {}; }>(v: T) => T
+>key : string
+>v : T
+>v : T
+
+dictionary({ a: 1 });
+>dictionary({ a: 1 }) : { [key: string]: {}; }
+>dictionary : <T extends { [key: string]: {}; }>(v: T) => T
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+
+dictionary<{ [key: string]: string }>({});
+>dictionary<{ [key: string]: string }>({}) : { [key: string]: string; }
+>dictionary : <T extends { [key: string]: {}; }>(v: T) => T
+>key : string
+>{} : {}
+
+const callback = <T extends (x: string) => void>(f: T): T => f;
+>callback : <T extends (x: string) => void>(f: T) => T
+><T extends (x: string) => void>(f: T): T => f : <T extends (x: string) => void>(f: T) => T
+>x : string
+>f : T
+>f : T
+
+callback<(x: {}) => void>((x: {}) => undefined);
+>callback<(x: {}) => void>((x: {}) => undefined) : (x: {}) => void
+>callback : <T extends (x: string) => void>(f: T) => T
+>x : {}
+>(x: {}) => undefined : (x: {}) => undefined
+>x : {}
+>undefined : undefined
+
+// Constraints that depend on each other
+const second = <U, T extends U>(u: U, t: T): T => t;
+>second : <U, T extends U>(u: U, t: T) => T
+><U, T extends U>(u: U, t: T): T => t : <U, T extends U>(u: U, t: T) => T
+>u : U
+>t : T
+>t : T
+
+second({}, "x");
+>second({}, "x") : {}
+>second : <U, T extends U>(u: U, t: T) => T
+>{} : {}
+>"x" : "x"
+
+second<{}, string>({}, "x");
+>second<{}, string>({}, "x") : string
+>second : <U, T extends U>(u: U, t: T) => T
+>{} : {}
+>"x" : "x"
+
+// Type parameters
+const a1 = <T extends string>(v: T): {} => forget(v);
+>a1 : <T extends string>(v: T) => {}
+><T extends string>(v: T): {} => forget(v) : <T extends string>(v: T) => {}
+>v : T
+>forget(v) : {}
+>forget : <T_1 extends {}>(v: T_1) => {}
+>v : T
+
+const a2 = <T extends string | { x: 1 }>(v: T): {} => forget(v);
+>a2 : <T extends string | { x: 1; }>(v: T) => {}
+><T extends string | { x: 1 }>(v: T): {} => forget(v) : <T extends string | { x: 1; }>(v: T) => {}
+>x : 1
+>v : T
+>forget(v) : {}
+>forget : <T_1 extends {}>(v: T_1) => {}
+>v : string | { x: 1; }
+
+const a3 = <T>(v: T): {} => forget(v);
+>a3 : <T>(v: T) => {}
+><T>(v: T): {} => forget(v) : <T>(v: T) => {}
+>v : T
+>forget(v) : {}
+>forget : <T_1 extends {}>(v: T_1) => {}
+>v : T
+
+const a4 = <T>(v: T & {}): {} => forget<T & {}>(v);
+>a4 : <T>(v: T & {}) => {}
+><T>(v: T & {}): {} => forget<T & {}>(v) : <T>(v: T & {}) => {}
+>v : T & {}
+>forget<T & {}>(v) : {}
+>forget : <T_1 extends {}>(v: T_1) => {}
+>v : T & {}
+
+const a5 = <T>(v: T[]): {} => forget(v);
+>a5 : <T>(v: T[]) => {}
+><T>(v: T[]): {} => forget(v) : <T>(v: T[]) => {}
+>v : T[]
+>forget(v) : {}
+>forget : <T_1 extends {}>(v: T_1) => {}
+>v : T[]
+
+const a6 = <T extends { a: string }>(v: T): {} => forget<T["a"]>(v.a);
+>a6 : <T extends { a: string; }>(v: T) => {}
+><T extends { a: string }>(v: T): {} => forget<T["a"]>(v.a) : <T extends { a: string; }>(v: T) => {}
+>a : string
+>v : T
+>forget<T["a"]>(v.a) : {}
+>forget : <T_1 extends {}>(v: T_1) => {}
+>v.a : string
+>v : T
+>a : string
+
+const a7 = <T, K extends keyof T>(k: K): {} => forget(k);
+>a7 : <T, K extends keyof T>(k: K) => {}
+><T, K extends keyof T>(k: K): {} => forget(k) : <T, K extends keyof T>(k: K) => {}
+>k : K
+>forget(k) : {}
+>forget : <T_1 extends {}>(v: T_1) => {}
+>k : string | symbol | double
+
+const a8 = <T, U extends T>(v: U): {} => forget(v);
+>a8 : <T, U extends T>(v: U) => {}
+><T, U extends T>(v: U): {} => forget(v) : <T, U extends T>(v: U) => {}
+>v : U
+>forget(v) : {}
+>forget : <T_1 extends {}>(v: T_1) => {}
+>v : U
+
+// Type arguments of types, and default ones
+type Box<T extends {}> = { v: T };
+>Box : Box<T>
+>v : T
+
+type B1 = Box<string>;
+>B1 : B1
+
+type B2 = Box<{ a: 1 }[]>;
+>B2 : B2
+>a : 1
+
+type B3<T extends string> = Box<T>;
+>B3 : B3<T>
+
+type B4<T> = T extends {} ? Box<T> : 0;
+>B4 : B4<T>
+
+const inBox = <T extends {}>(v: Box<T>): {} => v.v;
+>inBox : <T extends {}>(v: Box<T>) => {}
+><T extends {}>(v: Box<T>): {} => v.v : <T extends {}>(v: Box<T>) => {}
+>v : Box<T>
+>v.v : T
+>v : Box<T>
+>v : T
+
+inBox({ v: "x" });
+>inBox({ v: "x" }) : {}
+>inBox : <T extends {}>(v: Box<T>) => {}
+>{ v: "x" } : { v: string; }
+>v : string
+>"x" : "x"
+
+type D1<T extends {} = string> = { v: T };
+>D1 : D1<T>
+>v : T
+
+type D2<T extends double = 3> = { v: T };
+>D2 : D2<T>
+>v : T
+
+const byDefault = <T extends {} = string>(v?: T): bigint => 1;
+>byDefault : <T extends {} = string>(v?: T) => bigint
+><T extends {} = string>(v?: T): bigint => 1 : <T extends {} = string>(v?: T) => bigint
+>v : T | undefined
+>1 : 1
+
+// Values of such a type parameter
+const c1 = <T extends {}>(v: T): string => match(v, (s: string) => "text", rest => "record");
+>c1 : <T extends {}>(v: T) => string
+><T extends {}>(v: T): string => match(v, (s: string) => "text", rest => "record") : <T extends {}>(v: T) => string
+>v : T
+>match(v, (s: string) => "text", rest => "record") : "text" | "record"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => "text" : (s: string) => "text"
+>s : string
+>"text" : "text"
+>rest => "record" : (rest: T) => "record"
+>rest : T
+>"record" : "record"
+
+const c2 = <T extends {} | string>(v: T) => ({ ...v });
+>c2 : <T extends {} | string>(v: T) => any
+><T extends {} | string>(v: T) => ({ ...v }) : <T extends {} | string>(v: T) => any
+>v : T
+>({ ...v }) : any
+>{ ...v } : any
+>v : T
+
+const c3 = <T>(v: T | undefined) => v !== undefined ? { ...v } : {};
+>c3 : <T>(v: T | undefined) => (T & null) | (T & {}) | {}
+><T>(v: T | undefined) => v !== undefined ? { ...v } : {} : <T>(v: T | undefined) => (T & null) | (T & {}) | {}
+>v : T | undefined
+>v !== undefined ? { ...v } : {} : (T & ({} | null)) | {}
+>v !== undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>{ ...v } : T & ({} | null)
+>v : T & ({} | null)
+>{} : {}
+
+// `T & {}` can still be a text.
+const orEmpty = <T>(v: T | undefined) => v ?? {};
+>orEmpty : <T>(v: T | undefined) => (T & {}) | {}
+><T>(v: T | undefined) => v ?? {} : <T>(v: T | undefined) => (T & {}) | {}
+>v : T | undefined
+>v ?? {} : (T & {}) | {}
+>v : T | undefined
+>{} : {}
+
+const d1: {} = orEmpty("x");
+>d1 : {}
+>orEmpty("x") : "x" | {}
+>orEmpty : <T>(v: T | undefined) => (T & {}) | {}
+>"x" : "x"
+
+const d2 = <T>(v: T | undefined): {} => v ?? {};
+>d2 : <T>(v: T | undefined) => {}
+><T>(v: T | undefined): {} => v ?? {} : <T>(v: T | undefined) => {}
+>v : T | undefined
+>v ?? {} : (T & {}) | {}
+>v : T | undefined
+>{} : {}
+
+d2("x");
+>d2("x") : {}
+>d2 : <T>(v: T | undefined) => {}
+>"x" : "x"
+
+const d3 = <T extends string | undefined>(v: T) => v ?? {};
+>d3 : <T extends string | undefined>(v: T) => (T & {}) | {}
+><T extends string | undefined>(v: T) => v ?? {} : <T extends string | undefined>(v: T) => (T & {}) | {}
+>v : T
+>v ?? {} : (T & {}) | {}
+>v : T
+>{} : {}
+
+const d4: {} = d3("x");
+>d4 : {}
+>d3("x") : "x" | {}
+>d3 : <T extends string | undefined>(v: T) => (T & {}) | {}
+>"x" : "x"
+
+export {};
+

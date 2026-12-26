@@ -251,7 +251,10 @@ func (w *conversionWalker) addResult(node *ast.Node, types []*Type, open bool, r
 		return
 	}
 	if problem != nil {
-		w.c.error(node, problem.message, problem.args...)
+		diagnostic := w.c.error(node, problem.message, problem.args...)
+		if problem.message == diagnostics.Type_0_cannot_be_converted_to_type_1_because_they_are_different_kinds_of_values {
+			w.c.explainEmptyConstraint(diagnostic, node, types[1])
+		}
 	} else if result.conversion != nil {
 		w.conversions[node] = append(w.conversions[node], result.conversion)
 	}

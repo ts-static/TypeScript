@@ -46,7 +46,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. All of these are 
 | A union accepts a record that fits none of its members when a property is missing | bans | `staticUnionMissing`, `staticUnionMissingErrors` |
 | Types that grow endlessly are accepted at some depth | bans, unless their declarations show that it is right. "No" also needs a proof where it allows something, as for the first member of a union. | `staticEndlessNames`, `staticMatchEndless`, `staticConstraintsRecursiveErrors`, `staticUndecidedComparisons`, `staticGrowingConversionsErrors`, models 14 and 15 |
 | So are types with more than three levels of the same declaration | fixes | `staticConstraintsRecursiveErrors`, model 14 |
-| Every value except `null` and `undefined` converts to `{}` | bans | `staticClassesNominalErrors`, `staticConversionUnsupported`, `staticRemovedTypes` |
+| Every value except `null` and `undefined` converts to `{}` | bans, also for the constraint `T extends {}` | `staticClassesNominalErrors`, `staticConversionUnsupported`, `staticRemovedTypes`, `staticRecordConstraintErrors` |
 | A regular expression converts to `{}` and to records with optional properties | bans regular expressions, until ticket 72 | `staticRemovedExpressions` |
 
 ## Functions

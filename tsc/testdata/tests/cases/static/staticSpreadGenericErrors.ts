@@ -5,11 +5,11 @@ type X = { x: 1 };
 // The constraint doesn't prove that the value is a record.
 const a = <T>(v: T): T => ({ ...v });
 const b = <T extends double[]>(v: T): T => ({ ...v });
-const c = <T extends {}>(v: T) => ({ ...v, y: 2.0 });
+const c = <T>(v: T & {}) => ({ ...v, y: 2.0 });
 const d = <T extends X | string[]>(v: T) => ({ ...v });
 const e = <T>(v: T, b: boolean) => ({ ...(b ? v : { x: 1 }) });
 const f = <T, U extends T>(v: U) => ({ ...v });
-const g = <T extends { length: bigint }>(v: T) => ({ ...v });
+const g = <T extends { length: bigint } | string[]>(v: T) => ({ ...v });
 const h = <T extends X & { [key: string]: 1 }>(v: T) => ({ ...v, y: 2.0 });
 const i = <T>({ ...r }: T): T => r;
 const j = <T>(v: T) => { const { ...r } = v; return r; };

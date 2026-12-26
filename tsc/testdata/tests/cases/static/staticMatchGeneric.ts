@@ -41,7 +41,7 @@ const undeclared = <T extends { x: 1 }>(v: T) => match(v, (o: { x: 1; y: string 
 console.log(undeclared({ x: 1, y: "y", w: 1 }), undeclared({ x: 1 }), undeclared({ x: 1, z: 1 }), undeclared({ x: 1, z: "z" }));
 const all = <T extends { x: 1 }>(v: T) => match(v, (o: { x: 1 }) => o);
 console.log(all({ x: 1, y: 1 }));
-const anything = <T extends {}>(v: T) => match(v, (s: string) => "string", rest => "other");
+const anything = <T>(v: T) => match(v, (s: string) => "string", rest => "other");
 console.log(anything("s"), anything({}));
 
 // So a value can fit several members of the constraint, and becomes the first one that it fits.

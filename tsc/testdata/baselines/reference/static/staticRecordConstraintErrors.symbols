@@ -1,0 +1,498 @@
+//// [tests/cases/static/staticRecordConstraintErrors.ts] ////
+
+=== staticRecordConstraintErrors.ts ===
+// A type argument satisfies a constraint only if it converts to it. `{}` accepts only records and dictionaries.
+
+const forget = <T extends {}>(v: T): {} => v;
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 2, 16))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 2, 30))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 2, 16))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 2, 30))
+
+class Point {
+>Point : Symbol(Point, Decl(staticRecordConstraintErrors.ts, 2, 45))
+
+    constructor(readonly x: bigint) {}
+>x : Symbol(Point.x, Decl(staticRecordConstraintErrors.ts, 4, 16))
+}
+
+// Inferred type arguments
+forget("x");
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+
+forget(3);
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+
+forget(3.0);
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+
+forget(true);
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+
+forget(["x"]);
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+
+forget([]);
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+
+forget(() => 1);
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+
+forget(new Point(1));
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+>Point : Symbol(Point, Decl(staticRecordConstraintErrors.ts, 2, 45))
+
+forget(new Error("a"));
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+const inferUnion = (v: string | {}) => forget(v);
+>inferUnion : Symbol(inferUnion, Decl(staticRecordConstraintErrors.ts, 17, 5))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 17, 20))
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 17, 20))
+
+const fromResult = <T extends {}>(f: () => T): T => f();
+>fromResult : Symbol(fromResult, Decl(staticRecordConstraintErrors.ts, 18, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 18, 20))
+>f : Symbol(f, Decl(staticRecordConstraintErrors.ts, 18, 34))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 18, 20))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 18, 20))
+>f : Symbol(f, Decl(staticRecordConstraintErrors.ts, 18, 34))
+
+fromResult(() => "x");
+>fromResult : Symbol(fromResult, Decl(staticRecordConstraintErrors.ts, 18, 5))
+
+const create = <T extends {}>(): T[] => [];
+>create : Symbol(create, Decl(staticRecordConstraintErrors.ts, 20, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 20, 16))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 20, 16))
+
+const texts: string[] = create();
+>texts : Symbol(texts, Decl(staticRecordConstraintErrors.ts, 21, 5))
+>create : Symbol(create, Decl(staticRecordConstraintErrors.ts, 20, 5))
+
+// Explicit ones
+forget<string>("x");
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+
+forget<3>(3);
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+
+forget<string[]>([]);
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+
+forget<() => void>(() => undefined);
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+>undefined : Symbol(undefined)
+
+forget<Point>(new Point(1));
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+>Point : Symbol(Point, Decl(staticRecordConstraintErrors.ts, 2, 45))
+>Point : Symbol(Point, Decl(staticRecordConstraintErrors.ts, 2, 45))
+
+forget<string | { x: 1 }>("x");
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+>x : Symbol(x, Decl(staticRecordConstraintErrors.ts, 29, 17))
+
+const forgetText = forget<string>;
+>forgetText : Symbol(forgetText, Decl(staticRecordConstraintErrors.ts, 30, 5))
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+
+// Functions that are passed on
+["x"].map(forget);
+>["x"].map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+
+const forText: (v: string) => {} = forget;
+>forText : Symbol(forText, Decl(staticRecordConstraintErrors.ts, 34, 5))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 34, 16))
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+
+const forTexts: <T extends string>(v: T) => {} = forget;
+>forTexts : Symbol(forTexts, Decl(staticRecordConstraintErrors.ts, 35, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 35, 17))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 35, 35))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 35, 17))
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+
+const forAll: <T>(v: T) => {} = forget;
+>forAll : Symbol(forAll, Decl(staticRecordConstraintErrors.ts, 36, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 36, 15))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 36, 18))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 36, 15))
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+
+// Programs that gave wrong results
+const isPair = <T extends {}>(v: string | [T, 2], w: string | [bigint, 2.0]): boolean => v === w;
+>isPair : Symbol(isPair, Decl(staticRecordConstraintErrors.ts, 39, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 39, 16))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 39, 30))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 39, 16))
+>w : Symbol(w, Decl(staticRecordConstraintErrors.ts, 39, 49))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 39, 30))
+>w : Symbol(w, Decl(staticRecordConstraintErrors.ts, 39, 49))
+
+const one: bigint = 1;
+>one : Symbol(one, Decl(staticRecordConstraintErrors.ts, 40, 5))
+
+isPair<bigint>([one, 2], [one, 2.0]);
+>isPair : Symbol(isPair, Decl(staticRecordConstraintErrors.ts, 39, 5))
+>one : Symbol(one, Decl(staticRecordConstraintErrors.ts, 40, 5))
+>one : Symbol(one, Decl(staticRecordConstraintErrors.ts, 40, 5))
+
+const isThree = <T extends {}>(v: T | undefined): boolean => v === 3;
+>isThree : Symbol(isThree, Decl(staticRecordConstraintErrors.ts, 42, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 42, 17))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 42, 31))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 42, 17))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 42, 31))
+
+isThree(3.0);
+>isThree : Symbol(isThree, Decl(staticRecordConstraintErrors.ts, 42, 5))
+
+// Constraints that contain `{}` or only optional properties
+const withSize = <T extends { size?: double }>(v: T): double => v.size ?? 1.0;
+>withSize : Symbol(withSize, Decl(staticRecordConstraintErrors.ts, 46, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 46, 18))
+>size : Symbol(size, Decl(staticRecordConstraintErrors.ts, 46, 29))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 46, 47))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 46, 18))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v.size : Symbol(size, Decl(staticRecordConstraintErrors.ts, 46, 29))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 46, 47))
+>size : Symbol(size, Decl(staticRecordConstraintErrors.ts, 46, 29))
+
+withSize(3.0);
+>withSize : Symbol(withSize, Decl(staticRecordConstraintErrors.ts, 46, 5))
+
+withSize("text");
+>withSize : Symbol(withSize, Decl(staticRecordConstraintErrors.ts, 46, 5))
+
+withSize<double>(3.0);
+>withSize : Symbol(withSize, Decl(staticRecordConstraintErrors.ts, 46, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const oneOf = <T extends {} | string>(v: T): T => v;
+>oneOf : Symbol(oneOf, Decl(staticRecordConstraintErrors.ts, 50, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 50, 15))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 50, 38))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 50, 15))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 50, 15))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 50, 38))
+
+oneOf(3);
+>oneOf : Symbol(oneOf, Decl(staticRecordConstraintErrors.ts, 50, 5))
+
+oneOf<bigint[]>([]);
+>oneOf : Symbol(oneOf, Decl(staticRecordConstraintErrors.ts, 50, 5))
+
+const data = <T extends Data & {}>(v: T): boolean => v === v;
+>data : Symbol(data, Decl(staticRecordConstraintErrors.ts, 53, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 53, 14))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 53, 35))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 53, 14))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 53, 35))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 53, 35))
+
+data("x");
+>data : Symbol(data, Decl(staticRecordConstraintErrors.ts, 53, 5))
+
+data<string>("x");
+>data : Symbol(data, Decl(staticRecordConstraintErrors.ts, 53, 5))
+
+const inner = <T extends { a: {}; f: () => {} }>(v: T): T => v;
+>inner : Symbol(inner, Decl(staticRecordConstraintErrors.ts, 56, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 56, 15))
+>a : Symbol(a, Decl(staticRecordConstraintErrors.ts, 56, 26))
+>f : Symbol(f, Decl(staticRecordConstraintErrors.ts, 56, 33))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 56, 49))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 56, 15))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 56, 15))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 56, 49))
+
+inner({ a: "x", f: () => ({}) });
+>inner : Symbol(inner, Decl(staticRecordConstraintErrors.ts, 56, 5))
+>a : Symbol(a, Decl(staticRecordConstraintErrors.ts, 57, 7))
+>f : Symbol(f, Decl(staticRecordConstraintErrors.ts, 57, 15))
+
+inner({ a: {}, f: () => "x" });
+>inner : Symbol(inner, Decl(staticRecordConstraintErrors.ts, 56, 5))
+>a : Symbol(a, Decl(staticRecordConstraintErrors.ts, 58, 7))
+>f : Symbol(f, Decl(staticRecordConstraintErrors.ts, 58, 14))
+
+inner<{ a: {}; f: () => string }>({ a: {}, f: () => "x" });
+>inner : Symbol(inner, Decl(staticRecordConstraintErrors.ts, 56, 5))
+>a : Symbol(a, Decl(staticRecordConstraintErrors.ts, 59, 7))
+>f : Symbol(f, Decl(staticRecordConstraintErrors.ts, 59, 14))
+>a : Symbol(a, Decl(staticRecordConstraintErrors.ts, 59, 35))
+>f : Symbol(f, Decl(staticRecordConstraintErrors.ts, 59, 42))
+
+const list = <T extends {}[]>(v: T): T => v;
+>list : Symbol(list, Decl(staticRecordConstraintErrors.ts, 60, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 60, 14))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 60, 30))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 60, 14))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 60, 14))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 60, 30))
+
+list(["x"]);
+>list : Symbol(list, Decl(staticRecordConstraintErrors.ts, 60, 5))
+
+list<string[]>([]);
+>list : Symbol(list, Decl(staticRecordConstraintErrors.ts, 60, 5))
+
+const dictionary = <T extends { [key: string]: {} }>(v: T): T => v;
+>dictionary : Symbol(dictionary, Decl(staticRecordConstraintErrors.ts, 63, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 63, 20))
+>key : Symbol(key, Decl(staticRecordConstraintErrors.ts, 63, 33))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 63, 53))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 63, 20))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 63, 20))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 63, 53))
+
+dictionary({ a: 1 });
+>dictionary : Symbol(dictionary, Decl(staticRecordConstraintErrors.ts, 63, 5))
+>a : Symbol(a, Decl(staticRecordConstraintErrors.ts, 64, 12))
+
+dictionary<{ [key: string]: string }>({});
+>dictionary : Symbol(dictionary, Decl(staticRecordConstraintErrors.ts, 63, 5))
+>key : Symbol(key, Decl(staticRecordConstraintErrors.ts, 65, 14))
+
+const callback = <T extends (x: string) => void>(f: T): T => f;
+>callback : Symbol(callback, Decl(staticRecordConstraintErrors.ts, 66, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 66, 18))
+>x : Symbol(x, Decl(staticRecordConstraintErrors.ts, 66, 29))
+>f : Symbol(f, Decl(staticRecordConstraintErrors.ts, 66, 49))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 66, 18))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 66, 18))
+>f : Symbol(f, Decl(staticRecordConstraintErrors.ts, 66, 49))
+
+callback<(x: {}) => void>((x: {}) => undefined);
+>callback : Symbol(callback, Decl(staticRecordConstraintErrors.ts, 66, 5))
+>x : Symbol(x, Decl(staticRecordConstraintErrors.ts, 67, 10))
+>x : Symbol(x, Decl(staticRecordConstraintErrors.ts, 67, 27))
+>undefined : Symbol(undefined)
+
+// Constraints that depend on each other
+const second = <U, T extends U>(u: U, t: T): T => t;
+>second : Symbol(second, Decl(staticRecordConstraintErrors.ts, 70, 5))
+>U : Symbol(U, Decl(staticRecordConstraintErrors.ts, 70, 16))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 70, 18))
+>U : Symbol(U, Decl(staticRecordConstraintErrors.ts, 70, 16))
+>u : Symbol(u, Decl(staticRecordConstraintErrors.ts, 70, 32))
+>U : Symbol(U, Decl(staticRecordConstraintErrors.ts, 70, 16))
+>t : Symbol(t, Decl(staticRecordConstraintErrors.ts, 70, 37))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 70, 18))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 70, 18))
+>t : Symbol(t, Decl(staticRecordConstraintErrors.ts, 70, 37))
+
+second({}, "x");
+>second : Symbol(second, Decl(staticRecordConstraintErrors.ts, 70, 5))
+
+second<{}, string>({}, "x");
+>second : Symbol(second, Decl(staticRecordConstraintErrors.ts, 70, 5))
+
+// Type parameters
+const a1 = <T extends string>(v: T): {} => forget(v);
+>a1 : Symbol(a1, Decl(staticRecordConstraintErrors.ts, 75, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 75, 12))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 75, 30))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 75, 12))
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 75, 30))
+
+const a2 = <T extends string | { x: 1 }>(v: T): {} => forget(v);
+>a2 : Symbol(a2, Decl(staticRecordConstraintErrors.ts, 76, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 76, 12))
+>x : Symbol(x, Decl(staticRecordConstraintErrors.ts, 76, 32))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 76, 41))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 76, 12))
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 76, 41))
+
+const a3 = <T>(v: T): {} => forget(v);
+>a3 : Symbol(a3, Decl(staticRecordConstraintErrors.ts, 77, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 77, 12))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 77, 15))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 77, 12))
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 77, 15))
+
+const a4 = <T>(v: T & {}): {} => forget<T & {}>(v);
+>a4 : Symbol(a4, Decl(staticRecordConstraintErrors.ts, 78, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 78, 12))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 78, 15))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 78, 12))
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 78, 12))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 78, 15))
+
+const a5 = <T>(v: T[]): {} => forget(v);
+>a5 : Symbol(a5, Decl(staticRecordConstraintErrors.ts, 79, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 79, 12))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 79, 15))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 79, 12))
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 79, 15))
+
+const a6 = <T extends { a: string }>(v: T): {} => forget<T["a"]>(v.a);
+>a6 : Symbol(a6, Decl(staticRecordConstraintErrors.ts, 80, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 80, 12))
+>a : Symbol(a, Decl(staticRecordConstraintErrors.ts, 80, 23))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 80, 37))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 80, 12))
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 80, 12))
+>v.a : Symbol(a, Decl(staticRecordConstraintErrors.ts, 80, 23))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 80, 37))
+>a : Symbol(a, Decl(staticRecordConstraintErrors.ts, 80, 23))
+
+const a7 = <T, K extends keyof T>(k: K): {} => forget(k);
+>a7 : Symbol(a7, Decl(staticRecordConstraintErrors.ts, 81, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 81, 12))
+>K : Symbol(K, Decl(staticRecordConstraintErrors.ts, 81, 14))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 81, 12))
+>k : Symbol(k, Decl(staticRecordConstraintErrors.ts, 81, 34))
+>K : Symbol(K, Decl(staticRecordConstraintErrors.ts, 81, 14))
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+>k : Symbol(k, Decl(staticRecordConstraintErrors.ts, 81, 34))
+
+const a8 = <T, U extends T>(v: U): {} => forget(v);
+>a8 : Symbol(a8, Decl(staticRecordConstraintErrors.ts, 82, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 82, 12))
+>U : Symbol(U, Decl(staticRecordConstraintErrors.ts, 82, 14))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 82, 12))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 82, 28))
+>U : Symbol(U, Decl(staticRecordConstraintErrors.ts, 82, 14))
+>forget : Symbol(forget, Decl(staticRecordConstraintErrors.ts, 2, 5))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 82, 28))
+
+// Type arguments of types, and default ones
+type Box<T extends {}> = { v: T };
+>Box : Symbol(Box, Decl(staticRecordConstraintErrors.ts, 82, 51))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 85, 9))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 85, 26))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 85, 9))
+
+type B1 = Box<string>;
+>B1 : Symbol(B1, Decl(staticRecordConstraintErrors.ts, 85, 34))
+>Box : Symbol(Box, Decl(staticRecordConstraintErrors.ts, 82, 51))
+
+type B2 = Box<{ a: 1 }[]>;
+>B2 : Symbol(B2, Decl(staticRecordConstraintErrors.ts, 86, 22))
+>Box : Symbol(Box, Decl(staticRecordConstraintErrors.ts, 82, 51))
+>a : Symbol(a, Decl(staticRecordConstraintErrors.ts, 87, 15))
+
+type B3<T extends string> = Box<T>;
+>B3 : Symbol(B3, Decl(staticRecordConstraintErrors.ts, 87, 26))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 88, 8))
+>Box : Symbol(Box, Decl(staticRecordConstraintErrors.ts, 82, 51))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 88, 8))
+
+type B4<T> = T extends {} ? Box<T> : 0;
+>B4 : Symbol(B4, Decl(staticRecordConstraintErrors.ts, 88, 35))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 89, 8))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 89, 8))
+>Box : Symbol(Box, Decl(staticRecordConstraintErrors.ts, 82, 51))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 89, 8))
+
+const inBox = <T extends {}>(v: Box<T>): {} => v.v;
+>inBox : Symbol(inBox, Decl(staticRecordConstraintErrors.ts, 90, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 90, 15))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 90, 29))
+>Box : Symbol(Box, Decl(staticRecordConstraintErrors.ts, 82, 51))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 90, 15))
+>v.v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 85, 26))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 90, 29))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 85, 26))
+
+inBox({ v: "x" });
+>inBox : Symbol(inBox, Decl(staticRecordConstraintErrors.ts, 90, 5))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 91, 7))
+
+type D1<T extends {} = string> = { v: T };
+>D1 : Symbol(D1, Decl(staticRecordConstraintErrors.ts, 91, 18))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 92, 8))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 92, 34))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 92, 8))
+
+type D2<T extends double = 3> = { v: T };
+>D2 : Symbol(D2, Decl(staticRecordConstraintErrors.ts, 92, 42))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 93, 8))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 93, 33))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 93, 8))
+
+const byDefault = <T extends {} = string>(v?: T): bigint => 1;
+>byDefault : Symbol(byDefault, Decl(staticRecordConstraintErrors.ts, 94, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 94, 19))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 94, 42))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 94, 19))
+
+// Values of such a type parameter
+const c1 = <T extends {}>(v: T): string => match(v, (s: string) => "text", rest => "record");
+>c1 : Symbol(c1, Decl(staticRecordConstraintErrors.ts, 97, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 97, 12))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 97, 26))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 97, 12))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 97, 26))
+>s : Symbol(s, Decl(staticRecordConstraintErrors.ts, 97, 53))
+>rest : Symbol(rest, Decl(staticRecordConstraintErrors.ts, 97, 74))
+
+const c2 = <T extends {} | string>(v: T) => ({ ...v });
+>c2 : Symbol(c2, Decl(staticRecordConstraintErrors.ts, 98, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 98, 12))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 98, 35))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 98, 12))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 98, 35))
+
+const c3 = <T>(v: T | undefined) => v !== undefined ? { ...v } : {};
+>c3 : Symbol(c3, Decl(staticRecordConstraintErrors.ts, 99, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 99, 12))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 99, 15))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 99, 12))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 99, 15))
+>undefined : Symbol(undefined)
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 99, 15))
+
+// `T & {}` can still be a text.
+const orEmpty = <T>(v: T | undefined) => v ?? {};
+>orEmpty : Symbol(orEmpty, Decl(staticRecordConstraintErrors.ts, 102, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 102, 17))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 102, 20))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 102, 17))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 102, 20))
+
+const d1: {} = orEmpty("x");
+>d1 : Symbol(d1, Decl(staticRecordConstraintErrors.ts, 103, 5))
+>orEmpty : Symbol(orEmpty, Decl(staticRecordConstraintErrors.ts, 102, 5))
+
+const d2 = <T>(v: T | undefined): {} => v ?? {};
+>d2 : Symbol(d2, Decl(staticRecordConstraintErrors.ts, 104, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 104, 12))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 104, 15))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 104, 12))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 104, 15))
+
+d2("x");
+>d2 : Symbol(d2, Decl(staticRecordConstraintErrors.ts, 104, 5))
+
+const d3 = <T extends string | undefined>(v: T) => v ?? {};
+>d3 : Symbol(d3, Decl(staticRecordConstraintErrors.ts, 106, 5))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 106, 12))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 106, 42))
+>T : Symbol(T, Decl(staticRecordConstraintErrors.ts, 106, 12))
+>v : Symbol(v, Decl(staticRecordConstraintErrors.ts, 106, 42))
+
+const d4: {} = d3("x");
+>d4 : Symbol(d4, Decl(staticRecordConstraintErrors.ts, 107, 5))
+>d3 : Symbol(d3, Decl(staticRecordConstraintErrors.ts, 106, 5))
+
+export {};
+

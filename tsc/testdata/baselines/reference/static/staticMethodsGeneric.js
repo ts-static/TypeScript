@@ -43,7 +43,7 @@ console.log(length("length"));
 
 //// [staticMethodsGeneric.js]
 // Reading a method of a value whose type is a type parameter also binds it.
-import { Class as __Class, console as __console } from "./ts-static-runtime.mjs";
+import { console as __console } from "./ts-static-runtime.mjs";
 const read = (v) => __convert_1(__bind_1(v, "toUpperCase"));
 const destructure = (v) => {
     const { toUpperCase } = __convert_2(v);
@@ -56,7 +56,7 @@ const parameter = (p_1) => {
 __console.log(read("abc")(), destructure("abc"), parameter("abc"));
 const nested = (v) => {
     const { name: { toUpperCase }, ...rest } = __convert_4(v);
-    console.log(typeof rest === "object" && rest !== null && !Array.isArray(rest) && !(rest instanceof __Class) && typeof rest.age === "bigint" ? (({ age }) => age)(__convert_6(rest)) : (others => "others")(rest));
+    console.log(typeof rest.age === "bigint" ? (({ age }) => age)(__convert_6(rest)) : (others => "others")(rest));
     return toUpperCase() + v.name.toUpperCase();
 };
 console.log(nested({ name: "abc", age: 3n }));

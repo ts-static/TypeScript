@@ -90,7 +90,7 @@ func (p *conversionPlanner) changesWithOmit(t *Type, fill func(t *Type) *Type) b
 	})
 }
 
-// isAlwaysRecord reports whether the constraint of a type proves that its values are records. A string or an array also
+// isAlwaysRecord reports whether the constraint of a type proves that its values are records. Only a record or a dictionary
 // satisfies a constraint such as `{}` or `{ length: bigint }`.
 func (c *Checker) isAlwaysRecord(t *Type) bool {
 	p := &conversionPlanner{c: c}
@@ -101,12 +101,7 @@ func (c *Checker) isAlwaysRecord(t *Type) bool {
 		return true
 	}
 	return everyType(p.constraintOf(t), func(t *Type) bool {
-		if t.flags&(TypeFlagsObject|TypeFlagsIntersection) == 0 || c.isGenericObjectType(t) || p.kindOf(t) != valueKindRecord || len(c.getIndexInfosOfType(t)) != 0 {
-			return false
-		}
-		return core.Some(c.getPropertiesOfType(t), func(prop *ast.Symbol) bool {
-			return !core.Some([]*Type{c.globalStringType, c.globalArrayType}, func(t *Type) bool { return c.getPropertyOfType(t, prop.Name()) != nil })
-		})
+		return !c.isAnyPresentType(t) && c.isRecord(t)
 	})
 }
 
