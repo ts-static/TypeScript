@@ -63,7 +63,8 @@ var usesOfUnionOrder = map[string]unionOrderUse{
 	"Checker.getIteratedTypeOrElementType": {3, "Only without the global type Iterable, which the library of ts-static declares."},
 	"Checker.getPromisedTypeOfPromiseEx":   {1, "ts-static has no promises."},
 
-	"Checker.getSpreadType": {1, "Wrong: the value of the left property isn't converted, see ticket 144."},
+	"Checker.getSpreadType":   {1, "Each value that can become the property is converted to this type, see visitSpreadLiteral and getSpreadReader."},
+	"Checker.joinSpreadTypes": {1, "The type that getSpreadType gives the property, to which the values are converted."},
 }
 
 const unionOrderUsesAdvice = `The uses of UnionReductionSubtype, or of CompareTypes and the functions that call it, have changed.

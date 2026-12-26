@@ -1,0 +1,868 @@
+//// [tests/cases/static/staticSpreadConversions.ts] ////
+
+=== staticSpreadConversions.ts ===
+// A property that is optional in a later spread can come from either side. Its value is converted to the type that the property
+// has afterwards, as for `??`. So a second spread finds only properties that the type mentions.
+
+
+export {};
+
+type Point = { x: double };
+>Point : Symbol(Point, Decl(staticSpreadConversions.ts, 4, 10))
+>x : Symbol(x, Decl(staticSpreadConversions.ts, 6, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Named = { x: double; y: string };
+>Named : Symbol(Named, Decl(staticSpreadConversions.ts, 6, 27))
+>x : Symbol(x, Decl(staticSpreadConversions.ts, 7, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticSpreadConversions.ts, 7, 25))
+
+type Address = { street: string };
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>street : Symbol(street, Decl(staticSpreadConversions.ts, 8, 16))
+
+type Full = { street: string; note: string };
+>Full : Symbol(Full, Decl(staticSpreadConversions.ts, 8, 34))
+>street : Symbol(street, Decl(staticSpreadConversions.ts, 9, 13))
+>note : Symbol(note, Decl(staticSpreadConversions.ts, 9, 29))
+
+type Order = { address: Full; total: double };
+>Order : Symbol(Order, Decl(staticSpreadConversions.ts, 9, 45))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 10, 14))
+>Full : Symbol(Full, Decl(staticSpreadConversions.ts, 8, 34))
+>total : Symbol(total, Decl(staticSpreadConversions.ts, 10, 29))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const named: Named = { x: 2, y: "a" };
+>named : Symbol(named, Decl(staticSpreadConversions.ts, 11, 5))
+>Named : Symbol(Named, Decl(staticSpreadConversions.ts, 6, 27))
+>x : Symbol(x, Decl(staticSpreadConversions.ts, 11, 22))
+>y : Symbol(y, Decl(staticSpreadConversions.ts, 11, 28))
+
+const full: Full = { street: "Main St", note: "ring twice" };
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>Full : Symbol(Full, Decl(staticSpreadConversions.ts, 8, 34))
+>street : Symbol(street, Decl(staticSpreadConversions.ts, 12, 20))
+>note : Symbol(note, Decl(staticSpreadConversions.ts, 12, 39))
+
+const order: Order = { address: full, total: 5 };
+>order : Symbol(order, Decl(staticSpreadConversions.ts, 13, 5))
+>Order : Symbol(Order, Decl(staticSpreadConversions.ts, 9, 45))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 13, 22))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>total : Symbol(total, Decl(staticSpreadConversions.ts, 13, 37))
+
+const none: { address?: Address } = {};
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 14, 13))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+
+// The value of the left side stays
+const change: { value?: Point } = {};
+>change : Symbol(change, Decl(staticSpreadConversions.ts, 17, 5))
+>value : Symbol(value, Decl(staticSpreadConversions.ts, 17, 15))
+>Point : Symbol(Point, Decl(staticSpreadConversions.ts, 4, 10))
+
+const changed = { ...{ value: named }, ...change };
+>changed : Symbol(changed, Decl(staticSpreadConversions.ts, 18, 5))
+>value : Symbol(value, Decl(staticSpreadConversions.ts, 18, 22))
+>named : Symbol(named, Decl(staticSpreadConversions.ts, 11, 5))
+>change : Symbol(change, Decl(staticSpreadConversions.ts, 17, 5))
+
+const moved: { x: double; y: double } = { y: 5, ...changed.value };
+>moved : Symbol(moved, Decl(staticSpreadConversions.ts, 19, 5))
+>x : Symbol(x, Decl(staticSpreadConversions.ts, 19, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticSpreadConversions.ts, 19, 25))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticSpreadConversions.ts, 19, 41))
+>changed.value : Symbol(value, Decl(staticSpreadConversions.ts, 18, 22), Decl(staticSpreadConversions.ts, 17, 15))
+>changed : Symbol(changed, Decl(staticSpreadConversions.ts, 18, 5))
+>value : Symbol(value, Decl(staticSpreadConversions.ts, 18, 22), Decl(staticSpreadConversions.ts, 17, 15))
+
+console.log("left:", moved.y);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>moved.y : Symbol(y, Decl(staticSpreadConversions.ts, 19, 25))
+>moved : Symbol(moved, Decl(staticSpreadConversions.ts, 19, 5))
+>y : Symbol(y, Decl(staticSpreadConversions.ts, 19, 25))
+
+const update = (order: Order, change: { address?: Address }) => ({ ...order, ...change });
+>update : Symbol(update, Decl(staticSpreadConversions.ts, 21, 5))
+>order : Symbol(order, Decl(staticSpreadConversions.ts, 21, 16))
+>Order : Symbol(Order, Decl(staticSpreadConversions.ts, 9, 45))
+>change : Symbol(change, Decl(staticSpreadConversions.ts, 21, 29))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 21, 39))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>order : Symbol(order, Decl(staticSpreadConversions.ts, 21, 16))
+>change : Symbol(change, Decl(staticSpreadConversions.ts, 21, 29))
+
+const updated = update(order, {});
+>updated : Symbol(updated, Decl(staticSpreadConversions.ts, 22, 5))
+>update : Symbol(update, Decl(staticSpreadConversions.ts, 21, 5))
+>order : Symbol(order, Decl(staticSpreadConversions.ts, 13, 5))
+
+console.log("update:", updated, { note: 1.5, ...updated.address }, update(order, { address: { street: "Side St" } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>updated : Symbol(updated, Decl(staticSpreadConversions.ts, 22, 5))
+>note : Symbol(note, Decl(staticSpreadConversions.ts, 23, 33))
+>updated.address : Symbol(address, Decl(staticSpreadConversions.ts, 10, 14), Decl(staticSpreadConversions.ts, 21, 39))
+>updated : Symbol(updated, Decl(staticSpreadConversions.ts, 22, 5))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 10, 14), Decl(staticSpreadConversions.ts, 21, 39))
+>update : Symbol(update, Decl(staticSpreadConversions.ts, 21, 5))
+>order : Symbol(order, Decl(staticSpreadConversions.ts, 13, 5))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 23, 82))
+>street : Symbol(street, Decl(staticSpreadConversions.ts, 23, 93))
+
+// The value of the right side replaces it
+const right: { value?: Named } = { value: named };
+>right : Symbol(right, Decl(staticSpreadConversions.ts, 26, 5))
+>value : Symbol(value, Decl(staticSpreadConversions.ts, 26, 14))
+>Named : Symbol(Named, Decl(staticSpreadConversions.ts, 6, 27))
+>value : Symbol(value, Decl(staticSpreadConversions.ts, 26, 34))
+>named : Symbol(named, Decl(staticSpreadConversions.ts, 11, 5))
+
+const point: { value: Point } = { value: { x: 1 } };
+>point : Symbol(point, Decl(staticSpreadConversions.ts, 27, 5))
+>value : Symbol(value, Decl(staticSpreadConversions.ts, 27, 14))
+>Point : Symbol(Point, Decl(staticSpreadConversions.ts, 4, 10))
+>value : Symbol(value, Decl(staticSpreadConversions.ts, 27, 33))
+>x : Symbol(x, Decl(staticSpreadConversions.ts, 27, 42))
+
+const replaced = { ...point, ...right };
+>replaced : Symbol(replaced, Decl(staticSpreadConversions.ts, 28, 5))
+>point : Symbol(point, Decl(staticSpreadConversions.ts, 27, 5))
+>right : Symbol(right, Decl(staticSpreadConversions.ts, 26, 5))
+
+const again: { x: double; y: double } = { y: 5, ...replaced.value };
+>again : Symbol(again, Decl(staticSpreadConversions.ts, 29, 5))
+>x : Symbol(x, Decl(staticSpreadConversions.ts, 29, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticSpreadConversions.ts, 29, 25))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticSpreadConversions.ts, 29, 41))
+>replaced.value : Symbol(value, Decl(staticSpreadConversions.ts, 27, 14), Decl(staticSpreadConversions.ts, 26, 14))
+>replaced : Symbol(replaced, Decl(staticSpreadConversions.ts, 28, 5))
+>value : Symbol(value, Decl(staticSpreadConversions.ts, 27, 14), Decl(staticSpreadConversions.ts, 26, 14))
+
+console.log("right:", again.y, replaced);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>again.y : Symbol(y, Decl(staticSpreadConversions.ts, 29, 25))
+>again : Symbol(again, Decl(staticSpreadConversions.ts, 29, 5))
+>y : Symbol(y, Decl(staticSpreadConversions.ts, 29, 25))
+>replaced : Symbol(replaced, Decl(staticSpreadConversions.ts, 28, 5))
+
+// Nothing changes
+const same: { address?: Full } = {};
+>same : Symbol(same, Decl(staticSpreadConversions.ts, 33, 5))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 33, 13))
+>Full : Symbol(Full, Decl(staticSpreadConversions.ts, 8, 34))
+
+const unrelated: { address?: { zip: string } } = {};
+>unrelated : Symbol(unrelated, Decl(staticSpreadConversions.ts, 34, 5))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 34, 18))
+>zip : Symbol(zip, Decl(staticSpreadConversions.ts, 34, 30))
+
+console.log("same:", { ...order, ...same }, { ...order, ...unrelated }, { ...none, ...order }, { ...order, ...none, address: full });
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>order : Symbol(order, Decl(staticSpreadConversions.ts, 13, 5))
+>same : Symbol(same, Decl(staticSpreadConversions.ts, 33, 5))
+>order : Symbol(order, Decl(staticSpreadConversions.ts, 13, 5))
+>unrelated : Symbol(unrelated, Decl(staticSpreadConversions.ts, 34, 5))
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+>order : Symbol(order, Decl(staticSpreadConversions.ts, 13, 5))
+>order : Symbol(order, Decl(staticSpreadConversions.ts, 13, 5))
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 35, 115))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+
+// Several spreads, and properties that are written in the literal
+const address = full;
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 38, 5))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+
+const more: { address?: Full; size?: double } = { address: full };
+>more : Symbol(more, Decl(staticSpreadConversions.ts, 39, 5))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 39, 13))
+>Full : Symbol(Full, Decl(staticSpreadConversions.ts, 8, 34))
+>size : Symbol(size, Decl(staticSpreadConversions.ts, 39, 29))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 39, 49))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+
+console.log("several:", { ...order, ...none, ...same }, { ...order, ...none, ...more }, { ...none, ...same, ...order });
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>order : Symbol(order, Decl(staticSpreadConversions.ts, 13, 5))
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+>same : Symbol(same, Decl(staticSpreadConversions.ts, 33, 5))
+>order : Symbol(order, Decl(staticSpreadConversions.ts, 13, 5))
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+>more : Symbol(more, Decl(staticSpreadConversions.ts, 39, 5))
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+>same : Symbol(same, Decl(staticSpreadConversions.ts, 33, 5))
+>order : Symbol(order, Decl(staticSpreadConversions.ts, 13, 5))
+
+console.log("written:", { address: full, ...none }, { address, ...none }, { ["address"]: full, ...none }, { address, ...none, total: 1.5 });
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 41, 25))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 41, 53))
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+>["address"] : Symbol(["address"], Decl(staticSpreadConversions.ts, 41, 75))
+>"address" : Symbol(["address"], Decl(staticSpreadConversions.ts, 41, 75))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 41, 107))
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+>total : Symbol(total, Decl(staticSpreadConversions.ts, 41, 125))
+
+// A later type can be one that the first doesn't convert to.
+const wide: { v?: { x: double } } = {};
+>wide : Symbol(wide, Decl(staticSpreadConversions.ts, 43, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 43, 13))
+>x : Symbol(x, Decl(staticSpreadConversions.ts, 43, 19))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const optional: { v?: { x: double; y?: string } } = {};
+>optional : Symbol(optional, Decl(staticSpreadConversions.ts, 44, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 44, 17))
+>x : Symbol(x, Decl(staticSpreadConversions.ts, 44, 23))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticSpreadConversions.ts, 44, 34))
+
+console.log("steps:", { ...{ v: named }, ...wide, ...optional }, { ...{ v: named }, ...optional, ...wide });
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 45, 28))
+>named : Symbol(named, Decl(staticSpreadConversions.ts, 11, 5))
+>wide : Symbol(wide, Decl(staticSpreadConversions.ts, 43, 5))
+>optional : Symbol(optional, Decl(staticSpreadConversions.ts, 44, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 45, 71))
+>named : Symbol(named, Decl(staticSpreadConversions.ts, 11, 5))
+>optional : Symbol(optional, Decl(staticSpreadConversions.ts, 44, 5))
+>wide : Symbol(wide, Decl(staticSpreadConversions.ts, 43, 5))
+
+// A property that is missing stays missing
+const both = { ...more, ...none, ...{} };
+>both : Symbol(both, Decl(staticSpreadConversions.ts, 48, 5))
+>more : Symbol(more, Decl(staticSpreadConversions.ts, 39, 5))
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+
+const missing = { ...same, ...none };
+>missing : Symbol(missing, Decl(staticSpreadConversions.ts, 49, 5))
+>same : Symbol(same, Decl(staticSpreadConversions.ts, 33, 5))
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+
+console.log("missing:", both, missing);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>both : Symbol(both, Decl(staticSpreadConversions.ts, 48, 5))
+>missing : Symbol(missing, Decl(staticSpreadConversions.ts, 49, 5))
+
+// A spread that depends on a condition
+const side: Address = { street: "Side St" };
+>side : Symbol(side, Decl(staticSpreadConversions.ts, 53, 5))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>street : Symbol(street, Decl(staticSpreadConversions.ts, 53, 23))
+
+const maybe = (b: boolean) => ({ ...order, ...(b ? { address: side } : {}) });
+>maybe : Symbol(maybe, Decl(staticSpreadConversions.ts, 54, 5))
+>b : Symbol(b, Decl(staticSpreadConversions.ts, 54, 15))
+>order : Symbol(order, Decl(staticSpreadConversions.ts, 13, 5))
+>b : Symbol(b, Decl(staticSpreadConversions.ts, 54, 15))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 54, 52))
+>side : Symbol(side, Decl(staticSpreadConversions.ts, 53, 5))
+
+console.log("condition:", maybe(true), maybe(false));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>maybe : Symbol(maybe, Decl(staticSpreadConversions.ts, 54, 5))
+>maybe : Symbol(maybe, Decl(staticSpreadConversions.ts, 54, 5))
+
+// Unions
+type Shape = { kind: "a"; style: Full } | { kind: "b"; style: Address } | { kind: "c" };
+>Shape : Symbol(Shape, Decl(staticSpreadConversions.ts, 55, 53))
+>kind : Symbol(kind, Decl(staticSpreadConversions.ts, 58, 14))
+>style : Symbol(style, Decl(staticSpreadConversions.ts, 58, 25))
+>Full : Symbol(Full, Decl(staticSpreadConversions.ts, 8, 34))
+>kind : Symbol(kind, Decl(staticSpreadConversions.ts, 58, 43))
+>style : Symbol(style, Decl(staticSpreadConversions.ts, 58, 54))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>kind : Symbol(kind, Decl(staticSpreadConversions.ts, 58, 75))
+
+const restyle = (shape: Shape, change: { style?: Address }) => ({ ...shape, ...change });
+>restyle : Symbol(restyle, Decl(staticSpreadConversions.ts, 59, 5))
+>shape : Symbol(shape, Decl(staticSpreadConversions.ts, 59, 17))
+>Shape : Symbol(Shape, Decl(staticSpreadConversions.ts, 55, 53))
+>change : Symbol(change, Decl(staticSpreadConversions.ts, 59, 30))
+>style : Symbol(style, Decl(staticSpreadConversions.ts, 59, 40))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>shape : Symbol(shape, Decl(staticSpreadConversions.ts, 59, 17))
+>change : Symbol(change, Decl(staticSpreadConversions.ts, 59, 30))
+
+console.log("unions:", restyle({ kind: "a", style: full }, {}), restyle({ kind: "b", style: side }, {}), restyle({ kind: "c" }, {}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>restyle : Symbol(restyle, Decl(staticSpreadConversions.ts, 59, 5))
+>kind : Symbol(kind, Decl(staticSpreadConversions.ts, 60, 32))
+>style : Symbol(style, Decl(staticSpreadConversions.ts, 60, 43))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>restyle : Symbol(restyle, Decl(staticSpreadConversions.ts, 59, 5))
+>kind : Symbol(kind, Decl(staticSpreadConversions.ts, 60, 73))
+>style : Symbol(style, Decl(staticSpreadConversions.ts, 60, 84))
+>side : Symbol(side, Decl(staticSpreadConversions.ts, 53, 5))
+>restyle : Symbol(restyle, Decl(staticSpreadConversions.ts, 59, 5))
+>kind : Symbol(kind, Decl(staticSpreadConversions.ts, 60, 114))
+
+type Event = { type: "in"; at?: Address } | { type: "out"; at?: Address; count: double };
+>Event : Symbol(Event, Decl(staticSpreadConversions.ts, 60, 133))
+>type : Symbol(type, Decl(staticSpreadConversions.ts, 61, 14))
+>at : Symbol(at, Decl(staticSpreadConversions.ts, 61, 26))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>type : Symbol(type, Decl(staticSpreadConversions.ts, 61, 45))
+>at : Symbol(at, Decl(staticSpreadConversions.ts, 61, 58))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>count : Symbol(count, Decl(staticSpreadConversions.ts, 61, 72))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const add = (event: Event) => ({ at: full, ...event });
+>add : Symbol(add, Decl(staticSpreadConversions.ts, 62, 5))
+>event : Symbol(event, Decl(staticSpreadConversions.ts, 62, 13))
+>Event : Symbol(Event, Decl(staticSpreadConversions.ts, 60, 133))
+>at : Symbol(at, Decl(staticSpreadConversions.ts, 62, 32))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>event : Symbol(event, Decl(staticSpreadConversions.ts, 62, 13))
+
+console.log("events:", add({ type: "in" }), add({ type: "out", count: 1 }), add({ type: "in", at: side }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>add : Symbol(add, Decl(staticSpreadConversions.ts, 62, 5))
+>type : Symbol(type, Decl(staticSpreadConversions.ts, 63, 28))
+>add : Symbol(add, Decl(staticSpreadConversions.ts, 62, 5))
+>type : Symbol(type, Decl(staticSpreadConversions.ts, 63, 49))
+>count : Symbol(count, Decl(staticSpreadConversions.ts, 63, 62))
+>add : Symbol(add, Decl(staticSpreadConversions.ts, 62, 5))
+>type : Symbol(type, Decl(staticSpreadConversions.ts, 63, 81))
+>at : Symbol(at, Decl(staticSpreadConversions.ts, 63, 93))
+>side : Symbol(side, Decl(staticSpreadConversions.ts, 53, 5))
+
+const nullable = (o: { v: Full | null }, change: { v?: Address }) => ({ ...o, ...change });
+>nullable : Symbol(nullable, Decl(staticSpreadConversions.ts, 64, 5))
+>o : Symbol(o, Decl(staticSpreadConversions.ts, 64, 18))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 64, 22))
+>Full : Symbol(Full, Decl(staticSpreadConversions.ts, 8, 34))
+>change : Symbol(change, Decl(staticSpreadConversions.ts, 64, 40))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 64, 50))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>o : Symbol(o, Decl(staticSpreadConversions.ts, 64, 18))
+>change : Symbol(change, Decl(staticSpreadConversions.ts, 64, 40))
+
+console.log("null:", nullable({ v: full }, {}), nullable({ v: null }, {}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>nullable : Symbol(nullable, Decl(staticSpreadConversions.ts, 64, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 65, 31))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>nullable : Symbol(nullable, Decl(staticSpreadConversions.ts, 64, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 65, 58))
+
+// Functions, also with labels
+const getFull = { get: () => full };
+>getFull : Symbol(getFull, Decl(staticSpreadConversions.ts, 68, 5))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 68, 17))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+
+const getAddress: { get?: () => Address } = {};
+>getAddress : Symbol(getAddress, Decl(staticSpreadConversions.ts, 69, 5))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 69, 19))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+
+const get = () => full;
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 70, 5))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+
+console.log("functions:", { ...getFull, ...getAddress }.get(), { get, ...getAddress }.get(), { get: () => full, ...getAddress }.get());
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>{ ...getFull, ...getAddress }.get : Symbol(get, Decl(staticSpreadConversions.ts, 68, 17), Decl(staticSpreadConversions.ts, 69, 19))
+>getFull : Symbol(getFull, Decl(staticSpreadConversions.ts, 68, 5))
+>getAddress : Symbol(getAddress, Decl(staticSpreadConversions.ts, 69, 5))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 68, 17), Decl(staticSpreadConversions.ts, 69, 19))
+>{ get, ...getAddress }.get : Symbol(get, Decl(staticSpreadConversions.ts, 71, 64), Decl(staticSpreadConversions.ts, 69, 19))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 71, 64))
+>getAddress : Symbol(getAddress, Decl(staticSpreadConversions.ts, 69, 5))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 71, 64), Decl(staticSpreadConversions.ts, 69, 19))
+>{ get: () => full, ...getAddress }.get : Symbol(get, Decl(staticSpreadConversions.ts, 71, 94), Decl(staticSpreadConversions.ts, 69, 19))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 71, 94))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>getAddress : Symbol(getAddress, Decl(staticSpreadConversions.ts, 69, 5))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 71, 94), Decl(staticSpreadConversions.ts, 69, 19))
+
+type F = () => { x: 1 };
+>F : Symbol(F, Decl(staticSpreadConversions.ts, 71, 135))
+>x : Symbol(x, Decl(staticSpreadConversions.ts, 72, 16))
+
+type G = () => { y: 2 };
+>G : Symbol(G, Decl(staticSpreadConversions.ts, 72, 24))
+>y : Symbol(y, Decl(staticSpreadConversions.ts, 73, 16))
+
+const f: F = () => ({ x: 1 });
+>f : Symbol(f, Decl(staticSpreadConversions.ts, 74, 5))
+>F : Symbol(F, Decl(staticSpreadConversions.ts, 71, 135))
+>x : Symbol(x, Decl(staticSpreadConversions.ts, 74, 21))
+
+const g: { f?: G } = { f: () => ({ y: 2 }) };
+>g : Symbol(g, Decl(staticSpreadConversions.ts, 75, 5))
+>f : Symbol(f, Decl(staticSpreadConversions.ts, 75, 10))
+>G : Symbol(G, Decl(staticSpreadConversions.ts, 72, 24))
+>f : Symbol(f, Decl(staticSpreadConversions.ts, 75, 22))
+>y : Symbol(y, Decl(staticSpreadConversions.ts, 75, 34))
+
+const noG: { f?: G } = {};
+>noG : Symbol(noG, Decl(staticSpreadConversions.ts, 76, 5))
+>f : Symbol(f, Decl(staticSpreadConversions.ts, 76, 12))
+>G : Symbol(G, Decl(staticSpreadConversions.ts, 72, 24))
+
+const kind = (h: F | G) => match(h, (h: F) => "F", (h: G) => "G");
+>kind : Symbol(kind, Decl(staticSpreadConversions.ts, 77, 5))
+>h : Symbol(h, Decl(staticSpreadConversions.ts, 77, 14))
+>F : Symbol(F, Decl(staticSpreadConversions.ts, 71, 135))
+>G : Symbol(G, Decl(staticSpreadConversions.ts, 72, 24))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>h : Symbol(h, Decl(staticSpreadConversions.ts, 77, 14))
+>h : Symbol(h, Decl(staticSpreadConversions.ts, 77, 37))
+>F : Symbol(F, Decl(staticSpreadConversions.ts, 71, 135))
+>h : Symbol(h, Decl(staticSpreadConversions.ts, 77, 52))
+>G : Symbol(G, Decl(staticSpreadConversions.ts, 72, 24))
+
+console.log("labels:", kind({ f, ...g }.f), kind({ f, ...noG }.f), kind({ ...{ f }, ...g }.f), kind({ ...{ f }, ...noG }.f));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticSpreadConversions.ts, 77, 5))
+>{ f, ...g }.f : Symbol(f, Decl(staticSpreadConversions.ts, 78, 29), Decl(staticSpreadConversions.ts, 75, 10))
+>f : Symbol(f, Decl(staticSpreadConversions.ts, 78, 29))
+>g : Symbol(g, Decl(staticSpreadConversions.ts, 75, 5))
+>f : Symbol(f, Decl(staticSpreadConversions.ts, 78, 29), Decl(staticSpreadConversions.ts, 75, 10))
+>kind : Symbol(kind, Decl(staticSpreadConversions.ts, 77, 5))
+>{ f, ...noG }.f : Symbol(f, Decl(staticSpreadConversions.ts, 78, 50), Decl(staticSpreadConversions.ts, 76, 12))
+>f : Symbol(f, Decl(staticSpreadConversions.ts, 78, 50))
+>noG : Symbol(noG, Decl(staticSpreadConversions.ts, 76, 5))
+>f : Symbol(f, Decl(staticSpreadConversions.ts, 78, 50), Decl(staticSpreadConversions.ts, 76, 12))
+>kind : Symbol(kind, Decl(staticSpreadConversions.ts, 77, 5))
+>{ ...{ f }, ...g }.f : Symbol(f, Decl(staticSpreadConversions.ts, 78, 78), Decl(staticSpreadConversions.ts, 75, 10))
+>f : Symbol(f, Decl(staticSpreadConversions.ts, 78, 78))
+>g : Symbol(g, Decl(staticSpreadConversions.ts, 75, 5))
+>f : Symbol(f, Decl(staticSpreadConversions.ts, 78, 78), Decl(staticSpreadConversions.ts, 75, 10))
+>kind : Symbol(kind, Decl(staticSpreadConversions.ts, 77, 5))
+>{ ...{ f }, ...noG }.f : Symbol(f, Decl(staticSpreadConversions.ts, 78, 106), Decl(staticSpreadConversions.ts, 76, 12))
+>f : Symbol(f, Decl(staticSpreadConversions.ts, 78, 106))
+>noG : Symbol(noG, Decl(staticSpreadConversions.ts, 76, 5))
+>f : Symbol(f, Decl(staticSpreadConversions.ts, 78, 106), Decl(staticSpreadConversions.ts, 76, 12))
+
+// Numbers
+const one: { v: 1; k: string } = { v: 1, k: "k" };
+>one : Symbol(one, Decl(staticSpreadConversions.ts, 81, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 81, 12))
+>k : Symbol(k, Decl(staticSpreadConversions.ts, 81, 18))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 81, 34))
+>k : Symbol(k, Decl(staticSpreadConversions.ts, 81, 40))
+
+const half: { v?: double } = {};
+>half : Symbol(half, Decl(staticSpreadConversions.ts, 82, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 82, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const joined = { ...one, ...half };
+>joined : Symbol(joined, Decl(staticSpreadConversions.ts, 83, 5))
+>one : Symbol(one, Decl(staticSpreadConversions.ts, 81, 5))
+>half : Symbol(half, Decl(staticSpreadConversions.ts, 82, 5))
+
+const written = { v: 1, ...half };
+>written : Symbol(written, Decl(staticSpreadConversions.ts, 84, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 84, 17))
+>half : Symbol(half, Decl(staticSpreadConversions.ts, 82, 5))
+
+const declared: { v: bigint | double } = { ...one, ...half };
+>declared : Symbol(declared, Decl(staticSpreadConversions.ts, 85, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 85, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>one : Symbol(one, Decl(staticSpreadConversions.ts, 81, 5))
+>half : Symbol(half, Decl(staticSpreadConversions.ts, 82, 5))
+
+const exact: { v: { x: 1; y: string } } = { v: { x: 1, y: "y" } };
+>exact : Symbol(exact, Decl(staticSpreadConversions.ts, 86, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 86, 14))
+>x : Symbol(x, Decl(staticSpreadConversions.ts, 86, 19))
+>y : Symbol(y, Decl(staticSpreadConversions.ts, 86, 25))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 86, 43))
+>x : Symbol(x, Decl(staticSpreadConversions.ts, 86, 48))
+>y : Symbol(y, Decl(staticSpreadConversions.ts, 86, 54))
+
+const nested: { v: { x: bigint | double } } = { ...exact, ...wide };
+>nested : Symbol(nested, Decl(staticSpreadConversions.ts, 87, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 87, 15))
+>x : Symbol(x, Decl(staticSpreadConversions.ts, 87, 20))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>exact : Symbol(exact, Decl(staticSpreadConversions.ts, 86, 5))
+>wide : Symbol(wide, Decl(staticSpreadConversions.ts, 43, 5))
+
+console.log("numbers:", joined.v / 2, written, declared, nested);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>joined.v : Symbol(v, Decl(staticSpreadConversions.ts, 81, 12), Decl(staticSpreadConversions.ts, 82, 13))
+>joined : Symbol(joined, Decl(staticSpreadConversions.ts, 83, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 81, 12), Decl(staticSpreadConversions.ts, 82, 13))
+>written : Symbol(written, Decl(staticSpreadConversions.ts, 84, 5))
+>declared : Symbol(declared, Decl(staticSpreadConversions.ts, 85, 5))
+>nested : Symbol(nested, Decl(staticSpreadConversions.ts, 87, 5))
+
+// Values inside of others
+const outer = { p: { q: { v: full }, r: 1.5 }, list: [full] };
+>outer : Symbol(outer, Decl(staticSpreadConversions.ts, 91, 5))
+>p : Symbol(p, Decl(staticSpreadConversions.ts, 91, 15))
+>q : Symbol(q, Decl(staticSpreadConversions.ts, 91, 20))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 91, 25))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>r : Symbol(r, Decl(staticSpreadConversions.ts, 91, 36))
+>list : Symbol(list, Decl(staticSpreadConversions.ts, 91, 46))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+
+const inner: { q?: { v: Address } } = {};
+>inner : Symbol(inner, Decl(staticSpreadConversions.ts, 92, 5))
+>q : Symbol(q, Decl(staticSpreadConversions.ts, 92, 14))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 92, 20))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+
+const list: { list?: Address[] } = {};
+>list : Symbol(list, Decl(staticSpreadConversions.ts, 93, 5))
+>list : Symbol(list, Decl(staticSpreadConversions.ts, 93, 13))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+
+console.log("nested:", { ...outer, p: { ...outer.p, ...inner } }.p.q, { ...outer, ...list }.list);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>{ ...outer, p: { ...outer.p, ...inner } }.p.q : Symbol(q, Decl(staticSpreadConversions.ts, 91, 20), Decl(staticSpreadConversions.ts, 92, 14))
+>{ ...outer, p: { ...outer.p, ...inner } }.p : Symbol(p, Decl(staticSpreadConversions.ts, 94, 34))
+>outer : Symbol(outer, Decl(staticSpreadConversions.ts, 91, 5))
+>p : Symbol(p, Decl(staticSpreadConversions.ts, 94, 34))
+>outer.p : Symbol(p, Decl(staticSpreadConversions.ts, 91, 15))
+>outer : Symbol(outer, Decl(staticSpreadConversions.ts, 91, 5))
+>p : Symbol(p, Decl(staticSpreadConversions.ts, 91, 15))
+>inner : Symbol(inner, Decl(staticSpreadConversions.ts, 92, 5))
+>p : Symbol(p, Decl(staticSpreadConversions.ts, 94, 34))
+>q : Symbol(q, Decl(staticSpreadConversions.ts, 91, 20), Decl(staticSpreadConversions.ts, 92, 14))
+>{ ...outer, ...list }.list : Symbol(list, Decl(staticSpreadConversions.ts, 91, 46), Decl(staticSpreadConversions.ts, 93, 13))
+>outer : Symbol(outer, Decl(staticSpreadConversions.ts, 91, 5))
+>list : Symbol(list, Decl(staticSpreadConversions.ts, 93, 5))
+>list : Symbol(list, Decl(staticSpreadConversions.ts, 91, 46), Decl(staticSpreadConversions.ts, 93, 13))
+
+type Tree = { name: string; note: string; children: Tree[] };
+>Tree : Symbol(Tree, Decl(staticSpreadConversions.ts, 94, 98))
+>name : Symbol(name, Decl(staticSpreadConversions.ts, 95, 13))
+>note : Symbol(note, Decl(staticSpreadConversions.ts, 95, 27))
+>children : Symbol(children, Decl(staticSpreadConversions.ts, 95, 41))
+>Tree : Symbol(Tree, Decl(staticSpreadConversions.ts, 94, 98))
+
+type Small = { name: string; children: Small[] };
+>Small : Symbol(Small, Decl(staticSpreadConversions.ts, 95, 61))
+>name : Symbol(name, Decl(staticSpreadConversions.ts, 96, 14))
+>children : Symbol(children, Decl(staticSpreadConversions.ts, 96, 28))
+>Small : Symbol(Small, Decl(staticSpreadConversions.ts, 95, 61))
+
+const tree: Tree = { name: "a", note: "n", children: [{ name: "b", note: "m", children: [] }] };
+>tree : Symbol(tree, Decl(staticSpreadConversions.ts, 97, 5))
+>Tree : Symbol(Tree, Decl(staticSpreadConversions.ts, 94, 98))
+>name : Symbol(name, Decl(staticSpreadConversions.ts, 97, 20))
+>note : Symbol(note, Decl(staticSpreadConversions.ts, 97, 31))
+>children : Symbol(children, Decl(staticSpreadConversions.ts, 97, 42))
+>name : Symbol(name, Decl(staticSpreadConversions.ts, 97, 55))
+>note : Symbol(note, Decl(staticSpreadConversions.ts, 97, 66))
+>children : Symbol(children, Decl(staticSpreadConversions.ts, 97, 77))
+
+const small: { tree?: Small } = {};
+>small : Symbol(small, Decl(staticSpreadConversions.ts, 98, 5))
+>tree : Symbol(tree, Decl(staticSpreadConversions.ts, 98, 14))
+>Small : Symbol(Small, Decl(staticSpreadConversions.ts, 95, 61))
+
+const smaller = { tree, ...small }.tree;
+>smaller : Symbol(smaller, Decl(staticSpreadConversions.ts, 99, 5))
+>{ tree, ...small }.tree : Symbol(tree, Decl(staticSpreadConversions.ts, 99, 17), Decl(staticSpreadConversions.ts, 98, 14))
+>tree : Symbol(tree, Decl(staticSpreadConversions.ts, 99, 17))
+>small : Symbol(small, Decl(staticSpreadConversions.ts, 98, 5))
+>tree : Symbol(tree, Decl(staticSpreadConversions.ts, 99, 17), Decl(staticSpreadConversions.ts, 98, 14))
+
+console.log("recursive:", smaller, smaller.children[0]);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>smaller : Symbol(smaller, Decl(staticSpreadConversions.ts, 99, 5))
+>smaller.children : Symbol(children, Decl(staticSpreadConversions.ts, 96, 28))
+>smaller : Symbol(smaller, Decl(staticSpreadConversions.ts, 99, 5))
+>children : Symbol(children, Decl(staticSpreadConversions.ts, 96, 28))
+
+// Dictionaries keep the types of all parts, but a property that two records declare is converted first
+const dictionary: { [key: string]: Address } = { other: side };
+>dictionary : Symbol(dictionary, Decl(staticSpreadConversions.ts, 103, 5))
+>key : Symbol(key, Decl(staticSpreadConversions.ts, 103, 21))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>other : Symbol(other, Decl(staticSpreadConversions.ts, 103, 48))
+>side : Symbol(side, Decl(staticSpreadConversions.ts, 53, 5))
+
+const key: string = "key";
+>key : Symbol(key, Decl(staticSpreadConversions.ts, 104, 5))
+
+console.log("dictionaries:", { address: full, ...dictionary }, { ...{ address: full }, ...none, ...dictionary }, { [key]: full, address: full, ...none });
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 105, 30))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>dictionary : Symbol(dictionary, Decl(staticSpreadConversions.ts, 103, 5))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 105, 69))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+>dictionary : Symbol(dictionary, Decl(staticSpreadConversions.ts, 103, 5))
+>[key] : Symbol([key], Decl(staticSpreadConversions.ts, 105, 114))
+>key : Symbol(key, Decl(staticSpreadConversions.ts, 104, 5))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 105, 127))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+
+// Each part is evaluated once, in the written order
+const log = <T>(text: string, value: T): T => {
+>log : Symbol(log, Decl(staticSpreadConversions.ts, 108, 5))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 108, 13))
+>text : Symbol(text, Decl(staticSpreadConversions.ts, 108, 16))
+>value : Symbol(value, Decl(staticSpreadConversions.ts, 108, 29))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 108, 13))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 108, 13))
+
+    console.log("evaluated:", text);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>text : Symbol(text, Decl(staticSpreadConversions.ts, 108, 16))
+
+    return value;
+>value : Symbol(value, Decl(staticSpreadConversions.ts, 108, 29))
+
+};
+console.log({ ...log("1", order), a: log("2", 1), ...log("3", none), b: log("4", 2) });
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>log : Symbol(log, Decl(staticSpreadConversions.ts, 108, 5))
+>order : Symbol(order, Decl(staticSpreadConversions.ts, 13, 5))
+>a : Symbol(a, Decl(staticSpreadConversions.ts, 112, 33))
+>log : Symbol(log, Decl(staticSpreadConversions.ts, 108, 5))
+>log : Symbol(log, Decl(staticSpreadConversions.ts, 108, 5))
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+>b : Symbol(b, Decl(staticSpreadConversions.ts, 112, 68))
+>log : Symbol(log, Decl(staticSpreadConversions.ts, 108, 5))
+
+console.log({ address: log("1", full), ...log("2", none), ...log("3", more) });
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 113, 13))
+>log : Symbol(log, Decl(staticSpreadConversions.ts, 108, 5))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>log : Symbol(log, Decl(staticSpreadConversions.ts, 108, 5))
+>none : Symbol(none, Decl(staticSpreadConversions.ts, 14, 5))
+>log : Symbol(log, Decl(staticSpreadConversions.ts, 108, 5))
+>more : Symbol(more, Decl(staticSpreadConversions.ts, 39, 5))
+
+// Generic functions
+const pair = <T>(a: { v: { item: T; more: string } }, b: { v?: { item: T } }) => ({ ...a, ...b });
+>pair : Symbol(pair, Decl(staticSpreadConversions.ts, 116, 5))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 116, 14))
+>a : Symbol(a, Decl(staticSpreadConversions.ts, 116, 17))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 116, 21))
+>item : Symbol(item, Decl(staticSpreadConversions.ts, 116, 26))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 116, 14))
+>more : Symbol(more, Decl(staticSpreadConversions.ts, 116, 35))
+>b : Symbol(b, Decl(staticSpreadConversions.ts, 116, 53))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 116, 58))
+>item : Symbol(item, Decl(staticSpreadConversions.ts, 116, 64))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 116, 14))
+>a : Symbol(a, Decl(staticSpreadConversions.ts, 116, 17))
+>b : Symbol(b, Decl(staticSpreadConversions.ts, 116, 53))
+
+console.log("generic:", pair({ v: { item: "i", more: "m" } }, {}), pair({ v: { item: 1, more: "m" } }, {}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>pair : Symbol(pair, Decl(staticSpreadConversions.ts, 116, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 117, 30))
+>item : Symbol(item, Decl(staticSpreadConversions.ts, 117, 35))
+>more : Symbol(more, Decl(staticSpreadConversions.ts, 117, 46))
+>pair : Symbol(pair, Decl(staticSpreadConversions.ts, 116, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 117, 73))
+>item : Symbol(item, Decl(staticSpreadConversions.ts, 117, 78))
+>more : Symbol(more, Decl(staticSpreadConversions.ts, 117, 87))
+
+const constrained = <T extends Address>(a: { v: T; list: T[] }, b: { v?: Address; list?: Address[] }) => ({ ...a, ...b });
+>constrained : Symbol(constrained, Decl(staticSpreadConversions.ts, 118, 5))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 118, 21))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>a : Symbol(a, Decl(staticSpreadConversions.ts, 118, 40))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 118, 44))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 118, 21))
+>list : Symbol(list, Decl(staticSpreadConversions.ts, 118, 50))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 118, 21))
+>b : Symbol(b, Decl(staticSpreadConversions.ts, 118, 63))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 118, 68))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>list : Symbol(list, Decl(staticSpreadConversions.ts, 118, 81))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>a : Symbol(a, Decl(staticSpreadConversions.ts, 118, 40))
+>b : Symbol(b, Decl(staticSpreadConversions.ts, 118, 63))
+
+console.log("constraint:", constrained({ v: full, list: [full] }, {}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>constrained : Symbol(constrained, Decl(staticSpreadConversions.ts, 118, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 119, 40))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>list : Symbol(list, Decl(staticSpreadConversions.ts, 119, 49))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+
+const direct = <T extends Address>(v: T, b: { v?: Address }) => ({ v, ...b });
+>direct : Symbol(direct, Decl(staticSpreadConversions.ts, 120, 5))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 120, 16))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 120, 35))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 120, 16))
+>b : Symbol(b, Decl(staticSpreadConversions.ts, 120, 40))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 120, 45))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 120, 66))
+>b : Symbol(b, Decl(staticSpreadConversions.ts, 120, 40))
+
+console.log("direct:", direct(full, {}), { v: 1, ...direct(full, {}).v });
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>direct : Symbol(direct, Decl(staticSpreadConversions.ts, 120, 5))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 121, 42))
+>direct(full, {}).v : Symbol(v, Decl(staticSpreadConversions.ts, 120, 66), Decl(staticSpreadConversions.ts, 120, 45))
+>direct : Symbol(direct, Decl(staticSpreadConversions.ts, 120, 5))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 120, 66), Decl(staticSpreadConversions.ts, 120, 45))
+
+const throughConstraint = <T extends { v: Full }>(o: T, b: { v?: Address }) => ({ v: o.v, ...b });
+>throughConstraint : Symbol(throughConstraint, Decl(staticSpreadConversions.ts, 122, 5))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 122, 27))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 122, 38))
+>Full : Symbol(Full, Decl(staticSpreadConversions.ts, 8, 34))
+>o : Symbol(o, Decl(staticSpreadConversions.ts, 122, 50))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 122, 27))
+>b : Symbol(b, Decl(staticSpreadConversions.ts, 122, 55))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 122, 60))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 122, 81))
+>o.v : Symbol(v, Decl(staticSpreadConversions.ts, 122, 38))
+>o : Symbol(o, Decl(staticSpreadConversions.ts, 122, 50))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 122, 38))
+>b : Symbol(b, Decl(staticSpreadConversions.ts, 122, 55))
+
+console.log("read:", throughConstraint({ v: { street: "s", note: "n", more: 1 } }, {}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>throughConstraint : Symbol(throughConstraint, Decl(staticSpreadConversions.ts, 122, 5))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 123, 40))
+>street : Symbol(street, Decl(staticSpreadConversions.ts, 123, 45))
+>note : Symbol(note, Decl(staticSpreadConversions.ts, 123, 58))
+>more : Symbol(more, Decl(staticSpreadConversions.ts, 123, 69))
+
+const version = <T>(a: { get: () => T; address: Full }, b: { get?: () => string; address?: Address }) => ({ ...a, ...b });
+>version : Symbol(version, Decl(staticSpreadConversions.ts, 124, 5))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 124, 17))
+>a : Symbol(a, Decl(staticSpreadConversions.ts, 124, 20))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 124, 24))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 124, 17))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 124, 38))
+>Full : Symbol(Full, Decl(staticSpreadConversions.ts, 8, 34))
+>b : Symbol(b, Decl(staticSpreadConversions.ts, 124, 55))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 124, 60))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 124, 80))
+>Address : Symbol(Address, Decl(staticSpreadConversions.ts, 7, 38))
+>a : Symbol(a, Decl(staticSpreadConversions.ts, 124, 20))
+>b : Symbol(b, Decl(staticSpreadConversions.ts, 124, 55))
+
+const isText = (get: (() => string) | (() => bigint)) => match(get, (get: () => string) => "string", (get: () => bigint) => "bigint");
+>isText : Symbol(isText, Decl(staticSpreadConversions.ts, 125, 5))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 125, 16))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 125, 16))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 125, 69))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 125, 102))
+
+console.log("versions:", isText(version<bigint>({ get: () => 1, address: full }, {}).get), version<string>({ get: () => "s", address: full }, {}).address);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>isText : Symbol(isText, Decl(staticSpreadConversions.ts, 125, 5))
+>version<bigint>({ get: () => 1, address: full }, {}).get : Symbol(get, Decl(staticSpreadConversions.ts, 124, 24), Decl(staticSpreadConversions.ts, 124, 60))
+>version : Symbol(version, Decl(staticSpreadConversions.ts, 124, 5))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 126, 49))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 126, 63))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 124, 24), Decl(staticSpreadConversions.ts, 124, 60))
+>version<string>({ get: () => "s", address: full }, {}).address : Symbol(address, Decl(staticSpreadConversions.ts, 124, 38), Decl(staticSpreadConversions.ts, 124, 80))
+>version : Symbol(version, Decl(staticSpreadConversions.ts, 124, 5))
+>get : Symbol(get, Decl(staticSpreadConversions.ts, 126, 108))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 126, 124))
+>full : Symbol(full, Decl(staticSpreadConversions.ts, 12, 5))
+>address : Symbol(address, Decl(staticSpreadConversions.ts, 124, 38), Decl(staticSpreadConversions.ts, 124, 80))
+
+// The member is chosen before the type arguments are known
+const choose = <T extends {}>(a: { v: Named }, b: { v?: T | Point }) => ({ ...a, ...b });
+>choose : Symbol(choose, Decl(staticSpreadConversions.ts, 128, 5))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 128, 16))
+>a : Symbol(a, Decl(staticSpreadConversions.ts, 128, 30))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 128, 34))
+>Named : Symbol(Named, Decl(staticSpreadConversions.ts, 6, 27))
+>b : Symbol(b, Decl(staticSpreadConversions.ts, 128, 46))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 128, 51))
+>T : Symbol(T, Decl(staticSpreadConversions.ts, 128, 16))
+>Point : Symbol(Point, Decl(staticSpreadConversions.ts, 4, 10))
+>a : Symbol(a, Decl(staticSpreadConversions.ts, 128, 30))
+>b : Symbol(b, Decl(staticSpreadConversions.ts, 128, 46))
+
+console.log("chosen:", choose<{ y: string }>({ v: named }, {}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>choose : Symbol(choose, Decl(staticSpreadConversions.ts, 128, 5))
+>y : Symbol(y, Decl(staticSpreadConversions.ts, 129, 31))
+>v : Symbol(v, Decl(staticSpreadConversions.ts, 129, 46))
+>named : Symbol(named, Decl(staticSpreadConversions.ts, 11, 5))
+

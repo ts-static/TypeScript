@@ -1,6 +1,6 @@
 # A spread with an optional property gives the property a false type
 
-Status: ready-for-agent
+Status: done
 Priority: high
 Blocked by: 109, which may change the same files
 
@@ -48,12 +48,20 @@ The type theory says that spreads need no emitted code; that changes for this ca
 
 ## Done when
 
-- [ ] Both programs print 5, and `update` gives no `note`
-- [ ] Tests cover both directions, a spread of a union, several spreads in one literal, a value that is a function, numbers that widen, nested and generic types, and dictionaries
-- [ ] Each part is evaluated once and in the written order
-- [ ] The type theory and the spec describe it
-- [ ] The entry for `Checker.getSpreadType` in `usesOfUnionOrder` is removed, or has a reason why it is right
+- [x] Both programs print 5, and `update` gives no `note`
+- [x] Tests cover both directions, a spread of a union, several spreads in one literal, a value that is a function, numbers that widen, nested and generic types, and dictionaries
+- [x] Each part is evaluated once and in the written order
+- [x] The type theory and the spec describe it
+- [x] The entry for `Checker.getSpreadType` in `usesOfUnionOrder` is removed, or has a reason why it is right
 
 ## Comments
 
 Found with ticket 91 on 2026-12-26, and already there at a617b3311f.
+
+**Done on 2026-12-26**, in `staticspread.go`. Each part is converted before it is spread, so nothing has to be found out about the finished object, and functions need no additional labels. The tests are `staticSpreadConversions.ts` and `staticSpreadConversionsErrors.ts`.
+
+- With three or more parts, a value is converted once, to the final type of the property, not through the types in between
+- A number that is written keeps its declared type, as for `??`
+- Two cases are an error instead of a false type, see ticket 147: the target depends on another part that is a union, and a method would have to be converted
+- `{ v: "x", ...change }` with `change: { v?: {} }` is an error, as `change.v ?? "x"` is, see ticket 146
+- 1,600 random spreads gave the same values as the same program with `!== undefined`, apart from ones that ticket 146 covers and one where the operands of `? :` give the union another order

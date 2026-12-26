@@ -1,0 +1,115 @@
+//// [tests/cases/static/staticSpreadConversionsErrors.ts] ////
+
+=== staticSpreadConversionsErrors.ts ===
+// Values in a spread that can't be converted yet to the type that the property has afterwards.
+
+
+export {};
+
+type Address = { street: string };
+>Address : Address
+>street : string
+
+type Full = { street: string; note: string };
+>Full : Full
+>street : string
+>note : string
+
+const full: Full = { street: "Main St", note: "ring twice" };
+>full : Full
+>{ street: "Main St", note: "ring twice" } : { street: string; note: string; }
+>street : string
+>"Main St" : "Main St"
+>note : string
+>"ring twice" : "ring twice"
+
+// The type of `at` depends on the event that is spread.
+type Event = { type: "in"; at?: Address } | { type: "out"; at?: { zip: string } };
+>Event : Event
+>type : "in"
+>at : Address | undefined
+>type : "out"
+>at : { zip: string; } | undefined
+>zip : string
+
+const written = (event: Event) => ({ at: full, ...event });
+>written : (event: Event) => { type: "in"; at: Address; } | { type: "out"; at: Full | { zip: string; }; }
+>(event: Event) => ({ at: full, ...event }) : (event: Event) => { type: "in"; at: Address; } | { type: "out"; at: Full | { zip: string; }; }
+>event : Event
+>({ at: full, ...event }) : { type: "in"; at: Address; } | { type: "out"; at: Full | { zip: string; }; }
+>{ at: full, ...event } : { type: "in"; at: Address; } | { type: "out"; at: Full | { zip: string; }; }
+>at : Full
+>full : Full
+>event : Event
+
+const spread = (o: { at: Full }, event: Event) => ({ ...o, ...event });
+>spread : (o: { at: Full; }, event: Event) => { type: "in"; at: Address; } | { type: "out"; at: Full | { zip: string; }; }
+>(o: { at: Full }, event: Event) => ({ ...o, ...event }) : (o: { at: Full; }, event: Event) => { type: "in"; at: Address; } | { type: "out"; at: Full | { zip: string; }; }
+>o : { at: Full; }
+>at : Full
+>event : Event
+>({ ...o, ...event }) : { type: "in"; at: Address; } | { type: "out"; at: Full | { zip: string; }; }
+>{ ...o, ...event } : { type: "in"; at: Address; } | { type: "out"; at: Full | { zip: string; }; }
+>o : { at: Full; }
+>event : Event
+
+const right = (o: { v: { x: 1 } } | { v: { street: string } }, change: { v?: Full }) => ({ ...o, ...change });
+>right : (o: { v: { x: 1; }; } | { v: { street: string; }; }, change: { v?: Full; }) => { v: { x: 1; } | Full; } | { v: { street: string; }; }
+>(o: { v: { x: 1 } } | { v: { street: string } }, change: { v?: Full }) => ({ ...o, ...change }) : (o: { v: { x: 1; }; } | { v: { street: string; }; }, change: { v?: Full; }) => { v: { x: 1; } | Full; } | { v: { street: string; }; }
+>o : { v: { x: 1; }; } | { v: { street: string; }; }
+>v : { x: 1; }
+>x : 1
+>v : { street: string; }
+>street : string
+>change : { v?: Full; }
+>v : Full | undefined
+>({ ...o, ...change }) : { v: { x: 1; } | Full; } | { v: { street: string; }; }
+>{ ...o, ...change } : { v: { x: 1; } | Full; } | { v: { street: string; }; }
+>o : { v: { x: 1; }; } | { v: { street: string; }; }
+>change : { v?: Full; }
+
+// It doesn't matter if every type has the value as it is.
+const fine = (o: { at: Address }, event: Event) => ({ ...o, ...event });
+>fine : (o: { at: Address; }, event: Event) => { type: "in"; at: Address; } | { type: "out"; at: Address | { zip: string; }; }
+>(o: { at: Address }, event: Event) => ({ ...o, ...event }) : (o: { at: Address; }, event: Event) => { type: "in"; at: Address; } | { type: "out"; at: Address | { zip: string; }; }
+>o : { at: Address; }
+>at : Address
+>event : Event
+>({ ...o, ...event }) : { type: "in"; at: Address; } | { type: "out"; at: Address | { zip: string; }; }
+>{ ...o, ...event } : { type: "in"; at: Address; } | { type: "out"; at: Address | { zip: string; }; }
+>o : { at: Address; }
+>event : Event
+
+// A method would have to be replaced by another function.
+const none: { get?: () => Address } = {};
+>none : { get?: () => Address; }
+>get : (() => Address) | undefined
+>{} : {}
+
+const same: { get?: () => Full } = {};
+>same : { get?: () => Full; }
+>get : (() => Full) | undefined
+>{} : {}
+
+const method = { get() { return full; }, ...none };
+>method : { get: () => Address; }
+>{ get() { return full; }, ...none } : { get: () => Address; }
+>get : () => Full
+>full : Full
+>none : { get?: () => Address; }
+
+const unchanged = { get() { return full; }, ...same };
+>unchanged : { get: () => Full; }
+>{ get() { return full; }, ...same } : { get: () => Full; }
+>get : () => Full
+>full : Full
+>same : { get?: () => Full; }
+
+const property = { get: () => full, ...none };
+>property : { get: () => Address; }
+>{ get: () => full, ...none } : { get: () => Address; }
+>get : () => Full
+>() => full : () => Full
+>full : Full
+>none : { get?: () => Address; }
+

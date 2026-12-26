@@ -53,7 +53,7 @@ In `tsc/internal/checker`:
 | Methods that are read without a call; inherited properties | `methods.go`, `inherited.go` |
 | Whether a type argument satisfies its constraint | `staticconstraints.go` (`satisfiesWithoutConversion`) |
 | The type of a `T` after a test for `undefined` or `null`; the `{}` in `T & {}` | `staticpresent.go` (`removeRuledOut`), `getUnmatchedType` in `fits.go` |
-| Numbers and literals; spreads in generic code | `staticnumbers.go`, `staticspread.go` |
+| Numbers and literals; spreads in generic code, and properties that a later spread can leave out (`visitSpreadLiteral`) | `staticnumbers.go`, `staticspread.go` |
 | Parameters that take their value from a rest parameter | `staticrestparameters.go` |
 | Tuple types: elements that move after the spread of an optional one | `staticmoves.go` |
 | Arguments that move after a spread | `staticarguments.go` |

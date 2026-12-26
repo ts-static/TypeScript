@@ -482,6 +482,7 @@ func (w *conversionWalker) visitExpected(node *ast.Node) {
 	case ast.KindArrayLiteralExpression:
 		w.visitArrayLiteral(node)
 	case ast.KindObjectLiteralExpression:
+		w.visitSpreadLiteral(node)
 		w.visitDictionaryLiteral(node)
 	case ast.KindCallExpression, ast.KindNewExpression:
 		w.visitCall(node)

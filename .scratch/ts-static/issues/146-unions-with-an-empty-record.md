@@ -18,6 +18,8 @@ const generic = <T extends string>(v: T, b: boolean) => b ? v : {}; // error 181
 const afterTest = <T extends string | undefined>(v: T) => v ?? {}; // fine: Unmatched<T, undefined> | {}
 ```
 
+Since ticket 144, the same holds for a property that a later spread can leave out: `{ v: "x", ...change }` with `change: { v?: {} }`.
+
 The written type argument makes the difference in these two, which model 17 (ticket 51) found:
 
 ```ts
@@ -36,4 +38,5 @@ Found with ticket 109 on 2026-12-26, and already there before it.
 ## Done when
 
 - [ ] The programs above compile, and have the type `string | {}`
+- [ ] The same for `{ v: "x", ...change }` with `change: { v?: {} }`
 - [ ] An array, a function and a class next to `{}` and next to `{ size?: double }` are covered

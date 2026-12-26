@@ -84,6 +84,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. All of these are 
 | Rule | ts-static | Where |
 | --- | --- | --- |
 | An array spread into an object has a `length` | bans | `staticSpreadErrors` |
+| A property that a later spread may leave out has the type of only one side, but keeps the value of the other | fixes, the value is converted | `staticSpreadConversions`, `staticSpreadConversionsErrors` |
 | `{ ...t, ...u }` has type `T & U` | bans | `staticSpreadGenericErrors` |
 | A computed key or a dictionary overwrites an earlier property | fixes, the type has both | `staticDictionaries`, `staticDictionariesErrors` |
 | A later part of the literal hides that the entries of a dictionary are still there | fixes, the literal is a dictionary | `staticDictionaries`, `staticDictionariesErrors` |

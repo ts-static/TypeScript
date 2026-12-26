@@ -435,40 +435,6 @@ func (w *conversionWalker) getMovedReader(target *Type, key partKey, partType *T
 	return &valueReader{failed: true}
 }
 
-// getSpreadReader returns the reader for a value that is spread into an object literal, whose type can be a union that is
-// ambiguous only without the properties that are replaced.
-func (w *conversionWalker) getSpreadReader(spread *ast.Node) *valueReader {
-	c := w.c
-	literal := spread.Parent
-	target := w.typeOf(literal)
-	replaced := make(map[string]bool)
-	isLater := false
-	for _, property := range literal.Properties() {
-		if isLater && property.Name() != nil {
-			if nameType := c.getLiteralTypeFromPropertyName(property.Name()); isTypeUsableAsPropertyName(nameType) {
-				replaced[getPropertyNameFromType(nameType)] = true
-			}
-		} else if isLater && ast.IsSpreadAssignment(property) {
-			for _, prop := range c.getPropertiesOfType(w.typeOf(property.Expression())) {
-				if prop.Flags()&ast.SymbolFlagsOptional == 0 {
-					replaced[prop.Name()] = true
-				}
-			}
-		}
-		isLater = isLater || property == spread
-	}
-	return &valueReader{part: func(member *Type, key partKey, partType *Type) *valueReader {
-		if isMethodKey(w.c, member, key) {
-			// Such a spread is an error.
-			return nil
-		}
-		if !key.isRest && replaced[key.name] {
-			return &valueReader{}
-		}
-		return w.getMovedReader(target, key, partType)
-	}}
-}
-
 // readElements converts the value that a `for...of` statement iterates over.
 func (w *conversionWalker) readElements(statement *ast.Node) {
 	if getReader := w.getElementsReader(statement); getReader != nil {

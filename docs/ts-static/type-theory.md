@@ -118,6 +118,8 @@ It isn't enough to report members that no value can reach. In `{ x: 1; y?: strin
 
 A union that nobody wrote is reduced instead: `[animal, dog]` has the type `Animal[]`.
 
+A property that is optional in a later spread gets such a union too, because its value can come from either side: in `{ ...a, ...b }` with `a: { pet: Dog }` and `b: { pet?: Animal }`, `pet` is an `Animal`. As with `b.pet ?? a.pet`, the value is converted to this type, whichever side it comes from, so a remaining `Dog` loses its `bark`. A property that is missing on both sides stays missing. With three or more parts, a value is converted once, to the type that the property has in the end. If that type depends on another part that is a union, such as `{ ...a, ...e }` with `e: { kind: "a"; pet?: Animal } | { kind: "b"; pet?: Cat }`, the literal is an error for now.
+
 A union that depends on a type parameter is only checked where it is declared. With `type OrDog<T> = T | Dog`, the type `OrDog<Animal>` is `Animal | Dog`. It is neither an error nor reduced to `Animal`: a generic function can return a whole `Dog` as `T | Dog`, and a reduced type would hide that it has a `bark`. A `Dog` that is converted directly to `OrDog<Animal>` becomes an `Animal`, because that is the first member it converts to there.
 
 ## Using a union value
@@ -614,5 +616,5 @@ The compiler has parts of this. All of its answers are right, but it doesn't alw
 ## Consequences for the compiler
 
 - **Unions keep their written order.** TypeScript sorts the members, so that `A | B` and `B | A` are the same type. With `static` they are different types that convert to each other without a copy, unless labels of functions have to change. Only keywords such as `undefined`, `string` and `boolean` have no position, because no conversion depends on it. `double` and `bigint` have one. An inferred union has the order in which its parts appear in the source, and narrowing keeps the order of the declared type.
-- **Most comparisons are a plain `===`.** Only objects, arrays, two `double` values that can be `NaN`, and literals next to several types of numbers need more. Reads and spreads need no emitted code, unless a read gives a function that needs a label.
+- **Most comparisons are a plain `===`.** Only objects, arrays, two `double` values that can be `NaN`, and literals next to several types of numbers need more. Reads and spreads need no emitted code, unless a function needs a label, or a later spread can leave out a property and thereby changes its type, see "Members that lose their own values".
 - **Finding the member of a value** needs a test only if two members of the source convert differently. Data shows it by its contents. A function can't, so the index of its current type is stored with it as a label when it enters a union in which only its type tells two members apart (ADR 0007). The label is then part of the contents.

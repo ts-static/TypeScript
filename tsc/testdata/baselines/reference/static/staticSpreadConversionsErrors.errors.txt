@@ -1,0 +1,39 @@
+staticSpreadConversionsErrors.ts(12,38): error TS18199: Converting type 'Full' to type 'Address | Full | { zip: string; }' is not supported yet.
+staticSpreadConversionsErrors.ts(13,54): error TS18199: Converting type 'Full' to type 'Address | Full | { zip: string; }' is not supported yet.
+staticSpreadConversionsErrors.ts(14,98): error TS18199: Converting type 'Full' to type '{ x: 1; } | Full | { street: string; }' is not supported yet.
+staticSpreadConversionsErrors.ts(21,18): error TS18199: Converting type '() => Full' to type '() => Address' is not supported yet.
+
+
+==== staticSpreadConversionsErrors.ts (4 errors) ====
+    // Values in a spread that can't be converted yet to the type that the property has afterwards.
+    
+    
+    export {};
+    
+    type Address = { street: string };
+    type Full = { street: string; note: string };
+    const full: Full = { street: "Main St", note: "ring twice" };
+    
+    // The type of `at` depends on the event that is spread.
+    type Event = { type: "in"; at?: Address } | { type: "out"; at?: { zip: string } };
+    const written = (event: Event) => ({ at: full, ...event });
+                                         ~~
+!!! error TS18199: Converting type 'Full' to type 'Address | Full | { zip: string; }' is not supported yet.
+    const spread = (o: { at: Full }, event: Event) => ({ ...o, ...event });
+                                                         ~~~~
+!!! error TS18199: Converting type 'Full' to type 'Address | Full | { zip: string; }' is not supported yet.
+    const right = (o: { v: { x: 1 } } | { v: { street: string } }, change: { v?: Full }) => ({ ...o, ...change });
+                                                                                                     ~~~~~~~~~
+!!! error TS18199: Converting type 'Full' to type '{ x: 1; } | Full | { street: string; }' is not supported yet.
+    // It doesn't matter if every type has the value as it is.
+    const fine = (o: { at: Address }, event: Event) => ({ ...o, ...event });
+    
+    // A method would have to be replaced by another function.
+    const none: { get?: () => Address } = {};
+    const same: { get?: () => Full } = {};
+    const method = { get() { return full; }, ...none };
+                     ~~~
+!!! error TS18199: Converting type '() => Full' to type '() => Address' is not supported yet.
+    const unchanged = { get() { return full; }, ...same };
+    const property = { get: () => full, ...none };
+    
