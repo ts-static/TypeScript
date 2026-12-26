@@ -1020,3 +1020,98 @@ const bt = (p: { x?: double }, q: undefined): boolean => p === q;
 >p : Symbol(p, Decl(staticEqualityErrors.ts, 144, 12))
 >q : Symbol(q, Decl(staticEqualityErrors.ts, 144, 30))
 
+// Next to an ever larger type, a function can also be in a class, in a type of the library, or in the type argument for a function
+// around a local type.
+class Callback {
+>Callback : Symbol(Callback, Decl(staticEqualityErrors.ts, 144, 65))
+
+    readonly call: () => double;
+>call : Symbol(Callback.call, Decl(staticEqualityErrors.ts, 148, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    constructor() {
+        this.call = () => 1.0;
+>this.call : Symbol(Callback.call, Decl(staticEqualityErrors.ts, 148, 16))
+>this : Symbol(Callback, Decl(staticEqualityErrors.ts, 144, 65))
+>call : Symbol(Callback.call, Decl(staticEqualityErrors.ts, 148, 16))
+    }
+}
+type GrowingClass<T> = { left?: GrowingClass<T[]>; right?: GrowingClass<{ inner: T }>; callback: Callback };
+>GrowingClass : Symbol(GrowingClass, Decl(staticEqualityErrors.ts, 153, 1))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 154, 18))
+>left : Symbol(left, Decl(staticEqualityErrors.ts, 154, 24))
+>GrowingClass : Symbol(GrowingClass, Decl(staticEqualityErrors.ts, 153, 1))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 154, 18))
+>right : Symbol(right, Decl(staticEqualityErrors.ts, 154, 50))
+>GrowingClass : Symbol(GrowingClass, Decl(staticEqualityErrors.ts, 153, 1))
+>inner : Symbol(inner, Decl(staticEqualityErrors.ts, 154, 73))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 154, 18))
+>callback : Symbol(callback, Decl(staticEqualityErrors.ts, 154, 86))
+>Callback : Symbol(Callback, Decl(staticEqualityErrors.ts, 144, 65))
+
+const ca = (p: GrowingClass<double>, q: GrowingClass<double>): boolean => p === q;
+>ca : Symbol(ca, Decl(staticEqualityErrors.ts, 155, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 155, 12))
+>GrowingClass : Symbol(GrowingClass, Decl(staticEqualityErrors.ts, 153, 1))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 155, 36))
+>GrowingClass : Symbol(GrowingClass, Decl(staticEqualityErrors.ts, 153, 1))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 155, 12))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 155, 36))
+
+type GrowingIterable<T> = { left?: GrowingIterable<T[]>; right?: GrowingIterable<{ inner: T }>; values: Iterable<T, undefined, undefined> };
+>GrowingIterable : Symbol(GrowingIterable, Decl(staticEqualityErrors.ts, 155, 82))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 156, 21))
+>left : Symbol(left, Decl(staticEqualityErrors.ts, 156, 27))
+>GrowingIterable : Symbol(GrowingIterable, Decl(staticEqualityErrors.ts, 155, 82))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 156, 21))
+>right : Symbol(right, Decl(staticEqualityErrors.ts, 156, 56))
+>GrowingIterable : Symbol(GrowingIterable, Decl(staticEqualityErrors.ts, 155, 82))
+>inner : Symbol(inner, Decl(staticEqualityErrors.ts, 156, 82))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 156, 21))
+>values : Symbol(values, Decl(staticEqualityErrors.ts, 156, 95))
+>Iterable : Symbol(Iterable, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 156, 21))
+
+const cb = (p: GrowingIterable<double>, q: GrowingIterable<double>): boolean => p === q;
+>cb : Symbol(cb, Decl(staticEqualityErrors.ts, 157, 5))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 157, 12))
+>GrowingIterable : Symbol(GrowingIterable, Decl(staticEqualityErrors.ts, 155, 82))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 157, 39))
+>GrowingIterable : Symbol(GrowingIterable, Decl(staticEqualityErrors.ts, 155, 82))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>p : Symbol(p, Decl(staticEqualityErrors.ts, 157, 12))
+>q : Symbol(q, Decl(staticEqualityErrors.ts, 157, 39))
+
+const cc = <T>(value: T): boolean => {
+>cc : Symbol(cc, Decl(staticEqualityErrors.ts, 158, 5))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 158, 12))
+>value : Symbol(value, Decl(staticEqualityErrors.ts, 158, 15))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 158, 12))
+
+    type Local<U> = { value: T; own: U; next?: Local<U[]> };
+>Local : Symbol(Local, Decl(staticEqualityErrors.ts, 158, 38))
+>U : Symbol(U, Decl(staticEqualityErrors.ts, 159, 15))
+>value : Symbol(value, Decl(staticEqualityErrors.ts, 159, 21))
+>T : Symbol(T, Decl(staticEqualityErrors.ts, 158, 12))
+>own : Symbol(own, Decl(staticEqualityErrors.ts, 159, 31))
+>U : Symbol(U, Decl(staticEqualityErrors.ts, 159, 15))
+>next : Symbol(next, Decl(staticEqualityErrors.ts, 159, 39))
+>Local : Symbol(Local, Decl(staticEqualityErrors.ts, 158, 38))
+>U : Symbol(U, Decl(staticEqualityErrors.ts, 159, 15))
+
+    const local: Local<double> = { value, own: 1.0 };
+>local : Symbol(local, Decl(staticEqualityErrors.ts, 160, 9))
+>Local : Symbol(Local, Decl(staticEqualityErrors.ts, 158, 38))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>value : Symbol(value, Decl(staticEqualityErrors.ts, 160, 34))
+>own : Symbol(own, Decl(staticEqualityErrors.ts, 160, 41))
+
+    return local === local;
+>local : Symbol(local, Decl(staticEqualityErrors.ts, 160, 9))
+>local : Symbol(local, Decl(staticEqualityErrors.ts, 160, 9))
+
+};
+

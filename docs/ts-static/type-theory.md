@@ -455,7 +455,9 @@ Then the plan is right for every level, by induction on the size of the value. I
 
 For `===` on two values of the same type, no literal widens, so the only question is whether the type contains a function. The endlessly many parts come from finitely many declarations, and each one can be decided once. Assume that its type parameters are data, and that every declaration it uses is data if the type arguments are. If its body then has no function, and all type arguments in it are data, the assumption holds for all versions: filling in data for a parameter puts data in the place of data. So `N<double>` is data, and so is `N<T>` with `T extends Data`.
 
-This needs a body that keeps its shape when a type argument is filled in. A conditional type, a part `T["x"]` and a mapped type over the keys of `T` don't, so error 18265 remains for them. It also remains for two different types, such as `N<double>` and `N<3>`, because each level compares its numbers in another way.
+The same search through the declarations also finds out whether a value can have a label, and which types a growing conversion meets. It gives the function types, unions, classes and open types that occur, and each question uses what it needs. For `===`, the fields of each class have to be data too, but not its methods, and a type parameter of the code around the types has to be data by its constraint.
+
+This needs a body that keeps its shape when a type argument is filled in. A conditional type, a part `T["x"]` and a mapped type over the keys of `T` don't, so error 18265 remains for them. As a type argument, they are fine if they are data. It also remains for two different types, such as `N<double>` and `N<3>`, because each level compares its numbers in another way.
 
 ### What this doesn't show
 

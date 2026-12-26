@@ -105,7 +105,7 @@ func (p *conversionPlanner) surveyGrowing(t *Type) *typeSurvey {
 		return nil
 	}
 	survey := p.surveyTypes([]*Type{t})
-	if survey.isUnknown || survey.hasNominal {
+	if survey.isUnknown || len(survey.nominals) != 0 {
 		return nil
 	}
 	return survey
@@ -114,9 +114,7 @@ func (p *conversionPlanner) surveyGrowing(t *Type) *typeSurvey {
 // surveyFindsFunction reports whether the values of the types can have a function, also in a type parameter that belongs to the code around the
 // type. The type parameters of a growingConversion never stand for a function that could need a label.
 func (p *conversionPlanner) surveyFindsFunction(survey *typeSurvey) bool {
-	return survey.hasFunction || core.Some(survey.parameters, func(parameter *Type) bool {
-		return !slices.Contains(survey.declaredParameters, parameter) && !p.c.growingParameters[parameter]
-	})
+	return survey.hasFunction || core.Some(survey.open, func(parameter *Type) bool { return !p.c.growingParameters[parameter] })
 }
 
 // holdsFunctionWhileGrowing is holdsFunction for a type that has a part that grows. It isn't known for other types.
@@ -467,7 +465,7 @@ func (p *conversionPlanner) getConstantParameters(declaration *Type, parameters 
 			}
 		}
 	})
-	if survey.isUnknown || survey.hasNominal {
+	if survey.isUnknown || len(survey.nominals) != 0 {
 		result = make([]bool, len(parameters))
 	}
 	if c.constantParameters == nil {

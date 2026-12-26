@@ -82,3 +82,26 @@ const sameLists = <T extends Data>(v: { [K in keyof T]?: T[] }, w: { [K in keyof
 const sameRecord = <K extends string>(v: Record<K, double>, w: Record<K, double>): boolean => v === w;
 console.log(sameNames<Point>({ x: "a" }, { x: "a" }), sameNames<Point>({ x: "a" }, { x: "b" }), sameNamesByCall<Point>({ x: "a" }, { x: "a" }));
 console.log(sameLists<Point>({ x: [{ x: 1.0 }] }, { x: [{ x: 1.0 }] }), sameLists<Point>({ x: [{ x: 1.0 }] }, {}), sameRecord<"a" | "b">({ a: 1.0, b: nan }, { a: 1.0, b: nan }));
+
+// The fields of a class are searched too, also next to an ever larger type, but not its methods.
+class Counter {
+    readonly count: bigint;
+    readonly history: Growing<double>;
+    constructor(count: bigint) {
+        this.count = count;
+        this.history = one;
+    }
+    next(): Counter {
+        return new Counter(this.count + 1);
+    }
+}
+type Counted<T> = { value: T; counter: Counter; next?: Counted<T[]> };
+const sameCounted = (v: Counted<double>, w: Counted<double>): boolean => v === w;
+const counted: Counted<double> = { value: 1.0, counter: new Counter(1) };
+console.log(sameCounted(counted, counted), sameCounted(counted, { value: 1.0, counter: new Counter(1).next() }));
+
+// Type arguments that are only known by a constraint. Calls of the first two are still an error, see ticket 131.
+const samePart = <T extends { x: double }>(v: Growing<T["x"]>, w: Growing<T["x"]>): boolean => v === w;
+const sameRest = <T extends Data>(v: Growing<Omit<T, "x">>, w: Growing<Omit<T, "x">>): boolean => v === w;
+const sameChoice = <T extends Data>(v: T extends string ? Growing<double> : Growing<T>, w: T extends string ? Growing<double> : Growing<T>): boolean => v === w;
+console.log(sameChoice<string>(one, one), sameChoice<string>(one, other), sameChoice<bigint>({ value: 1 }, { value: 1 }));

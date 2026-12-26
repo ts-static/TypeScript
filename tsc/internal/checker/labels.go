@@ -234,6 +234,11 @@ func (p *conversionPlanner) isLibraryMethod(symbol *ast.Symbol) bool {
 	return core.Some(symbol.Declarations(), ast.IsMethodSignatureDeclaration) && p.c.isDeclaredInLibrary(symbol)
 }
 
+// hasLibraryMethod reports whether a record type of the library has a method, as `Iterable` does.
+func (p *conversionPlanner) hasLibraryMethod(t *Type) bool {
+	return p.kindOf(t) == valueKindRecord && core.Some(p.c.getPropertiesOfType(t), p.isLibraryMethod)
+}
+
 // getPartUnion returns the union that decides about the labels in a part of a value, where t is the type of the value
 // and union the one that decides about its own labels.
 func (p *conversionPlanner) getPartUnion(t *Type, union *Type, key partKey) *Type {
@@ -295,6 +300,9 @@ func (p *conversionPlanner) someSignaturePart(signature *Signature, f func(part 
 
 // searchParts reports whether f is true for a type or a part of it. With functions, it also looks at the parameters and
 // results of functions. A type with too many parts gives the value of limit.
+//
+// The other searches ask questions that depend on more than one part at a time: findChangedLabels compares each union with the one
+// that the type arguments give, surveyTypes looks at declarations, and dataSearch at constraints. containsAny looks at more parts.
 func (p *conversionPlanner) searchParts(t *Type, functions bool, limit bool, f func(t *Type) bool) bool {
 	return p.searchNestedParts(t, functions, limit, 0 /*maxNested*/, f)
 }
@@ -429,6 +437,9 @@ const maxNestedInstantiations = 5
 // also finds an `Omit` that isn't right for the type arguments. It returns nil if nothing changes.
 //
 // In `type P<T> = { v: T; n?: P<[T, T]> }`, the parts never end. Then only the declarations can show that nothing changes.
+//
+// It isn't searchParts, because the parts of ambiguous members are looked at together, and because it has to know whether it
+// stopped early.
 func (p *conversionPlanner) findChangedLabels(signature *Signature) *labelChange {
 	generic := signature.target
 	if generic == nil || signature.mapper == nil || len(generic.TypeParameters()) == 0 {
@@ -507,10 +518,15 @@ type typeSurvey struct {
 	hasChoice bool
 	// A type is computed from others, so its declaration doesn't show its parts.
 	isUnknown bool
-	// There is a nominal type, whose parts are ignored.
-	hasNominal bool
-	// The type parameters that occur, and those that belong to the declarations.
-	parameters, declaredParameters []*Type
+	// The search has stopped, because such a type is in a declaration, or because there are too many types.
+	isUnfinished bool
+	// The nominal types that occur. Their parts are ignored.
+	nominals []*Type
+	// A type of the library has methods that need their object. They are ignored, too, because they never have a label.
+	hasLibraryMethod bool
+	// The type parameters that don't belong to the declarations, and types that are computed from them. The code around the types
+	// knows them only by their constraints.
+	open []*Type
 }
 
 func (s *typeSurvey) mayHaveFunction() bool {
@@ -520,6 +536,9 @@ func (s *typeSurvey) mayHaveFunction() bool {
 // surveyTypes looks at the declaration of each generic type, and at the type arguments that are written for it, instead of
 // filling them in. A program has only finitely many of these, so this ends for types that grow without end. Type parameters
 // are ignored, because they have no labels until they are filled in.
+//
+// It isn't searchParts, because its answer holds for all type arguments. It can't replace that either: it doesn't know which types
+// are filled in where, so it would find labels that a type doesn't have.
 func (p *conversionPlanner) surveyTypes(types []*Type) *typeSurvey {
 	return p.surveyDeclarations(types, nil /*visitInstance*/)
 }
@@ -528,25 +547,32 @@ func (p *conversionPlanner) surveyTypes(types []*Type) *typeSurvey {
 func (p *conversionPlanner) surveyDeclarations(types []*Type, visitInstance func(declared *Type, arguments []*Type)) *typeSurvey {
 	c := p.c
 	survey := &typeSurvey{}
-	visited := make(map[*Type]bool)
-	var stack []*Type
+	// A type parameter of the code around a declaration is also one of its parameters, so the same type is looked at both inside and
+	// outside of the declaration.
+	type place struct{ t, declaration *Type }
+	visited := make(map[place]bool)
+	var stack, parameters []*Type
+	var declaration *Type // The declared type that is searched, or nil outside of declarations
 	var visit func(t *Type) bool
 	visitAll := func(types []*Type) bool { return core.Some(types, visit) }
 	// Returns true to stop.
 	visit = func(t *Type) bool {
-		if isPrimitiveConversionType(t) || visited[t] {
+		if isPrimitiveConversionType(t) || visited[place{t, declaration}] {
 			return false
 		}
-		if t.flags&TypeFlagsTypeParameter != 0 {
-			visited[t] = true
-			survey.parameters = append(survey.parameters, t)
-			return false
-		}
-		if t.flags&TypeFlagsInstantiable != 0 || c.isGenericMappedType(t) || len(visited) > maxConversionPlans || c.isDeeplyNestedType(t, stack, maxNestedInstantiations) {
-			survey.isUnknown = true
+		isComputed := isUndecidedInProof(c, t)
+		if isComputed && declaration != nil || len(visited) > maxConversionPlans || c.isDeeplyNestedType(t, stack, maxNestedInstantiations) {
+			survey.isUnknown, survey.isUnfinished = true, true
 			return true
 		}
-		visited[t] = true
+		visited[place{t, declaration}] = true
+		if isComputed || t.flags&TypeFlagsTypeParameter != 0 {
+			survey.isUnknown = survey.isUnknown || isComputed
+			if !slices.Contains(parameters, t) {
+				survey.open = append(survey.open, t)
+			}
+			return false
+		}
 		stack = append(stack, t)
 		defer func() { stack = stack[:len(stack)-1] }()
 		switch {
@@ -559,21 +585,27 @@ func (p *conversionPlanner) surveyDeclarations(types []*Type, visitInstance func
 			return visitAll(t.Types())
 		case p.kindOf(t) == valueKindNominal:
 			// Its values aren't converted, and findChangedLabels doesn't look into it either.
-			survey.hasNominal = true
+			survey.nominals = append(survey.nominals, t)
 			return false
 		case p.kindOf(t) == valueKindFunction:
 			survey.hasFunction = true
 		}
-		if declared, parameters, arguments := c.getDeclarationOfInstance(t); declared != nil {
-			survey.declaredParameters = append(survey.declaredParameters, parameters...)
+		if declared, declaredParameters, arguments := c.getDeclarationOfInstance(t); declared != nil {
 			if visitInstance != nil {
 				visitInstance(declared, arguments)
 			}
-			return visit(declared) || visitAll(arguments)
+			if visitAll(arguments) {
+				return true
+			}
+			outer, outerParameters := declaration, parameters
+			defer func() { declaration, parameters = outer, outerParameters }()
+			declaration, parameters = declared, declaredParameters
+			return visit(declared)
 		}
 		if p.kindOf(t) == valueKindFunction {
 			return core.Some(c.getSignaturesOfType(t, SignatureKindCall), func(signature *Signature) bool { return p.someSignaturePart(signature, visit) })
 		}
+		survey.hasLibraryMethod = survey.hasLibraryMethod || p.hasLibraryMethod(t)
 		return p.someDataPart(t, visit)
 	}
 	visitAll(types)

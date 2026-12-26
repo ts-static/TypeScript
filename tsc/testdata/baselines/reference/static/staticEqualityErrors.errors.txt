@@ -75,9 +75,12 @@ staticEqualityErrors.ts(139,84): error TS18225: Values of types 'T' and 'T' cann
 staticEqualityErrors.ts(142,43): error TS2367: This comparison appears to be unintentional because the types '{}' and 'string' have no overlap.
 staticEqualityErrors.ts(143,59): error TS2367: This comparison appears to be unintentional because the types '{ x?: double; }[]' and 'bigint[]' have no overlap.
 staticEqualityErrors.ts(144,68): error TS2367: This comparison appears to be unintentional because the types 'T' and 'string' have no overlap.
+staticEqualityErrors.ts(156,75): error TS18265: Comparing values of types 'GrowingClass<double>' and 'GrowingClass<double>' with '===' needs ever larger types.
+staticEqualityErrors.ts(158,81): error TS18224: Values of types 'GrowingIterable<double>' and 'GrowingIterable<double>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+staticEqualityErrors.ts(162,12): error TS18225: Values of types 'Local<double>' and 'Local<double>' cannot be compared with '===' when option 'static' is enabled, because type parameter 'T' can stand for a type with functions. Add 'Data' to its constraint.
 
 
-==== staticEqualityErrors.ts (73 errors) ====
+==== staticEqualityErrors.ts (76 errors) ====
     type Point = { x: double };
     
     // Functions can't be compared, and neither can values that contain one on both sides.
@@ -376,4 +379,28 @@ staticEqualityErrors.ts(144,68): error TS2367: This comparison appears to be uni
                                                                        ~~~~~~~
 !!! error TS2367: This comparison appears to be unintentional because the types 'T' and 'string' have no overlap.
     const bt = (p: { x?: double }, q: undefined): boolean => p === q;
+    
+    // Next to an ever larger type, a function can also be in a class, in a type of the library, or in the type argument for a function
+    // around a local type.
+    class Callback {
+        readonly call: () => double;
+        constructor() {
+            this.call = () => 1.0;
+        }
+    }
+    type GrowingClass<T> = { left?: GrowingClass<T[]>; right?: GrowingClass<{ inner: T }>; callback: Callback };
+    const ca = (p: GrowingClass<double>, q: GrowingClass<double>): boolean => p === q;
+                                                                              ~~~~~~~
+!!! error TS18265: Comparing values of types 'GrowingClass<double>' and 'GrowingClass<double>' with '===' needs ever larger types.
+    type GrowingIterable<T> = { left?: GrowingIterable<T[]>; right?: GrowingIterable<{ inner: T }>; values: Iterable<T, undefined, undefined> };
+    const cb = (p: GrowingIterable<double>, q: GrowingIterable<double>): boolean => p === q;
+                                                                                    ~~~~~~~
+!!! error TS18224: Values of types 'GrowingIterable<double>' and 'GrowingIterable<double>' cannot be compared with '===' when option 'static' is enabled, because both can be or contain a function.
+    const cc = <T>(value: T): boolean => {
+        type Local<U> = { value: T; own: U; next?: Local<U[]> };
+        const local: Local<double> = { value, own: 1.0 };
+        return local === local;
+               ~~~~~~~~~~~~~~~
+!!! error TS18225: Values of types 'Local<double>' and 'Local<double>' cannot be compared with '===' when option 'static' is enabled, because type parameter 'T' can stand for a type with functions. Add 'Data' to its constraint.
+    };
     

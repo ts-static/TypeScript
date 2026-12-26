@@ -966,3 +966,142 @@ console.log(sameLists<Point>({ x: [{ x: 1.0 }] }, { x: [{ x: 1.0 }] }), sameList
 >b : double
 >nan : double
 
+// The fields of a class are searched too, also next to an ever larger type, but not its methods.
+class Counter {
+>Counter : Counter
+
+    readonly count: bigint;
+>count : bigint
+
+    readonly history: Growing<double>;
+>history : Growing<double>
+
+    constructor(count: bigint) {
+>count : bigint
+
+        this.count = count;
+>this.count = count : bigint
+>this.count : bigint
+>this : Counter
+>count : bigint
+>count : bigint
+
+        this.history = one;
+>this.history = one : Growing<double>
+>this.history : Growing<double>
+>this : Counter
+>history : Growing<double>
+>one : Growing<double>
+    }
+    next(): Counter {
+>next : () => Counter
+
+        return new Counter(this.count + 1);
+>new Counter(this.count + 1) : Counter
+>Counter : typeof Counter
+>this.count + 1 : bigint
+>this.count : bigint
+>this : Counter
+>count : bigint
+>1 : 1
+    }
+}
+type Counted<T> = { value: T; counter: Counter; next?: Counted<T[]> };
+>Counted : Counted<T>
+>value : T
+>counter : Counter
+>next : Counted<T[]> | undefined
+
+const sameCounted = (v: Counted<double>, w: Counted<double>): boolean => v === w;
+>sameCounted : (v: Counted<double>, w: Counted<double>) => boolean
+>(v: Counted<double>, w: Counted<double>): boolean => v === w : (v: Counted<double>, w: Counted<double>) => boolean
+>v : Counted<double>
+>w : Counted<double>
+>v === w : boolean
+>v : Counted<double>
+>w : Counted<double>
+
+const counted: Counted<double> = { value: 1.0, counter: new Counter(1) };
+>counted : Counted<double>
+>{ value: 1.0, counter: new Counter(1) } : { value: double; counter: Counter; }
+>value : double
+>1.0 : 1.0
+>counter : Counter
+>new Counter(1) : Counter
+>Counter : typeof Counter
+>1 : 1
+
+console.log(sameCounted(counted, counted), sameCounted(counted, { value: 1.0, counter: new Counter(1).next() }));
+>console.log(sameCounted(counted, counted), sameCounted(counted, { value: 1.0, counter: new Counter(1).next() })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameCounted(counted, counted) : boolean
+>sameCounted : (v: Counted<double>, w: Counted<double>) => boolean
+>counted : Counted<double>
+>counted : Counted<double>
+>sameCounted(counted, { value: 1.0, counter: new Counter(1).next() }) : boolean
+>sameCounted : (v: Counted<double>, w: Counted<double>) => boolean
+>counted : Counted<double>
+>{ value: 1.0, counter: new Counter(1).next() } : { value: double; counter: Counter; }
+>value : double
+>1.0 : 1.0
+>counter : Counter
+>new Counter(1).next() : Counter
+>new Counter(1).next : () => Counter
+>new Counter(1) : Counter
+>Counter : typeof Counter
+>1 : 1
+>next : () => Counter
+
+// Type arguments that are only known by a constraint. Calls of the first two are still an error, see ticket 131.
+const samePart = <T extends { x: double }>(v: Growing<T["x"]>, w: Growing<T["x"]>): boolean => v === w;
+>samePart : <T extends { x: double; }>(v: Growing<T["x"]>, w: Growing<T["x"]>) => boolean
+><T extends { x: double }>(v: Growing<T["x"]>, w: Growing<T["x"]>): boolean => v === w : <T extends { x: double; }>(v: Growing<T["x"]>, w: Growing<T["x"]>) => boolean
+>x : double
+>v : Growing<T["x"]>
+>w : Growing<T["x"]>
+>v === w : boolean
+>v : Growing<T["x"]>
+>w : Growing<T["x"]>
+
+const sameRest = <T extends Data>(v: Growing<Omit<T, "x">>, w: Growing<Omit<T, "x">>): boolean => v === w;
+>sameRest : <T extends Data>(v: Growing<Omit<T, "x">>, w: Growing<Omit<T, "x">>) => boolean
+><T extends Data>(v: Growing<Omit<T, "x">>, w: Growing<Omit<T, "x">>): boolean => v === w : <T extends Data>(v: Growing<Omit<T, "x">>, w: Growing<Omit<T, "x">>) => boolean
+>v : Growing<Omit<T, "x">>
+>w : Growing<Omit<T, "x">>
+>v === w : boolean
+>v : Growing<Omit<T, "x">>
+>w : Growing<Omit<T, "x">>
+
+const sameChoice = <T extends Data>(v: T extends string ? Growing<double> : Growing<T>, w: T extends string ? Growing<double> : Growing<T>): boolean => v === w;
+>sameChoice : <T extends Data>(v: T extends string ? Growing<double> : Growing<T>, w: T extends string ? Growing<double> : Growing<T>) => boolean
+><T extends Data>(v: T extends string ? Growing<double> : Growing<T>, w: T extends string ? Growing<double> : Growing<T>): boolean => v === w : <T extends Data>(v: T extends string ? Growing<double> : Growing<T>, w: T extends string ? Growing<double> : Growing<T>) => boolean
+>v : T extends string ? Growing<double> : Growing<T>
+>w : T extends string ? Growing<double> : Growing<T>
+>v === w : boolean
+>v : T extends string ? Growing<double> : Growing<T>
+>w : T extends string ? Growing<double> : Growing<T>
+
+console.log(sameChoice<string>(one, one), sameChoice<string>(one, other), sameChoice<bigint>({ value: 1 }, { value: 1 }));
+>console.log(sameChoice<string>(one, one), sameChoice<string>(one, other), sameChoice<bigint>({ value: 1 }, { value: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>sameChoice<string>(one, one) : boolean
+>sameChoice : <T extends Data>(v: T extends string ? Growing<double> : Growing<T>, w: T extends string ? Growing<double> : Growing<T>) => boolean
+>one : Growing<double>
+>one : Growing<double>
+>sameChoice<string>(one, other) : boolean
+>sameChoice : <T extends Data>(v: T extends string ? Growing<double> : Growing<T>, w: T extends string ? Growing<double> : Growing<T>) => boolean
+>one : Growing<double>
+>other : Growing<double>
+>sameChoice<bigint>({ value: 1 }, { value: 1 }) : boolean
+>sameChoice : <T extends Data>(v: T extends string ? Growing<double> : Growing<T>, w: T extends string ? Growing<double> : Growing<T>) => boolean
+>{ value: 1 } : { value: bigint; }
+>value : bigint
+>1 : 1
+>{ value: 1 } : { value: bigint; }
+>value : bigint
+>1 : 1
+

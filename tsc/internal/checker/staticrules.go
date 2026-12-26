@@ -652,6 +652,10 @@ const maxAnySearchDepth = 5
 
 // containsAny returns whether a type is `any` or has a part that is. It returns true only once for each type,
 // because one error is enough.
+//
+// It isn't searchParts, because an `any` counts wherever it is: in the fields and methods of a class, the methods of the library,
+// the properties of a function, and next to a type parameter. someDataPart leaves these out, because their values are never
+// converted. A search that stops early can only miss an error, so the declarations of types without an end aren't needed.
 func (r *staticRules) containsAny(t *Type, depth int) bool {
 	c := r.c
 	if t.flags&TypeFlagsAny != 0 {
@@ -670,13 +674,9 @@ func (r *staticRules) containsAny(t *Type, depth int) bool {
 	case c.isArrayOrTupleType(t):
 		return core.Some(c.getTypeArguments(t), contains)
 	}
-	for _, signature := range c.getSignaturesOfType(t, SignatureKindCall) {
-		if contains(c.getReturnTypeOfSignature(signature)) ||
-			core.Some(signature.parameters, func(parameter *ast.Symbol) bool { return contains(c.getTypeOfSymbol(parameter)) }) {
-			return true
-		}
-	}
-	return core.Some(c.getIndexInfosOfType(t), func(info *IndexInfo) bool { return contains(info.valueType) }) ||
+	p := &conversionPlanner{c: c}
+	return core.Some(c.getSignaturesOfType(t, SignatureKindCall), func(signature *Signature) bool { return p.someSignaturePart(signature, contains) }) ||
+		core.Some(c.getIndexInfosOfType(t), func(info *IndexInfo) bool { return contains(info.valueType) }) ||
 		core.Some(c.getPropertiesOfType(t), func(property *ast.Symbol) bool { return contains(c.getTypeOfSymbol(property)) })
 }
 

@@ -145,3 +145,21 @@ const bq = (p: {}, q: string): boolean => p === q;
 const br = (p: { x?: double }[], q: bigint[]): boolean => p === q;
 const bs = <T extends { x?: double }>(p: T, q: string): boolean => p === q;
 const bt = (p: { x?: double }, q: undefined): boolean => p === q;
+
+// Next to an ever larger type, a function can also be in a class, in a type of the library, or in the type argument for a function
+// around a local type.
+class Callback {
+    readonly call: () => double;
+    constructor() {
+        this.call = () => 1.0;
+    }
+}
+type GrowingClass<T> = { left?: GrowingClass<T[]>; right?: GrowingClass<{ inner: T }>; callback: Callback };
+const ca = (p: GrowingClass<double>, q: GrowingClass<double>): boolean => p === q;
+type GrowingIterable<T> = { left?: GrowingIterable<T[]>; right?: GrowingIterable<{ inner: T }>; values: Iterable<T, undefined, undefined> };
+const cb = (p: GrowingIterable<double>, q: GrowingIterable<double>): boolean => p === q;
+const cc = <T>(value: T): boolean => {
+    type Local<U> = { value: T; own: U; next?: Local<U[]> };
+    const local: Local<double> = { value, own: 1.0 };
+    return local === local;
+};

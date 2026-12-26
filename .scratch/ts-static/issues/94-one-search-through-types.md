@@ -1,6 +1,6 @@
 # One way to search the parts of types
 
-Status: ready-for-agent
+Status: resolved
 Priority: low
 Milestone: 1b
 Blocked by: 92, 90. Together with the safeguards of ticket 91.
@@ -40,9 +40,20 @@ By the user on 2026-12-25, together with ticket 73:
 
 ## Done when
 
-- [ ] `isData` uses the shared search for types that never end, and the type theory describes the one rule
-- [ ] `isData` and `containsAny` use the shared functions for the parts of a type, or a comment says why not
-- [ ] A comment at each of the other searches says why it is separate
-- [ ] No baseline changes, except for a mistake that was found
-- [ ] Models 8, 13 and 14 find no difference
-- [ ] The difference to upstream isn't larger than before
+- [x] `isData` uses the shared search for types that never end, and the type theory describes the one rule
+- [x] `isData` and `containsAny` use the shared functions for the parts of a type, or a comment says why not
+- [x] A comment at each of the other searches says why it is separate
+- [x] No baseline changes, except for a mistake that was found
+- [x] Models 8, 13 and 14 find no difference
+- [x] The difference to upstream isn't larger than before
+
+## Comments
+
+Done on 2026-12-26.
+
+- `isData` still searches the parts first. If they never end, `isDataByDeclaration` uses `surveyTypes`, and also looks at the fields of the classes and the constraints of the open types that it finds.
+- `isData` gets the parts of unions, records, dictionaries and arrays from `someDataPart`. Three things stay its own: the fields of a class, the elements from `...T`, and types that are only known by a constraint.
+- `containsAny` uses only `someSignaturePart`. For the other parts it stays as it is, because an `any` also counts in classes, in methods of the library, in properties of functions and next to a type parameter, which `someDataPart` leaves out.
+- `surveyTypes` took a type parameter of a function for one of the declaration, if the declaration is a local type in this function. For `===`, that would have accepted functions. No program was found in which it gave a wrong label.
+- An ever larger type whose type argument is an `Omit` of a type parameter can now be compared. That was error 18265.
+- Calls with such type arguments are still an error, see ticket 131.

@@ -237,10 +237,10 @@ func (proof *declarationProof) orderTargets(c *Checker, source *Type, targets []
 // declarations show the answer, because the type arguments can be nested deeply.
 func (c *Checker) mentionsSome(t *Type, parameters map[*Type]bool) bool {
 	survey := (&conversionPlanner{c: c}).surveyTypes([]*Type{t})
-	if core.Some(survey.parameters, func(parameter *Type) bool { return parameters[parameter] }) {
+	if core.Some(survey.open, func(parameter *Type) bool { return parameters[parameter] }) {
 		return true
 	}
-	return (survey.isUnknown || survey.hasNominal) && c.mentionsAny(t, slices.Collect(maps.Keys(parameters)))
+	return (survey.isUnknown || len(survey.nominals) != 0) && c.mentionsAny(t, slices.Collect(maps.Keys(parameters)))
 }
 
 // isUndecidedInProof is true for types that can change their shape when a type argument is filled in. What holds for a type

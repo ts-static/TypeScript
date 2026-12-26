@@ -489,7 +489,7 @@ func (r *comparer) mayShareFunction(generic *Type, other *Type) bool {
 	}
 	isOpen := r.p.isGeneric(other)
 	mayHaveFunction := func(t *Type, open bool) bool {
-		return !(&dataSearch{c: c, seen: make(map[dataSearchKey]bool)}).isData(t, open)
+		return !newDataSearch(c).isData(t, open)
 	}
 	// The constraint `{}` accepts every type except `null` and `undefined`, as in TypeScript.
 	isAnything := func(t *Type, open bool) bool { return isUnknownType(t) || open && c.isEmptyObjectType(t) }
@@ -675,11 +675,10 @@ func (c *Checker) isData(t *Type) bool {
 	if result, ok := c.dataTypes[t]; ok {
 		return result.isData
 	}
-	s := &dataSearch{c: c, seen: make(map[dataSearchKey]bool)}
+	s := newDataSearch(c)
 	result := dataResult{isData: s.isData(t, false /*open*/), grows: s.endless}
 	if result.isData && result.grows {
-		s = &dataSearch{c: c, seen: make(map[dataSearchKey]bool), byDeclaration: true}
-		result.isData = s.isData(t, false /*open*/)
+		result.isData = c.isDataByDeclaration(t)
 		result.endless = !result.isData
 	}
 	if c.dataTypes == nil {
@@ -695,55 +694,85 @@ type dataResult struct {
 	endless bool // It does, and there is no function in the parts that were searched, but there could be one in the others.
 }
 
-type dataSearchKey struct {
-	t           *Type
-	open        bool
-	declaration *Type
+// isDataByDeclaration is isData for a type that contains ever larger types. These come from finitely many declarations, so
+// surveyTypes looks at each of them once, with its type parameters instead of type arguments, and at the type arguments. If it
+// finds no function, the type is data: filling in the type arguments puts data in the place of data. This needs types whose
+// parts stay the same otherwise. That isn't so for a conditional type, a part `T["x"]` or a mapped type over the keys of a type
+// parameter, so the survey is unfinished for these. It is also unfinished at its limit, so this never accepts a type that wasn't
+// searched completely.
+func (c *Checker) isDataByDeclaration(t *Type) bool {
+	p := &conversionPlanner{c: c}
+	seen := make(map[*Type]bool)
+	// Labels ignore the parts of a class and the constraints of open types, but `===` doesn't.
+	for types := []*Type{t}; len(types) != 0; {
+		survey := p.surveyTypes(types)
+		if survey.isUnfinished || survey.hasFunction || survey.hasLibraryMethod || len(seen) > maxConversionPlans {
+			return false
+		}
+		types = nil
+		for _, nominal := range survey.nominals {
+			if !seen[nominal] {
+				seen[nominal] = true
+				types = append(types, c.getFieldTypes(nominal)...)
+			}
+		}
+		for _, open := range survey.open {
+			if seen[open] {
+				continue
+			}
+			seen[open] = true
+			if open.flags&TypeFlagsConditional != 0 {
+				types = append(types, c.getTrueTypeFromConditionalType(open), c.getFalseTypeFromConditionalType(open))
+			} else if s := newDataSearch(c); !s.isData(open, false /*open*/) || s.endless {
+				return false
+			}
+		}
+	}
+	return true
 }
 
+// getFieldTypes returns the types of the fields of a class. Its methods aren't part of its values.
+func (c *Checker) getFieldTypes(t *Type) []*Type {
+	fields := core.Filter(c.getPropertiesOfType(t), func(property *ast.Symbol) bool { return property.Flags()&ast.SymbolFlagsMethod == 0 })
+	return core.Map(fields, c.getTypeOfSymbol)
+}
+
+type dataSearchKey struct {
+	t    *Type
+	open bool
+}
+
+// A dataSearch looks for functions in the parts of a type. It isn't searchParts, because a type that depends on a type parameter
+// is data if its constraint says so, while its functions only need labels if the type argument has some.
 type dataSearch struct {
 	c     *Checker
+	p     *conversionPlanner
 	seen  map[dataSearchKey]bool
 	depth int
 	// Some parts weren't searched. The others can still have a function.
 	endless bool
-	// Ever larger types come from finitely many declarations. This search looks at each of them once, with its type parameters
-	// instead of type arguments, and assumes that these stand for data. If the declaration then contains only data, so does the
-	// type for all type arguments that are data: filling them in puts data in the place of data. This needs types whose parts
-	// stay the same otherwise. That isn't so for a conditional type, a part `T["x"]` or a mapped type over the keys of a type
-	// parameter, so the search fails for these. It also fails at its limit, so it never accepts a type that it didn't finish.
-	byDeclaration bool
-	declaration   *Type   // The declared type that is searched, or nil outside of declarations
-	parameters    []*Type // Its type parameters
+}
+
+func newDataSearch(c *Checker) *dataSearch {
+	return &dataSearch{c: c, p: &conversionPlanner{c: c}, seen: make(map[dataSearchKey]bool)}
 }
 
 // isData is the method of the same name for a type that is only a constraint if open is set. The type argument can then have
 // more properties.
 func (s *dataSearch) isData(t *Type, open bool) bool {
-	c := s.c
+	c, p := s.c, s.p
 	t = c.getReducedType(t)
 	if t == c.dataType || t.flags&TypeFlagsAny != 0 || isPrimitiveConversionType(t) || t.flags&TypeFlagsVoidLike != 0 {
 		return true
 	}
-	if s.declaration != nil {
-		switch {
-		case t.flags&TypeFlagsTypeParameter != 0:
-			return slices.Contains(s.parameters, t)
-		case t.flags&(TypeFlagsConditional|TypeFlagsIndexedAccess|TypeFlagsSubstitution) != 0:
-			return false
-		}
-	}
-	if s.byDeclaration && c.isGenericMappedType(t) {
-		return false
-	}
-	key := dataSearchKey{t, open, s.declaration}
+	key := dataSearchKey{t, open}
 	if s.seen[key] {
 		// One part that contains a function decides the answer, so this one is part of itself or has no function.
 		return true
 	}
 	if s.depth >= maxConversionDepth || len(s.seen) > maxConversionPlans {
 		s.endless = true
-		return !s.byDeclaration
+		return true
 	}
 	s.seen[key] = true
 	s.depth++
@@ -752,8 +781,6 @@ func (s *dataSearch) isData(t *Type, open bool) bool {
 		return core.Every(types, func(t *Type) bool { return s.isData(t, open) })
 	}
 	switch {
-	case t.flags&TypeFlagsUnion != 0:
-		return all(t.Types(), open)
 	case t.flags&TypeFlagsIntersection != 0:
 		return open && slices.Contains(t.Types(), c.dataType) || all(t.Types(), open)
 	case t.flags&TypeFlagsTypeParameter != 0:
@@ -770,7 +797,7 @@ func (s *dataSearch) isData(t *Type, open bool) bool {
 		}
 		constraint := c.getBaseConstraintOfType(t)
 		return constraint != nil && s.isData(constraint, true /*open*/)
-	case t.flags&TypeFlagsObject == 0:
+	case t.flags&(TypeFlagsObject|TypeFlagsUnion) == 0:
 		return false
 	}
 	if source, _ := c.getOmitArguments(t); source != nil {
@@ -781,35 +808,22 @@ func (s *dataSearch) isData(t *Type, open bool) bool {
 		// others. A template such as `T[K]` isn't data, because the key can be that of a method.
 		return !open && s.isData(c.getTemplateTypeFromMappedType(t), false /*open*/)
 	}
-	switch (&conversionPlanner{c: c}).kindOf(t) {
+	switch p.kindOf(t) {
 	case valueKindFunction:
 		return false
+	case valueKindNominal:
+		return all(c.getFieldTypes(t), false /*open*/)
 	case valueKindArray:
-		return all(c.getTypeArguments(t), open)
-	}
-	if s.byDeclaration && !open {
-		if declaration, parameters, arguments := c.getDeclarationOfInstance(t); declaration != nil {
-			return all(arguments, false /*open*/) && s.isDataDeclaration(declaration, parameters)
+		if p.isGeneric(t) {
+			// someDataPart doesn't know the elements that come from `...T`.
+			return all(c.getTypeArguments(t), open)
+		}
+	case valueKindRecord:
+		if p.hasLibraryMethod(t) || open && !core.Some(c.getIndexInfosOfType(t), func(info *IndexInfo) bool { return info.keyType.flags&TypeFlagsString != 0 }) {
+			return false
 		}
 	}
-	isNominal := c.isNominalType(t)
-	infos := c.getIndexInfosOfType(t)
-	if open && !isNominal && !core.Some(infos, func(info *IndexInfo) bool { return info.keyType.flags&TypeFlagsString != 0 }) {
-		return false
-	}
-	return core.Every(infos, func(info *IndexInfo) bool { return s.isData(info.valueType, open) }) &&
-		core.Every(c.getPropertiesOfType(t), func(property *ast.Symbol) bool {
-			// The methods of a class aren't part of its values.
-			return isNominal && property.Flags()&ast.SymbolFlagsMethod != 0 || s.isData(c.getTypeOfSymbol(property), open && !isNominal)
-		})
-}
-
-// isDataDeclaration reports whether a declared type is data for all type arguments that are.
-func (s *dataSearch) isDataDeclaration(declaration *Type, parameters []*Type) bool {
-	outer, outerParameters := s.declaration, s.parameters
-	defer func() { s.declaration, s.parameters = outer, outerParameters }()
-	s.declaration, s.parameters = declaration, parameters
-	return s.isData(declaration, false /*open*/)
+	return !p.someDataPart(t, func(part *Type) bool { return !s.isData(part, open) })
 }
 
 // findOpenParameter returns the type parameter because of which a type isn't data, or nil if it contains a function anyway.

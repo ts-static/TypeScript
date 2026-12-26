@@ -147,10 +147,28 @@ const br = (p: { x?: double }[], q: bigint[]): boolean => p === q;
 const bs = <T extends { x?: double }>(p: T, q: string): boolean => p === q;
 const bt = (p: { x?: double }, q: undefined): boolean => p === q;
 
+// Next to an ever larger type, a function can also be in a class, in a type of the library, or in the type argument for a function
+// around a local type.
+class Callback {
+    readonly call: () => double;
+    constructor() {
+        this.call = () => 1.0;
+    }
+}
+type GrowingClass<T> = { left?: GrowingClass<T[]>; right?: GrowingClass<{ inner: T }>; callback: Callback };
+const ca = (p: GrowingClass<double>, q: GrowingClass<double>): boolean => p === q;
+type GrowingIterable<T> = { left?: GrowingIterable<T[]>; right?: GrowingIterable<{ inner: T }>; values: Iterable<T, undefined, undefined> };
+const cb = (p: GrowingIterable<double>, q: GrowingIterable<double>): boolean => p === q;
+const cc = <T>(value: T): boolean => {
+    type Local<U> = { value: T; own: U; next?: Local<U[]> };
+    const local: Local<double> = { value, own: 1.0 };
+    return local === local;
+};
+
 
 //// [staticEqualityErrors.js]
 import { equal as __equal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
-import { Handler as __Handler, Meter as __Meter, Foot as __Foot } from "./staticEqualityErrors.classes.mjs";
+import { Handler as __Handler, Meter as __Meter, Foot as __Foot, Callback as __Callback } from "./staticEqualityErrors.classes.mjs";
 // Functions can't be compared, and neither can values that contain one on both sides.
 const a = (p, q) => __equal(p, q);
 const b = (p, q) => !__equal(p, q);
@@ -267,6 +285,21 @@ const bq = (p, q) => p === q;
 const br = (p, q) => __equal(p, q);
 const bs = (p, q) => p === q;
 const bt = (p, q) => p === q;
+// Next to an ever larger type, a function can also be in a class, in a type of the library, or in the type argument for a function
+// around a local type.
+class Callback extends __Callback {
+    call;
+    constructor() {
+        super();
+        this.call = () => 1.0;
+    }
+}
+const ca = (p, q) => __equal(p, q);
+const cb = (p, q) => __equal(p, q);
+const cc = (value) => {
+    const local = { value, own: 1.0 };
+    return __equal(local, local);
+};
 function __bind_1(v, name) {
     const f = v?.[name];
     return f === void 0 || Object.hasOwn(v, name) ? f : f.bind(v);
@@ -276,6 +309,7 @@ import { Class as __Class } from "./ts-static-runtime.mjs";
 export class Handler extends __Class {}
 export class Meter extends __Class {}
 export class Foot extends __Class {}
+export class Callback extends __Class {}
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 

@@ -880,3 +880,78 @@ const bt = (p: { x?: double }, q: undefined): boolean => p === q;
 >p : { x?: double; }
 >q : undefined
 
+// Next to an ever larger type, a function can also be in a class, in a type of the library, or in the type argument for a function
+// around a local type.
+class Callback {
+>Callback : Callback
+
+    readonly call: () => double;
+>call : () => double
+
+    constructor() {
+        this.call = () => 1.0;
+>this.call = () => 1.0 : () => double
+>this.call : () => double
+>this : Callback
+>call : () => double
+>() => 1.0 : () => double
+>1.0 : 1.0
+    }
+}
+type GrowingClass<T> = { left?: GrowingClass<T[]>; right?: GrowingClass<{ inner: T }>; callback: Callback };
+>GrowingClass : GrowingClass<T>
+>left : GrowingClass<T[]> | undefined
+>right : GrowingClass<{ inner: T; }> | undefined
+>inner : T
+>callback : Callback
+
+const ca = (p: GrowingClass<double>, q: GrowingClass<double>): boolean => p === q;
+>ca : (p: GrowingClass<double>, q: GrowingClass<double>) => boolean
+>(p: GrowingClass<double>, q: GrowingClass<double>): boolean => p === q : (p: GrowingClass<double>, q: GrowingClass<double>) => boolean
+>p : GrowingClass<double>
+>q : GrowingClass<double>
+>p === q : boolean
+>p : GrowingClass<double>
+>q : GrowingClass<double>
+
+type GrowingIterable<T> = { left?: GrowingIterable<T[]>; right?: GrowingIterable<{ inner: T }>; values: Iterable<T, undefined, undefined> };
+>GrowingIterable : GrowingIterable<T>
+>left : GrowingIterable<T[]> | undefined
+>right : GrowingIterable<{ inner: T; }> | undefined
+>inner : T
+>values : Iterable<T, undefined, undefined>
+
+const cb = (p: GrowingIterable<double>, q: GrowingIterable<double>): boolean => p === q;
+>cb : (p: GrowingIterable<double>, q: GrowingIterable<double>) => boolean
+>(p: GrowingIterable<double>, q: GrowingIterable<double>): boolean => p === q : (p: GrowingIterable<double>, q: GrowingIterable<double>) => boolean
+>p : GrowingIterable<double>
+>q : GrowingIterable<double>
+>p === q : boolean
+>p : GrowingIterable<double>
+>q : GrowingIterable<double>
+
+const cc = <T>(value: T): boolean => {
+>cc : <T>(value: T) => boolean
+><T>(value: T): boolean => {    type Local<U> = { value: T; own: U; next?: Local<U[]> };    const local: Local<double> = { value, own: 1.0 };    return local === local;} : <T>(value: T) => boolean
+>value : T
+
+    type Local<U> = { value: T; own: U; next?: Local<U[]> };
+>Local : { value: T; own: U; next?: { value: T; own: U[]; next?: { value: T; own: U[][]; next?: { value: T; own: U[][][]; next?: { value: T; own: U[][][][]; next?: { value: T; own: U[][][][][]; next?: { value: T; own: U[][][][][][]; next?: { value: T; own: U[][][][][][][]; next?: { value: T; own: U[][][][][][][][]; next?: { value: T; own: U[][][][][][][][][]; next?: { value: T; own: U[][][][][][][][][][]; next?: any; }; }; }; }; }; }; }; }; }; }; }
+>value : T
+>own : U
+>next : { value: T; own: U[]; next?: { value: T; own: U[][]; next?: { value: T; own: U[][][]; next?: { value: T; own: U[][][][]; next?: { value: T; own: U[][][][][]; next?: { value: T; own: U[][][][][][]; next?: { value: T; own: U[][][][][][][]; next?: { value: T; own: U[][][][][][][][]; next?: { value: T; own: U[][][][][][][][][]; next?: { value: T; own: U[][][][][][][][][][]; next?: { value: T; own: U[][][][][][][][][][][]; next?: any; }; }; }; }; }; }; }; }; }; }; } | undefined
+
+    const local: Local<double> = { value, own: 1.0 };
+>local : { value: T; own: double; next?: { value: T; own: double[]; next?: { value: T; own: double[][]; next?: { value: T; own: double[][][]; next?: { value: T; own: double[][][][]; next?: { value: T; own: double[][][][][]; next?: { value: T; own: double[][][][][][]; next?: { value: T; own: double[][][][][][][]; next?: { value: T; own: double[][][][][][][][]; next?: { value: T; own: double[][][][][][][][][]; next?: { value: T; own: double[][][][][][][][][][]; next?: any; }; }; }; }; }; }; }; }; }; }; }
+>{ value, own: 1.0 } : { value: T; own: double; }
+>value : T
+>own : double
+>1.0 : 1.0
+
+    return local === local;
+>local === local : boolean
+>local : { value: T; own: double; next?: { value: T; own: double[]; next?: { value: T; own: double[][]; next?: { value: T; own: double[][][]; next?: { value: T; own: double[][][][]; next?: { value: T; own: double[][][][][]; next?: { value: T; own: double[][][][][][]; next?: { value: T; own: double[][][][][][][]; next?: { value: T; own: double[][][][][][][][]; next?: { value: T; own: double[][][][][][][][][]; next?: { value: T; own: double[][][][][][][][][][]; next?: any; }; }; }; }; }; }; }; }; }; }; }
+>local : { value: T; own: double; next?: { value: T; own: double[]; next?: { value: T; own: double[][]; next?: { value: T; own: double[][][]; next?: { value: T; own: double[][][][]; next?: { value: T; own: double[][][][][]; next?: { value: T; own: double[][][][][][]; next?: { value: T; own: double[][][][][][][]; next?: { value: T; own: double[][][][][][][][]; next?: { value: T; own: double[][][][][][][][][]; next?: { value: T; own: double[][][][][][][][][][]; next?: any; }; }; }; }; }; }; }; }; }; }; }
+
+};
+

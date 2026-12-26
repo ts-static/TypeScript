@@ -758,3 +758,149 @@ console.log(sameLists<Point>({ x: [{ x: 1.0 }] }, { x: [{ x: 1.0 }] }), sameList
 >b : Symbol(b, Decl(staticEqualityGeneric.ts, 81, 166))
 >nan : Symbol(nan, Decl(staticEqualityGeneric.ts, 4, 5))
 
+// The fields of a class are searched too, also next to an ever larger type, but not its methods.
+class Counter {
+>Counter : Symbol(Counter, Decl(staticEqualityGeneric.ts, 81, 178))
+
+    readonly count: bigint;
+>count : Symbol(Counter.count, Decl(staticEqualityGeneric.ts, 84, 15))
+
+    readonly history: Growing<double>;
+>history : Symbol(Counter.history, Decl(staticEqualityGeneric.ts, 85, 27))
+>Growing : Symbol(Growing, Decl(staticEqualityGeneric.ts, 48, 53))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+    constructor(count: bigint) {
+>count : Symbol(count, Decl(staticEqualityGeneric.ts, 87, 16))
+
+        this.count = count;
+>this.count : Symbol(Counter.count, Decl(staticEqualityGeneric.ts, 84, 15))
+>this : Symbol(Counter, Decl(staticEqualityGeneric.ts, 81, 178))
+>count : Symbol(Counter.count, Decl(staticEqualityGeneric.ts, 84, 15))
+>count : Symbol(count, Decl(staticEqualityGeneric.ts, 87, 16))
+
+        this.history = one;
+>this.history : Symbol(Counter.history, Decl(staticEqualityGeneric.ts, 85, 27))
+>this : Symbol(Counter, Decl(staticEqualityGeneric.ts, 81, 178))
+>history : Symbol(Counter.history, Decl(staticEqualityGeneric.ts, 85, 27))
+>one : Symbol(one, Decl(staticEqualityGeneric.ts, 55, 5))
+    }
+    next(): Counter {
+>next : Symbol(Counter.next, Decl(staticEqualityGeneric.ts, 90, 5))
+>Counter : Symbol(Counter, Decl(staticEqualityGeneric.ts, 81, 178))
+
+        return new Counter(this.count + 1);
+>Counter : Symbol(Counter, Decl(staticEqualityGeneric.ts, 81, 178))
+>this.count : Symbol(Counter.count, Decl(staticEqualityGeneric.ts, 84, 15))
+>this : Symbol(Counter, Decl(staticEqualityGeneric.ts, 81, 178))
+>count : Symbol(Counter.count, Decl(staticEqualityGeneric.ts, 84, 15))
+    }
+}
+type Counted<T> = { value: T; counter: Counter; next?: Counted<T[]> };
+>Counted : Symbol(Counted, Decl(staticEqualityGeneric.ts, 94, 1))
+>T : Symbol(T, Decl(staticEqualityGeneric.ts, 95, 13))
+>value : Symbol(value, Decl(staticEqualityGeneric.ts, 95, 19))
+>T : Symbol(T, Decl(staticEqualityGeneric.ts, 95, 13))
+>counter : Symbol(counter, Decl(staticEqualityGeneric.ts, 95, 29))
+>Counter : Symbol(Counter, Decl(staticEqualityGeneric.ts, 81, 178))
+>next : Symbol(next, Decl(staticEqualityGeneric.ts, 95, 47))
+>Counted : Symbol(Counted, Decl(staticEqualityGeneric.ts, 94, 1))
+>T : Symbol(T, Decl(staticEqualityGeneric.ts, 95, 13))
+
+const sameCounted = (v: Counted<double>, w: Counted<double>): boolean => v === w;
+>sameCounted : Symbol(sameCounted, Decl(staticEqualityGeneric.ts, 96, 5))
+>v : Symbol(v, Decl(staticEqualityGeneric.ts, 96, 21))
+>Counted : Symbol(Counted, Decl(staticEqualityGeneric.ts, 94, 1))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>w : Symbol(w, Decl(staticEqualityGeneric.ts, 96, 40))
+>Counted : Symbol(Counted, Decl(staticEqualityGeneric.ts, 94, 1))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticEqualityGeneric.ts, 96, 21))
+>w : Symbol(w, Decl(staticEqualityGeneric.ts, 96, 40))
+
+const counted: Counted<double> = { value: 1.0, counter: new Counter(1) };
+>counted : Symbol(counted, Decl(staticEqualityGeneric.ts, 97, 5))
+>Counted : Symbol(Counted, Decl(staticEqualityGeneric.ts, 94, 1))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>value : Symbol(value, Decl(staticEqualityGeneric.ts, 97, 34))
+>counter : Symbol(counter, Decl(staticEqualityGeneric.ts, 97, 46))
+>Counter : Symbol(Counter, Decl(staticEqualityGeneric.ts, 81, 178))
+
+console.log(sameCounted(counted, counted), sameCounted(counted, { value: 1.0, counter: new Counter(1).next() }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>sameCounted : Symbol(sameCounted, Decl(staticEqualityGeneric.ts, 96, 5))
+>counted : Symbol(counted, Decl(staticEqualityGeneric.ts, 97, 5))
+>counted : Symbol(counted, Decl(staticEqualityGeneric.ts, 97, 5))
+>sameCounted : Symbol(sameCounted, Decl(staticEqualityGeneric.ts, 96, 5))
+>counted : Symbol(counted, Decl(staticEqualityGeneric.ts, 97, 5))
+>value : Symbol(value, Decl(staticEqualityGeneric.ts, 98, 65))
+>counter : Symbol(counter, Decl(staticEqualityGeneric.ts, 98, 77))
+>new Counter(1).next : Symbol(Counter.next, Decl(staticEqualityGeneric.ts, 90, 5))
+>Counter : Symbol(Counter, Decl(staticEqualityGeneric.ts, 81, 178))
+>next : Symbol(Counter.next, Decl(staticEqualityGeneric.ts, 90, 5))
+
+// Type arguments that are only known by a constraint. Calls of the first two are still an error, see ticket 131.
+const samePart = <T extends { x: double }>(v: Growing<T["x"]>, w: Growing<T["x"]>): boolean => v === w;
+>samePart : Symbol(samePart, Decl(staticEqualityGeneric.ts, 101, 5))
+>T : Symbol(T, Decl(staticEqualityGeneric.ts, 101, 18))
+>x : Symbol(x, Decl(staticEqualityGeneric.ts, 101, 29))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticEqualityGeneric.ts, 101, 43))
+>Growing : Symbol(Growing, Decl(staticEqualityGeneric.ts, 48, 53))
+>T : Symbol(T, Decl(staticEqualityGeneric.ts, 101, 18))
+>w : Symbol(w, Decl(staticEqualityGeneric.ts, 101, 62))
+>Growing : Symbol(Growing, Decl(staticEqualityGeneric.ts, 48, 53))
+>T : Symbol(T, Decl(staticEqualityGeneric.ts, 101, 18))
+>v : Symbol(v, Decl(staticEqualityGeneric.ts, 101, 43))
+>w : Symbol(w, Decl(staticEqualityGeneric.ts, 101, 62))
+
+const sameRest = <T extends Data>(v: Growing<Omit<T, "x">>, w: Growing<Omit<T, "x">>): boolean => v === w;
+>sameRest : Symbol(sameRest, Decl(staticEqualityGeneric.ts, 102, 5))
+>T : Symbol(T, Decl(staticEqualityGeneric.ts, 102, 18))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticEqualityGeneric.ts, 102, 34))
+>Growing : Symbol(Growing, Decl(staticEqualityGeneric.ts, 48, 53))
+>Omit : Symbol(Omit, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticEqualityGeneric.ts, 102, 18))
+>w : Symbol(w, Decl(staticEqualityGeneric.ts, 102, 59))
+>Growing : Symbol(Growing, Decl(staticEqualityGeneric.ts, 48, 53))
+>Omit : Symbol(Omit, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticEqualityGeneric.ts, 102, 18))
+>v : Symbol(v, Decl(staticEqualityGeneric.ts, 102, 34))
+>w : Symbol(w, Decl(staticEqualityGeneric.ts, 102, 59))
+
+const sameChoice = <T extends Data>(v: T extends string ? Growing<double> : Growing<T>, w: T extends string ? Growing<double> : Growing<T>): boolean => v === w;
+>sameChoice : Symbol(sameChoice, Decl(staticEqualityGeneric.ts, 103, 5))
+>T : Symbol(T, Decl(staticEqualityGeneric.ts, 103, 20))
+>Data : Symbol(Data, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticEqualityGeneric.ts, 103, 36))
+>T : Symbol(T, Decl(staticEqualityGeneric.ts, 103, 20))
+>Growing : Symbol(Growing, Decl(staticEqualityGeneric.ts, 48, 53))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Growing : Symbol(Growing, Decl(staticEqualityGeneric.ts, 48, 53))
+>T : Symbol(T, Decl(staticEqualityGeneric.ts, 103, 20))
+>w : Symbol(w, Decl(staticEqualityGeneric.ts, 103, 87))
+>T : Symbol(T, Decl(staticEqualityGeneric.ts, 103, 20))
+>Growing : Symbol(Growing, Decl(staticEqualityGeneric.ts, 48, 53))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Growing : Symbol(Growing, Decl(staticEqualityGeneric.ts, 48, 53))
+>T : Symbol(T, Decl(staticEqualityGeneric.ts, 103, 20))
+>v : Symbol(v, Decl(staticEqualityGeneric.ts, 103, 36))
+>w : Symbol(w, Decl(staticEqualityGeneric.ts, 103, 87))
+
+console.log(sameChoice<string>(one, one), sameChoice<string>(one, other), sameChoice<bigint>({ value: 1 }, { value: 1 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>sameChoice : Symbol(sameChoice, Decl(staticEqualityGeneric.ts, 103, 5))
+>one : Symbol(one, Decl(staticEqualityGeneric.ts, 55, 5))
+>one : Symbol(one, Decl(staticEqualityGeneric.ts, 55, 5))
+>sameChoice : Symbol(sameChoice, Decl(staticEqualityGeneric.ts, 103, 5))
+>one : Symbol(one, Decl(staticEqualityGeneric.ts, 55, 5))
+>other : Symbol(other, Decl(staticEqualityGeneric.ts, 56, 5))
+>sameChoice : Symbol(sameChoice, Decl(staticEqualityGeneric.ts, 103, 5))
+>value : Symbol(value, Decl(staticEqualityGeneric.ts, 104, 94))
+>value : Symbol(value, Decl(staticEqualityGeneric.ts, 104, 108))
+
