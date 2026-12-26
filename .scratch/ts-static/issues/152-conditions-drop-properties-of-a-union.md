@@ -86,11 +86,24 @@ These bugs have the same cause, or probably the same, see "Bugs" in `docs/agents
 | 177 | The type of a constant forgets a record next to an empty one | from its text |
 | 183 | `v ?? w` has the type `{}` for a text | from its text |
 
+## Combinations
+
+- Generic code: a `T` next to other types, `OrDog<Animal>`, and a union that a type argument creates. `<S, T>(b: boolean, left: S, right: T): S | T` and the same function written for its types give the same.
+- Reads and patterns on members that convert to each other, such as `{ width?: double } | {}` (ticket 192)
+- Conversions of such a union to a written one, and to a record with all properties
+- Functions: labels that `?:`, `??`, lists and spreads need now, also in versions
+- Literals next to their base type, in conversions, `===` and `match` (tickets 134 and 166)
+- Narrowing after an assignment, which has to agree with "a type that is a member stays whole" (tickets 154 and 187)
+- Recursive types, types that grow, classes, dictionaries, tuples and template strings
+- `.d.ts` files: a return type that is such a union must not be an error there
+- Long lists of different records: compile time, and the length of types in errors
+
 ## Done when
 
 - [ ] Every ticket under "Parts" is resolved, or moved if it has another cause
 - [ ] The type theory, ADR 0004 and the spec say what was decided
 - [ ] No program above loses a property, with tests for `?:`, `??`, lists, several `return`s, `match`, spreads and `rest => rest`, and with functions and literals
+- [ ] Each combination has a test, or a sentence that says why it can't be affected
 - [ ] A written return type can be such a union, and a parameter, a handler and a declared type can't
 - [ ] The error for new values has a test for `return`, an inferred type, literals, and values that lose nothing
 - [ ] The playground's tour has the new behavior in "Change only some properties", which was written for ticket 144

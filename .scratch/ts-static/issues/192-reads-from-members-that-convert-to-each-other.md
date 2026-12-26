@@ -24,6 +24,8 @@ console.log(info, (info.width ?? 0.0) * 2.0); // { width: 'wide' } NaN
 
 The two members of the union convert to each other. Written by hand, `{ width?: double } | {}` is error 18220, but nothing reports it for the type of a read. It is the same for `{ size?: double; note?: string }` next to `{ note?: string }`. Ticket 156 is about the same place, but loses data there, and no type is false.
 
+Ticket 152 doesn't fix this: it allows such unions as inferred types, so they become more common. The value has to be converted by the member that it belongs to.
+
 Found with model 18 (ticket 52) on 2026-12-26, at f5479906e8.
 
 ## Done when

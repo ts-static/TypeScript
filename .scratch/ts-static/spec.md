@@ -178,7 +178,7 @@ const text = match(value,
 
    **Order of the next tickets**, from 2026-12-26. Later ones rely on decisions or code of earlier ones:
 
-   1. Ticket 152: an inferred union drops nothing. It changes the types of `?:`, `??`, lists, `match` and spreads, so check afterwards what is left of its parts, and of tickets 185, 191, 192 and 195.
+   1. Ticket 152: an inferred union drops nothing. It changes the types of `?:`, `??`, lists, `match` and spreads, so check afterwards what is left of its parts, and of tickets 185, 191 and 195. Ticket 192 stays, and gets more common.
    2. Ticket 201: small independent bugs, first ticket 200, which has to come before 93
    3. What "fits" means: 138, then 161
    4. Ticket 202: a `T` is treated as its constraint
@@ -189,7 +189,7 @@ const text = match(value,
    9. Ticket 142, steps 1 and 2, with tickets 122, 133, 46 and 131
    10. Ticket 206: `match` and tests on a `T`, with 136 before its part 145
    11. Ticket 142, steps 4 and 5, with ticket 95
-   12. 93, if the user decides for it after its experiment, then overloads (17)
+   12. 93, if the user decides for it. Measure again first, because 152 and 138 change the same rules. Then overloads (17).
    13. 137, ticket 142 steps 3, 6 and 7, 22, 23, then 24
 
    Bugs that are part of one of these tickets have a `Part of:` line. New ones are in `findings.md` until they are sorted.

@@ -2,7 +2,7 @@
 
 Status: ready-for-agent
 Milestone: 1b
-Blocked by: 152 for ticket 192 only, check again after it
+Blocked by: 152 for ticket 192 only, which allows the unions that 192 is about, so it doesn't fix it
 
 Spec: `.scratch/ts-static/spec.md`
 Read: the tickets in the table below, with their `Read:` lines
