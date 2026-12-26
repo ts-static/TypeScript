@@ -80,9 +80,8 @@ const knownMissing = <K extends string>(): { [P in K | "a"]?: double }["a"] => u
 const knownUnion = <K extends string>(): { [P in K | "a"]: bigint | double }["a"] => 0;
 const knownDouble = <K extends string>(): { [P in K | "a"]: bigint | double }["a"] => 0.5;
 const knownList = <K extends string>(): ({ [P in K | "a"]?: double }["a"] | string)[] => [1, 1.5, "x", undefined];
-const knownField = <T extends { name: string }>(form: Form<T>): Form<T>["name"] => form["name"];
 const setKnown = <K extends keyof Person>(key: K, entry: Form<Person>[K]): Form<Person>[K] => entry;
-console.log("known", known(), knownOptional(), knownMissing(), knownUnion(), knownDouble(), knownList(), knownField(form));
+console.log("known", known(), knownOptional(), knownMissing(), knownUnion(), knownDouble(), knownList());
 console.log("call", setKnown("age", { value: 7, touched: true }));
 
 // Comparisons, operators and `match`
@@ -90,3 +89,24 @@ const isOne = <K extends "a" | "b">(values: { [P in K]: double }, key: K): boole
 const next = <K extends "a" | "b">(value: { [P in K]: double }[K]): double => value + 1.0;
 const kind = <K extends "a" | "b">(value: { [P in K]: double | string }[K]): string => match(value, (s: string) => s, (d: double) => "a double");
 console.log("compared", isOne({ a: 1 }, "a"), next<"a">(1), kind<"a">("text"), kind<"a">(1.5));
+
+// Known keys of a mapped type over `keyof T`: `T` can be `never` too. Reads have the type of the content.
+type Named = { name: string };
+type Flags<T> = { [P in keyof T]: boolean };
+const readName = <T extends Named>(form: Form<T>): Field<T["name"]> => form["name"];
+const readProperty = <T extends Named>(form: Form<T>): Field<T["name"]> => form.name;
+const readFlag = <T extends Named>(flags: Flags<T>): boolean => flags.name;
+const keepName = <T extends Named>(entry: Form<T>["name"]): Form<T>["name"] => entry;
+const nameOrText = <T extends Named>(entry: Form<T>["name"]): Form<T>["name"] | string | undefined => entry;
+const listNames = <T extends Named>(entries: Form<T>["name"][]): { entries: Form<T>["name"][] } => ({ entries });
+const sameName = <T extends Named>(value: T["name"]): Same<T>["name"] => value;
+const narrowedName = <T extends Named>(entry: Wide<T>["name"]): Form<T>["name"] => entry;
+const contentOf = <T extends Named>(entry: Form<T>["name"]): Field<T["name"]> => entry;
+const asString = <T extends Named>(entry: Form<T>["name"]): string => entry.value;
+const newFlag = <T extends Named>(list: T[]): boolean => true;
+console.log("names", readName(form), readProperty(form), readFlag<Named>({ name: true }), keepName<Person>(form.name), nameOrText<Person>(form.name));
+console.log("more", listNames<Person>([form.name]), sameName<Person>("Ann"), narrowedName<Person>(wide.name), contentOf<Person>(form.name), asString<Person>(form.name), newFlag([]));
+
+// A mapped type over another one with a known key is never `never`.
+const nested = <K extends string>(): Flags<{ [P in K | "a"]: double }>["a"] => true;
+console.log("nested", nested());

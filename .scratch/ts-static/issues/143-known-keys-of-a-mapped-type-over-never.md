@@ -1,6 +1,6 @@
 # New values for a known key of a mapped type if `T` is `never`
 
-Status: ready-for-agent
+Status: done
 Priority: high
 Blocked by: none
 
@@ -40,6 +40,15 @@ Tried in ticket 121: it is one condition in `acceptsNewEntry` in `checker/static
 
 ## Done when
 
-- [ ] `isValid` is an error, also with `form.name`, `?`, `-?` and an alias
-- [ ] `readName` is an error that suggests `{ value: T["name"] }`, which compiles
-- [ ] The type theory describes it
+- [x] `isValid` is an error, also with `form.name`, `?`, `-?` and an alias
+- [x] `readName` is an error that suggests `{ value: T["name"] }`, which compiles
+- [x] The type theory describes it
+
+## Comments
+
+Done on 2026-12-26, see `getMappedTypeThatCanBeNever` in `checker/staticgenerickeys.go`. Covered by `staticMappedNeverKeys` and `staticMappedNeverKeysErrors`. Follows from the rule:
+
+- `Form<Form<T>>["name"]` and `Flags<T & { age: bigint }>["age"]` accept no new value either, because they are `never` for `T = never`. `Flags<{ [P in K | "a"]: double }>["a"]` does.
+- `Form<T>["name"]["value"]` doesn't accept a `T["name"]`
+- A value that already has the type still converts to it, also in unions, lists and records. A `T["name"]` converts to `Same<T>["name"]`, and an entry `Wide<T>["name"]` to `Form<T>["name"]`.
+- The error suggests a type only if the value converts to it, so there is no suggestion for `Form<Form<T>>["name"]`, as in ticket 121

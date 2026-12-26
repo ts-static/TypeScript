@@ -70,6 +70,26 @@ const h1 = <T, K extends keyof T, L extends keyof T>(form: Form<T>, k: L): Form<
 const h2 = <T, K extends keyof T>(entry: { [P in keyof T]: bigint }[K]): Form<T>[K] => entry;
 const h3 = <K extends Name>(): Record<K, double>[K] => "x";
 
+// A known key of a mapped type over `keyof T`, because `T` can be `never`
+type Named = { name: string };
+type Flags<T> = { [P in keyof T]: boolean };
+const isValid = <T extends Named>(list: T[]): Flags<T>["name"] => true;
+const noFlag: never = isValid([]);
+const readName = <T extends Named>(form: { [P in keyof T]: { value: T[P] } }): { [P in keyof T]: { value: T[P] } }["name"] => form["name"];
+const i1 = <T extends Named>(form: Form<T>): Form<T>["name"] => form.name;
+const i2 = <T extends Named>(): { [P in keyof T]?: boolean }["name"] => true;
+const i3 = <T extends Named>(): { [P in keyof T]?: boolean }["name"] => undefined;
+const i4 = <T extends { name?: string }>(): { [P in keyof T]-?: boolean }["name"] => true;
+const i5 = <T extends Named>(t: T): Required<T>["name"] => t.name;
+const i6 = <T extends Named>(name: T["name"]): Form<T>["name"]["value"] => name;
+const i7 = <T extends Named>(name: T["name"]): Form<Form<T>>["name"] => ({ value: { value: name, touched: false }, touched: false });
+const i8 = <T extends Named>(): Flags<T & { age: bigint }>["age"] => true;
+const i9 = <T extends Named>(): Flags<T>["name"] | string => true;
+const i10 = <T extends Named>(): { flag: Flags<T>["name"] } => ({ flag: true });
+const i11 = <T extends Named>(): { [P in keyof T]: double }["name"] => 1;
+const i12 = <T extends Named>(form: Form<T>, other: Field<T["name"]>): Form<T>["name"] => form.name ?? other;
+const i13 = <T extends { name: string; age: bigint }>(): Flags<T>["name" | "age"] => true;
+
 
 //// [staticMappedNeverKeysErrors.js]
 // `K` can be `never`, and then an entry `Form<T>[K]` of a mapped type has no values. So no new value converts to it.
@@ -119,4 +139,27 @@ const g2 = () => 0.5;
 const h1 = () => { };
 const h2 = (entry) => entry;
 const h3 = () => "x";
+const isValid = (list) => true;
+const noFlag = isValid([]);
+const readName = (form) => __get_1(form, "name");
+const i1 = (form) => __get_1(form, "name");
+const i2 = () => true;
+const i3 = () => undefined;
+const i4 = () => true;
+const i5 = (t) => t.name;
+const i6 = (name) => name;
+const i7 = (name) => ({ value: { value: name, touched: false }, touched: false });
+const i8 = () => true;
+const i9 = () => true;
+const i10 = () => ({ flag: true });
+const i11 = () => 1n;
+const i12 = (form, other) => __convert_1(__get_1(form, "name")) ?? other;
+const i13 = () => true;
+function __get_1(v, name) {
+    const p = v?.[name];
+    return p === void 0 || Object.hasOwn(v, name) || Object.getPrototypeOf(v) !== Object.prototype ? p : void 0;
+}
+function __convert_1(v) {
+    return { value: v.value, touched: v.touched };
+}
 export {};

@@ -19,7 +19,7 @@ For each rule, small programs were compiled with `static` and run, about 300 in 
 
 ## Summary
 
-The review found 14 new rules that can fail: tickets 55 to 68. All of these are done, and so are ticket 77, which the work on ticket 68 found, and tickets 35, 45, 48 and 49, which were known before. The work on ticket 48 found ticket 96, which is done, and that one found ticket 121, which is done too. Ticket 121 found ticket 143, which is still open. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
+The review found 14 new rules that can fail: tickets 55 to 68. All of these are done, and so are ticket 77, which the work on ticket 68 found, and tickets 35, 45, 48 and 49, which were known before. The work on ticket 48 found ticket 96, which is done, and that one found ticket 121, which is done too. Ticket 121 found ticket 143, which is done as well. Most of the new ones are in generic code, where a rule looks only at the constraint of a type parameter, and in literals and patterns with keys or elements that aren't known.
 
 ## Claims without proof
 
@@ -98,7 +98,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. All of these are 
 | --- | --- | --- |
 | A value converts to `T["a"]` if it fits the constraint | bans | `staticExactPartsErrors` |
 | A value converts to `Sizes[K]` if it fits every property, also if `K` is `never` | bans | `staticNeverKeysErrors`, `staticNeverKeys` |
-| The same for a mapped type, such as `{ [P in K]: double }[K]` | bans | `staticMappedNeverKeysErrors`, `staticMappedNeverKeys` |
+| The same for a mapped type, such as `{ [P in K]: double }[K]`, or `{ [P in keyof T]: double }["a"]` if `T` is `never` | bans | `staticMappedNeverKeysErrors`, `staticMappedNeverKeys` |
 | The same for a known key, such as `{ [P in keyof T]: double }["a"]`, if `T` is `never` | **open** | ticket 143 |
 | `U["a"]` converts to `T["a"]` if `U` converts to `T`, also if `U` has no `a` | bans | `staticExactPartsErrors` |
 | A key converts to `keyof T` if it fits the constraint | bans, except for the keys that the constraint requires | `staticExactPartsErrors` |

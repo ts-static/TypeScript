@@ -24,7 +24,7 @@ import (
 //   - A type argument can have smaller properties than the constraint, and lack the optional ones. So only a value that fits for
 //     every `T` converts to `T["a"]` or `keyof T`. A read of `t["a"]` has the type that the constraint declares.
 //   - No new value converts to `Sizes[K]`, or to an entry `{ [P in K]: E }[K]` of a mapped type, because `K` can be `never`. The
-//     second is part of getSimplifiedIndexedAccessTypeWorker.
+//     second is part of getSimplifiedIndexedAccessTypeWorker. The same goes for `{ [P in keyof T]: E }["a"]`, because `T` can.
 
 // hasNoKeys reports whether `keyof` is `never` for a type because it is neither a record nor a dictionary.
 func (c *Checker) hasNoKeys(t *Type) bool {
@@ -100,10 +100,29 @@ func (c *Checker) copiesProperties(mappedType *Type) bool {
 }
 
 // acceptsNewEntry reports whether a value converts to an access of a generic mapped type if it converts to the type of the entries.
-// It doesn't for `{ [P in K]: E }[K]`, because `K` can be `never`, and then the access has no values. With a known key, it doesn't if
-// the mapped type removes the `?`, but the entry can still be missing. Then the type excludes an `undefined` that the entry can have.
+// It doesn't for `{ [P in K]: E }[K]` and `{ [P in keyof T]: E }["a"]`, because `K` and `T` can be `never`, and then the access has no
+// values. With another known key, it doesn't if the mapped type removes the `?`, but the entry can still be missing. Then the type
+// excludes an `undefined` that the entry can have.
 func (c *Checker) acceptsNewEntry(mappedType *Type, index *Type) bool {
-	return !c.static || !c.isGenericIndexType(index) && (getMappedTypeOptionality(mappedType) >= 0 || !c.mayMissKey(mappedType, index))
+	return !c.static || !c.isGenericIndexType(index) && c.getMappedTypeThatCanBeNever(mappedType) == nil &&
+		(getMappedTypeOptionality(mappedType) >= 0 || !c.mayMissKey(mappedType, index))
+}
+
+// getMappedTypeThatCanBeNever returns the `T` of a mapped type over `keyof T` if it can be `never`, because the mapped type is
+// `never` then. It returns nil for any other type.
+func (c *Checker) getMappedTypeThatCanBeNever(t *Type) *Type {
+	if !c.isGenericMappedType(t) || c.getHomomorphicTypeVariable(core.OrElse(t.AsMappedType().target, t)) == nil {
+		return nil
+	}
+	source := c.getActualTypeVariable(c.getModifiersTypeFromMappedType(t))
+	if inner := c.getMappedTypeThatCanBeNever(source); inner != nil {
+		return inner
+	}
+	if source.flags&TypeFlagsInstantiable != 0 ||
+		source.flags&TypeFlagsIntersection != 0 && core.Some(source.Types(), func(t *Type) bool { return t.flags&TypeFlagsInstantiable != 0 }) {
+		return source
+	}
+	return nil
 }
 
 // getOtherNameOfEntry returns what an access of a mapped type with a generic key stands for if the entries are those of another type:
@@ -270,8 +289,9 @@ func (c *Checker) getTypeOfNewEntry(t *Type) *Type {
 	return t
 }
 
-// getKeyThatCanBeNever returns the generic key of an access such as `Sizes[K]`, `Shapes[K]["width"]` or `Form<T>[K]`, or nil if there is
-// none. If the key is `never`, so is the access. It also returns nil for `T[K]`, for which no other type accepts more values.
+// getKeyThatCanBeNever returns the generic key of an access such as `Sizes[K]`, `Shapes[K]["width"]` or `Form<T>[K]`, or the `T` of
+// `Form<T>["name"]`. If it is `never`, so is the access. It returns nil if there is none, and for `T[K]`, for which no other type
+// accepts more values.
 func (c *Checker) getKeyThatCanBeNever(t *Type) *Type {
 	var key *Type
 	for t.flags&TypeFlagsIndexedAccess != 0 {
@@ -280,6 +300,9 @@ func (c *Checker) getKeyThatCanBeNever(t *Type) *Type {
 			key = access.indexType
 		}
 		t = access.objectType
+		if key == nil {
+			key = c.getMappedTypeThatCanBeNever(t)
+		}
 	}
 	if c.isGenericObjectType(t) && !c.isGenericMappedType(t) {
 		return nil

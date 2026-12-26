@@ -672,15 +672,6 @@ const knownList = <K extends string>(): ({ [P in K | "a"]?: double }["a"] | stri
 >"x" : "x"
 >undefined : undefined
 
-const knownField = <T extends { name: string }>(form: Form<T>): Form<T>["name"] => form["name"];
->knownField : <T extends { name: string; }>(form: Form<T>) => Form<T>["name"]
-><T extends { name: string }>(form: Form<T>): Form<T>["name"] => form["name"] : <T extends { name: string; }>(form: Form<T>) => Form<T>["name"]
->name : string
->form : Form<T>
->form["name"] : Field<T["name"]>
->form : Form<T>
->"name" : "name"
-
 const setKnown = <K extends keyof Person>(key: K, entry: Form<Person>[K]): Form<Person>[K] => entry;
 >setKnown : <K extends keyof Person>(key: K, entry: Form<Person>[K]) => Form<Person>[K]
 ><K extends keyof Person>(key: K, entry: Form<Person>[K]): Form<Person>[K] => entry : <K extends keyof Person>(key: K, entry: Form<Person>[K]) => Form<Person>[K]
@@ -688,8 +679,8 @@ const setKnown = <K extends keyof Person>(key: K, entry: Form<Person>[K]): Form<
 >entry : Form<Person>[K]
 >entry : Form<Person>[K]
 
-console.log("known", known(), knownOptional(), knownMissing(), knownUnion(), knownDouble(), knownList(), knownField(form));
->console.log("known", known(), knownOptional(), knownMissing(), knownUnion(), knownDouble(), knownList(), knownField(form)) : void
+console.log("known", known(), knownOptional(), knownMissing(), knownUnion(), knownDouble(), knownList());
+>console.log("known", known(), knownOptional(), knownMissing(), knownUnion(), knownDouble(), knownList()) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
@@ -706,9 +697,6 @@ console.log("known", known(), knownOptional(), knownMissing(), knownUnion(), kno
 >knownDouble : <K extends string>() => { [P in K | "a"]: bigint | double; }["a"]
 >knownList() : (string | double | undefined)[]
 >knownList : <K extends string>() => ({ [P in K | "a"]?: double; }["a"] | string)[]
->knownField(form) : Field<string>
->knownField : <T extends { name: string; }>(form: Form<T>) => Form<T>["name"]
->form : Form<Person>
 
 console.log("call", setKnown("age", { value: 7, touched: true }));
 >console.log("call", setKnown("age", { value: 7, touched: true })) : void
@@ -780,4 +768,166 @@ console.log("compared", isOne({ a: 1 }, "a"), next<"a">(1), kind<"a">("text"), k
 >kind<"a">(1.5) : string
 >kind : <K extends "a" | "b">(value: { [P in K]: double | string; }[K]) => string
 >1.5 : 1.5
+
+// Known keys of a mapped type over `keyof T`: `T` can be `never` too. Reads have the type of the content.
+type Named = { name: string };
+>Named : Named
+>name : string
+
+type Flags<T> = { [P in keyof T]: boolean };
+>Flags : Flags<T>
+
+const readName = <T extends Named>(form: Form<T>): Field<T["name"]> => form["name"];
+>readName : <T extends Named>(form: Form<T>) => Field<T["name"]>
+><T extends Named>(form: Form<T>): Field<T["name"]> => form["name"] : <T extends Named>(form: Form<T>) => Field<T["name"]>
+>form : Form<T>
+>form["name"] : Field<T["name"]>
+>form : Form<T>
+>"name" : "name"
+
+const readProperty = <T extends Named>(form: Form<T>): Field<T["name"]> => form.name;
+>readProperty : <T extends Named>(form: Form<T>) => Field<T["name"]>
+><T extends Named>(form: Form<T>): Field<T["name"]> => form.name : <T extends Named>(form: Form<T>) => Field<T["name"]>
+>form : Form<T>
+>form.name : Field<T["name"]>
+>form : Form<T>
+>name : Field<T["name"]>
+
+const readFlag = <T extends Named>(flags: Flags<T>): boolean => flags.name;
+>readFlag : <T extends Named>(flags: Flags<T>) => boolean
+><T extends Named>(flags: Flags<T>): boolean => flags.name : <T extends Named>(flags: Flags<T>) => boolean
+>flags : Flags<T>
+>flags.name : boolean
+>flags : Flags<T>
+>name : boolean
+
+const keepName = <T extends Named>(entry: Form<T>["name"]): Form<T>["name"] => entry;
+>keepName : <T extends Named>(entry: Form<T>["name"]) => Form<T>["name"]
+><T extends Named>(entry: Form<T>["name"]): Form<T>["name"] => entry : <T extends Named>(entry: Form<T>["name"]) => Form<T>["name"]
+>entry : Form<T>["name"]
+>entry : Form<T>["name"]
+
+const nameOrText = <T extends Named>(entry: Form<T>["name"]): Form<T>["name"] | string | undefined => entry;
+>nameOrText : <T extends Named>(entry: Form<T>["name"]) => Form<T>["name"] | string | undefined
+><T extends Named>(entry: Form<T>["name"]): Form<T>["name"] | string | undefined => entry : <T extends Named>(entry: Form<T>["name"]) => Form<T>["name"] | string | undefined
+>entry : Form<T>["name"]
+>entry : Form<T>["name"]
+
+const listNames = <T extends Named>(entries: Form<T>["name"][]): { entries: Form<T>["name"][] } => ({ entries });
+>listNames : <T extends Named>(entries: Form<T>["name"][]) => { entries: Form<T>["name"][]; }
+><T extends Named>(entries: Form<T>["name"][]): { entries: Form<T>["name"][] } => ({ entries }) : <T extends Named>(entries: Form<T>["name"][]) => { entries: Form<T>["name"][]; }
+>entries : Form<T>["name"][]
+>entries : Form<T>["name"][]
+>({ entries }) : { entries: Form<T>["name"][]; }
+>{ entries } : { entries: Form<T>["name"][]; }
+>entries : Form<T>["name"][]
+
+const sameName = <T extends Named>(value: T["name"]): Same<T>["name"] => value;
+>sameName : <T extends Named>(value: T["name"]) => Same<T>["name"]
+><T extends Named>(value: T["name"]): Same<T>["name"] => value : <T extends Named>(value: T["name"]) => Same<T>["name"]
+>value : T["name"]
+>value : T["name"]
+
+const narrowedName = <T extends Named>(entry: Wide<T>["name"]): Form<T>["name"] => entry;
+>narrowedName : <T extends Named>(entry: Wide<T>["name"]) => Form<T>["name"]
+><T extends Named>(entry: Wide<T>["name"]): Form<T>["name"] => entry : <T extends Named>(entry: Wide<T>["name"]) => Form<T>["name"]
+>entry : Wide<T>["name"]
+>entry : Wide<T>["name"]
+
+const contentOf = <T extends Named>(entry: Form<T>["name"]): Field<T["name"]> => entry;
+>contentOf : <T extends Named>(entry: Form<T>["name"]) => Field<T["name"]>
+><T extends Named>(entry: Form<T>["name"]): Field<T["name"]> => entry : <T extends Named>(entry: Form<T>["name"]) => Field<T["name"]>
+>entry : Form<T>["name"]
+>entry : Form<T>["name"]
+
+const asString = <T extends Named>(entry: Form<T>["name"]): string => entry.value;
+>asString : <T extends Named>(entry: Form<T>["name"]) => string
+><T extends Named>(entry: Form<T>["name"]): string => entry.value : <T extends Named>(entry: Form<T>["name"]) => string
+>entry : Form<T>["name"]
+>entry.value : T["name"]
+>entry : Form<T>["name"]
+>value : T["name"]
+
+const newFlag = <T extends Named>(list: T[]): boolean => true;
+>newFlag : <T extends Named>(list: T[]) => boolean
+><T extends Named>(list: T[]): boolean => true : <T extends Named>(list: T[]) => boolean
+>list : T[]
+>true : true
+
+console.log("names", readName(form), readProperty(form), readFlag<Named>({ name: true }), keepName<Person>(form.name), nameOrText<Person>(form.name));
+>console.log("names", readName(form), readProperty(form), readFlag<Named>({ name: true }), keepName<Person>(form.name), nameOrText<Person>(form.name)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"names" : "names"
+>readName(form) : Field<string>
+>readName : <T extends Named>(form: Form<T>) => Field<T["name"]>
+>form : Form<Person>
+>readProperty(form) : Field<string>
+>readProperty : <T extends Named>(form: Form<T>) => Field<T["name"]>
+>form : Form<Person>
+>readFlag<Named>({ name: true }) : boolean
+>readFlag : <T extends Named>(flags: Flags<T>) => boolean
+>{ name: true } : { name: true; }
+>name : true
+>true : true
+>keepName<Person>(form.name) : Field<string>
+>keepName : <T extends Named>(entry: Form<T>["name"]) => Form<T>["name"]
+>form.name : Field<string>
+>form : Form<Person>
+>name : Field<string>
+>nameOrText<Person>(form.name) : string | Field<string> | undefined
+>nameOrText : <T extends Named>(entry: Form<T>["name"]) => Form<T>["name"] | string | undefined
+>form.name : Field<string>
+>form : Form<Person>
+>name : Field<string>
+
+console.log("more", listNames<Person>([form.name]), sameName<Person>("Ann"), narrowedName<Person>(wide.name), contentOf<Person>(form.name), asString<Person>(form.name), newFlag([]));
+>console.log("more", listNames<Person>([form.name]), sameName<Person>("Ann"), narrowedName<Person>(wide.name), contentOf<Person>(form.name), asString<Person>(form.name), newFlag([])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"more" : "more"
+>listNames<Person>([form.name]) : { entries: Field<string>[]; }
+>listNames : <T extends Named>(entries: Form<T>["name"][]) => { entries: Form<T>["name"][]; }
+>[form.name] : Field<string>[]
+>form.name : Field<string>
+>form : Form<Person>
+>name : Field<string>
+>sameName<Person>("Ann") : string
+>sameName : <T extends Named>(value: T["name"]) => Same<T>["name"]
+>"Ann" : "Ann"
+>narrowedName<Person>(wide.name) : Field<string>
+>narrowedName : <T extends Named>(entry: Wide<T>["name"]) => Form<T>["name"]
+>wide.name : { value: string; touched: boolean; extra: bigint; }
+>wide : Wide<Person>
+>name : { value: string; touched: boolean; extra: bigint; }
+>contentOf<Person>(form.name) : Field<string>
+>contentOf : <T extends Named>(entry: Form<T>["name"]) => Field<T["name"]>
+>form.name : Field<string>
+>form : Form<Person>
+>name : Field<string>
+>asString<Person>(form.name) : string
+>asString : <T extends Named>(entry: Form<T>["name"]) => string
+>form.name : Field<string>
+>form : Form<Person>
+>name : Field<string>
+>newFlag([]) : boolean
+>newFlag : <T extends Named>(list: T[]) => boolean
+>[] : []
+
+// A mapped type over another one with a known key is never `never`.
+const nested = <K extends string>(): Flags<{ [P in K | "a"]: double }>["a"] => true;
+>nested : <K extends string>() => Flags<{ [P in K | "a"]: double; }>["a"]
+><K extends string>(): Flags<{ [P in K | "a"]: double }>["a"] => true : <K extends string>() => Flags<{ [P in K | "a"]: double; }>["a"]
+>true : true
+
+console.log("nested", nested());
+>console.log("nested", nested()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"nested" : "nested"
+>nested() : boolean | undefined
+>nested : <K extends string>() => Flags<{ [P in K | "a"]: double; }>["a"]
 

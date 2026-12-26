@@ -378,3 +378,129 @@ const h3 = <K extends Name>(): Record<K, double>[K] => "x";
 ><K extends Name>(): Record<K, double>[K] => "x" : <K extends Name>() => Record<K, double>[K]
 >"x" : "x"
 
+// A known key of a mapped type over `keyof T`, because `T` can be `never`
+type Named = { name: string };
+>Named : Named
+>name : string
+
+type Flags<T> = { [P in keyof T]: boolean };
+>Flags : Flags<T>
+
+const isValid = <T extends Named>(list: T[]): Flags<T>["name"] => true;
+>isValid : <T extends Named>(list: T[]) => Flags<T>["name"]
+><T extends Named>(list: T[]): Flags<T>["name"] => true : <T extends Named>(list: T[]) => Flags<T>["name"]
+>list : T[]
+>true : true
+
+const noFlag: never = isValid([]);
+>noFlag : never
+>isValid([]) : never
+>isValid : <T extends Named>(list: T[]) => Flags<T>["name"]
+>[] : []
+
+const readName = <T extends Named>(form: { [P in keyof T]: { value: T[P] } }): { [P in keyof T]: { value: T[P] } }["name"] => form["name"];
+>readName : <T extends Named>(form: { [P in keyof T]: { value: T[P]; }; }) => { [P in keyof T]: { value: T[P]; }; }["name"]
+><T extends Named>(form: { [P in keyof T]: { value: T[P] } }): { [P in keyof T]: { value: T[P] } }["name"] => form["name"] : <T extends Named>(form: { [P in keyof T]: { value: T[P]; }; }) => { [P in keyof T]: { value: T[P]; }; }["name"]
+>form : { [P in keyof T]: { value: T[P]; }; }
+>value : T[P]
+>value : T[P]
+>form["name"] : { value: T["name"]; }
+>form : { [P in keyof T]: { value: T[P]; }; }
+>"name" : "name"
+
+const i1 = <T extends Named>(form: Form<T>): Form<T>["name"] => form.name;
+>i1 : <T extends Named>(form: Form<T>) => Form<T>["name"]
+><T extends Named>(form: Form<T>): Form<T>["name"] => form.name : <T extends Named>(form: Form<T>) => Form<T>["name"]
+>form : Form<T>
+>form.name : Field<T["name"]>
+>form : Form<T>
+>name : Field<T["name"]>
+
+const i2 = <T extends Named>(): { [P in keyof T]?: boolean }["name"] => true;
+>i2 : <T extends Named>() => { [P in keyof T]?: boolean; }["name"]
+><T extends Named>(): { [P in keyof T]?: boolean }["name"] => true : <T extends Named>() => { [P in keyof T]?: boolean; }["name"]
+>true : true
+
+const i3 = <T extends Named>(): { [P in keyof T]?: boolean }["name"] => undefined;
+>i3 : <T extends Named>() => { [P in keyof T]?: boolean; }["name"]
+><T extends Named>(): { [P in keyof T]?: boolean }["name"] => undefined : <T extends Named>() => { [P in keyof T]?: boolean; }["name"]
+>undefined : undefined
+
+const i4 = <T extends { name?: string }>(): { [P in keyof T]-?: boolean }["name"] => true;
+>i4 : <T extends { name?: string; }>() => { [P in keyof T]-?: boolean; }["name"]
+><T extends { name?: string }>(): { [P in keyof T]-?: boolean }["name"] => true : <T extends { name?: string; }>() => { [P in keyof T]-?: boolean; }["name"]
+>name : string | undefined
+>true : true
+
+const i5 = <T extends Named>(t: T): Required<T>["name"] => t.name;
+>i5 : <T extends Named>(t: T) => Required<T>["name"]
+><T extends Named>(t: T): Required<T>["name"] => t.name : <T extends Named>(t: T) => Required<T>["name"]
+>t : T
+>t.name : string
+>t : T
+>name : string
+
+const i6 = <T extends Named>(name: T["name"]): Form<T>["name"]["value"] => name;
+>i6 : <T extends Named>(name: T["name"]) => Form<T>["name"]["value"]
+><T extends Named>(name: T["name"]): Form<T>["name"]["value"] => name : <T extends Named>(name: T["name"]) => Form<T>["name"]["value"]
+>name : T["name"]
+>name : T["name"]
+
+const i7 = <T extends Named>(name: T["name"]): Form<Form<T>>["name"] => ({ value: { value: name, touched: false }, touched: false });
+>i7 : <T extends Named>(name: T["name"]) => Form<Form<T>>["name"]
+><T extends Named>(name: T["name"]): Form<Form<T>>["name"] => ({ value: { value: name, touched: false }, touched: false }) : <T extends Named>(name: T["name"]) => Form<Form<T>>["name"]
+>name : T["name"]
+>({ value: { value: name, touched: false }, touched: false }) : { value: { value: T["name"]; touched: false; }; touched: false; }
+>{ value: { value: name, touched: false }, touched: false } : { value: { value: T["name"]; touched: false; }; touched: false; }
+>value : { value: T["name"]; touched: false; }
+>{ value: name, touched: false } : { value: T["name"]; touched: false; }
+>value : T["name"]
+>name : T["name"]
+>touched : false
+>false : false
+>touched : false
+>false : false
+
+const i8 = <T extends Named>(): Flags<T & { age: bigint }>["age"] => true;
+>i8 : <T extends Named>() => Flags<T & { age: bigint; }>["age"]
+><T extends Named>(): Flags<T & { age: bigint }>["age"] => true : <T extends Named>() => Flags<T & { age: bigint; }>["age"]
+>age : bigint
+>true : true
+
+const i9 = <T extends Named>(): Flags<T>["name"] | string => true;
+>i9 : <T extends Named>() => Flags<T>["name"] | string
+><T extends Named>(): Flags<T>["name"] | string => true : <T extends Named>() => Flags<T>["name"] | string
+>true : true
+
+const i10 = <T extends Named>(): { flag: Flags<T>["name"] } => ({ flag: true });
+>i10 : <T extends Named>() => { flag: Flags<T>["name"]; }
+><T extends Named>(): { flag: Flags<T>["name"] } => ({ flag: true }) : <T extends Named>() => { flag: Flags<T>["name"]; }
+>flag : Flags<T>["name"]
+>({ flag: true }) : { flag: true; }
+>{ flag: true } : { flag: true; }
+>flag : true
+>true : true
+
+const i11 = <T extends Named>(): { [P in keyof T]: double }["name"] => 1;
+>i11 : <T extends Named>() => { [P in keyof T]: double; }["name"]
+><T extends Named>(): { [P in keyof T]: double }["name"] => 1 : <T extends Named>() => { [P in keyof T]: double; }["name"]
+>1 : 1
+
+const i12 = <T extends Named>(form: Form<T>, other: Field<T["name"]>): Form<T>["name"] => form.name ?? other;
+>i12 : <T extends Named>(form: Form<T>, other: Field<T["name"]>) => Form<T>["name"]
+><T extends Named>(form: Form<T>, other: Field<T["name"]>): Form<T>["name"] => form.name ?? other : <T extends Named>(form: Form<T>, other: Field<T["name"]>) => Form<T>["name"]
+>form : Form<T>
+>other : Field<T["name"]>
+>form.name ?? other : Field<T["name"]>
+>form.name : Field<T["name"]>
+>form : Form<T>
+>name : Field<T["name"]>
+>other : Field<T["name"]>
+
+const i13 = <T extends { name: string; age: bigint }>(): Flags<T>["name" | "age"] => true;
+>i13 : <T extends { name: string; age: bigint; }>() => Flags<T>["name" | "age"]
+><T extends { name: string; age: bigint }>(): Flags<T>["name" | "age"] => true : <T extends { name: string; age: bigint; }>() => Flags<T>["name" | "age"]
+>name : string
+>age : bigint
+>true : true
+

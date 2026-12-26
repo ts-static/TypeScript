@@ -78,9 +78,41 @@ staticMappedNeverKeysErrors.ts(67,88): error TS2322: Type '{ [P in keyof T]: big
   Type '{ [P in keyof T]: bigint; }' is not assignable to type 'Form<T>'.
     Type 'bigint' is not assignable to type 'Field<T[P]>'.
 staticMappedNeverKeysErrors.ts(68,56): error TS2322: Type 'string' is not assignable to type 'Record<K, double>[K]'.
+staticMappedNeverKeysErrors.ts(73,67): error TS2322: Type 'boolean' is not assignable to type 'Flags<T>["name"]'.
+  'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+staticMappedNeverKeysErrors.ts(75,127): error TS2322: Type '{ value: T["name"]; }' is not assignable to type '{ [P in keyof T]: { value: T[P]; }; }["name"]'.
+  '{ [P in keyof T]: { value: T[P]; }; }["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is '{ value: T["name"]; }'.
+staticMappedNeverKeysErrors.ts(76,65): error TS2322: Type 'Field<T["name"]>' is not assignable to type 'Form<T>["name"]'.
+  'Form<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'Field<T["name"]>'.
+staticMappedNeverKeysErrors.ts(77,73): error TS2322: Type 'boolean' is not assignable to type '{ [P in keyof T]?: boolean; }["name"]'.
+  '{ [P in keyof T]?: boolean; }["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+staticMappedNeverKeysErrors.ts(78,73): error TS2322: Type 'undefined' is not assignable to type '{ [P in keyof T]?: boolean; }["name"]'.
+  '{ [P in keyof T]?: boolean; }["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean | undefined'.
+staticMappedNeverKeysErrors.ts(79,86): error TS2322: Type 'boolean' is not assignable to type '{ [P in keyof T]-?: boolean; }["name"]'.
+  '{ [P in keyof T]-?: boolean; }["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+staticMappedNeverKeysErrors.ts(80,60): error TS2322: Type 'string' is not assignable to type 'Required<T>["name"]'.
+staticMappedNeverKeysErrors.ts(81,76): error TS2322: Type 'T["name"]' is not assignable to type 'Form<T>["name"]["value"]'.
+  'Form<T>["name"]["value"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'T["name"]'.
+    Type 'T' is not assignable to type 'Form<T>["name"]'.
+      Type 'Named' is not assignable to type 'Form<T>["name"]'.
+staticMappedNeverKeysErrors.ts(82,74): error TS2322: Type '{ value: { value: T["name"]; touched: false; }; touched: false; }' is not assignable to type 'Form<Form<T>>["name"]'.
+staticMappedNeverKeysErrors.ts(83,70): error TS2322: Type 'boolean' is not assignable to type 'Flags<T & { age: bigint; }>["age"]'.
+  'Flags<T & { age: bigint; }>["age"]' has no values if 'T & { age: bigint; }' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+staticMappedNeverKeysErrors.ts(84,62): error TS2322: Type 'boolean' is not assignable to type 'string | Flags<T>["name"]'.
+staticMappedNeverKeysErrors.ts(85,65): error TS2322: Type '{ flag: true; }' is not assignable to type '{ flag: Flags<T>["name"]; }'.
+  Types of property 'flag' are incompatible.
+    Type 'boolean' is not assignable to type 'Flags<T>["name"]'.
+      'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+staticMappedNeverKeysErrors.ts(86,72): error TS2322: Type 'bigint' is not assignable to type '{ [P in keyof T]: double; }["name"]'.
+  '{ [P in keyof T]: double; }["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'double'.
+staticMappedNeverKeysErrors.ts(87,91): error TS2322: Type 'Field<T["name"]>' is not assignable to type 'Form<T>["name"]'.
+  'Form<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'Field<T["name"]>'.
+staticMappedNeverKeysErrors.ts(88,86): error TS2322: Type 'boolean' is not assignable to type 'Flags<T>["name"] & Flags<T>["age"]'.
+  Type 'boolean' is not assignable to type 'Flags<T>["name"]'.
+    'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
 
 
-==== staticMappedNeverKeysErrors.ts (37 errors) ====
+==== staticMappedNeverKeysErrors.ts (52 errors) ====
     // `K` can be `never`, and then an entry `Form<T>[K]` of a mapped type has no values. So no new value converts to it.
     
     
@@ -268,4 +300,71 @@ staticMappedNeverKeysErrors.ts(68,56): error TS2322: Type 'string' is not assign
     const h3 = <K extends Name>(): Record<K, double>[K] => "x";
                                                            ~~~
 !!! error TS2322: Type 'string' is not assignable to type 'Record<K, double>[K]'.
+    
+    // A known key of a mapped type over `keyof T`, because `T` can be `never`
+    type Named = { name: string };
+    type Flags<T> = { [P in keyof T]: boolean };
+    const isValid = <T extends Named>(list: T[]): Flags<T>["name"] => true;
+                                                                      ~~~~
+!!! error TS2322: Type 'boolean' is not assignable to type 'Flags<T>["name"]'.
+!!! error TS2322:   'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+    const noFlag: never = isValid([]);
+    const readName = <T extends Named>(form: { [P in keyof T]: { value: T[P] } }): { [P in keyof T]: { value: T[P] } }["name"] => form["name"];
+                                                                                                                                  ~~~~~~~~~~~~
+!!! error TS2322: Type '{ value: T["name"]; }' is not assignable to type '{ [P in keyof T]: { value: T[P]; }; }["name"]'.
+!!! error TS2322:   '{ [P in keyof T]: { value: T[P]; }; }["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is '{ value: T["name"]; }'.
+    const i1 = <T extends Named>(form: Form<T>): Form<T>["name"] => form.name;
+                                                                    ~~~~~~~~~
+!!! error TS2322: Type 'Field<T["name"]>' is not assignable to type 'Form<T>["name"]'.
+!!! error TS2322:   'Form<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'Field<T["name"]>'.
+    const i2 = <T extends Named>(): { [P in keyof T]?: boolean }["name"] => true;
+                                                                            ~~~~
+!!! error TS2322: Type 'boolean' is not assignable to type '{ [P in keyof T]?: boolean; }["name"]'.
+!!! error TS2322:   '{ [P in keyof T]?: boolean; }["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+    const i3 = <T extends Named>(): { [P in keyof T]?: boolean }["name"] => undefined;
+                                                                            ~~~~~~~~~
+!!! error TS2322: Type 'undefined' is not assignable to type '{ [P in keyof T]?: boolean; }["name"]'.
+!!! error TS2322:   '{ [P in keyof T]?: boolean; }["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean | undefined'.
+    const i4 = <T extends { name?: string }>(): { [P in keyof T]-?: boolean }["name"] => true;
+                                                                                         ~~~~
+!!! error TS2322: Type 'boolean' is not assignable to type '{ [P in keyof T]-?: boolean; }["name"]'.
+!!! error TS2322:   '{ [P in keyof T]-?: boolean; }["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+    const i5 = <T extends Named>(t: T): Required<T>["name"] => t.name;
+                                                               ~~~~~~
+!!! error TS2322: Type 'string' is not assignable to type 'Required<T>["name"]'.
+    const i6 = <T extends Named>(name: T["name"]): Form<T>["name"]["value"] => name;
+                                                                               ~~~~
+!!! error TS2322: Type 'T["name"]' is not assignable to type 'Form<T>["name"]["value"]'.
+!!! error TS2322:   'Form<T>["name"]["value"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'T["name"]'.
+!!! error TS2322:     Type 'T' is not assignable to type 'Form<T>["name"]'.
+!!! error TS2322:       Type 'Named' is not assignable to type 'Form<T>["name"]'.
+    const i7 = <T extends Named>(name: T["name"]): Form<Form<T>>["name"] => ({ value: { value: name, touched: false }, touched: false });
+                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+!!! error TS2322: Type '{ value: { value: T["name"]; touched: false; }; touched: false; }' is not assignable to type 'Form<Form<T>>["name"]'.
+    const i8 = <T extends Named>(): Flags<T & { age: bigint }>["age"] => true;
+                                                                         ~~~~
+!!! error TS2322: Type 'boolean' is not assignable to type 'Flags<T & { age: bigint; }>["age"]'.
+!!! error TS2322:   'Flags<T & { age: bigint; }>["age"]' has no values if 'T & { age: bigint; }' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+    const i9 = <T extends Named>(): Flags<T>["name"] | string => true;
+                                                                 ~~~~
+!!! error TS2322: Type 'boolean' is not assignable to type 'string | Flags<T>["name"]'.
+    const i10 = <T extends Named>(): { flag: Flags<T>["name"] } => ({ flag: true });
+                                                                    ~~~~~~~~~~~~~~
+!!! error TS2322: Type '{ flag: true; }' is not assignable to type '{ flag: Flags<T>["name"]; }'.
+!!! error TS2322:   Types of property 'flag' are incompatible.
+!!! error TS2322:     Type 'boolean' is not assignable to type 'Flags<T>["name"]'.
+!!! error TS2322:       'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+    const i11 = <T extends Named>(): { [P in keyof T]: double }["name"] => 1;
+                                                                           ~
+!!! error TS2322: Type 'bigint' is not assignable to type '{ [P in keyof T]: double; }["name"]'.
+!!! error TS2322:   '{ [P in keyof T]: double; }["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'double'.
+    const i12 = <T extends Named>(form: Form<T>, other: Field<T["name"]>): Form<T>["name"] => form.name ?? other;
+                                                                                              ~~~~~~~~~~~~~~~~~~
+!!! error TS2322: Type 'Field<T["name"]>' is not assignable to type 'Form<T>["name"]'.
+!!! error TS2322:   'Form<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'Field<T["name"]>'.
+    const i13 = <T extends { name: string; age: bigint }>(): Flags<T>["name" | "age"] => true;
+                                                                                         ~~~~
+!!! error TS2322: Type 'boolean' is not assignable to type 'Flags<T>["name"] & Flags<T>["age"]'.
+!!! error TS2322:   Type 'boolean' is not assignable to type 'Flags<T>["name"]'.
+!!! error TS2322:     'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
     
