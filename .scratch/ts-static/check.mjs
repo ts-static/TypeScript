@@ -35,6 +35,7 @@ const models = {
     14: ["14-recursive-constraints.mjs", [seed, "40"]],
     15: ["15-growing-conversions.mjs", [seed, "30"], [seed, "15", "generic"]],
     17: ["17-generic-bodies.mjs", [seed, "900"]],
+    18: ["18-exported-values.mjs", [seed, "250"]],
 };
 if (!["quick", "full"].includes(mode) || mode === "full" && chosen.length || chosen.some(model => !Object.hasOwn(models, model))) {
     console.error(`Usage: check.mjs quick [model…] | full\nModels: ${Object.keys(models).join(", ")}`);

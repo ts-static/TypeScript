@@ -20,6 +20,19 @@ console.log(shorten<Secret>({ size: 1, password: "1234" })); // { item: { size: 
 
 The value keeps `size` and `password`, which `Short` doesn't declare. If `shorten` returns the `item` itself as a `Short`, the call is error 18199, "not supported yet". Here, the value stays whole without an error. It is the same for `[item]`. With `({ item })` as the result, without the constant, the value is converted.
 
+The result of a `match` can stay whole in the same way. This gives `{ id: 1n }` for the type `Omit<Item, "id">`:
+
+```ts
+type Text = () => string;
+type Item = { texts?: { title: Text; [key: string]: Text }; id: bigint };
+const rest = <T extends Item>(item: T) => {
+    const parts = (({ id, ...r }) => ({ id, r }))(item);
+    const some = match(item.texts, (t: undefined) => t, texts => parts);
+    return match(some, (n: undefined) => item, (p: { id: bigint; r: Omit<Item, "id"> }) => p.r);
+};
+console.log(rest<{ id: bigint }>({ id: 1 }));
+```
+
 Found with model 18 (ticket 52) on 2026-12-26, at f5479906e8.
 
 ## Done when

@@ -24,6 +24,8 @@ This throws a `TypeError`, because `size` is the `bigint` 300, although its type
 
 For a value of the type `T | Song` that isn't in a list, the call `f<Book>(book)` is error 18199, "not supported yet", instead of an error in the function. With a `bigint` instead of the `Song`, error 18245 is there.
 
+It is missing in a list next to a value of another type parameter too, as in `<T, U extends { title: string }>(other: T, book: U): (T | { title: string; size?: string })[] => [other, book]`.
+
 The error is also missing for a `T` alone, if its constraint and the target are both unions. Here, `y` is a text:
 
 ```ts

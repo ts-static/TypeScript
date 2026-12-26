@@ -19,6 +19,8 @@ console.log(item.owner.name); // TypeError: Cannot read properties of undefined
 
 The literal converts to `Draft`, the first member that it converts to, and loses its `owner`. But the compiler narrows the type of `item` to `Item`. So `item.owner` is no error, although it is one for a parameter of the type `Draft | Item`.
 
+A literal can be wrong too. For `s = { ...v, y: k }` with a `T extends { y: "x"; x?: { [key: string]: bigint } }` and a key `k` of `T`, and `p = (({ x, ...r }) => ({ r }))(s)`, the constant `const key: "x" | "y" = p.r["y"]` has the type `"x"` afterwards, but is `"y"`.
+
 ## Cause
 
 The type after the assignment is found by the rules of TypeScript for assignments, and the member of the value by the conversion. Ticket 154 has the same general cause for the labels of functions, and ticket 190 a similar one in versions.
