@@ -1,0 +1,68 @@
+//// [tests/cases/static/staticIntroErrors.ts] ////
+
+=== staticIntroErrors.ts ===
+// The playground's introduction shows this program.
+
+const parseAge = (text: string): bigint | Error => match(text,
+>parseAge : (text: string) => bigint | Error
+>(text: string): bigint | Error => match(text,    ([age]: `${bigint}`) => age,    _ => new Error(`'${text}' is not an age`)) : (text: string) => bigint | Error
+>text : string
+>match(text,    ([age]: `${bigint}`) => age,    _ => new Error(`'${text}' is not an age`)) : bigint | Error
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>text : string
+
+    ([age]: `${bigint}`) => age,
+>([age]: `${bigint}`) => age : ([age]: `${bigint}`) => bigint
+>age : bigint
+>age : bigint
+
+    _ => new Error(`'${text}' is not an age`));
+>_ => new Error(`'${text}' is not an age`) : (_: string) => Error
+>_ : string
+>new Error(`'${text}' is not an age`) : Error
+>Error : typeof Error
+>`'${text}' is not an age` : string
+>text : string
+
+const birthday = (text: string): string => match(parseAge(text),
+>birthday : (text: string) => string
+>(text: string): string => match(parseAge(text),    ({ message }: Error) => `Sorry, ${message}`,    age => `You will be ${age + 1}`) : (text: string) => string
+>text : string
+>match(parseAge(text),    ({ message }: Error) => `Sorry, ${message}`,    age => `You will be ${age + 1}`) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>parseAge(text) : bigint | Error
+>parseAge : (text: string) => bigint | Error
+>text : string
+
+    ({ message }: Error) => `Sorry, ${message}`,
+>({ message }: Error) => `Sorry, ${message}` : ({ message }: Error) => string
+>message : string
+>`Sorry, ${message}` : string
+>message : string
+
+    age => `You will be ${age + 1}`);
+>age => `You will be ${age + 1}` : (age: bigint) => string
+>age : bigint
+>`You will be ${age + 1}` : string
+>age + 1 : bigint
+>age : bigint
+>1 : 1
+
+console.log(birthday("36"));
+>console.log(birthday("36")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>birthday("36") : string
+>birthday : (text: string) => string
+>"36" : "36"
+
+console.log(birthday("young"));
+>console.log(birthday("young")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>birthday("young") : string
+>birthday : (text: string) => string
+>"young" : "young"
+
