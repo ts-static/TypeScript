@@ -532,33 +532,41 @@ console.log("labels", show(labelled[0]), show(labelled[1]), show(spread[0]), sho
 >record : { f: F | G; g?: F | G; }
 >g : F | G | undefined
 
-// A fixed type with a generic key takes a value that fits every property.
-const zero = <K extends keyof Sizes>(k: K): Sizes[K] => 0.0;
->zero : <K extends keyof Sizes>(k: K) => Sizes[K]
-><K extends keyof Sizes>(k: K): Sizes[K] => 0.0 : <K extends keyof Sizes>(k: K) => Sizes[K]
+// The same goes for a fixed type with a generic key, see also staticNeverKeys. A new value needs the type of the properties.
+const sizes: Sizes = { small: 1, large: 2 };
+>sizes : Sizes
+>{ small: 1, large: 2 } : { small: 1; large: 2; }
+>small : 1
+>1 : 1
+>large : 2
+>2 : 2
+
+const ofFixed = <K extends keyof Sizes>(k: K): Sizes[K] => sizes[k];
+>ofFixed : <K extends keyof Sizes>(k: K) => Sizes[K]
+><K extends keyof Sizes>(k: K): Sizes[K] => sizes[k] : <K extends keyof Sizes>(k: K) => Sizes[K]
+>k : K
+>sizes[k] : Sizes[K]
+>sizes : Sizes
+>k : K
+
+const zero = <K extends keyof Sizes>(k: K): double => 0.0;
+>zero : <K extends keyof Sizes>(k: K) => double
+><K extends keyof Sizes>(k: K): double => 0.0 : <K extends keyof Sizes>(k: K) => double
 >k : K
 >0.0 : 0.0
 
-const zeros = <K extends "small" | "large">(): { value: Sizes[K] } => ({ value: 0.0 });
->zeros : <K extends "small" | "large">() => { value: Sizes[K]; }
-><K extends "small" | "large">(): { value: Sizes[K] } => ({ value: 0.0 }) : <K extends "small" | "large">() => { value: Sizes[K]; }
->value : Sizes[K]
->({ value: 0.0 }) : { value: 0.0; }
->{ value: 0.0 } : { value: 0.0; }
->value : 0.0
->0.0 : 0.0
-
-console.log("fixed", zero("small"), zeros<"large">());
->console.log("fixed", zero("small"), zeros<"large">()) : void
+console.log("fixed", ofFixed("small"), zero("small"));
+>console.log("fixed", ofFixed("small"), zero("small")) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"fixed" : "fixed"
->zero("small") : double
->zero : <K extends keyof Sizes>(k: K) => Sizes[K]
+>ofFixed("small") : double
+>ofFixed : <K extends keyof Sizes>(k: K) => Sizes[K]
 >"small" : "small"
->zeros<"large">() : { value: double; }
->zeros : <K extends "small" | "large">() => { value: Sizes[K]; }
+>zero("small") : double
+>zero : <K extends keyof Sizes>(k: K) => double
+>"small" : "small"
 
 // Conversions of a read
 const fold = <T, R>(values: T[], start: R, f: (result: R, value: T) => R): R =>

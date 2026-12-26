@@ -169,7 +169,7 @@ const text = match(value,
 
    **1b, in progress:** `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments. Until then, overloads are errors. Template strings (ticket 43), classes (ticket 27), structural `===` (ticket 08), `boolean` conditions (ticket 45), and names of JavaScript's globals and unary and bitwise operators (ticket 35) are done.
 
-   Known false types and wrong results come before new features: tickets 38, 50, 74, 96 and 97. Tickets 55 to 68 are done, which come from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done, and so are tickets 48 and 57 about `T["a"]` and `keyof T`. Then the tests that should find the others: tickets 51 and 52.
+   Known false types and wrong results come before new features: tickets 121 and 122. Tickets 38, 50, 74, 96 and 97 are done. Tickets 55 to 68 are done, which come from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done, and so are tickets 48 and 57 about `T["a"]` and `keyof T`. Then the tests that should find the others: tickets 51 and 52.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A comparison of a parameter settles the condition in that branch, and library functions such as `mapValues` build mapped types. Needs its own design session first. That session also decides whether `match` settles conditions in the same way.

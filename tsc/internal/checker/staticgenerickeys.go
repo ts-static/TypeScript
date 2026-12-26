@@ -23,6 +23,7 @@ import (
 //     substituteIndexedMappedType. `M[K]` itself stays exact when the type arguments are filled in.
 //   - A type argument can have smaller properties than the constraint, and lack the optional ones. So only a value that fits for
 //     every `T` converts to `T["a"]` or `keyof T`. A read of `t["a"]` has the type that the constraint declares.
+//   - No new value converts to `Sizes[K]`, because `K` can be `never`.
 
 // hasNoKeys reports whether `keyof` is `never` for a type because it is neither a record nor a dictionary.
 func (c *Checker) hasNoKeys(t *Type) bool {
@@ -123,11 +124,37 @@ func (c *Checker) getTypeOfCopiedEntry(mappedType *Type, key *Type, entryType *T
 	}))
 }
 
-// dependsOnTypeArgument reports whether the values of a type such as `T["a"]` depend on the type argument for `T`. The constraint
-// only says which values there can be at most, so it doesn't show that a value belongs to the type. For a fixed type with a
-// generic key, such as `Sizes[K]`, a value that fits every property does.
-func (r *Relater) dependsOnTypeArgument(target *IndexedAccessType) bool {
-	return r.c.static && r.relation == r.c.assignableRelation && r.c.getBaseConstraintOrType(target.objectType) != target.objectType
+// comparesWithConstraint reports whether a value converts to a type such as `T["a"]` or `Sizes[K]` if it fits the constraint. In
+// ts-static, it doesn't, because the constraint only says which values there can be at most. That is the same for a fixed type with
+// a generic key, where every property is a `double`: `K` can be `never`, and `Sizes[never]` has no values.
+func (r *Relater) comparesWithConstraint(source *Type, target *Type, reportErrors bool) bool {
+	c := r.c
+	if !c.static || r.relation != c.assignableRelation {
+		return true
+	}
+	if key := c.getKeyOfFixedType(target); reportErrors && key != nil && source.flags&TypeFlagsInstantiable == 0 {
+		if constraint := c.getBaseConstraintOfType(target); constraint != nil && c.isTypeAssignableTo(source, constraint) {
+			r.reportError(diagnostics.X_0_has_no_values_if_1_is_never_so_only_a_value_that_already_has_this_type_is_accepted_For_a_new_value_write_the_type_of_the_properties_which_is_2, c.TypeToString(target), c.TypeToString(key), c.TypeToString(constraint))
+		}
+	}
+	return false
+}
+
+// getKeyOfFixedType returns the generic key of an access such as `Sizes[K]` or `Shapes[K]["width"]`, or nil if the type of the
+// object depends on a type parameter.
+func (c *Checker) getKeyOfFixedType(t *Type) *Type {
+	var key *Type
+	for t.flags&TypeFlagsIndexedAccess != 0 {
+		access := t.AsIndexedAccessType()
+		if c.isGenericIndexType(access.indexType) {
+			key = access.indexType
+		}
+		t = access.objectType
+	}
+	if c.isGenericObjectType(t) {
+		return nil
+	}
+	return key
 }
 
 // mayFindNothing reports whether the type argument for `U` in `U["a"]` may not declare the property, because it is optional in the
@@ -327,7 +354,7 @@ func (c *Checker) getConstraintWithOwnTypes(t *Type, target *Type) *Type {
 func (r *Relater) suggestNamedType(target *Type) {
 	c := r.c
 	if !c.static || r.errorNode == nil || r.errorChain == nil || r.relation != c.assignableRelation || !core.Some(target.Distributed(), func(t *Type) bool {
-		return t.flags&TypeFlagsIndexedAccess != 0 && r.dependsOnTypeArgument(t.AsIndexedAccessType())
+		return t.flags&TypeFlagsIndexedAccess != 0 && c.getKeyOfFixedType(t) == nil
 	}) {
 		return
 	}

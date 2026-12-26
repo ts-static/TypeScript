@@ -1,0 +1,285 @@
+//// [tests/cases/static/staticNeverKeysErrors.ts] ////
+
+=== staticNeverKeysErrors.ts ===
+// `K` can be `never`, and then `Sizes[K]` has no values. So no new value converts to it, also if every property is a `double`.
+
+
+export {};
+
+type Sizes = { small: double; large: double };
+>Sizes : Sizes
+>small : double
+>large : double
+
+type Shapes = { circle: { width: double }; square: { width: double } };
+>Shapes : Shapes
+>circle : { width: double; }
+>width : double
+>square : { width: double; }
+>width : double
+
+type Entries = { small: double; [name: string]: double };
+>Entries : Entries
+>small : double
+>name : string
+
+const sizes: Sizes = { small: 1, large: 2 };
+>sizes : Sizes
+>{ small: 1, large: 2 } : { small: 1; large: 2; }
+>small : 1
+>1 : 1
+>large : 2
+>2 : 2
+
+const zero = <K extends keyof Sizes>(keys: K[]): Sizes[K] => 0.0;
+>zero : <K extends keyof Sizes>(keys: K[]) => Sizes[K]
+><K extends keyof Sizes>(keys: K[]): Sizes[K] => 0.0 : <K extends keyof Sizes>(keys: K[]) => Sizes[K]
+>keys : K[]
+>0.0 : 0.0
+
+const nothing: never = zero([]);
+>nothing : never
+>zero([]) : never
+>zero : <K extends keyof Sizes>(keys: K[]) => Sizes[K]
+>[] : never[]
+
+const alsoNothing: never = zero<never>([]);
+>alsoNothing : never
+>zero<never>([]) : never
+>zero : <K extends keyof Sizes>(keys: K[]) => Sizes[K]
+>[] : never[]
+
+// Whole numbers would have to be converted.
+const whole = <K extends keyof Sizes>(key: K): Sizes[K] => 0;
+>whole : <K extends keyof Sizes>(key: K) => Sizes[K]
+><K extends keyof Sizes>(key: K): Sizes[K] => 0 : <K extends keyof Sizes>(key: K) => Sizes[K]
+>key : K
+>0 : 0
+
+const parameter = <K extends keyof Sizes>(key: K, n: 5): Sizes[K] => n;
+>parameter : <K extends keyof Sizes>(key: K, n: 5) => Sizes[K]
+><K extends keyof Sizes>(key: K, n: 5): Sizes[K] => n : <K extends keyof Sizes>(key: K, n: 5) => Sizes[K]
+>key : K
+>n : 5
+>n : 5
+
+const exact = <K extends "a" | "b">(key: K): { a: decimal; b: decimal }[K] => 1;
+>exact : <K extends "a" | "b">(key: K) => { a: decimal; b: decimal; }[K]
+><K extends "a" | "b">(key: K): { a: decimal; b: decimal }[K] => 1 : <K extends "a" | "b">(key: K) => { a: decimal; b: decimal; }[K]
+>key : K
+>a : decimal
+>b : decimal
+>1 : 1
+
+const mixed = <K extends "a" | "b">(key: K): { a: double; b: decimal }[K] => 0;
+>mixed : <K extends "a" | "b">(key: K) => { a: double; b: decimal; }[K]
+><K extends "a" | "b">(key: K): { a: double; b: decimal }[K] => 0 : <K extends "a" | "b">(key: K) => { a: double; b: decimal; }[K]
+>key : K
+>a : double
+>b : decimal
+>0 : 0
+
+// In other types
+const a1 = <K extends keyof Sizes>(): { value: Sizes[K] } => ({ value: 0.0 });
+>a1 : <K extends keyof Sizes>() => { value: Sizes[K]; }
+><K extends keyof Sizes>(): { value: Sizes[K] } => ({ value: 0.0 }) : <K extends keyof Sizes>() => { value: Sizes[K]; }
+>value : Sizes[K]
+>({ value: 0.0 }) : { value: 0.0; }
+>{ value: 0.0 } : { value: 0.0; }
+>value : 0.0
+>0.0 : 0.0
+
+const a2 = <K extends keyof Sizes>(): { value: Sizes[K] } => ({ value: 0 });
+>a2 : <K extends keyof Sizes>() => { value: Sizes[K]; }
+><K extends keyof Sizes>(): { value: Sizes[K] } => ({ value: 0 }) : <K extends keyof Sizes>() => { value: Sizes[K]; }
+>value : Sizes[K]
+>({ value: 0 }) : { value: 0; }
+>{ value: 0 } : { value: 0; }
+>value : 0
+>0 : 0
+
+const a3 = <K extends keyof Sizes>(): Sizes[K] | string => 0.0;
+>a3 : <K extends keyof Sizes>() => Sizes[K] | string
+><K extends keyof Sizes>(): Sizes[K] | string => 0.0 : <K extends keyof Sizes>() => Sizes[K] | string
+>0.0 : 0.0
+
+const a4 = <K extends keyof Sizes>(): Sizes[K][] => [0];
+>a4 : <K extends keyof Sizes>() => Sizes[K][]
+><K extends keyof Sizes>(): Sizes[K][] => [0] : <K extends keyof Sizes>() => Sizes[K][]
+>[0] : 0[]
+>0 : 0
+
+const a5 = <K extends keyof Sizes>(): [Sizes[K], string] => [0.0, "x"];
+>a5 : <K extends keyof Sizes>() => [Sizes[K], string]
+><K extends keyof Sizes>(): [Sizes[K], string] => [0.0, "x"] : <K extends keyof Sizes>() => [Sizes[K], string]
+>[0.0, "x"] : [0.0, string]
+>0.0 : 0.0
+>"x" : "x"
+
+const a6 = <K extends keyof Sizes>(): { [name: string]: Sizes[K] } => ({ a: 0.0 });
+>a6 : <K extends keyof Sizes>() => { [name: string]: Sizes[K]; }
+><K extends keyof Sizes>(): { [name: string]: Sizes[K] } => ({ a: 0.0 }) : <K extends keyof Sizes>() => { [name: string]: Sizes[K]; }
+>name : string
+>({ a: 0.0 }) : { a: 0.0; }
+>{ a: 0.0 } : { a: 0.0; }
+>a : 0.0
+>0.0 : 0.0
+
+const a7 = <K extends keyof Sizes>(f: () => double): (() => Sizes[K]) => f;
+>a7 : <K extends keyof Sizes>(f: () => double) => (() => Sizes[K])
+><K extends keyof Sizes>(f: () => double): (() => Sizes[K]) => f : <K extends keyof Sizes>(f: () => double) => (() => Sizes[K])
+>f : () => double
+>f : () => double
+
+const a8 = <I extends 0 | 1>(): [double, string][I] => 0.0;
+>a8 : <I extends 0 | 1>() => [double, string][I]
+><I extends 0 | 1>(): [double, string][I] => 0.0 : <I extends 0 | 1>() => [double, string][I]
+>0.0 : 0.0
+
+const a9 = <K extends string>(): Entries[K] => 0.0;
+>a9 : <K extends string>() => Entries[K]
+><K extends string>(): Entries[K] => 0.0 : <K extends string>() => Entries[K]
+>0.0 : 0.0
+
+const a10 = <K extends string>(): Entries[K] => undefined;
+>a10 : <K extends string>() => Entries[K]
+><K extends string>(): Entries[K] => undefined : <K extends string>() => Entries[K]
+>undefined : undefined
+
+const a11 = <K extends keyof Shapes>(): Shapes[K]["width"] => 0.0;
+>a11 : <K extends keyof Shapes>() => Shapes[K]["width"]
+><K extends keyof Shapes>(): Shapes[K]["width"] => 0.0 : <K extends keyof Shapes>() => Shapes[K]["width"]
+>0.0 : 0.0
+
+const a12 = <K extends keyof Shapes>(): Shapes[K] => ({ width: 0.0 });
+>a12 : <K extends keyof Shapes>() => Shapes[K]
+><K extends keyof Shapes>(): Shapes[K] => ({ width: 0.0 }) : <K extends keyof Shapes>() => Shapes[K]
+>({ width: 0.0 }) : { width: double; }
+>{ width: 0.0 } : { width: double; }
+>width : double
+>0.0 : 0.0
+
+const a13 = <I extends 0 | 1>(): [double, double][I] => 0.0;
+>a13 : <I extends 0 | 1>() => [double, double][I]
+><I extends 0 | 1>(): [double, double][I] => 0.0 : <I extends 0 | 1>() => [double, double][I]
+>0.0 : 0.0
+
+// In other places
+const b1 = <K extends keyof Sizes>(f: (size: Sizes[K]) => string): string => f(0.0);
+>b1 : <K extends keyof Sizes>(f: (size: Sizes[K]) => string) => string
+><K extends keyof Sizes>(f: (size: Sizes[K]) => string): string => f(0.0) : <K extends keyof Sizes>(f: (size: Sizes[K]) => string) => string
+>f : (size: Sizes[K]) => string
+>size : Sizes[K]
+>f(0.0) : string
+>f : (size: Sizes[K]) => string
+>0.0 : 0.0
+
+const b2 = <K extends keyof Sizes>(key: K): string => { const size: Sizes[K] = 1.0; return `${size}`; };
+>b2 : <K extends keyof Sizes>(key: K) => string
+><K extends keyof Sizes>(key: K): string => { const size: Sizes[K] = 1.0; return `${size}`; } : <K extends keyof Sizes>(key: K) => string
+>key : K
+>size : Sizes[K]
+>1.0 : 1.0
+>`${size}` : string
+>size : Sizes[K]
+
+const b3 = <K extends keyof Sizes>(key: K): Sizes[K] => match(sizes[key], (n: double) => n);
+>b3 : <K extends keyof Sizes>(key: K) => Sizes[K]
+><K extends keyof Sizes>(key: K): Sizes[K] => match(sizes[key], (n: double) => n) : <K extends keyof Sizes>(key: K) => Sizes[K]
+>key : K
+>match(sizes[key], (n: double) => n) : double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>sizes[key] : Sizes[K]
+>sizes : Sizes
+>key : K
+>(n: double) => n : (n: double) => double
+>n : double
+>n : double
+
+const b4 = <K extends keyof Sizes>(saved: { [P in K]?: Sizes[P] }, key: K): Sizes[K] => saved[key] ?? 1.0;
+>b4 : <K extends keyof Sizes>(saved: { [P in K]?: Sizes[P]; }, key: K) => Sizes[K]
+><K extends keyof Sizes>(saved: { [P in K]?: Sizes[P] }, key: K): Sizes[K] => saved[key] ?? 1.0 : <K extends keyof Sizes>(saved: { [P in K]?: Sizes[P]; }, key: K) => Sizes[K]
+>saved : { [P in K]?: Sizes[P]; }
+>key : K
+>saved[key] ?? 1.0 : ({ [P in K]?: Sizes[P]; }[K] & {}) | 1.0
+>saved[key] : { [P in K]?: Sizes[P]; }[K]
+>saved : { [P in K]?: Sizes[P]; }
+>key : K
+>1.0 : 1.0
+
+const inner = <L extends keyof Sizes>(size: Sizes[L]): Sizes[L] => size;
+>inner : <L extends keyof Sizes>(size: Sizes[L]) => Sizes[L]
+><L extends keyof Sizes>(size: Sizes[L]): Sizes[L] => size : <L extends keyof Sizes>(size: Sizes[L]) => Sizes[L]
+>size : Sizes[L]
+>size : Sizes[L]
+
+const b5 = <K extends keyof Sizes>(): Sizes[K] => inner<K>(0.0);
+>b5 : <K extends keyof Sizes>() => Sizes[K]
+><K extends keyof Sizes>(): Sizes[K] => inner<K>(0.0) : <K extends keyof Sizes>() => Sizes[K]
+>inner<K>(0.0) : Sizes[K]
+>inner : <L extends keyof Sizes>(size: Sizes[L]) => Sizes[L]
+>0.0 : 0.0
+
+const b6 = <K extends keyof Sizes>(): Sizes[K] => inner<"small">(0.0);
+>b6 : <K extends keyof Sizes>() => Sizes[K]
+><K extends keyof Sizes>(): Sizes[K] => inner<"small">(0.0) : <K extends keyof Sizes>() => Sizes[K]
+>inner<"small">(0.0) : double
+>inner : <L extends keyof Sizes>(size: Sizes[L]) => Sizes[L]
+>0.0 : 0.0
+
+// A value that doesn't fit the properties
+const c1 = <K extends keyof Sizes>(): Sizes[K] => "x";
+>c1 : <K extends keyof Sizes>() => Sizes[K]
+><K extends keyof Sizes>(): Sizes[K] => "x" : <K extends keyof Sizes>() => Sizes[K]
+>"x" : "x"
+
+// Other types without a value for `never`
+const d1 = <T>(): T => 1;
+>d1 : <T>() => T
+><T>(): T => 1 : <T>() => T
+>1 : 1
+
+const d2 = <T extends string>(): `x${T}` => "xa";
+>d2 : <T extends string>() => `x${T}`
+><T extends string>(): `x${T}` => "xa" : <T extends string>() => `x${T}`
+>"xa" : "xa"
+
+const d3 = <T extends { a: 1 }>(): T["a"] => 1;
+>d3 : <T extends { a: 1; }>() => T["a"]
+><T extends { a: 1 }>(): T["a"] => 1 : <T extends { a: 1; }>() => T["a"]
+>a : 1
+>1 : 1
+
+const d4 = <T>(): [T] => [1];
+>d4 : <T>() => [T]
+><T>(): [T] => [1] : <T>() => [T]
+>[1] : [bigint]
+>1 : 1
+
+const d5 = <K extends "a">(): { [P in K]: double } => ({ a: 1.0 });
+>d5 : <K extends "a">() => { [P in K]: double; }
+><K extends "a">(): { [P in K]: double } => ({ a: 1.0 }) : <K extends "a">() => { [P in K]: double; }
+>({ a: 1.0 }) : { a: double; }
+>{ a: 1.0 } : { a: double; }
+>a : double
+>1.0 : 1.0
+
+const d6 = <T>(): Unmatched<T, null> => 1;
+>d6 : <T>() => Unmatched<T, null>
+><T>(): Unmatched<T, null> => 1 : <T>() => Unmatched<T, null>
+>1 : 1
+
+const d7 = <K extends "a" | "b">(): { kind: K } => ({ kind: "a" });
+>d7 : <K extends "a" | "b">() => { kind: K; }
+><K extends "a" | "b">(): { kind: K } => ({ kind: "a" }) : <K extends "a" | "b">() => { kind: K; }
+>kind : K
+>({ kind: "a" }) : { kind: "a"; }
+>{ kind: "a" } : { kind: "a"; }
+>kind : "a"
+>"a" : "a"
+
+const d8 = <T>(): T extends string ? 1 : 2 => 1;
+>d8 : <T>() => T extends string ? 1 : 2
+><T>(): T extends string ? 1 : 2 => 1 : <T>() => T extends string ? 1 : 2
+>1 : 1
+

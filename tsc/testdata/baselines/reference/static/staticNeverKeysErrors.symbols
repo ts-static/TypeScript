@@ -1,0 +1,334 @@
+//// [tests/cases/static/staticNeverKeysErrors.ts] ////
+
+=== staticNeverKeysErrors.ts ===
+// `K` can be `never`, and then `Sizes[K]` has no values. So no new value converts to it, also if every property is a `double`.
+
+
+export {};
+
+type Sizes = { small: double; large: double };
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>small : Symbol(small, Decl(staticNeverKeysErrors.ts, 5, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>large : Symbol(large, Decl(staticNeverKeysErrors.ts, 5, 29))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Shapes = { circle: { width: double }; square: { width: double } };
+>Shapes : Symbol(Shapes, Decl(staticNeverKeysErrors.ts, 5, 46))
+>circle : Symbol(circle, Decl(staticNeverKeysErrors.ts, 6, 15))
+>width : Symbol(width, Decl(staticNeverKeysErrors.ts, 6, 25))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>square : Symbol(square, Decl(staticNeverKeysErrors.ts, 6, 42))
+>width : Symbol(width, Decl(staticNeverKeysErrors.ts, 6, 52))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+type Entries = { small: double; [name: string]: double };
+>Entries : Symbol(Entries, Decl(staticNeverKeysErrors.ts, 6, 71))
+>small : Symbol(small, Decl(staticNeverKeysErrors.ts, 7, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>name : Symbol(name, Decl(staticNeverKeysErrors.ts, 7, 33))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const sizes: Sizes = { small: 1, large: 2 };
+>sizes : Symbol(sizes, Decl(staticNeverKeysErrors.ts, 8, 5))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>small : Symbol(small, Decl(staticNeverKeysErrors.ts, 8, 22))
+>large : Symbol(large, Decl(staticNeverKeysErrors.ts, 8, 32))
+
+const zero = <K extends keyof Sizes>(keys: K[]): Sizes[K] => 0.0;
+>zero : Symbol(zero, Decl(staticNeverKeysErrors.ts, 10, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 10, 14))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>keys : Symbol(keys, Decl(staticNeverKeysErrors.ts, 10, 37))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 10, 14))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 10, 14))
+
+const nothing: never = zero([]);
+>nothing : Symbol(nothing, Decl(staticNeverKeysErrors.ts, 11, 5))
+>zero : Symbol(zero, Decl(staticNeverKeysErrors.ts, 10, 5))
+
+const alsoNothing: never = zero<never>([]);
+>alsoNothing : Symbol(alsoNothing, Decl(staticNeverKeysErrors.ts, 12, 5))
+>zero : Symbol(zero, Decl(staticNeverKeysErrors.ts, 10, 5))
+
+// Whole numbers would have to be converted.
+const whole = <K extends keyof Sizes>(key: K): Sizes[K] => 0;
+>whole : Symbol(whole, Decl(staticNeverKeysErrors.ts, 15, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 15, 15))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>key : Symbol(key, Decl(staticNeverKeysErrors.ts, 15, 38))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 15, 15))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 15, 15))
+
+const parameter = <K extends keyof Sizes>(key: K, n: 5): Sizes[K] => n;
+>parameter : Symbol(parameter, Decl(staticNeverKeysErrors.ts, 16, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 16, 19))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>key : Symbol(key, Decl(staticNeverKeysErrors.ts, 16, 42))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 16, 19))
+>n : Symbol(n, Decl(staticNeverKeysErrors.ts, 16, 49))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 16, 19))
+>n : Symbol(n, Decl(staticNeverKeysErrors.ts, 16, 49))
+
+const exact = <K extends "a" | "b">(key: K): { a: decimal; b: decimal }[K] => 1;
+>exact : Symbol(exact, Decl(staticNeverKeysErrors.ts, 17, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 17, 15))
+>key : Symbol(key, Decl(staticNeverKeysErrors.ts, 17, 36))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 17, 15))
+>a : Symbol(a, Decl(staticNeverKeysErrors.ts, 17, 46))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticNeverKeysErrors.ts, 17, 58))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 17, 15))
+
+const mixed = <K extends "a" | "b">(key: K): { a: double; b: decimal }[K] => 0;
+>mixed : Symbol(mixed, Decl(staticNeverKeysErrors.ts, 18, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 18, 15))
+>key : Symbol(key, Decl(staticNeverKeysErrors.ts, 18, 36))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 18, 15))
+>a : Symbol(a, Decl(staticNeverKeysErrors.ts, 18, 46))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticNeverKeysErrors.ts, 18, 57))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 18, 15))
+
+// In other types
+const a1 = <K extends keyof Sizes>(): { value: Sizes[K] } => ({ value: 0.0 });
+>a1 : Symbol(a1, Decl(staticNeverKeysErrors.ts, 21, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 21, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>value : Symbol(value, Decl(staticNeverKeysErrors.ts, 21, 39))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 21, 12))
+>value : Symbol(value, Decl(staticNeverKeysErrors.ts, 21, 63))
+
+const a2 = <K extends keyof Sizes>(): { value: Sizes[K] } => ({ value: 0 });
+>a2 : Symbol(a2, Decl(staticNeverKeysErrors.ts, 22, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 22, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>value : Symbol(value, Decl(staticNeverKeysErrors.ts, 22, 39))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 22, 12))
+>value : Symbol(value, Decl(staticNeverKeysErrors.ts, 22, 63))
+
+const a3 = <K extends keyof Sizes>(): Sizes[K] | string => 0.0;
+>a3 : Symbol(a3, Decl(staticNeverKeysErrors.ts, 23, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 23, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 23, 12))
+
+const a4 = <K extends keyof Sizes>(): Sizes[K][] => [0];
+>a4 : Symbol(a4, Decl(staticNeverKeysErrors.ts, 24, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 24, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 24, 12))
+
+const a5 = <K extends keyof Sizes>(): [Sizes[K], string] => [0.0, "x"];
+>a5 : Symbol(a5, Decl(staticNeverKeysErrors.ts, 25, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 25, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 25, 12))
+
+const a6 = <K extends keyof Sizes>(): { [name: string]: Sizes[K] } => ({ a: 0.0 });
+>a6 : Symbol(a6, Decl(staticNeverKeysErrors.ts, 26, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 26, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>name : Symbol(name, Decl(staticNeverKeysErrors.ts, 26, 41))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 26, 12))
+>a : Symbol(a, Decl(staticNeverKeysErrors.ts, 26, 72))
+
+const a7 = <K extends keyof Sizes>(f: () => double): (() => Sizes[K]) => f;
+>a7 : Symbol(a7, Decl(staticNeverKeysErrors.ts, 27, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 27, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>f : Symbol(f, Decl(staticNeverKeysErrors.ts, 27, 35))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 27, 12))
+>f : Symbol(f, Decl(staticNeverKeysErrors.ts, 27, 35))
+
+const a8 = <I extends 0 | 1>(): [double, string][I] => 0.0;
+>a8 : Symbol(a8, Decl(staticNeverKeysErrors.ts, 28, 5))
+>I : Symbol(I, Decl(staticNeverKeysErrors.ts, 28, 12))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>I : Symbol(I, Decl(staticNeverKeysErrors.ts, 28, 12))
+
+const a9 = <K extends string>(): Entries[K] => 0.0;
+>a9 : Symbol(a9, Decl(staticNeverKeysErrors.ts, 29, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 29, 12))
+>Entries : Symbol(Entries, Decl(staticNeverKeysErrors.ts, 6, 71))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 29, 12))
+
+const a10 = <K extends string>(): Entries[K] => undefined;
+>a10 : Symbol(a10, Decl(staticNeverKeysErrors.ts, 30, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 30, 13))
+>Entries : Symbol(Entries, Decl(staticNeverKeysErrors.ts, 6, 71))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 30, 13))
+>undefined : Symbol(undefined)
+
+const a11 = <K extends keyof Shapes>(): Shapes[K]["width"] => 0.0;
+>a11 : Symbol(a11, Decl(staticNeverKeysErrors.ts, 31, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 31, 13))
+>Shapes : Symbol(Shapes, Decl(staticNeverKeysErrors.ts, 5, 46))
+>Shapes : Symbol(Shapes, Decl(staticNeverKeysErrors.ts, 5, 46))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 31, 13))
+
+const a12 = <K extends keyof Shapes>(): Shapes[K] => ({ width: 0.0 });
+>a12 : Symbol(a12, Decl(staticNeverKeysErrors.ts, 32, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 32, 13))
+>Shapes : Symbol(Shapes, Decl(staticNeverKeysErrors.ts, 5, 46))
+>Shapes : Symbol(Shapes, Decl(staticNeverKeysErrors.ts, 5, 46))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 32, 13))
+>width : Symbol(width, Decl(staticNeverKeysErrors.ts, 32, 55))
+
+const a13 = <I extends 0 | 1>(): [double, double][I] => 0.0;
+>a13 : Symbol(a13, Decl(staticNeverKeysErrors.ts, 33, 5))
+>I : Symbol(I, Decl(staticNeverKeysErrors.ts, 33, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>I : Symbol(I, Decl(staticNeverKeysErrors.ts, 33, 13))
+
+// In other places
+const b1 = <K extends keyof Sizes>(f: (size: Sizes[K]) => string): string => f(0.0);
+>b1 : Symbol(b1, Decl(staticNeverKeysErrors.ts, 36, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 36, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>f : Symbol(f, Decl(staticNeverKeysErrors.ts, 36, 35))
+>size : Symbol(size, Decl(staticNeverKeysErrors.ts, 36, 39))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 36, 12))
+>f : Symbol(f, Decl(staticNeverKeysErrors.ts, 36, 35))
+
+const b2 = <K extends keyof Sizes>(key: K): string => { const size: Sizes[K] = 1.0; return `${size}`; };
+>b2 : Symbol(b2, Decl(staticNeverKeysErrors.ts, 37, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 37, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>key : Symbol(key, Decl(staticNeverKeysErrors.ts, 37, 35))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 37, 12))
+>size : Symbol(size, Decl(staticNeverKeysErrors.ts, 37, 61))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 37, 12))
+>size : Symbol(size, Decl(staticNeverKeysErrors.ts, 37, 61))
+
+const b3 = <K extends keyof Sizes>(key: K): Sizes[K] => match(sizes[key], (n: double) => n);
+>b3 : Symbol(b3, Decl(staticNeverKeysErrors.ts, 38, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 38, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>key : Symbol(key, Decl(staticNeverKeysErrors.ts, 38, 35))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 38, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 38, 12))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>sizes : Symbol(sizes, Decl(staticNeverKeysErrors.ts, 8, 5))
+>key : Symbol(key, Decl(staticNeverKeysErrors.ts, 38, 35))
+>n : Symbol(n, Decl(staticNeverKeysErrors.ts, 38, 75))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>n : Symbol(n, Decl(staticNeverKeysErrors.ts, 38, 75))
+
+const b4 = <K extends keyof Sizes>(saved: { [P in K]?: Sizes[P] }, key: K): Sizes[K] => saved[key] ?? 1.0;
+>b4 : Symbol(b4, Decl(staticNeverKeysErrors.ts, 39, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 39, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>saved : Symbol(saved, Decl(staticNeverKeysErrors.ts, 39, 35))
+>P : Symbol(P, Decl(staticNeverKeysErrors.ts, 39, 45))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 39, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>P : Symbol(P, Decl(staticNeverKeysErrors.ts, 39, 45))
+>key : Symbol(key, Decl(staticNeverKeysErrors.ts, 39, 66))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 39, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 39, 12))
+>saved : Symbol(saved, Decl(staticNeverKeysErrors.ts, 39, 35))
+>key : Symbol(key, Decl(staticNeverKeysErrors.ts, 39, 66))
+
+const inner = <L extends keyof Sizes>(size: Sizes[L]): Sizes[L] => size;
+>inner : Symbol(inner, Decl(staticNeverKeysErrors.ts, 40, 5))
+>L : Symbol(L, Decl(staticNeverKeysErrors.ts, 40, 15))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>size : Symbol(size, Decl(staticNeverKeysErrors.ts, 40, 38))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>L : Symbol(L, Decl(staticNeverKeysErrors.ts, 40, 15))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>L : Symbol(L, Decl(staticNeverKeysErrors.ts, 40, 15))
+>size : Symbol(size, Decl(staticNeverKeysErrors.ts, 40, 38))
+
+const b5 = <K extends keyof Sizes>(): Sizes[K] => inner<K>(0.0);
+>b5 : Symbol(b5, Decl(staticNeverKeysErrors.ts, 41, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 41, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 41, 12))
+>inner : Symbol(inner, Decl(staticNeverKeysErrors.ts, 40, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 41, 12))
+
+const b6 = <K extends keyof Sizes>(): Sizes[K] => inner<"small">(0.0);
+>b6 : Symbol(b6, Decl(staticNeverKeysErrors.ts, 42, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 42, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 42, 12))
+>inner : Symbol(inner, Decl(staticNeverKeysErrors.ts, 40, 5))
+
+// A value that doesn't fit the properties
+const c1 = <K extends keyof Sizes>(): Sizes[K] => "x";
+>c1 : Symbol(c1, Decl(staticNeverKeysErrors.ts, 45, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 45, 12))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>Sizes : Symbol(Sizes, Decl(staticNeverKeysErrors.ts, 3, 10))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 45, 12))
+
+// Other types without a value for `never`
+const d1 = <T>(): T => 1;
+>d1 : Symbol(d1, Decl(staticNeverKeysErrors.ts, 48, 5))
+>T : Symbol(T, Decl(staticNeverKeysErrors.ts, 48, 12))
+>T : Symbol(T, Decl(staticNeverKeysErrors.ts, 48, 12))
+
+const d2 = <T extends string>(): `x${T}` => "xa";
+>d2 : Symbol(d2, Decl(staticNeverKeysErrors.ts, 49, 5))
+>T : Symbol(T, Decl(staticNeverKeysErrors.ts, 49, 12))
+>T : Symbol(T, Decl(staticNeverKeysErrors.ts, 49, 12))
+
+const d3 = <T extends { a: 1 }>(): T["a"] => 1;
+>d3 : Symbol(d3, Decl(staticNeverKeysErrors.ts, 50, 5))
+>T : Symbol(T, Decl(staticNeverKeysErrors.ts, 50, 12))
+>a : Symbol(a, Decl(staticNeverKeysErrors.ts, 50, 23))
+>T : Symbol(T, Decl(staticNeverKeysErrors.ts, 50, 12))
+
+const d4 = <T>(): [T] => [1];
+>d4 : Symbol(d4, Decl(staticNeverKeysErrors.ts, 51, 5))
+>T : Symbol(T, Decl(staticNeverKeysErrors.ts, 51, 12))
+>T : Symbol(T, Decl(staticNeverKeysErrors.ts, 51, 12))
+
+const d5 = <K extends "a">(): { [P in K]: double } => ({ a: 1.0 });
+>d5 : Symbol(d5, Decl(staticNeverKeysErrors.ts, 52, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 52, 12))
+>P : Symbol(P, Decl(staticNeverKeysErrors.ts, 52, 33))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 52, 12))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>a : Symbol(a, Decl(staticNeverKeysErrors.ts, 52, 56))
+
+const d6 = <T>(): Unmatched<T, null> => 1;
+>d6 : Symbol(d6, Decl(staticNeverKeysErrors.ts, 53, 5))
+>T : Symbol(T, Decl(staticNeverKeysErrors.ts, 53, 12))
+>Unmatched : Symbol(Unmatched, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticNeverKeysErrors.ts, 53, 12))
+
+const d7 = <K extends "a" | "b">(): { kind: K } => ({ kind: "a" });
+>d7 : Symbol(d7, Decl(staticNeverKeysErrors.ts, 54, 5))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 54, 12))
+>kind : Symbol(kind, Decl(staticNeverKeysErrors.ts, 54, 37))
+>K : Symbol(K, Decl(staticNeverKeysErrors.ts, 54, 12))
+>kind : Symbol(kind, Decl(staticNeverKeysErrors.ts, 54, 53))
+
+const d8 = <T>(): T extends string ? 1 : 2 => 1;
+>d8 : Symbol(d8, Decl(staticNeverKeysErrors.ts, 55, 5))
+>T : Symbol(T, Decl(staticNeverKeysErrors.ts, 55, 12))
+>T : Symbol(T, Decl(staticNeverKeysErrors.ts, 55, 12))
+

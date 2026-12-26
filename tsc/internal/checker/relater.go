@@ -3782,7 +3782,7 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 		}
 		// A type S is related to a type T[K] if S is related to C, where C is the base
 		// constraint of T[K] for writing.
-		if (r.relation == r.c.assignableRelation || r.relation == r.c.comparableRelation) && !r.dependsOnTypeArgument(target.AsIndexedAccessType()) {
+		if (r.relation == r.c.assignableRelation || r.relation == r.c.comparableRelation) && r.comparesWithConstraint(source, target, reportErrors) {
 			objectType := target.AsIndexedAccessType().objectType
 			indexType := target.AsIndexedAccessType().indexType
 			baseObjectType := r.c.getBaseConstraintOrType(objectType)

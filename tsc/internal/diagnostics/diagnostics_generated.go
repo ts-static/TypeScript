@@ -4136,6 +4136,8 @@ var This_value_was_read_from_a_0_so_it_has_the_type_1_that_the_constraint_declar
 
 var X_0_cannot_be_used_when_option_static_is_enabled_Use_1_or_2_instead = &Message{code: 18292, category: CategoryError, key: "_0_cannot_be_used_when_option_static_is_enabled_Use_1_or_2_instead_18292", text: "'{0}' cannot be used when option 'static' is enabled. Use '{1}' or '{2}' instead."}
 
+var X_0_has_no_values_if_1_is_never_so_only_a_value_that_already_has_this_type_is_accepted_For_a_new_value_write_the_type_of_the_properties_which_is_2 = &Message{code: 18293, category: CategoryError, key: "_0_has_no_values_if_1_is_never_so_only_a_value_that_already_has_this_type_is_accepted_For_a_new_valu_18293", text: "'{0}' has no values if '{1}' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is '{2}'."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6744,6 +6746,7 @@ var allMessages = [...]**Message{
 	&Checking_whether_type_0_converts_to_the_earlier_member_1_of_this_union_needs_ever_larger_types,
 	&This_value_was_read_from_a_0_so_it_has_the_type_1_that_the_constraint_declares_without_what_the_type_argument_adds_To_keep_the_exact_type_name_it_as_in_S_extends_1_value_Colon_2,
 	&X_0_cannot_be_used_when_option_static_is_enabled_Use_1_or_2_instead,
+	&X_0_has_no_values_if_1_is_never_so_only_a_value_that_already_has_this_type_is_accepted_For_a_new_value_write_the_type_of_the_properties_which_is_2,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

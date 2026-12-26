@@ -1,6 +1,6 @@
 # A result of type `Sizes[K]` if `K` is `never`
 
-Status: ready-for-agent
+Status: resolved
 Priority: high
 Blocked by: 92
 
@@ -36,8 +36,16 @@ By the user on 2026-12-25. It replaces the detail of ticket 48 that `0.0` is acc
 
 ## Done when
 
-- [ ] Both programs are errors in `zero`, whose message suggests to write the type of the properties, such as `double`
-- [ ] The rule is covered for `{ value: Sizes[K] }`, `Sizes[K] | string`, `Sizes[K][]`, tuples, dictionaries, arguments, and a `K` in another generic function
-- [ ] `sizes[key]` as a result, `===` between `sizes[key]` and a literal, and calls with a known key still work, with printed output
-- [ ] The types that stay as they are are covered with `never` as a type argument
-- [ ] `unsound-rules.md` says so, and `zero` in `staticExactParts` is changed
+- [x] Both programs are errors in `zero`, whose message suggests to write the type of the properties, such as `double`
+- [x] The rule is covered for `{ value: Sizes[K] }`, `Sizes[K] | string`, `Sizes[K][]`, tuples, dictionaries, arguments, and a `K` in another generic function
+- [x] `sizes[key]` as a result, `===` between `sizes[key]` and a literal, and calls with a known key still work, with printed output
+- [x] The types that stay as they are are covered with `never` as a type argument
+- [x] `unsound-rules.md` says so, and `zero` in `staticExactParts` is changed
+
+## Comments
+
+Done on 2026-12-26, see `comparesWithConstraint` in `checker/staticgenerickeys.go`. Covered by `staticNeverKeys` and `staticNeverKeysErrors`. Notes:
+
+- A dictionary without known keys isn't affected: `Entries[K]` is `double | undefined` for every `K`, also for `never`, so it has values and accepts new ones. With known keys, as in `{ small: double; [name: string]: double }[K]`, a new value is an error.
+- For `Sizes[K] | string`, the error doesn't suggest a type
+- `{ [P in K]: double }[K]` still accepts a new value: ticket 121

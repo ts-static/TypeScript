@@ -62,10 +62,11 @@ const spread = spreadWithLabels(functions);
 const record: { f: F | G; g?: F | G } = partWithLabels<{ f: G; g: F }>({ f: () => 2, g: () => "h" });
 console.log("labels", show(labelled[0]), show(labelled[1]), show(spread[0]), show(spread[1]), show(record.f), show(record.g));
 
-// A fixed type with a generic key takes a value that fits every property.
-const zero = <K extends keyof Sizes>(k: K): Sizes[K] => 0.0;
-const zeros = <K extends "small" | "large">(): { value: Sizes[K] } => ({ value: 0.0 });
-console.log("fixed", zero("small"), zeros<"large">());
+// The same goes for a fixed type with a generic key, see also staticNeverKeys. A new value needs the type of the properties.
+const sizes: Sizes = { small: 1, large: 2 };
+const ofFixed = <K extends keyof Sizes>(k: K): Sizes[K] => sizes[k];
+const zero = <K extends keyof Sizes>(k: K): double => 0.0;
+console.log("fixed", ofFixed("small"), zero("small"));
 
 // Conversions of a read
 const fold = <T, R>(values: T[], start: R, f: (result: R, value: T) => R): R =>

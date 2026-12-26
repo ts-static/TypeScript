@@ -1,0 +1,480 @@
+//// [tests/cases/static/staticNeverKeys.ts] ////
+
+=== staticNeverKeys.ts ===
+// `never` is an ordinary type argument. Only values that already have the type `Sizes[K]` convert to it, and types that have values
+// for `never` too accept new ones.
+
+
+export {};
+
+type Sizes = { small: double; large: double };
+>Sizes : Sizes
+>small : double
+>large : double
+
+type SmallKey = "small";
+>SmallKey : "small"
+
+const sizes: Sizes = { small: 1, large: 2 };
+>sizes : Sizes
+>{ small: 1, large: 2 } : { small: 1; large: 2; }
+>small : 1
+>1 : 1
+>large : 2
+>2 : 2
+
+// Values that have the type
+const read = <K extends keyof Sizes>(key: K): Sizes[K] => sizes[key];
+>read : <K extends keyof Sizes>(key: K) => Sizes[K]
+><K extends keyof Sizes>(key: K): Sizes[K] => sizes[key] : <K extends keyof Sizes>(key: K) => Sizes[K]
+>key : K
+>sizes[key] : Sizes[K]
+>sizes : Sizes
+>key : K
+
+const inRecord = <K extends keyof Sizes>(key: K): { value: Sizes[K]; list: Sizes[K][]; pair: [Sizes[K], string] } =>
+>inRecord : <K extends keyof Sizes>(key: K) => { value: Sizes[K]; list: Sizes[K][]; pair: [Sizes[K], string]; }
+><K extends keyof Sizes>(key: K): { value: Sizes[K]; list: Sizes[K][]; pair: [Sizes[K], string] } =>    ({ value: sizes[key], list: [sizes[key]], pair: [sizes[key], "x"] }) : <K extends keyof Sizes>(key: K) => { value: Sizes[K]; list: Sizes[K][]; pair: [Sizes[K], string]; }
+>key : K
+>value : Sizes[K]
+>list : Sizes[K][]
+>pair : [Sizes[K], string]
+
+    ({ value: sizes[key], list: [sizes[key]], pair: [sizes[key], "x"] });
+>({ value: sizes[key], list: [sizes[key]], pair: [sizes[key], "x"] }) : { value: Sizes[K]; list: Sizes[K][]; pair: [Sizes[K], string]; }
+>{ value: sizes[key], list: [sizes[key]], pair: [sizes[key], "x"] } : { value: Sizes[K]; list: Sizes[K][]; pair: [Sizes[K], string]; }
+>value : Sizes[K]
+>sizes[key] : Sizes[K]
+>sizes : Sizes
+>key : K
+>list : Sizes[K][]
+>[sizes[key]] : Sizes[K][]
+>sizes[key] : Sizes[K]
+>sizes : Sizes
+>key : K
+>pair : [Sizes[K], string]
+>[sizes[key], "x"] : [Sizes[K], string]
+>sizes[key] : Sizes[K]
+>sizes : Sizes
+>key : K
+>"x" : "x"
+
+const orText = <K extends keyof Sizes>(key: K, found: boolean): Sizes[K] | string => found ? sizes[key] : "none";
+>orText : <K extends keyof Sizes>(key: K, found: boolean) => Sizes[K] | string
+><K extends keyof Sizes>(key: K, found: boolean): Sizes[K] | string => found ? sizes[key] : "none" : <K extends keyof Sizes>(key: K, found: boolean) => Sizes[K] | string
+>key : K
+>found : boolean
+>found ? sizes[key] : "none" : Sizes[K] | "none"
+>found : boolean
+>sizes[key] : Sizes[K]
+>sizes : Sizes
+>key : K
+>"none" : "none"
+
+const inDictionary = <K extends keyof Sizes>(key: K): { [name: string]: Sizes[K] } => ({ [key]: sizes[key] });
+>inDictionary : <K extends keyof Sizes>(key: K) => { [name: string]: Sizes[K]; }
+><K extends keyof Sizes>(key: K): { [name: string]: Sizes[K] } => ({ [key]: sizes[key] }) : <K extends keyof Sizes>(key: K) => { [name: string]: Sizes[K]; }
+>key : K
+>name : string
+>({ [key]: sizes[key] }) : { [x: string]: Sizes[K]; }
+>{ [key]: sizes[key] } : { [x: string]: Sizes[K]; }
+>[key] : Sizes[K]
+>key : K
+>sizes[key] : Sizes[K]
+>sizes : Sizes
+>key : K
+
+const all = <K extends keyof Sizes>(keys: K[]): Sizes[K][] => keys.map(key => sizes[key]);
+>all : <K extends keyof Sizes>(keys: K[]) => Sizes[K][]
+><K extends keyof Sizes>(keys: K[]): Sizes[K][] => keys.map(key => sizes[key]) : <K extends keyof Sizes>(keys: K[]) => Sizes[K][]
+>keys : K[]
+>keys.map(key => sizes[key]) : Sizes[K][]
+>keys.map : <R>(f: (value: K) => R) => R[]
+>keys : K[]
+>map : <R>(f: (value: K) => R) => R[]
+>key => sizes[key] : (key: K) => Sizes[K]
+>key : K
+>sizes[key] : Sizes[K]
+>sizes : Sizes
+>key : K
+
+const ofElement = <I extends 0 | 1>(value: [double, double][I]): [double, double][I] => value;
+>ofElement : <I extends 0 | 1>(value: [double, double][I]) => [double, double][I]
+><I extends 0 | 1>(value: [double, double][I]): [double, double][I] => value : <I extends 0 | 1>(value: [double, double][I]) => [double, double][I]
+>value : [double, double][I]
+>value : [double, double][I]
+
+const passOn = <K extends keyof Sizes>(key: K, show: (size: Sizes[K]) => string): string => show(read(key));
+>passOn : <K extends keyof Sizes>(key: K, show: (size: Sizes[K]) => string) => string
+><K extends keyof Sizes>(key: K, show: (size: Sizes[K]) => string): string => show(read(key)) : <K extends keyof Sizes>(key: K, show: (size: Sizes[K]) => string) => string
+>key : K
+>show : (size: Sizes[K]) => string
+>size : Sizes[K]
+>show(read(key)) : string
+>show : (size: Sizes[K]) => string
+>read(key) : Sizes[K]
+>read : <K_1 extends keyof Sizes>(key: K_1) => Sizes[K_1]
+>key : K
+
+const smaller = <K extends keyof Sizes, L extends K>(size: Sizes[L]): Sizes[K] => size;
+>smaller : <K extends keyof Sizes, L extends K>(size: Sizes[L]) => Sizes[K]
+><K extends keyof Sizes, L extends K>(size: Sizes[L]): Sizes[K] => size : <K extends keyof Sizes, L extends K>(size: Sizes[L]) => Sizes[K]
+>size : Sizes[L]
+>size : Sizes[L]
+
+console.log("read", read("small"), inRecord("large"), orText("small", true), orText("small", false), inDictionary("large"));
+>console.log("read", read("small"), inRecord("large"), orText("small", true), orText("small", false), inDictionary("large")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"read" : "read"
+>read("small") : double
+>read : <K extends keyof Sizes>(key: K) => Sizes[K]
+>"small" : "small"
+>inRecord("large") : { value: double; list: double[]; pair: [double, string]; }
+>inRecord : <K extends keyof Sizes>(key: K) => { value: Sizes[K]; list: Sizes[K][]; pair: [Sizes[K], string]; }
+>"large" : "large"
+>orText("small", true) : string | double
+>orText : <K extends keyof Sizes>(key: K, found: boolean) => Sizes[K] | string
+>"small" : "small"
+>true : true
+>orText("small", false) : string | double
+>orText : <K extends keyof Sizes>(key: K, found: boolean) => Sizes[K] | string
+>"small" : "small"
+>false : false
+>inDictionary("large") : { [name: string]: double; }
+>inDictionary : <K extends keyof Sizes>(key: K) => { [name: string]: Sizes[K]; }
+>"large" : "large"
+
+console.log("more", all(["small", "large"]), all([]), ofElement<0>(2.5), passOn("small", size => `${size + 0.5}`), smaller<"small" | "large", "small">(1.5));
+>console.log("more", all(["small", "large"]), all([]), ofElement<0>(2.5), passOn("small", size => `${size + 0.5}`), smaller<"small" | "large", "small">(1.5)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"more" : "more"
+>all(["small", "large"]) : double[]
+>all : <K extends keyof Sizes>(keys: K[]) => Sizes[K][]
+>["small", "large"] : ("small" | "large")[]
+>"small" : "small"
+>"large" : "large"
+>all([]) : never[]
+>all : <K extends keyof Sizes>(keys: K[]) => Sizes[K][]
+>[] : never[]
+>ofElement<0>(2.5) : double
+>ofElement : <I extends 0 | 1>(value: [double, double][I]) => [double, double][I]
+>2.5 : 2.5
+>passOn("small", size => `${size + 0.5}`) : string
+>passOn : <K extends keyof Sizes>(key: K, show: (size: Sizes[K]) => string) => string
+>"small" : "small"
+>size => `${size + 0.5}` : (size: double) => string
+>size : double
+>`${size + 0.5}` : string
+>size + 0.5 : double
+>size : double
+>0.5 : 0.5
+>smaller<"small" | "large", "small">(1.5) : double
+>smaller : <K extends keyof Sizes, L extends K>(size: Sizes[L]) => Sizes[K]
+>1.5 : 1.5
+
+// Comparisons, operators and conversions of a read
+const isOne = <K extends keyof Sizes>(key: K): boolean => sizes[key] === 1.0;
+>isOne : <K extends keyof Sizes>(key: K) => boolean
+><K extends keyof Sizes>(key: K): boolean => sizes[key] === 1.0 : <K extends keyof Sizes>(key: K) => boolean
+>key : K
+>sizes[key] === 1.0 : boolean
+>sizes[key] : Sizes[K]
+>sizes : Sizes
+>key : K
+>1.0 : 1.0
+
+const isTwo = <K extends keyof Sizes>(key: K): boolean => sizes[key] === 2;
+>isTwo : <K extends keyof Sizes>(key: K) => boolean
+><K extends keyof Sizes>(key: K): boolean => sizes[key] === 2 : <K extends keyof Sizes>(key: K) => boolean
+>key : K
+>sizes[key] === 2 : boolean
+>sizes[key] : Sizes[K]
+>sizes : Sizes
+>key : K
+>2 : 2
+
+const next = <K extends keyof Sizes>(key: K): double => sizes[key] + 1;
+>next : <K extends keyof Sizes>(key: K) => double
+><K extends keyof Sizes>(key: K): double => sizes[key] + 1 : <K extends keyof Sizes>(key: K) => double
+>key : K
+>sizes[key] + 1 : double
+>sizes[key] : Sizes[K]
+>sizes : Sizes
+>key : K
+>1 : 1
+
+const describe = <K extends keyof Sizes>(size: Sizes[K]): string => match(size, (n: 1.0) => "one", (n: double) => "other");
+>describe : <K extends keyof Sizes>(size: Sizes[K]) => string
+><K extends keyof Sizes>(size: Sizes[K]): string => match(size, (n: 1.0) => "one", (n: double) => "other") : <K extends keyof Sizes>(size: Sizes[K]) => string
+>size : Sizes[K]
+>match(size, (n: 1.0) => "one", (n: double) => "other") : "one" | "other"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>size : Sizes[K]
+>(n: 1.0) => "one" : (n: 1) => "one"
+>n : 1.0
+>"one" : "one"
+>(n: double) => "other" : (n: double) => "other"
+>n : double
+>"other" : "other"
+
+console.log("compared", isOne("small"), isOne("large"), isTwo("large"), next("small"), describe<"small">(1.0), describe<"small">(3.0));
+>console.log("compared", isOne("small"), isOne("large"), isTwo("large"), next("small"), describe<"small">(1.0), describe<"small">(3.0)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"compared" : "compared"
+>isOne("small") : boolean
+>isOne : <K extends keyof Sizes>(key: K) => boolean
+>"small" : "small"
+>isOne("large") : boolean
+>isOne : <K extends keyof Sizes>(key: K) => boolean
+>"large" : "large"
+>isTwo("large") : boolean
+>isTwo : <K extends keyof Sizes>(key: K) => boolean
+>"large" : "large"
+>next("small") : double
+>next : <K extends keyof Sizes>(key: K) => double
+>"small" : "small"
+>describe<"small">(1.0) : string
+>describe : <K extends keyof Sizes>(size: Sizes[K]) => string
+>1.0 : 1.0
+>describe<"small">(3.0) : string
+>describe : <K extends keyof Sizes>(size: Sizes[K]) => string
+>3.0 : 3.0
+
+// Calls with a known key
+const set = <K extends keyof Sizes>(old: Sizes, key: K, size: Sizes[K]): { [name: string]: double } => ({ ...old, [key]: size });
+>set : <K extends keyof Sizes>(old: Sizes, key: K, size: Sizes[K]) => { [name: string]: double; }
+><K extends keyof Sizes>(old: Sizes, key: K, size: Sizes[K]): { [name: string]: double } => ({ ...old, [key]: size }) : <K extends keyof Sizes>(old: Sizes, key: K, size: Sizes[K]) => { [name: string]: double; }
+>old : Sizes
+>key : K
+>size : Sizes[K]
+>name : string
+>({ ...old, [key]: size }) : { [x: string]: Sizes[K] | double; small: Sizes[K] | double; large: Sizes[K] | double; }
+>{ ...old, [key]: size } : { [x: string]: Sizes[K] | double; small: Sizes[K] | double; large: Sizes[K] | double; }
+>old : Sizes
+>[key] : Sizes[K]
+>key : K
+>size : Sizes[K]
+
+console.log("set", set(sizes, "small", 0.5), set(sizes, "small", 3), set<SmallKey>(sizes, "small", 4));
+>console.log("set", set(sizes, "small", 0.5), set(sizes, "small", 3), set<SmallKey>(sizes, "small", 4)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"set" : "set"
+>set(sizes, "small", 0.5) : { [name: string]: double; }
+>set : <K extends keyof Sizes>(old: Sizes, key: K, size: Sizes[K]) => { [name: string]: double; }
+>sizes : Sizes
+>"small" : "small"
+>0.5 : 0.5
+>set(sizes, "small", 3) : { [name: string]: double; }
+>set : <K extends keyof Sizes>(old: Sizes, key: K, size: Sizes[K]) => { [name: string]: double; }
+>sizes : Sizes
+>"small" : "small"
+>3 : 3
+>set<SmallKey>(sizes, "small", 4) : { [name: string]: double; }
+>set : <K extends keyof Sizes>(old: Sizes, key: K, size: Sizes[K]) => { [name: string]: double; }
+>sizes : Sizes
+>"small" : "small"
+>4 : 4
+
+// A new value needs the type of the properties.
+const saved = <K extends keyof Sizes>(values: { [P in K]?: double }, key: K): double => values[key] ?? 1.0;
+>saved : <K extends keyof Sizes>(values: { [P in K]?: double; }, key: K) => double
+><K extends keyof Sizes>(values: { [P in K]?: double }, key: K): double => values[key] ?? 1.0 : <K extends keyof Sizes>(values: { [P in K]?: double; }, key: K) => double
+>values : { [P in K]?: double; }
+>key : K
+>values[key] ?? 1.0 : double
+>values[key] : double | undefined
+>values : { [P in K]?: double; }
+>key : K
+>1.0 : 1.0
+
+console.log("saved", saved({}, "small"), saved({ large: 2.5 }, "large"));
+>console.log("saved", saved({}, "small"), saved({ large: 2.5 }, "large")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"saved" : "saved"
+>saved({}, "small") : double
+>saved : <K extends keyof Sizes>(values: { [P in K]?: double; }, key: K) => double
+>{} : {}
+>"small" : "small"
+>saved({ large: 2.5 }, "large") : double
+>saved : <K extends keyof Sizes>(values: { [P in K]?: double; }, key: K) => double
+>{ large: 2.5 } : { large: double; }
+>large : double
+>2.5 : 2.5
+>"large" : "large"
+
+// Without known keys, `Entries[K]` is `double | undefined` for every `K`, so it has values for `never`.
+type Entries = { [name: string]: double };
+>Entries : Entries
+>name : string
+
+const entry = <K extends string>(keys: K[]): Entries[K] => 0;
+>entry : <K extends string>(keys: K[]) => Entries[K]
+><K extends string>(keys: K[]): Entries[K] => 0 : <K extends string>(keys: K[]) => Entries[K]
+>keys : K[]
+>0 : 0
+
+const ofNoKey: double | undefined = entry([]);
+>ofNoKey : double | undefined
+>entry([]) : double | undefined
+>entry : <K extends string>(keys: K[]) => Entries[K]
+>[] : never[]
+
+console.log("entry", ofNoKey, entry(["a"]));
+>console.log("entry", ofNoKey, entry(["a"])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"entry" : "entry"
+>ofNoKey : double | undefined
+>entry(["a"]) : double | undefined
+>entry : <K extends string>(keys: K[]) => Entries[K]
+>["a"] : "a"[]
+>"a" : "a"
+
+// These types have values for `never` too.
+const none = <T>(): T[] => [];
+>none : <T>() => T[]
+><T>(): T[] => [] : <T>() => T[]
+>[] : never[]
+
+const listOfNone = <T>(): { list: T[] } => ({ list: [] });
+>listOfNone : <T>() => { list: T[]; }
+><T>(): { list: T[] } => ({ list: [] }) : <T>() => { list: T[]; }
+>list : T[]
+>({ list: [] }) : { list: never[]; }
+>{ list: [] } : { list: never[]; }
+>list : never[]
+>[] : never[]
+
+const orNone = <T>(): T | "none" => "none";
+>orNone : <T>() => T | "none"
+><T>(): T | "none" => "none" : <T>() => T | "none"
+>"none" : "none"
+
+const fixed = <T>(): double => 0;
+>fixed : <T>() => double
+><T>(): double => 0 : <T>() => double
+>0 : 0
+
+const absent = <T>(): { value?: T } => ({});
+>absent : <T>() => { value?: T; }
+><T>(): { value?: T } => ({}) : <T>() => { value?: T; }
+>value : T | undefined
+>({}) : {}
+>{} : {}
+
+const noEntries = <T>(): { [name: string]: T } => ({});
+>noEntries : <T>() => { [name: string]: T; }
+><T>(): { [name: string]: T } => ({}) : <T>() => { [name: string]: T; }
+>name : string
+>({}) : {}
+>{} : {}
+
+const template = <T extends string>(): `x${T}` | "x" => "x";
+>template : <T extends string>() => `x${T}` | "x"
+><T extends string>(): `x${T}` | "x" => "x" : <T extends string>() => `x${T}` | "x"
+>"x" : "x"
+
+const optionalKeys = <K extends string>(): { [P in K]?: double } => ({});
+>optionalKeys : <K extends string>() => { [P in K]?: double; }
+><K extends string>(): { [P in K]?: double } => ({}) : <K extends string>() => { [P in K]?: double; }
+>({}) : {}
+>{} : {}
+
+const later = <T>(): ((value: T) => string) => value => "called";
+>later : <T>() => ((value: T) => string)
+><T>(): ((value: T) => string) => value => "called" : <T>() => ((value: T) => string)
+>value : T
+>value => "called" : (value: T) => string
+>value : T
+>"called" : "called"
+
+const noList: never[] = none<never>();
+>noList : never[]
+>none<never>() : never[]
+>none : <T>() => T[]
+
+const noRecord: { list: never[] } = listOfNone<never>();
+>noRecord : { list: never[]; }
+>list : never[]
+>listOfNone<never>() : { list: never[]; }
+>listOfNone : <T>() => { list: T[]; }
+
+const text: "none" = orNone<never>();
+>text : "none"
+>orNone<never>() : "none"
+>orNone : <T>() => T | "none"
+
+console.log("never", noList, noRecord, text, fixed<never>(), absent<never>(), noEntries<never>(), template<never>(), optionalKeys<never>());
+>console.log("never", noList, noRecord, text, fixed<never>(), absent<never>(), noEntries<never>(), template<never>(), optionalKeys<never>()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"never" : "never"
+>noList : never[]
+>noRecord : { list: never[]; }
+>text : "none"
+>fixed<never>() : double
+>fixed : <T>() => double
+>absent<never>() : { value?: never; }
+>absent : <T>() => { value?: T; }
+>noEntries<never>() : { [name: string]: never; }
+>noEntries : <T>() => { [name: string]: T; }
+>template<never>() : "x"
+>template : <T extends string>() => `x${T}` | "x"
+>optionalKeys<never>() : {}
+>optionalKeys : <K extends string>() => { [P in K]?: double; }
+
+console.log("function", match(later<never>(), (f: (value: never) => string) => "a function"));
+>console.log("function", match(later<never>(), (f: (value: never) => string) => "a function")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"function" : "function"
+>match(later<never>(), (f: (value: never) => string) => "a function") : "a function"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>later<never>() : (value: never) => string
+>later : <T>() => ((value: T) => string)
+>(f: (value: never) => string) => "a function" : (f: (value: never) => string) => "a function"
+>f : (value: never) => string
+>value : never
+>"a function" : "a function"
+
+// Results of functions that never return
+const fail = (message: string): never => { throw message; };
+>fail : (message: string) => never
+>(message: string): never => { throw message; } : (message: string) => never
+>message : string
+>message : string
+
+const known = (use: boolean): double => use ? 1 : fail("unknown");
+>known : (use: boolean) => double
+>(use: boolean): double => use ? 1 : fail("unknown") : (use: boolean) => double
+>use : boolean
+>use ? 1 : fail("unknown") : 1
+>use : boolean
+>1 : 1
+>fail("unknown") : never
+>fail : (message: string) => never
+>"unknown" : "unknown"
+
+console.log("fail", known(true));
+>console.log("fail", known(true)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"fail" : "fail"
+>known(true) : double
+>known : (use: boolean) => double
+>true : true
+
