@@ -1,6 +1,7 @@
 package checker
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/microsoft/TypeScript/tsc/internal/ast"
@@ -107,7 +108,11 @@ func (c *Checker) getConvertedNumber(source *Type, target *Type) *Type {
 	if !c.static || source.flags&(TypeFlagsBigIntLiteral|TypeFlagsNumberLiteral) == 0 || source == target {
 		return nil
 	}
-	first := core.Find(c.replaceKnownEntries(target).Distributed(), func(t *Type) bool {
+	members := c.replaceKnownEntries(target).Distributed()
+	if slices.Contains(members, source) {
+		return nil
+	}
+	first := core.Find(members, func(t *Type) bool {
 		return (t.flags&(TypeFlagsNumberLike|TypeFlagsBigIntLike) != 0 || c.isDecimal(t)) && c.isTypeAssignableTo(source, t)
 	})
 	if first == nil || first.flags&core.IfElse(source.flags&TypeFlagsBigIntLiteral != 0, TypeFlagsBigIntLike, TypeFlagsNumberLike) != 0 {

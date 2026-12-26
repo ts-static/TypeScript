@@ -111,13 +111,13 @@ const afterDouble = no ? 1.0 : 1n;
 const beforeDouble = yes ? 1n : 1.0;
 const afterVariable = no ? half : 1n;
 const constant = no ? half : one;
-const doubleFirst = no ? seven : 1n;
+const doubleFirst = no ? seven : 1;
 const onlyDouble = no ? half : 1;
 const nestedBranches = no ? half : no ? 1.0 : (yes ? 1n : seven);
 __console.log(kinds([afterDouble, beforeDouble, afterVariable, constant]), "|", kinds([doubleFirst, onlyDouble]), "|", kind(nestedBranches));
 const withDecimal = no ? price : 1n;
 const doubleOrDecimal = no ? price : 1.5;
-const decimalFirst = no ? half : 1.5;
+const decimalFirst = no ? half : __toDecimal(1.5);
 console.log(kinds([withDecimal, doubleOrDecimal, decimalFirst]));
 // Records
 const records = no ? { a: 1.0 } : { a: 1n };
@@ -158,16 +158,16 @@ const handlers = [yes, no].map((b) => __convert_1(b ? { a: half, f: (v) => v } :
 __console.log(kindsOf(__convert_4(handlers)), handlers.map(({ f }) => f.label === 0 ? ((g) => g("text"))(f) : ((g) => `${g(1n)}`)(f)));
 // Without a declared type, the first member of the union takes the literal. `console.log` expects no type.
 const literals = no ? 1.5 : 1n;
-const variable = no ? half : 1;
-const withoutType = missing ?? 1;
-__console.log(kinds([literals, variable, withoutType]), no ? half : 1, missing ?? 1, { a: no ? half : 1 }, [no ? half : 1], same(no ? half : 1));
+const variable = no ? half : 1n;
+const withoutType = missing ?? 1n;
+__console.log(kinds([literals, variable, withoutType]), no ? half : 1n, missing ?? 1n, { a: no ? half : 1n }, [no ? half : 1], same(no ? half : 1n));
 // The type of the left side isn't a declared type for the right one.
 const maybeSeven = same(undefined);
 const maybeNumber = same(undefined);
 const maybeEntry = same(undefined);
-const afterBigint = maybeSeven ?? (no ? half : 1);
-const afterNumber = maybeNumber ?? (no ? half : 1);
-const afterEntry = maybeEntry ?? { a: no ? half : 1 };
+const afterBigint = maybeSeven ?? (no ? half : 1n);
+const afterNumber = maybeNumber ?? (no ? half : 1n);
+const afterEntry = maybeEntry ?? { a: no ? half : 1n };
 const afterNumberDeclared = maybeNumber ?? (no ? half : 1n);
 __console.log(kinds([afterBigint, afterNumber, afterEntry.a]), "|", kind(afterNumberDeclared));
 function __convert_1(v) {

@@ -424,6 +424,10 @@ func (b *NodeBuilderImpl) pseudoTypeEquivalentToType(t *pseudochecker.PseudoType
 		if type_ == nil {
 			return false
 		}
+		if b.ch.static && undefinedStripped.flags&TypeFlagsUnion != 0 {
+			// Its properties are only those that all members have, so `{}` would look the same as `{ text: string } | {}`.
+			return false
+		}
 		targetProps := b.ch.getPropertiesOfType(undefinedStripped)
 		// Count total declarations across all target prop symbols to handle getter/setter pairs,
 		// which are two elements in pt.Elements but only one symbol in targetProps.

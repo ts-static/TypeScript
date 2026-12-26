@@ -76,7 +76,7 @@ const a7 = (v) => v !== undefined && v !== null ? { ...v, y: 2.0 } : null;
 const a8 = (v) => match(v, (s) => "text", rest => "record");
 const a9 = (v) => v ?? {};
 // Too few tests
-const b1 = () => { };
+const b1 = (v, other) => v !== undefined ? v : other;
 const b2 = (v, other) => v !== null ? v : other;
 const b3 = (v) => v;
 const b4 = (v) => v;

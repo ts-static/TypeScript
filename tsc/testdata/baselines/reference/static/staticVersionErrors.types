@@ -7,7 +7,7 @@ const show = <T>(v: T): string => match(v, (s: string) => s, (f: () => string) =
 >show : <T>(v: T) => string
 ><T>(v: T): string => match(v, (s: string) => s, (f: () => string) => f(), rest => "other") : <T>(v: T) => string
 >v : T
->match(v, (s: string) => s, (f: () => string) => f(), rest => "other") : string
+>match(v, (s: string) => s, (f: () => string) => f(), rest => "other") : string | "other"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(s: string) => s : (s: string) => string
@@ -25,7 +25,7 @@ const once = <T>(v: T): string => match(v, (s: string) => s, rest => "other");
 >once : <T>(v: T) => string
 ><T>(v: T): string => match(v, (s: string) => s, rest => "other") : <T>(v: T) => string
 >v : T
->match(v, (s: string) => s, rest => "other") : string
+>match(v, (s: string) => s, rest => "other") : string | "other"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(s: string) => s : (s: string) => string
@@ -83,9 +83,9 @@ console.log(use(show), use(once));
 const annotated: <T>(v: T) => string = v => match(v, (f: () => string) => f(), rest => "other");
 >annotated : <T>(v: T) => string
 >v : T
->v => match(v, (f: () => string) => f(), rest => "other") : <T>(v: T) => string
+>v => match(v, (f: () => string) => f(), rest => "other") : <T>(v: T) => string | "other"
 >v : T
->match(v, (f: () => string) => f(), rest => "other") : string
+>match(v, (f: () => string) => f(), rest => "other") : string | "other"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(f: () => string) => f() : (f: () => string) => string
@@ -102,7 +102,7 @@ const inRecord = { show: <T>(v: T): string => match(v, (f: () => string) => f(),
 >show : <T>(v: T) => string
 ><T>(v: T): string => match(v, (f: () => string) => f(), rest => "other") : <T>(v: T) => string
 >v : T
->match(v, (f: () => string) => f(), rest => "other") : string
+>match(v, (f: () => string) => f(), rest => "other") : string | "other"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(f: () => string) => f() : (f: () => string) => string
@@ -118,7 +118,7 @@ const returned = () => <T>(v: T): string => match(v, (f: () => string) => f(), r
 >() => <T>(v: T): string => match(v, (f: () => string) => f(), rest => "other") : () => <T>(v: T) => string
 ><T>(v: T): string => match(v, (f: () => string) => f(), rest => "other") : <T>(v: T) => string
 >v : T
->match(v, (f: () => string) => f(), rest => "other") : string
+>match(v, (f: () => string) => f(), rest => "other") : string | "other"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(f: () => string) => f() : (f: () => string) => string
@@ -215,7 +215,7 @@ const even = <T>(j: Json): string => match(j, (x: T) => "even", rest => odd<T[]>
 >even : <T>(j: Json) => string
 ><T>(j: Json): string => match(j, (x: T) => "even", rest => odd<T[]>(rest)) : <T>(j: Json) => string
 >j : Json
->match(j, (x: T) => "even", rest => odd<T[]>(rest)) : string
+>match(j, (x: T) => "even", rest => odd<T[]>(rest)) : string | "even"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >j : Json
 >(x: T) => "even" : (x: T) => "even"
@@ -231,7 +231,7 @@ const odd = <T>(j: Json): string => match(j, (x: T) => "odd", rest => even<{ inn
 >odd : <T>(j: Json) => string
 ><T>(j: Json): string => match(j, (x: T) => "odd", rest => even<{ inner: T }>(rest)) : <T>(j: Json) => string
 >j : Json
->match(j, (x: T) => "odd", rest => even<{ inner: T }>(rest)) : string
+>match(j, (x: T) => "odd", rest => even<{ inner: T }>(rest)) : string | "odd"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >j : Json
 >(x: T) => "odd" : (x: T) => "odd"
@@ -250,7 +250,7 @@ const change = <T, U>(j: Json, n: bigint): bigint => n === 0 ? 0 : match(j, (x: 
 ><T, U>(j: Json, n: bigint): bigint => n === 0 ? 0 : match(j, (x: T) => n, rest => change<U, T>(rest, n - 1)) : <T, U>(j: Json, n: bigint) => bigint
 >j : Json
 >n : bigint
->n === 0 ? 0 : match(j, (x: T) => n, rest => change<U, T>(rest, n - 1)) : bigint
+>n === 0 ? 0 : match(j, (x: T) => n, rest => change<U, T>(rest, n - 1)) : 0 | bigint
 >n === 0 : boolean
 >n : bigint
 >0 : 0

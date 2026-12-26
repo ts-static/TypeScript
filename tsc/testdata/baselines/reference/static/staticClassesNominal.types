@@ -23,10 +23,10 @@ type Dictionary = { [key: string]: double };
 >key : string
 
 const kind = (v: Meter | Second | Value | bigint[] | null) => match(v,
->kind : (v: Meter | Second | Value | bigint[] | null) => string
->(v: Meter | Second | Value | bigint[] | null) => match(v,    (m: Meter) => `meter ${m.value}`,    (s: Second) => `second ${s.value}`,    (r: Value) => `record ${r.value}`,    (xs: bigint[]) => "array",    _ => "null") : (v: Meter | Second | Value | bigint[] | null) => string
+>kind : (v: Meter | Second | Value | bigint[] | null) => string | "array" | "null"
+>(v: Meter | Second | Value | bigint[] | null) => match(v,    (m: Meter) => `meter ${m.value}`,    (s: Second) => `second ${s.value}`,    (r: Value) => `record ${r.value}`,    (xs: bigint[]) => "array",    _ => "null") : (v: Meter | Second | Value | bigint[] | null) => string | "array" | "null"
 >v : Meter | Second | Value | bigint[] | null
->match(v,    (m: Meter) => `meter ${m.value}`,    (s: Second) => `second ${s.value}`,    (r: Value) => `record ${r.value}`,    (xs: bigint[]) => "array",    _ => "null") : string
+>match(v,    (m: Meter) => `meter ${m.value}`,    (s: Second) => `second ${s.value}`,    (r: Value) => `record ${r.value}`,    (xs: bigint[]) => "array",    _ => "null") : string | "array" | "null"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Meter | Second | Value | bigint[] | null
 
@@ -69,33 +69,33 @@ console.log(kind(new Meter(1)), kind(new Second(2)), kind({ value: 3 }), kind([1
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->kind(new Meter(1)) : string
->kind : (v: Meter | Second | Value | bigint[] | null) => string
+>kind(new Meter(1)) : string | "array" | "null"
+>kind : (v: Meter | Second | Value | bigint[] | null) => string | "array" | "null"
 >new Meter(1) : Meter
 >Meter : typeof Meter
 >1 : 1
->kind(new Second(2)) : string
->kind : (v: Meter | Second | Value | bigint[] | null) => string
+>kind(new Second(2)) : string | "array" | "null"
+>kind : (v: Meter | Second | Value | bigint[] | null) => string | "array" | "null"
 >new Second(2) : Second
 >Second : typeof Second
 >2 : 2
->kind({ value: 3 }) : string
->kind : (v: Meter | Second | Value | bigint[] | null) => string
+>kind({ value: 3 }) : string | "array" | "null"
+>kind : (v: Meter | Second | Value | bigint[] | null) => string | "array" | "null"
 >{ value: 3 } : { value: 3; }
 >value : 3
 >3 : 3
->kind([1]) : string
->kind : (v: Meter | Second | Value | bigint[] | null) => string
+>kind([1]) : string | "array" | "null"
+>kind : (v: Meter | Second | Value | bigint[] | null) => string | "array" | "null"
 >[1] : bigint[]
 >1 : 1
->kind(null) : string
->kind : (v: Meter | Second | Value | bigint[] | null) => string
+>kind(null) : string | "array" | "null"
+>kind : (v: Meter | Second | Value | bigint[] | null) => string | "array" | "null"
 
 const inDictionary = (v: Dictionary | Meter) => match(v, (d: Dictionary) => "dictionary", m => `meter ${m.value}`);
->inDictionary : (v: Dictionary | Meter) => string
->(v: Dictionary | Meter) => match(v, (d: Dictionary) => "dictionary", m => `meter ${m.value}`) : (v: Dictionary | Meter) => string
+>inDictionary : (v: Dictionary | Meter) => string | "dictionary"
+>(v: Dictionary | Meter) => match(v, (d: Dictionary) => "dictionary", m => `meter ${m.value}`) : (v: Dictionary | Meter) => string | "dictionary"
 >v : Dictionary | Meter
->match(v, (d: Dictionary) => "dictionary", m => `meter ${m.value}`) : string
+>match(v, (d: Dictionary) => "dictionary", m => `meter ${m.value}`) : string | "dictionary"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Dictionary | Meter
 >(d: Dictionary) => "dictionary" : (d: Dictionary) => "dictionary"
@@ -113,13 +113,13 @@ console.log(inDictionary({ value: 1 }), inDictionary(new Meter(1)));
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->inDictionary({ value: 1 }) : string
->inDictionary : (v: Dictionary | Meter) => string
+>inDictionary({ value: 1 }) : string | "dictionary"
+>inDictionary : (v: Dictionary | Meter) => string | "dictionary"
 >{ value: 1 } : { value: 1; }
 >value : 1
 >1 : 1
->inDictionary(new Meter(1)) : string
->inDictionary : (v: Dictionary | Meter) => string
+>inDictionary(new Meter(1)) : string | "dictionary"
+>inDictionary : (v: Dictionary | Meter) => string | "dictionary"
 >new Meter(1) : Meter
 >Meter : typeof Meter
 >1 : 1
@@ -141,8 +141,8 @@ console.log(kind(narrow({ value: 1, extra: "e" })), kind(narrow(new Meter(1))), 
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->kind(narrow({ value: 1, extra: "e" })) : string
->kind : (v: Meter | Second | Value | bigint[] | null) => string
+>kind(narrow({ value: 1, extra: "e" })) : string | "array" | "null"
+>kind : (v: Meter | Second | Value | bigint[] | null) => string | "array" | "null"
 >narrow({ value: 1, extra: "e" }) : Value | Second | Meter
 >narrow : (v: Wide | Meter | Second) => Value | Second | Meter
 >{ value: 1, extra: "e" } : { value: 1; extra: string; }
@@ -150,15 +150,15 @@ console.log(kind(narrow({ value: 1, extra: "e" })), kind(narrow(new Meter(1))), 
 >1 : 1
 >extra : string
 >"e" : "e"
->kind(narrow(new Meter(1))) : string
->kind : (v: Meter | Second | Value | bigint[] | null) => string
+>kind(narrow(new Meter(1))) : string | "array" | "null"
+>kind : (v: Meter | Second | Value | bigint[] | null) => string | "array" | "null"
 >narrow(new Meter(1)) : Value | Second | Meter
 >narrow : (v: Wide | Meter | Second) => Value | Second | Meter
 >new Meter(1) : Meter
 >Meter : typeof Meter
 >1 : 1
->kind(narrow(new Second(1))) : string
->kind : (v: Meter | Second | Value | bigint[] | null) => string
+>kind(narrow(new Second(1))) : string | "array" | "null"
+>kind : (v: Meter | Second | Value | bigint[] | null) => string | "array" | "null"
 >narrow(new Second(1)) : Value | Second | Meter
 >narrow : (v: Wide | Meter | Second) => Value | Second | Meter
 >new Second(1) : Second
@@ -194,11 +194,11 @@ console.log(list.map(kind).join(", "));
 >log : (...values: readonly Printable[]) => void
 >list.map(kind).join(", ") : string
 >list.map(kind).join : (this: string[], separator: string) => string
->list.map(kind) : string[]
+>list.map(kind) : (string | "array" | "null")[]
 >list.map : <R>(f: (value: Meter | Value) => R) => R[]
 >list : (Meter | Value)[]
 >map : <R>(f: (value: Meter | Value) => R) => R[]
->kind : (v: Meter | Second | Value | bigint[] | null) => string
+>kind : (v: Meter | Second | Value | bigint[] | null) => string | "array" | "null"
 >join : (this: string[], separator: string) => string
 >", " : ", "
 
@@ -214,8 +214,8 @@ console.log(kind(inRecord.v));
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->kind(inRecord.v) : string
->kind : (v: Meter | Second | Value | bigint[] | null) => string
+>kind(inRecord.v) : string | "array" | "null"
+>kind : (v: Meter | Second | Value | bigint[] | null) => string | "array" | "null"
 >inRecord.v : Meter | Value
 >inRecord : { v: Meter | Value; }
 >v : Meter | Value
@@ -297,10 +297,10 @@ console.log(describe(new Circle(2, "c")), describe(new Named("n")), describe({ s
 >2 : 2
 
 const annotated = (v: Circle | string) => match(v, ({ area }: Circle) => area(), _ => 0.0);
->annotated : (v: Circle | string) => double
->(v: Circle | string) => match(v, ({ area }: Circle) => area(), _ => 0.0) : (v: Circle | string) => double
+>annotated : (v: Circle | string) => double | 0.0
+>(v: Circle | string) => match(v, ({ area }: Circle) => area(), _ => 0.0) : (v: Circle | string) => double | 0.0
 >v : string | Circle
->match(v, ({ area }: Circle) => area(), _ => 0.0) : double
+>match(v, ({ area }: Circle) => area(), _ => 0.0) : double | 0.0
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : string | Circle
 >({ area }: Circle) => area() : ({ area }: Circle) => double
@@ -316,8 +316,8 @@ console.log(annotated(new Circle(1, "c")));
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->annotated(new Circle(1, "c")) : double
->annotated : (v: Circle | string) => double
+>annotated(new Circle(1, "c")) : double | 0.0
+>annotated : (v: Circle | string) => double | 0.0
 >new Circle(1, "c") : Circle
 >Circle : typeof Circle
 >1 : 1

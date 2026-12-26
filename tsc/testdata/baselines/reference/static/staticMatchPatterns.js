@@ -24,7 +24,7 @@ export {};
 import { console as __console } from "./ts-static-runtime.mjs";
 const area = (v) => v !== null && Object.hasOwn(v, "radius") ? (({ radius }) => radius * radius * 3.0)(v) : v !== null ? (({ side }) => side * side)(v) : (rest => rest)(v);
 console.log(area({ radius: 1.0 }), area({ side: 2.0, name: "square" }), area(null));
-const several = (v) => v.y === 1n || Object.hasOwn(v, "z") ? (({ x, ...others }) => x)(v) : Number((({ y }) => y)(v));
+const several = (v) => v.y === 1n || Object.hasOwn(v, "z") ? (({ x, ...others }) => x)(v) : (({ y }) => y)(v);
 __console.log(several({ x: "x", y: 1n }), several({ x: 1.0, z: 1n }), several({ z: 1n }), several({ y: 2n }));
 const renamed = (v) => v !== null && Object.hasOwn(v, "side") ? (({ side: a, name }) => name)(v) : v !== null ? function ({ radius: r = 1.0 }) { return r; }(v) : (rest => rest)(v);
 __console.log(renamed({ radius: 2.0 }), renamed({ side: 1.0, name: "abc" }), renamed(null));

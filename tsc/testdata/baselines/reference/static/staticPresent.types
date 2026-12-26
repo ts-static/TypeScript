@@ -12,15 +12,15 @@ const present = <T>(v: T | undefined, other: Unmatched<T, undefined>): Unmatched
 ><T>(v: T | undefined, other: Unmatched<T, undefined>): Unmatched<T, undefined> => v ?? other : <T>(v: T | undefined, other: Unmatched<T, undefined>) => Unmatched<T, undefined>
 >v : T | undefined
 >other : Unmatched<T, undefined>
->v ?? other : Unmatched<T, undefined>
+>v ?? other : Unmatched<T, null | undefined> | Unmatched<T, undefined>
 >v : T | undefined
 >other : Unmatched<T, undefined>
 
 const list = <T>(v: T | undefined) => v !== undefined ? [v] : [];
->list : <T>(v: T | undefined) => Unmatched<T, undefined>[]
-><T>(v: T | undefined) => v !== undefined ? [v] : [] : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+>list : <T>(v: T | undefined) => Unmatched<T, undefined>[] | []
+><T>(v: T | undefined) => v !== undefined ? [v] : [] : <T>(v: T | undefined) => Unmatched<T, undefined>[] | []
 >v : T | undefined
->v !== undefined ? [v] : [] : Unmatched<T, undefined>[]
+>v !== undefined ? [v] : [] : Unmatched<T, undefined>[] | []
 >v !== undefined : boolean
 >v : T | undefined
 >undefined : undefined
@@ -30,8 +30,8 @@ const list = <T>(v: T | undefined) => v !== undefined ? [v] : [];
 
 const texts: string[] = list<string | undefined>("a");
 >texts : string[]
->list<string | undefined>("a") : string[]
->list : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+>list<string | undefined>("a") : string[] | []
+>list : <T>(v: T | undefined) => Unmatched<T, undefined>[] | []
 >"a" : "a"
 
 const text: string = present<string>(undefined, "none");
@@ -57,11 +57,11 @@ console.log("present", text, present(1, 1), present<string | undefined>(undefine
 >undefined : undefined
 >"x" : "x"
 >texts : string[]
->list(undefined) : never[]
->list : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+>list(undefined) : never[] | []
+>list : <T>(v: T | undefined) => Unmatched<T, undefined>[] | []
 >undefined : undefined
->list<bigint | null>(null) : (bigint | null)[]
->list : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+>list<bigint | null>(null) : (bigint | null)[] | []
+>list : <T>(v: T | undefined) => Unmatched<T, undefined>[] | []
 
 // The same type in every way
 const byTest = <T>(v: T) => v !== undefined ? v : 0;
@@ -352,7 +352,7 @@ const orNone = <T extends string | undefined>(v: T): string => v !== undefined ?
 >orNone : <T extends string | undefined>(v: T) => string
 ><T extends string | undefined>(v: T): string => v !== undefined ? v : "none" : <T extends string | undefined>(v: T) => string
 >v : T
->v !== undefined ? v : "none" : string
+>v !== undefined ? v : "none" : string | "none"
 >v !== undefined : boolean
 >v : T
 >undefined : undefined
@@ -385,7 +385,7 @@ const exclaim = <T extends string | undefined>(v: T): string => v !== undefined 
 >exclaim : <T extends string | undefined>(v: T) => string
 ><T extends string | undefined>(v: T): string => v !== undefined ? `${v}!` : "none" : <T extends string | undefined>(v: T) => string
 >v : T
->v !== undefined ? `${v}!` : "none" : string
+>v !== undefined ? `${v}!` : "none" : string | "none"
 >v !== undefined : boolean
 >v : T
 >undefined : undefined
@@ -413,7 +413,7 @@ const inner = <T extends { q: string } | null>(v: T): string => v !== null ? v.q
 ><T extends { q: string } | null>(v: T): string => v !== null ? v.q : "none" : <T extends { q: string; } | null>(v: T) => string
 >q : string
 >v : T
->v !== null ? v.q : "none" : string
+>v !== null ? v.q : "none" : string | "none"
 >v !== null : boolean
 >v : T
 >v.q : string
@@ -428,7 +428,7 @@ const kind = <T extends { kind: "a"; x: 1 } | { kind: "b" } | undefined>(v: T): 
 >x : 1
 >kind : "b"
 >v : T
->v !== undefined && v.kind === "a" ? `${v.x}` : "b" : string
+>v !== undefined && v.kind === "a" ? `${v.x}` : "b" : string | "b"
 >v !== undefined && v.kind === "a" : boolean
 >v !== undefined : boolean
 >v : T
@@ -449,7 +449,7 @@ const call = <T extends (x: string) => string>(v: T | undefined): string => v !=
 ><T extends (x: string) => string>(v: T | undefined): string => v !== undefined ? v("called") : "none" : <T extends (x: string) => string>(v: T | undefined) => string
 >x : string
 >v : T | undefined
->v !== undefined ? v("called") : "none" : string
+>v !== undefined ? v("called") : "none" : string | "none"
 >v !== undefined : boolean
 >v : T | undefined
 >undefined : undefined
@@ -475,7 +475,7 @@ const size = <T extends string[]>(v: T | undefined): bigint => v?.length ?? 0;
 >size : <T extends string[]>(v: T | undefined) => bigint
 ><T extends string[]>(v: T | undefined): bigint => v?.length ?? 0 : <T extends string[]>(v: T | undefined) => bigint
 >v : T | undefined
->v?.length ?? 0 : bigint
+>v?.length ?? 0 : bigint | 0
 >v?.length : bigint | undefined
 >v : T | undefined
 >length : bigint | undefined
@@ -658,13 +658,13 @@ const property = <T extends Partly>(v: T): string => v.a !== undefined ? v.a ?? 
 >property : <T extends Partly>(v: T) => string
 ><T extends Partly>(v: T): string => v.a !== undefined ? v.a ?? "null" : "none" : <T extends Partly>(v: T) => string
 >v : T
->v.a !== undefined ? v.a ?? "null" : "none" : string
+>v.a !== undefined ? v.a ?? "null" : "none" : string | "null" | "none"
 >v.a !== undefined : boolean
 >v.a : string | null | undefined
 >v : T
 >a : string | null | undefined
 >undefined : undefined
->v.a ?? "null" : string
+>v.a ?? "null" : string | "null"
 >v.a : string | null
 >v : T
 >a : string | null
@@ -758,7 +758,7 @@ console.log("properties", property({ a: "a" }), property({ a: null }), property(
 >property({}) : string
 >property : <T extends Partly>(v: T) => string
 >{} : {}
->exact<{ a: string }>("a") : string
+>exact<{ a: string }>("a") : string | "none"
 >exact : <T extends Partly>(a: T["a"]) => Unmatched<T["a"], null | undefined> | "none"
 >a : string
 >"a" : "a"
@@ -985,7 +985,7 @@ const callback = <T>(v: T | undefined, f: (v: T) => string): string => v !== und
 >v : T | undefined
 >f : (v: T) => string
 >v : T
->v !== undefined ? f(v) : "none" : string
+>v !== undefined ? f(v) : "none" : string | "none"
 >v !== undefined : boolean
 >v : T | undefined
 >undefined : undefined
@@ -1014,8 +1014,8 @@ const chained = <T>(a: T | undefined, b: T | undefined, c: T): T => a ?? b ?? c;
 >a : T | undefined
 >b : T | undefined
 >c : T
->a ?? b ?? c : T
->a ?? b : T | undefined
+>a ?? b ?? c : Unmatched<T, null | undefined> | T
+>a ?? b : Unmatched<T, null | undefined> | T | undefined
 >a : T | undefined
 >b : T | undefined
 >c : T
@@ -1132,11 +1132,11 @@ const show = (v: F | G): string => match(v, (h: F) => h({ x: 1 }), (h: G) => h("
 >"" : ""
 
 const orElse = <T>(v: T | undefined, w: T) => v !== undefined ? v : w;
->orElse : <T>(v: T | undefined, w: T) => T
-><T>(v: T | undefined, w: T) => v !== undefined ? v : w : <T>(v: T | undefined, w: T) => T
+>orElse : <T>(v: T | undefined, w: T) => Unmatched<T, undefined> | T
+><T>(v: T | undefined, w: T) => v !== undefined ? v : w : <T>(v: T | undefined, w: T) => Unmatched<T, undefined> | T
 >v : T | undefined
 >w : T
->v !== undefined ? v : w : T
+>v !== undefined ? v : w : Unmatched<T, undefined> | T
 >v !== undefined : boolean
 >v : T | undefined
 >undefined : undefined
@@ -1147,7 +1147,7 @@ const functions = <T extends F | G | undefined>(v: T): string => v !== undefined
 >functions : <T extends F | G | undefined>(v: T) => string
 ><T extends F | G | undefined>(v: T): string => v !== undefined ? show(v) : "none" : <T extends F | G | undefined>(v: T) => string
 >v : T
->v !== undefined ? show(v) : "none" : string
+>v !== undefined ? show(v) : "none" : string | "none"
 >v !== undefined : boolean
 >v : T
 >undefined : undefined
@@ -1165,13 +1165,13 @@ console.log("functions", show(orElse<F | G>(f, g)), show(orElse<F | G>(undefined
 >show(orElse<F | G>(f, g)) : string
 >show : (v: F | G) => string
 >orElse<F | G>(f, g) : F | G
->orElse : <T>(v: T | undefined, w: T) => T
+>orElse : <T>(v: T | undefined, w: T) => Unmatched<T, undefined> | T
 >f : F
 >g : G
 >show(orElse<F | G>(undefined, g)) : string
 >show : (v: F | G) => string
 >orElse<F | G>(undefined, g) : F | G
->orElse : <T>(v: T | undefined, w: T) => T
+>orElse : <T>(v: T | undefined, w: T) => Unmatched<T, undefined> | T
 >undefined : undefined
 >g : G
 >functions<F | G>(f) : string
@@ -1183,10 +1183,10 @@ console.log("functions", show(orElse<F | G>(f, g)), show(orElse<F | G>(undefined
 
 // With fixed types, nothing changes.
 const fixed = (v: string | null | undefined) => v !== undefined && v !== null ? v : "none";
->fixed : (v: string | null | undefined) => string
->(v: string | null | undefined) => v !== undefined && v !== null ? v : "none" : (v: string | null | undefined) => string
+>fixed : (v: string | null | undefined) => string | "none"
+>(v: string | null | undefined) => v !== undefined && v !== null ? v : "none" : (v: string | null | undefined) => string | "none"
 >v : string | null | undefined
->v !== undefined && v !== null ? v : "none" : string
+>v !== undefined && v !== null ? v : "none" : string | "none"
 >v !== undefined && v !== null : boolean
 >v !== undefined : boolean
 >v : string | null | undefined
@@ -1197,10 +1197,10 @@ const fixed = (v: string | null | undefined) => v !== undefined && v !== null ? 
 >"none" : "none"
 
 const orZero = (v: bigint | undefined) => v ?? 0;
->orZero : (v: bigint | undefined) => bigint
->(v: bigint | undefined) => v ?? 0 : (v: bigint | undefined) => bigint
+>orZero : (v: bigint | undefined) => bigint | 0
+>(v: bigint | undefined) => v ?? 0 : (v: bigint | undefined) => bigint | 0
 >v : bigint | undefined
->v ?? 0 : bigint
+>v ?? 0 : bigint | 0
 >v : bigint | undefined
 >0 : 0
 
@@ -1210,16 +1210,16 @@ console.log("fixed", fixed("a"), fixed(null), orZero(1), orZero(undefined));
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"fixed" : "fixed"
->fixed("a") : string
->fixed : (v: string | null | undefined) => string
+>fixed("a") : string | "none"
+>fixed : (v: string | null | undefined) => string | "none"
 >"a" : "a"
->fixed(null) : string
->fixed : (v: string | null | undefined) => string
->orZero(1) : bigint
->orZero : (v: bigint | undefined) => bigint
+>fixed(null) : string | "none"
+>fixed : (v: string | null | undefined) => string | "none"
+>orZero(1) : bigint | 0
+>orZero : (v: bigint | undefined) => bigint | 0
 >1 : 1
->orZero(undefined) : bigint
->orZero : (v: bigint | undefined) => bigint
+>orZero(undefined) : bigint | 0
+>orZero : (v: bigint | undefined) => bigint | 0
 >undefined : undefined
 
 // `T & {}` accepts only records and dictionaries, so its values can be spread.

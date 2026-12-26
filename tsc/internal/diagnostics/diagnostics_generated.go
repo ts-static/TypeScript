@@ -4142,6 +4142,18 @@ var The_constraint_accepts_only_records_and_dictionaries_Leave_it_out_as_in_T_to
 
 var The_type_arguments_decide_whether_a_literal_in_the_types_0_and_1_can_equal_another_type_of_number_in_this_comparison_with_2 = &Message{code: 18298, category: CategoryMessage, key: "The_type_arguments_decide_whether_a_literal_in_the_types_0_and_1_can_equal_another_type_of_number_in_18298", text: "The type arguments decide whether a literal in the types '{0}' and '{1}' can equal another type of number in this comparison with '{2}'."}
 
+var A_value_of_type_0_would_become_member_1_of_this_union_and_lose_3_which_the_later_member_2_keeps_Give_it_type_2_first_or_write_2_before_1 = &Message{code: 18299, category: CategoryError, key: "A_value_of_type_0_would_become_member_1_of_this_union_and_lose_3_which_the_later_member_2_keeps_Give_18299", text: "A value of type '{0}' would become member '{1}' of this union and lose '{3}', which the later member '{2}' keeps. Give it type '{2}' first, or write '{2}' before '{1}'."}
+
+var A_value_of_type_0_would_become_member_1_of_this_union_and_lose_entries_that_the_later_member_2_keeps_Give_it_type_2_first_or_write_2_before_1 = &Message{code: 18300, category: CategoryError, key: "A_value_of_type_0_would_become_member_1_of_this_union_and_lose_entries_that_the_later_member_2_keeps_18300", text: "A value of type '{0}' would become member '{1}' of this union and lose entries that the later member '{2}' keeps. Give it type '{2}' first, or write '{2}' before '{1}'."}
+
+var A_function_of_type_0_would_become_member_1_of_this_union_and_lose_its_result_which_the_later_member_2_keeps_Give_it_type_2_first_or_write_2_before_1 = &Message{code: 18301, category: CategoryError, key: "A_function_of_type_0_would_become_member_1_of_this_union_and_lose_its_result_which_the_later_member__18301", text: "A function of type '{0}' would become member '{1}' of this union and lose its result, which the later member '{2}' keeps. Give it type '{2}' first, or write '{2}' before '{1}'."}
+
+var A_function_of_type_0_would_become_member_1_of_this_union_and_no_longer_receive_3_which_the_later_member_2_passes_Give_it_type_2_first_or_write_2_before_1 = &Message{code: 18302, category: CategoryError, key: "A_function_of_type_0_would_become_member_1_of_this_union_and_no_longer_receive_3_which_the_later_mem_18302", text: "A function of type '{0}' would become member '{1}' of this union and no longer receive '{3}', which the later member '{2}' passes. Give it type '{2}' first, or write '{2}' before '{1}'."}
+
+var A_function_of_type_0_would_become_member_1_of_this_union_and_could_no_longer_be_called_like_the_later_member_2_Give_it_type_2_first_or_write_2_before_1 = &Message{code: 18303, category: CategoryError, key: "A_function_of_type_0_would_become_member_1_of_this_union_and_could_no_longer_be_called_like_the_late_18303", text: "A function of type '{0}' would become member '{1}' of this union and could no longer be called like the later member '{2}'. Give it type '{2}' first, or write '{2}' before '{1}'."}
+
+var Method_0_can_be_one_of_several_functions_here_which_is_not_supported_for_methods_yet_Write_it_as_a_property_with_a_function_Colon_0_Colon = &Message{code: 18304, category: CategoryError, key: "Method_0_can_be_one_of_several_functions_here_which_is_not_supported_for_methods_yet_Write_it_as_a_p_18304", text: "Method '{0}' can be one of several functions here, which is not supported for methods yet. Write it as a property with a function: '{0}: () => ...'."}
+
 var X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler = &Message{code: 69010, category: CategoryMessage, key: "nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler_69010", text: "`nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`."}
 
 var File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module = &Message{code: 80001, category: CategorySuggestion, key: "File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module_80001", text: "File is a CommonJS module; it may be converted to an ES module."}
@@ -6753,6 +6765,12 @@ var allMessages = [...]**Message{
 	&X_0_has_no_values_if_1_is_never_so_only_a_value_that_already_has_this_type_is_accepted_For_a_new_value_write_the_type_of_the_properties_which_is_2,
 	&The_constraint_accepts_only_records_and_dictionaries_Leave_it_out_as_in_T_to_accept_every_value_or_list_the_types_as_in_T_extends_string_double,
 	&The_type_arguments_decide_whether_a_literal_in_the_types_0_and_1_can_equal_another_type_of_number_in_this_comparison_with_2,
+	&A_value_of_type_0_would_become_member_1_of_this_union_and_lose_3_which_the_later_member_2_keeps_Give_it_type_2_first_or_write_2_before_1,
+	&A_value_of_type_0_would_become_member_1_of_this_union_and_lose_entries_that_the_later_member_2_keeps_Give_it_type_2_first_or_write_2_before_1,
+	&A_function_of_type_0_would_become_member_1_of_this_union_and_lose_its_result_which_the_later_member_2_keeps_Give_it_type_2_first_or_write_2_before_1,
+	&A_function_of_type_0_would_become_member_1_of_this_union_and_no_longer_receive_3_which_the_later_member_2_passes_Give_it_type_2_first_or_write_2_before_1,
+	&A_function_of_type_0_would_become_member_1_of_this_union_and_could_no_longer_be_called_like_the_later_member_2_Give_it_type_2_first_or_write_2_before_1,
+	&Method_0_can_be_one_of_several_functions_here_which_is_not_supported_for_methods_yet_Write_it_as_a_property_with_a_function_Colon_0_Colon,
 	&X_nodenext_if_module_is_nodenext_node16_if_module_is_node16_or_node18_otherwise_bundler,
 	&File_is_a_CommonJS_module_it_may_be_converted_to_an_ES_module,
 	&This_constructor_function_may_be_converted_to_a_class_declaration,

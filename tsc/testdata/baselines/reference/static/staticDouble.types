@@ -65,7 +65,7 @@ const first = (v: Mixed): double => match(v, (d: double) => d, rest => -1.0);
 >first : (v: Mixed) => double
 >(v: Mixed): double => match(v, (d: double) => d, rest => -1.0) : (v: Mixed) => double
 >v : Mixed
->match(v, (d: double) => d, rest => -1.0) : double
+>match(v, (d: double) => d, rest => -1.0) : double | -1.0
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Mixed
 >(d: double) => d : (d: double) => double
@@ -80,7 +80,7 @@ const last = (v: Mixed): double => match(v, (other: string | boolean | undefined
 >last : (v: Mixed) => double
 >(v: Mixed): double => match(v, (other: string | boolean | undefined) => -1.0, d => d) : (v: Mixed) => double
 >v : Mixed
->match(v, (other: string | boolean | undefined) => -1.0, d => d) : double
+>match(v, (other: string | boolean | undefined) => -1.0, d => d) : -1.0 | double
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Mixed
 >(other: string | boolean | undefined) => -1.0 : (other: string | boolean | undefined) => -1.0
@@ -120,12 +120,12 @@ const combined = (v: Mixed, w: Mixed): double => match(v, (v: double) => match(w
 >(v: Mixed, w: Mixed): double => match(v, (v: double) => match(w, (w: double) => v + w, rest => -1.0), rest => -1.0) : (v: Mixed, w: Mixed) => double
 >v : Mixed
 >w : Mixed
->match(v, (v: double) => match(w, (w: double) => v + w, rest => -1.0), rest => -1.0) : double
+>match(v, (v: double) => match(w, (w: double) => v + w, rest => -1.0), rest => -1.0) : double | -1.0
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Mixed
->(v: double) => match(w, (w: double) => v + w, rest => -1.0) : (v: double) => double
+>(v: double) => match(w, (w: double) => v + w, rest => -1.0) : (v: double) => double | -1.0
 >v : double
->match(w, (w: double) => v + w, rest => -1.0) : double
+>match(w, (w: double) => v + w, rest => -1.0) : double | -1.0
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >w : Mixed
 >(w: double) => v + w : (w: double) => double
@@ -230,7 +230,7 @@ const property = (box: Box): double => match(box.value, (d: double) => d, rest =
 >property : (box: Box) => double
 >(box: Box): double => match(box.value, (d: double) => d, rest => -1.0) : (box: Box) => double
 >box : Box
->match(box.value, (d: double) => d, rest => -1.0) : double
+>match(box.value, (d: double) => d, rest => -1.0) : double | -1.0
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >box.value : string | double
 >box : Box
@@ -291,7 +291,7 @@ const nested = (o?: Box): string => `${match(o?.value, (d: double) => `double ${
 >(o?: Box): string => `${match(o?.value, (d: double) => `double ${d}`, rest => "other")}` : (o?: Box) => string
 >o : Box | undefined
 >`${match(o?.value, (d: double) => `double ${d}`, rest => "other")}` : string
->match(o?.value, (d: double) => `double ${d}`, rest => "other") : string
+>match(o?.value, (d: double) => `double ${d}`, rest => "other") : string | "other"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >o?.value : string | double | undefined
 >o : Box | undefined
@@ -351,7 +351,7 @@ const inside = (v: Mixed, w: Mixed): boolean => match(match(v, (d: double) => w,
 >w : Mixed
 >match(match(v, (d: double) => w, rest => "double"), (d: double) => true, rest => false) : boolean
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
->match(v, (d: double) => w, rest => "double") : Mixed
+>match(v, (d: double) => w, rest => "double") : Mixed | "double"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Mixed
 >(d: double) => w : (d: double) => Mixed
@@ -363,8 +363,8 @@ const inside = (v: Mixed, w: Mixed): boolean => match(match(v, (d: double) => w,
 >(d: double) => true : (d: double) => true
 >d : double
 >true : true
->rest => false : (rest: string | boolean | undefined) => false
->rest : string | boolean | undefined
+>rest => false : (rest: string | boolean | "double" | undefined) => false
+>rest : string | boolean | "double" | undefined
 >false : false
 
 console.log(inside(x, x), inside(x, "s"), inside("s", x));

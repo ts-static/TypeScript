@@ -72,14 +72,15 @@ In `tsc/internal/checker`:
 | Methods that are read without a call; inherited properties | `methods.go`, `inherited.go` |
 | Whether a type argument satisfies its constraint | `staticconstraints.go` (`satisfiesWithoutConversion`) |
 | The type of a `T` after a test for `undefined` or `null`; the `{}` in `T & {}` | `staticpresent.go` (`removeRuledOut`), `getUnmatchedType` in `fits.go` |
-| Numbers and literals; spreads in generic code, and properties that a later spread can leave out (`visitSpreadLiteral`) | `staticnumbers.go`, `staticspread.go` |
+| Numbers and literals; spreads in generic code, and labels of properties that a later spread can replace (`visitSpreadLiteral`) | `staticnumbers.go`, `staticspread.go` |
 | Parameters that take their value from a rest parameter | `staticrestparameters.go` |
 | Tuple types: elements that move after the spread of an optional one | `staticmoves.go` |
 | Arguments that move after a spread | `staticarguments.go` |
-| Labels of functions where the parts of a tuple literal join | `staticjoins.go` |
+| Labels of functions where the parts of a tuple literal join; one function type for an intersection of them (`joinFunctionTypes`) | `staticjoins.go` |
 | Template strings: whether a text fits; its parts | `statictemplates.go`, `templateparts.go` |
 | Comparing types that contain themselves; conditional and mapped types in generic code | `staticproofs.go` |
 | Conversions between types that contain ever larger versions of themselves | `staticgrowing.go` |
+| Which member of a union takes a value, and the error if a later one would keep more (`checkChoice`) | `firstMatch` in `conversions.go`, `staticmembers.go` |
 | Unions in their written order: how they are created and narrowed, and the assertion about it | `staticunions.go`; `staticunions_test.go` lists code that relies on upstream's order |
 | Comparing tuples, and records with an optional discriminant | `staticrelations.go` |
 | Changes to TypeScript's own rules | `grep -n 'c\.static\b' checker.go relater.go flow.go inference.go` |

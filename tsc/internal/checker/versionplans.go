@@ -265,6 +265,9 @@ func (p *conversionPlanner) getResult(plan *conversionPlan, source *Type, target
 	if plan == nil {
 		return versionResult{}
 	}
+	if problem := p.getProblemOfLoss(plan); problem != nil {
+		return versionResult{problem: problem}
+	}
 	conversion, failed := p.tryConversion(plan)
 	if failed == nil {
 		return versionResult{conversion: conversion}
@@ -286,7 +289,7 @@ func (c *Checker) convertInVersion(env *versionEnv, source *Type, target *Type, 
 
 // convertActual converts the value of an expression whose type came from a constraint.
 func (c *Checker) convertActual(env *versionEnv, node *ast.Node, target *Type) versionResult {
-	finder := &actualTypeFinder{p: &conversionPlanner{c: c}, env: env}
+	finder := &actualTypeFinder{p: &conversionPlanner{c: c, ignoresLoss: true}, env: env}
 	source, filled := finder.getType(node), env.fill(c, target)
 	if finder.isOpen {
 		return finder.p.getResult(finder.p.getPlan(source, filled, source, true /*open*/), source, filled)
@@ -299,7 +302,7 @@ func (c *Checker) convertActual(env *versionEnv, node *ast.Node, target *Type) v
 
 // convertOpenArgument converts an argument from the type that a constraint mentions to the type of the parameter.
 func (c *Checker) convertOpenArgument(env *versionEnv, callee *ast.Node, index int, source *Type) versionResult {
-	finder := &actualTypeFinder{p: &conversionPlanner{c: c}, env: env}
+	finder := &actualTypeFinder{p: &conversionPlanner{c: c, ignoresLoss: true}, env: env}
 	source = env.fill(c, source)
 	function := finder.getType(callee)
 	if finder.p.isGeneric(function) {

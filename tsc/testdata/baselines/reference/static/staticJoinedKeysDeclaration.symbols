@@ -1,0 +1,52 @@
+//// [tests/cases/static/staticJoinedKeysDeclaration.ts] ////
+
+=== staticJoinedKeysDeclaration.ts ===
+// The type of a known key next to a computed one is the same in the declaration file, also if it was written as `{}`.
+
+
+type Note = { text: string };
+>Note : Symbol(Note, Decl(staticJoinedKeysDeclaration.ts, 0, 0))
+>text : Symbol(text, Decl(staticJoinedKeysDeclaration.ts, 3, 13))
+
+const key = (name: "first" | "second"): string => name;
+>key : Symbol(key, Decl(staticJoinedKeysDeclaration.ts, 4, 5))
+>name : Symbol(name, Decl(staticJoinedKeysDeclaration.ts, 4, 13))
+>name : Symbol(name, Decl(staticJoinedKeysDeclaration.ts, 4, 13))
+
+const note: Note = { text: "call back" };
+>note : Symbol(note, Decl(staticJoinedKeysDeclaration.ts, 5, 5))
+>Note : Symbol(Note, Decl(staticJoinedKeysDeclaration.ts, 0, 0))
+>text : Symbol(text, Decl(staticJoinedKeysDeclaration.ts, 5, 20))
+
+const start = { first: {} };
+>start : Symbol(start, Decl(staticJoinedKeysDeclaration.ts, 6, 5))
+>first : Symbol(first, Decl(staticJoinedKeysDeclaration.ts, 6, 15))
+
+export const notes = { ...start, [key("first")]: note };
+>notes : Symbol(notes, Decl(staticJoinedKeysDeclaration.ts, 7, 12))
+>start : Symbol(start, Decl(staticJoinedKeysDeclaration.ts, 6, 5))
+>[key("first")] : Symbol([key("first")], Decl(staticJoinedKeysDeclaration.ts, 7, 32))
+>key : Symbol(key, Decl(staticJoinedKeysDeclaration.ts, 4, 5))
+>note : Symbol(note, Decl(staticJoinedKeysDeclaration.ts, 5, 5))
+
+export const first = notes.first;
+>first : Symbol(first, Decl(staticJoinedKeysDeclaration.ts, 8, 12))
+>notes.first : Symbol(first, Decl(staticJoinedKeysDeclaration.ts, 6, 15))
+>notes : Symbol(notes, Decl(staticJoinedKeysDeclaration.ts, 7, 12))
+>first : Symbol(first, Decl(staticJoinedKeysDeclaration.ts, 6, 15))
+
+export const get = () => ({ list: [{ first: {}, [key("first")]: note }] });
+>get : Symbol(get, Decl(staticJoinedKeysDeclaration.ts, 9, 12))
+>list : Symbol(list, Decl(staticJoinedKeysDeclaration.ts, 9, 27))
+>first : Symbol(first, Decl(staticJoinedKeysDeclaration.ts, 9, 36))
+>[key("first")] : Symbol([key("first")], Decl(staticJoinedKeysDeclaration.ts, 9, 47))
+>key : Symbol(key, Decl(staticJoinedKeysDeclaration.ts, 4, 5))
+>note : Symbol(note, Decl(staticJoinedKeysDeclaration.ts, 5, 5))
+
+export const joined = (b: boolean) => ({ v: b ? {} : note });
+>joined : Symbol(joined, Decl(staticJoinedKeysDeclaration.ts, 10, 12))
+>b : Symbol(b, Decl(staticJoinedKeysDeclaration.ts, 10, 23))
+>v : Symbol(v, Decl(staticJoinedKeysDeclaration.ts, 10, 40))
+>b : Symbol(b, Decl(staticJoinedKeysDeclaration.ts, 10, 23))
+>note : Symbol(note, Decl(staticJoinedKeysDeclaration.ts, 5, 5))
+

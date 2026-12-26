@@ -37,6 +37,9 @@ if (!compiler) {
 
 const run = (command, args) => new Promise(done => execFile(command, args, (error, stdout, stderr) => done({ failed: !!error, stdout, stderr })));
 
+// Lets `console.log` print one line, however long the value is.
+const oneLine = "data:text/javascript,import { inspect } from 'node:util'; inspect.defaultOptions.breakLength = Infinity;";
+
 const text = readFileSync(file, "utf8");
 const blocks = [...text.matchAll(/^```ts\n([^]*?)^```$/gm)];
 const prelude = blocks[0][1];
@@ -53,7 +56,7 @@ async function update(source) {
     const errors = [...compiled.stdout.matchAll(/^.*program\.ts\((\d+),\d+\): error (TS\d+: .*)$/gm)];
     if (compiled.failed && !errors.length) throw new Error(`The compiler failed for:\n${source}\n${compiled.stdout}${compiled.stderr}`);
     // What a program with errors prints means nothing.
-    const { failed, stdout, stderr } = errors.length ? { stdout: "" } : await run("node", [join(directory, "program.js")]);
+    const { failed, stdout, stderr } = errors.length ? { stdout: "" } : await run("node", ["--import", oneLine, join(directory, "program.js")]);
     const printed = stdout.split("\n").slice(0, -1);
     const logs = lines.filter(line => line.startsWith("console.log(")).length;
     if (failed || !errors.length && printed.length !== logs) throw new Error(`${logs} calls of console.log print ${printed.length} lines in:\n${source}\n${stdout}${stderr}`);

@@ -767,7 +767,6 @@ export class Box { readonly n: bigint; constructor(n: bigint) { this.n = n; } }
 const f: F = () => "f", g: G = () => 1.5, h: H = () => 7, p: P = v => v;
 const nan: double = 0.0 / 0.0;
 const yes: boolean = "a" < "b", no: boolean = "b" < "a";
-const empty: {} = {};
 `;
 const [F, G, H, P, Tree, Box, Json] = ["F", "G", "H", "P", "Tree", "Box", "Json"].map(name => ({ k: "ref", name, args: [] }));
 const libraryTypes = parseDeclarations("type Json = null | boolean | decimal | string | Json[] | { [key: string]: Json };").aliases;
@@ -945,9 +944,8 @@ const value = (t, depth = 0) => {
         }
         case "record": {
             const props = Object.entries(w.props).filter(([, q]) => !q.optional || chance(0.5)).map(([key, q]) => [key, inner(q.type)]);
-            // The type of a constant forgets every record next to a `{}` that was written as a value: ticket 177
             if (w.index) { for (const key of [...keys, "constructor"]) if (!w.props[key] && chance(key === "constructor" ? 0.05 : 0.4)) props.push([key, inner(w.index)]); }
-            return props.some(([, v]) => v === undefined) ? undefined : props.length ? `{ ${shuffle(props).map(([key, v]) => `${printKey(key)}: ${v}`).join(", ")} }` : !isLeftOut("177") ? "{}" : Object.keys(w.props).length || w.index ? `((c: ${source(t)}) => c)({})` : "empty";
+            return props.some(([, v]) => v === undefined) ? undefined : props.length ? `{ ${shuffle(props).map(([key, v]) => `${printKey(key)}: ${v}`).join(", ")} }` : "{}";
         }
         case "function": {
             const result = w.result === missing ? "undefined" : inner(w.result);
@@ -1000,14 +998,6 @@ const isReadWhole = (scope, t) => {
     const own = members(t);
     return isLeftOut("153") && (own.some(m => m.k === "and" && isOpen(m)) || own.length > 1 && own.some(m => isOpen(m) && top(scope, m).some(isRecord) && (isParameter(m) || contains(m, o => o.k === "ref" && isOpen(o)))));
 };
-/** Whether members of a constraint have the same property with records that one value can belong to, so that a read keeps an undeclared one: ticket 192 */
-const hasOverlappingParts = (scope, t) => {
-    const all = isLeftOut("192") && isOpen(t) ? top(scope, t).filter(isRecord) : [];
-    return new Set(all.flatMap(m => Object.keys(m.props))).values().some(key => {
-        const parts = all.flatMap(m => m.props[key] ? attempt(() => members(work(m.props[key].type, aliases))) ?? [] : []).filter(isRecord);
-        return parts.some(a => parts.some(b => print(a) !== print(b) && Object.entries(a.props).every(([name, q]) => q.optional || b.props[name])));
-    });
-};
 /** All variables of a scope, and the properties that can be read from them, with their types */
 const poolOf = scope => {
     if (scope.pool?.size === scope.vars.length) return scope.pool.list;
@@ -1016,7 +1006,7 @@ const poolOf = scope => {
         if (print(e.type).length > 260) return;
         list.push({ ...e, top: top(scope, e.type), depth });
         if (depth === 2) return;
-        if (isReadWhole(scope, e.type) || hasOverlappingParts(scope, e.type)) return;
+        if (isReadWhole(scope, e.type)) return;
         // A read from a `T` has the type that the constraint declares, and one from a record that contains a `T` can have type `T`.
         const all = attempt(() => members(work(e.type, aliases)).flatMap(m => isParameter(m) ? top(scope, m) : [m])) ?? top(scope, e.type);
         const present = all.filter(m => !isAbsent(m) && m !== error);
@@ -1092,22 +1082,6 @@ const key = scope => {
     if (t.k === "template") return typed(word('(`${((c: string) => c)("")}a` as const)'), t);
     return typed(word(`((c: ${source(t)}): ${source(t)} => c)(${value(t)})`), t);
 };
-const isMerged = (scope, a, b) => {
-    // An optional property over another one whose type converts to it, or the other way round: ticket 144
-    if (!isLeftOut("144")) return true;
-    for (const m of a) {
-        for (const o of b) {
-            if (!isRecord(m) || !isRecord(o)) continue;
-            for (const [name, q] of Object.entries(o.props)) {
-                const before = m.props[name];
-                if (!before || !q.optional || print(before.type) === print(q.type)) continue;
-                const all = [...top(scope, before.type), ...top(scope, q.type)];
-                if (all.some(s => all.some(t => s !== t && s.k !== "literal" && s.k !== "named" && attempt(() => converts(s, t)) !== false))) return false;
-            }
-        }
-    }
-    return true;
-};
 const isOpen = t => contains(t, isParameter);
 const canBeMissing = (scope, t) => top(scope, t).some(m => m === missing || isParameter(m));
 /** Whether an annotation has a dictionary for a `T`, which keeps the undeclared entries of the `T` in lists: ticket 186 */
@@ -1118,11 +1092,6 @@ const hasOpenRecord = (scope, t, annotation) => contains(t, m => (isLeftOut("191
 const isMisread = annotation => (isLeftOut("154") || isLeftOut("187") || isLeftOut("190")) && contains(annotation, m => m.k === "union" && (m.types.some(isParameter) || m.types.filter(o => attempt(() => isRecord(work(o, aliases))) ?? true).length > 1 && !m.types.every(o => isRecord(o) && o.props.kind?.type.k === "literal")));
 /** Whether a type is that of `{ ...v, x: 1 }` for a `T` with several members, for which the wrong member is found: ticket 157 */
 const isSpreadOfUnion = (scope, t) => isLeftOut("157") && contains(t, m => m.k === "ref" && m.name === "Omit" && isOpen(m.args[0]) && top(scope, m.args[0]).length > 1);
-/** Whether `??` has a `{}` and a value that isn't a record, which gets the type `{}`: ticket 183 */
-const isForgotten = (...types) => {
-    const all = types.filter(Boolean);
-    return isLeftOut("183") && all.some(t => contains(t, m => isRecord(m) && !m.index && !Object.keys(m.props).length || isParameter(m) || m.k === "ref" && m.name === "Omit")) && all.some(t => contains(t, m => !isRecord(m) && !isAbsent(m) && m.k !== "union"));
-};
 /** Whether a member of `a` converts to a member of `b` of another type */
 const canConvertTo = (scope, a, b) => {
     const others = [...top(scope, b), ...isOpen(b) ? members(b) : []];
@@ -1187,7 +1156,7 @@ const kinds = {
             : present.every(isRecord) && chance(0.3) && present.length ? (name => name && x`${v}${present.length < v.top.length ? "?" : ""}.${name} ${pick(["===", "!=="])} ${pick(["undefined", "undefined", `"a"`, "1"])}`)(pick(Object.keys(present[0].props)))
             : simple.length ? (m => x`${v} ${pick(["===", "!=="])} ${m === boolean ? "true" : m === string ? `"a"` : print(m)}`)(pick(simple)) : undefined;
         if (!test) return;
-        const name = present.every(isRecord) && !isReadWhole(scope, v.type) && !hasOverlappingParts(scope, v.type) ? pick([...new Set(present.flatMap(m => Object.keys(m.props)))]) : undefined;
+        const name = present.every(isRecord) && !isReadWhole(scope, v.type) ? pick([...new Set(present.flatMap(m => Object.keys(m.props)))]) : undefined;
         const part = () => name && chance(0.55) ? x`${v}.${name}` : chance(0.7) ? v : operand(scope);
         const a = part(), b = part();
         if (!a || !b) return;
@@ -1198,7 +1167,7 @@ const kinds = {
     },
     orElse: scope => {
         const a = operand(scope, all => all.some(isAbsent) || all.some(isParameter)), b = operand(scope);
-        return a && b && !isForgotten(a.type, b.type) && typed(x`${a} ?? ${b}`, union(...members(a.type).filter(m => !isAbsent(m)), b.type));
+        return a && b && typed(x`${a} ?? ${b}`, union(...members(a.type).filter(m => !isAbsent(m)), b.type));
     },
     object: (scope, depth) => {
         const parts = [], props = {};
@@ -1226,7 +1195,6 @@ const kinds = {
                 // Two spreads of type parameters are an error.
                 if (isOpen(e.type) && parameters++) continue;
                 const all = top(scope, e.type);
-                if (!before.every(o => isMerged(scope, o, all))) continue;
                 // An optional `T` keeps undeclared properties: ticket 184
                 if (isLeftOut("184") && isOpen(e.type) && members(e.type).length > 1) continue;
                 // `{ ...v.b }` gives a `y?: undefined` for a `b?: { y: undefined }`, but keeps the `undefined`, and so does a union: ticket 178
@@ -1255,14 +1223,8 @@ const kinds = {
                 before.push([record({ [name]: prop(e.type) })]);
             }
         }
-        // The labels of functions convert a number too: ticket 195
-        const hasPart = f => before.flat().some(t => contains(t, f)) || computed.some(t => t && contains(t, f));
-        if (isLeftOut("195") && isComputed && hasPart(isLabelled) && hasPart(m => m === double || m === decimal) && hasPart(m => m === bigint || m.k === "literal" && m.kind !== "string")) return;
         // An entry or a known key that is `undefined` gets lost if its type is a `T`: ticket 159
         if (isLeftOut("159") && isComputed && hasGenericEntry) return;
-        // The value under a computed key converts to an earlier type of the entries, which the type of a known key ignores: ticket 185
-        const others = before.flat().flatMap(m => isRecord(m) ? [...Object.values(m.props).map(q => q.type), ...m.index ? [m.index] : []] : []).concat(computed).filter(Boolean);
-        if (isLeftOut("185") && computed.some(t => !t || others.some(o => canConvertTo(scope, t, o)))) return;
         return parts.length ? x`{ ${joined(parts)} }` : undefined;
     },
     list: (scope, depth) => {
@@ -1288,10 +1250,6 @@ const kinds = {
         if (!parts.length) return;
         // The place after the spread gets the type `bigint?` for a `bigint | undefined`: ticket 180
         const isMoved = isLeftOut("180") && types.some((q, i) => q.optional && types.slice(i + 1).some(o => canBeMissing(scope, o.rest ? o.type.type ?? missing : o.type)));
-        // A function in one of the parts converts a number in another one: ticket 195
-        const hasPart = f => types.some(q => contains(q.type, f));
-        const isWidened = isLeftOut("195") && types.some(q => q.rest) && hasPart(isLabelled) && hasPart(m => m === double || m === decimal) && hasPart(m => m === bigint || m.k === "literal" && m.kind !== "string");
-        if (isWidened) return;
         const e = x`[${joined(parts)}${parts.at(-1).text === "" ? "," : ""}]`;
         const r = random();
         if (r < 0.35 && !isMoved) return x`${e} as const`;
@@ -1312,7 +1270,6 @@ const kinds = {
         }
         if (r < 0.8) {
             const e = find(scope, all => all.length > 0 && all.every(isRecord));
-            if (e && hasOverlappingParts(scope, e.type)) return;
             const k = scope.vars.find(v => v.keyOf && e?.type.name === v.keyOf);
             return e && x`${e}[${k && chance(0.8) ? { text: k.name, uses: [k.name] } : key(scope)}]`;
         }
@@ -1321,7 +1278,6 @@ const kinds = {
     pattern: scope => {
         const isTuple = chance(0.3);
         const v = find(scope, every(isTuple ? isList : isRecord));
-        if (v && hasOverlappingParts(scope, v.type)) return;
         // A default gives an optional `T` the type of its constraint: ticket 193
         const hasDefaults = v && !(isLeftOut("193") && isOpen(v.type));
         if (!v || isLeftOut("153") && members(v.type).length > 1 && members(v.type).some(isOpen)) return;

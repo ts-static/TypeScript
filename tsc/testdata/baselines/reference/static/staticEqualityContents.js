@@ -144,19 +144,13 @@ console.log(optional(undefined, undefined, []), optional(() => "a", undefined, [
 const sameTree = (p, q) => __equal(p, q);
 const leaf = { value: 1n, children: [] };
 console.log(sameTree({ value: 2n, children: [leaf, leaf] }, { value: 2n, children: [leaf, { value: 1n, children: [] }] }), sameTree(leaf, { value: 1n, children: [], parent: leaf }));
-const describe = (v, w) => __equal(v, w) ? typeof v.name === "string" ? ((n) => "name")(v) : (rest => "other")(__convert_3(v)) : "different";
+const describe = (v, w) => __equal(v, w) ? typeof v.name === "string" ? ((n) => "name")(v) : (rest => "other")(v) : "different";
 __console.log(describe({}, {}), describe({ name: "a" }, {}));
 function __convert_1(v) {
     return { x: v.x };
 }
 function __convert_2(v) {
     return { x: v.x };
-}
-function __convert_3(v) {
-    return !Object.hasOwn(v, "size") ? v : __convert_4(v);
-}
-function __convert_4(v) {
-    return {};
 }
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.

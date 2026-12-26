@@ -119,7 +119,7 @@ const isExpensive = (prices, key) => {
     const price = __convert_3(__get_1(prices, key));
     return price !== undefined && __compare(price, __toDecimal(1n)) > 0;
 };
-const isBasePrice = (prices, key) => __compare((__convert_4(prices[key] ?? __toDecimal(0n))), __toDecimal(1n)) >= 0;
+const isBasePrice = (prices, key) => __compare((__convert_4(prices[key] ?? 0n)), __toDecimal(1n)) >= 0;
 console.log(isExpensive({ base: 1n, other: __toDecimal(2n) }, "base"), isExpensive({ base: 1n, other: __toDecimal(2n) }, "other"), isBasePrice({ base: 1n }, "base"), isBasePrice({ base: 1n }, "other"));
 // The constraint decides for a type parameter.
 const largest = (a, b) => __compare(a, b) > 0 ? a : b;

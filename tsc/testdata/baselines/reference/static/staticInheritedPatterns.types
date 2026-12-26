@@ -48,7 +48,7 @@ console.log(c1, others, others["toString"]);
 
 const { valueOf: v1 = "default" } = d;
 >valueOf : any
->v1 : string
+>v1 : string | "default"
 >"default" : "default"
 >d : Dictionary
 
@@ -57,7 +57,7 @@ console.log(v1);
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->v1 : string
+>v1 : string | "default"
 
 const k = (name: string): string => name;
 >k : (name: string) => string
@@ -69,7 +69,7 @@ const { [k("constructor")]: c2 = "default", [k("a")]: a2 } = d;
 >k("constructor") : string
 >k : (name: string) => string
 >"constructor" : "constructor"
->c2 : string
+>c2 : string | "default"
 >"default" : "default"
 >k("a") : string
 >k : (name: string) => string
@@ -82,7 +82,7 @@ console.log(c2, a2);
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->c2 : string
+>c2 : string | "default"
 >a2 : string | undefined
 
 const dictionaries: { [key: string]: Dictionary; } = { a: { b: "b" } };
@@ -103,7 +103,7 @@ const { [k("a")]: { constructor: c5 = "default" } = none, [k("b")]: { toString: 
 >k : (name: string) => string
 >"a" : "a"
 >constructor : any
->c5 : string
+>c5 : string | "default"
 >"default" : "default"
 >none : Dictionary
 >k("b") : string
@@ -119,7 +119,7 @@ console.log(c5, s5);
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->c5 : string
+>c5 : string | "default"
 >s5 : string | undefined
 
 const { [k("a")]: { toUpperCase } = "none" } = { ...d, a: "abc" };
@@ -173,7 +173,7 @@ console.log(t1 === undefined, name);
 const { in: { constructor: c3 = "inner" } = {}, ...rest } = r;
 >in : any
 >constructor : any
->c3 : string
+>c3 : string | "inner"
 >"inner" : "inner"
 >{} : {}
 >rest : { name: string; toString?: () => string; }
@@ -184,7 +184,7 @@ console.log(c3, rest.name, rest.toString === undefined);
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->c3 : string
+>c3 : string | "inner"
 >rest.name : string
 >rest : { name: string; toString?: () => string; }
 >name : string
@@ -242,7 +242,7 @@ console.log(withDefault(), withDefault({ constructor: "c" }));
 // Within arrays, records and dictionaries
 const xs: Optional[] = [r, { name: "s", toString: () => "s" }];
 >xs : Optional[]
->[r, { name: "s", toString: () => "s" }] : Optional[]
+>[r, { name: "s", toString: () => "s" }] : (Optional | { name: string; toString: () => string; })[]
 >r : Optional
 >{ name: "s", toString: () => "s" } : { name: string; toString: () => string; }
 >name : string

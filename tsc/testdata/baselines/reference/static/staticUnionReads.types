@@ -47,7 +47,7 @@ const orElse = (v: Named): string => v.name === undefined ? "none" : v.name;
 >orElse : (v: Named) => string
 >(v: Named): string => v.name === undefined ? "none" : v.name : (v: Named) => string
 >v : Named
->v.name === undefined ? "none" : v.name : string
+>v.name === undefined ? "none" : v.name : string | "none"
 >v.name === undefined : boolean
 >v.name : string | undefined
 >v : Named
@@ -106,18 +106,18 @@ const byKind = (v: Kind): string => v.kind === "a" ? v.name ?? "none" : v.kind =
 >byKind : (v: Kind) => string
 >(v: Kind): string => v.kind === "a" ? v.name ?? "none" : v.kind === undefined ? "no kind" : v.kind : (v: Kind) => string
 >v : Kind
->v.kind === "a" ? v.name ?? "none" : v.kind === undefined ? "no kind" : v.kind : string
+>v.kind === "a" ? v.name ?? "none" : v.kind === undefined ? "no kind" : v.kind : string | "none" | "no kind"
 >v.kind === "a" : boolean
->v.kind : string | undefined
+>v.kind : string | "a" | undefined
 >v : Kind
->kind : string | undefined
+>kind : string | "a" | undefined
 >"a" : "a"
->v.name ?? "none" : string
+>v.name ?? "none" : string | "none"
 >v.name : string | undefined
 >v : { kind: "a"; name: string; } | { [key: string]: string; kind: "a"; }
 >name : string | undefined
 >"none" : "none"
->v.kind === undefined ? "no kind" : v.kind : string
+>v.kind === undefined ? "no kind" : v.kind : string | "no kind"
 >v.kind === undefined : boolean
 >v.kind : string | undefined
 >v : Kind
@@ -164,7 +164,7 @@ const chain = (v: { inner?: Names }): string => v.inner?.[0] ?? "none";
 >(v: { inner?: Names }): string => v.inner?.[0] ?? "none" : (v: { inner?: Names; }) => string
 >v : { inner?: Names; }
 >inner : Names | undefined
->v.inner?.[0] ?? "none" : string
+>v.inner?.[0] ?? "none" : string | "none"
 >v.inner?.[0] : string | undefined
 >v.inner : Names | undefined
 >v : { inner?: Names; }
@@ -264,7 +264,7 @@ const genericFirst = <T extends Names>(v: T): string => v[0] ?? "none";
 >genericFirst : <T extends Names>(v: T) => string
 ><T extends Names>(v: T): string => v[0] ?? "none" : <T extends Names>(v: T) => string
 >v : T
->v[0] ?? "none" : string
+>v[0] ?? "none" : string | "none"
 >v[0] : string | undefined
 >v : Names
 >0 : 0
@@ -343,9 +343,9 @@ const length = (v: Names): bigint => v.length;
 >length : (v: Names) => bigint
 >(v: Names): bigint => v.length : (v: Names) => bigint
 >v : Names
->v.length : bigint
+>v.length : 1 | bigint
 >v : Names
->length : bigint
+>length : 1 | bigint
 
 console.log(known({ name: "x", other: "y" }), certain(["x"]), certain(["x", 1]), certain(["x", 1, 2]), certainPattern(["x", 1]), inTuple(["x", 1]), length([]));
 >console.log(known({ name: "x", other: "y" }), certain(["x"]), certain(["x", 1]), certain(["x", 1, 2]), certainPattern(["x", 1]), inTuple(["x", 1]), length([])) : void

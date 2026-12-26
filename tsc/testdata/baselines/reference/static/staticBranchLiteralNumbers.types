@@ -139,7 +139,7 @@ const constant: Number = no ? half : one;
 
 const doubleFirst: double | bigint = no ? seven : 1;
 >doubleFirst : double | bigint
->no ? seven : 1 : bigint
+>no ? seven : 1 : bigint | 1
 >no : boolean
 >seven : bigint
 >1 : 1
@@ -153,14 +153,14 @@ const onlyDouble: double = no ? half : 1;
 
 const nestedBranches: Number = no ? half : no ? 1.0 : (yes ? 1 : seven);
 >nestedBranches : Number
->no ? half : no ? 1.0 : (yes ? 1 : seven) : double | bigint
+>no ? half : no ? 1.0 : (yes ? 1 : seven) : double | 1.0 | 1 | bigint
 >no : boolean
 >half : double
->no ? 1.0 : (yes ? 1 : seven) : 1.0 | bigint
+>no ? 1.0 : (yes ? 1 : seven) : 1.0 | 1 | bigint
 >no : false
 >1.0 : 1.0
->(yes ? 1 : seven) : bigint
->yes ? 1 : seven : bigint
+>(yes ? 1 : seven) : 1 | bigint
+>yes ? 1 : seven : 1 | bigint
 >yes : boolean
 >1 : 1
 >seven : bigint
@@ -180,8 +180,8 @@ console.log(kinds([afterDouble, beforeDouble, afterVariable, constant]), "|", ki
 >"|" : "|"
 >kinds([doubleFirst, onlyDouble]) : string
 >kinds : (vs: (Number | decimal)[]) => string
->[doubleFirst, onlyDouble] : (bigint | double)[]
->doubleFirst : bigint
+>[doubleFirst, onlyDouble] : (double | bigint)[]
+>doubleFirst : double | bigint
 >onlyDouble : double
 >"|" : "|"
 >kind(nestedBranches) : string
@@ -204,7 +204,7 @@ const doubleOrDecimal: double | decimal = no ? price : 1.5;
 
 const decimalFirst: decimal | double = no ? half : 1.5;
 >decimalFirst : decimal | double
->no ? half : 1.5 : double
+>no ? half : 1.5 : double | 1.5
 >no : boolean
 >half : double
 >1.5 : 1.5
@@ -219,7 +219,7 @@ console.log(kinds([withDecimal, doubleOrDecimal, decimalFirst]));
 >[withDecimal, doubleOrDecimal, decimalFirst] : (bigint | decimal | double)[]
 >withDecimal : bigint | decimal
 >doubleOrDecimal : double | decimal
->decimalFirst : double
+>decimalFirst : decimal | double
 
 // Records
 const records: Entry = no ? { a: 1.0 } : { a: 1 };
@@ -282,7 +282,7 @@ console.log(kindsOf([records, afterRecord, constantRecord, separate, inRecord]))
 >log : (...values: readonly Printable[]) => void
 >kindsOf([records, afterRecord, constantRecord, separate, inRecord]) : string
 >kindsOf : (vs: Entry[]) => string
->[records, afterRecord, constantRecord, separate, inRecord] : Entry[]
+>[records, afterRecord, constantRecord, separate, inRecord] : (Entry | { a: bigint; } | { a: double; })[]
 >records : Entry
 >afterRecord : Entry
 >constantRecord : Entry
@@ -292,7 +292,7 @@ console.log(kindsOf([records, afterRecord, constantRecord, separate, inRecord]))
 // Arrays
 const elements: Number[] = [1.0, yes ? 1 : 2.0, no ? half : 1, no ? 2.0 : 1];
 >elements : Number[]
->[1.0, yes ? 1 : 2.0, no ? half : 1, no ? 2.0 : 1] : (double | 1)[]
+>[1.0, yes ? 1 : 2.0, no ? half : 1, no ? 2.0 : 1] : (double | 1 | 2.0)[]
 >1.0 : 1.0
 >yes ? 1 : 2.0 : 1 | 2.0
 >yes : boolean
@@ -309,7 +309,7 @@ const elements: Number[] = [1.0, yes ? 1 : 2.0, no ? half : 1, no ? 2.0 : 1];
 
 const lists: Number[] = no ? [half] : [1, 1.0];
 >lists : Number[]
->no ? [half] : [1, 1.0] : (1 | double)[]
+>no ? [half] : [1, 1.0] : double[] | (1 | double)[]
 >no : boolean
 >[half] : double[]
 >half : double
@@ -662,7 +662,7 @@ console.log(kinds([literals, variable, withoutType]), no ? half : 1, missing ?? 
 >log : (...values: readonly Printable[]) => void
 >kinds([literals, variable, withoutType]) : string
 >kinds : (vs: (Number | decimal)[]) => string
->[literals, variable, withoutType] : (1 | double)[]
+>[literals, variable, withoutType] : (1.5 | 1 | double)[]
 >literals : 1.5 | 1
 >variable : double | 1
 >withoutType : double | 1
@@ -712,8 +712,8 @@ const maybeEntry = same<{ a: bigint } | undefined>(undefined);
 >undefined : undefined
 
 const afterBigint = maybeSeven ?? (no ? half : 1);
->afterBigint : bigint | double
->maybeSeven ?? (no ? half : 1) : bigint | double
+>afterBigint : bigint | double | 1
+>maybeSeven ?? (no ? half : 1) : bigint | double | 1
 >maybeSeven : bigint | undefined
 >(no ? half : 1) : double | 1
 >no ? half : 1 : double | 1
@@ -722,8 +722,8 @@ const afterBigint = maybeSeven ?? (no ? half : 1);
 >1 : 1
 
 const afterNumber = maybeNumber ?? (no ? half : 1);
->afterNumber : Number
->maybeNumber ?? (no ? half : 1) : Number
+>afterNumber : Number | 1
+>maybeNumber ?? (no ? half : 1) : Number | 1
 >maybeNumber : Number | undefined
 >(no ? half : 1) : double | 1
 >no ? half : 1 : double | 1
@@ -732,8 +732,8 @@ const afterNumber = maybeNumber ?? (no ? half : 1);
 >1 : 1
 
 const afterEntry = maybeEntry ?? { a: no ? half : 1 };
->afterEntry : { a: double | bigint; }
->maybeEntry ?? { a: no ? half : 1 } : { a: double | bigint; }
+>afterEntry : { a: bigint; } | { a: double | bigint; }
+>maybeEntry ?? { a: no ? half : 1 } : { a: bigint; } | { a: double | bigint; }
 >maybeEntry : { a: bigint; } | undefined
 >{ a: no ? half : 1 } : { a: double | bigint; }
 >a : double | bigint
@@ -744,7 +744,7 @@ const afterEntry = maybeEntry ?? { a: no ? half : 1 };
 
 const afterNumberDeclared: Number = maybeNumber ?? (no ? half : 1);
 >afterNumberDeclared : Number
->maybeNumber ?? (no ? half : 1) : Number
+>maybeNumber ?? (no ? half : 1) : Number | 1
 >maybeNumber : Number | undefined
 >(no ? half : 1) : double | 1
 >no ? half : 1 : double | 1
@@ -759,12 +759,12 @@ console.log(kinds([afterBigint, afterNumber, afterEntry.a]), "|", kind(afterNumb
 >log : (...values: readonly Printable[]) => void
 >kinds([afterBigint, afterNumber, afterEntry.a]) : string
 >kinds : (vs: (Number | decimal)[]) => string
->[afterBigint, afterNumber, afterEntry.a] : Number[]
->afterBigint : bigint | double
->afterNumber : Number
->afterEntry.a : double | bigint
->afterEntry : { a: double | bigint; }
->a : double | bigint
+>[afterBigint, afterNumber, afterEntry.a] : (Number | 1)[]
+>afterBigint : bigint | double | 1
+>afterNumber : Number | 1
+>afterEntry.a : bigint | double
+>afterEntry : { a: bigint; } | { a: double | bigint; }
+>a : bigint | double
 >"|" : "|"
 >kind(afterNumberDeclared) : string
 >kind : (v: Number | decimal) => string

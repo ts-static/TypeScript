@@ -79,17 +79,18 @@ names.push("c");
 >push : any
 >"c" : "c"
 
-// Every member would get a callback of another type.
-const either = (v: string[] | double[]) => v.map(e => 1.5);
->either : (v: string[] | double[]) => double[]
->(v: string[] | double[]) => v.map(e => 1.5) : (v: string[] | double[]) => double[]
->v : string[] | double[]
+// The functions in the arrays would need labels to tell them apart.
+const either = (v: (() => string)[] | ((name: string) => string)[]) => v.map(e => 1.5);
+>either : (v: (() => string)[] | ((name: string) => string)[]) => double[]
+>(v: (() => string)[] | ((name: string) => string)[]) => v.map(e => 1.5) : (v: (() => string)[] | ((name: string) => string)[]) => double[]
+>v : (() => string)[] | ((name: string) => string)[]
+>name : string
 >v.map(e => 1.5) : double[]
->v.map : (<R>(f: (value: string) => R) => R[]) | (<R>(f: (value: double) => R) => R[])
->v : string[] | double[]
->map : (<R>(f: (value: string) => R) => R[]) | (<R>(f: (value: double) => R) => R[])
->e => 1.5 : (e: string | double) => double
->e : string | double
+>v.map : (<R>(f: (value: () => string) => R) => R[]) | (<R>(f: (value: (name: string) => string) => R) => R[])
+>v : (() => string)[] | ((name: string) => string)[]
+>map : (<R>(f: (value: () => string) => R) => R[]) | (<R>(f: (value: (name: string) => string) => R) => R[])
+>e => 1.5 : (e: (() => string) | ((name: string) => string)) => double
+>e : (() => string) | ((name: string) => string)
 >1.5 : 1.5
 
 // A record's function can't stand in for the `this` of `join`.

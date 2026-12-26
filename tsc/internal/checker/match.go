@@ -365,8 +365,7 @@ func (c *Checker) resolveMatchCall(node *ast.Node, m *matchCall) *Signature {
 			results = append(results, c.getReturnTypeOfSignature(signature))
 		}
 	}
-	// As in a conditional expression, a result can lose properties that others don't have.
-	result := c.getUnionTypeEx(results, UnionReductionSubtype, nil, nil)
+	result := c.getUnionTypeEx(results, c.getJoinReduction(), nil, nil)
 	return c.newSignature(SignatureFlagsNone, nil, nil, nil, parameters, result, nil, len(parameters))
 }
 

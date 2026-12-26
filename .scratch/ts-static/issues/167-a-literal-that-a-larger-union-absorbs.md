@@ -1,10 +1,10 @@
 # A literal in a named union becomes a `double` if `bigint` is added
 
-Status: ready-for-agent
+Status: done
 Part of: 152, "`?:`, `??` and `match` drop properties although all types are the same"
 Effect: a number changes its type without an error, also outside of generic code
 Milestone: 1b
-Blocked by: 152, which keeps literals next to their base type and probably fixes this
+Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`, ADR 0004
 Read: type theory "Members that lose their own values" and "Which numbers widen", tickets 22 and 23
@@ -28,7 +28,11 @@ Found with model 17 (ticket 51) on 2026-12-26, at 6547f4e2c5.
 
 ## Done when
 
-- [ ] The program prints `bigint` three times
-- [ ] `(3: double | bigint)` still gives a `double`, as the type theory says
-- [ ] Tests cover `decimal`, both orders, and the literal inside of a record
-- [ ] Model 17 finds no difference without its exclusion for 167, `isLeftOut("167")`, which is then removed
+- [x] The program prints `bigint` three times
+- [x] `(3: double | bigint)` still gives a `double`, as the type theory says
+- [x] Tests cover `decimal`, both orders, and the literal inside of a record
+- [x] Model 17 finds no difference without its exclusion for 167, `isLeftOut("167")`, which is then removed
+
+## Result
+
+Done with ticket 152, because literals stay next to their base type. Tests: `staticJoinedUnions`, `staticMemberChoice` and `staticUnionConversion`.

@@ -60,3 +60,5 @@ These bugs have the same cause, or probably the same, see "Bugs" in `docs/agents
 - [ ] Each point under "Decided" has a test
 - [ ] No value loses a property in the programs above, with tests for `match`, unions and generic functions
 - [ ] Model 17 finds no difference without its exclusion for 161, `isLeftOut("161")`, which is then removed
+
+Checked on 2026-12-26 after ticket 152: the first program is fixed, the second one isn't.

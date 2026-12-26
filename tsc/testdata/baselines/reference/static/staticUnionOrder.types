@@ -4,13 +4,13 @@
 // The members of a union keep the order in which they are written, and a value becomes the first member that its
 // type converts to: see docs/ts-static/type-theory.md.
 
-type X = { x: double };
+type X = { n: double };
 >X : X
->x : double
+>n : double
 
-type Y = { y: string };
+type Y = { n: bigint };
 >Y : Y
->y : string
+>n : bigint
 
 type Dog = { name: string; bark: string };
 >Dog : Dog
@@ -21,91 +21,80 @@ type Animal = { name: string };
 >Animal : Animal
 >name : string
 
-const o = { x: 1.0, y: "s" };
->o : { x: double; y: string; }
->{ x: 1.0, y: "s" } : { x: double; y: string; }
->x : double
->1.0 : 1.0
->y : string
->"s" : "s"
+const o: { n: 1 } = { n: 1 }; // Belongs to both, and shows as `1` or `1n` which one it became
+>o : { n: 1; }
+>n : 1
+>{ n: 1 } : { n: 1; }
+>n : 1
+>1 : 1
 
 // The written order decides.
-const xy: { x: double } | { y: string } = o;
->xy : { x: double; } | { y: string; }
->x : double
->y : string
->o : { x: double; y: string; }
+const xy: { n: double } | { n: bigint } = o;
+>xy : { n: double; } | { n: bigint; }
+>n : double
+>n : bigint
+>o : { n: 1; }
 
-const yx: { y: string } | { x: double } = o;
->yx : { y: string; } | { x: double; }
->y : string
->x : double
->o : { x: double; y: string; }
+const yx: { n: bigint } | { n: double } = o;
+>yx : { n: bigint; } | { n: double; }
+>n : bigint
+>n : double
+>o : { n: 1; }
 
-const keepsMore: { x: double } | { y: string; x?: double } = o;
->keepsMore : { x: double; } | { y: string; x?: double; }
->x : double
->y : string
->x : double | undefined
->o : { x: double; y: string; }
+const inArray = (v: { n: 1 }[]): X[] | Y[] => v;
+>inArray : (v: { n: 1; }[]) => X[] | Y[]
+>(v: { n: 1 }[]): X[] | Y[] => v : (v: { n: 1; }[]) => X[] | Y[]
+>v : { n: 1; }[]
+>n : 1
+>v : { n: 1; }[]
 
-const inArray = (v: { x: double; y: string }[]): X[] | Y[] => v;
->inArray : (v: { x: double; y: string; }[]) => X[] | Y[]
->(v: { x: double; y: string }[]): X[] | Y[] => v : (v: { x: double; y: string; }[]) => X[] | Y[]
->v : { x: double; y: string; }[]
->x : double
->y : string
->v : { x: double; y: string; }[]
+const inArrayReversed = (v: { n: 1 }[]): Y[] | X[] => v;
+>inArrayReversed : (v: { n: 1; }[]) => Y[] | X[]
+>(v: { n: 1 }[]): Y[] | X[] => v : (v: { n: 1; }[]) => Y[] | X[]
+>v : { n: 1; }[]
+>n : 1
+>v : { n: 1; }[]
 
-const inArrayReversed = (v: { x: double; y: string }[]): Y[] | X[] => v;
->inArrayReversed : (v: { x: double; y: string; }[]) => Y[] | X[]
->(v: { x: double; y: string }[]): Y[] | X[] => v : (v: { x: double; y: string; }[]) => Y[] | X[]
->v : { x: double; y: string; }[]
->x : double
->y : string
->v : { x: double; y: string; }[]
-
-console.log(xy, yx, keepsMore, inArray([o]), inArrayReversed([o]));
->console.log(xy, yx, keepsMore, inArray([o]), inArrayReversed([o])) : void
+console.log(xy, yx, inArray([o]), inArrayReversed([o]));
+>console.log(xy, yx, inArray([o]), inArrayReversed([o])) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->xy : { x: double; } | { y: string; }
->yx : { y: string; } | { x: double; }
->keepsMore : { x: double; } | { y: string; x?: double; }
+>xy : { n: double; } | { n: bigint; }
+>yx : { n: bigint; } | { n: double; }
 >inArray([o]) : X[] | Y[]
->inArray : (v: { x: double; y: string; }[]) => X[] | Y[]
->[o] : { x: double; y: string; }[]
->o : { x: double; y: string; }
+>inArray : (v: { n: 1; }[]) => X[] | Y[]
+>[o] : { n: 1; }[]
+>o : { n: 1; }
 >inArrayReversed([o]) : Y[] | X[]
->inArrayReversed : (v: { x: double; y: string; }[]) => Y[] | X[]
->[o] : { x: double; y: string; }[]
->o : { x: double; y: string; }
+>inArrayReversed : (v: { n: 1; }[]) => Y[] | X[]
+>[o] : { n: 1; }[]
+>o : { n: 1; }
 
 // Names make no difference.
-type A1 = { x: double };
+type A1 = { n: double };
 >A1 : A1
->x : double
+>n : double
 
-type Z1 = { y: string };
+type Z1 = { n: bigint };
 >Z1 : Z1
->y : string
+>n : bigint
 
-type Z2 = { x: double };
+type Z2 = { n: double };
 >Z2 : Z2
->x : double
+>n : double
 
-type A2 = { y: string };
+type A2 = { n: bigint };
 >A2 : A2
->y : string
+>n : bigint
 
 const named: A1 | Z1 = o;
 >named : A1 | Z1
->o : { x: double; y: string; }
+>o : { n: 1; }
 
 const renamed: Z2 | A2 = o;
 >renamed : Z2 | A2
->o : { x: double; y: string; }
+>o : { n: 1; }
 
 console.log(named, renamed);
 >console.log(named, renamed) : void
@@ -140,19 +129,19 @@ type Nested = AliasLast | string;
 
 const aliasFirst: AliasFirst = o;
 >aliasFirst : AliasFirst
->o : { x: double; y: string; }
+>o : { n: 1; }
 
 const aliasLast: AliasLast = o;
 >aliasLast : AliasLast
->o : { x: double; y: string; }
+>o : { n: 1; }
 
 const overlapping: Overlapping = o;
 >overlapping : Overlapping
->o : { x: double; y: string; }
+>o : { n: 1; }
 
 const nested: Nested = o;
 >nested : Nested
->o : { x: double; y: string; }
+>o : { n: 1; }
 
 console.log(aliasFirst, aliasLast, overlapping, nested);
 >console.log(aliasFirst, aliasLast, overlapping, nested) : void
@@ -174,31 +163,31 @@ type Box<T> = { value: T };
 
 const or: Or<X, Y> = o;
 >or : Or<X, Y>
->o : { x: double; y: string; }
+>o : { n: 1; }
 
 const orReversed: Or<Y, X> = o;
 >orReversed : Or<Y, X>
->o : { x: double; y: string; }
+>o : { n: 1; }
 
 const box: Box<X | Y> = { value: o };
 >box : Box<X | Y>
->{ value: o } : { value: { x: double; y: string; }; }
->value : { x: double; y: string; }
->o : { x: double; y: string; }
+>{ value: o } : { value: { n: 1; }; }
+>value : { n: 1; }
+>o : { n: 1; }
 
 const boxReversed: Box<Y | X> = { value: o };
 >boxReversed : Box<Y | X>
->{ value: o } : { value: { x: double; y: string; }; }
->value : { x: double; y: string; }
->o : { x: double; y: string; }
+>{ value: o } : { value: { n: 1; }; }
+>value : { n: 1; }
+>o : { n: 1; }
 
 const arrays: [(X | Y)[], (Y | X)[]] = [[o], [o]];
 >arrays : [(X | Y)[], (Y | X)[]]
->[[o], [o]] : [{ x: double; y: string; }[], { x: double; y: string; }[]]
->[o] : { x: double; y: string; }[]
->o : { x: double; y: string; }
->[o] : { x: double; y: string; }[]
->o : { x: double; y: string; }
+>[[o], [o]] : [{ n: 1; }[], { n: 1; }[]]
+>[o] : { n: 1; }[]
+>o : { n: 1; }
+>[o] : { n: 1; }[]
+>o : { n: 1; }
 
 console.log(or, orReversed, box, boxReversed, arrays);
 >console.log(or, orReversed, box, boxReversed, arrays) : void
@@ -220,22 +209,22 @@ type Partial<T> = { [K in keyof T]?: T[K] };
 
 const excluded: Exclude<W | Y | X, W> = o;
 >excluded : Y | X
->o : { x: double; y: string; }
+>o : { n: 1; }
 
 const excludedReversed: Exclude<X | W | Y, W> = o;
 >excludedReversed : X | Y
->o : { x: double; y: string; }
+>o : { n: 1; }
 
 type Choose<K> = K extends "x" ? X : Y;
 >Choose : Choose<K>
 
 const chosen: Choose<"y" | "x"> = o;
 >chosen : Y | X
->o : { x: double; y: string; }
+>o : { n: 1; }
 
 const chosenReversed: Choose<"x" | "y"> = o;
 >chosenReversed : X | Y
->o : { x: double; y: string; }
+>o : { n: 1; }
 
 type Both = { b: X; a: Y };
 >Both : Both
@@ -244,22 +233,22 @@ type Both = { b: X; a: Y };
 
 const indexed: Both["b" | "a"] = o;
 >indexed : X | Y
->o : { x: double; y: string; }
+>o : { n: 1; }
 
 const indexedReversed: Both["a" | "b"] = o;
 >indexedReversed : Y | X
->o : { x: double; y: string; }
+>o : { n: 1; }
 
 const values: Both[keyof Both] = o;
 >values : X | Y
->o : { x: double; y: string; }
+>o : { n: 1; }
 
 const partial: Partial<{ v: Y | X }> = { v: o };
 >partial : Partial<{ v: Y | X; }>
 >v : Y | X
->{ v: o } : { v: { x: double; y: string; }; }
->v : { x: double; y: string; }
->o : { x: double; y: string; }
+>{ v: o } : { v: { n: 1; }; }
+>v : { n: 1; }
+>o : { n: 1; }
 
 console.log(excluded, excludedReversed, chosen, chosenReversed, indexed, indexedReversed, values, partial);
 >console.log(excluded, excludedReversed, chosen, chosenReversed, indexed, indexedReversed, values, partial) : void
@@ -438,20 +427,20 @@ const which = (b: boolean, x: X, y: Y) => {
 >b : boolean
 
 };
-console.log(which(true, { x: 1.0 }, { y: "s" }));
->console.log(which(true, { x: 1.0 }, { y: "s" })) : void
+console.log(which(true, { n: 1.0 }, { n: 2 }));
+>console.log(which(true, { n: 1.0 }, { n: 2 })) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->which(true, { x: 1.0 }, { y: "s" }) : (X | Y | (Y | X)[])[]
+>which(true, { n: 1.0 }, { n: 2 }) : (X | Y | (Y | X)[])[]
 >which : (b: boolean, x: X, y: Y) => (X | Y | (Y | X)[])[]
 >true : true
->{ x: 1.0 } : { x: double; }
->x : double
+>{ n: 1.0 } : { n: double; }
+>n : double
 >1.0 : 1.0
->{ y: "s" } : { y: string; }
->y : string
->"s" : "s"
+>{ n: 2 } : { n: bigint; }
+>n : bigint
+>2 : 2
 
 // The same members in another order need no copy.
 const swap = (v: X | Y): Y | X => v;
@@ -478,44 +467,60 @@ const swapLonger = (v: X | Y): undefined | Y | X => v;
 >v : X | Y
 >v : X | Y
 
-console.log(swap({ x: 1.0 }), swapInside({ a: { x: 1.0 }, b: [{ y: "s" }], c: () => ({ x: 1.0 }) }).c(), swapLonger({ y: "s" }));
->console.log(swap({ x: 1.0 }), swapInside({ a: { x: 1.0 }, b: [{ y: "s" }], c: () => ({ x: 1.0 }) }).c(), swapLonger({ y: "s" })) : void
+console.log(swap({ n: 1.0 }), swapInside({ a: { n: 1.0 }, b: [{ n: 2 }], c: () => ({ n: 1.0 }) }).c(), swapLonger({ n: 2 }));
+>console.log(swap({ n: 1.0 }), swapInside({ a: { n: 1.0 }, b: [{ n: 2 }], c: () => ({ n: 1.0 }) }).c(), swapLonger({ n: 2 })) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->swap({ x: 1.0 }) : Y | X
+>swap({ n: 1.0 }) : Y | X
 >swap : (v: X | Y) => Y | X
->{ x: 1.0 } : { x: double; }
->x : double
+>{ n: 1.0 } : { n: double; }
+>n : double
 >1.0 : 1.0
->swapInside({ a: { x: 1.0 }, b: [{ y: "s" }], c: () => ({ x: 1.0 }) }).c() : Y | X
->swapInside({ a: { x: 1.0 }, b: [{ y: "s" }], c: () => ({ x: 1.0 }) }).c : () => Y | X
->swapInside({ a: { x: 1.0 }, b: [{ y: "s" }], c: () => ({ x: 1.0 }) }) : { a: Y | X; b: (Y | X)[]; c: () => Y | X; }
+>swapInside({ a: { n: 1.0 }, b: [{ n: 2 }], c: () => ({ n: 1.0 }) }).c() : Y | X
+>swapInside({ a: { n: 1.0 }, b: [{ n: 2 }], c: () => ({ n: 1.0 }) }).c : () => Y | X
+>swapInside({ a: { n: 1.0 }, b: [{ n: 2 }], c: () => ({ n: 1.0 }) }) : { a: Y | X; b: (Y | X)[]; c: () => Y | X; }
 >swapInside : (v: { a: X | Y; b: (X | Y)[]; c: () => X | Y; }) => { a: Y | X; b: (Y | X)[]; c: () => Y | X; }
->{ a: { x: 1.0 }, b: [{ y: "s" }], c: () => ({ x: 1.0 }) } : { a: { x: double; }; b: { y: string; }[]; c: () => { x: double; }; }
->a : { x: double; }
->{ x: 1.0 } : { x: double; }
->x : double
+>{ a: { n: 1.0 }, b: [{ n: 2 }], c: () => ({ n: 1.0 }) } : { a: { n: double; }; b: { n: 2; }[]; c: () => { n: double; }; }
+>a : { n: double; }
+>{ n: 1.0 } : { n: double; }
+>n : double
 >1.0 : 1.0
->b : { y: string; }[]
->[{ y: "s" }] : { y: string; }[]
->{ y: "s" } : { y: string; }
->y : string
->"s" : "s"
->c : () => { x: double; }
->() => ({ x: 1.0 }) : () => { x: double; }
->({ x: 1.0 }) : { x: double; }
->{ x: 1.0 } : { x: double; }
->x : double
+>b : { n: 2; }[]
+>[{ n: 2 }] : { n: 2; }[]
+>{ n: 2 } : { n: 2; }
+>n : 2
+>2 : 2
+>c : () => { n: double; }
+>() => ({ n: 1.0 }) : () => { n: double; }
+>({ n: 1.0 }) : { n: double; }
+>{ n: 1.0 } : { n: double; }
+>n : double
 >1.0 : 1.0
 >c : () => Y | X
->swapLonger({ y: "s" }) : Y | X | undefined
+>swapLonger({ n: 2 }) : Y | X | undefined
 >swapLonger : (v: X | Y) => undefined | Y | X
->{ y: "s" } : { y: string; }
+>{ n: 2 } : { n: 2; }
+>n : 2
+>2 : 2
+
+// A value that belongs to several members of the source: the first one decides.
+type Left = { x: double };
+>Left : Left
+>x : double
+
+type Right = { y: string };
+>Right : Right
+>y : string
+
+const both = { x: 1.0, y: "s" };
+>both : { x: double; y: string; }
+>{ x: 1.0, y: "s" } : { x: double; y: string; }
+>x : double
+>1.0 : 1.0
 >y : string
 >"s" : "s"
 
-// A value that belongs to several members of the source: the first one decides.
 type Maybe = { x: double; y?: string } | { y: string; x?: double };
 >Maybe : Maybe
 >x : double
@@ -523,15 +528,15 @@ type Maybe = { x: double; y?: string } | { y: string; x?: double };
 >y : string
 >x : double | undefined
 
-const first = (v: Maybe): X | Y => v;
->first : (v: Maybe) => X | Y
->(v: Maybe): X | Y => v : (v: Maybe) => X | Y
+const first = (v: Maybe): Left | Right => v;
+>first : (v: Maybe) => Left | Right
+>(v: Maybe): Left | Right => v : (v: Maybe) => Left | Right
 >v : Maybe
 >v : Maybe
 
-const second = (v: { y: string; x?: double } | { x: double; y?: string }): X | Y => v;
->second : (v: { y: string; x?: double; } | { x: double; y?: string; }) => X | Y
->(v: { y: string; x?: double } | { x: double; y?: string }): X | Y => v : (v: { y: string; x?: double; } | { x: double; y?: string; }) => X | Y
+const second = (v: { y: string; x?: double } | { x: double; y?: string }): Left | Right => v;
+>second : (v: { y: string; x?: double; } | { x: double; y?: string; }) => Left | Right
+>(v: { y: string; x?: double } | { x: double; y?: string }): Left | Right => v : (v: { y: string; x?: double; } | { x: double; y?: string; }) => Left | Right
 >v : { y: string; x?: double; } | { x: double; y?: string; }
 >y : string
 >x : double | undefined
@@ -539,82 +544,80 @@ const second = (v: { y: string; x?: double } | { x: double; y?: string }): X | Y
 >y : string | undefined
 >v : { y: string; x?: double; } | { x: double; y?: string; }
 
-const byContents = (v: { a: 1.0; b: { x: double; y: string } } | { a: double; b: { x: double; y: string } }): { a: 1.0; b: X } | { a: double; b: Y } => v;
->byContents : (v: { a: 1; b: { x: double; y: string; }; } | { a: double; b: { x: double; y: string; }; }) => { a: 1; b: X; } | { a: double; b: Y; }
->(v: { a: 1.0; b: { x: double; y: string } } | { a: double; b: { x: double; y: string } }): { a: 1.0; b: X } | { a: double; b: Y } => v : (v: { a: 1; b: { x: double; y: string; }; } | { a: double; b: { x: double; y: string; }; }) => { a: 1; b: X; } | { a: double; b: Y; }
->v : { a: 1; b: { x: double; y: string; }; } | { a: double; b: { x: double; y: string; }; }
+const byContents = (v: { a: 1.0; b: { n: 1 } } | { a: double; b: { n: 1 } }): { a: 1.0; b: X } | { a: double; b: Y } => v;
+>byContents : (v: { a: 1; b: { n: 1; }; } | { a: double; b: { n: 1; }; }) => { a: 1; b: X; } | { a: double; b: Y; }
+>(v: { a: 1.0; b: { n: 1 } } | { a: double; b: { n: 1 } }): { a: 1.0; b: X } | { a: double; b: Y } => v : (v: { a: 1; b: { n: 1; }; } | { a: double; b: { n: 1; }; }) => { a: 1; b: X; } | { a: double; b: Y; }
+>v : { a: 1; b: { n: 1; }; } | { a: double; b: { n: 1; }; }
 >a : 1.0
->b : { x: double; y: string; }
->x : double
->y : string
+>b : { n: 1; }
+>n : 1
 >a : double
->b : { x: double; y: string; }
->x : double
->y : string
+>b : { n: 1; }
+>n : 1
 >a : 1.0
 >b : X
 >a : double
 >b : Y
->v : { a: 1; b: { x: double; y: string; }; } | { a: double; b: { x: double; y: string; }; }
+>v : { a: 1; b: { n: 1; }; } | { a: double; b: { n: 1; }; }
 
-const byAbsence = (v: { x: double } | { x: double | undefined; y?: double }): { x: double } | { y?: double } => v;
->byAbsence : (v: { x: double; } | { x: double | undefined; y?: double; }) => { x: double; } | { y?: double; }
->(v: { x: double } | { x: double | undefined; y?: double }): { x: double } | { y?: double } => v : (v: { x: double; } | { x: double | undefined; y?: double; }) => { x: double; } | { y?: double; }
->v : { x: double; } | { x: double | undefined; y?: double; }
+const byAbsence = (v: { x: double } | { x?: undefined; y?: double }): { x: double } | { y?: double } => v;
+>byAbsence : (v: { x: double; } | { x?: undefined; y?: double; }) => { x: double; } | { y?: double; }
+>(v: { x: double } | { x?: undefined; y?: double }): { x: double } | { y?: double } => v : (v: { x: double; } | { x?: undefined; y?: double; }) => { x: double; } | { y?: double; }
+>v : { x: double; } | { x?: never; y?: double; }
 >x : double
->x : double | undefined
+>x : undefined
 >y : double | undefined
 >x : double
 >y : double | undefined
->v : { x: double; } | { x: double | undefined; y?: double; }
+>v : { x: double; } | { x?: never; y?: double; }
 
-console.log(first(o), first({ x: 1.0 }), first({ y: "s" }));
->console.log(first(o), first({ x: 1.0 }), first({ y: "s" })) : void
+console.log(first(both), first({ x: 1.0 }), first({ y: "s" }));
+>console.log(first(both), first({ x: 1.0 }), first({ y: "s" })) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->first(o) : X | Y
->first : (v: Maybe) => X | Y
->o : { x: double; y: string; }
->first({ x: 1.0 }) : X | Y
->first : (v: Maybe) => X | Y
+>first(both) : Left | Right
+>first : (v: Maybe) => Left | Right
+>both : { x: double; y: string; }
+>first({ x: 1.0 }) : Left | Right
+>first : (v: Maybe) => Left | Right
 >{ x: 1.0 } : { x: double; }
 >x : double
 >1.0 : 1.0
->first({ y: "s" }) : X | Y
->first : (v: Maybe) => X | Y
+>first({ y: "s" }) : Left | Right
+>first : (v: Maybe) => Left | Right
 >{ y: "s" } : { y: string; }
 >y : string
 >"s" : "s"
 
-console.log(second(o), second({ x: 1.0 }), second({ y: "s" }));
->console.log(second(o), second({ x: 1.0 }), second({ y: "s" })) : void
+console.log(second(both), second({ x: 1.0 }), second({ y: "s" }));
+>console.log(second(both), second({ x: 1.0 }), second({ y: "s" })) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->second(o) : X | Y
->second : (v: { y: string; x?: double; } | { x: double; y?: string; }) => X | Y
->o : { x: double; y: string; }
->second({ x: 1.0 }) : X | Y
->second : (v: { y: string; x?: double; } | { x: double; y?: string; }) => X | Y
+>second(both) : Left | Right
+>second : (v: { y: string; x?: double; } | { x: double; y?: string; }) => Left | Right
+>both : { x: double; y: string; }
+>second({ x: 1.0 }) : Left | Right
+>second : (v: { y: string; x?: double; } | { x: double; y?: string; }) => Left | Right
 >{ x: 1.0 } : { x: double; }
 >x : double
 >1.0 : 1.0
->second({ y: "s" }) : X | Y
->second : (v: { y: string; x?: double; } | { x: double; y?: string; }) => X | Y
+>second({ y: "s" }) : Left | Right
+>second : (v: { y: string; x?: double; } | { x: double; y?: string; }) => Left | Right
 >{ y: "s" } : { y: string; }
 >y : string
 >"s" : "s"
 
-const inElements = (v: Maybe[]): (X | Y)[] => v;
->inElements : (v: Maybe[]) => (X | Y)[]
->(v: Maybe[]): (X | Y)[] => v : (v: Maybe[]) => (X | Y)[]
+const inElements = (v: Maybe[]): (Left | Right)[] => v;
+>inElements : (v: Maybe[]) => (Left | Right)[]
+>(v: Maybe[]): (Left | Right)[] => v : (v: Maybe[]) => (Left | Right)[]
 >v : Maybe[]
 >v : Maybe[]
 
-const ofArrays = (v: { x: double; y?: string }[] | { y: string; x?: double }[]): X[] | Y[] => v;
->ofArrays : (v: { x: double; y?: string; }[] | { y: string; x?: double; }[]) => X[] | Y[]
->(v: { x: double; y?: string }[] | { y: string; x?: double }[]): X[] | Y[] => v : (v: { x: double; y?: string; }[] | { y: string; x?: double; }[]) => X[] | Y[]
+const ofArrays = (v: { x: double; y?: string }[] | { y: string; x?: double }[]): Left[] | Right[] => v;
+>ofArrays : (v: { x: double; y?: string; }[] | { y: string; x?: double; }[]) => Left[] | Right[]
+>(v: { x: double; y?: string }[] | { y: string; x?: double }[]): Left[] | Right[] => v : (v: { x: double; y?: string; }[] | { y: string; x?: double; }[]) => Left[] | Right[]
 >v : { x: double; y?: string; }[] | { y: string; x?: double; }[]
 >x : double
 >y : string | undefined
@@ -622,71 +625,71 @@ const ofArrays = (v: { x: double; y?: string }[] | { y: string; x?: double }[]):
 >x : double | undefined
 >v : { x: double; y?: string; }[] | { y: string; x?: double; }[]
 
-const optionalValue = (v: { p?: X } | { p?: X | Y; q?: 1.0 } | { r: 1.0 }): { p?: X } | { q?: 1.0 } | { r: 1.0 } => v;
->optionalValue : (v: { p?: X; } | { p?: X | Y; q?: 1; } | { r: 1; }) => { p?: X; } | { q?: 1; } | { r: 1; }
->(v: { p?: X } | { p?: X | Y; q?: 1.0 } | { r: 1.0 }): { p?: X } | { q?: 1.0 } | { r: 1.0 } => v : (v: { p?: X; } | { p?: X | Y; q?: 1; } | { r: 1; }) => { p?: X; } | { q?: 1; } | { r: 1; }
->v : { p?: X; } | { p?: X | Y; q?: 1; } | { r: 1; }
->p : X | undefined
->p : X | Y | undefined
+const optionalValue = (v: { p?: Left } | { p?: Left | Right; q?: 1.0 } | { r: 1.0 }): { p?: Left } | { q?: 1.0 } | { r: 1.0 } => v;
+>optionalValue : (v: { p?: Left; } | { p?: Left | Right; q?: 1; } | { r: 1; }) => { p?: Left; } | { q?: 1; } | { r: 1; }
+>(v: { p?: Left } | { p?: Left | Right; q?: 1.0 } | { r: 1.0 }): { p?: Left } | { q?: 1.0 } | { r: 1.0 } => v : (v: { p?: Left; } | { p?: Left | Right; q?: 1; } | { r: 1; }) => { p?: Left; } | { q?: 1; } | { r: 1; }
+>v : { p?: Left; } | { p?: Left | Right; q?: 1; } | { r: 1; }
+>p : Left | undefined
+>p : Left | Right | undefined
 >q : 1.0 | undefined
 >r : 1.0
->p : X | undefined
+>p : Left | undefined
 >q : 1.0 | undefined
 >r : 1.0
->v : { p?: X; } | { p?: X | Y; q?: 1; } | { r: 1; }
+>v : { p?: Left; } | { p?: Left | Right; q?: 1; } | { r: 1; }
 
-console.log(byContents({ a: 1.0, b: o }), byContents({ a: 2.0, b: o }), inElements([o, { y: "s" }]));
->console.log(byContents({ a: 1.0, b: o }), byContents({ a: 2.0, b: o }), inElements([o, { y: "s" }])) : void
+console.log(byContents({ a: 1.0, b: o }), byContents({ a: 2.0, b: o }), inElements([both, { y: "s" }]));
+>console.log(byContents({ a: 1.0, b: o }), byContents({ a: 2.0, b: o }), inElements([both, { y: "s" }])) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >byContents({ a: 1.0, b: o }) : { a: 1; b: X; } | { a: double; b: Y; }
->byContents : (v: { a: 1; b: { x: double; y: string; }; } | { a: double; b: { x: double; y: string; }; }) => { a: 1; b: X; } | { a: double; b: Y; }
->{ a: 1.0, b: o } : { a: 1.0; b: { x: double; y: string; }; }
+>byContents : (v: { a: 1; b: { n: 1; }; } | { a: double; b: { n: 1; }; }) => { a: 1; b: X; } | { a: double; b: Y; }
+>{ a: 1.0, b: o } : { a: 1.0; b: { n: 1; }; }
 >a : 1.0
 >1.0 : 1.0
->b : { x: double; y: string; }
->o : { x: double; y: string; }
+>b : { n: 1; }
+>o : { n: 1; }
 >byContents({ a: 2.0, b: o }) : { a: 1; b: X; } | { a: double; b: Y; }
->byContents : (v: { a: 1; b: { x: double; y: string; }; } | { a: double; b: { x: double; y: string; }; }) => { a: 1; b: X; } | { a: double; b: Y; }
->{ a: 2.0, b: o } : { a: double; b: { x: double; y: string; }; }
+>byContents : (v: { a: 1; b: { n: 1; }; } | { a: double; b: { n: 1; }; }) => { a: 1; b: X; } | { a: double; b: Y; }
+>{ a: 2.0, b: o } : { a: double; b: { n: 1; }; }
 >a : double
 >2.0 : 2.0
->b : { x: double; y: string; }
->o : { x: double; y: string; }
->inElements([o, { y: "s" }]) : (X | Y)[]
->inElements : (v: Maybe[]) => (X | Y)[]
->[o, { y: "s" }] : ({ x: double; y: string; } | { y: string; })[]
->o : { x: double; y: string; }
+>b : { n: 1; }
+>o : { n: 1; }
+>inElements([both, { y: "s" }]) : (Left | Right)[]
+>inElements : (v: Maybe[]) => (Left | Right)[]
+>[both, { y: "s" }] : ({ x: double; y: string; } | { y: string; })[]
+>both : { x: double; y: string; }
 >{ y: "s" } : { y: string; }
 >y : string
 >"s" : "s"
 
-console.log(ofArrays([o, { x: 1.0 }]), ofArrays([o, { y: "s" }]), ofArrays([o]), ofArrays([]));
->console.log(ofArrays([o, { x: 1.0 }]), ofArrays([o, { y: "s" }]), ofArrays([o]), ofArrays([])) : void
+console.log(ofArrays([both, { x: 1.0 }]), ofArrays([both, { y: "s" }]), ofArrays([both]), ofArrays([]));
+>console.log(ofArrays([both, { x: 1.0 }]), ofArrays([both, { y: "s" }]), ofArrays([both]), ofArrays([])) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->ofArrays([o, { x: 1.0 }]) : X[] | Y[]
->ofArrays : (v: { x: double; y?: string; }[] | { y: string; x?: double; }[]) => X[] | Y[]
->[o, { x: 1.0 }] : ({ x: double; y: string; } | { x: double; })[]
->o : { x: double; y: string; }
+>ofArrays([both, { x: 1.0 }]) : Left[] | Right[]
+>ofArrays : (v: { x: double; y?: string; }[] | { y: string; x?: double; }[]) => Left[] | Right[]
+>[both, { x: 1.0 }] : ({ x: double; y: string; } | { x: double; })[]
+>both : { x: double; y: string; }
 >{ x: 1.0 } : { x: double; }
 >x : double
 >1.0 : 1.0
->ofArrays([o, { y: "s" }]) : X[] | Y[]
->ofArrays : (v: { x: double; y?: string; }[] | { y: string; x?: double; }[]) => X[] | Y[]
->[o, { y: "s" }] : ({ x: double; y: string; } | { y: string; })[]
->o : { x: double; y: string; }
+>ofArrays([both, { y: "s" }]) : Left[] | Right[]
+>ofArrays : (v: { x: double; y?: string; }[] | { y: string; x?: double; }[]) => Left[] | Right[]
+>[both, { y: "s" }] : ({ x: double; y: string; } | { y: string; })[]
+>both : { x: double; y: string; }
 >{ y: "s" } : { y: string; }
 >y : string
 >"s" : "s"
->ofArrays([o]) : X[] | Y[]
->ofArrays : (v: { x: double; y?: string; }[] | { y: string; x?: double; }[]) => X[] | Y[]
->[o] : { x: double; y: string; }[]
->o : { x: double; y: string; }
->ofArrays([]) : X[] | Y[]
->ofArrays : (v: { x: double; y?: string; }[] | { y: string; x?: double; }[]) => X[] | Y[]
+>ofArrays([both]) : Left[] | Right[]
+>ofArrays : (v: { x: double; y?: string; }[] | { y: string; x?: double; }[]) => Left[] | Right[]
+>[both] : { x: double; y: string; }[]
+>both : { x: double; y: string; }
+>ofArrays([]) : Left[] | Right[]
+>ofArrays : (v: { x: double; y?: string; }[] | { y: string; x?: double; }[]) => Left[] | Right[]
 >[] : []
 
 console.log(optionalValue({}), optionalValue({ p: { x: 1.0 } }), optionalValue({ p: { y: "s" }, q: 1.0 }), optionalValue({ q: 1.0 }), optionalValue({ r: 1.0 }));
@@ -694,18 +697,18 @@ console.log(optionalValue({}), optionalValue({ p: { x: 1.0 } }), optionalValue({
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->optionalValue({}) : { p?: X; } | { q?: 1; } | { r: 1; }
->optionalValue : (v: { p?: X; } | { p?: X | Y; q?: 1; } | { r: 1; }) => { p?: X; } | { q?: 1; } | { r: 1; }
+>optionalValue({}) : { p?: Left; } | { q?: 1; } | { r: 1; }
+>optionalValue : (v: { p?: Left; } | { p?: Left | Right; q?: 1; } | { r: 1; }) => { p?: Left; } | { q?: 1; } | { r: 1; }
 >{} : {}
->optionalValue({ p: { x: 1.0 } }) : { p?: X; } | { q?: 1; } | { r: 1; }
->optionalValue : (v: { p?: X; } | { p?: X | Y; q?: 1; } | { r: 1; }) => { p?: X; } | { q?: 1; } | { r: 1; }
+>optionalValue({ p: { x: 1.0 } }) : { p?: Left; } | { q?: 1; } | { r: 1; }
+>optionalValue : (v: { p?: Left; } | { p?: Left | Right; q?: 1; } | { r: 1; }) => { p?: Left; } | { q?: 1; } | { r: 1; }
 >{ p: { x: 1.0 } } : { p: { x: double; }; }
 >p : { x: double; }
 >{ x: 1.0 } : { x: double; }
 >x : double
 >1.0 : 1.0
->optionalValue({ p: { y: "s" }, q: 1.0 }) : { p?: X; } | { q?: 1; } | { r: 1; }
->optionalValue : (v: { p?: X; } | { p?: X | Y; q?: 1; } | { r: 1; }) => { p?: X; } | { q?: 1; } | { r: 1; }
+>optionalValue({ p: { y: "s" }, q: 1.0 }) : { p?: Left; } | { q?: 1; } | { r: 1; }
+>optionalValue : (v: { p?: Left; } | { p?: Left | Right; q?: 1; } | { r: 1; }) => { p?: Left; } | { q?: 1; } | { r: 1; }
 >{ p: { y: "s" }, q: 1.0 } : { p: { y: string; }; q: 1.0; }
 >p : { y: string; }
 >{ y: "s" } : { y: string; }
@@ -713,44 +716,42 @@ console.log(optionalValue({}), optionalValue({ p: { x: 1.0 } }), optionalValue({
 >"s" : "s"
 >q : 1.0
 >1.0 : 1.0
->optionalValue({ q: 1.0 }) : { p?: X; } | { q?: 1; } | { r: 1; }
->optionalValue : (v: { p?: X; } | { p?: X | Y; q?: 1; } | { r: 1; }) => { p?: X; } | { q?: 1; } | { r: 1; }
+>optionalValue({ q: 1.0 }) : { p?: Left; } | { q?: 1; } | { r: 1; }
+>optionalValue : (v: { p?: Left; } | { p?: Left | Right; q?: 1; } | { r: 1; }) => { p?: Left; } | { q?: 1; } | { r: 1; }
 >{ q: 1.0 } : { q: 1.0; }
 >q : 1.0
 >1.0 : 1.0
->optionalValue({ r: 1.0 }) : { p?: X; } | { q?: 1; } | { r: 1; }
->optionalValue : (v: { p?: X; } | { p?: X | Y; q?: 1; } | { r: 1; }) => { p?: X; } | { q?: 1; } | { r: 1; }
+>optionalValue({ r: 1.0 }) : { p?: Left; } | { q?: 1; } | { r: 1; }
+>optionalValue : (v: { p?: Left; } | { p?: Left | Right; q?: 1; } | { r: 1; }) => { p?: Left; } | { q?: 1; } | { r: 1; }
 >{ r: 1.0 } : { r: 1.0; }
 >r : 1.0
 >1.0 : 1.0
 
-console.log(byAbsence({ x: 1.0 }), byAbsence({ x: undefined }), byAbsence({ x: 1.0, y: 1.0 }));
->console.log(byAbsence({ x: 1.0 }), byAbsence({ x: undefined }), byAbsence({ x: 1.0, y: 1.0 })) : void
+console.log(byAbsence({ x: 1.0 }), byAbsence({ x: undefined }), byAbsence({ y: 1.0 }));
+>console.log(byAbsence({ x: 1.0 }), byAbsence({ x: undefined }), byAbsence({ y: 1.0 })) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >byAbsence({ x: 1.0 }) : { x: double; } | { y?: double; }
->byAbsence : (v: { x: double; } | { x: double | undefined; y?: double; }) => { x: double; } | { y?: double; }
+>byAbsence : (v: { x: double; } | { x?: undefined; y?: double; }) => { x: double; } | { y?: double; }
 >{ x: 1.0 } : { x: double; }
 >x : double
 >1.0 : 1.0
 >byAbsence({ x: undefined }) : { x: double; } | { y?: double; }
->byAbsence : (v: { x: double; } | { x: double | undefined; y?: double; }) => { x: double; } | { y?: double; }
+>byAbsence : (v: { x: double; } | { x?: undefined; y?: double; }) => { x: double; } | { y?: double; }
 >{ x: undefined } : { x: undefined; }
 >x : undefined
 >undefined : undefined
->byAbsence({ x: 1.0, y: 1.0 }) : { x: double; } | { y?: double; }
->byAbsence : (v: { x: double; } | { x: double | undefined; y?: double; }) => { x: double; } | { y?: double; }
->{ x: 1.0, y: 1.0 } : { x: double; y: double; }
->x : double
->1.0 : 1.0
+>byAbsence({ y: 1.0 }) : { x: double; } | { y?: double; }
+>byAbsence : (v: { x: double; } | { x?: undefined; y?: double; }) => { x: double; } | { y?: double; }
+>{ y: 1.0 } : { y: double; }
 >y : double
 >1.0 : 1.0
 
 // A test of a nested property doesn't fail for the members without it.
-const nested1 = (v: { p: X; n: 1.0 } | { p: Y; n: 1.0 } | { r: 1.0; n: 1.0 }): { p: X } | { n: 1.0 } => v;
->nested1 : (v: { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }) => { p: X; } | { n: 1; }
->(v: { p: X; n: 1.0 } | { p: Y; n: 1.0 } | { r: 1.0; n: 1.0 }): { p: X } | { n: 1.0 } => v : (v: { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }) => { p: X; } | { n: 1; }
+const nested1 = (v: { p: X; n: 1.0 } | { p: Y; n: 1.0 } | { r: 1.0; n: 1.0 }): { p: X; n: 1.0 } | { n: 1.0 } => v;
+>nested1 : (v: { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }) => { p: X; n: 1; } | { n: 1; }
+>(v: { p: X; n: 1.0 } | { p: Y; n: 1.0 } | { r: 1.0; n: 1.0 }): { p: X; n: 1.0 } | { n: 1.0 } => v : (v: { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }) => { p: X; n: 1; } | { n: 1; }
 >v : { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }
 >p : X
 >n : 1.0
@@ -759,6 +760,7 @@ const nested1 = (v: { p: X; n: 1.0 } | { p: Y; n: 1.0 } | { r: 1.0; n: 1.0 }): {
 >r : 1.0
 >n : 1.0
 >p : X
+>n : 1.0
 >n : 1.0
 >v : { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }
 
@@ -770,9 +772,9 @@ type Inner<T> = { s: { t: 1.0 }; p: { q: T }; n: 1.0 };
 >q : T
 >n : 1.0
 
-const nested2 = (v: Inner<X> | Inner<Y> | { s: { t: 2.0 }; n: 1.0 }): { p: { q: X } } | { n: 1.0 } => v;
->nested2 : (v: Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }) => { p: { q: X; }; } | { n: 1; }
->(v: Inner<X> | Inner<Y> | { s: { t: 2.0 }; n: 1.0 }): { p: { q: X } } | { n: 1.0 } => v : (v: Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }) => { p: { q: X; }; } | { n: 1; }
+const nested2 = (v: Inner<X> | Inner<Y> | { s: { t: 2.0 }; n: 1.0 }): { p: { q: X }; n: 1.0 } | { n: 1.0 } => v;
+>nested2 : (v: Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }) => { p: { q: X; }; n: 1; } | { n: 1; }
+>(v: Inner<X> | Inner<Y> | { s: { t: 2.0 }; n: 1.0 }): { p: { q: X }; n: 1.0 } | { n: 1.0 } => v : (v: Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }) => { p: { q: X; }; n: 1; } | { n: 1; }
 >v : Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }
 >s : { t: 2; }
 >t : 2.0
@@ -780,61 +782,62 @@ const nested2 = (v: Inner<X> | Inner<Y> | { s: { t: 2.0 }; n: 1.0 }): { p: { q: 
 >p : { q: X; }
 >q : X
 >n : 1.0
+>n : 1.0
 >v : Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }
 
-console.log(nested1({ p: { x: 1.0 }, n: 1.0 }), nested1({ p: { y: "s" }, n: 1.0 }), nested1({ r: 1.0, n: 1.0 }));
->console.log(nested1({ p: { x: 1.0 }, n: 1.0 }), nested1({ p: { y: "s" }, n: 1.0 }), nested1({ r: 1.0, n: 1.0 })) : void
+console.log(nested1({ p: { n: 1.0 }, n: 1.0 }), nested1({ p: { n: 2 }, n: 1.0 }), nested1({ r: 1.0, n: 1.0 }));
+>console.log(nested1({ p: { n: 1.0 }, n: 1.0 }), nested1({ p: { n: 2 }, n: 1.0 }), nested1({ r: 1.0, n: 1.0 })) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->nested1({ p: { x: 1.0 }, n: 1.0 }) : { p: X; } | { n: 1; }
->nested1 : (v: { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }) => { p: X; } | { n: 1; }
->{ p: { x: 1.0 }, n: 1.0 } : { p: { x: double; }; n: 1.0; }
->p : { x: double; }
->{ x: 1.0 } : { x: double; }
->x : double
+>nested1({ p: { n: 1.0 }, n: 1.0 }) : { p: X; n: 1; } | { n: 1; }
+>nested1 : (v: { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }) => { p: X; n: 1; } | { n: 1; }
+>{ p: { n: 1.0 }, n: 1.0 } : { p: { n: double; }; n: 1.0; }
+>p : { n: double; }
+>{ n: 1.0 } : { n: double; }
+>n : double
 >1.0 : 1.0
 >n : 1.0
 >1.0 : 1.0
->nested1({ p: { y: "s" }, n: 1.0 }) : { p: X; } | { n: 1; }
->nested1 : (v: { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }) => { p: X; } | { n: 1; }
->{ p: { y: "s" }, n: 1.0 } : { p: { y: string; }; n: 1.0; }
->p : { y: string; }
->{ y: "s" } : { y: string; }
->y : string
->"s" : "s"
+>nested1({ p: { n: 2 }, n: 1.0 }) : { p: X; n: 1; } | { n: 1; }
+>nested1 : (v: { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }) => { p: X; n: 1; } | { n: 1; }
+>{ p: { n: 2 }, n: 1.0 } : { p: { n: 2; }; n: 1.0; }
+>p : { n: 2; }
+>{ n: 2 } : { n: 2; }
+>n : 2
+>2 : 2
 >n : 1.0
 >1.0 : 1.0
->nested1({ r: 1.0, n: 1.0 }) : { p: X; } | { n: 1; }
->nested1 : (v: { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }) => { p: X; } | { n: 1; }
+>nested1({ r: 1.0, n: 1.0 }) : { p: X; n: 1; } | { n: 1; }
+>nested1 : (v: { p: X; n: 1; } | { p: Y; n: 1; } | { r: 1; n: 1; }) => { p: X; n: 1; } | { n: 1; }
 >{ r: 1.0, n: 1.0 } : { r: 1.0; n: 1.0; }
 >r : 1.0
 >1.0 : 1.0
 >n : 1.0
 >1.0 : 1.0
 
-console.log(nested2({ s: { t: 1.0 }, p: { q: { x: 1.0 } }, n: 1.0 }), nested2({ s: { t: 2.0 }, n: 1.0 }));
->console.log(nested2({ s: { t: 1.0 }, p: { q: { x: 1.0 } }, n: 1.0 }), nested2({ s: { t: 2.0 }, n: 1.0 })) : void
+console.log(nested2({ s: { t: 1.0 }, p: { q: { n: 1.0 } }, n: 1.0 }), nested2({ s: { t: 2.0 }, n: 1.0 }));
+>console.log(nested2({ s: { t: 1.0 }, p: { q: { n: 1.0 } }, n: 1.0 }), nested2({ s: { t: 2.0 }, n: 1.0 })) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->nested2({ s: { t: 1.0 }, p: { q: { x: 1.0 } }, n: 1.0 }) : { p: { q: X; }; } | { n: 1; }
->nested2 : (v: Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }) => { p: { q: X; }; } | { n: 1; }
->{ s: { t: 1.0 }, p: { q: { x: 1.0 } }, n: 1.0 } : { s: { t: 1.0; }; p: { q: { x: double; }; }; n: 1.0; }
+>nested2({ s: { t: 1.0 }, p: { q: { n: 1.0 } }, n: 1.0 }) : { p: { q: X; }; n: 1; } | { n: 1; }
+>nested2 : (v: Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }) => { p: { q: X; }; n: 1; } | { n: 1; }
+>{ s: { t: 1.0 }, p: { q: { n: 1.0 } }, n: 1.0 } : { s: { t: 1.0; }; p: { q: { n: double; }; }; n: 1.0; }
 >s : { t: 1.0; }
 >{ t: 1.0 } : { t: 1.0; }
 >t : 1.0
 >1.0 : 1.0
->p : { q: { x: double; }; }
->{ q: { x: 1.0 } } : { q: { x: double; }; }
->q : { x: double; }
->{ x: 1.0 } : { x: double; }
->x : double
+>p : { q: { n: double; }; }
+>{ q: { n: 1.0 } } : { q: { n: double; }; }
+>q : { n: double; }
+>{ n: 1.0 } : { n: double; }
+>n : double
 >1.0 : 1.0
 >n : 1.0
 >1.0 : 1.0
->nested2({ s: { t: 2.0 }, n: 1.0 }) : { p: { q: X; }; } | { n: 1; }
->nested2 : (v: Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }) => { p: { q: X; }; } | { n: 1; }
+>nested2({ s: { t: 2.0 }, n: 1.0 }) : { p: { q: X; }; n: 1; } | { n: 1; }
+>nested2 : (v: Inner<X> | Inner<Y> | { s: { t: 2; }; n: 1; }) => { p: { q: X; }; n: 1; } | { n: 1; }
 >{ s: { t: 2.0 }, n: 1.0 } : { s: { t: 2.0; }; n: 1.0; }
 >s : { t: 2.0; }
 >{ t: 2.0 } : { t: 2.0; }
@@ -844,50 +847,51 @@ console.log(nested2({ s: { t: 1.0 }, p: { q: { x: 1.0 } }, n: 1.0 }), nested2({ 
 >1.0 : 1.0
 
 // The parts of a record with a union of literals.
-const whole = (v: { kind: "a"; x: double }): { kind: "a" } | { kind: "a" | "b"; x: double } => v;
->whole : (v: { kind: "a"; x: double; }) => { kind: "a"; } | { kind: "a" | "b"; x: double; }
->(v: { kind: "a"; x: double }): { kind: "a" } | { kind: "a" | "b"; x: double } => v : (v: { kind: "a"; x: double; }) => { kind: "a"; } | { kind: "a" | "b"; x: double; }
->v : { kind: "a"; x: double; }
+const whole = (v: { kind: "a"; n: 1 }): { kind: "a"; n: double } | { kind: "a" | "b"; n: bigint } => v;
+>whole : (v: { kind: "a"; n: 1; }) => { kind: "a"; n: double; } | { kind: "a" | "b"; n: bigint; }
+>(v: { kind: "a"; n: 1 }): { kind: "a"; n: double } | { kind: "a" | "b"; n: bigint } => v : (v: { kind: "a"; n: 1; }) => { kind: "a"; n: double; } | { kind: "a" | "b"; n: bigint; }
+>v : { kind: "a"; n: 1; }
 >kind : "a"
->x : double
+>n : 1
 >kind : "a"
+>n : double
 >kind : "a" | "b"
->x : double
->v : { kind: "a"; x: double; }
+>n : bigint
+>v : { kind: "a"; n: 1; }
 
-const parts = (kind: "a" | "b" | "c"): { kind: "a" | "b"; x: double } | { kind: "b" | "c"; y: string } => ({ kind, ...o });
->parts : (kind: "a" | "b" | "c") => { kind: "a" | "b"; x: double; } | { kind: "b" | "c"; y: string; }
->(kind: "a" | "b" | "c"): { kind: "a" | "b"; x: double } | { kind: "b" | "c"; y: string } => ({ kind, ...o }) : (kind: "a" | "b" | "c") => { kind: "a" | "b"; x: double; } | { kind: "b" | "c"; y: string; }
+const parts = (kind: "a" | "b" | "c"): { kind: "a" | "b"; n: double } | { kind: "b" | "c"; n: bigint } => ({ kind, ...o });
+>parts : (kind: "a" | "b" | "c") => { kind: "a" | "b"; n: double; } | { kind: "b" | "c"; n: bigint; }
+>(kind: "a" | "b" | "c"): { kind: "a" | "b"; n: double } | { kind: "b" | "c"; n: bigint } => ({ kind, ...o }) : (kind: "a" | "b" | "c") => { kind: "a" | "b"; n: double; } | { kind: "b" | "c"; n: bigint; }
 >kind : "a" | "b" | "c"
 >kind : "a" | "b"
->x : double
+>n : double
 >kind : "b" | "c"
->y : string
->({ kind, ...o }) : { x: double; y: string; kind: "a" | "b" | "c"; }
->{ kind, ...o } : { x: double; y: string; kind: "a" | "b" | "c"; }
+>n : bigint
+>({ kind, ...o }) : { n: 1; kind: "a" | "b" | "c"; }
+>{ kind, ...o } : { n: 1; kind: "a" | "b" | "c"; }
 >kind : "a" | "b" | "c"
->o : { x: double; y: string; }
+>o : { n: 1; }
 
-console.log(whole({ kind: "a", x: 1.0 }), parts("a"), parts("b"), parts("c"));
->console.log(whole({ kind: "a", x: 1.0 }), parts("a"), parts("b"), parts("c")) : void
+console.log(whole({ kind: "a", n: 1 }), parts("a"), parts("b"), parts("c"));
+>console.log(whole({ kind: "a", n: 1 }), parts("a"), parts("b"), parts("c")) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->whole({ kind: "a", x: 1.0 }) : { kind: "a"; } | { kind: "a" | "b"; x: double; }
->whole : (v: { kind: "a"; x: double; }) => { kind: "a"; } | { kind: "a" | "b"; x: double; }
->{ kind: "a", x: 1.0 } : { kind: "a"; x: double; }
+>whole({ kind: "a", n: 1 }) : { kind: "a"; n: double; } | { kind: "a" | "b"; n: bigint; }
+>whole : (v: { kind: "a"; n: 1; }) => { kind: "a"; n: double; } | { kind: "a" | "b"; n: bigint; }
+>{ kind: "a", n: 1 } : { kind: "a"; n: 1; }
 >kind : "a"
 >"a" : "a"
->x : double
->1.0 : 1.0
->parts("a") : { kind: "a" | "b"; x: double; } | { kind: "b" | "c"; y: string; }
->parts : (kind: "a" | "b" | "c") => { kind: "a" | "b"; x: double; } | { kind: "b" | "c"; y: string; }
+>n : 1
+>1 : 1
+>parts("a") : { kind: "a" | "b"; n: double; } | { kind: "b" | "c"; n: bigint; }
+>parts : (kind: "a" | "b" | "c") => { kind: "a" | "b"; n: double; } | { kind: "b" | "c"; n: bigint; }
 >"a" : "a"
->parts("b") : { kind: "a" | "b"; x: double; } | { kind: "b" | "c"; y: string; }
->parts : (kind: "a" | "b" | "c") => { kind: "a" | "b"; x: double; } | { kind: "b" | "c"; y: string; }
+>parts("b") : { kind: "a" | "b"; n: double; } | { kind: "b" | "c"; n: bigint; }
+>parts : (kind: "a" | "b" | "c") => { kind: "a" | "b"; n: double; } | { kind: "b" | "c"; n: bigint; }
 >"b" : "b"
->parts("c") : { kind: "a" | "b"; x: double; } | { kind: "b" | "c"; y: string; }
->parts : (kind: "a" | "b" | "c") => { kind: "a" | "b"; x: double; } | { kind: "b" | "c"; y: string; }
+>parts("c") : { kind: "a" | "b"; n: double; } | { kind: "b" | "c"; n: bigint; }
+>parts : (kind: "a" | "b" | "c") => { kind: "a" | "b"; n: double; } | { kind: "b" | "c"; n: bigint; }
 >"c" : "c"
 
 // A conversion looks only at the types that are known where it is written.

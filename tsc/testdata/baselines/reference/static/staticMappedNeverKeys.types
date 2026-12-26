@@ -115,7 +115,7 @@ const orElse = <T, K extends keyof T>(form: Form<T>, key: K, other: Form<T>[K]):
 >form : Form<T>
 >key : K
 >other : Form<T>[K]
->form[key] ?? other : Form<T>[K]
+>form[key] ?? other : Unmatched<Form<T>[K], undefined> | Form<T>[K]
 >form[key] : Form<T>[K]
 >form : Form<T>
 >key : K
@@ -135,7 +135,7 @@ const checked = <T, K extends keyof T>(form: Form<T>, key: K, other: Form<T>[K])
 >key : K
 
     return entry !== undefined ? entry : other;
->entry !== undefined ? entry : other : Form<T>[K]
+>entry !== undefined ? entry : other : Unmatched<Form<T>[K], undefined> | Form<T>[K]
 >entry !== undefined : boolean
 >entry : Form<T>[K]
 >undefined : undefined
@@ -574,7 +574,7 @@ const orDefault = <T, K extends keyof T>(form: Form<T>, value: T, key: K): Field
 >form : Form<T>
 >value : T
 >key : K
->form[key] ?? { value: value[key], touched: false } : Field<T[K]>
+>form[key] ?? { value: value[key], touched: false } : Field<T[K]> | { value: T[K]; touched: false; }
 >form[key] : Field<T[K]> | undefined
 >form : Form<T>
 >key : K
@@ -685,15 +685,15 @@ console.log("known", known(), knownOptional(), knownMissing(), knownUnion(), kno
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"known" : "known"
->known() : double | undefined
+>known() : double
 >known : <K extends string>() => { [P in K | "a"]: double; }["a"]
 >knownOptional() : double | undefined
 >knownOptional : <K extends string>() => { [P in K | "a"]?: double; }["a"]
 >knownMissing() : double | undefined
 >knownMissing : <K extends string>() => { [P in K | "a"]?: double; }["a"]
->knownUnion() : bigint | double | undefined
+>knownUnion() : bigint | double
 >knownUnion : <K extends string>() => { [P in K | "a"]: bigint | double; }["a"]
->knownDouble() : bigint | double | undefined
+>knownDouble() : bigint | double
 >knownDouble : <K extends string>() => { [P in K | "a"]: bigint | double; }["a"]
 >knownList() : (string | double | undefined)[]
 >knownList : <K extends string>() => ({ [P in K | "a"]?: double; }["a"] | string)[]
@@ -737,7 +737,7 @@ const kind = <K extends "a" | "b">(value: { [P in K]: double | string }[K]): str
 >kind : <K extends "a" | "b">(value: { [P in K]: double | string; }[K]) => string
 ><K extends "a" | "b">(value: { [P in K]: double | string }[K]): string => match(value, (s: string) => s, (d: double) => "a double") : <K extends "a" | "b">(value: { [P in K]: double | string; }[K]) => string
 >value : { [P in K]: string | double; }[K]
->match(value, (s: string) => s, (d: double) => "a double") : string
+>match(value, (s: string) => s, (d: double) => "a double") : string | "a double"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >value : { [P in K]: string | double; }[K]
 >(s: string) => s : (s: string) => string
@@ -928,6 +928,6 @@ console.log("nested", nested());
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"nested" : "nested"
->nested() : boolean | undefined
+>nested() : boolean
 >nested : <K extends string>() => Flags<{ [P in K | "a"]: double; }>["a"]
 

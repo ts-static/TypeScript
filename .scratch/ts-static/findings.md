@@ -4,7 +4,7 @@ Confirmed bugs that aren't sorted into tickets yet. `docs/agents/ts-static.md`, 
 
 Each entry has the next free ID, which is never used again, also after the entry is gone. Add it at the end, and raise the number below.
 
-Next ID: F4
+Next ID: F6
 
 Format:
 
@@ -36,36 +36,29 @@ console.log(box);
 - **Should be:** `{ title: 'Go', id: 7n }`, because `bigint` comes first in the type argument. With `"n" | "s"` instead of the two keywords, the order is right.
 - **Found:** 2026-12-26, 70d39b4c64, while collecting examples for ticket 152
 - **Area:** `hasWrittenOrder` in `checker/staticunions.go`. Its comment says that the position of `string` can't change the result of a conversion, but a type that is computed for each member takes its order from it. The same may hold for mapped types with `as`, and for `null`, `undefined` and `boolean`.
+- **Checked again:** 2026-12-26 with ticket 152, still there. Giving `string` and `null` their written position in `hasWrittenOrder` fixes this program, and `null` too. But then `console.log([1.5, 2])` prints `[ 1.5, 2n ]`, probably because the type that `console.log` expects chooses the type of the `2`. That has to be solved first. It also changes the order in 146 baselines, mostly in the text of types.
 
-## F2: A call of a union of functions drops a property that one of them declares
-
-```ts
-type Person = { name: string; phone?: string };
-type Company = { name: string; vat?: string };
-const either = <S, T>(first: boolean, left: S, right: T): S | T => first ? left : right;
-const forPerson = (p: Person) => p.phone ?? "no phone";
-const forCompany = (c: Company) => c.vat ?? "no vat";
-const run = either(false, forPerson, forCompany);
-const acme: Company = { name: "Acme", vat: "U1" };
-console.log(run(acme));
-```
-
-- **Is:** `no vat`. The argument is converted to `Person`.
-- **Should be:** `U1`. "Using a union value" in the type theory says that the call takes the intersection of the parameters.
-- **Found:** 2026-12-26, 70d39b4c64, while collecting examples for ticket 152
-- **Area:** the signature of the union probably comes from only one member, because the two convert to each other. Check again after ticket 152.
-
-## F3: A function that a generic function returns gets the label of an earlier member
+## F4: The text of error 18219 is no longer true
 
 ```ts
-const either = <S, T>(first: boolean, left: S, right: T): S | T => first ? left : right;
-const hi: () => string = () => "hi";
-const hello: (name: string) => string = name => name;
-const longFirst = either(false, hello, hi); // hi, as an `S | T`
-console.log(match(longFirst, (s: () => string) => "short", _ => "long"));
+type Animal = { name: string };
+type Dog = { name: string; breed: string };
+type Pet = Animal | Dog;
 ```
 
-- **Is:** `long`
-- **Should be:** `short`, as for `either(true, hi, hello)`. The member is chosen before the type arguments are filled in (ADR 0004), so `hi` belongs to `T`. A record stays whole in the same place.
-- **Found:** 2026-12-26, 70d39b4c64, while collecting examples for ticket 152
-- **Area:** the version of `either` probably chooses the label by the first member that the type converts to
+- **Is:** error 18219, "Every value of type 'Dog' would become the earlier member 'Animal' of this union"
+- **Should be:** the same error with another reason. Since ticket 152, a `Dog` stays a `Dog`. The error is still right, because a value of another type, such as `{ name, breed, age }`, can never become a `Dog` without error 18299.
+- **Found:** 2026-12-26, with ticket 152, which left the error as it is
+- **Area:** `diagnosticMessages.json`, and the baselines with this error. The user should see the new text.
+
+## F5: A required property disappears if another entry of the dictionary is `undefined`
+
+```ts
+const f = <T>(v: { y: T; [key: string]: T | string | undefined }): { y: T; [key: string]: T | string } => v;
+console.log(f<undefined>({ y: undefined, z: undefined }));
+```
+
+- **Is:** `{}`, but the type of the result is `{ y: undefined; [key: string]: string | undefined }`
+- **Should be:** `{ y: undefined }`, or an error. If the target mentions `undefined` itself, it is error "not supported yet".
+- **Found:** 2026-12-26, with ticket 152, while fixing what model 18 found with seed 594742. The compiler before ticket 152 does the same.
+- **Area:** the end of `fillRecord` in `checker/conversions.go`: a dictionary is copied with all its properties, so either all or none of them can be `undefined`. The check for the error doesn't consider that a `T` can be `undefined`.

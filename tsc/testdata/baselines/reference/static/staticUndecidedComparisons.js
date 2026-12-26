@@ -41,9 +41,14 @@ f3<Never<string>>(never1);
 function f3<T extends Texts<string>>(t: T): string { return t.v; }
 // The first member. The order is only checked where a union is written.
 type Or<A, B> = A | B;
-const undecided2: Or<Texts<string>, Never<string>> = never1;
-const undecided3: Or<Never<string>, Texts<string>> = never1;
-const undecided4 = <T>(t: T): T | Texts<string> | Never<string> => never1;
+type More<T> = { v: T extends { never: "ever" } ? bigint : string; w: string; n?: More<T[]> };
+const more1: More<string> = { v: "a", w: "w" };
+const undecided2: Or<Texts<string>, Never<string>> = more1;
+const undecided3: Or<Never<string>, Texts<string>> = more1;
+const undecided4 = <T>(t: T): T | Texts<string> | Never<string> => more1;
+// Its own type takes the value, whatever stands before it
+const member: Or<Texts<string>, Never<string>> = never1;
+const memberOfGeneric = <T>(t: T): T | Texts<string> | Never<string> => never1;
 // A part of a record, where the literal decides
 type Tagged = Or<{ kind: "a"; x: Texts<string> }, { kind: "b"; x: Never<string> }>;
 const undecided5 = (kind: "a" | "b"): Tagged => ({ kind, x: never1 });
@@ -52,7 +57,7 @@ const undecided6: Or<{ x: Texts<string>; y: string }, { x: bigint | Never<string
 // Handlers
 const undecided7 = (x: Never<string> | string) => match(x, (t: Texts<string>) => "texts", rest => "rest");
 // Functions
-const undecided8: Or<() => Texts<string>, () => Never<string>> = () => never1;
+const undecided8: Or<() => Texts<string>, () => Never<string>> = () => more1;
 const undecided9 = (x: (() => Never<string>) | string) => match(x, (f: () => Texts<string>) => "texts", rest => "rest");
 // Generic code, where the types decide before the type arguments are filled in
 const undecided10 = <T extends Never<string>>(x: T): Or<Texts<string>, Never<string>> => x;
@@ -79,16 +84,20 @@ const never1 = { v: "a" };
 const undecided1 = never1;
 f3(never1);
 function f3(t) { return t.v; }
-const undecided2 = never1;
-const undecided3 = never1;
-const undecided4 = (t) => never1;
+const more1 = { v: "a", w: "w" };
+const undecided2 = more1;
+const undecided3 = more1;
+const undecided4 = (t) => more1;
+// Its own type takes the value, whatever stands before it
+const member = never1;
+const memberOfGeneric = (t) => never1;
 const undecided5 = (kind) => ({ kind, x: never1 });
 const decided1 = { kind: "b", x: never1 };
 const undecided6 = { x: never1, y: "" };
 // Handlers
 const undecided7 = (x) => match(x, (t) => "texts", rest => "rest");
 // Functions
-const undecided8 = () => never1;
+const undecided8 = () => more1;
 const undecided9 = (x) => match(x, (f) => "texts", rest => "rest");
 // Generic code, where the types decide before the type arguments are filled in
 const undecided10 = (x) => x;

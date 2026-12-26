@@ -117,7 +117,7 @@ const nested = (v: N) => {
     const { a: { f } } = v;
     say(f);
     say(v.a.f);
-    const w: { a: { f: F } } | { b: 1.0 } = v;
+    const w: { a: { f: F }; b: 1.0 } | { b: 1.0 } = v;
     console.log(match(w, ({ a: { f } }: { a: { f: F } }) => f(), rest => rest));
 };
 nested({ a: { f }, b: 1.0 });
@@ -265,7 +265,7 @@ const nested = (v) => {
     say(f);
     say(v.a.f);
     const w = __convert_56(v);
-    console.log(Object.hasOwn(w, "a") ? (({ a: { f } }) => f())(w) : (rest => rest)(w));
+    console.log(Object.hasOwn(w, "a") ? (({ a: { f } }) => f())(__convert_58(w)) : (rest => rest)(w));
 };
 nested(__convert_59({ a: { f }, b: 1.0 }));
 nested(__convert_61({ a: { f: g }, b: 1.0 }));
@@ -474,7 +474,7 @@ function __convert_55(v) {
     return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "a" ? __label_1(e, 1) : e]));
 }
 function __convert_56(v) {
-    return v.a?.f?.label === 0 ? __convert_58(v) : __convert_57(v);
+    return v.a?.f?.label === 0 ? v : __convert_57(v);
 }
 function __convert_57(v) {
     return { b: v.b };

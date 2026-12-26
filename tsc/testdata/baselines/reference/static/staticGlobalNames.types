@@ -30,7 +30,7 @@ export const lengthOf = <T>(v: T | string): bigint => match(v, (s: string) => s.
 >lengthOf : <T>(v: T | string) => bigint
 ><T>(v: T | string): bigint => match(v, (s: string) => s.length, rest => -1) : <T>(v: T | string) => bigint
 >v : string | T
->match(v, (s: string) => s.length, rest => -1) : bigint
+>match(v, (s: string) => s.length, rest => -1) : bigint | -1
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : string | T
 >(s: string) => s.length : (s: string) => bigint
@@ -340,7 +340,7 @@ const inFunction = (i: bigint) => {
 >s : "abc"
 >length : bigint
 >`${xs[i] ?? 0.5}` : string
->xs[i] ?? 0.5 : double
+>xs[i] ?? 0.5 : double | 0.5
 >xs[i] : double | undefined
 >xs : double[]
 >i : bigint
@@ -367,7 +367,7 @@ const parameters = (BigInt: string, { Number }: { Number: double }, Object: { x:
 >s.length : bigint
 >s : "abc"
 >length : bigint
->xs[0] ?? 0.5 : double
+>xs[0] ?? 0.5 : double | 0.5
 >xs[0] : double | undefined
 >xs : double[]
 >0 : 0
@@ -381,7 +381,7 @@ const parameters = (BigInt: string, { Number }: { Number: double }, Object: { x:
 >three : 3
 >Number : double
 >BigInt : string
->Array ?? "none" : string
+>Array ?? "none" : string | "none"
 >Array : string | undefined
 >"none" : "none"
 
@@ -559,7 +559,7 @@ const kind = (v: decimal | Error | { x: double }): string => match(v, (d: decima
 >(v: decimal | Error | { x: double }): string => match(v, (d: decimal) => `decimal ${d}`, (e: Error) => e.message, (o: { x: double }) => "record") : (v: decimal | Error | { x: double; }) => string
 >v : decimal | Error | { x: double; }
 >x : double
->match(v, (d: decimal) => `decimal ${d}`, (e: Error) => e.message, (o: { x: double }) => "record") : string
+>match(v, (d: decimal) => `decimal ${d}`, (e: Error) => e.message, (o: { x: double }) => "record") : string | "record"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : decimal | Error | { x: double; }
 >(d: decimal) => `decimal ${d}` : (d: decimal) => string
@@ -681,8 +681,8 @@ const run = (globalThis: string, BigInt: string, Number: string, Object: string,
 >wide : { x: double; y: string; }
 
     const parts = match(s + ":1", ([t, n]: `${string}:${bigint}`) => n, rest => 0);
->parts : bigint
->match(s + ":1", ([t, n]: `${string}:${bigint}`) => n, rest => 0) : bigint
+>parts : bigint | 0
+>match(s + ":1", ([t, n]: `${string}:${bigint}`) => n, rest => 0) : bigint | 0
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >s + ":1" : string
 >s : "abc"
@@ -723,7 +723,7 @@ const run = (globalThis: string, BigInt: string, Number: string, Object: string,
 >x : { x: double; }
 >dictionary : { [key: string]: { x: double; }; }
 >numbers : { [key: string]: double; }
->parts : bigint
+>parts : bigint | 0
 >kind(xs) : string
 >kind : (v: string | double[]) => string
 >xs : double[]

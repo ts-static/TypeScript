@@ -8,7 +8,7 @@ const range = (from: bigint, to: bigint): bigint[] => from >= to ? [] : [from, .
 >(from: bigint, to: bigint): bigint[] => from >= to ? [] : [from, ...range(from + 1, to)] : (from: bigint, to: bigint) => bigint[]
 >from : bigint
 >to : bigint
->from >= to ? [] : [from, ...range(from + 1, to)] : bigint[]
+>from >= to ? [] : [from, ...range(from + 1, to)] : [] | bigint[]
 >from >= to : boolean
 >from : bigint
 >to : bigint
@@ -27,7 +27,7 @@ const flatten = <T>(lists: T[][]): T[] => match(lists, ([first, ...rest]: [T[], 
 >flatten : <T>(lists: T[][]) => T[]
 ><T>(lists: T[][]): T[] => match(lists, ([first, ...rest]: [T[], ...T[][]]) => [...first, ...flatten(rest)], _ => []) : <T>(lists: T[][]) => T[]
 >lists : T[][]
->match(lists, ([first, ...rest]: [T[], ...T[][]]) => [...first, ...flatten(rest)], _ => []) : T[]
+>match(lists, ([first, ...rest]: [T[], ...T[][]]) => [...first, ...flatten(rest)], _ => []) : T[] | []
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >lists : T[][]
 >([first, ...rest]: [T[], ...T[][]]) => [...first, ...flatten(rest)] : ([first, ...rest]: [T[], ...T[][]]) => T[]
@@ -101,7 +101,7 @@ const solve = (rows: bigint, size: bigint): bigint[][] =>
 >size : bigint
 
     rows === 0 ? [[]]
->rows === 0 ? [[]]        : flatten(solve(rows - 1, size).map(queens => range(0, size).filter(c => isSafe(c, queens, 1)).map(c => [c, ...queens]))) : bigint[][]
+>rows === 0 ? [[]]        : flatten(solve(rows - 1, size).map(queens => range(0, size).filter(c => isSafe(c, queens, 1)).map(c => [c, ...queens]))) : [][] | bigint[][]
 >rows === 0 : boolean
 >rows : bigint
 >0 : 0
@@ -203,7 +203,7 @@ console.log(match(solutions, ([first, ...rest]: [bigint[], ...bigint[][]]) => dr
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->match(solutions, ([first, ...rest]: [bigint[], ...bigint[][]]) => draw(first), _ => "none") : string
+>match(solutions, ([first, ...rest]: [bigint[], ...bigint[][]]) => draw(first), _ => "none") : string | "none"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >solutions : bigint[][]
 >([first, ...rest]: [bigint[], ...bigint[][]]) => draw(first) : ([first, ...rest]: [bigint[], ...bigint[][]]) => string

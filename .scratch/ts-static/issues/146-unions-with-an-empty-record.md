@@ -1,9 +1,9 @@
 # A text next to `{}` is an error if the type is inferred
 
-Status: needs-triage
+Status: done
 Part of: 152, "`?:`, `??` and `match` drop properties although all types are the same"
 Effect: a right program is an error
-Blocked by: 152, which decided that an inferred union drops nothing, so `string | {}` stays
+Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
 Read: ticket 106, `keepsBesideRecord` in `checker/staticpresent.go`
@@ -38,6 +38,10 @@ Found with ticket 109 on 2026-12-26, and already there before it.
 
 ## Done when
 
-- [ ] The programs above compile, and have the type `string | {}`
-- [ ] The same for `{ v: "x", ...change }` with `change: { v?: {} }`
-- [ ] An array, a function and a class next to `{}` and next to `{ size?: double }` are covered
+- [x] The programs above compile, and have the type `string | {}`
+- [x] The same for `{ v: "x", ...change }` with `change: { v?: {} }`
+- [x] An array, a function and a class next to `{}` and next to `{ size?: double }` are covered
+
+## Result
+
+Done with ticket 152, because a joined type drops nothing. Tests: `staticJoinedUnions`.

@@ -1,0 +1,732 @@
+//// [tests/cases/static/staticJoinedUnions.ts] ////
+
+=== staticJoinedUnions.ts ===
+// An inferred union drops nothing: `?:`, `??`, lists, several `return`s, `match` and spreads only join values, and only identical
+// types are merged. See "Which member takes a value" in docs/ts-static/type-theory.md.
+
+
+export {};
+
+type User = { name: string; email: string } | { name: string };
+>User : User
+>name : string
+>email : string
+>name : string
+
+const ann: User = { name: "Ann", email: "ann@example.org" };
+>ann : User
+>{ name: "Ann", email: "ann@example.org" } : { name: string; email: string; }
+>name : string
+>"Ann" : "Ann"
+>email : string
+>"ann@example.org" : "ann@example.org"
+
+const bob: User = { name: "Bob" };
+>bob : User
+>{ name: "Bob" } : { name: string; }
+>name : string
+>"Bob" : "Bob"
+
+const pick = (b: boolean, u: User, v: User): User => b ? u : v;
+>pick : (b: boolean, u: User, v: User) => User
+>(b: boolean, u: User, v: User): User => b ? u : v : (b: boolean, u: User, v: User) => User
+>b : boolean
+>u : User
+>v : User
+>b ? u : v : User
+>b : boolean
+>u : User
+>v : User
+
+const orElse = (u: User | undefined, v: User): User => u ?? v;
+>orElse : (u: User | undefined, v: User) => User
+>(u: User | undefined, v: User): User => u ?? v : (u: User | undefined, v: User) => User
+>u : User | undefined
+>v : User
+>u ?? v : User
+>u : User | undefined
+>v : User
+
+const known = (u: User | null, v: User): User => match(u, (n: null) => v, rest => rest);
+>known : (u: User | null, v: User) => User
+>(u: User | null, v: User): User => match(u, (n: null) => v, rest => rest) : (u: User | null, v: User) => User
+>u : User | null
+>v : User
+>match(u, (n: null) => v, rest => rest) : User
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>u : User | null
+>(n: null) => v : (n: null) => User
+>n : null
+>v : User
+>rest => rest : (rest: User) => User
+>rest : User
+>rest : User
+
+const same = (b: boolean, u: User, v: User): User => { if (b) return u; return v; };
+>same : (b: boolean, u: User, v: User) => User
+>(b: boolean, u: User, v: User): User => { if (b) return u; return v; } : (b: boolean, u: User, v: User) => User
+>b : boolean
+>u : User
+>v : User
+>b : boolean
+>u : User
+>v : User
+
+console.log(pick(true, ann, bob), orElse(ann, bob), known(ann, bob), same(true, ann, bob));
+>console.log(pick(true, ann, bob), orElse(ann, bob), known(ann, bob), same(true, ann, bob)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>pick(true, ann, bob) : User
+>pick : (b: boolean, u: User, v: User) => User
+>true : true
+>ann : { name: string; email: string; }
+>bob : { name: string; }
+>orElse(ann, bob) : User
+>orElse : (u: User | undefined, v: User) => User
+>ann : { name: string; email: string; }
+>bob : { name: string; }
+>known(ann, bob) : User
+>known : (u: User | null, v: User) => User
+>ann : { name: string; email: string; }
+>bob : { name: string; }
+>same(true, ann, bob) : User
+>same : (b: boolean, u: User, v: User) => User
+>true : true
+>ann : { name: string; email: string; }
+>bob : { name: string; }
+
+type Admin = { name: string; rights: string[] };
+>Admin : Admin
+>name : string
+>rights : string[]
+
+type Guest = { name: string };
+>Guest : Guest
+>name : string
+
+const admin: Admin = { name: "Eve", rights: ["edit"] };
+>admin : Admin
+>{ name: "Eve", rights: ["edit"] } : { name: string; rights: string[]; }
+>name : string
+>"Eve" : "Eve"
+>rights : string[]
+>["edit"] : string[]
+>"edit" : "edit"
+
+const guest: Guest = { name: "Joe" };
+>guest : Guest
+>{ name: "Joe" } : { name: string; }
+>name : string
+>"Joe" : "Joe"
+
+const orNull = (b: boolean, u: Admin | Guest) => b ? u : null;
+>orNull : (b: boolean, u: Admin | Guest) => Admin | Guest | null
+>(b: boolean, u: Admin | Guest) => b ? u : null : (b: boolean, u: Admin | Guest) => Admin | Guest | null
+>b : boolean
+>u : Admin | Guest
+>b ? u : null : Admin | Guest | null
+>b : boolean
+>u : Admin | Guest
+
+const both = (u: Admin | Guest, v: Admin | Guest) => [u, v];
+>both : (u: Admin | Guest, v: Admin | Guest) => (Admin | Guest)[]
+>(u: Admin | Guest, v: Admin | Guest) => [u, v] : (u: Admin | Guest, v: Admin | Guest) => (Admin | Guest)[]
+>u : Admin | Guest
+>v : Admin | Guest
+>[u, v] : (Admin | Guest)[]
+>u : Admin | Guest
+>v : Admin | Guest
+
+const one = (u: Admin | Guest) => [u];
+>one : (u: Admin | Guest) => (Admin | Guest)[]
+>(u: Admin | Guest) => [u] : (u: Admin | Guest) => (Admin | Guest)[]
+>u : Admin | Guest
+>[u] : (Admin | Guest)[]
+>u : Admin | Guest
+
+console.log(orNull(true, admin), both(guest, admin), one(admin));
+>console.log(orNull(true, admin), both(guest, admin), one(admin)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>orNull(true, admin) : Admin | Guest | null
+>orNull : (b: boolean, u: Admin | Guest) => Admin | Guest | null
+>true : true
+>admin : Admin
+>both(guest, admin) : (Admin | Guest)[]
+>both : (u: Admin | Guest, v: Admin | Guest) => (Admin | Guest)[]
+>guest : Guest
+>admin : Admin
+>one(admin) : (Admin | Guest)[]
+>one : (u: Admin | Guest) => (Admin | Guest)[]
+>admin : Admin
+
+// In either order, and the same as in a generic function.
+const either = <S, T>(b: boolean, left: S, right: T): S | T => b ? left : right;
+>either : <S, T>(b: boolean, left: S, right: T) => S | T
+><S, T>(b: boolean, left: S, right: T): S | T => b ? left : right : <S, T>(b: boolean, left: S, right: T) => S | T
+>b : boolean
+>left : S
+>right : T
+>b ? left : right : S | T
+>b : boolean
+>left : S
+>right : T
+
+export const branch = (b: boolean) => b ? guest : admin;
+>branch : (b: boolean) => Guest | Admin
+>(b: boolean) => b ? guest : admin : (b: boolean) => Guest | Admin
+>b : boolean
+>b ? guest : admin : Guest | Admin
+>b : boolean
+>guest : Guest
+>admin : Admin
+
+export const swapped = (b: boolean) => b ? admin : guest;
+>swapped : (b: boolean) => Admin | Guest
+>(b: boolean) => b ? admin : guest : (b: boolean) => Admin | Guest
+>b : boolean
+>b ? admin : guest : Admin | Guest
+>b : boolean
+>admin : Admin
+>guest : Guest
+
+export const fallback = (u: Guest | undefined) => u ?? admin;
+>fallback : (u: Guest | undefined) => Guest | Admin
+>(u: Guest | undefined) => u ?? admin : (u: Guest | undefined) => Guest | Admin
+>u : Guest | undefined
+>u ?? admin : Guest | Admin
+>u : Guest | undefined
+>admin : Admin
+
+export const returned = (n: bigint) => {
+>returned : (n: bigint) => Guest | Admin | null
+>(n: bigint) => {    if (n === 1) return guest;    if (n === 2) return admin;    return null;} : (n: bigint) => Guest | Admin | null
+>n : bigint
+
+    if (n === 1) return guest;
+>n === 1 : boolean
+>n : bigint
+>1 : 1
+>guest : Guest
+
+    if (n === 2) return admin;
+>n === 2 : boolean
+>n : bigint
+>2 : 2
+>admin : Admin
+
+    return null;
+};
+export const matched = (v: bigint | string) => match(v, (n: bigint) => guest, text => admin);
+>matched : (v: bigint | string) => Guest | Admin
+>(v: bigint | string) => match(v, (n: bigint) => guest, text => admin) : (v: bigint | string) => Guest | Admin
+>v : string | bigint
+>match(v, (n: bigint) => guest, text => admin) : Guest | Admin
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | bigint
+>(n: bigint) => guest : (n: bigint) => Guest
+>n : bigint
+>guest : Guest
+>text => admin : (text: string) => Admin
+>text : string
+>admin : Admin
+
+export const rest = (v: Admin | string) => match(v, (text: string) => guest, rest => rest);
+>rest : (v: Admin | string) => Guest | Admin
+>(v: Admin | string) => match(v, (text: string) => guest, rest => rest) : (v: Admin | string) => Guest | Admin
+>v : string | Admin
+>match(v, (text: string) => guest, rest => rest) : Guest | Admin
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | Admin
+>(text: string) => guest : (text: string) => Guest
+>text : string
+>guest : Guest
+>rest => rest : (rest: Admin) => Admin
+>rest : Admin
+>rest : Admin
+
+export const list = [guest, admin, guest];
+>list : (Guest | Admin)[]
+>[guest, admin, guest] : (Guest | Admin)[]
+>guest : Guest
+>admin : Admin
+>guest : Guest
+
+export const spreadList = [...[guest], ...[admin]];
+>spreadList : (Guest | Admin)[]
+>[...[guest], ...[admin]] : (Guest | Admin)[]
+>...[guest] : Guest
+>[guest] : Guest[]
+>guest : Guest
+>...[admin] : Admin
+>[admin] : Admin[]
+>admin : Admin
+
+console.log(branch(false), swapped(true), fallback(undefined), returned(2), matched("x"), rest(admin), list, spreadList, either(false, guest, admin));
+>console.log(branch(false), swapped(true), fallback(undefined), returned(2), matched("x"), rest(admin), list, spreadList, either(false, guest, admin)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>branch(false) : Guest | Admin
+>branch : (b: boolean) => Guest | Admin
+>false : false
+>swapped(true) : Admin | Guest
+>swapped : (b: boolean) => Admin | Guest
+>true : true
+>fallback(undefined) : Guest | Admin
+>fallback : (u: Guest | undefined) => Guest | Admin
+>undefined : undefined
+>returned(2) : Guest | Admin | null
+>returned : (n: bigint) => Guest | Admin | null
+>2 : 2
+>matched("x") : Guest | Admin
+>matched : (v: bigint | string) => Guest | Admin
+>"x" : "x"
+>rest(admin) : Guest | Admin
+>rest : (v: Admin | string) => Guest | Admin
+>admin : Admin
+>list : (Guest | Admin)[]
+>spreadList : (Guest | Admin)[]
+>either(false, guest, admin) : Guest | Admin
+>either : <S, T>(b: boolean, left: S, right: T) => S | T
+>false : false
+>guest : Guest
+>admin : Admin
+
+// Members that convert to each other.
+type Width = { x: bigint; y?: string };
+>Width : Width
+>x : bigint
+>y : string | undefined
+
+type Height = { x: bigint; z?: string };
+>Height : Height
+>x : bigint
+>z : string | undefined
+
+const width: Width = { x: 1, y: "y" };
+>width : Width
+>{ x: 1, y: "y" } : { x: bigint; y: string; }
+>x : bigint
+>1 : 1
+>y : string
+>"y" : "y"
+
+const height: Height = { x: 2, z: "z" };
+>height : Height
+>{ x: 2, z: "z" } : { x: bigint; z: string; }
+>x : bigint
+>2 : 2
+>z : string
+>"z" : "z"
+
+export const size = (b: boolean) => b ? width : height;
+>size : (b: boolean) => Width | Height
+>(b: boolean) => b ? width : height : (b: boolean) => Width | Height
+>b : boolean
+>b ? width : height : Width | Height
+>b : boolean
+>width : Width
+>height : Height
+
+console.log(size(true), size(false), [width, height]);
+>console.log(size(true), size(false), [width, height]) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>size(true) : Width | Height
+>size : (b: boolean) => Width | Height
+>true : true
+>size(false) : Width | Height
+>size : (b: boolean) => Width | Height
+>false : false
+>[width, height] : (Width | Height)[]
+>width : Width
+>height : Height
+
+// A property that a later spread can leave out.
+const change: { user?: Guest } = {};
+>change : { user?: Guest; }
+>user : Guest | undefined
+>{} : {}
+
+export const spread = { ...{ user: admin }, ...change };
+>spread : { user: Admin | Guest; }
+>{ ...{ user: admin }, ...change } : { user: Admin | Guest; }
+>{ user: admin } : { user: Admin; }
+>user : Admin
+>admin : Admin
+>change : { user?: Guest; }
+
+export const writtenFirst = { user: admin, ...change };
+>writtenFirst : { user: Admin | Guest; }
+>{ user: admin, ...change } : { user: Admin | Guest; }
+>user : Admin
+>admin : Admin
+>change : { user?: Guest; }
+
+console.log(spread, writtenFirst);
+>console.log(spread, writtenFirst) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>spread : { user: Admin | Guest; }
+>writtenFirst : { user: Admin | Guest; }
+
+// A type that isn't a record, next to one that it would be a subtype of.
+export const orEmpty = (v: string | undefined) => v ?? {};
+>orEmpty : (v: string | undefined) => string | {}
+>(v: string | undefined) => v ?? {} : (v: string | undefined) => string | {}
+>v : string | undefined
+>v ?? {} : string | {}
+>v : string | undefined
+>{} : {}
+
+export const textOrEmpty = (b: boolean) => b ? "x" : {};
+>textOrEmpty : (b: boolean) => "x" | {}
+>(b: boolean) => b ? "x" : {} : (b: boolean) => "x" | {}
+>b : boolean
+>b ? "x" : {} : "x" | {}
+>b : boolean
+>"x" : "x"
+>{} : {}
+
+export const listWithEmpty = ["x", {}];
+>listWithEmpty : (string | {})[]
+>["x", {}] : (string | {})[]
+>"x" : "x"
+>{} : {}
+
+const none: { v?: {} } = {};
+>none : { v?: {}; }
+>v : {} | undefined
+>{} : {}
+
+export const spreadWithEmpty = { v: "x", ...none };
+>spreadWithEmpty : { v: string | {}; }
+>{ v: "x", ...none } : { v: string | {}; }
+>v : string
+>"x" : "x"
+>none : { v?: {}; }
+
+const empty = <T extends string>(v: T, b: boolean) => b ? v : {};
+>empty : <T extends string>(v: T, b: boolean) => T | {}
+><T extends string>(v: T, b: boolean) => b ? v : {} : <T extends string>(v: T, b: boolean) => T | {}
+>v : T
+>b : boolean
+>b ? v : {} : T | {}
+>b : boolean
+>v : T
+>{} : {}
+
+export const arrayOrEmpty = (b: boolean) => b ? [1] : {};
+>arrayOrEmpty : (b: boolean) => bigint[] | {}
+>(b: boolean) => b ? [1] : {} : (b: boolean) => bigint[] | {}
+>b : boolean
+>b ? [1] : {} : bigint[] | {}
+>b : boolean
+>[1] : bigint[]
+>1 : 1
+>{} : {}
+
+export const functionOrEmpty = (b: boolean) => b ? () => "f" : {};
+>functionOrEmpty : (b: boolean) => (() => string) | {}
+>(b: boolean) => b ? () => "f" : {} : (b: boolean) => (() => string) | {}
+>b : boolean
+>b ? () => "f" : {} : (() => string) | {}
+>b : boolean
+>() => "f" : () => string
+>"f" : "f"
+>{} : {}
+
+export const arrayOrOptional = (b: boolean, size: { size?: double }) => b ? [1] : size;
+>arrayOrOptional : (b: boolean, size: { size?: double; }) => bigint[] | { size?: double; }
+>(b: boolean, size: { size?: double }) => b ? [1] : size : (b: boolean, size: { size?: double; }) => bigint[] | { size?: double; }
+>b : boolean
+>size : { size?: double; }
+>size : double | undefined
+>b ? [1] : size : bigint[] | { size?: double; }
+>b : boolean
+>[1] : bigint[]
+>1 : 1
+>size : { size?: double; }
+
+console.log(orEmpty("a"), orEmpty(undefined), textOrEmpty(true), textOrEmpty(false), listWithEmpty, spreadWithEmpty, empty("t", true), empty("t", false));
+>console.log(orEmpty("a"), orEmpty(undefined), textOrEmpty(true), textOrEmpty(false), listWithEmpty, spreadWithEmpty, empty("t", true), empty("t", false)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>orEmpty("a") : string | {}
+>orEmpty : (v: string | undefined) => string | {}
+>"a" : "a"
+>orEmpty(undefined) : string | {}
+>orEmpty : (v: string | undefined) => string | {}
+>undefined : undefined
+>textOrEmpty(true) : "x" | {}
+>textOrEmpty : (b: boolean) => "x" | {}
+>true : true
+>textOrEmpty(false) : "x" | {}
+>textOrEmpty : (b: boolean) => "x" | {}
+>false : false
+>listWithEmpty : (string | {})[]
+>spreadWithEmpty : { v: string | {}; }
+>empty("t", true) : "t" | {}
+>empty : <T extends string>(v: T, b: boolean) => T | {}
+>"t" : "t"
+>true : true
+>empty("t", false) : "t" | {}
+>empty : <T extends string>(v: T, b: boolean) => T | {}
+>"t" : "t"
+>false : false
+
+console.log(arrayOrEmpty(true), arrayOrEmpty(false), arrayOrOptional(true, { size: 1.5 }), arrayOrOptional(false, { size: 1.5 }));
+>console.log(arrayOrEmpty(true), arrayOrEmpty(false), arrayOrOptional(true, { size: 1.5 }), arrayOrOptional(false, { size: 1.5 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>arrayOrEmpty(true) : bigint[] | {}
+>arrayOrEmpty : (b: boolean) => bigint[] | {}
+>true : true
+>arrayOrEmpty(false) : bigint[] | {}
+>arrayOrEmpty : (b: boolean) => bigint[] | {}
+>false : false
+>arrayOrOptional(true, { size: 1.5 }) : bigint[] | { size?: double; }
+>arrayOrOptional : (b: boolean, size: { size?: double; }) => bigint[] | { size?: double; }
+>true : true
+>{ size: 1.5 } : { size: double; }
+>size : double
+>1.5 : 1.5
+>arrayOrOptional(false, { size: 1.5 }) : bigint[] | { size?: double; }
+>arrayOrOptional : (b: boolean, size: { size?: double; }) => bigint[] | { size?: double; }
+>false : false
+>{ size: 1.5 } : { size: double; }
+>size : double
+>1.5 : 1.5
+
+class Point { readonly x: bigint; constructor(x: bigint) { this.x = x; } }
+>Point : Point
+>x : bigint
+>x : bigint
+>this.x = x : bigint
+>this.x : bigint
+>this : Point
+>x : bigint
+>x : bigint
+
+const pointOrEmpty = (b: boolean) => b ? new Point(1) : {};
+>pointOrEmpty : (b: boolean) => Point | {}
+>(b: boolean) => b ? new Point(1) : {} : (b: boolean) => Point | {}
+>b : boolean
+>b ? new Point(1) : {} : Point | {}
+>b : boolean
+>new Point(1) : Point
+>Point : typeof Point
+>1 : 1
+>{} : {}
+
+console.log(match(pointOrEmpty(true), (p: Point) => p.x, _ => "empty"), match(pointOrEmpty(false), (p: Point) => p.x, _ => "empty"));
+>console.log(match(pointOrEmpty(true), (p: Point) => p.x, _ => "empty"), match(pointOrEmpty(false), (p: Point) => p.x, _ => "empty")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>match(pointOrEmpty(true), (p: Point) => p.x, _ => "empty") : bigint | "empty"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>pointOrEmpty(true) : Point | {}
+>pointOrEmpty : (b: boolean) => Point | {}
+>true : true
+>(p: Point) => p.x : (p: Point) => bigint
+>p : Point
+>p.x : bigint
+>p : Point
+>x : bigint
+>_ => "empty" : (_: {}) => "empty"
+>_ : {}
+>"empty" : "empty"
+>match(pointOrEmpty(false), (p: Point) => p.x, _ => "empty") : bigint | "empty"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>pointOrEmpty(false) : Point | {}
+>pointOrEmpty : (b: boolean) => Point | {}
+>false : false
+>(p: Point) => p.x : (p: Point) => bigint
+>p : Point
+>p.x : bigint
+>p : Point
+>x : bigint
+>_ => "empty" : (_: {}) => "empty"
+>_ : {}
+>"empty" : "empty"
+
+// Identical types are merged, however they are written.
+export const points = [{ x: 1.5, y: 2.5 }, { x: 3.5, y: 4.5 }, { y: 5.5, x: 6.5 }];
+>points : { x: double; y: double; }[]
+>[{ x: 1.5, y: 2.5 }, { x: 3.5, y: 4.5 }, { y: 5.5, x: 6.5 }] : { x: double; y: double; }[]
+>{ x: 1.5, y: 2.5 } : { x: double; y: double; }
+>x : double
+>1.5 : 1.5
+>y : double
+>2.5 : 2.5
+>{ x: 3.5, y: 4.5 } : { x: double; y: double; }
+>x : double
+>3.5 : 3.5
+>y : double
+>4.5 : 4.5
+>{ y: 5.5, x: 6.5 } : { y: double; x: double; }
+>y : double
+>5.5 : 5.5
+>x : double
+>6.5 : 6.5
+
+export const merged = (b: boolean, first: { x: bigint; y: string }, second: { y: string; x: bigint }) => b ? first : second;
+>merged : (b: boolean, first: { x: bigint; y: string; }, second: { y: string; x: bigint; }) => { x: bigint; y: string; }
+>(b: boolean, first: { x: bigint; y: string }, second: { y: string; x: bigint }) => b ? first : second : (b: boolean, first: { x: bigint; y: string; }, second: { y: string; x: bigint; }) => { x: bigint; y: string; }
+>b : boolean
+>first : { x: bigint; y: string; }
+>x : bigint
+>y : string
+>second : { y: string; x: bigint; }
+>y : string
+>x : bigint
+>b ? first : second : { x: bigint; y: string; }
+>b : boolean
+>first : { x: bigint; y: string; }
+>second : { y: string; x: bigint; }
+
+// Literals stay next to their base type.
+export const oneOrCount = (b: boolean, count: bigint) => b ? 1 : count;
+>oneOrCount : (b: boolean, count: bigint) => 1 | bigint
+>(b: boolean, count: bigint) => b ? 1 : count : (b: boolean, count: bigint) => 1 | bigint
+>b : boolean
+>count : bigint
+>b ? 1 : count : 1 | bigint
+>b : boolean
+>1 : 1
+>count : bigint
+
+export const nameOrText = (b: boolean, text: string) => b ? "name" : text;
+>nameOrText : (b: boolean, text: string) => string | "name"
+>(b: boolean, text: string) => b ? "name" : text : (b: boolean, text: string) => string | "name"
+>b : boolean
+>text : string
+>b ? "name" : text : string | "name"
+>b : boolean
+>"name" : "name"
+>text : string
+
+console.log(oneOrCount(true, 2), oneOrCount(false, 2), nameOrText(true, "text"), nameOrText(false, "text"));
+>console.log(oneOrCount(true, 2), oneOrCount(false, 2), nameOrText(true, "text"), nameOrText(false, "text")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>oneOrCount(true, 2) : 1 | bigint
+>oneOrCount : (b: boolean, count: bigint) => 1 | bigint
+>true : true
+>2 : 2
+>oneOrCount(false, 2) : 1 | bigint
+>oneOrCount : (b: boolean, count: bigint) => 1 | bigint
+>false : false
+>2 : 2
+>nameOrText(true, "text") : string | "name"
+>nameOrText : (b: boolean, text: string) => string | "name"
+>true : true
+>"text" : "text"
+>nameOrText(false, "text") : string | "name"
+>nameOrText : (b: boolean, text: string) => string | "name"
+>false : false
+>"text" : "text"
+
+// `v ?? w` with a primitive or an array on the left, and a `{}` from a parameter, a rest element and a generic function.
+const orGiven = (name: string | undefined, none: {}) => name ?? none;
+>orGiven : (name: string | undefined, none: {}) => string | {}
+>(name: string | undefined, none: {}) => name ?? none : (name: string | undefined, none: {}) => string | {}
+>name : string | undefined
+>none : {}
+>name ?? none : string | {}
+>name : string | undefined
+>none : {}
+
+const numberOrRest = (n: bigint | undefined, { id, ...rest }: { id: bigint }) => n ?? rest;
+>numberOrRest : (n: bigint | undefined, { id, ...rest }: { id: bigint; }) => bigint | {}
+>(n: bigint | undefined, { id, ...rest }: { id: bigint }) => n ?? rest : (n: bigint | undefined, { id, ...rest }: { id: bigint; }) => bigint | {}
+>n : bigint | undefined
+>id : bigint
+>rest : {}
+>id : bigint
+>n ?? rest : bigint | {}
+>n : bigint | undefined
+>rest : {}
+
+const genericOrEmpty = <T>(v: T | undefined, w: {}) => v ?? w;
+>genericOrEmpty : <T>(v: T | undefined, w: {}) => Unmatched<T, null | undefined> | {}
+><T>(v: T | undefined, w: {}) => v ?? w : <T>(v: T | undefined, w: {}) => Unmatched<T, null | undefined> | {}
+>v : T | undefined
+>w : {}
+>v ?? w : Unmatched<T, null | undefined> | {}
+>v : T | undefined
+>w : {}
+
+const flag = (b: boolean | undefined, w: {}) => b ?? w;
+>flag : (b: boolean | undefined, w: {}) => boolean | {}
+>(b: boolean | undefined, w: {}) => b ?? w : (b: boolean | undefined, w: {}) => boolean | {}
+>b : boolean | undefined
+>w : {}
+>b ?? w : boolean | {}
+>b : boolean | undefined
+>w : {}
+
+const half = (n: double | undefined, w: {}) => n ?? w;
+>half : (n: double | undefined, w: {}) => double | {}
+>(n: double | undefined, w: {}) => n ?? w : (n: double | undefined, w: {}) => double | {}
+>n : double | undefined
+>w : {}
+>n ?? w : double | {}
+>n : double | undefined
+>w : {}
+
+const numbers = (n: bigint[] | undefined, w: {}) => n ?? w;
+>numbers : (n: bigint[] | undefined, w: {}) => bigint[] | {}
+>(n: bigint[] | undefined, w: {}) => n ?? w : (n: bigint[] | undefined, w: {}) => bigint[] | {}
+>n : bigint[] | undefined
+>w : {}
+>n ?? w : bigint[] | {}
+>n : bigint[] | undefined
+>w : {}
+
+console.log(orGiven("Ann", {}), orGiven(undefined, {}), numberOrRest(2, { id: 1 }), genericOrEmpty("a", {}), flag(true, {}), half(1.5, {}), numbers([1], {}));
+>console.log(orGiven("Ann", {}), orGiven(undefined, {}), numberOrRest(2, { id: 1 }), genericOrEmpty("a", {}), flag(true, {}), half(1.5, {}), numbers([1], {})) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>orGiven("Ann", {}) : string | {}
+>orGiven : (name: string | undefined, none: {}) => string | {}
+>"Ann" : "Ann"
+>{} : {}
+>orGiven(undefined, {}) : string | {}
+>orGiven : (name: string | undefined, none: {}) => string | {}
+>undefined : undefined
+>{} : {}
+>numberOrRest(2, { id: 1 }) : bigint | {}
+>numberOrRest : (n: bigint | undefined, { id, ...rest }: { id: bigint; }) => bigint | {}
+>2 : 2
+>{ id: 1 } : { id: bigint; }
+>id : bigint
+>1 : 1
+>genericOrEmpty("a", {}) : "a" | {}
+>genericOrEmpty : <T>(v: T | undefined, w: {}) => Unmatched<T, null | undefined> | {}
+>"a" : "a"
+>{} : {}
+>flag(true, {}) : boolean | {}
+>flag : (b: boolean | undefined, w: {}) => boolean | {}
+>true : true
+>{} : {}
+>half(1.5, {}) : double | {}
+>half : (n: double | undefined, w: {}) => double | {}
+>1.5 : 1.5
+>{} : {}
+>numbers([1], {}) : bigint[] | {}
+>numbers : (n: bigint[] | undefined, w: {}) => bigint[] | {}
+>[1] : bigint[]
+>1 : 1
+>{} : {}
+

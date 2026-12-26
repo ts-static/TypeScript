@@ -5,10 +5,10 @@
 
 
 export const list = <T>(v: T | undefined) => v !== undefined ? [v] : [];
->list : <T>(v: T | undefined) => Unmatched<T, undefined>[]
-><T>(v: T | undefined) => v !== undefined ? [v] : [] : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+>list : <T>(v: T | undefined) => Unmatched<T, undefined>[] | []
+><T>(v: T | undefined) => v !== undefined ? [v] : [] : <T>(v: T | undefined) => Unmatched<T, undefined>[] | []
 >v : T | undefined
->v !== undefined ? [v] : [] : Unmatched<T, undefined>[]
+>v !== undefined ? [v] : [] : Unmatched<T, undefined>[] | []
 >v !== undefined : boolean
 >v : T | undefined
 >undefined : undefined
@@ -58,17 +58,17 @@ export const matched = <T>(v: T) => match(v, (n: null) => null, (u: undefined) =
 >rest : Unmatched<T, null | undefined>
 
 export const property = <T extends { a?: string }>(v: T, a: T["a"]) => a !== undefined ? a : v.a ?? "none";
->property : <T extends { a?: string; }>(v: T, a: T["a"]) => string
-><T extends { a?: string }>(v: T, a: T["a"]) => a !== undefined ? a : v.a ?? "none" : <T extends { a?: string; }>(v: T, a: T["a"]) => string
+>property : <T extends { a?: string; }>(v: T, a: T["a"]) => string | Unmatched<T["a"], undefined> | "none"
+><T extends { a?: string }>(v: T, a: T["a"]) => a !== undefined ? a : v.a ?? "none" : <T extends { a?: string; }>(v: T, a: T["a"]) => string | Unmatched<T["a"], undefined> | "none"
 >a : string | undefined
 >v : T
 >a : T["a"]
->a !== undefined ? a : v.a ?? "none" : string
+>a !== undefined ? a : v.a ?? "none" : string | Unmatched<T["a"], undefined> | "none"
 >a !== undefined : boolean
 >a : T["a"]
 >undefined : undefined
 >a : Unmatched<T["a"], undefined>
->v.a ?? "none" : string
+>v.a ?? "none" : string | "none"
 >v.a : string | undefined
 >v : T
 >a : string | undefined
@@ -84,17 +84,17 @@ export const byKey = <T, K extends keyof T>(v: T | undefined, k: K) => v?.[k];
 >k : K
 
 export const fixed = (v: string | undefined) => v ?? "none";
->fixed : (v: string | undefined) => string
->(v: string | undefined) => v ?? "none" : (v: string | undefined) => string
+>fixed : (v: string | undefined) => string | "none"
+>(v: string | undefined) => v ?? "none" : (v: string | undefined) => string | "none"
 >v : string | undefined
->v ?? "none" : string
+>v ?? "none" : string | "none"
 >v : string | undefined
 >"none" : "none"
 
 export const called = list("a");
->called : string[]
->list("a") : string[]
->list : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+>called : string[] | []
+>list("a") : string[] | []
+>list : <T>(v: T | undefined) => Unmatched<T, undefined>[] | []
 >"a" : "a"
 
 export const records = <T>(v: T & {}) => ({ ...v, y: 2.0 });

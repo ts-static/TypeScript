@@ -1,0 +1,708 @@
+//// [tests/cases/static/staticMemberChoice.ts] ////
+
+=== staticMemberChoice.ts ===
+// Which member of a union takes a value: its own type if that is a member, and otherwise the first one that it converts to.
+// See docs/ts-static/member-choice.md and ADR 0004.
+
+
+export {};
+
+type Animal = { name: string };
+>Animal : Animal
+>name : string
+
+type Dog = { name: string; breed: string };
+>Dog : Dog
+>name : string
+>breed : string
+
+type OrDog<T> = T | Dog;
+>OrDog : OrDog<T>
+
+type Person = { name: string; phone?: string };
+>Person : Person
+>name : string
+>phone : string | undefined
+
+type Company = { name: string; vat?: string };
+>Company : Company
+>name : string
+>vat : string | undefined
+
+const tom: Animal = { name: "Tom" };
+>tom : Animal
+>{ name: "Tom" } : { name: string; }
+>name : string
+>"Tom" : "Tom"
+
+const rex: Dog = { name: "Rex", breed: "Collie" };
+>rex : Dog
+>{ name: "Rex", breed: "Collie" } : { name: string; breed: string; }
+>name : string
+>"Rex" : "Rex"
+>breed : string
+>"Collie" : "Collie"
+
+const ann: Person = { name: "Ann", phone: "555" };
+>ann : Person
+>{ name: "Ann", phone: "555" } : { name: string; phone: string; }
+>name : string
+>"Ann" : "Ann"
+>phone : string
+>"555" : "555"
+
+const acme: Company = { name: "Acme", vat: "U1" };
+>acme : Company
+>{ name: "Acme", vat: "U1" } : { name: string; vat: string; }
+>name : string
+>"Acme" : "Acme"
+>vat : string
+>"U1" : "U1"
+
+const choose = (b: boolean) => b ? ann : acme;
+>choose : (b: boolean) => Person | Company
+>(b: boolean) => b ? ann : acme : (b: boolean) => Person | Company
+>b : boolean
+>b ? ann : acme : Person | Company
+>b : boolean
+>ann : Person
+>acme : Company
+
+const contact = choose(false);
+>contact : Person | Company
+>choose(false) : Person | Company
+>choose : (b: boolean) => Person | Company
+>false : false
+
+// A value whose type is a member stays whole.
+const pet: OrDog<Animal> = rex;
+>pet : OrDog<Animal>
+>rex : Dog
+
+const list: OrDog<Animal>[] = [tom, rex];
+>list : OrDog<Animal>[]
+>[tom, rex] : (Animal | Dog)[]
+>tom : Animal
+>rex : Dog
+
+const box: { pet: OrDog<Animal> } = { pet: rex };
+>box : { pet: OrDog<Animal>; }
+>pet : OrDog<Animal>
+>{ pet: rex } : { pet: Dog; }
+>pet : Dog
+>rex : Dog
+
+const entries: { [key: string]: OrDog<Animal> } = { a: rex };
+>entries : { [key: string]: OrDog<Animal>; }
+>key : string
+>{ a: rex } : { a: Dog; }
+>a : Dog
+>rex : Dog
+
+const tuple: [OrDog<Animal>, bigint] = [rex, 1];
+>tuple : [OrDog<Animal>, bigint]
+>[rex, 1] : [Dog, bigint]
+>rex : Dog
+>1 : 1
+
+const make: () => OrDog<Animal> = () => rex;
+>make : () => OrDog<Animal>
+>() => rex : () => Dog
+>rex : Dog
+
+const show = (v: OrDog<Animal>) => v;
+>show : (v: OrDog<Animal>) => OrDog<Animal>
+>(v: OrDog<Animal>) => v : (v: OrDog<Animal>) => OrDog<Animal>
+>v : OrDog<Animal>
+>v : OrDog<Animal>
+
+console.log(pet, list, box, entries, tuple, make(), show(rex));
+>console.log(pet, list, box, entries, tuple, make(), show(rex)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>pet : OrDog<Animal>
+>list : OrDog<Animal>[]
+>box : { pet: OrDog<Animal>; }
+>entries : { [key: string]: OrDog<Animal>; }
+>tuple : [OrDog<Animal>, bigint]
+>make() : OrDog<Animal>
+>make : () => OrDog<Animal>
+>show(rex) : OrDog<Animal>
+>show : (v: OrDog<Animal>) => OrDog<Animal>
+>rex : Dog
+
+// A type that is written again is the same member.
+const again: OrDog<Animal> = ((dog: { breed: string; name: string }) => dog)(rex);
+>again : OrDog<Animal>
+>((dog: { breed: string; name: string }) => dog)(rex) : { breed: string; name: string; }
+>((dog: { breed: string; name: string }) => dog) : (dog: { breed: string; name: string; }) => { breed: string; name: string; }
+>(dog: { breed: string; name: string }) => dog : (dog: { breed: string; name: string; }) => { breed: string; name: string; }
+>dog : { breed: string; name: string; }
+>breed : string
+>name : string
+>dog : { breed: string; name: string; }
+>rex : Dog
+
+console.log(again);
+>console.log(again) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>again : OrDog<Animal>
+
+// So does each member of a joined value.
+const orNull: typeof contact | null = contact;
+>orNull : Person | Company | null
+>contact : Person | Company
+>contact : Person | Company
+
+const orText = (v: typeof contact): typeof contact | string => v;
+>orText : (v: typeof contact) => typeof contact | string
+>(v: typeof contact): typeof contact | string => v : (v: typeof contact) => typeof contact | string
+>v : Person | Company
+>contact : Person | Company
+>contact : Person | Company
+>v : Person | Company
+
+const back: typeof contact = acme;
+>back : Person | Company
+>contact : Person | Company
+>acme : Company
+
+const inside: { item: typeof contact | null }[] = [{ item: contact }];
+>inside : { item: typeof contact | null; }[]
+>item : Person | Company | null
+>contact : Person | Company
+>[{ item: contact }] : { item: Person | Company; }[]
+>{ item: contact } : { item: Person | Company; }
+>item : Person | Company
+>contact : Person | Company
+
+console.log(orNull, orText(contact), orText(acme), back, inside);
+>console.log(orNull, orText(contact), orText(acme), back, inside) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>orNull : Person | Company
+>orText(contact) : string | Person | Company
+>orText : (v: typeof contact) => typeof contact | string
+>contact : Person | Company
+>orText(acme) : string | Person | Company
+>orText : (v: typeof contact) => typeof contact | string
+>acme : Company
+>back : Person | Company
+>inside : { item: typeof contact | null; }[]
+
+// A return type can be such a union, also inside of another type.
+const written = (b: boolean): Person | Company => b ? ann : acme;
+>written : (b: boolean) => Person | Company
+>(b: boolean): Person | Company => b ? ann : acme : (b: boolean) => Person | Company
+>b : boolean
+>b ? ann : acme : Person | Company
+>b : boolean
+>ann : Person
+>acme : Company
+
+const twoReturns = (b: boolean): Person | Company => { if (b) return ann; return acme; };
+>twoReturns : (b: boolean) => Person | Company
+>(b: boolean): Person | Company => { if (b) return ann; return acme; } : (b: boolean) => Person | Company
+>b : boolean
+>b : boolean
+>ann : Person
+>acme : Company
+
+type Make = (b: boolean) => Person | Company;
+>Make : Make
+>b : boolean
+
+const made: Make = written;
+>made : Make
+>written : (b: boolean) => Person | Company
+
+console.log(written(false), twoReturns(false), made(false));
+>console.log(written(false), twoReturns(false), made(false)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>written(false) : Person | Company
+>written : (b: boolean) => Person | Company
+>false : false
+>twoReturns(false) : Person | Company
+>twoReturns : (b: boolean) => Person | Company
+>false : false
+>made(false) : Person | Company
+>made : Make
+>false : false
+
+// Conditional and mapped types can create such unions, too.
+type Pet<T> = T extends "any" ? Animal : Dog;
+>Pet : Pet<T>
+
+const conditional: Pet<"any" | "dog"> = rex;
+>conditional : Animal | Dog
+>rex : Dog
+
+type OrDogs<T> = { [K in keyof T]: T[K] | Dog };
+>OrDogs : OrDogs<T>
+
+const mapped: OrDogs<{ pet: Animal }> = { pet: rex };
+>mapped : OrDogs<{ pet: Animal; }>
+>pet : Animal
+>{ pet: rex } : { pet: Dog; }
+>pet : Dog
+>rex : Dog
+
+type Values<T> = T[keyof T];
+>Values : Values<T>
+
+const value: Values<{ a: Animal; b: Dog }> = rex;
+>value : Values<{ a: Animal; b: Dog; }>
+>a : Animal
+>b : Dog
+>rex : Dog
+
+console.log(conditional, mapped, value);
+>console.log(conditional, mapped, value) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>conditional : Animal | Dog
+>mapped : OrDogs<{ pet: Animal; }>
+>value : Values<{ a: Animal; b: Dog; }>
+
+// Types that grow choose the same on every level.
+type Deep<T> = { v: T | Dog; n?: Deep<T[]> };
+>Deep : Deep<T>
+>v : T | Dog
+>n : Deep<T[]> | undefined
+
+type Dogs<T> = { v: Dog; n?: Dogs<T[]> };
+>Dogs : Dogs<T>
+>v : Dog
+>n : Dogs<T[]> | undefined
+
+const deep: Deep<Animal> = { v: rex, n: { v: rex } };
+>deep : Deep<Animal>
+>{ v: rex, n: { v: rex } } : { v: Dog; n: { v: Dog; }; }
+>v : Dog
+>rex : Dog
+>n : { v: Dog; }
+>{ v: rex } : { v: Dog; }
+>v : Dog
+>rex : Dog
+
+const dogs: Dogs<Animal> = { v: rex, n: { v: rex, n: { v: rex } } };
+>dogs : Dogs<Animal>
+>{ v: rex, n: { v: rex, n: { v: rex } } } : { v: Dog; n: { v: Dog; n: { v: Dog; }; }; }
+>v : Dog
+>rex : Dog
+>n : { v: Dog; n: { v: Dog; }; }
+>{ v: rex, n: { v: rex } } : { v: Dog; n: { v: Dog; }; }
+>v : Dog
+>rex : Dog
+>n : { v: Dog; }
+>{ v: rex } : { v: Dog; }
+>v : Dog
+>rex : Dog
+
+const deepDogs: Deep<Animal> = dogs;
+>deepDogs : Deep<Animal>
+>dogs : Dogs<Animal>
+
+console.log(deep, deepDogs);
+>console.log(deep, deepDogs) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>deep : Deep<Animal>
+>deepDogs : Deep<Animal>
+
+// The type parameter hides the better member.
+const forget = <T>(v: T, dog: Dog): T | Animal => dog;
+>forget : <T>(v: T, dog: Dog) => T | Animal
+><T>(v: T, dog: Dog): T | Animal => dog : <T>(v: T, dog: Dog) => T | Animal
+>v : T
+>dog : Dog
+>dog : Dog
+
+console.log(forget<Dog>(rex, rex));
+>console.log(forget<Dog>(rex, rex)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>forget<Dog>(rex, rex) : Dog | Animal
+>forget : <T>(v: T, dog: Dog) => T | Animal
+>rex : Dog
+>rex : Dog
+
+// Literals keep their value next to their base type. Otherwise, the first member decides.
+type Size = 1 | double;
+>Size : Size
+
+const added = (v: Size): Size | bigint => v;
+>added : (v: Size) => Size | bigint
+>(v: Size): Size | bigint => v : (v: Size) => Size | bigint
+>v : Size
+>v : Size
+
+const generic = <T>(v: T): T | bigint => v;
+>generic : <T>(v: T) => T | bigint
+><T>(v: T): T | bigint => v : <T>(v: T) => T | bigint
+>v : T
+>v : T
+
+const kind = (v: bigint | double): string => match(v, (b: bigint) => "bigint", rest => "double");
+>kind : (v: bigint | double) => string
+>(v: bigint | double): string => match(v, (b: bigint) => "bigint", rest => "double") : (v: bigint | double) => string
+>v : bigint | double
+>match(v, (b: bigint) => "bigint", rest => "double") : "bigint" | "double"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : bigint | double
+>(b: bigint) => "bigint" : (b: bigint) => "bigint"
+>b : bigint
+>"bigint" : "bigint"
+>rest => "double" : (rest: double) => "double"
+>rest : double
+>"double" : "double"
+
+const one: Size = 1;
+>one : Size
+>1 : 1
+
+console.log(kind(one), kind(added(one)), kind(generic<Size>(one)), kind(3));
+>console.log(kind(one), kind(added(one)), kind(generic<Size>(one)), kind(3)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kind(one) : string
+>kind : (v: bigint | double) => string
+>one : Size
+>kind(added(one)) : string
+>kind : (v: bigint | double) => string
+>added(one) : Size | bigint
+>added : (v: Size) => Size | bigint
+>one : Size
+>kind(generic<Size>(one)) : string
+>kind : (v: bigint | double) => string
+>generic<Size>(one) : Size | bigint
+>generic : <T>(v: T) => T | bigint
+>one : Size
+>kind(3) : string
+>kind : (v: bigint | double) => string
+>3 : 3
+
+const amount: double | bigint = 3;
+>amount : double | bigint
+>3 : 3
+
+console.log(amount, kind(amount));
+>console.log(amount, kind(amount)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>amount : double | bigint
+>kind(amount) : string
+>kind : (v: bigint | double) => string
+>amount : double | bigint
+
+type Price = 1.5 | decimal;
+>Price : Price
+
+const priced = (v: Price): Price | double => v;
+>priced : (v: Price) => Price | double
+>(v: Price): Price | double => v : (v: Price) => Price | double
+>v : Price
+>v : Price
+
+const kindOfPrice = (v: Price | double): string => match(v, (d: decimal) => "decimal", rest => "double");
+>kindOfPrice : (v: Price | double) => string
+>(v: Price | double): string => match(v, (d: decimal) => "decimal", rest => "double") : (v: Price | double) => string
+>v : Price | double
+>match(v, (d: decimal) => "decimal", rest => "double") : "decimal" | "double"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Price | double
+>(d: decimal) => "decimal" : (d: decimal) => "decimal"
+>d : decimal
+>"decimal" : "decimal"
+>rest => "double" : (rest: 1.5 | double) => "double"
+>rest : 1.5 | double
+>"double" : "double"
+
+console.log(kindOfPrice(priced(1.5)), kindOfPrice(priced(((d: decimal) => d)(2.5))));
+>console.log(kindOfPrice(priced(1.5)), kindOfPrice(priced(((d: decimal) => d)(2.5)))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kindOfPrice(priced(1.5)) : string
+>kindOfPrice : (v: Price | double) => string
+>priced(1.5) : Price | double
+>priced : (v: Price) => Price | double
+>1.5 : 1.5
+>kindOfPrice(priced(((d: decimal) => d)(2.5))) : string
+>kindOfPrice : (v: Price | double) => string
+>priced(((d: decimal) => d)(2.5)) : Price | double
+>priced : (v: Price) => Price | double
+>((d: decimal) => d)(2.5) : decimal
+>((d: decimal) => d) : (d: decimal) => decimal
+>(d: decimal) => d : (d: decimal) => decimal
+>d : decimal
+>d : decimal
+>2.5 : 2.5
+
+const record = (v: { size: Size }): { size: Size | bigint } => v;
+>record : (v: { size: Size; }) => { size: Size | bigint; }
+>(v: { size: Size }): { size: Size | bigint } => v : (v: { size: Size; }) => { size: Size | bigint; }
+>v : { size: Size; }
+>size : Size
+>size : Size | bigint
+>v : { size: Size; }
+
+console.log(record({ size: 1 }));
+>console.log(record({ size: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>record({ size: 1 }) : { size: Size | bigint; }
+>record : (v: { size: Size; }) => { size: Size | bigint; }
+>{ size: 1 } : { size: 1; }
+>size : 1
+>1 : 1
+
+// Functions: a label for each member, also if an earlier one is more general.
+const hello: (name: string) => string = name => name;
+>hello : (name: string) => string
+>name : string
+>name => name : (name: string) => string
+>name : string
+>name : string
+
+const hi: () => string = () => "hi";
+>hi : () => string
+>() => "hi" : () => string
+>"hi" : "hi"
+
+const either = <S, T>(b: boolean, left: S, right: T): S | T => b ? left : right;
+>either : <S, T>(b: boolean, left: S, right: T) => S | T
+><S, T>(b: boolean, left: S, right: T): S | T => b ? left : right : <S, T>(b: boolean, left: S, right: T) => S | T
+>b : boolean
+>left : S
+>right : T
+>b ? left : right : S | T
+>b : boolean
+>left : S
+>right : T
+
+const branch = (b: boolean) => b ? hello : hi;
+>branch : (b: boolean) => ((name: string) => string) | (() => string)
+>(b: boolean) => b ? hello : hi : (b: boolean) => ((name: string) => string) | (() => string)
+>b : boolean
+>b ? hello : hi : ((name: string) => string) | (() => string)
+>b : boolean
+>hello : (name: string) => string
+>hi : () => string
+
+const functions = branch(true);
+>functions : ((name: string) => string) | (() => string)
+>branch(true) : ((name: string) => string) | (() => string)
+>branch : (b: boolean) => ((name: string) => string) | (() => string)
+>true : true
+
+const slot: typeof functions = hi;
+>slot : ((name: string) => string) | (() => string)
+>functions : ((name: string) => string) | (() => string)
+>hi : () => string
+
+const kindOf = (f: typeof functions) => match(f, (s: () => string) => "short", _ => "long");
+>kindOf : (f: typeof functions) => "short" | "long"
+>(f: typeof functions) => match(f, (s: () => string) => "short", _ => "long") : (f: typeof functions) => "short" | "long"
+>f : ((name: string) => string) | (() => string)
+>functions : ((name: string) => string) | (() => string)
+>match(f, (s: () => string) => "short", _ => "long") : "short" | "long"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>f : ((name: string) => string) | (() => string)
+>(s: () => string) => "short" : (s: () => string) => "short"
+>s : () => string
+>"short" : "short"
+>_ => "long" : (_: (name: string) => string) => "long"
+>_ : (name: string) => string
+>"long" : "long"
+
+console.log(kindOf(slot), kindOf(branch(true)), kindOf(branch(false)), kindOf(either(false, hello, hi)), kindOf(either(true, hello, hi)));
+>console.log(kindOf(slot), kindOf(branch(true)), kindOf(branch(false)), kindOf(either(false, hello, hi)), kindOf(either(true, hello, hi))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kindOf(slot) : "short" | "long"
+>kindOf : (f: typeof functions) => "short" | "long"
+>slot : ((name: string) => string) | (() => string)
+>kindOf(branch(true)) : "short" | "long"
+>kindOf : (f: typeof functions) => "short" | "long"
+>branch(true) : ((name: string) => string) | (() => string)
+>branch : (b: boolean) => ((name: string) => string) | (() => string)
+>true : true
+>kindOf(branch(false)) : "short" | "long"
+>kindOf : (f: typeof functions) => "short" | "long"
+>branch(false) : ((name: string) => string) | (() => string)
+>branch : (b: boolean) => ((name: string) => string) | (() => string)
+>false : false
+>kindOf(either(false, hello, hi)) : "short" | "long"
+>kindOf : (f: typeof functions) => "short" | "long"
+>either(false, hello, hi) : ((name: string) => string) | (() => string)
+>either : <S, T>(b: boolean, left: S, right: T) => S | T
+>false : false
+>hello : (name: string) => string
+>hi : () => string
+>kindOf(either(true, hello, hi)) : "short" | "long"
+>kindOf : (f: typeof functions) => "short" | "long"
+>either(true, hello, hi) : ((name: string) => string) | (() => string)
+>either : <S, T>(b: boolean, left: S, right: T) => S | T
+>true : true
+>hello : (name: string) => string
+>hi : () => string
+
+console.log([hello, hi].map(f => match(f, (s: () => string) => "short", _ => "long")));
+>console.log([hello, hi].map(f => match(f, (s: () => string) => "short", _ => "long"))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>[hello, hi].map(f => match(f, (s: () => string) => "short", _ => "long")) : ("short" | "long")[]
+>[hello, hi].map : <R>(f: (value: ((name: string) => string) | (() => string)) => R) => R[]
+>[hello, hi] : (((name: string) => string) | (() => string))[]
+>hello : (name: string) => string
+>hi : () => string
+>map : <R>(f: (value: ((name: string) => string) | (() => string)) => R) => R[]
+>f => match(f, (s: () => string) => "short", _ => "long") : (f: ((name: string) => string) | (() => string)) => "short" | "long"
+>f : ((name: string) => string) | (() => string)
+>match(f, (s: () => string) => "short", _ => "long") : "short" | "long"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>f : ((name: string) => string) | (() => string)
+>(s: () => string) => "short" : (s: () => string) => "short"
+>s : () => string
+>"short" : "short"
+>_ => "long" : (_: (name: string) => string) => "long"
+>_ : (name: string) => string
+>"long" : "long"
+
+const orHello = (f: typeof hello | undefined) => f ?? hi;
+>orHello : (f: typeof hello | undefined) => ((name: string) => string) | (() => string)
+>(f: typeof hello | undefined) => f ?? hi : (f: typeof hello | undefined) => ((name: string) => string) | (() => string)
+>f : ((name: string) => string) | undefined
+>hello : (name: string) => string
+>f ?? hi : ((name: string) => string) | (() => string)
+>f : ((name: string) => string) | undefined
+>hi : () => string
+
+console.log(kindOf(orHello(undefined)), kindOf(orHello(hello)));
+>console.log(kindOf(orHello(undefined)), kindOf(orHello(hello))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kindOf(orHello(undefined)) : "short" | "long"
+>kindOf : (f: typeof functions) => "short" | "long"
+>orHello(undefined) : ((name: string) => string) | (() => string)
+>orHello : (f: typeof hello | undefined) => ((name: string) => string) | (() => string)
+>undefined : undefined
+>kindOf(orHello(hello)) : "short" | "long"
+>kindOf : (f: typeof functions) => "short" | "long"
+>orHello(hello) : ((name: string) => string) | (() => string)
+>orHello : (f: typeof hello | undefined) => ((name: string) => string) | (() => string)
+>hello : (name: string) => string
+
+const withShort: { f?: () => string } = { f: hi };
+>withShort : { f?: () => string; }
+>f : (() => string) | undefined
+>{ f: hi } : { f: () => string; }
+>f : () => string
+>hi : () => string
+
+const spread = { f: hello, ...withShort };
+>spread : { f: ((name: string) => string) | (() => string); }
+>{ f: hello, ...withShort } : { f: ((name: string) => string) | (() => string); }
+>f : (name: string) => string
+>hello : (name: string) => string
+>withShort : { f?: () => string; }
+
+const spreadNone = { f: hello, ...(((v: { f?: () => string }) => v)({})) };
+>spreadNone : { f: ((name: string) => string) | (() => string); }
+>{ f: hello, ...(((v: { f?: () => string }) => v)({})) } : { f: ((name: string) => string) | (() => string); }
+>f : (name: string) => string
+>hello : (name: string) => string
+>(((v: { f?: () => string }) => v)({})) : { f?: () => string; }
+>((v: { f?: () => string }) => v)({}) : { f?: () => string; }
+>((v: { f?: () => string }) => v) : (v: { f?: () => string; }) => { f?: () => string; }
+>(v: { f?: () => string }) => v : (v: { f?: () => string; }) => { f?: () => string; }
+>v : { f?: () => string; }
+>f : (() => string) | undefined
+>v : { f?: () => string; }
+>{} : {}
+
+console.log(kindOf(spread.f), kindOf(spreadNone.f));
+>console.log(kindOf(spread.f), kindOf(spreadNone.f)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>kindOf(spread.f) : "short" | "long"
+>kindOf : (f: typeof functions) => "short" | "long"
+>spread.f : ((name: string) => string) | (() => string)
+>spread : { f: ((name: string) => string) | (() => string); }
+>f : ((name: string) => string) | (() => string)
+>kindOf(spreadNone.f) : "short" | "long"
+>kindOf : (f: typeof functions) => "short" | "long"
+>spreadNone.f : ((name: string) => string) | (() => string)
+>spreadNone : { f: ((name: string) => string) | (() => string); }
+>f : ((name: string) => string) | (() => string)
+
+// A call passes everything that some member declares.
+const forPerson = (p: Person) => p.phone ?? "no phone";
+>forPerson : (p: Person) => string | "no phone"
+>(p: Person) => p.phone ?? "no phone" : (p: Person) => string | "no phone"
+>p : Person
+>p.phone ?? "no phone" : string | "no phone"
+>p.phone : string | undefined
+>p : Person
+>phone : string | undefined
+>"no phone" : "no phone"
+
+const forCompany = (c: Company) => c.vat ?? "no vat";
+>forCompany : (c: Company) => string | "no vat"
+>(c: Company) => c.vat ?? "no vat" : (c: Company) => string | "no vat"
+>c : Company
+>c.vat ?? "no vat" : string | "no vat"
+>c.vat : string | undefined
+>c : Company
+>vat : string | undefined
+>"no vat" : "no vat"
+
+const run = (b: boolean) => b ? forPerson : forCompany;
+>run : (b: boolean) => ((p: Person) => string | "no phone") | ((c: Company) => string | "no vat")
+>(b: boolean) => b ? forPerson : forCompany : (b: boolean) => ((p: Person) => string | "no phone") | ((c: Company) => string | "no vat")
+>b : boolean
+>b ? forPerson : forCompany : ((p: Person) => string | "no phone") | ((c: Company) => string | "no vat")
+>b : boolean
+>forPerson : (p: Person) => string | "no phone"
+>forCompany : (c: Company) => string | "no vat"
+
+console.log(run(false)(acme), run(true)(ann), either(false, forPerson, forCompany)(acme));
+>console.log(run(false)(acme), run(true)(ann), either(false, forPerson, forCompany)(acme)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>run(false)(acme) : string | "no phone" | "no vat"
+>run(false) : ((p: Person) => string | "no phone") | ((c: Company) => string | "no vat")
+>run : (b: boolean) => ((p: Person) => string | "no phone") | ((c: Company) => string | "no vat")
+>false : false
+>acme : Company
+>run(true)(ann) : string | "no phone" | "no vat"
+>run(true) : ((p: Person) => string | "no phone") | ((c: Company) => string | "no vat")
+>run : (b: boolean) => ((p: Person) => string | "no phone") | ((c: Company) => string | "no vat")
+>true : true
+>ann : Person
+>either(false, forPerson, forCompany)(acme) : string | "no phone" | "no vat"
+>either(false, forPerson, forCompany) : ((p: Person) => string | "no phone") | ((c: Company) => string | "no vat")
+>either : <S, T>(b: boolean, left: S, right: T) => S | T
+>false : false
+>forPerson : (p: Person) => string | "no phone"
+>forCompany : (c: Company) => string | "no vat"
+>acme : Company
+

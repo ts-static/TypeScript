@@ -41,7 +41,9 @@ type growingFrame struct {
 	defined []*Type // The type parameters that never stand for a type with `undefined`
 	// Pairs of which at least one is a type parameter, and whose conversion never changes a value, see keepsValue
 	unchanged []declarationPair
-	uses      []growingUse
+	// Pairs of a type and a type parameter whose type argument never takes a value of the type, see requireNeverTaken
+	notTaken []declarationPair
+	uses     []growingUse
 }
 
 // A growingPart is a pair of types of which at least one is a type parameter, and the plan for its conversion.
@@ -55,10 +57,11 @@ type growingUse struct {
 	frame   *growingFrame // The pair of declared types that contains it, or nil for the types that are converted
 	mapper  *TypeMapper
 	isFirst bool
-	// The number of elements of `parts`, `defined` and `unchanged` for which the type arguments have been checked
+	// The number of elements of `parts`, `defined`, `unchanged` and `notTaken` for which the type arguments have been checked
 	checkedParts     int
 	checkedDefined   int
 	checkedUnchanged int
+	checkedNotTaken  int
 }
 
 type growingConversion struct {
@@ -264,8 +267,37 @@ func (p *conversionPlanner) checkGrowingUses(frame *growingFrame) bool {
 			g.failed = !p.keepsValue(c.instantiateType(pair.source, use.mapper), c.instantiateType(pair.target, use.mapper))
 			g.current = outer
 		}
+		for !g.failed && frame.uses[i].checkedNotTaken < len(frame.notTaken) {
+			changed = true
+			use := &frame.uses[i]
+			pair := frame.notTaken[use.checkedNotTaken]
+			use.checkedNotTaken++
+			outer := g.current
+			g.current = use.frame
+			p.requireNeverTaken(c.instantiateType(pair.source, use.mapper), c.instantiateType(pair.target, use.mapper))
+			g.current = outer
+		}
 	}
 	return changed
+}
+
+// requireNeverTaken lets the conversion fail if a type argument could take a value on some level. An earlier member of a union changes
+// the value, so the levels where the type argument takes it, too, would need other code.
+func (p *conversionPlanner) requireNeverTaken(source *Type, target *Type) {
+	g := p.growing
+	for _, t := range p.normalize(target).Distributed() {
+		pair := declarationPair{source, t}
+		switch {
+		case !g.parameters[t]:
+			if p.mayFit(g.env.fill(p.c, source), g.env.fill(p.c, t), false /*open*/, 0) {
+				g.failed = true
+			}
+		case len(g.current.notTaken) == maxDeclarationRequirements:
+			g.failed = true
+		default:
+			g.current.notTaken = core.AppendIfUnique(g.current.notTaken, pair)
+		}
+	}
 }
 
 // buildGrowingPart is buildIn for types that can mention the type parameters of a growingConversion.
@@ -497,9 +529,16 @@ func (p *conversionPlanner) fillGrowing(plan *conversionPlan) {
 		plan.elements = []*conversionPlan{nil}
 		return
 	}
+	members := target.Distributed()
+	if len(members) > 1 && c.findIdentical(source, core.Filter(members, func(t *Type) bool { return !g.parameters[t] })) != nil {
+		// As in firstMatch, the value stays as it is. A type parameter in front could only take it if it stands for the same type.
+		plan.kind = conversionPlanKindChoice
+		plan.elements = []*conversionPlan{nil}
+		return
+	}
 	// The members that can take the value, up to the first one that does so for all type arguments.
 	var candidates []*Type
-	for _, t := range target.Distributed() {
+	for _, t := range members {
 		if !g.parameters[t] {
 			if !p.mayFit(source, t, false /*open*/, 0) {
 				continue
@@ -530,6 +569,7 @@ func (p *conversionPlanner) fillGrowing(plan *conversionPlan) {
 		plan.kind = conversionPlanKindChoice
 		if len(candidates) == 1 {
 			plan.elements = []*conversionPlan{p.buildGrowingPart(source, candidates[0])}
+			p.checkChoice(plan, source, candidates[0], members)
 			return
 		}
 		// It depends on the type parameters which member takes the value. That doesn't matter if none of them changes it.

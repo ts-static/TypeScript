@@ -121,11 +121,11 @@ const leaf = { value: 1, children: [] };
 
 const tree: Tree = { value: 2, children: [leaf, { value: 3, children: [leaf] }] };
 >tree : Tree
->{ value: 2, children: [leaf, { value: 3, children: [leaf] }] } : { value: bigint; children: { value: bigint; children: { value: bigint; children: []; }[]; }[]; }
+>{ value: 2, children: [leaf, { value: 3, children: [leaf] }] } : { value: bigint; children: ({ value: bigint; children: []; } | { value: bigint; children: { value: bigint; children: []; }[]; })[]; }
 >value : bigint
 >2 : 2
->children : { value: bigint; children: { value: bigint; children: []; }[]; }[]
->[leaf, { value: 3, children: [leaf] }] : { value: bigint; children: { value: bigint; children: []; }[]; }[]
+>children : ({ value: bigint; children: []; } | { value: bigint; children: { value: bigint; children: []; }[]; })[]
+>[leaf, { value: 3, children: [leaf] }] : ({ value: bigint; children: []; } | { value: bigint; children: { value: bigint; children: []; }[]; })[]
 >leaf : { value: bigint; children: []; }
 >{ value: 3, children: [leaf] } : { value: bigint; children: { value: bigint; children: []; }[]; }
 >value : bigint
@@ -135,15 +135,15 @@ const tree: Tree = { value: 2, children: [leaf, { value: 3, children: [leaf] }] 
 >leaf : { value: bigint; children: []; }
 
 const nested = [[], [1]];
->nested : bigint[][]
->[[], [1]] : bigint[][]
+>nested : ([] | bigint[])[]
+>[[], [1]] : ([] | bigint[])[]
 >[] : []
 >[1] : bigint[]
 >1 : 1
 
 const nestedLater = [["x"], []];
->nestedLater : string[][]
->[["x"], []] : string[][]
+>nestedLater : (string[] | [])[]
+>[["x"], []] : (string[] | [])[]
 >["x"] : string[]
 >"x" : "x"
 >[] : []
@@ -156,15 +156,15 @@ const onlyEmpty = [[], []];
 
 const lists: bigint[][] = nested;
 >lists : bigint[][]
->nested : bigint[][]
+>nested : ([] | bigint[])[]
 
 const texts: string[][] = onlyEmpty;
 >texts : string[][]
 >onlyEmpty : [][]
 
 const records = [{ list: [] }, { list: ["x"] }];
->records : { list: string[]; }[]
->[{ list: [] }, { list: ["x"] }] : { list: string[]; }[]
+>records : ({ list: []; } | { list: string[]; })[]
+>[{ list: [] }, { list: ["x"] }] : ({ list: []; } | { list: string[]; })[]
 >{ list: [] } : { list: []; }
 >list : []
 >[] : []
@@ -181,16 +181,16 @@ console.log("nested", tree, lists, nestedLater, texts, records);
 >"nested" : "nested"
 >tree : Tree
 >lists : bigint[][]
->nestedLater : string[][]
+>nestedLater : (string[] | [])[]
 >texts : string[][]
->records : { list: string[]; }[]
+>records : ({ list: []; } | { list: string[]; })[]
 
 // Choices, spreads and reads
 const choose = (use: boolean) => use ? [] : ["x"];
->choose : (use: boolean) => string[]
->(use: boolean) => use ? [] : ["x"] : (use: boolean) => string[]
+>choose : (use: boolean) => [] | string[]
+>(use: boolean) => use ? [] : ["x"] : (use: boolean) => [] | string[]
 >use : boolean
->use ? [] : ["x"] : string[]
+>use ? [] : ["x"] : [] | string[]
 >use : boolean
 >[] : []
 >["x"] : string[]
@@ -198,21 +198,21 @@ const choose = (use: boolean) => use ? [] : ["x"];
 
 const chosen: string[] = choose(true);
 >chosen : string[]
->choose(true) : string[]
->choose : (use: boolean) => string[]
+>choose(true) : [] | string[]
+>choose : (use: boolean) => [] | string[]
 >true : true
 
 const orEmpty = (list: string[] | undefined) => list ?? [];
->orEmpty : (list: string[] | undefined) => string[]
->(list: string[] | undefined) => list ?? [] : (list: string[] | undefined) => string[]
+>orEmpty : (list: string[] | undefined) => string[] | []
+>(list: string[] | undefined) => list ?? [] : (list: string[] | undefined) => string[] | []
 >list : string[] | undefined
->list ?? [] : string[]
+>list ?? [] : string[] | []
 >list : string[] | undefined
 >[] : []
 
 const branches = (use: boolean) => { if (use) { return []; } return [1]; };
->branches : (use: boolean) => bigint[]
->(use: boolean) => { if (use) { return []; } return [1]; } : (use: boolean) => bigint[]
+>branches : (use: boolean) => [] | bigint[]
+>(use: boolean) => { if (use) { return []; } return [1]; } : (use: boolean) => [] | bigint[]
 >use : boolean
 >use : boolean
 >[] : []
@@ -261,21 +261,21 @@ console.log("choices", chosen, choose(false), orEmpty(undefined), orEmpty(["y"])
 >log : (...values: readonly Printable[]) => void
 >"choices" : "choices"
 >chosen : string[]
->choose(false) : string[]
->choose : (use: boolean) => string[]
+>choose(false) : [] | string[]
+>choose : (use: boolean) => [] | string[]
 >false : false
->orEmpty(undefined) : string[]
->orEmpty : (list: string[] | undefined) => string[]
+>orEmpty(undefined) : string[] | []
+>orEmpty : (list: string[] | undefined) => string[] | []
 >undefined : undefined
->orEmpty(["y"]) : string[]
->orEmpty : (list: string[] | undefined) => string[]
+>orEmpty(["y"]) : string[] | []
+>orEmpty : (list: string[] | undefined) => string[] | []
 >["y"] : string[]
 >"y" : "y"
->branches(true) : bigint[]
->branches : (use: boolean) => bigint[]
+>branches(true) : [] | bigint[]
+>branches : (use: boolean) => [] | bigint[]
 >true : true
->branches(false) : bigint[]
->branches : (use: boolean) => bigint[]
+>branches(false) : [] | bigint[]
+>branches : (use: boolean) => [] | bigint[]
 >false : false
 >ofResult : string[]
 
@@ -413,10 +413,10 @@ const constrained = <T extends string[]>(value: T): T => value;
 >value : T
 
 const none = <T>(values: T[]) => match(values, (_: []) => [], ([first, ...rest]: [T, ...T[]]) => rest);
->none : <T>(values: T[]) => T[]
-><T>(values: T[]) => match(values, (_: []) => [], ([first, ...rest]: [T, ...T[]]) => rest) : <T>(values: T[]) => T[]
+>none : <T>(values: T[]) => [] | T[]
+><T>(values: T[]) => match(values, (_: []) => [], ([first, ...rest]: [T, ...T[]]) => rest) : <T>(values: T[]) => [] | T[]
 >values : T[]
->match(values, (_: []) => [], ([first, ...rest]: [T, ...T[]]) => rest) : T[]
+>match(values, (_: []) => [], ([first, ...rest]: [T, ...T[]]) => rest) : [] | T[]
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >values : T[]
 >(_: []) => [] : (_: []) => []
@@ -495,13 +495,13 @@ console.log("constraints", keep({ list: [] }), constrained([]), none(["a", "b"])
 >constrained([]) : []
 >constrained : <T extends string[]>(value: T) => T
 >[] : []
->none(["a", "b"]) : string[]
->none : <T>(values: T[]) => T[]
+>none(["a", "b"]) : [] | string[]
+>none : <T>(values: T[]) => [] | T[]
 >["a", "b"] : string[]
 >"a" : "a"
 >"b" : "b"
->none<string>([]) : string[]
->none : <T>(values: T[]) => T[]
+>none<string>([]) : [] | string[]
+>none : <T>(values: T[]) => [] | T[]
 >[] : []
 >fold<bigint, bigint[]>([1, 2], [], (list, n) => [...list, n]) : bigint[]
 >fold : <T, R>(values: T[], start: R, f: (result: R, value: T) => R) => R
@@ -522,7 +522,7 @@ const first = (list: string[]): string => match(list, (_: []) => "nothing", ([fi
 >first : (list: string[]) => string
 >(list: string[]): string => match(list, (_: []) => "nothing", ([first, ...rest]: [string, ...string[]]) => first) : (list: string[]) => string
 >list : string[]
->match(list, (_: []) => "nothing", ([first, ...rest]: [string, ...string[]]) => first) : string
+>match(list, (_: []) => "nothing", ([first, ...rest]: [string, ...string[]]) => first) : string | "nothing"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >list : string[]
 >(_: []) => "nothing" : (_: []) => "nothing"
@@ -534,10 +534,10 @@ const first = (list: string[]): string => match(list, (_: []) => "nothing", ([fi
 >first : string
 
 const handlers = (value: null | string) => match(value, (n: null) => [], (s: string) => [s]);
->handlers : (value: null | string) => string[]
->(value: null | string) => match(value, (n: null) => [], (s: string) => [s]) : (value: null | string) => string[]
+>handlers : (value: null | string) => [] | string[]
+>(value: null | string) => match(value, (n: null) => [], (s: string) => [s]) : (value: null | string) => [] | string[]
 >value : string | null
->match(value, (n: null) => [], (s: string) => [s]) : string[]
+>match(value, (n: null) => [], (s: string) => [s]) : [] | string[]
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >value : string | null
 >(n: null) => [] : (n: null) => []
@@ -578,10 +578,10 @@ console.log("match", first([]), first(empty), first(["a"]), handlers(null), hand
 >first : (list: string[]) => string
 >["a"] : string[]
 >"a" : "a"
->handlers(null) : string[]
->handlers : (value: null | string) => string[]
->handlers("x") : string[]
->handlers : (value: null | string) => string[]
+>handlers(null) : [] | string[]
+>handlers : (value: null | string) => [] | string[]
+>handlers("x") : [] | string[]
+>handlers : (value: null | string) => [] | string[]
 >"x" : "x"
 >generic([]) : string
 >generic : <T>(value: T) => string

@@ -3,10 +3,10 @@
 Status: ready-for-agent
 Effect: joining values can change what a later conversion gives
 Milestone: 1b
-Blocked by: 152
+Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
-Read: ADR 0002, 0006 and 0007, `docs/ts-static/member-choice.md` section 11, ticket 152 "Review", findings F2 and F3
+Read: ADR 0002, 0006 and 0007, `docs/ts-static/member-choice.md` section 11, ticket 152 "Review"
 
 ## Problem
 
@@ -47,7 +47,6 @@ Decided by the user on 2026-12-26: if a value of a union could belong to several
 
 - [ ] The program gives `{ title: "Go" }` twice, and `1 | bigint` keeps a `bigint` 1 on its own and inside of a record
 - [ ] `const tools = { either }` works with two function types, instead of error 18244
-- [ ] Findings F2 and F3 are fixed, if ticket 152 hasn't fixed them
 - [ ] Functions and data use the same wrapper, and unions whose contents show the member have none
 - [ ] ADR 0007, the type theory and the collection say what was built
 - [ ] A model compares joining first with converting directly

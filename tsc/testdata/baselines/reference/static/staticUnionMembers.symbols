@@ -77,17 +77,15 @@ type A9 = { [key: string]: double } | { x: double };
 >x : Symbol(x, Decl(staticUnionMembers.ts, 16, 39))
 >double : Symbol(double, Decl(lib.static.d.ts, --, --))
 
-const a10 = (v: Animal | Dog): (Animal | Dog)[] => [v];
+const a10 = (v: Animal | Dog) => [v];
 >a10 : Symbol(a10, Decl(staticUnionMembers.ts, 17, 5))
 >v : Symbol(v, Decl(staticUnionMembers.ts, 17, 13))
->Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
->Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 31))
 >Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
 >Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 31))
 >v : Symbol(v, Decl(staticUnionMembers.ts, 17, 13))
 
 type A11 = { pet: Animal | Dog };
->A11 : Symbol(A11, Decl(staticUnionMembers.ts, 17, 55))
+>A11 : Symbol(A11, Decl(staticUnionMembers.ts, 17, 37))
 >pet : Symbol(pet, Decl(staticUnionMembers.ts, 18, 12))
 >Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
 >Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 31))
@@ -237,6 +235,76 @@ type D9 = { x: double; y?: string } | { x: double; z: double; y: double };
 type D10 = (() => string) | ((name: string) => string);
 >D10 : Symbol(D10, Decl(staticUnionMembers.ts, 47, 74))
 >name : Symbol(name, Decl(staticUnionMembers.ts, 48, 30))
+
+// Allowed as a result, because an inferred type can be such a union.
+const e1 = (b: boolean, animal: Animal, dog: Dog): Animal | Dog => b ? animal : dog;
+>e1 : Symbol(e1, Decl(staticUnionMembers.ts, 51, 5))
+>b : Symbol(b, Decl(staticUnionMembers.ts, 51, 12))
+>animal : Symbol(animal, Decl(staticUnionMembers.ts, 51, 23))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>dog : Symbol(dog, Decl(staticUnionMembers.ts, 51, 39))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 31))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 31))
+>b : Symbol(b, Decl(staticUnionMembers.ts, 51, 12))
+>animal : Symbol(animal, Decl(staticUnionMembers.ts, 51, 23))
+>dog : Symbol(dog, Decl(staticUnionMembers.ts, 51, 39))
+
+const e2 = (b: boolean, animal: Animal, dog: Dog): { pets: (Animal | Dog)[] } => ({ pets: [animal, dog] });
+>e2 : Symbol(e2, Decl(staticUnionMembers.ts, 52, 5))
+>b : Symbol(b, Decl(staticUnionMembers.ts, 52, 12))
+>animal : Symbol(animal, Decl(staticUnionMembers.ts, 52, 23))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>dog : Symbol(dog, Decl(staticUnionMembers.ts, 52, 39))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 31))
+>pets : Symbol(pets, Decl(staticUnionMembers.ts, 52, 52))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 31))
+>pets : Symbol(pets, Decl(staticUnionMembers.ts, 52, 83))
+>animal : Symbol(animal, Decl(staticUnionMembers.ts, 52, 23))
+>dog : Symbol(dog, Decl(staticUnionMembers.ts, 52, 39))
+
+type E3 = () => Animal | Dog;
+>E3 : Symbol(E3, Decl(staticUnionMembers.ts, 52, 107))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 31))
+
+type E4 = { get: () => Animal | Dog };
+>E4 : Symbol(E4, Decl(staticUnionMembers.ts, 53, 29))
+>get : Symbol(get, Decl(staticUnionMembers.ts, 54, 11))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 31))
+
+function e5(dog: Dog): Animal | Dog { return dog; }
+>e5 : Symbol(e5, Decl(staticUnionMembers.ts, 54, 38))
+>dog : Symbol(dog, Decl(staticUnionMembers.ts, 55, 12))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 31))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 31))
+>dog : Symbol(dog, Decl(staticUnionMembers.ts, 55, 12))
+
+type E6 = (b: boolean) => { x: double; y?: string } | { x: double; z?: string };
+>E6 : Symbol(E6, Decl(staticUnionMembers.ts, 55, 51))
+>b : Symbol(b, Decl(staticUnionMembers.ts, 56, 11))
+>x : Symbol(x, Decl(staticUnionMembers.ts, 56, 27))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticUnionMembers.ts, 56, 38))
+>x : Symbol(x, Decl(staticUnionMembers.ts, 56, 55))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>z : Symbol(z, Decl(staticUnionMembers.ts, 56, 66))
+
+type E7 = (f: () => Animal | Dog) => string;
+>E7 : Symbol(E7, Decl(staticUnionMembers.ts, 56, 80))
+>f : Symbol(f, Decl(staticUnionMembers.ts, 57, 11))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 31))
+
+// But not as the parameter of a function in a result.
+type F1 = () => (v: Animal | Dog) => string;
+>F1 : Symbol(F1, Decl(staticUnionMembers.ts, 57, 44))
+>v : Symbol(v, Decl(staticUnionMembers.ts, 60, 17))
+>Animal : Symbol(Animal, Decl(staticUnionMembers.ts, 0, 0))
+>Dog : Symbol(Dog, Decl(staticUnionMembers.ts, 3, 31))
 
 export {};
 

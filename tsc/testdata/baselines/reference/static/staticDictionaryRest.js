@@ -148,32 +148,32 @@ const parameter = (item, p_1) => {
     return rest;
 };
 const optional = (v, item) => { const { prices: { [item]: _, ...rest } = __convert_25(prices) } = __convert_26(v); return rest; };
-const handler = (v, item) => v === null ? ((n) => ({}))(v) : __convert_29(((p_2) => {
+const handler = (v, item) => v === null ? ((n) => ({}))(v) : ((p_2) => {
     const { [item]: _, ...rest } = __convert_28(p_2);
     return rest;
-})(v));
-const loop = (all, item) => { for (const { [item]: _, ...rest } of __convert_30(all))
+})(v);
+const loop = (all, item) => { for (const { [item]: _, ...rest } of __convert_29(all))
     console.log("loop", rest); };
 console.log("places", byDefault(prices, "tea"), byDefault(prices, "z"), nested([{ prices, id: 1n }], "tea"), nested([], "shipping"));
 console.log("places", parameter("tea", prices), optional({}, "tea"), optional({ prices: { shipping: 5n } }, "tea"), handler(prices, "tea"), handler(null, "tea"));
 loop([prices, { shipping: 5n }], "tea");
 // Generic code around it
-const ofConstraint = (v, item) => { const { [item]: _, ...rest } = __convert_32(v.prices); return rest; };
-const inVersion = (values, key) => { const { [key]: _, ...rest } = __convert_33(values); return rest; };
+const ofConstraint = (v, item) => { const { [item]: _, ...rest } = __convert_31(v.prices); return rest; };
+const inVersion = (values, key) => { const { [key]: _, ...rest } = __convert_32(values); return rest; };
 console.log("generic", ofConstraint({ prices }, "tea"), inVersion({ a: { v: "s", w: 1n }, b: { v: "t" } }, "b"));
 const show = (f) => typeof f === "function" && f.label === 0 ? ((g) => `number ${g() + 1n}`)(f) : typeof f === "function" ? ((g) => `text ${g()}`)(f) : ((u) => "none")(f);
-const handlers = __convert_35({ first: () => 1n, second: () => "b" });
-const withoutHandler = (handlers, name) => { const { [name]: _, ...rest } = __convert_36(handlers); return rest; };
+const handlers = __convert_34({ first: () => 1n, second: () => "b" });
+const withoutHandler = (handlers, name) => { const { [name]: _, ...rest } = __convert_35(handlers); return rest; };
 const keptHandler = (handlers, name) => { const { [name]: f, ...rest } = handlers; return `${show(f)}, ${show(__label_1(rest.first, 0))}, ${show(rest["second"])}`; };
-const oneOfTwo = (handlers, name) => { const { [name]: f, ...rest } = __convert_37(handlers); return `${show(f)}, ${show(rest["first"])}, ${show(rest["second"])}`; };
-const withoutNested = (values, key) => { const { [key]: _, ...rest } = __convert_38(values); return rest; };
+const oneOfTwo = (handlers, name) => { const { [name]: f, ...rest } = __convert_36(handlers); return `${show(f)}, ${show(rest["first"])}, ${show(rest["second"])}`; };
+const withoutNested = (values, key) => { const { [key]: _, ...rest } = __convert_37(values); return rest; };
 for (const name of ["first", "second", "z"]) {
     const rest = withoutHandler(handlers, name);
     console.log("labels", show(rest["first"]), show(rest["second"]), show(withoutNested({ a: { run: () => 1n, x: 1n } }, name)["a"]?.run));
 }
 console.log("labels", keptHandler(handlers, "second"), keptHandler(handlers, "third"), oneOfTwo(handlers, "first"));
 // Keys that JavaScript's objects inherit
-const inherited = (values, key) => { const { [key]: value = "none", ...rest } = __convert_40(values); return [value, rest]; };
+const inherited = (values, key) => { const { [key]: value = "none", ...rest } = __convert_39(values); return [value, rest]; };
 console.log("inherited", inherited({ a: "x" }, "constructor"), inherited({ constructor: "c", a: "x" }, "constructor"));
 function __convert_1(v) {
     return { __proto__: null, ...Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "shipping" ? Number(e) : e])) };
@@ -260,43 +260,40 @@ function __convert_28(v) {
     return { __proto__: null, ...Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "shipping" ? Number(e) : e])) };
 }
 function __convert_29(v) {
-    return {};
+    return v.map(__convert_30);
 }
 function __convert_30(v) {
-    return v.map(__convert_31);
+    return { __proto__: null, ...Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "shipping" ? Number(e) : e])) };
 }
 function __convert_31(v) {
     return { __proto__: null, ...Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "shipping" ? Number(e) : e])) };
 }
 function __convert_32(v) {
-    return { __proto__: null, ...Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "shipping" ? Number(e) : e])) };
+    return { __proto__: null, ...Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "a" ? __convert_33(e) : e])) };
 }
 function __convert_33(v) {
-    return { __proto__: null, ...Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "a" ? __convert_34(e) : e])) };
-}
-function __convert_34(v) {
     return { v: v.v };
 }
-function __convert_35(v) {
+function __convert_34(v) {
     return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "second" ? __label_1(e, 1) : e]));
 }
 function __label_1(f, label) {
     const original = f.original ?? f;
     return Object.defineProperties((...a) => original(...a), { label: { value: label }, original: { value: original } });
 }
-function __convert_36(v) {
+function __convert_35(v) {
     return { __proto__: null, ...Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "first" ? __label_1(e, 0) : e])) };
 }
-function __convert_37(v) {
+function __convert_36(v) {
     return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "first" ? __label_1(e, 0) : e]));
 }
-function __convert_38(v) {
-    return { __proto__: null, ...Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "a" ? __convert_39(e) : e])) };
+function __convert_37(v) {
+    return { __proto__: null, ...Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "a" ? __convert_38(e) : e])) };
 }
-function __convert_39(v) {
+function __convert_38(v) {
     return { run: __label_1(v.run, 0) };
 }
-function __convert_40(v) {
+function __convert_39(v) {
     return { __proto__: null, ...v };
 }
 //// [ts-static-runtime.mjs]

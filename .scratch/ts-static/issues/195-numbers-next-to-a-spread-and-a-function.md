@@ -1,10 +1,10 @@
 # A number after a spread becomes a `double` if the literal has a function
 
-Status: ready-for-agent
+Status: done
 Part of: 204, "The type and the emitted code choose different members of a union"
 Effect: a false type
 Milestone: 1b
-Blocked by: 152, check again after it
+Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
 Read: tickets 68, 78 and 168, `checker/staticjoins.go`
@@ -32,6 +32,10 @@ Found with model 18 (ticket 52) on 2026-12-26, at f5479906e8.
 
 ## Done when
 
-- [ ] The program prints `[ 'auto', 2n ]`, and functions still get the right labels
-- [ ] Tests cover `decimal`, records that would lose a property, a `bigint` next to an optional element, and an element before the spread
-- [ ] Model 18 finds no false type without its exclusion for 195, `isLeftOut("195")`, which is then removed
+- [x] The program prints `[ 'auto', 2n ]`, and functions still get the right labels
+- [x] Tests cover `decimal`, records that would lose a property, a `bigint` next to an optional element, and an element before the spread
+- [x] Model 18 finds no false type without its exclusion for 195, `isLeftOut("195")`, which is then removed
+
+## Result
+
+Done with ticket 152: a value whose type is a member stays whole, also when functions next to it get labels. Tests: `staticJoinedPlaces`.

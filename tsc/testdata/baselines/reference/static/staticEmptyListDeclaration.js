@@ -30,7 +30,7 @@ export declare const state: {
     n: bigint;
 };
 export declare const make: () => [];
-export declare const pick: (use: boolean) => string[];
+export declare const pick: (use: boolean) => [] | string[];
 export declare const list: string[];
 
 
@@ -53,6 +53,6 @@ error TS18192: File 'staticEmptyListDeclaration.d.ts' cannot be used when option
         n: bigint;
     };
     export declare const make: () => [];
-    export declare const pick: (use: boolean) => string[];
+    export declare const pick: (use: boolean) => [] | string[];
     export declare const list: string[];
     

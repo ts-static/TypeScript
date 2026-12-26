@@ -122,9 +122,55 @@ function converts(s, t, levels, unchanged = false) {
             );
     }
 }
+/** Whether two types are identical within some levels. */
+const isSame = (s, t, levels) => {
+    s = unfold(s);
+    t = unfold(t);
+    if (s.kind !== t.kind) return false;
+    if (levels === 0) return true;
+    if (s.kind === "base") return s.name === t.name;
+    if (s.kind === "union") return s.members.length === t.members.length && s.members.every((m, i) => isSame(m, t.members[i], levels));
+    if (s.kind === "array") return isSame(s.element, t.element, levels - 1);
+    if (s.kind === "dictionary") return isSame(s.value, t.value, levels - 1);
+    if (s.kind === "tuple") return s.elements.length === t.elements.length && s.elements.every((e, i) => isSame(e, t.elements[i], levels - 1));
+    const names = Object.keys(s.properties);
+    return names.length === Object.keys(t.properties).length && names.every(name => {
+        const p = s.properties[name], q = t.properties[name];
+        return q && !p.optional === !q.optional && isSame(p.type, q.type, levels - 1);
+    });
+};
+/** The member that takes a type: the type itself if it is one, and otherwise the first that it converts to. */
 const first = (s, t) => {
+    const all = members(unfold(t));
     steps = 100_000;
-    return members(unfold(t)).find(member => converts(s, member, LEVELS));
+    return all.find(member => isSame(s, member, 6)) ?? all.find(member => converts(s, member, LEVELS));
+};
+/** The pairs of types whose values meet if a type converts to two others at once. */
+const partsOf = (s, targets) => {
+    if (s.kind === "base" || targets.some(t => t.kind === "base")) return [];
+    const at = (t, key) => t.kind === "array" ? t.element : t.kind === "dictionary" ? t.value : t.kind === "tuple" ? t.elements[key] : t.properties[key]?.type;
+    const keys = s.kind === "array" || s.kind === "dictionary" ? [undefined] : Object.keys(s.kind === "tuple" ? s.elements : s.properties);
+    return keys.map(key => [at(s, key), ...targets.map(t => at(t, key))]);
+};
+/** Whether a value loses something in the type `a` that it keeps in the type `b`. */
+const loses = (s, a, b, levels) => {
+    s = unfold(s);
+    if (levels === 0) return false;
+    if (s.kind === "union") return s.members.some(m => loses(m, a, b, levels));
+    a = first(s, a);
+    b = first(s, b);
+    return !!a && !!b && partsOf(s, [unfold(a), unfold(b)]).some(([part, inA, inB]) => inB && (!inA || loses(part, inA, inB, levels - 1)));
+};
+/** Whether a conversion chooses a member although a later one would keep something that is lost, which is error 18299 or 18300. */
+const hasLoss = (s, t, levels) => {
+    s = unfold(s);
+    if (levels === 0) return false;
+    if (s.kind === "union") return s.members.some(m => hasLoss(m, t, levels));
+    const all = members(unfold(t)), chosen = first(s, t);
+    if (!chosen || isSame(s, chosen, 6)) return false;
+    steps = 100_000;
+    if (all.slice(all.indexOf(chosen) + 1).some(later => converts(s, later, LEVELS) && loses(s, chosen, later, 5))) return true;
+    return partsOf(s, [unfold(chosen)]).some(([part, target]) => target && hasLoss(part, target, levels - 1));
 };
 
 /** A value of a type, with the type of the member that it belongs to in each union. */
@@ -257,7 +303,9 @@ async function run(round) {
         if (code) {
             count.errors++;
             // With type parameters, a conversion that depends on them can also be an error.
-            if (!["18200", "18199", "18219"].includes(code) && mode !== "generic") differences.push(`${program}\n    is error ${code}`);
+            const isLoss = ["18299", "18300"].includes(code);
+            if (isLoss && !hasLoss(source, target, 6)) differences.push(`${program}\n    is error ${code}, but no later member keeps more`);
+            if (!isLoss && !["18200", "18199", "18219"].includes(code) && mode !== "generic") differences.push(`${program}\n    is error ${code}`);
             steps = 100_000;
             if (converts(source, target, LEVELS, true)) {
                 count.strict++;
@@ -265,6 +313,8 @@ async function run(round) {
             }
             return;
         }
+        // A generic function doesn't know what a type argument has.
+        if (mode !== "generic" && hasLoss(source, target, 4)) differences.push(`${program}\n    is no error, but a later member keeps more`);
         let changes = false;
         for (const v of values) {
             count.values++;

@@ -182,11 +182,11 @@ console.log(without<Known>({ a: "x", b: "y" }), withoutA); // { b: 'y' } y
 // `T | D` with a record and with a dictionary for `T`
 const orD = <T>(v: T | D): T | D => v;
 const orRecord = (v: { a: bigint } | D): string => match(v, (r: { a: bigint }) => `record ${r.a}`, d => "dictionary");
-console.log(orRecord(orD<{ a: bigint }>({ a: 1 })), orRecord(orD<{ a: bigint }>({ a: "x" })), orD<{ a: string }>({ a: "x", b: "y" }));
+console.log(orRecord(orD<{ a: bigint }>({ a: 1 })), orRecord(orD<{ a: bigint }>({ a: "x" })), orD<{ a: string }>({ a: "x" }));
 console.log(orD<Known>({ b: "y" }), orD<{ a: string }>(forget(known)));
 
 // Literals whose expected type is a union with a dictionary, or `{}`
-const e1: { x: double } | { [key: string]: double } = { x: 1, [key("y")]: 2 };
+const e1: { x: string } | { [key: string]: double } = { x: 1, [key("y")]: 2 };
 const e2: { x: bigint } | { [key: string]: string } = { ...known, x: "z" };
 const e3: bigint | { [key: string]: Json } | null = { a: 1, [key("b")]: { [key("c")]: null } };
 const e4: {} = { a: 1, [key("b")]: 2 };

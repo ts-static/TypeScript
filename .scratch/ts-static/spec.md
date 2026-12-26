@@ -32,11 +32,13 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - A hole in an array literal, as in `[1, , 2]`, is filled with `undefined`. A hole in a pattern skips an element (ticket 56).
 - A type with an index signature is a dictionary, and any other object type is a record. `{ a: string; [key: string]: string }` is a dictionary with the known key `a`, which is always present. A record converts to a dictionary. A dictionary converts to a record only if it knows all of its properties, also the optional ones (ticket 70).
 - A comparison such as `d.a !== undefined` makes `a` known in the type of `d`, and of every record around it
-- A property that is optional in a later spread has the type of both sides, without the members that convert to another one, and its value is converted to this type: in `{ ...order, ...change }`, `address` is an `Address` for `order: { address: Full }` and `change: { address?: Address }`, without the `note` of `Full` (ticket 144)
+- A property that is optional in a later spread has the types of both sides, and its value isn't converted: in `{ ...order, ...change }`, `address` is a `Full | Address` for `order: { address: Full }` and `change: { address?: Address }`, and keeps the `note` of `Full` (ticket 152)
 - An object literal with a computed key or the spread of a dictionary is a dictionary, which knows the keys that it certainly has
 - A read with a key that isn't known, `v[k]` or `const { [k]: x } = v`, gives a value with the type of the entries, also if it finds a known key: for `{ a: 1; [key: string]: double }`, it is `1.0` (ticket 76). A generic key does the same if its type argument is `string`, and keeps the `1` if it is `"a"` (ticket 79). A pattern with a generic key is an error where this can matter.
 - A rest element next to a computed key, as in `const { [key]: _, ...rest } = v`, is an error for a record, unless the type of the key is a single literal. The type of `rest` couldn't say which property is left out (ticket 65). For a dictionary, `rest` forgets the named keys that `key` could match, and their values convert to the type of the entries (ticket 89).
-- A union value belongs to exactly one member, the first that its type converts to. So `{ x, y, z }` to `{ x } | { y }` gives `{ x }`. A union in which a later member converts to an earlier one is an error: `Dog | Animal` is allowed, `Animal | Dog` is not.
+- A union value belongs to exactly one member: its own type if that is a member, and otherwise the first that its type converts to. It is an error if a later member would keep something that is lost, as for `{ x, y }` to `{ x } | { y }` (ticket 152).
+- `?:`, `??`, lists, `match`, spreads and several `return`s only join values: `b ? guest : admin` is a `Guest | Admin`, and nobody loses a property
+- A declared type or a parameter in which a later member converts to an earlier one is an error: `Dog | Animal` is allowed, `Animal | Dog` is not. A return type can be such a union.
 - `===` compares contents, see Equality. `==` is removed.
 
 ## Equality
@@ -71,7 +73,7 @@ This is a local fork. Nothing is published to `microsoft/TypeScript`.
 - Literals without a decimal point or exponent are `bigint`; others are `double`
 - Every literal also converts to `decimal`, with every digit. The type of a literal remembers the exact number, although its `double` is rounded.
 - A `bigint` converts to `double` implicitly only if every value it can have is proven to be exactly representable
-- In a union, a literal becomes the first member that it converts to: `3` is a `double` in `double | bigint`, and a `decimal` in `decimal | double`. `double | 3` and `decimal | 1.5` are errors.
+- In a union, a literal becomes the first member that it converts to, unless it is a member itself: `3` is a `double` in `double | bigint`, a `decimal` in `decimal | double`, and stays a `bigint` in `double | bigint | 3`, which can only be an inferred type or a result. As declared types, `double | 3` and `decimal | 1.5` are errors.
 - `/` is always `double` division, so `1 / 2` is `0.5`
 - A property that is read from a `T` by its name has the type that the constraint declares. So `product.size` is a `Size` for `T extends { size: Size }`, without other properties. A function that returns the exact type names it: `<S extends Size>(product: { size: S }): S`. A value is accepted for `T["size"]` or `keyof T` only if it fits for every `T`. No new value is accepted for `Sizes[K]`, because `K` can be `never`, or for `Form<T>["name"]` with a mapped type over `keyof T`, because `T` can (tickets 48, 57, 96 and 143).
 - An operator on a `T` has the same result and the same errors as on a value of its constraint. So `-a` is a `bigint` for `T extends bigint`, `a * b` is an error for `T extends double | bigint`, and without a constraint, arithmetic and `<` are errors (ticket 63).
@@ -174,24 +176,23 @@ const text = match(value,
 
    **1b, in progress:** `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments. Until then, overloads are errors. Template strings (ticket 43), classes (ticket 27), structural `===` (ticket 08), `boolean` conditions (ticket 45), and names of JavaScript's globals and unary and bitwise operators (ticket 35) are done.
 
-   Known false types and wrong results come before new features: tickets 122 and 143. Tickets 38, 50, 74, 96, 97 and 121 are done. Tickets 55 to 68 are done, which come from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done, and so are tickets 48 and 57 about `T["a"]` and `keyof T`. Then the tests that should find the others: tickets 51 and 52.
+   Known false types and wrong results come before new features: tickets 122 and 143. Tickets 38, 50, 74, 96, 97 and 121 are done. Tickets 152 (which member of a union takes a value, with 146, 147, 167, 177 and 183), 185, 192 and 195 are done. Tickets 55 to 68 are done, which come from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done, and so are tickets 48 and 57 about `T["a"]` and `keyof T`. Then the tests that should find the others: tickets 51 and 52.
 
    **Order of the next tickets**, from 2026-12-26. Later ones rely on decisions or code of earlier ones:
 
-   1. Ticket 152: an inferred union drops nothing. It changes the types of `?:`, `??`, lists, `match` and spreads, so check afterwards what is left of its parts, and of tickets 185, 191 and 195. Ticket 192 stays, and gets more common.
-      Tickets 207 (labels in wrappers) and 208 (stored generic functions with tests) follow from it. Their place in this order is open.
-   2. Ticket 201: small independent bugs, first ticket 200, which has to come before 93
-   3. What "fits" means: 138, then 161
-   4. Ticket 202: a `T` is treated as its constraint
-   5. Ticket 203: conversions of a `T` next to other types
-   6. Ticket 204: the type and the emitted code choose different members of a union
-   7. Ticket 205: `undefined` is confused with a missing value
-   8. Ticket 149: `===` and types that are the same
-   9. Ticket 142, steps 1 and 2, with tickets 122, 133, 46 and 131
-   10. Ticket 206: `match` and tests on a `T`, with 136 before its part 145
-   11. Ticket 142, steps 4 and 5, with ticket 95
-   12. 93, if the user decides for it. Measure again first, because 152 and 138 change the same rules. Then overloads (17).
-   13. 137, ticket 142 steps 3, 6 and 7, 22, 23, then 24
+   1. Ticket 201: small independent bugs, first ticket 200, which has to come before 93
+      Tickets 207 (labels in wrappers) and 208 (stored generic functions with tests) follow from ticket 152. Their place in this order is open.
+   2. What "fits" means: 138, then 161
+   3. Ticket 202: a `T` is treated as its constraint
+   4. Ticket 203: conversions of a `T` next to other types
+   5. Ticket 204: the type and the emitted code choose different members of a union
+   6. Ticket 205: `undefined` is confused with a missing value
+   7. Ticket 149: `===` and types that are the same
+   8. Ticket 142, steps 1 and 2, with tickets 122, 133, 46 and 131
+   9. Ticket 206: `match` and tests on a `T`, with 136 before its part 145
+   10. Ticket 142, steps 4 and 5, with ticket 95
+   11. 93, if the user decides for it. Measure again first, because 152 and 138 change the same rules. Then overloads (17).
+   12. 137, ticket 142 steps 3, 6 and 7, 22, 23, then 24
 
    Bugs that are part of one of these tickets have a `Part of:` line. New ones are in `findings.md` until they are sorted.
 2. **Range proofs**

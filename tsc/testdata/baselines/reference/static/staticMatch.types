@@ -11,7 +11,7 @@ const kind = (v: Primitive): string => match(v,
 >kind : (v: Primitive) => string
 >(v: Primitive): string => match(v,    (s: string) => "string " + s,    (d: double) => d > 1.0 ? "large double" : "double",    (b: bigint) => b > 1 ? "large bigint" : "bigint",    (b: boolean) => b ? "yes" : "no",    (n: null) => "null",    (u: undefined) => "undefined") : (v: Primitive) => string
 >v : Primitive
->match(v,    (s: string) => "string " + s,    (d: double) => d > 1.0 ? "large double" : "double",    (b: bigint) => b > 1 ? "large bigint" : "bigint",    (b: boolean) => b ? "yes" : "no",    (n: null) => "null",    (u: undefined) => "undefined") : string
+>match(v,    (s: string) => "string " + s,    (d: double) => d > 1.0 ? "large double" : "double",    (b: bigint) => b > 1 ? "large bigint" : "bigint",    (b: boolean) => b ? "yes" : "no",    (n: null) => "null",    (u: undefined) => "undefined") : string | "large double" | "double" | "large bigint" | "bigint" | "yes" | "no" | "null" | "undefined"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Primitive
 
@@ -195,10 +195,10 @@ console.log(literal("a"), literal("b"), literal("c"), literal(1.0), literal(2));
 >2 : 2
 
 const some = (v: string | double | bigint | boolean) => match(v,
->some : (v: string | double | bigint | boolean) => string
->(v: string | double | bigint | boolean) => match(v,    (empty: "" | 0 | 0.0 | false) => "empty",    (minus: -1.5 | -1) => "minus",    (s: string) => s,    (n: double | bigint) => "number",    (yes: true) => "yes") : (v: string | double | bigint | boolean) => string
+>some : (v: string | double | bigint | boolean) => string | "empty" | "minus" | "number" | "yes"
+>(v: string | double | bigint | boolean) => match(v,    (empty: "" | 0 | 0.0 | false) => "empty",    (minus: -1.5 | -1) => "minus",    (s: string) => s,    (n: double | bigint) => "number",    (yes: true) => "yes") : (v: string | double | bigint | boolean) => string | "empty" | "minus" | "number" | "yes"
 >v : string | boolean | double | bigint
->match(v,    (empty: "" | 0 | 0.0 | false) => "empty",    (minus: -1.5 | -1) => "minus",    (s: string) => s,    (n: double | bigint) => "number",    (yes: true) => "yes") : string
+>match(v,    (empty: "" | 0 | 0.0 | false) => "empty",    (minus: -1.5 | -1) => "minus",    (s: string) => s,    (n: double | bigint) => "number",    (yes: true) => "yes") : string | "empty" | "minus" | "number" | "yes"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : string | boolean | double | bigint
 
@@ -238,37 +238,37 @@ console.log(some(""), some(0.0), some(0), some(false), some(-1.5), some(-1), som
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->some("") : string
->some : (v: string | double | bigint | boolean) => string
+>some("") : string | "empty" | "minus" | "number" | "yes"
+>some : (v: string | double | bigint | boolean) => string | "empty" | "minus" | "number" | "yes"
 >"" : ""
->some(0.0) : string
->some : (v: string | double | bigint | boolean) => string
+>some(0.0) : string | "empty" | "minus" | "number" | "yes"
+>some : (v: string | double | bigint | boolean) => string | "empty" | "minus" | "number" | "yes"
 >0.0 : 0.0
->some(0) : string
->some : (v: string | double | bigint | boolean) => string
+>some(0) : string | "empty" | "minus" | "number" | "yes"
+>some : (v: string | double | bigint | boolean) => string | "empty" | "minus" | "number" | "yes"
 >0 : 0
->some(false) : string
->some : (v: string | double | bigint | boolean) => string
+>some(false) : string | "empty" | "minus" | "number" | "yes"
+>some : (v: string | double | bigint | boolean) => string | "empty" | "minus" | "number" | "yes"
 >false : false
->some(-1.5) : string
->some : (v: string | double | bigint | boolean) => string
+>some(-1.5) : string | "empty" | "minus" | "number" | "yes"
+>some : (v: string | double | bigint | boolean) => string | "empty" | "minus" | "number" | "yes"
 >-1.5 : -1.5
 >1.5 : 1.5
->some(-1) : string
->some : (v: string | double | bigint | boolean) => string
+>some(-1) : string | "empty" | "minus" | "number" | "yes"
+>some : (v: string | double | bigint | boolean) => string | "empty" | "minus" | "number" | "yes"
 >-1 : -1
 >1 : 1
->some("s") : string
->some : (v: string | double | bigint | boolean) => string
+>some("s") : string | "empty" | "minus" | "number" | "yes"
+>some : (v: string | double | bigint | boolean) => string | "empty" | "minus" | "number" | "yes"
 >"s" : "s"
->some(5.0) : string
->some : (v: string | double | bigint | boolean) => string
+>some(5.0) : string | "empty" | "minus" | "number" | "yes"
+>some : (v: string | double | bigint | boolean) => string | "empty" | "minus" | "number" | "yes"
 >5.0 : 5.0
->some(5) : string
->some : (v: string | double | bigint | boolean) => string
+>some(5) : string | "empty" | "minus" | "number" | "yes"
+>some : (v: string | double | bigint | boolean) => string | "empty" | "minus" | "number" | "yes"
 >5 : 5
->some(true) : string
->some : (v: string | double | bigint | boolean) => string
+>some(true) : string | "empty" | "minus" | "number" | "yes"
+>some : (v: string | double | bigint | boolean) => string | "empty" | "minus" | "number" | "yes"
 >true : true
 
 // Records, arrays and functions that the types tell apart.
@@ -287,10 +287,10 @@ type Shape = Circle | Square | undefined;
 >Shape : Shape
 
 const area = (shape: Shape) => match(shape,
->area : (shape: Shape) => double
->(shape: Shape) => match(shape,    ({ radius }: Circle) => radius * radius * 3.0,    (square: Square) => square.side * square.side,    nothing => 0.0) : (shape: Shape) => double
+>area : (shape: Shape) => double | 0.0
+>(shape: Shape) => match(shape,    ({ radius }: Circle) => radius * radius * 3.0,    (square: Square) => square.side * square.side,    nothing => 0.0) : (shape: Shape) => double | 0.0
 >shape : Shape
->match(shape,    ({ radius }: Circle) => radius * radius * 3.0,    (square: Square) => square.side * square.side,    nothing => 0.0) : double
+>match(shape,    ({ radius }: Circle) => radius * radius * 3.0,    (square: Square) => square.side * square.side,    nothing => 0.0) : double | 0.0
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >shape : Shape
 
@@ -324,22 +324,22 @@ console.log(area({ kind: "circle", radius: 1.0 }), area({ kind: "square", side: 
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->area({ kind: "circle", radius: 1.0 }) : double
->area : (shape: Shape) => double
+>area({ kind: "circle", radius: 1.0 }) : double | 0.0
+>area : (shape: Shape) => double | 0.0
 >{ kind: "circle", radius: 1.0 } : { kind: "circle"; radius: double; }
 >kind : "circle"
 >"circle" : "circle"
 >radius : double
 >1.0 : 1.0
->area({ kind: "square", side: 2.0 }) : double
->area : (shape: Shape) => double
+>area({ kind: "square", side: 2.0 }) : double | 0.0
+>area : (shape: Shape) => double | 0.0
 >{ kind: "square", side: 2.0 } : { kind: "square"; side: double; }
 >kind : "square"
 >"square" : "square"
 >side : double
 >2.0 : 2.0
->area(undefined) : double
->area : (shape: Shape) => double
+>area(undefined) : double | 0.0
+>area : (shape: Shape) => double | 0.0
 >undefined : undefined
 
 type Mixed = string | null | { x: double } | double[] | (() => double);
@@ -630,10 +630,10 @@ console.log(wider);
 
 // The results are converted to the type of the whole expression.
 const results = (v: string | double) => match(v, (s: string) => ({ x: 1.0, s }), d => ({ x: d }));
->results : (v: string | double) => { x: double; }
->(v: string | double) => match(v, (s: string) => ({ x: 1.0, s }), d => ({ x: d })) : (v: string | double) => { x: double; }
+>results : (v: string | double) => { x: double; s: string; } | { x: double; }
+>(v: string | double) => match(v, (s: string) => ({ x: 1.0, s }), d => ({ x: d })) : (v: string | double) => { x: double; s: string; } | { x: double; }
 >v : string | double
->match(v, (s: string) => ({ x: 1.0, s }), d => ({ x: d })) : { x: double; }
+>match(v, (s: string) => ({ x: 1.0, s }), d => ({ x: d })) : { x: double; s: string; } | { x: double; }
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : string | double
 >(s: string) => ({ x: 1.0, s }) : (s: string) => { x: double; s: string; }
@@ -655,11 +655,11 @@ console.log(results("s"), results(2.0));
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->results("s") : { x: double; }
->results : (v: string | double) => { x: double; }
+>results("s") : { x: double; s: string; } | { x: double; }
+>results : (v: string | double) => { x: double; s: string; } | { x: double; }
 >"s" : "s"
->results(2.0) : { x: double; }
->results : (v: string | double) => { x: double; }
+>results(2.0) : { x: double; s: string; } | { x: double; }
+>results : (v: string | double) => { x: double; s: string; } | { x: double; }
 >2.0 : 2.0
 
 const expected = (v: string | double): X | "none" => match(v, (s: string) => "none", d => ({ x: d }));
@@ -764,7 +764,7 @@ console.log(match(read("s"), (s: string) => s + match(read(1), (b: bigint) => "!
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->match(read("s"), (s: string) => s + match(read(1), (b: bigint) => "!", rest => "?"), rest => "other") : string
+>match(read("s"), (s: string) => s + match(read(1), (b: bigint) => "!", rest => "?"), rest => "other") : string | "other"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >read("s") : string | double | bigint
 >read : (v: string | double | bigint) => string | double | bigint
@@ -830,7 +830,7 @@ console.log(match(read("abc"), (s: string) => s + v_1, rest => v_1) === "abcoute
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >match(read("abc"), (s: string) => s + v_1, rest => v_1) === "abcouter" : boolean
->match(read("abc"), (s: string) => s + v_1, rest => v_1) : string
+>match(read("abc"), (s: string) => s + v_1, rest => v_1) : string | "outer"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >read("abc") : string | double | bigint
 >read : (v: string | double | bigint) => string | double | bigint
@@ -845,7 +845,7 @@ console.log(match(read("abc"), (s: string) => s + v_1, rest => v_1) === "abcoute
 >v_1 : "outer"
 >"abcouter" : "abcouter"
 >match(v, (s: string) => s.length, rest => 0) + 1 : bigint
->match(v, (s: string) => s.length, rest => 0) : bigint
+>match(v, (s: string) => s.length, rest => 0) : bigint | 0
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : string | double | bigint
 >(s: string) => s.length : (s: string) => bigint
@@ -881,7 +881,7 @@ console.log(match(v, (s: string) => ({ s }), rest => ({ s: "" })).s, [...match(v
 >s : string
 >[...match(v, (s: string) => [s], rest => [])] : string[]
 >...match(v, (s: string) => [s], rest => []) : string
->match(v, (s: string) => [s], rest => []) : string[]
+>match(v, (s: string) => [s], rest => []) : string[] | []
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : string | double | bigint
 >(s: string) => [s] : (s: string) => string[]
@@ -938,7 +938,7 @@ const recursive = (n: bigint, v: string | double): string => match(v, (s: string
 >(n: bigint, v: string | double): string => match(v, (s: string) => n > 2 ? s : recursive(n + 1, s + "."), d => "double") : (n: bigint, v: string | double) => string
 >n : bigint
 >v : string | double
->match(v, (s: string) => n > 2 ? s : recursive(n + 1, s + "."), d => "double") : string
+>match(v, (s: string) => n > 2 ? s : recursive(n + 1, s + "."), d => "double") : string | "double"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : string | double
 >(s: string) => n > 2 ? s : recursive(n + 1, s + ".") : (s: string) => string

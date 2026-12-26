@@ -1,0 +1,940 @@
+//// [tests/cases/static/staticJoinedPlaces.ts] ////
+
+=== staticJoinedPlaces.ts ===
+// The type of a joined value and the emitted code agree about its member, wherever the value is read or stored afterwards.
+
+
+export {};
+
+const kindOf = (v: bigint | double | decimal | string): string => match(v, (_: bigint) => "bigint", (_: double) => "double", (_: decimal) => "decimal", _ => "string");
+>kindOf : Symbol(kindOf, Decl(staticJoinedPlaces.ts, 5, 5))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 5, 16))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 5, 16))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 5, 76))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 5, 101))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 5, 126))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 5, 151))
+
+// A record under a computed key, next to a `{}` that was written as a value (ticket 177)
+type Note = { text: string };
+>Note : Symbol(Note, Decl(staticJoinedPlaces.ts, 5, 167))
+>text : Symbol(text, Decl(staticJoinedPlaces.ts, 8, 13))
+
+const key = (name: string): string => name;
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 9, 5))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 9, 13))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 9, 13))
+
+const note: Note = { text: "call back" };
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 10, 5))
+>Note : Symbol(Note, Decl(staticJoinedPlaces.ts, 5, 167))
+>text : Symbol(text, Decl(staticJoinedPlaces.ts, 10, 20))
+
+const start = { first: {} };
+>start : Symbol(start, Decl(staticJoinedPlaces.ts, 11, 5))
+>first : Symbol(first, Decl(staticJoinedPlaces.ts, 11, 15))
+
+const notes = { ...start, [key("first")]: note };
+>notes : Symbol(notes, Decl(staticJoinedPlaces.ts, 12, 5))
+>start : Symbol(start, Decl(staticJoinedPlaces.ts, 11, 5))
+>[key("first")] : Symbol([key("first")], Decl(staticJoinedPlaces.ts, 12, 25))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 9, 5))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 10, 5))
+
+const text = match(notes.first, ({ text }: Note) => text, _ => "empty");
+>text : Symbol(text, Decl(staticJoinedPlaces.ts, 13, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>notes.first : Symbol(first, Decl(staticJoinedPlaces.ts, 11, 15))
+>notes : Symbol(notes, Decl(staticJoinedPlaces.ts, 12, 5))
+>first : Symbol(first, Decl(staticJoinedPlaces.ts, 11, 15))
+>text : Symbol(text, Decl(staticJoinedPlaces.ts, 13, 34))
+>Note : Symbol(Note, Decl(staticJoinedPlaces.ts, 5, 167))
+>text : Symbol(text, Decl(staticJoinedPlaces.ts, 13, 34))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 13, 57))
+
+console.log("computed:", notes, text);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>notes : Symbol(notes, Decl(staticJoinedPlaces.ts, 12, 5))
+>text : Symbol(text, Decl(staticJoinedPlaces.ts, 13, 5))
+
+const inside = { list: { ...start, [key("first")]: note }, get: () => ({ first: {}, [key("first")]: note }) };
+>inside : Symbol(inside, Decl(staticJoinedPlaces.ts, 15, 5))
+>list : Symbol(list, Decl(staticJoinedPlaces.ts, 15, 16))
+>start : Symbol(start, Decl(staticJoinedPlaces.ts, 11, 5))
+>[key("first")] : Symbol([key("first")], Decl(staticJoinedPlaces.ts, 15, 34))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 9, 5))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 10, 5))
+>get : Symbol(get, Decl(staticJoinedPlaces.ts, 15, 58))
+>first : Symbol(first, Decl(staticJoinedPlaces.ts, 15, 72))
+>[key("first")] : Symbol([key("first")], Decl(staticJoinedPlaces.ts, 15, 83))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 9, 5))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 10, 5))
+
+console.log("inside:", match(inside.list.first, ({ text }: Note) => text, _ => "empty"), match(inside.get().first, ({ text }: Note) => text, _ => "empty"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>inside.list.first : Symbol(first, Decl(staticJoinedPlaces.ts, 11, 15))
+>inside.list : Symbol(list, Decl(staticJoinedPlaces.ts, 15, 16))
+>inside : Symbol(inside, Decl(staticJoinedPlaces.ts, 15, 5))
+>list : Symbol(list, Decl(staticJoinedPlaces.ts, 15, 16))
+>first : Symbol(first, Decl(staticJoinedPlaces.ts, 11, 15))
+>text : Symbol(text, Decl(staticJoinedPlaces.ts, 16, 50))
+>Note : Symbol(Note, Decl(staticJoinedPlaces.ts, 5, 167))
+>text : Symbol(text, Decl(staticJoinedPlaces.ts, 16, 50))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 16, 73))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>inside.get().first : Symbol(first, Decl(staticJoinedPlaces.ts, 15, 72))
+>inside.get : Symbol(get, Decl(staticJoinedPlaces.ts, 15, 58))
+>inside : Symbol(inside, Decl(staticJoinedPlaces.ts, 15, 5))
+>get : Symbol(get, Decl(staticJoinedPlaces.ts, 15, 58))
+>first : Symbol(first, Decl(staticJoinedPlaces.ts, 15, 72))
+>text : Symbol(text, Decl(staticJoinedPlaces.ts, 16, 117))
+>Note : Symbol(Note, Decl(staticJoinedPlaces.ts, 5, 167))
+>text : Symbol(text, Decl(staticJoinedPlaces.ts, 16, 117))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 16, 140))
+
+// A type argument can be `undefined`, and a joined type mentions it several times. The property has to stay.
+const known = <T>(v: T) => ({ [key("x")]: 1, y: v ?? v });
+>known : Symbol(known, Decl(staticJoinedPlaces.ts, 19, 5))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 19, 15))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 19, 18))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 19, 15))
+>[key("x")] : Symbol([key("x")], Decl(staticJoinedPlaces.ts, 19, 29))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 9, 5))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 19, 44))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 19, 18))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 19, 18))
+
+const several = <T, U>(v: T | U) => ({ [key("x")]: 1, y: v });
+>several : Symbol(several, Decl(staticJoinedPlaces.ts, 20, 5))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 20, 17))
+>U : Symbol(U, Decl(staticJoinedPlaces.ts, 20, 19))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 20, 23))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 20, 17))
+>U : Symbol(U, Decl(staticJoinedPlaces.ts, 20, 19))
+>[key("x")] : Symbol([key("x")], Decl(staticJoinedPlaces.ts, 20, 38))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 9, 5))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 20, 53))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 20, 23))
+
+const entry = <T, U>(v: { y: T | U }): { [key: string]: U | bigint | T } => v;
+>entry : Symbol(entry, Decl(staticJoinedPlaces.ts, 21, 5))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 21, 15))
+>U : Symbol(U, Decl(staticJoinedPlaces.ts, 21, 17))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 21, 21))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 21, 25))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 21, 15))
+>U : Symbol(U, Decl(staticJoinedPlaces.ts, 21, 17))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 21, 42))
+>U : Symbol(U, Decl(staticJoinedPlaces.ts, 21, 17))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 21, 15))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 21, 21))
+
+const optional = <T, U>(v: { y: T | U }): { y?: T | U } => v;
+>optional : Symbol(optional, Decl(staticJoinedPlaces.ts, 22, 5))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 22, 18))
+>U : Symbol(U, Decl(staticJoinedPlaces.ts, 22, 20))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 22, 24))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 22, 28))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 22, 18))
+>U : Symbol(U, Decl(staticJoinedPlaces.ts, 22, 20))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 22, 43))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 22, 18))
+>U : Symbol(U, Decl(staticJoinedPlaces.ts, 22, 20))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 22, 24))
+
+console.log("undefined:", known(undefined), several<undefined, 1>(undefined), entry<undefined, 1>({ y: undefined }), optional<undefined, 1>({ y: undefined }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>known : Symbol(known, Decl(staticJoinedPlaces.ts, 19, 5))
+>undefined : Symbol(undefined)
+>several : Symbol(several, Decl(staticJoinedPlaces.ts, 20, 5))
+>undefined : Symbol(undefined)
+>entry : Symbol(entry, Decl(staticJoinedPlaces.ts, 21, 5))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 23, 99))
+>undefined : Symbol(undefined)
+>optional : Symbol(optional, Decl(staticJoinedPlaces.ts, 22, 5))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 23, 141))
+>undefined : Symbol(undefined)
+
+// The value under a computed key keeps its type, so the type of a known key is right (ticket 185)
+type Point = { x: double; y: double };
+>Point : Symbol(Point, Decl(staticJoinedPlaces.ts, 23, 159))
+>x : Symbol(x, Decl(staticJoinedPlaces.ts, 26, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 26, 25))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const move = <T extends Point>(point: T, key: string) => {
+>move : Symbol(move, Decl(staticJoinedPlaces.ts, 27, 5))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 27, 14))
+>Point : Symbol(Point, Decl(staticJoinedPlaces.ts, 23, 159))
+>point : Symbol(point, Decl(staticJoinedPlaces.ts, 27, 31))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 27, 14))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 27, 40))
+
+    const { x, ...rest } = point;
+>x : Symbol(x, Decl(staticJoinedPlaces.ts, 28, 11))
+>rest : Symbol(rest, Decl(staticJoinedPlaces.ts, 28, 14))
+>point : Symbol(point, Decl(staticJoinedPlaces.ts, 27, 31))
+
+    return { rest, point, [key]: point };
+>rest : Symbol(rest, Decl(staticJoinedPlaces.ts, 29, 12))
+>point : Symbol(point, Decl(staticJoinedPlaces.ts, 29, 18))
+>[key] : Symbol([key], Decl(staticJoinedPlaces.ts, 29, 25))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 27, 40))
+>point : Symbol(point, Decl(staticJoinedPlaces.ts, 27, 31))
+
+};
+const moved = move<Point>({ x: 1.5, y: 2.5 }, "point");
+>moved : Symbol(moved, Decl(staticJoinedPlaces.ts, 31, 5))
+>move : Symbol(move, Decl(staticJoinedPlaces.ts, 27, 5))
+>Point : Symbol(Point, Decl(staticJoinedPlaces.ts, 23, 159))
+>x : Symbol(x, Decl(staticJoinedPlaces.ts, 31, 27))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 31, 35))
+
+console.log("known:", moved.point.x * 2.0, moved);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>moved.point.x : Symbol(x, Decl(staticJoinedPlaces.ts, 26, 14))
+>moved.point : Symbol(point, Decl(staticJoinedPlaces.ts, 29, 18))
+>moved : Symbol(moved, Decl(staticJoinedPlaces.ts, 31, 5))
+>point : Symbol(point, Decl(staticJoinedPlaces.ts, 29, 18))
+>x : Symbol(x, Decl(staticJoinedPlaces.ts, 26, 14))
+>moved : Symbol(moved, Decl(staticJoinedPlaces.ts, 31, 5))
+
+const point: Point = { x: 1.5, y: 2.5 };
+>point : Symbol(point, Decl(staticJoinedPlaces.ts, 33, 5))
+>Point : Symbol(Point, Decl(staticJoinedPlaces.ts, 23, 159))
+>x : Symbol(x, Decl(staticJoinedPlaces.ts, 33, 22))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 33, 30))
+
+const place = { rest: { y: 1.5 }, point, [key("point")]: point };
+>place : Symbol(place, Decl(staticJoinedPlaces.ts, 34, 5))
+>rest : Symbol(rest, Decl(staticJoinedPlaces.ts, 34, 15))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 34, 23))
+>point : Symbol(point, Decl(staticJoinedPlaces.ts, 34, 33))
+>[key("point")] : Symbol([key("point")], Decl(staticJoinedPlaces.ts, 34, 40))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 9, 5))
+>point : Symbol(point, Decl(staticJoinedPlaces.ts, 33, 5))
+
+console.log("known:", place.point.x * 2.0);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>place.point.x : Symbol(x, Decl(staticJoinedPlaces.ts, 26, 14))
+>place.point : Symbol(point, Decl(staticJoinedPlaces.ts, 34, 33))
+>place : Symbol(place, Decl(staticJoinedPlaces.ts, 34, 5))
+>point : Symbol(point, Decl(staticJoinedPlaces.ts, 34, 33))
+>x : Symbol(x, Decl(staticJoinedPlaces.ts, 26, 14))
+
+const two: 2 = 2;
+>two : Symbol(two, Decl(staticJoinedPlaces.ts, 36, 5))
+
+const sizes = { half: 0.5, two, [key("two")]: two };
+>sizes : Symbol(sizes, Decl(staticJoinedPlaces.ts, 37, 5))
+>half : Symbol(half, Decl(staticJoinedPlaces.ts, 37, 15))
+>two : Symbol(two, Decl(staticJoinedPlaces.ts, 37, 26))
+>[key("two")] : Symbol([key("two")], Decl(staticJoinedPlaces.ts, 37, 31))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 9, 5))
+>two : Symbol(two, Decl(staticJoinedPlaces.ts, 36, 5))
+
+console.log("known:", kindOf(sizes.two), kindOf(sizes.half));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kindOf : Symbol(kindOf, Decl(staticJoinedPlaces.ts, 5, 5))
+>sizes.two : Symbol(two, Decl(staticJoinedPlaces.ts, 37, 26))
+>sizes : Symbol(sizes, Decl(staticJoinedPlaces.ts, 37, 5))
+>two : Symbol(two, Decl(staticJoinedPlaces.ts, 37, 26))
+>kindOf : Symbol(kindOf, Decl(staticJoinedPlaces.ts, 5, 5))
+>sizes.half : Symbol(half, Decl(staticJoinedPlaces.ts, 37, 15))
+>sizes : Symbol(sizes, Decl(staticJoinedPlaces.ts, 37, 5))
+>half : Symbol(half, Decl(staticJoinedPlaces.ts, 37, 15))
+
+const lists = { small: [{ y: 1.5 }], large: [point], [key("large")]: [point] };
+>lists : Symbol(lists, Decl(staticJoinedPlaces.ts, 39, 5))
+>small : Symbol(small, Decl(staticJoinedPlaces.ts, 39, 15))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 39, 25))
+>large : Symbol(large, Decl(staticJoinedPlaces.ts, 39, 36))
+>point : Symbol(point, Decl(staticJoinedPlaces.ts, 33, 5))
+>[key("large")] : Symbol([key("large")], Decl(staticJoinedPlaces.ts, 39, 52))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 9, 5))
+>point : Symbol(point, Decl(staticJoinedPlaces.ts, 33, 5))
+
+console.log("known:", (lists.large[0]?.x ?? 0.0) * 2.0);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>lists.large[0]?.x : Symbol(x, Decl(staticJoinedPlaces.ts, 26, 14))
+>lists.large : Symbol(large, Decl(staticJoinedPlaces.ts, 39, 36))
+>lists : Symbol(lists, Decl(staticJoinedPlaces.ts, 39, 5))
+>large : Symbol(large, Decl(staticJoinedPlaces.ts, 39, 36))
+>x : Symbol(x, Decl(staticJoinedPlaces.ts, 26, 14))
+
+const short = () => "short";
+>short : Symbol(short, Decl(staticJoinedPlaces.ts, 41, 5))
+
+const long = (name: string) => `long ${name}`;
+>long : Symbol(long, Decl(staticJoinedPlaces.ts, 42, 5))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 42, 14))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 42, 14))
+
+const functions = { long, short, [key("short")]: short };
+>functions : Symbol(functions, Decl(staticJoinedPlaces.ts, 43, 5))
+>long : Symbol(long, Decl(staticJoinedPlaces.ts, 43, 19))
+>short : Symbol(short, Decl(staticJoinedPlaces.ts, 43, 25))
+>[key("short")] : Symbol([key("short")], Decl(staticJoinedPlaces.ts, 43, 32))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 9, 5))
+>short : Symbol(short, Decl(staticJoinedPlaces.ts, 41, 5))
+
+console.log("known:", functions.short(), match(functions.long, (f: () => string) => f(), f => f("x")));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>functions.short : Symbol(short, Decl(staticJoinedPlaces.ts, 43, 25))
+>functions : Symbol(functions, Decl(staticJoinedPlaces.ts, 43, 5))
+>short : Symbol(short, Decl(staticJoinedPlaces.ts, 43, 25))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>functions.long : Symbol(long, Decl(staticJoinedPlaces.ts, 43, 19))
+>functions : Symbol(functions, Decl(staticJoinedPlaces.ts, 43, 5))
+>long : Symbol(long, Decl(staticJoinedPlaces.ts, 43, 19))
+>f : Symbol(f, Decl(staticJoinedPlaces.ts, 44, 64))
+>f : Symbol(f, Decl(staticJoinedPlaces.ts, 44, 64))
+>f : Symbol(f, Decl(staticJoinedPlaces.ts, 44, 88))
+>f : Symbol(f, Decl(staticJoinedPlaces.ts, 44, 88))
+
+const dictionary: { [key: string]: Point } = { point };
+>dictionary : Symbol(dictionary, Decl(staticJoinedPlaces.ts, 45, 5))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 45, 21))
+>Point : Symbol(Point, Decl(staticJoinedPlaces.ts, 23, 159))
+>point : Symbol(point, Decl(staticJoinedPlaces.ts, 45, 46))
+
+const spread = { rest: { y: 1.5 }, ...dictionary };
+>spread : Symbol(spread, Decl(staticJoinedPlaces.ts, 46, 5))
+>rest : Symbol(rest, Decl(staticJoinedPlaces.ts, 46, 16))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 46, 24))
+>dictionary : Symbol(dictionary, Decl(staticJoinedPlaces.ts, 45, 5))
+
+console.log("known:", match(spread["point"], ({ x }: Point) => x * 2.0, _ => 0.0));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>spread : Symbol(spread, Decl(staticJoinedPlaces.ts, 46, 5))
+>x : Symbol(x, Decl(staticJoinedPlaces.ts, 47, 47))
+>Point : Symbol(Point, Decl(staticJoinedPlaces.ts, 23, 159))
+>x : Symbol(x, Decl(staticJoinedPlaces.ts, 47, 47))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 47, 71))
+
+// A property of a `T` whose members convert to each other (ticket 192)
+type Post = { kind: "image"; info: { width?: double } } | { kind: "text"; info: {} };
+>Post : Symbol(Post, Decl(staticJoinedPlaces.ts, 47, 83))
+>kind : Symbol(kind, Decl(staticJoinedPlaces.ts, 50, 13))
+>info : Symbol(info, Decl(staticJoinedPlaces.ts, 50, 28))
+>width : Symbol(width, Decl(staticJoinedPlaces.ts, 50, 36))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticJoinedPlaces.ts, 50, 59))
+>info : Symbol(info, Decl(staticJoinedPlaces.ts, 50, 73))
+
+type Draft = { kind: "text"; info: { width: string } };
+>Draft : Symbol(Draft, Decl(staticJoinedPlaces.ts, 50, 85))
+>kind : Symbol(kind, Decl(staticJoinedPlaces.ts, 51, 14))
+>info : Symbol(info, Decl(staticJoinedPlaces.ts, 51, 28))
+>width : Symbol(width, Decl(staticJoinedPlaces.ts, 51, 36))
+
+const infoOf = <T extends Post>(post: T) => post.info;
+>infoOf : Symbol(infoOf, Decl(staticJoinedPlaces.ts, 52, 5))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 52, 16))
+>Post : Symbol(Post, Decl(staticJoinedPlaces.ts, 47, 83))
+>post : Symbol(post, Decl(staticJoinedPlaces.ts, 52, 32))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 52, 16))
+>post.info : Symbol(info, Decl(staticJoinedPlaces.ts, 50, 28), Decl(staticJoinedPlaces.ts, 50, 73))
+>post : Symbol(post, Decl(staticJoinedPlaces.ts, 52, 32))
+>info : Symbol(info, Decl(staticJoinedPlaces.ts, 50, 28), Decl(staticJoinedPlaces.ts, 50, 73))
+
+const infoOfText = <T extends Post>(post: T) => post["info"];
+>infoOfText : Symbol(infoOfText, Decl(staticJoinedPlaces.ts, 53, 5))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 53, 20))
+>Post : Symbol(Post, Decl(staticJoinedPlaces.ts, 47, 83))
+>post : Symbol(post, Decl(staticJoinedPlaces.ts, 53, 36))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 53, 20))
+>post : Symbol(post, Decl(staticJoinedPlaces.ts, 53, 36))
+>"info" : Symbol(info, Decl(staticJoinedPlaces.ts, 50, 28), Decl(staticJoinedPlaces.ts, 50, 73))
+
+const infoOfPattern = <T extends Post>({ info }: T) => info;
+>infoOfPattern : Symbol(infoOfPattern, Decl(staticJoinedPlaces.ts, 54, 5))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 54, 23))
+>Post : Symbol(Post, Decl(staticJoinedPlaces.ts, 47, 83))
+>info : Symbol(info, Decl(staticJoinedPlaces.ts, 54, 40))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 54, 23))
+>info : Symbol(info, Decl(staticJoinedPlaces.ts, 54, 40))
+
+const infoOfKey = <T extends Post, K extends "info">(post: T, key: K) => post[key];
+>infoOfKey : Symbol(infoOfKey, Decl(staticJoinedPlaces.ts, 55, 5))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 55, 19))
+>Post : Symbol(Post, Decl(staticJoinedPlaces.ts, 47, 83))
+>K : Symbol(K, Decl(staticJoinedPlaces.ts, 55, 34))
+>post : Symbol(post, Decl(staticJoinedPlaces.ts, 55, 53))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 55, 19))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 55, 61))
+>K : Symbol(K, Decl(staticJoinedPlaces.ts, 55, 34))
+>post : Symbol(post, Decl(staticJoinedPlaces.ts, 55, 53))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 55, 61))
+
+const draft: Draft = { kind: "text", info: { width: "wide" } };
+>draft : Symbol(draft, Decl(staticJoinedPlaces.ts, 56, 5))
+>Draft : Symbol(Draft, Decl(staticJoinedPlaces.ts, 50, 85))
+>kind : Symbol(kind, Decl(staticJoinedPlaces.ts, 56, 22))
+>info : Symbol(info, Decl(staticJoinedPlaces.ts, 56, 36))
+>width : Symbol(width, Decl(staticJoinedPlaces.ts, 56, 44))
+
+const info: { width?: double } = infoOf<Draft>(draft);
+>info : Symbol(info, Decl(staticJoinedPlaces.ts, 57, 5))
+>width : Symbol(width, Decl(staticJoinedPlaces.ts, 57, 13))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>infoOf : Symbol(infoOf, Decl(staticJoinedPlaces.ts, 52, 5))
+>Draft : Symbol(Draft, Decl(staticJoinedPlaces.ts, 50, 85))
+>draft : Symbol(draft, Decl(staticJoinedPlaces.ts, 56, 5))
+
+console.log("reads:", info, infoOf<Draft>(draft), infoOfText<Draft>(draft), infoOfPattern<Draft>(draft), infoOfKey<Draft, "info">(draft, "info"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>info : Symbol(info, Decl(staticJoinedPlaces.ts, 57, 5))
+>infoOf : Symbol(infoOf, Decl(staticJoinedPlaces.ts, 52, 5))
+>Draft : Symbol(Draft, Decl(staticJoinedPlaces.ts, 50, 85))
+>draft : Symbol(draft, Decl(staticJoinedPlaces.ts, 56, 5))
+>infoOfText : Symbol(infoOfText, Decl(staticJoinedPlaces.ts, 53, 5))
+>Draft : Symbol(Draft, Decl(staticJoinedPlaces.ts, 50, 85))
+>draft : Symbol(draft, Decl(staticJoinedPlaces.ts, 56, 5))
+>infoOfPattern : Symbol(infoOfPattern, Decl(staticJoinedPlaces.ts, 54, 5))
+>Draft : Symbol(Draft, Decl(staticJoinedPlaces.ts, 50, 85))
+>draft : Symbol(draft, Decl(staticJoinedPlaces.ts, 56, 5))
+>infoOfKey : Symbol(infoOfKey, Decl(staticJoinedPlaces.ts, 55, 5))
+>Draft : Symbol(Draft, Decl(staticJoinedPlaces.ts, 50, 85))
+>draft : Symbol(draft, Decl(staticJoinedPlaces.ts, 56, 5))
+
+class Tag { readonly name: string; constructor(name: string) { this.name = name; } }
+>Tag : Symbol(Tag, Decl(staticJoinedPlaces.ts, 58, 146))
+>name : Symbol(Tag.name, Decl(staticJoinedPlaces.ts, 59, 11))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 59, 47))
+>this.name : Symbol(Tag.name, Decl(staticJoinedPlaces.ts, 59, 11))
+>this : Symbol(Tag, Decl(staticJoinedPlaces.ts, 58, 146))
+>name : Symbol(Tag.name, Decl(staticJoinedPlaces.ts, 59, 11))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 59, 47))
+
+type Marked = { v: { tag?: Tag; get?: () => double } } | { v: { note?: string } };
+>Marked : Symbol(Marked, Decl(staticJoinedPlaces.ts, 59, 84))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 60, 15))
+>tag : Symbol(tag, Decl(staticJoinedPlaces.ts, 60, 20))
+>Tag : Symbol(Tag, Decl(staticJoinedPlaces.ts, 58, 146))
+>get : Symbol(get, Decl(staticJoinedPlaces.ts, 60, 31))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 60, 58))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 60, 63))
+
+const markOf = <T extends Marked>(v: T) => v.v;
+>markOf : Symbol(markOf, Decl(staticJoinedPlaces.ts, 61, 5))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 61, 16))
+>Marked : Symbol(Marked, Decl(staticJoinedPlaces.ts, 59, 84))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 61, 34))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 61, 16))
+>v.v : Symbol(v, Decl(staticJoinedPlaces.ts, 60, 15), Decl(staticJoinedPlaces.ts, 60, 58))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 61, 34))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 60, 15), Decl(staticJoinedPlaces.ts, 60, 58))
+
+const nameOf = (v: { tag?: Tag; get?: () => double } | { note?: string }) => match(v, ({ tag }: { tag: Tag }) => tag.name, ({ note }: { note: string }) => note, _ => "nothing");
+>nameOf : Symbol(nameOf, Decl(staticJoinedPlaces.ts, 62, 5))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 62, 16))
+>tag : Symbol(tag, Decl(staticJoinedPlaces.ts, 62, 20))
+>Tag : Symbol(Tag, Decl(staticJoinedPlaces.ts, 58, 146))
+>get : Symbol(get, Decl(staticJoinedPlaces.ts, 62, 31))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 62, 56))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 62, 16))
+>tag : Symbol(tag, Decl(staticJoinedPlaces.ts, 62, 88))
+>tag : Symbol(tag, Decl(staticJoinedPlaces.ts, 62, 97))
+>Tag : Symbol(Tag, Decl(staticJoinedPlaces.ts, 58, 146))
+>tag.name : Symbol(Tag.name, Decl(staticJoinedPlaces.ts, 59, 11))
+>tag : Symbol(tag, Decl(staticJoinedPlaces.ts, 62, 88))
+>name : Symbol(Tag.name, Decl(staticJoinedPlaces.ts, 59, 11))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 62, 125))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 62, 135))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 62, 125))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 62, 160))
+
+console.log("reads:", nameOf(markOf<{ v: { tag: string; note: string } }>({ v: { tag: "t", note: "n" } })), nameOf(markOf<{ v: { tag: Tag } }>({ v: { tag: new Tag("t") } })));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>nameOf : Symbol(nameOf, Decl(staticJoinedPlaces.ts, 62, 5))
+>markOf : Symbol(markOf, Decl(staticJoinedPlaces.ts, 61, 5))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 63, 37))
+>tag : Symbol(tag, Decl(staticJoinedPlaces.ts, 63, 42))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 63, 55))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 63, 75))
+>tag : Symbol(tag, Decl(staticJoinedPlaces.ts, 63, 80))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 63, 90))
+>nameOf : Symbol(nameOf, Decl(staticJoinedPlaces.ts, 62, 5))
+>markOf : Symbol(markOf, Decl(staticJoinedPlaces.ts, 61, 5))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 63, 123))
+>tag : Symbol(tag, Decl(staticJoinedPlaces.ts, 63, 128))
+>Tag : Symbol(Tag, Decl(staticJoinedPlaces.ts, 58, 146))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 63, 144))
+>tag : Symbol(tag, Decl(staticJoinedPlaces.ts, 63, 149))
+>Tag : Symbol(Tag, Decl(staticJoinedPlaces.ts, 58, 146))
+
+// The labels of functions don't convert the other values (ticket 195)
+const texts: (string | double)[] = ["auto"];
+>texts : Symbol(texts, Decl(staticJoinedPlaces.ts, 66, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const withLast = (last: 2 | "none" | (() => string)) => [...texts, last] as const;
+>withLast : Symbol(withLast, Decl(staticJoinedPlaces.ts, 67, 5))
+>last : Symbol(last, Decl(staticJoinedPlaces.ts, 67, 18))
+>texts : Symbol(texts, Decl(staticJoinedPlaces.ts, 66, 5))
+>last : Symbol(last, Decl(staticJoinedPlaces.ts, 67, 18))
+>const : Symbol(const)
+
+const last = withLast(2);
+>last : Symbol(last, Decl(staticJoinedPlaces.ts, 68, 5))
+>withLast : Symbol(withLast, Decl(staticJoinedPlaces.ts, 67, 5))
+
+console.log("labels:", last.length, match(last[1], (n: bigint) => "bigint", _ => "other"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>last.length : Symbol(length)
+>last : Symbol(last, Decl(staticJoinedPlaces.ts, 68, 5))
+>length : Symbol(length)
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>last : Symbol(last, Decl(staticJoinedPlaces.ts, 68, 5))
+>n : Symbol(n, Decl(staticJoinedPlaces.ts, 69, 52))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 69, 75))
+
+type Text = (name: string) => string;
+>Text : Symbol(Text, Decl(staticJoinedPlaces.ts, 69, 91))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 70, 13))
+
+const add = (v: { a: double; b: Text } | { y: 1 | 2 | (() => bigint); x: () => bigint }) => ({ [key("a")]: 1, ...v });
+>add : Symbol(add, Decl(staticJoinedPlaces.ts, 71, 5))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 71, 13))
+>a : Symbol(a, Decl(staticJoinedPlaces.ts, 71, 17))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticJoinedPlaces.ts, 71, 28))
+>Text : Symbol(Text, Decl(staticJoinedPlaces.ts, 69, 91))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 71, 42))
+>x : Symbol(x, Decl(staticJoinedPlaces.ts, 71, 69))
+>[key("a")] : Symbol([key("a")], Decl(staticJoinedPlaces.ts, 71, 94))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 9, 5))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 71, 13))
+
+console.log("labels:", match(add({ x: () => 1, y: 2 }), ({ y }: { y: bigint | (() => bigint) }) => match(y, (n: bigint) => `bigint ${n}`, _ => "function"), _ => "no y"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>add : Symbol(add, Decl(staticJoinedPlaces.ts, 71, 5))
+>x : Symbol(x, Decl(staticJoinedPlaces.ts, 72, 34))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 72, 46))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 72, 58))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 72, 65))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>y : Symbol(y, Decl(staticJoinedPlaces.ts, 72, 58))
+>n : Symbol(n, Decl(staticJoinedPlaces.ts, 72, 109))
+>n : Symbol(n, Decl(staticJoinedPlaces.ts, 72, 109))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 72, 137))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 72, 155))
+
+const amounts: (decimal | double)[] = [0.5];
+>amounts : Symbol(amounts, Decl(staticJoinedPlaces.ts, 73, 5))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const withAmount = (last: 2 | { width: double; note: string } | (() => string)) => [...amounts, last, last] as const;
+>withAmount : Symbol(withAmount, Decl(staticJoinedPlaces.ts, 74, 5))
+>last : Symbol(last, Decl(staticJoinedPlaces.ts, 74, 20))
+>width : Symbol(width, Decl(staticJoinedPlaces.ts, 74, 31))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 74, 46))
+>amounts : Symbol(amounts, Decl(staticJoinedPlaces.ts, 73, 5))
+>last : Symbol(last, Decl(staticJoinedPlaces.ts, 74, 20))
+>last : Symbol(last, Decl(staticJoinedPlaces.ts, 74, 20))
+>const : Symbol(const)
+
+console.log("labels:", withAmount(2).length, withAmount({ width: 1.5, note: "n" }).map(v => match(v, ({ note }: { note: string }) => note, _ => "other")));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>withAmount(2).length : Symbol(length)
+>withAmount : Symbol(withAmount, Decl(staticJoinedPlaces.ts, 74, 5))
+>length : Symbol(length)
+>withAmount({ width: 1.5, note: "n" }).map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>withAmount : Symbol(withAmount, Decl(staticJoinedPlaces.ts, 74, 5))
+>width : Symbol(width, Decl(staticJoinedPlaces.ts, 75, 57))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 75, 69))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 75, 87))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 75, 87))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 75, 103))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 75, 113))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 75, 103))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 75, 138))
+
+const before = (first: 1 | (() => string), rest: (double | (() => string))[]) => [first, ...rest] as const;
+>before : Symbol(before, Decl(staticJoinedPlaces.ts, 76, 5))
+>first : Symbol(first, Decl(staticJoinedPlaces.ts, 76, 16))
+>rest : Symbol(rest, Decl(staticJoinedPlaces.ts, 76, 42))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>first : Symbol(first, Decl(staticJoinedPlaces.ts, 76, 16))
+>rest : Symbol(rest, Decl(staticJoinedPlaces.ts, 76, 42))
+>const : Symbol(const)
+
+console.log("labels:", match(before(1, [1.5])[0], (n: bigint) => "bigint", _ => "other"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>before : Symbol(before, Decl(staticJoinedPlaces.ts, 76, 5))
+>0 : Symbol(0)
+>n : Symbol(n, Decl(staticJoinedPlaces.ts, 77, 51))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 77, 74))
+
+const withOptional = (tail: [2?], last: 3 | (() => string)) => [...texts, ...tail, last] as const;
+>withOptional : Symbol(withOptional, Decl(staticJoinedPlaces.ts, 78, 5))
+>tail : Symbol(tail, Decl(staticJoinedPlaces.ts, 78, 22))
+>last : Symbol(last, Decl(staticJoinedPlaces.ts, 78, 33))
+>texts : Symbol(texts, Decl(staticJoinedPlaces.ts, 66, 5))
+>tail : Symbol(tail, Decl(staticJoinedPlaces.ts, 78, 22))
+>last : Symbol(last, Decl(staticJoinedPlaces.ts, 78, 33))
+>const : Symbol(const)
+
+console.log("labels:", withOptional([2], 3).map(v => match(v, (n: bigint) => `bigint ${n}`, (n: double) => "double", (t: string) => "text", _ => "function")), withOptional([], () => "f").map(v => match(v, (f: () => string) => f(), _ => "value")));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>withOptional([2], 3).map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>withOptional : Symbol(withOptional, Decl(staticJoinedPlaces.ts, 78, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 79, 48))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 79, 48))
+>n : Symbol(n, Decl(staticJoinedPlaces.ts, 79, 63))
+>n : Symbol(n, Decl(staticJoinedPlaces.ts, 79, 63))
+>n : Symbol(n, Decl(staticJoinedPlaces.ts, 79, 93))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>t : Symbol(t, Decl(staticJoinedPlaces.ts, 79, 118))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 79, 139))
+>withOptional([], () => "f").map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>withOptional : Symbol(withOptional, Decl(staticJoinedPlaces.ts, 78, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 79, 191))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 79, 191))
+>f : Symbol(f, Decl(staticJoinedPlaces.ts, 79, 206))
+>f : Symbol(f, Decl(staticJoinedPlaces.ts, 79, 206))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 79, 230))
+
+// Recursive types, dictionaries, tuples and template strings
+type Tree = { name: string; children: Tree[] };
+>Tree : Symbol(Tree, Decl(staticJoinedPlaces.ts, 79, 247))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 82, 13))
+>children : Symbol(children, Decl(staticJoinedPlaces.ts, 82, 27))
+>Tree : Symbol(Tree, Decl(staticJoinedPlaces.ts, 79, 247))
+
+type Labelled = { name: string; label: string; children: Labelled[] };
+>Labelled : Symbol(Labelled, Decl(staticJoinedPlaces.ts, 82, 47))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 83, 17))
+>label : Symbol(label, Decl(staticJoinedPlaces.ts, 83, 31))
+>children : Symbol(children, Decl(staticJoinedPlaces.ts, 83, 46))
+>Labelled : Symbol(Labelled, Decl(staticJoinedPlaces.ts, 82, 47))
+
+const tree: Tree = { name: "a", children: [] };
+>tree : Symbol(tree, Decl(staticJoinedPlaces.ts, 84, 5))
+>Tree : Symbol(Tree, Decl(staticJoinedPlaces.ts, 79, 247))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 84, 20))
+>children : Symbol(children, Decl(staticJoinedPlaces.ts, 84, 31))
+
+const labelled: Labelled = { name: "b", label: "l", children: [{ name: "c", label: "m", children: [] }] };
+>labelled : Symbol(labelled, Decl(staticJoinedPlaces.ts, 85, 5))
+>Labelled : Symbol(Labelled, Decl(staticJoinedPlaces.ts, 82, 47))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 85, 28))
+>label : Symbol(label, Decl(staticJoinedPlaces.ts, 85, 39))
+>children : Symbol(children, Decl(staticJoinedPlaces.ts, 85, 51))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 85, 64))
+>label : Symbol(label, Decl(staticJoinedPlaces.ts, 85, 75))
+>children : Symbol(children, Decl(staticJoinedPlaces.ts, 85, 87))
+
+const either = (b: boolean) => b ? tree : labelled;
+>either : Symbol(either, Decl(staticJoinedPlaces.ts, 86, 5))
+>b : Symbol(b, Decl(staticJoinedPlaces.ts, 86, 16))
+>b : Symbol(b, Decl(staticJoinedPlaces.ts, 86, 16))
+>tree : Symbol(tree, Decl(staticJoinedPlaces.ts, 84, 5))
+>labelled : Symbol(labelled, Decl(staticJoinedPlaces.ts, 85, 5))
+
+console.log("recursive:", either(true), either(false).children);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>either : Symbol(either, Decl(staticJoinedPlaces.ts, 86, 5))
+>either(false).children : Symbol(children, Decl(staticJoinedPlaces.ts, 82, 27), Decl(staticJoinedPlaces.ts, 83, 46))
+>either : Symbol(either, Decl(staticJoinedPlaces.ts, 86, 5))
+>children : Symbol(children, Decl(staticJoinedPlaces.ts, 82, 27), Decl(staticJoinedPlaces.ts, 83, 46))
+
+const entries = (b: boolean, one: { [key: string]: Note }, other: { [key: string]: { text: string; at: double } }) => b ? one : other;
+>entries : Symbol(entries, Decl(staticJoinedPlaces.ts, 88, 5))
+>b : Symbol(b, Decl(staticJoinedPlaces.ts, 88, 17))
+>one : Symbol(one, Decl(staticJoinedPlaces.ts, 88, 28))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 88, 37))
+>Note : Symbol(Note, Decl(staticJoinedPlaces.ts, 5, 167))
+>other : Symbol(other, Decl(staticJoinedPlaces.ts, 88, 58))
+>key : Symbol(key, Decl(staticJoinedPlaces.ts, 88, 69))
+>text : Symbol(text, Decl(staticJoinedPlaces.ts, 88, 84))
+>at : Symbol(at, Decl(staticJoinedPlaces.ts, 88, 98))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticJoinedPlaces.ts, 88, 17))
+>one : Symbol(one, Decl(staticJoinedPlaces.ts, 88, 28))
+>other : Symbol(other, Decl(staticJoinedPlaces.ts, 88, 58))
+
+console.log("dictionaries:", entries(false, {}, { a: { text: "x", at: 1.5 } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>entries : Symbol(entries, Decl(staticJoinedPlaces.ts, 88, 5))
+>a : Symbol(a, Decl(staticJoinedPlaces.ts, 89, 49))
+>text : Symbol(text, Decl(staticJoinedPlaces.ts, 89, 54))
+>at : Symbol(at, Decl(staticJoinedPlaces.ts, 89, 65))
+
+const pair = (b: boolean, one: [Note, 1], other: [{ text: string; at: double }, bigint]) => b ? one : other;
+>pair : Symbol(pair, Decl(staticJoinedPlaces.ts, 90, 5))
+>b : Symbol(b, Decl(staticJoinedPlaces.ts, 90, 14))
+>one : Symbol(one, Decl(staticJoinedPlaces.ts, 90, 25))
+>Note : Symbol(Note, Decl(staticJoinedPlaces.ts, 5, 167))
+>other : Symbol(other, Decl(staticJoinedPlaces.ts, 90, 41))
+>text : Symbol(text, Decl(staticJoinedPlaces.ts, 90, 51))
+>at : Symbol(at, Decl(staticJoinedPlaces.ts, 90, 65))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticJoinedPlaces.ts, 90, 14))
+>one : Symbol(one, Decl(staticJoinedPlaces.ts, 90, 25))
+>other : Symbol(other, Decl(staticJoinedPlaces.ts, 90, 41))
+
+console.log("tuples:", pair(false, [note, 1], [{ text: "x", at: 1.5 }, 2]));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>pair : Symbol(pair, Decl(staticJoinedPlaces.ts, 90, 5))
+>note : Symbol(note, Decl(staticJoinedPlaces.ts, 10, 5))
+>text : Symbol(text, Decl(staticJoinedPlaces.ts, 91, 48))
+>at : Symbol(at, Decl(staticJoinedPlaces.ts, 91, 59))
+
+const id = (b: boolean, one: `n${bigint}`, other: string) => b ? one : other;
+>id : Symbol(id, Decl(staticJoinedPlaces.ts, 92, 5))
+>b : Symbol(b, Decl(staticJoinedPlaces.ts, 92, 12))
+>one : Symbol(one, Decl(staticJoinedPlaces.ts, 92, 23))
+>other : Symbol(other, Decl(staticJoinedPlaces.ts, 92, 42))
+>b : Symbol(b, Decl(staticJoinedPlaces.ts, 92, 12))
+>one : Symbol(one, Decl(staticJoinedPlaces.ts, 92, 23))
+>other : Symbol(other, Decl(staticJoinedPlaces.ts, 92, 42))
+
+console.log("templates:", id(true, "n1", "x"), match(id(false, "n1", "n2"), (_: `n${bigint}`) => "number", _ => "text"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>id : Symbol(id, Decl(staticJoinedPlaces.ts, 92, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>id : Symbol(id, Decl(staticJoinedPlaces.ts, 92, 5))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 93, 77))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 93, 106))
+
+// Types that grow
+type Nested<T> = { v: T; n?: Nested<T[]> };
+>Nested : Symbol(Nested, Decl(staticJoinedPlaces.ts, 93, 121))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 96, 12))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 96, 18))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 96, 12))
+>n : Symbol(n, Decl(staticJoinedPlaces.ts, 96, 24))
+>Nested : Symbol(Nested, Decl(staticJoinedPlaces.ts, 93, 121))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 96, 12))
+
+type More<T> = { v: T; w: string; n?: More<T[]> };
+>More : Symbol(More, Decl(staticJoinedPlaces.ts, 96, 43))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 97, 10))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 97, 16))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 97, 10))
+>w : Symbol(w, Decl(staticJoinedPlaces.ts, 97, 22))
+>n : Symbol(n, Decl(staticJoinedPlaces.ts, 97, 33))
+>More : Symbol(More, Decl(staticJoinedPlaces.ts, 96, 43))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 97, 10))
+
+const nested = (b: boolean, one: Nested<string>, other: More<string>) => b ? one : other;
+>nested : Symbol(nested, Decl(staticJoinedPlaces.ts, 98, 5))
+>b : Symbol(b, Decl(staticJoinedPlaces.ts, 98, 16))
+>one : Symbol(one, Decl(staticJoinedPlaces.ts, 98, 27))
+>Nested : Symbol(Nested, Decl(staticJoinedPlaces.ts, 93, 121))
+>other : Symbol(other, Decl(staticJoinedPlaces.ts, 98, 48))
+>More : Symbol(More, Decl(staticJoinedPlaces.ts, 96, 43))
+>b : Symbol(b, Decl(staticJoinedPlaces.ts, 98, 16))
+>one : Symbol(one, Decl(staticJoinedPlaces.ts, 98, 27))
+>other : Symbol(other, Decl(staticJoinedPlaces.ts, 98, 48))
+
+console.log("growing:", nested(false, { v: "a" }, { v: "a", w: "b", n: { v: ["c"], w: "d" } }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>nested : Symbol(nested, Decl(staticJoinedPlaces.ts, 98, 5))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 99, 39))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 99, 51))
+>w : Symbol(w, Decl(staticJoinedPlaces.ts, 99, 59))
+>n : Symbol(n, Decl(staticJoinedPlaces.ts, 99, 67))
+>v : Symbol(v, Decl(staticJoinedPlaces.ts, 99, 72))
+>w : Symbol(w, Decl(staticJoinedPlaces.ts, 99, 82))
+
+// Narrowing by an assignment and by a comparison agrees with the member that the value has
+type Animal = { name: string };
+>Animal : Symbol(Animal, Decl(staticJoinedPlaces.ts, 99, 96))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 102, 15))
+
+type Dog = { name: string; breed: string };
+>Dog : Symbol(Dog, Decl(staticJoinedPlaces.ts, 102, 31))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 103, 12))
+>breed : Symbol(breed, Decl(staticJoinedPlaces.ts, 103, 26))
+
+type OrDog<T> = T | Dog;
+>OrDog : Symbol(OrDog, Decl(staticJoinedPlaces.ts, 103, 43))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 104, 11))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 104, 11))
+>Dog : Symbol(Dog, Decl(staticJoinedPlaces.ts, 102, 31))
+
+const rex: Dog = { name: "Rex", breed: "Collie" };
+>rex : Symbol(rex, Decl(staticJoinedPlaces.ts, 105, 5))
+>Dog : Symbol(Dog, Decl(staticJoinedPlaces.ts, 102, 31))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 105, 18))
+>breed : Symbol(breed, Decl(staticJoinedPlaces.ts, 105, 31))
+
+const pet: OrDog<Animal> = rex;
+>pet : Symbol(pet, Decl(staticJoinedPlaces.ts, 106, 5))
+>OrDog : Symbol(OrDog, Decl(staticJoinedPlaces.ts, 103, 43))
+>Animal : Symbol(Animal, Decl(staticJoinedPlaces.ts, 99, 96))
+>rex : Symbol(rex, Decl(staticJoinedPlaces.ts, 105, 5))
+
+console.log("narrowing:", pet, match(pet, ({ breed }: Dog) => breed, _ => "no breed"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>pet : Symbol(pet, Decl(staticJoinedPlaces.ts, 106, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>pet : Symbol(pet, Decl(staticJoinedPlaces.ts, 106, 5))
+>breed : Symbol(breed, Decl(staticJoinedPlaces.ts, 107, 44))
+>Dog : Symbol(Dog, Decl(staticJoinedPlaces.ts, 102, 31))
+>breed : Symbol(breed, Decl(staticJoinedPlaces.ts, 107, 44))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 107, 68))
+
+const oneOrCount = (b: boolean, count: bigint) => b ? 1 : count;
+>oneOrCount : Symbol(oneOrCount, Decl(staticJoinedPlaces.ts, 108, 5))
+>b : Symbol(b, Decl(staticJoinedPlaces.ts, 108, 20))
+>count : Symbol(count, Decl(staticJoinedPlaces.ts, 108, 31))
+>b : Symbol(b, Decl(staticJoinedPlaces.ts, 108, 20))
+>count : Symbol(count, Decl(staticJoinedPlaces.ts, 108, 31))
+
+console.log("literals:", oneOrCount(true, 2) === 1, oneOrCount(false, 2) === 1, match(oneOrCount(false, 2), (_: 1) => "one", _ => "more"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>oneOrCount : Symbol(oneOrCount, Decl(staticJoinedPlaces.ts, 108, 5))
+>oneOrCount : Symbol(oneOrCount, Decl(staticJoinedPlaces.ts, 108, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>oneOrCount : Symbol(oneOrCount, Decl(staticJoinedPlaces.ts, 108, 5))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 109, 109))
+>_ : Symbol(_, Decl(staticJoinedPlaces.ts, 109, 124))
+
+// In a method of a class, and in a generic function whose type argument has functions
+class Shelf {
+>Shelf : Symbol(Shelf, Decl(staticJoinedPlaces.ts, 109, 139))
+
+    readonly items: Animal[];
+>items : Symbol(Shelf.items, Decl(staticJoinedPlaces.ts, 112, 13))
+>Animal : Symbol(Animal, Decl(staticJoinedPlaces.ts, 99, 96))
+
+    constructor(items: Animal[]) { this.items = items; }
+>items : Symbol(items, Decl(staticJoinedPlaces.ts, 114, 16))
+>Animal : Symbol(Animal, Decl(staticJoinedPlaces.ts, 99, 96))
+>this.items : Symbol(Shelf.items, Decl(staticJoinedPlaces.ts, 112, 13))
+>this : Symbol(Shelf, Decl(staticJoinedPlaces.ts, 109, 139))
+>items : Symbol(Shelf.items, Decl(staticJoinedPlaces.ts, 112, 13))
+>items : Symbol(items, Decl(staticJoinedPlaces.ts, 114, 16))
+
+    first<U>(other: U) { return this.items[0] ?? other; }
+>first : Symbol(Shelf.first, Decl(staticJoinedPlaces.ts, 114, 56))
+>U : Symbol(U, Decl(staticJoinedPlaces.ts, 115, 10))
+>other : Symbol(other, Decl(staticJoinedPlaces.ts, 115, 13))
+>U : Symbol(U, Decl(staticJoinedPlaces.ts, 115, 10))
+>this.items : Symbol(Shelf.items, Decl(staticJoinedPlaces.ts, 112, 13))
+>this : Symbol(Shelf, Decl(staticJoinedPlaces.ts, 109, 139))
+>items : Symbol(Shelf.items, Decl(staticJoinedPlaces.ts, 112, 13))
+>other : Symbol(other, Decl(staticJoinedPlaces.ts, 115, 13))
+}
+console.log("classes:", new Shelf([]).first(rex), new Shelf([{ name: "Tom" }]).first(rex));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>new Shelf([]).first : Symbol(Shelf.first, Decl(staticJoinedPlaces.ts, 114, 56))
+>Shelf : Symbol(Shelf, Decl(staticJoinedPlaces.ts, 109, 139))
+>first : Symbol(Shelf.first, Decl(staticJoinedPlaces.ts, 114, 56))
+>rex : Symbol(rex, Decl(staticJoinedPlaces.ts, 105, 5))
+>new Shelf([{ name: "Tom" }]).first : Symbol(Shelf.first, Decl(staticJoinedPlaces.ts, 114, 56))
+>Shelf : Symbol(Shelf, Decl(staticJoinedPlaces.ts, 109, 139))
+>name : Symbol(name, Decl(staticJoinedPlaces.ts, 117, 62))
+>first : Symbol(Shelf.first, Decl(staticJoinedPlaces.ts, 114, 56))
+>rex : Symbol(rex, Decl(staticJoinedPlaces.ts, 105, 5))
+
+const choose = <S, T>(b: boolean, s: S, t: T) => { const all = [s, t]; return b ? all[0] : t; };
+>choose : Symbol(choose, Decl(staticJoinedPlaces.ts, 118, 5))
+>S : Symbol(S, Decl(staticJoinedPlaces.ts, 118, 16))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 118, 18))
+>b : Symbol(b, Decl(staticJoinedPlaces.ts, 118, 22))
+>s : Symbol(s, Decl(staticJoinedPlaces.ts, 118, 33))
+>S : Symbol(S, Decl(staticJoinedPlaces.ts, 118, 16))
+>t : Symbol(t, Decl(staticJoinedPlaces.ts, 118, 39))
+>T : Symbol(T, Decl(staticJoinedPlaces.ts, 118, 18))
+>all : Symbol(all, Decl(staticJoinedPlaces.ts, 118, 56))
+>s : Symbol(s, Decl(staticJoinedPlaces.ts, 118, 33))
+>t : Symbol(t, Decl(staticJoinedPlaces.ts, 118, 39))
+>b : Symbol(b, Decl(staticJoinedPlaces.ts, 118, 22))
+>all : Symbol(all, Decl(staticJoinedPlaces.ts, 118, 56))
+>t : Symbol(t, Decl(staticJoinedPlaces.ts, 118, 39))
+
+console.log("versions:", match(choose(true, long, short), (f: () => string) => f(), f => f?.("y")), match(choose(false, long, short), (f: () => string) => f(), f => f?.("y")));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>choose : Symbol(choose, Decl(staticJoinedPlaces.ts, 118, 5))
+>long : Symbol(long, Decl(staticJoinedPlaces.ts, 42, 5))
+>short : Symbol(short, Decl(staticJoinedPlaces.ts, 41, 5))
+>f : Symbol(f, Decl(staticJoinedPlaces.ts, 119, 59))
+>f : Symbol(f, Decl(staticJoinedPlaces.ts, 119, 59))
+>f : Symbol(f, Decl(staticJoinedPlaces.ts, 119, 83))
+>f : Symbol(f, Decl(staticJoinedPlaces.ts, 119, 83))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>choose : Symbol(choose, Decl(staticJoinedPlaces.ts, 118, 5))
+>long : Symbol(long, Decl(staticJoinedPlaces.ts, 42, 5))
+>short : Symbol(short, Decl(staticJoinedPlaces.ts, 41, 5))
+>f : Symbol(f, Decl(staticJoinedPlaces.ts, 119, 135))
+>f : Symbol(f, Decl(staticJoinedPlaces.ts, 119, 135))
+>f : Symbol(f, Decl(staticJoinedPlaces.ts, 119, 159))
+>f : Symbol(f, Decl(staticJoinedPlaces.ts, 119, 159))
+

@@ -12,6 +12,57 @@ import (
 // `[...X, ...Y]`. But a part can be at a place whose type is a union with the types of other parts, and then its functions need the
 // labels of that union (labels.go). If the type arguments decide about the places, the function gets a version for them.
 
+// joinFunctionTypes returns one function type for an intersection of function types, or the type itself if it isn't one. The call of a
+// method of a union of arrays expects such an intersection: `((v: A) => X) & ((v: B) => X)` in `(b ? as : bs).map(f)`. With
+// `(v: A | B) => X`, the value itself decides how it is converted. This isn't possible for functions with labels, because the
+// elements of `as` don't have those of `A | B`.
+func (c *Checker) joinFunctionTypes(t *Type) *Type {
+	if t.flags&TypeFlagsIntersection == 0 {
+		return t
+	}
+	joined, ok := c.joinedFunctions[t]
+	if !ok {
+		joined = core.OrElse(c.joinSignatures(t.Types()), t)
+		if c.joinedFunctions == nil {
+			c.joinedFunctions = make(map[*Type]*Type)
+		}
+		c.joinedFunctions[t] = joined
+	}
+	return joined
+}
+
+func (c *Checker) joinSignatures(types []*Type) *Type {
+	p := &conversionPlanner{c: c}
+	var first *Signature
+	var parameters [][]*Type
+	for _, t := range types {
+		signature := p.getSingleSignature(t)
+		if signature == nil || len(signature.TypeParameters()) != 0 || c.hasEffectiveRestParameter(signature) {
+			return nil
+		}
+		if first == nil {
+			first = signature
+			parameters = make([][]*Type, len(signature.parameters))
+		} else if len(signature.parameters) != len(first.parameters) || signature.minArgumentCount != first.minArgumentCount ||
+			!c.isTypeIdenticalTo(c.getReturnTypeOfSignature(signature), c.getReturnTypeOfSignature(first)) {
+			return nil
+		}
+		for i, parameter := range signature.parameters {
+			parameters[i] = append(parameters[i], c.getTypeOfSymbol(parameter))
+		}
+	}
+	symbols := make([]*ast.Symbol, len(parameters))
+	for i, types := range parameters {
+		union := c.getUnionTypeEx(types, c.getJoinReduction(), nil, nil)
+		if p.mayMentionLabels(union) {
+			return nil
+		}
+		symbols[i] = c.newParameter(first.parameters[i].Name(), union)
+	}
+	signature := c.newSignature(SignatureFlagsNone, nil, nil, nil, symbols, c.getReturnTypeOfSignature(first), nil, int(first.minArgumentCount))
+	return c.newAnonymousType(nil, nil, []*Signature{signature}, nil, nil)
+}
+
 // mayHoldFunction is holdsFunction for a type of which only the constraint is known.
 func (p *conversionPlanner) mayHoldFunction(t *Type) bool {
 	return someType(t, func(t *Type) bool {

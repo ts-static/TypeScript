@@ -1,6 +1,6 @@
 # Which member of a union takes a value
 
-Examples for one core rule of the language: **if several members of a union could take a value, which one does?** The rules below were decided on 2026-12-26 (ticket 152), and aren't built yet. This document collects programs that every change to them has to be tried on, what they do today, and what they should do.
+Examples for one core rule of the language: **if several members of a union could take a value, which one does?** The rules below were decided and built on 2026-12-26 (ticket 152). This document collects programs that every change to them has to be tried on, what they do today, and what they should do where that is still open.
 
 ## How to read the examples
 
@@ -55,33 +55,27 @@ Nobody wrote the order of these unions, and often nobody sees it.
 ```ts
 const choose = (first: boolean, p: Person, c: Company) => first ? p : c;
 console.log(choose(false, ann, acme));
-// today: { name: 'Acme' }
-// decided: { name: 'Acme', vat: 'U1' }
+// today: { name: 'Acme', vat: 'U1' }
 const orElse = (p: Person | undefined, c: Company) => p ?? c;
 console.log(orElse(undefined, acme));
-// today: { name: 'Acme' }
-// decided: { name: 'Acme', vat: 'U1' }
+// today: { name: 'Acme', vat: 'U1' }
 const byNumber = (n: bigint) => match(n, (_: 1) => ann, _ => acme);
 console.log(byNumber(2));
-// today: { name: 'Acme' }
-// decided: { name: 'Acme', vat: 'U1' }
+// today: { name: 'Acme', vat: 'U1' }
 const returned = (b: boolean) => { if (b) return ann; return acme; };
 console.log(returned(false));
-// today: { name: 'Acme' }
-// decided: { name: 'Acme', vat: 'U1' }
+// today: { name: 'Acme', vat: 'U1' }
 ```
 
 ### 1.2 Lists and spreads
 
 ```ts
 console.log([tom, rex]);
-// today: [ { name: 'Tom' }, { name: 'Rex' } ]
-// decided: [ { name: 'Tom' }, { name: 'Rex', breed: 'Collie' } ]
+// today: [ { name: 'Tom' }, { name: 'Rex', breed: 'Collie' } ]
 const base = { pet: rex };
 const change: { pet?: Animal } = {};
 console.log({ ...base, ...change });
-// today: { pet: { name: 'Rex' } }
-// decided: { pet: { name: 'Rex', breed: 'Collie' } }
+// today: { pet: { name: 'Rex', breed: 'Collie' } }
 ```
 
 ### 1.3 Reads already keep everything
@@ -106,50 +100,40 @@ Both members of `Draft` can hold something of `full`, and the second one can hol
 
 ```ts
 const direct: Draft = full;
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
 console.log(direct);
-// today: { title: 'Go' }
-// decided: error
 const typed: Numbered = full;
 const detour: Draft = typed;
 console.log(detour);
-// today: { title: 'Go', id: 7n }
 const same = (a: Draft, b: Draft) => a === b;
 console.log(same(direct, detour));
-// today: false
-// decided: error
 ```
 
 ### 2.2 The order of the declaration changes the result
 
 ```ts
 const titledFirst: Titled | Numbered = full;
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
 console.log(titledFirst);
-// today: { title: 'Go' }
-// decided: error
 const numberedFirst: Numbered | Titled = full;
 console.log(numberedFirst);
-// today: { title: 'Go', id: 7n }
 ```
 
 ### 2.3 Inside of other types
 
 ```ts
 const box: { item: Draft } = { item: full };
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
 console.log(box);
-// today: { item: { title: 'Go' } }
-// decided: error
 const list: Draft[] = [full];
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
 console.log(list);
-// today: [ { title: 'Go' } ]
-// decided: error
 const entries: { [key: string]: Draft } = { a: full };
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
 console.log(entries);
-// today: { a: { title: 'Go' } }
-// decided: error
 const lists: Titled[] | Numbered[] = [full];
+// error: TS18299: A value of type '{ title: string; id: bigint; }[]' would become member 'Titled[]' of this union and lose 'id', which the later member 'Numbered[]' keeps. Give it type 'Numbered[]' first, or write 'Numbered[]' before 'Titled[]'.
 console.log(lists);
-// today: [ { title: 'Go' } ]
-// decided: error
 ```
 
 ### 2.4 A tree loses all of its children
@@ -161,36 +145,33 @@ type Tree = { label: string } | { label?: string; kids: Tree[] };
 type Named = { label: string; kids: Named[] };
 const root: Named = { label: "root", kids: [{ label: "leaf", kids: [] }] };
 const tree: Tree = root;
+// error: TS18299: A value of type 'Named' would become member '{ label: string; }' of this union and lose 'kids', which the later member '{ label?: string; kids: Tree[]; }' keeps. Give it type '{ label?: string; kids: Tree[]; }' first, or write '{ label?: string; kids: Tree[]; }' before '{ label: string; }'.
 console.log(tree);
-// today: { label: 'root' }
-// decided: error
 ```
 
 ### 2.5 Members that keep different things
 
-No choice of a member helps here, so the first one still wins.
+No choice of a member helps here, because each one loses something that the other keeps. By rule 3, this is an error too. The program has to say what it drops, for example with `const typed: Person = …`.
 
 ```ts
 const found: { id: bigint } | { name: string; city: string } = { id: 1, name: "Ann", city: "Graz" };
+// error: TS18299: A value of type '{ id: bigint; name: string; city: string; }' would become member '{ id: bigint; }' of this union and lose 'name', which the later member '{ name: string; city: string; }' keeps. Give it type '{ name: string; city: string; }' first, or write '{ name: string; city: string; }' before '{ id: bigint; }'.
 console.log(found);
-// today: { id: 1n }
 const both: typeof contact = { name: "Both", phone: "555", vat: "U1" };
+// error: TS18299: A value of type '{ name: string; phone: string; vat: string; }' would become member 'Person' of this union and lose 'vat', which the later member 'Company' keeps. Give it type 'Company' first, or write 'Company' before 'Person'.
 console.log(both);
-// today: { name: 'Both', phone: '555' }
 ```
 
 ### 2.6 Dictionaries and literals
 
 ```ts
 const texts: { a: string } | { [key: string]: string } = { a: "1", b: "2" };
+// error: TS18299: A value of type '{ a: string; b: string; }' would become member '{ a: string; }' of this union and lose 'b', which the later member '{ [key: string]: string; }' keeps. Give it type '{ [key: string]: string; }' first, or write '{ [key: string]: string; }' before '{ a: string; }'.
 console.log(texts);
-// today: { a: '1' }
-// decided: error
 type Status = { kind: "ok" } | { kind: "ok" | "error"; message: string };
 const status: Status = { kind: "ok", message: "fine" };
+// error: TS18299: A value of type '{ kind: "ok"; message: string; }' would become member '{ kind: "ok"; }' of this union and lose 'message', which the later member '{ kind: "ok" | "error"; message: string; }' keeps. Give it type '{ kind: "ok" | "error"; message: string; }' first, or write '{ kind: "ok" | "error"; message: string; }' before '{ kind: "ok"; }'.
 console.log(status);
-// today: { kind: 'ok' }
-// decided: error
 ```
 
 ### 2.7 Numbers
@@ -200,17 +181,13 @@ console.log(status);
 ```ts
 const amount: double | bigint = 3;
 console.log(amount);
-// today: 3
 const pick = (b: boolean) => b ? 1.5 : 3;
 console.log(pick(false));
-// today: 3n
 const later: double | bigint = pick(false);
 console.log(later);
-// today: 3
 const point: { x: double } | { x: bigint; y: string } = { x: 3, y: "y" };
+// error: TS18299: A value of type '{ x: 3; y: string; }' would become member '{ x: double; }' of this union and lose 'y', which the later member '{ x: bigint; y: string; }' keeps. Give it type '{ x: bigint; y: string; }' first, or write '{ x: bigint; y: string; }' before '{ x: double; }'.
 console.log(point);
-// today: { x: 3 }
-// decided: error
 ```
 
 ## 3. Generic code
@@ -222,15 +199,15 @@ ADR 0006 says that they behave alike, with the choice of a member as the excepti
 ```ts
 const orNumbered = <T>(v: T): T | Numbered => full;
 console.log(orNumbered<Titled>({ title: "x" }));
-// today: { title: 'Go', id: 7n }
 const written = (v: Titled): Titled | Numbered => full;
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
 console.log(written({ title: "x" }));
-// today: { title: 'Go' }
-// decided: error
+```
+
+```ts
 const pet: OrDog<Animal> = rex;
 console.log(pet);
-// today: { name: 'Rex' }
-// decided: { name: 'Rex', breed: 'Collie' }
+// today: { name: 'Rex', breed: 'Collie' }
 ```
 
 ### 3.2 Where the type parameter hides the better member
@@ -251,10 +228,13 @@ console.log(written(rex, rex));
 ```ts
 const same = <T>(v: T): T => v;
 console.log(same(full));
-// today: { title: 'Go', id: 7n }
 console.log(same<Draft>(full));
-// today: { title: 'Go' }
-// decided: error
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
+```
+
+If the type parameter has a constraint, the compiler doesn't report what gets lost yet (ticket 202):
+
+```ts
 const read = <T extends Draft>(v: T): Draft => v;
 console.log(read(full));
 // today: { title: 'Go' }
@@ -283,11 +263,9 @@ console.log(two(tom, rex));
 ```ts
 const known = <T>(v: T) => match(v, (_: null) => "none", rest => rest);
 console.log(known<Draft | null>(full));
-// today: { title: 'Go' }
-// decided: error
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
 const orDog = <T>(v: T | null, dog: Dog) => match(v, (_: null) => dog, rest => rest);
 console.log(orDog<Animal>(null, rex));
-// today: { name: 'Rex', breed: 'Collie' }
 ```
 
 ## 4. Conditional and mapped types
@@ -299,20 +277,21 @@ These types create unions whose order is far away from the place where a value i
 ```ts
 type Boxed<T> = T extends string ? { title: T } : { title?: string; id: T };
 const box: Boxed<string | bigint> = full;
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member '{ title: string; }' of this union and lose 'id', which the later member '{ title?: string; id: bigint; }' keeps. Give it type '{ title?: string; id: bigint; }' first, or write '{ title?: string; id: bigint; }' before '{ title: string; }'.
 console.log(box);
-// today: { title: 'Go' }
-// decided: error
+```
+
+```ts
 type Pet<T> = T extends "any" ? Animal : Dog;
 const pet: Pet<"any" | "dog"> = rex;
 console.log(pet);
-// today: { name: 'Rex' }
-// decided: { name: 'Rex', breed: 'Collie' }
+// today: { name: 'Rex', breed: 'Collie' }
 const swapped: Pet<"dog" | "any"> = rex;
 console.log(swapped);
 // today: { name: 'Rex', breed: 'Collie' }
 ```
 
-`Pet` creates a union that would be error 18219 if it were written. With `Boxed<bigint | string>`, the order is wrong today, see F1 in `.scratch/ts-static/findings.md`.
+`Pet` creates a union that would be error 18219 if it were written. With `Boxed<bigint | string>`, the order is wrong, see F1 in `.scratch/ts-static/findings.md`.
 
 ### 4.2 Removing members
 
@@ -320,12 +299,14 @@ console.log(swapped);
 type Without<T, U> = T extends U ? never : T;
 const pet: Without<OrDog<Animal> | null, null> = rex;
 console.log(pet);
-// today: { name: 'Rex' }
-// decided: { name: 'Rex', breed: 'Collie' }
+// today: { name: 'Rex', breed: 'Collie' }
+```
+
+```ts
+type Without<T, U> = T extends U ? never : T;
 const draft: Without<Titled | null | Numbered, null> = full;
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
 console.log(draft);
-// today: { title: 'Go' }
-// decided: error
 ```
 
 ### 4.3 Mapped types and `T[keyof T]`
@@ -334,13 +315,11 @@ console.log(draft);
 type OrDogs<T> = { [K in keyof T]: T[K] | Dog };
 const pets: OrDogs<{ pet: Animal }> = { pet: rex };
 console.log(pets);
-// today: { pet: { name: 'Rex' } }
-// decided: { pet: { name: 'Rex', breed: 'Collie' } }
+// today: { pet: { name: 'Rex', breed: 'Collie' } }
 type Values<T> = T[keyof T];
 const value: Values<{ a: Animal; b: Dog }> = rex;
 console.log(value);
-// today: { name: 'Rex' }
-// decided: { name: 'Rex', breed: 'Collie' }
+// today: { name: 'Rex', breed: 'Collie' }
 ```
 
 The order of the *properties* of a record decides here.
@@ -353,8 +332,7 @@ The choice can differ on every level, because the type arguments do. In the firs
 type Deep<T> = { v: T | Dog; n?: Deep<T[]> };
 const deep: Deep<Animal> = { v: rex, n: { v: rex } };
 console.log(deep);
-// today: { v: { name: 'Rex' }, n: { v: { name: 'Rex', breed: 'Collie' } } }
-// decided: { v: { name: 'Rex', breed: 'Collie' }, n: { v: { name: 'Rex', breed: 'Collie' } } }
+// today: { v: { name: 'Rex', breed: 'Collie' }, n: { v: { name: 'Rex', breed: 'Collie' } } }
 ```
 
 Here, the source grows as well. Each level has to choose between `{ title: T }` and `{ title?: T; id: bigint }`.
@@ -364,26 +342,23 @@ type Deep<T> = { v: { title: T } | { title?: T; id: bigint }; n?: Deep<T[]> };
 type Exact<T> = { v: { title: T; id: bigint }; n?: Exact<T[]> };
 const exact: Exact<string> = { v: full, n: { v: { title: ["a"], id: 8 } } };
 const deep: Deep<string> = exact;
+// error: TS18299: A value of type '{ title: T; id: bigint; }' would become member '{ title: T; }' of this union and lose 'id', which the later member '{ title?: T; id: bigint; }' keeps. Give it type '{ title?: T; id: bigint; }' first, or write '{ title?: T; id: bigint; }' before '{ title: T; }'.
 console.log(deep.v);
-// today: { title: 'Go' }
-// decided: error
 console.log(deep.n?.v);
-// today: { title: [ 'a' ] }
-// decided: error
 ```
 
-This one is an error today, because the levels need different code:
+This one was an error before ticket 152, because the levels needed different code:
 
 ```ts
 type Deep<T> = { v: T | Dog; n?: Deep<T[]> };
 type Dogs<T> = { v: Dog; n?: Dogs<T[]> };
 const dogs: Dogs<Animal> = { v: rex, n: { v: rex } };
 const deep: Deep<Animal> = dogs;
-// error: TS18200: Converting type 'Dogs<Animal>' to type 'Deep<Animal>' needs ever larger types.
 console.log(deep.v);
+// today: { name: 'Rex', breed: 'Collie' }
 ```
 
-By rule 1, a `Dog` stays a `Dog` on every level. So the levels need the same code, and the error can probably go away. Whether a later member keeps more is one more question about types that grow. If it is undecided, it has to be an error.
+By rule 1, a `Dog` stays a `Dog` on every level, so the levels need the same code. Whether a later member keeps more is one more question about types that grow. If it is undecided, it is an error.
 
 ## 6. Parameters
 
@@ -396,11 +371,9 @@ An argument is converted to the type of the parameter. So **a parameter is a pla
 ```ts
 const kind = (d: Draft) => match(d, (n: Numbered) => "numbered", (t: Titled) => "titled");
 console.log(kind(full));
-// today: titled
-// decided: error
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
 const typed: Numbered = full;
 console.log(kind(typed));
-// today: numbered
 ```
 
 ### 6.2 A conversion that nobody sees
@@ -410,22 +383,18 @@ If a function is passed on, its parameter converts later, when it is called. Not
 ```ts
 const kind = (d: Draft) => match(d, (n: Numbered) => "numbered", _ => "titled");
 const kindOfFull: (d: { title: string; id: bigint }) => string = kind;
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
 console.log(kindOfFull(full));
-// today: titled
-// decided: error
 const apply = <T>(v: T, f: (v: T) => string) => f(v);
 console.log(apply(full, kind));
-// today: titled
-// decided: error
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
 const keep = (d: Draft) => d;
 console.log([full].map(keep));
-// today: [ { title: 'Go' } ]
-// decided: error
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
 const makeFull = () => full;
 const make: () => Draft = makeFull;
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
 console.log(make());
-// today: { title: 'Go' }
-// decided: error
 ```
 
 ### 6.3 A parameter that needs less
@@ -449,11 +418,9 @@ type Cell<T> = { value: T; same: (v: T) => T };
 const cell: Cell<Company> = { value: acme, same: v => v };
 const wide: Cell<typeof contact> = cell;
 console.log(wide.value);
-// today: { name: 'Acme' }
-// decided: { name: 'Acme', vat: 'U1' }
+// today: { name: 'Acme', vat: 'U1' }
 console.log(wide.same(acme));
-// today: { name: 'Acme' }
-// decided: { name: 'Acme', vat: 'U1' }
+// today: { name: 'Acme', vat: 'U1' }
 console.log(wide.same(ann));
 // today: { name: 'Ann' }
 ```
@@ -474,8 +441,7 @@ const less: NeedsTitle = d => d.title;
 const slot = either(true, all, less); // a NeedsAll | NeedsTitle
 const later: typeof slot = less;
 console.log(match(later, (f: NeedsTitle) => f({ title: "x" }), _ => "needs all"));
-// today: needs all
-// decided: x
+// today: x
 ```
 
 So it isn't enough to count which properties a member keeps. A function loses something if a property of its result no longer arrives, if it no longer receives a property of an argument, or if callers can no longer pass something that a later member would allow.
@@ -488,11 +454,10 @@ const hi: () => string = () => "hi";
 const slot = either(true, hello, hi);
 const later: typeof slot = hi;
 console.log(match(later, (f: () => string) => "short", _ => "long"));
-// today: long
-// decided: short
+// today: short
 ```
 
-`either(false, hello, hi)` is `long` too today, which is a bug, see F3 in the findings.
+`either(false, hello, hi)` is `short` too, because each function gets the label of its own type.
 
 ### 7.3 Parameters that convert to each other
 
@@ -503,8 +468,7 @@ const forPerson = (p: Person) => p.phone ?? "no phone";
 const forCompany = (c: Company) => c.vat ?? "no vat";
 const choose = (b: boolean) => b ? forPerson : forCompany;
 console.log(choose(false)(acme));
-// today: no vat
-// decided: U1
+// today: U1
 const asPerson: (p: Person) => string = forCompany;
 const back: (c: Company) => string = asPerson;
 console.log(back(acme));
@@ -513,7 +477,7 @@ console.log(back(acme));
 
 `back` loses it with every rule, because `asPerson` has only one type, and the program names it.
 
-For the decided result, a call of such a union also has to pass everything that any member declares, which it doesn't today, see F2 in the findings.
+For this result, a call of such a union also has to pass everything that any member declares.
 
 ### 7.4 A function that isn't a member
 
@@ -521,15 +485,12 @@ For the decided result, a call of such a union also has to pass everything that 
 type Load = (() => Titled) | (() => Numbered);
 const makeFull = () => full;
 const load: Load = makeFull;
+// error: TS18299: A value of type '() => { title: string; id: bigint; }' would become member '() => Titled' of this union and lose 'id', which the later member '() => Numbered' keeps. Give it type '() => Numbered' first, or write '() => Numbered' before '() => Titled'.
 console.log(load());
-// today: { title: 'Go' }
-// decided: error
 const swapped: (() => Numbered) | (() => Titled) = makeFull;
 console.log(swapped());
-// today: { title: 'Go', id: 7n }
 const plain: () => Titled = makeFull;
 console.log(plain());
-// today: { title: 'Go' }
 ```
 
 `describe` never receives the `id` of `full`, although it would use it:
@@ -538,9 +499,8 @@ console.log(plain());
 type Handler = ((d: Titled) => string) | ((d: Numbered) => string);
 const describe = (d: { title?: string; id?: bigint }) => `${d.title ?? "none"} ${d.id ?? "none"}`;
 const handler: Handler = describe;
+// error: TS18303: A function of type '(d: { title?: string; id?: bigint; }) => string' would become member '(d: Titled) => string' of this union and could no longer be called like the later member '(d: Numbered) => string'. Give it type '(d: Numbered) => string' first, or write '(d: Numbered) => string' before '(d: Titled) => string'.
 console.log(match(handler, (f: (d: Titled) => string) => f(full), _ => "numbered"));
-// today: Go none
-// decided: error
 ```
 
 `silent` ignores its argument, but each member allows a call that the other one doesn't:
@@ -549,9 +509,8 @@ console.log(match(handler, (f: (d: Titled) => string) => f(full), _ => "numbered
 type Listener = ((name: string) => string) | ((count: bigint) => string);
 const silent = () => "silent";
 const listener: Listener = silent;
+// error: TS18303: A function of type '() => string' would become member '(name: string) => string' of this union and could no longer be called like the later member '(count: bigint) => string'. Give it type '(count: bigint) => string' first, or write '(count: bigint) => string' before '(name: string) => string'.
 console.log(match(listener, (f: (name: string) => string) => "takes a name", _ => "takes a count"));
-// today: takes a name
-// decided: error
 ```
 
 ## 8. `match`
@@ -592,9 +551,8 @@ Two choices follow each other: `match` chooses the handler, and then the handler
 
 ```ts
 const orText = (v: { title: string; id: bigint } | string) => match(v, (d: Draft) => d, _ => "text");
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
 console.log(orText(full));
-// today: { title: 'Go' }
-// decided: error
 ```
 
 ### 8.4 A value whose type converts to no member
@@ -654,11 +612,9 @@ A class has no subtypes and no value in common with a record, so there is always
 class Cat { readonly name: string; constructor(name: string) { this.name = name; } }
 const pick = (b: boolean) => b ? tom : new Cat("Tom");
 console.log(match(pick(false), (c: Cat) => "cat", _ => "animal"));
-// today: cat
 class Shelf { readonly item: Draft; constructor(item: Draft) { this.item = item; } }
 console.log(new Shelf(full).item);
-// today: { title: 'Go' }
-// decided: error
+// error: TS18299: A value of type '{ title: string; id: bigint; }' would become member 'Titled' of this union and lose 'id', which the later member 'Numbered' keeps. Give it type 'Numbered' first, or write 'Numbered' before 'Titled'.
 ```
 
 ## 11. A joined value meets an expected type
@@ -667,7 +623,7 @@ console.log(new Shelf(full).item);
 
 ### 11.1 The same union with one more member
 
-Nothing has to be chosen here: the `Company` is a member of both unions. Still, it is converted to the first one.
+Nothing has to be chosen here: the `Company` is a member of both unions, so it stays as it is.
 
 ```ts
 const again: typeof contact = contact;
@@ -675,12 +631,10 @@ console.log(again);
 // today: { name: 'Acme', vat: 'U1' }
 const orNull: typeof contact | null = contact;
 console.log(orNull);
-// today: { name: 'Acme' }
-// decided: { name: 'Acme', vat: 'U1' }
+// today: { name: 'Acme', vat: 'U1' }
 const orText = (v: typeof contact): typeof contact | string => v;
 console.log(orText(contact));
-// today: { name: 'Acme' }
-// decided: { name: 'Acme', vat: 'U1' }
+// today: { name: 'Acme', vat: 'U1' }
 ```
 
 ### 11.2 A value that hasn't been joined
@@ -692,15 +646,13 @@ const show = (v: typeof contact) => v;
 console.log(show(contact));
 // today: { name: 'Acme', vat: 'U1' }
 console.log(show(acme));
-// today: { name: 'Acme' }
-// decided: { name: 'Acme', vat: 'U1' }
+// today: { name: 'Acme', vat: 'U1' }
 const joined = (b: boolean): typeof contact => either(b, ann, acme);
 console.log(joined(false));
 // today: { name: 'Acme', vat: 'U1' }
 const returned = (b: boolean): typeof contact => { if (b) return ann; return acme; };
 console.log(returned(false));
-// today: { name: 'Acme' }
-// decided: { name: 'Acme', vat: 'U1' }
+// today: { name: 'Acme', vat: 'U1' }
 ```
 
 ### 11.3 A type that takes every member

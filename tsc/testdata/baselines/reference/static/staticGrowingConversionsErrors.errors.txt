@@ -2,7 +2,7 @@ staticGrowingConversionsErrors.ts(7,78): error TS18200: Converting type 'Nested<
 staticGrowingConversionsErrors.ts(8,50): error TS18200: Converting type 'Nested<3>' to type 'Nested<double>' needs ever larger types.
 staticGrowingConversionsErrors.ts(9,59): error TS18200: Converting type 'Nested<{ p: string; }>' to type 'Nested<{}>' needs ever larger types.
 staticGrowingConversionsErrors.ts(15,38): error TS18200: Converting type 'User' to type 'Public' needs ever larger types.
-staticGrowingConversionsErrors.ts(19,91): error TS18200: Converting type 'Nested<{ p: string; q: string; }>' to type 'Either<{ p: string; q: string; }>' needs ever larger types.
+staticGrowingConversionsErrors.ts(19,91): error TS18299: A value of type '{ p: string; q: string; r: string; }' would become member '{ p: string; }' of this union and lose 'q', which the later member '{ q: string; }' keeps. Give it type '{ q: string; }' first, or write '{ q: string; }' before '{ p: string; }'.
 staticGrowingConversionsErrors.ts(24,48): error TS18200: Converting type 'One<string>' to type 'Two<string>' needs ever larger types.
 staticGrowingConversionsErrors.ts(27,73): error TS18200: Converting type 'Nested<{ p: T; q: T; }>' to type 'Nested<{ p: T; }>' needs ever larger types.
 
@@ -34,9 +34,9 @@ staticGrowingConversionsErrors.ts(27,73): error TS18200: Converting type 'Nested
     
     // On the first level, `{ p: string }` takes the value and drops `q`. On the others, the second member takes it.
     type Either<T> = { v: { p: string } | T; n?: Either<T[]> };
-    const either = (x: Nested<{ p: string; q: string }>): Either<{ p: string; q: string }> => x;
+    const either = (x: Nested<{ p: string; q: string; r: string }>): Either<{ q: string }> => x;
                                                                                               ~
-!!! error TS18200: Converting type 'Nested<{ p: string; q: string; }>' to type 'Either<{ p: string; q: string; }>' needs ever larger types.
+!!! error TS18299: A value of type '{ p: string; q: string; r: string; }' would become member '{ p: string; }' of this union and lose 'q', which the later member '{ q: string; }' keeps. Give it type '{ q: string; }' first, or write '{ q: string; }' before '{ p: string; }'.
     
     // Functions need labels.
     type One<T> = { f: (x: T) => string; n?: One<T[]> };

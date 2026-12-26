@@ -518,18 +518,18 @@ console.log("others", amounts({ a: 1.5, b: 2 }, "b") === { a: 1.5 }, either(pric
 
 // All places of a pattern
 const byDefault = (prices: Prices, item: string) => { const { [item]: price = 0.25, ...rest } = prices; return [price, rest] as const; };
->byDefault : (prices: Prices, item: string) => readonly [double, { [item: string]: double; }]
->(prices: Prices, item: string) => { const { [item]: price = 0.25, ...rest } = prices; return [price, rest] as const; } : (prices: Prices, item: string) => readonly [double, { [item: string]: double; }]
+>byDefault : (prices: Prices, item: string) => readonly [double | 0.25, { [item: string]: double; }]
+>(prices: Prices, item: string) => { const { [item]: price = 0.25, ...rest } = prices; return [price, rest] as const; } : (prices: Prices, item: string) => readonly [double | 0.25, { [item: string]: double; }]
 >prices : Prices
 >item : string
 >item : string
->price : double
+>price : double | 0.25
 >0.25 : 0.25
 >rest : { [item: string]: double; }
 >prices : Prices
->[price, rest] as const : [double, { [item: string]: double; }]
->[price, rest] : [double, { [item: string]: double; }]
->price : double
+>[price, rest] as const : [double | 0.25, { [item: string]: double; }]
+>[price, rest] : [double | 0.25, { [item: string]: double; }]
+>price : double | 0.25
 >rest : { [item: string]: double; }
 
 const nested = (v: { prices: Prices; id: bigint }[], item: string) => { const [{ prices: { [item]: _, ...rest }, id } = { prices, id: 0 }] = v; return { rest, id }; };
@@ -581,7 +581,7 @@ const handler = (v: Prices | null, item: string): Plain => match(v, (n: null) =>
 >(v: Prices | null, item: string): Plain => match(v, (n: null) => ({}), ({ [item]: _, ...rest }: Prices) => rest) : (v: Prices | null, item: string) => Plain
 >v : Prices | null
 >item : string
->match(v, (n: null) => ({}), ({ [item]: _, ...rest }: Prices) => rest) : {}
+>match(v, (n: null) => ({}), ({ [item]: _, ...rest }: Prices) => rest) : {} | { [item: string]: double; }
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Prices | null
 >(n: null) => ({}) : (n: null) => {}
@@ -616,12 +616,12 @@ console.log("places", byDefault(prices, "tea"), byDefault(prices, "z"), nested([
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"places" : "places"
->byDefault(prices, "tea") : [double, { [item: string]: double; }]
->byDefault : (prices: Prices, item: string) => readonly [double, { [item: string]: double; }]
+>byDefault(prices, "tea") : [double | 0.25, { [item: string]: double; }]
+>byDefault : (prices: Prices, item: string) => readonly [double | 0.25, { [item: string]: double; }]
 >prices : Prices
 >"tea" : "tea"
->byDefault(prices, "z") : [double, { [item: string]: double; }]
->byDefault : (prices: Prices, item: string) => readonly [double, { [item: string]: double; }]
+>byDefault(prices, "z") : [double | 0.25, { [item: string]: double; }]
+>byDefault : (prices: Prices, item: string) => readonly [double | 0.25, { [item: string]: double; }]
 >prices : Prices
 >"z" : "z"
 >nested([{ prices, id: 1 }], "tea") : { rest: { [item: string]: double; }; id: bigint; }
@@ -670,7 +670,7 @@ console.log("places", parameter("tea", prices), optional({}, "tea"), optional({ 
 loop([prices, { shipping: 5 }], "tea");
 >loop([prices, { shipping: 5 }], "tea") : void
 >loop : (all: Prices[], item: string) => void
->[prices, { shipping: 5 }] : Prices[]
+>[prices, { shipping: 5 }] : (Prices | { shipping: 5; })[]
 >prices : Prices
 >{ shipping: 5 } : { shipping: 5; }
 >shipping : 5
@@ -752,7 +752,7 @@ const show = (f: OnNumber | OnText | undefined): string => match(f, (g: OnNumber
 >show : (f: OnNumber | OnText | undefined) => string
 >(f: OnNumber | OnText | undefined): string => match(f, (g: OnNumber) => `number ${g() + 1}`, (g: OnText) => `text ${g()}`, (u: undefined) => "none") : (f: OnNumber | OnText | undefined) => string
 >f : OnNumber | OnText | undefined
->match(f, (g: OnNumber) => `number ${g() + 1}`, (g: OnText) => `text ${g()}`, (u: undefined) => "none") : string
+>match(f, (g: OnNumber) => `number ${g() + 1}`, (g: OnText) => `text ${g()}`, (u: undefined) => "none") : string | "none"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >f : OnNumber | OnText | undefined
 >(g: OnNumber) => `number ${g() + 1}` : (g: OnNumber) => string
@@ -929,19 +929,19 @@ console.log("labels", keptHandler(handlers, "second"), keptHandler(handlers, "th
 
 // Keys that JavaScript's objects inherit
 const inherited = (values: { [key: string]: string }, key: string) => { const { [key]: value = "none", ...rest } = values; return [value, rest] as const; };
->inherited : (values: { [key: string]: string; }, key: string) => readonly [string, { [key: string]: string; }]
->(values: { [key: string]: string }, key: string) => { const { [key]: value = "none", ...rest } = values; return [value, rest] as const; } : (values: { [key: string]: string; }, key: string) => readonly [string, { [key: string]: string; }]
+>inherited : (values: { [key: string]: string; }, key: string) => readonly [string | "none", { [key: string]: string; }]
+>(values: { [key: string]: string }, key: string) => { const { [key]: value = "none", ...rest } = values; return [value, rest] as const; } : (values: { [key: string]: string; }, key: string) => readonly [string | "none", { [key: string]: string; }]
 >values : { [key: string]: string; }
 >key : string
 >key : string
 >key : string
->value : string
+>value : string | "none"
 >"none" : "none"
 >rest : { [key: string]: string; }
 >values : { [key: string]: string; }
->[value, rest] as const : [string, { [key: string]: string; }]
->[value, rest] : [string, { [key: string]: string; }]
->value : string
+>[value, rest] as const : [string | "none", { [key: string]: string; }]
+>[value, rest] : [string | "none", { [key: string]: string; }]
+>value : string | "none"
 >rest : { [key: string]: string; }
 
 console.log("inherited", inherited({ a: "x" }, "constructor"), inherited({ constructor: "c", a: "x" }, "constructor"));
@@ -950,14 +950,14 @@ console.log("inherited", inherited({ a: "x" }, "constructor"), inherited({ const
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"inherited" : "inherited"
->inherited({ a: "x" }, "constructor") : [string, { [key: string]: string; }]
->inherited : (values: { [key: string]: string; }, key: string) => readonly [string, { [key: string]: string; }]
+>inherited({ a: "x" }, "constructor") : [string | "none", { [key: string]: string; }]
+>inherited : (values: { [key: string]: string; }, key: string) => readonly [string | "none", { [key: string]: string; }]
 >{ a: "x" } : { a: string; }
 >a : string
 >"x" : "x"
 >"constructor" : "constructor"
->inherited({ constructor: "c", a: "x" }, "constructor") : [string, { [key: string]: string; }]
->inherited : (values: { [key: string]: string; }, key: string) => readonly [string, { [key: string]: string; }]
+>inherited({ constructor: "c", a: "x" }, "constructor") : [string | "none", { [key: string]: string; }]
+>inherited : (values: { [key: string]: string; }, key: string) => readonly [string | "none", { [key: string]: string; }]
 >{ constructor: "c", a: "x" } : { constructor: string; a: string; }
 >constructor : string
 >"c" : "c"

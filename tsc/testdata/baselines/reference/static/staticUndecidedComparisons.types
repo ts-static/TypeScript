@@ -155,16 +155,42 @@ function f3<T extends Texts<string>>(t: T): string { return t.v; }
 type Or<A, B> = A | B;
 >Or : Or<A, B>
 
-const undecided2: Or<Texts<string>, Never<string>> = never1;
+type More<T> = { v: T extends { never: "ever" } ? bigint : string; w: string; n?: More<T[]> };
+>More : More<T>
+>v : T extends { never: "ever"; } ? bigint : string
+>never : "ever"
+>w : string
+>n : More<T[]> | undefined
+
+const more1: More<string> = { v: "a", w: "w" };
+>more1 : More<string>
+>{ v: "a", w: "w" } : { v: string; w: string; }
+>v : string
+>"a" : "a"
+>w : string
+>"w" : "w"
+
+const undecided2: Or<Texts<string>, Never<string>> = more1;
 >undecided2 : Or<Texts<string>, Never<string>>
->never1 : Never<string>
+>more1 : More<string>
 
-const undecided3: Or<Never<string>, Texts<string>> = never1;
+const undecided3: Or<Never<string>, Texts<string>> = more1;
 >undecided3 : Or<Never<string>, Texts<string>>
+>more1 : More<string>
+
+const undecided4 = <T>(t: T): T | Texts<string> | Never<string> => more1;
+>undecided4 : <T>(t: T) => T | Texts<string> | Never<string>
+><T>(t: T): T | Texts<string> | Never<string> => more1 : <T>(t: T) => T | Texts<string> | Never<string>
+>t : T
+>more1 : More<string>
+
+// Its own type takes the value, whatever stands before it
+const member: Or<Texts<string>, Never<string>> = never1;
+>member : Or<Texts<string>, Never<string>>
 >never1 : Never<string>
 
-const undecided4 = <T>(t: T): T | Texts<string> | Never<string> => never1;
->undecided4 : <T>(t: T) => T | Texts<string> | Never<string>
+const memberOfGeneric = <T>(t: T): T | Texts<string> | Never<string> => never1;
+>memberOfGeneric : <T>(t: T) => T | Texts<string> | Never<string>
 ><T>(t: T): T | Texts<string> | Never<string> => never1 : <T>(t: T) => T | Texts<string> | Never<string>
 >t : T
 >never1 : Never<string>
@@ -223,10 +249,10 @@ const undecided7 = (x: Never<string> | string) => match(x, (t: Texts<string>) =>
 >"rest" : "rest"
 
 // Functions
-const undecided8: Or<() => Texts<string>, () => Never<string>> = () => never1;
+const undecided8: Or<() => Texts<string>, () => Never<string>> = () => more1;
 >undecided8 : Or<() => Texts<string>, () => Never<string>>
->() => never1 : () => Never<string>
->never1 : Never<string>
+>() => more1 : () => More<string>
+>more1 : More<string>
 
 const undecided9 = (x: (() => Never<string>) | string) => match(x, (f: () => Texts<string>) => "texts", rest => "rest");
 >undecided9 : (x: (() => Never<string>) | string) => "texts" | "rest"

@@ -1,10 +1,10 @@
 # `v ?? w` has the type `{}` for a text
 
-Status: ready-for-agent
+Status: done
 Part of: 152, "`?:`, `??` and `match` drop properties although all types are the same"
 Effect: a false type, also outside of generic code
 Milestone: 1b
-Blocked by: 152, check again after it
+Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
 Read: tickets 106 and 146
@@ -30,6 +30,10 @@ Found with model 18 (ticket 52) on 2026-12-26, at f5479906e8.
 
 ## Done when
 
-- [ ] Both functions have the type `string | {}` and `bigint | {}`, or are errors as for `?:`, depending on ticket 146
-- [ ] Tests cover each primitive, literals, and a `{}` that comes from a parameter, a rest element and a generic function
-- [ ] Model 18 finds no false type without its exclusion for 183, `isLeftOut("183")`, which is then removed
+- [x] Both functions have the type `string | {}` and `bigint | {}`, or are errors as for `?:`, depending on ticket 146
+- [x] Tests cover each primitive, literals, and a `{}` that comes from a parameter, a rest element and a generic function
+- [x] Model 18 finds no false type without its exclusion for 183, `isLeftOut("183")`, which is then removed
+
+## Result
+
+Done with ticket 152: the types are `string | {}` and `bigint | {}`. Tests: `staticJoinedUnions`.

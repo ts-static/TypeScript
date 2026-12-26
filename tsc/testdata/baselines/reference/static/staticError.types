@@ -54,8 +54,8 @@ export const describe = (v: Config | Error) => match(v, (e: Error) => "error " +
 >c : Config
 >"config " + (c["message"] ?? "undefined") : string
 >"config " : "config "
->(c["message"] ?? "undefined") : string
->c["message"] ?? "undefined" : string
+>(c["message"] ?? "undefined") : string | "undefined"
+>c["message"] ?? "undefined" : string | "undefined"
 >c["message"] : string | undefined
 >c : Config
 >"message" : "message"
@@ -106,7 +106,7 @@ console.log(match(load("missing"), (e: Error) => e.message, (c: Config) => "conf
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->match(load("missing"), (e: Error) => e.message, (c: Config) => "config") : string
+>match(load("missing"), (e: Error) => e.message, (c: Config) => "config") : string | "config"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >load("missing") : Config | Error
 >load : (name: string) => Config | Error
@@ -211,11 +211,11 @@ for (const v of [new Error("a"), { message: "b" }]) console.log(recordFirst(v), 
 >v : Error | { message: string; }
 
 const byPattern = (v: Error | { size: double }) => match(v, ({ message }) => message, ({ size }) => "size");
->byPattern : (v: Error | { size: double; }) => string
->(v: Error | { size: double }) => match(v, ({ message }) => message, ({ size }) => "size") : (v: Error | { size: double; }) => string
+>byPattern : (v: Error | { size: double; }) => string | "size"
+>(v: Error | { size: double }) => match(v, ({ message }) => message, ({ size }) => "size") : (v: Error | { size: double; }) => string | "size"
 >v : Error | { size: double; }
 >size : double
->match(v, ({ message }) => message, ({ size }) => "size") : string
+>match(v, ({ message }) => message, ({ size }) => "size") : string | "size"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Error | { size: double; }
 >({ message }) => message : ({ message }: Error) => string
@@ -230,13 +230,13 @@ console.log(byPattern(new Error("c")), byPattern({ size: 1.0 }));
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->byPattern(new Error("c")) : string
->byPattern : (v: Error | { size: double; }) => string
+>byPattern(new Error("c")) : string | "size"
+>byPattern : (v: Error | { size: double; }) => string | "size"
 >new Error("c") : Error
 >Error : typeof Error
 >"c" : "c"
->byPattern({ size: 1.0 }) : string
->byPattern : (v: Error | { size: double; }) => string
+>byPattern({ size: 1.0 }) : string | "size"
+>byPattern : (v: Error | { size: double; }) => string | "size"
 >{ size: 1.0 } : { size: double; }
 >size : double
 >1.0 : 1.0
@@ -455,7 +455,7 @@ const orElse = <T,>(v: T | Error, other: T): T => match(v, (_: Error) => other, 
 ><T,>(v: T | Error, other: T): T => match(v, (_: Error) => other, rest => rest) : <T>(v: T | Error, other: T) => T
 >v : T | Error
 >other : T
->match(v, (_: Error) => other, rest => rest) : T
+>match(v, (_: Error) => other, rest => rest) : T | Unmatched<T, Error>
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T | Error
 >(_: Error) => other : (_: Error) => T

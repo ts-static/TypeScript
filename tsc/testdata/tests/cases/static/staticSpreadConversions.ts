@@ -1,5 +1,5 @@
-// A property that is optional in a later spread can come from either side. Its value is converted to the type that the property
-// has afterwards, as for `??`. So a second spread finds only properties that the type mentions.
+// A property that is optional in a later spread can come from either side. Its value keeps its own type, as for `??`, so the property
+// has a union of both types. What is read from it follows this type.
 
 // @module: esnext
 // @noImplicitReferences: true
@@ -19,7 +19,7 @@ const none: { address?: Address } = {};
 // The value of the left side stays
 const change: { value?: Point } = {};
 const changed = { ...{ value: named }, ...change };
-const moved: { x: double; y: double } = { y: 5, ...changed.value };
+const moved: { x: double; y: double | string } = { y: 5, ...changed.value };
 console.log("left:", moved.y);
 const update = (order: Order, change: { address?: Address }) => ({ ...order, ...change });
 const updated = update(order, {});
@@ -29,7 +29,7 @@ console.log("update:", updated, { note: 1.5, ...updated.address }, update(order,
 const right: { value?: Named } = { value: named };
 const point: { value: Point } = { value: { x: 1 } };
 const replaced = { ...point, ...right };
-const again: { x: double; y: double } = { y: 5, ...replaced.value };
+const again: { x: double; y: double | string } = { y: 5, ...replaced.value };
 console.log("right:", again.y, replaced);
 
 // Nothing changes
@@ -72,6 +72,14 @@ const getFull = { get: () => full };
 const getAddress: { get?: () => Address } = {};
 const get = () => full;
 console.log("functions:", { ...getFull, ...getAddress }.get(), { get, ...getAddress }.get(), { get: () => full, ...getAddress }.get());
+// The part that has the property decides, also if the other one is a union.
+type Trip = { type: "in"; at?: Address } | { type: "out"; at?: { zip: string } };
+const written1 = (trip: Trip) => ({ at: full, ...trip });
+console.log("trips:", written1({ type: "in" }), written1({ type: "out" }), written1({ type: "out", at: { zip: "8010" } }));
+const spread1 = (o: { at: Full }, trip: Trip) => ({ ...o, ...trip });
+console.log("trips:", spread1({ at: full }, { type: "in", at: side }), spread1({ at: full }, { type: "out" }));
+const right1 = (o: { v: { x: 1 } } | { v: Address }, change: { v?: Full }) => ({ ...o, ...change });
+console.log("right:", right1({ v: { x: 1 } }, {}), right1({ v: side }, { v: full }));
 type F = () => { x: 1 };
 type G = () => { y: 2 };
 const f: F = () => ({ x: 1 });

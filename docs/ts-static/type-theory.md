@@ -73,7 +73,7 @@ A value can belong to several members, for example `{ x: 1 }` to both members of
 | dictionary `C` to record `B` | every property of `B`, also an optional one, is a known key of `C`, and converts | the properties that `B` declares, each converted |
 | `S[]` to `T[]` | `S ≤ T` | each element converted |
 | `(S₁) => S₂` to `(T₁) => T₂` | `T₁ ≤ S₁` and `S₂ ≤ T₂` | a function that converts its argument, calls the original and converts its result |
-| `P₁ \| … \| Pₙ` to `Q₁ \| … \| Qₘ` | every `Pᵢ` converts to at least one `Qⱼ` | for the first `Pᵢ` that the value belongs to, the value converted to the first `Qⱼ` with `Pᵢ ≤ Qⱼ` |
+| `P₁ \| … \| Pₙ` to `Q₁ \| … \| Qₘ` | every `Pᵢ` converts to at least one `Qⱼ` | for the first `Pᵢ` that the value belongs to: the value itself if `Pᵢ` is one of the `Qⱼ`, and otherwise the value converted to the first `Qⱼ` with `Pᵢ ≤ Qⱼ`. It is an error if a later member would keep something that is lost, see "Which member takes a value". |
 
 Notes:
 
@@ -91,43 +91,76 @@ Notes:
 - A record whose property has a union of literals, such as `{ kind: "a" | "b" }`, is split into one record type per literal if no member takes it whole. This is what TypeScript does for discriminated unions. So `{ kind: "a" } | { kind: "a" | "b"; x: double }` is allowed, and a value of the second type stays whole.
 - An optional property is split in the same way, and that it is missing is a part of its own, different from `undefined`. So `{ y?: true }` doesn't convert to `{ y: true } | { x: null; y?: string }`, because no member takes `{}`.
 - The compiler chooses `Qⱼ` for each `Pᵢ` from the types alone. At runtime only the member of the source has to be found, and only if it makes a difference.
-- `Qⱼ` is the first member that the source converts to **where the conversion is written**, before any type argument is filled in. No type converts to a type parameter `T` except `T` itself, so a `Dog` returned as `T | Dog` stays a `Dog`, also for `T extends Animal`. See "Members that lose their own values".
+- `Qⱼ` is chosen with the types that are known **where the conversion is written**, before any type argument is filled in. No type converts to a type parameter `T` except `T` itself, so a `Dog` returned as `T | Dog` stays a `Dog`, also for `T extends Animal`.
 - `≤` is not transitive, and doesn't need to be. `{ x: 1, y: 2 }` converts to `{ x: 1 }`, and that to `{ x: 1; y?: "s" }`, but not the first to the last. Going through `{ x: 1 }` really drops `y`.
 
-## Members that lose their own values
+## Which member takes a value
 
-A written union is an error when a later member converts to an earlier one, unless both are primitive and the value stays the same:
+Three rules decide what happens if several members of a union could take a value. They hold wherever a value meets a union: for variables, arguments, results, elements, properties, and for functions that are converted.
+
+1. **A value whose type is a member stays as it is.** The same holds for each member of a union: a `Person | Company` that converts to `Person | Company | null` doesn't change, also if the two convert to each other.
+2. **Otherwise, the first member that its type converts to takes it.**
+3. **It is an error if a later member that could also take it would keep something that is lost.** The program then has to name the member, by converting the value to it first, or swap the members.
+
+With `type Draft = { title: string } | { title?: string; id: bigint }`:
+
+| Value | becomes |
+| --- | --- |
+| `{ title: "Go" }` | the first member |
+| `{ title: "Go", id: 7 }` | error, because the second member would keep the `id`. With the members swapped, it is the one with an `id`. |
+| `{ x: 1, y: "y", z: "z" }` for `{ x: 1; y?: string } \| { x: 1; z?: string }` | error, because each member keeps something that the other one loses |
+| `{ name, breed, age }` for `Dog \| Animal` | a `Dog`. The `age` is lost, but no member would keep it. |
+| `3` for `double \| bigint` | the `double` `3.0`. A number that changes loses nothing. |
+
+A plain type as the target can always drop properties, because the program names it. So `const titled: { title: string } = full` is no error.
+
+**What a value loses** compared with a later member:
+
+- **Data** loses a property that only the later member declares, or the entries of a dictionary, also in a part of the value. A property that is `undefined` and would be left out isn't lost.
+- **A function** loses a property of its result that no longer arrives, an argument or a property of one that it no longer receives, or a way to call it. So `() => "silent"` is an error for `((name: string) => string) | ((count: bigint) => string)`: each member allows a call that the other one doesn't. A function that needs less than its target loses nothing by that, because its parameter has fewer properties.
+
+Rule 3 looks at the types that are known where the conversion is written, like the choice itself. So `<T>(v: T, dog: Dog): T | Animal => dog` is no error, and loses the `breed` also for `T = Dog`. The constraint of a `T` isn't used either (ticket 202). For types that grow, it is an error if the compiler can't decide it.
+
+Adding a member at the end never changes the result for a value without an error, unless the new member is exactly its type. A type that had to be split is the exception: a `{ kind: "a" | "b"; x: double }` becomes `{ kind: "a" }` or `{ kind: "b" }` in the union of these two, but a new member `{ kind: "a" | "b"; x: double; y?: string }` takes it whole.
+
+### The order of a declared union
+
+A declared type and the type of a parameter are an error (18219 or 18220) when a later member converts to an earlier one, unless both are primitive and the value stays the same:
 
 | Union | |
 | --- | --- |
 | `Dog \| Animal` | allowed |
-| `Animal \| Dog` | error, because every `Dog` would become an `Animal` |
+| `Animal \| Dog` | error: `Dog` has to come first |
 | `{ x: 1 } \| { y: 2 }` | allowed |
 | `3 \| double`, `double \| bigint` | allowed. In the second, the literal `3` becomes a `double`, and a value of type `bigint` stays one. |
-| `double \| 3` | error, because `3` would become a `double` |
-| `decimal \| 3`, `decimal \| 1.5` | error, because the literal would become a `decimal` |
+| `double \| 3` | error |
+| `decimal \| 3`, `decimal \| 1.5` | error |
 | `(() => string) \| ((name: string) => string)` | allowed, but not in the other order |
 | `{ x: 1; y?: string } \| { x: 1; z?: string }` | error in either order, because each converts to the other |
 
-So **a value whose type is a member of the union always stays whole**: no earlier member could take it. Two properties follow for unions that are allowed:
+A `Dog` would stay whole in `Animal | Dog` too, by rule 1. But a value with one property more than a `Dog` would always be an error there, and handlers in this order could never reach the `Dog`.
 
-- Adding a member at the end never changes the result for a value whose plain type some member took whole before. If the type had to be split, the new member can take it whole: a `{ kind: "a" | "b"; x: double }` becomes `{ kind: "a" }` or `{ kind: "b" }` in the union of these two, but keeps `x` once the union ends with `{ kind: "a" | "b"; x: double }`.
-- Converting a union to a longer one that starts with the same members leaves every value unchanged.
+**A return type can be such a union**, also inside of another type, as in `type Make = () => Animal | Dog`. It has to be possible to write down what the compiler infers.
 
-It isn't enough to report members that no value can reach. In `{ x: 1; y?: string } | { x: 1; z: 2 }` the second can be reached by a value whose `y` isn't a string, but a plain `{ x: 1, z: 2 }` would become the first and lose `z`.
+A union that depends on a type parameter is only checked where it is declared. With `type OrDog<T> = T | Dog`, the type `OrDog<Animal>` is `Animal | Dog`, and no error. A `Dog` stays whole in it.
 
-A union that nobody wrote is reduced instead: `[animal, dog]` has the type `Animal[]`.
+### Joined values
 
-A property that is optional in a later spread gets such a union too, because its value can come from either side: in `{ ...a, ...b }` with `a: { pet: Dog }` and `b: { pet?: Animal }`, `pet` is an `Animal`. As with `b.pet ?? a.pet`, the value is converted to this type, whichever side it comes from, so a remaining `Dog` loses its `bark`. A property that is missing on both sides stays missing. With three or more parts, a value is converted once, to the type that the property has in the end. If that type depends on another part that is a union, such as `{ ...a, ...e }` with `e: { kind: "a"; pet?: Animal } | { kind: "b"; pet?: Cat }`, the literal is an error for now.
+`b ? v : w`, `v ?? w`, the elements of a list, the results of `match`, several `return`s and spreads **join** values of several types. The result has the union of these types, in the order of the code. **Nothing is converted and nothing gets lost**: only identical types are merged. So `[animal, dog]` is an `(Animal | Dog)[]`, `b ? "x" : {}` a `string | {}`, and `b ? 1 : count` a `1 | bigint`. It is the same as with the generic function `<S, T>(b: boolean, left: S, right: T): S | T`.
 
-A union that depends on a type parameter is only checked where it is declared. With `type OrDog<T> = T | Dog`, the type `OrDog<Animal>` is `Animal | Dog`. It is neither an error nor reduced to `Animal`: a generic function can return a whole `Dog` as `T | Dog`, and a reduced type would hide that it has a `bark`. A `Dog` that is converted directly to `OrDog<Animal>` becomes an `Animal`, because that is the first member it converts to there.
+A property that is optional in a later spread is joined too, because its value can come from either side: in `{ ...a, ...b }` with `a: { pet: Dog }` and `b: { pet?: Animal }`, `pet` is a `Dog | Animal`, and a remaining `Dog` keeps its `bark`. A property that is missing on both sides stays missing. A function gets the label of its member in this union. A method can't have one yet, so it is an error if a later spread can replace it by a function of another type.
+
+A type parameter is still inferred as one type for several arguments: `pair(animal, dog)` with `<T>(a: T, b: T)` takes `T = Animal`, and each argument is converted to it.
+
+**A joined value that meets another type** is converted by the member that it belongs to. This is the first member that its contents fit, which can differ from the type that it had before. With `one: 1` and `count: bigint`, a `count` of 1 in `b ? one : count` counts as the literal, and becomes `1.0` in `double | bigint`, where `count` itself stays a `bigint`. Every type is still true. Labels for data will solve this (ticket 207).
 
 ## Using a union value
 
 - **Reading** a property gives the property of the value, or `undefined`. Its type is the union of the members' property types, and includes `undefined` if some member has the property only by its index signature. So `v.name` is a `string | undefined` for `v: { name: string } | { [key: string]: string }`, and `v[0]` for `v: [string] | string[]`.
 - **Comparisons** test what was read. In each branch, the compiler removes the members that no value with this outcome can belong to.
 - **Comparisons make keys known.** After `d.a !== undefined`, a dictionary `d` has the known key `a`, so it converts to `{ a: string }`. Every record around it changes with it: after `v.d.a !== undefined`, `v` has the type `{ d: { a: string; [key: string]: string } }`. A comparison with a literal gives the key this type. `d[k]` narrows only what was read, unless `k` has a single literal type, because the type has no name for the key. A type parameter, an array and a class keep their type: for `d: T` with `T extends { [key: string]: string }`, only `d.a` is narrowed, and `xs[0]?.a !== undefined` doesn't change the type of `xs`.
-- **Calling** a union of functions first converts it to the single function type that TypeScript computes for the call. It takes the intersection of the parameters and returns the union of the results.
+- **Calling** a union of functions first converts it to the single function type that TypeScript computes for the call. It takes the intersection of the parameters and returns the union of the results. So the call has to pass everything that some member declares.
+- **Methods of a union of arrays**, such as `(b ? animals : dogs).map(f)`, expect an `f` that takes the elements of each array. It is treated as one function whose parameter is the union of the elements, and which converts each element to the parameter that `f` declares.
 - **`===`** compares contents, whichever members the two values belong to. See "Equality".
 
 ## Literals with keys that aren't known
@@ -261,7 +294,7 @@ An argument can still *convert* to several of them: `{ x: 1, y: 2 }` to both `{ 
 
 `match(v, h₁, …, hₙ)` tries the parameter types `Q₁, …, Qₙ` in order. The first one that `v` fits is chosen, and its handler receives `v` converted to `Qᵢ`.
 
-- If `Qᵢ` is a union, `v` becomes the first member that its type converts to, as in a conversion. If its type converts to none, `v` becomes the first member that it fits. For `{ x: string } | { x: string | double; y: double }`, a `{ x: string | double; y: double }` stays whole, but the value `{ x: "a", y: 1.0 }` of type `{ x: string | double; y: string | double }` becomes `{ x: "a" }`.
+- If `Qᵢ` is a union, `v` becomes one of its members as in a conversion, with the same error. If its type converts to none, `v` becomes the first member that it fits, and nothing is reported (ticket 202). For `{ x: string } | { x: string | double; y: double }`, a `{ x: string | double; y: double }` stays whole, but the value `{ x: "a", y: 1.0 }` of type `{ x: string | double; y: string | double }` becomes `{ x: "a" }`.
 - When `Qᵢ` isn't chosen, every member `P` whose values all fit `Qᵢ` is ruled out for the later handlers. That includes every `P ≤ Qᵢ`, except where the conversion turns a literal into a `double` or `decimal`. A literal is converted where it is written, and `match` only sees the value, so widening `3 | string` to `bigint | string` never changes which handler is chosen.
 - A member that fits only for some contents stays: after `{ x: 1 }`, a `{ x: bigint }` is still possible. If a single property or element decides, or the length of an array, the member is reduced to the values that are left. After `{ kind: "a" }`, a `{ kind: "a" | "b"; x: double }` is a `{ kind: "b"; x: double }`, and after `[]`, a `T[]` is a `[T, ...T[]]`. So the handlers can cover such a member one by one.
 - A pattern without a type annotation, such as `({ radius }) => …`, takes the records among the remaining members that declare all of its properties.
@@ -391,7 +424,7 @@ Each call tests `j` against a deeper type, and some `Json` value tells any two o
 
 ## Why types stay true
 
-**Conversions are sound.** If `v : S` and `S ≤ T`, then the result has type `T`. The value belongs to some `Pᵢ`, which converts to at least one `Qⱼ`. Converting to a plain type gives exactly its declared properties, each with the right type by induction. "Recursive types" below says on what.
+**Conversions are sound.** If `v : S` and `S ≤ T`, then the result has type `T`. The value belongs to some `Pᵢ`, which converts to at least one `Qⱼ`. Which one it becomes doesn't matter here, so the rules for that only decide what a value keeps. Converting to a plain type gives exactly its declared properties, each with the right type by induction. "Recursive types" below says on what.
 
 **Reads are sound.** The value belongs to one member, so the property has the type that this member declares, or is missing where it is optional. With a key that isn't known, the property is one that a record declares, or an entry of a dictionary, which can be missing, or a known key, whose value is converted to the type of the entries. With a generic key, the version for `T` and `K` does the same. A read from a `T` with a known key converts the value to the type that the constraint declares, which every type argument allows. And no value is created for `T`, `T["a"]` or `keyof T` unless it has this type for every type argument.
 
@@ -631,5 +664,5 @@ The compiler has parts of this. All of its answers are right, but it doesn't alw
 ## Consequences for the compiler
 
 - **Unions keep their written order.** TypeScript sorts the members, so that `A | B` and `B | A` are the same type. With `static` they are different types that convert to each other without a copy, unless labels of functions have to change. Only keywords such as `undefined`, `string` and `boolean` have no position, because no conversion depends on it. `double` and `bigint` have one. An inferred union has the order in which its parts appear in the source, and narrowing keeps the order of the declared type.
-- **Most comparisons are a plain `===`.** Only objects, arrays, two `double` values that can be `NaN`, and literals next to several types of numbers need more. Reads and spreads need no emitted code, unless a function needs a label, or a later spread can leave out a property and thereby changes its type, see "Members that lose their own values".
+- **Most comparisons are a plain `===`.** Only objects, arrays, two `double` values that can be `NaN`, and literals next to several types of numbers need more. Reads and spreads need no emitted code, unless a function needs a label.
 - **Finding the member of a value** needs a test only if two members of the source convert differently. Data shows it by its contents. A function can't, so the index of its current type is stored with it as a label when it enters a union in which only its type tells two members apart (ADR 0007). The label is then part of the contents.

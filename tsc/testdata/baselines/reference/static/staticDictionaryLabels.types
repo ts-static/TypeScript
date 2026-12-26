@@ -16,7 +16,7 @@ const show = (v: S | B | undefined): string => match(v, (f: S) => "S " + f(), (f
 >show : (v: S | B | undefined) => string
 >(v: S | B | undefined): string => match(v, (f: S) => "S " + f(), (f: B) => `B ${f()}`, (u: undefined) => "none") : (v: S | B | undefined) => string
 >v : S | B | undefined
->match(v, (f: S) => "S " + f(), (f: B) => `B ${f()}`, (u: undefined) => "none") : string
+>match(v, (f: S) => "S " + f(), (f: B) => `B ${f()}`, (u: undefined) => "none") : string | "none"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : S | B | undefined
 >(f: S) => "S " + f() : (f: S) => string
@@ -465,7 +465,7 @@ const checked = (d: D<S | B>): string => d.a !== undefined ? show(d.a) + show(({
 >checked : (d: D<S | B>) => string
 >(d: D<S | B>): string => d.a !== undefined ? show(d.a) + show(({ ...d, x: s }).a) : "none" : (d: D<S | B>) => string
 >d : D<S | B>
->d.a !== undefined ? show(d.a) + show(({ ...d, x: s }).a) : "none" : string
+>d.a !== undefined ? show(d.a) + show(({ ...d, x: s }).a) : "none" : string | "none"
 >d.a !== undefined : boolean
 >d.a : S | B | undefined
 >d : D<S | B>
@@ -600,7 +600,7 @@ const show3 = (v: S | B | C | undefined): string => match(v, (f: S) => "S " + f(
 >show3 : (v: S | B | C | undefined) => string
 >(v: S | B | C | undefined): string => match(v, (f: S) => "S " + f(), (f: B) => `B ${f()}`, (f: C) => `C ${f()}`, (u: undefined) => "none") : (v: S | B | C | undefined) => string
 >v : S | B | C | undefined
->match(v, (f: S) => "S " + f(), (f: B) => `B ${f()}`, (f: C) => `C ${f()}`, (u: undefined) => "none") : string
+>match(v, (f: S) => "S " + f(), (f: B) => `B ${f()}`, (f: C) => `C ${f()}`, (u: undefined) => "none") : string | "none"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : S | B | C | undefined
 >(f: S) => "S " + f() : (f: S) => string
@@ -900,7 +900,7 @@ const n1 = (u: U3): string => u.k !== 2 && u.v.a !== undefined ? show3(u.v.a) : 
 >n1 : (u: U3) => string
 >(u: U3): string => u.k !== 2 && u.v.a !== undefined ? show3(u.v.a) : "no" : (u: U3) => string
 >u : U3
->u.k !== 2 && u.v.a !== undefined ? show3(u.v.a) : "no" : string
+>u.k !== 2 && u.v.a !== undefined ? show3(u.v.a) : "no" : string | "no"
 >u.k !== 2 && u.v.a !== undefined : boolean
 >u.k !== 2 : boolean
 >u.k : 1 | 2 | 3
@@ -1041,7 +1041,7 @@ const n4 = (d: D<S> | D<B>): string => match(n3(d), (r: { a: S }) => "S " + r.a(
 >n4 : (d: D<S> | D<B>) => string
 >(d: D<S> | D<B>): string => match(n3(d), (r: { a: S }) => "S " + r.a(), (r: { a: B }) => `B ${r.a()}`, rest => "null") : (d: D<S> | D<B>) => string
 >d : D<S> | D<B>
->match(n3(d), (r: { a: S }) => "S " + r.a(), (r: { a: B }) => `B ${r.a()}`, rest => "null") : string
+>match(n3(d), (r: { a: S }) => "S " + r.a(), (r: { a: B }) => `B ${r.a()}`, rest => "null") : string | "null"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >n3(d) : { a: S; } | { a: B; } | null
 >n3 : (d: D<S> | D<B>) => { a: S; } | { a: B; } | null
@@ -1361,7 +1361,7 @@ console.log(match(m1.m, (f: S) => f(), rest => "rest"), match(m1["z"], (f: S) =>
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->match(m1.m, (f: S) => f(), rest => "rest") : string
+>match(m1.m, (f: S) => f(), rest => "rest") : string | "rest"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >m1.m : (() => string) | S | { p: bigint; }
 >m1 : { [x: string]: (() => string) | S | { p: bigint; }; m: (() => string) | S | { p: bigint; }; n: { p: bigint; }; }
@@ -1373,7 +1373,7 @@ console.log(match(m1.m, (f: S) => f(), rest => "rest"), match(m1["z"], (f: S) =>
 >rest => "rest" : (rest: { p: bigint; }) => "rest"
 >rest : { p: bigint; }
 >"rest" : "rest"
->match(m1["z"], (f: S) => f(), rest => "rest") : string
+>match(m1["z"], (f: S) => f(), rest => "rest") : string | "rest"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >m1["z"] : (() => string) | S | { p: bigint; } | undefined
 >m1 : { [x: string]: (() => string) | S | { p: bigint; }; m: (() => string) | S | { p: bigint; }; n: { p: bigint; }; }

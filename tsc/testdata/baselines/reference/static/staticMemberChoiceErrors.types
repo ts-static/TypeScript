@@ -1,0 +1,624 @@
+//// [tests/cases/static/staticMemberChoiceErrors.ts] ////
+
+=== staticMemberChoiceErrors.ts ===
+// It is an error if a later member of a union that could also take a value would keep something that is lost.
+// See docs/ts-static/member-choice.md and ADR 0004.
+
+
+export {};
+
+type Titled = { title: string };
+>Titled : Titled
+>title : string
+
+type Numbered = { title?: string; id: bigint };
+>Numbered : Numbered
+>title : string | undefined
+>id : bigint
+
+type Draft = Titled | Numbered;
+>Draft : Draft
+
+type Full = { title: string; id: bigint };
+>Full : Full
+>title : string
+>id : bigint
+
+const full: Full = { title: "Go", id: 7 };
+>full : Full
+>{ title: "Go", id: 7 } : { title: string; id: bigint; }
+>title : string
+>"Go" : "Go"
+>id : bigint
+>7 : 7
+
+// Every place where a value meets the union.
+const direct: Draft = full;
+>direct : Draft
+>full : Full
+
+const literal: Draft = { title: "Go", id: 7 };
+>literal : Draft
+>{ title: "Go", id: 7 } : { title: string; id: bigint; }
+>title : string
+>"Go" : "Go"
+>id : bigint
+>7 : 7
+
+const box: { item: Draft } = { item: full };
+>box : { item: Draft; }
+>item : Draft
+>{ item: full } : { item: Full; }
+>item : Full
+>full : Full
+
+const list: Draft[] = [full];
+>list : Draft[]
+>[full] : Full[]
+>full : Full
+
+const tuple: [Draft] = [full];
+>tuple : [Draft]
+>[full] : [Full]
+>full : Full
+
+const entries: { [key: string]: Draft } = { a: full };
+>entries : { [key: string]: Draft; }
+>key : string
+>{ a: full } : { a: Full; }
+>a : Full
+>full : Full
+
+const lists: Titled[] | Numbered[] = [full];
+>lists : Titled[] | Numbered[]
+>[full] : Full[]
+>full : Full
+
+const returned = (): Draft => full;
+>returned : () => Draft
+>(): Draft => full : () => Draft
+>full : Full
+
+const twoReturns = (b: boolean): Draft => { if (b) return full; return { title: "x" }; };
+>twoReturns : (b: boolean) => Draft
+>(b: boolean): Draft => { if (b) return full; return { title: "x" }; } : (b: boolean) => Draft
+>b : boolean
+>b : boolean
+>full : Full
+>{ title: "x" } : { title: string; }
+>title : string
+>"x" : "x"
+
+const keep = (d: Draft) => d;
+>keep : (d: Draft) => Draft
+>(d: Draft) => d : (d: Draft) => Draft
+>d : Draft
+>d : Draft
+
+keep(full);
+>keep(full) : Draft
+>keep : (d: Draft) => Draft
+>full : Full
+
+const branch = (b: boolean): Draft => b ? full : { title: "x" };
+>branch : (b: boolean) => Draft
+>(b: boolean): Draft => b ? full : { title: "x" } : (b: boolean) => Draft
+>b : boolean
+>b ? full : { title: "x" } : Full | { title: string; }
+>b : boolean
+>full : Full
+>{ title: "x" } : { title: string; }
+>title : string
+>"x" : "x"
+
+const operand = (v: Full | undefined): Draft => v ?? { title: "x" };
+>operand : (v: Full | undefined) => Draft
+>(v: Full | undefined): Draft => v ?? { title: "x" } : (v: Full | undefined) => Draft
+>v : Full | undefined
+>v ?? { title: "x" } : Full | { title: string; }
+>v : Full | undefined
+>{ title: "x" } : { title: string; }
+>title : string
+>"x" : "x"
+
+const handled = (v: Full | string) => match(v, (d: Draft) => d, _ => "text");
+>handled : (v: Full | string) => Draft | "text"
+>(v: Full | string) => match(v, (d: Draft) => d, _ => "text") : (v: Full | string) => Draft | "text"
+>v : string | Full
+>match(v, (d: Draft) => d, _ => "text") : Draft | "text"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | Full
+>(d: Draft) => d : (d: Draft) => Draft
+>d : Draft
+>d : Draft
+>_ => "text" : (_: string) => "text"
+>_ : string
+>"text" : "text"
+
+const result = (v: Full | string): Draft => match(v, (s: string) => ({ title: s }), rest => rest);
+>result : (v: Full | string) => Draft
+>(v: Full | string): Draft => match(v, (s: string) => ({ title: s }), rest => rest) : (v: Full | string) => Draft
+>v : string | Full
+>match(v, (s: string) => ({ title: s }), rest => rest) : { title: string; } | Full
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | Full
+>(s: string) => ({ title: s }) : (s: string) => { title: string; }
+>s : string
+>({ title: s }) : { title: string; }
+>{ title: s } : { title: string; }
+>title : string
+>s : string
+>rest => rest : (rest: Full) => Full
+>rest : Full
+>rest : Full
+
+class Shelf { readonly item: Draft; constructor(item: Draft) { this.item = item; } }
+>Shelf : Shelf
+>item : Draft
+>item : Draft
+>this.item = item : Draft
+>this.item : Draft
+>this : Shelf
+>item : Draft
+>item : Draft
+
+new Shelf(full);
+>new Shelf(full) : Shelf
+>Shelf : typeof Shelf
+>full : Full
+
+// Functions that are passed on.
+const kindOfFull: (d: Full) => string = (d: Draft) => "draft";
+>kindOfFull : (d: Full) => string
+>d : Full
+>(d: Draft) => "draft" : (d: Draft) => string
+>d : Draft
+>"draft" : "draft"
+
+const kind = (d: Draft) => "draft";
+>kind : (d: Draft) => string
+>(d: Draft) => "draft" : (d: Draft) => string
+>d : Draft
+>"draft" : "draft"
+
+const kindLater: (d: Full) => string = kind;
+>kindLater : (d: Full) => string
+>d : Full
+>kind : (d: Draft) => string
+
+[full].map(keep);
+>[full].map(keep) : Draft[]
+>[full].map : <R>(f: (value: Full) => R) => R[]
+>[full] : Full[]
+>full : Full
+>map : <R>(f: (value: Full) => R) => R[]
+>keep : (d: Draft) => Draft
+
+const makeFull = () => full;
+>makeFull : () => Full
+>() => full : () => Full
+>full : Full
+
+const make: () => Draft = makeFull;
+>make : () => Draft
+>makeFull : () => Full
+
+// Nothing is lost, or no later member would keep it.
+const typed: Numbered = full;
+>typed : Numbered
+>full : Full
+
+const fine: Draft = typed;
+>fine : Draft
+>typed : Numbered
+
+const swapped: Numbered | Titled = full;
+>swapped : Numbered | Titled
+>full : Full
+
+const plain: Titled = full;
+>plain : Titled
+>full : Full
+
+const titled: Draft = { title: "x" };
+>titled : Draft
+>{ title: "x" } : { title: string; }
+>title : string
+>"x" : "x"
+
+const amount: double | bigint = 3;
+>amount : double | bigint
+>3 : 3
+
+// Each member keeps something that the other one loses.
+const found: { id: bigint } | { name: string; city: string } = { id: 1, name: "Ann", city: "Graz" };
+>found : { id: bigint; } | { name: string; city: string; }
+>id : bigint
+>name : string
+>city : string
+>{ id: 1, name: "Ann", city: "Graz" } : { id: bigint; name: string; city: string; }
+>id : bigint
+>1 : 1
+>name : string
+>"Ann" : "Ann"
+>city : string
+>"Graz" : "Graz"
+
+type A = { x: 1; y?: string };
+>A : A
+>x : 1
+>y : string | undefined
+
+type B = { x: 1; z?: string };
+>B : B
+>x : 1
+>z : string | undefined
+
+const joined = (b: boolean, first: A, second: B) => b ? first : second;
+>joined : (b: boolean, first: A, second: B) => A | B
+>(b: boolean, first: A, second: B) => b ? first : second : (b: boolean, first: A, second: B) => A | B
+>b : boolean
+>first : A
+>second : B
+>b ? first : second : A | B
+>b : boolean
+>first : A
+>second : B
+
+const both = (): A | B => ({ x: 1, y: "y", z: "z" });
+>both : () => A | B
+>(): A | B => ({ x: 1, y: "y", z: "z" }) : () => A | B
+>({ x: 1, y: "y", z: "z" }) : { x: 1; y: string; z: string; }
+>{ x: 1, y: "y", z: "z" } : { x: 1; y: string; z: string; }
+>x : 1
+>1 : 1
+>y : string
+>"y" : "y"
+>z : string
+>"z" : "z"
+
+const a: A = { x: 1 };
+>a : A
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+
+const b: B = { x: 1 };
+>b : B
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+
+const either = joined(true, a, b);
+>either : A | B
+>joined(true, a, b) : A | B
+>joined : (b: boolean, first: A, second: B) => A | B
+>true : true
+>a : A
+>b : B
+
+const passed = (v: { x: 1; y: string; z: string }, f: (v: typeof either) => string) => f(v);
+>passed : (v: { x: 1; y: string; z: string; }, f: (v: typeof either) => string) => string
+>(v: { x: 1; y: string; z: string }, f: (v: typeof either) => string) => f(v) : (v: { x: 1; y: string; z: string; }, f: (v: typeof either) => string) => string
+>v : { x: 1; y: string; z: string; }
+>x : 1
+>y : string
+>z : string
+>f : (v: typeof either) => string
+>v : A | B
+>either : A | B
+>f(v) : string
+>f : (v: typeof either) => string
+>v : { x: 1; y: string; z: string; }
+
+// The entries of a dictionary, a union of literals, a number that changes, and parts that are deeper.
+const texts: { a: string } | { [key: string]: string } = { a: "1", b: "2" };
+>texts : { a: string; } | { [key: string]: string; }
+>a : string
+>key : string
+>{ a: "1", b: "2" } : { a: string; b: string; }
+>a : string
+>"1" : "1"
+>b : string
+>"2" : "2"
+
+type Status = { kind: "ok" } | { kind: "ok" | "error"; message: string };
+>Status : Status
+>kind : "ok"
+>kind : "ok" | "error"
+>message : string
+
+const status: Status = { kind: "ok", message: "fine" };
+>status : Status
+>{ kind: "ok", message: "fine" } : { kind: "ok"; message: string; }
+>kind : "ok"
+>"ok" : "ok"
+>message : string
+>"fine" : "fine"
+
+const point: { x: double } | { x: bigint; y: string } = { x: 3, y: "y" };
+>point : { x: double; } | { x: bigint; y: string; }
+>x : double
+>x : bigint
+>y : string
+>{ x: 3, y: "y" } : { x: 3; y: string; }
+>x : 3
+>3 : 3
+>y : string
+>"y" : "y"
+
+type Tree = { label: string } | { label?: string; kids: Tree[] };
+>Tree : Tree
+>label : string
+>label : string | undefined
+>kids : Tree[]
+
+type Named = { label: string; kids: Named[] };
+>Named : Named
+>label : string
+>kids : Named[]
+
+const root: Named = { label: "root", kids: [{ label: "leaf", kids: [] }] };
+>root : Named
+>{ label: "root", kids: [{ label: "leaf", kids: [] }] } : { label: string; kids: { label: string; kids: []; }[]; }
+>label : string
+>"root" : "root"
+>kids : { label: string; kids: []; }[]
+>[{ label: "leaf", kids: [] }] : { label: string; kids: []; }[]
+>{ label: "leaf", kids: [] } : { label: string; kids: []; }
+>label : string
+>"leaf" : "leaf"
+>kids : []
+>[] : []
+
+const tree: Tree = root;
+>tree : Tree
+>root : Named
+
+type Outer = { v: Titled; w: string } | { v: Numbered; w?: string };
+>Outer : Outer
+>v : Titled
+>w : string
+>v : Numbered
+>w : string | undefined
+
+const outer: Outer = { v: full, w: "w" };
+>outer : Outer
+>{ v: full, w: "w" } : { v: Full; w: string; }
+>v : Full
+>full : Full
+>w : string
+>"w" : "w"
+
+// A record that is split by its literals.
+type Split = { kind: "a"; x: bigint } | { kind: "b"; x: bigint } | { kind: "a"; x?: bigint; y: string };
+>Split : Split
+>kind : "a"
+>x : bigint
+>kind : "b"
+>x : bigint
+>kind : "a"
+>x : bigint | undefined
+>y : string
+
+const split = (v: { kind: "a" | "b"; x: bigint; y: string }): Split => v;
+>split : (v: { kind: "a" | "b"; x: bigint; y: string; }) => Split
+>(v: { kind: "a" | "b"; x: bigint; y: string }): Split => v : (v: { kind: "a" | "b"; x: bigint; y: string; }) => Split
+>v : { kind: "a" | "b"; x: bigint; y: string; }
+>kind : "a" | "b"
+>x : bigint
+>y : string
+>v : { kind: "a" | "b"; x: bigint; y: string; }
+
+// Types that grow.
+type Deep<T> = { v: { title: T } | { title?: T; id: bigint }; n?: Deep<T[]> };
+>Deep : Deep<T>
+>v : { title: T; } | { title?: T; id: bigint; }
+>title : T
+>title : T | undefined
+>id : bigint
+>n : Deep<T[]> | undefined
+
+type Exact<T> = { v: { title: T; id: bigint }; n?: Exact<T[]> };
+>Exact : Exact<T>
+>v : { title: T; id: bigint; }
+>title : T
+>id : bigint
+>n : Exact<T[]> | undefined
+
+const deep = (exact: Exact<string>): Deep<string> => exact;
+>deep : (exact: Exact<string>) => Deep<string>
+>(exact: Exact<string>): Deep<string> => exact : (exact: Exact<string>) => Deep<string>
+>exact : Exact<string>
+>exact : Exact<string>
+
+// A function loses a property of its result, a property of an argument, or a way to call it.
+const load: (() => Titled) | (() => Numbered) = makeFull;
+>load : (() => Titled) | (() => Numbered)
+>makeFull : () => Full
+
+const describe = (d: { title?: string; id?: bigint }) => `${d.title ?? "none"} ${d.id ?? "none"}`;
+>describe : (d: { title?: string; id?: bigint; }) => string
+>(d: { title?: string; id?: bigint }) => `${d.title ?? "none"} ${d.id ?? "none"}` : (d: { title?: string; id?: bigint; }) => string
+>d : { title?: string; id?: bigint; }
+>title : string | undefined
+>id : bigint | undefined
+>`${d.title ?? "none"} ${d.id ?? "none"}` : string
+>d.title ?? "none" : string | "none"
+>d.title : string | undefined
+>d : { title?: string; id?: bigint; }
+>title : string | undefined
+>"none" : "none"
+>d.id ?? "none" : bigint | "none"
+>d.id : bigint | undefined
+>d : { title?: string; id?: bigint; }
+>id : bigint | undefined
+>"none" : "none"
+
+const handler: ((d: Titled) => string) | ((d: Numbered) => string) = describe;
+>handler : ((d: Titled) => string) | ((d: Numbered) => string)
+>d : Titled
+>d : Numbered
+>describe : (d: { title?: string; id?: bigint; }) => string
+
+const silent = () => "silent";
+>silent : () => string
+>() => "silent" : () => string
+>"silent" : "silent"
+
+const listener: ((name: string) => string) | ((count: bigint) => string) = silent;
+>listener : ((name: string) => string) | ((count: bigint) => string)
+>name : string
+>count : bigint
+>silent : () => string
+
+const optional = (a: string, b?: bigint) => a;
+>optional : (a: string, b?: bigint) => string
+>(a: string, b?: bigint) => a : (a: string, b?: bigint) => string
+>a : string
+>b : bigint | undefined
+>a : string
+
+const arguments2: ((a: string) => string) | ((a: string, b: bigint) => bigint | string) = optional;
+>arguments2 : ((a: string) => string) | ((a: string, b: bigint) => bigint | string)
+>a : string
+>a : string
+>b : bigint
+>optional : (a: string, b?: bigint) => string
+
+const discarded: ((a: string) => void) | ((a: bigint) => string) = silent;
+>discarded : ((a: string) => void) | ((a: bigint) => string)
+>a : string
+>a : bigint
+>silent : () => string
+
+const fineFunction: ((name: string) => string) | bigint = silent;
+>fineFunction : ((name: string) => string) | bigint
+>name : string
+>silent : () => string
+
+// Generic code: the types that are known where the conversion is written decide.
+const orNumbered = <T>(v: T): T | Numbered => full;
+>orNumbered : <T>(v: T) => T | Numbered
+><T>(v: T): T | Numbered => full : <T>(v: T) => T | Numbered
+>v : T
+>full : Full
+
+const orDraft = <T>(v: T): T | Draft => full;
+>orDraft : <T>(v: T) => T | Draft
+><T>(v: T): T | Draft => full : <T>(v: T) => T | Draft
+>v : T
+>full : Full
+
+const withItem = <T>(item: T): { a: string } | { a?: string; item: T } => ({ a: "a", item });
+>withItem : <T>(item: T) => { a: string; } | { a?: string; item: T; }
+><T>(item: T): { a: string } | { a?: string; item: T } => ({ a: "a", item }) : <T>(item: T) => { a: string; } | { a?: string; item: T; }
+>item : T
+>a : string
+>a : string | undefined
+>item : T
+>({ a: "a", item }) : { a: string; item: T; }
+>{ a: "a", item } : { a: string; item: T; }
+>a : string
+>"a" : "a"
+>item : T
+
+const constrained = <T extends Full>(v: T): Draft => v;
+>constrained : <T extends Full>(v: T) => Draft
+><T extends Full>(v: T): Draft => v : <T extends Full>(v: T) => Draft
+>v : T
+>v : T
+
+const same = <T>(v: T): T => v;
+>same : <T>(v: T) => T
+><T>(v: T): T => v : <T>(v: T) => T
+>v : T
+>v : T
+
+same<Draft>(full);
+>same<Draft>(full) : Draft
+>same : <T>(v: T) => T
+>full : Full
+
+const apply = <T>(v: T, f: (v: T) => string) => f(v);
+>apply : <T>(v: T, f: (v: T) => string) => string
+><T>(v: T, f: (v: T) => string) => f(v) : <T>(v: T, f: (v: T) => string) => string
+>v : T
+>f : (v: T) => string
+>v : T
+>f(v) : string
+>f : (v: T) => string
+>v : T
+
+apply(full, kind);
+>apply(full, kind) : string
+>apply : <T>(v: T, f: (v: T) => string) => string
+>full : Full
+>kind : (d: Draft) => string
+
+const known = <T>(v: T) => match(v, (_: null) => "none", rest => rest);
+>known : <T>(v: T) => "none" | Unmatched<T, null>
+><T>(v: T) => match(v, (_: null) => "none", rest => rest) : <T>(v: T) => "none" | Unmatched<T, null>
+>v : T
+>match(v, (_: null) => "none", rest => rest) : "none" | Unmatched<T, null>
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(_: null) => "none" : (_: null) => "none"
+>_ : null
+>"none" : "none"
+>rest => rest : (rest: Unmatched<T, null>) => Unmatched<T, null>
+>rest : Unmatched<T, null>
+>rest : Unmatched<T, null>
+
+known<Draft | null>(full);
+>known<Draft | null>(full) : "none" | Draft
+>known : <T>(v: T) => "none" | Unmatched<T, null>
+>full : Full
+
+// A declared type and a parameter still can't have members that convert to each other, or to an earlier one.
+type Declared = A | B;
+>Declared : Declared
+
+const parameter = (v: A | B) => v;
+>parameter : (v: A | B) => A | B
+>(v: A | B) => v : (v: A | B) => A | B
+>v : A | B
+>v : A | B
+
+const variable: A | B = { x: 1 };
+>variable : A | B
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+
+const handlerOf = (v: A | string) => match(v, (r: A | B) => "record", _ => "text");
+>handlerOf : (v: A | string) => "record" | "text"
+>(v: A | string) => match(v, (r: A | B) => "record", _ => "text") : (v: A | string) => "record" | "text"
+>v : string | A
+>match(v, (r: A | B) => "record", _ => "text") : "record" | "text"
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : string | A
+>(r: A | B) => "record" : (r: A | B) => "record"
+>r : A | B
+>"record" : "record"
+>_ => "text" : (_: string) => "text"
+>_ : string
+>"text" : "text"
+
+type Late = Titled | Full;
+>Late : Late
+
+type Returned = () => A | B;
+>Returned : Returned
+
+const written = (b: boolean, first: A, second: B): A | B => b ? first : second;
+>written : (b: boolean, first: A, second: B) => A | B
+>(b: boolean, first: A, second: B): A | B => b ? first : second : (b: boolean, first: A, second: B) => A | B
+>b : boolean
+>first : A
+>second : B
+>b ? first : second : A | B
+>b : boolean
+>first : A
+>second : B
+

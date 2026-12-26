@@ -7,7 +7,7 @@ const primitive = <T>(v: T): string => match(v, (s: string) => "string " + s, (d
 >primitive : <T>(v: T) => string
 ><T>(v: T): string => match(v, (s: string) => "string " + s, (d: double) => "double", (n: null) => "null", rest => "other") : <T>(v: T) => string
 >v : T
->match(v, (s: string) => "string " + s, (d: double) => "double", (n: null) => "null", rest => "other") : string
+>match(v, (s: string) => "string " + s, (d: double) => "double", (n: null) => "null", rest => "other") : string | "double" | "null" | "other"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(s: string) => "string " + s : (s: string) => string
@@ -159,7 +159,7 @@ const same = <T>(v: T): T => match(v, (s: string) => v, rest => rest);
 >same : <T>(v: T) => T
 ><T>(v: T): T => match(v, (s: string) => v, rest => rest) : <T>(v: T) => T
 >v : T
->match(v, (s: string) => v, rest => rest) : T
+>match(v, (s: string) => v, rest => rest) : T | Unmatched<T, string>
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(s: string) => v : (s: string) => T
@@ -173,7 +173,7 @@ const covered = <T extends double | string>(v: T): string => match(v, (s: string
 >covered : <T extends double | string>(v: T) => string
 ><T extends double | string>(v: T): string => match(v, (s: string) => s, (d: double) => "double") : <T extends double | string>(v: T) => string
 >v : T
->match(v, (s: string) => s, (d: double) => "double") : string
+>match(v, (s: string) => s, (d: double) => "double") : string | "double"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(s: string) => s : (s: string) => string
@@ -198,7 +198,7 @@ const twice = <T>(v: T): T => match(v, (s: string) => v, (n: null) => v, rest =>
 >twice : <T>(v: T) => T
 ><T>(v: T): T => match(v, (s: string) => v, (n: null) => v, rest => rest) : <T>(v: T) => T
 >v : T
->match(v, (s: string) => v, (n: null) => v, rest => rest) : T
+>match(v, (s: string) => v, (n: null) => v, rest => rest) : T | Unmatched<Unmatched<T, string>, null>
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(s: string) => v : (s: string) => T
@@ -215,7 +215,7 @@ const asDouble = <T extends double | string>(v: T): double => match(v, (s: strin
 >asDouble : <T extends double | string>(v: T) => double
 ><T extends double | string>(v: T): double => match(v, (s: string) => 0.0, rest => rest / 2) : <T extends double | string>(v: T) => double
 >v : T
->match(v, (s: string) => 0.0, rest => rest / 2) : double
+>match(v, (s: string) => 0.0, rest => rest / 2) : 0.0 | double
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(s: string) => 0.0 : (s: string) => 0.0
@@ -445,10 +445,10 @@ console.log(dictionary({ a: 1.5, b: 2.5 }), dictionary({ a: 1.5, b: "b" }), dict
 >[] : []
 
 const choice = <T>(v: T) => match(v, (o: { a: string } | { b: string } | string) => o, rest => "other");
->choice : <T>(v: T) => string | { a: string; } | { b: string; }
-><T>(v: T) => match(v, (o: { a: string } | { b: string } | string) => o, rest => "other") : <T>(v: T) => string | { a: string; } | { b: string; }
+>choice : <T>(v: T) => string | { a: string; } | { b: string; } | "other"
+><T>(v: T) => match(v, (o: { a: string } | { b: string } | string) => o, rest => "other") : <T>(v: T) => string | { a: string; } | { b: string; } | "other"
 >v : T
->match(v, (o: { a: string } | { b: string } | string) => o, rest => "other") : string | { a: string; } | { b: string; }
+>match(v, (o: { a: string } | { b: string } | string) => o, rest => "other") : string | { a: string; } | { b: string; } | "other"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(o: { a: string } | { b: string } | string) => o : (o: { a: string; } | { b: string; } | string) => string | { a: string; } | { b: string; }
@@ -465,25 +465,25 @@ console.log(choice({ b: "b", c: 1 }), choice({ a: "a", b: "b" }), choice("s"), c
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->choice({ b: "b", c: 1 }) : string | { a: string; } | { b: string; }
->choice : <T>(v: T) => string | { a: string; } | { b: string; }
+>choice({ b: "b", c: 1 }) : string | { a: string; } | { b: string; } | "other"
+>choice : <T>(v: T) => string | { a: string; } | { b: string; } | "other"
 >{ b: "b", c: 1 } : { b: string; c: bigint; }
 >b : string
 >"b" : "b"
 >c : bigint
 >1 : 1
->choice({ a: "a", b: "b" }) : string | { a: string; } | { b: string; }
->choice : <T>(v: T) => string | { a: string; } | { b: string; }
+>choice({ a: "a", b: "b" }) : string | { a: string; } | { b: string; } | "other"
+>choice : <T>(v: T) => string | { a: string; } | { b: string; } | "other"
 >{ a: "a", b: "b" } : { a: string; b: string; }
 >a : string
 >"a" : "a"
 >b : string
 >"b" : "b"
->choice("s") : string | { a: string; } | { b: string; }
->choice : <T>(v: T) => string | { a: string; } | { b: string; }
+>choice("s") : string | { a: string; } | { b: string; } | "other"
+>choice : <T>(v: T) => string | { a: string; } | { b: string; } | "other"
 >"s" : "s"
->choice({ c: 1 }) : string | { a: string; } | { b: string; }
->choice : <T>(v: T) => string | { a: string; } | { b: string; }
+>choice({ c: 1 }) : string | { a: string; } | { b: string; } | "other"
+>choice : <T>(v: T) => string | { a: string; } | { b: string; } | "other"
 >{ c: 1 } : { c: bigint; }
 >c : bigint
 >1 : 1
@@ -823,7 +823,7 @@ const part = <T>(v: { x: T }): { x: T } => match(v, (o: { x: string }) => v, res
 >v : { x: T; }
 >x : T
 >x : T
->match(v, (o: { x: string }) => v, rest => rest) : { x: T; }
+>match(v, (o: { x: string }) => v, rest => rest) : { x: T; } | { x: Unmatched<T, string>; }
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : { x: T; }
 >(o: { x: string }) => v : (o: { x: string; }) => { x: T; }
@@ -1035,10 +1035,10 @@ const call = (v: F | G) => match(v, (f: F) => f(), g => g() + 1.0);
 >1.0 : 1.0
 
 const callKnown = (v: Same) => match(known<Same>(v), (s: "none") => s, rest => call(rest));
->callKnown : (v: Same) => string | double
->(v: Same) => match(known<Same>(v), (s: "none") => s, rest => call(rest)) : (v: Same) => string | double
+>callKnown : (v: Same) => string | "none" | double
+>(v: Same) => match(known<Same>(v), (s: "none") => s, rest => call(rest)) : (v: Same) => string | "none" | double
 >v : Same
->match(known<Same>(v), (s: "none") => s, rest => call(rest)) : string | double
+>match(known<Same>(v), (s: "none") => s, rest => call(rest)) : string | "none" | double
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >known<Same>(v) : "none" | F | G
 >known : <T>(v: T) => "none" | Unmatched<T, null>
@@ -1057,16 +1057,16 @@ console.log(callKnown(() => "f"), callKnown(() => 1.5), callKnown(null));
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->callKnown(() => "f") : string | double
->callKnown : (v: Same) => string | double
+>callKnown(() => "f") : string | "none" | double
+>callKnown : (v: Same) => string | "none" | double
 >() => "f" : () => string
 >"f" : "f"
->callKnown(() => 1.5) : string | double
->callKnown : (v: Same) => string | double
+>callKnown(() => 1.5) : string | "none" | double
+>callKnown : (v: Same) => string | "none" | double
 >() => 1.5 : () => double
 >1.5 : 1.5
->callKnown(null) : string | double
->callKnown : (v: Same) => string | double
+>callKnown(null) : string | "none" | double
+>callKnown : (v: Same) => string | "none" | double
 
 type Changed = { k: "a"; f: F } | { k: string; f: G } | { k: string; f: H };
 >Changed : Changed
@@ -1096,7 +1096,7 @@ const callChanged = (v: Changed): string => match(cut<Changed>(v), (s: "a") => s
 >callChanged : (v: Changed) => string
 >(v: Changed): string => match(cut<Changed>(v), (s: "a") => s,    (o: { k: "a"; f: F }) => "F", (o: { f: G }) => `G ${o.f()}`, (o: { f: H }) => `H ${o.f()}`) : (v: Changed) => string
 >v : Changed
->match(cut<Changed>(v), (s: "a") => s,    (o: { k: "a"; f: F }) => "F", (o: { f: G }) => `G ${o.f()}`, (o: { f: H }) => `H ${o.f()}`) : string
+>match(cut<Changed>(v), (s: "a") => s,    (o: { k: "a"; f: F }) => "F", (o: { f: G }) => `G ${o.f()}`, (o: { f: H }) => `H ${o.f()}`) : string | "a" | "F"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >cut<Changed>(v) : "a" | Changed
 >cut : <T>(v: T) => "a" | Unmatched<T, { k: "a"; }>

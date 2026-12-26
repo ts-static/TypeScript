@@ -70,19 +70,19 @@ const list = <T>(element: Decoder<T>): Decoder<T[]> => {
 >path : string
 
         match(
->match(            items,            ([first, ...rest]: [Json, ...Json[]]) =>                match(                    element(first, `${path}[${index}]`),                    (e: Error) => e,                    v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]),                ),            _ => [],        ) : Error | T[]
+>match(            items,            ([first, ...rest]: [Json, ...Json[]]) =>                match(                    element(first, `${path}[${index}]`),                    (e: Error) => e,                    v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]),                ),            _ => [],        ) : Error | (Unmatched<T, Error> | T)[] | []
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 
             items,
 >items : Json[]
 
             ([first, ...rest]: [Json, ...Json[]]) =>
->([first, ...rest]: [Json, ...Json[]]) =>                match(                    element(first, `${path}[${index}]`),                    (e: Error) => e,                    v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]),                ) : ([first, ...rest]: [Json, ...Json[]]) => Error | T[]
+>([first, ...rest]: [Json, ...Json[]]) =>                match(                    element(first, `${path}[${index}]`),                    (e: Error) => e,                    v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]),                ) : ([first, ...rest]: [Json, ...Json[]]) => Error | (Unmatched<T, Error> | T)[]
 >first : Json
 >rest : Json[]
 
                 match(
->match(                    element(first, `${path}[${index}]`),                    (e: Error) => e,                    v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]),                ) : Error | T[]
+>match(                    element(first, `${path}[${index}]`),                    (e: Error) => e,                    v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]),                ) : Error | (Unmatched<T, Error> | T)[]
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 
                     element(first, `${path}[${index}]`),
@@ -99,9 +99,9 @@ const list = <T>(element: Decoder<T>): Decoder<T[]> => {
 >e : Error
 
                     v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]),
->v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]) : (v: Unmatched<T, Error>) => Error | T[]
+>v => match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]) : (v: Unmatched<T, Error>) => Error | (Unmatched<T, Error> | T)[]
 >v : Unmatched<T, Error>
->match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]) : Error | T[]
+>match(decodeFrom(rest, index + 1, path), (e: Error) => e, vs => [v, ...vs]) : Error | (Unmatched<T, Error> | T)[]
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >decodeFrom(rest, index + 1, path) : T[] | Error
 >decodeFrom : (items: Json[], index: bigint, path: string) => T[] | Error
@@ -113,9 +113,9 @@ const list = <T>(element: Decoder<T>): Decoder<T[]> => {
 >(e: Error) => e : (e: Error) => Error
 >e : Error
 >e : Error
->vs => [v, ...vs] : (vs: T[]) => T[]
+>vs => [v, ...vs] : (vs: T[]) => (Unmatched<T, Error> | T)[]
 >vs : T[]
->[v, ...vs] : T[]
+>[v, ...vs] : (Unmatched<T, Error> | T)[]
 >v : Unmatched<T, Error>
 >...vs : T
 >vs : T[]
@@ -341,7 +341,7 @@ for (const example of examples) {
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->match(JSON.parse(example), (_: Error) => "invalid JSON", json => match(order(json, "order"), ({ message }: Error) => message, o => o)) : string | Order
+>match(JSON.parse(example), (_: Error) => "invalid JSON", json => match(order(json, "order"), ({ message }: Error) => message, o => o)) : string | "invalid JSON" | Order
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >JSON.parse(example) : Json | Error
 >JSON.parse : (text: string) => Json | Error

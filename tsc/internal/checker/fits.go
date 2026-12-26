@@ -1324,7 +1324,12 @@ func (p *conversionPlanner) buildMemberFit(source *Type, tested *Type, target *T
 		return nil
 	}
 	var targets []*Type
-	for _, t := range target.Distributed() {
+	members = target.Distributed()
+	if same := p.c.findIdentical(source, members); same != nil && !open {
+		// As in firstMatch, the value stays as it is.
+		members = []*Type{same}
+	}
+	for _, t := range members {
 		relation := p.relateOpenFit(source, t, open)
 		if !relation.never {
 			targets = append(targets, t)
@@ -1336,7 +1341,15 @@ func (p *conversionPlanner) buildMemberFit(source *Type, tested *Type, target *T
 		}
 	}
 	if len(targets) == 1 && targets[0] != target {
-		return p.buildMemberFit(source, tested, targets[0], key.sourceUnion, key.targetUnion, open)
+		part := p.buildMemberFit(source, tested, targets[0], key.sourceUnion, key.targetUnion, open)
+		if open || !p.c.isTypeAssignableTo(source, targets[0]) {
+			return part
+		}
+		return p.plan(key, func(plan *conversionPlan) {
+			plan.kind = conversionPlanKindChoice
+			plan.elements = []*conversionPlan{part}
+			p.checkChoice(plan, source, targets[0], members)
+		})
 	}
 	if p.kindOf(target) == valueKindNominal {
 		return nil

@@ -1,10 +1,10 @@
 # A known key has a type that the value under a computed key lost
 
-Status: ready-for-agent
+Status: done
 Part of: 204, "The type and the emitted code choose different members of a union"
 Effect: a false type
 Milestone: 1b
-Blocked by: 152, check again after it
+Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
 Read: type theory "Literals with keys that aren't known", tickets 49 and 70, `getTypeOfComputedLiteral` in `checker/staticdictionaries.go`
@@ -29,6 +29,10 @@ Found with model 18 (ticket 52) on 2026-12-26, at f5479906e8.
 
 ## Done when
 
-- [ ] The program prints 3
-- [ ] Tests cover records, numbers, lists, functions with labels, the spread of a dictionary, and code without type parameters
-- [ ] Model 18 finds no false type without its exclusion for 185, `isLeftOut("185")`, which is then removed
+- [x] The program prints 3
+- [x] Tests cover records, numbers, lists, functions with labels, the spread of a dictionary, and code without type parameters
+- [x] Model 18 finds no false type without its exclusion for 185, `isLeftOut("185")`, which is then removed
+
+## Result
+
+Done with ticket 152: the value under the computed key keeps its type, so nothing is converted. Tests: `staticJoinedPlaces`.

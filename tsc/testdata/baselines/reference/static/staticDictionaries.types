@@ -243,8 +243,8 @@ const half = (v: One, k: string): double => (v[k] ?? 0.0) / 2.0;
 >v : One
 >k : string
 >(v[k] ?? 0.0) / 2.0 : double
->(v[k] ?? 0.0) : double
->v[k] ?? 0.0 : double
+>(v[k] ?? 0.0) : double | 0.0
+>v[k] ?? 0.0 : double | 0.0
 >v[k] : double | undefined
 >v : One
 >k : string
@@ -1378,7 +1378,7 @@ const which = (v: { a: bigint } | D): string => match(v, (r: { a: bigint }) => `
 >(v: { a: bigint } | D): string => match(v, (r: { a: bigint }) => `record ${r.a}`, (d: D) => "dictionary") : (v: { a: bigint; } | D) => string
 >v : { a: bigint; } | D
 >a : bigint
->match(v, (r: { a: bigint }) => `record ${r.a}`, (d: D) => "dictionary") : string
+>match(v, (r: { a: bigint }) => `record ${r.a}`, (d: D) => "dictionary") : string | "dictionary"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : { a: bigint; } | D
 >(r: { a: bigint }) => `record ${r.a}` : (r: { a: bigint; }) => string
@@ -1447,7 +1447,7 @@ const find = (d: D): string => match(d, (r: { a: string }) => r.a, d => "none");
 >find : (d: D) => string
 >(d: D): string => match(d, (r: { a: string }) => r.a, d => "none") : (d: D) => string
 >d : D
->match(d, (r: { a: string }) => r.a, d => "none") : string
+>match(d, (r: { a: string }) => r.a, d => "none") : string | "none"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >d : D
 >(r: { a: string }) => r.a : (r: { a: string; }) => string
@@ -1464,7 +1464,7 @@ const findKnown = (d: D): string => match(d, (v: Known) => v.a, d => "none");
 >findKnown : (d: D) => string
 >(d: D): string => match(d, (v: Known) => v.a, d => "none") : (d: D) => string
 >d : D
->match(d, (v: Known) => v.a, d => "none") : string
+>match(d, (v: Known) => v.a, d => "none") : string | "none"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >d : D
 >(v: Known) => v.a : (v: Known) => string
@@ -1638,7 +1638,7 @@ const orRecord = (v: { a: bigint } | D): string => match(v, (r: { a: bigint }) =
 >(v: { a: bigint } | D): string => match(v, (r: { a: bigint }) => `record ${r.a}`, d => "dictionary") : (v: { a: bigint; } | D) => string
 >v : { a: bigint; } | D
 >a : bigint
->match(v, (r: { a: bigint }) => `record ${r.a}`, d => "dictionary") : string
+>match(v, (r: { a: bigint }) => `record ${r.a}`, d => "dictionary") : string | "dictionary"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : { a: bigint; } | D
 >(r: { a: bigint }) => `record ${r.a}` : (r: { a: bigint; }) => string
@@ -1652,8 +1652,8 @@ const orRecord = (v: { a: bigint } | D): string => match(v, (r: { a: bigint }) =
 >d : D
 >"dictionary" : "dictionary"
 
-console.log(orRecord(orD<{ a: bigint }>({ a: 1 })), orRecord(orD<{ a: bigint }>({ a: "x" })), orD<{ a: string }>({ a: "x", b: "y" }));
->console.log(orRecord(orD<{ a: bigint }>({ a: 1 })), orRecord(orD<{ a: bigint }>({ a: "x" })), orD<{ a: string }>({ a: "x", b: "y" })) : void
+console.log(orRecord(orD<{ a: bigint }>({ a: 1 })), orRecord(orD<{ a: bigint }>({ a: "x" })), orD<{ a: string }>({ a: "x" }));
+>console.log(orRecord(orD<{ a: bigint }>({ a: 1 })), orRecord(orD<{ a: bigint }>({ a: "x" })), orD<{ a: string }>({ a: "x" })) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
@@ -1673,14 +1673,12 @@ console.log(orRecord(orD<{ a: bigint }>({ a: 1 })), orRecord(orD<{ a: bigint }>(
 >{ a: "x" } : { a: string; }
 >a : string
 >"x" : "x"
->orD<{ a: string }>({ a: "x", b: "y" }) : { a: string; } | D
+>orD<{ a: string }>({ a: "x" }) : { a: string; } | D
 >orD : <T>(v: T | D) => T | D
 >a : string
->{ a: "x", b: "y" } : { a: string; b: string; }
+>{ a: "x" } : { a: string; }
 >a : string
 >"x" : "x"
->b : string
->"y" : "y"
 
 console.log(orD<Known>({ b: "y" }), orD<{ a: string }>(forget(known)));
 >console.log(orD<Known>({ b: "y" }), orD<{ a: string }>(forget(known))) : void
@@ -1700,9 +1698,9 @@ console.log(orD<Known>({ b: "y" }), orD<{ a: string }>(forget(known)));
 >known : Known
 
 // Literals whose expected type is a union with a dictionary, or `{}`
-const e1: { x: double } | { [key: string]: double } = { x: 1, [key("y")]: 2 };
->e1 : { x: double; } | { [key: string]: double; }
->x : double
+const e1: { x: string } | { [key: string]: double } = { x: 1, [key("y")]: 2 };
+>e1 : { x: string; } | { [key: string]: double; }
+>x : string
 >key : string
 >{ x: 1, [key("y")]: 2 } : { [x: string]: 1 | 2; x: 1 | 2; }
 >x : 1
@@ -1766,7 +1764,7 @@ console.log(e1, e2, e3, e4, e5);
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->e1 : { x: double; } | { [key: string]: double; }
+>e1 : { [key: string]: double; }
 >e2 : { [key: string]: string; }
 >e3 : { [key: string]: Json; }
 >e4 : {}

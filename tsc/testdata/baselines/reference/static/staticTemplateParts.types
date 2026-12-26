@@ -252,11 +252,11 @@ console.log(skip("a:1"), all("a:1"), tail("a:1"));
 >"a:1" : "a:1"
 
 const lazy = (value: { from: string }) => match(value, ({ from: [host, port] }: { from: Address }) => `${host}, ${port}`, rest => "none");
->lazy : (value: { from: string; }) => string
->(value: { from: string }) => match(value, ({ from: [host, port] }: { from: Address }) => `${host}, ${port}`, rest => "none") : (value: { from: string; }) => string
+>lazy : (value: { from: string; }) => string | "none"
+>(value: { from: string }) => match(value, ({ from: [host, port] }: { from: Address }) => `${host}, ${port}`, rest => "none") : (value: { from: string; }) => string | "none"
 >value : { from: string; }
 >from : string
->match(value, ({ from: [host, port] }: { from: Address }) => `${host}, ${port}`, rest => "none") : string
+>match(value, ({ from: [host, port] }: { from: Address }) => `${host}, ${port}`, rest => "none") : string | "none"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >value : { from: string; }
 >({ from: [host, port] }: { from: Address }) => `${host}, ${port}` : ({ from: [host, port] }: { from: Address; }) => string
@@ -276,13 +276,13 @@ console.log(lazy({ from: "x:9" }), lazy({ from: "x" }));
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->lazy({ from: "x:9" }) : string
->lazy : (value: { from: string; }) => string
+>lazy({ from: "x:9" }) : string | "none"
+>lazy : (value: { from: string; }) => string | "none"
 >{ from: "x:9" } : { from: string; }
 >from : string
 >"x:9" : "x:9"
->lazy({ from: "x" }) : string
->lazy : (value: { from: string; }) => string
+>lazy({ from: "x" }) : string | "none"
+>lazy : (value: { from: string; }) => string | "none"
 >{ from: "x" } : { from: string; }
 >from : string
 >"x" : "x"
@@ -328,7 +328,7 @@ const types = ([s, d, i, e, b, c, n]: `${string},${double},${bigint},${decimal},
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->[s, d, i, e, b, c, n] : (string | boolean | double | bigint | decimal)[]
+>[s, d, i, e, b, c, n] : (string | boolean | double | bigint | decimal | "x" | "y" | 1 | 2)[]
 >s : string
 >d : double
 >i : bigint
@@ -401,11 +401,11 @@ const choice = ([a, b]: `${"a" | "ab"}${"bc" | "c"}`) => [a, b];
 >b : "bc" | "c"
 
 const shortest = ([a, b]: `${string}${"a" | "ba"}`) => [a, b];
->shortest : ([a, b]: `${string}${"a" | "ba"}`) => string[]
->([a, b]: `${string}${"a" | "ba"}`) => [a, b] : ([a, b]: `${string}${"a" | "ba"}`) => string[]
+>shortest : ([a, b]: `${string}${"a" | "ba"}`) => (string | "a" | "ba")[]
+>([a, b]: `${string}${"a" | "ba"}`) => [a, b] : ([a, b]: `${string}${"a" | "ba"}`) => (string | "a" | "ba")[]
 >a : string
 >b : "a" | "ba"
->[a, b] : string[]
+>[a, b] : (string | "a" | "ba")[]
 >a : string
 >b : "a" | "ba"
 
@@ -444,11 +444,11 @@ console.log(strings("a-b-c"), numbers("12a"), numbers("-012"), powers("1.5e3e4")
 >choice("abc") : ("a" | "ab" | "bc" | "c")[]
 >choice : ([a, b]: `${"a" | "ab"}${"bc" | "c"}`) => ("a" | "ab" | "bc" | "c")[]
 >"abc" : "abc"
->shortest("xba") : string[]
->shortest : ([a, b]: `${string}${"a" | "ba"}`) => string[]
+>shortest("xba") : (string | "a" | "ba")[]
+>shortest : ([a, b]: `${string}${"a" | "ba"}`) => (string | "a" | "ba")[]
 >"xba" : "xba"
->shortest("xa") : string[]
->shortest : ([a, b]: `${string}${"a" | "ba"}`) => string[]
+>shortest("xa") : (string | "a" | "ba")[]
+>shortest : ([a, b]: `${string}${"a" | "ba"}`) => (string | "a" | "ba")[]
 >"xa" : "xa"
 >two("ab12") : { a: string; b: string; c: bigint; }
 >two : ([a, b, c]: `${string}${string}${bigint}`) => { a: string; b: string; c: bigint; }
@@ -456,10 +456,10 @@ console.log(strings("a-b-c"), numbers("12a"), numbers("-012"), powers("1.5e3e4")
 
 // Numbers with an exponent. A number beyond the range of `double` becomes `Infinity`, but a `decimal` is exact.
 const asDouble = (text: string) => match(text, ([n]: `${double}px`) => `${n}`, rest => "none");
->asDouble : (text: string) => string
->(text: string) => match(text, ([n]: `${double}px`) => `${n}`, rest => "none") : (text: string) => string
+>asDouble : (text: string) => string | "none"
+>(text: string) => match(text, ([n]: `${double}px`) => `${n}`, rest => "none") : (text: string) => string | "none"
 >text : string
->match(text, ([n]: `${double}px`) => `${n}`, rest => "none") : string
+>match(text, ([n]: `${double}px`) => `${n}`, rest => "none") : string | "none"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >text : string
 >([n]: `${double}px`) => `${n}` : ([n]: `${double}px`) => string
@@ -471,10 +471,10 @@ const asDouble = (text: string) => match(text, ([n]: `${double}px`) => `${n}`, r
 >"none" : "none"
 
 const asDecimal = (text: string) => match(text, ([n]: `${decimal}px`) => `${n}`, rest => "none");
->asDecimal : (text: string) => string
->(text: string) => match(text, ([n]: `${decimal}px`) => `${n}`, rest => "none") : (text: string) => string
+>asDecimal : (text: string) => string | "none"
+>(text: string) => match(text, ([n]: `${decimal}px`) => `${n}`, rest => "none") : (text: string) => string | "none"
 >text : string
->match(text, ([n]: `${decimal}px`) => `${n}`, rest => "none") : string
+>match(text, ([n]: `${decimal}px`) => `${n}`, rest => "none") : string | "none"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >text : string
 >([n]: `${decimal}px`) => `${n}` : ([n]: `${decimal}px`) => string
@@ -486,10 +486,10 @@ const asDecimal = (text: string) => match(text, ([n]: `${decimal}px`) => `${n}`,
 >"none" : "none"
 
 const asBigint = (text: string) => match(text, ([n]: `${bigint}px`) => `${n}`, rest => "none");
->asBigint : (text: string) => string
->(text: string) => match(text, ([n]: `${bigint}px`) => `${n}`, rest => "none") : (text: string) => string
+>asBigint : (text: string) => string | "none"
+>(text: string) => match(text, ([n]: `${bigint}px`) => `${n}`, rest => "none") : (text: string) => string | "none"
 >text : string
->match(text, ([n]: `${bigint}px`) => `${n}`, rest => "none") : string
+>match(text, ([n]: `${bigint}px`) => `${n}`, rest => "none") : string | "none"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >text : string
 >([n]: `${bigint}px`) => `${n}` : ([n]: `${bigint}px`) => string
@@ -515,21 +515,21 @@ console.log(exponents.map(asDouble), exponents.map(asDecimal), exponents.map(asB
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->exponents.map(asDouble) : string[]
+>exponents.map(asDouble) : (string | "none")[]
 >exponents.map : <R>(f: (value: string) => R) => R[]
 >exponents : string[]
 >map : <R>(f: (value: string) => R) => R[]
->asDouble : (text: string) => string
->exponents.map(asDecimal) : string[]
+>asDouble : (text: string) => string | "none"
+>exponents.map(asDecimal) : (string | "none")[]
 >exponents.map : <R>(f: (value: string) => R) => R[]
 >exponents : string[]
 >map : <R>(f: (value: string) => R) => R[]
->asDecimal : (text: string) => string
->exponents.map(asBigint) : string[]
+>asDecimal : (text: string) => string | "none"
+>exponents.map(asBigint) : (string | "none")[]
 >exponents.map : <R>(f: (value: string) => R) => R[]
 >exponents : string[]
 >map : <R>(f: (value: string) => R) => R[]
->asBigint : (text: string) => string
+>asBigint : (text: string) => string | "none"
 
 console.log(numbers("1e3"), powers("1.5e-3e4"));
 >console.log(numbers("1e3"), powers("1.5e-3e4")) : void
@@ -641,10 +641,10 @@ console.log(shade("light-red"), shade("dark-blue"));
 >"dark-blue" : "dark-blue"
 
 const others = (s: Shade) => match(s, (_: "light-red") => "the first", rest => {
->others : (s: Shade) => string
->(s: Shade) => match(s, (_: "light-red") => "the first", rest => {    const [light, color] = rest;    return `${color} ${light}`;}) : (s: Shade) => string
+>others : (s: Shade) => string | "the first"
+>(s: Shade) => match(s, (_: "light-red") => "the first", rest => {    const [light, color] = rest;    return `${color} ${light}`;}) : (s: Shade) => string | "the first"
 >s : Shade
->match(s, (_: "light-red") => "the first", rest => {    const [light, color] = rest;    return `${color} ${light}`;}) : string
+>match(s, (_: "light-red") => "the first", rest => {    const [light, color] = rest;    return `${color} ${light}`;}) : string | "the first"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >s : Shade
 >(_: "light-red") => "the first" : (_: "light-red") => "the first"
@@ -669,11 +669,11 @@ console.log(others("light-red"), others("dark-red"));
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->others("light-red") : string
->others : (s: Shade) => string
+>others("light-red") : string | "the first"
+>others : (s: Shade) => string | "the first"
 >"light-red" : "light-red"
->others("dark-red") : string
->others : (s: Shade) => string
+>others("dark-red") : string | "the first"
+>others : (s: Shade) => string | "the first"
 >"dark-red" : "dark-red"
 
 type Of<T extends string> = `${T}!${"a" | "b"}`;
@@ -757,11 +757,11 @@ console.log(area("2px 3%"), nested("2.50% 3px"));
 >"2.50% 3px" : "2.50% 3px"
 
 const optional = ([name, inner]: `${string}=${Size | "auto"}`) => match(inner, ([n]: Size) => `${name} ${n}`, rest => rest);
->optional : ([name, inner]: `${string}=${Size | "auto"}`) => string
->([name, inner]: `${string}=${Size | "auto"}`) => match(inner, ([n]: Size) => `${name} ${n}`, rest => rest) : ([name, inner]: `${string}=${Size | "auto"}`) => string
+>optional : ([name, inner]: `${string}=${Size | "auto"}`) => string | "auto"
+>([name, inner]: `${string}=${Size | "auto"}`) => match(inner, ([n]: Size) => `${name} ${n}`, rest => rest) : ([name, inner]: `${string}=${Size | "auto"}`) => string | "auto"
 >name : string
 >inner : `${double}px` | `${double}%` | "auto"
->match(inner, ([n]: Size) => `${name} ${n}`, rest => rest) : string
+>match(inner, ([n]: Size) => `${name} ${n}`, rest => rest) : string | "auto"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >inner : `${double}px` | `${double}%` | "auto"
 >([n]: Size) => `${name} ${n}` : ([n]: Size) => string
@@ -778,11 +778,11 @@ console.log(optional("w=5px"), optional("w=auto"));
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->optional("w=5px") : string
->optional : ([name, inner]: `${string}=${Size | "auto"}`) => string
+>optional("w=5px") : string | "auto"
+>optional : ([name, inner]: `${string}=${Size | "auto"}`) => string | "auto"
 >"w=5px" : "w=5px"
->optional("w=auto") : string
->optional : ([name, inner]: `${string}=${Size | "auto"}`) => string
+>optional("w=auto") : string | "auto"
+>optional : ([name, inner]: `${string}=${Size | "auto"}`) => string | "auto"
 >"w=auto" : "w=auto"
 
 const deep = ([[[n], second], last]: `${`${Size}/${string}`};${bigint}`) => ({ n, second, last });
@@ -920,10 +920,10 @@ console.log(five, percent);
 
 // `Json`, unions with other values, `===` and rest parameters.
 const decode = (v: Json) => match(v,
->decode : (v: Json) => string | double[]
->(v: Json) => match(v,    ({ at: [host, port] }: { at: Address }) => `${host} at ${port}`,    ([n, unit]: Size) => `${n} ${unit}`,    (sizes: Size[]) => sizes.map(([n]) => n),    rest => "other") : (v: Json) => string | double[]
+>decode : (v: Json) => string | double[] | "other"
+>(v: Json) => match(v,    ({ at: [host, port] }: { at: Address }) => `${host} at ${port}`,    ([n, unit]: Size) => `${n} ${unit}`,    (sizes: Size[]) => sizes.map(([n]) => n),    rest => "other") : (v: Json) => string | double[] | "other"
 >v : Json
->match(v,    ({ at: [host, port] }: { at: Address }) => `${host} at ${port}`,    ([n, unit]: Size) => `${n} ${unit}`,    (sizes: Size[]) => sizes.map(([n]) => n),    rest => "other") : string | double[]
+>match(v,    ({ at: [host, port] }: { at: Address }) => `${host} at ${port}`,    ([n, unit]: Size) => `${n} ${unit}`,    (sizes: Size[]) => sizes.map(([n]) => n),    rest => "other") : string | double[] | "other"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Json
 
@@ -966,26 +966,26 @@ console.log(decode({ at: "a:1" }), decode("5px"), decode(["5px", "6%"]), decode(
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->decode({ at: "a:1" }) : string | double[]
->decode : (v: Json) => string | double[]
+>decode({ at: "a:1" }) : string | double[] | "other"
+>decode : (v: Json) => string | double[] | "other"
 >{ at: "a:1" } : { at: string; }
 >at : string
 >"a:1" : "a:1"
->decode("5px") : string | double[]
->decode : (v: Json) => string | double[]
+>decode("5px") : string | double[] | "other"
+>decode : (v: Json) => string | double[] | "other"
 >"5px" : "5px"
->decode(["5px", "6%"]) : string | double[]
->decode : (v: Json) => string | double[]
+>decode(["5px", "6%"]) : string | double[] | "other"
+>decode : (v: Json) => string | double[] | "other"
 >["5px", "6%"] : string[]
 >"5px" : "5px"
 >"6%" : "6%"
->decode({ at: "a" }) : string | double[]
->decode : (v: Json) => string | double[]
+>decode({ at: "a" }) : string | double[] | "other"
+>decode : (v: Json) => string | double[] | "other"
 >{ at: "a" } : { at: string; }
 >at : string
 >"a" : "a"
->decode(1) : string | double[]
->decode : (v: Json) => string | double[]
+>decode(1) : string | double[] | "other"
+>decode : (v: Json) => string | double[] | "other"
 >1 : 1
 
 const mixed = (v: Address | bigint) => match(v, ([host, port]: Address) => host, n => n + 1);
@@ -1082,10 +1082,10 @@ const byName: { [key: string]: Address } = { x: "a:1" };
 
 const { x: [found] = "none:0", y: [missing] = "none:0" } = byName;
 >x : any
->found : string
+>found : string | undefined
 >"none:0" : "none:0"
 >y : any
->missing : string
+>missing : string | undefined
 >"none:0" : "none:0"
 >byName : { [key: string]: `${string}:${bigint}`; }
 
@@ -1094,8 +1094,8 @@ console.log(found, missing);
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->found : string
->missing : string
+>found : string | undefined
+>missing : string | undefined
 
 // In generic code whose texts don't depend on the type parameter.
 const both = <T>({ at: [host], value }: { at: Address; value: T }): [string, T] => [host, value];

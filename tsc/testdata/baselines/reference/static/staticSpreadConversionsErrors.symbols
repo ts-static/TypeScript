@@ -1,7 +1,7 @@
 //// [tests/cases/static/staticSpreadConversionsErrors.ts] ////
 
 === staticSpreadConversionsErrors.ts ===
-// Values in a spread that can't be converted yet to the type that the property has afterwards.
+// A function that stands before a spread with another function needs a label, which a method can't have yet.
 
 
 export {};
@@ -21,84 +21,45 @@ const full: Full = { street: "Main St", note: "ring twice" };
 >street : Symbol(street, Decl(staticSpreadConversionsErrors.ts, 7, 20))
 >note : Symbol(note, Decl(staticSpreadConversionsErrors.ts, 7, 39))
 
-// The type of `at` depends on the event that is spread.
-type Event = { type: "in"; at?: Address } | { type: "out"; at?: { zip: string } };
->Event : Symbol(Event, Decl(staticSpreadConversionsErrors.ts, 7, 61))
->type : Symbol(type, Decl(staticSpreadConversionsErrors.ts, 10, 14))
->at : Symbol(at, Decl(staticSpreadConversionsErrors.ts, 10, 26))
->Address : Symbol(Address, Decl(staticSpreadConversionsErrors.ts, 3, 10))
->type : Symbol(type, Decl(staticSpreadConversionsErrors.ts, 10, 45))
->at : Symbol(at, Decl(staticSpreadConversionsErrors.ts, 10, 58))
->zip : Symbol(zip, Decl(staticSpreadConversionsErrors.ts, 10, 65))
-
-const written = (event: Event) => ({ at: full, ...event });
->written : Symbol(written, Decl(staticSpreadConversionsErrors.ts, 11, 5))
->event : Symbol(event, Decl(staticSpreadConversionsErrors.ts, 11, 17))
->Event : Symbol(Event, Decl(staticSpreadConversionsErrors.ts, 7, 61))
->at : Symbol(at, Decl(staticSpreadConversionsErrors.ts, 11, 36))
->full : Symbol(full, Decl(staticSpreadConversionsErrors.ts, 7, 5))
->event : Symbol(event, Decl(staticSpreadConversionsErrors.ts, 11, 17))
-
-const spread = (o: { at: Full }, event: Event) => ({ ...o, ...event });
->spread : Symbol(spread, Decl(staticSpreadConversionsErrors.ts, 12, 5))
->o : Symbol(o, Decl(staticSpreadConversionsErrors.ts, 12, 16))
->at : Symbol(at, Decl(staticSpreadConversionsErrors.ts, 12, 20))
->Full : Symbol(Full, Decl(staticSpreadConversionsErrors.ts, 5, 34))
->event : Symbol(event, Decl(staticSpreadConversionsErrors.ts, 12, 32))
->Event : Symbol(Event, Decl(staticSpreadConversionsErrors.ts, 7, 61))
->o : Symbol(o, Decl(staticSpreadConversionsErrors.ts, 12, 16))
->event : Symbol(event, Decl(staticSpreadConversionsErrors.ts, 12, 32))
-
-const right = (o: { v: { x: 1 } } | { v: { street: string } }, change: { v?: Full }) => ({ ...o, ...change });
->right : Symbol(right, Decl(staticSpreadConversionsErrors.ts, 13, 5))
->o : Symbol(o, Decl(staticSpreadConversionsErrors.ts, 13, 15))
->v : Symbol(v, Decl(staticSpreadConversionsErrors.ts, 13, 19))
->x : Symbol(x, Decl(staticSpreadConversionsErrors.ts, 13, 24))
->v : Symbol(v, Decl(staticSpreadConversionsErrors.ts, 13, 37))
->street : Symbol(street, Decl(staticSpreadConversionsErrors.ts, 13, 42))
->change : Symbol(change, Decl(staticSpreadConversionsErrors.ts, 13, 62))
->v : Symbol(v, Decl(staticSpreadConversionsErrors.ts, 13, 72))
->Full : Symbol(Full, Decl(staticSpreadConversionsErrors.ts, 5, 34))
->o : Symbol(o, Decl(staticSpreadConversionsErrors.ts, 13, 15))
->change : Symbol(change, Decl(staticSpreadConversionsErrors.ts, 13, 62))
-
-// It doesn't matter if every type has the value as it is.
-const fine = (o: { at: Address }, event: Event) => ({ ...o, ...event });
->fine : Symbol(fine, Decl(staticSpreadConversionsErrors.ts, 15, 5))
->o : Symbol(o, Decl(staticSpreadConversionsErrors.ts, 15, 14))
->at : Symbol(at, Decl(staticSpreadConversionsErrors.ts, 15, 18))
->Address : Symbol(Address, Decl(staticSpreadConversionsErrors.ts, 3, 10))
->event : Symbol(event, Decl(staticSpreadConversionsErrors.ts, 15, 33))
->Event : Symbol(Event, Decl(staticSpreadConversionsErrors.ts, 7, 61))
->o : Symbol(o, Decl(staticSpreadConversionsErrors.ts, 15, 14))
->event : Symbol(event, Decl(staticSpreadConversionsErrors.ts, 15, 33))
-
-// A method would have to be replaced by another function.
 const none: { get?: () => Address } = {};
->none : Symbol(none, Decl(staticSpreadConversionsErrors.ts, 18, 5))
->get : Symbol(get, Decl(staticSpreadConversionsErrors.ts, 18, 13))
+>none : Symbol(none, Decl(staticSpreadConversionsErrors.ts, 8, 5))
+>get : Symbol(get, Decl(staticSpreadConversionsErrors.ts, 8, 13))
 >Address : Symbol(Address, Decl(staticSpreadConversionsErrors.ts, 3, 10))
-
-const same: { get?: () => Full } = {};
->same : Symbol(same, Decl(staticSpreadConversionsErrors.ts, 19, 5))
->get : Symbol(get, Decl(staticSpreadConversionsErrors.ts, 19, 13))
->Full : Symbol(Full, Decl(staticSpreadConversionsErrors.ts, 5, 34))
 
 const method = { get() { return full; }, ...none };
->method : Symbol(method, Decl(staticSpreadConversionsErrors.ts, 20, 5))
->get : Symbol(get, Decl(staticSpreadConversionsErrors.ts, 20, 16))
+>method : Symbol(method, Decl(staticSpreadConversionsErrors.ts, 9, 5))
+>get : Symbol(get, Decl(staticSpreadConversionsErrors.ts, 9, 16))
 >full : Symbol(full, Decl(staticSpreadConversionsErrors.ts, 7, 5))
->none : Symbol(none, Decl(staticSpreadConversionsErrors.ts, 18, 5))
+>none : Symbol(none, Decl(staticSpreadConversionsErrors.ts, 8, 5))
+
+// It works without another type, if the method is always replaced, and with a function.
+const same: { get?: () => Full } = {};
+>same : Symbol(same, Decl(staticSpreadConversionsErrors.ts, 12, 5))
+>get : Symbol(get, Decl(staticSpreadConversionsErrors.ts, 12, 13))
+>Full : Symbol(Full, Decl(staticSpreadConversionsErrors.ts, 5, 34))
 
 const unchanged = { get() { return full; }, ...same };
->unchanged : Symbol(unchanged, Decl(staticSpreadConversionsErrors.ts, 21, 5))
->get : Symbol(get, Decl(staticSpreadConversionsErrors.ts, 21, 19))
+>unchanged : Symbol(unchanged, Decl(staticSpreadConversionsErrors.ts, 13, 5))
+>get : Symbol(get, Decl(staticSpreadConversionsErrors.ts, 13, 19))
 >full : Symbol(full, Decl(staticSpreadConversionsErrors.ts, 7, 5))
->same : Symbol(same, Decl(staticSpreadConversionsErrors.ts, 19, 5))
+>same : Symbol(same, Decl(staticSpreadConversionsErrors.ts, 12, 5))
+
+const always: { get: () => Address } = { get: () => full };
+>always : Symbol(always, Decl(staticSpreadConversionsErrors.ts, 14, 5))
+>get : Symbol(get, Decl(staticSpreadConversionsErrors.ts, 14, 15))
+>Address : Symbol(Address, Decl(staticSpreadConversionsErrors.ts, 3, 10))
+>get : Symbol(get, Decl(staticSpreadConversionsErrors.ts, 14, 40))
+>full : Symbol(full, Decl(staticSpreadConversionsErrors.ts, 7, 5))
+
+const replaced = { get() { return full; }, ...always };
+>replaced : Symbol(replaced, Decl(staticSpreadConversionsErrors.ts, 15, 5))
+>get : Symbol(get, Decl(staticSpreadConversionsErrors.ts, 15, 18))
+>full : Symbol(full, Decl(staticSpreadConversionsErrors.ts, 7, 5))
+>always : Symbol(always, Decl(staticSpreadConversionsErrors.ts, 14, 5))
 
 const property = { get: () => full, ...none };
->property : Symbol(property, Decl(staticSpreadConversionsErrors.ts, 22, 5))
->get : Symbol(get, Decl(staticSpreadConversionsErrors.ts, 22, 18))
+>property : Symbol(property, Decl(staticSpreadConversionsErrors.ts, 16, 5))
+>get : Symbol(get, Decl(staticSpreadConversionsErrors.ts, 16, 18))
 >full : Symbol(full, Decl(staticSpreadConversionsErrors.ts, 7, 5))
->none : Symbol(none, Decl(staticSpreadConversionsErrors.ts, 18, 5))
+>none : Symbol(none, Decl(staticSpreadConversionsErrors.ts, 8, 5))
 

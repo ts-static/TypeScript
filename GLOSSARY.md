@@ -69,7 +69,7 @@ A key that every value of a dictionary type certainly has, such as `a` in `{ a: 
 _Avoid_: Required property, named property
 
 **Member**:
-One of the types in a union, in the order in which they are written. A value belongs to the first member that its type converts to, and has exactly the properties of that member.
+One of the types in a union, in the order in which they are written. A value whose type is a member stays as it is. Any other value belongs to the first member that its type converts to, and has exactly the properties of that member.
 _Avoid_: Constituent, alternative, variant, view
 
 **Version**:

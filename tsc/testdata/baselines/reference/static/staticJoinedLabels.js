@@ -347,32 +347,32 @@ const id = (x) => x;
 }
 // Object literals and dictionaries
 {
-    const c = (k, l, x, y) => __convert_39(({ [k]: x, [l]: y }));
+    const c = (k, l, x, y) => ({ [k]: x, [l]: y });
     const c_3 = (k, l, x, y) => ({ [k]: __label_1(x, 0), [l]: __label_1(y, 1) });
     const d = c_3("a", "b", f, g);
     print(show(d["a"]), show(d["b"]));
 }
 {
-    const c = (x, y) => __convert_41(({ a: x, ...__convert_40(y) }));
-    const c_4 = (x, y) => ({ a: __label_1(x, 1), ...__convert_42(y) });
+    const c = (x, y) => ({ a: x, ...y });
+    const c_4 = (x, y) => ({ a: __label_1(x, 1), ...__convert_39(y) });
     const d = c_4(f, { b: g });
-    print(show(__convert_43(d["a"])), show(__convert_44(d["b"])));
+    print(show(__convert_40(d["a"])), show(__convert_41(d["b"])));
 }
 {
-    const c = (x, y) => __convert_47(({ ...__convert_45(x), ...__convert_46(y) }));
-    const c_5 = (x, y) => ({ ...__convert_48(x), ...__convert_49(y) });
+    const c = (x, y) => ({ ...x, ...y });
+    const c_5 = (x, y) => ({ ...__convert_42(x), ...__convert_43(y) });
     const d = c_5({ a: f }, { b: g });
     print(show(d["a"]), show(d["b"]));
 }
 {
     const c = (x, y) => ({ a: x, b: y });
     const m = c(f, g);
-    print(show(__convert_50(m)[id("b")]));
+    print(show(__convert_44(m)[id("b")]));
 }
 {
     const c = (t) => ({ ...t });
     const m = c({ a: f, b: g });
-    print(show(__convert_51(m)[id("b")]));
+    print(show(__convert_45(m)[id("b")]));
 }
 // `?:`, `??` and `match`
 {
@@ -382,12 +382,12 @@ const id = (x) => x;
 }
 {
     const c = (b, x, y) => b ? x : y;
-    const c_7 = (b, x, y) => __convert_52(b ? __label_1(x, 0) : __label_1(y, 1));
-    print(show(__convert_43(c_7(id(true), f, g))), show(__convert_43(c_7(id(false), f, g))));
+    const c_7 = (b, x, y) => __convert_46(b ? __label_1(x, 0) : __label_1(y, 1));
+    print(show(__convert_40(c_7(id(true), f, g))), show(__convert_40(c_7(id(false), f, g))));
 }
 {
     const c = (x, y) => x ?? y;
-    const c_8 = (x, y) => __convert_53(x) ?? __label_1(y, 1);
+    const c_8 = (x, y) => __convert_47(x) ?? __label_1(y, 1);
     print(show(c_8(f, g)), show(c_8(undefined, g)));
 }
 {
@@ -397,25 +397,25 @@ const id = (x) => x;
 }
 // Reads with a key, and rest parameters
 {
-    const get = (t, k) => __get_1(__convert_54(t), k);
+    const get = (t, k) => __get_1(__convert_48(t), k);
     const o = { a: f, b: g };
     print(show(get(o, "b")));
 }
 {
-    const get = (t, k) => __convert_55(t)[k];
+    const get = (t, k) => __convert_49(t)[k];
     const o = { a: f, b: g };
     print(show(get(o, "b")));
 }
 {
     const o = { a: f, b: g };
     const k = id("b");
-    print(show(__convert_56(o)[k]));
+    print(show(__convert_50(o)[k]));
 }
 {
     const all = (...v) => v;
     const r = all(f, g);
     const i = id(1n);
-    print(show(__label_1(r[0], 0)), show(__convert_57(r)[Number(i)]));
+    print(show(__label_1(r[0], 0)), show(__convert_51(r)[Number(i)]));
 }
 // Values that already have labels, or get them from a conversion
 {
@@ -424,13 +424,13 @@ const id = (x) => x;
     c([g]);
 }
 {
-    const c = (t) => { for (const v of __convert_58(t))
+    const c = (t) => { for (const v of __convert_52(t))
         print(show(v)); };
     const t = [g, f];
     c(t);
 }
 {
-    const c = (t) => show(__convert_59(t[0]));
+    const c = (t) => show(__convert_53(t[0]));
     const t = [g];
     print(c(t));
 }
@@ -445,12 +445,12 @@ const id = (x) => x;
 }
 {
     const c = (t) => t;
-    const c_11 = (t) => __convert_60(t);
+    const c_11 = (t) => __convert_54(t);
     const r = c_11([f, g]);
     print(show(r[0]), show(r[1]));
 }
 {
-    const c = (t) => __convert_58(t);
+    const c = (t) => __convert_52(t);
     const t = [g, f];
     const r = c(t);
     print(show(r[0]), show(r[1]));
@@ -462,7 +462,7 @@ const id = (x) => x;
 }
 {
     const c = (y) => [y];
-    const c_12 = (y) => __convert_61([y]);
+    const c_12 = (y) => __convert_55([y]);
     const r = c_12({ v: g });
     print(show(r[0]?.v));
 }
@@ -585,79 +585,61 @@ function __convert_38(f) {
     return __label_1(f, 1);
 }
 function __convert_39(v) {
-    return Object.fromEntries(Object.entries(v).filter(([k, e]) => e !== void 0).map(([k, e]) => [k, e]));
+    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, __label_1(e, 0)]));
 }
 function __convert_40(v) {
-    return Object.fromEntries(Object.entries(v).filter(([k, e]) => e !== void 0).map(([k, e]) => [k, e]));
+    return v.label === 0 ? __label_1(v, 1) : __label_1(v, 0);
 }
 function __convert_41(v) {
-    return Object.fromEntries(Object.entries(v).filter(([k, e]) => e !== void 0).map(([k, e]) => [k, e]));
+    return v === void 0 ? v : v.label === 0 ? __label_1(v, 1) : __label_1(v, 0);
 }
 function __convert_42(v) {
     return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, __label_1(e, 0)]));
 }
 function __convert_43(v) {
-    return v.label === 0 ? __label_1(v, 1) : __label_1(v, 0);
-}
-function __convert_44(v) {
-    return v === void 0 ? v : v.label === 0 ? __label_1(v, 1) : __label_1(v, 0);
-}
-function __convert_45(v) {
-    return Object.fromEntries(Object.entries(v).filter(([k, e]) => e !== void 0).map(([k, e]) => [k, e]));
-}
-function __convert_46(v) {
-    return Object.fromEntries(Object.entries(v).filter(([k, e]) => e !== void 0).map(([k, e]) => [k, e]));
-}
-function __convert_47(v) {
-    return Object.fromEntries(Object.entries(v).filter(([k, e]) => e !== void 0).map(([k, e]) => [k, e]));
-}
-function __convert_48(v) {
-    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, __label_1(e, 0)]));
-}
-function __convert_49(v) {
     return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, __label_1(e, 1)]));
 }
-function __convert_50(v) {
+function __convert_44(v) {
     return { a: __label_1(v.a, 0), b: __label_1(v.b, 1) };
 }
-function __convert_51(v) {
+function __convert_45(v) {
     return { a: __label_1(v.a, 0), b: __label_1(v.b, 1) };
 }
-function __convert_52(v) {
+function __convert_46(v) {
     return v.label === 0 ? __label_1(v, 1) : __label_1(v, 0);
 }
-function __convert_53(v) {
+function __convert_47(v) {
     return typeof v === "function" ? __label_1(v, 0) : v;
 }
-function __convert_54(v) {
+function __convert_48(v) {
     return { a: __label_1(v.a, 0), b: __label_1(v.b, 1) };
 }
 function __get_1(v, name) {
     const p = v?.[name];
     return p === void 0 || Object.hasOwn(v, name) || Object.getPrototypeOf(v) !== Object.prototype ? p : void 0;
 }
-function __convert_55(v) {
+function __convert_49(v) {
     return { a: __label_1(v.a, 0), b: __label_1(v.b, 1) };
 }
-function __convert_56(v) {
+function __convert_50(v) {
     return { a: __label_1(v.a, 0), b: __label_1(v.b, 1) };
 }
-function __convert_57(v) {
+function __convert_51(v) {
     return v.map((e, i) => i === 0 ? __label_1(e, 0) : i === 1 ? __label_1(e, 1) : e);
 }
-function __convert_58(v) {
+function __convert_52(v) {
     return v.map((e, i) => i === 0 ? __label_1(e, 1) : i === 1 ? __label_1(e, 0) : e);
 }
-function __convert_59(v) {
+function __convert_53(v) {
     return typeof v === "function" ? __label_1(v, 1) : v;
 }
-function __convert_60(v) {
+function __convert_54(v) {
     return v.map((e, i) => i === 0 ? __label_1(e, 0) : i === 1 ? __label_1(e, 1) : e);
 }
-function __convert_61(v) {
-    return v.map(__convert_62);
+function __convert_55(v) {
+    return v.map(__convert_56);
 }
-function __convert_62(v) {
+function __convert_56(v) {
     return { v: __label_1(v.v, 1) };
 }
 export {};

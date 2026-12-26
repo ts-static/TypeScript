@@ -185,11 +185,11 @@ console.log(without<Known>({ a: "x", b: "y" }), withoutA); // { b: 'y' } y
 // `T | D` with a record and with a dictionary for `T`
 const orD = <T>(v: T | D): T | D => v;
 const orRecord = (v: { a: bigint } | D): string => match(v, (r: { a: bigint }) => `record ${r.a}`, d => "dictionary");
-console.log(orRecord(orD<{ a: bigint }>({ a: 1 })), orRecord(orD<{ a: bigint }>({ a: "x" })), orD<{ a: string }>({ a: "x", b: "y" }));
+console.log(orRecord(orD<{ a: bigint }>({ a: 1 })), orRecord(orD<{ a: bigint }>({ a: "x" })), orD<{ a: string }>({ a: "x" }));
 console.log(orD<Known>({ b: "y" }), orD<{ a: string }>(forget(known)));
 
 // Literals whose expected type is a union with a dictionary, or `{}`
-const e1: { x: double } | { [key: string]: double } = { x: 1, [key("y")]: 2 };
+const e1: { x: string } | { [key: string]: double } = { x: 1, [key("y")]: 2 };
 const e2: { x: bigint } | { [key: string]: string } = { ...known, x: "z" };
 const e3: bigint | { [key: string]: Json } | null = { a: 1, [key("b")]: { [key("c")]: null } };
 const e4: {} = { a: 1, [key("b")]: 2 };
@@ -237,16 +237,16 @@ const readSmall = (v, k) => __convert_3(__get_1(v, k));
 console.log(small.a, readSmall(small, "a"), readSmall(small, "b")); // { x: 1n, y: 2n } { x: 1n } { x: 3n }
 const one = { a: 1n, b: 2 };
 const readOne = (v, k) => __convert_5(__get_1(v, k));
-const orZero = (v, k) => Number(__convert_6(__get_1(v, k)) ?? 0);
+const orZero = (v, k) => Number(__convert_6(__get_1(v, k)) ?? 0n);
 const half = (v, k) => (__convert_7(__get_1(v, k)) ?? 0.0) / 2.0;
-const isOne = (v, k) => __convert_7(__get_1(v, k)) === 1.0;
-const isX = (v, k) => __equal(__convert_8(__get_1(v, k)), { x: 1n });
+const isOne = (v, k) => __convert_8(__get_1(v, k)) === 1.0;
+const isX = (v, k) => __equal(__convert_9(__get_1(v, k)), { x: 1n });
 const byPattern = (v, k) => {
-    const { [k]: x } = __convert_10(v);
+    const { [k]: x } = __convert_11(v);
     return x;
 };
 const oneByPattern = (v, k) => {
-    const { [k]: x } = __convert_11(v);
+    const { [k]: x } = __convert_12(v);
     return x;
 };
 console.log(one, readOne(one, "a"), readOne(one, "b")); // { a: 1n, b: 2 } 1 2
@@ -269,7 +269,7 @@ const bothA = both(known, {}).a;
 __console.log(bothA, both(known, { a: 1n }).a); // x 1n
 const knownBoth = (v, w) => ({ ...v, ...w });
 const needs = (v) => v.a + v.b;
-__console.log(needs(__convert_12(knownBoth(known, { b: "B" }))), needs(__convert_12(knownBoth(known, { a: "A", b: "B" })))); // xB AB
+__console.log(needs(__convert_13(knownBoth(known, { b: "B" }))), needs(__convert_13(knownBoth(known, { a: "A", b: "B" })))); // xB AB
 const union = (v) => ({ b: true, ...v, c: 1.5 });
 console.log(union({ a: "x", b: "y" }), union({ a: 1n }), union(null), union(null).c);
 // Computed keys: a property that follows is certain, and one before may be replaced
@@ -284,7 +284,7 @@ const betweenA = between("a").a;
 const betweenB = between("a").b;
 const betweenC = between("c").c;
 __console.log(betweenA, betweenB, betweenC, between("d")); // null 1n 2.5
-const spreadAfter = (k) => __convert_13(({ [k]: "x", ...{ b: 1n } }));
+const spreadAfter = (k) => __convert_14(({ [k]: "x", ...{ b: 1n } }));
 console.log(spreadAfter("a")); // { b: 1n }
 const choice = (k) => ({ a: 1n, [k]: "x" }).a;
 __console.log(choice("a"), choice("b")); // x 1n
@@ -296,14 +296,14 @@ const literalKey = { ["a"]: 1n, b: 2n };
 const exact = literalKey;
 console.log(exact);
 // The entries that a record forgets don't come back
-const r = __convert_14(f({ b: "x" }));
+const r = __convert_15(f({ b: "x" }));
 const s = r;
 console.log(r, __equal(r, { a: 1n }), s.b); // { a: 1n } true undefined
 // Numbers are converted to the type of the entries
-const n1 = __convert_15({ a: 1n, [key("b")]: 2n });
+const n1 = __convert_16({ a: 1n, [key("b")]: 2n });
 const n2 = { a: 1n, [key("b")]: 2.0, ...n1, c: 3n };
-const n3 = __convert_16({ a: 1n, [key("b")]: 2.5, ...{ e: 3n }, c: "s", d: null });
-const n4 = __convert_18({ a: 1n, ...n1 });
+const n3 = __convert_17({ a: 1n, [key("b")]: 2.5, ...{ e: 3n }, c: "s", d: null });
+const n4 = __convert_19({ a: 1n, ...n1 });
 console.log(n1, n2, n3, n4);
 const u1 = { a: undefined, b: "x" };
 const u2 = (o, d) => ({ ...d, ...o, b: undefined });
@@ -330,8 +330,8 @@ console.log(add({ a: "x" }, "b"), add({ a: "x" }, "a")); // { a: 'x', b: 'new' }
 const i1 = { a: "x", b: "y" };
 const i2 = i1;
 const i3 = known;
-const i4 = __convert_19(i1);
-const withDictionary = (v) => __convert_20(v);
+const i4 = __convert_20(i1);
+const withDictionary = (v) => __convert_21(v);
 console.log(i2, i3, i4, withDictionary({ a: "x", b: "y" })); // … { a: 'x' }
 const mapped = (v) => v;
 const template2 = { b: 1n, a1: 2n };
@@ -344,10 +344,10 @@ console.log(names, root);
 // Unions of a record and a dictionary, and their order
 const which = (v) => Object.hasOwn(v, "a") && typeof v.a === "bigint" && Object.keys(v).every(k => k === "a") ? ((r) => `record ${r.a}`)(v) : ((d) => "dictionary")(v);
 __console.log(which({ a: 1n }), which({ a: "x" }), which({})); // record 1 dictionary dictionary
-const keep = (v) => __convert_21(v);
+const keep = (v) => __convert_22(v);
 console.log(keep(forget(known)), keep({ a: "x" }), keep({ b: "x" }));
 // `match` finds records and known keys in the contents of a dictionary
-const find = (d) => typeof d.a === "string" ? ((r) => r.a)(__convert_23(d)) : (d => "none")(d);
+const find = (d) => typeof d.a === "string" ? ((r) => r.a)(__convert_24(d)) : (d => "none")(d);
 const findKnown = (d) => typeof d.a === "string" ? ((v) => v.a)(d) : (d => "none")(d);
 __console.log(find({ a: "x" }), find({}), findKnown({ a: "x", b: "y" }), findKnown({ b: "y" })); // x none x none
 // Equality
@@ -366,7 +366,7 @@ console.log(without({ a: "x", b: "y" }), withoutA); // { b: 'y' } y
 // `T | D` with a record and with a dictionary for `T`
 const orD = (v) => v;
 const orRecord = (v) => Object.hasOwn(v, "a") && typeof v.a === "bigint" && Object.keys(v).every(k => k === "a") ? ((r) => `record ${r.a}`)(v) : (d => "dictionary")(v);
-__console.log(orRecord(orD({ a: 1n })), orRecord(orD({ a: "x" })), orD(__convert_24({ a: "x", b: "y" })));
+__console.log(orRecord(orD({ a: 1n })), orRecord(orD({ a: "x" })), orD({ a: "x" }));
 console.log(orD({ b: "y" }), orD(forget(known)));
 // Literals whose expected type is a union with a dictionary, or `{}`
 const e1 = __convert_25({ x: 1n, [key("y")]: 2n });
@@ -415,49 +415,49 @@ function __convert_7(v) {
     return typeof v === "bigint" || typeof v === "number" ? Number(v) : v;
 }
 function __convert_8(v) {
-    return typeof v === "object" ? __convert_9(v) : v;
+    return typeof v === "bigint" || typeof v === "number" ? Number(v) : v;
 }
 function __convert_9(v) {
-    return { x: v.x };
+    return typeof v === "object" ? __convert_10(v) : v;
 }
 function __convert_10(v) {
-    return { __proto__: null, ...v };
+    return { x: v.x };
 }
 function __convert_11(v) {
-    return { __proto__: null, ...Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "a" ? Number(e) : e])) };
+    return { __proto__: null, ...v };
 }
 function __convert_12(v) {
-    return { a: v.a, b: v.b };
+    return { __proto__: null, ...Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "a" ? Number(e) : e])) };
 }
 function __convert_13(v) {
-    return { b: v.b };
+    return { a: v.a, b: v.b };
 }
 function __convert_14(v) {
-    return { a: v.a };
+    return { b: v.b };
 }
 function __convert_15(v) {
-    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, Number(e)]));
+    return { a: v.a };
 }
 function __convert_16(v) {
-    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "a" ? __toDecimal(e) : k === "e" ? __toDecimal(e) : k === "c" ? e : k === "d" ? e : __convert_17(e)]));
-}
-function __convert_17(v) {
-    return typeof v === "bigint" || typeof v === "number" ? __toDecimal(v) : v;
-}
-function __convert_18(v) {
     return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, Number(e)]));
 }
+function __convert_17(v) {
+    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "a" ? __toDecimal(e) : k === "e" ? __toDecimal(e) : k === "c" ? e : k === "d" ? e : __convert_18(e)]));
+}
+function __convert_18(v) {
+    return typeof v === "bigint" || typeof v === "number" ? __toDecimal(v) : v;
+}
 function __convert_19(v) {
-    return { a: v.a };
+    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, Number(e)]));
 }
 function __convert_20(v) {
     return { a: v.a };
 }
 function __convert_21(v) {
-    return Object.hasOwn(v, "a") && (!Object.hasOwn(v, "k") || typeof v.k === "boolean") && Object.keys(v).every(k => k === "a" || k === "k") ? __convert_22(v) : v;
+    return { a: v.a };
 }
 function __convert_22(v) {
-    return { a: v.a };
+    return Object.hasOwn(v, "a") && (!Object.hasOwn(v, "k") || typeof v.k === "boolean") && Object.keys(v).every(k => k === "a" || k === "k") ? __convert_23(v) : v;
 }
 function __convert_23(v) {
     return { a: v.a };
@@ -466,7 +466,7 @@ function __convert_24(v) {
     return { a: v.a };
 }
 function __convert_25(v) {
-    return { x: Number(v.x) };
+    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, Number(e)]));
 }
 function __convert_26(v) {
     return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, __convert_27(e)]));

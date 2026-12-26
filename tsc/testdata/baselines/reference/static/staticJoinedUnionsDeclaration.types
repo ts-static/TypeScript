@@ -1,0 +1,68 @@
+//// [tests/cases/static/staticJoinedUnionsDeclaration.ts] ////
+
+=== staticJoinedUnionsDeclaration.ts ===
+// The return type that is inferred for a joined value can always be written down, also in a declaration file and as the result of a
+// function type. A parameter and a variable can't have such a type.
+
+
+type Animal = { name: string };
+>Animal : Animal
+>name : string
+
+type Dog = { name: string; breed: string };
+>Dog : Dog
+>name : string
+>breed : string
+
+export const choose = (first: boolean, animal: Animal, dog: Dog) => first ? animal : dog;
+>choose : (first: boolean, animal: Animal, dog: Dog) => Animal | Dog
+>(first: boolean, animal: Animal, dog: Dog) => first ? animal : dog : (first: boolean, animal: Animal, dog: Dog) => Animal | Dog
+>first : boolean
+>animal : Animal
+>dog : Dog
+>first ? animal : dog : Animal | Dog
+>first : boolean
+>animal : Animal
+>dog : Dog
+
+export function written(first: boolean, animal: Animal, dog: Dog): Animal | Dog {
+>written : (first: boolean, animal: Animal, dog: Dog) => Animal | Dog
+>first : boolean
+>animal : Animal
+>dog : Dog
+
+    return first ? animal : dog;
+>first ? animal : dog : Animal | Dog
+>first : boolean
+>animal : Animal
+>dog : Dog
+}
+export const text = (b: boolean) => b ? "x" : {};
+>text : (b: boolean) => "x" | {}
+>(b: boolean) => b ? "x" : {} : (b: boolean) => "x" | {}
+>b : boolean
+>b ? "x" : {} : "x" | {}
+>b : boolean
+>"x" : "x"
+>{} : {}
+
+export const one = (b: boolean, count: string) => b ? "a" : count;
+>one : (b: boolean, count: string) => string | "a"
+>(b: boolean, count: string) => b ? "a" : count : (b: boolean, count: string) => string | "a"
+>b : boolean
+>count : string
+>b ? "a" : count : string | "a"
+>b : boolean
+>"a" : "a"
+>count : string
+
+type Make = () => Animal | Dog;
+>Make : Make
+
+export const make = (dog: Dog): Make => () => dog;
+>make : (dog: Dog) => Make
+>(dog: Dog): Make => () => dog : (dog: Dog) => Make
+>dog : Dog
+>() => dog : () => Dog
+>dog : Dog
+

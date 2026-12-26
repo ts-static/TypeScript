@@ -107,7 +107,7 @@ function statement(flag) {
 }
 const inferred = (flag) => {
     if (flag)
-        return __convert_1(o);
+        return o;
     return p;
 };
 const withDefault = (v = __convert_1(o)) => v;
@@ -119,39 +119,39 @@ const spread = { y: 5.0, ...p };
 const viaResult = { y: 5.0, ...declared() };
 console.log(holder, computed, spread, viaResult);
 // Array elements, including spread arrays and tuples.
-const mixed = [__convert_1(o), p];
-const spreadArray = [p, ...__convert_2(many)];
+const mixed = [o, p];
+const spreadArray = [p, ...many];
 const xs = __convert_2(many);
 const nested = __convert_7([many]);
 const tuple = __convert_8([o, 1.0, o]);
 const fromTuple = __convert_9(pair);
 const partTuple = __convert_10(pair);
 console.log(mixed, spreadArray, xs, nested, tuple, fromTuple, partTuple);
-for (const v of [__convert_1(o), p])
+for (const v of [o, p])
     console.log(v);
 // Conditional expressions and `??`.
 const choose = (flag, maybe) => {
-    const conditional = flag ? __convert_1(o) : p;
-    const nullish = __convert_12(maybe) ?? p;
+    const conditional = flag ? o : p;
+    const nullish = maybe ?? p;
     console.log(conditional, nullish);
 };
 choose(true, o);
 choose(true, undefined);
 // Destructuring, with a default that has fewer properties.
-const { a = p } = __convert_14({ a: o });
+const { a = p } = __convert_12({ a: o });
 const partial = (v) => {
     const { b = p } = v;
-    const converted = __convert_15(b);
+    const converted = __convert_13(b);
     return { y: 5.0, ...converted };
 };
 const longer = { x: 2.0, y: "d", z: true };
-const inner = ({ c = __convert_16(longer) }) => c;
-const pick = ({ c = __convert_17(longer) }) => __convert_18(c);
+const inner = ({ c = __convert_14(longer) }) => c;
+const pick = ({ c = __convert_15(longer) }) => __convert_16(c);
 console.log(a, partial({ b: o }), partial({}), pick({ c: o }), inner({}));
 const named = { special: o, other: p };
-const read = (key) => __convert_19(__get_1(named, key));
-const plain = __convert_21(named);
-const known = __convert_22(named);
+const read = (key) => __convert_17(__get_1(named, key));
+const plain = __convert_19(named);
+const known = __convert_20(named);
 console.log(read("special"), named.special, plain, known);
 function __convert_1(v) {
     return { x: v.x };
@@ -187,40 +187,34 @@ function __convert_11(v) {
     return { y: v.y };
 }
 function __convert_12(v) {
-    return typeof v === "object" ? __convert_13(v) : v;
+    return { a: __convert_1(v.a) };
 }
 function __convert_13(v) {
     return { x: v.x };
 }
 function __convert_14(v) {
-    return { a: __convert_1(v.a) };
+    return { x: v.x, y: v.y };
 }
 function __convert_15(v) {
-    return { x: v.x };
+    return { x: v.x, y: v.y };
 }
 function __convert_16(v) {
-    return { x: v.x, y: v.y };
-}
-function __convert_17(v) {
-    return { x: v.x, y: v.y };
-}
-function __convert_18(v) {
     return { x: v.x };
 }
 function __get_1(v, name) {
     const p = v?.[name];
     return p === void 0 || Object.hasOwn(v, name) || Object.getPrototypeOf(v) !== Object.prototype ? p : void 0;
 }
-function __convert_19(v) {
-    return typeof v === "object" ? __convert_20(v) : v;
+function __convert_17(v) {
+    return typeof v === "object" ? __convert_18(v) : v;
 }
-function __convert_20(v) {
+function __convert_18(v) {
     return { x: v.x };
 }
-function __convert_21(v) {
-    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "special" ? __convert_20(e) : e]));
+function __convert_19(v) {
+    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "special" ? __convert_18(e) : e]));
 }
-function __convert_22(v) {
-    return { special: __convert_20(v.special) };
+function __convert_20(v) {
+    return { special: __convert_18(v.special) };
 }
 export {};

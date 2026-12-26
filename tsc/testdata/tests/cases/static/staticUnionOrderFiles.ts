@@ -1,11 +1,11 @@
 // The order of a union is the same in every file, whichever file is checked first.
 
 // @filename: types.ts
-export type A = { x: double };
-export type B = { y: string };
+export type A = { n: double };
+export type B = { n: bigint };
 export type AB = A | B;
 export type BA = B | A;
-export const o = { x: 1.0, y: "s" };
+export const o: { n: 1 } = { n: 1 }; // Belongs to both
 export const pick = (b: boolean, v: A, w: B) => b ? w : v;
 
 // @filename: one.ts

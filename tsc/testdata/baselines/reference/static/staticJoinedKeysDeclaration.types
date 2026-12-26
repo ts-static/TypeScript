@@ -1,0 +1,72 @@
+//// [tests/cases/static/staticJoinedKeysDeclaration.ts] ////
+
+=== staticJoinedKeysDeclaration.ts ===
+// The type of a known key next to a computed one is the same in the declaration file, also if it was written as `{}`.
+
+
+type Note = { text: string };
+>Note : Note
+>text : string
+
+const key = (name: "first" | "second"): string => name;
+>key : (name: "first" | "second") => string
+>(name: "first" | "second"): string => name : (name: "first" | "second") => string
+>name : "first" | "second"
+>name : "first" | "second"
+
+const note: Note = { text: "call back" };
+>note : Note
+>{ text: "call back" } : { text: string; }
+>text : string
+>"call back" : "call back"
+
+const start = { first: {} };
+>start : { first: {}; }
+>{ first: {} } : { first: {}; }
+>first : {}
+>{} : {}
+
+export const notes = { ...start, [key("first")]: note };
+>notes : { [x: string]: Note | {}; first: Note | {}; }
+>{ ...start, [key("first")]: note } : { [x: string]: Note | {}; first: Note | {}; }
+>start : { first: {}; }
+>[key("first")] : Note
+>key("first") : string
+>key : (name: "first" | "second") => string
+>"first" : "first"
+>note : Note
+
+export const first = notes.first;
+>first : Note | {}
+>notes.first : Note | {}
+>notes : { [x: string]: Note | {}; first: Note | {}; }
+>first : Note | {}
+
+export const get = () => ({ list: [{ first: {}, [key("first")]: note }] });
+>get : () => { list: { [x: string]: {} | Note; first: {} | Note; }[]; }
+>() => ({ list: [{ first: {}, [key("first")]: note }] }) : () => { list: { [x: string]: {} | Note; first: {} | Note; }[]; }
+>({ list: [{ first: {}, [key("first")]: note }] }) : { list: { [x: string]: {} | Note; first: {} | Note; }[]; }
+>{ list: [{ first: {}, [key("first")]: note }] } : { list: { [x: string]: {} | Note; first: {} | Note; }[]; }
+>list : { [x: string]: {} | Note; first: {} | Note; }[]
+>[{ first: {}, [key("first")]: note }] : { [x: string]: {} | Note; first: {} | Note; }[]
+>{ first: {}, [key("first")]: note } : { [x: string]: {} | Note; first: {} | Note; }
+>first : {}
+>{} : {}
+>[key("first")] : Note
+>key("first") : string
+>key : (name: "first" | "second") => string
+>"first" : "first"
+>note : Note
+
+export const joined = (b: boolean) => ({ v: b ? {} : note });
+>joined : (b: boolean) => { v: {} | Note; }
+>(b: boolean) => ({ v: b ? {} : note }) : (b: boolean) => { v: {} | Note; }
+>b : boolean
+>({ v: b ? {} : note }) : { v: {} | Note; }
+>{ v: b ? {} : note } : { v: {} | Note; }
+>v : {} | Note
+>b ? {} : note : {} | Note
+>b : boolean
+>{} : {}
+>note : Note
+

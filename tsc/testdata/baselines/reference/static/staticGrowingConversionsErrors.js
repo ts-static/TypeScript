@@ -19,7 +19,7 @@ const publish = (x: User): Public => x;
 
 // On the first level, `{ p: string }` takes the value and drops `q`. On the others, the second member takes it.
 type Either<T> = { v: { p: string } | T; n?: Either<T[]> };
-const either = (x: Nested<{ p: string; q: string }>): Either<{ p: string; q: string }> => x;
+const either = (x: Nested<{ p: string; q: string; r: string }>): Either<{ q: string }> => x;
 
 // Functions need labels.
 type One<T> = { f: (x: T) => string; n?: One<T[]> };

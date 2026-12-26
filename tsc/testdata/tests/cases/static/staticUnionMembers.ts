@@ -15,7 +15,7 @@ type A6 = ((name: string) => string) | (() => string);
 type A7 = Animal[] | Dog[];
 type A8 = { pet: Animal } | { pet: Dog };
 type A9 = { [key: string]: double } | { x: double };
-const a10 = (v: Animal | Dog): (Animal | Dog)[] => [v];
+const a10 = (v: Animal | Dog) => [v];
 type A11 = { pet: Animal | Dog };
 
 // Aliases, which are reported where they are written.
@@ -47,5 +47,17 @@ type D7 = { length: double } | string | double[] | (() => void);
 type D8 = { kind: "a" } | { kind: "a" | "b"; x: double };
 type D9 = { x: double; y?: string } | { x: double; z: double; y: double };
 type D10 = (() => string) | ((name: string) => string);
+
+// Allowed as a result, because an inferred type can be such a union.
+const e1 = (b: boolean, animal: Animal, dog: Dog): Animal | Dog => b ? animal : dog;
+const e2 = (b: boolean, animal: Animal, dog: Dog): { pets: (Animal | Dog)[] } => ({ pets: [animal, dog] });
+type E3 = () => Animal | Dog;
+type E4 = { get: () => Animal | Dog };
+function e5(dog: Dog): Animal | Dog { return dog; }
+type E6 = (b: boolean) => { x: double; y?: string } | { x: double; z?: string };
+type E7 = (f: () => Animal | Dog) => string;
+
+// But not as the parameter of a function in a result.
+type F1 = () => (v: Animal | Dog) => string;
 
 export {};

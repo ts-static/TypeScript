@@ -231,7 +231,7 @@ console.log(named("a:1"));
 // Each type of a part.
 const types = (p_11) => {
     const [s, d, i, e, b, c, n] = __convert_24(p_11);
-    return console.log([s, d, i, e, b, c, Number(n)], d / 2.0, i + 1n, n + i);
+    return console.log([s, d, i, e, b, c, n], d / 2.0, i + 1n, n + i);
 };
 types("text,1.50,007,0.10000000000000000001,true,y,2");
 types(",NaN,-3,+.5,false,x,1");
@@ -605,19 +605,19 @@ function __convert_65(v) {
     return __splitText(v, /^([^]*?):([+-]?\d+)$/, 2, [[0], [1, BigInt]]);
 }
 function __convert_66(v) {
-    return __splitText(v, /^([^]*?):([+-]?\d+)$/, 2, [[0], [1, BigInt]]);
+    return __splitText(v, /^(?:([^]*?):([+-]?\d+)|none:0)$/, 2, [[0], [1, BigInt]]);
 }
 function __convert_67(v) {
-    return __splitText(v, /^([^]*?):([+-]?\d+)$/, 2, [[0], [1, BigInt]]);
+    return __splitText(v, /^(?:([^]*?):([+-]?\d+)|none:0)$/, 2, [[0], [1, BigInt]]);
 }
 function __convert_68(v) {
     return { ...(Object.hasOwn(v, "x") && { x: __convert_69(v.x) }), ...(Object.hasOwn(v, "y") && { y: __convert_70(v.y) }) };
 }
 function __convert_69(v) {
-    return __splitText(v, /^([^]*?):([+-]?\d+)$/, 2, [[0], [1, BigInt]]);
+    return __splitText(v, /^(?:([^]*?):([+-]?\d+)|none:0)$/, 2, [[0], [1, BigInt]]);
 }
 function __convert_70(v) {
-    return __splitText(v, /^([^]*?):([+-]?\d+)$/, 2, [[0], [1, BigInt]]);
+    return __splitText(v, /^(?:([^]*?):([+-]?\d+)|none:0)$/, 2, [[0], [1, BigInt]]);
 }
 function __convert_71(v) {
     return { at: __convert_72(v.at), value: v.value };

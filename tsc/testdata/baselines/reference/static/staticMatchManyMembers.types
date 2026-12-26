@@ -7,10 +7,10 @@ type Letter = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | 
 >Letter : Letter
 
 const inOneHandler = <T>(v: T) => match(v, (l: Letter) => "letter", (o: { x: string }) => o.x, rest => "rest");
->inOneHandler : <T>(v: T) => string
-><T>(v: T) => match(v, (l: Letter) => "letter", (o: { x: string }) => o.x, rest => "rest") : <T>(v: T) => string
+>inOneHandler : <T>(v: T) => string | "letter" | "rest"
+><T>(v: T) => match(v, (l: Letter) => "letter", (o: { x: string }) => o.x, rest => "rest") : <T>(v: T) => string | "letter" | "rest"
 >v : T
->match(v, (l: Letter) => "letter", (o: { x: string }) => o.x, rest => "rest") : string
+>match(v, (l: Letter) => "letter", (o: { x: string }) => o.x, rest => "rest") : string | "letter" | "rest"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(l: Letter) => "letter" : (l: Letter) => "letter"
@@ -31,19 +31,19 @@ console.log(inOneHandler("l"), inOneHandler({ x: "record" }), inOneHandler("m"),
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->inOneHandler("l") : string
->inOneHandler : <T>(v: T) => string
+>inOneHandler("l") : string | "letter" | "rest"
+>inOneHandler : <T>(v: T) => string | "letter" | "rest"
 >"l" : "l"
->inOneHandler({ x: "record" }) : string
->inOneHandler : <T>(v: T) => string
+>inOneHandler({ x: "record" }) : string | "letter" | "rest"
+>inOneHandler : <T>(v: T) => string | "letter" | "rest"
 >{ x: "record" } : { x: string; }
 >x : string
 >"record" : "record"
->inOneHandler("m") : string
->inOneHandler : <T>(v: T) => string
+>inOneHandler("m") : string | "letter" | "rest"
+>inOneHandler : <T>(v: T) => string | "letter" | "rest"
 >"m" : "m"
->inOneHandler(null) : string
->inOneHandler : <T>(v: T) => string
+>inOneHandler(null) : string | "letter" | "rest"
+>inOneHandler : <T>(v: T) => string | "letter" | "rest"
 
 const inManyHandlers = <T>(v: T) =>
 >inManyHandlers : <T>(v: T) => 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
@@ -209,7 +209,7 @@ const restIsT = <T>(v: T, other: T): T => match(v, (l: Letter) => other, rest =>
 ><T>(v: T, other: T): T => match(v, (l: Letter) => other, rest => rest) : <T>(v: T, other: T) => T
 >v : T
 >other : T
->match(v, (l: Letter) => other, rest => rest) : T
+>match(v, (l: Letter) => other, rest => rest) : T | Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<Unmatched<T, "a">, "b">, "c">, "d">, "e">, "f">, "g">, "h">, "i">, "j">, "k">, "l">
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(l: Letter) => other : (l: Letter) => T
@@ -238,7 +238,7 @@ const restOfConstraint = <T extends Letter | { x: string }>(v: T): string => mat
 ><T extends Letter | { x: string }>(v: T): string => match(v, (l: Letter) => l, rest => rest.x) : <T extends Letter | { x: string; }>(v: T) => string
 >x : string
 >v : T
->match(v, (l: Letter) => l, rest => rest.x) : string
+>match(v, (l: Letter) => l, rest => rest.x) : string | Letter
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(l: Letter) => l : (l: Letter) => Letter

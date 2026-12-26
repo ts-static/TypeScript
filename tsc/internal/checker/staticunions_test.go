@@ -26,8 +26,8 @@ type unionOrderUse struct {
 }
 
 const (
-	reasonValuesConverted = "The value of each operand, element or result is converted to the union, which removes its other properties."
 	reasonOnlyInErrors    = "Only for the message of an error"
+	reasonOneTypeArgument = "A type parameter is inferred as one type for several arguments, and each argument is converted to it."
 )
 
 // usesOfUnionOrder lists the functions that use unionOrderNames, with a reason for each. The agent that merges upstream keeps it
@@ -44,17 +44,13 @@ var usesOfUnionOrder = map[string]unionOrderUse{
 
 	"Checker.getUnionTypeWorker":         {2, "Carries out the reduction that its caller has chosen."},
 	"Checker.getForgetfulUnionReduction": {1, "Chooses this reduction only without the option static."},
+	"Checker.getJoinReduction":           {1, "Chooses this reduction only without the option static."},
+	"Checker.getBasesOfLiterals":         {1, "Asks whether a caller has chosen it. Only the three functions that infer a type argument do."},
+	"Checker.getReturnTypeFromBody":      {2, "Only for generators, which ts-static doesn't have."},
 
-	"Checker.checkArrayLiteral":          {1, reasonValuesConverted},
-	"Checker.checkBinaryLikeExpression":  {2, reasonValuesConverted},
-	"Checker.checkConditionalExpression": {1, reasonValuesConverted},
-	"Checker.getReturnTypeFromBody":      {3, reasonValuesConverted + " The other two uses are for generators, which ts-static doesn't have."},
-	"Checker.resolveMatchCall":           {1, reasonValuesConverted},
-	"Checker.getWidenedTypeWithContext":  {1, "The initializer of a declaration is converted to its widened type."},
-
-	"Checker.getCovariantInference":                {1, "Arguments are converted to the inferred type."},
-	"Checker.getTypeFromInference":                 {1, "Arguments are converted to the inferred type."},
-	"Checker.unionObjectAndArrayLiteralCandidates": {1, "Arguments are converted to the inferred type."},
+	"Checker.getCovariantInference":                {1, reasonOneTypeArgument},
+	"Checker.getTypeFromInference":                 {1, reasonOneTypeArgument},
+	"Checker.unionObjectAndArrayLiteralCandidates": {1, reasonOneTypeArgument},
 
 	"Checker.createCombinedSymbolFromTypes":             {1, reasonOnlyInErrors},
 	"Checker.createUnionOfSignaturesForOverloadFailure": {1, reasonOnlyInErrors},
@@ -62,9 +58,6 @@ var usesOfUnionOrder = map[string]unionOrderUse{
 	"Checker.createFinalArrayType":         {1, "ts-static has no arrays whose type grows with each push, because `[]` has the type `[]`."},
 	"Checker.getIteratedTypeOrElementType": {3, "Only without the global type Iterable, which the library of ts-static declares."},
 	"Checker.getPromisedTypeOfPromiseEx":   {1, "ts-static has no promises."},
-
-	"Checker.getSpreadType":   {1, "Each value that can become the property is converted to this type, see visitSpreadLiteral and getSpreadReader."},
-	"Checker.joinSpreadTypes": {1, "The type that getSpreadType gives the property, to which the values are converted."},
 }
 
 const unionOrderUsesAdvice = `The uses of UnionReductionSubtype, or of CompareTypes and the functions that call it, have changed.
@@ -75,9 +68,9 @@ ts-static changes two rules that code from upstream relies on. Check each functi
   Code that searches a union, or walks through two unions side by side, needs a branch for c.static, such as the one in
   isTypeSubsetOfUnion, or has to call containsType or findType. Code that sorts the members of a union must not do so in
   ts-static. A new function that only compares two types with CompareTypes also belongs in unionOrderNames.
-- UnionReductionSubtype: it removes a type with more properties than another one. In ts-static, that is right only if the
-  conversion walker (conversionwalker.go) converts each value to the new union. If it doesn't, call
-  getForgetfulUnionReduction() instead. To try it, spread such a value after a property that only the removed type has.
+- UnionReductionSubtype: it removes a type with more properties than another one. In ts-static, a value would lose these properties, so an
+  expression that joins values, such as ` + "`b ? x : y`" + `, has to call getJoinReduction() instead, and any other union of values
+  getForgetfulUnionReduction(). To try it, print such a value.
 
 Then update usesOfUnionOrder in staticunions_test.go, with a reason for a new entry. Never change only the number. Ask the user
 if a new place changes how ts-static behaves. See "Updating from upstream" in docs/agents/ts-static.md.

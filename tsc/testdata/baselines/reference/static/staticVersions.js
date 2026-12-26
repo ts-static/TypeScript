@@ -125,20 +125,20 @@ const inRecord_1 = (v, w) => v.x === 2.5 ? ((o) => o.x)(v) : (rest => "rest")(v)
 console.log(inRecord({ x: "s" }, "t"), inRecord({ x: 1.5 }, "t"), inRecord_1({ x: 1.5 }, 2.5));
 const either = (v, w) => typeof v === "string" ? ((t) => "T")(v) : (rest => "U")(v);
 const either_1 = (v, w) => ((t) => "T")(__convert_1(v));
-__console.log(either("s", "s"), either(1.5, "s"), either_1(__convert_3({ x: 1n, y: 2n }), { x: 1n }));
+__console.log(either("s", "s"), either(1.5, "s"), either_1({ x: 1n, y: 2n }, { x: 1n }));
 // What is left of a record that mentions T.
 const cut = (v) => typeof v === "object" && v.x === 1n ? ((o) => null)(v) : (rest => rest)(v);
 const uncut = cut({ x: 1.5 });
 __console.log(uncut, cut({ x: 1n }));
 // The member that a value belongs to depends on T.
-const drop = (v) => __convert_4(v);
+const drop = (v) => __convert_3(v);
 const drop_1 = (v) => v;
 const written = (v) => v;
 __console.log(drop("s"), drop({ x: 1n, y: 2n }), drop_1({ x: 1n, y: 2n }), written({ x: 1n, y: 2n }));
-const dropped = (v, w) => __convert_6(v);
+const dropped = (v, w) => __convert_5(v);
 const dropped_1 = (v, w) => v;
-const dropped_2 = (v, w) => __convert_8(v);
-console.log(dropped({ x: 1n, y: 2n }, 1.5), dropped_1({ x: 1n, y: 2n }, { x: 1n, y: 2n }), dropped_2(__convert_9({ x: 1n, y: 2n }), { x: 1n }));
+const dropped_2 = (v, w) => __convert_7(v);
+console.log(dropped({ x: 1n, y: 2n }, 1.5), dropped_1({ x: 1n, y: 2n }, { x: 1n, y: 2n }), dropped_2({ x: 1n, y: 2n }, { x: 1n }));
 // Labels of functions that have type T.
 const orF = (v, b) => b ? v : f;
 const orF_1 = (v, b) => b ? __label_1(v, 0) : __label_1(f, 1);
@@ -151,8 +151,8 @@ const pair_1 = (v, w, b) => b ? __label_1(v, 0) : __label_1(w, 1);
 __console.log(call(pair_1(f, g, true)), call(pair_1(f, g, false)), pair(1.5, "s", true));
 // The function that a constraint describes accepts fewer properties.
 const xy = { x: 1n, y: 2n };
-const pass = (v) => v.f(__convert_10(xy));
-const pass_1 = (v) => v.f(__convert_11(__convert_10(xy)));
+const pass = (v) => v.f(__convert_8(xy));
+const pass_1 = (v) => v.f(__convert_9(__convert_8(xy)));
 __console.log(pass({ f: (v) => "x" }), pass_1({ f: (v) => show_3(v) }));
 // Local functions.
 const outer = (v) => {
@@ -177,15 +177,15 @@ function declared(v) { return show_3([v]) + show_2(v); }
 function declared_1(v) { return show_3([v]) + show(v); }
 __console.log(declared(f), declared_1("s"));
 export const read = (o) => o.h;
-const read_1 = (o) => __convert_12(o).h;
+const read_1 = (o) => __convert_10(o).h;
 const pattern = ({ h }) => h;
 const pattern_1 = (p_1) => {
-    const { h } = __convert_15(p_1);
+    const { h } = __convert_13(p_1);
     return h;
 };
 const variable = (o) => { const { h } = o; return h; };
-const variable_1 = (o) => { const { h } = __convert_18(o); return h; };
-__console.log(call(__convert_21(read_1({ k: 1n, h: g }))), call(__convert_21(pattern_1({ k: 1n, h: g }))), call(__convert_21(variable_1({ k: 2n, h: f }))), (v_1 => typeof v_1 === "string" ? ((s) => s)(v_1) : (f => f())(v_1))(read({ k: 1n, h: "s" })));
+const variable_1 = (o) => { const { h } = __convert_16(o); return h; };
+__console.log(call(__convert_19(read_1({ k: 1n, h: g }))), call(__convert_19(pattern_1({ k: 1n, h: g }))), call(__convert_19(variable_1({ k: 2n, h: f }))), (v_1 => typeof v_1 === "string" ? ((s) => s)(v_1) : (f => f())(v_1))(read({ k: 1n, h: "s" })));
 const first_1 = (v) => show_3(v);
 // Other places that refer to a version.
 const first = (v) => show_2(v), used = [first(f), first_1(1.5)];
@@ -200,7 +200,7 @@ const animal = { name: "a" };
 const pick = (t, u, b) => b ? t : u;
 const picked = pick(animal, dog, false);
 const swap = (v) => v;
-console.log(picked, swap(__convert_22(dog)));
+console.log(picked, swap(dog));
 function __label_1(f, label) {
     const original = f.original ?? f;
     return Object.defineProperties((...a) => original(...a), { label: { value: label }, original: { value: original } });
@@ -212,16 +212,16 @@ function __convert_2(v) {
     return { x: v.x };
 }
 function __convert_3(v) {
-    return { x: v.x };
+    return typeof v === "object" ? __convert_4(v) : v;
 }
 function __convert_4(v) {
-    return typeof v === "object" ? __convert_5(v) : v;
-}
-function __convert_5(v) {
     return { x: v.x };
 }
+function __convert_5(v) {
+    return typeof v === "object" ? __convert_6(v) : v;
+}
 function __convert_6(v) {
-    return typeof v === "object" ? __convert_7(v) : v;
+    return { x: v.x };
 }
 function __convert_7(v) {
     return { x: v.x };
@@ -230,46 +230,37 @@ function __convert_8(v) {
     return { x: v.x };
 }
 function __convert_9(v) {
-    return { x: v.x };
-}
-function __convert_10(v) {
-    return { x: v.x };
-}
-function __convert_11(v) {
     return {};
 }
+function __convert_10(v) {
+    return v.k === 1n ? __convert_12(v) : __convert_11(v);
+}
+function __convert_11(v) {
+    return { h: __label_1(v.h, 1) };
+}
 function __convert_12(v) {
-    return v.k === 1n ? __convert_14(v) : __convert_13(v);
+    return { h: __label_1(v.h, 0) };
 }
 function __convert_13(v) {
-    return { h: __label_1(v.h, 1) };
+    return v.k === 1n ? __convert_15(v) : __convert_14(v);
 }
 function __convert_14(v) {
-    return { h: __label_1(v.h, 0) };
+    return { h: __label_1(v.h, 1) };
 }
 function __convert_15(v) {
-    return v.k === 1n ? __convert_17(v) : __convert_16(v);
+    return { h: __label_1(v.h, 0) };
 }
 function __convert_16(v) {
-    return { h: __label_1(v.h, 1) };
+    return v.k === 1n ? __convert_18(v) : __convert_17(v);
 }
 function __convert_17(v) {
-    return { h: __label_1(v.h, 0) };
-}
-function __convert_18(v) {
-    return v.k === 1n ? __convert_20(v) : __convert_19(v);
-}
-function __convert_19(v) {
     return { h: __label_1(v.h, 1) };
 }
-function __convert_20(v) {
+function __convert_18(v) {
     return { h: __label_1(v.h, 0) };
 }
-function __convert_21(v) {
+function __convert_19(v) {
     return v.label === 0 ? __label_1(v, 1) : __label_1(v, 0);
-}
-function __convert_22(v) {
-    return { name: v.name };
 }
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.

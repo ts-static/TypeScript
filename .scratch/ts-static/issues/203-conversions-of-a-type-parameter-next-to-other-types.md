@@ -2,7 +2,7 @@
 
 Status: ready-for-agent
 Milestone: 1b
-Blocked by: 152 for tickets 166 and 191, which it can change
+Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
 Read: the tickets in the table below, with their `Read:` lines

@@ -2,7 +2,7 @@
 
 Status: ready-for-agent
 Milestone: 1b
-Blocked by: 152 for tickets 185 and 195, check again after it
+Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
 Read: the tickets in the table below, with their `Read:` lines
@@ -15,8 +15,7 @@ The emitted conversion chooses a member of a union for a value. In some places, 
 
 - after an assignment, by TypeScript's rules for narrowing (tickets 187 and 154)
 - in a version of a generic function, where the type arguments are filled in before the member is chosen (ticket 190)
-- for a known key next to a computed one (ticket 185)
-- when labels of functions and conversions of numbers meet in one value (tickets 168 and 195)
+- when labels of functions and conversions of numbers meet in one value (ticket 168)
 
 ## Parts
 
@@ -28,8 +27,8 @@ Grouped from the texts of the tickets on 2026-12-26, without running their progr
 | 187 | A constant with a union type is narrowed to another member than the value has | from its text |
 | 190 | In a version of a generic function, a `T` loses its properties to another member | from its text |
 | 168 | A function gets no label in generic code if a number next to it is converted | suspected |
-| 185 | A known key has a type that the value under a computed key lost | suspected |
-| 195 | A number after a spread becomes a `double` if the literal has a function | suspected |
+| 185 | A known key has a type that the value under a computed key lost | done with ticket 152 |
+| 195 | A number after a spread becomes a `double` if the literal has a function | done with ticket 152 |
 
 ## Done when
 

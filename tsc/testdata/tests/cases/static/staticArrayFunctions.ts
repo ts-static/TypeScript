@@ -81,3 +81,13 @@ type Point = { x: double; y: string };
 type Taking = Point[] | { filter: (f: (v: { x: double }) => boolean) => Point[] };
 const taking = (v: Taking) => v.filter((p: { x: double }) => { console.log(p); return p.x > 2.0; });
 console.log(taking(points), taking({ filter: (f: (v: { x: double }) => boolean) => f({ x: 3.5 }) ? points : [] }));
+
+// A callback for a union of arrays accepts the elements of each, and converts them to the type that it declares.
+const lengths = (v: string[] | double[]) => v.map(e => match(e, (text: string) => text.length, _ => 0));
+console.log(lengths(["a", "bc"]), lengths([1.5]));
+type Sized = { x: double; size: double };
+const either = (b: boolean, sized: Sized[]) => (b ? points : sized);
+console.log(either(true, []).map(v => v), either(false, [{ x: 1.5, size: 2.5 }]).map(v => v));
+console.log(either(false, [{ x: 1.5, size: 2.5 }]).map((v: { x: double }) => v), either(true, []).filter(({ x }) => x > 2.0));
+const orNone = (names?: string[]) => (names ?? []).map(n => n + "!");
+console.log(orNone(names), orNone());

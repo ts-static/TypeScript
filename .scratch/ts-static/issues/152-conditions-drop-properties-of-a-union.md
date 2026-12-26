@@ -1,6 +1,6 @@
 # `?:`, `??` and `match` drop properties although all types are the same
 
-Status: ready-for-agent
+Status: done
 Effect: data gets lost without an error, also outside of generic code
 Milestone: 1b
 Blocked by: none
@@ -135,13 +135,39 @@ Findings F1 to F3 came up on the way.
 
 ## Done when
 
-- [ ] Every ticket under "Parts" is resolved, or moved if it has another cause
-- [ ] The type theory, ADR 0004 and the spec say what was decided
-- [ ] No program above loses a property, with tests for `?:`, `??`, lists, several `return`s, `match`, spreads and `rest => rest`, and with functions and literals
-- [ ] Each combination has a test, or a sentence that says why it can't be affected
-- [ ] A written return type can be such a union, and a parameter, a handler and a declared type can't
-- [ ] The error of rule 3 has a test for `return`, declared and inferred unions, parameters, functions that are passed on, literals, and values that lose nothing
-- [ ] `docs/ts-static/member-choice.md` shows no difference between today and the decided results, except for sections 3.3, 8.4, 11.4 and 11.5, which other tickets change
-- [ ] The playground's tour has the new behavior in "Change only some properties", which was written for ticket 144
-- [ ] `usesOfUnionOrder` lists each remaining use of `UnionReductionSubtype` with a reason
-- [ ] `losesMembers` in `17-generic-bodies.mjs` excludes only what stays, and the model finds no difference
+- [x] Every ticket under "Parts" is resolved, or moved if it has another cause
+- [x] The type theory, ADR 0004 and the spec say what was decided
+- [x] No program above loses a property, with tests for `?:`, `??`, lists, several `return`s, `match`, spreads and `rest => rest`, and with functions and literals
+- [x] Each combination has a test, or a sentence that says why it can't be affected
+- [x] A written return type can be such a union, and a parameter, a handler and a declared type can't
+- [x] The error of rule 3 has a test for `return`, declared and inferred unions, parameters, functions that are passed on, literals, and values that lose nothing
+- [x] `docs/ts-static/member-choice.md` shows no difference between today and the decided results, except for sections 3.3, 8.4, 11.4 and 11.5, which other tickets change
+- [x] The playground's tour has the new behavior in "Change only some properties", which was written for ticket 144
+- [x] `usesOfUnionOrder` lists each remaining use of `UnionReductionSubtype` with a reason
+- [x] `losesMembers` in `17-generic-bodies.mjs` excludes only what stays, and the model finds no difference
+
+## Result
+
+- **Where:** `firstMatch` in `checker/conversions.go` has rules 1 and 2, `checker/staticmembers.go` has rule 3, with error 18299
+- **Existing test programs with the new error:** 7. They are `staticDictionaries`, `staticLabelReads`, `staticMatchContents`, `staticUnionConversion`, `staticUnionOrder`, `staticUnionOrderFiles` and `staticUnionOverlaps`. They now name the member, or have the error as a test.
+- **Parts:** all are resolved, and so are 185, 192 and 195. Ticket 191 is still there, has another cause, and stays in 203. The first program of 161 is fixed, the second isn't.
+- **Findings:** F2 and F3 are fixed. F1 stays, with a note about what a fix has to solve first. F4 and F5 are new.
+- **Identical types** are merged also if one is an intersection, such as `{ x: bigint } & { y: string }` and `{ x: bigint; y: string }`
+- **An intersection of functions**, which a joined value gives for a call, becomes one function whose parameters are unions (`joinFunctionTypes`)
+- **`undefined` that is left out** for an optional property isn't a loss
+- **A method** in a literal can't have a label, so it is error 18304 if a later spread may replace it (ticket 147)
+- **`member-choice.md`, section 2.5** said that the first member wins if each one keeps something else. That contradicted rule 3 and "Decided" above, so it is an error now.
+
+Combinations and their tests:
+
+| Combination | Test |
+| --- | --- |
+| Generic code | `staticJoinedUnions` (`either`), `staticMemberChoice`, `staticJoinedPlaces` ("versions") |
+| Reads and patterns on members that convert to each other | `staticJoinedPlaces` ("reads") |
+| Conversions to a written union, and to a record with all properties | `staticMemberChoice`, `staticUnionConversion` |
+| Labels of functions | `staticUnionMembers`, `staticJoinedPlaces` ("labels" and "versions") |
+| Literals in conversions, `===` and `match` | `staticJoinedPlaces` ("literals") |
+| Narrowing after an assignment | `staticJoinedPlaces` ("narrowing") |
+| Recursive types, types that grow, classes, dictionaries, tuples and template strings | `staticJoinedPlaces` |
+| `.d.ts` files | `staticJoinedUnionsDeclaration`, `staticJoinedKeysDeclaration`. A `.d.ts` file can't be an input in static code. |
+| Long lists | Measured: 1,000 different records take 0.52 s, before 0.74 s, and the error for them is as long as before |

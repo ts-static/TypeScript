@@ -24,8 +24,8 @@ join(", ");
 // Arrays are immutable, and not every function of JavaScript exists.
 names.push("c");
 
-// Every member would get a callback of another type.
-const either = (v: string[] | double[]) => v.map(e => 1.5);
+// The functions in the arrays would need labels to tell them apart.
+const either = (v: (() => string)[] | ((name: string) => string)[]) => v.map(e => 1.5);
 
 // A record's function can't stand in for the `this` of `join`.
 type Joined = string[] | { join: (separator: string) => string };
@@ -48,7 +48,7 @@ const { join } = __convert_1(names);
 join(", ");
 // Arrays are immutable, and not every function of JavaScript exists.
 names.push("c");
-// Every member would get a callback of another type.
+// The functions in the arrays would need labels to tell them apart.
 const either = (v) => v.map(e => 1.5);
 const joined = (v) => v.join("+");
 function __convert_1(v) {

@@ -1,10 +1,10 @@
 # A read from a `T` keeps an undeclared property that another member declares
 
-Status: ready-for-agent
+Status: done
 Part of: 202, "A `T` is treated as its constraint"
 Effect: a false type
 Milestone: 1b
-Blocked by: 152, check again after it
+Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
 Read: type theory "Generic code", tickets 48 and 156, error 18220
@@ -30,6 +30,10 @@ Found with model 18 (ticket 52) on 2026-12-26, at f5479906e8.
 
 ## Done when
 
-- [ ] `infoOf<Draft>(draft)` has no `width` that is a `string`
-- [ ] Tests cover reads by name, text, key and pattern, and optional properties with functions and classes
-- [ ] Model 18 finds no false type without its exclusion for 192, `isLeftOut("192")`, which is then removed
+- [x] `infoOf<Draft>(draft)` has no `width` that is a `string`
+- [x] Tests cover reads by name, text, key and pattern, and optional properties with functions and classes
+- [x] Model 18 finds no false type without its exclusion for 192, `isLeftOut("192")`, which is then removed
+
+## Result
+
+Done with ticket 152: the read has the type `{ width?: double } | {}`, and its value is converted to it. Tests: `staticJoinedPlaces`.

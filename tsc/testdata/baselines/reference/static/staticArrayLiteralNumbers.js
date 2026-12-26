@@ -124,7 +124,7 @@ const generic = (v) => {
 const inferred = same([1.0, 1n]);
 console.log(nested.map(kinds), nestedDouble.map(kinds), nestedRecords.map(v => kindsOf(v.map(({ x }) => x))), kinds(inRecord.xs), "|", count([1.0, 1n], [1n, 1.0]), "|", kindsOf(generic("x")), "|", kinds(inferred));
 // `console.log` expects no type, and `satisfies` declares one.
-console.log([1.5, 2], [[half, seven, 1]], [half, 3, ...__convert_12(ones)]);
+console.log([1.5, 2], [[half, seven, 1]], [half, 3, ...ones]);
 // Without a declared type, the first member of the union takes the literal.
 const list = [1.5, 2];
 const listOfVariables = [half, seven, 1];
@@ -165,9 +165,6 @@ function __convert_10(v) {
 }
 function __convert_11(v) {
     return { a: v.a };
-}
-function __convert_12(v) {
-    return v.map(Number);
 }
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.

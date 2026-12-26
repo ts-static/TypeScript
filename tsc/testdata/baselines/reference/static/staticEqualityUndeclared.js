@@ -143,7 +143,7 @@ const isEntry = (a, b) => __equal(a, b);
 console.log("generic dictionary", isEntry({ value: 1n }, { value: 1n }), isEntry({ value: 1n, other: 2n }, { value: 1n }), isEntry({ value: 1n, other: 2n }, { value: 1n, other: 2n }));
 const isOne = (a, b) => __equal(a, b, { value: (a, b) => __equalLiteral(b, a) });
 const isOne_1 = (a, b) => __equal(a, b);
-console.log("version", isOne({ value: 1 }, { value: 1.0 }), isOne({ value: 1, note: "a" }, { value: 1.0 }), isOne_1({ value: 1n }, { value: "a" }));
+console.log("version", isOne({ value: 1n }, { value: 1.0 }), isOne({ value: 1n, note: "a" }, { value: 1.0 }), isOne_1({ value: 1n }, { value: "a" }));
 const isInactive = (button, label) => __equal(button, label);
 console.log("function", isInactive({ label: "a" }, { label: "a" }), isInactive({ label: "a", onPress: () => "b" }, { label: "a" }));
 const isStored = (button, stored) => __equal(button, stored);

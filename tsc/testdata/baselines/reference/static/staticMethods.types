@@ -229,7 +229,7 @@ console.log(toUpperCase(), renamed());
 
 const { "toUpperCase": quoted, "0": first = "none" } = s;
 >quoted : () => string
->first : string
+>first : string | "none"
 >"none" : "none"
 >s : "abc"
 
@@ -240,7 +240,7 @@ console.log(quoted(), first);
 >log : (...values: readonly Printable[]) => void
 >quoted() : string
 >quoted : () => string
->first : string
+>first : string | "none"
 
 const { name: { toUpperCase: ofName }, age } = { name: "abc", age: 3 };
 >name : any
@@ -313,7 +313,7 @@ const [{ toUpperCase: ofElement } = "none", other = "none", ...rest] = names;
 >toUpperCase : any
 >ofElement : () => string
 >"none" : "none"
->other : string
+>other : string | "none"
 >"none" : "none"
 >rest : string[]
 >names : string[]
@@ -325,14 +325,14 @@ console.log(ofElement(), other, rest);
 >log : (...values: readonly Printable[]) => void
 >ofElement() : string
 >ofElement : () => string
->other : string
+>other : string | "none"
 >rest : string[]
 
 const [{ toUpperCase: ofCharacter } = "none", character = "none"] = [..."😀bc"];
 >toUpperCase : any
 >ofCharacter : () => string
 >"none" : "none"
->character : string
+>character : string | "none"
 >"none" : "none"
 >[..."😀bc"] : string[]
 >..."😀bc" : string
@@ -345,7 +345,7 @@ console.log(ofCharacter(), character);
 >log : (...values: readonly Printable[]) => void
 >ofCharacter() : string
 >ofCharacter : () => string
->character : string
+>character : string | "none"
 
 // Missing values and default values
 const withDefault = ({ name: { toUpperCase } = "none" }: { name?: string; }): string => toUpperCase();
@@ -388,7 +388,7 @@ const { a: { toUpperCase: ofKey } = "none", b: { toUpperCase: ofMissing } = "non
 >toUpperCase : any
 >ofMissing : () => string
 >"none" : "none"
->c : string
+>c : string | "none"
 >"none" : "none"
 >dictionary : { [key: string]: string; }
 
@@ -401,7 +401,7 @@ console.log(ofKey(), ofMissing(), c);
 >ofKey : () => string
 >ofMissing() : string
 >ofMissing : () => string
->c : string
+>c : string | "none"
 
 // Parameters
 const parameter = ({ toUpperCase }: string): string => toUpperCase();
@@ -447,7 +447,7 @@ const matched = (v: string | null): string => match(v, (_: null) => "null", ({ t
 >matched : (v: string | null) => string
 >(v: string | null): string => match(v, (_: null) => "null", ({ toUpperCase }: string) => toUpperCase()) : (v: string | null) => string
 >v : string | null
->match(v, (_: null) => "null", ({ toUpperCase }: string) => toUpperCase()) : string
+>match(v, (_: null) => "null", ({ toUpperCase }: string) => toUpperCase()) : string | "null"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : string | null
 >(_: null) => "null" : (_: null) => "null"

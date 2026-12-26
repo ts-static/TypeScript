@@ -41,31 +41,26 @@ export {};
 import { console as __console } from "./ts-static-runtime.mjs";
 const access = (v) => v.q;
 const access_1 = (v) => __convert_1(v.q);
-const access_2 = (v) => __convert_4(v.q);
 const element = (v) => v["q"];
 const element_1 = (v) => __convert_1(v["q"]);
-const element_2 = (v) => __convert_4(v["q"]);
 const variable = (v) => {
-    const { q } = __convert_7(v);
+    const { q } = __convert_4(v);
     return q;
 };
 const parameter = ({ q }) => q;
 const parameter_1 = ({ q }) => __convert_1(q);
-const parameter_2 = ({ q }) => __convert_4(q);
 const narrowed = (v) => v === undefined ? undefined : v.q;
-const narrowed_1 = (v) => v === undefined ? undefined : __convert_14(v.q);
-const narrowed_2 = (v) => v === undefined ? undefined : __convert_15(v.q);
+const narrowed_1 = (v) => v === undefined ? undefined : __convert_11(v.q);
 const chain = (v) => v.r?.q;
-const chain_1 = (v) => __convert_16(v.r?.q);
-const chain_2 = (v) => __convert_17(v.r?.q);
+const chain_1 = (v) => __convert_11(v.r?.q);
 // The property can be missing.
 const none = { tag: "a" };
 console.log(access(none), element(none), variable(none), parameter(none), narrowed(none), chain({ r: none }), chain({}));
 const b = { tag: "b", q: { p: { tag: "a", x: "x" }, t: "t" } };
-console.log(access_1(b), element_1(b), variable(b), parameter_1(b), narrowed_1(b), chain_1({ r: b }));
+console.log(access(b), element(b), variable(b), parameter(b), narrowed(b), chain({ r: b }));
 // Properties that the constraint doesn't declare are dropped.
 const more = { tag: "a", q: { p: { x: "x", y: "y" }, z: "z" } };
-console.log(access_2(more), element_2(more), variable(more), parameter_2(more), narrowed_2(more), chain_2({ r: more }));
+console.log(access_1(more), element_1(more), variable(more), parameter_1(more), narrowed_1(more), chain_1({ r: more }));
 const read = (v) => __label_1(v.f, 0);
 const read_1 = (v) => __label_1(v.f, 1);
 const call = (f) => f.label === 0 ? ((g) => `string ${g()}`)(f) : ((g) => `bigint ${g()}`)(f);
@@ -80,46 +75,28 @@ function __convert_3(v) {
     return { x: v.x };
 }
 function __convert_4(v) {
-    return typeof v === "object" ? __convert_5(v) : v;
+    return v.tag === "a" ? __convert_8(v) : __convert_5(v);
 }
 function __convert_5(v) {
-    return { p: __convert_6(v.p) };
+    return { tag: v.tag, q: __convert_6(v.q) };
 }
 function __convert_6(v) {
-    return { x: v.x };
+    return { p: __convert_7(v.p), t: v.t };
 }
 function __convert_7(v) {
-    return v.tag === "a" ? __convert_11(v) : __convert_8(v);
-}
-function __convert_8(v) {
-    return { tag: v.tag, q: __convert_9(v.q) };
-}
-function __convert_9(v) {
-    return { p: __convert_10(v.p), t: v.t };
-}
-function __convert_10(v) {
     return { tag: v.tag, x: v.x };
 }
-function __convert_11(v) {
-    return { tag: v.tag, ...(Object.hasOwn(v, "q") && { q: __convert_12(v.q) }) };
+function __convert_8(v) {
+    return { tag: v.tag, ...(Object.hasOwn(v, "q") && { q: __convert_9(v.q) }) };
 }
-function __convert_12(v) {
-    return { p: __convert_13(v.p) };
+function __convert_9(v) {
+    return { p: __convert_10(v.p) };
 }
-function __convert_13(v) {
+function __convert_10(v) {
     return { ...(Object.hasOwn(v, "x") && { x: v.x }) };
 }
-function __convert_14(v) {
+function __convert_11(v) {
     return typeof v === "object" ? __convert_2(v) : v;
-}
-function __convert_15(v) {
-    return typeof v === "object" ? __convert_5(v) : v;
-}
-function __convert_16(v) {
-    return typeof v === "object" ? __convert_2(v) : v;
-}
-function __convert_17(v) {
-    return typeof v === "object" ? __convert_5(v) : v;
 }
 function __label_1(f, label) {
     const original = f.original ?? f;

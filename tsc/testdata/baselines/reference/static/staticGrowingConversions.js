@@ -76,6 +76,11 @@ type Right<S> = { v: { p: S }; n?: Right<S> };
 const swap = (x: Left<{ p: string; q: string }, { p: string; q: string }>): Right<string> => x;
 console.log(swap({ v: { p: "a", q: "b" }, n: { v: { p: "c", q: "d" } } }));
 
+// The value has the type of a member on every level, so it stays as it is
+type OrT<T> = { v: { p: string } | T; n?: OrT<T[]> };
+const orT = (x: Nested<{ p: string; q: string }>): OrT<{ p: string; q: string }> => x;
+console.log(orT({ v: { p: "a", q: "b" }, n: { v: [{ p: "c", q: "d" }] } }));
+
 export {};
 
 
@@ -121,6 +126,8 @@ const generic = (x) => __convert_18(x);
 console.log(generic({ v: "a", w: "a", n: { v: ["b"], w: "b" } }));
 const swap = (x) => __convert_19(x);
 console.log(swap({ v: { p: "a", q: "b" }, n: { v: { p: "c", q: "d" } } }));
+const orT = (x) => x;
+console.log(orT({ v: { p: "a", q: "b" }, n: { v: [{ p: "c", q: "d" }] } }));
 function __convert_1(v) {
     return { v: v.v, ...(Object.hasOwn(v, "n") && { n: __convert_1(v.n) }) };
 }

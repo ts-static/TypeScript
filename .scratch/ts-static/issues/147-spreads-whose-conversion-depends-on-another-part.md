@@ -1,9 +1,9 @@
 # Spreads that would have to be converted by the value of another part, or have a method
 
-Status: needs-triage
+Status: done
 Part of: 152, "`?:`, `??` and `match` drop properties although all types are the same"
 Effect: an error for a right program
-Blocked by: 152, after which a spread no longer converts the property, so the first error should go away
+Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
 Read: ticket 144, type theory "Members that lose their own values"
@@ -29,6 +29,12 @@ It could be solved by converting the finished object, from the type with the unr
 
 ## Done when
 
-- [ ] `add` returns `{ at: { street }, type: "in" }` and `{ at: { street, note }, type: "out" }`, or the error says what to write instead
-- [ ] The same for the method
-- [ ] `staticSpreadConversionsErrors.ts` has the new results
+- [x] `add` returns `{ at: { street }, type: "in" }` and `{ at: { street, note }, type: "out" }`, or the error says what to write instead
+- [x] The same for the method
+- [x] `staticSpreadConversionsErrors.ts` has the new results
+
+## Result
+
+Done with ticket 152. A spread no longer converts the property, so `at` is a union and the first program compiles (`staticSpreadConversions`).
+
+The method stays an error, if its value would need a label. The new error 18304 says to write it as a property with a function (`staticSpreadConversionsErrors`).

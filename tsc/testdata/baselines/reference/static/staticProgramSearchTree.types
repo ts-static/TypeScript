@@ -24,7 +24,7 @@ const set = <K, V>(tree: Tree<K, V>, key: K, value: V, less: Less<K>): Tree<K, V
 >less : Less<K>
 
     tree === undefined ? { key, value, left: undefined, right: undefined }
->tree === undefined ? { key, value, left: undefined, right: undefined }        : less(key, tree.key) ? { ...tree, left: set(tree.left, key, value, less) }        : less(tree.key, key) ? { ...tree, right: set(tree.right, key, value, less) }        : { ...tree, value } : { key: K; value: V; right: Tree<K, V>; left: Tree<K, V>; }
+>tree === undefined ? { key, value, left: undefined, right: undefined }        : less(key, tree.key) ? { ...tree, left: set(tree.left, key, value, less) }        : less(tree.key, key) ? { ...tree, right: set(tree.right, key, value, less) }        : { ...tree, value } : { key: K; value: V; left: undefined; right: undefined; } | { key: K; value: V; right: Tree<K, V>; left: Tree<K, V>; }
 >tree === undefined : boolean
 >tree : Tree<K, V>
 >undefined : undefined
@@ -136,7 +136,7 @@ const entries = <K, V>(tree: Tree<K, V>): [K, V][] => tree === undefined ? [] : 
 >entries : <K, V>(tree: Tree<K, V>) => [K, V][]
 ><K, V>(tree: Tree<K, V>): [K, V][] => tree === undefined ? [] : [...entries(tree.left), [tree.key, tree.value], ...entries(tree.right)] : <K, V>(tree: Tree<K, V>) => [K, V][]
 >tree : Tree<K, V>
->tree === undefined ? [] : [...entries(tree.left), [tree.key, tree.value], ...entries(tree.right)] : [K, V][]
+>tree === undefined ? [] : [...entries(tree.left), [tree.key, tree.value], ...entries(tree.right)] : [] | [K, V][]
 >tree === undefined : boolean
 >tree : Tree<K, V>
 >undefined : undefined
@@ -214,8 +214,8 @@ const count = (words: string[], counts: Tree<string, bigint>): Tree<string, bigi
 >counts : Tree<string, bigint>
 >word : string
 >(get(counts, word, byText) ?? 0) + 1 : bigint
->(get(counts, word, byText) ?? 0) : bigint
->get(counts, word, byText) ?? 0 : bigint
+>(get(counts, word, byText) ?? 0) : bigint | 0
+>get(counts, word, byText) ?? 0 : bigint | 0
 >get(counts, word, byText) : bigint | undefined
 >get : <K, V>(tree: Tree<K, V>, key: K, less: Less<K>) => V | undefined
 >counts : Tree<string, bigint>

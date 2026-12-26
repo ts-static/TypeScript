@@ -46,7 +46,7 @@ console.log(match(keep(named), (n: { w: bigint }) => "numbered", (n: { w: string
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->match(keep(named), (n: { w: bigint }) => "numbered", (n: { w: string }) => n.w) : string
+>match(keep(named), (n: { w: bigint }) => "numbered", (n: { w: string }) => n.w) : string | "numbered"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >keep(named) : Numbered<string[]> | Named<[]>
 >keep : (n: Named<[]>) => Numbered<string[]> | Named<[]>
@@ -141,7 +141,7 @@ const count = (t: Texts): bigint => match(t, (t: string) => 1, (ts: Texts[]) => 
 >count : (t: Texts) => bigint
 >(t: Texts): bigint => match(t, (t: string) => 1, (ts: Texts[]) => ts.length) : (t: Texts) => bigint
 >t : Texts
->match(t, (t: string) => 1, (ts: Texts[]) => ts.length) : bigint
+>match(t, (t: string) => 1, (ts: Texts[]) => ts.length) : 1 | bigint
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >t : Texts
 >(t: string) => 1 : (t: string) => 1
@@ -165,7 +165,7 @@ const sum = <T extends Plain<Texts>>(t: T): bigint => count(t.v) + count(t.n?.v 
 >v : Texts
 >count(t.n?.v ?? "") : bigint
 >count : (t: Texts) => bigint
->t.n?.v ?? "" : Texts
+>t.n?.v ?? "" : Texts | ""
 >t.n?.v : Texts | undefined
 >t.n : Plain<Texts> | undefined
 >t : T

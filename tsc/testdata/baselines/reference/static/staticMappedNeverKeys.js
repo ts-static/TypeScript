@@ -165,7 +165,7 @@ const zero = (keys) => 0.0;
 const box = (value, key) => ({ v: __get_1(value, key) });
 const all = (value, keys) => keys.map(key => __get_1(value, key));
 const field = (value, key) => ({ value: __get_1(value, key), touched: false });
-const orDefault = (form, value, key) => __convert_6(__get_1(form, key)) ?? { value: __get_1(value, key), touched: false };
+const orDefault = (form, value, key) => __get_1(form, key) ?? { value: __get_1(value, key), touched: false };
 const orNothing = () => undefined;
 console.log("new", zero([]), box(sizes, "small"), all(sizes, ["small", "large"]), all(sizes, []), field(sizes, "large"), orNothing());
 console.log("default", orDefault(form, { name: "Eve", age: 5n }, "age"));
@@ -184,8 +184,8 @@ const isOne = (values, key) => __get_1(values, key) === 1.0;
 const next = (value) => value + 1.0;
 const kind = (value) => typeof value === "string" ? ((s) => s)(value) : ((d) => "a double")(value);
 console.log("compared", isOne({ a: 1 }, "a"), next(1), kind("text"), kind(1.5));
-const readName = (form) => __convert_8(__get_1(form, "name"));
-const readProperty = (form) => __convert_9(__get_1(form, "name"));
+const readName = (form) => __convert_6(__get_1(form, "name"));
+const readProperty = (form) => __convert_7(__get_1(form, "name"));
 const readFlag = (flags) => __get_1(flags, "name");
 const keepName = (entry) => entry;
 const nameOrText = (entry) => entry;
@@ -220,15 +220,9 @@ function __convert_5(v) {
     return { value: v.value, touched: v.touched };
 }
 function __convert_6(v) {
-    return typeof v === "object" ? __convert_7(v) : v;
+    return { value: v.value, touched: v.touched };
 }
 function __convert_7(v) {
-    return { value: v.value, touched: v.touched };
-}
-function __convert_8(v) {
-    return { value: v.value, touched: v.touched };
-}
-function __convert_9(v) {
     return { value: v.value, touched: v.touched };
 }
 export {};

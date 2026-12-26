@@ -287,7 +287,7 @@ func (w *conversionWalker) getComputedReader(element *ast.Node, partType *Type) 
 	// With a generic key, the type is `V[K]`.
 	target := (&conversionPlanner{c: c}).constraintOf(declared)
 	if everyType(partType, func(t *Type) bool {
-		return someType(target, func(other *Type) bool { return t == other || c.isTypeIdenticalTo(t, other) })
+		return someType(target, func(other *Type) bool { return c.isSameType(t, other) })
 	}) || !c.isTypeAssignableTo(partType, target) || c.getConversionPlan(partType, target, false /*open*/) == nil {
 		return reader
 	}
@@ -420,7 +420,7 @@ func (w *conversionWalker) getMovedReader(target *Type, key partKey, partType *T
 		}
 		part := p.getPart(member, key)
 		if part == nil || !everyType(partType, func(t *Type) bool {
-			return someType(part, func(other *Type) bool { return t == other || c.isTypeIdenticalTo(t, other) })
+			return someType(part, func(other *Type) bool { return c.isSameType(t, other) })
 		}) {
 			continue
 		}

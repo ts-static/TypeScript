@@ -4,7 +4,7 @@ ts-static is a language that parses as TypeScript, but whose types are meant to 
 
 Three ideas seem to be new:
 
-1. **Ordered unions.** Members can overlap and the first one that fits is chosen, but an order in which a member would lose its own values is a type error.
+1. **Ordered unions.** Members can overlap and the first one that fits is chosen, but it is a type error if a later member would keep something that is lost, and if a declared union has an order in which a member can never be the best choice.
 2. **Versions shared by answers.** A generic function that tests types is compiled once for all type arguments that give its tests the same answers. This also covers some polymorphic recursion.
 3. **Labels only where needed.** Functions can be matched by their type, although only those in ambiguous unions carry anything at runtime.
 
@@ -14,11 +14,12 @@ A fourth section is about recursive generic types. There, our method is that of 
 
 ## 1. Ordered unions
 
-A value converted to a union becomes the first member that its static type converts to, and keeps exactly the properties of that member:
+A value whose type is a member of the union stays whole. Otherwise it becomes the first member that its static type converts to, and keeps exactly the properties of that member. It is an error if a later member that could also take it would keep something that is lost:
 
 ```ts
-const a: { x: 1; y: 2 } = { x: 1, y: 2 };
-const b: { x: 1 } | { y: 2 } = a; // { x: 1 }
+const a: { x: 1; y: 2; z: 3 } = { x: 1, y: 2, z: 3 };
+const b: { x: 1; y: 2 } | { x: 1 } = a; // { x: 1, y: 2 }
+const c: { x: 1 } | { y: 2 } = a;       // error, because the second member would keep `y`
 ```
 
 ### Between disjointness and first match
@@ -145,7 +146,7 @@ In parametric subtyping, the rules *define* the relation. With `t<A> = [A, 1]` a
 
 | Conversion | Result |
 | --- | --- |
-| `{ p: "a"; q: bigint }` to `M<{ p: string; q: bigint }>` | the first member, so `q` is dropped |
+| `{ p: "a"; q: bigint }` to `M<{ p: string; q: bigint }>` | the first member, which is an error because the second one would keep `q` |
 | `{ p: { p: "a"; q: bigint }; q: bigint }` to `M<{ p: { p: string; q: bigint }; q: bigint }>` | the second member, so `q` is kept |
 
 So one function for each pair of types isn't enough. We compile the case where it is: a conversion is **steady** if every level needs the same code, which becomes one function that calls itself. This is saturation once more, with conversions in the place of premises: a parameter gets the conversion of the first level, and each nested pair has to need the same one. See "The code of a conversion" in [type-theory.md](type-theory.md). Among random pairs of growing types that convert, about 95 % are steady, although `O<{ p: string; q: string }>` to `N<{ p: string }>` isn't.

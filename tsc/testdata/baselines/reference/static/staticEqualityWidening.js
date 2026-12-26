@@ -52,7 +52,7 @@ const number = (n) => n;
 console.log("constant", number(3.0) == three, number(3) == three, number(3.0) == 3n);
 // Generic functions act as if they were written for each type argument.
 console.log("generic", isOne_1(1.0), isOne_1(2.0), isOne_2(one), isOne_2("1"), isOne_3(__toDecimal(1n)), isOne_2(one), isOne_2(1.0));
-console.log("part", areOnes_1([{ x: 1 }], [{ x: 1.0 }]), areOnes_2([{ x: 1n }], [{ x: one }]), areOnes_2([{ x: 1n }], [{ x: "1" }]));
+console.log("part", areOnes_1([{ x: 1n }], [{ x: 1.0 }]), areOnes_2([{ x: 1n }], [{ x: one }]), areOnes_2([{ x: 1n }], [{ x: "1" }]));
 // In `w`, only a `double` comes from a literal.
 const isPrice = (v, w) => __equal(v, w, { x: (a, b) => __equalLiteral(a, b, void 0, "number") });
 console.log("literal and bigint", isPrice({ x: __toDecimal(1.5) }, { x: 1.5 }), isPrice({ x: __toDecimal(2n) }, { x: two }));

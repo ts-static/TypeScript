@@ -24,7 +24,7 @@ const show = <T>(v: T): string => match(v, (s: string) => s, (f: () => string) =
 >show : <T>(v: T) => string
 ><T>(v: T): string => match(v, (s: string) => s, (f: () => string) => f(), rest => "other") : <T>(v: T) => string
 >v : T
->match(v, (s: string) => s, (f: () => string) => f(), rest => "other") : string
+>match(v, (s: string) => s, (f: () => string) => f(), rest => "other") : string | "other"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >v : T
 >(s: string) => s : (s: string) => string
@@ -125,7 +125,7 @@ const map = <T, U>(xs: T[], convert: (v: T) => U): U[] => match(xs, (e: []) => [
 >xs : T[]
 >convert : (v: T) => U
 >v : T
->match(xs, (e: []) => [], ([first, ...rest]: [T, ...T[]]) => [convert(first), ...map(rest, convert)]) : U[]
+>match(xs, (e: []) => [], ([first, ...rest]: [T, ...T[]]) => [convert(first), ...map(rest, convert)]) : [] | U[]
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >xs : T[]
 >(e: []) => [] : (e: []) => []
@@ -637,7 +637,7 @@ const outer = <T>(v: T) => {
 >inner : <U>(w: U) => string
 ><U>(w: U): string => match(w, (t: T) => "T", (f: F) => `F ${f()}`, rest => "rest") : <U>(w: U) => string
 >w : U
->match(w, (t: T) => "T", (f: F) => `F ${f()}`, rest => "rest") : string
+>match(w, (t: T) => "T", (f: F) => `F ${f()}`, rest => "rest") : string | "T" | "rest"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
 >w : U
 >(t: T) => "T" : (t: T) => "T"

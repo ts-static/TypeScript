@@ -498,12 +498,29 @@ func (r *staticRules) checkTypeNode(node *ast.Node) {
 // that come from the same part, such as a type alias, are reported where that part is written.
 func (r *staticRules) checkUnion(node *ast.Node) {
 	c := r.c
+	if isInReturnType(node) {
+		// It must be possible to write down what is inferred for a function that joins values.
+		return
+	}
 	var earlier []*Type
 	for _, part := range node.AsUnionTypeNode().Types.Nodes {
 		members := c.getTypeFromTypeNode(part).Distributed()
 		r.checkUnionPart(part, members, earlier)
 		earlier = append(earlier, members...)
 	}
+}
+
+// isInReturnType reports whether a type is a part of what a function returns, also if the function type is a part of another type.
+func isInReturnType(node *ast.Node) bool {
+	for ; node.Parent != nil && !ast.IsStatement(node); node = node.Parent {
+		if ast.IsParameterDeclaration(node) || ast.IsTypeParameterDeclaration(node) {
+			return false
+		}
+		if ast.IsFunctionLike(node.Parent) {
+			return node.Parent.Type() == node
+		}
+	}
+	return false
 }
 
 func (r *staticRules) checkUnionPart(part *ast.Node, members []*Type, earlier []*Type) {

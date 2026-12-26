@@ -2273,7 +2273,8 @@ func (c *Checker) findMatchingSignatures(signatureLists [][]*Signature, signatur
 			match = signature
 		} else {
 			match = c.findMatchingSignature(signatureLists[i], signature, false /*partialMatch*/, false /*ignoreThisTypes*/, true /*ignoreReturnTypes*/)
-			if match == nil {
+			if match == nil && !c.static {
+				// In ts-static, the argument would lose the properties that only another member declares.
 				match = c.findMatchingSignature(signatureLists[i], signature, true /*partialMatch*/, false /*ignoreThisTypes*/, true /*ignoreReturnTypes*/)
 			}
 		}

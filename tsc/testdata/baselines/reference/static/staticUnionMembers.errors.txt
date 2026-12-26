@@ -8,13 +8,13 @@ staticUnionMembers.ts(15,22): error TS18219: Every value of type 'Dog[]' would b
 staticUnionMembers.ts(16,29): error TS18219: Every value of type '{ pet: Dog; }' would become the earlier member '{ pet: Animal; }' of this union. Write '{ pet: Dog; }' before '{ pet: Animal; }'.
 staticUnionMembers.ts(17,39): error TS18219: Every value of type '{ x: double; }' would become the earlier member '{ [key: string]: double; }' of this union. Write '{ x: double; }' before '{ [key: string]: double; }'.
 staticUnionMembers.ts(18,26): error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
-staticUnionMembers.ts(18,42): error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
 staticUnionMembers.ts(19,28): error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
 staticUnionMembers.ts(23,15): error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
 staticUnionMembers.ts(24,20): error TS18219: Every value of type 'Cat' would become the earlier member 'Animal' of this union. Write 'Cat' before 'Animal'.
 staticUnionMembers.ts(26,15): error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
 staticUnionMembers.ts(29,22): error TS18219: Every value of type 'Cat' would become the earlier member 'Animal' of this union. Write 'Cat' before 'Animal'.
 staticUnionMembers.ts(32,32): error TS18219: Every value of type 'T' would become the earlier member 'Dog' of this union. Write 'T' before 'Dog'.
+staticUnionMembers.ts(61,30): error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
 
 
 ==== staticUnionMembers.ts (17 errors) ====
@@ -53,10 +53,8 @@ staticUnionMembers.ts(32,32): error TS18219: Every value of type 'T' would becom
     type A9 = { [key: string]: double } | { x: double };
                                           ~~~~~~~~~~~~~
 !!! error TS18219: Every value of type '{ x: double; }' would become the earlier member '{ [key: string]: double; }' of this union. Write '{ x: double; }' before '{ [key: string]: double; }'.
-    const a10 = (v: Animal | Dog): (Animal | Dog)[] => [v];
+    const a10 = (v: Animal | Dog) => [v];
                              ~~~
-!!! error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
-                                             ~~~
 !!! error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
     type A11 = { pet: Animal | Dog };
                                ~~~
@@ -101,6 +99,20 @@ staticUnionMembers.ts(32,32): error TS18219: Every value of type 'T' would becom
     type D8 = { kind: "a" } | { kind: "a" | "b"; x: double };
     type D9 = { x: double; y?: string } | { x: double; z: double; y: double };
     type D10 = (() => string) | ((name: string) => string);
+    
+    // Allowed as a result, because an inferred type can be such a union.
+    const e1 = (b: boolean, animal: Animal, dog: Dog): Animal | Dog => b ? animal : dog;
+    const e2 = (b: boolean, animal: Animal, dog: Dog): { pets: (Animal | Dog)[] } => ({ pets: [animal, dog] });
+    type E3 = () => Animal | Dog;
+    type E4 = { get: () => Animal | Dog };
+    function e5(dog: Dog): Animal | Dog { return dog; }
+    type E6 = (b: boolean) => { x: double; y?: string } | { x: double; z?: string };
+    type E7 = (f: () => Animal | Dog) => string;
+    
+    // But not as the parameter of a function in a result.
+    type F1 = () => (v: Animal | Dog) => string;
+                                 ~~~
+!!! error TS18219: Every value of type 'Dog' would become the earlier member 'Animal' of this union. Write 'Dog' before 'Animal'.
     
     export {};
     

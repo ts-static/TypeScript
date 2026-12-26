@@ -58,9 +58,9 @@ type A9 = { [key: string]: double } | { x: double };
 >key : string
 >x : double
 
-const a10 = (v: Animal | Dog): (Animal | Dog)[] => [v];
+const a10 = (v: Animal | Dog) => [v];
 >a10 : (v: Animal | Dog) => (Animal | Dog)[]
->(v: Animal | Dog): (Animal | Dog)[] => [v] : (v: Animal | Dog) => (Animal | Dog)[]
+>(v: Animal | Dog) => [v] : (v: Animal | Dog) => (Animal | Dog)[]
 >v : Animal | Dog
 >[v] : (Animal | Dog)[]
 >v : Animal | Dog
@@ -161,6 +161,61 @@ type D9 = { x: double; y?: string } | { x: double; z: double; y: double };
 type D10 = (() => string) | ((name: string) => string);
 >D10 : D10
 >name : string
+
+// Allowed as a result, because an inferred type can be such a union.
+const e1 = (b: boolean, animal: Animal, dog: Dog): Animal | Dog => b ? animal : dog;
+>e1 : (b: boolean, animal: Animal, dog: Dog) => Animal | Dog
+>(b: boolean, animal: Animal, dog: Dog): Animal | Dog => b ? animal : dog : (b: boolean, animal: Animal, dog: Dog) => Animal | Dog
+>b : boolean
+>animal : Animal
+>dog : Dog
+>b ? animal : dog : Animal | Dog
+>b : boolean
+>animal : Animal
+>dog : Dog
+
+const e2 = (b: boolean, animal: Animal, dog: Dog): { pets: (Animal | Dog)[] } => ({ pets: [animal, dog] });
+>e2 : (b: boolean, animal: Animal, dog: Dog) => { pets: (Animal | Dog)[]; }
+>(b: boolean, animal: Animal, dog: Dog): { pets: (Animal | Dog)[] } => ({ pets: [animal, dog] }) : (b: boolean, animal: Animal, dog: Dog) => { pets: (Animal | Dog)[]; }
+>b : boolean
+>animal : Animal
+>dog : Dog
+>pets : (Animal | Dog)[]
+>({ pets: [animal, dog] }) : { pets: (Animal | Dog)[]; }
+>{ pets: [animal, dog] } : { pets: (Animal | Dog)[]; }
+>pets : (Animal | Dog)[]
+>[animal, dog] : (Animal | Dog)[]
+>animal : Animal
+>dog : Dog
+
+type E3 = () => Animal | Dog;
+>E3 : E3
+
+type E4 = { get: () => Animal | Dog };
+>E4 : E4
+>get : () => Animal | Dog
+
+function e5(dog: Dog): Animal | Dog { return dog; }
+>e5 : (dog: Dog) => Animal | Dog
+>dog : Dog
+>dog : Dog
+
+type E6 = (b: boolean) => { x: double; y?: string } | { x: double; z?: string };
+>E6 : E6
+>b : boolean
+>x : double
+>y : string | undefined
+>x : double
+>z : string | undefined
+
+type E7 = (f: () => Animal | Dog) => string;
+>E7 : E7
+>f : () => Animal | Dog
+
+// But not as the parameter of a function in a result.
+type F1 = () => (v: Animal | Dog) => string;
+>F1 : F1
+>v : Animal | Dog
 
 export {};
 

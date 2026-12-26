@@ -36,9 +36,9 @@ show(() => "none");
 show((x?: string) => x ?? "-");
 >show((x?: string) => x ?? "-") : void
 >show : (f: F) => void
->(x?: string) => x ?? "-" : (x?: string) => string
+>(x?: string) => x ?? "-" : (x?: string) => string | "-"
 >x : string | undefined
->x ?? "-" : string
+>x ?? "-" : string | "-"
 >x : string | undefined
 >"-" : "-"
 
@@ -49,19 +49,19 @@ show((x: string | undefined, y: string | undefined) => `${x ?? "-"}${y ?? "-"}`)
 >x : string | undefined
 >y : string | undefined
 >`${x ?? "-"}${y ?? "-"}` : string
->x ?? "-" : string
+>x ?? "-" : string | "-"
 >x : string | undefined
 >"-" : "-"
->y ?? "-" : string
+>y ?? "-" : string | "-"
 >y : string | undefined
 >"-" : "-"
 
 show(x => x ?? "-");
 >show(x => x ?? "-") : void
 >show : (f: F) => void
->x => x ?? "-" : (x: string | undefined) => string
+>x => x ?? "-" : (x: string | undefined) => string | "-"
 >x : string | undefined
->x ?? "-" : string
+>x ?? "-" : string | "-"
 >x : string | undefined
 >"-" : "-"
 
@@ -73,7 +73,7 @@ show((x, y = "d") => `${x ?? "-"}${y}`);
 >y : string | undefined
 >"d" : "d"
 >`${x ?? "-"}${y}` : string
->x ?? "-" : string
+>x ?? "-" : string | "-"
 >x : string | undefined
 >"-" : "-"
 >y : string
@@ -108,7 +108,7 @@ show((x, ...r) => `${x ?? "-"}${r.join("+")}`);
 >x : string | undefined
 >r : string[]
 >`${x ?? "-"}${r.join("+")}` : string
->x ?? "-" : string
+>x ?? "-" : string | "-"
 >x : string | undefined
 >"-" : "-"
 >r.join("+") : string
@@ -124,7 +124,7 @@ show((x?: string, ...r: string[]) => `${x ?? "-"}${r.join("+")}`);
 >x : string | undefined
 >r : string[]
 >`${x ?? "-"}${r.join("+")}` : string
->x ?? "-" : string
+>x ?? "-" : string | "-"
 >x : string | undefined
 >"-" : "-"
 >r.join("+") : string
@@ -361,9 +361,9 @@ console.log(cb(x => x ?? "-"));
 >log : (...values: readonly Printable[]) => void
 >cb(x => x ?? "-") : string
 >cb : (f: (x: string | undefined) => string) => string
->x => x ?? "-" : (x: string | undefined) => string
+>x => x ?? "-" : (x: string | undefined) => string | "-"
 >x : string | undefined
->x ?? "-" : string
+>x ?? "-" : string | "-"
 >x : string | undefined
 >"-" : "-"
 
@@ -378,7 +378,7 @@ const name = (f: S | B | undefined): string => match(f, (g: S) => "S " + g(), (g
 >name : (f: S | B | undefined) => string
 >(f: S | B | undefined): string => match(f, (g: S) => "S " + g(), (g: B) => `B ${g()}`, (u: undefined) => "none") : (f: S | B | undefined) => string
 >f : S | B | undefined
->match(f, (g: S) => "S " + g(), (g: B) => `B ${g()}`, (u: undefined) => "none") : string
+>match(f, (g: S) => "S " + g(), (g: B) => `B ${g()}`, (u: undefined) => "none") : string | "none"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >f : S | B | undefined
 >(g: S) => "S " + g() : (g: S) => string
@@ -494,7 +494,7 @@ console.log(yes, no, needs((x?: string): string => x ?? "missing"));
 >needs : <H extends F>(h: H) => string
 >(x?: string): string => x ?? "missing" : (x?: string) => string
 >x : string | undefined
->x ?? "missing" : string
+>x ?? "missing" : string | "missing"
 >x : string | undefined
 >"missing" : "missing"
 
@@ -514,8 +514,8 @@ class C { v: string; constructor(v: string) { this.v = v; } get1(x?: string): st
 >this.v : string
 >this : C
 >v : string
->(x ?? "-") : string
->x ?? "-" : string
+>(x ?? "-") : string | "-"
+>x ?? "-" : string | "-"
 >x : string | undefined
 >"-" : "-"
 

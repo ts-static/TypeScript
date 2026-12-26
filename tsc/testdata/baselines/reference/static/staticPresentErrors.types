@@ -187,7 +187,7 @@ const b1 = <T>(v: T, other: Unmatched<T, undefined | null>): Unmatched<T, undefi
 ><T>(v: T, other: Unmatched<T, undefined | null>): Unmatched<T, undefined | null> => v !== undefined ? v : other : <T>(v: T, other: Unmatched<T, undefined | null>) => Unmatched<T, undefined | null>
 >v : T
 >other : Unmatched<T, null | undefined>
->v !== undefined ? v : other : Unmatched<T, undefined>
+>v !== undefined ? v : other : Unmatched<T, undefined> | Unmatched<T, null | undefined>
 >v !== undefined : boolean
 >v : T
 >undefined : undefined
@@ -267,23 +267,23 @@ const c3 = <T>(v: T | undefined): bigint => v !== null && v !== undefined ? v.x 
 
 const c4: string[] = [1].map(v => ((<T>(v: T | undefined) => v !== undefined ? [v] : [])(v)));
 >c4 : string[]
->[1].map(v => ((<T>(v: T | undefined) => v !== undefined ? [v] : [])(v))) : bigint[][]
+>[1].map(v => ((<T>(v: T | undefined) => v !== undefined ? [v] : [])(v))) : (bigint[] | [])[]
 >[1].map : <R>(f: (value: bigint) => R) => R[]
 >[1] : bigint[]
 >1 : 1
 >map : <R>(f: (value: bigint) => R) => R[]
->v => ((<T>(v: T | undefined) => v !== undefined ? [v] : [])(v)) : (v: bigint) => bigint[]
+>v => ((<T>(v: T | undefined) => v !== undefined ? [v] : [])(v)) : (v: bigint) => bigint[] | []
 >v : bigint
->((<T>(v: T | undefined) => v !== undefined ? [v] : [])(v)) : bigint[]
->(<T>(v: T | undefined) => v !== undefined ? [v] : [])(v) : bigint[]
->(<T>(v: T | undefined) => v !== undefined ? [v] : []) : <T>(v: T | undefined) => Unmatched<T, undefined>[]
-><T>(v: T | undefined) => v !== undefined ? [v] : [] : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+>((<T>(v: T | undefined) => v !== undefined ? [v] : [])(v)) : bigint[] | []
+>(<T>(v: T | undefined) => v !== undefined ? [v] : [])(v) : bigint[] | []
+>(<T>(v: T | undefined) => v !== undefined ? [v] : []) : <T>(v: T | undefined) => Unmatched<T, undefined>[] | []
+><T>(v: T | undefined) => v !== undefined ? [v] : [] : <T>(v: T | undefined) => Unmatched<T, undefined>[] | []
 >v : T | undefined
->v !== undefined ? [v] : [] : Unmatched<T, undefined>[]
+>v !== undefined ? [v] : [] : [Unmatched<T, undefined>] | []
 >v !== undefined : boolean
 >v : T | undefined
 >undefined : undefined
->[v] : Unmatched<T, undefined>[]
+>[v] : [Unmatched<T, undefined>]
 >v : Unmatched<T, undefined>
 >[] : []
 >v : bigint

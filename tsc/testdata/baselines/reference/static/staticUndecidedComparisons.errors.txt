@@ -13,17 +13,17 @@ staticUndecidedComparisons.ts(29,50): error TS2322: Type 'Nested<string>' is not
 staticUndecidedComparisons.ts(34,31): error TS18285: Checking whether type 'Never<string>' converts to the earlier member 'Texts<string>' of this union needs ever larger types.
 staticUndecidedComparisons.ts(36,7): error TS18200: Converting type 'Never<string>' to type 'Texts<string>' needs ever larger types.
 staticUndecidedComparisons.ts(37,4): error TS18267: Checking whether type 'Never<string>' satisfies the constraint 'Texts<string>' needs ever larger types.
-staticUndecidedComparisons.ts(41,54): error TS18200: Converting type 'Never<string>' to type 'Or<Texts<string>, Never<string>>' needs ever larger types.
-staticUndecidedComparisons.ts(43,51): error TS18285: Checking whether type 'Never<string>' converts to the earlier member 'Texts<string>' of this union needs ever larger types.
-staticUndecidedComparisons.ts(43,68): error TS18200: Converting type 'Never<string>' to type 'T | Texts<string> | Never<string>' needs ever larger types.
-staticUndecidedComparisons.ts(46,50): error TS18200: Converting type '{ kind: "a" | "b"; x: Never<string>; }' to type 'Tagged' needs ever larger types.
-staticUndecidedComparisons.ts(48,99): error TS18200: Converting type '{ x: Never<string>; y: string; }' to type 'Or<{ x: Texts<string>; y: string; }, { x: bigint | Never<string>; y: string; }>' needs ever larger types.
-staticUndecidedComparisons.ts(50,61): error TS18200: Converting type 'string | Never<string>' to type 'Texts<string>' needs ever larger types.
-staticUndecidedComparisons.ts(52,66): error TS18200: Converting type '() => Never<string>' to type 'Or<() => Texts<string>, () => Never<string>>' needs ever larger types.
-staticUndecidedComparisons.ts(53,69): error TS18200: Converting type 'string | (() => Never<string>)' to type '() => Texts<string>' needs ever larger types.
-staticUndecidedComparisons.ts(55,90): error TS18200: Converting type 'T' to type 'Or<Texts<string>, Never<string>>' needs ever larger types.
-staticUndecidedComparisons.ts(60,1): error TS18200: Converting type 'string | { t: Never<string>; }' to type '{ t: Texts<string>; }' needs ever larger types.
-staticUndecidedComparisons.ts(63,85): error TS18200: Converting type '<T>(x: T) => Never<string>' to type 'Or<(x: string) => Texts<string>, (x: string) => Never<string>>' needs ever larger types.
+staticUndecidedComparisons.ts(43,7): error TS18200: Converting type 'More<string>' to type 'Or<Texts<string>, Never<string>>' needs ever larger types.
+staticUndecidedComparisons.ts(44,7): error TS18200: Converting type 'More<string>' to type 'Or<Never<string>, Texts<string>>' needs ever larger types.
+staticUndecidedComparisons.ts(45,68): error TS18200: Converting type 'More<string>' to type 'T | Texts<string> | Never<string>' needs ever larger types.
+staticUndecidedComparisons.ts(51,50): error TS18200: Converting type '{ kind: "a" | "b"; x: Never<string>; }' to type 'Tagged' needs ever larger types.
+staticUndecidedComparisons.ts(53,99): error TS18200: Converting type '{ x: Never<string>; y: string; }' to type 'Or<{ x: Texts<string>; y: string; }, { x: bigint | Never<string>; y: string; }>' needs ever larger types.
+staticUndecidedComparisons.ts(55,61): error TS18200: Converting type 'string | Never<string>' to type 'Texts<string>' needs ever larger types.
+staticUndecidedComparisons.ts(57,72): error TS18200: Converting type 'More<string>' to type 'Texts<string> | Never<string>' needs ever larger types.
+staticUndecidedComparisons.ts(58,69): error TS18200: Converting type 'string | (() => Never<string>)' to type '() => Texts<string>' needs ever larger types.
+staticUndecidedComparisons.ts(60,90): error TS18200: Converting type 'T' to type 'Or<Texts<string>, Never<string>>' needs ever larger types.
+staticUndecidedComparisons.ts(65,1): error TS18200: Converting type 'string | { t: Never<string>; }' to type '{ t: Texts<string>; }' needs ever larger types.
+staticUndecidedComparisons.ts(68,85): error TS18200: Converting type '<T>(x: T) => Never<string>' to type 'Or<(x: string) => Texts<string>, (x: string) => Never<string>>' needs ever larger types.
 
 
 ==== staticUndecidedComparisons.ts (20 errors) ====
@@ -91,15 +91,20 @@ staticUndecidedComparisons.ts(63,85): error TS18200: Converting type '<T>(x: T) 
     function f3<T extends Texts<string>>(t: T): string { return t.v; }
     // The first member. The order is only checked where a union is written.
     type Or<A, B> = A | B;
-    const undecided2: Or<Texts<string>, Never<string>> = never1;
-                                                         ~~~~~~
-!!! error TS18200: Converting type 'Never<string>' to type 'Or<Texts<string>, Never<string>>' needs ever larger types.
-    const undecided3: Or<Never<string>, Texts<string>> = never1;
-    const undecided4 = <T>(t: T): T | Texts<string> | Never<string> => never1;
-                                                      ~~~~~~~~~~~~~
-!!! error TS18285: Checking whether type 'Never<string>' converts to the earlier member 'Texts<string>' of this union needs ever larger types.
-                                                                       ~~~~~~
-!!! error TS18200: Converting type 'Never<string>' to type 'T | Texts<string> | Never<string>' needs ever larger types.
+    type More<T> = { v: T extends { never: "ever" } ? bigint : string; w: string; n?: More<T[]> };
+    const more1: More<string> = { v: "a", w: "w" };
+    const undecided2: Or<Texts<string>, Never<string>> = more1;
+          ~~~~~~~~~~
+!!! error TS18200: Converting type 'More<string>' to type 'Or<Texts<string>, Never<string>>' needs ever larger types.
+    const undecided3: Or<Never<string>, Texts<string>> = more1;
+          ~~~~~~~~~~
+!!! error TS18200: Converting type 'More<string>' to type 'Or<Never<string>, Texts<string>>' needs ever larger types.
+    const undecided4 = <T>(t: T): T | Texts<string> | Never<string> => more1;
+                                                                       ~~~~~
+!!! error TS18200: Converting type 'More<string>' to type 'T | Texts<string> | Never<string>' needs ever larger types.
+    // Its own type takes the value, whatever stands before it
+    const member: Or<Texts<string>, Never<string>> = never1;
+    const memberOfGeneric = <T>(t: T): T | Texts<string> | Never<string> => never1;
     // A part of a record, where the literal decides
     type Tagged = Or<{ kind: "a"; x: Texts<string> }, { kind: "b"; x: Never<string> }>;
     const undecided5 = (kind: "a" | "b"): Tagged => ({ kind, x: never1 });
@@ -114,9 +119,9 @@ staticUndecidedComparisons.ts(63,85): error TS18200: Converting type '<T>(x: T) 
                                                                 ~~~~~~~~~~~~~~~~
 !!! error TS18200: Converting type 'string | Never<string>' to type 'Texts<string>' needs ever larger types.
     // Functions
-    const undecided8: Or<() => Texts<string>, () => Never<string>> = () => never1;
-                                                                     ~~~~~~~~~~~~
-!!! error TS18200: Converting type '() => Never<string>' to type 'Or<() => Texts<string>, () => Never<string>>' needs ever larger types.
+    const undecided8: Or<() => Texts<string>, () => Never<string>> = () => more1;
+                                                                           ~~~~~
+!!! error TS18200: Converting type 'More<string>' to type 'Texts<string> | Never<string>' needs ever larger types.
     const undecided9 = (x: (() => Never<string>) | string) => match(x, (f: () => Texts<string>) => "texts", rest => "rest");
                                                                         ~~~~~~~~~~~~~~~~~~~~~~
 !!! error TS18200: Converting type 'string | (() => Never<string>)' to type '() => Texts<string>' needs ever larger types.

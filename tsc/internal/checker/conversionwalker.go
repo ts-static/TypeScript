@@ -608,7 +608,7 @@ func (w *conversionWalker) visitDictionaryLiteral(node *ast.Node) {
 			}
 		case ast.KindMethodDeclaration:
 			if t := w.env.fill(c, c.getTypeOfSymbol(c.getSymbolOfDeclaration(property))); getTarget(property, t) != t {
-				fail(property.Name(), t)
+				w.reportLabelOfMethod(property)
 			}
 		case ast.KindSpreadAssignment:
 			if !dependsOnLabels {

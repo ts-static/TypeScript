@@ -4,7 +4,7 @@ Status: ready-for-agent
 Part of: 203, "Conversions of a `T` next to other types"
 Effect: a number has another type than in the written function
 Milestone: 1b
-Blocked by: 152, which keeps literals next to their base type
+Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`, ADR 0006
 Read: type theory "Which numbers widen" and "Generic code", tickets 22 and 23

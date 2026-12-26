@@ -84,6 +84,16 @@ type Taking = Point[] | { filter: (f: (v: { x: double }) => boolean) => Point[] 
 const taking = (v: Taking) => v.filter((p: { x: double }) => { console.log(p); return p.x > 2.0; });
 console.log(taking(points), taking({ filter: (f: (v: { x: double }) => boolean) => f({ x: 3.5 }) ? points : [] }));
 
+// A callback for a union of arrays accepts the elements of each, and converts them to the type that it declares.
+const lengths = (v: string[] | double[]) => v.map(e => match(e, (text: string) => text.length, _ => 0));
+console.log(lengths(["a", "bc"]), lengths([1.5]));
+type Sized = { x: double; size: double };
+const either = (b: boolean, sized: Sized[]) => (b ? points : sized);
+console.log(either(true, []).map(v => v), either(false, [{ x: 1.5, size: 2.5 }]).map(v => v));
+console.log(either(false, [{ x: 1.5, size: 2.5 }]).map((v: { x: double }) => v), either(true, []).filter(({ x }) => x > 2.0));
+const orNone = (names?: string[]) => (names ?? []).map(n => n + "!");
+console.log(orNone(names), orNone());
+
 
 //// [staticArrayFunctions.js]
 // A callback sees only the arguments that its type mentions, although JavaScript also passes the index and the array.
@@ -152,8 +162,16 @@ const readFilter = (p_1) => {
 };
 const record = { filter: (f) => f(5.5) ? [5.5] : [] };
 console.log(callFilter(xs), callFilter(record), readFilter(xs), readFilter(record));
-const taking = (v) => __convert_25(__bind_1(__convert_22(v), "filter"))((p) => { console.log(p); return p.x > 2.0; });
+const taking = (v) => __convert_22(v).filter(__convert_25((p) => { console.log(p); return p.x > 2.0; }));
 console.log(taking(points), taking({ filter: (f) => f({ x: 3.5 }) ? points : [] }));
+// A callback for a union of arrays accepts the elements of each, and converts them to the type that it declares.
+const lengths = (v) => v.map(e => typeof e === "string" ? ((text) => BigInt(text.length))(e) : (_ => 0n)(e));
+console.log(lengths(["a", "bc"]), lengths([1.5]));
+const either = (b, sized) => (b ? points : sized);
+console.log(either(true, []).map(v => v), either(false, [{ x: 1.5, size: 2.5 }]).map(v => v));
+console.log(either(false, [{ x: 1.5, size: 2.5 }]).map(__convert_27((v) => v)), either(true, []).filter(({ x }) => x > 2.0));
+const orNone = (names) => (names ?? []).map(n => n + "!");
+console.log(orNone(names), orNone());
 function __convert_1(f) {
     return a1 => f(a1);
 }
@@ -234,11 +252,11 @@ function __convert_23(v) {
 function __convert_24(v) {
     return { filter: __label_1(__bind_1(v, "filter"), 0) };
 }
-function __convert_25(v) {
-    return v.label === 0 ? __convert_26(v) : v;
+function __convert_25(f) {
+    return a1 => f(__convert_26(a1));
 }
-function __convert_26(f) {
-    return a1 => f(__convert_27(a1));
+function __convert_26(v) {
+    return { x: v.x };
 }
 function __convert_27(f) {
     return a1 => f(__convert_28(a1));

@@ -49,7 +49,7 @@ const f = (v) => ({ ...v });
 // Unions.
 const g = (v) => ({ ...v });
 const h = (v) => ({ ...v });
-const i = (v) => __convert_1(({ ...v }));
+const i = (v) => ({ ...v });
 const j = (v) => ({ ...(v ? xs : {}) });
 const k = (v) => ({ ...(v ? xs : undefined) });
 const l = (v) => ({ ...v });
@@ -60,7 +60,4 @@ const o = { ...xs, ...{ ...xs } };
 // These already have another error.
 const q = { ..."abc" };
 const r = (v) => { ({ ...v } = xs); };
-function __convert_1(v) {
-    return {};
-}
 export {};

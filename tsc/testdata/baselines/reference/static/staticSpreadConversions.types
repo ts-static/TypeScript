@@ -1,8 +1,8 @@
 //// [tests/cases/static/staticSpreadConversions.ts] ////
 
 === staticSpreadConversions.ts ===
-// A property that is optional in a later spread can come from either side. Its value is converted to the type that the property
-// has afterwards, as for `??`. So a second spread finds only properties that the type mentions.
+// A property that is optional in a later spread can come from either side. Its value keeps its own type, as for `??`, so the property
+// has a union of both types. What is read from it follows this type.
 
 
 export {};
@@ -66,23 +66,23 @@ const change: { value?: Point } = {};
 >{} : {}
 
 const changed = { ...{ value: named }, ...change };
->changed : { value: Point; }
->{ ...{ value: named }, ...change } : { value: Point; }
+>changed : { value: Named | Point; }
+>{ ...{ value: named }, ...change } : { value: Named | Point; }
 >{ value: named } : { value: Named; }
 >value : Named
 >named : Named
 >change : { value?: Point; }
 
-const moved: { x: double; y: double } = { y: 5, ...changed.value };
->moved : { x: double; y: double; }
+const moved: { x: double; y: double | string } = { y: 5, ...changed.value };
+>moved : { x: double; y: double | string; }
 >x : double
->y : double
->{ y: 5, ...changed.value } : { x: double; y: 5; }
+>y : string | double
+>{ y: 5, ...changed.value } : { x: double; y: string; } | { x: double; y: 5; }
 >y : 5
 >5 : 5
->changed.value : Point
->changed : { value: Point; }
->value : Point
+>changed.value : Named | Point
+>changed : { value: Named | Point; }
+>value : Named | Point
 
 console.log("left:", moved.y);
 >console.log("left:", moved.y) : void
@@ -90,25 +90,25 @@ console.log("left:", moved.y);
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"left:" : "left:"
->moved.y : double
->moved : { x: double; y: double; }
->y : double
+>moved.y : string | double
+>moved : { x: double; y: double | string; }
+>y : string | double
 
 const update = (order: Order, change: { address?: Address }) => ({ ...order, ...change });
->update : (order: Order, change: { address?: Address; }) => { address: Address; total: double; }
->(order: Order, change: { address?: Address }) => ({ ...order, ...change }) : (order: Order, change: { address?: Address; }) => { address: Address; total: double; }
+>update : (order: Order, change: { address?: Address; }) => { address: Full | Address; total: double; }
+>(order: Order, change: { address?: Address }) => ({ ...order, ...change }) : (order: Order, change: { address?: Address; }) => { address: Full | Address; total: double; }
 >order : Order
 >change : { address?: Address; }
 >address : Address | undefined
->({ ...order, ...change }) : { address: Address; total: double; }
->{ ...order, ...change } : { address: Address; total: double; }
+>({ ...order, ...change }) : { address: Full | Address; total: double; }
+>{ ...order, ...change } : { address: Full | Address; total: double; }
 >order : Order
 >change : { address?: Address; }
 
 const updated = update(order, {});
->updated : { address: Address; total: double; }
->update(order, {}) : { address: Address; total: double; }
->update : (order: Order, change: { address?: Address; }) => { address: Address; total: double; }
+>updated : { address: Full | Address; total: double; }
+>update(order, {}) : { address: Full | Address; total: double; }
+>update : (order: Order, change: { address?: Address; }) => { address: Full | Address; total: double; }
 >order : Order
 >{} : {}
 
@@ -118,15 +118,15 @@ console.log("update:", updated, { note: 1.5, ...updated.address }, update(order,
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"update:" : "update:"
->updated : { address: Address; total: double; }
->{ note: 1.5, ...updated.address } : { street: string; note: double; }
+>updated : { address: Full | Address; total: double; }
+>{ note: 1.5, ...updated.address } : { street: string; note: string; } | { street: string; note: double; }
 >note : double
 >1.5 : 1.5
->updated.address : Address
->updated : { address: Address; total: double; }
->address : Address
->update(order, { address: { street: "Side St" } }) : { address: Address; total: double; }
->update : (order: Order, change: { address?: Address; }) => { address: Address; total: double; }
+>updated.address : Full | Address
+>updated : { address: Full | Address; total: double; }
+>address : Full | Address
+>update(order, { address: { street: "Side St" } }) : { address: Full | Address; total: double; }
+>update : (order: Order, change: { address?: Address; }) => { address: Full | Address; total: double; }
 >order : Order
 >{ address: { street: "Side St" } } : { address: { street: string; }; }
 >address : { street: string; }
@@ -152,21 +152,21 @@ const point: { value: Point } = { value: { x: 1 } };
 >1 : 1
 
 const replaced = { ...point, ...right };
->replaced : { value: Point; }
->{ ...point, ...right } : { value: Point; }
+>replaced : { value: Point | Named; }
+>{ ...point, ...right } : { value: Point | Named; }
 >point : { value: Point; }
 >right : { value?: Named; }
 
-const again: { x: double; y: double } = { y: 5, ...replaced.value };
->again : { x: double; y: double; }
+const again: { x: double; y: double | string } = { y: 5, ...replaced.value };
+>again : { x: double; y: double | string; }
 >x : double
->y : double
->{ y: 5, ...replaced.value } : { x: double; y: 5; }
+>y : string | double
+>{ y: 5, ...replaced.value } : { x: double; y: 5; } | { x: double; y: string; }
 >y : 5
 >5 : 5
->replaced.value : Point
->replaced : { value: Point; }
->value : Point
+>replaced.value : Point | Named
+>replaced : { value: Point | Named; }
+>value : Point | Named
 
 console.log("right:", again.y, replaced);
 >console.log("right:", again.y, replaced) : void
@@ -174,10 +174,10 @@ console.log("right:", again.y, replaced);
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"right:" : "right:"
->again.y : double
->again : { x: double; y: double; }
->y : double
->replaced : { value: Point; }
+>again.y : string | double
+>again : { x: double; y: double | string; }
+>y : string | double
+>replaced : { value: Point | Named; }
 
 // Nothing changes
 const same: { address?: Full } = {};
@@ -231,11 +231,11 @@ console.log("several:", { ...order, ...none, ...same }, { ...order, ...none, ...
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"several:" : "several:"
->{ ...order, ...none, ...same } : { address: Address; total: double; }
+>{ ...order, ...none, ...same } : { address: Full | Address; total: double; }
 >order : Order
 >none : { address?: Address; }
 >same : { address?: Full; }
->{ ...order, ...none, ...more } : { address: Address; total: double; size?: double; }
+>{ ...order, ...none, ...more } : { address: Full | Address; total: double; size?: double; }
 >order : Order
 >none : { address?: Address; }
 >more : { address?: Full; size?: double; }
@@ -250,19 +250,19 @@ console.log("written:", { address: full, ...none }, { address, ...none }, { ["ad
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"written:" : "written:"
->{ address: full, ...none } : { address: Address; }
+>{ address: full, ...none } : { address: Full | Address; }
 >address : Full
 >full : Full
 >none : { address?: Address; }
->{ address, ...none } : { address: Address; }
+>{ address, ...none } : { address: Full | Address; }
 >address : Full
 >none : { address?: Address; }
->{ ["address"]: full, ...none } : { address: Address; }
+>{ ["address"]: full, ...none } : { address: Full | Address; }
 >["address"] : Full
 >"address" : "address"
 >full : Full
 >none : { address?: Address; }
->{ address, ...none, total: 1.5 } : { address: Address; total: double; }
+>{ address, ...none, total: 1.5 } : { address: Full | Address; total: double; }
 >address : Full
 >none : { address?: Address; }
 >total : double
@@ -288,13 +288,13 @@ console.log("steps:", { ...{ v: named }, ...wide, ...optional }, { ...{ v: named
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"steps:" : "steps:"
->{ ...{ v: named }, ...wide, ...optional } : { v: { x: double; }; }
+>{ ...{ v: named }, ...wide, ...optional } : { v: Named | { x: double; } | { x: double; y?: string; }; }
 >{ v: named } : { v: Named; }
 >v : Named
 >named : Named
 >wide : { v?: { x: double; }; }
 >optional : { v?: { x: double; y?: string; }; }
->{ ...{ v: named }, ...optional, ...wide } : { v: { x: double; }; }
+>{ ...{ v: named }, ...optional, ...wide } : { v: Named | { x: double; y?: string; } | { x: double; }; }
 >{ v: named } : { v: Named; }
 >v : Named
 >named : Named
@@ -303,15 +303,15 @@ console.log("steps:", { ...{ v: named }, ...wide, ...optional }, { ...{ v: named
 
 // A property that is missing stays missing
 const both = { ...more, ...none, ...{} };
->both : { address?: Address; size?: double; }
->{ ...more, ...none, ...{} } : { address?: Address; size?: double; }
+>both : { address?: Full | Address; size?: double; }
+>{ ...more, ...none, ...{} } : { address?: Full | Address; size?: double; }
 >more : { address?: Full; size?: double; }
 >none : { address?: Address; }
 >{} : {}
 
 const missing = { ...same, ...none };
->missing : { address?: Address; }
->{ ...same, ...none } : { address?: Address; }
+>missing : { address?: Full | Address; }
+>{ ...same, ...none } : { address?: Full | Address; }
 >same : { address?: Full; }
 >none : { address?: Address; }
 
@@ -321,8 +321,8 @@ console.log("missing:", both, missing);
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"missing:" : "missing:"
->both : { address?: Address; size?: double; }
->missing : { address?: Address; }
+>both : { address?: Full | Address; size?: double; }
+>missing : { address?: Full | Address; }
 
 // A spread that depends on a condition
 const side: Address = { street: "Side St" };
@@ -332,11 +332,11 @@ const side: Address = { street: "Side St" };
 >"Side St" : "Side St"
 
 const maybe = (b: boolean) => ({ ...order, ...(b ? { address: side } : {}) });
->maybe : (b: boolean) => { address: Address; total: double; }
->(b: boolean) => ({ ...order, ...(b ? { address: side } : {}) }) : (b: boolean) => { address: Address; total: double; }
+>maybe : (b: boolean) => { address: Full | Address; total: double; }
+>(b: boolean) => ({ ...order, ...(b ? { address: side } : {}) }) : (b: boolean) => { address: Full | Address; total: double; }
 >b : boolean
->({ ...order, ...(b ? { address: side } : {}) }) : { address: Address; total: double; }
->{ ...order, ...(b ? { address: side } : {}) } : { address: Address; total: double; }
+>({ ...order, ...(b ? { address: side } : {}) }) : { address: Full | Address; total: double; }
+>{ ...order, ...(b ? { address: side } : {}) } : { address: Full | Address; total: double; }
 >order : Order
 >(b ? { address: side } : {}) : { address: Address; } | {}
 >b ? { address: side } : {} : { address: Address; } | {}
@@ -352,11 +352,11 @@ console.log("condition:", maybe(true), maybe(false));
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"condition:" : "condition:"
->maybe(true) : { address: Address; total: double; }
->maybe : (b: boolean) => { address: Address; total: double; }
+>maybe(true) : { address: Full | Address; total: double; }
+>maybe : (b: boolean) => { address: Full | Address; total: double; }
 >true : true
->maybe(false) : { address: Address; total: double; }
->maybe : (b: boolean) => { address: Address; total: double; }
+>maybe(false) : { address: Full | Address; total: double; }
+>maybe : (b: boolean) => { address: Full | Address; total: double; }
 >false : false
 
 // Unions
@@ -369,13 +369,13 @@ type Shape = { kind: "a"; style: Full } | { kind: "b"; style: Address } | { kind
 >kind : "c"
 
 const restyle = (shape: Shape, change: { style?: Address }) => ({ ...shape, ...change });
->restyle : (shape: Shape, change: { style?: Address; }) => { kind: "a"; style: Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
->(shape: Shape, change: { style?: Address }) => ({ ...shape, ...change }) : (shape: Shape, change: { style?: Address; }) => { kind: "a"; style: Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
+>restyle : (shape: Shape, change: { style?: Address; }) => { kind: "a"; style: Full | Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
+>(shape: Shape, change: { style?: Address }) => ({ ...shape, ...change }) : (shape: Shape, change: { style?: Address; }) => { kind: "a"; style: Full | Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
 >shape : Shape
 >change : { style?: Address; }
 >style : Address | undefined
->({ ...shape, ...change }) : { kind: "a"; style: Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
->{ ...shape, ...change } : { kind: "a"; style: Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
+>({ ...shape, ...change }) : { kind: "a"; style: Full | Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
+>{ ...shape, ...change } : { kind: "a"; style: Full | Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
 >shape : Shape
 >change : { style?: Address; }
 
@@ -385,24 +385,24 @@ console.log("unions:", restyle({ kind: "a", style: full }, {}), restyle({ kind: 
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"unions:" : "unions:"
->restyle({ kind: "a", style: full }, {}) : { kind: "a"; style: Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
->restyle : (shape: Shape, change: { style?: Address; }) => { kind: "a"; style: Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
+>restyle({ kind: "a", style: full }, {}) : { kind: "a"; style: Full | Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
+>restyle : (shape: Shape, change: { style?: Address; }) => { kind: "a"; style: Full | Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
 >{ kind: "a", style: full } : { kind: "a"; style: Full; }
 >kind : "a"
 >"a" : "a"
 >style : Full
 >full : Full
 >{} : {}
->restyle({ kind: "b", style: side }, {}) : { kind: "a"; style: Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
->restyle : (shape: Shape, change: { style?: Address; }) => { kind: "a"; style: Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
+>restyle({ kind: "b", style: side }, {}) : { kind: "a"; style: Full | Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
+>restyle : (shape: Shape, change: { style?: Address; }) => { kind: "a"; style: Full | Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
 >{ kind: "b", style: side } : { kind: "b"; style: Address; }
 >kind : "b"
 >"b" : "b"
 >style : Address
 >side : Address
 >{} : {}
->restyle({ kind: "c" }, {}) : { kind: "a"; style: Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
->restyle : (shape: Shape, change: { style?: Address; }) => { kind: "a"; style: Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
+>restyle({ kind: "c" }, {}) : { kind: "a"; style: Full | Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
+>restyle : (shape: Shape, change: { style?: Address; }) => { kind: "a"; style: Full | Address; } | { kind: "b"; style: Address; } | { kind: "c"; style?: Address; }
 >{ kind: "c" } : { kind: "c"; }
 >kind : "c"
 >"c" : "c"
@@ -417,11 +417,11 @@ type Event = { type: "in"; at?: Address } | { type: "out"; at?: Address; count: 
 >count : double
 
 const add = (event: Event) => ({ at: full, ...event });
->add : (event: Event) => { type: "in"; at: Address; } | { type: "out"; count: double; at: Address; }
->(event: Event) => ({ at: full, ...event }) : (event: Event) => { type: "in"; at: Address; } | { type: "out"; count: double; at: Address; }
+>add : (event: Event) => { type: "in"; at: Full | Address; } | { type: "out"; count: double; at: Full | Address; }
+>(event: Event) => ({ at: full, ...event }) : (event: Event) => { type: "in"; at: Full | Address; } | { type: "out"; count: double; at: Full | Address; }
 >event : Event
->({ at: full, ...event }) : { type: "in"; at: Address; } | { type: "out"; count: double; at: Address; }
->{ at: full, ...event } : { type: "in"; at: Address; } | { type: "out"; count: double; at: Address; }
+>({ at: full, ...event }) : { type: "in"; at: Full | Address; } | { type: "out"; count: double; at: Full | Address; }
+>{ at: full, ...event } : { type: "in"; at: Full | Address; } | { type: "out"; count: double; at: Full | Address; }
 >at : Full
 >full : Full
 >event : Event
@@ -432,20 +432,20 @@ console.log("events:", add({ type: "in" }), add({ type: "out", count: 1 }), add(
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"events:" : "events:"
->add({ type: "in" }) : { type: "in"; at: Address; } | { type: "out"; count: double; at: Address; }
->add : (event: Event) => { type: "in"; at: Address; } | { type: "out"; count: double; at: Address; }
+>add({ type: "in" }) : { type: "in"; at: Full | Address; } | { type: "out"; count: double; at: Full | Address; }
+>add : (event: Event) => { type: "in"; at: Full | Address; } | { type: "out"; count: double; at: Full | Address; }
 >{ type: "in" } : { type: "in"; }
 >type : "in"
 >"in" : "in"
->add({ type: "out", count: 1 }) : { type: "in"; at: Address; } | { type: "out"; count: double; at: Address; }
->add : (event: Event) => { type: "in"; at: Address; } | { type: "out"; count: double; at: Address; }
+>add({ type: "out", count: 1 }) : { type: "in"; at: Full | Address; } | { type: "out"; count: double; at: Full | Address; }
+>add : (event: Event) => { type: "in"; at: Full | Address; } | { type: "out"; count: double; at: Full | Address; }
 >{ type: "out", count: 1 } : { type: "out"; count: 1; }
 >type : "out"
 >"out" : "out"
 >count : 1
 >1 : 1
->add({ type: "in", at: side }) : { type: "in"; at: Address; } | { type: "out"; count: double; at: Address; }
->add : (event: Event) => { type: "in"; at: Address; } | { type: "out"; count: double; at: Address; }
+>add({ type: "in", at: side }) : { type: "in"; at: Full | Address; } | { type: "out"; count: double; at: Full | Address; }
+>add : (event: Event) => { type: "in"; at: Full | Address; } | { type: "out"; count: double; at: Full | Address; }
 >{ type: "in", at: side } : { type: "in"; at: Address; }
 >type : "in"
 >"in" : "in"
@@ -453,14 +453,14 @@ console.log("events:", add({ type: "in" }), add({ type: "out", count: 1 }), add(
 >side : Address
 
 const nullable = (o: { v: Full | null }, change: { v?: Address }) => ({ ...o, ...change });
->nullable : (o: { v: Full | null; }, change: { v?: Address; }) => { v: Address | null; }
->(o: { v: Full | null }, change: { v?: Address }) => ({ ...o, ...change }) : (o: { v: Full | null; }, change: { v?: Address; }) => { v: Address | null; }
+>nullable : (o: { v: Full | null; }, change: { v?: Address; }) => { v: Full | Address | null; }
+>(o: { v: Full | null }, change: { v?: Address }) => ({ ...o, ...change }) : (o: { v: Full | null; }, change: { v?: Address; }) => { v: Full | Address | null; }
 >o : { v: Full | null; }
 >v : Full | null
 >change : { v?: Address; }
 >v : Address | undefined
->({ ...o, ...change }) : { v: Address | null; }
->{ ...o, ...change } : { v: Address | null; }
+>({ ...o, ...change }) : { v: Full | Address | null; }
+>{ ...o, ...change } : { v: Full | Address | null; }
 >o : { v: Full | null; }
 >change : { v?: Address; }
 
@@ -470,14 +470,14 @@ console.log("null:", nullable({ v: full }, {}), nullable({ v: null }, {}));
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"null:" : "null:"
->nullable({ v: full }, {}) : { v: Address | null; }
->nullable : (o: { v: Full | null; }, change: { v?: Address; }) => { v: Address | null; }
+>nullable({ v: full }, {}) : { v: Full | Address | null; }
+>nullable : (o: { v: Full | null; }, change: { v?: Address; }) => { v: Full | Address | null; }
 >{ v: full } : { v: Full; }
 >v : Full
 >full : Full
 >{} : {}
->nullable({ v: null }, {}) : { v: Address | null; }
->nullable : (o: { v: Full | null; }, change: { v?: Address; }) => { v: Address | null; }
+>nullable({ v: null }, {}) : { v: Full | Address | null; }
+>nullable : (o: { v: Full | null; }, change: { v?: Address; }) => { v: Full | Address | null; }
 >{ v: null } : { v: null; }
 >v : null
 >{} : {}
@@ -506,26 +506,144 @@ console.log("functions:", { ...getFull, ...getAddress }.get(), { get, ...getAddr
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"functions:" : "functions:"
->{ ...getFull, ...getAddress }.get() : Address
->{ ...getFull, ...getAddress }.get : () => Address
->{ ...getFull, ...getAddress } : { get: () => Address; }
+>{ ...getFull, ...getAddress }.get() : Full | Address
+>{ ...getFull, ...getAddress }.get : (() => Full) | (() => Address)
+>{ ...getFull, ...getAddress } : { get: (() => Full) | (() => Address); }
 >getFull : { get: () => Full; }
 >getAddress : { get?: () => Address; }
->get : () => Address
->{ get, ...getAddress }.get() : Address
->{ get, ...getAddress }.get : () => Address
->{ get, ...getAddress } : { get: () => Address; }
+>get : (() => Full) | (() => Address)
+>{ get, ...getAddress }.get() : Full | Address
+>{ get, ...getAddress }.get : (() => Full) | (() => Address)
+>{ get, ...getAddress } : { get: (() => Full) | (() => Address); }
 >get : () => Full
 >getAddress : { get?: () => Address; }
->get : () => Address
->{ get: () => full, ...getAddress }.get() : Address
->{ get: () => full, ...getAddress }.get : () => Address
->{ get: () => full, ...getAddress } : { get: () => Address; }
+>get : (() => Full) | (() => Address)
+>{ get: () => full, ...getAddress }.get() : Full | Address
+>{ get: () => full, ...getAddress }.get : (() => Full) | (() => Address)
+>{ get: () => full, ...getAddress } : { get: (() => Full) | (() => Address); }
 >get : () => Full
 >() => full : () => Full
 >full : Full
 >getAddress : { get?: () => Address; }
->get : () => Address
+>get : (() => Full) | (() => Address)
+
+// The part that has the property decides, also if the other one is a union.
+type Trip = { type: "in"; at?: Address } | { type: "out"; at?: { zip: string } };
+>Trip : Trip
+>type : "in"
+>at : Address | undefined
+>type : "out"
+>at : { zip: string; } | undefined
+>zip : string
+
+const written1 = (trip: Trip) => ({ at: full, ...trip });
+>written1 : (trip: Trip) => { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>(trip: Trip) => ({ at: full, ...trip }) : (trip: Trip) => { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>trip : Trip
+>({ at: full, ...trip }) : { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>{ at: full, ...trip } : { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>at : Full
+>full : Full
+>trip : Trip
+
+console.log("trips:", written1({ type: "in" }), written1({ type: "out" }), written1({ type: "out", at: { zip: "8010" } }));
+>console.log("trips:", written1({ type: "in" }), written1({ type: "out" }), written1({ type: "out", at: { zip: "8010" } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"trips:" : "trips:"
+>written1({ type: "in" }) : { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>written1 : (trip: Trip) => { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>{ type: "in" } : { type: "in"; }
+>type : "in"
+>"in" : "in"
+>written1({ type: "out" }) : { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>written1 : (trip: Trip) => { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>{ type: "out" } : { type: "out"; }
+>type : "out"
+>"out" : "out"
+>written1({ type: "out", at: { zip: "8010" } }) : { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>written1 : (trip: Trip) => { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>{ type: "out", at: { zip: "8010" } } : { type: "out"; at: { zip: string; }; }
+>type : "out"
+>"out" : "out"
+>at : { zip: string; }
+>{ zip: "8010" } : { zip: string; }
+>zip : string
+>"8010" : "8010"
+
+const spread1 = (o: { at: Full }, trip: Trip) => ({ ...o, ...trip });
+>spread1 : (o: { at: Full; }, trip: Trip) => { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>(o: { at: Full }, trip: Trip) => ({ ...o, ...trip }) : (o: { at: Full; }, trip: Trip) => { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>o : { at: Full; }
+>at : Full
+>trip : Trip
+>({ ...o, ...trip }) : { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>{ ...o, ...trip } : { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>o : { at: Full; }
+>trip : Trip
+
+console.log("trips:", spread1({ at: full }, { type: "in", at: side }), spread1({ at: full }, { type: "out" }));
+>console.log("trips:", spread1({ at: full }, { type: "in", at: side }), spread1({ at: full }, { type: "out" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"trips:" : "trips:"
+>spread1({ at: full }, { type: "in", at: side }) : { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>spread1 : (o: { at: Full; }, trip: Trip) => { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>{ at: full } : { at: Full; }
+>at : Full
+>full : Full
+>{ type: "in", at: side } : { type: "in"; at: Address; }
+>type : "in"
+>"in" : "in"
+>at : Address
+>side : Address
+>spread1({ at: full }, { type: "out" }) : { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>spread1 : (o: { at: Full; }, trip: Trip) => { type: "in"; at: Full | Address; } | { type: "out"; at: Full | { zip: string; }; }
+>{ at: full } : { at: Full; }
+>at : Full
+>full : Full
+>{ type: "out" } : { type: "out"; }
+>type : "out"
+>"out" : "out"
+
+const right1 = (o: { v: { x: 1 } } | { v: Address }, change: { v?: Full }) => ({ ...o, ...change });
+>right1 : (o: { v: { x: 1; }; } | { v: Address; }, change: { v?: Full; }) => { v: { x: 1; } | Full; } | { v: Address | Full; }
+>(o: { v: { x: 1 } } | { v: Address }, change: { v?: Full }) => ({ ...o, ...change }) : (o: { v: { x: 1; }; } | { v: Address; }, change: { v?: Full; }) => { v: { x: 1; } | Full; } | { v: Address | Full; }
+>o : { v: { x: 1; }; } | { v: Address; }
+>v : { x: 1; }
+>x : 1
+>v : Address
+>change : { v?: Full; }
+>v : Full | undefined
+>({ ...o, ...change }) : { v: { x: 1; } | Full; } | { v: Address | Full; }
+>{ ...o, ...change } : { v: { x: 1; } | Full; } | { v: Address | Full; }
+>o : { v: { x: 1; }; } | { v: Address; }
+>change : { v?: Full; }
+
+console.log("right:", right1({ v: { x: 1 } }, {}), right1({ v: side }, { v: full }));
+>console.log("right:", right1({ v: { x: 1 } }, {}), right1({ v: side }, { v: full })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"right:" : "right:"
+>right1({ v: { x: 1 } }, {}) : { v: { x: 1; } | Full; } | { v: Address | Full; }
+>right1 : (o: { v: { x: 1; }; } | { v: Address; }, change: { v?: Full; }) => { v: { x: 1; } | Full; } | { v: Address | Full; }
+>{ v: { x: 1 } } : { v: { x: 1; }; }
+>v : { x: 1; }
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>{} : {}
+>right1({ v: side }, { v: full }) : { v: { x: 1; } | Full; } | { v: Address | Full; }
+>right1 : (o: { v: { x: 1; }; } | { v: Address; }, change: { v?: Full; }) => { v: { x: 1; } | Full; } | { v: Address | Full; }
+>{ v: side } : { v: Address; }
+>v : Address
+>side : Address
+>{ v: full } : { v: Full; }
+>v : Full
+>full : Full
 
 type F = () => { x: 1 };
 >F : F
@@ -715,23 +833,23 @@ console.log("nested:", { ...outer, p: { ...outer.p, ...inner } }.p.q, { ...outer
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"nested:" : "nested:"
->{ ...outer, p: { ...outer.p, ...inner } }.p.q : { v: Address; }
->{ ...outer, p: { ...outer.p, ...inner } }.p : { q: { v: Address; }; r: double; }
->{ ...outer, p: { ...outer.p, ...inner } } : { list: Full[]; p: { q: { v: Address; }; r: double; }; }
+>{ ...outer, p: { ...outer.p, ...inner } }.p.q : { v: Full; } | { v: Address; }
+>{ ...outer, p: { ...outer.p, ...inner } }.p : { q: { v: Full; } | { v: Address; }; r: double; }
+>{ ...outer, p: { ...outer.p, ...inner } } : { list: Full[]; p: { q: { v: Full; } | { v: Address; }; r: double; }; }
 >outer : { p: { q: { v: Full; }; r: double; }; list: Full[]; }
->p : { q: { v: Address; }; r: double; }
->{ ...outer.p, ...inner } : { q: { v: Address; }; r: double; }
+>p : { q: { v: Full; } | { v: Address; }; r: double; }
+>{ ...outer.p, ...inner } : { q: { v: Full; } | { v: Address; }; r: double; }
 >outer.p : { q: { v: Full; }; r: double; }
 >outer : { p: { q: { v: Full; }; r: double; }; list: Full[]; }
 >p : { q: { v: Full; }; r: double; }
 >inner : { q?: { v: Address; }; }
->p : { q: { v: Address; }; r: double; }
->q : { v: Address; }
->{ ...outer, ...list }.list : Address[]
->{ ...outer, ...list } : { p: { q: { v: Full; }; r: double; }; list: Address[]; }
+>p : { q: { v: Full; } | { v: Address; }; r: double; }
+>q : { v: Full; } | { v: Address; }
+>{ ...outer, ...list }.list : Full[] | Address[]
+>{ ...outer, ...list } : { p: { q: { v: Full; }; r: double; }; list: Full[] | Address[]; }
 >outer : { p: { q: { v: Full; }; r: double; }; list: Full[]; }
 >list : { list?: Address[]; }
->list : Address[]
+>list : Full[] | Address[]
 
 type Tree = { name: string; note: string; children: Tree[] };
 >Tree : Tree
@@ -767,12 +885,12 @@ const small: { tree?: Small } = {};
 >{} : {}
 
 const smaller = { tree, ...small }.tree;
->smaller : Small
->{ tree, ...small }.tree : Small
->{ tree, ...small } : { tree: Small; }
+>smaller : Tree | Small
+>{ tree, ...small }.tree : Tree | Small
+>{ tree, ...small } : { tree: Tree | Small; }
 >tree : Tree
 >small : { tree?: Small; }
->tree : Small
+>tree : Tree | Small
 
 console.log("recursive:", smaller, smaller.children[0]);
 >console.log("recursive:", smaller, smaller.children[0]) : void
@@ -780,11 +898,11 @@ console.log("recursive:", smaller, smaller.children[0]);
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"recursive:" : "recursive:"
->smaller : Small
->smaller.children[0] : Small | undefined
->smaller.children : Small[]
->smaller : Small
->children : Small[]
+>smaller : Tree | Small
+>smaller.children[0] : Tree | Small | undefined
+>smaller.children : Tree[] | Small[]
+>smaller : Tree | Small
+>children : Tree[] | Small[]
 >0 : 0
 
 // Dictionaries keep the types of all parts, but a property that two records declare is converted first
@@ -809,7 +927,7 @@ console.log("dictionaries:", { address: full, ...dictionary }, { ...{ address: f
 >address : Full
 >full : Full
 >dictionary : { [key: string]: Address; }
->{ ...{ address: full }, ...none, ...dictionary } : { [x: string]: Address; address: Address; }
+>{ ...{ address: full }, ...none, ...dictionary } : { [x: string]: Address | Full; address: Address | Full; }
 >{ address: full } : { address: Full; }
 >address : Full
 >full : Full
@@ -847,7 +965,7 @@ console.log({ ...log("1", order), a: log("2", 1), ...log("3", none), b: log("4",
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->{ ...log("1", order), a: log("2", 1), ...log("3", none), b: log("4", 2) } : { address: Address; total: double; a: bigint; b: bigint; }
+>{ ...log("1", order), a: log("2", 1), ...log("3", none), b: log("4", 2) } : { address: Full | Address; total: double; a: bigint; b: bigint; }
 >log("1", order) : Order
 >log : <T>(text: string, value: T) => T
 >"1" : "1"
@@ -872,7 +990,7 @@ console.log({ address: log("1", full), ...log("2", none), ...log("3", more) });
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->{ address: log("1", full), ...log("2", none), ...log("3", more) } : { size?: double; address: Address; }
+>{ address: log("1", full), ...log("2", none), ...log("3", more) } : { size?: double; address: Full | Address; }
 >address : Full
 >log("1", full) : Full
 >log : <T>(text: string, value: T) => T
@@ -889,8 +1007,8 @@ console.log({ address: log("1", full), ...log("2", none), ...log("3", more) });
 
 // Generic functions
 const pair = <T>(a: { v: { item: T; more: string } }, b: { v?: { item: T } }) => ({ ...a, ...b });
->pair : <T>(a: { v: { item: T; more: string; }; }, b: { v?: { item: T; }; }) => { v: { item: T; }; }
-><T>(a: { v: { item: T; more: string } }, b: { v?: { item: T } }) => ({ ...a, ...b }) : <T>(a: { v: { item: T; more: string; }; }, b: { v?: { item: T; }; }) => { v: { item: T; }; }
+>pair : <T>(a: { v: { item: T; more: string; }; }, b: { v?: { item: T; }; }) => { v: { item: T; more: string; } | { item: T; }; }
+><T>(a: { v: { item: T; more: string } }, b: { v?: { item: T } }) => ({ ...a, ...b }) : <T>(a: { v: { item: T; more: string; }; }, b: { v?: { item: T; }; }) => { v: { item: T; more: string; } | { item: T; }; }
 >a : { v: { item: T; more: string; }; }
 >v : { item: T; more: string; }
 >item : T
@@ -898,8 +1016,8 @@ const pair = <T>(a: { v: { item: T; more: string } }, b: { v?: { item: T } }) =>
 >b : { v?: { item: T; }; }
 >v : { item: T; } | undefined
 >item : T
->({ ...a, ...b }) : { v: { item: T; }; }
->{ ...a, ...b } : { v: { item: T; }; }
+>({ ...a, ...b }) : { v: { item: T; more: string; } | { item: T; }; }
+>{ ...a, ...b } : { v: { item: T; more: string; } | { item: T; }; }
 >a : { v: { item: T; more: string; }; }
 >b : { v?: { item: T; }; }
 
@@ -909,8 +1027,8 @@ console.log("generic:", pair({ v: { item: "i", more: "m" } }, {}), pair({ v: { i
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"generic:" : "generic:"
->pair({ v: { item: "i", more: "m" } }, {}) : { v: { item: string; }; }
->pair : <T>(a: { v: { item: T; more: string; }; }, b: { v?: { item: T; }; }) => { v: { item: T; }; }
+>pair({ v: { item: "i", more: "m" } }, {}) : { v: { item: string; more: string; } | { item: string; }; }
+>pair : <T>(a: { v: { item: T; more: string; }; }, b: { v?: { item: T; }; }) => { v: { item: T; more: string; } | { item: T; }; }
 >{ v: { item: "i", more: "m" } } : { v: { item: string; more: string; }; }
 >v : { item: string; more: string; }
 >{ item: "i", more: "m" } : { item: string; more: string; }
@@ -919,8 +1037,8 @@ console.log("generic:", pair({ v: { item: "i", more: "m" } }, {}), pair({ v: { i
 >more : string
 >"m" : "m"
 >{} : {}
->pair({ v: { item: 1, more: "m" } }, {}) : { v: { item: bigint; }; }
->pair : <T>(a: { v: { item: T; more: string; }; }, b: { v?: { item: T; }; }) => { v: { item: T; }; }
+>pair({ v: { item: 1, more: "m" } }, {}) : { v: { item: bigint; more: string; } | { item: bigint; }; }
+>pair : <T>(a: { v: { item: T; more: string; }; }, b: { v?: { item: T; }; }) => { v: { item: T; more: string; } | { item: T; }; }
 >{ v: { item: 1, more: "m" } } : { v: { item: bigint; more: string; }; }
 >v : { item: bigint; more: string; }
 >{ item: 1, more: "m" } : { item: bigint; more: string; }
@@ -931,16 +1049,16 @@ console.log("generic:", pair({ v: { item: "i", more: "m" } }, {}), pair({ v: { i
 >{} : {}
 
 const constrained = <T extends Address>(a: { v: T; list: T[] }, b: { v?: Address; list?: Address[] }) => ({ ...a, ...b });
->constrained : <T extends Address>(a: { v: T; list: T[]; }, b: { v?: Address; list?: Address[]; }) => { v: Address; list: Address[]; }
-><T extends Address>(a: { v: T; list: T[] }, b: { v?: Address; list?: Address[] }) => ({ ...a, ...b }) : <T extends Address>(a: { v: T; list: T[]; }, b: { v?: Address; list?: Address[]; }) => { v: Address; list: Address[]; }
+>constrained : <T extends Address>(a: { v: T; list: T[]; }, b: { v?: Address; list?: Address[]; }) => { v: T | Address; list: T[] | Address[]; }
+><T extends Address>(a: { v: T; list: T[] }, b: { v?: Address; list?: Address[] }) => ({ ...a, ...b }) : <T extends Address>(a: { v: T; list: T[]; }, b: { v?: Address; list?: Address[]; }) => { v: T | Address; list: T[] | Address[]; }
 >a : { v: T; list: T[]; }
 >v : T
 >list : T[]
 >b : { v?: Address; list?: Address[]; }
 >v : Address | undefined
 >list : Address[] | undefined
->({ ...a, ...b }) : { v: Address; list: Address[]; }
->{ ...a, ...b } : { v: Address; list: Address[]; }
+>({ ...a, ...b }) : { v: T | Address; list: T[] | Address[]; }
+>{ ...a, ...b } : { v: T | Address; list: T[] | Address[]; }
 >a : { v: T; list: T[]; }
 >b : { v?: Address; list?: Address[]; }
 
@@ -950,8 +1068,8 @@ console.log("constraint:", constrained({ v: full, list: [full] }, {}));
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"constraint:" : "constraint:"
->constrained({ v: full, list: [full] }, {}) : { v: Address; list: Address[]; }
->constrained : <T extends Address>(a: { v: T; list: T[]; }, b: { v?: Address; list?: Address[]; }) => { v: Address; list: Address[]; }
+>constrained({ v: full, list: [full] }, {}) : { v: Full | Address; list: Full[] | Address[]; }
+>constrained : <T extends Address>(a: { v: T; list: T[]; }, b: { v?: Address; list?: Address[]; }) => { v: T | Address; list: T[] | Address[]; }
 >{ v: full, list: [full] } : { v: Full; list: Full[]; }
 >v : Full
 >full : Full
@@ -961,13 +1079,13 @@ console.log("constraint:", constrained({ v: full, list: [full] }, {}));
 >{} : {}
 
 const direct = <T extends Address>(v: T, b: { v?: Address }) => ({ v, ...b });
->direct : <T extends Address>(v: T, b: { v?: Address; }) => { v: Address; }
-><T extends Address>(v: T, b: { v?: Address }) => ({ v, ...b }) : <T extends Address>(v: T, b: { v?: Address; }) => { v: Address; }
+>direct : <T extends Address>(v: T, b: { v?: Address; }) => { v: T | Address; }
+><T extends Address>(v: T, b: { v?: Address }) => ({ v, ...b }) : <T extends Address>(v: T, b: { v?: Address; }) => { v: T | Address; }
 >v : T
 >b : { v?: Address; }
 >v : Address | undefined
->({ v, ...b }) : { v: Address; }
->{ v, ...b } : { v: Address; }
+>({ v, ...b }) : { v: T | Address; }
+>{ v, ...b } : { v: T | Address; }
 >v : T
 >b : { v?: Address; }
 
@@ -977,29 +1095,29 @@ console.log("direct:", direct(full, {}), { v: 1, ...direct(full, {}).v });
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"direct:" : "direct:"
->direct(full, {}) : { v: Address; }
->direct : <T extends Address>(v: T, b: { v?: Address; }) => { v: Address; }
+>direct(full, {}) : { v: Full | Address; }
+>direct : <T extends Address>(v: T, b: { v?: Address; }) => { v: T | Address; }
 >full : Full
 >{} : {}
->{ v: 1, ...direct(full, {}).v } : { street: string; v: bigint; }
+>{ v: 1, ...direct(full, {}).v } : { street: string; note: string; v: bigint; } | { street: string; v: bigint; }
 >v : bigint
 >1 : 1
->direct(full, {}).v : Address
->direct(full, {}) : { v: Address; }
->direct : <T extends Address>(v: T, b: { v?: Address; }) => { v: Address; }
+>direct(full, {}).v : Full | Address
+>direct(full, {}) : { v: Full | Address; }
+>direct : <T extends Address>(v: T, b: { v?: Address; }) => { v: T | Address; }
 >full : Full
 >{} : {}
->v : Address
+>v : Full | Address
 
 const throughConstraint = <T extends { v: Full }>(o: T, b: { v?: Address }) => ({ v: o.v, ...b });
->throughConstraint : <T extends { v: Full; }>(o: T, b: { v?: Address; }) => { v: Address; }
-><T extends { v: Full }>(o: T, b: { v?: Address }) => ({ v: o.v, ...b }) : <T extends { v: Full; }>(o: T, b: { v?: Address; }) => { v: Address; }
+>throughConstraint : <T extends { v: Full; }>(o: T, b: { v?: Address; }) => { v: Full | Address; }
+><T extends { v: Full }>(o: T, b: { v?: Address }) => ({ v: o.v, ...b }) : <T extends { v: Full; }>(o: T, b: { v?: Address; }) => { v: Full | Address; }
 >v : Full
 >o : T
 >b : { v?: Address; }
 >v : Address | undefined
->({ v: o.v, ...b }) : { v: Address; }
->{ v: o.v, ...b } : { v: Address; }
+>({ v: o.v, ...b }) : { v: Full | Address; }
+>{ v: o.v, ...b } : { v: Full | Address; }
 >v : Full
 >o.v : Full
 >o : T
@@ -1012,8 +1130,8 @@ console.log("read:", throughConstraint({ v: { street: "s", note: "n", more: 1 } 
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"read:" : "read:"
->throughConstraint({ v: { street: "s", note: "n", more: 1 } }, {}) : { v: Address; }
->throughConstraint : <T extends { v: Full; }>(o: T, b: { v?: Address; }) => { v: Address; }
+>throughConstraint({ v: { street: "s", note: "n", more: 1 } }, {}) : { v: Full | Address; }
+>throughConstraint : <T extends { v: Full; }>(o: T, b: { v?: Address; }) => { v: Full | Address; }
 >{ v: { street: "s", note: "n", more: 1 } } : { v: { street: string; note: string; more: bigint; }; }
 >v : { street: string; note: string; more: bigint; }
 >{ street: "s", note: "n", more: 1 } : { street: string; note: string; more: bigint; }
@@ -1026,16 +1144,16 @@ console.log("read:", throughConstraint({ v: { street: "s", note: "n", more: 1 } 
 >{} : {}
 
 const version = <T>(a: { get: () => T; address: Full }, b: { get?: () => string; address?: Address }) => ({ ...a, ...b });
->version : <T>(a: { get: () => T; address: Full; }, b: { get?: () => string; address?: Address; }) => { get: (() => T) | (() => string); address: Address; }
-><T>(a: { get: () => T; address: Full }, b: { get?: () => string; address?: Address }) => ({ ...a, ...b }) : <T>(a: { get: () => T; address: Full; }, b: { get?: () => string; address?: Address; }) => { get: (() => T) | (() => string); address: Address; }
+>version : <T>(a: { get: () => T; address: Full; }, b: { get?: () => string; address?: Address; }) => { get: (() => T) | (() => string); address: Full | Address; }
+><T>(a: { get: () => T; address: Full }, b: { get?: () => string; address?: Address }) => ({ ...a, ...b }) : <T>(a: { get: () => T; address: Full; }, b: { get?: () => string; address?: Address; }) => { get: (() => T) | (() => string); address: Full | Address; }
 >a : { get: () => T; address: Full; }
 >get : () => T
 >address : Full
 >b : { get?: () => string; address?: Address; }
 >get : (() => string) | undefined
 >address : Address | undefined
->({ ...a, ...b }) : { get: (() => T) | (() => string); address: Address; }
->{ ...a, ...b } : { get: (() => T) | (() => string); address: Address; }
+>({ ...a, ...b }) : { get: (() => T) | (() => string); address: Full | Address; }
+>{ ...a, ...b } : { get: (() => T) | (() => string); address: Full | Address; }
 >a : { get: () => T; address: Full; }
 >b : { get?: () => string; address?: Address; }
 
@@ -1062,8 +1180,8 @@ console.log("versions:", isText(version<bigint>({ get: () => 1, address: full },
 >isText(version<bigint>({ get: () => 1, address: full }, {}).get) : "string" | "bigint"
 >isText : (get: (() => string) | (() => bigint)) => "string" | "bigint"
 >version<bigint>({ get: () => 1, address: full }, {}).get : (() => bigint) | (() => string)
->version<bigint>({ get: () => 1, address: full }, {}) : { get: (() => bigint) | (() => string); address: Address; }
->version : <T>(a: { get: () => T; address: Full; }, b: { get?: () => string; address?: Address; }) => { get: (() => T) | (() => string); address: Address; }
+>version<bigint>({ get: () => 1, address: full }, {}) : { get: (() => bigint) | (() => string); address: Full | Address; }
+>version : <T>(a: { get: () => T; address: Full; }, b: { get?: () => string; address?: Address; }) => { get: (() => T) | (() => string); address: Full | Address; }
 >{ get: () => 1, address: full } : { get: () => bigint; address: Full; }
 >get : () => bigint
 >() => 1 : () => bigint
@@ -1072,9 +1190,9 @@ console.log("versions:", isText(version<bigint>({ get: () => 1, address: full },
 >full : Full
 >{} : {}
 >get : (() => bigint) | (() => string)
->version<string>({ get: () => "s", address: full }, {}).address : Address
->version<string>({ get: () => "s", address: full }, {}) : { get: (() => string) | (() => string); address: Address; }
->version : <T>(a: { get: () => T; address: Full; }, b: { get?: () => string; address?: Address; }) => { get: (() => T) | (() => string); address: Address; }
+>version<string>({ get: () => "s", address: full }, {}).address : Full | Address
+>version<string>({ get: () => "s", address: full }, {}) : { get: (() => string) | (() => string); address: Full | Address; }
+>version : <T>(a: { get: () => T; address: Full; }, b: { get?: () => string; address?: Address; }) => { get: (() => T) | (() => string); address: Full | Address; }
 >{ get: () => "s", address: full } : { get: () => string; address: Full; }
 >get : () => string
 >() => "s" : () => string
@@ -1082,18 +1200,18 @@ console.log("versions:", isText(version<bigint>({ get: () => 1, address: full },
 >address : Full
 >full : Full
 >{} : {}
->address : Address
+>address : Full | Address
 
 // The member is chosen before the type arguments are known
 const choose = <T extends {}>(a: { v: Named }, b: { v?: T | Point }) => ({ ...a, ...b });
->choose : <T extends {}>(a: { v: Named; }, b: { v?: T | Point; }) => { v: T | Point; }
-><T extends {}>(a: { v: Named }, b: { v?: T | Point }) => ({ ...a, ...b }) : <T extends {}>(a: { v: Named; }, b: { v?: T | Point; }) => { v: T | Point; }
+>choose : <T extends {}>(a: { v: Named; }, b: { v?: T | Point; }) => { v: Named | T | Point; }
+><T extends {}>(a: { v: Named }, b: { v?: T | Point }) => ({ ...a, ...b }) : <T extends {}>(a: { v: Named; }, b: { v?: T | Point; }) => { v: Named | T | Point; }
 >a : { v: Named; }
 >v : Named
 >b : { v?: T | Point; }
 >v : T | Point | undefined
->({ ...a, ...b }) : { v: T | Point; }
->{ ...a, ...b } : { v: T | Point; }
+>({ ...a, ...b }) : { v: Named | T | Point; }
+>{ ...a, ...b } : { v: Named | T | Point; }
 >a : { v: Named; }
 >b : { v?: T | Point; }
 
@@ -1103,8 +1221,8 @@ console.log("chosen:", choose<{ y: string }>({ v: named }, {}));
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"chosen:" : "chosen:"
->choose<{ y: string }>({ v: named }, {}) : { v: { y: string; } | Point; }
->choose : <T extends {}>(a: { v: Named; }, b: { v?: T | Point; }) => { v: T | Point; }
+>choose<{ y: string }>({ v: named }, {}) : { v: Named | { y: string; } | Point; }
+>choose : <T extends {}>(a: { v: Named; }, b: { v?: T | Point; }) => { v: Named | T | Point; }
 >y : string
 >{ v: named } : { v: Named; }
 >v : Named

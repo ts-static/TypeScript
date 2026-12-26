@@ -1,0 +1,607 @@
+//// [tests/cases/static/staticMemberChoiceErrors.ts] ////
+
+=== staticMemberChoiceErrors.ts ===
+// It is an error if a later member of a union that could also take a value would keep something that is lost.
+// See docs/ts-static/member-choice.md and ADR 0004.
+
+
+export {};
+
+type Titled = { title: string };
+>Titled : Symbol(Titled, Decl(staticMemberChoiceErrors.ts, 4, 10))
+>title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 6, 15))
+
+type Numbered = { title?: string; id: bigint };
+>Numbered : Symbol(Numbered, Decl(staticMemberChoiceErrors.ts, 6, 32))
+>title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 7, 17))
+>id : Symbol(id, Decl(staticMemberChoiceErrors.ts, 7, 33))
+
+type Draft = Titled | Numbered;
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>Titled : Symbol(Titled, Decl(staticMemberChoiceErrors.ts, 4, 10))
+>Numbered : Symbol(Numbered, Decl(staticMemberChoiceErrors.ts, 6, 32))
+
+type Full = { title: string; id: bigint };
+>Full : Symbol(Full, Decl(staticMemberChoiceErrors.ts, 8, 31))
+>title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 9, 13))
+>id : Symbol(id, Decl(staticMemberChoiceErrors.ts, 9, 28))
+
+const full: Full = { title: "Go", id: 7 };
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+>Full : Symbol(Full, Decl(staticMemberChoiceErrors.ts, 8, 31))
+>title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 10, 20))
+>id : Symbol(id, Decl(staticMemberChoiceErrors.ts, 10, 33))
+
+// Every place where a value meets the union.
+const direct: Draft = full;
+>direct : Symbol(direct, Decl(staticMemberChoiceErrors.ts, 13, 5))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+const literal: Draft = { title: "Go", id: 7 };
+>literal : Symbol(literal, Decl(staticMemberChoiceErrors.ts, 14, 5))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 14, 24))
+>id : Symbol(id, Decl(staticMemberChoiceErrors.ts, 14, 37))
+
+const box: { item: Draft } = { item: full };
+>box : Symbol(box, Decl(staticMemberChoiceErrors.ts, 15, 5))
+>item : Symbol(item, Decl(staticMemberChoiceErrors.ts, 15, 12))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>item : Symbol(item, Decl(staticMemberChoiceErrors.ts, 15, 30))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+const list: Draft[] = [full];
+>list : Symbol(list, Decl(staticMemberChoiceErrors.ts, 16, 5))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+const tuple: [Draft] = [full];
+>tuple : Symbol(tuple, Decl(staticMemberChoiceErrors.ts, 17, 5))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+const entries: { [key: string]: Draft } = { a: full };
+>entries : Symbol(entries, Decl(staticMemberChoiceErrors.ts, 18, 5))
+>key : Symbol(key, Decl(staticMemberChoiceErrors.ts, 18, 18))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>a : Symbol(a, Decl(staticMemberChoiceErrors.ts, 18, 43))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+const lists: Titled[] | Numbered[] = [full];
+>lists : Symbol(lists, Decl(staticMemberChoiceErrors.ts, 19, 5))
+>Titled : Symbol(Titled, Decl(staticMemberChoiceErrors.ts, 4, 10))
+>Numbered : Symbol(Numbered, Decl(staticMemberChoiceErrors.ts, 6, 32))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+const returned = (): Draft => full;
+>returned : Symbol(returned, Decl(staticMemberChoiceErrors.ts, 20, 5))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+const twoReturns = (b: boolean): Draft => { if (b) return full; return { title: "x" }; };
+>twoReturns : Symbol(twoReturns, Decl(staticMemberChoiceErrors.ts, 21, 5))
+>b : Symbol(b, Decl(staticMemberChoiceErrors.ts, 21, 20))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>b : Symbol(b, Decl(staticMemberChoiceErrors.ts, 21, 20))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+>title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 21, 72))
+
+const keep = (d: Draft) => d;
+>keep : Symbol(keep, Decl(staticMemberChoiceErrors.ts, 22, 5))
+>d : Symbol(d, Decl(staticMemberChoiceErrors.ts, 22, 14))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>d : Symbol(d, Decl(staticMemberChoiceErrors.ts, 22, 14))
+
+keep(full);
+>keep : Symbol(keep, Decl(staticMemberChoiceErrors.ts, 22, 5))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+const branch = (b: boolean): Draft => b ? full : { title: "x" };
+>branch : Symbol(branch, Decl(staticMemberChoiceErrors.ts, 24, 5))
+>b : Symbol(b, Decl(staticMemberChoiceErrors.ts, 24, 16))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>b : Symbol(b, Decl(staticMemberChoiceErrors.ts, 24, 16))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+>title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 24, 50))
+
+const operand = (v: Full | undefined): Draft => v ?? { title: "x" };
+>operand : Symbol(operand, Decl(staticMemberChoiceErrors.ts, 25, 5))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 25, 17))
+>Full : Symbol(Full, Decl(staticMemberChoiceErrors.ts, 8, 31))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 25, 17))
+>title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 25, 54))
+
+const handled = (v: Full | string) => match(v, (d: Draft) => d, _ => "text");
+>handled : Symbol(handled, Decl(staticMemberChoiceErrors.ts, 26, 5))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 26, 17))
+>Full : Symbol(Full, Decl(staticMemberChoiceErrors.ts, 8, 31))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 26, 17))
+>d : Symbol(d, Decl(staticMemberChoiceErrors.ts, 26, 48))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>d : Symbol(d, Decl(staticMemberChoiceErrors.ts, 26, 48))
+>_ : Symbol(_, Decl(staticMemberChoiceErrors.ts, 26, 63))
+
+const result = (v: Full | string): Draft => match(v, (s: string) => ({ title: s }), rest => rest);
+>result : Symbol(result, Decl(staticMemberChoiceErrors.ts, 27, 5))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 27, 16))
+>Full : Symbol(Full, Decl(staticMemberChoiceErrors.ts, 8, 31))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 27, 16))
+>s : Symbol(s, Decl(staticMemberChoiceErrors.ts, 27, 54))
+>title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 27, 70))
+>s : Symbol(s, Decl(staticMemberChoiceErrors.ts, 27, 54))
+>rest : Symbol(rest, Decl(staticMemberChoiceErrors.ts, 27, 83))
+>rest : Symbol(rest, Decl(staticMemberChoiceErrors.ts, 27, 83))
+
+class Shelf { readonly item: Draft; constructor(item: Draft) { this.item = item; } }
+>Shelf : Symbol(Shelf, Decl(staticMemberChoiceErrors.ts, 27, 98))
+>item : Symbol(Shelf.item, Decl(staticMemberChoiceErrors.ts, 28, 13))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>item : Symbol(item, Decl(staticMemberChoiceErrors.ts, 28, 48))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>this.item : Symbol(Shelf.item, Decl(staticMemberChoiceErrors.ts, 28, 13))
+>this : Symbol(Shelf, Decl(staticMemberChoiceErrors.ts, 27, 98))
+>item : Symbol(Shelf.item, Decl(staticMemberChoiceErrors.ts, 28, 13))
+>item : Symbol(item, Decl(staticMemberChoiceErrors.ts, 28, 48))
+
+new Shelf(full);
+>Shelf : Symbol(Shelf, Decl(staticMemberChoiceErrors.ts, 27, 98))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+// Functions that are passed on.
+const kindOfFull: (d: Full) => string = (d: Draft) => "draft";
+>kindOfFull : Symbol(kindOfFull, Decl(staticMemberChoiceErrors.ts, 32, 5))
+>d : Symbol(d, Decl(staticMemberChoiceErrors.ts, 32, 19))
+>Full : Symbol(Full, Decl(staticMemberChoiceErrors.ts, 8, 31))
+>d : Symbol(d, Decl(staticMemberChoiceErrors.ts, 32, 41))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+
+const kind = (d: Draft) => "draft";
+>kind : Symbol(kind, Decl(staticMemberChoiceErrors.ts, 33, 5))
+>d : Symbol(d, Decl(staticMemberChoiceErrors.ts, 33, 14))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+
+const kindLater: (d: Full) => string = kind;
+>kindLater : Symbol(kindLater, Decl(staticMemberChoiceErrors.ts, 34, 5))
+>d : Symbol(d, Decl(staticMemberChoiceErrors.ts, 34, 18))
+>Full : Symbol(Full, Decl(staticMemberChoiceErrors.ts, 8, 31))
+>kind : Symbol(kind, Decl(staticMemberChoiceErrors.ts, 33, 5))
+
+[full].map(keep);
+>[full].map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>keep : Symbol(keep, Decl(staticMemberChoiceErrors.ts, 22, 5))
+
+const makeFull = () => full;
+>makeFull : Symbol(makeFull, Decl(staticMemberChoiceErrors.ts, 36, 5))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+const make: () => Draft = makeFull;
+>make : Symbol(make, Decl(staticMemberChoiceErrors.ts, 37, 5))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>makeFull : Symbol(makeFull, Decl(staticMemberChoiceErrors.ts, 36, 5))
+
+// Nothing is lost, or no later member would keep it.
+const typed: Numbered = full;
+>typed : Symbol(typed, Decl(staticMemberChoiceErrors.ts, 40, 5))
+>Numbered : Symbol(Numbered, Decl(staticMemberChoiceErrors.ts, 6, 32))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+const fine: Draft = typed;
+>fine : Symbol(fine, Decl(staticMemberChoiceErrors.ts, 41, 5))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>typed : Symbol(typed, Decl(staticMemberChoiceErrors.ts, 40, 5))
+
+const swapped: Numbered | Titled = full;
+>swapped : Symbol(swapped, Decl(staticMemberChoiceErrors.ts, 42, 5))
+>Numbered : Symbol(Numbered, Decl(staticMemberChoiceErrors.ts, 6, 32))
+>Titled : Symbol(Titled, Decl(staticMemberChoiceErrors.ts, 4, 10))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+const plain: Titled = full;
+>plain : Symbol(plain, Decl(staticMemberChoiceErrors.ts, 43, 5))
+>Titled : Symbol(Titled, Decl(staticMemberChoiceErrors.ts, 4, 10))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+const titled: Draft = { title: "x" };
+>titled : Symbol(titled, Decl(staticMemberChoiceErrors.ts, 44, 5))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 44, 23))
+
+const amount: double | bigint = 3;
+>amount : Symbol(amount, Decl(staticMemberChoiceErrors.ts, 45, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+// Each member keeps something that the other one loses.
+const found: { id: bigint } | { name: string; city: string } = { id: 1, name: "Ann", city: "Graz" };
+>found : Symbol(found, Decl(staticMemberChoiceErrors.ts, 48, 5))
+>id : Symbol(id, Decl(staticMemberChoiceErrors.ts, 48, 14))
+>name : Symbol(name, Decl(staticMemberChoiceErrors.ts, 48, 31))
+>city : Symbol(city, Decl(staticMemberChoiceErrors.ts, 48, 45))
+>id : Symbol(id, Decl(staticMemberChoiceErrors.ts, 48, 64))
+>name : Symbol(name, Decl(staticMemberChoiceErrors.ts, 48, 71))
+>city : Symbol(city, Decl(staticMemberChoiceErrors.ts, 48, 84))
+
+type A = { x: 1; y?: string };
+>A : Symbol(A, Decl(staticMemberChoiceErrors.ts, 48, 100))
+>x : Symbol(x, Decl(staticMemberChoiceErrors.ts, 49, 10))
+>y : Symbol(y, Decl(staticMemberChoiceErrors.ts, 49, 16))
+
+type B = { x: 1; z?: string };
+>B : Symbol(B, Decl(staticMemberChoiceErrors.ts, 49, 30))
+>x : Symbol(x, Decl(staticMemberChoiceErrors.ts, 50, 10))
+>z : Symbol(z, Decl(staticMemberChoiceErrors.ts, 50, 16))
+
+const joined = (b: boolean, first: A, second: B) => b ? first : second;
+>joined : Symbol(joined, Decl(staticMemberChoiceErrors.ts, 51, 5))
+>b : Symbol(b, Decl(staticMemberChoiceErrors.ts, 51, 16))
+>first : Symbol(first, Decl(staticMemberChoiceErrors.ts, 51, 27))
+>A : Symbol(A, Decl(staticMemberChoiceErrors.ts, 48, 100))
+>second : Symbol(second, Decl(staticMemberChoiceErrors.ts, 51, 37))
+>B : Symbol(B, Decl(staticMemberChoiceErrors.ts, 49, 30))
+>b : Symbol(b, Decl(staticMemberChoiceErrors.ts, 51, 16))
+>first : Symbol(first, Decl(staticMemberChoiceErrors.ts, 51, 27))
+>second : Symbol(second, Decl(staticMemberChoiceErrors.ts, 51, 37))
+
+const both = (): A | B => ({ x: 1, y: "y", z: "z" });
+>both : Symbol(both, Decl(staticMemberChoiceErrors.ts, 52, 5))
+>A : Symbol(A, Decl(staticMemberChoiceErrors.ts, 48, 100))
+>B : Symbol(B, Decl(staticMemberChoiceErrors.ts, 49, 30))
+>x : Symbol(x, Decl(staticMemberChoiceErrors.ts, 52, 28))
+>y : Symbol(y, Decl(staticMemberChoiceErrors.ts, 52, 34))
+>z : Symbol(z, Decl(staticMemberChoiceErrors.ts, 52, 42))
+
+const a: A = { x: 1 };
+>a : Symbol(a, Decl(staticMemberChoiceErrors.ts, 53, 5))
+>A : Symbol(A, Decl(staticMemberChoiceErrors.ts, 48, 100))
+>x : Symbol(x, Decl(staticMemberChoiceErrors.ts, 53, 14))
+
+const b: B = { x: 1 };
+>b : Symbol(b, Decl(staticMemberChoiceErrors.ts, 54, 5))
+>B : Symbol(B, Decl(staticMemberChoiceErrors.ts, 49, 30))
+>x : Symbol(x, Decl(staticMemberChoiceErrors.ts, 54, 14))
+
+const either = joined(true, a, b);
+>either : Symbol(either, Decl(staticMemberChoiceErrors.ts, 55, 5))
+>joined : Symbol(joined, Decl(staticMemberChoiceErrors.ts, 51, 5))
+>a : Symbol(a, Decl(staticMemberChoiceErrors.ts, 53, 5))
+>b : Symbol(b, Decl(staticMemberChoiceErrors.ts, 54, 5))
+
+const passed = (v: { x: 1; y: string; z: string }, f: (v: typeof either) => string) => f(v);
+>passed : Symbol(passed, Decl(staticMemberChoiceErrors.ts, 56, 5))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 56, 16))
+>x : Symbol(x, Decl(staticMemberChoiceErrors.ts, 56, 20))
+>y : Symbol(y, Decl(staticMemberChoiceErrors.ts, 56, 26))
+>z : Symbol(z, Decl(staticMemberChoiceErrors.ts, 56, 37))
+>f : Symbol(f, Decl(staticMemberChoiceErrors.ts, 56, 50))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 56, 55))
+>either : Symbol(either, Decl(staticMemberChoiceErrors.ts, 55, 5))
+>f : Symbol(f, Decl(staticMemberChoiceErrors.ts, 56, 50))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 56, 16))
+
+// The entries of a dictionary, a union of literals, a number that changes, and parts that are deeper.
+const texts: { a: string } | { [key: string]: string } = { a: "1", b: "2" };
+>texts : Symbol(texts, Decl(staticMemberChoiceErrors.ts, 59, 5))
+>a : Symbol(a, Decl(staticMemberChoiceErrors.ts, 59, 14))
+>key : Symbol(key, Decl(staticMemberChoiceErrors.ts, 59, 32))
+>a : Symbol(a, Decl(staticMemberChoiceErrors.ts, 59, 58))
+>b : Symbol(b, Decl(staticMemberChoiceErrors.ts, 59, 66))
+
+type Status = { kind: "ok" } | { kind: "ok" | "error"; message: string };
+>Status : Symbol(Status, Decl(staticMemberChoiceErrors.ts, 59, 76))
+>kind : Symbol(kind, Decl(staticMemberChoiceErrors.ts, 60, 15))
+>kind : Symbol(kind, Decl(staticMemberChoiceErrors.ts, 60, 32))
+>message : Symbol(message, Decl(staticMemberChoiceErrors.ts, 60, 54))
+
+const status: Status = { kind: "ok", message: "fine" };
+>status : Symbol(status, Decl(staticMemberChoiceErrors.ts, 61, 5))
+>Status : Symbol(Status, Decl(staticMemberChoiceErrors.ts, 59, 76))
+>kind : Symbol(kind, Decl(staticMemberChoiceErrors.ts, 61, 24))
+>message : Symbol(message, Decl(staticMemberChoiceErrors.ts, 61, 36))
+
+const point: { x: double } | { x: bigint; y: string } = { x: 3, y: "y" };
+>point : Symbol(point, Decl(staticMemberChoiceErrors.ts, 62, 5))
+>x : Symbol(x, Decl(staticMemberChoiceErrors.ts, 62, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>x : Symbol(x, Decl(staticMemberChoiceErrors.ts, 62, 30))
+>y : Symbol(y, Decl(staticMemberChoiceErrors.ts, 62, 41))
+>x : Symbol(x, Decl(staticMemberChoiceErrors.ts, 62, 57))
+>y : Symbol(y, Decl(staticMemberChoiceErrors.ts, 62, 63))
+
+type Tree = { label: string } | { label?: string; kids: Tree[] };
+>Tree : Symbol(Tree, Decl(staticMemberChoiceErrors.ts, 62, 73))
+>label : Symbol(label, Decl(staticMemberChoiceErrors.ts, 63, 13))
+>label : Symbol(label, Decl(staticMemberChoiceErrors.ts, 63, 33))
+>kids : Symbol(kids, Decl(staticMemberChoiceErrors.ts, 63, 49))
+>Tree : Symbol(Tree, Decl(staticMemberChoiceErrors.ts, 62, 73))
+
+type Named = { label: string; kids: Named[] };
+>Named : Symbol(Named, Decl(staticMemberChoiceErrors.ts, 63, 65))
+>label : Symbol(label, Decl(staticMemberChoiceErrors.ts, 64, 14))
+>kids : Symbol(kids, Decl(staticMemberChoiceErrors.ts, 64, 29))
+>Named : Symbol(Named, Decl(staticMemberChoiceErrors.ts, 63, 65))
+
+const root: Named = { label: "root", kids: [{ label: "leaf", kids: [] }] };
+>root : Symbol(root, Decl(staticMemberChoiceErrors.ts, 65, 5))
+>Named : Symbol(Named, Decl(staticMemberChoiceErrors.ts, 63, 65))
+>label : Symbol(label, Decl(staticMemberChoiceErrors.ts, 65, 21))
+>kids : Symbol(kids, Decl(staticMemberChoiceErrors.ts, 65, 36))
+>label : Symbol(label, Decl(staticMemberChoiceErrors.ts, 65, 45))
+>kids : Symbol(kids, Decl(staticMemberChoiceErrors.ts, 65, 60))
+
+const tree: Tree = root;
+>tree : Symbol(tree, Decl(staticMemberChoiceErrors.ts, 66, 5))
+>Tree : Symbol(Tree, Decl(staticMemberChoiceErrors.ts, 62, 73))
+>root : Symbol(root, Decl(staticMemberChoiceErrors.ts, 65, 5))
+
+type Outer = { v: Titled; w: string } | { v: Numbered; w?: string };
+>Outer : Symbol(Outer, Decl(staticMemberChoiceErrors.ts, 66, 24))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 68, 14))
+>Titled : Symbol(Titled, Decl(staticMemberChoiceErrors.ts, 4, 10))
+>w : Symbol(w, Decl(staticMemberChoiceErrors.ts, 68, 25))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 68, 41))
+>Numbered : Symbol(Numbered, Decl(staticMemberChoiceErrors.ts, 6, 32))
+>w : Symbol(w, Decl(staticMemberChoiceErrors.ts, 68, 54))
+
+const outer: Outer = { v: full, w: "w" };
+>outer : Symbol(outer, Decl(staticMemberChoiceErrors.ts, 69, 5))
+>Outer : Symbol(Outer, Decl(staticMemberChoiceErrors.ts, 66, 24))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 69, 22))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+>w : Symbol(w, Decl(staticMemberChoiceErrors.ts, 69, 31))
+
+// A record that is split by its literals.
+type Split = { kind: "a"; x: bigint } | { kind: "b"; x: bigint } | { kind: "a"; x?: bigint; y: string };
+>Split : Symbol(Split, Decl(staticMemberChoiceErrors.ts, 69, 41))
+>kind : Symbol(kind, Decl(staticMemberChoiceErrors.ts, 72, 14))
+>x : Symbol(x, Decl(staticMemberChoiceErrors.ts, 72, 25))
+>kind : Symbol(kind, Decl(staticMemberChoiceErrors.ts, 72, 41))
+>x : Symbol(x, Decl(staticMemberChoiceErrors.ts, 72, 52))
+>kind : Symbol(kind, Decl(staticMemberChoiceErrors.ts, 72, 68))
+>x : Symbol(x, Decl(staticMemberChoiceErrors.ts, 72, 79))
+>y : Symbol(y, Decl(staticMemberChoiceErrors.ts, 72, 91))
+
+const split = (v: { kind: "a" | "b"; x: bigint; y: string }): Split => v;
+>split : Symbol(split, Decl(staticMemberChoiceErrors.ts, 73, 5))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 73, 15))
+>kind : Symbol(kind, Decl(staticMemberChoiceErrors.ts, 73, 19))
+>x : Symbol(x, Decl(staticMemberChoiceErrors.ts, 73, 36))
+>y : Symbol(y, Decl(staticMemberChoiceErrors.ts, 73, 47))
+>Split : Symbol(Split, Decl(staticMemberChoiceErrors.ts, 69, 41))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 73, 15))
+
+// Types that grow.
+type Deep<T> = { v: { title: T } | { title?: T; id: bigint }; n?: Deep<T[]> };
+>Deep : Symbol(Deep, Decl(staticMemberChoiceErrors.ts, 73, 73))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 76, 10))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 76, 16))
+>title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 76, 21))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 76, 10))
+>title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 76, 36))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 76, 10))
+>id : Symbol(id, Decl(staticMemberChoiceErrors.ts, 76, 47))
+>n : Symbol(n, Decl(staticMemberChoiceErrors.ts, 76, 61))
+>Deep : Symbol(Deep, Decl(staticMemberChoiceErrors.ts, 73, 73))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 76, 10))
+
+type Exact<T> = { v: { title: T; id: bigint }; n?: Exact<T[]> };
+>Exact : Symbol(Exact, Decl(staticMemberChoiceErrors.ts, 76, 78))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 77, 11))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 77, 17))
+>title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 77, 22))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 77, 11))
+>id : Symbol(id, Decl(staticMemberChoiceErrors.ts, 77, 32))
+>n : Symbol(n, Decl(staticMemberChoiceErrors.ts, 77, 46))
+>Exact : Symbol(Exact, Decl(staticMemberChoiceErrors.ts, 76, 78))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 77, 11))
+
+const deep = (exact: Exact<string>): Deep<string> => exact;
+>deep : Symbol(deep, Decl(staticMemberChoiceErrors.ts, 78, 5))
+>exact : Symbol(exact, Decl(staticMemberChoiceErrors.ts, 78, 14))
+>Exact : Symbol(Exact, Decl(staticMemberChoiceErrors.ts, 76, 78))
+>Deep : Symbol(Deep, Decl(staticMemberChoiceErrors.ts, 73, 73))
+>exact : Symbol(exact, Decl(staticMemberChoiceErrors.ts, 78, 14))
+
+// A function loses a property of its result, a property of an argument, or a way to call it.
+const load: (() => Titled) | (() => Numbered) = makeFull;
+>load : Symbol(load, Decl(staticMemberChoiceErrors.ts, 81, 5))
+>Titled : Symbol(Titled, Decl(staticMemberChoiceErrors.ts, 4, 10))
+>Numbered : Symbol(Numbered, Decl(staticMemberChoiceErrors.ts, 6, 32))
+>makeFull : Symbol(makeFull, Decl(staticMemberChoiceErrors.ts, 36, 5))
+
+const describe = (d: { title?: string; id?: bigint }) => `${d.title ?? "none"} ${d.id ?? "none"}`;
+>describe : Symbol(describe, Decl(staticMemberChoiceErrors.ts, 82, 5))
+>d : Symbol(d, Decl(staticMemberChoiceErrors.ts, 82, 18))
+>title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 82, 22))
+>id : Symbol(id, Decl(staticMemberChoiceErrors.ts, 82, 38))
+>d.title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 82, 22))
+>d : Symbol(d, Decl(staticMemberChoiceErrors.ts, 82, 18))
+>title : Symbol(title, Decl(staticMemberChoiceErrors.ts, 82, 22))
+>d.id : Symbol(id, Decl(staticMemberChoiceErrors.ts, 82, 38))
+>d : Symbol(d, Decl(staticMemberChoiceErrors.ts, 82, 18))
+>id : Symbol(id, Decl(staticMemberChoiceErrors.ts, 82, 38))
+
+const handler: ((d: Titled) => string) | ((d: Numbered) => string) = describe;
+>handler : Symbol(handler, Decl(staticMemberChoiceErrors.ts, 83, 5))
+>d : Symbol(d, Decl(staticMemberChoiceErrors.ts, 83, 17))
+>Titled : Symbol(Titled, Decl(staticMemberChoiceErrors.ts, 4, 10))
+>d : Symbol(d, Decl(staticMemberChoiceErrors.ts, 83, 43))
+>Numbered : Symbol(Numbered, Decl(staticMemberChoiceErrors.ts, 6, 32))
+>describe : Symbol(describe, Decl(staticMemberChoiceErrors.ts, 82, 5))
+
+const silent = () => "silent";
+>silent : Symbol(silent, Decl(staticMemberChoiceErrors.ts, 84, 5))
+
+const listener: ((name: string) => string) | ((count: bigint) => string) = silent;
+>listener : Symbol(listener, Decl(staticMemberChoiceErrors.ts, 85, 5))
+>name : Symbol(name, Decl(staticMemberChoiceErrors.ts, 85, 18))
+>count : Symbol(count, Decl(staticMemberChoiceErrors.ts, 85, 47))
+>silent : Symbol(silent, Decl(staticMemberChoiceErrors.ts, 84, 5))
+
+const optional = (a: string, b?: bigint) => a;
+>optional : Symbol(optional, Decl(staticMemberChoiceErrors.ts, 86, 5))
+>a : Symbol(a, Decl(staticMemberChoiceErrors.ts, 86, 18))
+>b : Symbol(b, Decl(staticMemberChoiceErrors.ts, 86, 28))
+>a : Symbol(a, Decl(staticMemberChoiceErrors.ts, 86, 18))
+
+const arguments2: ((a: string) => string) | ((a: string, b: bigint) => bigint | string) = optional;
+>arguments2 : Symbol(arguments2, Decl(staticMemberChoiceErrors.ts, 87, 5))
+>a : Symbol(a, Decl(staticMemberChoiceErrors.ts, 87, 20))
+>a : Symbol(a, Decl(staticMemberChoiceErrors.ts, 87, 46))
+>b : Symbol(b, Decl(staticMemberChoiceErrors.ts, 87, 56))
+>optional : Symbol(optional, Decl(staticMemberChoiceErrors.ts, 86, 5))
+
+const discarded: ((a: string) => void) | ((a: bigint) => string) = silent;
+>discarded : Symbol(discarded, Decl(staticMemberChoiceErrors.ts, 88, 5))
+>a : Symbol(a, Decl(staticMemberChoiceErrors.ts, 88, 19))
+>a : Symbol(a, Decl(staticMemberChoiceErrors.ts, 88, 43))
+>silent : Symbol(silent, Decl(staticMemberChoiceErrors.ts, 84, 5))
+
+const fineFunction: ((name: string) => string) | bigint = silent;
+>fineFunction : Symbol(fineFunction, Decl(staticMemberChoiceErrors.ts, 89, 5))
+>name : Symbol(name, Decl(staticMemberChoiceErrors.ts, 89, 22))
+>silent : Symbol(silent, Decl(staticMemberChoiceErrors.ts, 84, 5))
+
+// Generic code: the types that are known where the conversion is written decide.
+const orNumbered = <T>(v: T): T | Numbered => full;
+>orNumbered : Symbol(orNumbered, Decl(staticMemberChoiceErrors.ts, 92, 5))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 92, 20))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 92, 23))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 92, 20))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 92, 20))
+>Numbered : Symbol(Numbered, Decl(staticMemberChoiceErrors.ts, 6, 32))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+const orDraft = <T>(v: T): T | Draft => full;
+>orDraft : Symbol(orDraft, Decl(staticMemberChoiceErrors.ts, 93, 5))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 93, 17))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 93, 20))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 93, 17))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 93, 17))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+const withItem = <T>(item: T): { a: string } | { a?: string; item: T } => ({ a: "a", item });
+>withItem : Symbol(withItem, Decl(staticMemberChoiceErrors.ts, 94, 5))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 94, 18))
+>item : Symbol(item, Decl(staticMemberChoiceErrors.ts, 94, 21))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 94, 18))
+>a : Symbol(a, Decl(staticMemberChoiceErrors.ts, 94, 32))
+>a : Symbol(a, Decl(staticMemberChoiceErrors.ts, 94, 48))
+>item : Symbol(item, Decl(staticMemberChoiceErrors.ts, 94, 60))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 94, 18))
+>a : Symbol(a, Decl(staticMemberChoiceErrors.ts, 94, 76))
+>item : Symbol(item, Decl(staticMemberChoiceErrors.ts, 94, 84))
+
+const constrained = <T extends Full>(v: T): Draft => v;
+>constrained : Symbol(constrained, Decl(staticMemberChoiceErrors.ts, 95, 5))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 95, 21))
+>Full : Symbol(Full, Decl(staticMemberChoiceErrors.ts, 8, 31))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 95, 37))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 95, 21))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 95, 37))
+
+const same = <T>(v: T): T => v;
+>same : Symbol(same, Decl(staticMemberChoiceErrors.ts, 96, 5))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 96, 14))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 96, 17))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 96, 14))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 96, 14))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 96, 17))
+
+same<Draft>(full);
+>same : Symbol(same, Decl(staticMemberChoiceErrors.ts, 96, 5))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+const apply = <T>(v: T, f: (v: T) => string) => f(v);
+>apply : Symbol(apply, Decl(staticMemberChoiceErrors.ts, 98, 5))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 98, 15))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 98, 18))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 98, 15))
+>f : Symbol(f, Decl(staticMemberChoiceErrors.ts, 98, 23))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 98, 28))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 98, 15))
+>f : Symbol(f, Decl(staticMemberChoiceErrors.ts, 98, 23))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 98, 18))
+
+apply(full, kind);
+>apply : Symbol(apply, Decl(staticMemberChoiceErrors.ts, 98, 5))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+>kind : Symbol(kind, Decl(staticMemberChoiceErrors.ts, 33, 5))
+
+const known = <T>(v: T) => match(v, (_: null) => "none", rest => rest);
+>known : Symbol(known, Decl(staticMemberChoiceErrors.ts, 100, 5))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 100, 15))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 100, 18))
+>T : Symbol(T, Decl(staticMemberChoiceErrors.ts, 100, 15))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 100, 18))
+>_ : Symbol(_, Decl(staticMemberChoiceErrors.ts, 100, 37))
+>rest : Symbol(rest, Decl(staticMemberChoiceErrors.ts, 100, 56))
+>rest : Symbol(rest, Decl(staticMemberChoiceErrors.ts, 100, 56))
+
+known<Draft | null>(full);
+>known : Symbol(known, Decl(staticMemberChoiceErrors.ts, 100, 5))
+>Draft : Symbol(Draft, Decl(staticMemberChoiceErrors.ts, 7, 47))
+>full : Symbol(full, Decl(staticMemberChoiceErrors.ts, 10, 5))
+
+// A declared type and a parameter still can't have members that convert to each other, or to an earlier one.
+type Declared = A | B;
+>Declared : Symbol(Declared, Decl(staticMemberChoiceErrors.ts, 101, 26))
+>A : Symbol(A, Decl(staticMemberChoiceErrors.ts, 48, 100))
+>B : Symbol(B, Decl(staticMemberChoiceErrors.ts, 49, 30))
+
+const parameter = (v: A | B) => v;
+>parameter : Symbol(parameter, Decl(staticMemberChoiceErrors.ts, 105, 5))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 105, 19))
+>A : Symbol(A, Decl(staticMemberChoiceErrors.ts, 48, 100))
+>B : Symbol(B, Decl(staticMemberChoiceErrors.ts, 49, 30))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 105, 19))
+
+const variable: A | B = { x: 1 };
+>variable : Symbol(variable, Decl(staticMemberChoiceErrors.ts, 106, 5))
+>A : Symbol(A, Decl(staticMemberChoiceErrors.ts, 48, 100))
+>B : Symbol(B, Decl(staticMemberChoiceErrors.ts, 49, 30))
+>x : Symbol(x, Decl(staticMemberChoiceErrors.ts, 106, 25))
+
+const handlerOf = (v: A | string) => match(v, (r: A | B) => "record", _ => "text");
+>handlerOf : Symbol(handlerOf, Decl(staticMemberChoiceErrors.ts, 107, 5))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 107, 19))
+>A : Symbol(A, Decl(staticMemberChoiceErrors.ts, 48, 100))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMemberChoiceErrors.ts, 107, 19))
+>r : Symbol(r, Decl(staticMemberChoiceErrors.ts, 107, 47))
+>A : Symbol(A, Decl(staticMemberChoiceErrors.ts, 48, 100))
+>B : Symbol(B, Decl(staticMemberChoiceErrors.ts, 49, 30))
+>_ : Symbol(_, Decl(staticMemberChoiceErrors.ts, 107, 69))
+
+type Late = Titled | Full;
+>Late : Symbol(Late, Decl(staticMemberChoiceErrors.ts, 107, 83))
+>Titled : Symbol(Titled, Decl(staticMemberChoiceErrors.ts, 4, 10))
+>Full : Symbol(Full, Decl(staticMemberChoiceErrors.ts, 8, 31))
+
+type Returned = () => A | B;
+>Returned : Symbol(Returned, Decl(staticMemberChoiceErrors.ts, 108, 26))
+>A : Symbol(A, Decl(staticMemberChoiceErrors.ts, 48, 100))
+>B : Symbol(B, Decl(staticMemberChoiceErrors.ts, 49, 30))
+
+const written = (b: boolean, first: A, second: B): A | B => b ? first : second;
+>written : Symbol(written, Decl(staticMemberChoiceErrors.ts, 110, 5))
+>b : Symbol(b, Decl(staticMemberChoiceErrors.ts, 110, 17))
+>first : Symbol(first, Decl(staticMemberChoiceErrors.ts, 110, 28))
+>A : Symbol(A, Decl(staticMemberChoiceErrors.ts, 48, 100))
+>second : Symbol(second, Decl(staticMemberChoiceErrors.ts, 110, 38))
+>B : Symbol(B, Decl(staticMemberChoiceErrors.ts, 49, 30))
+>A : Symbol(A, Decl(staticMemberChoiceErrors.ts, 48, 100))
+>B : Symbol(B, Decl(staticMemberChoiceErrors.ts, 49, 30))
+>b : Symbol(b, Decl(staticMemberChoiceErrors.ts, 110, 17))
+>first : Symbol(first, Decl(staticMemberChoiceErrors.ts, 110, 28))
+>second : Symbol(second, Decl(staticMemberChoiceErrors.ts, 110, 38))
+

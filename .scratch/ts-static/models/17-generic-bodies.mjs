@@ -11,8 +11,7 @@
 //   true, which is replaced by `false`. If only the generic function has such an error, many more calls check that leaving it out
 //   there changes no result. Other errors in the generic function don't count as wrong, because ts-static is often stricter there.
 // - If only the written function has an error of types, such as 2322, the generic one may accept a false type. These are counted
-//   as `accepted`, and printed with SHOW=<code>. Those with 18196 come from ticket 146: the written function has a `{}` next to
-//   other values, where the generic one has a `T`.
+//   as `accepted`, and printed with SHOW=<code>.
 //
 // Usage: node 17-generic-bodies.mjs <tsc binary> [seed] [cases] [checkers]
 // SHOW=<code> prints steps for which only one function has this error. ONLY=<case> prints the programs of one case. KEEP=1 keeps the files.
@@ -147,8 +146,8 @@ const mayFit = (type, target) => {
     return print(type) === print(target) || converts(type, target) || converts(target, type) || type.kind !== "named" && type.kind !== "literal" && type.kind !== "record" && target.kind !== "named" && target.kind !== "literal";
 };
 /**
- * Whether a member of a union converts to another one. `c ? v : w`, `v ?? w`, an array literal and the handlers of `match` then drop
- * the first one, also if both have the same declared type: ticket 152. In generic code, this can't happen to a `T`.
+ * Whether a member of a union converts to another one and would lose something. A read and `match` can then still choose the other
+ * one: tickets 156 and 161.
  */
 const losesMembers = types => {
     const all = members(union(...types));
@@ -445,9 +444,6 @@ const newCase = () => {
                 || members(fillTop(t, bounds)).some(bound => bound.kind === "record" && before.some(member => member.kind === "record" && Object.keys(member.props).some(key => !bound.props[key])));
         };
         if (target.kind === "union" && members(type).some(t => (isParameter(t) || t.kind === "omit") && own(t) < 0 && members(filled(t)).some(m => m.kind === "record" && hasMore(t, m)))) return true;
-        // The literal of `(1 | double) | bigint` becomes a `double` in the written function: ticket 167
-        const isMixOfNumbers = part => part.kind === "union" && part.types.filter(t => [bigint, double, decimal].includes(t)).length > 1;
-        if (isLeftOut("167") && contains(filled(target), isMixOfNumbers) && contains(fill(type, types), isNumberLiteral)) return true;
         // A function gets no label if a number next to it is converted: ticket 168
         const hasLabels = part => isUnionOfParameter(part) && contains(filled(part), isFunction);
         if (isLeftOut("168") && contains(fill(type, types), isNumberLiteral) && contains(filled(target), t => t === double || t === decimal) && contains(target, hasLabels)) return true;
@@ -500,12 +496,7 @@ const newCase = () => {
                 else if (isLong) handlers.unshift(...letters.slice(0, many).map(letter => literal(`"${letter}"`)));
                 const results = [];
                 const result = (name, type, i) => {
-                    const count = results.length;
-                    const found = anyResult(name, type, i);
-                    if (!losesMembers(results.map(filled))) return found;
-                    results.length = count;
-                    results.push(string);
-                    return text(`"${i}"`);
+                    return anyResult(name, type, i);
                 };
                 const anyResult = (name, type, i) => {
                     const r = random();
@@ -521,8 +512,7 @@ const newCase = () => {
                 handlers.forEach((type, i) => pushHandler(step, `(h: ${print(type)}) =>`, result("h", type, i)));
                 // The type of `rest` has no name in the generic function, so only its functions are called.
                 const isRecord = t => contains(filled(t), m => m.kind === "record" || m.kind === "dictionary");
-                // The type of `rest` can be a part of a member, to which another result would then convert: ticket 152
-                const rest = chance(0.4) && !(isRecord(v.type) && results.some(isRecord)) && !losesMembers([...results, v.type].map(filled)) ? (results.push(v.type), "rest") : (results.push(string), chance(0.5) && tellApart("rest", fillTop(v.type, types)) || `"rest"`);
+                const rest = chance(0.4) ? (results.push(v.type), "rest") : (results.push(string), chance(0.5) && tellApart("rest", fillTop(v.type, types)) || `"rest"`);
                 pushHandler(step, "rest =>", rest);
                 step.lines.push({ text: text(")") });
                 return { type: union(...results), annotation: chance(0.5) };
@@ -540,7 +530,6 @@ const newCase = () => {
             const props = { [key]: prop(type) };
             const added = { type: members(v.type).some(t => isParameter(t) || t.kind === "omit") ? { kind: "omit", type: v.type, props } : union(...members(top).map(t => record({ ...t.props, ...props }))) };
             const target = union(...members(top).map(t => record({ ...t.props, ...props })));
-            if (losesMembers([filled(added.type)])) return;
             newStep([v], () => {
                 // As the type of the constraint, or as its own type
                 const isConverted = chance(0.4) && !choosesEarly(added.type, target);
@@ -582,7 +571,6 @@ const newCase = () => {
                 if (element) all.push(element);
                 const parts = all.map(e => e === element ? e.name : `...${e.name}`);
                 const type = array(union(...all.map(e => e === element ? e.type : elements(e.type))));
-                if (losesMembers([fill(type.type, types), ...all.filter(e => e !== element).map(e => elements(fillTop(e.type, types)))].map(filled))) return;
                 newStep(all, () => ({ expression: `[${parts.join(", ")}]`, type }));
                 return;
             }
@@ -590,7 +578,6 @@ const newCase = () => {
             const constant = chance(0.35) ? pick([F, G, string, double, literals[0], H]) : undefined;
             const w = constant ? { name: `((c: ${print(constant)}) => c)(${value(constant, {})})`, type: constant } : variable();
             const used = constant ? [v] : [v, w];
-            if (r < 0.88 && losesMembers([v.type, w.type].map(filled))) return;
             if (r < 0.6) newStep(used, () => ({ expression: `b ? ${v.name} : ${w.name}`, type: union(v.type, w.type) }));
             // `v ?? w` has the constraint of `w` as its type, if that is a union: ticket 163
             else if (r < 0.75 && isLeftOut("163") && members(w.type).some(t => isParameter(t) && members(bounds[t.name]).length > 1)) return;
@@ -627,11 +614,8 @@ const newCase = () => {
                 // It has a name, because the compiler crashes if a function without one would need versions: ticket 151.
                 step.before = { generic: `const c${step.name} = <A>(a: A) =>`, written: `const c${step.name} = (a: ${print(v.type)}) =>` };
                 step.lines.push({ text: text("match(a,") });
-                const isReturned = !losesMembers([...handlers, v.type, string].map(filled));
-                handlers.forEach((type, i) => pushHandler(step, `(h: ${print(type)}) =>`, choosesEarly(v.type, type) ? `"${i}"` : isReturned && chance(0.6) ? "h" : tellApart("h", type) ?? `"${i}"`));
-                const isRecord = t => contains(filled(t), m => m.kind === "record" || m.kind === "dictionary");
-                const canReturnRest = isReturned && !(isRecord(v.type) && handlers.some(isRecord));
-                step.lines.push({ isHandler: true, text: text(`rest => ${canReturnRest && chance(0.5) ? "rest" : `"rest"`},`) }, { text: text(");") });
+                handlers.forEach((type, i) => pushHandler(step, `(h: ${print(type)}) =>`, choosesEarly(v.type, type) ? `"${i}"` : chance(0.6) ? "h" : tellApart("h", type) ?? `"${i}"`));
+                step.lines.push({ isHandler: true, text: text(`rest => ${chance(0.5) ? "rest" : `"rest"`},`) }, { text: text(");") });
                 step.lines.push({ text: { generic: `const ${step.name} = c${step.name}<${print(v.type)}>(${v.name})`, written: `const ${step.name} = c${step.name}(${v.name})` } });
                 return { type: undefined };
             });

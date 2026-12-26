@@ -84,7 +84,7 @@ const doubles = Number(typeof v === "string" ? ((s) => 1n)(v) : (rest => 2.5)(v)
 console.log(doubles);
 const mixed = (v) => typeof v === "string" ? ((s) => 1n)(v) : (rest => 2.5)(v);
 console.log(mixed("s"), mixed(1.0));
-console.log(id(typeof v === "string" ? ((s) => ({ s }))(v) : (rest => ({ s: "rest" }))(v)), id(typeof v === "string" ? __convert_3(((s) => ({ x: 1.0, s }))(v)) : (rest => ({ x: rest }))(v)));
+console.log(id(typeof v === "string" ? ((s) => ({ s }))(v) : (rest => ({ s: "rest" }))(v)), id(__convert_3(typeof v === "string" ? ((s) => ({ x: 1.0, s }))(v) : (rest => ({ x: rest }))(v))));
 const { s } = typeof v === "string" ? ((s) => ({ s }))(v) : (rest => ({ s: "rest" }))(v);
 const [first] = typeof v === "string" ? ((s) => [s, s])(v) : (rest => [])(v);
 __console.log(s, first);

@@ -134,7 +134,7 @@ const withDefault = (d = __toDecimal(1.5), { x = __toDecimal(2n) } = {}) => [d, 
 console.log(withDefault(), withDefault(__toDecimal(3n), { x: __toDecimal(4n) }));
 const choose = (b) => b ? __toDecimal(1n) : __toDecimal(2.5);
 const chosen = (b) => b ? 0.10000000000000000001 : 2n;
-const orOther = (d) => __convert_8(d ?? __toDecimal(7n));
+const orOther = (d) => __convert_8(d ?? 7n);
 const literalOrOther = (d) => __toDecimal(d ?? 7n);
 console.log(choose(true), choose(false), orOther(undefined), orOther(__toDecimal(8n)), literalOrOther(undefined), literalOrOther(1.5));
 const maybe = (b) => b ? 3n : 0.5;

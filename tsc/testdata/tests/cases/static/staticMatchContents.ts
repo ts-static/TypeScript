@@ -88,8 +88,9 @@ const eitherNumber = (v: { x: bigint | string }) => match(v, (o: { x: 1 | "x" })
 console.log(eitherNumber({ x: 1 }), eitherNumber({ x: "x" }), eitherNumber({ x: 2 }));
 
 // The type of a handler is a union. The types choose a member if they can, and the contents otherwise.
+type Whole = { x: string; y: double } | { x: string | double; y: double };
 type Either = { x: string } | { x: string | double; y: double };
-const byTypes = (v: { x: string; y: double } | { x: string | double; y: string | double }) => match(v, (o: Either) => o, rest => "other");
+const byTypes = (v: { x: string; y: double } | { x: string | double; y: string | double }) => match(v, (o: Whole) => o, rest => "other");
 console.log(byTypes({ x: "x", y: 1.0 }), byTypes({ x: "x", y: "y" }), byTypes({ x: 1.0, y: 1.0 }), byTypes({ x: 1.0, y: "y" }));
 const byContents = (v: { x: string | double; y: string | double }) => match(v, (o: Either) => o, rest => "other");
 console.log(byContents({ x: "x", y: 1.0 }), byContents({ x: 1.0, y: 1.0 }), byContents({ x: 1.0, y: "y" }));

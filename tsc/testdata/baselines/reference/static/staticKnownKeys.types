@@ -53,7 +53,7 @@ const branch = (d: D): string => d.a !== undefined ? needs(d) : "none";
 >branch : (d: D) => string
 >(d: D): string => d.a !== undefined ? needs(d) : "none" : (d: D) => string
 >d : D
->d.a !== undefined ? needs(d) : "none" : string
+>d.a !== undefined ? needs(d) : "none" : string | "none"
 >d.a !== undefined : boolean
 >d.a : string | undefined
 >d : D
@@ -68,7 +68,7 @@ const other = (d: D): string => d["a"] === undefined ? "none" : needs(d);
 >other : (d: D) => string
 >(d: D): string => d["a"] === undefined ? "none" : needs(d) : (d: D) => string
 >d : D
->d["a"] === undefined ? "none" : needs(d) : string
+>d["a"] === undefined ? "none" : needs(d) : string | "none"
 >d["a"] === undefined : boolean
 >d["a"] : string | undefined
 >d : D
@@ -83,7 +83,7 @@ const swapped = (d: D): string => undefined !== d.a ? needs(d) : "none";
 >swapped : (d: D) => string
 >(d: D): string => undefined !== d.a ? needs(d) : "none" : (d: D) => string
 >d : D
->undefined !== d.a ? needs(d) : "none" : string
+>undefined !== d.a ? needs(d) : "none" : string | "none"
 >undefined !== d.a : boolean
 >undefined : undefined
 >d.a : string | undefined
@@ -150,7 +150,7 @@ const and = (d: D): string => d.a !== undefined && d.b !== undefined ? needsBoth
 >and : (d: D) => string
 >(d: D): string => d.a !== undefined && d.b !== undefined ? needsBoth(d) : "none" : (d: D) => string
 >d : D
->d.a !== undefined && d.b !== undefined ? needsBoth(d) : "none" : string
+>d.a !== undefined && d.b !== undefined ? needsBoth(d) : "none" : string | "none"
 >d.a !== undefined && d.b !== undefined : boolean
 >d.a !== undefined : boolean
 >d.a : string | undefined
@@ -171,7 +171,7 @@ const or = (d: D): string => d.a === undefined || d.b === undefined ? "none" : n
 >or : (d: D) => string
 >(d: D): string => d.a === undefined || d.b === undefined ? "none" : needsBoth(d) : (d: D) => string
 >d : D
->d.a === undefined || d.b === undefined ? "none" : needsBoth(d) : string
+>d.a === undefined || d.b === undefined ? "none" : needsBoth(d) : string | "none"
 >d.a === undefined || d.b === undefined : boolean
 >d.a === undefined : boolean
 >d.a : string | undefined
@@ -342,7 +342,7 @@ const eitherOne = (d: D): string => {
 >d : D
 
     return e.a ?? e.b ?? "?";
->e.a ?? e.b ?? "?" : string
+>e.a ?? e.b ?? "?" : string | "?"
 >e.a ?? e.b : string | undefined
 >e.a : string | undefined
 >e : D
@@ -465,7 +465,7 @@ const argument = (d: D): string => d.a !== undefined ? same(d).a : "none";
 >argument : (d: D) => string
 >(d: D): string => d.a !== undefined ? same(d).a : "none" : (d: D) => string
 >d : D
->d.a !== undefined ? same(d).a : "none" : string
+>d.a !== undefined ? same(d).a : "none" : string | "none"
 >d.a !== undefined : boolean
 >d.a : string | undefined
 >d : D
@@ -490,7 +490,7 @@ const constraint = (d: D): string => d.a !== undefined ? strict(d) : "none";
 >constraint : (d: D) => string
 >(d: D): string => d.a !== undefined ? strict(d) : "none" : (d: D) => string
 >d : D
->d.a !== undefined ? strict(d) : "none" : string
+>d.a !== undefined ? strict(d) : "none" : string | "none"
 >d.a !== undefined : boolean
 >d.a : string | undefined
 >d : D
@@ -547,7 +547,7 @@ const alias = (d: D): string => {
 >undefined : undefined
 
     return has ? needs(d) : "none";
->has ? needs(d) : "none" : string
+>has ? needs(d) : "none" : string | "none"
 >has : boolean
 >needs(d) : string
 >needs : (r: { a: string; }) => string
@@ -567,7 +567,7 @@ const aliasOfRead = (d: D): string => {
 >a : string | undefined
 
     return a !== undefined ? needs(d) : "none";
->a !== undefined ? needs(d) : "none" : string
+>a !== undefined ? needs(d) : "none" : string | "none"
 >a !== undefined : boolean
 >a : string | undefined
 >undefined : undefined
@@ -587,7 +587,7 @@ const aliasOfPattern = (d: D): string => {
 >d : D
 
     return a !== undefined ? needs(d) : "none";
->a !== undefined ? needs(d) : "none" : string
+>a !== undefined ? needs(d) : "none" : string | "none"
 >a !== undefined : boolean
 >a : string | undefined
 >undefined : undefined
@@ -710,13 +710,13 @@ const nullable = (d: { [key: string]: string | null }): string => d.a !== undefi
 >(d: { [key: string]: string | null }): string => d.a !== undefined ? d.a !== null ? needs(d) : "null" : "none" : (d: { [key: string]: string | null; }) => string
 >d : { [key: string]: string | null; }
 >key : string
->d.a !== undefined ? d.a !== null ? needs(d) : "null" : "none" : string
+>d.a !== undefined ? d.a !== null ? needs(d) : "null" : "none" : string | "null" | "none"
 >d.a !== undefined : boolean
 >d.a : string | null | undefined
 >d : { [key: string]: string | null; }
 >a : string | null | undefined
 >undefined : undefined
->d.a !== null ? needs(d) : "null" : string
+>d.a !== null ? needs(d) : "null" : string | "null"
 >d.a !== null : boolean
 >d.a : string | null
 >d : { [key: string]: string | null; a: string | null; }
@@ -754,7 +754,7 @@ const maybe = (d: U): string => d.a !== undefined ? needs(d) : "none";
 >maybe : (d: U) => string
 >(d: U): string => d.a !== undefined ? needs(d) : "none" : (d: U) => string
 >d : U
->d.a !== undefined ? needs(d) : "none" : string
+>d.a !== undefined ? needs(d) : "none" : string | "none"
 >d.a !== undefined : boolean
 >d.a : string | undefined
 >d : U
@@ -811,7 +811,7 @@ const dynamic = (d: D, k: string): string => d[k] !== undefined ? d[k] : "none";
 >(d: D, k: string): string => d[k] !== undefined ? d[k] : "none" : (d: D, k: string) => string
 >d : D
 >k : string
->d[k] !== undefined ? d[k] : "none" : string
+>d[k] !== undefined ? d[k] : "none" : string | "none"
 >d[k] !== undefined : boolean
 >d[k] : string | undefined
 >d : D
@@ -832,7 +832,7 @@ const constantKey = (d: D): string => {
 >"a" : "a"
 
     return d[k] !== undefined ? needs(d) : "none";
->d[k] !== undefined ? needs(d) : "none" : string
+>d[k] !== undefined ? needs(d) : "none" : string | "none"
 >d[k] !== undefined : boolean
 >d[k] : string | undefined
 >d : D
@@ -886,7 +886,7 @@ const nested = (v: V): string => v.d.a !== undefined ? needs(v.d) + needsV(v) : 
 >nested : (v: V) => string
 >(v: V): string => v.d.a !== undefined ? needs(v.d) + needsV(v) : "none" : (v: V) => string
 >v : V
->v.d.a !== undefined ? needs(v.d) + needsV(v) : "none" : string
+>v.d.a !== undefined ? needs(v.d) + needsV(v) : "none" : string | "none"
 >v.d.a !== undefined : boolean
 >v.d.a : string | undefined
 >v.d : D
@@ -1274,7 +1274,7 @@ class Box {
 >get : () => string
 
         return this.d.a !== undefined ? needs(this.d) : "none";
->this.d.a !== undefined ? needs(this.d) : "none" : string
+>this.d.a !== undefined ? needs(this.d) : "none" : string | "none"
 >this.d.a !== undefined : boolean
 >this.d.a : string | undefined
 >this.d : D
@@ -1378,11 +1378,11 @@ type G<T> = { [key: string]: T };
 
 // The key is known in one member of a union
 const u1 = (d: G<string>, e: G<string>) => d.a !== undefined ? d : e;
->u1 : (d: G<string>, e: G<string>) => G<string>
->(d: G<string>, e: G<string>) => d.a !== undefined ? d : e : (d: G<string>, e: G<string>) => G<string>
+>u1 : (d: G<string>, e: G<string>) => { [key: string]: string; a: string; } | G<string>
+>(d: G<string>, e: G<string>) => d.a !== undefined ? d : e : (d: G<string>, e: G<string>) => { [key: string]: string; a: string; } | G<string>
 >d : G<string>
 >e : G<string>
->d.a !== undefined ? d : e : G<string>
+>d.a !== undefined ? d : e : { [key: string]: string; a: string; } | G<string>
 >d.a !== undefined : boolean
 >d.a : string | undefined
 >d : G<string>
@@ -1394,8 +1394,8 @@ const u1 = (d: G<string>, e: G<string>) => d.a !== undefined ? d : e;
 const u1a: string | undefined = u1({ a: "x" }, {}).a;
 >u1a : string | undefined
 >u1({ a: "x" }, {}).a : string | undefined
->u1({ a: "x" }, {}) : G<string>
->u1 : (d: G<string>, e: G<string>) => G<string>
+>u1({ a: "x" }, {}) : { [key: string]: string; a: string; } | G<string>
+>u1 : (d: G<string>, e: G<string>) => { [key: string]: string; a: string; } | G<string>
 >{ a: "x" } : { a: string; }
 >a : string
 >"x" : "x"
@@ -1423,8 +1423,8 @@ console.log(u1a, u1({}, { a: "e" }).a, u2({ a: "x" }, {}).a, u2({}, { a: "z" }).
 >log : (...values: readonly Printable[]) => void
 >u1a : string | undefined
 >u1({}, { a: "e" }).a : string | undefined
->u1({}, { a: "e" }) : G<string>
->u1 : (d: G<string>, e: G<string>) => G<string>
+>u1({}, { a: "e" }) : { [key: string]: string; a: string; } | G<string>
+>u1 : (d: G<string>, e: G<string>) => { [key: string]: string; a: string; } | G<string>
 >{} : {}
 >{ a: "e" } : { a: string; }
 >a : string
@@ -1506,7 +1506,7 @@ const r4 = (v: { d: G<string> }): string => v.d.a !== undefined ? sameNested(v).
 >(v: { d: G<string> }): string => v.d.a !== undefined ? sameNested(v).d.a : "no" : (v: { d: G<string>; }) => string
 >v : { d: G<string>; }
 >d : G<string>
->v.d.a !== undefined ? sameNested(v).d.a : "no" : string
+>v.d.a !== undefined ? sameNested(v).d.a : "no" : string | "no"
 >v.d.a !== undefined : boolean
 >v.d.a : string | undefined
 >v.d : G<string>
@@ -1635,7 +1635,7 @@ const a1 = (v: { xs: G<string>[] }): string => v.xs[0]?.a !== undefined ? v.xs[0
 >(v: { xs: G<string>[] }): string => v.xs[0]?.a !== undefined ? v.xs[0].a : "none" : (v: { xs: G<string>[]; }) => string
 >v : { xs: G<string>[]; }
 >xs : G<string>[]
->v.xs[0]?.a !== undefined ? v.xs[0].a : "none" : string
+>v.xs[0]?.a !== undefined ? v.xs[0].a : "none" : string | "none"
 >v.xs[0]?.a !== undefined : boolean
 >v.xs[0]?.a : string | undefined
 >v.xs[0] : G<string> | undefined

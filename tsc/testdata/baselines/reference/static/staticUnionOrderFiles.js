@@ -1,11 +1,11 @@
 //// [tests/cases/static/staticUnionOrderFiles.ts] ////
 
 //// [types.ts]
-export type A = { x: double };
-export type B = { y: string };
+export type A = { n: double };
+export type B = { n: bigint };
 export type AB = A | B;
 export type BA = B | A;
-export const o = { x: 1.0, y: "s" };
+export const o: { n: 1 } = { n: 1 }; // Belongs to both
 export const pick = (b: boolean, v: A, w: B) => b ? w : v;
 
 //// [one.ts]
@@ -29,42 +29,27 @@ console.log(one.ab, one.ba, one.direct, two.ab, two.ba, two.direct, picked);
 
 
 //// [types.js]
-export const o = { x: 1.0, y: "s" };
+export const o = { n: 1n }; // Belongs to both
 export const pick = (b, v, w) => b ? w : v;
 //// [one.js]
 import { o } from "./types.js";
-export const ba = __convert_1(o);
-export const ab = __convert_2(o);
-export const direct = __convert_3([o]);
+export const ba = o;
+export const ab = __convert_1(o);
+export const direct = [o];
 function __convert_1(v) {
-    return { y: v.y };
-}
-function __convert_2(v) {
-    return { x: v.x };
-}
-function __convert_3(v) {
-    return v.map(__convert_1);
+    return { n: Number(v.n) };
 }
 //// [two.js]
 import { o } from "./types.js";
 export const ab = __convert_1(o);
-export const ba = __convert_2(o);
-export const direct = __convert_3([o]);
+export const ba = o;
+export const direct = [__convert_1(o)];
 function __convert_1(v) {
-    return { x: v.x };
-}
-function __convert_2(v) {
-    return { y: v.y };
-}
-function __convert_3(v) {
-    return v.map(__convert_1);
+    return { n: Number(v.n) };
 }
 //// [main.js]
 import * as one from "./one.js";
 import * as two from "./two.js";
 import { o } from "./types.js";
-const picked = __convert_1(o);
+const picked = o;
 console.log(one.ab, one.ba, one.direct, two.ab, two.ba, two.direct, picked);
-function __convert_1(v) {
-    return { y: v.y };
-}

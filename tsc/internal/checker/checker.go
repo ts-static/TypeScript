@@ -656,6 +656,7 @@ type Checker struct {
 	holdsFunction                               map[*Type]bool
 	dataTypes                                   map[*Type]dataResult // Whether a type is `Data`, see equality.go
 	mayMentionLabels                            map[*Type]bool
+	joinedFunctions                             map[*Type]*Type // See joinFunctionTypes
 	nominalTypes                                map[string]*Type
 	canCollectSymbolAliasAccessibilityData      bool
 	wasCanceled                                 bool
@@ -8413,7 +8414,7 @@ func (c *Checker) checkArrayLiteral(node *ast.Node, checkMode CheckMode) *Type {
 				elementTypes[i] = core.OrElse(c.getIndexedAccessTypeOrUndefined(e, c.numberType, AccessFlagsNone, nil, nil), c.anyType)
 			}
 		}
-		elementType = c.getUnionTypeEx(elementTypes, UnionReductionSubtype, nil, nil)
+		elementType = c.getUnionTypeEx(elementTypes, c.getJoinReduction(), nil, nil)
 	} else {
 		elementType = core.IfElse(c.strictNullChecks, c.implicitNeverType, c.undefinedWideningType)
 	}
@@ -11373,7 +11374,7 @@ func (c *Checker) checkConditionalExpression(node *ast.Node, checkMode CheckMode
 	c.checkTestingKnownTruthyCallableOrAwaitableOrEnumMemberType(cond.Condition, t, cond.WhenTrue)
 	type1 := c.checkExpressionEx(cond.WhenTrue, checkMode)
 	type2 := c.checkExpressionEx(cond.WhenFalse, checkMode)
-	return c.getUnionTypeEx([]*Type{type1, type2}, UnionReductionSubtype, nil, nil)
+	return c.getUnionTypeEx([]*Type{type1, type2}, c.getJoinReduction(), nil, nil)
 }
 
 func (c *Checker) checkTruthinessExpression(node *ast.Node, checkMode CheckMode) *Type {
@@ -12990,7 +12991,7 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 	case ast.KindBarBarToken, ast.KindBarBarEqualsToken:
 		resultType := leftType
 		if c.hasTypeFacts(leftType, TypeFactsFalsy) {
-			resultType = c.getUnionTypeEx([]*Type{c.GetNonNullableType(c.removeDefinitelyFalsyTypes(leftType)), rightType}, UnionReductionSubtype, nil, nil)
+			resultType = c.getUnionTypeEx([]*Type{c.GetNonNullableType(c.removeDefinitelyFalsyTypes(leftType)), rightType}, c.getJoinReduction(), nil, nil)
 		}
 		if operator == ast.KindBarBarEqualsToken {
 			c.checkAssignmentOperator(left, operator, right, leftType, rightType)
@@ -13002,7 +13003,7 @@ func (c *Checker) checkBinaryLikeExpression(left *ast.Node, operatorToken *ast.N
 		}
 		resultType := leftType
 		if c.hasTypeFacts(leftType, TypeFactsEQUndefinedOrNull) {
-			resultType = c.getUnionTypeEx([]*Type{c.GetNonNullableType(leftType), rightType}, UnionReductionSubtype, nil, nil)
+			resultType = c.getUnionTypeEx([]*Type{c.GetNonNullableType(leftType), rightType}, c.getJoinReduction(), nil, nil)
 		}
 		if operator == ast.KindQuestionQuestionEqualsToken {
 			c.checkAssignmentOperator(left, operator, right, leftType, rightType)
@@ -13999,7 +14000,7 @@ func (c *Checker) getSpreadType(left *Type, right *Type, symbol *ast.Symbol, obj
 				if leftTypeWithoutUndefined == rightTypeWithoutUndefined {
 					links.resolvedType = leftType
 				} else {
-					links.resolvedType = c.getUnionTypeEx([]*Type{leftType, rightTypeWithoutUndefined}, UnionReductionSubtype, nil, nil)
+					links.resolvedType = c.getUnionTypeEx([]*Type{leftType, rightTypeWithoutUndefined}, c.getJoinReduction(), nil, nil)
 				}
 				c.spreadLinks.Get(result).leftSpread = leftProp
 				c.spreadLinks.Get(result).rightSpread = rightProp
@@ -19165,7 +19166,7 @@ func (c *Checker) getWidenedTypeWithContext(t *Type, context *WideningContext) *
 			// Widening an empty object literal transitions from a highly restrictive type to
 			// a highly inclusive one. For that reason we perform subtype reduction here if the
 			// union includes empty object types (e.g. reducing {} | string to just {}).
-			result = c.getUnionTypeEx(widenedTypes, core.IfElse(core.Some(widenedTypes, c.isEmptyObjectType), UnionReductionSubtype, UnionReductionLiteral), nil, nil)
+			result = c.getUnionTypeEx(widenedTypes, core.IfElse(core.Some(widenedTypes, c.isEmptyObjectType), c.getForgetfulUnionReduction(), UnionReductionLiteral), nil, nil)
 		case t.flags&TypeFlagsIntersection != 0:
 			result = c.getIntersectionType(core.SameMap(t.Types(), c.getWidenedType))
 		case c.isArrayOrTupleType(t):
@@ -21174,7 +21175,7 @@ func (c *Checker) getReturnTypeFromBody(fn *ast.Node, checkMode CheckMode) *Type
 			return returnType
 		}
 		// Return a union of the return expression types.
-		returnType = c.getUnionTypeEx(types, UnionReductionSubtype, nil, nil)
+		returnType = c.getUnionTypeEx(types, c.getJoinReduction(), nil, nil)
 	}
 	if returnType != nil || yieldType != nil || nextType != nil {
 		if yieldType != nil {
@@ -26951,6 +26952,7 @@ const (
 	UnionReductionNone UnionReduction = iota
 	UnionReductionLiteral
 	UnionReductionSubtype
+	UnionReductionIdentical UnionReduction = 4 // Only in ts-static, see getJoinReduction
 )
 
 func (c *Checker) getUnionOrIntersectionType(types []*Type, isUnion bool, unionReduction UnionReduction) *Type {
@@ -27024,13 +27026,16 @@ func (c *Checker) getUnionTypeWorker(types []*Type, unionReduction UnionReductio
 		}
 		if includes&(TypeFlagsEnum|TypeFlagsLiteral|TypeFlagsUniqueESSymbol|TypeFlagsTemplateLiteral|TypeFlagsStringMapping) != 0 ||
 			includes&TypeFlagsVoid != 0 && includes&TypeFlagsUndefined != 0 {
-			typeSet = c.removeRedundantLiteralTypes(typeSet, includes, unionReduction&UnionReductionSubtype != 0)
+			typeSet = c.removeRedundantLiteralTypes(typeSet, c.getBasesOfLiterals(includes, unionReduction), unionReduction&UnionReductionSubtype != 0)
 		}
-		if includes&TypeFlagsStringLiteral != 0 && includes&(TypeFlagsTemplateLiteral|TypeFlagsStringMapping) != 0 {
+		if c.getBasesOfLiterals(includes, unionReduction)&TypeFlagsStringLiteral != 0 && includes&(TypeFlagsTemplateLiteral|TypeFlagsStringMapping) != 0 {
 			typeSet = c.removeStringLiteralsMatchedByTemplateLiterals(typeSet)
 		}
 		if includes&TypeFlagsIncludesConstrainedTypeVariable != 0 {
 			typeSet = c.removeConstrainedTypeVariables(typeSet)
+		}
+		if unionReduction == UnionReductionIdentical {
+			typeSet = c.removeIdenticalTypes(typeSet)
 		}
 		if unionReduction == UnionReductionSubtype {
 			typeSet = c.removeSubtypes(typeSet, includes&TypeFlagsObject != 0)

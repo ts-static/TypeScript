@@ -26,10 +26,10 @@ const byDefault = (v: One, k: string): double => { const { [k]: x = 0.5 } = v; r
 >v : One
 >k : string
 >k : string
->x : double
+>x : double | 0.5
 >0.5 : 0.5
 >v : One
->x : double
+>x : double | 0.5
 
 console.log(byDefault(one, "a"), byDefault(one, "b"), byDefault(one, "z")); // 1 2 0.5
 >console.log(byDefault(one, "a"), byDefault(one, "b"), byDefault(one, "z")) : void
@@ -126,7 +126,7 @@ const handler = (v: One | null, k: string): double => match(v, (n: null) => 0.0,
 >(v: One | null, k: string): double => match(v, (n: null) => 0.0, ({ [k]: x = 0.0 }: One) => x) : (v: One | null, k: string) => double
 >v : One | null
 >k : string
->match(v, (n: null) => 0.0, ({ [k]: x = 0.0 }: One) => x) : double
+>match(v, (n: null) => 0.0, ({ [k]: x = 0.0 }: One) => x) : 0.0 | double
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : One | null
 >(n: null) => 0.0 : (n: null) => 0.0
@@ -171,12 +171,12 @@ const two = (v: One, k: string, l: string) => { const { [k]: x, [l]: y = 0.25 } 
 >k : string
 >x : double | undefined
 >l : string
->y : double
+>y : double | 0.25
 >0.25 : 0.25
 >v : One
 >[x, y] : (double | undefined)[]
 >x : double | undefined
->y : double
+>y : double | 0.25
 
 console.log(two(one, "a", "a"), two(one, "z", "z")); // [ 1, 1 ] [ undefined, 0.25 ]
 >console.log(two(one, "a", "a"), two(one, "z", "z")) : void
@@ -631,7 +631,7 @@ const show = (f: S | B | undefined): string => match(f, (g: S) => "S " + g(), (g
 >show : (f: S | B | undefined) => string
 >(f: S | B | undefined): string => match(f, (g: S) => "S " + g(), (g: B) => `B ${g()}`, (u: undefined) => "none") : (f: S | B | undefined) => string
 >f : S | B | undefined
->match(f, (g: S) => "S " + g(), (g: B) => `B ${g()}`, (u: undefined) => "none") : string
+>match(f, (g: S) => "S " + g(), (g: B) => `B ${g()}`, (u: undefined) => "none") : string | "none"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >f : S | B | undefined
 >(g: S) => "S " + g() : (g: S) => string

@@ -107,7 +107,7 @@ const kind = (j: Json): string => match(j,
 >kind : (j: Json) => string
 >(j: Json): string => match(j,    (_: null) => "null", (b: boolean) => b ? "true" : "false", (d: decimal) => "decimal", (s: string) => "string " + s,    (list: Json[]) => match(list, ([first]: [Json, ...Json[]]) => "array of " + kind(first), rest => "empty array"),    (o: { [key: string]: Json }) => "object") : (j: Json) => string
 >j : Json
->match(j,    (_: null) => "null", (b: boolean) => b ? "true" : "false", (d: decimal) => "decimal", (s: string) => "string " + s,    (list: Json[]) => match(list, ([first]: [Json, ...Json[]]) => "array of " + kind(first), rest => "empty array"),    (o: { [key: string]: Json }) => "object") : string
+>match(j,    (_: null) => "null", (b: boolean) => b ? "true" : "false", (d: decimal) => "decimal", (s: string) => "string " + s,    (list: Json[]) => match(list, ([first]: [Json, ...Json[]]) => "array of " + kind(first), rest => "empty array"),    (o: { [key: string]: Json }) => "object") : string | "null" | "true" | "false" | "decimal" | "empty array" | "object"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >j : Json
 
@@ -131,9 +131,9 @@ const kind = (j: Json): string => match(j,
 >s : string
 
     (list: Json[]) => match(list, ([first]: [Json, ...Json[]]) => "array of " + kind(first), rest => "empty array"),
->(list: Json[]) => match(list, ([first]: [Json, ...Json[]]) => "array of " + kind(first), rest => "empty array") : (list: Json[]) => string
+>(list: Json[]) => match(list, ([first]: [Json, ...Json[]]) => "array of " + kind(first), rest => "empty array") : (list: Json[]) => string | "empty array"
 >list : Json[]
->match(list, ([first]: [Json, ...Json[]]) => "array of " + kind(first), rest => "empty array") : string
+>match(list, ([first]: [Json, ...Json[]]) => "array of " + kind(first), rest => "empty array") : string | "empty array"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >list : Json[]
 >([first]: [Json, ...Json[]]) => "array of " + kind(first) : ([first]: [Json, ...Json[]]) => string
@@ -154,10 +154,10 @@ const kind = (j: Json): string => match(j,
 >"object" : "object"
 
 const kindOf = (text: string) => match(JSON.parse(text), (e: Error) => "error", (j: Json) => kind(j));
->kindOf : (text: string) => string
->(text: string) => match(JSON.parse(text), (e: Error) => "error", (j: Json) => kind(j)) : (text: string) => string
+>kindOf : (text: string) => string | "error"
+>(text: string) => match(JSON.parse(text), (e: Error) => "error", (j: Json) => kind(j)) : (text: string) => string | "error"
 >text : string
->match(JSON.parse(text), (e: Error) => "error", (j: Json) => kind(j)) : string
+>match(JSON.parse(text), (e: Error) => "error", (j: Json) => kind(j)) : string | "error"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >JSON.parse(text) : Json | Error
 >JSON.parse : (text: string) => Json | Error
@@ -178,35 +178,35 @@ console.log(kindOf("null"), kindOf("true"), kindOf("false"), kindOf("1"), kindOf
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->kindOf("null") : string
->kindOf : (text: string) => string
+>kindOf("null") : string | "error"
+>kindOf : (text: string) => string | "error"
 >"null" : "null"
->kindOf("true") : string
->kindOf : (text: string) => string
+>kindOf("true") : string | "error"
+>kindOf : (text: string) => string | "error"
 >"true" : "true"
->kindOf("false") : string
->kindOf : (text: string) => string
+>kindOf("false") : string | "error"
+>kindOf : (text: string) => string | "error"
 >"false" : "false"
->kindOf("1") : string
->kindOf : (text: string) => string
+>kindOf("1") : string | "error"
+>kindOf : (text: string) => string | "error"
 >"1" : "1"
->kindOf(`"a"`) : string
->kindOf : (text: string) => string
+>kindOf(`"a"`) : string | "error"
+>kindOf : (text: string) => string | "error"
 >`"a"` : "\"a\""
->kindOf("[]") : string
->kindOf : (text: string) => string
+>kindOf("[]") : string | "error"
+>kindOf : (text: string) => string | "error"
 >"[]" : "[]"
->kindOf("[1.5]") : string
->kindOf : (text: string) => string
+>kindOf("[1.5]") : string | "error"
+>kindOf : (text: string) => string | "error"
 >"[1.5]" : "[1.5]"
->kindOf("[[null]]") : string
->kindOf : (text: string) => string
+>kindOf("[[null]]") : string | "error"
+>kindOf : (text: string) => string | "error"
 >"[[null]]" : "[[null]]"
->kindOf("{}") : string
->kindOf : (text: string) => string
+>kindOf("{}") : string | "error"
+>kindOf : (text: string) => string | "error"
 >"{}" : "{}"
->kindOf(`{"digits":"1","exponent":0}`) : string
->kindOf : (text: string) => string
+>kindOf(`{"digits":"1","exponent":0}`) : string | "error"
+>kindOf : (text: string) => string | "error"
 >`{"digits":"1","exponent":0}` : "{\"digits\":\"1\",\"exponent\":0}"
 
 // Decoding.

@@ -41,7 +41,7 @@ func (p *conversionPlanner) getUnionLabels(union *Type) *unionLabels {
 			}
 			switch {
 			case p.kindOf(member) == valueKindFunction:
-				if !core.Some(functions, func(earlier *Type) bool { return p.includes(earlier, member) }) {
+				if p.c.findIdentical(member, functions) == nil {
 					functions = append(functions, member)
 				}
 			case p.holdsFunction(member) && !p.containsGeneric(member):
@@ -101,8 +101,11 @@ func (p *conversionPlanner) getAmbiguousGroups(members []*Type) map[*Type][]*Typ
 // getLabelIn returns the label that a function of a type has in a union, or -1.
 func (p *conversionPlanner) getLabelIn(t *Type, union *Type) int {
 	functions := p.getUnionLabels(union).functions
-	if index := slices.Index(functions, t); index >= 0 || len(functions) == 0 {
-		return index
+	if len(functions) == 0 {
+		return -1
+	}
+	if member := p.c.findIdentical(t, functions); member != nil {
+		return slices.Index(functions, member)
 	}
 	return slices.IndexFunc(functions, func(function *Type) bool { return p.includes(function, t) })
 }

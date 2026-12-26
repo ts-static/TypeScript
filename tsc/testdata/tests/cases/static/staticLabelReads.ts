@@ -114,7 +114,7 @@ const nested = (v: N) => {
     const { a: { f } } = v;
     say(f);
     say(v.a.f);
-    const w: { a: { f: F } } | { b: 1.0 } = v;
+    const w: { a: { f: F }; b: 1.0 } | { b: 1.0 } = v;
     console.log(match(w, ({ a: { f } }: { a: { f: F } }) => f(), rest => rest));
 };
 nested({ a: { f }, b: 1.0 });

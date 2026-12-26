@@ -1,0 +1,536 @@
+//// [tests/cases/static/staticJoinedUnions.ts] ////
+
+=== staticJoinedUnions.ts ===
+// An inferred union drops nothing: `?:`, `??`, lists, several `return`s, `match` and spreads only join values, and only identical
+// types are merged. See "Which member takes a value" in docs/ts-static/type-theory.md.
+
+
+export {};
+
+type User = { name: string; email: string } | { name: string };
+>User : Symbol(User, Decl(staticJoinedUnions.ts, 4, 10))
+>name : Symbol(name, Decl(staticJoinedUnions.ts, 6, 13))
+>email : Symbol(email, Decl(staticJoinedUnions.ts, 6, 27))
+>name : Symbol(name, Decl(staticJoinedUnions.ts, 6, 47))
+
+const ann: User = { name: "Ann", email: "ann@example.org" };
+>ann : Symbol(ann, Decl(staticJoinedUnions.ts, 7, 5))
+>User : Symbol(User, Decl(staticJoinedUnions.ts, 4, 10))
+>name : Symbol(name, Decl(staticJoinedUnions.ts, 7, 19))
+>email : Symbol(email, Decl(staticJoinedUnions.ts, 7, 32))
+
+const bob: User = { name: "Bob" };
+>bob : Symbol(bob, Decl(staticJoinedUnions.ts, 8, 5))
+>User : Symbol(User, Decl(staticJoinedUnions.ts, 4, 10))
+>name : Symbol(name, Decl(staticJoinedUnions.ts, 8, 19))
+
+const pick = (b: boolean, u: User, v: User): User => b ? u : v;
+>pick : Symbol(pick, Decl(staticJoinedUnions.ts, 10, 5))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 10, 14))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 10, 25))
+>User : Symbol(User, Decl(staticJoinedUnions.ts, 4, 10))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 10, 34))
+>User : Symbol(User, Decl(staticJoinedUnions.ts, 4, 10))
+>User : Symbol(User, Decl(staticJoinedUnions.ts, 4, 10))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 10, 14))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 10, 25))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 10, 34))
+
+const orElse = (u: User | undefined, v: User): User => u ?? v;
+>orElse : Symbol(orElse, Decl(staticJoinedUnions.ts, 11, 5))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 11, 16))
+>User : Symbol(User, Decl(staticJoinedUnions.ts, 4, 10))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 11, 36))
+>User : Symbol(User, Decl(staticJoinedUnions.ts, 4, 10))
+>User : Symbol(User, Decl(staticJoinedUnions.ts, 4, 10))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 11, 16))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 11, 36))
+
+const known = (u: User | null, v: User): User => match(u, (n: null) => v, rest => rest);
+>known : Symbol(known, Decl(staticJoinedUnions.ts, 12, 5))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 12, 15))
+>User : Symbol(User, Decl(staticJoinedUnions.ts, 4, 10))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 12, 30))
+>User : Symbol(User, Decl(staticJoinedUnions.ts, 4, 10))
+>User : Symbol(User, Decl(staticJoinedUnions.ts, 4, 10))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 12, 15))
+>n : Symbol(n, Decl(staticJoinedUnions.ts, 12, 59))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 12, 30))
+>rest : Symbol(rest, Decl(staticJoinedUnions.ts, 12, 73))
+>rest : Symbol(rest, Decl(staticJoinedUnions.ts, 12, 73))
+
+const same = (b: boolean, u: User, v: User): User => { if (b) return u; return v; };
+>same : Symbol(same, Decl(staticJoinedUnions.ts, 13, 5))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 13, 14))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 13, 25))
+>User : Symbol(User, Decl(staticJoinedUnions.ts, 4, 10))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 13, 34))
+>User : Symbol(User, Decl(staticJoinedUnions.ts, 4, 10))
+>User : Symbol(User, Decl(staticJoinedUnions.ts, 4, 10))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 13, 14))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 13, 25))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 13, 34))
+
+console.log(pick(true, ann, bob), orElse(ann, bob), known(ann, bob), same(true, ann, bob));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>pick : Symbol(pick, Decl(staticJoinedUnions.ts, 10, 5))
+>ann : Symbol(ann, Decl(staticJoinedUnions.ts, 7, 5))
+>bob : Symbol(bob, Decl(staticJoinedUnions.ts, 8, 5))
+>orElse : Symbol(orElse, Decl(staticJoinedUnions.ts, 11, 5))
+>ann : Symbol(ann, Decl(staticJoinedUnions.ts, 7, 5))
+>bob : Symbol(bob, Decl(staticJoinedUnions.ts, 8, 5))
+>known : Symbol(known, Decl(staticJoinedUnions.ts, 12, 5))
+>ann : Symbol(ann, Decl(staticJoinedUnions.ts, 7, 5))
+>bob : Symbol(bob, Decl(staticJoinedUnions.ts, 8, 5))
+>same : Symbol(same, Decl(staticJoinedUnions.ts, 13, 5))
+>ann : Symbol(ann, Decl(staticJoinedUnions.ts, 7, 5))
+>bob : Symbol(bob, Decl(staticJoinedUnions.ts, 8, 5))
+
+type Admin = { name: string; rights: string[] };
+>Admin : Symbol(Admin, Decl(staticJoinedUnions.ts, 14, 91))
+>name : Symbol(name, Decl(staticJoinedUnions.ts, 16, 14))
+>rights : Symbol(rights, Decl(staticJoinedUnions.ts, 16, 28))
+
+type Guest = { name: string };
+>Guest : Symbol(Guest, Decl(staticJoinedUnions.ts, 16, 48))
+>name : Symbol(name, Decl(staticJoinedUnions.ts, 17, 14))
+
+const admin: Admin = { name: "Eve", rights: ["edit"] };
+>admin : Symbol(admin, Decl(staticJoinedUnions.ts, 18, 5))
+>Admin : Symbol(Admin, Decl(staticJoinedUnions.ts, 14, 91))
+>name : Symbol(name, Decl(staticJoinedUnions.ts, 18, 22))
+>rights : Symbol(rights, Decl(staticJoinedUnions.ts, 18, 35))
+
+const guest: Guest = { name: "Joe" };
+>guest : Symbol(guest, Decl(staticJoinedUnions.ts, 19, 5))
+>Guest : Symbol(Guest, Decl(staticJoinedUnions.ts, 16, 48))
+>name : Symbol(name, Decl(staticJoinedUnions.ts, 19, 22))
+
+const orNull = (b: boolean, u: Admin | Guest) => b ? u : null;
+>orNull : Symbol(orNull, Decl(staticJoinedUnions.ts, 20, 5))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 20, 16))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 20, 27))
+>Admin : Symbol(Admin, Decl(staticJoinedUnions.ts, 14, 91))
+>Guest : Symbol(Guest, Decl(staticJoinedUnions.ts, 16, 48))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 20, 16))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 20, 27))
+
+const both = (u: Admin | Guest, v: Admin | Guest) => [u, v];
+>both : Symbol(both, Decl(staticJoinedUnions.ts, 21, 5))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 21, 14))
+>Admin : Symbol(Admin, Decl(staticJoinedUnions.ts, 14, 91))
+>Guest : Symbol(Guest, Decl(staticJoinedUnions.ts, 16, 48))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 21, 31))
+>Admin : Symbol(Admin, Decl(staticJoinedUnions.ts, 14, 91))
+>Guest : Symbol(Guest, Decl(staticJoinedUnions.ts, 16, 48))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 21, 14))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 21, 31))
+
+const one = (u: Admin | Guest) => [u];
+>one : Symbol(one, Decl(staticJoinedUnions.ts, 22, 5))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 22, 13))
+>Admin : Symbol(Admin, Decl(staticJoinedUnions.ts, 14, 91))
+>Guest : Symbol(Guest, Decl(staticJoinedUnions.ts, 16, 48))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 22, 13))
+
+console.log(orNull(true, admin), both(guest, admin), one(admin));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>orNull : Symbol(orNull, Decl(staticJoinedUnions.ts, 20, 5))
+>admin : Symbol(admin, Decl(staticJoinedUnions.ts, 18, 5))
+>both : Symbol(both, Decl(staticJoinedUnions.ts, 21, 5))
+>guest : Symbol(guest, Decl(staticJoinedUnions.ts, 19, 5))
+>admin : Symbol(admin, Decl(staticJoinedUnions.ts, 18, 5))
+>one : Symbol(one, Decl(staticJoinedUnions.ts, 22, 5))
+>admin : Symbol(admin, Decl(staticJoinedUnions.ts, 18, 5))
+
+// In either order, and the same as in a generic function.
+const either = <S, T>(b: boolean, left: S, right: T): S | T => b ? left : right;
+>either : Symbol(either, Decl(staticJoinedUnions.ts, 26, 5))
+>S : Symbol(S, Decl(staticJoinedUnions.ts, 26, 16))
+>T : Symbol(T, Decl(staticJoinedUnions.ts, 26, 18))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 26, 22))
+>left : Symbol(left, Decl(staticJoinedUnions.ts, 26, 33))
+>S : Symbol(S, Decl(staticJoinedUnions.ts, 26, 16))
+>right : Symbol(right, Decl(staticJoinedUnions.ts, 26, 42))
+>T : Symbol(T, Decl(staticJoinedUnions.ts, 26, 18))
+>S : Symbol(S, Decl(staticJoinedUnions.ts, 26, 16))
+>T : Symbol(T, Decl(staticJoinedUnions.ts, 26, 18))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 26, 22))
+>left : Symbol(left, Decl(staticJoinedUnions.ts, 26, 33))
+>right : Symbol(right, Decl(staticJoinedUnions.ts, 26, 42))
+
+export const branch = (b: boolean) => b ? guest : admin;
+>branch : Symbol(branch, Decl(staticJoinedUnions.ts, 27, 12))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 27, 23))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 27, 23))
+>guest : Symbol(guest, Decl(staticJoinedUnions.ts, 19, 5))
+>admin : Symbol(admin, Decl(staticJoinedUnions.ts, 18, 5))
+
+export const swapped = (b: boolean) => b ? admin : guest;
+>swapped : Symbol(swapped, Decl(staticJoinedUnions.ts, 28, 12))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 28, 24))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 28, 24))
+>admin : Symbol(admin, Decl(staticJoinedUnions.ts, 18, 5))
+>guest : Symbol(guest, Decl(staticJoinedUnions.ts, 19, 5))
+
+export const fallback = (u: Guest | undefined) => u ?? admin;
+>fallback : Symbol(fallback, Decl(staticJoinedUnions.ts, 29, 12))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 29, 25))
+>Guest : Symbol(Guest, Decl(staticJoinedUnions.ts, 16, 48))
+>u : Symbol(u, Decl(staticJoinedUnions.ts, 29, 25))
+>admin : Symbol(admin, Decl(staticJoinedUnions.ts, 18, 5))
+
+export const returned = (n: bigint) => {
+>returned : Symbol(returned, Decl(staticJoinedUnions.ts, 30, 12))
+>n : Symbol(n, Decl(staticJoinedUnions.ts, 30, 25))
+
+    if (n === 1) return guest;
+>n : Symbol(n, Decl(staticJoinedUnions.ts, 30, 25))
+>guest : Symbol(guest, Decl(staticJoinedUnions.ts, 19, 5))
+
+    if (n === 2) return admin;
+>n : Symbol(n, Decl(staticJoinedUnions.ts, 30, 25))
+>admin : Symbol(admin, Decl(staticJoinedUnions.ts, 18, 5))
+
+    return null;
+};
+export const matched = (v: bigint | string) => match(v, (n: bigint) => guest, text => admin);
+>matched : Symbol(matched, Decl(staticJoinedUnions.ts, 35, 12))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 35, 24))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 35, 24))
+>n : Symbol(n, Decl(staticJoinedUnions.ts, 35, 57))
+>guest : Symbol(guest, Decl(staticJoinedUnions.ts, 19, 5))
+>text : Symbol(text, Decl(staticJoinedUnions.ts, 35, 77))
+>admin : Symbol(admin, Decl(staticJoinedUnions.ts, 18, 5))
+
+export const rest = (v: Admin | string) => match(v, (text: string) => guest, rest => rest);
+>rest : Symbol(rest, Decl(staticJoinedUnions.ts, 36, 12))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 36, 21))
+>Admin : Symbol(Admin, Decl(staticJoinedUnions.ts, 14, 91))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 36, 21))
+>text : Symbol(text, Decl(staticJoinedUnions.ts, 36, 53))
+>guest : Symbol(guest, Decl(staticJoinedUnions.ts, 19, 5))
+>rest : Symbol(rest, Decl(staticJoinedUnions.ts, 36, 76))
+>rest : Symbol(rest, Decl(staticJoinedUnions.ts, 36, 76))
+
+export const list = [guest, admin, guest];
+>list : Symbol(list, Decl(staticJoinedUnions.ts, 37, 12))
+>guest : Symbol(guest, Decl(staticJoinedUnions.ts, 19, 5))
+>admin : Symbol(admin, Decl(staticJoinedUnions.ts, 18, 5))
+>guest : Symbol(guest, Decl(staticJoinedUnions.ts, 19, 5))
+
+export const spreadList = [...[guest], ...[admin]];
+>spreadList : Symbol(spreadList, Decl(staticJoinedUnions.ts, 38, 12))
+>guest : Symbol(guest, Decl(staticJoinedUnions.ts, 19, 5))
+>admin : Symbol(admin, Decl(staticJoinedUnions.ts, 18, 5))
+
+console.log(branch(false), swapped(true), fallback(undefined), returned(2), matched("x"), rest(admin), list, spreadList, either(false, guest, admin));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>branch : Symbol(branch, Decl(staticJoinedUnions.ts, 27, 12))
+>swapped : Symbol(swapped, Decl(staticJoinedUnions.ts, 28, 12))
+>fallback : Symbol(fallback, Decl(staticJoinedUnions.ts, 29, 12))
+>undefined : Symbol(undefined)
+>returned : Symbol(returned, Decl(staticJoinedUnions.ts, 30, 12))
+>matched : Symbol(matched, Decl(staticJoinedUnions.ts, 35, 12))
+>rest : Symbol(rest, Decl(staticJoinedUnions.ts, 36, 12))
+>admin : Symbol(admin, Decl(staticJoinedUnions.ts, 18, 5))
+>list : Symbol(list, Decl(staticJoinedUnions.ts, 37, 12))
+>spreadList : Symbol(spreadList, Decl(staticJoinedUnions.ts, 38, 12))
+>either : Symbol(either, Decl(staticJoinedUnions.ts, 26, 5))
+>guest : Symbol(guest, Decl(staticJoinedUnions.ts, 19, 5))
+>admin : Symbol(admin, Decl(staticJoinedUnions.ts, 18, 5))
+
+// Members that convert to each other.
+type Width = { x: bigint; y?: string };
+>Width : Symbol(Width, Decl(staticJoinedUnions.ts, 39, 150))
+>x : Symbol(x, Decl(staticJoinedUnions.ts, 42, 14))
+>y : Symbol(y, Decl(staticJoinedUnions.ts, 42, 25))
+
+type Height = { x: bigint; z?: string };
+>Height : Symbol(Height, Decl(staticJoinedUnions.ts, 42, 39))
+>x : Symbol(x, Decl(staticJoinedUnions.ts, 43, 15))
+>z : Symbol(z, Decl(staticJoinedUnions.ts, 43, 26))
+
+const width: Width = { x: 1, y: "y" };
+>width : Symbol(width, Decl(staticJoinedUnions.ts, 44, 5))
+>Width : Symbol(Width, Decl(staticJoinedUnions.ts, 39, 150))
+>x : Symbol(x, Decl(staticJoinedUnions.ts, 44, 22))
+>y : Symbol(y, Decl(staticJoinedUnions.ts, 44, 28))
+
+const height: Height = { x: 2, z: "z" };
+>height : Symbol(height, Decl(staticJoinedUnions.ts, 45, 5))
+>Height : Symbol(Height, Decl(staticJoinedUnions.ts, 42, 39))
+>x : Symbol(x, Decl(staticJoinedUnions.ts, 45, 24))
+>z : Symbol(z, Decl(staticJoinedUnions.ts, 45, 30))
+
+export const size = (b: boolean) => b ? width : height;
+>size : Symbol(size, Decl(staticJoinedUnions.ts, 46, 12))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 46, 21))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 46, 21))
+>width : Symbol(width, Decl(staticJoinedUnions.ts, 44, 5))
+>height : Symbol(height, Decl(staticJoinedUnions.ts, 45, 5))
+
+console.log(size(true), size(false), [width, height]);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>size : Symbol(size, Decl(staticJoinedUnions.ts, 46, 12))
+>size : Symbol(size, Decl(staticJoinedUnions.ts, 46, 12))
+>width : Symbol(width, Decl(staticJoinedUnions.ts, 44, 5))
+>height : Symbol(height, Decl(staticJoinedUnions.ts, 45, 5))
+
+// A property that a later spread can leave out.
+const change: { user?: Guest } = {};
+>change : Symbol(change, Decl(staticJoinedUnions.ts, 50, 5))
+>user : Symbol(user, Decl(staticJoinedUnions.ts, 50, 15))
+>Guest : Symbol(Guest, Decl(staticJoinedUnions.ts, 16, 48))
+
+export const spread = { ...{ user: admin }, ...change };
+>spread : Symbol(spread, Decl(staticJoinedUnions.ts, 51, 12))
+>user : Symbol(user, Decl(staticJoinedUnions.ts, 51, 28))
+>admin : Symbol(admin, Decl(staticJoinedUnions.ts, 18, 5))
+>change : Symbol(change, Decl(staticJoinedUnions.ts, 50, 5))
+
+export const writtenFirst = { user: admin, ...change };
+>writtenFirst : Symbol(writtenFirst, Decl(staticJoinedUnions.ts, 52, 12))
+>user : Symbol(user, Decl(staticJoinedUnions.ts, 52, 29))
+>admin : Symbol(admin, Decl(staticJoinedUnions.ts, 18, 5))
+>change : Symbol(change, Decl(staticJoinedUnions.ts, 50, 5))
+
+console.log(spread, writtenFirst);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>spread : Symbol(spread, Decl(staticJoinedUnions.ts, 51, 12))
+>writtenFirst : Symbol(writtenFirst, Decl(staticJoinedUnions.ts, 52, 12))
+
+// A type that isn't a record, next to one that it would be a subtype of.
+export const orEmpty = (v: string | undefined) => v ?? {};
+>orEmpty : Symbol(orEmpty, Decl(staticJoinedUnions.ts, 56, 12))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 56, 24))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 56, 24))
+
+export const textOrEmpty = (b: boolean) => b ? "x" : {};
+>textOrEmpty : Symbol(textOrEmpty, Decl(staticJoinedUnions.ts, 57, 12))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 57, 28))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 57, 28))
+
+export const listWithEmpty = ["x", {}];
+>listWithEmpty : Symbol(listWithEmpty, Decl(staticJoinedUnions.ts, 58, 12))
+
+const none: { v?: {} } = {};
+>none : Symbol(none, Decl(staticJoinedUnions.ts, 59, 5))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 59, 13))
+
+export const spreadWithEmpty = { v: "x", ...none };
+>spreadWithEmpty : Symbol(spreadWithEmpty, Decl(staticJoinedUnions.ts, 60, 12))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 60, 32))
+>none : Symbol(none, Decl(staticJoinedUnions.ts, 59, 5))
+
+const empty = <T extends string>(v: T, b: boolean) => b ? v : {};
+>empty : Symbol(empty, Decl(staticJoinedUnions.ts, 61, 5))
+>T : Symbol(T, Decl(staticJoinedUnions.ts, 61, 15))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 61, 33))
+>T : Symbol(T, Decl(staticJoinedUnions.ts, 61, 15))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 61, 38))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 61, 38))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 61, 33))
+
+export const arrayOrEmpty = (b: boolean) => b ? [1] : {};
+>arrayOrEmpty : Symbol(arrayOrEmpty, Decl(staticJoinedUnions.ts, 62, 12))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 62, 29))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 62, 29))
+
+export const functionOrEmpty = (b: boolean) => b ? () => "f" : {};
+>functionOrEmpty : Symbol(functionOrEmpty, Decl(staticJoinedUnions.ts, 63, 12))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 63, 32))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 63, 32))
+
+export const arrayOrOptional = (b: boolean, size: { size?: double }) => b ? [1] : size;
+>arrayOrOptional : Symbol(arrayOrOptional, Decl(staticJoinedUnions.ts, 64, 12))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 64, 32))
+>size : Symbol(size, Decl(staticJoinedUnions.ts, 64, 43))
+>size : Symbol(size, Decl(staticJoinedUnions.ts, 64, 51))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 64, 32))
+>size : Symbol(size, Decl(staticJoinedUnions.ts, 64, 43))
+
+console.log(orEmpty("a"), orEmpty(undefined), textOrEmpty(true), textOrEmpty(false), listWithEmpty, spreadWithEmpty, empty("t", true), empty("t", false));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>orEmpty : Symbol(orEmpty, Decl(staticJoinedUnions.ts, 56, 12))
+>orEmpty : Symbol(orEmpty, Decl(staticJoinedUnions.ts, 56, 12))
+>undefined : Symbol(undefined)
+>textOrEmpty : Symbol(textOrEmpty, Decl(staticJoinedUnions.ts, 57, 12))
+>textOrEmpty : Symbol(textOrEmpty, Decl(staticJoinedUnions.ts, 57, 12))
+>listWithEmpty : Symbol(listWithEmpty, Decl(staticJoinedUnions.ts, 58, 12))
+>spreadWithEmpty : Symbol(spreadWithEmpty, Decl(staticJoinedUnions.ts, 60, 12))
+>empty : Symbol(empty, Decl(staticJoinedUnions.ts, 61, 5))
+>empty : Symbol(empty, Decl(staticJoinedUnions.ts, 61, 5))
+
+console.log(arrayOrEmpty(true), arrayOrEmpty(false), arrayOrOptional(true, { size: 1.5 }), arrayOrOptional(false, { size: 1.5 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>arrayOrEmpty : Symbol(arrayOrEmpty, Decl(staticJoinedUnions.ts, 62, 12))
+>arrayOrEmpty : Symbol(arrayOrEmpty, Decl(staticJoinedUnions.ts, 62, 12))
+>arrayOrOptional : Symbol(arrayOrOptional, Decl(staticJoinedUnions.ts, 64, 12))
+>size : Symbol(size, Decl(staticJoinedUnions.ts, 66, 76))
+>arrayOrOptional : Symbol(arrayOrOptional, Decl(staticJoinedUnions.ts, 64, 12))
+>size : Symbol(size, Decl(staticJoinedUnions.ts, 66, 115))
+
+class Point { readonly x: bigint; constructor(x: bigint) { this.x = x; } }
+>Point : Symbol(Point, Decl(staticJoinedUnions.ts, 66, 130))
+>x : Symbol(Point.x, Decl(staticJoinedUnions.ts, 67, 13))
+>x : Symbol(x, Decl(staticJoinedUnions.ts, 67, 46))
+>this.x : Symbol(Point.x, Decl(staticJoinedUnions.ts, 67, 13))
+>this : Symbol(Point, Decl(staticJoinedUnions.ts, 66, 130))
+>x : Symbol(Point.x, Decl(staticJoinedUnions.ts, 67, 13))
+>x : Symbol(x, Decl(staticJoinedUnions.ts, 67, 46))
+
+const pointOrEmpty = (b: boolean) => b ? new Point(1) : {};
+>pointOrEmpty : Symbol(pointOrEmpty, Decl(staticJoinedUnions.ts, 68, 5))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 68, 22))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 68, 22))
+>Point : Symbol(Point, Decl(staticJoinedUnions.ts, 66, 130))
+
+console.log(match(pointOrEmpty(true), (p: Point) => p.x, _ => "empty"), match(pointOrEmpty(false), (p: Point) => p.x, _ => "empty"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>pointOrEmpty : Symbol(pointOrEmpty, Decl(staticJoinedUnions.ts, 68, 5))
+>p : Symbol(p, Decl(staticJoinedUnions.ts, 69, 39))
+>Point : Symbol(Point, Decl(staticJoinedUnions.ts, 66, 130))
+>p.x : Symbol(Point.x, Decl(staticJoinedUnions.ts, 67, 13))
+>p : Symbol(p, Decl(staticJoinedUnions.ts, 69, 39))
+>x : Symbol(Point.x, Decl(staticJoinedUnions.ts, 67, 13))
+>_ : Symbol(_, Decl(staticJoinedUnions.ts, 69, 56))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>pointOrEmpty : Symbol(pointOrEmpty, Decl(staticJoinedUnions.ts, 68, 5))
+>p : Symbol(p, Decl(staticJoinedUnions.ts, 69, 100))
+>Point : Symbol(Point, Decl(staticJoinedUnions.ts, 66, 130))
+>p.x : Symbol(Point.x, Decl(staticJoinedUnions.ts, 67, 13))
+>p : Symbol(p, Decl(staticJoinedUnions.ts, 69, 100))
+>x : Symbol(Point.x, Decl(staticJoinedUnions.ts, 67, 13))
+>_ : Symbol(_, Decl(staticJoinedUnions.ts, 69, 117))
+
+// Identical types are merged, however they are written.
+export const points = [{ x: 1.5, y: 2.5 }, { x: 3.5, y: 4.5 }, { y: 5.5, x: 6.5 }];
+>points : Symbol(points, Decl(staticJoinedUnions.ts, 72, 12))
+>x : Symbol(x, Decl(staticJoinedUnions.ts, 72, 24))
+>y : Symbol(y, Decl(staticJoinedUnions.ts, 72, 32))
+>x : Symbol(x, Decl(staticJoinedUnions.ts, 72, 44))
+>y : Symbol(y, Decl(staticJoinedUnions.ts, 72, 52))
+>y : Symbol(y, Decl(staticJoinedUnions.ts, 72, 64))
+>x : Symbol(x, Decl(staticJoinedUnions.ts, 72, 72))
+
+export const merged = (b: boolean, first: { x: bigint; y: string }, second: { y: string; x: bigint }) => b ? first : second;
+>merged : Symbol(merged, Decl(staticJoinedUnions.ts, 73, 12))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 73, 23))
+>first : Symbol(first, Decl(staticJoinedUnions.ts, 73, 34))
+>x : Symbol(x, Decl(staticJoinedUnions.ts, 73, 43))
+>y : Symbol(y, Decl(staticJoinedUnions.ts, 73, 54))
+>second : Symbol(second, Decl(staticJoinedUnions.ts, 73, 67))
+>y : Symbol(y, Decl(staticJoinedUnions.ts, 73, 77))
+>x : Symbol(x, Decl(staticJoinedUnions.ts, 73, 88))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 73, 23))
+>first : Symbol(first, Decl(staticJoinedUnions.ts, 73, 34))
+>second : Symbol(second, Decl(staticJoinedUnions.ts, 73, 67))
+
+// Literals stay next to their base type.
+export const oneOrCount = (b: boolean, count: bigint) => b ? 1 : count;
+>oneOrCount : Symbol(oneOrCount, Decl(staticJoinedUnions.ts, 76, 12))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 76, 27))
+>count : Symbol(count, Decl(staticJoinedUnions.ts, 76, 38))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 76, 27))
+>count : Symbol(count, Decl(staticJoinedUnions.ts, 76, 38))
+
+export const nameOrText = (b: boolean, text: string) => b ? "name" : text;
+>nameOrText : Symbol(nameOrText, Decl(staticJoinedUnions.ts, 77, 12))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 77, 27))
+>text : Symbol(text, Decl(staticJoinedUnions.ts, 77, 38))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 77, 27))
+>text : Symbol(text, Decl(staticJoinedUnions.ts, 77, 38))
+
+console.log(oneOrCount(true, 2), oneOrCount(false, 2), nameOrText(true, "text"), nameOrText(false, "text"));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>oneOrCount : Symbol(oneOrCount, Decl(staticJoinedUnions.ts, 76, 12))
+>oneOrCount : Symbol(oneOrCount, Decl(staticJoinedUnions.ts, 76, 12))
+>nameOrText : Symbol(nameOrText, Decl(staticJoinedUnions.ts, 77, 12))
+>nameOrText : Symbol(nameOrText, Decl(staticJoinedUnions.ts, 77, 12))
+
+// `v ?? w` with a primitive or an array on the left, and a `{}` from a parameter, a rest element and a generic function.
+const orGiven = (name: string | undefined, none: {}) => name ?? none;
+>orGiven : Symbol(orGiven, Decl(staticJoinedUnions.ts, 81, 5))
+>name : Symbol(name, Decl(staticJoinedUnions.ts, 81, 17))
+>none : Symbol(none, Decl(staticJoinedUnions.ts, 81, 42))
+>name : Symbol(name, Decl(staticJoinedUnions.ts, 81, 17))
+>none : Symbol(none, Decl(staticJoinedUnions.ts, 81, 42))
+
+const numberOrRest = (n: bigint | undefined, { id, ...rest }: { id: bigint }) => n ?? rest;
+>numberOrRest : Symbol(numberOrRest, Decl(staticJoinedUnions.ts, 82, 5))
+>n : Symbol(n, Decl(staticJoinedUnions.ts, 82, 22))
+>id : Symbol(id, Decl(staticJoinedUnions.ts, 82, 46))
+>rest : Symbol(rest, Decl(staticJoinedUnions.ts, 82, 50))
+>id : Symbol(id, Decl(staticJoinedUnions.ts, 82, 63))
+>n : Symbol(n, Decl(staticJoinedUnions.ts, 82, 22))
+>rest : Symbol(rest, Decl(staticJoinedUnions.ts, 82, 50))
+
+const genericOrEmpty = <T>(v: T | undefined, w: {}) => v ?? w;
+>genericOrEmpty : Symbol(genericOrEmpty, Decl(staticJoinedUnions.ts, 83, 5))
+>T : Symbol(T, Decl(staticJoinedUnions.ts, 83, 24))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 83, 27))
+>T : Symbol(T, Decl(staticJoinedUnions.ts, 83, 24))
+>w : Symbol(w, Decl(staticJoinedUnions.ts, 83, 44))
+>v : Symbol(v, Decl(staticJoinedUnions.ts, 83, 27))
+>w : Symbol(w, Decl(staticJoinedUnions.ts, 83, 44))
+
+const flag = (b: boolean | undefined, w: {}) => b ?? w;
+>flag : Symbol(flag, Decl(staticJoinedUnions.ts, 84, 5))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 84, 14))
+>w : Symbol(w, Decl(staticJoinedUnions.ts, 84, 37))
+>b : Symbol(b, Decl(staticJoinedUnions.ts, 84, 14))
+>w : Symbol(w, Decl(staticJoinedUnions.ts, 84, 37))
+
+const half = (n: double | undefined, w: {}) => n ?? w;
+>half : Symbol(half, Decl(staticJoinedUnions.ts, 85, 5))
+>n : Symbol(n, Decl(staticJoinedUnions.ts, 85, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>w : Symbol(w, Decl(staticJoinedUnions.ts, 85, 36))
+>n : Symbol(n, Decl(staticJoinedUnions.ts, 85, 14))
+>w : Symbol(w, Decl(staticJoinedUnions.ts, 85, 36))
+
+const numbers = (n: bigint[] | undefined, w: {}) => n ?? w;
+>numbers : Symbol(numbers, Decl(staticJoinedUnions.ts, 86, 5))
+>n : Symbol(n, Decl(staticJoinedUnions.ts, 86, 17))
+>w : Symbol(w, Decl(staticJoinedUnions.ts, 86, 41))
+>n : Symbol(n, Decl(staticJoinedUnions.ts, 86, 17))
+>w : Symbol(w, Decl(staticJoinedUnions.ts, 86, 41))
+
+console.log(orGiven("Ann", {}), orGiven(undefined, {}), numberOrRest(2, { id: 1 }), genericOrEmpty("a", {}), flag(true, {}), half(1.5, {}), numbers([1], {}));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>orGiven : Symbol(orGiven, Decl(staticJoinedUnions.ts, 81, 5))
+>orGiven : Symbol(orGiven, Decl(staticJoinedUnions.ts, 81, 5))
+>undefined : Symbol(undefined)
+>numberOrRest : Symbol(numberOrRest, Decl(staticJoinedUnions.ts, 82, 5))
+>id : Symbol(id, Decl(staticJoinedUnions.ts, 87, 73))
+>genericOrEmpty : Symbol(genericOrEmpty, Decl(staticJoinedUnions.ts, 83, 5))
+>flag : Symbol(flag, Decl(staticJoinedUnions.ts, 84, 5))
+>half : Symbol(half, Decl(staticJoinedUnions.ts, 85, 5))
+>numbers : Symbol(numbers, Decl(staticJoinedUnions.ts, 86, 5))
+

@@ -9,11 +9,11 @@ type R = { x: double };
 
 // Every place, for every kind of value. `if` is separate, because it narrows what follows.
 const string = (v: string, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v];
->string : (v: string, b: boolean) => (string | boolean | bigint)[]
->(v: string, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (v: string, b: boolean) => (string | boolean | bigint)[]
+>string : (v: string, b: boolean) => (string | boolean | bigint | "")[]
+>(v: string, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (v: string, b: boolean) => (string | boolean | bigint | "")[]
 >v : string
 >b : boolean
->[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (string | boolean | bigint)[]
+>[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (string | boolean | bigint | "")[]
 >v ? 1 : 2 : 1 | 2
 >v : string
 >1 : 1
@@ -34,11 +34,11 @@ const string = (v: string, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b
 >v : string
 
 const bigint = (v: bigint, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v];
->bigint : (v: bigint, b: boolean) => (boolean | bigint)[]
->(v: bigint, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (v: bigint, b: boolean) => (boolean | bigint)[]
+>bigint : (v: bigint, b: boolean) => (boolean | bigint | 0)[]
+>(v: bigint, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (v: bigint, b: boolean) => (boolean | bigint | 0)[]
 >v : bigint
 >b : boolean
->[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (boolean | bigint)[]
+>[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (boolean | bigint | 0)[]
 >v ? 1 : 2 : 1 | 2
 >v : bigint
 >1 : 1
@@ -59,11 +59,11 @@ const bigint = (v: bigint, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b
 >v : bigint
 
 const double = (v: double, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v];
->double : (v: double, b: boolean) => (boolean | bigint | double)[]
->(v: double, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (v: double, b: boolean) => (boolean | bigint | double)[]
+>double : (v: double, b: boolean) => (boolean | bigint | 0.0 | double)[]
+>(v: double, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (v: double, b: boolean) => (boolean | bigint | 0.0 | double)[]
 >v : double
 >b : boolean
->[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (boolean | bigint | double)[]
+>[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (boolean | bigint | 0.0 | double)[]
 >v ? 1 : 2 : 1 | 2
 >v : double
 >1 : 1
@@ -184,11 +184,11 @@ const optional = (v: boolean | undefined, b: boolean) => [v ? 1 : 2, !v, v && b,
 >v : boolean | undefined
 
 const generic = <T>(v: T, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v];
->generic : <T>(v: T, b: boolean) => (boolean | bigint | T)[]
-><T>(v: T, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : <T>(v: T, b: boolean) => (boolean | bigint | T)[]
+>generic : <T>(v: T, b: boolean) => (boolean | bigint | T | Unmatched<T, null | undefined>)[]
+><T>(v: T, b: boolean) => [v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : <T>(v: T, b: boolean) => (boolean | bigint | T | Unmatched<T, null | undefined>)[]
 >v : T
 >b : boolean
->[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (boolean | bigint | T)[]
+>[v ? 1 : 2, !v, v && b, b && v, v || b, b || v] : (boolean | bigint | T | Unmatched<T, null | undefined>)[]
 >v ? 1 : 2 : 1 | 2
 >v : T
 >1 : 1
@@ -286,7 +286,7 @@ const port = (n: bigint | undefined): bigint => n || 8080;
 >port : (n: bigint | undefined) => bigint
 >(n: bigint | undefined): bigint => n || 8080 : (n: bigint | undefined) => bigint
 >n : bigint | undefined
->n || 8080 : bigint
+>n || 8080 : bigint | 8080
 >n : bigint | undefined
 >8080 : 8080
 

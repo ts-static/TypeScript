@@ -152,10 +152,10 @@ console.log(kinds(onlyDouble, explicit));
 // Without a declared type, nothing changes.
 const undeclaredBlock = () => { if (no) {
     return half;
-} return 1; };
-const undeclaredMatch = no === true ? ((v) => half)(no) : Number(((v) => 1n)(no));
-const undeclaredArgument = same(no ? half : 1);
-const undeclaredMapped = [1n, 2n].map(v => no ? half : 1);
+} return 1n; };
+const undeclaredMatch = no === true ? ((v) => half)(no) : ((v) => 1n)(no);
+const undeclaredArgument = same(no ? half : 1n);
+const undeclaredMapped = [1n, 2n].map(v => no ? half : 1n);
 console.log(kinds(undeclaredBlock(), undeclaredMatch, undeclaredArgument, ...undeclaredMapped));
 console.log([...[half, 1]], [...[1.5, 1]], same([half, 1]));
 function __convert_1(v) {

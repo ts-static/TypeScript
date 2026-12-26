@@ -148,7 +148,7 @@ const sum = (tree: Tree): double => tree.value + sumAll(tree.children ?? []);
 >value : double
 >sumAll(tree.children ?? []) : double
 >sumAll : (trees: Tree[]) => double
->tree.children ?? [] : Tree[]
+>tree.children ?? [] : Tree[] | []
 >tree.children : Tree[] | undefined
 >tree : Tree
 >children : Tree[] | undefined
@@ -158,7 +158,7 @@ const sumAll = (trees: Tree[]): double => match(trees, ([first, ...others]: [Tre
 >sumAll : (trees: Tree[]) => double
 >(trees: Tree[]): double => match(trees, ([first, ...others]: [Tree, ...Tree[]]) => sum(first) + sumAll(others), none => 0.0) : (trees: Tree[]) => double
 >trees : Tree[]
->match(trees, ([first, ...others]: [Tree, ...Tree[]]) => sum(first) + sumAll(others), none => 0.0) : double
+>match(trees, ([first, ...others]: [Tree, ...Tree[]]) => sum(first) + sumAll(others), none => 0.0) : double | 0.0
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >trees : Tree[]
 >([first, ...others]: [Tree, ...Tree[]]) => sum(first) + sumAll(others) : ([first, ...others]: [Tree, ...Tree[]]) => double
@@ -325,10 +325,10 @@ type Data = string | double | Data[];
 >Data : Data
 
 const data = (v: Json) => match(v, (d: Data) => d, rest => "other");
->data : (v: Json) => Data
->(v: Json) => match(v, (d: Data) => d, rest => "other") : (v: Json) => Data
+>data : (v: Json) => Data | "other"
+>(v: Json) => match(v, (d: Data) => d, rest => "other") : (v: Json) => Data | "other"
 >v : Json
->match(v, (d: Data) => d, rest => "other") : Data
+>match(v, (d: Data) => d, rest => "other") : Data | "other"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Json
 >(d: Data) => d : (d: Data) => Data
@@ -343,30 +343,30 @@ console.log(data("s"), data([1.0, ["a"]]), data([1.0, [true]]), data({}));
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->data("s") : Data
->data : (v: Json) => Data
+>data("s") : Data | "other"
+>data : (v: Json) => Data | "other"
 >"s" : "s"
->data([1.0, ["a"]]) : Data
->data : (v: Json) => Data
+>data([1.0, ["a"]]) : Data | "other"
+>data : (v: Json) => Data | "other"
 >[1.0, ["a"]] : (double | string[])[]
 >1.0 : 1.0
 >["a"] : string[]
 >"a" : "a"
->data([1.0, [true]]) : Data
->data : (v: Json) => Data
+>data([1.0, [true]]) : Data | "other"
+>data : (v: Json) => Data | "other"
 >[1.0, [true]] : (double | true[])[]
 >1.0 : 1.0
 >[true] : true[]
 >true : true
->data({}) : Data
->data : (v: Json) => Data
+>data({}) : Data | "other"
+>data : (v: Json) => Data | "other"
 >{} : {}
 
 const add = (v: Json): double => match(v,
 >add : (v: Json) => double
 >(v: Json): double => match(v,    ([first, ...others]: [Json, ...Json[]]) => add(first) + add(others),    (d: double) => d,    rest => 0.0) : (v: Json) => double
 >v : Json
->match(v,    ([first, ...others]: [Json, ...Json[]]) => add(first) + add(others),    (d: double) => d,    rest => 0.0) : double
+>match(v,    ([first, ...others]: [Json, ...Json[]]) => add(first) + add(others),    (d: double) => d,    rest => 0.0) : double | 0.0
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Json
 
@@ -412,7 +412,7 @@ const show = (v: Json): string => match(v,
 >show : (v: Json) => string
 >(v: Json): string => match(v,    (s: string) => s,    (d: double) => "number",    (b: boolean) => b ? "yes" : "no",    (n: null) => "null",    ([first, ...others]: [Json, ...Json[]]) => show(first) + " " + show(others),    (list: Json[]) => ".",    (o: { [key: string]: Json }) => "object") : (v: Json) => string
 >v : Json
->match(v,    (s: string) => s,    (d: double) => "number",    (b: boolean) => b ? "yes" : "no",    (n: null) => "null",    ([first, ...others]: [Json, ...Json[]]) => show(first) + " " + show(others),    (list: Json[]) => ".",    (o: { [key: string]: Json }) => "object") : string
+>match(v,    (s: string) => s,    (d: double) => "number",    (b: boolean) => b ? "yes" : "no",    (n: null) => "null",    ([first, ...others]: [Json, ...Json[]]) => show(first) + " " + show(others),    (list: Json[]) => ".",    (o: { [key: string]: Json }) => "object") : string | "number" | "yes" | "no" | "null" | "." | "object"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >v : Json
 

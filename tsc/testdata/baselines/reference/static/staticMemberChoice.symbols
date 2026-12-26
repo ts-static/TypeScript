@@ -1,0 +1,634 @@
+//// [tests/cases/static/staticMemberChoice.ts] ////
+
+=== staticMemberChoice.ts ===
+// Which member of a union takes a value: its own type if that is a member, and otherwise the first one that it converts to.
+// See docs/ts-static/member-choice.md and ADR 0004.
+
+
+export {};
+
+type Animal = { name: string };
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>name : Symbol(name, Decl(staticMemberChoice.ts, 6, 15))
+
+type Dog = { name: string; breed: string };
+>Dog : Symbol(Dog, Decl(staticMemberChoice.ts, 6, 31))
+>name : Symbol(name, Decl(staticMemberChoice.ts, 7, 12))
+>breed : Symbol(breed, Decl(staticMemberChoice.ts, 7, 26))
+
+type OrDog<T> = T | Dog;
+>OrDog : Symbol(OrDog, Decl(staticMemberChoice.ts, 7, 43))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 8, 11))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 8, 11))
+>Dog : Symbol(Dog, Decl(staticMemberChoice.ts, 6, 31))
+
+type Person = { name: string; phone?: string };
+>Person : Symbol(Person, Decl(staticMemberChoice.ts, 8, 24))
+>name : Symbol(name, Decl(staticMemberChoice.ts, 9, 15))
+>phone : Symbol(phone, Decl(staticMemberChoice.ts, 9, 29))
+
+type Company = { name: string; vat?: string };
+>Company : Symbol(Company, Decl(staticMemberChoice.ts, 9, 47))
+>name : Symbol(name, Decl(staticMemberChoice.ts, 10, 16))
+>vat : Symbol(vat, Decl(staticMemberChoice.ts, 10, 30))
+
+const tom: Animal = { name: "Tom" };
+>tom : Symbol(tom, Decl(staticMemberChoice.ts, 12, 5))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>name : Symbol(name, Decl(staticMemberChoice.ts, 12, 21))
+
+const rex: Dog = { name: "Rex", breed: "Collie" };
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+>Dog : Symbol(Dog, Decl(staticMemberChoice.ts, 6, 31))
+>name : Symbol(name, Decl(staticMemberChoice.ts, 13, 18))
+>breed : Symbol(breed, Decl(staticMemberChoice.ts, 13, 31))
+
+const ann: Person = { name: "Ann", phone: "555" };
+>ann : Symbol(ann, Decl(staticMemberChoice.ts, 14, 5))
+>Person : Symbol(Person, Decl(staticMemberChoice.ts, 8, 24))
+>name : Symbol(name, Decl(staticMemberChoice.ts, 14, 21))
+>phone : Symbol(phone, Decl(staticMemberChoice.ts, 14, 34))
+
+const acme: Company = { name: "Acme", vat: "U1" };
+>acme : Symbol(acme, Decl(staticMemberChoice.ts, 15, 5))
+>Company : Symbol(Company, Decl(staticMemberChoice.ts, 9, 47))
+>name : Symbol(name, Decl(staticMemberChoice.ts, 15, 23))
+>vat : Symbol(vat, Decl(staticMemberChoice.ts, 15, 37))
+
+const choose = (b: boolean) => b ? ann : acme;
+>choose : Symbol(choose, Decl(staticMemberChoice.ts, 16, 5))
+>b : Symbol(b, Decl(staticMemberChoice.ts, 16, 16))
+>b : Symbol(b, Decl(staticMemberChoice.ts, 16, 16))
+>ann : Symbol(ann, Decl(staticMemberChoice.ts, 14, 5))
+>acme : Symbol(acme, Decl(staticMemberChoice.ts, 15, 5))
+
+const contact = choose(false);
+>contact : Symbol(contact, Decl(staticMemberChoice.ts, 17, 5))
+>choose : Symbol(choose, Decl(staticMemberChoice.ts, 16, 5))
+
+// A value whose type is a member stays whole.
+const pet: OrDog<Animal> = rex;
+>pet : Symbol(pet, Decl(staticMemberChoice.ts, 20, 5))
+>OrDog : Symbol(OrDog, Decl(staticMemberChoice.ts, 7, 43))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+
+const list: OrDog<Animal>[] = [tom, rex];
+>list : Symbol(list, Decl(staticMemberChoice.ts, 21, 5))
+>OrDog : Symbol(OrDog, Decl(staticMemberChoice.ts, 7, 43))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>tom : Symbol(tom, Decl(staticMemberChoice.ts, 12, 5))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+
+const box: { pet: OrDog<Animal> } = { pet: rex };
+>box : Symbol(box, Decl(staticMemberChoice.ts, 22, 5))
+>pet : Symbol(pet, Decl(staticMemberChoice.ts, 22, 12))
+>OrDog : Symbol(OrDog, Decl(staticMemberChoice.ts, 7, 43))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>pet : Symbol(pet, Decl(staticMemberChoice.ts, 22, 37))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+
+const entries: { [key: string]: OrDog<Animal> } = { a: rex };
+>entries : Symbol(entries, Decl(staticMemberChoice.ts, 23, 5))
+>key : Symbol(key, Decl(staticMemberChoice.ts, 23, 18))
+>OrDog : Symbol(OrDog, Decl(staticMemberChoice.ts, 7, 43))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>a : Symbol(a, Decl(staticMemberChoice.ts, 23, 51))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+
+const tuple: [OrDog<Animal>, bigint] = [rex, 1];
+>tuple : Symbol(tuple, Decl(staticMemberChoice.ts, 24, 5))
+>OrDog : Symbol(OrDog, Decl(staticMemberChoice.ts, 7, 43))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+
+const make: () => OrDog<Animal> = () => rex;
+>make : Symbol(make, Decl(staticMemberChoice.ts, 25, 5))
+>OrDog : Symbol(OrDog, Decl(staticMemberChoice.ts, 7, 43))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+
+const show = (v: OrDog<Animal>) => v;
+>show : Symbol(show, Decl(staticMemberChoice.ts, 26, 5))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 26, 14))
+>OrDog : Symbol(OrDog, Decl(staticMemberChoice.ts, 7, 43))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 26, 14))
+
+console.log(pet, list, box, entries, tuple, make(), show(rex));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>pet : Symbol(pet, Decl(staticMemberChoice.ts, 20, 5))
+>list : Symbol(list, Decl(staticMemberChoice.ts, 21, 5))
+>box : Symbol(box, Decl(staticMemberChoice.ts, 22, 5))
+>entries : Symbol(entries, Decl(staticMemberChoice.ts, 23, 5))
+>tuple : Symbol(tuple, Decl(staticMemberChoice.ts, 24, 5))
+>make : Symbol(make, Decl(staticMemberChoice.ts, 25, 5))
+>show : Symbol(show, Decl(staticMemberChoice.ts, 26, 5))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+
+// A type that is written again is the same member.
+const again: OrDog<Animal> = ((dog: { breed: string; name: string }) => dog)(rex);
+>again : Symbol(again, Decl(staticMemberChoice.ts, 30, 5))
+>OrDog : Symbol(OrDog, Decl(staticMemberChoice.ts, 7, 43))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>dog : Symbol(dog, Decl(staticMemberChoice.ts, 30, 31))
+>breed : Symbol(breed, Decl(staticMemberChoice.ts, 30, 37))
+>name : Symbol(name, Decl(staticMemberChoice.ts, 30, 52))
+>dog : Symbol(dog, Decl(staticMemberChoice.ts, 30, 31))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+
+console.log(again);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>again : Symbol(again, Decl(staticMemberChoice.ts, 30, 5))
+
+// So does each member of a joined value.
+const orNull: typeof contact | null = contact;
+>orNull : Symbol(orNull, Decl(staticMemberChoice.ts, 34, 5))
+>contact : Symbol(contact, Decl(staticMemberChoice.ts, 17, 5))
+>contact : Symbol(contact, Decl(staticMemberChoice.ts, 17, 5))
+
+const orText = (v: typeof contact): typeof contact | string => v;
+>orText : Symbol(orText, Decl(staticMemberChoice.ts, 35, 5))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 35, 16))
+>contact : Symbol(contact, Decl(staticMemberChoice.ts, 17, 5))
+>contact : Symbol(contact, Decl(staticMemberChoice.ts, 17, 5))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 35, 16))
+
+const back: typeof contact = acme;
+>back : Symbol(back, Decl(staticMemberChoice.ts, 36, 5))
+>contact : Symbol(contact, Decl(staticMemberChoice.ts, 17, 5))
+>acme : Symbol(acme, Decl(staticMemberChoice.ts, 15, 5))
+
+const inside: { item: typeof contact | null }[] = [{ item: contact }];
+>inside : Symbol(inside, Decl(staticMemberChoice.ts, 37, 5))
+>item : Symbol(item, Decl(staticMemberChoice.ts, 37, 15))
+>contact : Symbol(contact, Decl(staticMemberChoice.ts, 17, 5))
+>item : Symbol(item, Decl(staticMemberChoice.ts, 37, 52))
+>contact : Symbol(contact, Decl(staticMemberChoice.ts, 17, 5))
+
+console.log(orNull, orText(contact), orText(acme), back, inside);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>orNull : Symbol(orNull, Decl(staticMemberChoice.ts, 34, 5))
+>orText : Symbol(orText, Decl(staticMemberChoice.ts, 35, 5))
+>contact : Symbol(contact, Decl(staticMemberChoice.ts, 17, 5))
+>orText : Symbol(orText, Decl(staticMemberChoice.ts, 35, 5))
+>acme : Symbol(acme, Decl(staticMemberChoice.ts, 15, 5))
+>back : Symbol(back, Decl(staticMemberChoice.ts, 36, 5))
+>inside : Symbol(inside, Decl(staticMemberChoice.ts, 37, 5))
+
+// A return type can be such a union, also inside of another type.
+const written = (b: boolean): Person | Company => b ? ann : acme;
+>written : Symbol(written, Decl(staticMemberChoice.ts, 41, 5))
+>b : Symbol(b, Decl(staticMemberChoice.ts, 41, 17))
+>Person : Symbol(Person, Decl(staticMemberChoice.ts, 8, 24))
+>Company : Symbol(Company, Decl(staticMemberChoice.ts, 9, 47))
+>b : Symbol(b, Decl(staticMemberChoice.ts, 41, 17))
+>ann : Symbol(ann, Decl(staticMemberChoice.ts, 14, 5))
+>acme : Symbol(acme, Decl(staticMemberChoice.ts, 15, 5))
+
+const twoReturns = (b: boolean): Person | Company => { if (b) return ann; return acme; };
+>twoReturns : Symbol(twoReturns, Decl(staticMemberChoice.ts, 42, 5))
+>b : Symbol(b, Decl(staticMemberChoice.ts, 42, 20))
+>Person : Symbol(Person, Decl(staticMemberChoice.ts, 8, 24))
+>Company : Symbol(Company, Decl(staticMemberChoice.ts, 9, 47))
+>b : Symbol(b, Decl(staticMemberChoice.ts, 42, 20))
+>ann : Symbol(ann, Decl(staticMemberChoice.ts, 14, 5))
+>acme : Symbol(acme, Decl(staticMemberChoice.ts, 15, 5))
+
+type Make = (b: boolean) => Person | Company;
+>Make : Symbol(Make, Decl(staticMemberChoice.ts, 42, 89))
+>b : Symbol(b, Decl(staticMemberChoice.ts, 43, 13))
+>Person : Symbol(Person, Decl(staticMemberChoice.ts, 8, 24))
+>Company : Symbol(Company, Decl(staticMemberChoice.ts, 9, 47))
+
+const made: Make = written;
+>made : Symbol(made, Decl(staticMemberChoice.ts, 44, 5))
+>Make : Symbol(Make, Decl(staticMemberChoice.ts, 42, 89))
+>written : Symbol(written, Decl(staticMemberChoice.ts, 41, 5))
+
+console.log(written(false), twoReturns(false), made(false));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>written : Symbol(written, Decl(staticMemberChoice.ts, 41, 5))
+>twoReturns : Symbol(twoReturns, Decl(staticMemberChoice.ts, 42, 5))
+>made : Symbol(made, Decl(staticMemberChoice.ts, 44, 5))
+
+// Conditional and mapped types can create such unions, too.
+type Pet<T> = T extends "any" ? Animal : Dog;
+>Pet : Symbol(Pet, Decl(staticMemberChoice.ts, 45, 60))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 48, 9))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 48, 9))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>Dog : Symbol(Dog, Decl(staticMemberChoice.ts, 6, 31))
+
+const conditional: Pet<"any" | "dog"> = rex;
+>conditional : Symbol(conditional, Decl(staticMemberChoice.ts, 49, 5))
+>Pet : Symbol(Pet, Decl(staticMemberChoice.ts, 45, 60))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+
+type OrDogs<T> = { [K in keyof T]: T[K] | Dog };
+>OrDogs : Symbol(OrDogs, Decl(staticMemberChoice.ts, 49, 44))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 50, 12))
+>K : Symbol(K, Decl(staticMemberChoice.ts, 50, 20))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 50, 12))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 50, 12))
+>K : Symbol(K, Decl(staticMemberChoice.ts, 50, 20))
+>Dog : Symbol(Dog, Decl(staticMemberChoice.ts, 6, 31))
+
+const mapped: OrDogs<{ pet: Animal }> = { pet: rex };
+>mapped : Symbol(mapped, Decl(staticMemberChoice.ts, 51, 5))
+>OrDogs : Symbol(OrDogs, Decl(staticMemberChoice.ts, 49, 44))
+>pet : Symbol(pet, Decl(staticMemberChoice.ts, 51, 22))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>pet : Symbol(pet, Decl(staticMemberChoice.ts, 51, 41))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+
+type Values<T> = T[keyof T];
+>Values : Symbol(Values, Decl(staticMemberChoice.ts, 51, 53))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 52, 12))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 52, 12))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 52, 12))
+
+const value: Values<{ a: Animal; b: Dog }> = rex;
+>value : Symbol(value, Decl(staticMemberChoice.ts, 53, 5))
+>Values : Symbol(Values, Decl(staticMemberChoice.ts, 51, 53))
+>a : Symbol(a, Decl(staticMemberChoice.ts, 53, 21))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>b : Symbol(b, Decl(staticMemberChoice.ts, 53, 32))
+>Dog : Symbol(Dog, Decl(staticMemberChoice.ts, 6, 31))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+
+console.log(conditional, mapped, value);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>conditional : Symbol(conditional, Decl(staticMemberChoice.ts, 49, 5))
+>mapped : Symbol(mapped, Decl(staticMemberChoice.ts, 51, 5))
+>value : Symbol(value, Decl(staticMemberChoice.ts, 53, 5))
+
+// Types that grow choose the same on every level.
+type Deep<T> = { v: T | Dog; n?: Deep<T[]> };
+>Deep : Symbol(Deep, Decl(staticMemberChoice.ts, 54, 40))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 57, 10))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 57, 16))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 57, 10))
+>Dog : Symbol(Dog, Decl(staticMemberChoice.ts, 6, 31))
+>n : Symbol(n, Decl(staticMemberChoice.ts, 57, 28))
+>Deep : Symbol(Deep, Decl(staticMemberChoice.ts, 54, 40))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 57, 10))
+
+type Dogs<T> = { v: Dog; n?: Dogs<T[]> };
+>Dogs : Symbol(Dogs, Decl(staticMemberChoice.ts, 57, 45))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 58, 10))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 58, 16))
+>Dog : Symbol(Dog, Decl(staticMemberChoice.ts, 6, 31))
+>n : Symbol(n, Decl(staticMemberChoice.ts, 58, 24))
+>Dogs : Symbol(Dogs, Decl(staticMemberChoice.ts, 57, 45))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 58, 10))
+
+const deep: Deep<Animal> = { v: rex, n: { v: rex } };
+>deep : Symbol(deep, Decl(staticMemberChoice.ts, 59, 5))
+>Deep : Symbol(Deep, Decl(staticMemberChoice.ts, 54, 40))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 59, 28))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+>n : Symbol(n, Decl(staticMemberChoice.ts, 59, 36))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 59, 41))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+
+const dogs: Dogs<Animal> = { v: rex, n: { v: rex, n: { v: rex } } };
+>dogs : Symbol(dogs, Decl(staticMemberChoice.ts, 60, 5))
+>Dogs : Symbol(Dogs, Decl(staticMemberChoice.ts, 57, 45))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 60, 28))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+>n : Symbol(n, Decl(staticMemberChoice.ts, 60, 36))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 60, 41))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+>n : Symbol(n, Decl(staticMemberChoice.ts, 60, 49))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 60, 54))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+
+const deepDogs: Deep<Animal> = dogs;
+>deepDogs : Symbol(deepDogs, Decl(staticMemberChoice.ts, 61, 5))
+>Deep : Symbol(Deep, Decl(staticMemberChoice.ts, 54, 40))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>dogs : Symbol(dogs, Decl(staticMemberChoice.ts, 60, 5))
+
+console.log(deep, deepDogs);
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>deep : Symbol(deep, Decl(staticMemberChoice.ts, 59, 5))
+>deepDogs : Symbol(deepDogs, Decl(staticMemberChoice.ts, 61, 5))
+
+// The type parameter hides the better member.
+const forget = <T>(v: T, dog: Dog): T | Animal => dog;
+>forget : Symbol(forget, Decl(staticMemberChoice.ts, 65, 5))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 65, 16))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 65, 19))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 65, 16))
+>dog : Symbol(dog, Decl(staticMemberChoice.ts, 65, 24))
+>Dog : Symbol(Dog, Decl(staticMemberChoice.ts, 6, 31))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 65, 16))
+>Animal : Symbol(Animal, Decl(staticMemberChoice.ts, 4, 10))
+>dog : Symbol(dog, Decl(staticMemberChoice.ts, 65, 24))
+
+console.log(forget<Dog>(rex, rex));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>forget : Symbol(forget, Decl(staticMemberChoice.ts, 65, 5))
+>Dog : Symbol(Dog, Decl(staticMemberChoice.ts, 6, 31))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+>rex : Symbol(rex, Decl(staticMemberChoice.ts, 13, 5))
+
+// Literals keep their value next to their base type. Otherwise, the first member decides.
+type Size = 1 | double;
+>Size : Symbol(Size, Decl(staticMemberChoice.ts, 66, 35))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+const added = (v: Size): Size | bigint => v;
+>added : Symbol(added, Decl(staticMemberChoice.ts, 70, 5))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 70, 15))
+>Size : Symbol(Size, Decl(staticMemberChoice.ts, 66, 35))
+>Size : Symbol(Size, Decl(staticMemberChoice.ts, 66, 35))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 70, 15))
+
+const generic = <T>(v: T): T | bigint => v;
+>generic : Symbol(generic, Decl(staticMemberChoice.ts, 71, 5))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 71, 17))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 71, 20))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 71, 17))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 71, 17))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 71, 20))
+
+const kind = (v: bigint | double): string => match(v, (b: bigint) => "bigint", rest => "double");
+>kind : Symbol(kind, Decl(staticMemberChoice.ts, 72, 5))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 72, 14))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 72, 14))
+>b : Symbol(b, Decl(staticMemberChoice.ts, 72, 55))
+>rest : Symbol(rest, Decl(staticMemberChoice.ts, 72, 78))
+
+const one: Size = 1;
+>one : Symbol(one, Decl(staticMemberChoice.ts, 73, 5))
+>Size : Symbol(Size, Decl(staticMemberChoice.ts, 66, 35))
+
+console.log(kind(one), kind(added(one)), kind(generic<Size>(one)), kind(3));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kind : Symbol(kind, Decl(staticMemberChoice.ts, 72, 5))
+>one : Symbol(one, Decl(staticMemberChoice.ts, 73, 5))
+>kind : Symbol(kind, Decl(staticMemberChoice.ts, 72, 5))
+>added : Symbol(added, Decl(staticMemberChoice.ts, 70, 5))
+>one : Symbol(one, Decl(staticMemberChoice.ts, 73, 5))
+>kind : Symbol(kind, Decl(staticMemberChoice.ts, 72, 5))
+>generic : Symbol(generic, Decl(staticMemberChoice.ts, 71, 5))
+>Size : Symbol(Size, Decl(staticMemberChoice.ts, 66, 35))
+>one : Symbol(one, Decl(staticMemberChoice.ts, 73, 5))
+>kind : Symbol(kind, Decl(staticMemberChoice.ts, 72, 5))
+
+const amount: double | bigint = 3;
+>amount : Symbol(amount, Decl(staticMemberChoice.ts, 75, 5))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+
+console.log(amount, kind(amount));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>amount : Symbol(amount, Decl(staticMemberChoice.ts, 75, 5))
+>kind : Symbol(kind, Decl(staticMemberChoice.ts, 72, 5))
+>amount : Symbol(amount, Decl(staticMemberChoice.ts, 75, 5))
+
+type Price = 1.5 | decimal;
+>Price : Symbol(Price, Decl(staticMemberChoice.ts, 76, 34))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+
+const priced = (v: Price): Price | double => v;
+>priced : Symbol(priced, Decl(staticMemberChoice.ts, 78, 5))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 78, 16))
+>Price : Symbol(Price, Decl(staticMemberChoice.ts, 76, 34))
+>Price : Symbol(Price, Decl(staticMemberChoice.ts, 76, 34))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 78, 16))
+
+const kindOfPrice = (v: Price | double): string => match(v, (d: decimal) => "decimal", rest => "double");
+>kindOfPrice : Symbol(kindOfPrice, Decl(staticMemberChoice.ts, 79, 5))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 79, 21))
+>Price : Symbol(Price, Decl(staticMemberChoice.ts, 76, 34))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 79, 21))
+>d : Symbol(d, Decl(staticMemberChoice.ts, 79, 61))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>rest : Symbol(rest, Decl(staticMemberChoice.ts, 79, 86))
+
+console.log(kindOfPrice(priced(1.5)), kindOfPrice(priced(((d: decimal) => d)(2.5))));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kindOfPrice : Symbol(kindOfPrice, Decl(staticMemberChoice.ts, 79, 5))
+>priced : Symbol(priced, Decl(staticMemberChoice.ts, 78, 5))
+>kindOfPrice : Symbol(kindOfPrice, Decl(staticMemberChoice.ts, 79, 5))
+>priced : Symbol(priced, Decl(staticMemberChoice.ts, 78, 5))
+>d : Symbol(d, Decl(staticMemberChoice.ts, 80, 59))
+>decimal : Symbol(decimal, Decl(lib.static.d.ts, --, --))
+>d : Symbol(d, Decl(staticMemberChoice.ts, 80, 59))
+
+const record = (v: { size: Size }): { size: Size | bigint } => v;
+>record : Symbol(record, Decl(staticMemberChoice.ts, 81, 5))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 81, 16))
+>size : Symbol(size, Decl(staticMemberChoice.ts, 81, 20))
+>Size : Symbol(Size, Decl(staticMemberChoice.ts, 66, 35))
+>size : Symbol(size, Decl(staticMemberChoice.ts, 81, 37))
+>Size : Symbol(Size, Decl(staticMemberChoice.ts, 66, 35))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 81, 16))
+
+console.log(record({ size: 1 }));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>record : Symbol(record, Decl(staticMemberChoice.ts, 81, 5))
+>size : Symbol(size, Decl(staticMemberChoice.ts, 82, 20))
+
+// Functions: a label for each member, also if an earlier one is more general.
+const hello: (name: string) => string = name => name;
+>hello : Symbol(hello, Decl(staticMemberChoice.ts, 85, 5))
+>name : Symbol(name, Decl(staticMemberChoice.ts, 85, 14))
+>name : Symbol(name, Decl(staticMemberChoice.ts, 85, 39))
+>name : Symbol(name, Decl(staticMemberChoice.ts, 85, 39))
+
+const hi: () => string = () => "hi";
+>hi : Symbol(hi, Decl(staticMemberChoice.ts, 86, 5))
+
+const either = <S, T>(b: boolean, left: S, right: T): S | T => b ? left : right;
+>either : Symbol(either, Decl(staticMemberChoice.ts, 87, 5))
+>S : Symbol(S, Decl(staticMemberChoice.ts, 87, 16))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 87, 18))
+>b : Symbol(b, Decl(staticMemberChoice.ts, 87, 22))
+>left : Symbol(left, Decl(staticMemberChoice.ts, 87, 33))
+>S : Symbol(S, Decl(staticMemberChoice.ts, 87, 16))
+>right : Symbol(right, Decl(staticMemberChoice.ts, 87, 42))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 87, 18))
+>S : Symbol(S, Decl(staticMemberChoice.ts, 87, 16))
+>T : Symbol(T, Decl(staticMemberChoice.ts, 87, 18))
+>b : Symbol(b, Decl(staticMemberChoice.ts, 87, 22))
+>left : Symbol(left, Decl(staticMemberChoice.ts, 87, 33))
+>right : Symbol(right, Decl(staticMemberChoice.ts, 87, 42))
+
+const branch = (b: boolean) => b ? hello : hi;
+>branch : Symbol(branch, Decl(staticMemberChoice.ts, 88, 5))
+>b : Symbol(b, Decl(staticMemberChoice.ts, 88, 16))
+>b : Symbol(b, Decl(staticMemberChoice.ts, 88, 16))
+>hello : Symbol(hello, Decl(staticMemberChoice.ts, 85, 5))
+>hi : Symbol(hi, Decl(staticMemberChoice.ts, 86, 5))
+
+const functions = branch(true);
+>functions : Symbol(functions, Decl(staticMemberChoice.ts, 89, 5))
+>branch : Symbol(branch, Decl(staticMemberChoice.ts, 88, 5))
+
+const slot: typeof functions = hi;
+>slot : Symbol(slot, Decl(staticMemberChoice.ts, 90, 5))
+>functions : Symbol(functions, Decl(staticMemberChoice.ts, 89, 5))
+>hi : Symbol(hi, Decl(staticMemberChoice.ts, 86, 5))
+
+const kindOf = (f: typeof functions) => match(f, (s: () => string) => "short", _ => "long");
+>kindOf : Symbol(kindOf, Decl(staticMemberChoice.ts, 91, 5))
+>f : Symbol(f, Decl(staticMemberChoice.ts, 91, 16))
+>functions : Symbol(functions, Decl(staticMemberChoice.ts, 89, 5))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticMemberChoice.ts, 91, 16))
+>s : Symbol(s, Decl(staticMemberChoice.ts, 91, 50))
+>_ : Symbol(_, Decl(staticMemberChoice.ts, 91, 78))
+
+console.log(kindOf(slot), kindOf(branch(true)), kindOf(branch(false)), kindOf(either(false, hello, hi)), kindOf(either(true, hello, hi)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kindOf : Symbol(kindOf, Decl(staticMemberChoice.ts, 91, 5))
+>slot : Symbol(slot, Decl(staticMemberChoice.ts, 90, 5))
+>kindOf : Symbol(kindOf, Decl(staticMemberChoice.ts, 91, 5))
+>branch : Symbol(branch, Decl(staticMemberChoice.ts, 88, 5))
+>kindOf : Symbol(kindOf, Decl(staticMemberChoice.ts, 91, 5))
+>branch : Symbol(branch, Decl(staticMemberChoice.ts, 88, 5))
+>kindOf : Symbol(kindOf, Decl(staticMemberChoice.ts, 91, 5))
+>either : Symbol(either, Decl(staticMemberChoice.ts, 87, 5))
+>hello : Symbol(hello, Decl(staticMemberChoice.ts, 85, 5))
+>hi : Symbol(hi, Decl(staticMemberChoice.ts, 86, 5))
+>kindOf : Symbol(kindOf, Decl(staticMemberChoice.ts, 91, 5))
+>either : Symbol(either, Decl(staticMemberChoice.ts, 87, 5))
+>hello : Symbol(hello, Decl(staticMemberChoice.ts, 85, 5))
+>hi : Symbol(hi, Decl(staticMemberChoice.ts, 86, 5))
+
+console.log([hello, hi].map(f => match(f, (s: () => string) => "short", _ => "long")));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>[hello, hi].map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>hello : Symbol(hello, Decl(staticMemberChoice.ts, 85, 5))
+>hi : Symbol(hi, Decl(staticMemberChoice.ts, 86, 5))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticMemberChoice.ts, 93, 28))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>f : Symbol(f, Decl(staticMemberChoice.ts, 93, 28))
+>s : Symbol(s, Decl(staticMemberChoice.ts, 93, 43))
+>_ : Symbol(_, Decl(staticMemberChoice.ts, 93, 71))
+
+const orHello = (f: typeof hello | undefined) => f ?? hi;
+>orHello : Symbol(orHello, Decl(staticMemberChoice.ts, 94, 5))
+>f : Symbol(f, Decl(staticMemberChoice.ts, 94, 17))
+>hello : Symbol(hello, Decl(staticMemberChoice.ts, 85, 5))
+>f : Symbol(f, Decl(staticMemberChoice.ts, 94, 17))
+>hi : Symbol(hi, Decl(staticMemberChoice.ts, 86, 5))
+
+console.log(kindOf(orHello(undefined)), kindOf(orHello(hello)));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kindOf : Symbol(kindOf, Decl(staticMemberChoice.ts, 91, 5))
+>orHello : Symbol(orHello, Decl(staticMemberChoice.ts, 94, 5))
+>undefined : Symbol(undefined)
+>kindOf : Symbol(kindOf, Decl(staticMemberChoice.ts, 91, 5))
+>orHello : Symbol(orHello, Decl(staticMemberChoice.ts, 94, 5))
+>hello : Symbol(hello, Decl(staticMemberChoice.ts, 85, 5))
+
+const withShort: { f?: () => string } = { f: hi };
+>withShort : Symbol(withShort, Decl(staticMemberChoice.ts, 96, 5))
+>f : Symbol(f, Decl(staticMemberChoice.ts, 96, 18))
+>f : Symbol(f, Decl(staticMemberChoice.ts, 96, 41))
+>hi : Symbol(hi, Decl(staticMemberChoice.ts, 86, 5))
+
+const spread = { f: hello, ...withShort };
+>spread : Symbol(spread, Decl(staticMemberChoice.ts, 97, 5))
+>f : Symbol(f, Decl(staticMemberChoice.ts, 97, 16))
+>hello : Symbol(hello, Decl(staticMemberChoice.ts, 85, 5))
+>withShort : Symbol(withShort, Decl(staticMemberChoice.ts, 96, 5))
+
+const spreadNone = { f: hello, ...(((v: { f?: () => string }) => v)({})) };
+>spreadNone : Symbol(spreadNone, Decl(staticMemberChoice.ts, 98, 5))
+>f : Symbol(f, Decl(staticMemberChoice.ts, 98, 20))
+>hello : Symbol(hello, Decl(staticMemberChoice.ts, 85, 5))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 98, 37))
+>f : Symbol(f, Decl(staticMemberChoice.ts, 98, 41))
+>v : Symbol(v, Decl(staticMemberChoice.ts, 98, 37))
+
+console.log(kindOf(spread.f), kindOf(spreadNone.f));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>kindOf : Symbol(kindOf, Decl(staticMemberChoice.ts, 91, 5))
+>spread.f : Symbol(f, Decl(staticMemberChoice.ts, 97, 16), Decl(staticMemberChoice.ts, 96, 18))
+>spread : Symbol(spread, Decl(staticMemberChoice.ts, 97, 5))
+>f : Symbol(f, Decl(staticMemberChoice.ts, 97, 16), Decl(staticMemberChoice.ts, 96, 18))
+>kindOf : Symbol(kindOf, Decl(staticMemberChoice.ts, 91, 5))
+>spreadNone.f : Symbol(f, Decl(staticMemberChoice.ts, 98, 20), Decl(staticMemberChoice.ts, 98, 41))
+>spreadNone : Symbol(spreadNone, Decl(staticMemberChoice.ts, 98, 5))
+>f : Symbol(f, Decl(staticMemberChoice.ts, 98, 20), Decl(staticMemberChoice.ts, 98, 41))
+
+// A call passes everything that some member declares.
+const forPerson = (p: Person) => p.phone ?? "no phone";
+>forPerson : Symbol(forPerson, Decl(staticMemberChoice.ts, 102, 5))
+>p : Symbol(p, Decl(staticMemberChoice.ts, 102, 19))
+>Person : Symbol(Person, Decl(staticMemberChoice.ts, 8, 24))
+>p.phone : Symbol(phone, Decl(staticMemberChoice.ts, 9, 29))
+>p : Symbol(p, Decl(staticMemberChoice.ts, 102, 19))
+>phone : Symbol(phone, Decl(staticMemberChoice.ts, 9, 29))
+
+const forCompany = (c: Company) => c.vat ?? "no vat";
+>forCompany : Symbol(forCompany, Decl(staticMemberChoice.ts, 103, 5))
+>c : Symbol(c, Decl(staticMemberChoice.ts, 103, 20))
+>Company : Symbol(Company, Decl(staticMemberChoice.ts, 9, 47))
+>c.vat : Symbol(vat, Decl(staticMemberChoice.ts, 10, 30))
+>c : Symbol(c, Decl(staticMemberChoice.ts, 103, 20))
+>vat : Symbol(vat, Decl(staticMemberChoice.ts, 10, 30))
+
+const run = (b: boolean) => b ? forPerson : forCompany;
+>run : Symbol(run, Decl(staticMemberChoice.ts, 104, 5))
+>b : Symbol(b, Decl(staticMemberChoice.ts, 104, 13))
+>b : Symbol(b, Decl(staticMemberChoice.ts, 104, 13))
+>forPerson : Symbol(forPerson, Decl(staticMemberChoice.ts, 102, 5))
+>forCompany : Symbol(forCompany, Decl(staticMemberChoice.ts, 103, 5))
+
+console.log(run(false)(acme), run(true)(ann), either(false, forPerson, forCompany)(acme));
+>console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>console : Symbol(console, Decl(lib.static.d.ts, --, --))
+>log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))
+>run : Symbol(run, Decl(staticMemberChoice.ts, 104, 5))
+>acme : Symbol(acme, Decl(staticMemberChoice.ts, 15, 5))
+>run : Symbol(run, Decl(staticMemberChoice.ts, 104, 5))
+>ann : Symbol(ann, Decl(staticMemberChoice.ts, 14, 5))
+>either : Symbol(either, Decl(staticMemberChoice.ts, 87, 5))
+>forPerson : Symbol(forPerson, Decl(staticMemberChoice.ts, 102, 5))
+>forCompany : Symbol(forCompany, Decl(staticMemberChoice.ts, 103, 5))
+>acme : Symbol(acme, Decl(staticMemberChoice.ts, 15, 5))
+

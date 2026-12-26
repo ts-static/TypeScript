@@ -141,11 +141,11 @@ __console.log(convert({ x: 1.0, y: "s" }), convert([1.0]), convert("s"));
 const wider = (v_3 => ((o) => o)(__convert_3(v_3)))({ x: 1.0, y: "s" });
 console.log(wider);
 // The results are converted to the type of the whole expression.
-const results = (v) => typeof v === "string" ? __convert_4(((s) => ({ x: 1.0, s }))(v)) : (d => ({ x: d }))(v);
+const results = (v) => typeof v === "string" ? ((s) => ({ x: 1.0, s }))(v) : (d => ({ x: d }))(v);
 console.log(results("s"), results(2.0));
 const expected = (v) => typeof v === "string" ? ((s) => "none")(v) : (d => ({ x: d }))(v);
 console.log(expected("s"), expected(2.0));
-const annotated = (v) => typeof v === "string" ? ((s) => { const o = { x: 1.0, s }; return __convert_5(o); })(v) : (d => undefined)(v);
+const annotated = (v) => typeof v === "string" ? ((s) => { const o = { x: 1.0, s }; return __convert_4(o); })(v) : (d => undefined)(v);
 console.log(annotated("s"), annotated(2.0));
 // The value is evaluated once.
 const read = (v) => {
@@ -180,9 +180,6 @@ function __convert_3(v) {
     return { x: v.x };
 }
 function __convert_4(v) {
-    return { x: v.x };
-}
-function __convert_5(v) {
     return { x: v.x };
 }
 //// [ts-static-runtime.mjs]

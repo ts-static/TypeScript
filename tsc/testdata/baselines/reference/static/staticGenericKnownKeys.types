@@ -210,7 +210,7 @@ console.log("part", ofPart({ prices }, "shipping"), ofPart({ prices }, item), an
 >{ prices } : { prices: Prices; }
 >prices : Prices
 >item : string
->anyKey(prices, item) : double | undefined
+>anyKey(prices, item) : double | 5 | undefined
 >anyKey : <T>(values: T, key: keyof T) => T[keyof T]
 >prices : Prices
 >item : string
@@ -361,12 +361,12 @@ const inLiteral = <T, K extends keyof T>(values: T, key: K) => ({ value: values[
 >undefined : undefined
 
 const byDefault = <T, K extends keyof T>(values: T, key: K, other: T[K]) => values[key] ?? other;
->byDefault : <T, K extends keyof T>(values: T, key: K, other: T[K]) => T[K]
-><T, K extends keyof T>(values: T, key: K, other: T[K]) => values[key] ?? other : <T, K extends keyof T>(values: T, key: K, other: T[K]) => T[K]
+>byDefault : <T, K extends keyof T>(values: T, key: K, other: T[K]) => Unmatched<T[K], null | undefined> | T[K]
+><T, K extends keyof T>(values: T, key: K, other: T[K]) => values[key] ?? other : <T, K extends keyof T>(values: T, key: K, other: T[K]) => Unmatched<T[K], null | undefined> | T[K]
 >values : T
 >key : K
 >other : T[K]
->values[key] ?? other : T[K]
+>values[key] ?? other : Unmatched<T[K], null | undefined> | T[K]
 >values[key] : T[K]
 >values : T
 >key : K
@@ -448,12 +448,12 @@ console.log("operators", byDefault<Prices, string>(prices, "shipping", 1), byDef
 >log : (...values: readonly Printable[]) => void
 >"operators" : "operators"
 >byDefault<Prices, string>(prices, "shipping", 1) : double | undefined
->byDefault : <T, K extends keyof T>(values: T, key: K, other: T[K]) => T[K]
+>byDefault : <T, K extends keyof T>(values: T, key: K, other: T[K]) => Unmatched<T[K], null | undefined> | T[K]
 >prices : Prices
 >"shipping" : "shipping"
 >1 : 1
 >byDefault<Prices, string>(prices, "z", 1) : double | undefined
->byDefault : <T, K extends keyof T>(values: T, key: K, other: T[K]) => T[K]
+>byDefault : <T, K extends keyof T>(values: T, key: K, other: T[K]) => Unmatched<T[K], null | undefined> | T[K]
 >prices : Prices
 >"z" : "z"
 >1 : 1
@@ -698,7 +698,7 @@ const show = (f: OnNumber | OnText | undefined): string => match(f, (g: OnNumber
 >show : (f: OnNumber | OnText | undefined) => string
 >(f: OnNumber | OnText | undefined): string => match(f, (g: OnNumber) => `number ${g() + 1}`, (g: OnText) => `text ${g()}`, (u: undefined) => "none") : (f: OnNumber | OnText | undefined) => string
 >f : OnNumber | OnText | undefined
->match(f, (g: OnNumber) => `number ${g() + 1}`, (g: OnText) => `text ${g()}`, (u: undefined) => "none") : string
+>match(f, (g: OnNumber) => `number ${g() + 1}`, (g: OnText) => `text ${g()}`, (u: undefined) => "none") : string | "none"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >f : OnNumber | OnText | undefined
 >(g: OnNumber) => `number ${g() + 1}` : (g: OnNumber) => string

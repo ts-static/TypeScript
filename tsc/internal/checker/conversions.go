@@ -122,9 +122,10 @@ type conversionPlan struct {
 	omitsUndefined bool   // A dictionary loses the properties that are undefined
 	exactNumber    string // The `decimal`, if the value of the literal is rounded
 
-	drops     bool // This plan changes the value even if none of its parts do
-	relabels  bool // This plan changes the label of a function
-	needed    bool // This plan changes some value
+	drops     bool        // This plan changes the value even if none of its parts do
+	relabels  bool        // This plan changes the label of a function
+	needed    bool        // This plan changes some value
+	loss      *memberLoss // The value loses something that a later member of the target would keep
 	problem   *diagnostics.Message
 	converted bool
 	output    *printer.Conversion
@@ -168,6 +169,8 @@ type conversionPlanner struct {
 	match *ast.Node   // The call of `match` that is being checked
 	// Only methods are bound, because the value was reached through the constraint of a type parameter, see buildRead.
 	onlyMethods bool
+	// The type of the value comes from a type parameter with a constraint, so the function doesn't show what gets lost, see ticket 202.
+	ignoresLoss bool
 	// The conversion of types that grow which is being planned, those that failed around the current types, and what has to hold
 	// for those that were found, see staticgrowing.go.
 	growing       *growingConversion
@@ -279,7 +282,7 @@ func (plan *conversionPlan) fail(problem *diagnostics.Message) {
 
 // normalize replaces accesses of mapped types with a known key.
 func (p *conversionPlanner) normalize(t *Type) *Type {
-	return p.c.replaceKnownEntries(p.c.getReducedType(t))
+	return p.c.joinFunctionTypes(p.c.replaceKnownEntries(p.c.getReducedType(t)))
 }
 
 func isPrimitiveConversionType(t *Type) bool {
@@ -343,6 +346,9 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 			return
 		}
 		if p.isGeneric(target) && first != nil && !p.isGeneric(first) {
+			if constraint.flags&TypeFlagsUnion == 0 {
+				p.checkChoice(plan, constraint, first, targets)
+			}
 			target = first
 		}
 		if own := p.c.getConstraintWithOwnTypes(source, target); own != nil && !p.c.isTypeAssignableTo(constraint, target) {
@@ -394,6 +400,7 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 		plan.fail(diagnostics.Type_0_cannot_be_converted_to_type_1_because_they_are_different_kinds_of_values)
 	case match == nil:
 		// No member takes the whole type, so a property with a union of types decides.
+		members := candidates
 		candidates, isUndecided = p.selectPartTargets(source, candidates)
 		if isUndecided {
 			plan.fail(diagnostics.Converting_type_0_to_type_1_needs_ever_larger_types)
@@ -410,6 +417,7 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 			key.target, key.targetUnion = candidate, p.getLabelledUnion(candidate, plan.targetUnion)
 			plan.elements = append(plan.elements, p.plan(key, p.fillPart))
 		}
+		p.checkSplit(plan, candidates, members)
 	case len(candidates) == 1 && target.flags&TypeFlagsUnion == 0:
 		if p.isGeneric(target) {
 			plan.fail(diagnostics.Converting_type_0_to_type_1_depends_on_a_type_parameter_which_is_not_supported_yet)
@@ -420,12 +428,19 @@ func (p *conversionPlanner) fillMember(plan *conversionPlan) {
 		// Only the types that are known here decide, before any type argument is filled in.
 		plan.kind = conversionPlanKindChoice
 		plan.elements = []*conversionPlan{p.buildIn(source, match, plan.sourceUnion, plan.targetUnion, open)}
+		p.checkChoice(plan, source, match, candidates)
 	}
 }
 
-// firstMatch returns the first of several types to which the whole source type converts, or nil. It is undecided if the source
-// could also convert to an earlier type, because comparing them finds no end.
+// firstMatch returns the one of several types that takes the whole source type: the source itself if it is one of them, or else the
+// first to which it converts, or nil. It is undecided if the source could also convert to an earlier type, because comparing them
+// finds no end.
 func (p *conversionPlanner) firstMatch(source *Type, targets []*Type) (match *Type, isUndecided bool) {
+	if len(targets) > 1 {
+		if member := p.c.findIdentical(source, targets); member != nil {
+			return member, false
+		}
+	}
 	for _, t := range targets {
 		if !p.mayFit(source, t, false /*open*/, 0) {
 			continue
@@ -633,7 +648,7 @@ func (p *conversionPlanner) fillRecord(plan *conversionPlan) {
 				plan.fail(diagnostics.Converting_type_0_to_type_1_is_not_supported_yet)
 				return
 			}
-			valueType, omitsUndefined := p.splitUndefined(info.valueType, targetInfo.valueType)
+			valueType, omitsUndefined := p.splitUndefinedEntry(info.valueType, targetInfo.valueType)
 			plan.omitsUndefined = plan.omitsUndefined || omitsUndefined
 			plan.rest = p.buildPart(plan, partKey{isRest: true}, valueType, targetInfo.valueType)
 			if plan.kind == conversionPlanKindUnsupported {
@@ -658,7 +673,8 @@ func (p *conversionPlanner) fillRecord(plan *conversionPlan) {
 		propType := c.removeMissingType(c.getTypeOfSymbol(prop), optional)
 		omitsUndefined := false
 		if targetProp := c.getPropertyOfType(target, prop.Name()); !optional && (targetProp == nil || targetProp.Flags()&ast.SymbolFlagsOptional != 0) {
-			propType, omitsUndefined = p.splitUndefined(propType, propTarget)
+			split := core.IfElse(targetProp == nil, p.splitUndefinedEntry, p.splitUndefined)
+			propType, omitsUndefined = split(propType, propTarget)
 		}
 		plan.drops = plan.drops || omitsUndefined
 		if omitsUndefined && propType.flags&TypeFlagsNever != 0 && plan.kind == conversionPlanKindRecord {
@@ -1230,7 +1246,7 @@ func findNeeded(plans []*conversionPlan) {
 			if plan.needed {
 				continue
 			}
-			needed := plan.drops || plan.relabels
+			needed := plan.drops || plan.relabels || plan.loss != nil
 			plan.forEachPart(func(part *conversionPlan) { needed = needed || isNeeded(part) })
 			if needed {
 				plan.needed = true
@@ -1339,7 +1355,7 @@ func convertsSameNumbers(a *conversionPlan, b *conversionPlan, assumed map[[2]*c
 // onlyConvertsNumbers reports whether a plan does nothing else.
 func (plan *conversionPlan) onlyConvertsNumbers() bool {
 	return !plan.some(make(map[*conversionPlan]bool), func(plan *conversionPlan) bool {
-		return !plan.convertsNumber() && (plan.drops || plan.relabels || plan.kind == conversionPlanKindFunction || plan.problem != nil)
+		return !plan.convertsNumber() && (plan.drops || plan.relabels || plan.kind == conversionPlanKindFunction || plan.problem != nil || plan.loss != nil)
 	})
 }
 

@@ -113,8 +113,8 @@ function statement(flag: boolean): X {
 >p : X
 }
 const inferred = (flag: boolean) => {
->inferred : (flag: boolean) => X
->(flag: boolean) => {    if (flag) return o;    return p;} : (flag: boolean) => X
+>inferred : (flag: boolean) => { x: double; y: string; } | X
+>(flag: boolean) => {    if (flag) return o;    return p;} : (flag: boolean) => { x: double; y: string; } | X
 >flag : boolean
 
     if (flag) return o;
@@ -142,8 +142,8 @@ console.log(declared(), statement(true), inferred(true), withDefault());
 >statement(true) : X
 >statement : (flag: boolean) => X
 >true : true
->inferred(true) : X
->inferred : (flag: boolean) => X
+>inferred(true) : { x: double; y: string; } | X
+>inferred : (flag: boolean) => { x: double; y: string; } | X
 >true : true
 >withDefault() : X
 >withDefault : (v?: X) => X
@@ -197,14 +197,14 @@ console.log(holder, computed, spread, viaResult);
 
 // Array elements, including spread arrays and tuples.
 const mixed = [o, p];
->mixed : X[]
->[o, p] : X[]
+>mixed : ({ x: double; y: string; } | X)[]
+>[o, p] : ({ x: double; y: string; } | X)[]
 >o : { x: double; y: string; }
 >p : X
 
 const spreadArray = [p, ...many];
->spreadArray : X[]
->[p, ...many] : X[]
+>spreadArray : (X | { x: double; y: string; })[]
+>[p, ...many] : (X | { x: double; y: string; })[]
 >p : X
 >...many : { x: double; y: string; }
 >many : { x: double; y: string; }[]
@@ -239,8 +239,8 @@ console.log(mixed, spreadArray, xs, nested, tuple, fromTuple, partTuple);
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->mixed : X[]
->spreadArray : X[]
+>mixed : ({ x: double; y: string; } | X)[]
+>spreadArray : (X | { x: double; y: string; })[]
 >xs : X[]
 >nested : X[][]
 >tuple : [X, double, ...X[]]
@@ -248,15 +248,15 @@ console.log(mixed, spreadArray, xs, nested, tuple, fromTuple, partTuple);
 >partTuple : [{ y: string; }, X]
 
 for (const v of [o, p]) console.log(v);
->v : X
->[o, p] : X[]
+>v : { x: double; y: string; } | X
+>[o, p] : ({ x: double; y: string; } | X)[]
 >o : { x: double; y: string; }
 >p : X
 >console.log(v) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->v : X
+>v : { x: double; y: string; } | X
 
 // Conditional expressions and `??`.
 const choose = (flag: boolean, maybe: { x: double; y: string } | undefined) => {
@@ -268,15 +268,15 @@ const choose = (flag: boolean, maybe: { x: double; y: string } | undefined) => {
 >y : string
 
     const conditional = flag ? o : p;
->conditional : X
->flag ? o : p : X
+>conditional : { x: double; y: string; } | X
+>flag ? o : p : { x: double; y: string; } | X
 >flag : boolean
 >o : { x: double; y: string; }
 >p : X
 
     const nullish = maybe ?? p;
->nullish : X
->maybe ?? p : X
+>nullish : { x: double; y: string; } | X
+>maybe ?? p : { x: double; y: string; } | X
 >maybe : { x: double; y: string; } | undefined
 >p : X
 
@@ -285,8 +285,8 @@ const choose = (flag: boolean, maybe: { x: double; y: string } | undefined) => {
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
->conditional : X
->nullish : X
+>conditional : { x: double; y: string; } | X
+>nullish : { x: double; y: string; } | X
 
 };
 choose(true, o);

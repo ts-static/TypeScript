@@ -275,7 +275,7 @@ const optional = (v: double, s?: string): string => match(s, (_: undefined) => "
 >(v: double, s?: string): string => match(s, (_: undefined) => "none", (s: string) => "wrong " + s) : (v: double, s?: string) => string
 >v : double
 >s : string | undefined
->match(s, (_: undefined) => "none", (s: string) => "wrong " + s) : string
+>match(s, (_: undefined) => "none", (s: string) => "wrong " + s) : string | "none"
 >match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
 >s : string | undefined
 >(_: undefined) => "none" : (_: undefined) => "none"
@@ -793,13 +793,13 @@ const readFilter = ({ filter }: Filters) => filter(x => x > 2.0);
 >2.0 : 2.0
 
 const record = { filter: (f: (v: double) => boolean) => f(5.5) ? [5.5] : [] };
->record : { filter: (f: (v: double) => boolean) => double[]; }
->{ filter: (f: (v: double) => boolean) => f(5.5) ? [5.5] : [] } : { filter: (f: (v: double) => boolean) => double[]; }
->filter : (f: (v: double) => boolean) => double[]
->(f: (v: double) => boolean) => f(5.5) ? [5.5] : [] : (f: (v: double) => boolean) => double[]
+>record : { filter: (f: (v: double) => boolean) => double[] | []; }
+>{ filter: (f: (v: double) => boolean) => f(5.5) ? [5.5] : [] } : { filter: (f: (v: double) => boolean) => double[] | []; }
+>filter : (f: (v: double) => boolean) => double[] | []
+>(f: (v: double) => boolean) => f(5.5) ? [5.5] : [] : (f: (v: double) => boolean) => double[] | []
 >f : (v: double) => boolean
 >v : double
->f(5.5) ? [5.5] : [] : double[]
+>f(5.5) ? [5.5] : [] : double[] | []
 >f(5.5) : boolean
 >f : (v: double) => boolean
 >5.5 : 5.5
@@ -817,13 +817,13 @@ console.log(callFilter(xs), callFilter(record), readFilter(xs), readFilter(recor
 >xs : double[]
 >callFilter(record) : double[]
 >callFilter : (v: Filters) => double[]
->record : { filter: (f: (v: double) => boolean) => double[]; }
+>record : { filter: (f: (v: double) => boolean) => double[] | []; }
 >readFilter(xs) : double[]
 >readFilter : ({ filter }: Filters) => double[]
 >xs : double[]
 >readFilter(record) : double[]
 >readFilter : ({ filter }: Filters) => double[]
->record : { filter: (f: (v: double) => boolean) => double[]; }
+>record : { filter: (f: (v: double) => boolean) => double[] | []; }
 
 // The function of the record declares fewer properties than the array has, and each callback sees only `x`.
 type Point = { x: double; y: string };
@@ -870,13 +870,13 @@ console.log(taking(points), taking({ filter: (f: (v: { x: double }) => boolean) 
 >points : { x: double; y: string; }[]
 >taking({ filter: (f: (v: { x: double }) => boolean) => f({ x: 3.5 }) ? points : [] }) : Point[]
 >taking : (v: Taking) => Point[]
->{ filter: (f: (v: { x: double }) => boolean) => f({ x: 3.5 }) ? points : [] } : { filter: (f: (v: { x: double; }) => boolean) => { x: double; y: string; }[]; }
->filter : (f: (v: { x: double; }) => boolean) => { x: double; y: string; }[]
->(f: (v: { x: double }) => boolean) => f({ x: 3.5 }) ? points : [] : (f: (v: { x: double; }) => boolean) => { x: double; y: string; }[]
+>{ filter: (f: (v: { x: double }) => boolean) => f({ x: 3.5 }) ? points : [] } : { filter: (f: (v: { x: double; }) => boolean) => { x: double; y: string; }[] | []; }
+>filter : (f: (v: { x: double; }) => boolean) => { x: double; y: string; }[] | []
+>(f: (v: { x: double }) => boolean) => f({ x: 3.5 }) ? points : [] : (f: (v: { x: double; }) => boolean) => { x: double; y: string; }[] | []
 >f : (v: { x: double; }) => boolean
 >v : { x: double; }
 >x : double
->f({ x: 3.5 }) ? points : [] : { x: double; y: string; }[]
+>f({ x: 3.5 }) ? points : [] : { x: double; y: string; }[] | []
 >f({ x: 3.5 }) : boolean
 >f : (v: { x: double; }) => boolean
 >{ x: 3.5 } : { x: double; }
@@ -884,4 +884,151 @@ console.log(taking(points), taking({ filter: (f: (v: { x: double }) => boolean) 
 >3.5 : 3.5
 >points : { x: double; y: string; }[]
 >[] : []
+
+// A callback for a union of arrays accepts the elements of each, and converts them to the type that it declares.
+const lengths = (v: string[] | double[]) => v.map(e => match(e, (text: string) => text.length, _ => 0));
+>lengths : (v: string[] | double[]) => (bigint | 0)[]
+>(v: string[] | double[]) => v.map(e => match(e, (text: string) => text.length, _ => 0)) : (v: string[] | double[]) => (bigint | 0)[]
+>v : string[] | double[]
+>v.map(e => match(e, (text: string) => text.length, _ => 0)) : (bigint | 0)[]
+>v.map : (<R>(f: (value: string) => R) => R[]) | (<R>(f: (value: double) => R) => R[])
+>v : string[] | double[]
+>map : (<R>(f: (value: string) => R) => R[]) | (<R>(f: (value: double) => R) => R[])
+>e => match(e, (text: string) => text.length, _ => 0) : (e: string | double) => bigint | 0
+>e : string | double
+>match(e, (text: string) => text.length, _ => 0) : bigint | 0
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>e : string | double
+>(text: string) => text.length : (text: string) => bigint
+>text : string
+>text.length : bigint
+>text : string
+>length : bigint
+>_ => 0 : (_: double) => 0
+>_ : double
+>0 : 0
+
+console.log(lengths(["a", "bc"]), lengths([1.5]));
+>console.log(lengths(["a", "bc"]), lengths([1.5])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>lengths(["a", "bc"]) : (bigint | 0)[]
+>lengths : (v: string[] | double[]) => (bigint | 0)[]
+>["a", "bc"] : string[]
+>"a" : "a"
+>"bc" : "bc"
+>lengths([1.5]) : (bigint | 0)[]
+>lengths : (v: string[] | double[]) => (bigint | 0)[]
+>[1.5] : double[]
+>1.5 : 1.5
+
+type Sized = { x: double; size: double };
+>Sized : Sized
+>x : double
+>size : double
+
+const either = (b: boolean, sized: Sized[]) => (b ? points : sized);
+>either : (b: boolean, sized: Sized[]) => { x: double; y: string; }[] | Sized[]
+>(b: boolean, sized: Sized[]) => (b ? points : sized) : (b: boolean, sized: Sized[]) => { x: double; y: string; }[] | Sized[]
+>b : boolean
+>sized : Sized[]
+>(b ? points : sized) : { x: double; y: string; }[] | Sized[]
+>b ? points : sized : { x: double; y: string; }[] | Sized[]
+>b : boolean
+>points : { x: double; y: string; }[]
+>sized : Sized[]
+
+console.log(either(true, []).map(v => v), either(false, [{ x: 1.5, size: 2.5 }]).map(v => v));
+>console.log(either(true, []).map(v => v), either(false, [{ x: 1.5, size: 2.5 }]).map(v => v)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>either(true, []).map(v => v) : ({ x: double; y: string; } | Sized)[]
+>either(true, []).map : (<R>(f: (value: { x: double; y: string; }) => R) => R[]) | (<R>(f: (value: Sized) => R) => R[])
+>either(true, []) : { x: double; y: string; }[] | Sized[]
+>either : (b: boolean, sized: Sized[]) => { x: double; y: string; }[] | Sized[]
+>true : true
+>[] : []
+>map : (<R>(f: (value: { x: double; y: string; }) => R) => R[]) | (<R>(f: (value: Sized) => R) => R[])
+>v => v : (v: { x: double; y: string; } | Sized) => { x: double; y: string; } | Sized
+>v : { x: double; y: string; } | Sized
+>v : { x: double; y: string; } | Sized
+>either(false, [{ x: 1.5, size: 2.5 }]).map(v => v) : ({ x: double; y: string; } | Sized)[]
+>either(false, [{ x: 1.5, size: 2.5 }]).map : (<R>(f: (value: { x: double; y: string; }) => R) => R[]) | (<R>(f: (value: Sized) => R) => R[])
+>either(false, [{ x: 1.5, size: 2.5 }]) : { x: double; y: string; }[] | Sized[]
+>either : (b: boolean, sized: Sized[]) => { x: double; y: string; }[] | Sized[]
+>false : false
+>[{ x: 1.5, size: 2.5 }] : { x: double; size: double; }[]
+>{ x: 1.5, size: 2.5 } : { x: double; size: double; }
+>x : double
+>1.5 : 1.5
+>size : double
+>2.5 : 2.5
+>map : (<R>(f: (value: { x: double; y: string; }) => R) => R[]) | (<R>(f: (value: Sized) => R) => R[])
+>v => v : (v: { x: double; y: string; } | Sized) => { x: double; y: string; } | Sized
+>v : { x: double; y: string; } | Sized
+>v : { x: double; y: string; } | Sized
+
+console.log(either(false, [{ x: 1.5, size: 2.5 }]).map((v: { x: double }) => v), either(true, []).filter(({ x }) => x > 2.0));
+>console.log(either(false, [{ x: 1.5, size: 2.5 }]).map((v: { x: double }) => v), either(true, []).filter(({ x }) => x > 2.0)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>either(false, [{ x: 1.5, size: 2.5 }]).map((v: { x: double }) => v) : { x: double; }[]
+>either(false, [{ x: 1.5, size: 2.5 }]).map : (<R>(f: (value: { x: double; y: string; }) => R) => R[]) | (<R>(f: (value: Sized) => R) => R[])
+>either(false, [{ x: 1.5, size: 2.5 }]) : { x: double; y: string; }[] | Sized[]
+>either : (b: boolean, sized: Sized[]) => { x: double; y: string; }[] | Sized[]
+>false : false
+>[{ x: 1.5, size: 2.5 }] : { x: double; size: double; }[]
+>{ x: 1.5, size: 2.5 } : { x: double; size: double; }
+>x : double
+>1.5 : 1.5
+>size : double
+>2.5 : 2.5
+>map : (<R>(f: (value: { x: double; y: string; }) => R) => R[]) | (<R>(f: (value: Sized) => R) => R[])
+>(v: { x: double }) => v : (v: { x: double; }) => { x: double; }
+>v : { x: double; }
+>x : double
+>v : { x: double; }
+>either(true, []).filter(({ x }) => x > 2.0) : { x: double; y: string; }[] | Sized[]
+>either(true, []).filter : ((f: (value: { x: double; y: string; }) => boolean) => { x: double; y: string; }[]) | ((f: (value: Sized) => boolean) => Sized[])
+>either(true, []) : { x: double; y: string; }[] | Sized[]
+>either : (b: boolean, sized: Sized[]) => { x: double; y: string; }[] | Sized[]
+>true : true
+>[] : []
+>filter : ((f: (value: { x: double; y: string; }) => boolean) => { x: double; y: string; }[]) | ((f: (value: Sized) => boolean) => Sized[])
+>({ x }) => x > 2.0 : ({ x }: { x: double; y: string; } | Sized) => boolean
+>x : double
+>x > 2.0 : boolean
+>x : double
+>2.0 : 2.0
+
+const orNone = (names?: string[]) => (names ?? []).map(n => n + "!");
+>orNone : (names?: string[]) => string[]
+>(names?: string[]) => (names ?? []).map(n => n + "!") : (names?: string[]) => string[]
+>names : string[] | undefined
+>(names ?? []).map(n => n + "!") : string[]
+>(names ?? []).map : (<R>(f: (value: string) => R) => R[]) | (<R>(f: (value: never) => R) => R[])
+>(names ?? []) : string[] | []
+>names ?? [] : string[] | []
+>names : string[] | undefined
+>[] : []
+>map : (<R>(f: (value: string) => R) => R[]) | (<R>(f: (value: never) => R) => R[])
+>n => n + "!" : (n: string) => string
+>n : string
+>n + "!" : string
+>n : string
+>"!" : "!"
+
+console.log(orNone(names), orNone());
+>console.log(orNone(names), orNone()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>orNone(names) : string[]
+>orNone : (names?: string[]) => string[]
+>names : string[]
+>orNone() : string[]
+>orNone : (names?: string[]) => string[]
 

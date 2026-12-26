@@ -71,7 +71,7 @@ const destructureLabelled = (p_3) => {
 };
 __console.log(readLabelled("abc"), readLabelled(__convert_19({ toUpperCase: () => 3n })), readLabelled(__convert_20({ toUpperCase: () => "x" })));
 __console.log(destructureLabelled("abc"), destructureLabelled(__convert_21({ toUpperCase: () => 3n })), destructureLabelled(__convert_22({ toUpperCase: () => "x" })));
-const callTaking = (v) => __convert_26(__bind_1(__convert_23(v), "toUpperCase"))();
+const callTaking = (v) => __convert_23(v).toUpperCase();
 __console.log(callTaking("abc"), callTaking({ toUpperCase: p => p === undefined ? "none" : "some" }));
 function __bind_1(v, name) {
     const f = v?.[name];
@@ -155,12 +155,6 @@ function __convert_24(v) {
 }
 function __convert_25(v) {
     return { toUpperCase: __label_1(__bind_1(v, "toUpperCase"), 0) };
-}
-function __convert_26(v) {
-    return v.label === 0 ? v : __convert_27(v);
-}
-function __convert_27(f) {
-    return () => f();
 }
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.

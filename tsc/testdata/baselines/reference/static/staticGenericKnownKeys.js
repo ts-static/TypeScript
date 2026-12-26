@@ -126,7 +126,7 @@ const ofPrices = (key) => __get_1(prices, key);
 const ofPrices_1 = (key) => __convert_9(__get_1(prices, key));
 const ofPart = (values, key) => __get_1(values.prices, key);
 const ofPart_1 = (values, key) => __convert_10(__get_1(values.prices, key));
-const anyKey = (values, key) => __convert_1(__get_1(values, key));
+const anyKey = (values, key) => __get_1(values, key);
 const intersection = (values, key) => __convert_11(__get_1(values, key));
 const intersection_1 = (values, key) => __get_1(values, key);
 console.log("constraint", byConstraint(prices, "shipping"), byConstraint_1(prices, item), ofPrices("shipping"), ofPrices_1(item));

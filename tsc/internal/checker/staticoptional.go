@@ -43,6 +43,15 @@ func (c *Checker) withoutUndefined(t *Type) *Type {
 	return c.filterType(t, func(t *Type) bool { return t.flags&TypeFlagsUndefined == 0 })
 }
 
+// splitUndefinedEntry does the same as splitUndefined for an entry of a dictionary. An entry whose types all belong to the target
+// stays as it is: if a type argument is `undefined`, the target's entries can be `undefined` too.
+func (p *conversionPlanner) splitUndefinedEntry(source *Type, target *Type) (*Type, bool) {
+	if p.c.static && everyType(source, func(member *Type) bool { return someType(target, func(t *Type) bool { return t == member }) }) {
+		return source, false
+	}
+	return p.splitUndefined(source, target)
+}
+
 // leavesOutUndefined reports whether a conversion to a type leaves out a property that is `undefined`.
 func (c *Checker) leavesOutUndefined(target *Type, name *Type) bool {
 	if !c.static || !isTypeUsableAsPropertyName(name) || !everyType(target, func(t *Type) bool { return t.flags&TypeFlagsObject != 0 && !c.isArrayOrTupleType(t) }) {
