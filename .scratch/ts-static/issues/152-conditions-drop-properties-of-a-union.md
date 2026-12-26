@@ -1,9 +1,9 @@
 # `?:`, `??` and `match` drop properties although all types are the same
 
-Status: needs-info
+Status: ready-for-agent
 Effect: data gets lost without an error, also outside of generic code
 Milestone: 1b
-Blocked by: the review of one decision, see "To review first"
+Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`, ADR 0006
 Read: type theory "Members that lose their own values", ADR 0004, comments of ticket 07, ticket 144
@@ -47,15 +47,19 @@ By the user on 2026-12-26. This no longer waits for conditional types, because n
   - It gives the same as the generic function `<S, T>(b: boolean, left: S, right: T): S | T`, which keeps all properties today
   - Functions stay too, so `b ? short : long` with `() => string` and `(name: string) => string` gets labels (ADR 0007)
   - So do literals: `1 | bigint` and `"a" | string` keep the literal, without an exception for the base type. This probably fixes ticket 167.
-- **To review, see below: a value whose type is itself a member of a union stays whole**, even if an earlier member could take it. Only an identical type counts. The type theory promises this for allowed unions, and now it holds for all. So a `Dog` converted to `OrDog<Animal>` stays a `Dog`, which reverses a sentence of ADR 0004.
+- **Three rules for a conversion to a union** (decided in the review, see "Review"):
+  1. A value that already belongs to a member of the expected type stays as it is, so a `Dog` converted to `OrDog<Animal>` stays a `Dog`, which reverses a sentence of ADR 0004. The same holds for each member of a joined value, as from `Person | Company` to `Person | Company | null`.
+  2. Otherwise, the first member that takes the value wins
+  3. It is an error if a later member that could also take it would keep something that is lost
 - **Errors 18219 and 18220 stay as they are for declared types and parameters**, including those of handlers. A return type may be such a union, also if it is written, because it has to be possible to write down what the compiler infers.
-- **An error if a new value would lose something.** With the return type `A | B`, a returned `{ x: 1, z: "z" }` is exactly neither, and becomes an `A`, which comes first. It is an error at the `return` if a later member converts to an earlier one, and would keep everything that the earlier one keeps, and more.
-  - The same applies wherever a value is converted to such a union, as in `const later: typeof people = boss`
-  - The message suggests to leave out the return type, or to give the value the type `B` first
-  - `{ x: 1 }` is fine, because nothing is lost. `{ x: 1, y: "y", z: "z" }` still becomes an `A`, because no member keeps both.
-  - Unions that are allowed as declared types never cause this error
+- **Rule 3 holds for every union**, also for one that can be declared, and wherever a value meets it: variables, parameters, elements, results, and functions that are converted. With `type Draft = { title: string } | { title?: string; id: bigint }`, a `{ title: "Go", id: 7 }` is an error, and fine with the members swapped.
+  - `{ x: 1, y: "y", z: "z" }` as `A | B` is an error too, because each member keeps something that the other one loses
+  - The message names the later member and what is lost, and suggests to give the value this type first, or to swap the members
+  - A plain type as the target is clear intent and can drop properties. `3` still becomes a `double` in `double | bigint`, because no property is lost.
   - If a parameter decides which member it is, a conditional type says so, and each `return` is converted to its own branch (tickets 134 and 136)
-  - Rejected: to lose `z` silently, to take the member that keeps more, which ADR 0004 rejected, and to accept only values whose type is a member
+  - If it is undecided for a type that grows, it is an error
+  - A call of an overloaded function follows the same rules for its argument (ticket 17)
+  - Stays an exception: `<T>(v: T, dog: Dog): T | Animal => dog` loses the `breed` also for `T = Dog`
 - The type of a variable is a declared type, so `const v: A | B = …` is error 18220. A return type inside of a declared type is a return type: `type Make = () => A | B` is allowed.
 - `?:` keeps getting a type of its own, before it is converted to the expected type. Rejected: converting each branch directly to the expected type, as `return` does.
 - A type parameter is still inferred as one type: `pair(guest, admin)` with `<T>(a: T, b: T)` takes `T = Guest`
@@ -70,7 +74,7 @@ Reverses:
 Known disadvantages:
 
 - An editor can show a type that can't be written as a parameter or a declared type
-- For `one: 1` and `count: bigint`, `b ? one : count` is a `1 | bigint`. Converted to `double | bigint`, a `count` of 1 becomes `1.0`, because its contents count as the literal (tickets 134 and 166), and a `count` of 2 stays a `bigint`. With `if` and `return`, both stay.
+- For `one: 1` and `count: bigint`, `b ? one : count` is a `1 | bigint`. Converted to `double | bigint`, a `count` of 1 becomes `1.0`, because its contents count as the literal (tickets 134 and 166), and a `count` of 2 stays a `bigint`. With `if` and `return`, both stay. Ticket 207 solves this.
 
 Found with model 17 (ticket 51) on 2026-12-26, in functions that aren't generic too.
 
@@ -86,32 +90,36 @@ These bugs have the same cause, or probably the same, see "Bugs" in `docs/agents
 | 177 | The type of a constant forgets a record next to an empty one | from its text |
 | 183 | `v ?? w` has the type `{}` for a text | from its text |
 
-## To review first
+## Review
 
-The user wants to review this rule before anything is built (2026-12-26): "A value whose type is itself a member of a union stays whole, even if an earlier member could take it." It doesn't sound right yet. The user hasn't said why, so ask.
+Decided by the user on 2026-12-26: the three rules above. `docs/ts-static/member-choice.md` has the programs, with today's results and the decided ones. `node .scratch/ts-static/members.mjs` runs them.
 
-With `type A = { x: bigint; y?: string }`, `type B = { x: bigint; z?: string }` and a `b: B`, the rule decides three cases, which could also have different answers:
+A model with flat records and three members (5 million cases) found no loss that another member avoids, no two orders that give different results without an error, and no detour that changes a result. A new last member can cause an error, and only changes a result without one if it is exactly the type of the value.
 
-| Case | Today | With the rule |
-| --- | --- | --- |
-| The parts of an inferred union: `c ? a : b`, `[a, b]` | loses `z` | whole. Dropping nothing needs this in some form. |
-| A `return b` with the written return type `A \| B` | error 18220 at the type | whole |
-| A later conversion: `const again: typeof either = b`, or a `Dog` to `OrDog<Animal>` | loses `z`, and becomes an `Animal` (ADR 0004) | whole |
+Rejected:
 
-Doubts about the rule:
+- An error at the call of a generic function such as `either`, and with it that inferred unions must have a safe order or are ordered by the compiler
+- To take the member that keeps more, without an error
+- To allow only declarations whose order can't lose anything
+- One merged record instead of the union
+- An error whenever members would give different values, because `Dog | Animal` would refuse a `{ name, breed, age }`, and an error for every dropped property
 
-- It depends on the type being exactly the same. A `B` stays whole, but `{ x: 1, z: "z" }` with the type `{ x: bigint; z: string }` doesn't, although it is a `B` too. So an annotation in between changes the result.
-- It is an exception to "the first member that takes it", so the order counts in one case and not in the other
-- What "the same type" means: two declarations with the same content, literals such as `1` next to `bigint`, and a `T` that is filled in later
+What a **function** loses, decided by the user on 2026-12-26: a property of its result that no longer arrives, a property of an argument that it no longer receives, or a way to call it, if callers can no longer pass something that a later member would allow. So `() => "silent"` is an error for `((name: string) => string) | ((count: bigint) => string)`, and the developer names the member.
 
-Alternatives to compare:
+Stays as today in this ticket, and wasn't discussed further: a `T` whose constraint is a union (ticket 202), and a union that `match` goes through by contents, see "Open questions" in the collection.
 
-- Only the parts of an inferred union stay whole, because there the member is known from the place in the code. Every later conversion goes by the first member, and is an error if it loses something.
-- The rule as it is
-- The first member that keeps the most, which ADR 0004 rejected
-- No exception: a conversion that loses something in such a union is always an error, also for a `B`
+Findings F1 to F3 came up on the way.
 
-The error for new values, under "Decided", depends on the answer.
+### Later tickets
+
+- **Ticket 207:** a value whose contents fit several members of its union carries a label in a wrapper. Until then, the first member that the contents fit counts, as today.
+- **Ticket 208:** generic functions that test a `T` can be stored
+
+### Where to start
+
+- `usesOfUnionOrder` in `checker/staticunions_test.go` lists the places that reduce a union: `checkArrayLiteral`, `checkBinaryLikeExpression`, `checkConditionalExpression`, `getReturnTypeFromBody`, `resolveMatchCall`, `getWidenedTypeWithContext`, `getSpreadType` and `joinSpreadTypes`. The three places that infer a type argument stay as they are, because a `T` is still one type.
+- `firstMatch` in `checker/conversions.go` chooses the member, so rules 1 and 3 belong there. It already reports an undecided comparison. `chooseInVersion` chooses in generic code.
+- Rule 3 is an error at the conversion, so it needs a new message, as `plan.fail` reports the others
 
 ## Combinations
 
@@ -132,7 +140,8 @@ The error for new values, under "Decided", depends on the answer.
 - [ ] No program above loses a property, with tests for `?:`, `??`, lists, several `return`s, `match`, spreads and `rest => rest`, and with functions and literals
 - [ ] Each combination has a test, or a sentence that says why it can't be affected
 - [ ] A written return type can be such a union, and a parameter, a handler and a declared type can't
-- [ ] The error for new values has a test for `return`, an inferred type, literals, and values that lose nothing
+- [ ] The error of rule 3 has a test for `return`, declared and inferred unions, parameters, functions that are passed on, literals, and values that lose nothing
+- [ ] `docs/ts-static/member-choice.md` shows no difference between today and the decided results, except for sections 3.3, 8.4, 11.4 and 11.5, which other tickets change
 - [ ] The playground's tour has the new behavior in "Change only some properties", which was written for ticket 144
 - [ ] `usesOfUnionOrder` lists each remaining use of `UnionReductionSubtype` with a reason
 - [ ] `losesMembers` in `17-generic-bodies.mjs` excludes only what stays, and the model finds no difference

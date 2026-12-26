@@ -130,6 +130,7 @@ Ticket 91 has the measurements.
 
 - While working: `node .scratch/ts-static/check.mjs quick`, a few seconds. `quick 7 8` also runs models 7 and 8, see `.scratch/ts-static/models/README.md`.
 - To try a program: `node .scratch/ts-static/run.mjs program.ts`, which builds the compiler, prints the program's errors and runs it. `--show` also prints the JavaScript. Without a file, it only builds, and prints the compiler's path for the models. Use it instead of your own `go build`: without `-pgo=off`, that compiles everything twice.
+- After a change to how a member of a union is chosen: `node .scratch/ts-static/members.mjs`, which runs the programs in `docs/ts-static/member-choice.md` and writes their results into it
 - Before a commit, or once per batch for a subagent, see "Subagents": `node .scratch/ts-static/check.mjs full`, one to two minutes after a change to the compiler, less if nothing has to be compiled, and a few minutes in a new checkout. It runs all Go tests, lint, the format check and the models that test the compiler.
 
 Don't sit through long commands. Run the full check in the background, and meanwhile write the ticket and the documents. Don't change the compiler, the library, the tests or the baselines until it has finished, or it checks a mixture. Don't build the playground at the same time either, because both need the whole processor.

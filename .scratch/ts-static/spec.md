@@ -179,6 +179,7 @@ const text = match(value,
    **Order of the next tickets**, from 2026-12-26. Later ones rely on decisions or code of earlier ones:
 
    1. Ticket 152: an inferred union drops nothing. It changes the types of `?:`, `??`, lists, `match` and spreads, so check afterwards what is left of its parts, and of tickets 185, 191 and 195. Ticket 192 stays, and gets more common.
+      Tickets 207 (labels in wrappers) and 208 (stored generic functions with tests) follow from it. Their place in this order is open.
    2. Ticket 201: small independent bugs, first ticket 200, which has to come before 93
    3. What "fits" means: 138, then 161
    4. Ticket 202: a `T` is treated as its constraint
