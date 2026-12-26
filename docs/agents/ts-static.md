@@ -23,10 +23,29 @@ A feature ticket also lists the existing features that it can meet, such as gene
 
 ## Bugs
 
-- **Record every confirmed bug in an open ticket at once**, with a small program, before you suggest a session or ask the user a question. A suggestion or a question can go unanswered, and then the bug is forgotten. The same applies to every bug that a review finds.
-- Search the open tickets first. If one is related, because the bug has the same general cause or the same fix would cover it, make sure that ticket covers the bug: add the program and a point to its "Done when" list, unless they are already there. Write a new ticket only if no open ticket is related. Don't add to a finished ticket: write a new one that refers to it.
-- A bug that gives a wrong result or a false type comes before new features.
-- To fix a bug, name its general cause and look for other places with the same cause. Test each of them. Fix them together, or record the rest in a ticket as above.
+A bug is first a **finding**, a short entry in `.scratch/ts-static/findings.md`. A **ticket** is a unit of work that the user decides on, with one cause or one rule. Many findings can belong to one ticket.
+
+**When you find a bug:**
+
+- **Fix it at once** if it is in the code that you are changing, needs no decision about the language, and the fix is small. Add a test. It needs no finding.
+- **Otherwise record it at once** in `findings.md`, before you suggest a session or ask the user a question. A suggestion or a question can go unanswered, and then the bug is forgotten. The same applies to every bug that a review or a model finds. The file describes the format.
+- Don't write a ticket for it, and don't look for its cause beyond what you already know.
+- Tell the user in your next message if it is severe: common programs lose data or get a false type without an error. Don't interrupt your task for it, unless the user asks.
+
+**Sort the findings** when a batch of tickets ends, or before the user chooses the next work:
+
+1. Run every finding again, and remove those that are fixed and that a compiler test covers. If only the test is missing, add it.
+2. Find the cause of each of the others, as far as that is possible without fixing it. Group them by cause, not by symptom.
+3. Show the user one table with a line for each group: the cause, the worst effect, the number of findings, and the ticket that it joins or the new ticket, with its place in the order. Mark causes that you only suspect.
+4. After the user has confirmed, move the findings into the tickets and update the order in the spec's "Milestones". A finding keeps its ID there, and its program goes into the ticket's "Done when" list. Don't add to a finished ticket: write a new one that refers to it.
+
+The order in the spec is the only place that says what comes next, and it lists tickets, not findings. Bugs have no `Priority:` line. Tickets for wrong results or false types come before new features.
+
+A finding goes away only if a compiler test covers its fix, a ticket contains it, or the user rejects it.
+
+**Don't search for more bugs while findings are unsorted**, for example with a new model or long runs of a model, unless the user asks for it. The models still run in every check.
+
+To fix a bug, name its general cause and look for other places with the same cause. Test each of them. Fix them together, or record the rest as findings.
 
 ## Reading
 
@@ -119,9 +138,9 @@ While you develop a model or fix what it found, keep each run under about 30 sec
 
 The models run with another seed each time and have to stay fast: a few seconds for each run. If a model fails:
 
-1. Don't run the check again to get another seed. `check.mjs` has added the failing run to `models/seeds.json` and repeats it in every check until it has a ticket.
+1. Don't run the check again to get another seed. `check.mjs` has added the failing run to `models/seeds.json` and repeats it in every check until its entry names a finding or ticket.
 2. Find out whether your change causes it, by running the same command with a compiler from before the change.
-3. If it does, fix it. If it doesn't, record the bug in a ticket, see "Bugs", and add the ticket's number to the entry, as in `"ticket": "50"`. The check then lists it as a known bug and doesn't run it. If a later run fails because of the same bug, delete the entry that the check added for it.
+3. If it does, fix it. If it doesn't, record the bug as a finding, see "Bugs", and add its ID to the entry, as in `"ticket": "F12"`, or the number of the ticket that already covers it. An exclusion in a model names the same ID, as in `isLeftOut("F12")`. The check then lists it as a known bug and doesn't run it. If a later run fails because of the same bug, delete the entry that the check added for it.
 4. Remove the entry when the bug is fixed and a compiler test covers it.
 
 Both print only what failed and which baselines differ, with the path of the full log. Look at the differing baselines before you run `npx hereby baseline-accept`, which accepts everything in `baselines/local`.
@@ -181,7 +200,7 @@ A subagent:
 
 ## Parallel sessions
 
-One session at a time works on ts-static. If you find a bug on the way that isn't part of your task, record it in a ticket, see "Bugs". You can also suggest a session with a button, whose prompt names the ticket and says to start after the current one has committed. If another session is editing the main checkout, tell the user and wait, instead of working next to it.
+One session at a time works on ts-static. If you find a bug on the way that isn't part of your task, record it as a finding, see "Bugs". If it is severe, you can also suggest a session with a button, whose prompt names the finding and says to start after the current one has committed. If another session is editing the main checkout, tell the user and wait, instead of working next to it.
 
 The exception is work on a separate part of the code, such as the playground or documents, or when the user asks for it. Use the second worktree for that, `../TypeScript-2`, and `../ts-static-playground-2` for the playground. They are permanent: Go caches its results for each path, so every new worktree would add about 10 GB to the cache and build everything again. Don't create others.
 
