@@ -1,6 +1,6 @@
 # New values for a known key of a mapped type if `T` is `never`
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high
 Blocked by: none
 
@@ -20,22 +20,26 @@ For `T = never`, `Flags<T>` is `never`, and so is `Flags<T>["name"]`. But a valu
 
 Found with ticket 121 on 2026-12-26, and already there before it.
 
-## Open
+## Decided
 
-Accepting no new value, as for a generic key, was tried in ticket 121. It is one condition in `acceptsNewEntry` in `checker/staticgenerickeys.go`: `getHomomorphicTypeVariable(mappedType) == nil`. But then this read becomes an error too:
+By the user on 2026-12-26:
+
+- **No new value converts to it**, as for a generic key (ticket 121). The error suggests the type of the content, such as `Field<T["name"]>` or `boolean`.
+- `form.name` and `form["name"]` keep the type of their content. So this read becomes an error, and has to return `{ value: T["name"] }`:
 
 ```ts
 type Form<T> = { [P in keyof T]: { value: T[P] } };
 const readName = <T extends Named>(form: Form<T>): Form<T>["name"] => form["name"];
 ```
 
-The type of `form["name"]` is `{ value: T["name"] }`, so the compiler can't tell a read from a new value. With a generic key, `form[key]` has the type `Form<T>[K]`.
-
-- Proposed: accept no new value, and give `form["name"]` and `form.name` the type `Form<T>["name"]`. It isn't known yet whether that breaks other programs.
-- Alternative: accept no new value, and leave the type of the read. Then `readName` has to return `{ value: T["name"] }`.
+- That matches ticket 48, where `product.size` has the declared type and doesn't convert to `T["size"]`
 - A mapped type that isn't over `keyof T`, such as `{ [P in K | "a"]: double }["a"]`, isn't affected, because the key is always there
+- Rejected: `form["name"]` gets the type `Form<T>["name"]`, which changes the type of every such read
+
+Tried in ticket 121: it is one condition in `acceptsNewEntry` in `checker/staticgenerickeys.go`, `getHomomorphicTypeVariable(mappedType) == nil`.
 
 ## Done when
 
 - [ ] `isValid` is an error, also with `form.name`, `?`, `-?` and an alias
-- [ ] `readName` compiles, or is an error by a decision
+- [ ] `readName` is an error that suggests `{ value: T["name"] }`, which compiles
+- [ ] The type theory describes it
