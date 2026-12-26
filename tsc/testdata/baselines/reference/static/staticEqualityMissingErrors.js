@@ -28,10 +28,6 @@ const l = (p: { [key: `data-${string}`]: string }, q: { id: string }): boolean =
 const m = <T extends Data & { x: double }>(p: { k: string; v: T }, q: { k: string }): boolean => p === q;
 const n = <T extends string>(p: { k: string; v: T }, q: { k: string }): boolean => p === q;
 
-// Two lists or dictionaries whose elements are never equal are only equal if both are empty.
-const o = (p: { k?: double; list: string[] }, q: { list: boolean[] }): boolean => p === q;
-const p = (p: { [key: string]: string }, q: { [key: string]: double }): boolean => p === q;
-
 
 //// [staticEqualityMissingErrors.js]
 import { equal as __equal } from "./ts-static-runtime.mjs";
@@ -53,9 +49,6 @@ const l = (p, q) => __equal(p, q);
 // The constraint rules out `undefined`.
 const m = (p, q) => __equal(p, q);
 const n = (p, q) => __equal(p, q);
-// Two lists or dictionaries whose elements are never equal are only equal if both are empty.
-const o = (p, q) => __equal(p, q);
-const p = (p, q) => __equal(p, q);
 //// [ts-static-runtime.mjs]
 // The runtime of ts-static. All files of a program share it, so that they recognise each other's values.
 

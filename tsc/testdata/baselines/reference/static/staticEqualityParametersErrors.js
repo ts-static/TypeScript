@@ -33,8 +33,6 @@ class Handler {
 }
 const w = <T extends Handler | string>(p: T, q: Handler | string): boolean => p === q;
 const x = <T>(p: T | string, q: Handler | string): boolean => p === q;
-const y = <T extends {}>(p: string | T, q: string | Run): boolean => p === q;
-const z = <T extends {}, U extends Run[]>(p: string | T, q: string | U): boolean => p === q;
 
 
 //// [staticEqualityParametersErrors.js]
@@ -73,8 +71,6 @@ class Handler extends __Handler {
 }
 const w = (p, q) => __equal(p, q);
 const x = (p, q) => __equal(p, q);
-const y = (p, q) => __equal(p, q);
-const z = (p, q) => __equal(p, q);
 //// [staticEqualityParametersErrors.classes.mjs]
 import { Class as __Class } from "./ts-static-runtime.mjs";
 export class Handler extends __Class {}

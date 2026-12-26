@@ -1,6 +1,6 @@
 # `===` and values that can never be equal
 
-Status: ready-for-agent
+Status: resolved
 Priority: normal
 Milestone: 1b
 Blocked by: 94, which changes the same file
@@ -32,5 +32,24 @@ By the user on 2026-12-26:
 
 ## Done when
 
-- [ ] The programs above behave as decided, also in lists, tuples, dictionaries and unions, and with a `T` whose constraint has optional properties. Model 13 follows.
-- [ ] The spec and the type theory describe the rule
+- [x] The programs above behave as decided, also in lists, tuples, dictionaries and unions, and with a `T` whose constraint has optional properties. Model 13 follows.
+- [x] The spec and the type theory describe the rule
+
+## Result
+
+Built on 2026-12-26 in `checker/equality.go`. Tests: `staticEqualityNever` with printed output, and `staticEqualityNeverErrors`.
+
+- A `T` is compared through its constraint, whose undeclared properties can have any type (`compareConstraints`). Whether two values can be equal is decided after all parts are compared (`settle`), so it is right for recursive types.
+- A literal now widens next to a `T`, also inside of a record. `string | T` with `string | { x: 1 }` gave `false` for `{ x: 1.0 }` and `{ x: 1 }` before.
+- After `a === b` with `T extends string` and `U extends string`, `a` keeps its type. TypeScript's rules would give it the type `never`.
+- Model 13 searches for two equal values of the types. If it finds some, there must be no error and `===` must give `true`; if not, there must be an error. It does the same for a type parameter with a constraint.
+- Also fixes ticket 141.
+
+Follows from "exactly if the two values can never be equal", and could surprise:
+
+- `string[]` can be compared with `double[]`, and `{ [key: string]: string }` with `{ [key: string]: double }`, because both can be empty. Both were an error before, and the type theory said that they don't count.
+- `string` with `double | undefined` is an error, because only the types `undefined` and `null` themselves can be compared with everything
+
+Not decided by the compiler, so allowed: a mapped type over the keys of a type parameter next to any other type, and the elements in the middle of lists such as `[string, ...string[], 1]`.
+
+Open: ticket 135, about a type argument with literals.

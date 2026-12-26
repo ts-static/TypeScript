@@ -1,6 +1,10 @@
 // The compiler itself: compares the results of `===` with a model of its rules, for pairs of related types with literals, all
 // types of numbers, records, dictionaries, arrays, tuples, classes and unions. Each pair is also compared in a generic function
-// if both sides have the same type. It also checks which pairs of types are an error. For unions of primitive types, it checks that the narrowed types contain the value.
+// if both sides have the same type. For unions of primitive types, it checks that the narrowed types contain the value.
+//
+// It also checks which pairs of types are an error, in both directions: it searches for two equal values of the types. If it finds
+// some, there must be no error, and `===` must give `true` for them. If it finds none, there must be an error. The same is done for
+// a type parameter, whose type argument can have properties that its constraint doesn't declare.
 //
 //   node 13-equality.mjs <tsc> [seed] [rounds]
 import { spawn } from "node:child_process";
@@ -188,9 +192,8 @@ const isAmbiguous = (v, type) =>
     (v.items || v.entries) && (type.filter(m => fits(v, m)).length > 1 ||
         (v.items ? v.items.some((w, i) => isAmbiguous(w, typeOfPart(v.m, i))) : [...v.entries].some(([key, w]) => isAmbiguous(w, typeOfPart(v.m, key)))));
 
-// Whether two values of these types can be equal. If not, the comparison is an error. Two arrays or dictionaries whose elements
-// are never equal don't count, although both can be empty. As in TypeScript, every type can be compared with `null` and
-// `undefined`, also in parts.
+// Searches for two equal values of these types. If the left type is a constraint, the left value can belong to any type that it
+// allows, which is returned as `type`. A number of a type argument never counts as a literal.
 const samples = {
     double: [1, 2, 1.5],
     bigint: [1, 2],
@@ -202,30 +205,88 @@ const samples = {
     Email: [1],
     Other: [1],
 };
-const samplesOf = m => m.lit ? [{ m, kind: m.lit, n: m.n }] : samples[m.name].map(n => ({ m, kind: m.name, n }));
-const canBeEqual = (S, T) => S.some(a => T.some(b => membersCanBeEqual(a, b)));
-const isNullish = m => m.name === "null" || m.name === "undefined";
-const membersCanBeEqual = (a, b) => {
-    if (isNullish(a) || isNullish(b)) return true;
-    if ([a, b].some(m => m.lit || m.name)) return ![a, b].some(m => !m.lit && !m.name) && samplesOf(a).some(v => samplesOf(b).some(w => equal([a], [b], v, w, false)));
-    if (a.items || a.item) {
-        if (!b.items && !b.item || a.items && b.items && a.items.length !== b.items.length) return false;
-        return a.items || b.items ? (a.items ?? b.items).every((_, i) => canBeEqual(typeOfPart(a, i), typeOfPart(b, i))) : canBeEqual(a.item, b.item);
+const textOfSample = (name, n) =>
+    name === "string" ? `text${samples.string.indexOf(n)}`
+        : name === "Email" || name === "Other" ? `new ${name}(double${n})`
+        : ["double", "bigint", "decimal"].includes(name) ? `${name}${String(n).replace(".", "_")}`
+        : String(n);
+const samplesOf = m =>
+    m.lit ? [{ m, kind: m.lit, n: m.n, text: textOfNumber(m.lit, m.n) }]
+        : samples[m.name].map(n => ({ m, kind: m.name, n, text: textOfSample(m.name, n) }));
+const unknownType = [{ name: "unknown" }];
+const missingPart = { a: missing, b: missing, type: undefinedType };
+const findEqual = (S, T, isConstraint) => {
+    for (const a of S) {
+        for (const b of T) {
+            const found = findEqualMembers(a, b, isConstraint);
+            if (found) return found;
+        }
     }
-    if (b.items || b.item) return false;
-    const getType = (m, key) => m.values ? typeOfPart(m, key) : m.props.find(p => p.name === key)?.type;
-    // An entry of a dictionary can be missing, unless its key is known.
-    const mayBeMissing = (m, key) => m.values ? !isKnown(m, key) : m.props.find(p => p.name === key)?.optional ?? true;
-    const mayBeUndefined = (m, key) => mayBeMissing(m, key) || getType(m, key).some(t => t.name === "undefined");
-    const names = new Set([a, b].flatMap(m => (m.values ? m.known : m.props).map(p => p.name)));
-    return [...names].every(key => {
-        const [S, T] = [getType(a, key), getType(b, key)];
-        // The compiler treats an optional property as one that can be `undefined`.
-        const isDeclaredOptional = [a, b].some(m => m.props?.some(p => p.name === key && p.optional));
-        return S && T && (isDeclaredOptional || canBeEqual(S, T)) || mayBeUndefined(a, key) && mayBeUndefined(b, key);
-    }) && (!a.values || !b.values || canBeEqual(a.values, b.values));
+    return undefined;
 };
-
+const findEqualMembers = (a, b, isConstraint) => {
+    const isUnknown = a.name === "unknown";
+    if (isUnknown && !isObject(b)) {
+        const [w] = samplesOf(b);
+        // A `bigint` literal also equals the `double`.
+        const name = w.kind === "bigint" && b.lit ? "double" : w.kind;
+        return { a: { m: { name }, kind: name, n: w.n, text: textOfSample(name, w.n) }, b: w, type: [{ name }] };
+    }
+    if (isUnknown && b.name) {
+        const [w] = samplesOf(b);
+        return { a: w, b: w, type: [b] };
+    }
+    if ([a, b].some(m => m.lit || m.name && m.name !== "unknown")) {
+        if (![a, b].every(m => m.lit || m.name)) return undefined;
+        for (const v of samplesOf(a)) {
+            const own = isConstraint ? { ...v, m: { name: v.kind } } : v;
+            for (const w of samplesOf(b)) if (equal([own.m], [b], own, w, false)) return { a: v, b: w, type: [a] };
+        }
+        return undefined;
+    }
+    const makeArray = items => ({ kind: "array", items, text: `[${items.map(v => v.text).join(", ")}]` });
+    const isArray = m => m.items !== undefined || m.item !== undefined;
+    if (isArray(b) && (isUnknown || isArray(a))) {
+        if (a.items && b.items && a.items.length !== b.items.length) return undefined;
+        const items = (a.items ?? b.items ?? []).map((_, i) => findEqual(isUnknown ? unknownType : typeOfPart(a, i), typeOfPart(b, i), isConstraint));
+        if (items.includes(undefined)) return undefined;
+        const type = items.some(v => !v.type) ? undefined : a.item && !b.items ? [a] : isUnknown && !b.items ? [b] : [{ items: items.map(v => v.type) }];
+        return { a: { ...makeArray(items.map(v => v.a)), m: a }, b: { ...makeArray(items.map(v => v.b)), m: b }, type };
+    }
+    if (isArray(b) || isArray(a)) return undefined;
+    const getPart = (m, key) => {
+        if (m.name === "unknown") return [unknownType, true];
+        if (m.values) return [typeOfPart(m, key), !isKnown(m, key)];
+        const prop = m.props.find(p => p.name === key);
+        return prop ? [typeOfPart(m, key), prop.optional] : isConstraint && m === a ? [unknownType, true] : [undefined, true];
+    };
+    const names = new Set([a, b].flatMap(m => (m.values ? m.known : m.props ?? []).map(p => p.name)));
+    const parts = [];
+    for (const key of names) {
+        const [[S, isOptionalLeft], [T, isOptionalRight]] = [getPart(a, key), getPart(b, key)];
+        if (isOptionalLeft && isOptionalRight) continue;
+        const found = S && T && findEqual(S, T, isConstraint) ||
+            // One value has the property, which is `undefined`, and the other one doesn't.
+            isOptionalLeft && T.some(m => m.name === "undefined") && { ...missingPart, isMissingLeft: true } ||
+            isOptionalRight && S.some(m => m.name === "undefined") && { ...missingPart, isMissingRight: true };
+        if (!found) return undefined;
+        parts.push([key, found]);
+    }
+    const makeRecord = entries => ({ kind: "record", entries: new Map(entries), text: `{ ${entries.map(([name, v]) => `${name}: ${v.text ?? "undefined"}`).join(", ")} }` });
+    // The entries of a dictionary have to keep all of their properties.
+    const entryTypes = new Map(parts.map(([, part]) => [show(part.type ?? []), part.type]));
+    const type = a.values ? parts.length === 0 ? [a] : entryTypes.size === 1 && parts[0][1].type && [{ values: parts[0][1].type, known: a.known }] || undefined : parts.some(([, part]) => !part.type) ? undefined : [{
+        props: [
+            ...(a.props ?? []).filter(p => !parts.some(([name]) => p.name === name)),
+            ...parts.filter(([, part]) => !part.isMissingLeft).map(([name, part]) => ({ name, optional: a.props?.find(p => p.name === name)?.optional ?? false, type: part.type })),
+        ],
+    }];
+    return {
+        a: { ...makeRecord(parts.filter(([, part]) => !part.isMissingLeft).map(([name, part]) => [name, part.a])), m: a },
+        b: { ...makeRecord(parts.filter(([, part]) => !part.isMissingRight).map(([name, part]) => [name, part.b])), m: b },
+        type,
+    };
+};
 const isIn = (text, v) =>
     text.split(" | ").some(part =>
         part === v.kind || part === String(v.n) && v.kind !== "double" && v.kind !== "string" ||
@@ -235,7 +296,7 @@ const isIn = (text, v) =>
 const prelude = `class Email { constructor(public x: double) {} }
 class Other { constructor(public x: double) {} }
 const double1: double = 1.0; const double2: double = 2.0; const double1_5: double = 1.5; const nan: double = 0.0 / 0.0;
-const bigint1: bigint = 1; const bigint2: bigint = 2; const decimal1: decimal = 1; const decimal2: decimal = 2;
+const bigint1: bigint = 1; const bigint2: bigint = 2; const decimal1: decimal = 1; const decimal2: decimal = 2; const decimal1_5: decimal = 1.5;
 const text0: string = "a"; const text1: string = "1";
 const same = <T extends Data>(v: T, w: T): boolean => v === w;
 const sameOrMissing = <T extends Data>(v: T | undefined, w: T): boolean => v === w;
@@ -251,7 +312,7 @@ const run = (command, commandArguments) =>
         child.on("close", status => resolve({ status, stdout, stderr }));
     });
 
-const total = { cases: 0, unclear: 0, never: 0, values: 0, equal: 0, generic: 0, open: 0, narrowed: 0, differences: 0 };
+const total = { cases: 0, unclear: 0, never: 0, values: 0, equal: 0, generic: 0, open: 0, constraints: 0, neverOfConstraint: 0, narrowed: 0, differences: 0 };
 const report = (...values) => {
     if (++total.differences <= 10) console.log("Difference:", ...values);
 };
@@ -279,7 +340,9 @@ const runRound = async round => {
             const S = makeType(2), T = random(5) ? change(S, 2) : S;
             const pairs = Array.from({ length: valuesPerCase }, () => [makeValue(random, S), makeValue(random, T)])
                 .filter(([a, b]) => !isAmbiguous(a, S) && !isAmbiguous(b, T));
-            return { S, T, pairs };
+            const found = findEqual(S, T, false);
+            if (found && !isAmbiguous(found.a, S) && !isAmbiguous(found.b, T)) pairs.push([found.a, found.b]);
+            return { S, T, pairs, canBeEqual: found !== undefined };
         }).filter(({ pairs }) => pairs.length !== 0);
         // A literal next to a type parameter, which can also be part of a record.
         const open = Array.from({ length: casesPerRound / 4 }, () => {
@@ -307,7 +370,10 @@ const runRound = async round => {
             total.cases++;
             const [error] = at(1);
             const isError = error?.code === "2367" || error?.code === "18262";
-            if (error?.code !== "18263" && isError === canBeEqual(c.S, c.T)) report(seed, isError ? "reported as never equal:" : "never equal without an error:", show(c.S), "and", show(c.T));
+            // As in TypeScript, a whole value can be compared with `null` or `undefined`.
+            const isAllowed = [c.S, c.T].some(type => type.every(m => m.name === "null" || m.name === "undefined"));
+            if (isError && c.pairs.some(([a, b]) => equal(c.S, c.T, a, b))) report(seed, "equal values, but an error:", show(c.S), "and", show(c.T));
+            if (error?.code !== "18263" && isError === (c.canBeEqual || isAllowed)) report(seed, isError ? "reported as never equal:" : "never equal without an error:", show(c.S), "and", show(c.T));
             if (error === undefined) kept.push(c);
             else if (error.code === "18263") total.unclear++;
             else if (error.code === "2367" || error.code === "18262") total.never++;
@@ -339,6 +405,40 @@ const runRound = async round => {
                 total.open++;
                 if (actual !== String(equal(S, T, a, b))) report(seed, "generic", part(isPart, showMember(literal) + " | T"), "for", show(T), a.text, b.text, "but got", actual);
             });
+        });
+        // A type parameter with a constraint
+        const constraints = Array.from({ length: casesPerRound / 2 }, () => {
+            const S = makeType(2), T = random(6) ? change(S, 2) : makeType(2);
+            return { S, T, found: findEqual(S, T, true) };
+        });
+        const writeConstraints = cases =>
+            prelude + cases.map(({ S, T, found }, i) => {
+                const call = found?.type ? `\${h${i}<${show(found.type)}>(${found.a.text}, ${found.b.text})}` : "";
+                return `type S${i} = ${show(S)}; type T${i} = ${show(T)};\nconst h${i} = <T extends ${S.some(m => m.name) ? "" : "Data & "}S${i}>(v: T, w: T${i}): boolean => v === w;\nconsole.log(\`${i} ${call}\`);\n`;
+            }).join("");
+        errors = await compile(directory, "constraint", writeConstraints(constraints));
+        const callable = constraints.filter((c, i) => {
+            const at = line => errors.get(start + i * 3 + line) ?? [];
+            // A union that isn't allowed
+            if (at(0).length !== 0) return false;
+            total.constraints++;
+            const [error] = at(1);
+            const isError = error?.code === "2367" || error?.code === "18262";
+            if (error && !isError && error.code !== "18263") throw new Error(`${seed} ${error.code} ${error.message}`);
+            if (isError) total.neverOfConstraint++;
+            const isAllowed = c.T.every(m => m.name === "null" || m.name === "undefined");
+            if (error?.code !== "18263" && isError === (c.found !== undefined || isAllowed)) report(seed, isError ? "reported as never equal:" : "never equal without an error:", "T extends", show(c.S), "and", show(c.T), c.found?.a.text ?? "");
+            return c.found?.type && !error && at(2).length === 0 && !isAmbiguous(c.found.b, c.T);
+        });
+        errors = await compile(directory, "constraint-run", writeConstraints(callable));
+        if (errors.size) throw new Error(JSON.stringify([...errors]));
+        const constrained = await run(process.execPath, [join(directory, "out-constraint-run/constraint-run.js")]);
+        if (constrained.status !== 0) throw new Error(constrained.stderr);
+        constrained.stdout.trim().split("\n").forEach((line, i) => {
+            if (!callable[i]) return;
+            const { S, T, found } = callable[i];
+            total.values++;
+            if (line.split(" ")[1] !== "true") report(seed, "T extends", show(S), "for", show(found.type), "and", show(T), "for", found.a.text, found.b.text, "expected true but got", line);
         });
         const { status, stdout, stderr } = await run(process.execPath, [join(directory, "out-run/run.js")]);
         if (status !== 0) throw new Error(stderr);

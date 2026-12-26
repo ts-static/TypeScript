@@ -1,0 +1,1189 @@
+//// [tests/cases/static/staticEqualityNever.ts] ////
+
+=== staticEqualityNever.ts ===
+// A comparison is only an error if the two values can never be equal. These can.
+
+type Point = { x: double; y: double };
+>Point : Point
+>x : double
+>y : double
+
+const isAt = <T extends Data & Point>(item: T, place: Point): boolean => item === place;
+>isAt : <T extends Data & Point>(item: T, place: Point) => boolean
+><T extends Data & Point>(item: T, place: Point): boolean => item === place : <T extends Data & Point>(item: T, place: Point) => boolean
+>item : T
+>place : Point
+>item === place : boolean
+>item : T
+>place : Point
+
+console.log("constraint", isAt({ x: 1.0, y: 2.0 }, { x: 1.0, y: 2.0 }), isAt({ x: 1.0, y: 2.0, name: "a" }, { x: 1.0, y: 2.0 }), isAt({ x: 1.0, y: 3.0 }, { x: 1.0, y: 2.0 }));
+>console.log("constraint", isAt({ x: 1.0, y: 2.0 }, { x: 1.0, y: 2.0 }), isAt({ x: 1.0, y: 2.0, name: "a" }, { x: 1.0, y: 2.0 }), isAt({ x: 1.0, y: 3.0 }, { x: 1.0, y: 2.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"constraint" : "constraint"
+>isAt({ x: 1.0, y: 2.0 }, { x: 1.0, y: 2.0 }) : boolean
+>isAt : <T extends Data & Point>(item: T, place: Point) => boolean
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+>isAt({ x: 1.0, y: 2.0, name: "a" }, { x: 1.0, y: 2.0 }) : boolean
+>isAt : <T extends Data & Point>(item: T, place: Point) => boolean
+>{ x: 1.0, y: 2.0, name: "a" } : { x: double; y: double; name: string; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+>name : string
+>"a" : "a"
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+>isAt({ x: 1.0, y: 3.0 }, { x: 1.0, y: 2.0 }) : boolean
+>isAt : <T extends Data & Point>(item: T, place: Point) => boolean
+>{ x: 1.0, y: 3.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>3.0 : 3.0
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+
+const isAtMaybe = <T extends Data & Point>(item: T, place: Point | null): boolean => place === item;
+>isAtMaybe : <T extends Data & Point>(item: T, place: Point | null) => boolean
+><T extends Data & Point>(item: T, place: Point | null): boolean => place === item : <T extends Data & Point>(item: T, place: Point | null) => boolean
+>item : T
+>place : Point | null
+>place === item : boolean
+>place : Point | null
+>item : T
+
+console.log("union", isAtMaybe({ x: 1.0, y: 2.0 }, { x: 1.0, y: 2.0 }), isAtMaybe({ x: 1.0, y: 2.0 }, null));
+>console.log("union", isAtMaybe({ x: 1.0, y: 2.0 }, { x: 1.0, y: 2.0 }), isAtMaybe({ x: 1.0, y: 2.0 }, null)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"union" : "union"
+>isAtMaybe({ x: 1.0, y: 2.0 }, { x: 1.0, y: 2.0 }) : boolean
+>isAtMaybe : <T extends Data & Point>(item: T, place: Point | null) => boolean
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+>isAtMaybe({ x: 1.0, y: 2.0 }, null) : boolean
+>isAtMaybe : <T extends Data & Point>(item: T, place: Point | null) => boolean
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+
+const isNamed = <T extends Data & { x: double }>(item: T, other: { x: double; name: string }): boolean => item === other;
+>isNamed : <T extends Data & { x: double; }>(item: T, other: { x: double; name: string; }) => boolean
+><T extends Data & { x: double }>(item: T, other: { x: double; name: string }): boolean => item === other : <T extends Data & { x: double; }>(item: T, other: { x: double; name: string; }) => boolean
+>x : double
+>item : T
+>other : { x: double; name: string; }
+>x : double
+>name : string
+>item === other : boolean
+>item : T
+>other : { x: double; name: string; }
+
+console.log("undeclared", isNamed({ x: 1.0, name: "a" }, { x: 1.0, name: "a" }), isNamed({ x: 1.0 }, { x: 1.0, name: "a" }));
+>console.log("undeclared", isNamed({ x: 1.0, name: "a" }, { x: 1.0, name: "a" }), isNamed({ x: 1.0 }, { x: 1.0, name: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"undeclared" : "undeclared"
+>isNamed({ x: 1.0, name: "a" }, { x: 1.0, name: "a" }) : boolean
+>isNamed : <T extends Data & { x: double; }>(item: T, other: { x: double; name: string; }) => boolean
+>{ x: 1.0, name: "a" } : { x: double; name: string; }
+>x : double
+>1.0 : 1.0
+>name : string
+>"a" : "a"
+>{ x: 1.0, name: "a" } : { x: double; name: string; }
+>x : double
+>1.0 : 1.0
+>name : string
+>"a" : "a"
+>isNamed({ x: 1.0 }, { x: 1.0, name: "a" }) : boolean
+>isNamed : <T extends Data & { x: double; }>(item: T, other: { x: double; name: string; }) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 1.0, name: "a" } : { x: double; name: string; }
+>x : double
+>1.0 : 1.0
+>name : string
+>"a" : "a"
+
+const isEither = <T extends Data & ({ kind: "a"; x: double } | { kind: "b" })>(item: T, other: { kind: "b" }): boolean => item === other;
+>isEither : <T extends Data & ({ kind: "a"; x: double; } | { kind: "b"; })>(item: T, other: { kind: "b"; }) => boolean
+><T extends Data & ({ kind: "a"; x: double } | { kind: "b" })>(item: T, other: { kind: "b" }): boolean => item === other : <T extends Data & ({ kind: "a"; x: double; } | { kind: "b"; })>(item: T, other: { kind: "b"; }) => boolean
+>kind : "a"
+>x : double
+>kind : "b"
+>item : T
+>other : { kind: "b"; }
+>kind : "b"
+>item === other : boolean
+>item : T
+>other : { kind: "b"; }
+
+console.log("one of the constraints", isEither({ kind: "b" }, { kind: "b" }), isEither({ kind: "a", x: 1.0 }, { kind: "b" }));
+>console.log("one of the constraints", isEither({ kind: "b" }, { kind: "b" }), isEither({ kind: "a", x: 1.0 }, { kind: "b" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"one of the constraints" : "one of the constraints"
+>isEither({ kind: "b" }, { kind: "b" }) : boolean
+>isEither : <T extends Data & ({ kind: "a"; x: double; } | { kind: "b"; })>(item: T, other: { kind: "b"; }) => boolean
+>{ kind: "b" } : { kind: "b"; }
+>kind : "b"
+>"b" : "b"
+>{ kind: "b" } : { kind: "b"; }
+>kind : "b"
+>"b" : "b"
+>isEither({ kind: "a", x: 1.0 }, { kind: "b" }) : boolean
+>isEither : <T extends Data & ({ kind: "a"; x: double; } | { kind: "b"; })>(item: T, other: { kind: "b"; }) => boolean
+>{ kind: "a", x: 1.0 } : { kind: "a"; x: double; }
+>kind : "a"
+>"a" : "a"
+>x : double
+>1.0 : 1.0
+>{ kind: "b" } : { kind: "b"; }
+>kind : "b"
+>"b" : "b"
+
+// Anything that the constraint allows
+const isEqual = <T extends Data, U extends Data>(a: T, b: U): boolean => a === b;
+>isEqual : <T extends Data, U extends Data>(a: T, b: U) => boolean
+><T extends Data, U extends Data>(a: T, b: U): boolean => a === b : <T extends Data, U extends Data>(a: T, b: U) => boolean
+>a : T
+>b : U
+>a === b : boolean
+>a : T
+>b : U
+
+console.log("two parameters", isEqual({ x: 1.0 }, { x: 1.0 }), isEqual("a", 1.0), isEqual(["a"], ["a"]));
+>console.log("two parameters", isEqual({ x: 1.0 }, { x: 1.0 }), isEqual("a", 1.0), isEqual(["a"], ["a"])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"two parameters" : "two parameters"
+>isEqual({ x: 1.0 }, { x: 1.0 }) : boolean
+>isEqual : <T extends Data, U extends Data>(a: T, b: U) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>isEqual("a", 1.0) : boolean
+>isEqual : <T extends Data, U extends Data>(a: T, b: U) => boolean
+>"a" : "a"
+>1.0 : 1.0
+>isEqual(["a"], ["a"]) : boolean
+>isEqual : <T extends Data, U extends Data>(a: T, b: U) => boolean
+>["a"] : string[]
+>"a" : "a"
+>["a"] : string[]
+>"a" : "a"
+
+const isDecimal = <T extends Data>(a: T, b: decimal): boolean => a === b;
+>isDecimal : <T extends Data>(a: T, b: decimal) => boolean
+><T extends Data>(a: T, b: decimal): boolean => a === b : <T extends Data>(a: T, b: decimal) => boolean
+>a : T
+>b : decimal
+>a === b : boolean
+>a : T
+>b : decimal
+
+console.log("decimal", isDecimal<decimal>(1.5, 1.5), isDecimal("a", 1.5));
+>console.log("decimal", isDecimal<decimal>(1.5, 1.5), isDecimal("a", 1.5)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"decimal" : "decimal"
+>isDecimal<decimal>(1.5, 1.5) : boolean
+>isDecimal : <T extends Data>(a: T, b: decimal) => boolean
+>1.5 : 1.5
+>1.5 : 1.5
+>isDecimal("a", 1.5) : boolean
+>isDecimal : <T extends Data>(a: T, b: decimal) => boolean
+>"a" : "a"
+>1.5 : 1.5
+
+const isKey = <T, U>(a: keyof T, b: keyof U): boolean => a === b;
+>isKey : <T, U>(a: keyof T, b: keyof U) => boolean
+><T, U>(a: keyof T, b: keyof U): boolean => a === b : <T, U>(a: keyof T, b: keyof U) => boolean
+>a : keyof T
+>b : keyof U
+>a === b : boolean
+>a : keyof T
+>b : keyof U
+
+console.log("keys", isKey<{ x: double }, { x: string }>("x", "x"), isKey<{ x: double }, { y: string }>("x", "y"));
+>console.log("keys", isKey<{ x: double }, { x: string }>("x", "x"), isKey<{ x: double }, { y: string }>("x", "y")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"keys" : "keys"
+>isKey<{ x: double }, { x: string }>("x", "x") : boolean
+>isKey : <T, U>(a: keyof T, b: keyof U) => boolean
+>x : double
+>x : string
+>"x" : "x"
+>"x" : "x"
+>isKey<{ x: double }, { y: string }>("x", "y") : boolean
+>isKey : <T, U>(a: keyof T, b: keyof U) => boolean
+>x : double
+>y : string
+>"x" : "x"
+>"y" : "y"
+
+class Email {
+>Email : Email
+
+    constructor(private text: string) {}
+>text : string
+}
+const isEmail = <T extends Data>(a: T, b: Email): boolean => a === b;
+>isEmail : <T extends Data>(a: T, b: Email) => boolean
+><T extends Data>(a: T, b: Email): boolean => a === b : <T extends Data>(a: T, b: Email) => boolean
+>a : T
+>b : Email
+>a === b : boolean
+>a : T
+>b : Email
+
+console.log("class", isEmail(new Email("a"), new Email("a")), isEmail({ text: "a" }, new Email("a")));
+>console.log("class", isEmail(new Email("a"), new Email("a")), isEmail({ text: "a" }, new Email("a"))) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"class" : "class"
+>isEmail(new Email("a"), new Email("a")) : boolean
+>isEmail : <T extends Data>(a: T, b: Email) => boolean
+>new Email("a") : Email
+>Email : typeof Email
+>"a" : "a"
+>new Email("a") : Email
+>Email : typeof Email
+>"a" : "a"
+>isEmail({ text: "a" }, new Email("a")) : boolean
+>isEmail : <T extends Data>(a: T, b: Email) => boolean
+>{ text: "a" } : { text: string; }
+>text : string
+>"a" : "a"
+>new Email("a") : Email
+>Email : typeof Email
+>"a" : "a"
+
+const isRest = <T extends Data>(a: { [K in keyof T]: string }, b: { x: string }): boolean => a === b;
+>isRest : <T extends Data>(a: { [K in keyof T]: string; }, b: { x: string; }) => boolean
+><T extends Data>(a: { [K in keyof T]: string }, b: { x: string }): boolean => a === b : <T extends Data>(a: { [K in keyof T]: string; }, b: { x: string; }) => boolean
+>a : { [K in keyof T]: string; }
+>b : { x: string; }
+>x : string
+>a === b : boolean
+>a : { [K in keyof T]: string; }
+>b : { x: string; }
+
+console.log("mapped type", isRest<{ x: double }>({ x: "a" }, { x: "a" }), isRest<{ y: double }>({ y: "a" }, { x: "a" }));
+>console.log("mapped type", isRest<{ x: double }>({ x: "a" }, { x: "a" }), isRest<{ y: double }>({ y: "a" }, { x: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"mapped type" : "mapped type"
+>isRest<{ x: double }>({ x: "a" }, { x: "a" }) : boolean
+>isRest : <T extends Data>(a: { [K in keyof T]: string; }, b: { x: string; }) => boolean
+>x : double
+>{ x: "a" } : { x: string; }
+>x : string
+>"a" : "a"
+>{ x: "a" } : { x: string; }
+>x : string
+>"a" : "a"
+>isRest<{ y: double }>({ y: "a" }, { x: "a" }) : boolean
+>isRest : <T extends Data>(a: { [K in keyof T]: string; }, b: { x: string; }) => boolean
+>y : double
+>{ y: "a" } : { y: string; }
+>y : string
+>"a" : "a"
+>{ x: "a" } : { x: string; }
+>x : string
+>"a" : "a"
+
+// Inside of other values
+const inList = <T extends Data & Point>(a: T[], b: Point[]): boolean => a === b;
+>inList : <T extends Data & Point>(a: T[], b: Point[]) => boolean
+><T extends Data & Point>(a: T[], b: Point[]): boolean => a === b : <T extends Data & Point>(a: T[], b: Point[]) => boolean
+>a : T[]
+>b : Point[]
+>a === b : boolean
+>a : T[]
+>b : Point[]
+
+console.log("list", inList([{ x: 1.0, y: 2.0 }], [{ x: 1.0, y: 2.0 }]), inList([{ x: 1.0, y: 2.0 }], []));
+>console.log("list", inList([{ x: 1.0, y: 2.0 }], [{ x: 1.0, y: 2.0 }]), inList([{ x: 1.0, y: 2.0 }], [])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"list" : "list"
+>inList([{ x: 1.0, y: 2.0 }], [{ x: 1.0, y: 2.0 }]) : boolean
+>inList : <T extends Data & Point>(a: T[], b: Point[]) => boolean
+>[{ x: 1.0, y: 2.0 }] : { x: double; y: double; }[]
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+>[{ x: 1.0, y: 2.0 }] : { x: double; y: double; }[]
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+>inList([{ x: 1.0, y: 2.0 }], []) : boolean
+>inList : <T extends Data & Point>(a: T[], b: Point[]) => boolean
+>[{ x: 1.0, y: 2.0 }] : { x: double; y: double; }[]
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+>[] : []
+
+const inTuple = <T extends Data & Point>(a: [T, bigint], b: [Point, bigint]): boolean => a === b;
+>inTuple : <T extends Data & Point>(a: [T, bigint], b: [Point, bigint]) => boolean
+><T extends Data & Point>(a: [T, bigint], b: [Point, bigint]): boolean => a === b : <T extends Data & Point>(a: [T, bigint], b: [Point, bigint]) => boolean
+>a : [T, bigint]
+>b : [Point, bigint]
+>a === b : boolean
+>a : [T, bigint]
+>b : [Point, bigint]
+
+console.log("tuple", inTuple([{ x: 1.0, y: 2.0 }, 1], [{ x: 1.0, y: 2.0 }, 1]), inTuple([{ x: 1.0, y: 2.0 }, 1], [{ x: 1.0, y: 2.0 }, 2]));
+>console.log("tuple", inTuple([{ x: 1.0, y: 2.0 }, 1], [{ x: 1.0, y: 2.0 }, 1]), inTuple([{ x: 1.0, y: 2.0 }, 1], [{ x: 1.0, y: 2.0 }, 2])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"tuple" : "tuple"
+>inTuple([{ x: 1.0, y: 2.0 }, 1], [{ x: 1.0, y: 2.0 }, 1]) : boolean
+>inTuple : <T extends Data & Point>(a: [T, bigint], b: [Point, bigint]) => boolean
+>[{ x: 1.0, y: 2.0 }, 1] : [{ x: double; y: double; }, bigint]
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+>1 : 1
+>[{ x: 1.0, y: 2.0 }, 1] : [{ x: double; y: double; }, bigint]
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+>1 : 1
+>inTuple([{ x: 1.0, y: 2.0 }, 1], [{ x: 1.0, y: 2.0 }, 2]) : boolean
+>inTuple : <T extends Data & Point>(a: [T, bigint], b: [Point, bigint]) => boolean
+>[{ x: 1.0, y: 2.0 }, 1] : [{ x: double; y: double; }, bigint]
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+>1 : 1
+>[{ x: 1.0, y: 2.0 }, 2] : [{ x: double; y: double; }, bigint]
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+>2 : 2
+
+const inDictionary = <T extends Data & Point>(a: { [key: string]: T }, b: { home: Point }): boolean => a === b;
+>inDictionary : <T extends Data & Point>(a: { [key: string]: T; }, b: { home: Point; }) => boolean
+><T extends Data & Point>(a: { [key: string]: T }, b: { home: Point }): boolean => a === b : <T extends Data & Point>(a: { [key: string]: T; }, b: { home: Point; }) => boolean
+>a : { [key: string]: T; }
+>key : string
+>b : { home: Point; }
+>home : Point
+>a === b : boolean
+>a : { [key: string]: T; }
+>b : { home: Point; }
+
+console.log("dictionary", inDictionary({ home: { x: 1.0, y: 2.0 } }, { home: { x: 1.0, y: 2.0 } }), inDictionary<Point>({}, { home: { x: 1.0, y: 2.0 } }));
+>console.log("dictionary", inDictionary({ home: { x: 1.0, y: 2.0 } }, { home: { x: 1.0, y: 2.0 } }), inDictionary<Point>({}, { home: { x: 1.0, y: 2.0 } })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"dictionary" : "dictionary"
+>inDictionary({ home: { x: 1.0, y: 2.0 } }, { home: { x: 1.0, y: 2.0 } }) : boolean
+>inDictionary : <T extends Data & Point>(a: { [key: string]: T; }, b: { home: Point; }) => boolean
+>{ home: { x: 1.0, y: 2.0 } } : { home: { x: double; y: double; }; }
+>home : { x: double; y: double; }
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+>{ home: { x: 1.0, y: 2.0 } } : { home: { x: double; y: double; }; }
+>home : { x: double; y: double; }
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+>inDictionary<Point>({}, { home: { x: 1.0, y: 2.0 } }) : boolean
+>inDictionary : <T extends Data & Point>(a: { [key: string]: T; }, b: { home: Point; }) => boolean
+>{} : {}
+>{ home: { x: 1.0, y: 2.0 } } : { home: { x: double; y: double; }; }
+>home : { x: double; y: double; }
+>{ x: 1.0, y: 2.0 } : { x: double; y: double; }
+>x : double
+>1.0 : 1.0
+>y : double
+>2.0 : 2.0
+
+// A constraint with an optional property
+const isNote = <T extends Data & { note?: string }>(a: T, b: { note: string }): boolean => a === b;
+>isNote : <T extends Data & { note?: string; }>(a: T, b: { note: string; }) => boolean
+><T extends Data & { note?: string }>(a: T, b: { note: string }): boolean => a === b : <T extends Data & { note?: string; }>(a: T, b: { note: string; }) => boolean
+>note : string | undefined
+>a : T
+>b : { note: string; }
+>note : string
+>a === b : boolean
+>a : T
+>b : { note: string; }
+
+console.log("optional", isNote({ note: "a" }, { note: "a" }), isNote({}, { note: "a" }));
+>console.log("optional", isNote({ note: "a" }, { note: "a" }), isNote({}, { note: "a" })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"optional" : "optional"
+>isNote({ note: "a" }, { note: "a" }) : boolean
+>isNote : <T extends Data & { note?: string; }>(a: T, b: { note: string; }) => boolean
+>{ note: "a" } : { note: string; }
+>note : string
+>"a" : "a"
+>{ note: "a" } : { note: string; }
+>note : string
+>"a" : "a"
+>isNote({}, { note: "a" }) : boolean
+>isNote : <T extends Data & { note?: string; }>(a: T, b: { note: string; }) => boolean
+>{} : {}
+>{ note: "a" } : { note: string; }
+>note : string
+>"a" : "a"
+
+const isPlain = <T extends Data & { note?: string }>(a: T, b: { note?: double }): boolean => a === b;
+>isPlain : <T extends Data & { note?: string; }>(a: T, b: { note?: double; }) => boolean
+><T extends Data & { note?: string }>(a: T, b: { note?: double }): boolean => a === b : <T extends Data & { note?: string; }>(a: T, b: { note?: double; }) => boolean
+>note : string | undefined
+>a : T
+>b : { note?: double; }
+>note : double | undefined
+>a === b : boolean
+>a : T
+>b : { note?: double; }
+
+console.log("both missing", isPlain({}, {}), isPlain({ note: "a" }, {}), isPlain({}, { note: 1.0 }));
+>console.log("both missing", isPlain({}, {}), isPlain({ note: "a" }, {}), isPlain({}, { note: 1.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"both missing" : "both missing"
+>isPlain({}, {}) : boolean
+>isPlain : <T extends Data & { note?: string; }>(a: T, b: { note?: double; }) => boolean
+>{} : {}
+>{} : {}
+>isPlain({ note: "a" }, {}) : boolean
+>isPlain : <T extends Data & { note?: string; }>(a: T, b: { note?: double; }) => boolean
+>{ note: "a" } : { note: string; }
+>note : string
+>"a" : "a"
+>{} : {}
+>isPlain({}, { note: 1.0 }) : boolean
+>isPlain : <T extends Data & { note?: string; }>(a: T, b: { note?: double; }) => boolean
+>{} : {}
+>{ note: 1.0 } : { note: double; }
+>note : double
+>1.0 : 1.0
+
+// Both can be missing or empty.
+const isSame = (draft: { note?: string }, sent: { note?: double }): boolean => draft === sent;
+>isSame : (draft: { note?: string; }, sent: { note?: double; }) => boolean
+>(draft: { note?: string }, sent: { note?: double }): boolean => draft === sent : (draft: { note?: string; }, sent: { note?: double; }) => boolean
+>draft : { note?: string; }
+>note : string | undefined
+>sent : { note?: double; }
+>note : double | undefined
+>draft === sent : boolean
+>draft : { note?: string; }
+>sent : { note?: double; }
+
+console.log("two optional", isSame({}, {}), isSame({ note: "a" }, {}), isSame({ note: "a" }, { note: 1.0 }));
+>console.log("two optional", isSame({}, {}), isSame({ note: "a" }, {}), isSame({ note: "a" }, { note: 1.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"two optional" : "two optional"
+>isSame({}, {}) : boolean
+>isSame : (draft: { note?: string; }, sent: { note?: double; }) => boolean
+>{} : {}
+>{} : {}
+>isSame({ note: "a" }, {}) : boolean
+>isSame : (draft: { note?: string; }, sent: { note?: double; }) => boolean
+>{ note: "a" } : { note: string; }
+>note : string
+>"a" : "a"
+>{} : {}
+>isSame({ note: "a" }, { note: 1.0 }) : boolean
+>isSame : (draft: { note?: string; }, sent: { note?: double; }) => boolean
+>{ note: "a" } : { note: string; }
+>note : string
+>"a" : "a"
+>{ note: 1.0 } : { note: double; }
+>note : double
+>1.0 : 1.0
+
+const areEmpty = (texts: string[], counts: double[]): boolean => texts === counts;
+>areEmpty : (texts: string[], counts: double[]) => boolean
+>(texts: string[], counts: double[]): boolean => texts === counts : (texts: string[], counts: double[]) => boolean
+>texts : string[]
+>counts : double[]
+>texts === counts : boolean
+>texts : string[]
+>counts : double[]
+
+console.log("empty lists", areEmpty([], []), areEmpty(["a"], [1.0]));
+>console.log("empty lists", areEmpty([], []), areEmpty(["a"], [1.0])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"empty lists" : "empty lists"
+>areEmpty([], []) : boolean
+>areEmpty : (texts: string[], counts: double[]) => boolean
+>[] : []
+>[] : []
+>areEmpty(["a"], [1.0]) : boolean
+>areEmpty : (texts: string[], counts: double[]) => boolean
+>["a"] : string[]
+>"a" : "a"
+>[1.0] : double[]
+>1.0 : 1.0
+
+const areEmptyEntries = (texts: { [key: string]: string }, counts: { [key: string]: double }): boolean => texts === counts;
+>areEmptyEntries : (texts: { [key: string]: string; }, counts: { [key: string]: double; }) => boolean
+>(texts: { [key: string]: string }, counts: { [key: string]: double }): boolean => texts === counts : (texts: { [key: string]: string; }, counts: { [key: string]: double; }) => boolean
+>texts : { [key: string]: string; }
+>key : string
+>counts : { [key: string]: double; }
+>key : string
+>texts === counts : boolean
+>texts : { [key: string]: string; }
+>counts : { [key: string]: double; }
+
+console.log("empty dictionaries", areEmptyEntries({}, {}), areEmptyEntries({ a: "b" }, { a: 1.0 }));
+>console.log("empty dictionaries", areEmptyEntries({}, {}), areEmptyEntries({ a: "b" }, { a: 1.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"empty dictionaries" : "empty dictionaries"
+>areEmptyEntries({}, {}) : boolean
+>areEmptyEntries : (texts: { [key: string]: string; }, counts: { [key: string]: double; }) => boolean
+>{} : {}
+>{} : {}
+>areEmptyEntries({ a: "b" }, { a: 1.0 }) : boolean
+>areEmptyEntries : (texts: { [key: string]: string; }, counts: { [key: string]: double; }) => boolean
+>{ a: "b" } : { a: string; }
+>a : string
+>"b" : "b"
+>{ a: 1.0 } : { a: double; }
+>a : double
+>1.0 : 1.0
+
+const isEmptyList = (texts: string[], none: []): boolean => texts === none;
+>isEmptyList : (texts: string[], none: []) => boolean
+>(texts: string[], none: []): boolean => texts === none : (texts: string[], none: []) => boolean
+>texts : string[]
+>none : []
+>texts === none : boolean
+>texts : string[]
+>none : []
+
+console.log("empty list", isEmptyList([], []), isEmptyList(["a"], []));
+>console.log("empty list", isEmptyList([], []), isEmptyList(["a"], [])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"empty list" : "empty list"
+>isEmptyList([], []) : boolean
+>isEmptyList : (texts: string[], none: []) => boolean
+>[] : []
+>[] : []
+>isEmptyList(["a"], []) : boolean
+>isEmptyList : (texts: string[], none: []) => boolean
+>["a"] : string[]
+>"a" : "a"
+>[] : []
+
+const hasNoRest = (a: [string, ...double[]], b: [string, ...string[]]): boolean => a === b;
+>hasNoRest : (a: [string, ...double[]], b: [string, ...string[]]) => boolean
+>(a: [string, ...double[]], b: [string, ...string[]]): boolean => a === b : (a: [string, ...double[]], b: [string, ...string[]]) => boolean
+>a : [string, ...double[]]
+>b : [string, ...string[]]
+>a === b : boolean
+>a : [string, ...double[]]
+>b : [string, ...string[]]
+
+console.log("rest", hasNoRest(["a"], ["a"]), hasNoRest(["a", 1.0], ["a", "b"]));
+>console.log("rest", hasNoRest(["a"], ["a"]), hasNoRest(["a", 1.0], ["a", "b"])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"rest" : "rest"
+>hasNoRest(["a"], ["a"]) : boolean
+>hasNoRest : (a: [string, ...double[]], b: [string, ...string[]]) => boolean
+>["a"] : [string]
+>"a" : "a"
+>["a"] : [string]
+>"a" : "a"
+>hasNoRest(["a", 1.0], ["a", "b"]) : boolean
+>hasNoRest : (a: [string, ...double[]], b: [string, ...string[]]) => boolean
+>["a", 1.0] : [string, double]
+>"a" : "a"
+>1.0 : 1.0
+>["a", "b"] : [string, string]
+>"a" : "a"
+>"b" : "b"
+
+const endsAlike = <T extends string[]>(a: [...T, bigint], b: [string, bigint]): boolean => a === b;
+>endsAlike : <T extends string[]>(a: [...T, bigint], b: [string, bigint]) => boolean
+><T extends string[]>(a: [...T, bigint], b: [string, bigint]): boolean => a === b : <T extends string[]>(a: [...T, bigint], b: [string, bigint]) => boolean
+>a : [...T, bigint]
+>b : [string, bigint]
+>a === b : boolean
+>a : [...T, bigint]
+>b : [string, bigint]
+
+console.log("end", endsAlike<["a"]>(["a", 1], ["a", 1]), endsAlike<["a"]>(["a", 1], ["a", 2]));
+>console.log("end", endsAlike<["a"]>(["a", 1], ["a", 1]), endsAlike<["a"]>(["a", 1], ["a", 2])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"end" : "end"
+>endsAlike<["a"]>(["a", 1], ["a", 1]) : boolean
+>endsAlike : <T extends string[]>(a: [...T, bigint], b: [string, bigint]) => boolean
+>["a", 1] : ["a", bigint]
+>"a" : "a"
+>1 : 1
+>["a", 1] : [string, bigint]
+>"a" : "a"
+>1 : 1
+>endsAlike<["a"]>(["a", 1], ["a", 2]) : boolean
+>endsAlike : <T extends string[]>(a: [...T, bigint], b: [string, bigint]) => boolean
+>["a", 1] : ["a", bigint]
+>"a" : "a"
+>1 : 1
+>["a", 2] : [string, bigint]
+>"a" : "a"
+>2 : 2
+
+// Several types of keys
+type Mixed = { [key: string]: double | string; [key: `count-${string}`]: double };
+>Mixed : Mixed
+>key : string
+>key : `count-${string}`
+
+const isMixed = (a: Mixed, b: { "count-a": double }): boolean => a === b;
+>isMixed : (a: Mixed, b: { "count-a": double; }) => boolean
+>(a: Mixed, b: { "count-a": double }): boolean => a === b : (a: Mixed, b: { "count-a": double; }) => boolean
+>a : Mixed
+>b : { "count-a": double; }
+>"count-a" : double
+>a === b : boolean
+>a : Mixed
+>b : { "count-a": double; }
+
+console.log("mixed keys", isMixed({ "count-a": 1.0 }, { "count-a": 1.0 }), isMixed({ "count-a": 1.0, b: "a" }, { "count-a": 1.0 }));
+>console.log("mixed keys", isMixed({ "count-a": 1.0 }, { "count-a": 1.0 }), isMixed({ "count-a": 1.0, b: "a" }, { "count-a": 1.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"mixed keys" : "mixed keys"
+>isMixed({ "count-a": 1.0 }, { "count-a": 1.0 }) : boolean
+>isMixed : (a: Mixed, b: { "count-a": double; }) => boolean
+>{ "count-a": 1.0 } : { "count-a": double; }
+>"count-a" : double
+>1.0 : 1.0
+>{ "count-a": 1.0 } : { "count-a": double; }
+>"count-a" : double
+>1.0 : 1.0
+>isMixed({ "count-a": 1.0, b: "a" }, { "count-a": 1.0 }) : boolean
+>isMixed : (a: Mixed, b: { "count-a": double; }) => boolean
+>{ "count-a": 1.0, b: "a" } : { "count-a": double; b: string; }
+>"count-a" : double
+>1.0 : 1.0
+>b : string
+>"a" : "a"
+>{ "count-a": 1.0 } : { "count-a": double; }
+>"count-a" : double
+>1.0 : 1.0
+
+// Recursive types
+type Tree = { name: string; note?: string; children: Tree[] };
+>Tree : Tree
+>name : string
+>note : string | undefined
+>children : Tree[]
+
+type Counted = { name: string; note?: double; children: Counted[] };
+>Counted : Counted
+>name : string
+>note : double | undefined
+>children : Counted[]
+
+const isTree = (a: Tree, b: Counted): boolean => a === b;
+>isTree : (a: Tree, b: Counted) => boolean
+>(a: Tree, b: Counted): boolean => a === b : (a: Tree, b: Counted) => boolean
+>a : Tree
+>b : Counted
+>a === b : boolean
+>a : Tree
+>b : Counted
+
+console.log("recursive", isTree({ name: "a", children: [{ name: "b", children: [] }] }, { name: "a", children: [{ name: "b", children: [] }] }), isTree({ name: "a", note: "b", children: [] }, { name: "a", children: [] }));
+>console.log("recursive", isTree({ name: "a", children: [{ name: "b", children: [] }] }, { name: "a", children: [{ name: "b", children: [] }] }), isTree({ name: "a", note: "b", children: [] }, { name: "a", children: [] })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"recursive" : "recursive"
+>isTree({ name: "a", children: [{ name: "b", children: [] }] }, { name: "a", children: [{ name: "b", children: [] }] }) : boolean
+>isTree : (a: Tree, b: Counted) => boolean
+>{ name: "a", children: [{ name: "b", children: [] }] } : { name: string; children: { name: string; children: []; }[]; }
+>name : string
+>"a" : "a"
+>children : { name: string; children: []; }[]
+>[{ name: "b", children: [] }] : { name: string; children: []; }[]
+>{ name: "b", children: [] } : { name: string; children: []; }
+>name : string
+>"b" : "b"
+>children : []
+>[] : []
+>{ name: "a", children: [{ name: "b", children: [] }] } : { name: string; children: { name: string; children: []; }[]; }
+>name : string
+>"a" : "a"
+>children : { name: string; children: []; }[]
+>[{ name: "b", children: [] }] : { name: string; children: []; }[]
+>{ name: "b", children: [] } : { name: string; children: []; }
+>name : string
+>"b" : "b"
+>children : []
+>[] : []
+>isTree({ name: "a", note: "b", children: [] }, { name: "a", children: [] }) : boolean
+>isTree : (a: Tree, b: Counted) => boolean
+>{ name: "a", note: "b", children: [] } : { name: string; note: string; children: []; }
+>name : string
+>"a" : "a"
+>note : string
+>"b" : "b"
+>children : []
+>[] : []
+>{ name: "a", children: [] } : { name: string; children: []; }
+>name : string
+>"a" : "a"
+>children : []
+>[] : []
+
+const isNode = <T extends Data & { name: string }>(a: T, b: Tree): boolean => a === b;
+>isNode : <T extends Data & { name: string; }>(a: T, b: Tree) => boolean
+><T extends Data & { name: string }>(a: T, b: Tree): boolean => a === b : <T extends Data & { name: string; }>(a: T, b: Tree) => boolean
+>name : string
+>a : T
+>b : Tree
+>a === b : boolean
+>a : T
+>b : Tree
+
+console.log("recursive and generic", isNode<Tree>({ name: "a", children: [] }, { name: "a", children: [] }), isNode({ name: "a" }, { name: "a", children: [] }));
+>console.log("recursive and generic", isNode<Tree>({ name: "a", children: [] }, { name: "a", children: [] }), isNode({ name: "a" }, { name: "a", children: [] })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"recursive and generic" : "recursive and generic"
+>isNode<Tree>({ name: "a", children: [] }, { name: "a", children: [] }) : boolean
+>isNode : <T extends Data & { name: string; }>(a: T, b: Tree) => boolean
+>{ name: "a", children: [] } : { name: string; children: []; }
+>name : string
+>"a" : "a"
+>children : []
+>[] : []
+>{ name: "a", children: [] } : { name: string; children: []; }
+>name : string
+>"a" : "a"
+>children : []
+>[] : []
+>isNode({ name: "a" }, { name: "a", children: [] }) : boolean
+>isNode : <T extends Data & { name: string; }>(a: T, b: Tree) => boolean
+>{ name: "a" } : { name: string; }
+>name : string
+>"a" : "a"
+>{ name: "a", children: [] } : { name: string; children: []; }
+>name : string
+>"a" : "a"
+>children : []
+>[] : []
+
+type Growing<T> = { value: T; next?: Growing<T[]> };
+>Growing : Growing<T>
+>value : T
+>next : Growing<T[]> | undefined
+
+const isGrowing = <T extends Data>(a: T | undefined, b: Growing<double> | undefined): boolean => a === b;
+>isGrowing : <T extends Data>(a: T | undefined, b: Growing<double> | undefined) => boolean
+><T extends Data>(a: T | undefined, b: Growing<double> | undefined): boolean => a === b : <T extends Data>(a: T | undefined, b: Growing<double> | undefined) => boolean
+>a : T | undefined
+>b : Growing<double> | undefined
+>a === b : boolean
+>a : T | undefined
+>b : Growing<double> | undefined
+
+console.log("growing", isGrowing<Growing<double>>({ value: 1.0 }, { value: 1.0 }), isGrowing({ value: 1.0, name: "a" }, { value: 1.0 }));
+>console.log("growing", isGrowing<Growing<double>>({ value: 1.0 }, { value: 1.0 }), isGrowing({ value: 1.0, name: "a" }, { value: 1.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"growing" : "growing"
+>isGrowing<Growing<double>>({ value: 1.0 }, { value: 1.0 }) : boolean
+>isGrowing : <T extends Data>(a: T | undefined, b: Growing<double> | undefined) => boolean
+>{ value: 1.0 } : { value: double; }
+>value : double
+>1.0 : 1.0
+>{ value: 1.0 } : { value: double; }
+>value : double
+>1.0 : 1.0
+>isGrowing({ value: 1.0, name: "a" }, { value: 1.0 }) : boolean
+>isGrowing : <T extends Data>(a: T | undefined, b: Growing<double> | undefined) => boolean
+>{ value: 1.0, name: "a" } : { value: double; name: string; }
+>value : double
+>1.0 : 1.0
+>name : string
+>"a" : "a"
+>{ value: 1.0 } : { value: double; }
+>value : double
+>1.0 : 1.0
+
+// A whole value can be compared with `undefined` or `null`.
+const isNothing = (name: string): boolean => name === undefined || null === name;
+>isNothing : (name: string) => boolean
+>(name: string): boolean => name === undefined || null === name : (name: string) => boolean
+>name : string
+>name === undefined || null === name : boolean
+>name === undefined : boolean
+>name : string
+>undefined : undefined
+>null === name : boolean
+>name : string
+
+const isNothingOf = <T>(value: T, items: string[]): boolean => value === undefined || items === null;
+>isNothingOf : <T>(value: T, items: string[]) => boolean
+><T>(value: T, items: string[]): boolean => value === undefined || items === null : <T>(value: T, items: string[]) => boolean
+>value : T
+>items : string[]
+>value === undefined || items === null : boolean
+>value === undefined : boolean
+>value : T
+>undefined : undefined
+>items === null : boolean
+>items : string[]
+
+console.log("nothing", isNothing("a"), isNothingOf(1, []), isNothingOf(undefined, []));
+>console.log("nothing", isNothing("a"), isNothingOf(1, []), isNothingOf(undefined, [])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"nothing" : "nothing"
+>isNothing("a") : boolean
+>isNothing : (name: string) => boolean
+>"a" : "a"
+>isNothingOf(1, []) : boolean
+>isNothingOf : <T>(value: T, items: string[]) => boolean
+>1 : 1
+>[] : []
+>isNothingOf(undefined, []) : boolean
+>isNothingOf : <T>(value: T, items: string[]) => boolean
+>undefined : undefined
+>[] : []
+
+// A literal widens next to the value of a type parameter, also inside of a record.
+const isOne = <T extends Data>(a: T, b: { x: 1 }): boolean => a === b;
+>isOne : <T extends Data>(a: T, b: { x: 1; }) => boolean
+><T extends Data>(a: T, b: { x: 1 }): boolean => a === b : <T extends Data>(a: T, b: { x: 1; }) => boolean
+>a : T
+>b : { x: 1; }
+>x : 1
+>a === b : boolean
+>a : T
+>b : { x: 1; }
+
+const stored: (<T extends Data>(a: T, b: { x: 1 }) => boolean)[] = [isOne];
+>stored : (<T extends Data>(a: T, b: { x: 1; }) => boolean)[]
+>a : T
+>b : { x: 1; }
+>x : 1
+>[isOne] : (<T extends Data>(a: T, b: { x: 1; }) => boolean)[]
+>isOne : <T extends Data>(a: T, b: { x: 1; }) => boolean
+
+console.log("literal", isOne({ x: 1.0 }, { x: 1 }), isOne<{ x: bigint }>({ x: 1 }, { x: 1 }), isOne({ x: 2.0 }, { x: 1 }), isOne("a", { x: 1 }));
+>console.log("literal", isOne({ x: 1.0 }, { x: 1 }), isOne<{ x: bigint }>({ x: 1 }, { x: 1 }), isOne({ x: 2.0 }, { x: 1 }), isOne("a", { x: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"literal" : "literal"
+>isOne({ x: 1.0 }, { x: 1 }) : boolean
+>isOne : <T extends Data>(a: T, b: { x: 1; }) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>isOne<{ x: bigint }>({ x: 1 }, { x: 1 }) : boolean
+>isOne : <T extends Data>(a: T, b: { x: 1; }) => boolean
+>x : bigint
+>{ x: 1 } : { x: bigint; }
+>x : bigint
+>1 : 1
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>isOne({ x: 2.0 }, { x: 1 }) : boolean
+>isOne : <T extends Data>(a: T, b: { x: 1; }) => boolean
+>{ x: 2.0 } : { x: double; }
+>x : double
+>2.0 : 2.0
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>isOne("a", { x: 1 }) : boolean
+>isOne : <T extends Data>(a: T, b: { x: 1; }) => boolean
+>"a" : "a"
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+
+const isOneOrText = <T extends Data>(a: string | T, b: string | { x: 1 }[]): boolean => a === b;
+>isOneOrText : <T extends Data>(a: string | T, b: string | { x: 1; }[]) => boolean
+><T extends Data>(a: string | T, b: string | { x: 1 }[]): boolean => a === b : <T extends Data>(a: string | T, b: string | { x: 1; }[]) => boolean
+>a : string | T
+>b : string | { x: 1; }[]
+>x : 1
+>a === b : boolean
+>a : string | T
+>b : string | { x: 1; }[]
+
+console.log("literal in a list", isOneOrText([{ x: 1.0 }], [{ x: 1 }]), isOneOrText("a", "a"));
+>console.log("literal in a list", isOneOrText([{ x: 1.0 }], [{ x: 1 }]), isOneOrText("a", "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"literal in a list" : "literal in a list"
+>isOneOrText([{ x: 1.0 }], [{ x: 1 }]) : boolean
+>isOneOrText : <T extends Data>(a: string | T, b: string | { x: 1; }[]) => boolean
+>[{ x: 1.0 }] : { x: double; }[]
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>[{ x: 1 }] : { x: 1; }[]
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>isOneOrText("a", "a") : boolean
+>isOneOrText : <T extends Data>(a: string | T, b: string | { x: 1; }[]) => boolean
+>"a" : "a"
+>"a" : "a"
+
+const isWidened = <T extends Data>(a: T | { x: 1 }, b: { x: double }): boolean => a === b;
+>isWidened : <T extends Data>(a: T | { x: 1; }, b: { x: double; }) => boolean
+><T extends Data>(a: T | { x: 1 }, b: { x: double }): boolean => a === b : <T extends Data>(a: T | { x: 1; }, b: { x: double; }) => boolean
+>a : T | { x: 1; }
+>x : 1
+>b : { x: double; }
+>x : double
+>a === b : boolean
+>a : T | { x: 1; }
+>b : { x: double; }
+
+console.log("version", isWidened<string>({ x: 1 }, { x: 1.0 }), isWidened<{ x: double }>({ x: 1.0 }, { x: 1.0 }));
+>console.log("version", isWidened<string>({ x: 1 }, { x: 1.0 }), isWidened<{ x: double }>({ x: 1.0 }, { x: 1.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"version" : "version"
+>isWidened<string>({ x: 1 }, { x: 1.0 }) : boolean
+>isWidened : <T extends Data>(a: T | { x: 1; }, b: { x: double; }) => boolean
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>isWidened<{ x: double }>({ x: 1.0 }, { x: 1.0 }) : boolean
+>isWidened : <T extends Data>(a: T | { x: 1; }, b: { x: double; }) => boolean
+>x : double
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+
+const areOnes = <T extends Data>(a: { [K in keyof T]: 1 }, b: { [key: string]: double }): boolean => a === b;
+>areOnes : <T extends Data>(a: { [K in keyof T]: 1; }, b: { [key: string]: double; }) => boolean
+><T extends Data>(a: { [K in keyof T]: 1 }, b: { [key: string]: double }): boolean => a === b : <T extends Data>(a: { [K in keyof T]: 1; }, b: { [key: string]: double; }) => boolean
+>a : { [K in keyof T]: 1; }
+>b : { [key: string]: double; }
+>key : string
+>a === b : boolean
+>a : { [K in keyof T]: 1; }
+>b : { [key: string]: double; }
+
+console.log("literal in a mapped type", areOnes<{ x: string }>({ x: 1 }, { x: 1.0 }), areOnes<{ x: string }>({ x: 1 }, { x: 2.0 }));
+>console.log("literal in a mapped type", areOnes<{ x: string }>({ x: 1 }, { x: 1.0 }), areOnes<{ x: string }>({ x: 1 }, { x: 2.0 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"literal in a mapped type" : "literal in a mapped type"
+>areOnes<{ x: string }>({ x: 1 }, { x: 1.0 }) : boolean
+>areOnes : <T extends Data>(a: { [K in keyof T]: 1; }, b: { [key: string]: double; }) => boolean
+>x : string
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>areOnes<{ x: string }>({ x: 1 }, { x: 2.0 }) : boolean
+>areOnes : <T extends Data>(a: { [K in keyof T]: 1; }, b: { [key: string]: double; }) => boolean
+>x : string
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>{ x: 2.0 } : { x: double; }
+>x : double
+>2.0 : 2.0
+
+// After the comparison, `a` still has the type `T`.
+const either = <T extends string, U extends string>(a: T, b: U): string => {
+>either : <T extends string, U extends string>(a: T, b: U) => string
+><T extends string, U extends string>(a: T, b: U): string => {    if (a === b) {        const same: string = a;        return same;    }    return `${a} ${b}`;} : <T extends string, U extends string>(a: T, b: U) => string
+>a : T
+>b : U
+
+    if (a === b) {
+>a === b : boolean
+>a : T
+>b : U
+
+        const same: string = a;
+>same : string
+>a : T
+
+        return same;
+>same : string
+    }
+    return `${a} ${b}`;
+>`${a} ${b}` : string
+>a : T
+>b : U
+
+};
+console.log("narrowing", either("a", "a"), either("a", "b"));
+>console.log("narrowing", either("a", "a"), either("a", "b")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"narrowing" : "narrowing"
+>either("a", "a") : string
+>either : <T extends string, U extends string>(a: T, b: U) => string
+>"a" : "a"
+>"a" : "a"
+>either("a", "b") : string
+>either : <T extends string, U extends string>(a: T, b: U) => string
+>"a" : "a"
+>"b" : "b"
+
+// The constraint `{}` accepts only records and dictionaries, so only one side can have a function.
+type Run = () => double;
+>Run : Run
+
+const isRecord = <T extends {}>(a: string | T, b: string | Run): boolean => a === b;
+>isRecord : <T extends {}>(a: string | T, b: string | Run) => boolean
+><T extends {}>(a: string | T, b: string | Run): boolean => a === b : <T extends {}>(a: string | T, b: string | Run) => boolean
+>a : string | T
+>b : string | Run
+>a === b : boolean
+>a : string | T
+>b : string | Run
+
+const isRecordOrList = <T extends {}, U extends Run[]>(a: string | T, b: string | U): boolean => a === b;
+>isRecordOrList : <T extends {}, U extends Run[]>(a: string | T, b: string | U) => boolean
+><T extends {}, U extends Run[]>(a: string | T, b: string | U): boolean => a === b : <T extends {}, U extends Run[]>(a: string | T, b: string | U) => boolean
+>a : string | T
+>b : string | U
+>a === b : boolean
+>a : string | T
+>b : string | U
+
+console.log("empty constraint", isRecord({ x: 1.0 }, () => 1.0), isRecord("a", "a"), isRecordOrList({ x: 1.0 }, [() => 1.0]));
+>console.log("empty constraint", isRecord({ x: 1.0 }, () => 1.0), isRecord("a", "a"), isRecordOrList({ x: 1.0 }, [() => 1.0])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"empty constraint" : "empty constraint"
+>isRecord({ x: 1.0 }, () => 1.0) : boolean
+>isRecord : <T extends {}>(a: string | T, b: string | Run) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>() => 1.0 : () => double
+>1.0 : 1.0
+>isRecord("a", "a") : boolean
+>isRecord : <T extends {}>(a: string | T, b: string | Run) => boolean
+>"a" : "a"
+>"a" : "a"
+>isRecordOrList({ x: 1.0 }, [() => 1.0]) : boolean
+>isRecordOrList : <T extends {}, U extends Run[]>(a: string | T, b: string | U) => boolean
+>{ x: 1.0 } : { x: double; }
+>x : double
+>1.0 : 1.0
+>[() => 1.0] : (() => double)[]
+>() => 1.0 : () => double
+>1.0 : 1.0
+

@@ -26,7 +26,3 @@ const l = (p: { [key: `data-${string}`]: string }, q: { id: string }): boolean =
 // The constraint rules out `undefined`.
 const m = <T extends Data & { x: double }>(p: { k: string; v: T }, q: { k: string }): boolean => p === q;
 const n = <T extends string>(p: { k: string; v: T }, q: { k: string }): boolean => p === q;
-
-// Two lists or dictionaries whose elements are never equal are only equal if both are empty.
-const o = (p: { k?: double; list: string[] }, q: { list: boolean[] }): boolean => p === q;
-const p = (p: { [key: string]: string }, q: { [key: string]: double }): boolean => p === q;

@@ -3,6 +3,7 @@ package checker
 import (
 	"fmt"
 	"maps"
+	"math"
 	"slices"
 	"strconv"
 
@@ -26,41 +27,48 @@ import (
 
 // A comparison describes two types whose values are compared with `===`.
 type comparison struct {
-	possible bool // Two members can be equal
-	// Values can be equal although the comparison is a mistake, because two lists or dictionaries can be empty, or a type argument
-	// can be the other type.
-	mistaken  bool
+	possible  bool // Two values can be equal
 	different [2]*Type
 	function  bool  // Both sides can have a function at the same place
 	generic   *Type // The type parameter that can stand for a type with functions
 	literals  [2]literalComparisons
 	kinds     [2]numberKinds
-	objects   bool // Both sides can be an object
-	doubles   bool // Both sides can be `NaN`
-	simple    bool // JavaScript's `==` is right for the values that can be equal
-	open      bool // Whether a literal widens depends on a type parameter
-	endless   bool // The types contain ever larger types, so not all parts are known
-	pairs     []*memberPair
-}
-
-// mayBeEqual reports whether the runtime can find two values equal, also if the comparison is an error. As part of a union, such
-// a comparison is no error, and its result has to be right.
-func (r *comparison) mayBeEqual() bool {
-	return r.possible || r.mistaken
+	objects   bool          // Both sides can be an object
+	doubles   bool          // Both sides can be `NaN`
+	simple    bool          // JavaScript's `==` is right for the values that can be equal
+	open      bool          // Whether a literal widens depends on a type parameter
+	endless   bool          // The types contain ever larger types, so not all parts are known
+	members   []*memberPair // All pairs of members, which decide whether values can be equal
+	pairs     []*memberPair // Those that can both be objects, whose contents are compared
 }
 
 // A memberPair describes two members of the types in a comparison.
 type memberPair struct {
-	comparison
-	parts    map[string]*comparison
-	rest     *comparison   // For the elements of an array and the values of a dictionary
-	blockers []*comparison // The parts that both values have and that are never equal
-	left     *Type
-	right    *Type
+	possible  bool // Two values can be equal, see settle
+	never     bool // They can't, whatever the parts are
+	different [2]*Type
+	function  bool
+	generic   *Type
+	endless   bool
+	parts     map[string]*comparison
+	rest      *comparison   // For the elements of an array and the values of a dictionary
+	uses      []*comparison // All parts
+	required  []*comparison // The parts that both values have
+	last      []*comparison // Elements after a rest element, which both values have
+	blockers  []*comparison // The parts that both values have and that are never equal
+	left      *Type
+	right     *Type
+	// Compares the constraints instead, if a member is a type parameter. The parameters are for errors about functions.
+	constraint *comparison
+	parameters []*Type
 	// Both values can have either type, so their numbers are compared as those of one type.
 	isShared bool
-	// A member is a type parameter that can stand for an object.
+	// One of the members is a constraint. Its undeclared properties are known only as far as the other one declares them.
+	isOpen bool
+	// Both are, or their contents aren't known at all.
 	isOpaque bool
+	// One of them is a mapped type over the keys of a type parameter, and literals in the types could widen.
+	mayWiden bool
 }
 
 // The comparisons of the `bigint` and `double` values of one side with other types of numbers.
@@ -139,13 +147,11 @@ func (c *Checker) getNumberKinds(t *Type) numberKinds {
 					kinds.others = true
 					continue
 				}
-				own := c.getNumberKinds(constraint)
+				own := c.getNumberKindsOfConstraint(constraint)
 				own.genericBigInt, own.genericDouble = own.hasBigInt(), own.hasDouble()
 				if own.genericBigInt || own.genericDouble || own.decimal {
 					own.parameters = []*Type{t}
 				}
-				// A type parameter isn't a literal type, also if its constraint is one.
-				own.bigint, own.double, own.literals = own.bigint || own.hasLiteral(TypeFlagsBigIntLiteral), own.double || own.hasLiteral(TypeFlagsNumberLiteral), nil
 				kinds = kinds.merge(own)
 			default:
 				kinds.others = true
@@ -154,6 +160,13 @@ func (c *Checker) getNumberKinds(t *Type) numberKinds {
 	}
 	add(t)
 	return kinds
+}
+
+// getNumberKindsOfConstraint returns the numbers of a type parameter, which isn't a literal type, also if its constraint is one.
+func (c *Checker) getNumberKindsOfConstraint(constraint *Type) numberKinds {
+	k := c.getNumberKinds(constraint)
+	k.bigint, k.double, k.literals = k.bigint || k.hasLiteral(TypeFlagsBigIntLiteral), k.double || k.hasLiteral(TypeFlagsNumberLiteral), nil
+	return k
 }
 
 func (k numberKinds) merge(other numberKinds) numberKinds {
@@ -274,33 +287,45 @@ func (c *Checker) getComparedType(t *Type, other *Type) *Type {
 	})
 }
 
+// A comparedSide says how to read a type on one side of a comparison.
+type comparedSide struct {
+	// It is the constraint of a type parameter, whose type argument can declare more properties.
+	isConstraint bool
+	// The values contain no function, because of `Data`.
+	isData bool
+}
+
 type comparisonPair struct {
-	left, right *Type
+	left, right         *Type
+	leftSide, rightSide comparedSide
 }
 
 type comparer struct {
-	c     *Checker
-	p     *conversionPlanner
-	pairs map[comparisonPair]*comparison
-	depth int
+	c           *Checker
+	p           *conversionPlanner
+	pairs       map[comparisonPair]*comparison
+	comparisons []*comparison
+	depth       int
 }
 
 // getComparison describes the comparison of the operands of `===`, whose types getComparedType has converted.
 func (c *Checker) getComparison(left *Type, right *Type) *comparison {
 	r := &comparer{c: c, p: &conversionPlanner{c: c}, pairs: make(map[comparisonPair]*comparison)}
-	return r.compare(left, right)
+	result := r.compare(left, comparedSide{}, right, comparedSide{})
+	r.settle()
+	return result
 }
 
-func (r *comparer) compare(left *Type, right *Type) *comparison {
+func (r *comparer) compare(left *Type, leftSide comparedSide, right *Type, rightSide comparedSide) *comparison {
 	c := r.c
 	left, right = r.p.normalize(left), r.p.normalize(right)
-	key := comparisonPair{left, right}
+	key := comparisonPair{left, right, leftSide, rightSide}
 	if result := r.pairs[key]; result != nil {
 		return result
 	}
-	// The assumption for recursive types, which holds as long as nothing contradicts it.
-	result := &comparison{possible: true}
+	result := &comparison{}
 	r.pairs[key] = result
+	r.comparisons = append(r.comparisons, result)
 	if r.depth >= maxConversionDepth || len(r.pairs) > maxConversionPlans {
 		result.endless = true
 		return result
@@ -308,7 +333,13 @@ func (r *comparer) compare(left *Type, right *Type) *comparison {
 	r.depth++
 	defer func() { r.depth-- }()
 
-	leftKinds, rightKinds := c.getNumberKinds(left), c.getNumberKinds(right)
+	getKinds := func(t *Type, side comparedSide) numberKinds {
+		if side.isConstraint {
+			return c.getNumberKindsOfConstraint(t)
+		}
+		return c.getNumberKinds(t)
+	}
+	leftKinds, rightKinds := getKinds(left, leftSide), getKinds(right, rightSide)
 	result.kinds = [2]numberKinds{leftKinds, rightKinds}
 	result.literals = [2]literalComparisons{c.compareLiterals(&leftKinds, &rightKinds), c.compareLiterals(&rightKinds, &leftKinds)}
 	result.open = leftKinds.hasOpenLiterals(&rightKinds) || rightKinds.hasOpenLiterals(&leftKinds)
@@ -316,41 +347,107 @@ func (r *comparer) compare(left *Type, right *Type) *comparison {
 	result.simple = !leftKinds.others && !rightKinds.others && !leftKinds.unknown && !rightKinds.unknown && !leftKinds.decimal && !rightKinds.decimal &&
 		!(leftKinds.null && rightKinds.undefined) && !(leftKinds.undefined && rightKinds.null)
 	leftMembers, rightMembers := left.Distributed(), right.Distributed()
-	possible, mistaken := false, false
 	for _, l := range leftMembers {
 		for _, m := range rightMembers {
-			pair := r.compareMembers(l, m)
+			pair := r.compareMembers(l, leftSide, m, rightSide)
+			result.members = append(result.members, pair)
 			isObject := r.mayBeObject(l) && r.mayBeObject(m)
 			result.objects = result.objects || isObject
-			result.function = result.function || pair.function
-			result.endless = result.endless || pair.endless
-			result.generic = core.OrElse(result.generic, pair.generic)
-			mistaken = mistaken || pair.mayBeEqual()
-			if pair.possible {
-				possible = true
-			} else if result.different[0] == nil {
-				result.different = pair.different
-			}
 			if !isObject || l == m && left == right && r.depth == 1 {
 				continue
 			}
-			if l == m {
+			if l == m && !leftSide.isConstraint && !rightSide.isConstraint {
 				// So far, only its functions were looked for.
 				if c.dataTypes[l].grows {
 					// No literal widens in it, so its contents only matter next to those of other members.
-					pair = &memberPair{possible: true, endless: true}
+					pair = &memberPair{endless: true}
 				} else {
-					pair = r.compareContents(l, m)
+					pair = r.compareContents(l, leftSide, m, rightSide)
 				}
 			}
 			pair.left, pair.right = l, m
 			pair.isShared = slices.Contains(rightMembers, l) && slices.Contains(leftMembers, m)
-			pair.isOpaque = r.p.isGeneric(l) || r.p.isGeneric(m)
+			pair.isOpen = leftSide.isConstraint || rightSide.isConstraint
+			pair.isOpaque = pair.isOpaque || leftSide.isConstraint && rightSide.isConstraint || pair.constraint == nil && (r.isOpenMember(l) || r.isOpenMember(m))
 			result.pairs = append(result.pairs, pair)
 		}
 	}
-	result.possible, result.mistaken = possible, mistaken && !possible
 	return result
+}
+
+// settle decides which values can be equal after all types were compared. Values are finite, so two recursive types only have
+// equal values if some of them are equal without looking at the types again. That's why this starts with "never equal".
+func (r *comparer) settle() {
+	isPossible := func(part *comparison) bool { return part.possible }
+	mayBeEqual := func(pair *memberPair) bool {
+		return !pair.never && core.Every(pair.required, isPossible) && core.Every(pair.last, isPossible) && (pair.constraint == nil || pair.constraint.possible)
+	}
+	repeat := func(update func(result *comparison) bool) {
+		for changed := true; changed; {
+			changed = false
+			for _, result := range slices.Backward(r.comparisons) {
+				changed = update(result) || changed
+			}
+		}
+	}
+	repeat(func(result *comparison) bool {
+		if result.possible || !result.endless && !core.Some(result.members, mayBeEqual) {
+			return false
+		}
+		result.possible = true
+		return true
+	})
+	for _, result := range slices.Backward(r.comparisons) {
+		for _, pairs := range [][]*memberPair{result.members, result.pairs} {
+			for _, pair := range pairs {
+				pair.possible = mayBeEqual(pair)
+				pair.blockers = core.Filter(pair.required, func(part *comparison) bool { return !part.possible })
+				if pair.constraint != nil && !pair.possible {
+					pair.different = pair.constraint.different
+				}
+				if result.different[0] == nil {
+					result.different = pair.different
+				}
+			}
+		}
+	}
+	// Parts of values that are never equal aren't compared, so their functions don't matter.
+	repeat(func(result *comparison) bool {
+		before := [3]bool{result.function, result.endless, result.generic != nil}
+		for _, pair := range result.members {
+			if !pair.possible {
+				continue
+			}
+			r.findFunctions(pair)
+			result.function = result.function || pair.function
+			result.endless = result.endless || pair.endless
+			result.generic = core.OrElse(result.generic, pair.generic)
+		}
+		for _, pair := range result.pairs {
+			if pair.possible {
+				r.findFunctions(pair)
+			}
+		}
+		return before != [3]bool{result.function, result.endless, result.generic != nil}
+	})
+}
+
+// findFunctions adds what is known about the parts of two members.
+func (r *comparer) findFunctions(pair *memberPair) {
+	for _, part := range pair.uses {
+		if part.possible {
+			pair.function = pair.function || part.function
+			pair.endless = pair.endless || part.endless
+			pair.generic = core.OrElse(pair.generic, part.generic)
+		}
+	}
+	if constraint := pair.constraint; constraint != nil {
+		pair.endless = pair.endless || constraint.endless
+		pair.generic = core.OrElse(pair.generic, constraint.generic)
+		if constraint.function && pair.generic == nil && !pair.function {
+			r.requireDataOfParameters(pair)
+		}
+	}
 }
 
 func (r *comparer) mayBeObject(t *Type) bool {
@@ -361,66 +458,150 @@ func (c *Checker) isNumericLiteral(t *Type) bool {
 	return t.flags&(TypeFlagsBigIntLiteral|TypeFlagsNumberLiteral) != 0
 }
 
+// isOpenMember reports whether a type depends on a type parameter, except for a tuple that contains `...T`, whose elements are
+// compared like those of other tuples.
+func (r *comparer) isOpenMember(t *Type) bool {
+	return r.p.isGeneric(t) && !r.c.isArrayOrTupleType(t)
+}
+
 // compareMembers compares two types that aren't unions.
-func (r *comparer) compareMembers(left *Type, right *Type) *memberPair {
+func (r *comparer) compareMembers(left *Type, leftSide comparedSide, right *Type, rightSide comparedSide) *memberPair {
 	c := r.c
-	leftGeneric, rightGeneric := r.p.isGeneric(left), r.p.isGeneric(right)
+	isNullish := func(t *Type) bool { return t.flags&(TypeFlagsNullable|TypeFlagsVoidLike) != 0 }
+	leftOpen, rightOpen := r.isOpenMember(left), r.isOpenMember(right)
+	mayHaveFunction := !leftSide.isData && !rightSide.isData
 	switch {
-	case left == right || leftGeneric && rightGeneric && c.isTypeIdenticalTo(left, right):
-		result := &memberPair{possible: true}
-		r.requireData(result, left)
-		return result
-	case leftGeneric && rightGeneric:
-		result := r.compareGeneric(left, right)
-		if !result.possible {
-			first := result.generic
-			result = r.compareGeneric(right, left)
-			result.generic = core.OrElse(first, result.generic)
+	case (left.flags|right.flags)&TypeFlagsNever != 0:
+		return &memberPair{never: true}
+	case (left == right || leftOpen && rightOpen && c.isTypeIdenticalTo(left, right)) && (leftOpen || !leftSide.isConstraint && !rightSide.isConstraint):
+		result := &memberPair{}
+		if mayHaveFunction {
+			r.requireData(result, left)
 		}
 		return result
-	case leftGeneric && !isPrimitiveConversionType(right):
-		return r.compareGeneric(left, right)
-	case rightGeneric && !isPrimitiveConversionType(left):
-		return r.compareGeneric(right, left)
+	case leftOpen || rightOpen:
+		return r.compareConstraints(left, leftSide, right, rightSide)
+	case isNullish(left) || isNullish(right):
+		return &memberPair{never: (left.flags|right.flags)&TypeFlagsAnyOrUnknown == 0 && (!isNullish(left) || !isNullish(right) || left.flags&TypeFlagsNull != right.flags&TypeFlagsNull)}
+	}
+	isLeftUnknown, isRightUnknown := isUnknownType(left), isUnknownType(right)
+	switch {
+	case isLeftUnknown && isRightUnknown:
+		return &memberPair{function: mayHaveFunction, isOpaque: true}
 	case isPrimitiveConversionType(left) || isPrimitiveConversionType(right):
-		return &memberPair{possible: r.mayBeSamePrimitive(left, right)}
+		return &memberPair{never: !isLeftUnknown && !isRightUnknown && !r.mayBeSamePrimitive(left, leftSide, right, rightSide)}
 	}
-	if r.p.kindOf(left) == valueKindFunction && r.p.kindOf(right) == valueKindFunction {
-		return &memberPair{possible: true, function: true}
+	if other := core.IfElse(isLeftUnknown, right, left); (isLeftUnknown || isRightUnknown) && c.isData(other) && c.dataTypes[other].grows {
+		// Its parts never end, but none is a function. The type argument decides whether one is a literal that widens.
+		return &memberPair{isOpaque: true, mayWiden: r.hasNumericLiteral(other)}
 	}
-	return r.compareContents(left, right)
+	if (isLeftUnknown || r.p.kindOf(left) == valueKindFunction) && (isRightUnknown || r.p.kindOf(right) == valueKindFunction) {
+		return &memberPair{never: !mayHaveFunction, function: true}
+	}
+	return r.compareContents(left, leftSide, right, rightSide)
 }
 
-// compareContents compares the elements or properties of two types that aren't unions.
-func (r *comparer) compareContents(left *Type, right *Type) *memberPair {
-	if isPrimitiveConversionType(left) || isPrimitiveConversionType(right) || r.p.isGeneric(left) || r.p.isGeneric(right) || r.p.kindOf(left) != r.p.kindOf(right) {
-		return &memberPair{}
+// compareConstraints compares two types of which at least one depends on a type parameter. Its values are those of all types that
+// the constraint allows.
+func (r *comparer) compareConstraints(left *Type, leftSide comparedSide, right *Type, rightSide comparedSide) *memberPair {
+	c := r.c
+	result := &memberPair{}
+	isKnown := true
+	resolve := func(t *Type, side comparedSide) (*Type, comparedSide) {
+		if !r.isOpenMember(t) {
+			return t, side
+		}
+		isData := side.isData || c.isData(t)
+		if !isData {
+			result.parameters = append(result.parameters, t)
+		}
+		constraint := c.withoutData(r.p.constraintOf(t))
+		isKnown = isKnown && !someType(constraint, r.isOpenMember) && (!c.isGenericMappedType(t) || r.p.getConstraintOfOmit(t) != nil)
+		return constraint, comparedSide{isConstraint: true, isData: isData}
 	}
-	switch r.p.kindOf(left) {
+	leftConstraint, leftSide := resolve(left, leftSide)
+	rightConstraint, rightSide := resolve(right, rightSide)
+	if isKnown {
+		result.constraint = r.compare(leftConstraint, leftSide, rightConstraint, rightSide)
+		return result
+	}
+	// The properties of a mapped type such as `{ [K in keyof T]: 1 }` aren't known, so the values could be equal.
+	result.isOpaque, result.mayWiden = true, r.hasNumericLiteral(left) || r.hasNumericLiteral(right)
+	mayHaveFunction := func(t *Type, side comparedSide) bool { return !side.isData && !c.isData(t) }
+	if mayHaveFunction(left, leftSide) && mayHaveFunction(right, rightSide) {
+		r.requireDataOfParameters(result)
+	}
+	return result
+}
+
+// hasNumericLiteral reports whether a type is or contains a literal that can widen.
+func (r *comparer) hasNumericLiteral(t *Type) bool {
+	if r.c.isGenericMappedType(t) {
+		t = r.c.getTemplateTypeFromMappedType(t)
+	}
+	isLiteral := func(t *Type) bool { return someType(t, r.c.isNumericLiteral) }
+	// The search leaves out primitive types.
+	return isLiteral(t) || r.p.searchParts(t, false /*functions*/, true /*limit*/, func(t *Type) bool { return r.p.someDataPart(t, isLiteral) })
+}
+
+// requireDataOfParameters reports the type parameter because of which two values can have a function at the same place.
+func (r *comparer) requireDataOfParameters(result *memberPair) {
+	for _, t := range result.parameters {
+		if parameter := r.c.findOpenParameter(t); parameter != nil {
+			result.generic = parameter
+			return
+		}
+	}
+	result.function = true
+}
+
+// compareContents compares the elements or properties of two types that aren't unions. One of them can be `unknown`.
+func (r *comparer) compareContents(left *Type, leftSide comparedSide, right *Type, rightSide comparedSide) *memberPair {
+	c := r.c
+	kind := r.p.kindOf(left)
+	if isUnknownType(left) {
+		kind = r.p.kindOf(right)
+	}
+	if isPrimitiveConversionType(left) || isPrimitiveConversionType(right) || r.isOpenMember(left) || r.isOpenMember(right) ||
+		kind != r.p.kindOf(right) && !isUnknownType(right) {
+		return &memberPair{never: true}
+	}
+	switch kind {
 	case valueKindArray:
-		return r.compareArrays(left, right)
+		return r.compareArrays(left, leftSide, right, rightSide)
 	case valueKindRecord:
-		return r.compareRecords(left, right)
+		return r.compareRecords(left, leftSide, right, rightSide)
+	case valueKindNominal:
+		class, other := left, right
+		if isUnknownType(left) {
+			class, other = right, left
+		}
+		if class == other || isUnknownType(other) {
+			isData := c.isData(class)
+			return &memberPair{never: !isData && (leftSide.isData || rightSide.isData), function: !isData}
+		}
 	}
-	return &memberPair{}
+	return &memberPair{never: true}
 }
 
-func (r *comparer) mayBeSamePrimitive(left *Type, right *Type) bool {
+func (r *comparer) mayBeSamePrimitive(left *Type, leftSide comparedSide, right *Type, rightSide comparedSide) bool {
 	c := r.c
 	isObject := func(t *Type) bool {
-		return everyType(r.p.constraintOf(t), func(t *Type) bool {
-			return t.flags&(TypeFlagsObject|TypeFlagsIntersection) != 0 && !r.p.isGeneric(t) && !c.isDecimal(t)
-		})
+		return t.flags&(TypeFlagsObject|TypeFlagsIntersection) != 0 && !c.isDecimal(t) && r.mayBeObject(t)
 	}
-	if (isObject(left) || isObject(right)) && (left.flags|right.flags)&(TypeFlagsNullable|TypeFlagsVoidLike|TypeFlagsNever) == 0 {
+	if isObject(left) || isObject(right) {
 		// TypeScript would accept a primitive for a record without required properties.
 		return false
 	}
-	if c.isTypeEqualityComparableTo(left, right) || c.isTypeEqualityComparableTo(right, left) {
+	// The keys of a type parameter can be any texts.
+	getKeys := func(t *Type) *Type { return core.IfElse(t.flags&TypeFlagsIndex != 0, c.stringType, t) }
+	// A literal converts to a `decimal`, but one that a constraint mentions doesn't widen.
+	isConverted := c.isDecimal(left) && c.isNumericLiteral(right) || c.isDecimal(right) && c.isNumericLiteral(left)
+	if !isConverted && c.areTypesComparable(getKeys(left), getKeys(right)) {
 		return true
 	}
 	leftKinds, rightKinds := c.getNumberKinds(left), c.getNumberKinds(right)
-	return c.compareLiterals(&leftKinds, &rightKinds).widens() || c.compareLiterals(&rightKinds, &leftKinds).widens()
+	return !leftSide.isConstraint && c.compareLiterals(&leftKinds, &rightKinds).widens() || !rightSide.isConstraint && c.compareLiterals(&rightKinds, &leftKinds).widens()
 }
 
 // requireData reports a type whose values can contain functions.
@@ -437,158 +618,89 @@ func (r *comparer) requireData(result *memberPair, t *Type) {
 	}
 }
 
-// compareGeneric compares a type that depends on a type parameter with another one. A type argument can declare more properties
-// than its constraint, so its records never count as equal to those of another type.
-func (r *comparer) compareGeneric(generic *Type, other *Type) *memberPair {
+func (r *comparer) compareArrays(left *Type, leftSide comparedSide, right *Type, rightSide comparedSide) *memberPair {
 	c := r.c
 	result := &memberPair{}
-	// Two type parameters can always stand for the same type, because this doesn't look at both constraints.
-	result.mistaken = r.p.isGeneric(other) || r.mayStandFor(generic, other)
-	if r.mayShareFunction(generic, other) {
-		// JavaScript would show whether it is the same function.
-		r.requireData(result, generic)
-	}
-	constraint := c.getConstraintOfType(generic)
-	if constraint == nil || isUnknownType(constraint) {
-		return result
-	}
-	for _, member := range constraint.Distributed() {
-		member = c.withoutData(member)
-		switch {
-		case isUnknownType(member):
-			continue
-		case member == other && r.p.isGeneric(member), !r.p.isGeneric(member) && c.isNominalType(member) && member == other:
-			result.possible = true
-			r.requireData(result, member)
-		case r.p.isGeneric(member) && member != generic:
-			inner := r.compareGeneric(member, other)
-			result.possible = result.possible || inner.possible
-			result.function = result.function || inner.function
-			result.endless = result.endless || inner.endless
-			result.generic = core.OrElse(result.generic, inner.generic)
+	compare := func(left *Type, right *Type) *comparison { return r.compare(left, leftSide, right, rightSide) }
+	getLengths := func(t *Type) (int, int, bool) {
+		if isUnknownType(t) {
+			return 0, math.MaxInt, true
 		}
+		return r.p.getLengths(t)
 	}
-	return result
-}
-
-// mayStandFor reports whether a type parameter can stand for a type that isn't generic, or for one that has equal values.
-func (r *comparer) mayStandFor(generic *Type, other *Type) bool {
-	return someType(r.p.constraintOf(generic), func(t *Type) bool {
-		t = r.c.withoutData(t)
-		return isUnknownType(t) || r.p.kindOf(t) == r.p.kindOf(other) && (t == other || !r.c.isNominalType(other))
-	})
-}
-
-// mayShareFunction reports whether a type that depends on a type parameter and another type can stand for types with a function at
-// the same place. It finds out only whether their constraints rule that out, so the answer can also be true for other types that
-// are never equal.
-func (r *comparer) mayShareFunction(generic *Type, other *Type) bool {
-	c := r.c
-	if c.isData(generic) || c.isData(other) {
-		return false
-	}
-	isOpen := r.p.isGeneric(other)
-	mayHaveFunction := func(t *Type, open bool) bool {
-		return !newDataSearch(c).isData(t, open)
-	}
-	// The constraint `{}` accepts every type except `null` and `undefined`, as in TypeScript.
-	isAnything := func(t *Type, open bool) bool { return isUnknownType(t) || open && c.isEmptyObjectType(t) }
-	return someType(r.p.constraintOf(generic), func(left *Type) bool {
-		return mayHaveFunction(left, true /*open*/) && someType(r.p.constraintOf(other), func(right *Type) bool {
-			if !mayHaveFunction(right, isOpen) {
-				return false
-			}
-			kind := r.p.kindOf(left)
-			switch {
-			case isAnything(left, true /*open*/) || isAnything(right, isOpen) || r.p.isGeneric(left) || r.p.isGeneric(right):
-				return true
-			case kind != r.p.kindOf(right):
-				return false
-			case kind == valueKindNominal:
-				// compareGeneric finds the class itself.
-				return isOpen && left == right
-			case kind == valueKindRecord:
-				return !r.hasOtherProperty(left, right, isOpen) && !r.hasOtherProperty(right, left, true /*open*/)
-			}
-			return true
-		})
-	})
-}
-
-// hasOtherProperty reports whether a property makes the values of two constraints different. If the second one is open, the type
-// argument can declare more properties. It can also do that for a property that is a record, so only primitive ones are compared.
-func (r *comparer) hasOtherProperty(t *Type, other *Type, open bool) bool {
-	c := r.c
-	return core.Some(c.getPropertiesOfType(t), func(property *ast.Symbol) bool {
-		otherProperty := c.getPropertyOfType(other, property.Name())
-		if otherProperty == nil {
-			return !open && !r.mayBeMissing(property) && c.getApplicableIndexInfoForName(other, property.Name()) == nil
-		}
-		propertyType, otherType := c.getTypeOfSymbol(property), c.getTypeOfSymbol(otherProperty)
-		return !(r.mayBeObject(propertyType) && r.mayBeObject(otherType)) && !r.compare(propertyType, otherType).mayBeEqual()
-	})
-}
-
-func (r *comparer) compareArrays(left *Type, right *Type) *memberPair {
-	result := &memberPair{possible: true}
-	leftMin, leftMax, leftOk := r.p.getLengths(left)
-	rightMin, rightMax, rightOk := r.p.getLengths(right)
-	if !leftOk || !rightOk {
-		// A rest element isn't the last one, or depends on a type parameter.
-		result.add("", r.compare(r.getElementType(left), r.getElementType(right)), true /*required*/)
-		return result
-	}
+	leftMin, leftMax, leftOk := getLengths(left)
+	rightMin, rightMax, rightOk := getLengths(right)
 	if leftMax < rightMin || rightMax < leftMin {
-		return &memberPair{}
+		return &memberPair{never: true}
 	}
+	length := max(leftMin, rightMin)
 	fixed := 0
 	for _, t := range []*Type{left, right} {
 		if isTupleType(t) {
 			fixed = max(fixed, t.TargetTupleType().fixedLength)
 		}
 	}
+	getElementAt := func(t *Type, index int) *Type {
+		if isUnknownType(t) {
+			return t
+		}
+		return r.p.getElementTypeAt(t, index)
+	}
+	if !leftOk || !rightOk {
+		// A rest element isn't the last one, or depends on a type parameter. The elements before and after it are known.
+		isBeforeRest := func(t *Type, index int, ok bool) bool { return ok || index < t.TargetTupleType().fixedLength }
+		getElementFromEnd := func(t *Type, index int) *Type {
+			if !isTupleType(t) {
+				return getElementAt(t, 0)
+			}
+			tuple, elements := t.TargetTupleType(), c.getTypeArguments(t)
+			known := core.IfElse(tuple.minLength == len(elements), len(elements), 0)
+			if tuple.combinedFlags&ElementFlagsVariable != 0 {
+				known = getEndElementCount(tuple, ElementFlagsFixed)
+			}
+			if index > known {
+				return nil
+			}
+			return elements[len(elements)-index]
+		}
+		for i := range length {
+			if isBeforeRest(left, i, leftOk) && isBeforeRest(right, i, rightOk) {
+				result.last = append(result.last, compare(getElementAt(left, i), getElementAt(right, i)))
+			}
+			if leftElement, rightElement := getElementFromEnd(left, i+1), getElementFromEnd(right, i+1); leftElement != nil && rightElement != nil {
+				result.last = append(result.last, compare(leftElement, rightElement))
+			}
+		}
+		getElement := func(t *Type) *Type {
+			if isUnknownType(t) {
+				return t
+			}
+			return core.OrElse(c.getIndexTypeOfType(t, c.numberType), c.neverType)
+		}
+		result.add("", compare(getElement(left), getElement(right)), false /*required*/)
+		return result
+	}
 	for i := range min(fixed, leftMax, rightMax) {
-		leftElement, rightElement := r.p.getElementTypeAt(left, i), r.p.getElementTypeAt(right, i)
+		leftElement, rightElement := getElementAt(left, i), getElementAt(right, i)
 		if leftElement != nil && rightElement != nil {
-			result.add(strconv.Itoa(i), r.compare(leftElement, rightElement), i < max(leftMin, rightMin))
+			result.add(strconv.Itoa(i), compare(leftElement, rightElement), i < length)
 		}
 	}
 	if min(leftMax, rightMax) > fixed {
-		leftElement, rightElement := r.p.getElementTypeAt(left, fixed), r.p.getElementTypeAt(right, fixed)
-		if leftElement != nil && rightElement != nil && (leftElement.flags|rightElement.flags)&TypeFlagsNever == 0 {
-			// Two empty arrays are equal, but if no element can be, the comparison is a mistake.
-			result.add("", r.compare(leftElement, rightElement), max(fixed, leftMin, rightMin) == fixed)
+		leftElement, rightElement := getElementAt(left, fixed), getElementAt(right, fixed)
+		if leftElement != nil && rightElement != nil {
+			result.add("", compare(leftElement, rightElement), false /*required*/)
 		}
 	}
-	result.finish()
 	return result
 }
 
-// finish decides whether the values can be equal after all parts were added.
-func (r *memberPair) finish() {
-	r.mistaken = !r.possible && len(r.blockers) == 0
-	if !r.mayBeEqual() {
-		r.function, r.generic, r.endless = false, nil, false
-	}
-}
-
-func (r *comparer) getElementType(t *Type) *Type {
-	return core.OrElse(r.c.getIndexTypeOfType(t, r.c.numberType), r.c.neverType)
-}
-
-// add adds the comparison of a property or element, or of all others if the name is empty.
+// add adds the comparison of a property or element, or of all others if the name is empty. It is required if at least one of the
+// values has it, because it can't be missing in both then.
 func (r *memberPair) add(name string, part *comparison, required bool) {
-	if part.mayBeEqual() {
-		r.function = r.function || part.function
-		r.endless = r.endless || part.endless
-		r.generic = core.OrElse(r.generic, part.generic)
-	}
-	if !part.possible && required {
-		r.possible = false
-		// If all others are never equal, there can still be none.
-		if name != "" && !part.mayBeEqual() {
-			r.blockers = append(r.blockers, part)
-		}
+	r.uses = append(r.uses, part)
+	if required {
+		r.required = append(r.required, part)
 	}
 	if name == "" {
 		r.rest = part
@@ -609,46 +721,56 @@ func (r *comparer) mayBeMissing(property *ast.Symbol) bool {
 }
 
 // compareRecords compares records and dictionaries. A property that only one type declares is compared with a missing one, so the
-// values are never equal if it always has a value.
-func (r *comparer) compareRecords(left *Type, right *Type) *memberPair {
+// values are never equal if it always has a value. A constraint doesn't say whether the type argument declares it.
+func (r *comparer) compareRecords(left *Type, leftSide comparedSide, right *Type, rightSide comparedSide) *memberPair {
 	c := r.c
-	result := &memberPair{possible: true}
-	isNeverMissing := false
-	compareUndeclared := func(t *Type, other *Type, compare func(property *Type, entry *Type) *comparison) {
+	result := &memberPair{}
+	// Returns nil if the property is always missing.
+	getPart := func(t *Type, side comparedSide, name string) (part *Type, mayBeMissing bool) {
+		if !isUnknownType(t) {
+			if property := c.getPropertyOfType(t, name); property != nil {
+				return c.getTypeOfSymbol(property), r.mayBeMissing(property)
+			}
+			if info := c.getApplicableIndexInfoForName(t, name); info != nil {
+				return info.valueType, true
+			}
+		}
+		return core.IfElse(isUnknownType(t) || side.isConstraint, c.unknownType, nil), true
+	}
+	for _, t := range []*Type{left, right} {
+		if isUnknownType(t) {
+			continue
+		}
 		for _, property := range c.getPropertiesOfType(t) {
 			name := property.Name()
-			if c.getPropertyOfType(other, name) != nil {
+			if _, ok := result.parts[name]; ok {
 				continue
 			}
-			isRequired := !r.mayBeMissing(property)
-			if info := c.getApplicableIndexInfoForName(other, name); info != nil {
-				result.add(name, compare(c.getTypeOfSymbol(property), info.valueType), isRequired)
-			} else {
-				isNeverMissing = isNeverMissing || isRequired
+			leftPart, mayBeMissingLeft := getPart(left, leftSide, name)
+			rightPart, mayBeMissingRight := getPart(right, rightSide, name)
+			mayBeMissing := mayBeMissingLeft && mayBeMissingRight
+			if leftPart != nil && rightPart != nil {
+				result.add(name, r.compare(leftPart, leftSide, rightPart, rightSide), !mayBeMissing)
+			} else if !mayBeMissing {
+				result.never = true
+				result.different = [2]*Type{left, right}
 			}
 		}
 	}
-	for _, leftProperty := range c.getPropertiesOfType(left) {
-		if rightProperty := c.getPropertyOfType(right, leftProperty.Name()); rightProperty != nil {
-			result.add(leftProperty.Name(), r.compare(c.getTypeOfSymbol(leftProperty), c.getTypeOfSymbol(rightProperty)), true /*required*/)
+	// The type of all entries whose keys aren't declared.
+	getEntries := func(t *Type, side comparedSide) *Type {
+		if !isUnknownType(t) {
+			if infos := c.getIndexInfosOfType(t); len(infos) != 0 {
+				return c.getUnionType(core.Map(infos, func(info *IndexInfo) *Type { return info.valueType }))
+			}
+			if !side.isConstraint {
+				return nil
+			}
 		}
+		return c.unknownType
 	}
-	compareUndeclared(left, right, r.compare)
-	compareUndeclared(right, left, func(property *Type, entry *Type) *comparison { return r.compare(entry, property) })
-	leftInfo, leftOk := r.p.getIndexInfoOfDictionary(left)
-	rightInfo, rightOk := r.p.getIndexInfoOfDictionary(right)
-	if leftInfo != nil && rightInfo != nil {
-		result.add("", r.compare(leftInfo.valueType, rightInfo.valueType), true /*required*/)
-	}
-	result.finish()
-	if isNeverMissing {
-		return &memberPair{different: [2]*Type{left, right}, parts: result.parts, rest: result.rest, blockers: result.blockers}
-	}
-	if !leftOk || !rightOk {
-		// A dictionary with several types of keys isn't supported.
-		result.mistaken = result.mayBeEqual()
-		result.possible = false
-		result.different = [2]*Type{left, right}
+	if leftEntries, rightEntries := getEntries(left, leftSide), getEntries(right, rightSide); leftEntries != nil && rightEntries != nil {
+		result.add("", r.compare(leftEntries, leftSide, rightEntries, rightSide), false /*required*/)
 	}
 	return result
 }
@@ -896,6 +1018,14 @@ func (c *Checker) narrowTypeByStaticEquality(t *Type, valueType *Type, assumeTru
 		}
 		return c.filterType(t, func(t *Type) bool { return mayBeObject(t) || c.areTypesComparable(t, valueType) }), true
 	}
+	isOpen := func(t *Type) bool { return t.flags&TypeFlagsInstantiable != 0 }
+	if someType(t, isOpen) && someType(valueType, isOpen) {
+		// TypeScript finds no common value of two type parameters.
+		if !assumeTrue {
+			return t, true
+		}
+		return c.filterType(t, func(t *Type) bool { return c.getComparison(t, valueType).possible }), true
+	}
 	if !comparesLiterals {
 		return nil, false
 	}
@@ -934,6 +1064,13 @@ func isStrictEqualityOperator(operator ast.Kind) bool {
 // checkStaticEquality checks `===` and `!==`, and the removed operators `==` and `!=` as if they were these.
 func (c *Checker) checkStaticEquality(node *ast.Node, operator ast.Kind, leftNode *ast.Node, rightNode *ast.Node, leftType *Type, rightType *Type) {
 	if c.isErrorType(leftType) || c.isErrorType(rightType) {
+		return
+	}
+	isEmpty := func(t *Type) bool {
+		return everyType(t, func(t *Type) bool { return t.flags&(TypeFlagsNullable|TypeFlagsVoidLike|TypeFlagsNever) != 0 })
+	}
+	if isEmpty(leftType) || isEmpty(rightType) {
+		// Comparing a whole value with `undefined` or `null` is allowed, also if it is never equal to it.
 		return
 	}
 	left, right := c.getComparedType(leftType, rightType), c.getComparedType(rightType, leftType)
@@ -1050,18 +1187,23 @@ func (p *comparisonPlanner) plan(uses []comparisonUse, isPart bool) *plannedComp
 		merged.simple = merged.simple && other.simple
 		merged.doubles = merged.doubles || other.doubles
 		result.isOpen = result.isOpen || other.open && !use.strict
-		for _, pair := range other.pairs {
+		other.visitPairs(func(pair *memberPair) {
 			if pair.isOpaque || pair.matters() {
 				pairs = append(pairs, pairUse{pair, use.strict || pair.isShared})
 				result.isPartial = result.isPartial || pair.endless
+				result.isOpen = result.isOpen || pair.mayWiden
 			}
-		}
+		})
 	}
 	p.planLiterals(result, &merged, isPart)
 	result.parts, result.rest = p.planParts(pairs)
 	if core.Some(result.getParts(), (*plannedComparison).hasConflict) {
 		if others, ok := p.separate(pairs); ok {
 			result.parts, result.rest, result.others = nil, nil, others
+		} else if known := core.Filter(pairs, func(use pairUse) bool { return !use.pair.isOpen }); len(known) != len(pairs) {
+			// The type argument decides whether the values that need another comparison exist.
+			result.isOpen = true
+			result.parts, result.rest = p.planParts(known)
 		}
 	}
 	if len(result.output.Literals) == 0 && !result.output.IsLoose || len(result.parts) != 0 || result.rest != nil {
@@ -1129,6 +1271,17 @@ func (r *memberPair) matters() bool {
 	return !core.Some(r.blockers, func(part *comparison) bool {
 		return !part.objects && !(part.kinds[0].hasNumber() && part.kinds[1].hasNumber())
 	})
+}
+
+// visitPairs calls a function for the pairs whose contents are compared, which are those of the constraint for a type parameter.
+func (r *comparison) visitPairs(visit func(pair *memberPair)) {
+	for _, pair := range r.pairs {
+		if pair.constraint != nil {
+			pair.constraint.visitPairs(visit)
+		} else {
+			visit(pair)
+		}
+	}
 }
 
 // getPart returns the comparison of a property or element. For a pair that is never equal, only the parts that are different

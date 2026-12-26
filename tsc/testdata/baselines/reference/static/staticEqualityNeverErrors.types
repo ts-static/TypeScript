@@ -1,0 +1,272 @@
+//// [tests/cases/static/staticEqualityNeverErrors.ts] ////
+
+=== staticEqualityNeverErrors.ts ===
+// A comparison is an error if the two values can never be equal, also because of a part.
+
+type Point = { x: double; y: double };
+>Point : Point
+>x : double
+>y : double
+
+const a = (draft: { note?: string }, sent: { note: double }): boolean => draft === sent;
+>a : (draft: { note?: string; }, sent: { note: double; }) => boolean
+>(draft: { note?: string }, sent: { note: double }): boolean => draft === sent : (draft: { note?: string; }, sent: { note: double; }) => boolean
+>draft : { note?: string; }
+>note : string | undefined
+>sent : { note: double; }
+>note : double
+>draft === sent : boolean
+>draft : { note?: string; }
+>sent : { note: double; }
+
+const b = (p: { note: string }, q: { note: undefined }): boolean => p === q;
+>b : (p: { note: string; }, q: { note: undefined; }) => boolean
+>(p: { note: string }, q: { note: undefined }): boolean => p === q : (p: { note: string; }, q: { note: undefined; }) => boolean
+>p : { note: string; }
+>note : string
+>q : { note: undefined; }
+>note : undefined
+>p === q : boolean
+>p : { note: string; }
+>q : { note: undefined; }
+
+const c = (p: { note: string }, q: { note: null }): boolean => p === q;
+>c : (p: { note: string; }, q: { note: null; }) => boolean
+>(p: { note: string }, q: { note: null }): boolean => p === q : (p: { note: string; }, q: { note: null; }) => boolean
+>p : { note: string; }
+>note : string
+>q : { note: null; }
+>note : null
+>p === q : boolean
+>p : { note: string; }
+>q : { note: null; }
+
+const d = (p: [null], q: [undefined]): boolean => p === q;
+>d : (p: [null], q: [undefined]) => boolean
+>(p: [null], q: [undefined]): boolean => p === q : (p: [null], q: [undefined]) => boolean
+>p : [null]
+>q : [undefined]
+>p === q : boolean
+>p : [null]
+>q : [undefined]
+
+const e = (p: { list: [] }, q: { list: [string, ...string[]] }): boolean => p === q;
+>e : (p: { list: []; }, q: { list: [string, ...string[]]; }) => boolean
+>(p: { list: [] }, q: { list: [string, ...string[]] }): boolean => p === q : (p: { list: []; }, q: { list: [string, ...string[]]; }) => boolean
+>p : { list: []; }
+>list : []
+>q : { list: [string, ...string[]]; }
+>list : [string, ...string[]]
+>p === q : boolean
+>p : { list: []; }
+>q : { list: [string, ...string[]]; }
+
+const f = (p: { draft: { note?: string } }[], q: [{ draft: { note: double } }]): boolean => p === q;
+>f : (p: { draft: { note?: string; }; }[], q: [{ draft: { note: double; }; }]) => boolean
+>(p: { draft: { note?: string } }[], q: [{ draft: { note: double } }]): boolean => p === q : (p: { draft: { note?: string; }; }[], q: [{ draft: { note: double; }; }]) => boolean
+>p : { draft: { note?: string; }; }[]
+>draft : { note?: string; }
+>note : string | undefined
+>q : [{ draft: { note: double; }; }]
+>draft : { note: double; }
+>note : double
+>p === q : boolean
+>p : { draft: { note?: string; }; }[]
+>q : [{ draft: { note: double; }; }]
+
+const g = (p: { [key: string]: string }, q: { note: double | null }): boolean => p === q;
+>g : (p: { [key: string]: string; }, q: { note: double | null; }) => boolean
+>(p: { [key: string]: string }, q: { note: double | null }): boolean => p === q : (p: { [key: string]: string; }, q: { note: double | null; }) => boolean
+>p : { [key: string]: string; }
+>key : string
+>q : { note: double | null; }
+>note : double | null
+>p === q : boolean
+>p : { [key: string]: string; }
+>q : { note: double | null; }
+
+const h = (p: string, q: double | undefined): boolean => p === q;
+>h : (p: string, q: double | undefined) => boolean
+>(p: string, q: double | undefined): boolean => p === q : (p: string, q: double | undefined) => boolean
+>p : string
+>q : double | undefined
+>p === q : boolean
+>p : string
+>q : double | undefined
+
+const i = (p: { note: string } | string, q: { note: undefined } | double): boolean => p === q;
+>i : (p: { note: string; } | string, q: { note: undefined; } | double) => boolean
+>(p: { note: string } | string, q: { note: undefined } | double): boolean => p === q : (p: { note: string; } | string, q: { note: undefined; } | double) => boolean
+>p : string | { note: string; }
+>note : string
+>q : { note: undefined; } | double
+>note : undefined
+>p === q : boolean
+>p : string | { note: string; }
+>q : { note: undefined; } | double
+
+const j = (p: [string, ...string[], 1], q: [...string[], "a"]): boolean => p === q;
+>j : (p: [string, ...string[], 1], q: [...string[], "a"]) => boolean
+>(p: [string, ...string[], 1], q: [...string[], "a"]): boolean => p === q : (p: [string, ...string[], 1], q: [...string[], "a"]) => boolean
+>p : [string, ...string[], 1]
+>q : [...string[], "a"]
+>p === q : boolean
+>p : [string, ...string[], 1]
+>q : [...string[], "a"]
+
+const k = <T extends string[]>(p: ["a", ...T], q: ["b"]): boolean => p === q;
+>k : <T extends string[]>(p: ["a", ...T], q: ["b"]) => boolean
+><T extends string[]>(p: ["a", ...T], q: ["b"]): boolean => p === q : <T extends string[]>(p: ["a", ...T], q: ["b"]) => boolean
+>p : ["a", ...T]
+>q : ["b"]
+>p === q : boolean
+>p : ["a", ...T]
+>q : ["b"]
+
+// The constraint rules it out, whatever the type argument is.
+const l = <T extends Data & Point>(p: T, q: { x: double }): boolean => p === q;
+>l : <T extends Data & Point>(p: T, q: { x: double; }) => boolean
+><T extends Data & Point>(p: T, q: { x: double }): boolean => p === q : <T extends Data & Point>(p: T, q: { x: double; }) => boolean
+>p : T
+>q : { x: double; }
+>x : double
+>p === q : boolean
+>p : T
+>q : { x: double; }
+
+const m = <T extends Data & Point>(p: T, q: { x: string; y: double }): boolean => p === q;
+>m : <T extends Data & Point>(p: T, q: { x: string; y: double; }) => boolean
+><T extends Data & Point>(p: T, q: { x: string; y: double }): boolean => p === q : <T extends Data & Point>(p: T, q: { x: string; y: double; }) => boolean
+>p : T
+>q : { x: string; y: double; }
+>x : string
+>y : double
+>p === q : boolean
+>p : T
+>q : { x: string; y: double; }
+
+const n = <T extends Data & { note?: string }>(p: T, q: { note: double }): boolean => p === q;
+>n : <T extends Data & { note?: string; }>(p: T, q: { note: double; }) => boolean
+><T extends Data & { note?: string }>(p: T, q: { note: double }): boolean => p === q : <T extends Data & { note?: string; }>(p: T, q: { note: double; }) => boolean
+>note : string | undefined
+>p : T
+>q : { note: double; }
+>note : double
+>p === q : boolean
+>p : T
+>q : { note: double; }
+
+const o = <T extends Data & { kind: "a" }, U extends Data & { kind: "b" }>(p: T, q: U): boolean => p === q;
+>o : <T extends Data & { kind: "a"; }, U extends Data & { kind: "b"; }>(p: T, q: U) => boolean
+><T extends Data & { kind: "a" }, U extends Data & { kind: "b" }>(p: T, q: U): boolean => p === q : <T extends Data & { kind: "a"; }, U extends Data & { kind: "b"; }>(p: T, q: U) => boolean
+>kind : "a"
+>kind : "b"
+>p : T
+>q : U
+>p === q : boolean
+>p : T
+>q : U
+
+const p = <T extends string>(p: T, q: { text: string }): boolean => p === q;
+>p : <T extends string>(p: T, q: { text: string; }) => boolean
+><T extends string>(p: T, q: { text: string }): boolean => p === q : <T extends string>(p: T, q: { text: string; }) => boolean
+>p : T
+>q : { text: string; }
+>text : string
+>p === q : boolean
+>p : T
+>q : { text: string; }
+
+const q = <T extends {}>(p: T, q: double): boolean => p === q;
+>q : <T extends {}>(p: T, q: double) => boolean
+><T extends {}>(p: T, q: double): boolean => p === q : <T extends {}>(p: T, q: double) => boolean
+>p : T
+>q : double
+>p === q : boolean
+>p : T
+>q : double
+
+const r = <T extends Data>(p: T, q: () => double): boolean => p === q;
+>r : <T extends Data>(p: T, q: () => double) => boolean
+><T extends Data>(p: T, q: () => double): boolean => p === q : <T extends Data>(p: T, q: () => double) => boolean
+>p : T
+>q : () => double
+>p === q : boolean
+>p : T
+>q : () => double
+
+const s = <T extends Data & Point>(p: T[], q: [{ x: string }]): boolean => p === q;
+>s : <T extends Data & Point>(p: T[], q: [{ x: string; }]) => boolean
+><T extends Data & Point>(p: T[], q: [{ x: string }]): boolean => p === q : <T extends Data & Point>(p: T[], q: [{ x: string; }]) => boolean
+>p : T[]
+>q : [{ x: string; }]
+>x : string
+>p === q : boolean
+>p : T[]
+>q : [{ x: string; }]
+
+const t = <T extends Data & Point>(p: { place: T }, q: { place: undefined }): boolean => p === q;
+>t : <T extends Data & Point>(p: { place: T; }, q: { place: undefined; }) => boolean
+><T extends Data & Point>(p: { place: T }, q: { place: undefined }): boolean => p === q : <T extends Data & Point>(p: { place: T; }, q: { place: undefined; }) => boolean
+>p : { place: T; }
+>place : T
+>q : { place: undefined; }
+>place : undefined
+>p === q : boolean
+>p : { place: T; }
+>q : { place: undefined; }
+
+// The value of a type parameter isn't a literal, so it doesn't widen.
+const u = <T extends Data & { x: 1 }>(p: T, q: { x: double }): boolean => p === q;
+>u : <T extends Data & { x: 1; }>(p: T, q: { x: double; }) => boolean
+><T extends Data & { x: 1 }>(p: T, q: { x: double }): boolean => p === q : <T extends Data & { x: 1; }>(p: T, q: { x: double; }) => boolean
+>x : 1
+>p : T
+>q : { x: double; }
+>x : double
+>p === q : boolean
+>p : T
+>q : { x: double; }
+
+// The last values of two such chains are always different.
+type Chain = { name: string; next: Chain | undefined };
+>Chain : Chain
+>name : string
+>next : Chain | undefined
+
+type Other = { name: string; next: Other | null };
+>Other : Other
+>name : string
+>next : Other | null
+
+const v = (p: Chain, q: Other): boolean => p === q;
+>v : (p: Chain, q: Other) => boolean
+>(p: Chain, q: Other): boolean => p === q : (p: Chain, q: Other) => boolean
+>p : Chain
+>q : Other
+>p === q : boolean
+>p : Chain
+>q : Other
+
+// `===` needs `Data` if both can have a function in a property that the constraint doesn't declare.
+const w = <T extends Point>(p: T, q: { x: double; y: double; run?: () => double }): boolean => p === q;
+>w : <T extends Point>(p: T, q: { x: double; y: double; run?: () => double; }) => boolean
+><T extends Point>(p: T, q: { x: double; y: double; run?: () => double }): boolean => p === q : <T extends Point>(p: T, q: { x: double; y: double; run?: () => double; }) => boolean
+>p : T
+>q : { x: double; y: double; run?: () => double; }
+>x : double
+>y : double
+>run : (() => double) | undefined
+>p === q : boolean
+>p : T
+>q : { x: double; y: double; run?: () => double; }
+
+const x = <T extends Point, U extends Point>(p: T, q: U): boolean => p === q;
+>x : <T extends Point, U extends Point>(p: T, q: U) => boolean
+><T extends Point, U extends Point>(p: T, q: U): boolean => p === q : <T extends Point, U extends Point>(p: T, q: U) => boolean
+>p : T
+>q : U
+>p === q : boolean
+>p : T
+>q : U
+

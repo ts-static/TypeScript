@@ -1,6 +1,6 @@
 # `===` takes `T extends {}` for a type that can be a function
 
-Status: ready-for-agent
+Status: resolved
 Priority: low, a right program is an error
 Milestone: 1b
 Blocked by: 108, which changes the same file
@@ -21,5 +21,7 @@ Found with ticket 106 on 2026-12-26. No result is wrong.
 
 ## Done when
 
-- [ ] The program compiles. `isAnything` accepts only `unknown`, and the `{}` that a comparison with `undefined` adds, see `isAnyPresentType`.
-- [ ] With `<T extends {}, U extends Run[]>`, `string | T` and `string | U` can be compared too. `staticEqualityParametersErrors` has both as errors, in `y` and `z`.
+- [x] The program compiles
+- [x] With `<T extends {}, U extends Run[]>`, `string | T` and `string | U` can be compared too
+
+Done with ticket 108, which removed `mayShareFunction`. Both programs are in `staticEqualityNever`.

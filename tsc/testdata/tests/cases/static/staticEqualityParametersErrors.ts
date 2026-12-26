@@ -32,5 +32,3 @@ class Handler {
 }
 const w = <T extends Handler | string>(p: T, q: Handler | string): boolean => p === q;
 const x = <T>(p: T | string, q: Handler | string): boolean => p === q;
-const y = <T extends {}>(p: string | T, q: string | Run): boolean => p === q;
-const z = <T extends {}, U extends Run[]>(p: string | T, q: string | U): boolean => p === q;

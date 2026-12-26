@@ -20,7 +20,7 @@ const g = (p: Handler): boolean => p.show === p.show;
 // These values are never equal, because only one side has a property that always has a value, or both have different values.
 const h = (p: Point, q: { x: double; y: double }): boolean => p === q;
 const i = (p: Point, q: { y?: double }): boolean => p === q;
-const j = (p: Point[], q: { y: double }[]): boolean => p === q;
+const j = (p: [Point], q: [{ y: double }]): boolean => p === q;
 const k = (p: Point, q: { [key: string]: string }): boolean => p !== q;
 const l = (p: Point): boolean => p === { x: 1.0, y: 2.0 };
 const m = (p: { [key: string]: string }): boolean => p === { x: 1.0 };
@@ -50,10 +50,6 @@ const z = <T>(p: T | undefined, q: T): boolean => p === q;
 const aa = <T extends Data, K extends keyof T>(p: T, key: K): boolean => p[key] === p[key];
 const ab = <U, T extends U | string>(p: T, q: T): boolean => p === q;
 const ac = <T>(p: { x: T }, q: { x: T }): boolean => p === q;
-
-// The type argument can have more properties.
-const ad = <T extends Data & Point>(p: T, q: Point): boolean => p === q;
-const ae = <T extends Data, U extends Data>(p: T, q: U): boolean => p === q;
 
 // Functions aren't `Data`.
 const same = <T extends Data>(p: T, q: T): boolean => p === q;
@@ -143,7 +139,7 @@ const bp = <K extends string, T extends Record<K, double>>(p: T, q: T): boolean 
 
 // A primitive isn't a record, also if the record has no required property. Every type can be compared with `undefined`.
 const bq = (p: {}, q: string): boolean => p === q;
-const br = (p: { x?: double }[], q: bigint[]): boolean => p === q;
+const br = (p: [{ x?: double }], q: [bigint]): boolean => p === q;
 const bs = <T extends { x?: double }>(p: T, q: string): boolean => p === q;
 const bt = (p: { x?: double }, q: undefined): boolean => p === q;
 
@@ -226,9 +222,6 @@ const z = (p, q) => __equal(p, q);
 const aa = () => { };
 const ab = (p, q) => __equal(p, q);
 const ac = (p, q) => __equal(p, q);
-// The type argument can have more properties.
-const ad = (p, q) => __equal(p, q);
-const ae = (p, q) => __equal(p, q);
 // Functions aren't `Data`.
 const same = (p, q) => __equal(p, q);
 same(() => 1.0, () => 1.0);
