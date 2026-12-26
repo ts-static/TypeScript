@@ -1,9 +1,9 @@
 # `?:`, `??` and `match` drop properties although all types are the same
 
-Status: ready-for-agent
+Status: needs-info
 Effect: data gets lost without an error, also outside of generic code
 Milestone: 1b
-Blocked by: none
+Blocked by: the review of one decision, see "To review first"
 
 Spec: `.scratch/ts-static/spec.md`, ADR 0006
 Read: type theory "Members that lose their own values", ADR 0004, comments of ticket 07, ticket 144
@@ -47,7 +47,7 @@ By the user on 2026-12-26. This no longer waits for conditional types, because n
   - It gives the same as the generic function `<S, T>(b: boolean, left: S, right: T): S | T`, which keeps all properties today
   - Functions stay too, so `b ? short : long` with `() => string` and `(name: string) => string` gets labels (ADR 0007)
   - So do literals: `1 | bigint` and `"a" | string` keep the literal, without an exception for the base type. This probably fixes ticket 167.
-- **A value whose type is itself a member of a union stays whole**, even if an earlier member could take it. Only an identical type counts. The type theory promises this for allowed unions, and now it holds for all. So a `Dog` converted to `OrDog<Animal>` stays a `Dog`, which reverses a sentence of ADR 0004.
+- **To review, see below: a value whose type is itself a member of a union stays whole**, even if an earlier member could take it. Only an identical type counts. The type theory promises this for allowed unions, and now it holds for all. So a `Dog` converted to `OrDog<Animal>` stays a `Dog`, which reverses a sentence of ADR 0004.
 - **Errors 18219 and 18220 stay as they are for declared types and parameters**, including those of handlers. A return type may be such a union, also if it is written, because it has to be possible to write down what the compiler infers.
 - **An error if a new value would lose something.** With the return type `A | B`, a returned `{ x: 1, z: "z" }` is exactly neither, and becomes an `A`, which comes first. It is an error at the `return` if a later member converts to an earlier one, and would keep everything that the earlier one keeps, and more.
   - The same applies wherever a value is converted to such a union, as in `const later: typeof people = boss`
@@ -85,6 +85,33 @@ These bugs have the same cause, or probably the same, see "Bugs" in `docs/agents
 | 167 | A literal in a named union becomes a `double` if `bigint` is added | from its text |
 | 177 | The type of a constant forgets a record next to an empty one | from its text |
 | 183 | `v ?? w` has the type `{}` for a text | from its text |
+
+## To review first
+
+The user wants to review this rule before anything is built (2026-12-26): "A value whose type is itself a member of a union stays whole, even if an earlier member could take it." It doesn't sound right yet. The user hasn't said why, so ask.
+
+With `type A = { x: bigint; y?: string }`, `type B = { x: bigint; z?: string }` and a `b: B`, the rule decides three cases, which could also have different answers:
+
+| Case | Today | With the rule |
+| --- | --- | --- |
+| The parts of an inferred union: `c ? a : b`, `[a, b]` | loses `z` | whole. Dropping nothing needs this in some form. |
+| A `return b` with the written return type `A \| B` | error 18220 at the type | whole |
+| A later conversion: `const again: typeof either = b`, or a `Dog` to `OrDog<Animal>` | loses `z`, and becomes an `Animal` (ADR 0004) | whole |
+
+Doubts about the rule:
+
+- It depends on the type being exactly the same. A `B` stays whole, but `{ x: 1, z: "z" }` with the type `{ x: bigint; z: string }` doesn't, although it is a `B` too. So an annotation in between changes the result.
+- It is an exception to "the first member that takes it", so the order counts in one case and not in the other
+- What "the same type" means: two declarations with the same content, literals such as `1` next to `bigint`, and a `T` that is filled in later
+
+Alternatives to compare:
+
+- Only the parts of an inferred union stay whole, because there the member is known from the place in the code. Every later conversion goes by the first member, and is an error if it loses something.
+- The rule as it is
+- The first member that keeps the most, which ADR 0004 rejected
+- No exception: a conversion that loses something in such a union is always an error, also for a `B`
+
+The error for new values, under "Decided", depends on the answer.
 
 ## Combinations
 
