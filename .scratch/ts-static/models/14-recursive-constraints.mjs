@@ -135,7 +135,7 @@ function converts(s, t, levels) {
     }
 }
 
-/** A record is accepted for a dictionary below the first levels, see ticket 132. Nothing else is wrong with these types. */
+/** A record is accepted for a dictionary below the first levels, see ticket 122. Nothing else is wrong with these types. */
 function isOnlyRecordForDictionary(source, target) {
     steps = 100_000;
     isConversion = true;
@@ -253,7 +253,7 @@ let next = 0;
 await Promise.all(Array.from({ length: Math.max(1, Math.floor(availableParallelism() / 3)) }, async () => {
     while (next < Number(rounds)) await run(next++);
 }));
-console.log(`${count.pairs} pairs: ${count.accepted} accepted, ${count.undecided} undecided (${count.tooDeep} with error 2589), ${count.unknown} too large to write out, ${count.known} known from ticket 132, ${differences.length} differences`);
+console.log(`${count.pairs} pairs: ${count.accepted} accepted, ${count.undecided} undecided (${count.tooDeep} with error 2589), ${count.unknown} too large to write out, ${count.known} known from ticket 122, ${differences.length} differences`);
 if (differences.length) {
     console.log(differences.sort((a, b) => a.length - b.length).slice(0, 5).join("\n"));
     process.exit(1);
