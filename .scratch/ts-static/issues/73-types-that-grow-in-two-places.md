@@ -1,6 +1,6 @@
 # Types that grow in two places
 
-Status: ready-for-agent
+Status: resolved
 Priority: low
 Blocked by: 92. Together with ticket 94.
 
@@ -27,9 +27,11 @@ By the user on 2026-12-25, together with ticket 94: no new rule. Ticket 71 made 
 ## Done when
 
 - [x] The program compiles, in a few milliseconds (ticket 71)
-- [ ] A compiler test covers it
-- [ ] Model 14 generates such types again
+- [x] A compiler test covers it
+- [x] Model 14 generates such types again
 
 ## Comments
 
 On 2026-12-25, after ticket 71: the program compiles in 10 ms, and so does the type with `null | { i: S }` that took a minute and a half, both as a type argument and in a conversion. The compiler now finds out from the declarations whether a type that grows contains a function. What is left is to let model 14 generate such types again, and to look at what it finds.
+
+On 2026-12-26: `staticConstraintsRecursive.ts` covers both programs. In about half of the pairs of model 14, a second property grows, too. In 440,000 pairs, it found one difference, a record that is accepted for a dictionary (ticket 132), and two programs with error 2589 (ticket 133). Until ticket 132 is done, the model counts such pairs on their own instead of failing.

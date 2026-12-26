@@ -42,3 +42,13 @@ const fifth = <T extends Each<[1, 2, 3, 4, bigint]>>(t: T): bigint => t.n.n.n.n.
 console.log(fifth<Each<[1, 2, 3, 4, 5]>>({ v: 1, n: { v: 2, n: { v: 3, n: { v: 4, n: { v: 5, n: null } } } } }));
 const json = <T extends Json>(t: T): T => t;
 console.log(json({ a: "x", b: ["y", null] }), json<{ [key: string]: string | (string | null)[] }>({ a: "x", b: ["y", null] }));
+
+// Types that grow in two places
+type Left<S, T> = { v: S; n?: Left<{ i: S }, T[]>; m?: Right<T, S> };
+type Right<S, T> = { v: S; n?: Right<{ i: S }, T[]>; m?: Right<T, S> };
+const both = <T extends Right<string, bigint>>(t: T): bigint | undefined => t.m?.v;
+console.log(both<Left<"a", bigint>>({ v: "a", m: { v: 1, n: { v: { i: 2 } } } }));
+type Maybe<S, T> = { v?: S; n?: Maybe<null | { i: S }, { [key: string]: T }>; m?: Wider<T, S> };
+type Wider<S, T> = { v?: S; n?: Wider<null | { i: S }, { [key: string]: T }>; m?: Wider<T, S> };
+const maybe = <T extends Wider<string, bigint>>(t: T): bigint | undefined => t.m?.v;
+console.log(maybe<Maybe<"a", 3>>({ m: { v: 3 } }));
