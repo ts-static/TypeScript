@@ -87,3 +87,16 @@ const i10 = <T extends Named>(): { flag: Flags<T>["name"] } => ({ flag: true });
 const i11 = <T extends Named>(): { [P in keyof T]: double }["name"] => 1;
 const i12 = <T extends Named>(form: Form<T>, other: Field<T["name"]>): Form<T>["name"] => form.name ?? other;
 const i13 = <T extends { name: string; age: bigint }>(): Flags<T>["name" | "age"] => true;
+
+// A union as the source, also `boolean`, which is `true | false`
+type Switches = { a: boolean; b: boolean };
+type Texts = { a: string | bigint; b: string | bigint };
+const j1 = <T extends Named>(list: T[]): Flags<T>["name"] => list.length > 0;
+const j2 = <T extends Named, K extends keyof T>(list: T[], k: K): Flags<T>[K] => list.length > 0;
+const j3 = <K extends keyof Switches>(k: K, v: boolean): Switches[K] => v;
+const j4 = <K extends Name>(v: boolean): Record<K, boolean>[K] => v;
+const j5 = <K extends keyof Texts>(k: K, v: string | bigint): Texts[K] => v;
+const j6 = <T extends Named>(v: Sizes | null): { [P in keyof T]: Sizes | null }["name"] => v;
+const j7 = <T extends Named>(v: boolean): { flag: Flags<T>["name"] } => ({ flag: v });
+const j8 = <T extends Named>(v: boolean, set: (flag: Flags<T>["name"]) => string): string => set(v);
+const j9 = <T extends Named>(v: boolean | bigint): Flags<T>["name"] => v;

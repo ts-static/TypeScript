@@ -3125,6 +3125,9 @@ func (r *Relater) unionOrIntersectionRelatedTo(source *Type, target *Type, repor
 		if r.relation == r.c.comparableRelation {
 			return r.someTypeRelatedToType(source, target, reportErrors && source.flags&TypeFlagsPrimitive == 0, intersectionState)
 		}
+		if r.failsForNewBoolean(source, target, reportErrors, intersectionState) {
+			return TernaryFalse
+		}
 		return r.eachTypeRelatedToType(source, target, reportErrors && source.flags&TypeFlagsPrimitive == 0, intersectionState)
 	}
 	if target.flags&TypeFlagsUnion != 0 {

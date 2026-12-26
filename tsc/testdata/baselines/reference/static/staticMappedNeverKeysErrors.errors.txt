@@ -111,9 +111,32 @@ staticMappedNeverKeysErrors.ts(87,91): error TS2322: Type 'Field<T["name"]>' is 
 staticMappedNeverKeysErrors.ts(88,86): error TS2322: Type 'boolean' is not assignable to type 'Flags<T>["name"] & Flags<T>["age"]'.
   Type 'boolean' is not assignable to type 'Flags<T>["name"]'.
     'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+staticMappedNeverKeysErrors.ts(93,62): error TS2322: Type 'boolean' is not assignable to type 'Flags<T>["name"]'.
+  'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+staticMappedNeverKeysErrors.ts(94,82): error TS2322: Type 'boolean' is not assignable to type 'Flags<T>[K]'.
+  'Flags<T>[K]' has no values if 'K' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+staticMappedNeverKeysErrors.ts(95,73): error TS2322: Type 'boolean' is not assignable to type 'Switches[K]'.
+  'Switches[K]' has no values if 'K' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+staticMappedNeverKeysErrors.ts(96,67): error TS2322: Type 'boolean' is not assignable to type 'Record<K, boolean>[K]'.
+  'Record<K, boolean>[K]' has no values if 'K' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+staticMappedNeverKeysErrors.ts(97,75): error TS2322: Type 'string | bigint' is not assignable to type 'Texts[K]'.
+  Type 'string' is not assignable to type 'Texts[K]'.
+    'Texts[K]' has no values if 'K' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'string | bigint'.
+staticMappedNeverKeysErrors.ts(98,92): error TS2322: Type 'Sizes | null' is not assignable to type '{ [P in keyof T]: Sizes | null; }["name"]'.
+  Type 'null' is not assignable to type '{ [P in keyof T]: Sizes | null; }["name"]'.
+    '{ [P in keyof T]: Sizes | null; }["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'Sizes | null'.
+staticMappedNeverKeysErrors.ts(99,74): error TS2322: Type '{ flag: boolean; }' is not assignable to type '{ flag: Flags<T>["name"]; }'.
+  Types of property 'flag' are incompatible.
+    Type 'boolean' is not assignable to type 'Flags<T>["name"]'.
+      'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+staticMappedNeverKeysErrors.ts(100,98): error TS2345: Argument of type 'boolean' is not assignable to parameter of type 'Flags<T>["name"]'.
+  'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+staticMappedNeverKeysErrors.ts(101,72): error TS2322: Type 'boolean | bigint' is not assignable to type 'Flags<T>["name"]'.
+  Type 'boolean' is not assignable to type 'Flags<T>["name"]'.
+    'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
 
 
-==== staticMappedNeverKeysErrors.ts (52 errors) ====
+==== staticMappedNeverKeysErrors.ts (61 errors) ====
     // `K` can be `never`, and then an entry `Form<T>[K]` of a mapped type has no values. So no new value converts to it.
     
     
@@ -367,6 +390,51 @@ staticMappedNeverKeysErrors.ts(88,86): error TS2322: Type 'boolean' is not assig
     const i13 = <T extends { name: string; age: bigint }>(): Flags<T>["name" | "age"] => true;
                                                                                          ~~~~
 !!! error TS2322: Type 'boolean' is not assignable to type 'Flags<T>["name"] & Flags<T>["age"]'.
+!!! error TS2322:   Type 'boolean' is not assignable to type 'Flags<T>["name"]'.
+!!! error TS2322:     'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+    
+    // A union as the source, also `boolean`, which is `true | false`
+    type Switches = { a: boolean; b: boolean };
+    type Texts = { a: string | bigint; b: string | bigint };
+    const j1 = <T extends Named>(list: T[]): Flags<T>["name"] => list.length > 0;
+                                                                 ~~~~~~~~~~~~~~~
+!!! error TS2322: Type 'boolean' is not assignable to type 'Flags<T>["name"]'.
+!!! error TS2322:   'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+    const j2 = <T extends Named, K extends keyof T>(list: T[], k: K): Flags<T>[K] => list.length > 0;
+                                                                                     ~~~~~~~~~~~~~~~
+!!! error TS2322: Type 'boolean' is not assignable to type 'Flags<T>[K]'.
+!!! error TS2322:   'Flags<T>[K]' has no values if 'K' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+    const j3 = <K extends keyof Switches>(k: K, v: boolean): Switches[K] => v;
+                                                                            ~
+!!! error TS2322: Type 'boolean' is not assignable to type 'Switches[K]'.
+!!! error TS2322:   'Switches[K]' has no values if 'K' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+    const j4 = <K extends Name>(v: boolean): Record<K, boolean>[K] => v;
+                                                                      ~
+!!! error TS2322: Type 'boolean' is not assignable to type 'Record<K, boolean>[K]'.
+!!! error TS2322:   'Record<K, boolean>[K]' has no values if 'K' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+    const j5 = <K extends keyof Texts>(k: K, v: string | bigint): Texts[K] => v;
+                                                                              ~
+!!! error TS2322: Type 'string | bigint' is not assignable to type 'Texts[K]'.
+!!! error TS2322:   Type 'string' is not assignable to type 'Texts[K]'.
+!!! error TS2322:     'Texts[K]' has no values if 'K' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'string | bigint'.
+    const j6 = <T extends Named>(v: Sizes | null): { [P in keyof T]: Sizes | null }["name"] => v;
+                                                                                               ~
+!!! error TS2322: Type 'Sizes | null' is not assignable to type '{ [P in keyof T]: Sizes | null; }["name"]'.
+!!! error TS2322:   Type 'null' is not assignable to type '{ [P in keyof T]: Sizes | null; }["name"]'.
+!!! error TS2322:     '{ [P in keyof T]: Sizes | null; }["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'Sizes | null'.
+    const j7 = <T extends Named>(v: boolean): { flag: Flags<T>["name"] } => ({ flag: v });
+                                                                             ~~~~~~~~~~~
+!!! error TS2322: Type '{ flag: boolean; }' is not assignable to type '{ flag: Flags<T>["name"]; }'.
+!!! error TS2322:   Types of property 'flag' are incompatible.
+!!! error TS2322:     Type 'boolean' is not assignable to type 'Flags<T>["name"]'.
+!!! error TS2322:       'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+    const j8 = <T extends Named>(v: boolean, set: (flag: Flags<T>["name"]) => string): string => set(v);
+                                                                                                     ~
+!!! error TS2345: Argument of type 'boolean' is not assignable to parameter of type 'Flags<T>["name"]'.
+!!! error TS2345:   'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
+    const j9 = <T extends Named>(v: boolean | bigint): Flags<T>["name"] => v;
+                                                                           ~
+!!! error TS2322: Type 'boolean | bigint' is not assignable to type 'Flags<T>["name"]'.
 !!! error TS2322:   Type 'boolean' is not assignable to type 'Flags<T>["name"]'.
 !!! error TS2322:     'Flags<T>["name"]' has no values if 'T' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'boolean'.
     

@@ -90,6 +90,19 @@ const i11 = <T extends Named>(): { [P in keyof T]: double }["name"] => 1;
 const i12 = <T extends Named>(form: Form<T>, other: Field<T["name"]>): Form<T>["name"] => form.name ?? other;
 const i13 = <T extends { name: string; age: bigint }>(): Flags<T>["name" | "age"] => true;
 
+// A union as the source, also `boolean`, which is `true | false`
+type Switches = { a: boolean; b: boolean };
+type Texts = { a: string | bigint; b: string | bigint };
+const j1 = <T extends Named>(list: T[]): Flags<T>["name"] => list.length > 0;
+const j2 = <T extends Named, K extends keyof T>(list: T[], k: K): Flags<T>[K] => list.length > 0;
+const j3 = <K extends keyof Switches>(k: K, v: boolean): Switches[K] => v;
+const j4 = <K extends Name>(v: boolean): Record<K, boolean>[K] => v;
+const j5 = <K extends keyof Texts>(k: K, v: string | bigint): Texts[K] => v;
+const j6 = <T extends Named>(v: Sizes | null): { [P in keyof T]: Sizes | null }["name"] => v;
+const j7 = <T extends Named>(v: boolean): { flag: Flags<T>["name"] } => ({ flag: v });
+const j8 = <T extends Named>(v: boolean, set: (flag: Flags<T>["name"]) => string): string => set(v);
+const j9 = <T extends Named>(v: boolean | bigint): Flags<T>["name"] => v;
+
 
 //// [staticMappedNeverKeysErrors.js]
 // `K` can be `never`, and then an entry `Form<T>[K]` of a mapped type has no values. So no new value converts to it.
@@ -155,6 +168,15 @@ const i10 = () => ({ flag: true });
 const i11 = () => 1n;
 const i12 = (form, other) => __convert_1(__get_1(form, "name")) ?? other;
 const i13 = () => true;
+const j1 = (list) => BigInt(list.length) > 0n;
+const j2 = (list, k) => BigInt(list.length) > 0n;
+const j3 = (k, v) => v;
+const j4 = (v) => v;
+const j5 = (k, v) => v;
+const j6 = (v) => v;
+const j7 = (v) => ({ flag: v });
+const j8 = (v, set) => set(v);
+const j9 = (v) => v;
 function __get_1(v, name) {
     const p = v?.[name];
     return p === void 0 || Object.hasOwn(v, name) || Object.getPrototypeOf(v) !== Object.prototype ? p : void 0;

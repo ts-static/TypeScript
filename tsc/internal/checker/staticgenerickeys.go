@@ -235,11 +235,27 @@ func (r *Relater) comparesWithConstraint(source *Type, target *Type, reportError
 		return true
 	}
 	if reportErrors {
-		if key, t := c.getTypeForNewValue(source, target); t != nil {
-			r.reportError(diagnostics.X_0_has_no_values_if_1_is_never_so_only_a_value_that_already_has_this_type_is_accepted_For_a_new_value_write_the_type_of_the_properties_which_is_2, c.TypeToString(target), c.TypeToString(key), c.TypeToString(t))
-		}
+		r.explainNewValue(source, target)
 	}
 	return false
+}
+
+// explainNewValue names the type that a program can write instead of one such as `Sizes[K]`, and reports whether there is one.
+func (r *Relater) explainNewValue(source *Type, target *Type) bool {
+	c := r.c
+	key, t := c.getTypeForNewValue(source, target)
+	if t == nil {
+		return false
+	}
+	r.reportError(diagnostics.X_0_has_no_values_if_1_is_never_so_only_a_value_that_already_has_this_type_is_accepted_For_a_new_value_write_the_type_of_the_properties_which_is_2, c.TypeToString(target), c.TypeToString(key), c.TypeToString(t))
+	return true
+}
+
+// failsForNewBoolean explains why a `boolean` doesn't convert to a type such as `Sizes[K]`. It is the union `true | false`, for whose
+// members TypeScript reports no errors of their own. Other unions name the member that fails.
+func (r *Relater) failsForNewBoolean(source *Type, target *Type, reportErrors bool, intersectionState IntersectionState) bool {
+	return r.c.static && reportErrors && r.relation == r.c.assignableRelation && source.flags&TypeFlagsBoolean != 0 && target.flags&TypeFlagsIndexedAccess != 0 &&
+		r.eachTypeRelatedToType(source, target, false /*reportErrors*/, intersectionState) == TernaryFalse && r.explainNewValue(source, target)
 }
 
 // getTypeForNewValue returns the type that a program can write instead of `Sizes[K]` or `Form<T>[K]` to accept a value, and the key
