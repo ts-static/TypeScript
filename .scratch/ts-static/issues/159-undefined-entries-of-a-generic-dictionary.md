@@ -11,6 +11,8 @@ Read: type theory "Known keys are sound", ticket 70
 
 ## Problem
 
+**Since ticket 152** (2026-12-26): all programs here give the right result. An entry whose type is part of the target's type is no longer left out (`splitUndefinedEntry` in `checker/staticoptional.go`). What is left are the tests and the exclusions in the models. Finding F5 is about the same code.
+
 ```ts
 type Table<T> = { [key: string]: T };
 const table = <T>(v: { x: T }): Table<T> => v;

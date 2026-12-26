@@ -112,7 +112,7 @@ The branch has to take in changes from upstream's `main` for a long time. Every 
   git diff --stat --diff-filter=M $(git merge-base main HEAD) -- tsc packages tools ':!tsc/testdata'
   ```
 
-- **Rules of the checker that ts-static changes** can break without a conflict when upstream adds code: unions keep their written order instead of being sorted, `UnionReductionSubtype` can drop properties, and `conversionwalker.go` has to know every expression whose value meets an expected type.
+- **Rules of the checker that ts-static changes** can break without a conflict when upstream adds code: unions keep their written order instead of being sorted, `UnionReductionSubtype` can drop properties, so expressions that join values use `getJoinReduction` instead, and `conversionwalker.go` has to know every expression whose value meets an expected type.
 - **Generated files** are generated again, not merged by hand.
 
 ### Updating from upstream

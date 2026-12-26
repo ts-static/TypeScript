@@ -176,7 +176,7 @@ const text = match(value,
 
    **1b, in progress:** `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments. Until then, overloads are errors. Template strings (ticket 43), classes (ticket 27), structural `===` (ticket 08), `boolean` conditions (ticket 45), and names of JavaScript's globals and unary and bitwise operators (ticket 35) are done.
 
-   Known false types and wrong results come before new features: tickets 122 and 143. Tickets 38, 50, 74, 96, 97 and 121 are done. Tickets 152 (which member of a union takes a value, with 146, 147, 167, 177 and 183), 185, 192 and 195 are done. Tickets 55 to 68 are done, which come from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done, and so are tickets 48 and 57 about `T["a"]` and `keyof T`. Then the tests that should find the others: tickets 51 and 52.
+   Known false types and wrong results come before new features: ticket 122. Tickets 38, 50, 74, 96, 97, 121 and 143 are done. Tickets 152 (which member of a union takes a value, with 146, 147, 167, 177 and 183), 185, 192 and 195 are done. Tickets 55 to 68 are done, which come from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done, and so are tickets 48 and 57 about `T["a"]` and `keyof T`. Then the tests that should find the others: tickets 51 and 52.
 
    **Order of the next tickets**, from 2026-12-26. Later ones rely on decisions or code of earlier ones:
 

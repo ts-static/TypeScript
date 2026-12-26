@@ -3,7 +3,7 @@
 Status: ready-for-agent
 Priority: normal, before ticket 17
 Milestone: 1b
-Blocked by: 152, 138, 161 and 200, and the other steps before it in the order of the spec's "Milestones"
+Blocked by: 138, 161 and 200, and the other steps before it in the order of the spec's "Milestones"
 
 Spec: `.scratch/ts-static/spec.md`
 Read: type theory "Conversion", "Using a union value" and "Matching", ADR 0004, 0005 and 0007, `docs/agents/ts-static.md` "Staying close to upstream"
@@ -83,7 +83,7 @@ On 2026-12-26, on the branch `ts-static-one-test` (34cb79a4ea to cdac1a0f05, fro
 - About 300 lines of `conversions.go` can go for about 230 new ones, but only if functions move too. Replacing only the tests for data adds code and removes almost none.
 - Raising the limit of 5 levels to 20 instead solves the deep unions, but not the recursive ones such as `f`
 
-**Proposed**, not decided: replace the tests completely, first for data and then for functions, and remove the old ones at the end. If functions don't work out, leave everything as it is. Tickets 152 and 138 change the same rules, so measure again after them.
+**Proposed**, not decided: replace the tests completely, first for data and then for functions, and remove the old ones at the end. If functions don't work out, leave everything as it is. Tickets 152 (done) and 138 change the same rules, so measure again after 138.
 
 ## Related tickets
 

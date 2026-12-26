@@ -162,6 +162,10 @@ func (c *Checker) getNumberKinds(t *Type) numberKinds {
 		}
 	}
 	add(t)
+	// Next to `double`, a `1.0` is nothing special, so `1.0 | double` has the same numbers as `double`.
+	kinds.literals = core.Filter(kinds.literals, func(t *Type) bool {
+		return !(kinds.double && kinds.fixedDouble && t.flags&TypeFlagsNumberLiteral != 0 || kinds.bigint && kinds.fixedBigInt && t.flags&TypeFlagsBigIntLiteral != 0)
+	})
 	return kinds
 }
 

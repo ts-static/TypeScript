@@ -9,7 +9,7 @@ const label = (f, index) => Object.defineProperty((...args) => f(...args), "labe
 const f = label(() => 1.5, 1);
 ```
 
-The label is part of the contents of a value, like a property of a record. Finding the member of a value is therefore the same for data and functions, and parameters, results, records and arrays need nothing extra. Data never needs a label, because its contents already show which member it belongs to.
+The label is part of the contents of a value, like a property of a record. Finding the member of a value is therefore the same for data and functions, and parameters, results, records and arrays need nothing extra. Data has no label, because its contents already show a member that it fits. In a union that joins values, such as `b ? whole : part`, that isn't always the member that the value came from. Ticket 207 changes this with labels for data.
 
 Types decide where a function gets a label, not whether something tests it. A function outside such a union has none, or one that is never read.
 

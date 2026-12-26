@@ -11,6 +11,8 @@ Read: type theory "Which numbers widen" and "Generic code", tickets 22 and 23
 
 ## Problem
 
+**Since ticket 152** (2026-12-26): the program prints `decimal decimal`, because unions keep their literals and the emitted code asks for the literal first. The other points under "Decided" haven't been checked.
+
 ```ts
 const generic = <T extends string | double>(v: T | 1.5): decimal | string | double => v;
 const written = (v: string | 1.5): decimal | string | double => v;
@@ -27,7 +29,7 @@ Found with model 17 (ticket 51) on 2026-12-26, at 6547f4e2c5.
 By the user on 2026-12-26: the rule of ticket 134 holds here too. In a union with a literal and its base type, a value with the contents of the literal counts as the literal.
 
 - For `T = string`, the 1.5 becomes a `decimal`, as in the written function
-- For `T = double`, a 1.5 becomes a `decimal` and a 2.5 stays a `double`, also if the 1.5 was passed as a `T`. The written function does the same for `double | 1.5` once unions keep their literals (ticket 152).
+- For `T = double`, a 1.5 becomes a `decimal` and a 2.5 stays a `double`, also if the 1.5 was passed as a `T`. The written function does the same for `double | 1.5`.
 - The same holds without type parameters and inside of records: a `{ width: 1 } | { width: bigint }` with the width 1 becomes a `{ width: double }` where that comes first, and one with the width 2 stays a `{ width: bigint }`
 - So `===` treats such a 1 as the literal, which can equal `1.0`. Error 18263 for `{ width: 1 } | { width: bigint }` next to `{ width: double }` should go away.
 - Accepted: which type of number comes out can depend on the number

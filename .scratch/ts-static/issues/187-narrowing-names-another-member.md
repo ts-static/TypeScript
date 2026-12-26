@@ -11,6 +11,8 @@ Read: type theory "Conversion", ADR 0004, ticket 154
 
 ## Problem
 
+**Since ticket 152** (2026-12-26): the first program is error 18299, because `Item` would keep the `owner`. So nothing is lost there without an error. The cause is still there: the narrowed type follows TypeScript's rules. The second program hasn't changed.
+
 ```ts
 type Draft = { title?: string; price?: decimal };
 type Item = { price?: double; owner: { name: string } };

@@ -11,6 +11,8 @@ Read: type theory "Matching", ADR 0004, `getMatchInVersion` in `checker/match.go
 
 ## Problem
 
+**Since ticket 152** (2026-12-26): both programs print `text`. But model 17 still finds a difference without the exclusion (seed 12, case 696): a list handler with a union of records in it, before a handler for `T`.
+
 ```ts
 type Text = () => string;
 type Options = { color?: "red" };

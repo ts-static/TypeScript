@@ -23,6 +23,8 @@ const joined: Target = either(false, whole, part); // { title: "Go", note: "new"
 
 The contents of `part` also fit `Full`, which comes first in the joined union. In the same way, a `bigint` 1 that is joined with the literal `1` can become the `double` 1.0.
 
+Joining no longer drops anything (ticket 152), but which member a joined value belongs to is still decided by its contents.
+
 ## Decided
 
 Decided by the user on 2026-12-26: if a value of a union could belong to several members, it carries a label with its member, and conversions use it. So joining never changes what a later conversion gives.

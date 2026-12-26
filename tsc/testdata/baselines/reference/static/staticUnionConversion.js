@@ -1,7 +1,7 @@
 //// [tests/cases/static/staticUnionConversion.ts] ////
 
 //// [staticUnionConversion.ts]
-// A value converted to a union becomes the first member that its type converts to: see
+// A value whose type isn't a member of a union becomes the first member that its type converts to: see
 // docs/ts-static/type-theory.md.
 
 const a: { x: 1; y: 2; z: 3 } = { x: 1, y: 2, z: 3 };
@@ -29,7 +29,7 @@ const f = (b: { x: 1 } | { y: 2 }): { x: 1 } | { z: 3 } => b;
 
 
 //// [staticUnionConversion.js]
-// A value converted to a union becomes the first member that its type converts to: see
+// A value whose type isn't a member of a union becomes the first member that its type converts to: see
 // docs/ts-static/type-theory.md.
 const a = { x: 1n, y: 2n, z: 3n };
 // Converts to both members, and the second one would keep nothing that is lost.

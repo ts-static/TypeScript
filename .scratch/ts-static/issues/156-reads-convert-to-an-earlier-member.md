@@ -11,6 +11,8 @@ Read: type theory "Generic code" and "Which numbers widen", ticket 48, `buildRea
 
 ## Problem
 
+**Since ticket 152** (2026-12-26): the first program prints `bigint bigint`, because the literal `1` stays next to `decimal`. The second one still loses the `note`.
+
 ```ts
 type Price = { kind: "exact"; amount: decimal } | { kind: "rounded"; amount: 1 };
 const amount = <T extends Price>(price: T) => price.amount;

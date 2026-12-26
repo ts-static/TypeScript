@@ -37,10 +37,10 @@ ts-static allows the overlap and checks the order. A union is an error when a la
 type Animal = { name: string };
 type Dog = { name: string; bark: string };
 type Good = Dog | Animal;
-type Bad = Animal | Dog; // error: every Dog would become an Animal
+type Bad = Animal | Dog; // error: Dog has to come first
 ```
 
-So a value whose type is a member of the union always stays whole. Algol 68 has the closest rule: it forbids "incestuous" unions, in which one member can be coerced to another, but in both orders.
+A union that is only inferred, or that a type argument creates, can have such an order. A value whose type is a member stays whole there too, because this rule comes before the order. Algol 68 has the closest rule for declared unions: it forbids "incestuous" unions, in which one member can be coerced to another, but in both orders.
 
 ### Narrowing without tags
 
@@ -53,7 +53,8 @@ const f = (c: { x: 1; y?: "s" } | { y: 2; x?: "t" }) => {
         // x: "t" | undefined
     }
 };
-f(b); // y is missing, although a had y: 2
+const d: { x: 1; z: 3 } = { x: 1, z: 3 };
+f(d); // { x: 1 }
 ```
 
 TypeScript narrows in the same way, but there `y: 2` could still be in the value without being in its type.
@@ -62,7 +63,7 @@ TypeScript narrows in the same way, but there `y: 2` could still be in the value
 
 **Conversion is neither transitive nor coherent.** `{ x: bigint; y: bigint }` converts to `{ x: bigint }`, and that to `{ x: bigint; y?: string }`, but the first doesn't convert to the last. Where both paths exist, they can differ: `{ x, y }` converted to `{ x; y?: string }` keeps `y`, but loses it on the way through `{ x }`. So a type annotation can change what a program prints. Coherence is usually required (Breazu-Tannen et al.†). We give it up on purpose, as λi and CDuce do.
 
-**Disjoint values aren't enough for overloads.** No value belongs to both `{ x: 1 }` and `{ y: 2 }`, because each requires a property that the other doesn't declare. But a call *converts* its argument, and `{ x: 1, y: 2 }` converts to both. The same holds for `bigint` and `double` with the literal `3`. For a related reason, Rehman et al. define disjointness by common subtypes and not by common values. We take the first signature, as for unions, and need disjoint values only to check the body of an overloaded function and to narrow by its result.
+**Disjoint values aren't enough for overloads.** No value belongs to both `{ x: 1 }` and `{ y: 2 }`, because each requires a property that the other doesn't declare. But a call *converts* its argument, and `{ x: 1, y: 2 }` converts to both. The same holds for `bigint` and `double` with the literal `3`. For a related reason, Rehman et al. define disjointness by common subtypes and not by common values. We choose the signature by the rules for unions, so `{ x: 1, y: 2 }` is an error here and `3` takes the first one. We need disjoint values only to check the body of an overloaded function and to narrow by its result.
 
 **Adding a member at the end isn't always harmless.** One would expect that it never changes a result, because earlier members win. This fails when a record is split by a union of literals, as TypeScript does for discriminated unions:
 
@@ -140,7 +141,7 @@ In parametric subtyping, the rules *define* the relation. With `t<A> = [A, 1]` a
 
 ### What ordered unions add
 
-**"Undecided" is not a safe answer.** For subtyping alone, a compiler can treat it as "no". But the first member that a type converts to is also defined by the members *before* it, to which it does *not* convert. The same holds for the error about members that lose their own values. If "undecided" counts as "no" there, a value silently becomes a later member. So these places need the answer "no", and have to report an error otherwise. We prove it by a difference within a limited number of levels. Among 12,000 random pairs, 333 were undecided without this search, and all of them differ. With it, and with proofs that keep one side, about one pair in 10,000 stays undecided.
+**"Undecided" is not a safe answer.** For subtyping alone, a compiler can treat it as "no". But the first member that a type converts to is also defined by the members *before* it, to which it does *not* convert. The same holds for the errors about the order of a union, and about a later member that would keep more. If "undecided" counts as "no" there, a value silently becomes a later member. So these places need the answer "no", and have to report an error otherwise. We prove it by a difference within a limited number of levels. Among 12,000 random pairs, 333 were undecided without this search, and all of them differ. With it, and with proofs that keep one side, about one pair in 10,000 stays undecided.
 
 **A proof of `≤` doesn't determine the conversion.** Read as code, a parametric rule is a function that receives the conversions of the type arguments and returns the conversion of the whole. That would compile a conversion between growing types to finitely many functions. But with `type M<T> = { p: string } | T`, the chosen member can depend on the type argument:
 

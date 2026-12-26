@@ -493,8 +493,8 @@ func (r *staticRules) checkTypeNode(node *ast.Node) {
 	}
 }
 
-// checkUnion reports the parts of a written union that convert to an earlier part, because they would lose their
-// own values. It compares the written parts instead of the members of the type, which the checker sorts. Members
+// checkUnion reports the parts of a written union that convert to an earlier part, because the earlier one would take values
+// that the later one keeps better, and its handlers would never be reached. It compares the written parts instead of the members of the type, which the checker sorts. Members
 // that come from the same part, such as a type alias, are reported where that part is written.
 func (r *staticRules) checkUnion(node *ast.Node) {
 	c := r.c

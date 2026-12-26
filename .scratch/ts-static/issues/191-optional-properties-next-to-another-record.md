@@ -11,6 +11,8 @@ Read: type theory "Generic code", ticket 14, error 18245 in `checker/conversions
 
 ## Problem
 
+**Since ticket 152** (2026-12-26): still there. The missing error doesn't depend on how the types are joined.
+
 ```ts
 type Book = { title: string; size: bigint };
 type Song = { title: string; seconds: double };
@@ -42,5 +44,3 @@ Found with model 18 (ticket 52) on 2026-12-26, at f5479906e8.
 - [ ] `list` is error 18245
 - [ ] Tests cover lists, tuples, properties, single values, and a source with several records, before and after the `T`
 - [ ] Model 18 finds no false type without its exclusion for 191, `isLeftOut("191")`, which is then removed
-
-Checked again on 2026-12-26 after ticket 152: still there. The missing error doesn't depend on how the types are joined.

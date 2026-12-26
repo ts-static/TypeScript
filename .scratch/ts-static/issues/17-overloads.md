@@ -12,7 +12,7 @@ Read: ticket 134 "Decided", type theory "Overloaded functions", spec "Type syste
 A function can have several types at once. It is written as several functions with the same name, each with its own body, or as a function whose type is an intersection of function types. The rules are under "Overloaded functions" in `docs/ts-static/type-theory.md`.
 
 - The signatures are read like the handlers of a `match`: a later one only speaks about the values that the earlier ones don't take. Their parameter types can overlap (ticket 134, which reversed the earlier decision).
-- An argument can convert to several signatures, such as `{ x: 1, y: 2 }` to `{ x: 1 }` and `{ y: 2 }`, or `3` to `bigint` and `double`. The first one is chosen, and it is an error if a later one would keep something of the argument that is lost, as for a union (ticket 152, rule 3). A signature whose parameter type converts to that of an earlier one is an error, as in a union.
+- An argument can convert to several signatures, such as `{ x: 1, y: 2 }` to `{ x: 1 }` and `{ y: 2 }`, or `3` to `bigint` and `double`. The three rules for a union decide (ticket 152): a signature whose parameter has exactly the type of the argument, otherwise the first one that takes it, and an error if a later one would keep something of the argument that is lost. So `{ x: 1, y: 2 }` is an error, and `3` takes the first signature. A signature whose parameter type converts to that of an earlier one is an error, as in a union.
 - Functions with the same name directly after each other are one overloaded function: `function area({ radius }: Circle) { … }` and `function area({ side }: Square) { … }`. A call runs the first body whose parameters the arguments fit. TypeScript reports 2393 for them today. Ticket 134 has the details.
 - Emit one JavaScript function, which tests the arguments like a `match`. For several parameters, all of them decide together.
 - A list of signatures without bodies is an error that suggests a body for each
@@ -40,6 +40,7 @@ Ticket 93 gives conversions and `match` one way to test which member a value bel
 - [ ] With signatures for `{ x: bigint; y?: double }` and `{ x: bigint }`, a call with a `{ x: bigint; y: string }` includes both results, because the argument has lost its `y` when the body tests it
 - [ ] Signatures that differ only in the type of a function parameter are an error
 - [ ] With `f(x: double): "d"; f(x: bigint): "b"`, `f(3)` is `"d"`, and `"b"` in the other order
+- [ ] A call with `{ x: 1, y: 2 }` is an error for signatures with `{ x: 1 }` and `{ y: 2 }`
 - [ ] `{ x: 1 }` before `{ x: 1; y: 2 }` is an error, and allowed in the other order
 - [ ] `isDefined(v) ? v : "none"` narrows `v`, and so does `x !== undefined && x !== ""` in the true branch only
 - [ ] `(x: string) => x === "a"` narrows: `"a"` gives `true`, and every other `string` gives `false`

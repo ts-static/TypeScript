@@ -11,6 +11,8 @@ Read: type theory "Generic code", errors 18199 and 18245, ticket 191
 
 ## Problem
 
+**Since ticket 152** (2026-12-26): the result of `rest` has the type `{ id: bigint } | Omit<Item, "id">`, so `{ id: 1n }` is right, and only the first program is wrong.
+
 ```ts
 type Item = { size: bigint; note?: string } | { width: double };
 type Short = { note?: string } | { width: double };

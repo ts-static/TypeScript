@@ -102,7 +102,6 @@ The review found 14 new rules that can fail: tickets 55 to 68. All of these are 
 | A value converts to `T["a"]` if it fits the constraint | bans | `staticExactPartsErrors` |
 | A value converts to `Sizes[K]` if it fits every property, also if `K` is `never` | bans | `staticNeverKeysErrors`, `staticNeverKeys` |
 | The same for a mapped type, such as `{ [P in K]: double }[K]`, or `{ [P in keyof T]: double }["a"]` if `T` is `never` | bans | `staticMappedNeverKeysErrors`, `staticMappedNeverKeys` |
-| The same for a known key, such as `{ [P in keyof T]: double }["a"]`, if `T` is `never` | **open** | ticket 143 |
 | `U["a"]` converts to `T["a"]` if `U` converts to `T`, also if `U` has no `a` | bans | `staticExactPartsErrors` |
 | A key converts to `keyof T` if it fits the constraint | bans, except for the keys that the constraint requires | `staticExactPartsErrors` |
 | `keyof U` converts to `keyof T` if `T` converts to `U`, also if `T` has no `a?` of `U` | bans | `staticExactPartsErrors` |
@@ -123,7 +122,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. All of these are 
 | --- | --- | --- |
 | `d && v` has type `0.0` for a false `d`, but `NaN` is false too | bans, conditions are `boolean` | `staticConditionsErrors` |
 | `t && v` leaves out that a `T extends boolean` can be `false` | fixes | `staticConditions`, `staticConditionsErrors` |
-| `v ?? w` leaves out the primitive types of `v` if `w` has the type `{}` | **open** | ticket 183 |
+| `v ?? w` leaves out the primitive types of `v` if `w` has the type `{}` | fixes, a joined type has the types of both sides | `staticJoinedUnions` |
 | Operators on a `T` that can be a `bigint` give a `double` | bans, or fixes the type | `staticOperatorsGeneric`, `staticOperatorsGenericErrors` |
 | `-s`, `+s` and `~s` for a string give a `double`, which is usually `NaN` | bans | `staticUnaryErrors`, `staticBitwiseErrors` |
 | `-v` for a `string \| bigint` gives a `bigint`, but `NaN` for a string | bans | `staticUnaryErrors` |

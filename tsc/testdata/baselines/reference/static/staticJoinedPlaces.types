@@ -1160,6 +1160,108 @@ console.log("literals:", oneOrCount(true, 2) === 1, oneOrCount(false, 2) === 1, 
 >_ : bigint
 >"more" : "more"
 
+// A literal next to its base type doesn't change how `===` compares numbers of different types.
+type Amount = 2 | "a" | double;
+>Amount : Amount
+
+const double2: double = 2.0;
+>double2 : double
+>2.0 : 2.0
+
+const isSame = (v: Amount, w: Amount) => v === w;
+>isSame : (v: Amount, w: Amount) => boolean
+>(v: Amount, w: Amount) => v === w : (v: Amount, w: Amount) => boolean
+>v : Amount
+>w : Amount
+>v === w : boolean
+>v : Amount
+>w : Amount
+
+const isSameNext = (v: 1.0 | Amount, w: Amount) => v === w;
+>isSameNext : (v: 1 | Amount, w: Amount) => boolean
+>(v: 1.0 | Amount, w: Amount) => v === w : (v: 1 | Amount, w: Amount) => boolean
+>v : 1.0 | Amount
+>w : Amount
+>v === w : boolean
+>v : 1.0 | Amount
+>w : Amount
+
+const isSameGeneric = <T extends Data>(v: 1.0 | T, w: T) => v === w;
+>isSameGeneric : <T extends Data>(v: 1 | T, w: T) => boolean
+><T extends Data>(v: 1.0 | T, w: T) => v === w : <T extends Data>(v: 1 | T, w: T) => boolean
+>v : 1.0 | T
+>w : T
+>v === w : boolean
+>v : 1.0 | T
+>w : T
+
+const isSameJoined = (b: boolean, one: 1.0, v: Amount, w: Amount) => (b ? one : v) === w;
+>isSameJoined : (b: boolean, one: 1, v: Amount, w: Amount) => boolean
+>(b: boolean, one: 1.0, v: Amount, w: Amount) => (b ? one : v) === w : (b: boolean, one: 1, v: Amount, w: Amount) => boolean
+>b : boolean
+>one : 1.0
+>v : Amount
+>w : Amount
+>(b ? one : v) === w : boolean
+>(b ? one : v) : 1.0 | Amount
+>b ? one : v : 1.0 | Amount
+>b : boolean
+>one : 1.0
+>v : Amount
+>w : Amount
+
+const isSameCount = (b: boolean, one: 1, v: bigint | double, w: bigint | double) => (b ? one : v) === w;
+>isSameCount : (b: boolean, one: 1, v: bigint | double, w: bigint | double) => boolean
+>(b: boolean, one: 1, v: bigint | double, w: bigint | double) => (b ? one : v) === w : (b: boolean, one: 1, v: bigint | double, w: bigint | double) => boolean
+>b : boolean
+>one : 1
+>v : bigint | double
+>w : bigint | double
+>(b ? one : v) === w : boolean
+>(b ? one : v) : 1 | bigint | double
+>b ? one : v : 1 | bigint | double
+>b : boolean
+>one : 1
+>v : bigint | double
+>w : bigint | double
+
+console.log("equality:", isSame(two, double2), isSameNext(two, double2), isSameGeneric<Amount>(two, double2), isSameJoined(false, 1.0, two, double2), isSameCount(false, 1, 1.0, 1), isSameCount(true, 1, 2.5, 1));
+>console.log("equality:", isSame(two, double2), isSameNext(two, double2), isSameGeneric<Amount>(two, double2), isSameJoined(false, 1.0, two, double2), isSameCount(false, 1, 1.0, 1), isSameCount(true, 1, 2.5, 1)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"equality:" : "equality:"
+>isSame(two, double2) : boolean
+>isSame : (v: Amount, w: Amount) => boolean
+>two : 2
+>double2 : double
+>isSameNext(two, double2) : boolean
+>isSameNext : (v: 1 | Amount, w: Amount) => boolean
+>two : 2
+>double2 : double
+>isSameGeneric<Amount>(two, double2) : boolean
+>isSameGeneric : <T extends Data>(v: 1 | T, w: T) => boolean
+>two : 2
+>double2 : double
+>isSameJoined(false, 1.0, two, double2) : boolean
+>isSameJoined : (b: boolean, one: 1, v: Amount, w: Amount) => boolean
+>false : false
+>1.0 : 1.0
+>two : 2
+>double2 : double
+>isSameCount(false, 1, 1.0, 1) : boolean
+>isSameCount : (b: boolean, one: 1, v: bigint | double, w: bigint | double) => boolean
+>false : false
+>1 : 1
+>1.0 : 1.0
+>1 : 1
+>isSameCount(true, 1, 2.5, 1) : boolean
+>isSameCount : (b: boolean, one: 1, v: bigint | double, w: bigint | double) => boolean
+>true : true
+>1 : 1
+>2.5 : 2.5
+>1 : 1
+
 // In a method of a class, and in a generic function whose type argument has functions
 class Shelf {
 >Shelf : Shelf

@@ -6,9 +6,11 @@ Milestone: 1b
 Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`, ADR 0006
-Read: type theory "Conversion", "Members that lose their own values" and "Matching", ADR 0004
+Read: type theory "Conversion", "Which member takes a value" and "Matching", ADR 0004
 
 ## Problem
+
+**Since ticket 152** (2026-12-26): the first program gives `{ phone: "123" }` twice. `Contact` is still no error, and the second handler still is.
 
 ```ts
 type Contact = { email?: string } | { phone: string };
@@ -60,5 +62,3 @@ These bugs have the same cause, or probably the same, see "Bugs" in `docs/agents
 - [ ] Each point under "Decided" has a test
 - [ ] No value loses a property in the programs above, with tests for `match`, unions and generic functions
 - [ ] Model 17 finds no difference without its exclusion for 161, `isLeftOut("161")`, which is then removed
-
-Checked on 2026-12-26 after ticket 152: the first program is fixed, the second one isn't.

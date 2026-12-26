@@ -112,6 +112,16 @@ console.log("narrowing:", pet, match(pet, ({ breed }: Dog) => breed, _ => "no br
 const oneOrCount = (b: boolean, count: bigint) => b ? 1 : count;
 console.log("literals:", oneOrCount(true, 2) === 1, oneOrCount(false, 2) === 1, match(oneOrCount(false, 2), (_: 1) => "one", _ => "more"));
 
+// A literal next to its base type doesn't change how `===` compares numbers of different types.
+type Amount = 2 | "a" | double;
+const double2: double = 2.0;
+const isSame = (v: Amount, w: Amount) => v === w;
+const isSameNext = (v: 1.0 | Amount, w: Amount) => v === w;
+const isSameGeneric = <T extends Data>(v: 1.0 | T, w: T) => v === w;
+const isSameJoined = (b: boolean, one: 1.0, v: Amount, w: Amount) => (b ? one : v) === w;
+const isSameCount = (b: boolean, one: 1, v: bigint | double, w: bigint | double) => (b ? one : v) === w;
+console.log("equality:", isSame(two, double2), isSameNext(two, double2), isSameGeneric<Amount>(two, double2), isSameJoined(false, 1.0, two, double2), isSameCount(false, 1, 1.0, 1), isSameCount(true, 1, 2.5, 1));
+
 // In a method of a class, and in a generic function whose type argument has functions
 class Shelf {
     readonly items: Animal[];
@@ -125,7 +135,7 @@ console.log("versions:", match(choose(true, long, short), (f: () => string) => f
 
 //// [staticJoinedPlaces.js]
 // The type of a joined value and the emitted code agree about its member, wherever the value is read or stored afterwards.
-import { Class as __Class, decimal as __decimal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
+import { Class as __Class, decimal as __decimal, equal as __equal, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
 import { Tag as __Tag, Shelf as __Shelf } from "./staticJoinedPlaces.classes.mjs";
 const kindOf = (v) => typeof v === "bigint" ? ((_) => "bigint")(v) : typeof v === "number" ? ((_) => "double")(v) : v instanceof __decimal ? ((_) => "decimal")(v) : (_ => "string")(v);
 const key = (name) => name;
@@ -209,6 +219,13 @@ const pet = rex;
 console.log("narrowing:", pet, Object.hasOwn(pet, "breed") ? (({ breed }) => breed)(pet) : (_ => "no breed")(pet));
 const oneOrCount = (b, count) => b ? 1n : count;
 console.log("literals:", oneOrCount(true, 2n) === 1n, oneOrCount(false, 2n) === 1n, (v_10 => v_10 === 1n ? ((_) => "one")(v_10) : (_ => "more")(v_10))(oneOrCount(false, 2n)));
+const double2 = 2.0;
+const isSame = (v, w) => __equal(v, w);
+const isSameNext = (v, w) => __equal(v, w);
+const isSameGeneric = (v, w) => __equal(v, w);
+const isSameJoined = (b, one, v, w) => __equal((b ? one : v), w);
+const isSameCount = (b, one, v, w) => __equal((b ? one : v), w);
+console.log("equality:", isSame(two, double2), isSameNext(two, double2), isSameGeneric(two, double2), isSameJoined(false, 1.0, two, double2), isSameCount(false, 1n, 1.0, 1n), isSameCount(true, 1n, 2.5, 1n));
 // In a method of a class, and in a generic function whose type argument has functions
 class Shelf extends __Shelf {
     items;

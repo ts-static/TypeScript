@@ -1,4 +1,4 @@
-// A later member of a written union must not convert to an earlier one, because it would lose its own values:
+// A later member of a declared union must not convert to an earlier one, which would take values from it:
 // see docs/ts-static/type-theory.md.
 
 type Animal = { name: string };

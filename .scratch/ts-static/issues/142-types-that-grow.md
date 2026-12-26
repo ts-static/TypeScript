@@ -11,6 +11,8 @@ This ticket covers the whole topic. A new problem with types that grow is added 
 
 ## Problem
 
+**Since ticket 152** (2026-12-26): program 2 compiles, because `{ p: string; q: bigint }` is a member of the union and stays whole. The other programs are still errors, so step 3 is needed for program 1 and for `N<{ p: 1; q: 2 }>` to `N<{ p: 1 }>`.
+
 The compiler has several searches for types that grow, each with limits of its own, and each covers a part. These programs are right, but errors. In each of them, only finitely many levels differ:
 
 ```ts

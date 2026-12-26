@@ -10,6 +10,8 @@ Read: type theory "Generic code"
 
 ## Problem
 
+**Since ticket 152** (2026-12-26): still there. `orText` returns a `Json | "null"`, so the error names that type.
+
 ```ts
 type F = (o: { x: 1 }) => string;
 type G = (s: string) => string;

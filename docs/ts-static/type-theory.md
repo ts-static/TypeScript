@@ -6,10 +6,10 @@ The rules cover literals, records, dictionaries, arrays, functions, nominal type
 
 ## The idea
 
-A value of a union type belongs to exactly **one** member, and has exactly the properties of that member. The member is chosen when the value is converted to the union: it is the first one that the value's type converts to.
+A value of a union type belongs to exactly **one** member, and has exactly the properties of that member. The member is chosen when the value is converted to the union: it is the value's own type if that is a member, and otherwise the first one that this type converts to. If a later member would keep something that is lost, the conversion is an error.
 
 ```ts
-const a: { x: 1; y: 2; z: 3 } = { x: 1, y: 2, z: 3 };
+const a: { x: 1; z: 3 } = { x: 1, z: 3 };
 const b: { x: 1 } | { y: 2 } = a; // { x: 1 }
 const c: { x: 1; y?: "s" } | { y: 2; x?: "t" } = b; // { x: 1 }
 if (c.y === 2) {
@@ -246,7 +246,7 @@ If two members can have a function at the same place, the comparison is an error
 
 **Which numbers widen.** Values of different number types are different. A literal type widens in `===` as it does in a conversion, so `3` equals the `double` and the `decimal` 3, and `1.5` the `decimal` 1.5. A literal without an exact `double`, such as `9007199254740993`, equals no `double`. If both sides have the same types of numbers, nothing widens: two values of type `1 | 1.0` are equal only if they have the same type.
 
-This is decided for each place in a type and each JavaScript type. If one side has `bigint` literals at a place but not `bigint` itself, every `bigint` there comes from a literal. So in `1.5 | bigint` compared with `decimal`, `1.5` widens and a `bigint` doesn't. In `1 | bigint`, which is the same type as `bigint`, nothing does.
+This is decided for each place in a type and each JavaScript type. If one side has `bigint` literals at a place but not `bigint` itself, every `bigint` there comes from a literal. So in `1.5 | bigint` compared with `decimal`, `1.5` widens and a `bigint` doesn't. In `1 | bigint`, nothing does.
 
 **Literals in a type argument** count as literals, whether the type argument is one or contains one. So a generic function compares like the same function written for the type argument: `item === n` with an `n: double` is true for `T = 1` and the values `1` and `1.0`, and false for `T = bigint`. The type arguments decide the result if a number of `T` is next to a number of another type that a literal can equal, at any place in the types:
 
@@ -279,10 +279,10 @@ A function can also have a body for each signature, written as several functions
 
 The signatures are read in order, like the handlers of a `match`: `Fᵢ` only speaks about the values that don't fit the parameter type of an earlier signature. So each value has one signature, also if the parameter types overlap, and one JavaScript function is enough. Signatures that differ only in the type of a function parameter are an error, because JavaScript can't tell them apart.
 
-An argument can still *convert* to several of them: `{ x: 1, y: 2 }` to both `{ x: 1 }` and `{ y: 2 }`, and the literal `3` to both `bigint` and `double`. As in a union, the first one is chosen, so the order of the signatures matters. For the same reason as there, a signature is an error when its parameter type converts to that of an earlier one: with `{ x: 1 }` before `{ x: 1; y: 2 }`, no argument would ever reach the second.
+An argument can still *convert* to several of them: `{ x: 1, y: 2 }` to both `{ x: 1 }` and `{ y: 2 }`, and the literal `3` to both `bigint` and `double`. The three rules for a union decide here too, see "Which member takes a value". So `3` goes to the first signature, and `{ x: 1, y: 2 }` is an error, because the second signature would keep the `y`. As in a declared union, a signature is an error when its parameter type converts to that of an earlier one, such as `{ x: 1; y: 2 }` after `{ x: 1 }`.
 
 - **Creating:** a function has type `F₁ & … & Fₙ` when its body is right for each `Fᵢ`. At every `return`, the result must convert to the result type of every signature that can take the value there.
-- **Calling** with an argument of type `P₁ | … | Pₘ`: each `Pⱼ` must convert to the parameter of some signature, and the first such signature is its signature. The type of the call is the union of the results of these signatures, and of every earlier signature whose parameter type the converted argument can fit. The conversion counts, because the body only sees its result: `{ x: bigint; y: string }` doesn't fit `{ x: bigint; y?: double }`, but does after a conversion to `{ x: bigint }`.
+- **Calling** with an argument of type `P₁ | … | Pₘ`: each `Pⱼ` must convert to the parameter of some signature, and the three rules choose which one is its signature. The type of the call is the union of the results of these signatures, and of every earlier signature whose parameter type the converted argument can fit. The conversion counts, because the body only sees its result: `{ x: bigint; y: string }` doesn't fit `{ x: bigint; y?: double }`, but does after a conversion to `{ x: bigint }`.
 - **Converting:** `S ≤ F₁ & … & Fₙ` when `S` accepts the parameter type of each `Fᵢ`, and what it returns for the values that `Fᵢ` speaks about converts to the result of `Fᵢ`. `F₁ & … & Fₙ ≤ (T₁) => T₂` when a call with a `T₁` is allowed and its type converts to `T₂`. So `((o: Paid) => "receipt") & ((o: Order) => "reminder")` doesn't convert to `(o: Order) => "reminder"`.
 - **Narrowing:** after a test on the result of `f(v)`, a member `Pⱼ` of `v` is removed when no signature that counts for `Pⱼ` in the call gives that outcome.
 
@@ -325,7 +325,7 @@ The type of the pattern decides, not the type that the value had before. If it i
 
 - Members that come from templates with the same fixed texts are split as one template with choices
 - When two members of a union have the same texts, the first one stays, with its parts. The same happens when a type argument is inferred from several values.
-- As in TypeScript, a literal disappears from a union if a template in it accepts the literal, as in `` "light-red" | `${string}-red` ``. The parts of the template count then.
+- As in TypeScript, a literal disappears from a written union if a template in it accepts the literal, as in `` "light-red" | `${string}-red` ``. The parts of the template count then. In the type of a joined value, the literal stays, and has no parts.
 - A type that the compiler writes out, such as in a `.d.ts` file, has lost the memory, unless it is written with the name of an alias
 
 `infer` splits a text by the same rules if one of the placeholders is a number type. Otherwise it works as in TypeScript, and gives one character to a placeholder that is followed directly by another one.
@@ -473,7 +473,7 @@ Two types are the same, two types are exclusive, and all values of `P` fit `Q`, 
 
 > If `v : S` and `S ≤ T`, then converting `v` ends, and the result has type `T`.
 
-By induction on the size of `v`. It belongs to a first member `P` of `S`, or to a part of `P` if `P` is split. As `≤` is consistent, some member of `T` takes this member or part. Let `Q` be the first one.
+By induction on the size of `v`. It belongs to a first member `P` of `S`, or to a part of `P` if `P` is split. As `≤` is consistent, some member of `T` takes this member or part. Let `Q` be `P` itself if it is a member of `T`, and otherwise the first one that takes it.
 
 - **Literals and nominal types:** the table under "Conversion" gives a value of type `Q`.
 - **Records:** the result has exactly the properties that `Q` declares and `v` has. A property that `Q` requires is required in `P`, so `v` has it. Each has type `P.p` with `P.p ≤ Q.p`, and is smaller than `v`, so its result has type `Q.p`.
@@ -602,6 +602,7 @@ Questions about a single type are answered in the same way, with requirements ab
 | --- | --- | --- |
 | Is this conversion allowed? Does this type argument satisfy its constraint? | yes | error 18200 or 18267 |
 | Which member takes the value? Is a member of this union lost? Which handler is chosen? | "yes" for this member and "no" for those before it | error 18200 or 18285 |
+| Would a later member of a union keep something that is lost? | "no" | error 18200 |
 | Which result does a conditional type have? | yes or no | an error where the type is used, unless both results are the same type |
 | Can `===` compare these values? | that there is no function | error 18265 |
 | Is one version right for all type arguments? | that no label changes | another version, or error 18242 or 18266 |

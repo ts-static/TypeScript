@@ -1,8 +1,8 @@
 //// [tests/cases/static/staticUnionOrder.ts] ////
 
 //// [staticUnionOrder.ts]
-// The members of a union keep the order in which they are written, and a value becomes the first member that its
-// type converts to: see docs/ts-static/type-theory.md.
+// The members of a union keep the order in which they are written. A value whose type is no member becomes the first
+// one that its type converts to: see docs/ts-static/type-theory.md.
 
 type X = { n: double };
 type Y = { n: bigint };
@@ -155,8 +155,8 @@ export {};
 
 
 //// [staticUnionOrder.js]
-// The members of a union keep the order in which they are written, and a value becomes the first member that its
-// type converts to: see docs/ts-static/type-theory.md.
+// The members of a union keep the order in which they are written. A value whose type is no member becomes the first
+// one that its type converts to: see docs/ts-static/type-theory.md.
 const o = { n: 1n }; // Belongs to both, and shows as `1` or `1n` which one it became
 // The written order decides.
 const xy = __convert_1(o);

@@ -1,7 +1,7 @@
 //// [tests/cases/static/staticUnionMembers.ts] ////
 
 //// [staticUnionMembers.ts]
-// A later member of a written union must not convert to an earlier one, because it would lose its own values:
+// A later member of a declared union must not convert to an earlier one, which would take values from it:
 // see docs/ts-static/type-theory.md.
 
 type Animal = { name: string };
@@ -67,7 +67,7 @@ export {};
 
 
 //// [staticUnionMembers.js]
-// A later member of a written union must not convert to an earlier one, because it would lose its own values:
+// A later member of a declared union must not convert to an earlier one, which would take values from it:
 // see docs/ts-static/type-theory.md.
 const a10 = (v) => [v];
 // Allowed as a result, because an inferred type can be such a union.

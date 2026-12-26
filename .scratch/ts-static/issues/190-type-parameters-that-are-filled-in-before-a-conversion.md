@@ -11,6 +11,8 @@ Read: type theory "Conversion", there the note about "where the conversion is wr
 
 ## Problem
 
+**Since ticket 152** (2026-12-26): the first program prints `4n`, because a `Send` stays whole as a `T`. The second one is error 2345: `size` keeps the literal `1` of the constraint, which becomes the first member, `double`, also in the function written for `{ size: 1 }`. So `2n` is no longer the right result, and the type is true. What is left are the tests and the exclusion in model 18, which found nothing in 1,500 programs without it, but leaves them out for 154, 187 and 190 together.
+
 ```ts
 type Click = () => string;
 type Button = { click: Click };
@@ -42,6 +44,6 @@ Found with model 18 (ticket 52) on 2026-12-26, at f5479906e8.
 
 ## Done when
 
-- [ ] The programs print `4n` and `2n`
+- [ ] The first program prints `4n`, and the second one is an error
 - [ ] A conversion chooses the same member in every version, which tests cover for `match`, generic keys, calls across files and nested unions
 - [ ] Model 18 finds no false type without its exclusion for 190, `isLeftOut("190")`, which is then removed
