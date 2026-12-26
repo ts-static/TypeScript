@@ -107,6 +107,8 @@ func (c *Checker) getConvertedNumber(source *Type, target *Type) *Type {
 	if !c.static || source.flags&(TypeFlagsBigIntLiteral|TypeFlagsNumberLiteral) == 0 || source == target {
 		return nil
 	}
+	// `{ [P in K]: double }[K]` is a `double`.
+	target = c.mapType(target, func(t *Type) *Type { return c.getSimplifiedType(t, true /*writing*/) })
 	first := core.Find(target.Distributed(), func(t *Type) bool {
 		return (t.flags&(TypeFlagsNumberLike|TypeFlagsBigIntLike) != 0 || c.isDecimal(t)) && c.isTypeAssignableTo(source, t)
 	})

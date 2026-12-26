@@ -1,0 +1,190 @@
+//// [tests/cases/static/staticMappedKeyNumbers.ts] ////
+
+=== staticMappedKeyNumbers.ts ===
+// A number that converts to `{ [P in K]: double }[K]` becomes a `double`, as for `double` itself.
+
+
+export {};
+
+type Record<K extends string, V> = { [P in K]: V };
+>Record : Record<K, V>
+
+type Name = "a" | "b";
+>Name : Name
+
+const result = <K extends Name>(key: K): Record<K, double>[K] => 0;
+>result : <K extends Name>(key: K) => Record<K, double>[K]
+><K extends Name>(key: K): Record<K, double>[K] => 0 : <K extends Name>(key: K) => Record<K, double>[K]
+>key : K
+>0 : 0
+
+const parameter = <K extends Name>(key: K, n: 5): Record<K, double>[K] => n;
+>parameter : <K extends Name>(key: K, n: 5) => Record<K, double>[K]
+><K extends Name>(key: K, n: 5): Record<K, double>[K] => n : <K extends Name>(key: K, n: 5) => Record<K, double>[K]
+>key : K
+>n : 5
+>n : 5
+
+const inRecord = <K extends Name>(key: K): { value: Record<K, double>[K] } => ({ value: 0 });
+>inRecord : <K extends Name>(key: K) => { value: Record<K, double>[K]; }
+><K extends Name>(key: K): { value: Record<K, double>[K] } => ({ value: 0 }) : <K extends Name>(key: K) => { value: Record<K, double>[K]; }
+>key : K
+>value : Record<K, double>[K]
+>({ value: 0 }) : { value: 0; }
+>{ value: 0 } : { value: 0; }
+>value : 0
+>0 : 0
+
+const inValue = <K extends Name>(key: K): Record<K, { value: double }>[K] => ({ value: 0 });
+>inValue : <K extends Name>(key: K) => Record<K, { value: double; }>[K]
+><K extends Name>(key: K): Record<K, { value: double }>[K] => ({ value: 0 }) : <K extends Name>(key: K) => Record<K, { value: double; }>[K]
+>key : K
+>value : double
+>({ value: 0 }) : { value: 0; }
+>{ value: 0 } : { value: 0; }
+>value : 0
+>0 : 0
+
+const orText = <K extends Name>(key: K): Record<K, double>[K] | string => 0;
+>orText : <K extends Name>(key: K) => Record<K, double>[K] | string
+><K extends Name>(key: K): Record<K, double>[K] | string => 0 : <K extends Name>(key: K) => Record<K, double>[K] | string
+>key : K
+>0 : 0
+
+const inTuple = <K extends Name>(key: K): [Record<K, double>[K]] => [0];
+>inTuple : <K extends Name>(key: K) => [Record<K, double>[K]]
+><K extends Name>(key: K): [Record<K, double>[K]] => [0] : <K extends Name>(key: K) => [Record<K, double>[K]]
+>key : K
+>[0] : [0]
+>0 : 0
+
+const argument = <K extends Name>(key: K, f: (value: Record<K, double>[K]) => string): string => f(0);
+>argument : <K extends Name>(key: K, f: (value: Record<K, double>[K]) => string) => string
+><K extends Name>(key: K, f: (value: Record<K, double>[K]) => string): string => f(0) : <K extends Name>(key: K, f: (value: Record<K, double>[K]) => string) => string
+>key : K
+>f : (value: Record<K, double>[K]) => string
+>value : Record<K, double>[K]
+>f(0) : string
+>f : (value: Record<K, double>[K]) => string
+>0 : 0
+
+const exact = <K extends Name>(key: K): Record<K, decimal>[K] => 0.10000000000000000001;
+>exact : <K extends Name>(key: K) => Record<K, decimal>[K]
+><K extends Name>(key: K): Record<K, decimal>[K] => 0.10000000000000000001 : <K extends Name>(key: K) => Record<K, decimal>[K]
+>key : K
+>0.10000000000000000001 : 0.10000000000000000001
+
+const exactList = <K extends Name>(key: K): Record<K, decimal>[K][] => [1, 2.5];
+>exactList : <K extends Name>(key: K) => Record<K, decimal>[K][]
+><K extends Name>(key: K): Record<K, decimal>[K][] => [1, 2.5] : <K extends Name>(key: K) => Record<K, decimal>[K][]
+>key : K
+>[1, 2.5] : (1 | 2.5)[]
+>1 : 1
+>2.5 : 2.5
+
+const whole = <K extends Name>(key: K): Record<K, bigint>[K] => 7;
+>whole : <K extends Name>(key: K) => Record<K, bigint>[K]
+><K extends Name>(key: K): Record<K, bigint>[K] => 7 : <K extends Name>(key: K) => Record<K, bigint>[K]
+>key : K
+>7 : 7
+
+const compared = <K extends Name>(key: K, values: Record<K, double>): boolean => values[key] === 1;
+>compared : <K extends Name>(key: K, values: Record<K, double>) => boolean
+><K extends Name>(key: K, values: Record<K, double>): boolean => values[key] === 1 : <K extends Name>(key: K, values: Record<K, double>) => boolean
+>key : K
+>values : Record<K, double>
+>values[key] === 1 : boolean
+>values[key] : Record<K, double>[K]
+>values : Record<K, double>
+>key : K
+>1 : 1
+
+console.log(result("a") + 0.5, parameter("a", 5) + 0.5, inRecord("a").value + 0.5, inValue("a").value + 0.5);
+>console.log(result("a") + 0.5, parameter("a", 5) + 0.5, inRecord("a").value + 0.5, inValue("a").value + 0.5) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>result("a") + 0.5 : double
+>result("a") : double
+>result : <K extends Name>(key: K) => Record<K, double>[K]
+>"a" : "a"
+>0.5 : 0.5
+>parameter("a", 5) + 0.5 : double
+>parameter("a", 5) : double
+>parameter : <K extends Name>(key: K, n: 5) => Record<K, double>[K]
+>"a" : "a"
+>5 : 5
+>0.5 : 0.5
+>inRecord("a").value + 0.5 : double
+>inRecord("a").value : double
+>inRecord("a") : { value: double; }
+>inRecord : <K extends Name>(key: K) => { value: Record<K, double>[K]; }
+>"a" : "a"
+>value : double
+>0.5 : 0.5
+>inValue("a").value + 0.5 : double
+>inValue("a").value : double
+>inValue("a") : { value: double; }
+>inValue : <K extends Name>(key: K) => Record<K, { value: double; }>[K]
+>"a" : "a"
+>value : double
+>0.5 : 0.5
+
+console.log(match(orText("a"), (n: double) => n + 0.5, (s: string) => s), inTuple("a")[0] + 0.5, argument("a", value => `${value + 0.5}`));
+>console.log(match(orText("a"), (n: double) => n + 0.5, (s: string) => s), inTuple("a")[0] + 0.5, argument("a", value => `${value + 0.5}`)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>match(orText("a"), (n: double) => n + 0.5, (s: string) => s) : string | double
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>orText("a") : string | double
+>orText : <K extends Name>(key: K) => Record<K, double>[K] | string
+>"a" : "a"
+>(n: double) => n + 0.5 : (n: double) => double
+>n : double
+>n + 0.5 : double
+>n : double
+>0.5 : 0.5
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>inTuple("a")[0] + 0.5 : double
+>inTuple("a")[0] : double
+>inTuple("a") : [double]
+>inTuple : <K extends Name>(key: K) => [Record<K, double>[K]]
+>"a" : "a"
+>0 : 0
+>0.5 : 0.5
+>argument("a", value => `${value + 0.5}`) : string
+>argument : <K extends Name>(key: K, f: (value: Record<K, double>[K]) => string) => string
+>"a" : "a"
+>value => `${value + 0.5}` : (value: double) => string
+>value : double
+>`${value + 0.5}` : string
+>value + 0.5 : double
+>value : double
+>0.5 : 0.5
+
+console.log(exact("a"), exactList("a"), whole("a") + 1, compared("a", { a: 1 }));
+>console.log(exact("a"), exactList("a"), whole("a") + 1, compared("a", { a: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>exact("a") : decimal
+>exact : <K extends Name>(key: K) => Record<K, decimal>[K]
+>"a" : "a"
+>exactList("a") : decimal[]
+>exactList : <K extends Name>(key: K) => Record<K, decimal>[K][]
+>"a" : "a"
+>whole("a") + 1 : bigint
+>whole("a") : bigint
+>whole : <K extends Name>(key: K) => Record<K, bigint>[K]
+>"a" : "a"
+>1 : 1
+>compared("a", { a: 1 }) : boolean
+>compared : <K extends Name>(key: K, values: Record<K, double>) => boolean
+>"a" : "a"
+>{ a: 1 } : { a: 1; }
+>a : 1
+>1 : 1
+

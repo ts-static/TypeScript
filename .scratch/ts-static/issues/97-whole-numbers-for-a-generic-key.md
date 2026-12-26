@@ -1,6 +1,6 @@
 # A whole number stays a `bigint` where `Sizes[K]` is a `double`
 
-Status: ready-for-agent
+Status: resolved
 Priority: high
 Blocked by: 96, which makes most of these programs errors
 
@@ -24,6 +24,10 @@ Found with ticket 48 on 2026-12-25, and already there at ccd2e10012.
 
 ## Done when
 
-- [ ] The program prints 0.5
-- [ ] The other places above are covered, also `decimal`
-- [ ] If ticket 96 makes all of these programs errors, tests show that, and nothing else is left to do
+- [x] The program is an error since ticket 96. With `{ [P in K]: double }[K]` as the type, which still accepts new values, it prints 0.5.
+- [x] The other places above are covered, also `decimal`
+- [x] If ticket 96 makes all of these programs errors, tests show that, and nothing else is left to do
+
+## Comments
+
+Done on 2026-12-26. Ticket 96 makes all programs above errors, which `staticNeverKeysErrors` shows. The same bug was left for mapped types, such as `{ [P in K]: double }[K]`. `getConvertedNumber` in `checker/staticnumbers.go` now looks at what such a type stands for, see `staticMappedKeyNumbers`. It also makes `decimal` work there, which was error 18196.
