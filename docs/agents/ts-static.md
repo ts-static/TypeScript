@@ -32,6 +32,17 @@ A bug is first a **finding**, a short entry in `.scratch/ts-static/findings.md`.
 - Don't write a ticket for it, and don't look for its cause beyond what you already know.
 - Tell the user in your next message if it is severe: common programs lose data or get a false type without an error. Don't interrupt your task for it, unless the user asks.
 
+**Names of tickets** show what matters, because the user reads the list of files. `node .scratch/ts-static/issue-names.mjs` derives them from the lines at the top of each ticket. Run it after you create a ticket or change `Status:`, `Kind:` or `Part of:`, and rename a file by hand only to change the words at the end.
+
+| Name | Meaning |
+| --- | --- |
+| `open-138-feature-….md` | open, with its kind |
+| `open-202-part-153-false-type-….md` | ticket 153, a part of 202, which is listed directly before its parts |
+| `open-023-undecided-….md` | `Status: needs-triage`: the user has to decide something first |
+| `done-152-….md`, `rejected-011-….md` | finished, or `wontfix` |
+
+Every open ticket has a `Kind:` line, with its worst effect if it is a bug: `crash`, `data-loss`, `false-type`, `incorrect-result`, `false-error` (a right program is an error), `docs`, `cleanup`, `feature`, or `group`. The words at the end say what goes wrong or what is built, in about five words, with `T` for a type parameter and without repeating the kind. A new ticket can start as `<number>-<words>.md`. Refer to tickets by their number, never by their filename.
+
 **Sort the findings** when a batch of tickets ends, or before the user chooses the next work:
 
 1. Run every finding again, and remove those that are fixed and that a compiler test covers. If only the test is missing, add it.
