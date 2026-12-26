@@ -467,7 +467,7 @@ A generic type can contain ever larger versions of itself, as `type N<T> = { v: 
 
 There is one idea behind all of it. A program has finitely many declarations, and what is asked about a growing type depends only on its type arguments. So the compiler doesn't search the parts. It computes, once for each declaration, **what the answer requires of the type arguments**. Nothing may depend on how many levels were looked at, so no limit ever stands for an answer.
 
-The model `16-conditions.mjs` tests conditions and kinds of levels as described here. "What the compiler does today" lists where the compiler does less.
+The model `16-conditions.mjs` tests conditions and conversions as described here. "What the compiler does today" lists where the compiler does less.
 
 ### Which types grow
 
