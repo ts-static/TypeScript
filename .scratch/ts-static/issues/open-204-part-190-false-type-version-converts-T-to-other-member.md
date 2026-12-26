@@ -12,7 +12,7 @@ Read: type theory "Conversion", there the note about "where the conversion is wr
 
 ## Problem
 
-**Since ticket 152** (2026-12-26): the first program prints `4n`, because a `Send` stays whole as a `T`. The second one is error 2345: `size` keeps the literal `1` of the constraint, which becomes the first member, `double`, also in the function written for `{ size: 1 }`. So `2n` is no longer the right result, and the type is true. What is left are the tests and the exclusion in model 18, which found nothing in 1,500 programs without it, but leaves them out for 154, 187 and 190 together.
+**Since ticket 152** (2026-12-26): the first program prints `4n`, because a `Send` stays whole as a `T`. The second one is error 2345: `size` keeps the literal `1` of the constraint, which becomes the first member, `double`, also in the function written for `{ size: 1 }`. So `2n` is no longer the right result, and the type is true. **Proposed**, not confirmed by the user: that this error is right. What is left are the tests and the exclusion in model 18, which found nothing in 1,500 programs without it, but leaves them out for 154, 187 and 190 together.
 
 ```ts
 type Click = () => string;

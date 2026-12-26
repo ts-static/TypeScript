@@ -32,11 +32,11 @@ const box: Boxed<bigint | string> = full;
 console.log(box);
 ```
 
-- **Is:** `{ title: 'Go' }`, because the type is `{ title: string } | { title?: string; id: bigint }`
+- **Is:** error 18299 since ticket 152, and `{ title: 'Go' }` without an error before, because the type is `{ title: string } | { title?: string; id: bigint }`
 - **Should be:** `{ title: 'Go', id: 7n }`, because `bigint` comes first in the type argument. With `"n" | "s"` instead of the two keywords, the order is right.
 - **Found:** 2026-12-26, 70d39b4c64, while collecting examples for ticket 152
 - **Area:** `hasWrittenOrder` in `checker/staticunions.go`. Its comment says that the position of `string` can't change the result of a conversion, but a type that is computed for each member takes its order from it. The same may hold for mapped types with `as`, and for `null`, `undefined` and `boolean`.
-- **Checked again:** 2026-12-26 with ticket 152, still there. Giving `string` and `null` their written position in `hasWrittenOrder` fixes this program, and `null` too. But then `console.log([1.5, 2])` prints `[ 1.5, 2n ]`, probably because the type that `console.log` expects chooses the type of the `2`. That has to be solved first. It also changes the order in 146 baselines, mostly in the text of types.
+- **Checked again:** 2026-12-26 with ticket 152: the order is still wrong, but no longer loses data without an error. Giving `string` and `null` their written position in `hasWrittenOrder` fixes this program, and `null` too. But then `console.log([1.5, 2])` prints `[ 1.5, 2n ]`, probably because the type that `console.log` expects chooses the type of the `2`. That has to be solved first. It also changes the order in 146 baselines, mostly in the text of types.
 
 ## F4: The text of error 18219 is no longer true
 
@@ -49,7 +49,7 @@ type Pet = Animal | Dog;
 - **Is:** error 18219, "Every value of type 'Dog' would become the earlier member 'Animal' of this union"
 - **Should be:** the same error with another reason. Since ticket 152, a `Dog` stays a `Dog`. The error is still right, because a value of another type, such as `{ name, breed, age }`, can never become a `Dog` without error 18299.
 - **Found:** 2026-12-26, with ticket 152, which left the error as it is
-- **Area:** `diagnosticMessages.json`, and the baselines with this error. The user should see the new text.
+- **Area:** `diagnosticMessages.json`, and the baselines with this error. **Proposed** text, not confirmed by the user: "Every value of type '{0}' also fits the earlier member '{1}' of this union. Write '{0}' before '{1}'."
 
 ## F5: A required property disappears if another entry of the dictionary is `undefined`
 

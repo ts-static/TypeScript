@@ -184,7 +184,7 @@ After a change to the language, its errors or these programs:
 
 The user has given standing permission to commit. Do it without asking when the "Done when" list is met, the combinations with other features or the other places of a bug are covered, the full check passes, the playground is up to date and no question is open:
 
-1. Set the ticket's status, and tick its list.
+1. Set the ticket's status, tick its list, and run `issue-names.mjs`, see "Names of tickets". If a rule of the language has changed, run `node .scratch/ts-static/compare-examples.mjs <old tsc> <new tsc>`: it finds the examples in documents and open tickets that have another result now. Correct the text around each of them, and note the new result at the top of the ticket's "Problem". Search the documents for the old rule in words too.
 2. Commit locally, on the `ts-static` branches of both repositories. Commit only your own files. Never push.
 3. Delete the handover file, if there was one and everything in it is covered.
 4. Suggest the next session with a button.
