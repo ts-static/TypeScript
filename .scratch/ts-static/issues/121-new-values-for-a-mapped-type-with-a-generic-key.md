@@ -1,8 +1,8 @@
 # New values for a mapped type with a generic key
 
-Status: needs-info
+Status: ready-for-agent
 Priority: high
-Blocked by: none
+Blocked by: 106, which may change the same files
 
 Spec: `.scratch/ts-static/spec.md`
 Read: type theory "Generic code", there also "Generic keys", tickets 59 and 96
@@ -18,19 +18,25 @@ A value converts to `{ [P in K]: E }[K]` if it converts to `E`, because the comp
 
 Found with ticket 96 on 2026-12-26, and already there before it.
 
-## To decide
+## Decided
 
-The strict rule also rejects a function that the type theory shows as an example, under "Generic code", and that ticket 59 decided to accept:
+By the user on 2026-12-26:
+
+- **Only a value that already has the type converts to it**, as for `Sizes[K]` (ticket 96). A new value must fit whatever the type parameters stand for, including `never`.
+- The error suggests the type to write, as 18293 does for `Sizes[K]`.
+- Known disadvantage: a function that the type theory shows under "Generic code", and that ticket 59 accepted, becomes an error. It names the type of the value instead, `{ v: T[K] }`, which compiles today:
 
 ```ts
 const box = <T, K extends keyof T>(t: T, k: K): { [P in keyof T]: { v: T[P] } }[K] => ({ v: t[k] });
 ```
 
-It can't go wrong with a `key: K`, because no argument has the type `never`. With the result type `{ v: T[K] }`, it is right for `never` too, and always compiles.
+- `T[K]` no longer converts to `Required<T>[K]`, also if the property is certainly there
+- Reading `form[key]` as `Form<T>[K]` still compiles, and so do mapped types with known keys
+- Rejected: accepting a new value if `E` depends on the key, as in `box`. With a list of keys, `{ [P in keyof T]: T[P][] }[K] => keys.map(k => t[k])` gives a `[]` of type `never`.
 
-- **Strict**: only a value that already has the type converts to it, as for `Sizes[K]`. `box` and `T[K]` to `Required<T>[K]` for a required key become errors.
-- **By the template**: a new value converts if `E` depends on the key, as in `box`, and not for a fixed `E`, as in `zero`. `box([])` could still give a false type if it takes a list of keys.
-- **As today**
+For a list of keys, the check of a version sometimes reports 18196 inside of the function today, such as "`never[]` cannot be converted to `never`". That is no replacement for the rule: `widest([])` and some inferred calls get no error.
+
+## Notes
 
 An experiment on 2026-12-26, which was reverted, let `promisesMissingKey` always be true in ts-static. That gave the strict rule. Of the static tests, `staticGenericKeys` (`box` and `Required<T>[K]`) and the error for `Optional<T>["a"]` in `staticExactPartsErrors` changed.
 
@@ -38,6 +44,6 @@ A small related gap: some values that fit are errors today, such as `0.0` for `{
 
 ## Done when
 
-- [ ] The rule is decided
-- [ ] `zero` gives no false type
+- [ ] `zero`, `box` and the function with a list of keys are errors, also with an alias such as `Form<T>[K]`, and with `Required<T>[K]`
+- [ ] The type theory shows `box` with the result `{ v: T[K] }`, and says why
 - [ ] The programs of the related gap compile, or are errors by the rule
