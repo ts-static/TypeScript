@@ -2,7 +2,7 @@
 
 Status: needs-triage
 Priority: low, an error for a right program
-Blocked by: none
+Blocked by: 152, after which a spread no longer converts the property, so the first error should go away
 
 Spec: `.scratch/ts-static/spec.md`
 Read: ticket 144, type theory "Members that lose their own values"

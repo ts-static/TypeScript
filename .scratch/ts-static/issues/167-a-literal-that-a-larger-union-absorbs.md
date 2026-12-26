@@ -3,7 +3,7 @@
 Status: ready-for-agent
 Priority: normal, a number changes its type without an error, also outside of generic code
 Milestone: 1b
-Blocked by: none
+Blocked by: 152, which keeps literals next to their base type and probably fixes this
 
 Spec: `.scratch/ts-static/spec.md`, ADR 0004
 Read: type theory "Members that lose their own values" and "Which numbers widen", tickets 22 and 23

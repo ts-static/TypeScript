@@ -38,7 +38,7 @@ By the user on 2026-12-26:
 - Error 2559 stays for a direct conversion, where it finds typos. So whatever converts to a type fits it (ticket 134), but a value can fit without converting directly.
 - `T extends { email?: string }` gives the same answer as a handler (ticket 136)
 - Known disadvantage: `{ street?: string } | { total?: double }` is an error in either order. It needs a `kind`, or one record with both properties.
-- An inferred union doesn't drop such a member silently: `b ? options : phone` is error 2559 at `phone`, unless `phone` comes first or the type is annotated
+- An inferred union keeps both: `b ? options : phone` is allowed, and `phone` stays whole (ticket 152, which reversed error 2559 here)
 - If a type argument creates such a union, as `{ email?: string } | T` does for `T = { phone: string }`, a value of type `T` stays whole. A direct conversion of a `{ phone: string }` to it is error 2559, because it would become `{}`.
 - `{}` still accepts every record
 - Rejected: types with nothing in common don't fit. Then properties that a handler doesn't mention would decide whether it runs, and `{}` would fit `{ email?: string }`, but `{ note: "x" }` wouldn't.
