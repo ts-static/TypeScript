@@ -1,26 +1,26 @@
 # Overloaded functions
 
-Status: needs-triage
+Status: ready-for-agent
 Milestone: 1b
-Blocked by: 13, 14
+Blocked by: 93, 138
 
 Spec: `.scratch/ts-static/spec.md`
-Read: type theory "Overloaded functions" and "Exclusive members", spec "Type system"
+Read: ticket 134 "Decided", type theory "Overloaded functions", spec "Type system"
 
 ## What to build
 
 A function can have several types at once, written as overloads or as an intersection of function types. The rules are under "Overloaded functions" in `docs/ts-static/type-theory.md`.
 
-- The parameter types of the signatures must be exclusive, otherwise it is an error. One ordinary JavaScript function is then enough.
+- The signatures are read like the handlers of a `match`: a later one only speaks about the values that the earlier ones don't take. Their parameter types can overlap (ticket 134, which reversed the earlier decision).
 - An argument can convert to several signatures, such as `{ x: 1, y: 2 }` to `{ x: 1 }` and `{ y: 2 }`, or `3` to `bigint` and `double`. The first one is chosen. A signature whose parameter type converts to that of an earlier one is an error, as in a union.
-- Check the implementation against every signature: at each `return`, the result must convert to the result type of every signature that can still reach it
-- A call picks the first signature for each member of the argument's type, and its type is the union of their results. TypeScript rejects such a call when the argument is a union.
+- Check the implementation against every signature: at each `return`, the result must convert to the result type of the signature that takes the value
+- A call picks the first signature for each member of the argument's type, and its type is the union of their results. If an earlier signature can take the converted argument for some values, its result is included. TypeScript rejects such a call when the argument is a union.
 - Converting to an intersection of functions, and from one
 - Infer overloads for functions that return a `boolean`, such as `(x: string | undefined) => x !== undefined`, which gets the type `((x: undefined) => false) & ((x: string) => true)`. Testing the result of a call narrows its argument.
 
 Ticket 02 reports "Overloads are not supported yet" (`checkOverloads`, `checkInterface` and `checkTypeNode` in `checker/staticrules.go`) and switches off the predicates that TypeScript infers (`getTypePredicateFromBody`). This ticket replaces both. Written `x is T` predicates stay errors.
 
-**Open**, for the user to decide before building: whether inference should be limited to functions with a single `return`, as TypeScript limits its predicates.
+**Decided** in ticket 134: the inference works with any number of `return`s, for comparisons with `null`, `undefined` and literals, and `: boolean` switches it off.
 
 Not part of this ticket: `xs.filter(isDefined)` returning an array of the narrowed type. Its result type has to be computed from the callback's type, which belongs in milestone 4.
 
@@ -30,9 +30,12 @@ Ticket 93 gives conversions and `match` one way to test which member a value bel
 
 - [ ] `f(x: string): string; f(x: double): double` rejects an implementation that returns a `double` for a `string`
 - [ ] `f(v)` with `v: string | double` has type `string | double`
-- [ ] Overloads whose parameter types aren't exclusive are an error
+- [ ] `letter` from ticket 134 works, `letter(order)` includes both results, and storing it as `(order: Order) => "reminder"` is an error
+- [ ] With signatures for `{ x: bigint; y?: double }` and `{ x: bigint }`, a call with a `{ x: bigint; y: string }` includes both results, because the argument has lost its `y` when the body tests it
+- [ ] Signatures that differ only in the type of a function parameter are an error
 - [ ] With `f(x: double): "d"; f(x: bigint): "b"`, `f(3)` is `"d"`, and `"b"` in the other order
 - [ ] `{ x: 1 }` before `{ x: 1; y: 2 }` is an error, and allowed in the other order
 - [ ] `isDefined(v) ? v : "none"` narrows `v`, and so does `x !== undefined && x !== ""` in the true branch only
-- [ ] `(x: string) => x === "a"` compiles and doesn't narrow
+- [ ] `(x: string) => x === "a"` narrows: `"a"` gives `true`, and every other `string` gives `false`
+- [ ] `isFilled` narrows when it is written with two `return`s, and doesn't with `: boolean`
 - [ ] A comparison that finds no end is an error that says so, as `isEndlessComparison` does since ticket 74

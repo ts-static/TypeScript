@@ -221,24 +221,24 @@ A value of type `T` never comes from a literal, even if `T` stands for one, and 
 
 ## Overloaded functions
 
-An overloaded function has several types at once. A union value belongs to one of the members, while a value of type `F₁ & … & Fₙ` has all of the types `F₁, …, Fₙ`.
+An overloaded function has several types at once. A union value belongs to one of the members, while a function of type `F₁ & … & Fₙ` has a result type for each kind of argument. Overloads aren't built yet (ticket 17).
 
 ```ts
 const isDefined: ((x: undefined) => false) & ((x: string) => true) = x => x !== undefined;
 ```
 
-The parameter types must be pairwise exclusive, as defined below. So a value belongs to the parameter type of at most one signature, and one JavaScript function is enough. For several parameters, one position has to be exclusive.
+The signatures are read in order, like the handlers of a `match`: `Fᵢ` only speaks about the values that don't fit the parameter type of an earlier signature. So each value has one signature, also if the parameter types overlap, and one JavaScript function is enough. Signatures that differ only in the type of a function parameter are an error, because JavaScript can't tell them apart.
 
 An argument can still *convert* to several of them: `{ x: 1, y: 2 }` to both `{ x: 1 }` and `{ y: 2 }`, and the literal `3` to both `bigint` and `double`. As in a union, the first one is chosen, so the order of the signatures matters. For the same reason as there, a signature is an error when its parameter type converts to that of an earlier one: with `{ x: 1 }` before `{ x: 1; y: 2 }`, no argument would ever reach the second.
 
-- **Creating:** a function has type `F₁ & … & Fₙ` when its body is right for each `Fᵢ`. At every `return`, the result must convert to the result type of every signature whose parameters are still possible there.
-- **Calling** with an argument of type `P₁ | … | Pₘ`: each `Pⱼ` must convert to the parameter of some signature, and the first such signature is its signature. The type of the call is the union of the results of these signatures.
-- **Converting:** `S ≤ F₁ & F₂` when `S ≤ F₁` and `S ≤ F₂`. `F₁ & F₂ ≤ T` when `F₁ ≤ T` or `F₂ ≤ T`, where the first one that converts is used, and also when `T` accepts a union whose members the signatures accept one by one.
-- **Narrowing:** after a test on the result of `f(v)`, a member `Pⱼ` of `v` is removed when the result of its signature can't give that outcome.
+- **Creating:** a function has type `F₁ & … & Fₙ` when its body is right for each `Fᵢ`. At every `return`, the result must convert to the result type of every signature that can take the value there.
+- **Calling** with an argument of type `P₁ | … | Pₘ`: each `Pⱼ` must convert to the parameter of some signature, and the first such signature is its signature. The type of the call is the union of the results of these signatures, and of every earlier signature whose parameter type the converted argument can fit. The conversion counts, because the body only sees its result: `{ x: bigint; y: string }` doesn't fit `{ x: bigint; y?: double }`, but does after a conversion to `{ x: bigint }`.
+- **Converting:** `S ≤ F₁ & … & Fₙ` when `S` accepts the parameter type of each `Fᵢ`, and what it returns for the values that `Fᵢ` speaks about converts to the result of `Fᵢ`. `F₁ & … & Fₙ ≤ (T₁) => T₂` when a call with a `T₁` is allowed and its type converts to `T₂`. So `((o: Paid) => "receipt") & ((o: Order) => "reminder")` doesn't convert to `(o: Order) => "reminder"`.
+- **Narrowing:** after a test on the result of `f(v)`, a member `Pⱼ` of `v` is removed when no signature that counts for `Pⱼ` in the call gives that outcome.
 
-**Narrowing is sound.** The value that was passed belongs to a member whose signature produced the result, so that member is never removed. Unlike a predicate `x is T`, the type says separately what each outcome proves: `((x: undefined) => false) & ((x: string) => boolean)` proves `string` when true and nothing when false.
+**Narrowing is sound.** The value that was passed belongs to a member, and one of the signatures that count for it produced the result, so that member is never removed. Unlike a predicate `x is T`, the type says separately what each outcome proves: `((x: undefined) => false) & ((x: string) => boolean)` proves `string` when true and nothing when false.
 
-`(x: string) => x === "a"` can't have the type `((x: "a") => true) & ((x: string) => false)`: `"a"` is also a `string`, so the two aren't exclusive, and the second signature is false.
+`(x: string) => x === "a"` has the type `((x: "a") => true) & ((x: string) => false)`: the second signature only speaks about the other texts.
 
 ## Matching
 
