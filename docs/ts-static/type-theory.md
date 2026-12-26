@@ -227,6 +227,8 @@ An overloaded function has several types at once. A union value belongs to one o
 const isDefined: ((x: undefined) => false) & ((x: string) => true) = x => x !== undefined;
 ```
 
+A function can also have a body for each signature, written as several functions with the same name. That means the same as one function whose `match` has these bodies as its handlers, except that all parameters are tested together.
+
 The signatures are read in order, like the handlers of a `match`: `Fᵢ` only speaks about the values that don't fit the parameter type of an earlier signature. So each value has one signature, also if the parameter types overlap, and one JavaScript function is enough. Signatures that differ only in the type of a function parameter are an error, because JavaScript can't tell them apart.
 
 An argument can still *convert* to several of them: `{ x: 1, y: 2 }` to both `{ x: 1 }` and `{ y: 2 }`, and the literal `3` to both `bigint` and `double`. As in a union, the first one is chosen, so the order of the signatures matters. For the same reason as there, a signature is an error when its parameter type converts to that of an earlier one: with `{ x: 1 }` before `{ x: 1; y: 2 }`, no argument would ever reach the second.

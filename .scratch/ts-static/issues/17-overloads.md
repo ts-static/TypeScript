@@ -9,11 +9,14 @@ Read: ticket 134 "Decided", type theory "Overloaded functions", spec "Type syste
 
 ## What to build
 
-A function can have several types at once, written as overloads or as an intersection of function types. The rules are under "Overloaded functions" in `docs/ts-static/type-theory.md`.
+A function can have several types at once. It is written as several functions with the same name, each with its own body, or as a function whose type is an intersection of function types. The rules are under "Overloaded functions" in `docs/ts-static/type-theory.md`.
 
 - The signatures are read like the handlers of a `match`: a later one only speaks about the values that the earlier ones don't take. Their parameter types can overlap (ticket 134, which reversed the earlier decision).
 - An argument can convert to several signatures, such as `{ x: 1, y: 2 }` to `{ x: 1 }` and `{ y: 2 }`, or `3` to `bigint` and `double`. The first one is chosen. A signature whose parameter type converts to that of an earlier one is an error, as in a union.
-- Check the implementation against every signature: at each `return`, the result must convert to the result type of the signature that takes the value
+- Functions with the same name directly after each other are one overloaded function: `function area({ radius }: Circle) { … }` and `function area({ side }: Square) { … }`. A call runs the first body whose parameters the arguments fit. TypeScript reports 2393 for them today. Ticket 134 has the details.
+- Emit one JavaScript function, which tests the arguments like a `match`. For several parameters, all of them decide together.
+- A list of signatures without bodies is an error that suggests a body for each
+- Check a single body with an intersection type against every signature: at each `return`, the result must convert to the result type of the signature that takes the value
 - A call picks the first signature for each member of the argument's type, and its type is the union of their results. If an earlier signature can take the converted argument for some values, its result is included. TypeScript rejects such a call when the argument is a union.
 - Converting to an intersection of functions, and from one
 - Infer overloads for functions that return a `boolean`, such as `(x: string | undefined) => x !== undefined`, which gets the type `((x: undefined) => false) & ((x: string) => true)`. Testing the result of a call narrows its argument.
@@ -28,7 +31,10 @@ Ticket 93 gives conversions and `match` one way to test which member a value bel
 
 ## Done when
 
-- [ ] `f(x: string): string; f(x: double): double` rejects an implementation that returns a `double` for a `string`
+- [ ] `area` from ticket 134 works with inferred result types, and so do a function with two parameters, one that calls itself, and a method
+- [ ] A body that is never reached, a function with the same name further away, and a list of signatures without bodies are errors
+- [ ] An exported overloaded function works in another file, also in its `.d.ts` file
+- [ ] An arrow function of type `((x: string) => string) & ((x: double) => double)` can't return a `double` for a `string`
 - [ ] `f(v)` with `v: string | double` has type `string | double`
 - [ ] `letter` from ticket 134 works, `letter(order)` includes both results, and storing it as `(order: Order) => "reminder"` is an error
 - [ ] With signatures for `{ x: bigint; y?: double }` and `{ x: bigint }`, a call with a `{ x: bigint; y: string }` includes both results, because the argument has lost its `y` when the body tests it

@@ -64,6 +64,22 @@ By the user on 2026-12-26:
   - Accepted: with signatures for `string[]` and `double[]`, a call with a `double[]` includes the result of the first, because the list can be empty
   - Signatures that differ only in the type of a function parameter stay an error for now
   - Rejected: exclusive parameter types, and signatures that are each true on their own, where the second one of `letter` would have to repeat `"receipt"`
+- An overloaded function has a body for each signature. Functions with the same name, directly after each other, are one overloaded function, and a call runs the first body whose parameters the arguments fit:
+
+  ```ts
+  function area({ radius }: Circle) { return 3.14 * radius * radius; }
+  function area({ side }: Square) { return side * side; }
+  ```
+
+  - This replaces TypeScript's list of signatures with a shared body, which stays an error
+  - Each body is checked against its own signature only, and its result type can be inferred
+  - With several parameters, all of them decide together
+  - A function that is never reached is an error, such as an accidental duplicate, and so is one with the same name further away in the file
+  - Inside a body, the name means the whole overloaded function
+  - Methods of classes can do the same
+  - The type is still an intersection of function types, and an arrow function with such a type has a single body, usually a `match`
+  - Accepted: two signatures with the same body, such as `return xs[0]` for `string[]` and `double[]`, repeat it, or become one generic function
+  - Rejected: only a shared body, because each case would be written twice, as a signature and as a handler
 - A comparison of a parameter with `null`, `undefined` or a literal settles the result type like a handler for that value, in `if`, `? :`, `&&` and `||`, and with any number of `return`s:
 
   ```ts
