@@ -2828,7 +2828,7 @@ func (r *Relater) isRelatedToEx(originalSource *Type, originalTarget *Type, recu
 	// turn deferred type references into regular type references, simplify indexed access and
 	// conditional types, and resolve substitution types to either the substitution (on the source
 	// side) or the type variable (on the target side).
-	source := r.c.getNormalizedType(originalSource, false /*writing*/)
+	source := r.getNormalizedSource(originalSource, originalTarget, reportErrors)
 	target := r.c.getNormalizedType(originalTarget, true /*writing*/)
 	if r.c.static && (r.relation != r.c.identityRelation || r.relation == r.c.identityWithoutPartsRelation) {
 		source, target = withoutParts(source), withoutParts(target)

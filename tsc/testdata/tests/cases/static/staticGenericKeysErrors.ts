@@ -80,8 +80,10 @@ const f2 = <T, K extends keyof T>(m: { [P in keyof T]: bigint }, k: K): bigint =
 
 // A value that generic code didn't find, inside of another type
 type Boxed<T> = { [P in keyof T]: { v: T[P] } };
-const box = <T, K extends keyof T>(t: T, k: K): Boxed<T>[K] => ({ v: t[k] });
-const g1: { v: string } | undefined = box<D, string>({}, "b");
+const box = <T, K extends keyof T>(t: T, k: K): { v: T[K] } => ({ v: t[k] });
+const g1: { v: string } = box<D, string>({}, "b");
 const g2 = <T extends D>(t: T): { [P in keyof T]: string } => t;
+const boxAsRead = <T, K extends keyof T>(m: Boxed<T>, k: K): Boxed<T>[K] => m[k];
+const g5: { v: string } | undefined = boxAsRead<D, string>({}, "b");
 const g3: { [P in "a"]: D[P] } = { a: undefined };
 const g4: { a: string } = g3;

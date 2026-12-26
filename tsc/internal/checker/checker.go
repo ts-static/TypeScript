@@ -29518,7 +29518,10 @@ func (c *Checker) getSimplifiedIndexedAccessTypeWorker(t *Type, writing bool) *T
 	// K is generic and N is assignable to P, instantiate E using a mapper that substitutes the index type for P.
 	// For example, for an index access { [P in K]: Box<T[P]> }[X], we construct the type Box<T[X]>.
 	if c.isGenericMappedType(objectType) {
-		if c.getMappedTypeNameTypeKind(objectType) != MappedTypeNameTypeKindRemapping && !(writing && c.promisesMissingKey(objectType, t.AsIndexedAccessType().indexType)) {
+		if writing && !c.acceptsNewEntry(objectType, t.AsIndexedAccessType().indexType) {
+			return c.getOtherNameOfEntry(t, objectType, t.AsIndexedAccessType().indexType)
+		}
+		if c.getMappedTypeNameTypeKind(objectType) != MappedTypeNameTypeKindRemapping {
 			return c.mapType(c.substituteIndexedMappedType(objectType, t.AsIndexedAccessType().indexType), func(t *Type) *Type {
 				return c.getSimplifiedType(t, writing)
 			})

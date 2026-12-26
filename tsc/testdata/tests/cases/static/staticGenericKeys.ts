@@ -59,7 +59,7 @@ console.log("over keys", r1, r2);
 // A key that is certainly there
 const required = <T extends { a: string }, K extends "a">(m: { [P in keyof T]: bigint }, k: K): bigint => m[k];
 const literal = <K extends "a" | "b">(m: { [P in K]: bigint }, k: K): bigint => m[k];
-const sure = <T extends { a: string }, K extends "a">(t: T, k: K): Required<T>[K] => t[k];
+const sure = <T extends { a: string }, K extends "a">(t: T, k: K): T[K] => t[k];
 console.log("certain", required<{ a: string }, "a">({ a: 1 }, "a"), literal<"a">({ a: 2 }, "a"), sure<{ a: string }, "a">({ a: "s" }, "a"));
 
 // Copies of `T` have the same types as `T`, or `undefined` in addition.
@@ -117,7 +117,8 @@ type Boxed<T> = { [P in keyof T]: { v: T[P] } };
 const same = <T>(e: Same<T>): Same<T> => e;
 const kindOfEntry = (s: Same<D>): string => match(s, (r: { a: string }) => "string", rest => "none");
 console.log("entries", same<D>({ a: undefined }), kindOfEntry({ a: undefined }), ((n: Nullable<D>): Nullable<D> => n)({ a: null, b: undefined }));
+const readBox = <T, K extends keyof T>(m: Boxed<T>, k: K): Boxed<T>[K] => m[k];
 const mentioned: Same<{ [key: string]: string | undefined }> = { a: undefined };
-const box = <T, K extends keyof T>(t: T, k: K): Boxed<T>[K] => ({ v: t[k] });
-const boxed: { v: string | undefined } | undefined = box<D, string>({}, "b");
-console.log("inside", mentioned, boxed, box({ a: "x" }, "a"));
+const box = <T, K extends keyof T>(t: T, k: K): { v: T[K] } => ({ v: t[k] });
+const boxed: { v: string | undefined } = box<D, string>({}, "b");
+console.log("inside", mentioned, boxed, box({ a: "x" }, "a"), readBox<D, string>({ a: { v: undefined } }, "a"), readBox<D, string>({}, "b"));

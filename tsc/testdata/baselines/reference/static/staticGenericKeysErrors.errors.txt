@@ -50,16 +50,19 @@ staticGenericKeysErrors.ts(49,93): error TS2322: Type '{ v: T[K]; } | undefined'
   Type 'undefined' is not assignable to type '{ v: T[K]; }'.
 staticGenericKeysErrors.ts(50,73): error TS2339: Property 'b' does not exist on type '{ [P in K]: bigint; }'.
 staticGenericKeysErrors.ts(53,66): error TS2322: Type 'T[K]' is not assignable to type 'Required<T>[K]'.
-  Type 'T' is not assignable to type 'Required<T>'.
+  'Required<T>[K]' has no values if 'K' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'T[K]'.
+    Type 'T' is not assignable to type 'Required<T>'.
 staticGenericKeysErrors.ts(54,85): error TS2322: Type 'T[K]' is not assignable to type 'Required<T>[K]'.
-  Type 'T' is not assignable to type 'Required<T>'.
-    Type '{ a?: string; }' is not assignable to type 'Required<T>'.
+  'Required<T>[K]' has no values if 'K' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'T[K]'.
+    Type 'T' is not assignable to type 'Required<T>'.
+      Type '{ a?: string; }' is not assignable to type 'Required<T>'.
 staticGenericKeysErrors.ts(55,94): error TS2345: Argument of type 'T[K]' is not assignable to parameter of type 'Required<T>[K]'.
-  Type 'T' is not assignable to type 'Required<T>'.
-staticGenericKeysErrors.ts(56,90): error TS2322: Type 'T[K] | undefined' is not assignable to type 'Required<T>[K]'.
-  Type 'undefined' is not assignable to type 'Required<T>[K]'.
-staticGenericKeysErrors.ts(59,101): error TS2322: Type 'T[K] | undefined' is not assignable to type 'Present<Partial<T>>[K]'.
-  Type 'undefined' is not assignable to type 'Present<Partial<T>>[K]'.
+  'Required<T>[K]' has no values if 'K' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'T[K]'.
+    Type 'T' is not assignable to type 'Required<T>'.
+staticGenericKeysErrors.ts(56,90): error TS2322: Type '{ [P in keyof T]?: T[P]; }[K]' is not assignable to type 'Required<T>[K]'.
+  Type '{ [P in keyof T]?: T[P]; }' is not assignable to type 'Required<T>'.
+staticGenericKeysErrors.ts(59,101): error TS2322: Type 'Partial<T>[K]' is not assignable to type 'Present<Partial<T>>[K]'.
+  Type 'Partial<T>' is not assignable to type 'Present<Partial<T>>'.
 staticGenericKeysErrors.ts(62,59): error TS2322: Type 'string[]' is not assignable to type '{ [P in K]?: bigint; }'.
 staticGenericKeysErrors.ts(63,59): error TS2322: Type 'string' is not assignable to type '{ [P in K]?: bigint; }'.
 staticGenericKeysErrors.ts(64,59): error TS2322: Type 'C' is not assignable to type '{ [P in K]?: bigint; }'.
@@ -70,20 +73,24 @@ staticGenericKeysErrors.ts(72,24): error TS18246: Destructuring a method, or a p
 staticGenericKeysErrors.ts(76,24): error TS18246: Destructuring a method, or a property that can be missing, from a value of type '{ [P in keyof T]: bigint; }' is not supported yet in this pattern. Read it with '.' or '[]' instead.
 staticGenericKeysErrors.ts(77,5): error TS2322: Type 'bigint | undefined' is not assignable to type 'bigint'.
   Type 'undefined' is not assignable to type 'bigint'.
-staticGenericKeysErrors.ts(83,7): error TS2322: Type '{ v: string | undefined; } | undefined' is not assignable to type '{ v: string; } | undefined'.
+staticGenericKeysErrors.ts(83,7): error TS2322: Type '{ v: string | undefined; }' is not assignable to type '{ v: string; }'.
+  Types of property 'v' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.
+staticGenericKeysErrors.ts(84,63): error TS2322: Type 'T' is not assignable to type '{ [P in keyof T]: string; }'.
+  Type 'D' is not assignable to type '{ [P in keyof T]: string; }'.
+staticGenericKeysErrors.ts(86,7): error TS2322: Type '{ v: string | undefined; } | undefined' is not assignable to type '{ v: string; } | undefined'.
   Type '{ v: string | undefined; }' is not assignable to type '{ v: string; }'.
     Types of property 'v' are incompatible.
       Type 'string | undefined' is not assignable to type 'string'.
         Type 'undefined' is not assignable to type 'string'.
-staticGenericKeysErrors.ts(84,63): error TS2322: Type 'T' is not assignable to type '{ [P in keyof T]: string; }'.
-  Type 'D' is not assignable to type '{ [P in keyof T]: string; }'.
-staticGenericKeysErrors.ts(86,7): error TS2322: Type '{ a: string | undefined; }' is not assignable to type '{ a: string; }'.
+staticGenericKeysErrors.ts(88,7): error TS2322: Type '{ a: string | undefined; }' is not assignable to type '{ a: string; }'.
   Types of property 'a' are incompatible.
     Type 'string | undefined' is not assignable to type 'string'.
       Type 'undefined' is not assignable to type 'string'.
 
 
-==== staticGenericKeysErrors.ts (50 errors) ====
+==== staticGenericKeysErrors.ts (51 errors) ====
     // A generic key can find nothing, and strings, arrays, functions and classes have no keys that generic code can read.
     
     
@@ -223,28 +230,31 @@ staticGenericKeysErrors.ts(86,7): error TS2322: Type '{ a: string | undefined; }
     const d1 = <T, K extends keyof T>(t: T, k: K): Required<T>[K] => t[k];
                                                                      ~~~~
 !!! error TS2322: Type 'T[K]' is not assignable to type 'Required<T>[K]'.
-!!! error TS2322:   Type 'T' is not assignable to type 'Required<T>'.
+!!! error TS2322:   'Required<T>[K]' has no values if 'K' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'T[K]'.
+!!! error TS2322:     Type 'T' is not assignable to type 'Required<T>'.
 !!! related TS2208 staticGenericKeysErrors.ts:53:13: This type parameter might need an `extends Required<T>` constraint.
     const d2 = <T extends { a?: string }, K extends "a">(t: T, k: K): Required<T>[K] => t[k];
                                                                                         ~~~~
 !!! error TS2322: Type 'T[K]' is not assignable to type 'Required<T>[K]'.
-!!! error TS2322:   Type 'T' is not assignable to type 'Required<T>'.
-!!! error TS2322:     Type '{ a?: string; }' is not assignable to type 'Required<T>'.
+!!! error TS2322:   'Required<T>[K]' has no values if 'K' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'T[K]'.
+!!! error TS2322:     Type 'T' is not assignable to type 'Required<T>'.
+!!! error TS2322:       Type '{ a?: string; }' is not assignable to type 'Required<T>'.
     const d3 = <T, K extends keyof T>(t: T, k: K, f: (v: Required<T>[K]) => string): string => f(t[k]);
                                                                                                  ~~~~
 !!! error TS2345: Argument of type 'T[K]' is not assignable to parameter of type 'Required<T>[K]'.
-!!! error TS2345:   Type 'T' is not assignable to type 'Required<T>'.
+!!! error TS2345:   'Required<T>[K]' has no values if 'K' is 'never', so only a value that already has this type is accepted. For a new value, write the type of the properties, which is 'T[K]'.
+!!! error TS2345:     Type 'T' is not assignable to type 'Required<T>'.
 !!! related TS2208 staticGenericKeysErrors.ts:55:13: This type parameter might need an `extends Required<T>` constraint.
     const d4 = <T, K extends keyof T>(t: { [P in keyof T]?: T[P] }, k: K): Required<T>[K] => t[k];
                                                                                              ~~~~
-!!! error TS2322: Type 'T[K] | undefined' is not assignable to type 'Required<T>[K]'.
-!!! error TS2322:   Type 'undefined' is not assignable to type 'Required<T>[K]'.
+!!! error TS2322: Type '{ [P in keyof T]?: T[P]; }[K]' is not assignable to type 'Required<T>[K]'.
+!!! error TS2322:   Type '{ [P in keyof T]?: T[P]; }' is not assignable to type 'Required<T>'.
     type Present<T> = { [P in keyof T]-?: T[P] };
     type Partial<T> = { [P in keyof T]?: T[P] };
     const d5 = <T extends { a: string }, K extends "a">(t: Partial<T>, k: K): Present<Partial<T>>[K] => t[k];
                                                                                                         ~~~~
-!!! error TS2322: Type 'T[K] | undefined' is not assignable to type 'Present<Partial<T>>[K]'.
-!!! error TS2322:   Type 'undefined' is not assignable to type 'Present<Partial<T>>[K]'.
+!!! error TS2322: Type 'Partial<T>[K]' is not assignable to type 'Present<Partial<T>>[K]'.
+!!! error TS2322:   Type 'Partial<T>' is not assignable to type 'Present<Partial<T>>'.
     
     // Values without keys don't convert to a mapped type, although they have none that it doesn't know.
     const e1 = <K extends string>(): { [P in K]?: bigint } => ["a"];
@@ -286,18 +296,25 @@ staticGenericKeysErrors.ts(86,7): error TS2322: Type '{ a: string | undefined; }
     
     // A value that generic code didn't find, inside of another type
     type Boxed<T> = { [P in keyof T]: { v: T[P] } };
-    const box = <T, K extends keyof T>(t: T, k: K): Boxed<T>[K] => ({ v: t[k] });
-    const g1: { v: string } | undefined = box<D, string>({}, "b");
+    const box = <T, K extends keyof T>(t: T, k: K): { v: T[K] } => ({ v: t[k] });
+    const g1: { v: string } = box<D, string>({}, "b");
+          ~~
+!!! error TS2322: Type '{ v: string | undefined; }' is not assignable to type '{ v: string; }'.
+!!! error TS2322:   Types of property 'v' are incompatible.
+!!! error TS2322:     Type 'string | undefined' is not assignable to type 'string'.
+!!! error TS2322:       Type 'undefined' is not assignable to type 'string'.
+    const g2 = <T extends D>(t: T): { [P in keyof T]: string } => t;
+                                                                  ~
+!!! error TS2322: Type 'T' is not assignable to type '{ [P in keyof T]: string; }'.
+!!! error TS2322:   Type 'D' is not assignable to type '{ [P in keyof T]: string; }'.
+    const boxAsRead = <T, K extends keyof T>(m: Boxed<T>, k: K): Boxed<T>[K] => m[k];
+    const g5: { v: string } | undefined = boxAsRead<D, string>({}, "b");
           ~~
 !!! error TS2322: Type '{ v: string | undefined; } | undefined' is not assignable to type '{ v: string; } | undefined'.
 !!! error TS2322:   Type '{ v: string | undefined; }' is not assignable to type '{ v: string; }'.
 !!! error TS2322:     Types of property 'v' are incompatible.
 !!! error TS2322:       Type 'string | undefined' is not assignable to type 'string'.
 !!! error TS2322:         Type 'undefined' is not assignable to type 'string'.
-    const g2 = <T extends D>(t: T): { [P in keyof T]: string } => t;
-                                                                  ~
-!!! error TS2322: Type 'T' is not assignable to type '{ [P in keyof T]: string; }'.
-!!! error TS2322:   Type 'D' is not assignable to type '{ [P in keyof T]: string; }'.
     const g3: { [P in "a"]: D[P] } = { a: undefined };
     const g4: { a: string } = g3;
           ~~

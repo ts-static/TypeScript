@@ -278,9 +278,9 @@ func (plan *conversionPlan) fail(problem *diagnostics.Message) {
 }
 
 // normalize removes `& {}` from type parameters, which only says that they aren't null or undefined. Comparisons such as
-// `v !== undefined` add it too.
+// `v !== undefined` add it too. It also replaces accesses of mapped types with a known key.
 func (p *conversionPlanner) normalize(t *Type) *Type {
-	t = p.c.getReducedType(t)
+	t = p.c.replaceKnownEntries(p.c.getReducedType(t))
 	if !someType(t, func(t *Type) bool { return t.flags&TypeFlagsIntersection != 0 && p.isGeneric(t) }) {
 		return t
 	}

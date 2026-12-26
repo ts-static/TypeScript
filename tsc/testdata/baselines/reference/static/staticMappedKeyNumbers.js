@@ -1,7 +1,8 @@
 //// [tests/cases/static/staticMappedKeyNumbers.ts] ////
 
 //// [staticMappedKeyNumbers.ts]
-// A number that converts to `{ [P in K]: double }[K]` becomes a `double`, as for `double` itself.
+// A number that converts to `{ [P in K | "a"]: double }["a"]` becomes a `double`, as for `double` itself. With the key `K`, only a value
+// that already has the type converts, see staticMappedNeverKeysErrors.
 
 
 export {};
@@ -9,16 +10,16 @@ export {};
 type Record<K extends string, V> = { [P in K]: V };
 type Name = "a" | "b";
 
-const result = <K extends Name>(key: K): Record<K, double>[K] => 0;
-const parameter = <K extends Name>(key: K, n: 5): Record<K, double>[K] => n;
-const inRecord = <K extends Name>(key: K): { value: Record<K, double>[K] } => ({ value: 0 });
-const inValue = <K extends Name>(key: K): Record<K, { value: double }>[K] => ({ value: 0 });
-const orText = <K extends Name>(key: K): Record<K, double>[K] | string => 0;
-const inTuple = <K extends Name>(key: K): [Record<K, double>[K]] => [0];
-const argument = <K extends Name>(key: K, f: (value: Record<K, double>[K]) => string): string => f(0);
-const exact = <K extends Name>(key: K): Record<K, decimal>[K] => 0.10000000000000000001;
-const exactList = <K extends Name>(key: K): Record<K, decimal>[K][] => [1, 2.5];
-const whole = <K extends Name>(key: K): Record<K, bigint>[K] => 7;
+const result = <K extends Name>(key: K): Record<K | "a", double>["a"] => 0;
+const parameter = <K extends Name>(key: K, n: 5): Record<K | "a", double>["a"] => n;
+const inRecord = <K extends Name>(key: K): { value: Record<K | "a", double>["a"] } => ({ value: 0 });
+const inValue = <K extends Name>(key: K): Record<K | "a", { value: double }>["a"] => ({ value: 0 });
+const orText = <K extends Name>(key: K): Record<K | "a", double>["a"] | string => 0;
+const inTuple = <K extends Name>(key: K): [Record<K | "a", double>["a"]] => [0];
+const argument = <K extends Name>(key: K, f: (value: Record<K | "a", double>["a"]) => string): string => f(0);
+const exact = <K extends Name>(key: K): Record<K | "a", decimal>["a"] => 0.10000000000000000001;
+const exactList = <K extends Name>(key: K): Record<K | "a", decimal>["a"][] => [1, 2.5];
+const whole = <K extends Name>(key: K): Record<K | "a", bigint>["a"] => 7;
 const compared = <K extends Name>(key: K, values: Record<K, double>): boolean => values[key] === 1;
 
 console.log(result("a") + 0.5, parameter("a", 5) + 0.5, inRecord("a").value + 0.5, inValue("a").value + 0.5);
@@ -27,12 +28,13 @@ console.log(exact("a"), exactList("a"), whole("a") + 1, compared("a", { a: 1 }))
 
 
 //// [staticMappedKeyNumbers.js]
-// A number that converts to `{ [P in K]: double }[K]` becomes a `double`, as for `double` itself.
+// A number that converts to `{ [P in K | "a"]: double }["a"]` becomes a `double`, as for `double` itself. With the key `K`, only a value
+// that already has the type converts, see staticMappedNeverKeysErrors.
 import { console as __console, toDecimal as __toDecimal } from "./ts-static-runtime.mjs";
 const result = (key) => 0;
 const parameter = (key, n) => Number(n);
 const inRecord = (key) => ({ value: 0 });
-const inValue = (key) => __convert_1(({ value: 0n }));
+const inValue = (key) => ({ value: 0 });
 const orText = (key) => 0;
 const inTuple = (key) => [0];
 const argument = (key, f) => f(0);
@@ -43,9 +45,6 @@ const compared = (key, values) => __get_1(values, key) === 1;
 console.log(result("a") + 0.5, parameter("a", 5n) + 0.5, inRecord("a").value + 0.5, inValue("a").value + 0.5);
 __console.log((v_1 => typeof v_1 === "number" ? ((n) => n + 0.5)(v_1) : ((s) => s)(v_1))(orText("a")), inTuple("a")[0] + 0.5, argument("a", value => `${value + 0.5}`));
 console.log(exact("a"), exactList("a"), whole("a") + 1n, compared("a", { a: 1 }));
-function __convert_1(v) {
-    return { value: Number(v.value) };
-}
 function __get_1(v, name) {
     const p = v?.[name];
     return p === void 0 || Object.hasOwn(v, name) || Object.getPrototypeOf(v) !== Object.prototype ? p : void 0;

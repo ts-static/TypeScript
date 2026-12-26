@@ -438,11 +438,12 @@ type Boxed<T> = { [P in keyof T]: { v: T[P] } };
 >Boxed : Boxed<T>
 >v : T[P]
 
-const box = <T, K extends keyof T>(t: T, k: K): Boxed<T>[K] => ({ v: t[k] });
->box : <T, K extends keyof T>(t: T, k: K) => Boxed<T>[K]
-><T, K extends keyof T>(t: T, k: K): Boxed<T>[K] => ({ v: t[k] }) : <T, K extends keyof T>(t: T, k: K) => Boxed<T>[K]
+const box = <T, K extends keyof T>(t: T, k: K): { v: T[K] } => ({ v: t[k] });
+>box : <T, K extends keyof T>(t: T, k: K) => { v: T[K]; }
+><T, K extends keyof T>(t: T, k: K): { v: T[K] } => ({ v: t[k] }) : <T, K extends keyof T>(t: T, k: K) => { v: T[K]; }
 >t : T
 >k : K
+>v : T[K]
 >({ v: t[k] }) : { v: T[K]; }
 >{ v: t[k] } : { v: T[K]; }
 >v : T[K]
@@ -450,11 +451,11 @@ const box = <T, K extends keyof T>(t: T, k: K): Boxed<T>[K] => ({ v: t[k] });
 >t : T
 >k : K
 
-const g1: { v: string } | undefined = box<D, string>({}, "b");
->g1 : { v: string; } | undefined
+const g1: { v: string } = box<D, string>({}, "b");
+>g1 : { v: string; }
 >v : string
->box<D, string>({}, "b") : { v: string | undefined; } | undefined
->box : <T, K extends keyof T>(t: T, k: K) => Boxed<T>[K]
+>box<D, string>({}, "b") : { v: string | undefined; }
+>box : <T, K extends keyof T>(t: T, k: K) => { v: T[K]; }
 >{} : {}
 >"b" : "b"
 
@@ -463,6 +464,23 @@ const g2 = <T extends D>(t: T): { [P in keyof T]: string } => t;
 ><T extends D>(t: T): { [P in keyof T]: string } => t : <T extends D>(t: T) => { [P in keyof T]: string; }
 >t : T
 >t : T
+
+const boxAsRead = <T, K extends keyof T>(m: Boxed<T>, k: K): Boxed<T>[K] => m[k];
+>boxAsRead : <T, K extends keyof T>(m: Boxed<T>, k: K) => Boxed<T>[K]
+><T, K extends keyof T>(m: Boxed<T>, k: K): Boxed<T>[K] => m[k] : <T, K extends keyof T>(m: Boxed<T>, k: K) => Boxed<T>[K]
+>m : Boxed<T>
+>k : K
+>m[k] : Boxed<T>[K]
+>m : Boxed<T>
+>k : K
+
+const g5: { v: string } | undefined = boxAsRead<D, string>({}, "b");
+>g5 : { v: string; } | undefined
+>v : string
+>boxAsRead<D, string>({}, "b") : { v: string | undefined; } | undefined
+>boxAsRead : <T, K extends keyof T>(m: Boxed<T>, k: K) => Boxed<T>[K]
+>{} : {}
+>"b" : "b"
 
 const g3: { [P in "a"]: D[P] } = { a: undefined };
 >g3 : { a: string | undefined; }

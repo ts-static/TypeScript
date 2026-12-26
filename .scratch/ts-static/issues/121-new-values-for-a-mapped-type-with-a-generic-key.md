@@ -1,6 +1,6 @@
 # New values for a mapped type with a generic key
 
-Status: ready-for-agent
+Status: done
 Priority: high
 Blocked by: 106, which may change the same files
 
@@ -44,6 +44,20 @@ A small related gap: some values that fit are errors today, such as `0.0` for `{
 
 ## Done when
 
-- [ ] `zero`, `box` and the function with a list of keys are errors, also with an alias such as `Form<T>[K]`, and with `Required<T>[K]`
-- [ ] The type theory shows `box` with the result `{ v: T[K] }`, and says why
-- [ ] The programs of the related gap compile, or are errors by the rule
+- [x] `zero`, `box` and the function with a list of keys are errors, also with an alias such as `Form<T>[K]`, and with `Required<T>[K]`
+- [x] The type theory shows `box` with the result `{ v: T[K] }`, and says why
+- [x] The programs of the related gap compile, or are errors by the rule
+
+## Comments
+
+Done on 2026-12-26, see `acceptsNewEntry` and `getNormalizedSource` in `checker/staticgenerickeys.go`. Covered by `staticMappedNeverKeys` and `staticMappedNeverKeysErrors`. Follows from the rule:
+
+- `undefined` doesn't convert to `{ [P in K]?: E }[K]` either, and a value with a `-?` or `as` is treated the same
+- `form[key] ?? other` has the type `Form<T>[K]` if `other` has it. With a new default, the function needs the type `Field<T[K]>`.
+- `{ [P in K]: Sizes[P] }[K]` is another way to write `Sizes[K]`, and `Same<T>[K]` one for `T[K]`. So `sizes[key]` and `value[key]` convert to them.
+- `T[K]` still converts to `Optional<T>[K]` and to `{ [P in keyof T]: T[P] | null }[K]`, because `T` converts to these mapped types. `undefined` and `null` don't. In the same way, `Wide<T>[K]` converts to `Form<T>[K]`, and loses what `Form` doesn't declare.
+- `{ [P in K | "c"]: double }[K | "c"]` accepts no new value, although it can't be `never`. It is the same for `Sizes[K | "small"]`.
+- The error suggests a type only if the value converts to it. For `Form<Form<T>>[K]` and for a `Record<K, double>[K] | string` that gets a number, there is no suggestion.
+- The related gap: with a generic key, its programs are errors with the message 18293. With a known key, as in `{ [P in K | "a"]?: double }["a"]`, they compile.
+- `staticMappedKeyNumbers` tested how a number converts to `Record<K, double>[K]`. It uses `Record<K | "a", double>["a"]` now.
+- A known key of a mapped type over `keyof T` has the same problem if `T` is `never`: ticket 143

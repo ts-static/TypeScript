@@ -1,0 +1,783 @@
+//// [tests/cases/static/staticMappedNeverKeys.ts] ////
+
+=== staticMappedNeverKeys.ts ===
+// Values that already have the type of an entry `Form<T>[K]` convert to it, and new ones convert to the type of the entries.
+
+
+export {};
+
+type Field<X> = { value: X; touched: boolean };
+>Field : Field<X>
+>value : X
+>touched : boolean
+
+type Form<T> = { [P in keyof T]: Field<T[P]> };
+>Form : Form<T>
+
+type Wide<T> = { [P in keyof T]: { value: T[P]; touched: boolean; extra: bigint } };
+>Wide : Wide<T>
+>value : T[P]
+>touched : boolean
+>extra : bigint
+
+type Same<T> = { [P in keyof T]: T[P] };
+>Same : Same<T>
+
+type Required<T> = { [P in keyof T]-?: T[P] };
+>Required : Required<T>
+
+type Optional<T> = { [P in keyof T]?: T[P] };
+>Optional : Optional<T>
+
+type Sizes = { small: double; large: double };
+>Sizes : Sizes
+>small : double
+>large : double
+
+type Person = { name: string; age: bigint };
+>Person : Person
+>name : string
+>age : bigint
+
+const form: Form<Person> = { name: { value: "Ann", touched: true }, age: { value: 3, touched: false } };
+>form : Form<Person>
+>{ name: { value: "Ann", touched: true }, age: { value: 3, touched: false } } : { name: { value: string; touched: true; }; age: { value: bigint; touched: false; }; }
+>name : { value: string; touched: true; }
+>{ value: "Ann", touched: true } : { value: string; touched: true; }
+>value : string
+>"Ann" : "Ann"
+>touched : true
+>true : true
+>age : { value: bigint; touched: false; }
+>{ value: 3, touched: false } : { value: bigint; touched: false; }
+>value : bigint
+>3 : 3
+>touched : false
+>false : false
+
+const wide: Wide<Person> = { name: { value: "Bob", touched: true, extra: 1 }, age: { value: 4, touched: false, extra: 2 } };
+>wide : Wide<Person>
+>{ name: { value: "Bob", touched: true, extra: 1 }, age: { value: 4, touched: false, extra: 2 } } : { name: { value: string; touched: true; extra: bigint; }; age: { value: bigint; touched: false; extra: bigint; }; }
+>name : { value: string; touched: true; extra: bigint; }
+>{ value: "Bob", touched: true, extra: 1 } : { value: string; touched: true; extra: bigint; }
+>value : string
+>"Bob" : "Bob"
+>touched : true
+>true : true
+>extra : bigint
+>1 : 1
+>age : { value: bigint; touched: false; extra: bigint; }
+>{ value: 4, touched: false, extra: 2 } : { value: bigint; touched: false; extra: bigint; }
+>value : bigint
+>4 : 4
+>touched : false
+>false : false
+>extra : bigint
+>2 : 2
+
+const sizes: Sizes = { small: 1, large: 2 };
+>sizes : Sizes
+>{ small: 1, large: 2 } : { small: 1; large: 2; }
+>small : 1
+>1 : 1
+>large : 2
+>2 : 2
+
+// Reads, and passing on what was read
+const read = <T, K extends keyof T>(form: Form<T>, key: K): Form<T>[K] => form[key];
+>read : <T, K extends keyof T>(form: Form<T>, key: K) => Form<T>[K]
+><T, K extends keyof T>(form: Form<T>, key: K): Form<T>[K] => form[key] : <T, K extends keyof T>(form: Form<T>, key: K) => Form<T>[K]
+>form : Form<T>
+>key : K
+>form[key] : Form<T>[K]
+>form : Form<T>
+>key : K
+
+const passOn = <T, K extends keyof T>(form: Form<T>, key: K): Form<T>[K] => read(form, key);
+>passOn : <T, K extends keyof T>(form: Form<T>, key: K) => Form<T>[K]
+><T, K extends keyof T>(form: Form<T>, key: K): Form<T>[K] => read(form, key) : <T, K extends keyof T>(form: Form<T>, key: K) => Form<T>[K]
+>form : Form<T>
+>key : K
+>read(form, key) : Form<T>[K]
+>read : <T_1, K_1 extends keyof T_1>(form: Form<T_1>, key: K_1) => Form<T_1>[K_1]
+>form : Form<T>
+>key : K
+
+const smaller = <T, K extends keyof T, L extends K>(entry: Form<T>[L]): Form<T>[K] => entry;
+>smaller : <T, K extends keyof T, L extends K>(entry: Form<T>[L]) => Form<T>[K]
+><T, K extends keyof T, L extends K>(entry: Form<T>[L]): Form<T>[K] => entry : <T, K extends keyof T, L extends K>(entry: Form<T>[L]) => Form<T>[K]
+>entry : Form<T>[L]
+>entry : Form<T>[L]
+
+const orElse = <T, K extends keyof T>(form: Form<T>, key: K, other: Form<T>[K]): Form<T>[K] => form[key] ?? other;
+>orElse : <T, K extends keyof T>(form: Form<T>, key: K, other: Form<T>[K]) => Form<T>[K]
+><T, K extends keyof T>(form: Form<T>, key: K, other: Form<T>[K]): Form<T>[K] => form[key] ?? other : <T, K extends keyof T>(form: Form<T>, key: K, other: Form<T>[K]) => Form<T>[K]
+>form : Form<T>
+>key : K
+>other : Form<T>[K]
+>form[key] ?? other : Form<T>[K]
+>form[key] : Form<T>[K]
+>form : Form<T>
+>key : K
+>other : Form<T>[K]
+
+const checked = <T, K extends keyof T>(form: Form<T>, key: K, other: Form<T>[K]): Form<T>[K] => {
+>checked : <T, K extends keyof T>(form: Form<T>, key: K, other: Form<T>[K]) => Form<T>[K]
+><T, K extends keyof T>(form: Form<T>, key: K, other: Form<T>[K]): Form<T>[K] => {    const entry = form[key];    return entry !== undefined ? entry : other;} : <T, K extends keyof T>(form: Form<T>, key: K, other: Form<T>[K]) => Form<T>[K]
+>form : Form<T>
+>key : K
+>other : Form<T>[K]
+
+    const entry = form[key];
+>entry : Form<T>[K]
+>form[key] : Form<T>[K]
+>form : Form<T>
+>key : K
+
+    return entry !== undefined ? entry : other;
+>entry !== undefined ? entry : other : Form<T>[K]
+>entry !== undefined : boolean
+>entry : Form<T>[K]
+>undefined : undefined
+>entry : Form<T>[K] & {}
+>other : Form<T>[K]
+
+};
+const argument = <T, K extends keyof T>(form: Form<T>, key: K, show: (entry: Form<T>[K]) => string): string => show(form[key]);
+>argument : <T, K extends keyof T>(form: Form<T>, key: K, show: (entry: Form<T>[K]) => string) => string
+><T, K extends keyof T>(form: Form<T>, key: K, show: (entry: Form<T>[K]) => string): string => show(form[key]) : <T, K extends keyof T>(form: Form<T>, key: K, show: (entry: Form<T>[K]) => string) => string
+>form : Form<T>
+>key : K
+>show : (entry: Form<T>[K]) => string
+>entry : Form<T>[K]
+>show(form[key]) : string
+>show : (entry: Form<T>[K]) => string
+>form[key] : Form<T>[K]
+>form : Form<T>
+>key : K
+
+const asEntry = <T, K extends keyof T>(entry: Form<T>[K]): Field<T[K]> | undefined => entry;
+>asEntry : <T, K extends keyof T>(entry: Form<T>[K]) => Field<T[K]> | undefined
+><T, K extends keyof T>(entry: Form<T>[K]): Field<T[K]> | undefined => entry : <T, K extends keyof T>(entry: Form<T>[K]) => Field<T[K]> | undefined
+>entry : Form<T>[K]
+>entry : Field<T[K]> | undefined
+
+console.log("read", read(form, "name"), passOn(form, "age"), smaller<Person, "name" | "age", "age">(form.age));
+>console.log("read", read(form, "name"), passOn(form, "age"), smaller<Person, "name" | "age", "age">(form.age)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"read" : "read"
+>read(form, "name") : Field<string>
+>read : <T, K extends keyof T>(form: Form<T>, key: K) => Form<T>[K]
+>form : Form<Person>
+>"name" : "name"
+>passOn(form, "age") : Field<bigint>
+>passOn : <T, K extends keyof T>(form: Form<T>, key: K) => Form<T>[K]
+>form : Form<Person>
+>"age" : "age"
+>smaller<Person, "name" | "age", "age">(form.age) : Field<string> | Field<bigint>
+>smaller : <T, K extends keyof T, L extends K>(entry: Form<T>[L]) => Form<T>[K]
+>form.age : Field<bigint>
+>form : Form<Person>
+>age : Field<bigint>
+
+console.log("passed", orElse(form, "age", form.age), checked(form, "name", form.name), argument(form, "age", entry => `${entry.value}`), asEntry<Person, "age">(form.age));
+>console.log("passed", orElse(form, "age", form.age), checked(form, "name", form.name), argument(form, "age", entry => `${entry.value}`), asEntry<Person, "age">(form.age)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"passed" : "passed"
+>orElse(form, "age", form.age) : Field<bigint>
+>orElse : <T, K extends keyof T>(form: Form<T>, key: K, other: Form<T>[K]) => Form<T>[K]
+>form : Form<Person>
+>"age" : "age"
+>form.age : Field<bigint>
+>form : Form<Person>
+>age : Field<bigint>
+>checked(form, "name", form.name) : Field<string>
+>checked : <T, K extends keyof T>(form: Form<T>, key: K, other: Form<T>[K]) => Form<T>[K]
+>form : Form<Person>
+>"name" : "name"
+>form.name : Field<string>
+>form : Form<Person>
+>name : Field<string>
+>argument(form, "age", entry => `${entry.value}`) : string
+>argument : <T, K extends keyof T>(form: Form<T>, key: K, show: (entry: Form<T>[K]) => string) => string
+>form : Form<Person>
+>"age" : "age"
+>entry => `${entry.value}` : (entry: Field<bigint>) => string
+>entry : Field<bigint>
+>`${entry.value}` : string
+>entry.value : bigint
+>entry : Field<bigint>
+>value : bigint
+>asEntry<Person, "age">(form.age) : Field<bigint> | undefined
+>asEntry : <T, K extends keyof T>(entry: Form<T>[K]) => Field<T[K]> | undefined
+>form.age : Field<bigint>
+>form : Form<Person>
+>age : Field<bigint>
+
+// Inside of other types
+const inRecord = <T, K extends keyof T>(entry: Form<T>[K]): { entry: Form<T>[K]; list: Form<T>[K][] } => ({ entry, list: [entry] });
+>inRecord : <T, K extends keyof T>(entry: Form<T>[K]) => { entry: Form<T>[K]; list: Form<T>[K][]; }
+><T, K extends keyof T>(entry: Form<T>[K]): { entry: Form<T>[K]; list: Form<T>[K][] } => ({ entry, list: [entry] }) : <T, K extends keyof T>(entry: Form<T>[K]) => { entry: Form<T>[K]; list: Form<T>[K][]; }
+>entry : Form<T>[K]
+>entry : Form<T>[K]
+>list : Form<T>[K][]
+>({ entry, list: [entry] }) : { entry: Form<T>[K]; list: Form<T>[K][]; }
+>{ entry, list: [entry] } : { entry: Form<T>[K]; list: Form<T>[K][]; }
+>entry : Form<T>[K]
+>list : Form<T>[K][]
+>[entry] : Form<T>[K][]
+>entry : Form<T>[K]
+
+const list = <T, K extends keyof T>(form: Form<T>, keys: K[]): Form<T>[K][] => keys.map(key => form[key]);
+>list : <T, K extends keyof T>(form: Form<T>, keys: K[]) => Form<T>[K][]
+><T, K extends keyof T>(form: Form<T>, keys: K[]): Form<T>[K][] => keys.map(key => form[key]) : <T, K extends keyof T>(form: Form<T>, keys: K[]) => Form<T>[K][]
+>form : Form<T>
+>keys : K[]
+>keys.map(key => form[key]) : Form<T>[K][]
+>keys.map : <R>(f: (value: K) => R) => R[]
+>keys : K[]
+>map : <R>(f: (value: K) => R) => R[]
+>key => form[key] : (key: K) => Form<T>[K]
+>key : K
+>form[key] : Form<T>[K]
+>form : Form<T>
+>key : K
+
+const orText = <T, K extends keyof T>(form: Form<T>, key: K, found: boolean): Form<T>[K] | string => found ? form[key] : "none";
+>orText : <T, K extends keyof T>(form: Form<T>, key: K, found: boolean) => Form<T>[K] | string
+><T, K extends keyof T>(form: Form<T>, key: K, found: boolean): Form<T>[K] | string => found ? form[key] : "none" : <T, K extends keyof T>(form: Form<T>, key: K, found: boolean) => Form<T>[K] | string
+>form : Form<T>
+>key : K
+>found : boolean
+>found ? form[key] : "none" : Form<T>[K] | "none"
+>found : boolean
+>form[key] : Form<T>[K]
+>form : Form<T>
+>key : K
+>"none" : "none"
+
+const widened = <T, K extends keyof T>(entry: Form<T>[K] | undefined): Form<T>[K] | string | undefined => entry;
+>widened : <T, K extends keyof T>(entry: Form<T>[K] | undefined) => Form<T>[K] | string | undefined
+><T, K extends keyof T>(entry: Form<T>[K] | undefined): Form<T>[K] | string | undefined => entry : <T, K extends keyof T>(entry: Form<T>[K] | undefined) => Form<T>[K] | string | undefined
+>entry : Form<T>[K] | undefined
+>entry : Form<T>[K] | undefined
+
+const byName = <T, K extends keyof T>(key: K, entry: Form<T>[K]): { [name: string]: Form<T>[K] } => ({ [key]: entry });
+>byName : <T, K extends keyof T>(key: K, entry: Form<T>[K]) => { [name: string]: Form<T>[K]; }
+><T, K extends keyof T>(key: K, entry: Form<T>[K]): { [name: string]: Form<T>[K] } => ({ [key]: entry }) : <T, K extends keyof T>(key: K, entry: Form<T>[K]) => { [name: string]: Form<T>[K]; }
+>key : K
+>entry : Form<T>[K]
+>name : string
+>({ [key]: entry }) : { [x: string]: Form<T>[K]; }
+>{ [key]: entry } : { [x: string]: Form<T>[K]; }
+>[key] : Form<T>[K]
+>key : K
+>entry : Form<T>[K]
+
+console.log("inside", inRecord<Person, "age">(form.age), list(form, ["name", "age"]), list(form, []));
+>console.log("inside", inRecord<Person, "age">(form.age), list(form, ["name", "age"]), list(form, [])) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"inside" : "inside"
+>inRecord<Person, "age">(form.age) : { entry: Field<bigint>; list: Field<bigint>[]; }
+>inRecord : <T, K extends keyof T>(entry: Form<T>[K]) => { entry: Form<T>[K]; list: Form<T>[K][]; }
+>form.age : Field<bigint>
+>form : Form<Person>
+>age : Field<bigint>
+>list(form, ["name", "age"]) : (Field<string> | Field<bigint>)[]
+>list : <T, K extends keyof T>(form: Form<T>, keys: K[]) => Form<T>[K][]
+>form : Form<Person>
+>["name", "age"] : ("name" | "age")[]
+>"name" : "name"
+>"age" : "age"
+>list(form, []) : never[]
+>list : <T, K extends keyof T>(form: Form<T>, keys: K[]) => Form<T>[K][]
+>form : Form<Person>
+>[] : []
+
+console.log("unions", orText(form, "age", true), orText(form, "age", false), widened<Person, "age">(form.age), byName<Person, "age">("age", form.age));
+>console.log("unions", orText(form, "age", true), orText(form, "age", false), widened<Person, "age">(form.age), byName<Person, "age">("age", form.age)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"unions" : "unions"
+>orText(form, "age", true) : string | Field<bigint>
+>orText : <T, K extends keyof T>(form: Form<T>, key: K, found: boolean) => Form<T>[K] | string
+>form : Form<Person>
+>"age" : "age"
+>true : true
+>orText(form, "age", false) : string | Field<bigint>
+>orText : <T, K extends keyof T>(form: Form<T>, key: K, found: boolean) => Form<T>[K] | string
+>form : Form<Person>
+>"age" : "age"
+>false : false
+>widened<Person, "age">(form.age) : string | Field<bigint> | undefined
+>widened : <T, K extends keyof T>(entry: Form<T>[K] | undefined) => Form<T>[K] | string | undefined
+>form.age : Field<bigint>
+>form : Form<Person>
+>age : Field<bigint>
+>byName<Person, "age">("age", form.age) : { [name: string]: Field<bigint>; }
+>byName : <T, K extends keyof T>(key: K, entry: Form<T>[K]) => { [name: string]: Form<T>[K]; }
+>"age" : "age"
+>form.age : Field<bigint>
+>form : Form<Person>
+>age : Field<bigint>
+
+// The entries of another mapped type lose what the target doesn't declare.
+const narrowed = <T, K extends keyof T>(wide: Wide<T>, key: K): Form<T>[K] => wide[key];
+>narrowed : <T, K extends keyof T>(wide: Wide<T>, key: K) => Form<T>[K]
+><T, K extends keyof T>(wide: Wide<T>, key: K): Form<T>[K] => wide[key] : <T, K extends keyof T>(wide: Wide<T>, key: K) => Form<T>[K]
+>wide : Wide<T>
+>key : K
+>wide[key] : Wide<T>[K]
+>wide : Wide<T>
+>key : K
+
+const narrowedText = <T, K extends keyof T>(entry: Wide<T>[K] | string): Form<T>[K] | string => entry;
+>narrowedText : <T, K extends keyof T>(entry: Wide<T>[K] | string) => Form<T>[K] | string
+><T, K extends keyof T>(entry: Wide<T>[K] | string): Form<T>[K] | string => entry : <T, K extends keyof T>(entry: Wide<T>[K] | string) => Form<T>[K] | string
+>entry : string | Wide<T>[K]
+>entry : string | Wide<T>[K]
+
+console.log("other", narrowed(wide, "name"), narrowedText<Person, "age">(wide.age), narrowedText<Person, "age">("text"));
+>console.log("other", narrowed(wide, "name"), narrowedText<Person, "age">(wide.age), narrowedText<Person, "age">("text")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"other" : "other"
+>narrowed(wide, "name") : Field<string>
+>narrowed : <T, K extends keyof T>(wide: Wide<T>, key: K) => Form<T>[K]
+>wide : Wide<Person>
+>"name" : "name"
+>narrowedText<Person, "age">(wide.age) : string | Field<bigint>
+>narrowedText : <T, K extends keyof T>(entry: Wide<T>[K] | string) => Form<T>[K] | string
+>wide.age : { value: bigint; touched: boolean; extra: bigint; }
+>wide : Wide<Person>
+>age : { value: bigint; touched: boolean; extra: bigint; }
+>narrowedText<Person, "age">("text") : string | Field<bigint>
+>narrowedText : <T, K extends keyof T>(entry: Wide<T>[K] | string) => Form<T>[K] | string
+>"text" : "text"
+
+// Other names for the same type
+const same = <T, K extends keyof T>(value: T, key: K): Same<T>[K] => value[key];
+>same : <T, K extends keyof T>(value: T, key: K) => Same<T>[K]
+><T, K extends keyof T>(value: T, key: K): Same<T>[K] => value[key] : <T, K extends keyof T>(value: T, key: K) => Same<T>[K]
+>value : T
+>key : K
+>value[key] : T[K]
+>value : T
+>key : K
+
+const sameForm = <T, K extends keyof T>(form: Form<T>, key: K): Same<Form<T>>[K] => form[key];
+>sameForm : <T, K extends keyof T>(form: Form<T>, key: K) => Same<Form<T>>[K]
+><T, K extends keyof T>(form: Form<T>, key: K): Same<Form<T>>[K] => form[key] : <T, K extends keyof T>(form: Form<T>, key: K) => Same<Form<T>>[K]
+>form : Form<T>
+>key : K
+>form[key] : Form<T>[K]
+>form : Form<T>
+>key : K
+
+const fromSame = <T, K extends keyof T>(form: Same<Form<T>>, key: K): Form<T>[K] => form[key];
+>fromSame : <T, K extends keyof T>(form: Same<Form<T>>, key: K) => Form<T>[K]
+><T, K extends keyof T>(form: Same<Form<T>>, key: K): Form<T>[K] => form[key] : <T, K extends keyof T>(form: Same<Form<T>>, key: K) => Form<T>[K]
+>form : Same<Form<T>>
+>key : K
+>form[key] : Same<Form<T>>[K]
+>form : Same<Form<T>>
+>key : K
+
+const picked = <K extends keyof Sizes>(key: K): { [P in K]: Sizes[P] }[K] => sizes[key];
+>picked : <K extends keyof Sizes>(key: K) => { [P in K]: Sizes[P]; }[K]
+><K extends keyof Sizes>(key: K): { [P in K]: Sizes[P] }[K] => sizes[key] : <K extends keyof Sizes>(key: K) => { [P in K]: Sizes[P]; }[K]
+>key : K
+>sizes[key] : Sizes[K]
+>sizes : Sizes
+>key : K
+
+console.log("same", same(sizes, "small"), sameForm(form, "age"), fromSame(form, "age"), picked("large"));
+>console.log("same", same(sizes, "small"), sameForm(form, "age"), fromSame(form, "age"), picked("large")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"same" : "same"
+>same(sizes, "small") : double
+>same : <T, K extends keyof T>(value: T, key: K) => Same<T>[K]
+>sizes : Sizes
+>"small" : "small"
+>sameForm(form, "age") : Field<bigint>
+>sameForm : <T, K extends keyof T>(form: Form<T>, key: K) => Same<Form<T>>[K]
+>form : Form<Person>
+>"age" : "age"
+>fromSame(form, "age") : Field<bigint>
+>fromSame : <T, K extends keyof T>(form: Same<Form<T>>, key: K) => Form<T>[K]
+>form : Form<Person>
+>"age" : "age"
+>picked("large") : double
+>picked : <K extends keyof Sizes>(key: K) => { [P in K]: Sizes[P]; }[K]
+>"large" : "large"
+
+// With `?` and `-?`
+const optional = <T, K extends keyof T>(values: Optional<T>, key: K): Optional<T>[K] => values[key];
+>optional : <T, K extends keyof T>(values: Optional<T>, key: K) => Optional<T>[K]
+><T, K extends keyof T>(values: Optional<T>, key: K): Optional<T>[K] => values[key] : <T, K extends keyof T>(values: Optional<T>, key: K) => Optional<T>[K]
+>values : Optional<T>
+>key : K
+>values[key] : Optional<T>[K]
+>values : Optional<T>
+>key : K
+
+const toOptional = <T, K extends keyof T>(value: T, key: K): Optional<T>[K] => value[key];
+>toOptional : <T, K extends keyof T>(value: T, key: K) => Optional<T>[K]
+><T, K extends keyof T>(value: T, key: K): Optional<T>[K] => value[key] : <T, K extends keyof T>(value: T, key: K) => Optional<T>[K]
+>value : T
+>key : K
+>value[key] : T[K]
+>value : T
+>key : K
+
+const toNullable = <T, K extends keyof T>(value: T, key: K): { [P in keyof T]: T[P] | null }[K] => value[key];
+>toNullable : <T, K extends keyof T>(value: T, key: K) => { [P in keyof T]: T[P] | null; }[K]
+><T, K extends keyof T>(value: T, key: K): { [P in keyof T]: T[P] | null }[K] => value[key] : <T, K extends keyof T>(value: T, key: K) => { [P in keyof T]: T[P] | null; }[K]
+>value : T
+>key : K
+>value[key] : T[K]
+>value : T
+>key : K
+
+const required = <T, K extends keyof T>(values: Required<T>, key: K): Required<T>[K] => values[key];
+>required : <T, K extends keyof T>(values: Required<T>, key: K) => Required<T>[K]
+><T, K extends keyof T>(values: Required<T>, key: K): Required<T>[K] => values[key] : <T, K extends keyof T>(values: Required<T>, key: K) => Required<T>[K]
+>values : Required<T>
+>key : K
+>values[key] : Required<T>[K]
+>values : Required<T>
+>key : K
+
+const some = <K extends keyof Sizes>(values: { [P in K]?: double }, key: K): { [P in K]?: double }[K] => values[key];
+>some : <K extends keyof Sizes>(values: { [P in K]?: double; }, key: K) => { [P in K]?: double; }[K]
+><K extends keyof Sizes>(values: { [P in K]?: double }, key: K): { [P in K]?: double }[K] => values[key] : <K extends keyof Sizes>(values: { [P in K]?: double; }, key: K) => { [P in K]?: double; }[K]
+>values : { [P in K]?: double; }
+>key : K
+>values[key] : { [P in K]?: double; }[K]
+>values : { [P in K]?: double; }
+>key : K
+
+console.log("optional", optional<Sizes, "small">({}, "small"), toOptional(sizes, "small"), toNullable(sizes, "small"), required(sizes, "large"), some({ small: 3 }, "small"));
+>console.log("optional", optional<Sizes, "small">({}, "small"), toOptional(sizes, "small"), toNullable(sizes, "small"), required(sizes, "large"), some({ small: 3 }, "small")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"optional" : "optional"
+>optional<Sizes, "small">({}, "small") : double | undefined
+>optional : <T, K extends keyof T>(values: Optional<T>, key: K) => Optional<T>[K]
+>{} : {}
+>"small" : "small"
+>toOptional(sizes, "small") : double | undefined
+>toOptional : <T, K extends keyof T>(value: T, key: K) => Optional<T>[K]
+>sizes : Sizes
+>"small" : "small"
+>toNullable(sizes, "small") : double | null
+>toNullable : <T, K extends keyof T>(value: T, key: K) => { [P in keyof T]: T[P] | null; }[K]
+>sizes : Sizes
+>"small" : "small"
+>required(sizes, "large") : double
+>required : <T, K extends keyof T>(values: Required<T>, key: K) => Required<T>[K]
+>sizes : Sizes
+>"large" : "large"
+>some({ small: 3 }, "small") : double | undefined
+>some : <K extends keyof Sizes>(values: { [P in K]?: double; }, key: K) => { [P in K]?: double; }[K]
+>{ small: 3 } : { small: 3; }
+>small : 3
+>3 : 3
+>"small" : "small"
+
+// With `as`
+const renamed = <K extends keyof Sizes>(values: { [P in K as `x_${P}`]: double }, key: `x_${K}`): { [P in K as `x_${P}`]: double }[`x_${K}`] => values[key];
+>renamed : <K extends keyof Sizes>(values: { [P in K as `x_${P}`]: double; }, key: `x_${K}`) => { [P in K as `x_${P}`]: double; }[`x_${K}`]
+><K extends keyof Sizes>(values: { [P in K as `x_${P}`]: double }, key: `x_${K}`): { [P in K as `x_${P}`]: double }[`x_${K}`] => values[key] : <K extends keyof Sizes>(values: { [P in K as `x_${P}`]: double; }, key: `x_${K}`) => { [P in K as `x_${P}`]: double; }[`x_${K}`]
+>values : { [P in K as `x_${P}`]: double; }
+>key : `x_${K}`
+>values[key] : { [P in K as `x_${P}`]: double; }[`x_${K}`]
+>values : { [P in K as `x_${P}`]: double; }
+>key : `x_${K}`
+
+console.log("renamed", renamed<"small">({ x_small: 1 }, "x_small"));
+>console.log("renamed", renamed<"small">({ x_small: 1 }, "x_small")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"renamed" : "renamed"
+>renamed<"small">({ x_small: 1 }, "x_small") : double
+>renamed : <K extends keyof Sizes>(values: { [P in K as `x_${P}`]: double; }, key: `x_${K}`) => { [P in K as `x_${P}`]: double; }[`x_${K}`]
+>{ x_small: 1 } : { x_small: 1; }
+>x_small : 1
+>1 : 1
+>"x_small" : "x_small"
+
+// New values, with the type that the errors in staticMappedNeverKeysErrors suggest
+const zero = <K extends "a" | "b">(keys: K[]): double => 0.0;
+>zero : <K extends "a" | "b">(keys: K[]) => double
+><K extends "a" | "b">(keys: K[]): double => 0.0 : <K extends "a" | "b">(keys: K[]) => double
+>keys : K[]
+>0.0 : 0.0
+
+const box = <T, K extends keyof T>(value: T, key: K): { v: T[K] } => ({ v: value[key] });
+>box : <T, K extends keyof T>(value: T, key: K) => { v: T[K]; }
+><T, K extends keyof T>(value: T, key: K): { v: T[K] } => ({ v: value[key] }) : <T, K extends keyof T>(value: T, key: K) => { v: T[K]; }
+>value : T
+>key : K
+>v : T[K]
+>({ v: value[key] }) : { v: T[K]; }
+>{ v: value[key] } : { v: T[K]; }
+>v : T[K]
+>value[key] : T[K]
+>value : T
+>key : K
+
+const all = <T, K extends keyof T>(value: T, keys: K[]): T[K][] => keys.map(key => value[key]);
+>all : <T, K extends keyof T>(value: T, keys: K[]) => T[K][]
+><T, K extends keyof T>(value: T, keys: K[]): T[K][] => keys.map(key => value[key]) : <T, K extends keyof T>(value: T, keys: K[]) => T[K][]
+>value : T
+>keys : K[]
+>keys.map(key => value[key]) : T[K][]
+>keys.map : <R>(f: (value: K) => R) => R[]
+>keys : K[]
+>map : <R>(f: (value: K) => R) => R[]
+>key => value[key] : (key: K) => T[K]
+>key : K
+>value[key] : T[K]
+>value : T
+>key : K
+
+const field = <T, K extends keyof T>(value: T, key: K): Field<T[K]> => ({ value: value[key], touched: false });
+>field : <T, K extends keyof T>(value: T, key: K) => Field<T[K]>
+><T, K extends keyof T>(value: T, key: K): Field<T[K]> => ({ value: value[key], touched: false }) : <T, K extends keyof T>(value: T, key: K) => Field<T[K]>
+>value : T
+>key : K
+>({ value: value[key], touched: false }) : { value: T[K]; touched: false; }
+>{ value: value[key], touched: false } : { value: T[K]; touched: false; }
+>value : T[K]
+>value[key] : T[K]
+>value : T
+>key : K
+>touched : false
+>false : false
+
+const orDefault = <T, K extends keyof T>(form: Form<T>, value: T, key: K): Field<T[K]> => form[key] ?? { value: value[key], touched: false };
+>orDefault : <T, K extends keyof T>(form: Form<T>, value: T, key: K) => Field<T[K]>
+><T, K extends keyof T>(form: Form<T>, value: T, key: K): Field<T[K]> => form[key] ?? { value: value[key], touched: false } : <T, K extends keyof T>(form: Form<T>, value: T, key: K) => Field<T[K]>
+>form : Form<T>
+>value : T
+>key : K
+>form[key] ?? { value: value[key], touched: false } : Field<T[K]>
+>form[key] : Field<T[K]> | undefined
+>form : Form<T>
+>key : K
+>{ value: value[key], touched: false } : { value: T[K]; touched: false; }
+>value : T[K]
+>value[key] : T[K]
+>value : T
+>key : K
+>touched : false
+>false : false
+
+const orNothing = <K extends "a" | "b">(): double | undefined => undefined;
+>orNothing : <K extends "a" | "b">() => double | undefined
+><K extends "a" | "b">(): double | undefined => undefined : <K extends "a" | "b">() => double | undefined
+>undefined : undefined
+
+console.log("new", zero([]), box(sizes, "small"), all(sizes, ["small", "large"]), all(sizes, []), field(sizes, "large"), orNothing());
+>console.log("new", zero([]), box(sizes, "small"), all(sizes, ["small", "large"]), all(sizes, []), field(sizes, "large"), orNothing()) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"new" : "new"
+>zero([]) : double
+>zero : <K extends "a" | "b">(keys: K[]) => double
+>[] : []
+>box(sizes, "small") : { v: double; }
+>box : <T, K extends keyof T>(value: T, key: K) => { v: T[K]; }
+>sizes : Sizes
+>"small" : "small"
+>all(sizes, ["small", "large"]) : double[]
+>all : <T, K extends keyof T>(value: T, keys: K[]) => T[K][]
+>sizes : Sizes
+>["small", "large"] : ("small" | "large")[]
+>"small" : "small"
+>"large" : "large"
+>all(sizes, []) : never[]
+>all : <T, K extends keyof T>(value: T, keys: K[]) => T[K][]
+>sizes : Sizes
+>[] : []
+>field(sizes, "large") : Field<double>
+>field : <T, K extends keyof T>(value: T, key: K) => Field<T[K]>
+>sizes : Sizes
+>"large" : "large"
+>orNothing() : double | undefined
+>orNothing : <K extends "a" | "b">() => double | undefined
+
+console.log("default", orDefault<Person, "age">(form, { name: "Eve", age: 5 }, "age"));
+>console.log("default", orDefault<Person, "age">(form, { name: "Eve", age: 5 }, "age")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"default" : "default"
+>orDefault<Person, "age">(form, { name: "Eve", age: 5 }, "age") : Field<bigint>
+>orDefault : <T, K extends keyof T>(form: Form<T>, value: T, key: K) => Field<T[K]>
+>form : Form<Person>
+>{ name: "Eve", age: 5 } : { name: string; age: bigint; }
+>name : string
+>"Eve" : "Eve"
+>age : bigint
+>5 : 5
+>"age" : "age"
+
+// Known keys
+const known = <K extends string>(): { [P in K | "a"]: double }["a"] => 0;
+>known : <K extends string>() => { [P in K | "a"]: double; }["a"]
+><K extends string>(): { [P in K | "a"]: double }["a"] => 0 : <K extends string>() => { [P in K | "a"]: double; }["a"]
+>0 : 0
+
+const knownOptional = <K extends string>(): { [P in K | "a"]?: double }["a"] => 0.0;
+>knownOptional : <K extends string>() => { [P in K | "a"]?: double; }["a"]
+><K extends string>(): { [P in K | "a"]?: double }["a"] => 0.0 : <K extends string>() => { [P in K | "a"]?: double; }["a"]
+>0.0 : 0.0
+
+const knownMissing = <K extends string>(): { [P in K | "a"]?: double }["a"] => undefined;
+>knownMissing : <K extends string>() => { [P in K | "a"]?: double; }["a"]
+><K extends string>(): { [P in K | "a"]?: double }["a"] => undefined : <K extends string>() => { [P in K | "a"]?: double; }["a"]
+>undefined : undefined
+
+const knownUnion = <K extends string>(): { [P in K | "a"]: bigint | double }["a"] => 0;
+>knownUnion : <K extends string>() => { [P in K | "a"]: bigint | double; }["a"]
+><K extends string>(): { [P in K | "a"]: bigint | double }["a"] => 0 : <K extends string>() => { [P in K | "a"]: bigint | double; }["a"]
+>0 : 0
+
+const knownDouble = <K extends string>(): { [P in K | "a"]: bigint | double }["a"] => 0.5;
+>knownDouble : <K extends string>() => { [P in K | "a"]: bigint | double; }["a"]
+><K extends string>(): { [P in K | "a"]: bigint | double }["a"] => 0.5 : <K extends string>() => { [P in K | "a"]: bigint | double; }["a"]
+>0.5 : 0.5
+
+const knownList = <K extends string>(): ({ [P in K | "a"]?: double }["a"] | string)[] => [1, 1.5, "x", undefined];
+>knownList : <K extends string>() => ({ [P in K | "a"]?: double; }["a"] | string)[]
+><K extends string>(): ({ [P in K | "a"]?: double }["a"] | string)[] => [1, 1.5, "x", undefined] : <K extends string>() => ({ [P in K | "a"]?: double; }["a"] | string)[]
+>[1, 1.5, "x", undefined] : (string | 1 | 1.5 | undefined)[]
+>1 : 1
+>1.5 : 1.5
+>"x" : "x"
+>undefined : undefined
+
+const knownField = <T extends { name: string }>(form: Form<T>): Form<T>["name"] => form["name"];
+>knownField : <T extends { name: string; }>(form: Form<T>) => Form<T>["name"]
+><T extends { name: string }>(form: Form<T>): Form<T>["name"] => form["name"] : <T extends { name: string; }>(form: Form<T>) => Form<T>["name"]
+>name : string
+>form : Form<T>
+>form["name"] : Field<T["name"]>
+>form : Form<T>
+>"name" : "name"
+
+const setKnown = <K extends keyof Person>(key: K, entry: Form<Person>[K]): Form<Person>[K] => entry;
+>setKnown : <K extends keyof Person>(key: K, entry: Form<Person>[K]) => Form<Person>[K]
+><K extends keyof Person>(key: K, entry: Form<Person>[K]): Form<Person>[K] => entry : <K extends keyof Person>(key: K, entry: Form<Person>[K]) => Form<Person>[K]
+>key : K
+>entry : Form<Person>[K]
+>entry : Form<Person>[K]
+
+console.log("known", known(), knownOptional(), knownMissing(), knownUnion(), knownDouble(), knownList(), knownField(form));
+>console.log("known", known(), knownOptional(), knownMissing(), knownUnion(), knownDouble(), knownList(), knownField(form)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"known" : "known"
+>known() : double | undefined
+>known : <K extends string>() => { [P in K | "a"]: double; }["a"]
+>knownOptional() : double | undefined
+>knownOptional : <K extends string>() => { [P in K | "a"]?: double; }["a"]
+>knownMissing() : double | undefined
+>knownMissing : <K extends string>() => { [P in K | "a"]?: double; }["a"]
+>knownUnion() : bigint | double | undefined
+>knownUnion : <K extends string>() => { [P in K | "a"]: bigint | double; }["a"]
+>knownDouble() : bigint | double | undefined
+>knownDouble : <K extends string>() => { [P in K | "a"]: bigint | double; }["a"]
+>knownList() : (string | double | undefined)[]
+>knownList : <K extends string>() => ({ [P in K | "a"]?: double; }["a"] | string)[]
+>knownField(form) : Field<string>
+>knownField : <T extends { name: string; }>(form: Form<T>) => Form<T>["name"]
+>form : Form<Person>
+
+console.log("call", setKnown("age", { value: 7, touched: true }));
+>console.log("call", setKnown("age", { value: 7, touched: true })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"call" : "call"
+>setKnown("age", { value: 7, touched: true }) : Field<bigint>
+>setKnown : <K extends keyof Person>(key: K, entry: Form<Person>[K]) => Form<Person>[K]
+>"age" : "age"
+>{ value: 7, touched: true } : { value: bigint; touched: true; }
+>value : bigint
+>7 : 7
+>touched : true
+>true : true
+
+// Comparisons, operators and `match`
+const isOne = <K extends "a" | "b">(values: { [P in K]: double }, key: K): boolean => values[key] === 1.0;
+>isOne : <K extends "a" | "b">(values: { [P in K]: double; }, key: K) => boolean
+><K extends "a" | "b">(values: { [P in K]: double }, key: K): boolean => values[key] === 1.0 : <K extends "a" | "b">(values: { [P in K]: double; }, key: K) => boolean
+>values : { [P in K]: double; }
+>key : K
+>values[key] === 1.0 : boolean
+>values[key] : { [P in K]: double; }[K]
+>values : { [P in K]: double; }
+>key : K
+>1.0 : 1.0
+
+const next = <K extends "a" | "b">(value: { [P in K]: double }[K]): double => value + 1.0;
+>next : <K extends "a" | "b">(value: { [P in K]: double; }[K]) => double
+><K extends "a" | "b">(value: { [P in K]: double }[K]): double => value + 1.0 : <K extends "a" | "b">(value: { [P in K]: double; }[K]) => double
+>value : { [P in K]: double; }[K]
+>value + 1.0 : double
+>value : { [P in K]: double; }[K]
+>1.0 : 1.0
+
+const kind = <K extends "a" | "b">(value: { [P in K]: double | string }[K]): string => match(value, (s: string) => s, (d: double) => "a double");
+>kind : <K extends "a" | "b">(value: { [P in K]: double | string; }[K]) => string
+><K extends "a" | "b">(value: { [P in K]: double | string }[K]): string => match(value, (s: string) => s, (d: double) => "a double") : <K extends "a" | "b">(value: { [P in K]: double | string; }[K]) => string
+>value : { [P in K]: string | double; }[K]
+>match(value, (s: string) => s, (d: double) => "a double") : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>value : { [P in K]: string | double; }[K]
+>(s: string) => s : (s: string) => string
+>s : string
+>s : string
+>(d: double) => "a double" : (d: double) => "a double"
+>d : double
+>"a double" : "a double"
+
+console.log("compared", isOne({ a: 1 }, "a"), next<"a">(1), kind<"a">("text"), kind<"a">(1.5));
+>console.log("compared", isOne({ a: 1 }, "a"), next<"a">(1), kind<"a">("text"), kind<"a">(1.5)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"compared" : "compared"
+>isOne({ a: 1 }, "a") : boolean
+>isOne : <K extends "a" | "b">(values: { [P in K]: double; }, key: K) => boolean
+>{ a: 1 } : { a: 1; }
+>a : 1
+>1 : 1
+>"a" : "a"
+>next<"a">(1) : double
+>next : <K extends "a" | "b">(value: { [P in K]: double; }[K]) => double
+>1 : 1
+>kind<"a">("text") : string
+>kind : <K extends "a" | "b">(value: { [P in K]: double | string; }[K]) => string
+>"text" : "text"
+>kind<"a">(1.5) : string
+>kind : <K extends "a" | "b">(value: { [P in K]: double | string; }[K]) => string
+>1.5 : 1.5
+

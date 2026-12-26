@@ -23,7 +23,8 @@ import (
 //     substituteIndexedMappedType. `M[K]` itself stays exact when the type arguments are filled in.
 //   - A type argument can have smaller properties than the constraint, and lack the optional ones. So only a value that fits for
 //     every `T` converts to `T["a"]` or `keyof T`. A read of `t["a"]` has the type that the constraint declares.
-//   - No new value converts to `Sizes[K]`, because `K` can be `never`.
+//   - No new value converts to `Sizes[K]`, or to an entry `{ [P in K]: E }[K]` of a mapped type, because `K` can be `never`. The
+//     second is part of getSimplifiedIndexedAccessTypeWorker.
 
 // hasNoKeys reports whether `keyof` is `never` for a type because it is neither a record nor a dictionary.
 func (c *Checker) hasNoKeys(t *Type) bool {
@@ -98,10 +99,92 @@ func (c *Checker) copiesProperties(mappedType *Type) bool {
 	return isKeyOfObject(c.getConstraintTypeFromMappedType(mappedType))
 }
 
-// promisesMissingKey reports whether an access of a mapped type that removes the `?` excludes an `undefined` that its template
-// can have. So a value of the template's type can't convert to it.
-func (c *Checker) promisesMissingKey(mappedType *Type, index *Type) bool {
-	return c.static && getMappedTypeOptionality(mappedType) < 0 && c.mayMissKey(mappedType, index)
+// acceptsNewEntry reports whether a value converts to an access of a generic mapped type if it converts to the type of the entries.
+// It doesn't for `{ [P in K]: E }[K]`, because `K` can be `never`, and then the access has no values. With a known key, it doesn't if
+// the mapped type removes the `?`, but the entry can still be missing. Then the type excludes an `undefined` that the entry can have.
+func (c *Checker) acceptsNewEntry(mappedType *Type, index *Type) bool {
+	return !c.static || !c.isGenericIndexType(index) && (getMappedTypeOptionality(mappedType) >= 0 || !c.mayMissKey(mappedType, index))
+}
+
+// getOtherNameOfEntry returns what an access of a mapped type with a generic key stands for if the entries are those of another type:
+// `Sizes[K]` for `{ [P in K]: Sizes[P] }[K]`. Otherwise, it returns the access itself.
+func (c *Checker) getOtherNameOfEntry(access *Type, mappedType *Type, index *Type) *Type {
+	template, parameter := c.getTemplateTypeFromMappedType(mappedType), c.getTypeParameterFromMappedType(mappedType)
+	if getMappedTypeOptionality(mappedType) != 0 || c.getNameTypeFromMappedType(mappedType) != nil || template.flags&TypeFlagsIndexedAccess == 0 ||
+		template.AsIndexedAccessType().indexType != parameter || c.mentionsAny(template.AsIndexedAccessType().objectType, []*Type{parameter}) {
+		return access
+	}
+	return c.getSimplifiedType(c.getIndexedAccessType(template.AsIndexedAccessType().objectType, index), true /*writing*/)
+}
+
+// getNormalizedSource returns the source of a comparison in the form that is compared. Normalizing replaces `Form<T>[K]` by the type
+// of the entries, which doesn't convert to `Form<T>[K]`. So this first removes the members of the source that already have the type
+// of an entry in the target, as in a conversion from `Form<T>[K] | undefined` to `Form<T>[K] | string | undefined`.
+func (r *Relater) getNormalizedSource(source *Type, target *Type, reportErrors bool) *Type {
+	c := r.c
+	if !c.static || !core.Some(source.Distributed(), c.isEntryOfMappedType) {
+		return c.getNormalizedType(source, false /*writing*/)
+	}
+	entries := core.Filter(target.Distributed(), c.isEntryOfMappedType)
+	if r.relation == c.identityRelation && (source.flags|target.flags)&TypeFlagsUnion != 0 {
+		entries = nil
+	}
+	rest := c.filterType(source, func(member *Type) bool {
+		return !core.Some(entries, func(entry *Type) bool { return r.isSameEntry(member, entry) })
+	})
+	if rest.flags&TypeFlagsNever != 0 {
+		return c.getNormalizedType(target, true /*writing*/)
+	}
+	normalized := c.getNormalizedType(rest, false /*writing*/)
+	if reportErrors && c.isEntryOfMappedType(rest) && c.isEntryOfMappedType(target) && c.getSimplifiedType(target, true /*writing*/) == target &&
+		r.isRelatedTo(normalized, target, RecursionFlagsBoth, false /*reportErrors*/) == TernaryFalse {
+		// The error is about the two objects or the two keys.
+		return rest
+	}
+	return normalized
+}
+
+// replaceKnownEntries replaces accesses of generic mapped types by what they stand for, if that is the same for every type argument:
+// `{ [P in K | "a"]: double }["a"]` by `double`, but not `{ [P in K]: double }[K]`.
+func (c *Checker) replaceKnownEntries(t *Type) *Type {
+	return c.mapType(t, func(t *Type) *Type {
+		if t.flags&TypeFlagsIndexedAccess != 0 {
+			if simplified := c.getSimplifiedType(t, true /*writing*/); simplified == c.getSimplifiedType(t, false /*writing*/) {
+				return simplified
+			}
+		}
+		return t
+	})
+}
+
+// isEntryOfMappedType reports whether a type is an access such as `Form<T>[K]`, or an intersection with one.
+func (c *Checker) isEntryOfMappedType(t *Type) bool {
+	if t.flags&TypeFlagsIntersection != 0 {
+		return core.Some(t.Types(), c.isEntryOfMappedType)
+	}
+	return t.flags&TypeFlagsIndexedAccess != 0 && c.isGenericMappedType(t.AsIndexedAccessType().objectType)
+}
+
+// isSameEntry reports whether a value of one entry has the type of another, because the object and the key convert: `Form<T>[L]` for
+// `Form<T>[K]` if `L extends K`.
+func (r *Relater) isSameEntry(source *Type, target *Type) bool {
+	if source.flags&TypeFlagsIntersection != 0 {
+		return r.relation != r.c.identityRelation && core.Some(source.Types(), func(t *Type) bool { return r.isSameEntry(t, target) })
+	}
+	if source.flags&TypeFlagsIndexedAccess != 0 && source.AsIndexedAccessType().indexType.flags&TypeFlagsUnion == 0 {
+		if mappedType := source.AsIndexedAccessType().objectType; r.c.isGenericMappedType(mappedType) {
+			source = r.c.getOtherNameOfEntry(source, mappedType, source.AsIndexedAccessType().indexType)
+		}
+	}
+	if source == target {
+		return true
+	}
+	if !r.c.isEntryOfMappedType(source) || target.flags&TypeFlagsIndexedAccess == 0 {
+		return false
+	}
+	from, to := source.AsIndexedAccessType(), target.AsIndexedAccessType()
+	return r.isRelatedTo(from.objectType, to.objectType, RecursionFlagsBoth, false /*reportErrors*/) == TernaryTrue &&
+		r.isRelatedTo(from.indexType, to.indexType, RecursionFlagsBoth, false /*reportErrors*/) == TernaryTrue && !r.mayFindNothing(from, to)
 }
 
 // getTypeOfCopiedEntry returns the type of the entries of a mapped type over a dictionary. `{ [P in keyof T]: T[P] }` only has
@@ -132,17 +215,64 @@ func (r *Relater) comparesWithConstraint(source *Type, target *Type, reportError
 	if !c.static || r.relation != c.assignableRelation {
 		return true
 	}
-	if key := c.getKeyOfFixedType(target); reportErrors && key != nil && source.flags&TypeFlagsInstantiable == 0 {
-		if constraint := c.getBaseConstraintOfType(target); constraint != nil && c.isTypeAssignableTo(source, constraint) {
-			r.reportError(diagnostics.X_0_has_no_values_if_1_is_never_so_only_a_value_that_already_has_this_type_is_accepted_For_a_new_value_write_the_type_of_the_properties_which_is_2, c.TypeToString(target), c.TypeToString(key), c.TypeToString(constraint))
+	if reportErrors {
+		if key, t := c.getTypeForNewValue(source, target); t != nil {
+			r.reportError(diagnostics.X_0_has_no_values_if_1_is_never_so_only_a_value_that_already_has_this_type_is_accepted_For_a_new_value_write_the_type_of_the_properties_which_is_2, c.TypeToString(target), c.TypeToString(key), c.TypeToString(t))
 		}
 	}
 	return false
 }
 
-// getKeyOfFixedType returns the generic key of an access such as `Sizes[K]` or `Shapes[K]["width"]`, or nil if the type of the
-// object depends on a type parameter.
-func (c *Checker) getKeyOfFixedType(t *Type) *Type {
+// getTypeForNewValue returns the type that a program can write instead of `Sizes[K]` or `Form<T>[K]` to accept a value, and the key
+// that can be `never`. It returns nil if there is none.
+func (c *Checker) getTypeForNewValue(source *Type, target *Type) (key *Type, result *Type) {
+	key = c.getKeyThatCanBeNever(target)
+	if key == nil || c.isEntryOfMappedType(source) {
+		return nil, nil
+	}
+	entry := c.getTypeOfNewEntry(target)
+	if entry == target && source.flags&TypeFlagsInstantiable != 0 {
+		return nil, nil
+	}
+	entry = c.mapType(entry, func(t *Type) *Type {
+		if c.getKeyThatCanBeNever(t) != nil {
+			return c.getBaseConstraintOfType(t)
+		}
+		return t
+	})
+	if entry == nil {
+		return nil, nil
+	}
+	// An `undefined` that the value doesn't need would only be in the way.
+	for _, t := range []*Type{c.getTypeWithFacts(entry, TypeFactsNEUndefined), entry} {
+		if t.flags&TypeFlagsNever == 0 && c.isTypeAssignableTo(source, t) {
+			return key, t
+		}
+	}
+	return nil, nil
+}
+
+// getTypeOfNewEntry replaces an access of a mapped type by the type of the entries: `Form<T>[K]` by `Field<T[K]>`.
+func (c *Checker) getTypeOfNewEntry(t *Type) *Type {
+	if t.flags&TypeFlagsIndexedAccess == 0 {
+		return t
+	}
+	access := t.AsIndexedAccessType()
+	if c.isGenericMappedType(access.objectType) {
+		mapper := newSimpleTypeMapper(c.getTypeParameterFromMappedType(access.objectType), access.indexType)
+		return c.mapType(c.instantiateType(c.getTemplateTypeFromMappedType(access.objectType), mapper), c.getTypeOfNewEntry)
+	}
+	if objectType := c.getTypeOfNewEntry(access.objectType); objectType != access.objectType {
+		if property := c.getIndexedAccessTypeOrUndefined(objectType, access.indexType, AccessFlagsNone, nil /*accessNode*/, nil /*alias*/); property != nil {
+			return c.getTypeOfNewEntry(property)
+		}
+	}
+	return t
+}
+
+// getKeyThatCanBeNever returns the generic key of an access such as `Sizes[K]`, `Shapes[K]["width"]` or `Form<T>[K]`, or nil if there is
+// none. If the key is `never`, so is the access. It also returns nil for `T[K]`, for which no other type accepts more values.
+func (c *Checker) getKeyThatCanBeNever(t *Type) *Type {
 	var key *Type
 	for t.flags&TypeFlagsIndexedAccess != 0 {
 		access := t.AsIndexedAccessType()
@@ -151,7 +281,7 @@ func (c *Checker) getKeyOfFixedType(t *Type) *Type {
 		}
 		t = access.objectType
 	}
-	if c.isGenericObjectType(t) {
+	if c.isGenericObjectType(t) && !c.isGenericMappedType(t) {
 		return nil
 	}
 	return key
@@ -354,7 +484,7 @@ func (c *Checker) getConstraintWithOwnTypes(t *Type, target *Type) *Type {
 func (r *Relater) suggestNamedType(target *Type) {
 	c := r.c
 	if !c.static || r.errorNode == nil || r.errorChain == nil || r.relation != c.assignableRelation || !core.Some(target.Distributed(), func(t *Type) bool {
-		return t.flags&TypeFlagsIndexedAccess != 0 && c.getKeyOfFixedType(t) == nil
+		return t.flags&TypeFlagsIndexedAccess != 0 && c.getKeyThatCanBeNever(t) == nil
 	}) {
 		return
 	}

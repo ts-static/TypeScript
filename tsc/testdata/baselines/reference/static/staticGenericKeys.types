@@ -351,9 +351,9 @@ const literal = <K extends "a" | "b">(m: { [P in K]: bigint }, k: K): bigint => 
 >m : { [P in K]: bigint; }
 >k : K
 
-const sure = <T extends { a: string }, K extends "a">(t: T, k: K): Required<T>[K] => t[k];
->sure : <T extends { a: string; }, K extends "a">(t: T, k: K) => Required<T>[K]
-><T extends { a: string }, K extends "a">(t: T, k: K): Required<T>[K] => t[k] : <T extends { a: string; }, K extends "a">(t: T, k: K) => Required<T>[K]
+const sure = <T extends { a: string }, K extends "a">(t: T, k: K): T[K] => t[k];
+>sure : <T extends { a: string; }, K extends "a">(t: T, k: K) => T[K]
+><T extends { a: string }, K extends "a">(t: T, k: K): T[K] => t[k] : <T extends { a: string; }, K extends "a">(t: T, k: K) => T[K]
 >a : string
 >t : T
 >k : K
@@ -381,7 +381,7 @@ console.log("certain", required<{ a: string }, "a">({ a: 1 }, "a"), literal<"a">
 >2 : 2
 >"a" : "a"
 >sure<{ a: string }, "a">({ a: "s" }, "a") : string
->sure : <T extends { a: string; }, K extends "a">(t: T, k: K) => Required<T>[K]
+>sure : <T extends { a: string; }, K extends "a">(t: T, k: K) => T[K]
 >a : string
 >{ a: "s" } : { a: string; }
 >a : string
@@ -872,6 +872,15 @@ console.log("entries", same<D>({ a: undefined }), kindOfEntry({ a: undefined }),
 >b : undefined
 >undefined : undefined
 
+const readBox = <T, K extends keyof T>(m: Boxed<T>, k: K): Boxed<T>[K] => m[k];
+>readBox : <T, K extends keyof T>(m: Boxed<T>, k: K) => Boxed<T>[K]
+><T, K extends keyof T>(m: Boxed<T>, k: K): Boxed<T>[K] => m[k] : <T, K extends keyof T>(m: Boxed<T>, k: K) => Boxed<T>[K]
+>m : Boxed<T>
+>k : K
+>m[k] : Boxed<T>[K]
+>m : Boxed<T>
+>k : K
+
 const mentioned: Same<{ [key: string]: string | undefined }> = { a: undefined };
 >mentioned : Same<{ [key: string]: string | undefined; }>
 >key : string
@@ -879,11 +888,12 @@ const mentioned: Same<{ [key: string]: string | undefined }> = { a: undefined };
 >a : undefined
 >undefined : undefined
 
-const box = <T, K extends keyof T>(t: T, k: K): Boxed<T>[K] => ({ v: t[k] });
->box : <T, K extends keyof T>(t: T, k: K) => Boxed<T>[K]
-><T, K extends keyof T>(t: T, k: K): Boxed<T>[K] => ({ v: t[k] }) : <T, K extends keyof T>(t: T, k: K) => Boxed<T>[K]
+const box = <T, K extends keyof T>(t: T, k: K): { v: T[K] } => ({ v: t[k] });
+>box : <T, K extends keyof T>(t: T, k: K) => { v: T[K]; }
+><T, K extends keyof T>(t: T, k: K): { v: T[K] } => ({ v: t[k] }) : <T, K extends keyof T>(t: T, k: K) => { v: T[K]; }
 >t : T
 >k : K
+>v : T[K]
 >({ v: t[k] }) : { v: T[K]; }
 >{ v: t[k] } : { v: T[K]; }
 >v : T[K]
@@ -891,26 +901,38 @@ const box = <T, K extends keyof T>(t: T, k: K): Boxed<T>[K] => ({ v: t[k] });
 >t : T
 >k : K
 
-const boxed: { v: string | undefined } | undefined = box<D, string>({}, "b");
->boxed : { v: string | undefined; } | undefined
+const boxed: { v: string | undefined } = box<D, string>({}, "b");
+>boxed : { v: string | undefined; }
 >v : string | undefined
->box<D, string>({}, "b") : { v: string | undefined; } | undefined
->box : <T, K extends keyof T>(t: T, k: K) => Boxed<T>[K]
+>box<D, string>({}, "b") : { v: string | undefined; }
+>box : <T, K extends keyof T>(t: T, k: K) => { v: T[K]; }
 >{} : {}
 >"b" : "b"
 
-console.log("inside", mentioned, boxed, box({ a: "x" }, "a"));
->console.log("inside", mentioned, boxed, box({ a: "x" }, "a")) : void
+console.log("inside", mentioned, boxed, box({ a: "x" }, "a"), readBox<D, string>({ a: { v: undefined } }, "a"), readBox<D, string>({}, "b"));
+>console.log("inside", mentioned, boxed, box({ a: "x" }, "a"), readBox<D, string>({ a: { v: undefined } }, "a"), readBox<D, string>({}, "b")) : void
 >console.log : (...values: readonly Printable[]) => void
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >"inside" : "inside"
 >mentioned : Same<{ [key: string]: string | undefined; }>
->boxed : { v: string | undefined; } | undefined
+>boxed : { v: string | undefined; }
 >box({ a: "x" }, "a") : { v: string; }
->box : <T, K extends keyof T>(t: T, k: K) => Boxed<T>[K]
+>box : <T, K extends keyof T>(t: T, k: K) => { v: T[K]; }
 >{ a: "x" } : { a: string; }
 >a : string
 >"x" : "x"
 >"a" : "a"
+>readBox<D, string>({ a: { v: undefined } }, "a") : { v: string | undefined; } | undefined
+>readBox : <T, K extends keyof T>(m: Boxed<T>, k: K) => Boxed<T>[K]
+>{ a: { v: undefined } } : { a: { v: undefined; }; }
+>a : { v: undefined; }
+>{ v: undefined } : { v: undefined; }
+>v : undefined
+>undefined : undefined
+>"a" : "a"
+>readBox<D, string>({}, "b") : { v: string | undefined; } | undefined
+>readBox : <T, K extends keyof T>(m: Boxed<T>, k: K) => Boxed<T>[K]
+>{} : {}
+>"b" : "b"
 
