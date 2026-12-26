@@ -1,9 +1,9 @@
 # `===` with a type argument that contains literals
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: normal
 Milestone: 1b
-Blocked by: none
+Blocked by: 109, which may change the same files
 
 Spec: `.scratch/ts-static/spec.md`
 Read: type theory "Equality", "Which numbers widen", tickets 08 and 108
@@ -29,10 +29,29 @@ console.log(isFirst<{ value: 1 }>({ value: 1 }, { value: 1.0 })); // true
 
 Checked on 2026-12-26 with ticket 108.
 
-## To decide
+## Decided
 
-- Whether the parts of a type argument count as literals. If they do, comparing a `T` with a record that has a `double` or `decimal` needs versions, and such a function can't be stored while it is generic. If not, the second program has to give `false`.
+By the user on 2026-12-26:
+
+- **Literals in a type argument count as literals**, whether the type argument is a literal itself or contains one. So a generic function compares like the same function written for the type argument (ADR 0006): `isPlace<{ x: 1 }>(one, { x: 1.0 })` is `true`, and so is `item === n` for `T = 1` and an `n: double` with the value `1.0`.
+- A comparison whose result depends on that needs versions, as `T | 1` does today. This can be a `T` next to a `double` or `decimal`, also inside of records, lists and so on, and a `T` next to a `U`. All others still share one function: two values of type `T`, a `T` next to a text, or a constraint that rules out numbers.
+- Known disadvantage: a function with such a comparison can't be stored while it is generic, and has more emitted code
+- Rejected: a value of type `T` never counts as a literal, which is the rule until now
+
+```ts
+type Cell = { row: 0 | 1 };
+const cells: Cell[] = [{ row: 0 }, { row: 1 }];
+const place: { row: double } = { row: 1.0 };
+const count = <T extends Data>(items: T[], item: { row: double }): bigint => items.filter(i => i === item).length;
+count(cells, place); // 1, today 0
+```
+
+The rule until now is in the type theory under "Which numbers widen": "A value of type `T` never comes from a literal". ADR 0006 has to be checked for it too.
 
 ## Done when
 
-- [ ] Both programs follow the same rule, and model 13 has type arguments with literals
+- [ ] The programs above give the result of the same function written for the type argument, with explicit and inferred type arguments
+- [ ] Type arguments that behave the same share a version, and a function whose comparisons can't depend on the type argument gets none
+- [ ] Storing such a function while it is generic is an error that names the comparison
+- [ ] Model 13 has type arguments with literals, and the random functions of ticket 51 no longer leave them out
+- [ ] The type theory, ADR 0006 and the spec describe the rule
