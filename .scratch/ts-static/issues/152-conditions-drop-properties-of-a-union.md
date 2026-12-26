@@ -1,9 +1,9 @@
 # `?:`, `??` and `match` drop properties although all types are the same
 
-Status: needs-info
+Status: ready-for-agent
 Priority: high, data gets lost without an error, also outside of generic code
 Milestone: 1b
-Blocked by: the question under "Open"
+Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`, ADR 0006
 Read: type theory "Members that lose their own values", ADR 0004, comments of ticket 07, ticket 144
@@ -49,6 +49,14 @@ By the user on 2026-12-26. This no longer waits for conditional types, because n
   - So do literals: `1 | bigint` and `"a" | string` keep the literal, without an exception for the base type. This probably fixes ticket 167.
 - **A value whose type is itself a member of a union stays whole**, even if an earlier member could take it. Only an identical type counts. The type theory promises this for allowed unions, and now it holds for all. So a `Dog` converted to `OrDog<Animal>` stays a `Dog`, which reverses a sentence of ADR 0004.
 - **Errors 18219 and 18220 stay as they are for declared types and parameters**, including those of handlers. A return type may be such a union, also if it is written, because it has to be possible to write down what the compiler infers.
+- **An error if a new value would lose something.** With the return type `A | B`, a returned `{ x: 1, z: "z" }` is exactly neither, and becomes an `A`, which comes first. It is an error at the `return` if a later member converts to an earlier one, and would keep everything that the earlier one keeps, and more.
+  - The same applies wherever a value is converted to such a union, as in `const later: typeof people = boss`
+  - The message suggests to leave out the return type, or to give the value the type `B` first
+  - `{ x: 1 }` is fine, because nothing is lost. `{ x: 1, y: "y", z: "z" }` still becomes an `A`, because no member keeps both.
+  - Unions that are allowed as declared types never cause this error
+  - If a parameter decides which member it is, a conditional type says so, and each `return` is converted to its own branch (tickets 134 and 136)
+  - Rejected: to lose `z` silently, to take the member that keeps more, which ADR 0004 rejected, and to accept only values whose type is a member
+- The type of a variable is a declared type, so `const v: A | B = …` is error 18220. A return type inside of a declared type is a return type: `type Make = () => A | B` is allowed.
 - `?:` keeps getting a type of its own, before it is converted to the expected type. Rejected: converting each branch directly to the expected type, as `return` does.
 - A type parameter is still inferred as one type: `pair(guest, admin)` with `<T>(a: T, b: T)` takes `T = Guest`
 - Rejected: an order with the larger type first, a warning, dropping members only between different operands, and dropping literals and functions whose values stay the same
@@ -64,10 +72,6 @@ Known disadvantages:
 - An editor can show a type that can't be written as a parameter or a declared type
 - For `one: 1` and `count: bigint`, `b ? one : count` is a `1 | bigint`. Converted to `double | bigint`, a `count` of 1 becomes `1.0`, because its contents count as the literal (ticket 134), and a `count` of 2 stays a `bigint`. With `if` and `return`, both stay.
 
-## Open
-
-What happens if a value is converted to such a union, but its type isn't a member? With the return type `A | B`, a returned `{ x: 1, z: "z" }` becomes an `A` and loses `z`. And whether the type of a variable counts as a declared type.
-
 Found with model 17 (ticket 51) on 2026-12-26, in functions that aren't generic too.
 
 ## Done when
@@ -75,5 +79,6 @@ Found with model 17 (ticket 51) on 2026-12-26, in functions that aren't generic 
 - [ ] The type theory, ADR 0004 and the spec say what was decided
 - [ ] No program above loses a property, with tests for `?:`, `??`, lists, several `return`s, `match`, spreads and `rest => rest`, and with functions and literals
 - [ ] A written return type can be such a union, and a parameter, a handler and a declared type can't
+- [ ] The error for new values has a test for `return`, an inferred type, literals, and values that lose nothing
 - [ ] `usesOfUnionOrder` lists each remaining use of `UnionReductionSubtype` with a reason
 - [ ] `losesMembers` in `17-generic-bodies.mjs` excludes only what stays, and the model finds no difference
