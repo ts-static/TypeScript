@@ -277,23 +277,9 @@ func (plan *conversionPlan) fail(problem *diagnostics.Message) {
 	plan.drops = true
 }
 
-// normalize removes `& {}` from type parameters, which only says that they aren't null or undefined. Comparisons such as
-// `v !== undefined` add it too. It also replaces accesses of mapped types with a known key.
+// normalize replaces accesses of mapped types with a known key.
 func (p *conversionPlanner) normalize(t *Type) *Type {
-	t = p.c.replaceKnownEntries(p.c.getReducedType(t))
-	if !someType(t, func(t *Type) bool { return t.flags&TypeFlagsIntersection != 0 && p.isGeneric(t) }) {
-		return t
-	}
-	return p.c.mapType(t, func(t *Type) *Type {
-		if t.flags&TypeFlagsIntersection == 0 {
-			return t
-		}
-		types := core.Filter(t.Types(), func(t *Type) bool { return t != p.c.emptyTypeLiteralType && !p.c.isAnyPresentType(t) })
-		if len(types) == len(t.Types()) || len(types) == 0 {
-			return t
-		}
-		return p.c.getIntersectionType(types)
-	})
+	return p.c.replaceKnownEntries(p.c.getReducedType(t))
 }
 
 func isPrimitiveConversionType(t *Type) bool {
@@ -326,7 +312,7 @@ func (p *conversionPlanner) constraintOf(t *Type) *Type {
 		if constraint := p.getConstraintOfOmit(t); constraint != nil {
 			return constraint
 		}
-		if constraint := p.c.getBaseConstraintOfType(t); constraint != nil && !someType(constraint, p.c.isAnyPresentType) {
+		if constraint := p.c.getBaseConstraintOfType(t); constraint != nil {
 			return constraint
 		}
 		return p.c.unknownType

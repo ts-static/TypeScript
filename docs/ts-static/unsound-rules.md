@@ -46,7 +46,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. All of these are 
 | A union accepts a record that fits none of its members when a property is missing | bans | `staticUnionMissing`, `staticUnionMissingErrors` |
 | Types that grow endlessly are accepted at some depth | bans, unless their declarations show that it is right. "No" also needs a proof where it allows something, as for the first member of a union. | `staticEndlessNames`, `staticMatchEndless`, `staticConstraintsRecursiveErrors`, `staticUndecidedComparisons`, `staticGrowingConversionsErrors`, models 14 and 15 |
 | So are types with more than three levels of the same declaration | fixes | `staticConstraintsRecursiveErrors`, model 14 |
-| Every value except `null` and `undefined` converts to `{}` | bans, also for the constraint `T extends {}` | `staticClassesNominalErrors`, `staticConversionUnsupported`, `staticRemovedTypes`, `staticRecordConstraintErrors` |
+| Every value except `null` and `undefined` converts to `{}` | bans, also for the constraint `T extends {}` and in `T & {}` | `staticClassesNominalErrors`, `staticConversionUnsupported`, `staticRemovedTypes`, `staticRecordConstraintErrors`, `staticPresentErrors` |
 | A regular expression converts to `{}` and to records with optional properties | bans regular expressions, until ticket 72 | `staticRemovedExpressions` |
 
 ## Functions
@@ -111,7 +111,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. All of these are 
 | Values convert to other conditional and mapped types | bans | `RulesErrors` |
 | Type arguments of an alias are compared by a variance that was worked out before | fixes, by comparing the types | `RulesErrors` |
 | A type parameter that can't be inferred is `unknown` | bans | `staticInferredAny` |
-| A narrowed `T` keeps its constraint only | fixes, with `Unmatched` | `staticMatchGeneric`, model 7 |
+| A narrowed `T` keeps its constraint only | fixes, with `Unmatched` | `staticMatchGeneric`, `staticPresent`, model 7 |
 
 ## Operators
 

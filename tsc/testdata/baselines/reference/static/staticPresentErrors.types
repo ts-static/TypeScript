@@ -1,0 +1,290 @@
+//// [tests/cases/static/staticPresentErrors.ts] ////
+
+=== staticPresentErrors.ts ===
+// `T & {}` accepts only records and dictionaries, and a `T` after a comparison with `undefined` or `null` is an `Unmatched`.
+
+
+export {};
+
+const present = <T>(v: T | undefined, other: T & {}): T & {} => v ?? other;
+>present : <T>(v: T | undefined, other: T & {}) => T & {}
+><T>(v: T | undefined, other: T & {}): T & {} => v ?? other : <T>(v: T | undefined, other: T & {}) => T & {}
+>v : T | undefined
+>other : T & {}
+>v ?? other : Unmatched<T, null | undefined> | (T & {})
+>v : T | undefined
+>other : T & {}
+
+const orRecord = <T extends {}>(v: T | undefined, other: T & {}): T & {} => v ?? other;
+>orRecord : <T extends {}>(v: T | undefined, other: T & {}) => T & {}
+><T extends {}>(v: T | undefined, other: T & {}): T & {} => v ?? other : <T extends {}>(v: T | undefined, other: T & {}) => T & {}
+>v : T | undefined
+>other : T
+>v ?? other : T
+>v : T | undefined
+>other : T
+
+present<string>(undefined, "none");
+>present<string>(undefined, "none") : never
+>present : <T>(v: T | undefined, other: T & {}) => T & {}
+>undefined : undefined
+>"none" : "none"
+
+present<string[]>(undefined, ["none"]);
+>present<string[]>(undefined, ["none"]) : never
+>present : <T>(v: T | undefined, other: T & {}) => T & {}
+>undefined : undefined
+>["none"] : string[]
+>"none" : "none"
+
+present<() => string>(undefined, () => "none");
+>present<() => string>(undefined, () => "none") : never
+>present : <T>(v: T | undefined, other: T & {}) => T & {}
+>undefined : undefined
+>() => "none" : () => string
+>"none" : "none"
+
+present(undefined, "none");
+>present(undefined, "none") : never
+>present : <T>(v: T | undefined, other: T & {}) => T & {}
+>undefined : undefined
+>"none" : "none"
+
+present<string | { a: 1 }>(undefined, "none");
+>present<string | { a: 1 }>(undefined, "none") : { a: 1; }
+>present : <T>(v: T | undefined, other: T & {}) => T & {}
+>a : 1
+>undefined : undefined
+>"none" : "none"
+
+orRecord<string>(undefined, "none");
+>orRecord<string>(undefined, "none") : string
+>orRecord : <T extends {}>(v: T | undefined, other: T & {}) => T & {}
+>undefined : undefined
+>"none" : "none"
+
+// In other places
+type Records<T> = T & {};
+>Records : Records<T>
+
+const text: Records<string> = "x";
+>text : never
+>"x" : "x"
+
+const list: Records<string[]> = ["x"];
+>list : never
+>["x"] : string[]
+>"x" : "x"
+
+const error: Records<Error> = new Error("x");
+>error : never
+>new Error("x") : Error
+>Error : typeof Error
+>"x" : "x"
+
+const union: Records<string | { a: 1 }> = "x";
+>union : { a: 1; }
+>a : 1
+>"x" : "x"
+
+const inRecord: { v: Records<double> } = { v: 1.5 };
+>inRecord : { v: Records<double>; }
+>v : never
+>{ v: 1.5 } : { v: double; }
+>v : double
+>1.5 : 1.5
+
+// What may not be a record
+const a1 = <T>(v: T): T & {} => v;
+>a1 : <T>(v: T) => T & {}
+><T>(v: T): T & {} => v : <T>(v: T) => T & {}
+>v : T
+>v : T
+
+const a2 = <T extends string>(v: T): T & {} => v;
+>a2 : <T extends string>(v: T) => T & {}
+><T extends string>(v: T): T & {} => v : <T extends string>(v: T) => T & {}
+>v : T
+>v : T
+
+const a3 = <T extends string | {}>(v: T): T & {} => v;
+>a3 : <T extends string | {}>(v: T) => T & {}
+><T extends string | {}>(v: T): T & {} => v : <T extends string | {}>(v: T) => T & {}
+>v : T
+>v : T
+
+const a4 = <T extends string | {}>(v: T): (T & {})[] => [v];
+>a4 : <T extends string | {}>(v: T) => (T & {})[]
+><T extends string | {}>(v: T): (T & {})[] => [v] : <T extends string | {}>(v: T) => (T & {})[]
+>v : T
+>[v] : T[]
+>v : T
+
+const a5 = <T>(v: T | undefined): T & {} | null => v !== undefined && v !== null ? v : null;
+>a5 : <T>(v: T | undefined) => (T & {}) | null
+><T>(v: T | undefined): T & {} | null => v !== undefined && v !== null ? v : null : <T>(v: T | undefined) => (T & {}) | null
+>v : T | undefined
+>v !== undefined && v !== null ? v : null : Unmatched<T, null | undefined> | null
+>v !== undefined && v !== null : boolean
+>v !== undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>v !== null : boolean
+>v : Unmatched<T, undefined>
+>v : Unmatched<T, null | undefined>
+
+const a6 = <T>(v: T): {} | null => v !== undefined ? v : null;
+>a6 : <T>(v: T) => {} | null
+><T>(v: T): {} | null => v !== undefined ? v : null : <T>(v: T) => {} | null
+>v : T
+>v !== undefined ? v : null : Unmatched<T, undefined> | null
+>v !== undefined : boolean
+>v : T
+>undefined : undefined
+>v : Unmatched<T, undefined>
+
+const a7 = <T>(v: T | undefined) => v !== undefined && v !== null ? { ...v, y: 2.0 } : null;
+>a7 : <T>(v: T | undefined) => (Omit<Unmatched<T, null | undefined>, "y"> & { y: double; }) | null
+><T>(v: T | undefined) => v !== undefined && v !== null ? { ...v, y: 2.0 } : null : <T>(v: T | undefined) => (Omit<Unmatched<T, null | undefined>, "y"> & { y: double; }) | null
+>v : T | undefined
+>v !== undefined && v !== null ? { ...v, y: 2.0 } : null : (Omit<Unmatched<T, null | undefined>, "y"> & { y: double; }) | null
+>v !== undefined && v !== null : boolean
+>v !== undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>v !== null : boolean
+>v : Unmatched<T, undefined>
+>{ ...v, y: 2.0 } : Omit<Unmatched<T, null | undefined>, "y"> & { y: double; }
+>v : Unmatched<T, null | undefined>
+>y : double
+>2.0 : 2.0
+
+const a8 = <T>(v: T & {}): string => match(v, (s: string) => "text", rest => "record");
+>a8 : <T>(v: T & {}) => string
+><T>(v: T & {}): string => match(v, (s: string) => "text", rest => "record") : <T>(v: T & {}) => string
+>v : T & {}
+>match(v, (s: string) => "text", rest => "record") : "text" | "record"
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T & {}
+>(s: string) => "text" : (s: string) => "text"
+>s : string
+>"text" : "text"
+>rest => "record" : (rest: T & {}) => "record"
+>rest : T & {}
+>"record" : "record"
+
+const a9 = <T extends string | undefined>(v: T): {} => v ?? {};
+>a9 : <T extends string | undefined>(v: T) => {}
+><T extends string | undefined>(v: T): {} => v ?? {} : <T extends string | undefined>(v: T) => {}
+>v : T
+>v ?? {} : string | {}
+>v : string | undefined
+>{} : {}
+
+// Too few tests
+const b1 = <T>(v: T, other: Unmatched<T, undefined | null>): Unmatched<T, undefined | null> => v !== undefined ? v : other;
+>b1 : <T>(v: T, other: Unmatched<T, undefined | null>) => Unmatched<T, undefined | null>
+><T>(v: T, other: Unmatched<T, undefined | null>): Unmatched<T, undefined | null> => v !== undefined ? v : other : <T>(v: T, other: Unmatched<T, undefined | null>) => Unmatched<T, undefined | null>
+>v : T
+>other : Unmatched<T, null | undefined>
+>v !== undefined ? v : other : Unmatched<T, undefined>
+>v !== undefined : boolean
+>v : T
+>undefined : undefined
+>v : Unmatched<T, undefined>
+>other : Unmatched<T, null | undefined>
+
+const b2 = <T>(v: T, other: Unmatched<T, undefined>): Unmatched<T, undefined> => v !== null ? v : other;
+>b2 : <T>(v: T, other: Unmatched<T, undefined>) => Unmatched<T, undefined>
+><T>(v: T, other: Unmatched<T, undefined>): Unmatched<T, undefined> => v !== null ? v : other : <T>(v: T, other: Unmatched<T, undefined>) => Unmatched<T, undefined>
+>v : T
+>other : Unmatched<T, undefined>
+>v !== null ? v : other : Unmatched<T, null> | Unmatched<T, undefined>
+>v !== null : boolean
+>v : T
+>v : Unmatched<T, null>
+>other : Unmatched<T, undefined>
+
+const b3 = <T>(v: T): Unmatched<T, undefined> => v;
+>b3 : <T>(v: T) => Unmatched<T, undefined>
+><T>(v: T): Unmatched<T, undefined> => v : <T>(v: T) => Unmatched<T, undefined>
+>v : T
+>v : T
+
+const b4 = <T>(v: Unmatched<T, undefined>): Unmatched<T, null> => v;
+>b4 : <T>(v: Unmatched<T, undefined>) => Unmatched<T, null>
+><T>(v: Unmatched<T, undefined>): Unmatched<T, null> => v : <T>(v: Unmatched<T, undefined>) => Unmatched<T, null>
+>v : Unmatched<T, undefined>
+>v : Unmatched<T, undefined>
+
+const b5 = <T, U>(v: Unmatched<T, undefined | null>): Unmatched<U, undefined> => v;
+>b5 : <T, U>(v: Unmatched<T, undefined | null>) => Unmatched<U, undefined>
+><T, U>(v: Unmatched<T, undefined | null>): Unmatched<U, undefined> => v : <T, U>(v: Unmatched<T, undefined | null>) => Unmatched<U, undefined>
+>v : Unmatched<T, null | undefined>
+>v : Unmatched<T, null | undefined>
+
+const b6 = <T>(v: Unmatched<T, undefined | null>): Unmatched<T, string> => v;
+>b6 : <T>(v: Unmatched<T, undefined | null>) => Unmatched<T, string>
+><T>(v: Unmatched<T, undefined | null>): Unmatched<T, string> => v : <T>(v: Unmatched<T, undefined | null>) => Unmatched<T, string>
+>v : Unmatched<T, null | undefined>
+>v : Unmatched<T, null | undefined>
+
+// The type in errors
+const c1 = <T>(v: T | undefined): string => v !== undefined ? v : "none";
+>c1 : <T>(v: T | undefined) => string
+><T>(v: T | undefined): string => v !== undefined ? v : "none" : <T>(v: T | undefined) => string
+>v : T | undefined
+>v !== undefined ? v : "none" : Unmatched<T, undefined> | "none"
+>v !== undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>v : Unmatched<T, undefined>
+>"none" : "none"
+
+const c2 = <T>(v: T): string => v ?? "none";
+>c2 : <T>(v: T) => string
+><T>(v: T): string => v ?? "none" : <T>(v: T) => string
+>v : T
+>v ?? "none" : Unmatched<T, null | undefined> | "none"
+>v : T
+>"none" : "none"
+
+const c3 = <T>(v: T | undefined): bigint => v !== null && v !== undefined ? v.x : 0;
+>c3 : <T>(v: T | undefined) => bigint
+><T>(v: T | undefined): bigint => v !== null && v !== undefined ? v.x : 0 : <T>(v: T | undefined) => bigint
+>v : T | undefined
+>v !== null && v !== undefined ? v.x : 0 : any
+>v !== null && v !== undefined : boolean
+>v !== null : boolean
+>v : T | undefined
+>v !== undefined : boolean
+>v : Unmatched<T, null> | undefined
+>undefined : undefined
+>v.x : any
+>v : Unmatched<T, null | undefined>
+>x : any
+>0 : 0
+
+const c4: string[] = [1].map(v => ((<T>(v: T | undefined) => v !== undefined ? [v] : [])(v)));
+>c4 : string[]
+>[1].map(v => ((<T>(v: T | undefined) => v !== undefined ? [v] : [])(v))) : bigint[][]
+>[1].map : <R>(f: (value: bigint) => R) => R[]
+>[1] : bigint[]
+>1 : 1
+>map : <R>(f: (value: bigint) => R) => R[]
+>v => ((<T>(v: T | undefined) => v !== undefined ? [v] : [])(v)) : (v: bigint) => bigint[]
+>v : bigint
+>((<T>(v: T | undefined) => v !== undefined ? [v] : [])(v)) : bigint[]
+>(<T>(v: T | undefined) => v !== undefined ? [v] : [])(v) : bigint[]
+>(<T>(v: T | undefined) => v !== undefined ? [v] : []) : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+><T>(v: T | undefined) => v !== undefined ? [v] : [] : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+>v : T | undefined
+>v !== undefined ? [v] : [] : Unmatched<T, undefined>[]
+>v !== undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>[v] : Unmatched<T, undefined>[]
+>v : Unmatched<T, undefined>
+>[] : []
+>v : bigint
+

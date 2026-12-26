@@ -1,0 +1,1337 @@
+//// [tests/cases/static/staticPresent.ts] ////
+
+=== staticPresent.ts ===
+// After a comparison with `undefined` or `null`, and after `??`, a `T` has the type that `match` gives it: `Unmatched<T, undefined>`,
+// `Unmatched<T, null>` or `Unmatched<T, undefined | null>`.
+
+
+export {};
+
+const present = <T>(v: T | undefined, other: Unmatched<T, undefined>): Unmatched<T, undefined> => v ?? other;
+>present : <T>(v: T | undefined, other: Unmatched<T, undefined>) => Unmatched<T, undefined>
+><T>(v: T | undefined, other: Unmatched<T, undefined>): Unmatched<T, undefined> => v ?? other : <T>(v: T | undefined, other: Unmatched<T, undefined>) => Unmatched<T, undefined>
+>v : T | undefined
+>other : Unmatched<T, undefined>
+>v ?? other : Unmatched<T, undefined>
+>v : T | undefined
+>other : Unmatched<T, undefined>
+
+const list = <T>(v: T | undefined) => v !== undefined ? [v] : [];
+>list : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+><T>(v: T | undefined) => v !== undefined ? [v] : [] : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+>v : T | undefined
+>v !== undefined ? [v] : [] : Unmatched<T, undefined>[]
+>v !== undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>[v] : Unmatched<T, undefined>[]
+>v : Unmatched<T, undefined>
+>[] : []
+
+const texts: string[] = list<string | undefined>("a");
+>texts : string[]
+>list<string | undefined>("a") : string[]
+>list : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+>"a" : "a"
+
+const text: string = present<string>(undefined, "none");
+>text : string
+>present<string>(undefined, "none") : string
+>present : <T>(v: T | undefined, other: Unmatched<T, undefined>) => Unmatched<T, undefined>
+>undefined : undefined
+>"none" : "none"
+
+console.log("present", text, present(1, 1), present<string | undefined>(undefined, "x"), texts, list(undefined), list<bigint | null>(null));
+>console.log("present", text, present(1, 1), present<string | undefined>(undefined, "x"), texts, list(undefined), list<bigint | null>(null)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"present" : "present"
+>text : string
+>present(1, 1) : 1
+>present : <T>(v: T | undefined, other: Unmatched<T, undefined>) => Unmatched<T, undefined>
+>1 : 1
+>1 : 1
+>present<string | undefined>(undefined, "x") : string
+>present : <T>(v: T | undefined, other: Unmatched<T, undefined>) => Unmatched<T, undefined>
+>undefined : undefined
+>"x" : "x"
+>texts : string[]
+>list(undefined) : never[]
+>list : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+>undefined : undefined
+>list<bigint | null>(null) : (bigint | null)[]
+>list : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+
+// The same type in every way
+const byTest = <T>(v: T) => v !== undefined ? v : 0;
+>byTest : <T>(v: T) => Unmatched<T, undefined> | 0
+><T>(v: T) => v !== undefined ? v : 0 : <T>(v: T) => Unmatched<T, undefined> | 0
+>v : T
+>v !== undefined ? v : 0 : Unmatched<T, undefined> | 0
+>v !== undefined : boolean
+>v : T
+>undefined : undefined
+>v : Unmatched<T, undefined>
+>0 : 0
+
+const byMatch = <T>(v: T) => match(v, (u: undefined) => 0, rest => rest);
+>byMatch : <T>(v: T) => 0 | Unmatched<T, undefined>
+><T>(v: T) => match(v, (u: undefined) => 0, rest => rest) : <T>(v: T) => 0 | Unmatched<T, undefined>
+>v : T
+>match(v, (u: undefined) => 0, rest => rest) : 0 | Unmatched<T, undefined>
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(u: undefined) => 0 : (u: undefined) => 0
+>u : undefined
+>0 : 0
+>rest => rest : (rest: Unmatched<T, undefined>) => Unmatched<T, undefined>
+>rest : Unmatched<T, undefined>
+>rest : Unmatched<T, undefined>
+
+const both = <T>(v: T) => v !== undefined && v !== null ? v : 0;
+>both : <T>(v: T) => Unmatched<T, null | undefined> | 0
+><T>(v: T) => v !== undefined && v !== null ? v : 0 : <T>(v: T) => Unmatched<T, null | undefined> | 0
+>v : T
+>v !== undefined && v !== null ? v : 0 : Unmatched<T, null | undefined> | 0
+>v !== undefined && v !== null : boolean
+>v !== undefined : boolean
+>v : T
+>undefined : undefined
+>v !== null : boolean
+>v : Unmatched<T, undefined>
+>v : Unmatched<T, null | undefined>
+>0 : 0
+
+const bothReversed = <T>(v: T) => v !== null && v !== undefined ? v : 0;
+>bothReversed : <T>(v: T) => Unmatched<T, null | undefined> | 0
+><T>(v: T) => v !== null && v !== undefined ? v : 0 : <T>(v: T) => Unmatched<T, null | undefined> | 0
+>v : T
+>v !== null && v !== undefined ? v : 0 : Unmatched<T, null | undefined> | 0
+>v !== null && v !== undefined : boolean
+>v !== null : boolean
+>v : T
+>v !== undefined : boolean
+>v : Unmatched<T, null>
+>undefined : undefined
+>v : Unmatched<T, null | undefined>
+>0 : 0
+
+const bothNested = <T>(v: T) => {
+>bothNested : <T>(v: T) => 0 | Unmatched<T, null | undefined>
+><T>(v: T) => {    if (v === null) return 0;    if (v === undefined) return 0;    return v;} : <T>(v: T) => 0 | Unmatched<T, null | undefined>
+>v : T
+
+    if (v === null) return 0;
+>v === null : boolean
+>v : T
+>0 : 0
+
+    if (v === undefined) return 0;
+>v === undefined : boolean
+>v : Unmatched<T, null>
+>undefined : undefined
+>0 : 0
+
+    return v;
+>v : Unmatched<T, null | undefined>
+
+};
+const bothByOperator = <T>(v: T) => v ?? 0;
+>bothByOperator : <T>(v: T) => Unmatched<T, null | undefined> | 0
+><T>(v: T) => v ?? 0 : <T>(v: T) => Unmatched<T, null | undefined> | 0
+>v : T
+>v ?? 0 : Unmatched<T, null | undefined> | 0
+>v : T
+>0 : 0
+
+const bothByMatch = <T>(v: T) => match(v, (u: undefined) => 0, (n: null) => 0, rest => rest);
+>bothByMatch : <T>(v: T) => 0 | Unmatched<T, null | undefined>
+><T>(v: T) => match(v, (u: undefined) => 0, (n: null) => 0, rest => rest) : <T>(v: T) => 0 | Unmatched<T, null | undefined>
+>v : T
+>match(v, (u: undefined) => 0, (n: null) => 0, rest => rest) : 0 | Unmatched<T, null | undefined>
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(u: undefined) => 0 : (u: undefined) => 0
+>u : undefined
+>0 : 0
+>(n: null) => 0 : (n: null) => 0
+>n : null
+>0 : 0
+>rest => rest : (rest: Unmatched<T, null | undefined>) => Unmatched<T, null | undefined>
+>rest : Unmatched<T, null | undefined>
+>rest : Unmatched<T, null | undefined>
+
+const bothByMatchReversed = <T>(v: T) => match(v, (n: null) => 0, (u: undefined) => 0, rest => rest);
+>bothByMatchReversed : <T>(v: T) => 0 | Unmatched<T, null | undefined>
+><T>(v: T) => match(v, (n: null) => 0, (u: undefined) => 0, rest => rest) : <T>(v: T) => 0 | Unmatched<T, null | undefined>
+>v : T
+>match(v, (n: null) => 0, (u: undefined) => 0, rest => rest) : 0 | Unmatched<T, null | undefined>
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(n: null) => 0 : (n: null) => 0
+>n : null
+>0 : 0
+>(u: undefined) => 0 : (u: undefined) => 0
+>u : undefined
+>0 : 0
+>rest => rest : (rest: Unmatched<T, null | undefined>) => Unmatched<T, null | undefined>
+>rest : Unmatched<T, null | undefined>
+>rest : Unmatched<T, null | undefined>
+
+const bothByOneHandler = <T>(v: T) => match(v, (n: null | undefined) => 0, rest => rest);
+>bothByOneHandler : <T>(v: T) => 0 | Unmatched<T, null | undefined>
+><T>(v: T) => match(v, (n: null | undefined) => 0, rest => rest) : <T>(v: T) => 0 | Unmatched<T, null | undefined>
+>v : T
+>match(v, (n: null | undefined) => 0, rest => rest) : 0 | Unmatched<T, null | undefined>
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(n: null | undefined) => 0 : (n: null | undefined) => 0
+>n : null | undefined
+>0 : 0
+>rest => rest : (rest: Unmatched<T, null | undefined>) => Unmatched<T, null | undefined>
+>rest : Unmatched<T, null | undefined>
+>rest : Unmatched<T, null | undefined>
+
+const mixed = <T>(v: T) => v !== undefined ? match(v, (n: null) => 0, rest => rest) : 0;
+>mixed : <T>(v: T) => 0 | Unmatched<T, null | undefined>
+><T>(v: T) => v !== undefined ? match(v, (n: null) => 0, rest => rest) : 0 : <T>(v: T) => 0 | Unmatched<T, null | undefined>
+>v : T
+>v !== undefined ? match(v, (n: null) => 0, rest => rest) : 0 : 0 | Unmatched<T, null | undefined>
+>v !== undefined : boolean
+>v : T
+>undefined : undefined
+>match(v, (n: null) => 0, rest => rest) : 0 | Unmatched<T, null | undefined>
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Unmatched<T, undefined>
+>(n: null) => 0 : (n: null) => 0
+>n : null
+>0 : 0
+>rest => rest : (rest: Unmatched<T, null | undefined>) => Unmatched<T, null | undefined>
+>rest : Unmatched<T, null | undefined>
+>rest : Unmatched<T, null | undefined>
+>0 : 0
+
+const written = <T>(v: T, a: Unmatched<T, null | undefined>): Unmatched<T, undefined | null>[] => [a, v ?? a, v !== null && v !== undefined ? v : a];
+>written : <T>(v: T, a: Unmatched<T, null | undefined>) => Unmatched<T, undefined | null>[]
+><T>(v: T, a: Unmatched<T, null | undefined>): Unmatched<T, undefined | null>[] => [a, v ?? a, v !== null && v !== undefined ? v : a] : <T>(v: T, a: Unmatched<T, null | undefined>) => Unmatched<T, undefined | null>[]
+>v : T
+>a : Unmatched<T, null | undefined>
+>[a, v ?? a, v !== null && v !== undefined ? v : a] : Unmatched<T, null | undefined>[]
+>a : Unmatched<T, null | undefined>
+>v ?? a : Unmatched<T, null | undefined>
+>v : T
+>a : Unmatched<T, null | undefined>
+>v !== null && v !== undefined ? v : a : Unmatched<T, null | undefined>
+>v !== null && v !== undefined : boolean
+>v !== null : boolean
+>v : T
+>v !== undefined : boolean
+>v : Unmatched<T, null>
+>undefined : undefined
+>v : Unmatched<T, null | undefined>
+>a : Unmatched<T, null | undefined>
+
+console.log("same", byTest(1), byMatch(1), both(1), bothReversed(1), bothNested(1), bothByOperator(1));
+>console.log("same", byTest(1), byMatch(1), both(1), bothReversed(1), bothNested(1), bothByOperator(1)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"same" : "same"
+>byTest(1) : 1 | 0
+>byTest : <T>(v: T) => Unmatched<T, undefined> | 0
+>1 : 1
+>byMatch(1) : 0 | 1
+>byMatch : <T>(v: T) => 0 | Unmatched<T, undefined>
+>1 : 1
+>both(1) : 1 | 0
+>both : <T>(v: T) => Unmatched<T, null | undefined> | 0
+>1 : 1
+>bothReversed(1) : 1 | 0
+>bothReversed : <T>(v: T) => Unmatched<T, null | undefined> | 0
+>1 : 1
+>bothNested(1) : 0 | 1
+>bothNested : <T>(v: T) => 0 | Unmatched<T, null | undefined>
+>1 : 1
+>bothByOperator(1) : 1 | 0
+>bothByOperator : <T>(v: T) => Unmatched<T, null | undefined> | 0
+>1 : 1
+
+console.log("match", bothByMatch(1), bothByMatchReversed(null), bothByOneHandler(undefined), mixed(null), written<bigint | null>(null, 2));
+>console.log("match", bothByMatch(1), bothByMatchReversed(null), bothByOneHandler(undefined), mixed(null), written<bigint | null>(null, 2)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"match" : "match"
+>bothByMatch(1) : 0 | 1
+>bothByMatch : <T>(v: T) => 0 | Unmatched<T, null | undefined>
+>1 : 1
+>bothByMatchReversed(null) : 0
+>bothByMatchReversed : <T>(v: T) => 0 | Unmatched<T, null | undefined>
+>bothByOneHandler(undefined) : 0
+>bothByOneHandler : <T>(v: T) => 0 | Unmatched<T, null | undefined>
+>undefined : undefined
+>mixed(null) : 0
+>mixed : <T>(v: T) => 0 | Unmatched<T, null | undefined>
+>written<bigint | null>(null, 2) : bigint[]
+>written : <T>(v: T, a: Unmatched<T, null | undefined>) => Unmatched<T, undefined | null>[]
+>2 : 2
+
+// More tests rule out more.
+const fewer = <T>(v: T, a: Unmatched<T, undefined | null>): { u: Unmatched<T, undefined>; n: Unmatched<T, null>; t: T } => ({ u: a, n: v ?? a, t: a });
+>fewer : <T>(v: T, a: Unmatched<T, undefined | null>) => { u: Unmatched<T, undefined>; n: Unmatched<T, null>; t: T; }
+><T>(v: T, a: Unmatched<T, undefined | null>): { u: Unmatched<T, undefined>; n: Unmatched<T, null>; t: T } => ({ u: a, n: v ?? a, t: a }) : <T>(v: T, a: Unmatched<T, undefined | null>) => { u: Unmatched<T, undefined>; n: Unmatched<T, null>; t: T; }
+>v : T
+>a : Unmatched<T, null | undefined>
+>u : Unmatched<T, undefined>
+>n : Unmatched<T, null>
+>t : T
+>({ u: a, n: v ?? a, t: a }) : { u: Unmatched<T, null | undefined>; n: Unmatched<T, null | undefined>; t: Unmatched<T, null | undefined>; }
+>{ u: a, n: v ?? a, t: a } : { u: Unmatched<T, null | undefined>; n: Unmatched<T, null | undefined>; t: Unmatched<T, null | undefined>; }
+>u : Unmatched<T, null | undefined>
+>a : Unmatched<T, null | undefined>
+>n : Unmatched<T, null | undefined>
+>v ?? a : Unmatched<T, null | undefined>
+>v : T
+>a : Unmatched<T, null | undefined>
+>t : Unmatched<T, null | undefined>
+>a : Unmatched<T, null | undefined>
+
+const afterText = <T>(v: T) => match(v, (s: string) => null, rest => rest !== undefined ? rest : null);
+>afterText : <T>(v: T) => Unmatched<Unmatched<T, string>, undefined> | null
+><T>(v: T) => match(v, (s: string) => null, rest => rest !== undefined ? rest : null) : <T>(v: T) => Unmatched<Unmatched<T, string>, undefined> | null
+>v : T
+>match(v, (s: string) => null, rest => rest !== undefined ? rest : null) : Unmatched<Unmatched<T, string>, undefined> | null
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(s: string) => null : (s: string) => null
+>s : string
+>rest => rest !== undefined ? rest : null : (rest: Unmatched<T, string>) => Unmatched<Unmatched<T, string>, undefined> | null
+>rest : Unmatched<T, string>
+>rest !== undefined ? rest : null : Unmatched<Unmatched<T, string>, undefined> | null
+>rest !== undefined : boolean
+>rest : Unmatched<T, string>
+>undefined : undefined
+>rest : Unmatched<Unmatched<T, string>, undefined>
+
+const beforeText = <T>(v: T) => v !== undefined ? match(v, (s: string) => null, rest => rest) : null;
+>beforeText : <T>(v: T) => Unmatched<Unmatched<T, undefined>, string> | null
+><T>(v: T) => v !== undefined ? match(v, (s: string) => null, rest => rest) : null : <T>(v: T) => Unmatched<Unmatched<T, undefined>, string> | null
+>v : T
+>v !== undefined ? match(v, (s: string) => null, rest => rest) : null : Unmatched<Unmatched<T, undefined>, string> | null
+>v !== undefined : boolean
+>v : T
+>undefined : undefined
+>match(v, (s: string) => null, rest => rest) : Unmatched<Unmatched<T, undefined>, string> | null
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : Unmatched<T, undefined>
+>(s: string) => null : (s: string) => null
+>s : string
+>rest => rest : (rest: Unmatched<Unmatched<T, undefined>, string>) => Unmatched<Unmatched<T, undefined>, string>
+>rest : Unmatched<Unmatched<T, undefined>, string>
+>rest : Unmatched<Unmatched<T, undefined>, string>
+
+console.log("more", fewer<bigint | null>(null, 3), afterText<string | bigint | undefined>(1), beforeText<string | bigint | undefined>("a"));
+>console.log("more", fewer<bigint | null>(null, 3), afterText<string | bigint | undefined>(1), beforeText<string | bigint | undefined>("a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"more" : "more"
+>fewer<bigint | null>(null, 3) : { u: bigint | null; n: bigint; t: bigint | null; }
+>fewer : <T>(v: T, a: Unmatched<T, undefined | null>) => { u: Unmatched<T, undefined>; n: Unmatched<T, null>; t: T; }
+>3 : 3
+>afterText<string | bigint | undefined>(1) : bigint | null
+>afterText : <T>(v: T) => Unmatched<Unmatched<T, string>, undefined> | null
+>1 : 1
+>beforeText<string | bigint | undefined>("a") : bigint | null
+>beforeText : <T>(v: T) => Unmatched<Unmatched<T, undefined>, string> | null
+>"a" : "a"
+
+// Constraints: what is left has the rest of it, and `null` isn't mentioned where it can't be.
+const orNone = <T extends string | undefined>(v: T): string => v !== undefined ? v : "none";
+>orNone : <T extends string | undefined>(v: T) => string
+><T extends string | undefined>(v: T): string => v !== undefined ? v : "none" : <T extends string | undefined>(v: T) => string
+>v : T
+>v !== undefined ? v : "none" : string
+>v !== undefined : boolean
+>v : T
+>undefined : undefined
+>v : string
+>"none" : "none"
+
+const orNoneExact = <T extends string | undefined>(v: T) => v ?? "none";
+>orNoneExact : <T extends string | undefined>(v: T) => Unmatched<T, undefined> | "none"
+><T extends string | undefined>(v: T) => v ?? "none" : <T extends string | undefined>(v: T) => Unmatched<T, undefined> | "none"
+>v : T
+>v ?? "none" : Unmatched<T, undefined> | "none"
+>v : T
+>"none" : "none"
+
+const orNoneMatch = <T extends string | undefined>(v: T) => match(v, (u: undefined) => "none", rest => rest);
+>orNoneMatch : <T extends string | undefined>(v: T) => "none" | Unmatched<T, undefined>
+><T extends string | undefined>(v: T) => match(v, (u: undefined) => "none", rest => rest) : <T extends string | undefined>(v: T) => "none" | Unmatched<T, undefined>
+>v : T
+>match(v, (u: undefined) => "none", rest => rest) : "none" | Unmatched<T, undefined>
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(u: undefined) => "none" : (u: undefined) => "none"
+>u : undefined
+>"none" : "none"
+>rest => rest : (rest: Unmatched<T, undefined>) => Unmatched<T, undefined>
+>rest : Unmatched<T, undefined>
+>rest : Unmatched<T, undefined>
+
+const exclaim = <T extends string | undefined>(v: T): string => v !== undefined ? `${v}!` : "none";
+>exclaim : <T extends string | undefined>(v: T) => string
+><T extends string | undefined>(v: T): string => v !== undefined ? `${v}!` : "none" : <T extends string | undefined>(v: T) => string
+>v : T
+>v !== undefined ? `${v}!` : "none" : string
+>v !== undefined : boolean
+>v : T
+>undefined : undefined
+>`${v}!` : string
+>v : Unmatched<T, undefined>
+>"none" : "none"
+
+const add = <T extends double | undefined>(v: T, w: T): double => (v ?? 1.0) + (w ?? 2.0);
+>add : <T extends double | undefined>(v: T, w: T) => double
+><T extends double | undefined>(v: T, w: T): double => (v ?? 1.0) + (w ?? 2.0) : <T extends double | undefined>(v: T, w: T) => double
+>v : T
+>w : T
+>(v ?? 1.0) + (w ?? 2.0) : double
+>(v ?? 1.0) : Unmatched<T, undefined> | 1.0
+>v ?? 1.0 : Unmatched<T, undefined> | 1.0
+>v : T
+>1.0 : 1.0
+>(w ?? 2.0) : Unmatched<T, undefined> | 2.0
+>w ?? 2.0 : Unmatched<T, undefined> | 2.0
+>w : T
+>2.0 : 2.0
+
+const inner = <T extends { q: string } | null>(v: T): string => v !== null ? v.q : "none";
+>inner : <T extends { q: string; } | null>(v: T) => string
+><T extends { q: string } | null>(v: T): string => v !== null ? v.q : "none" : <T extends { q: string; } | null>(v: T) => string
+>q : string
+>v : T
+>v !== null ? v.q : "none" : string
+>v !== null : boolean
+>v : T
+>v.q : string
+>v : { q: string; }
+>q : string
+>"none" : "none"
+
+const kind = <T extends { kind: "a"; x: 1 } | { kind: "b" } | undefined>(v: T): string => v !== undefined && v.kind === "a" ? `${v.x}` : "b";
+>kind : <T extends { kind: "a"; x: 1; } | { kind: "b"; } | undefined>(v: T) => string
+><T extends { kind: "a"; x: 1 } | { kind: "b" } | undefined>(v: T): string => v !== undefined && v.kind === "a" ? `${v.x}` : "b" : <T extends { kind: "a"; x: 1; } | { kind: "b"; } | undefined>(v: T) => string
+>kind : "a"
+>x : 1
+>kind : "b"
+>v : T
+>v !== undefined && v.kind === "a" ? `${v.x}` : "b" : string
+>v !== undefined && v.kind === "a" : boolean
+>v !== undefined : boolean
+>v : T
+>undefined : undefined
+>v.kind === "a" : boolean
+>v.kind : "a" | "b"
+>v : { kind: "a"; x: 1; } | { kind: "b"; }
+>kind : "a" | "b"
+>"a" : "a"
+>`${v.x}` : string
+>v.x : 1
+>v : { kind: "a"; x: 1; }
+>x : 1
+>"b" : "b"
+
+const call = <T extends (x: string) => string>(v: T | undefined): string => v !== undefined ? v("called") : "none";
+>call : <T extends (x: string) => string>(v: T | undefined) => string
+><T extends (x: string) => string>(v: T | undefined): string => v !== undefined ? v("called") : "none" : <T extends (x: string) => string>(v: T | undefined) => string
+>x : string
+>v : T | undefined
+>v !== undefined ? v("called") : "none" : string
+>v !== undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>v("called") : string
+>v : T
+>"called" : "called"
+>"none" : "none"
+
+const yes = <T extends boolean | undefined>(v: T): string => v !== undefined && v ? "yes" : "no";
+>yes : <T extends boolean | undefined>(v: T) => string
+><T extends boolean | undefined>(v: T): string => v !== undefined && v ? "yes" : "no" : <T extends boolean | undefined>(v: T) => string
+>v : T
+>v !== undefined && v ? "yes" : "no" : "yes" | "no"
+>v !== undefined && v : false | Unmatched<T, undefined>
+>v !== undefined : boolean
+>v : T
+>undefined : undefined
+>v : Unmatched<T, undefined>
+>"yes" : "yes"
+>"no" : "no"
+
+const size = <T extends string[]>(v: T | undefined): bigint => v?.length ?? 0;
+>size : <T extends string[]>(v: T | undefined) => bigint
+><T extends string[]>(v: T | undefined): bigint => v?.length ?? 0 : <T extends string[]>(v: T | undefined) => bigint
+>v : T | undefined
+>v?.length ?? 0 : bigint
+>v?.length : bigint | undefined
+>v : T | undefined
+>length : bigint | undefined
+>0 : 0
+
+const further = <T, U extends Unmatched<T, undefined | null>>(v: U): U => v ?? v;
+>further : <T, U extends Unmatched<T, undefined | null>>(v: U) => U
+><T, U extends Unmatched<T, undefined | null>>(v: U): U => v ?? v : <T, U extends Unmatched<T, undefined | null>>(v: U) => U
+>v : U
+>v ?? v : U
+>v : U
+>v : never
+
+console.log("constraints", orNone("a"), orNone(undefined), orNoneExact("a"), orNoneMatch(undefined), exclaim("a"), add(3, undefined), inner({ q: "q" }), inner(null));
+>console.log("constraints", orNone("a"), orNone(undefined), orNoneExact("a"), orNoneMatch(undefined), exclaim("a"), add(3, undefined), inner({ q: "q" }), inner(null)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"constraints" : "constraints"
+>orNone("a") : string
+>orNone : <T extends string | undefined>(v: T) => string
+>"a" : "a"
+>orNone(undefined) : string
+>orNone : <T extends string | undefined>(v: T) => string
+>undefined : undefined
+>orNoneExact("a") : "a" | "none"
+>orNoneExact : <T extends string | undefined>(v: T) => Unmatched<T, undefined> | "none"
+>"a" : "a"
+>orNoneMatch(undefined) : "none"
+>orNoneMatch : <T extends string | undefined>(v: T) => "none" | Unmatched<T, undefined>
+>undefined : undefined
+>exclaim("a") : string
+>exclaim : <T extends string | undefined>(v: T) => string
+>"a" : "a"
+>add(3, undefined) : double
+>add : <T extends double | undefined>(v: T, w: T) => double
+>3 : 3
+>undefined : undefined
+>inner({ q: "q" }) : string
+>inner : <T extends { q: string; } | null>(v: T) => string
+>{ q: "q" } : { q: string; }
+>q : string
+>"q" : "q"
+>inner(null) : string
+>inner : <T extends { q: string; } | null>(v: T) => string
+
+console.log("kinds", kind({ kind: "a", x: 1 }), kind({ kind: "b" }), kind(undefined), call(x => x), call(undefined), yes(true), yes(undefined), size(["a"]), size(undefined));
+>console.log("kinds", kind({ kind: "a", x: 1 }), kind({ kind: "b" }), kind(undefined), call(x => x), call(undefined), yes(true), yes(undefined), size(["a"]), size(undefined)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"kinds" : "kinds"
+>kind({ kind: "a", x: 1 }) : string
+>kind : <T extends { kind: "a"; x: 1; } | { kind: "b"; } | undefined>(v: T) => string
+>{ kind: "a", x: 1 } : { kind: "a"; x: 1; }
+>kind : "a"
+>"a" : "a"
+>x : 1
+>1 : 1
+>kind({ kind: "b" }) : string
+>kind : <T extends { kind: "a"; x: 1; } | { kind: "b"; } | undefined>(v: T) => string
+>{ kind: "b" } : { kind: "b"; }
+>kind : "b"
+>"b" : "b"
+>kind(undefined) : string
+>kind : <T extends { kind: "a"; x: 1; } | { kind: "b"; } | undefined>(v: T) => string
+>undefined : undefined
+>call(x => x) : string
+>call : <T extends (x: string) => string>(v: T | undefined) => string
+>x => x : (x: string) => string
+>x : string
+>x : string
+>call(undefined) : string
+>call : <T extends (x: string) => string>(v: T | undefined) => string
+>undefined : undefined
+>yes(true) : string
+>yes : <T extends boolean | undefined>(v: T) => string
+>true : true
+>yes(undefined) : string
+>yes : <T extends boolean | undefined>(v: T) => string
+>undefined : undefined
+>size(["a"]) : bigint
+>size : <T extends string[]>(v: T | undefined) => bigint
+>["a"] : string[]
+>"a" : "a"
+>size(undefined) : bigint
+>size : <T extends string[]>(v: T | undefined) => bigint
+>undefined : undefined
+
+// The other branch
+const other = <T>(v: T | undefined): T | string => v === undefined ? "missing" : v;
+>other : <T>(v: T | undefined) => T | string
+><T>(v: T | undefined): T | string => v === undefined ? "missing" : v : <T>(v: T | undefined) => T | string
+>v : T | undefined
+>v === undefined ? "missing" : v : "missing" | Unmatched<T, undefined>
+>v === undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>"missing" : "missing"
+>v : Unmatched<T, undefined>
+
+const missing = <T>(v: T | undefined): T | string => v !== undefined ? v : "missing";
+>missing : <T>(v: T | undefined) => T | string
+><T>(v: T | undefined): T | string => v !== undefined ? v : "missing" : <T>(v: T | undefined) => T | string
+>v : T | undefined
+>v !== undefined ? v : "missing" : Unmatched<T, undefined> | "missing"
+>v !== undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>v : Unmatched<T, undefined>
+>"missing" : "missing"
+
+const isThree = <T extends Data>(v: T | undefined): boolean => v !== undefined && v === 3;
+>isThree : <T extends Data>(v: T | undefined) => boolean
+><T extends Data>(v: T | undefined): boolean => v !== undefined && v === 3 : <T extends Data>(v: T | undefined) => boolean
+>v : T | undefined
+>v !== undefined && v === 3 : boolean
+>v !== undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>v === 3 : boolean
+>v : Unmatched<T, undefined>
+>3 : 3
+
+const isSame = <T extends Data>(v: T | null, w: T | null): boolean => v !== null && w !== null && v === w;
+>isSame : <T extends Data>(v: T | null, w: T | null) => boolean
+><T extends Data>(v: T | null, w: T | null): boolean => v !== null && w !== null && v === w : <T extends Data>(v: T | null, w: T | null) => boolean
+>v : T | null
+>w : T | null
+>v !== null && w !== null && v === w : boolean
+>v !== null && w !== null : boolean
+>v !== null : boolean
+>v : T | null
+>w !== null : boolean
+>w : T | null
+>v === w : boolean
+>v : Unmatched<T, null>
+>w : Unmatched<T, null>
+
+console.log("other", other(1), other(undefined), missing(null), isThree(3.0), isThree(3), isThree(undefined), isSame({ a: 1 }, { a: 1 }), isSame<string>(null, null));
+>console.log("other", other(1), other(undefined), missing(null), isThree(3.0), isThree(3), isThree(undefined), isSame({ a: 1 }, { a: 1 }), isSame<string>(null, null)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"other" : "other"
+>other(1) : string | 1
+>other : <T>(v: T | undefined) => T | string
+>1 : 1
+>other(undefined) : string | undefined
+>other : <T>(v: T | undefined) => T | string
+>undefined : undefined
+>missing(null) : string | null
+>missing : <T>(v: T | undefined) => T | string
+>isThree(3.0) : boolean
+>isThree : <T extends Data>(v: T | undefined) => boolean
+>3.0 : 3.0
+>isThree(3) : boolean
+>isThree : <T extends Data>(v: T | undefined) => boolean
+>3 : 3
+>isThree(undefined) : boolean
+>isThree : <T extends Data>(v: T | undefined) => boolean
+>undefined : undefined
+>isSame({ a: 1 }, { a: 1 }) : boolean
+>isSame : <T extends Data>(v: T | null, w: T | null) => boolean
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>isSame<string>(null, null) : boolean
+>isSame : <T extends Data>(v: T | null, w: T | null) => boolean
+
+// Properties
+type Partly = { a?: string | null };
+>Partly : Partly
+>a : string | null | undefined
+
+const property = <T extends Partly>(v: T): string => v.a !== undefined ? v.a ?? "null" : "none";
+>property : <T extends Partly>(v: T) => string
+><T extends Partly>(v: T): string => v.a !== undefined ? v.a ?? "null" : "none" : <T extends Partly>(v: T) => string
+>v : T
+>v.a !== undefined ? v.a ?? "null" : "none" : string
+>v.a !== undefined : boolean
+>v.a : string | null | undefined
+>v : T
+>a : string | null | undefined
+>undefined : undefined
+>v.a ?? "null" : string
+>v.a : string | null
+>v : T
+>a : string | null
+>"null" : "null"
+>"none" : "none"
+
+const exact = <T extends Partly>(a: T["a"]) => a ?? "none";
+>exact : <T extends Partly>(a: T["a"]) => Unmatched<T["a"], null | undefined> | "none"
+><T extends Partly>(a: T["a"]) => a ?? "none" : <T extends Partly>(a: T["a"]) => Unmatched<T["a"], null | undefined> | "none"
+>a : T["a"]
+>a ?? "none" : Unmatched<T["a"], null | undefined> | "none"
+>a : T["a"]
+>"none" : "none"
+
+const byKey = <T, K extends keyof T>(v: T, k: K) => v[k] ?? "none";
+>byKey : <T, K extends keyof T>(v: T, k: K) => Unmatched<T[K], null | undefined> | "none"
+><T, K extends keyof T>(v: T, k: K) => v[k] ?? "none" : <T, K extends keyof T>(v: T, k: K) => Unmatched<T[K], null | undefined> | "none"
+>v : T
+>k : K
+>v[k] ?? "none" : Unmatched<T[K], null | undefined> | "none"
+>v[k] : T[K]
+>v : T
+>k : K
+>"none" : "none"
+
+const optionalKey = <T, K extends keyof T>(v: T | undefined, k: K): T[K] | undefined => v?.[k];
+>optionalKey : <T, K extends keyof T>(v: T | undefined, k: K) => T[K] | undefined
+><T, K extends keyof T>(v: T | undefined, k: K): T[K] | undefined => v?.[k] : <T, K extends keyof T>(v: T | undefined, k: K) => T[K] | undefined
+>v : T | undefined
+>k : K
+>v?.[k] : Unmatched<T, null | undefined>[K] | undefined
+>v : T | undefined
+>k : K
+
+const checkedKey = <T, K extends keyof T>(v: T | null, k: K): T[K] | null => v !== null ? v[k] : null;
+>checkedKey : <T, K extends keyof T>(v: T | null, k: K) => T[K] | null
+><T, K extends keyof T>(v: T | null, k: K): T[K] | null => v !== null ? v[k] : null : <T, K extends keyof T>(v: T | null, k: K) => T[K] | null
+>v : T | null
+>k : K
+>v !== null ? v[k] : null : Unmatched<T, null>[K] | null
+>v !== null : boolean
+>v : T | null
+>v[k] : Unmatched<T, null>[K]
+>v : Unmatched<T, null>
+>k : K
+
+const chain = <T extends { q?: { r: string } }>(v: T | null) => v?.q?.r;
+>chain : <T extends { q?: { r: string; }; }>(v: T | null) => string | undefined
+><T extends { q?: { r: string } }>(v: T | null) => v?.q?.r : <T extends { q?: { r: string; }; }>(v: T | null) => string | undefined
+>q : { r: string; } | undefined
+>r : string
+>v : T | null
+>v?.q?.r : string | undefined
+>v?.q : { r: string; } | undefined
+>v : T | null
+>q : { r: string; } | undefined
+>r : string | undefined
+
+const inRecord = <T>(v: { x: T }) => v.x !== undefined ? { y: v.x } : null;
+>inRecord : <T>(v: { x: T; }) => { y: Unmatched<T, undefined>; } | null
+><T>(v: { x: T }) => v.x !== undefined ? { y: v.x } : null : <T>(v: { x: T; }) => { y: Unmatched<T, undefined>; } | null
+>v : { x: T; }
+>x : T
+>v.x !== undefined ? { y: v.x } : null : { y: Unmatched<T, undefined>; } | null
+>v.x !== undefined : boolean
+>v.x : T
+>v : { x: T; }
+>x : T
+>undefined : undefined
+>{ y: v.x } : { y: Unmatched<T, undefined>; }
+>y : Unmatched<T, undefined>
+>v.x : Unmatched<T, undefined>
+>v : { x: T; }
+>x : Unmatched<T, undefined>
+
+console.log("properties", property({ a: "a" }), property({ a: null }), property({}), exact<{ a: string }>("a"), byKey({ a: 1 }, "a"), byKey<{ a?: bigint }, "a">({}, "a"));
+>console.log("properties", property({ a: "a" }), property({ a: null }), property({}), exact<{ a: string }>("a"), byKey({ a: 1 }, "a"), byKey<{ a?: bigint }, "a">({}, "a")) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"properties" : "properties"
+>property({ a: "a" }) : string
+>property : <T extends Partly>(v: T) => string
+>{ a: "a" } : { a: string; }
+>a : string
+>"a" : "a"
+>property({ a: null }) : string
+>property : <T extends Partly>(v: T) => string
+>{ a: null } : { a: null; }
+>a : null
+>property({}) : string
+>property : <T extends Partly>(v: T) => string
+>{} : {}
+>exact<{ a: string }>("a") : string
+>exact : <T extends Partly>(a: T["a"]) => Unmatched<T["a"], null | undefined> | "none"
+>a : string
+>"a" : "a"
+>byKey({ a: 1 }, "a") : bigint | "none"
+>byKey : <T, K extends keyof T>(v: T, k: K) => Unmatched<T[K], null | undefined> | "none"
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>"a" : "a"
+>byKey<{ a?: bigint }, "a">({}, "a") : bigint | "none"
+>byKey : <T, K extends keyof T>(v: T, k: K) => Unmatched<T[K], null | undefined> | "none"
+>a : bigint | undefined
+>{} : {}
+>"a" : "a"
+
+console.log("keys", optionalKey({ a: 1 }, "a"), optionalKey<{ a: bigint }, "a">(undefined, "a"), checkedKey({ a: 1 }, "a"), chain({ q: { r: "r" } }), chain({}), chain(null), inRecord({ x: 1 }));
+>console.log("keys", optionalKey({ a: 1 }, "a"), optionalKey<{ a: bigint }, "a">(undefined, "a"), checkedKey({ a: 1 }, "a"), chain({ q: { r: "r" } }), chain({}), chain(null), inRecord({ x: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"keys" : "keys"
+>optionalKey({ a: 1 }, "a") : bigint | undefined
+>optionalKey : <T, K extends keyof T>(v: T | undefined, k: K) => T[K] | undefined
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>"a" : "a"
+>optionalKey<{ a: bigint }, "a">(undefined, "a") : bigint | undefined
+>optionalKey : <T, K extends keyof T>(v: T | undefined, k: K) => T[K] | undefined
+>a : bigint
+>undefined : undefined
+>"a" : "a"
+>checkedKey({ a: 1 }, "a") : bigint | null
+>checkedKey : <T, K extends keyof T>(v: T | null, k: K) => T[K] | null
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>"a" : "a"
+>chain({ q: { r: "r" } }) : string | undefined
+>chain : <T extends { q?: { r: string; }; }>(v: T | null) => string | undefined
+>{ q: { r: "r" } } : { q: { r: string; }; }
+>q : { r: string; }
+>{ r: "r" } : { r: string; }
+>r : string
+>"r" : "r"
+>chain({}) : string | undefined
+>chain : <T extends { q?: { r: string; }; }>(v: T | null) => string | undefined
+>{} : {}
+>chain(null) : string | undefined
+>chain : <T extends { q?: { r: string; }; }>(v: T | null) => string | undefined
+>inRecord({ x: 1 }) : { y: bigint; } | null
+>inRecord : <T>(v: { x: T; }) => { y: Unmatched<T, undefined>; } | null
+>{ x: 1 } : { x: bigint; }
+>x : bigint
+>1 : 1
+
+// Loops
+const first = <T>(vs: (T | undefined)[]) => {
+>first : <T>(vs: (T | undefined)[]) => Unmatched<T, undefined> | null
+><T>(vs: (T | undefined)[]) => {    for (const v of vs) if (v !== undefined) return v;    return null;} : <T>(vs: (T | undefined)[]) => Unmatched<T, undefined> | null
+>vs : (T | undefined)[]
+
+    for (const v of vs) if (v !== undefined) return v;
+>v : T | undefined
+>vs : (T | undefined)[]
+>v !== undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>v : Unmatched<T, undefined>
+
+    return null;
+};
+const allPairs = <T>(vs: (T | undefined | null)[]) => {
+>allPairs : <T>(vs: (T | undefined | null)[]) => { v: Unmatched<T, null | undefined>; w: Unmatched<T, null | undefined>; } | null
+><T>(vs: (T | undefined | null)[]) => {    for (const v of vs) {        if (v === null) continue;        for (const w of vs) if (v !== undefined && w !== undefined && w !== null) return { v, w };    }    return null;} : <T>(vs: (T | undefined | null)[]) => { v: Unmatched<T, null | undefined>; w: Unmatched<T, null | undefined>; } | null
+>vs : (T | null | undefined)[]
+
+    for (const v of vs) {
+>v : T | null | undefined
+>vs : (T | null | undefined)[]
+
+        if (v === null) continue;
+>v === null : boolean
+>v : T | null | undefined
+
+        for (const w of vs) if (v !== undefined && w !== undefined && w !== null) return { v, w };
+>w : T | null | undefined
+>vs : (T | null | undefined)[]
+>v !== undefined && w !== undefined && w !== null : boolean
+>v !== undefined && w !== undefined : boolean
+>v !== undefined : boolean
+>v : Unmatched<T, null> | Unmatched<T, null | undefined> | undefined
+>undefined : undefined
+>w !== undefined : boolean
+>w : T | null | undefined
+>undefined : undefined
+>w !== null : boolean
+>w : Unmatched<T, undefined> | null
+>{ v, w } : { v: Unmatched<T, null | undefined>; w: Unmatched<T, null | undefined>; }
+>v : Unmatched<T, null | undefined>
+>w : Unmatched<T, null | undefined>
+    }
+    return null;
+};
+const orStart = <T>(vs: (T | undefined | null)[], start: Unmatched<T, undefined | null>): Unmatched<T, undefined | null>[] => vs.map(v => v ?? start);
+>orStart : <T>(vs: (T | undefined | null)[], start: Unmatched<T, undefined | null>) => Unmatched<T, undefined | null>[]
+><T>(vs: (T | undefined | null)[], start: Unmatched<T, undefined | null>): Unmatched<T, undefined | null>[] => vs.map(v => v ?? start) : <T>(vs: (T | undefined | null)[], start: Unmatched<T, undefined | null>) => Unmatched<T, undefined | null>[]
+>vs : (T | null | undefined)[]
+>start : Unmatched<T, null | undefined>
+>vs.map(v => v ?? start) : Unmatched<T, null | undefined>[]
+>vs.map : <R>(f: (value: T | null | undefined) => R) => R[]
+>vs : (T | null | undefined)[]
+>map : <R>(f: (value: T | null | undefined) => R) => R[]
+>v => v ?? start : (v: T | null | undefined) => Unmatched<T, null | undefined>
+>v : T | null | undefined
+>v ?? start : Unmatched<T, null | undefined>
+>v : T | null | undefined
+>start : Unmatched<T, null | undefined>
+
+const repeated = <T>(v: T, next: (v: T) => T, n: bigint): T => v !== null && v !== undefined && n > 0 ? repeated(next(v), next, n - 1) : v;
+>repeated : <T>(v: T, next: (v: T) => T, n: bigint) => T
+><T>(v: T, next: (v: T) => T, n: bigint): T => v !== null && v !== undefined && n > 0 ? repeated(next(v), next, n - 1) : v : <T>(v: T, next: (v: T) => T, n: bigint) => T
+>v : T
+>next : (v: T) => T
+>v : T
+>n : bigint
+>v !== null && v !== undefined && n > 0 ? repeated(next(v), next, n - 1) : v : T
+>v !== null && v !== undefined && n > 0 : boolean
+>v !== null && v !== undefined : boolean
+>v !== null : boolean
+>v : T
+>v !== undefined : boolean
+>v : Unmatched<T, null>
+>undefined : undefined
+>n > 0 : boolean
+>n : bigint
+>0 : 0
+>repeated(next(v), next, n - 1) : T
+>repeated : <T>(v: T, next: (v: T) => T, n: bigint) => T
+>next(v) : T
+>next : (v: T) => T
+>v : Unmatched<T, null | undefined>
+>next : (v: T) => T
+>n - 1 : bigint
+>n : bigint
+>1 : 1
+>v : T
+
+console.log("loops", first([undefined, 1]), first<string>([]), allPairs([null, 1, 2]), orStart<bigint>([1, undefined, null, 2], 0), repeated<bigint | null>(1, v => null, 5));
+>console.log("loops", first([undefined, 1]), first<string>([]), allPairs([null, 1, 2]), orStart<bigint>([1, undefined, null, 2], 0), repeated<bigint | null>(1, v => null, 5)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"loops" : "loops"
+>first([undefined, 1]) : bigint | null
+>first : <T>(vs: (T | undefined)[]) => Unmatched<T, undefined> | null
+>[undefined, 1] : (bigint | undefined)[]
+>undefined : undefined
+>1 : 1
+>first<string>([]) : string | null
+>first : <T>(vs: (T | undefined)[]) => Unmatched<T, undefined> | null
+>[] : []
+>allPairs([null, 1, 2]) : { v: bigint; w: bigint; } | null
+>allPairs : <T>(vs: (T | undefined | null)[]) => { v: Unmatched<T, null | undefined>; w: Unmatched<T, null | undefined>; } | null
+>[null, 1, 2] : (bigint | null)[]
+>1 : 1
+>2 : 2
+>orStart<bigint>([1, undefined, null, 2], 0) : bigint[]
+>orStart : <T>(vs: (T | undefined | null)[], start: Unmatched<T, undefined | null>) => Unmatched<T, undefined | null>[]
+>[1, undefined, null, 2] : (bigint | null | undefined)[]
+>1 : 1
+>undefined : undefined
+>2 : 2
+>0 : 0
+>repeated<bigint | null>(1, v => null, 5) : bigint | null
+>repeated : <T>(v: T, next: (v: T) => T, n: bigint) => T
+>1 : 1
+>v => null : (v: bigint | null) => null
+>v : bigint | null
+>5 : 5
+
+// Inference from such a type, and passing it on
+const identity = <U>(v: U): U => v;
+>identity : <U>(v: U) => U
+><U>(v: U): U => v : <U>(v: U) => U
+>v : U
+>v : U
+
+const pair = <U>(v: U, w: U): U[] => [v, w];
+>pair : <U>(v: U, w: U) => U[]
+><U>(v: U, w: U): U[] => [v, w] : <U>(v: U, w: U) => U[]
+>v : U
+>w : U
+>[v, w] : U[]
+>v : U
+>w : U
+
+const passOn = <T>(v: T | undefined, w: Unmatched<T, undefined>): Unmatched<T, undefined>[] => v !== undefined ? pair(identity(v), w) : pair(present(v, w), w);
+>passOn : <T>(v: T | undefined, w: Unmatched<T, undefined>) => Unmatched<T, undefined>[]
+><T>(v: T | undefined, w: Unmatched<T, undefined>): Unmatched<T, undefined>[] => v !== undefined ? pair(identity(v), w) : pair(present(v, w), w) : <T>(v: T | undefined, w: Unmatched<T, undefined>) => Unmatched<T, undefined>[]
+>v : T | undefined
+>w : Unmatched<T, undefined>
+>v !== undefined ? pair(identity(v), w) : pair(present(v, w), w) : Unmatched<T, undefined>[]
+>v !== undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>pair(identity(v), w) : Unmatched<T, undefined>[]
+>pair : <U>(v: U, w: U) => U[]
+>identity(v) : Unmatched<T, undefined>
+>identity : <U>(v: U) => U
+>v : Unmatched<T, undefined>
+>w : Unmatched<T, undefined>
+>pair(present(v, w), w) : Unmatched<T, undefined>[]
+>pair : <U>(v: U, w: U) => U[]
+>present(v, w) : Unmatched<T, undefined>
+>present : <T_1>(v: T_1 | undefined, other: Unmatched<T_1, undefined>) => Unmatched<T_1, undefined>
+>v : T | undefined
+>w : Unmatched<T, undefined>
+>w : Unmatched<T, undefined>
+
+const callback = <T>(v: T | undefined, f: (v: T) => string): string => v !== undefined ? f(v) : "none";
+>callback : <T>(v: T | undefined, f: (v: T) => string) => string
+><T>(v: T | undefined, f: (v: T) => string): string => v !== undefined ? f(v) : "none" : <T>(v: T | undefined, f: (v: T) => string) => string
+>v : T | undefined
+>f : (v: T) => string
+>v : T
+>v !== undefined ? f(v) : "none" : string
+>v !== undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>f(v) : string
+>f : (v: T) => string
+>v : Unmatched<T, undefined>
+>"none" : "none"
+
+const mapped = <T>(vs: (T | undefined)[]): (Unmatched<T, undefined | null> | string)[] => vs.map(v => v ?? "none");
+>mapped : <T>(vs: (T | undefined)[]) => (Unmatched<T, undefined | null> | string)[]
+><T>(vs: (T | undefined)[]): (Unmatched<T, undefined | null> | string)[] => vs.map(v => v ?? "none") : <T>(vs: (T | undefined)[]) => (Unmatched<T, undefined | null> | string)[]
+>vs : (T | undefined)[]
+>vs.map(v => v ?? "none") : (Unmatched<T, null | undefined> | "none")[]
+>vs.map : <R>(f: (value: T | undefined) => R) => R[]
+>vs : (T | undefined)[]
+>map : <R>(f: (value: T | undefined) => R) => R[]
+>v => v ?? "none" : (v: T | undefined) => Unmatched<T, null | undefined> | "none"
+>v : T | undefined
+>v ?? "none" : Unmatched<T, null | undefined> | "none"
+>v : T | undefined
+>"none" : "none"
+
+const chained = <T>(a: T | undefined, b: T | undefined, c: T): T => a ?? b ?? c;
+>chained : <T>(a: T | undefined, b: T | undefined, c: T) => T
+><T>(a: T | undefined, b: T | undefined, c: T): T => a ?? b ?? c : <T>(a: T | undefined, b: T | undefined, c: T) => T
+>a : T | undefined
+>b : T | undefined
+>c : T
+>a ?? b ?? c : T
+>a ?? b : T | undefined
+>a : T | undefined
+>b : T | undefined
+>c : T
+
+console.log("inference", passOn("a", "b"), passOn<string>(undefined, "b"), callback(1, v => `${v}`), mapped([1, undefined]), chained(undefined, undefined, 3));
+>console.log("inference", passOn("a", "b"), passOn<string>(undefined, "b"), callback(1, v => `${v}`), mapped([1, undefined]), chained(undefined, undefined, 3)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"inference" : "inference"
+>passOn("a", "b") : string[]
+>passOn : <T>(v: T | undefined, w: Unmatched<T, undefined>) => Unmatched<T, undefined>[]
+>"a" : "a"
+>"b" : "b"
+>passOn<string>(undefined, "b") : string[]
+>passOn : <T>(v: T | undefined, w: Unmatched<T, undefined>) => Unmatched<T, undefined>[]
+>undefined : undefined
+>"b" : "b"
+>callback(1, v => `${v}`) : string
+>callback : <T>(v: T | undefined, f: (v: T) => string) => string
+>1 : 1
+>v => `${v}` : (v: bigint) => string
+>v : bigint
+>`${v}` : string
+>v : bigint
+>mapped([1, undefined]) : (string | bigint)[]
+>mapped : <T>(vs: (T | undefined)[]) => (Unmatched<T, undefined | null> | string)[]
+>[1, undefined] : (bigint | undefined)[]
+>1 : 1
+>undefined : undefined
+>chained(undefined, undefined, 3) : 3
+>chained : <T>(a: T | undefined, b: T | undefined, c: T) => T
+>undefined : undefined
+>undefined : undefined
+>3 : 3
+
+// Next to a record
+const orEmpty = <T>(v: T | undefined) => v ?? {};
+>orEmpty : <T>(v: T | undefined) => Unmatched<T, null | undefined> | {}
+><T>(v: T | undefined) => v ?? {} : <T>(v: T | undefined) => Unmatched<T, null | undefined> | {}
+>v : T | undefined
+>v ?? {} : Unmatched<T, null | undefined> | {}
+>v : T | undefined
+>{} : {}
+
+const orEmptyText = <T extends string | undefined>(v: T) => v ?? {};
+>orEmptyText : <T extends string | undefined>(v: T) => Unmatched<T, undefined> | {}
+><T extends string | undefined>(v: T) => v ?? {} : <T extends string | undefined>(v: T) => Unmatched<T, undefined> | {}
+>v : T
+>v ?? {} : Unmatched<T, undefined> | {}
+>v : T
+>{} : {}
+
+const result: string | {} = orEmptyText("a");
+>result : string | {}
+>orEmptyText("a") : "a" | {}
+>orEmptyText : <T extends string | undefined>(v: T) => Unmatched<T, undefined> | {}
+>"a" : "a"
+
+console.log("record", orEmpty("a"), orEmpty(undefined), result);
+>console.log("record", orEmpty("a"), orEmpty(undefined), result) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"record" : "record"
+>orEmpty("a") : "a" | {}
+>orEmpty : <T>(v: T | undefined) => Unmatched<T, null | undefined> | {}
+>"a" : "a"
+>orEmpty(undefined) : {}
+>orEmpty : <T>(v: T | undefined) => Unmatched<T, null | undefined> | {}
+>undefined : undefined
+>result : string | {}
+
+// Functions keep their labels.
+type F = (o: { x: 1 }) => string;
+>F : F
+>o : { x: 1; }
+>x : 1
+
+type G = (s: string) => string;
+>G : G
+>s : string
+
+const f: F = o => "f";
+>f : F
+>o => "f" : (o: { x: 1; }) => string
+>o : { x: 1; }
+>"f" : "f"
+
+const g: G = s => "g";
+>g : G
+>s => "g" : (s: string) => string
+>s : string
+>"g" : "g"
+
+const show = (v: F | G): string => match(v, (h: F) => h({ x: 1 }), (h: G) => h(""));
+>show : (v: F | G) => string
+>(v: F | G): string => match(v, (h: F) => h({ x: 1 }), (h: G) => h("")) : (v: F | G) => string
+>v : F | G
+>match(v, (h: F) => h({ x: 1 }), (h: G) => h("")) : string
+>match : <T, R>(value: T, ...handlers: readonly ((value: never) => R)[]) => R
+>v : F | G
+>(h: F) => h({ x: 1 }) : (h: F) => string
+>h : F
+>h({ x: 1 }) : string
+>h : F
+>{ x: 1 } : { x: 1; }
+>x : 1
+>1 : 1
+>(h: G) => h("") : (h: G) => string
+>h : G
+>h("") : string
+>h : G
+>"" : ""
+
+const orElse = <T>(v: T | undefined, w: T) => v !== undefined ? v : w;
+>orElse : <T>(v: T | undefined, w: T) => T
+><T>(v: T | undefined, w: T) => v !== undefined ? v : w : <T>(v: T | undefined, w: T) => T
+>v : T | undefined
+>w : T
+>v !== undefined ? v : w : T
+>v !== undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>v : Unmatched<T, undefined>
+>w : T
+
+const functions = <T extends F | G | undefined>(v: T): string => v !== undefined ? show(v) : "none";
+>functions : <T extends F | G | undefined>(v: T) => string
+><T extends F | G | undefined>(v: T): string => v !== undefined ? show(v) : "none" : <T extends F | G | undefined>(v: T) => string
+>v : T
+>v !== undefined ? show(v) : "none" : string
+>v !== undefined : boolean
+>v : T
+>undefined : undefined
+>show(v) : string
+>show : (v: F | G) => string
+>v : F | G
+>"none" : "none"
+
+console.log("functions", show(orElse<F | G>(f, g)), show(orElse<F | G>(undefined, g)), functions<F | G>(f), functions<G>(g));
+>console.log("functions", show(orElse<F | G>(f, g)), show(orElse<F | G>(undefined, g)), functions<F | G>(f), functions<G>(g)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"functions" : "functions"
+>show(orElse<F | G>(f, g)) : string
+>show : (v: F | G) => string
+>orElse<F | G>(f, g) : F | G
+>orElse : <T>(v: T | undefined, w: T) => T
+>f : F
+>g : G
+>show(orElse<F | G>(undefined, g)) : string
+>show : (v: F | G) => string
+>orElse<F | G>(undefined, g) : F | G
+>orElse : <T>(v: T | undefined, w: T) => T
+>undefined : undefined
+>g : G
+>functions<F | G>(f) : string
+>functions : <T extends F | G | undefined>(v: T) => string
+>f : F
+>functions<G>(g) : string
+>functions : <T extends F | G | undefined>(v: T) => string
+>g : G
+
+// With fixed types, nothing changes.
+const fixed = (v: string | null | undefined) => v !== undefined && v !== null ? v : "none";
+>fixed : (v: string | null | undefined) => string
+>(v: string | null | undefined) => v !== undefined && v !== null ? v : "none" : (v: string | null | undefined) => string
+>v : string | null | undefined
+>v !== undefined && v !== null ? v : "none" : string
+>v !== undefined && v !== null : boolean
+>v !== undefined : boolean
+>v : string | null | undefined
+>undefined : undefined
+>v !== null : boolean
+>v : string | null
+>v : string
+>"none" : "none"
+
+const orZero = (v: bigint | undefined) => v ?? 0;
+>orZero : (v: bigint | undefined) => bigint
+>(v: bigint | undefined) => v ?? 0 : (v: bigint | undefined) => bigint
+>v : bigint | undefined
+>v ?? 0 : bigint
+>v : bigint | undefined
+>0 : 0
+
+console.log("fixed", fixed("a"), fixed(null), orZero(1), orZero(undefined));
+>console.log("fixed", fixed("a"), fixed(null), orZero(1), orZero(undefined)) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"fixed" : "fixed"
+>fixed("a") : string
+>fixed : (v: string | null | undefined) => string
+>"a" : "a"
+>fixed(null) : string
+>fixed : (v: string | null | undefined) => string
+>orZero(1) : bigint
+>orZero : (v: bigint | undefined) => bigint
+>1 : 1
+>orZero(undefined) : bigint
+>orZero : (v: bigint | undefined) => bigint
+>undefined : undefined
+
+// `T & {}` accepts only records and dictionaries, so its values can be spread.
+const spread = <T>(v: T & {}) => ({ ...v, y: 2.0 });
+>spread : <T>(v: T & {}) => Omit<T, "y"> & { y: double; }
+><T>(v: T & {}) => ({ ...v, y: 2.0 }) : <T>(v: T & {}) => Omit<T, "y"> & { y: double; }
+>v : T & {}
+>({ ...v, y: 2.0 }) : Omit<T, "y"> & { y: double; }
+>{ ...v, y: 2.0 } : Omit<T, "y"> & { y: double; }
+>v : T & {}
+>y : double
+>2.0 : 2.0
+
+const toRecord = <T>(v: T & {}): {} => v;
+>toRecord : <T>(v: T & {}) => {}
+><T>(v: T & {}): {} => v : <T>(v: T & {}) => {}
+>v : T & {}
+>v : T & {}
+
+const orRecord = <T extends {}>(v: T | undefined, w: T & {}): T & {} => v ?? w;
+>orRecord : <T extends {}>(v: T | undefined, w: T & {}) => T & {}
+><T extends {}>(v: T | undefined, w: T & {}): T & {} => v ?? w : <T extends {}>(v: T | undefined, w: T & {}) => T & {}
+>v : T | undefined
+>w : T
+>v ?? w : T
+>v : T | undefined
+>w : T
+
+const onlyRecord = <T extends string | { a: bigint }>(v: T & {}): bigint => match(v, (r: { a: bigint }) => r.a);
+>onlyRecord : <T extends string | { a: bigint; }>(v: T & {}) => bigint
+><T extends string | { a: bigint }>(v: T & {}): bigint => match(v, (r: { a: bigint }) => r.a) : <T extends string | { a: bigint; }>(v: T & {}) => bigint
+>a : bigint
+>v : T & {}
+>match(v, (r: { a: bigint }) => r.a) : bigint
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T & {}
+>(r: { a: bigint }) => r.a : (r: { a: bigint; }) => bigint
+>r : { a: bigint; }
+>a : bigint
+>r.a : bigint
+>r : { a: bigint; }
+>a : bigint
+
+const whole = <T extends { a: bigint }>(v: T & {}): T => v;
+>whole : <T extends { a: bigint; }>(v: T & {}) => T
+><T extends { a: bigint }>(v: T & {}): T => v : <T extends { a: bigint; }>(v: T & {}) => T
+>a : bigint
+>v : T
+>v : T
+
+type Records<T> = T & {};
+>Records : Records<T>
+
+const dictionary: Records<{ [key: string]: bigint }> = { a: 1 };
+>dictionary : { [key: string]: bigint; }
+>key : string
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+
+const union: Records<string | { a: bigint }> = { a: 1 };
+>union : { a: bigint; }
+>a : bigint
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+
+console.log("records", spread<{ x: bigint; y: string }>({ x: 1, y: "" }), toRecord<{ a: 1 }>({ a: 1 }), orRecord(undefined, { a: 1 }), onlyRecord<string | { a: bigint }>({ a: 1 }));
+>console.log("records", spread<{ x: bigint; y: string }>({ x: 1, y: "" }), toRecord<{ a: 1 }>({ a: 1 }), orRecord(undefined, { a: 1 }), onlyRecord<string | { a: bigint }>({ a: 1 })) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"records" : "records"
+>spread<{ x: bigint; y: string }>({ x: 1, y: "" }) : Omit<{ x: bigint; y: string; }, "y"> & { y: double; }
+>spread : <T>(v: T & {}) => Omit<T, "y"> & { y: double; }
+>x : bigint
+>y : string
+>{ x: 1, y: "" } : { x: bigint; y: string; }
+>x : bigint
+>1 : 1
+>y : string
+>"" : ""
+>toRecord<{ a: 1 }>({ a: 1 }) : {}
+>toRecord : <T>(v: T & {}) => {}
+>a : 1
+>{ a: 1 } : { a: 1; }
+>a : 1
+>1 : 1
+>orRecord(undefined, { a: 1 }) : { a: bigint; }
+>orRecord : <T extends {}>(v: T | undefined, w: T & {}) => T & {}
+>undefined : undefined
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>onlyRecord<string | { a: bigint }>({ a: 1 }) : bigint
+>onlyRecord : <T extends string | { a: bigint; }>(v: T & {}) => bigint
+>a : bigint
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+
+console.log("types", whole({ a: 1 }), dictionary, union);
+>console.log("types", whole({ a: 1 }), dictionary, union) : void
+>console.log : (...values: readonly Printable[]) => void
+>console : Console
+>log : (...values: readonly Printable[]) => void
+>"types" : "types"
+>whole({ a: 1 }) : { a: bigint; }
+>whole : <T extends { a: bigint; }>(v: T & {}) => T
+>{ a: 1 } : { a: bigint; }
+>a : bigint
+>1 : 1
+>dictionary : { [key: string]: bigint; }
+>union : { a: bigint; }
+

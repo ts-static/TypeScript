@@ -496,7 +496,7 @@ console.log(byName({ name: "x", age: 1 }), byName({ name: 1 }), byName({}));
 >byName : <T extends {}>(v: T) => string
 >{} : {}
 
-// A comparison with `undefined` or `null` adds a `{}` that every other value has.
+// After a comparison with `undefined` or `null`, the value can still be of every kind.
 const isDefinedThree = <T extends Data>(v: T | undefined): boolean => v !== undefined && v === 3;
 >isDefinedThree : <T extends Data>(v: T | undefined) => boolean
 ><T extends Data>(v: T | undefined): boolean => v !== undefined && v === 3 : <T extends Data>(v: T | undefined) => boolean
@@ -506,7 +506,7 @@ const isDefinedThree = <T extends Data>(v: T | undefined): boolean => v !== unde
 >v : T | undefined
 >undefined : undefined
 >v === 3 : boolean
->v : T & ({} | null)
+>v : Unmatched<T, undefined>
 >3 : 3
 
 console.log(isDefinedThree(3.0), isDefinedThree(3), isDefinedThree(undefined));
@@ -534,9 +534,9 @@ const isPresentThree = <T extends Data>(v: T): boolean => v !== undefined && v !
 >v : T
 >undefined : undefined
 >v !== null : boolean
->v : T & ({} | null)
+>v : Unmatched<T, undefined>
 >v === 3 : boolean
->v : T & {}
+>v : Unmatched<T, null | undefined>
 >3 : 3
 
 console.log(isPresentThree(3.0), isPresentThree(3), isPresentThree(null));
@@ -562,7 +562,7 @@ const isSame = <T extends Data>(v: T, w: T): boolean => v !== null && v === w;
 >v !== null : boolean
 >v : T
 >v === w : boolean
->v : T & ({} | undefined)
+>v : Unmatched<T, null>
 >w : T
 
 console.log(isSame(3.0, 3.0), isSame("a", "a"), isSame({ a: 1 }, { a: 1 }), isSame({ a: 1 }, { a: 2 }));
@@ -605,15 +605,15 @@ const describe = <T>(v: T | undefined): string => v !== undefined ? match(v, (s:
 >undefined : undefined
 >match(v, (s: string) => "text", (r: {}) => "record", rest => "other") : "text" | "record" | "other"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
->v : T & ({} | null)
+>v : Unmatched<T, undefined>
 >(s: string) => "text" : (s: string) => "text"
 >s : string
 >"text" : "text"
 >(r: {}) => "record" : (r: {}) => "record"
 >r : {}
 >"record" : "record"
->rest => "other" : (rest: (T & null) | Unmatched<Unmatched<T & {}, string>, {}>) => "other"
->rest : (T & null) | Unmatched<Unmatched<T & {}, string>, {}>
+>rest => "other" : (rest: Unmatched<Unmatched<Unmatched<T, undefined>, string>, {}>) => "other"
+>rest : Unmatched<Unmatched<Unmatched<T, undefined>, string>, {}>
 >"other" : "other"
 >"missing" : "missing"
 
@@ -641,21 +641,21 @@ console.log(describe("a"), describe({ a: 1 }), describe([1]), describe(1), descr
 >describe : <T>(v: T | undefined) => string
 >undefined : undefined
 
-const present = <T>(v: T & {}): string => match(v, (s: string) => "text", (r: {}) => "record", rest => "other");
->present : <T>(v: T & {}) => string
-><T>(v: T & {}): string => match(v, (s: string) => "text", (r: {}) => "record", rest => "other") : <T>(v: T & {}) => string
->v : T & {}
+const present = <T>(v: Unmatched<T, undefined | null>): string => match(v, (s: string) => "text", (r: {}) => "record", rest => "other");
+>present : <T>(v: Unmatched<T, undefined | null>) => string
+><T>(v: Unmatched<T, undefined | null>): string => match(v, (s: string) => "text", (r: {}) => "record", rest => "other") : <T>(v: Unmatched<T, undefined | null>) => string
+>v : Unmatched<T, null | undefined>
 >match(v, (s: string) => "text", (r: {}) => "record", rest => "other") : "text" | "record" | "other"
 >match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
->v : T & {}
+>v : Unmatched<T, null | undefined>
 >(s: string) => "text" : (s: string) => "text"
 >s : string
 >"text" : "text"
 >(r: {}) => "record" : (r: {}) => "record"
 >r : {}
 >"record" : "record"
->rest => "other" : (rest: Unmatched<Unmatched<T & {}, string>, {}>) => "other"
->rest : Unmatched<Unmatched<T & {}, string>, {}>
+>rest => "other" : (rest: Unmatched<Unmatched<Unmatched<T, null | undefined>, string>, {}>) => "other"
+>rest : Unmatched<Unmatched<Unmatched<T, null | undefined>, string>, {}>
 >"other" : "other"
 
 console.log(present<string>("a"), present<{ a: bigint }>({ a: 1 }), present<bigint[]>([1]));
@@ -664,38 +664,38 @@ console.log(present<string>("a"), present<{ a: bigint }>({ a: 1 }), present<bigi
 >console : Console
 >log : (...values: readonly Printable[]) => void
 >present<string>("a") : string
->present : <T>(v: T & {}) => string
+>present : <T>(v: Unmatched<T, undefined | null>) => string
 >"a" : "a"
 >present<{ a: bigint }>({ a: 1 }) : string
->present : <T>(v: T & {}) => string
+>present : <T>(v: Unmatched<T, undefined | null>) => string
 >a : bigint
 >{ a: 1 } : { a: bigint; }
 >a : bigint
 >1 : 1
 >present<bigint[]>([1]) : string
->present : <T>(v: T & {}) => string
+>present : <T>(v: Unmatched<T, undefined | null>) => string
 >[1] : bigint[]
 >1 : 1
 
 // So a default value keeps the type of a value that is there.
 const orEmpty = <T>(v: T | undefined) => v ?? {};
->orEmpty : <T>(v: T | undefined) => (T & {}) | {}
-><T>(v: T | undefined) => v ?? {} : <T>(v: T | undefined) => (T & {}) | {}
+>orEmpty : <T>(v: T | undefined) => Unmatched<T, null | undefined> | {}
+><T>(v: T | undefined) => v ?? {} : <T>(v: T | undefined) => Unmatched<T, null | undefined> | {}
 >v : T | undefined
->v ?? {} : (T & {}) | {}
+>v ?? {} : Unmatched<T, null | undefined> | {}
 >v : T | undefined
 >{} : {}
 
 const text: string | {} = orEmpty("a");
 >text : string | {}
 >orEmpty("a") : "a" | {}
->orEmpty : <T>(v: T | undefined) => (T & {}) | {}
+>orEmpty : <T>(v: T | undefined) => Unmatched<T, null | undefined> | {}
 >"a" : "a"
 
 const record: {} = orEmpty({ a: 1 });
 >record : {}
 >orEmpty({ a: 1 }) : { a: bigint; } | {}
->orEmpty : <T>(v: T | undefined) => (T & {}) | {}
+>orEmpty : <T>(v: T | undefined) => Unmatched<T, null | undefined> | {}
 >{ a: 1 } : { a: bigint; }
 >a : bigint
 >1 : 1
@@ -708,7 +708,7 @@ console.log(text, record, orEmpty(undefined));
 >text : string | {}
 >record : {}
 >orEmpty(undefined) : {}
->orEmpty : <T>(v: T | undefined) => (T & {}) | {}
+>orEmpty : <T>(v: T | undefined) => Unmatched<T, null | undefined> | {}
 >undefined : undefined
 
 export {};

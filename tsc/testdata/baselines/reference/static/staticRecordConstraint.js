@@ -60,7 +60,7 @@ console.log(nothing<{ a: 1 }>());
 const byName = <T extends {}>(v: T): string => match(v, (r: { name: string }) => r.name, rest => "none");
 console.log(byName({ name: "x", age: 1 }), byName({ name: 1 }), byName({}));
 
-// A comparison with `undefined` or `null` adds a `{}` that every other value has.
+// After a comparison with `undefined` or `null`, the value can still be of every kind.
 const isDefinedThree = <T extends Data>(v: T | undefined): boolean => v !== undefined && v === 3;
 console.log(isDefinedThree(3.0), isDefinedThree(3), isDefinedThree(undefined));
 const isPresentThree = <T extends Data>(v: T): boolean => v !== undefined && v !== null && v === 3;
@@ -69,7 +69,7 @@ const isSame = <T extends Data>(v: T, w: T): boolean => v !== null && v === w;
 console.log(isSame(3.0, 3.0), isSame("a", "a"), isSame({ a: 1 }, { a: 1 }), isSame({ a: 1 }, { a: 2 }));
 const describe = <T>(v: T | undefined): string => v !== undefined ? match(v, (s: string) => "text", (r: {}) => "record", rest => "other") : "missing";
 console.log(describe("a"), describe({ a: 1 }), describe([1]), describe(1), describe(undefined));
-const present = <T>(v: T & {}): string => match(v, (s: string) => "text", (r: {}) => "record", rest => "other");
+const present = <T>(v: Unmatched<T, undefined | null>): string => match(v, (s: string) => "text", (r: {}) => "record", rest => "other");
 console.log(present<string>("a"), present<{ a: bigint }>({ a: 1 }), present<bigint[]>([1]));
 
 // So a default value keeps the type of a value that is there.
@@ -129,7 +129,7 @@ const nothing = () => ({});
 console.log(nothing());
 const byName = (v) => typeof v.name === "string" ? ((r) => r.name)(__convert_3(v)) : (rest => "none")(v);
 __console.log(byName({ name: "x", age: 1n }), byName({ name: 1n }), byName({}));
-// A comparison with `undefined` or `null` adds a `{}` that every other value has.
+// After a comparison with `undefined` or `null`, the value can still be of every kind.
 const isDefinedThree = (v) => v !== undefined && __equalLiteral(v, 3n);
 console.log(isDefinedThree(3.0), isDefinedThree(3n), isDefinedThree(undefined));
 const isPresentThree = (v) => v !== undefined && v !== null && __equalLiteral(v, 3n);

@@ -174,10 +174,10 @@ const c4 = <T>(a: T) => match(a, (_: undefined | null) => 1.0, rest => -rest);
 >(_: undefined | null) => 1.0 : (_: undefined | null) => 1.0
 >_ : null | undefined
 >1.0 : 1.0
->rest => -rest : (rest: Unmatched<Unmatched<T, undefined>, null>) => double
->rest : Unmatched<Unmatched<T, undefined>, null>
+>rest => -rest : (rest: Unmatched<T, null | undefined>) => double
+>rest : Unmatched<T, null | undefined>
 >-rest : double
->rest : Unmatched<Unmatched<T, undefined>, null>
+>rest : Unmatched<T, null | undefined>
 
 const c5 = <T>(a: T | undefined) => a === undefined ? 1.0 : -a;
 >c5 : <T>(a: T | undefined) => double
@@ -189,7 +189,7 @@ const c5 = <T>(a: T | undefined) => a === undefined ? 1.0 : -a;
 >undefined : undefined
 >1.0 : 1.0
 >-a : double
->a : T & ({} | null)
+>a : Unmatched<T, undefined>
 
 // Only a `bigint` has bits.
 const d1 = <T extends double>(a: T, b: T) => [~a, a & b, a | b, a ^ b, a << b, a >> b, a >>> b];

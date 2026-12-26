@@ -819,7 +819,7 @@ func (w *conversionWalker) visitBinary(node *ast.Node) {
 		// Only these values of the left side can become the result.
 		kept := c.GetNonNullableType(left)
 		target := []*Type{w.getOperandTarget(node, kept), others}
-		// A type parameter `X` doesn't convert to `X & {}`, which the result has for it.
+		// A type parameter `X` doesn't convert to `Unmatched<X, undefined | null>`, which the result has for it.
 		target = append(target, core.Filter(left.Distributed(), w.isGeneric)...)
 		w.convert(binary.Left, c.getUnionType(target))
 		w.convert(binary.Right, w.getOperandTarget(node, w.typeOf(binary.Right)))

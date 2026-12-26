@@ -386,7 +386,7 @@ console.log(byName({ name: "x", age: 1 }), byName({ name: 1 }), byName({}));
 >name : Symbol(name, Decl(staticRecordConstraint.ts, 57, 51))
 >byName : Symbol(byName, Decl(staticRecordConstraint.ts, 56, 5))
 
-// A comparison with `undefined` or `null` adds a `{}` that every other value has.
+// After a comparison with `undefined` or `null`, the value can still be of every kind.
 const isDefinedThree = <T extends Data>(v: T | undefined): boolean => v !== undefined && v === 3;
 >isDefinedThree : Symbol(isDefinedThree, Decl(staticRecordConstraint.ts, 60, 5))
 >T : Symbol(T, Decl(staticRecordConstraint.ts, 60, 24))
@@ -475,16 +475,17 @@ console.log(describe("a"), describe({ a: 1 }), describe([1]), describe(1), descr
 >describe : Symbol(describe, Decl(staticRecordConstraint.ts, 66, 5))
 >undefined : Symbol(undefined)
 
-const present = <T>(v: T & {}): string => match(v, (s: string) => "text", (r: {}) => "record", rest => "other");
+const present = <T>(v: Unmatched<T, undefined | null>): string => match(v, (s: string) => "text", (r: {}) => "record", rest => "other");
 >present : Symbol(present, Decl(staticRecordConstraint.ts, 68, 5))
 >T : Symbol(T, Decl(staticRecordConstraint.ts, 68, 17))
 >v : Symbol(v, Decl(staticRecordConstraint.ts, 68, 20))
+>Unmatched : Symbol(Unmatched, Decl(lib.static.d.ts, --, --))
 >T : Symbol(T, Decl(staticRecordConstraint.ts, 68, 17))
 >match : Symbol(match, Decl(lib.static.d.ts, --, --))
 >v : Symbol(v, Decl(staticRecordConstraint.ts, 68, 20))
->s : Symbol(s, Decl(staticRecordConstraint.ts, 68, 52))
->r : Symbol(r, Decl(staticRecordConstraint.ts, 68, 75))
->rest : Symbol(rest, Decl(staticRecordConstraint.ts, 68, 94))
+>s : Symbol(s, Decl(staticRecordConstraint.ts, 68, 76))
+>r : Symbol(r, Decl(staticRecordConstraint.ts, 68, 99))
+>rest : Symbol(rest, Decl(staticRecordConstraint.ts, 68, 118))
 
 console.log(present<string>("a"), present<{ a: bigint }>({ a: 1 }), present<bigint[]>([1]));
 >console.log : Symbol(Console.log, Decl(lib.static.d.ts, --, --))

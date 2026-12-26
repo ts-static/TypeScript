@@ -169,7 +169,8 @@ declare const match: <T, R>(value: T, ...handlers: readonly ((value: never) => R
 
 /**
  * The values of type `T` that don't fit `Q`. In generic code, the later handlers of `match` receive this type: after
- * `(n: null) => ...`, a `T` is an `Unmatched<T, null>`.
+ * `(n: null) => ...`, a `T` is an `Unmatched<T, null>`. It is the same after `v !== null`, and after `v ?? other` a `T` is an
+ * `Unmatched<T, undefined | null>`.
  */
 // The checker decides this by the rules of `match`, and not by assignability.
 type Unmatched<T, Q> = T extends Q ? never : T;

@@ -141,7 +141,7 @@ func (p *conversionPlanner) getOpenTypes(t *Type) []*Type {
 // isOpenEnded reports whether a constraint says nothing about the kind of a value. A written `{}` accepts only records and
 // dictionaries.
 func (p *conversionPlanner) isOpenEnded(t *Type) bool {
-	return t.flags&(TypeFlagsAnyOrUnknown|TypeFlagsNonPrimitive) != 0 || p.c.isAnyPresentType(t)
+	return t.flags&(TypeFlagsAnyOrUnknown|TypeFlagsNonPrimitive) != 0
 }
 
 // getTargetProperty returns the type that a property has to fit, or nil if the type doesn't declare it.
@@ -416,8 +416,9 @@ func (p *conversionPlanner) getUnmatchedType(source *Type, target *Type) *Type {
 	if core.Every(p.getOpenTypes(source), func(t *Type) bool { return !isUnknownType(t) && p.relateOpenFit(t, target, true /*open*/).always }) {
 		return nil
 	}
+	source, target = p.c.joinTests(source, target)
 	symbol := p.c.getGlobalTypeAliasSymbol("Unmatched", 2 /*arity*/, false /*reportErrors*/)
-	if symbol == nil || p.mentionsTypeParameter(target) || p.holdsFunction(target) {
+	if symbol == nil || target.flags&TypeFlagsNever != 0 || p.mentionsTypeParameter(target) || p.holdsFunction(target) {
 		return source
 	}
 	return p.c.getTypeAliasInstantiation(symbol, []*Type{source, target}, nil)

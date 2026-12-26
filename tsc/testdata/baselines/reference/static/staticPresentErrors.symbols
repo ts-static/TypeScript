@@ -1,0 +1,278 @@
+//// [tests/cases/static/staticPresentErrors.ts] ////
+
+=== staticPresentErrors.ts ===
+// `T & {}` accepts only records and dictionaries, and a `T` after a comparison with `undefined` or `null` is an `Unmatched`.
+
+
+export {};
+
+const present = <T>(v: T | undefined, other: T & {}): T & {} => v ?? other;
+>present : Symbol(present, Decl(staticPresentErrors.ts, 5, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 5, 17))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 5, 20))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 5, 17))
+>other : Symbol(other, Decl(staticPresentErrors.ts, 5, 37))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 5, 17))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 5, 17))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 5, 20))
+>other : Symbol(other, Decl(staticPresentErrors.ts, 5, 37))
+
+const orRecord = <T extends {}>(v: T | undefined, other: T & {}): T & {} => v ?? other;
+>orRecord : Symbol(orRecord, Decl(staticPresentErrors.ts, 6, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 6, 18))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 6, 32))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 6, 18))
+>other : Symbol(other, Decl(staticPresentErrors.ts, 6, 49))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 6, 18))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 6, 18))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 6, 32))
+>other : Symbol(other, Decl(staticPresentErrors.ts, 6, 49))
+
+present<string>(undefined, "none");
+>present : Symbol(present, Decl(staticPresentErrors.ts, 5, 5))
+>undefined : Symbol(undefined)
+
+present<string[]>(undefined, ["none"]);
+>present : Symbol(present, Decl(staticPresentErrors.ts, 5, 5))
+>undefined : Symbol(undefined)
+
+present<() => string>(undefined, () => "none");
+>present : Symbol(present, Decl(staticPresentErrors.ts, 5, 5))
+>undefined : Symbol(undefined)
+
+present(undefined, "none");
+>present : Symbol(present, Decl(staticPresentErrors.ts, 5, 5))
+>undefined : Symbol(undefined)
+
+present<string | { a: 1 }>(undefined, "none");
+>present : Symbol(present, Decl(staticPresentErrors.ts, 5, 5))
+>a : Symbol(a, Decl(staticPresentErrors.ts, 11, 18))
+>undefined : Symbol(undefined)
+
+orRecord<string>(undefined, "none");
+>orRecord : Symbol(orRecord, Decl(staticPresentErrors.ts, 6, 5))
+>undefined : Symbol(undefined)
+
+// In other places
+type Records<T> = T & {};
+>Records : Symbol(Records, Decl(staticPresentErrors.ts, 12, 36))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 15, 13))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 15, 13))
+
+const text: Records<string> = "x";
+>text : Symbol(text, Decl(staticPresentErrors.ts, 16, 5))
+>Records : Symbol(Records, Decl(staticPresentErrors.ts, 12, 36))
+
+const list: Records<string[]> = ["x"];
+>list : Symbol(list, Decl(staticPresentErrors.ts, 17, 5))
+>Records : Symbol(Records, Decl(staticPresentErrors.ts, 12, 36))
+
+const error: Records<Error> = new Error("x");
+>error : Symbol(error, Decl(staticPresentErrors.ts, 18, 5))
+>Records : Symbol(Records, Decl(staticPresentErrors.ts, 12, 36))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+>Error : Symbol(Error, Decl(lib.static.d.ts, --, --))
+
+const union: Records<string | { a: 1 }> = "x";
+>union : Symbol(union, Decl(staticPresentErrors.ts, 19, 5))
+>Records : Symbol(Records, Decl(staticPresentErrors.ts, 12, 36))
+>a : Symbol(a, Decl(staticPresentErrors.ts, 19, 31))
+
+const inRecord: { v: Records<double> } = { v: 1.5 };
+>inRecord : Symbol(inRecord, Decl(staticPresentErrors.ts, 20, 5))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 20, 17))
+>Records : Symbol(Records, Decl(staticPresentErrors.ts, 12, 36))
+>double : Symbol(double, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 20, 42))
+
+// What may not be a record
+const a1 = <T>(v: T): T & {} => v;
+>a1 : Symbol(a1, Decl(staticPresentErrors.ts, 23, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 23, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 23, 15))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 23, 12))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 23, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 23, 15))
+
+const a2 = <T extends string>(v: T): T & {} => v;
+>a2 : Symbol(a2, Decl(staticPresentErrors.ts, 24, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 24, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 24, 30))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 24, 12))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 24, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 24, 30))
+
+const a3 = <T extends string | {}>(v: T): T & {} => v;
+>a3 : Symbol(a3, Decl(staticPresentErrors.ts, 25, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 25, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 25, 35))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 25, 12))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 25, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 25, 35))
+
+const a4 = <T extends string | {}>(v: T): (T & {})[] => [v];
+>a4 : Symbol(a4, Decl(staticPresentErrors.ts, 26, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 26, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 26, 35))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 26, 12))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 26, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 26, 35))
+
+const a5 = <T>(v: T | undefined): T & {} | null => v !== undefined && v !== null ? v : null;
+>a5 : Symbol(a5, Decl(staticPresentErrors.ts, 27, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 27, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 27, 15))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 27, 12))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 27, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 27, 15))
+>undefined : Symbol(undefined)
+>v : Symbol(v, Decl(staticPresentErrors.ts, 27, 15))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 27, 15))
+
+const a6 = <T>(v: T): {} | null => v !== undefined ? v : null;
+>a6 : Symbol(a6, Decl(staticPresentErrors.ts, 28, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 28, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 28, 15))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 28, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 28, 15))
+>undefined : Symbol(undefined)
+>v : Symbol(v, Decl(staticPresentErrors.ts, 28, 15))
+
+const a7 = <T>(v: T | undefined) => v !== undefined && v !== null ? { ...v, y: 2.0 } : null;
+>a7 : Symbol(a7, Decl(staticPresentErrors.ts, 29, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 29, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 29, 15))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 29, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 29, 15))
+>undefined : Symbol(undefined)
+>v : Symbol(v, Decl(staticPresentErrors.ts, 29, 15))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 29, 15))
+>y : Symbol(y, Decl(staticPresentErrors.ts, 29, 75))
+
+const a8 = <T>(v: T & {}): string => match(v, (s: string) => "text", rest => "record");
+>a8 : Symbol(a8, Decl(staticPresentErrors.ts, 30, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 30, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 30, 15))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 30, 12))
+>match : Symbol(match, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 30, 15))
+>s : Symbol(s, Decl(staticPresentErrors.ts, 30, 47))
+>rest : Symbol(rest, Decl(staticPresentErrors.ts, 30, 68))
+
+const a9 = <T extends string | undefined>(v: T): {} => v ?? {};
+>a9 : Symbol(a9, Decl(staticPresentErrors.ts, 31, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 31, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 31, 42))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 31, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 31, 42))
+
+// Too few tests
+const b1 = <T>(v: T, other: Unmatched<T, undefined | null>): Unmatched<T, undefined | null> => v !== undefined ? v : other;
+>b1 : Symbol(b1, Decl(staticPresentErrors.ts, 34, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 34, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 34, 15))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 34, 12))
+>other : Symbol(other, Decl(staticPresentErrors.ts, 34, 20))
+>Unmatched : Symbol(Unmatched, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 34, 12))
+>Unmatched : Symbol(Unmatched, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 34, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 34, 15))
+>undefined : Symbol(undefined)
+>v : Symbol(v, Decl(staticPresentErrors.ts, 34, 15))
+>other : Symbol(other, Decl(staticPresentErrors.ts, 34, 20))
+
+const b2 = <T>(v: T, other: Unmatched<T, undefined>): Unmatched<T, undefined> => v !== null ? v : other;
+>b2 : Symbol(b2, Decl(staticPresentErrors.ts, 35, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 35, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 35, 15))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 35, 12))
+>other : Symbol(other, Decl(staticPresentErrors.ts, 35, 20))
+>Unmatched : Symbol(Unmatched, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 35, 12))
+>Unmatched : Symbol(Unmatched, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 35, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 35, 15))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 35, 15))
+>other : Symbol(other, Decl(staticPresentErrors.ts, 35, 20))
+
+const b3 = <T>(v: T): Unmatched<T, undefined> => v;
+>b3 : Symbol(b3, Decl(staticPresentErrors.ts, 36, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 36, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 36, 15))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 36, 12))
+>Unmatched : Symbol(Unmatched, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 36, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 36, 15))
+
+const b4 = <T>(v: Unmatched<T, undefined>): Unmatched<T, null> => v;
+>b4 : Symbol(b4, Decl(staticPresentErrors.ts, 37, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 37, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 37, 15))
+>Unmatched : Symbol(Unmatched, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 37, 12))
+>Unmatched : Symbol(Unmatched, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 37, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 37, 15))
+
+const b5 = <T, U>(v: Unmatched<T, undefined | null>): Unmatched<U, undefined> => v;
+>b5 : Symbol(b5, Decl(staticPresentErrors.ts, 38, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 38, 12))
+>U : Symbol(U, Decl(staticPresentErrors.ts, 38, 14))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 38, 18))
+>Unmatched : Symbol(Unmatched, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 38, 12))
+>Unmatched : Symbol(Unmatched, Decl(lib.static.d.ts, --, --))
+>U : Symbol(U, Decl(staticPresentErrors.ts, 38, 14))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 38, 18))
+
+const b6 = <T>(v: Unmatched<T, undefined | null>): Unmatched<T, string> => v;
+>b6 : Symbol(b6, Decl(staticPresentErrors.ts, 39, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 39, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 39, 15))
+>Unmatched : Symbol(Unmatched, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 39, 12))
+>Unmatched : Symbol(Unmatched, Decl(lib.static.d.ts, --, --))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 39, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 39, 15))
+
+// The type in errors
+const c1 = <T>(v: T | undefined): string => v !== undefined ? v : "none";
+>c1 : Symbol(c1, Decl(staticPresentErrors.ts, 42, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 42, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 42, 15))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 42, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 42, 15))
+>undefined : Symbol(undefined)
+>v : Symbol(v, Decl(staticPresentErrors.ts, 42, 15))
+
+const c2 = <T>(v: T): string => v ?? "none";
+>c2 : Symbol(c2, Decl(staticPresentErrors.ts, 43, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 43, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 43, 15))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 43, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 43, 15))
+
+const c3 = <T>(v: T | undefined): bigint => v !== null && v !== undefined ? v.x : 0;
+>c3 : Symbol(c3, Decl(staticPresentErrors.ts, 44, 5))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 44, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 44, 15))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 44, 12))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 44, 15))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 44, 15))
+>undefined : Symbol(undefined)
+>v : Symbol(v, Decl(staticPresentErrors.ts, 44, 15))
+
+const c4: string[] = [1].map(v => ((<T>(v: T | undefined) => v !== undefined ? [v] : [])(v)));
+>c4 : Symbol(c4, Decl(staticPresentErrors.ts, 45, 5))
+>[1].map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>map : Symbol(Array.map, Decl(lib.static.d.ts, --, --))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 45, 29))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 45, 37))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 45, 40))
+>T : Symbol(T, Decl(staticPresentErrors.ts, 45, 37))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 45, 40))
+>undefined : Symbol(undefined)
+>v : Symbol(v, Decl(staticPresentErrors.ts, 45, 40))
+>v : Symbol(v, Decl(staticPresentErrors.ts, 45, 29))
+

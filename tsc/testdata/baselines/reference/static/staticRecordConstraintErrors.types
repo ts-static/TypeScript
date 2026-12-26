@@ -514,37 +514,37 @@ const c2 = <T extends {} | string>(v: T) => ({ ...v });
 >v : T
 
 const c3 = <T>(v: T | undefined) => v !== undefined ? { ...v } : {};
->c3 : <T>(v: T | undefined) => (T & null) | (T & {}) | {}
-><T>(v: T | undefined) => v !== undefined ? { ...v } : {} : <T>(v: T | undefined) => (T & null) | (T & {}) | {}
+>c3 : <T>(v: T | undefined) => Unmatched<T, undefined> | {}
+><T>(v: T | undefined) => v !== undefined ? { ...v } : {} : <T>(v: T | undefined) => Unmatched<T, undefined> | {}
 >v : T | undefined
->v !== undefined ? { ...v } : {} : (T & ({} | null)) | {}
+>v !== undefined ? { ...v } : {} : Unmatched<T, undefined> | {}
 >v !== undefined : boolean
 >v : T | undefined
 >undefined : undefined
->{ ...v } : T & ({} | null)
->v : T & ({} | null)
+>{ ...v } : Unmatched<T, undefined>
+>v : Unmatched<T, undefined>
 >{} : {}
 
-// `T & {}` can still be a text.
+// After `??`, a `T` can still be a text.
 const orEmpty = <T>(v: T | undefined) => v ?? {};
->orEmpty : <T>(v: T | undefined) => (T & {}) | {}
-><T>(v: T | undefined) => v ?? {} : <T>(v: T | undefined) => (T & {}) | {}
+>orEmpty : <T>(v: T | undefined) => Unmatched<T, null | undefined> | {}
+><T>(v: T | undefined) => v ?? {} : <T>(v: T | undefined) => Unmatched<T, null | undefined> | {}
 >v : T | undefined
->v ?? {} : (T & {}) | {}
+>v ?? {} : Unmatched<T, null | undefined> | {}
 >v : T | undefined
 >{} : {}
 
 const d1: {} = orEmpty("x");
 >d1 : {}
 >orEmpty("x") : "x" | {}
->orEmpty : <T>(v: T | undefined) => (T & {}) | {}
+>orEmpty : <T>(v: T | undefined) => Unmatched<T, null | undefined> | {}
 >"x" : "x"
 
 const d2 = <T>(v: T | undefined): {} => v ?? {};
 >d2 : <T>(v: T | undefined) => {}
 ><T>(v: T | undefined): {} => v ?? {} : <T>(v: T | undefined) => {}
 >v : T | undefined
->v ?? {} : (T & {}) | {}
+>v ?? {} : Unmatched<T, null | undefined> | {}
 >v : T | undefined
 >{} : {}
 
@@ -554,17 +554,17 @@ d2("x");
 >"x" : "x"
 
 const d3 = <T extends string | undefined>(v: T) => v ?? {};
->d3 : <T extends string | undefined>(v: T) => (T & {}) | {}
-><T extends string | undefined>(v: T) => v ?? {} : <T extends string | undefined>(v: T) => (T & {}) | {}
+>d3 : <T extends string | undefined>(v: T) => Unmatched<T, undefined> | {}
+><T extends string | undefined>(v: T) => v ?? {} : <T extends string | undefined>(v: T) => Unmatched<T, undefined> | {}
 >v : T
->v ?? {} : (T & {}) | {}
+>v ?? {} : Unmatched<T, undefined> | {}
 >v : T
 >{} : {}
 
 const d4: {} = d3("x");
 >d4 : {}
 >d3("x") : "x" | {}
->d3 : <T extends string | undefined>(v: T) => (T & {}) | {}
+>d3 : <T extends string | undefined>(v: T) => Unmatched<T, undefined> | {}
 >"x" : "x"
 
 export {};

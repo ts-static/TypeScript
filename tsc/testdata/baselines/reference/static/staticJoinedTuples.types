@@ -480,11 +480,11 @@ print([mixed<G>([], [f])[0], mixed<G>([g], [f])[0]]);
 
 // `??`, also for a type parameter that includes `undefined`
 const either1 = <X, Y>(x: X | undefined, y: Y) => x ?? y;
->either1 : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
-><X, Y>(x: X | undefined, y: Y) => x ?? y : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
+>either1 : <X, Y>(x: X | undefined, y: Y) => Unmatched<X, null | undefined> | Y
+><X, Y>(x: X | undefined, y: Y) => x ?? y : <X, Y>(x: X | undefined, y: Y) => Unmatched<X, null | undefined> | Y
 >x : X | undefined
 >y : Y
->x ?? y : (X & {}) | Y
+>x ?? y : Unmatched<X, null | undefined> | Y
 >x : X | undefined
 >y : Y
 
@@ -493,28 +493,28 @@ print([either1<F, G>(f, g), either1<F, G>(undefined, g), either1<G, F>(g, f), ei
 >print : (vs: U[]) => void
 >[either1<F, G>(f, g), either1<F, G>(undefined, g), either1<G, F>(g, f), either1<F | G, H>(g, h)] : (F | G | H)[]
 >either1<F, G>(f, g) : F | G
->either1 : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
+>either1 : <X, Y>(x: X | undefined, y: Y) => Unmatched<X, null | undefined> | Y
 >f : F
 >g : G
 >either1<F, G>(undefined, g) : F | G
->either1 : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
+>either1 : <X, Y>(x: X | undefined, y: Y) => Unmatched<X, null | undefined> | Y
 >undefined : undefined
 >g : G
 >either1<G, F>(g, f) : G | F
->either1 : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
+>either1 : <X, Y>(x: X | undefined, y: Y) => Unmatched<X, null | undefined> | Y
 >g : G
 >f : F
 >either1<F | G, H>(g, h) : F | G | H
->either1 : <X, Y>(x: X | undefined, y: Y) => (X & {}) | Y
+>either1 : <X, Y>(x: X | undefined, y: Y) => Unmatched<X, null | undefined> | Y
 >g : G
 >h : H
 
 const either2 = <X>(x: X, y: G) => x ?? y;
->either2 : <X>(x: X, y: G) => (X & {}) | G
-><X>(x: X, y: G) => x ?? y : <X>(x: X, y: G) => (X & {}) | G
+>either2 : <X>(x: X, y: G) => Unmatched<X, null | undefined> | G
+><X>(x: X, y: G) => x ?? y : <X>(x: X, y: G) => Unmatched<X, null | undefined> | G
 >x : X
 >y : G
->x ?? y : (X & {}) | G
+>x ?? y : Unmatched<X, null | undefined> | G
 >x : X
 >y : G
 
@@ -523,11 +523,11 @@ print([either2<F | undefined>(f, g), either2<F | undefined>(undefined, g)]);
 >print : (vs: U[]) => void
 >[either2<F | undefined>(f, g), either2<F | undefined>(undefined, g)] : (F | G)[]
 >either2<F | undefined>(f, g) : F | G
->either2 : <X>(x: X, y: G) => (X & {}) | G
+>either2 : <X>(x: X, y: G) => Unmatched<X, null | undefined> | G
 >f : F
 >g : G
 >either2<F | undefined>(undefined, g) : F | G
->either2 : <X>(x: X, y: G) => (X & {}) | G
+>either2 : <X>(x: X, y: G) => Unmatched<X, null | undefined> | G
 >undefined : undefined
 >g : G
 

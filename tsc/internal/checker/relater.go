@@ -3290,6 +3290,9 @@ func (r *Relater) typeRelatedToEachType(source *Type, target *Type, reportErrors
 	result := TernaryTrue
 	targetTypes := target.Types()
 	for _, targetType := range targetTypes {
+		if r.mayBeNoRecord(source, targetType) {
+			return TernaryFalse
+		}
 		related := r.isRelatedToEx(source, targetType, RecursionFlagsTarget, reportErrors /*headMessage*/, nil, intersectionState)
 		if related == TernaryFalse {
 			return TernaryFalse
@@ -4047,6 +4050,9 @@ func (r *Relater) structuredTypeRelatedToWorker(source *Type, target *Type, repo
 			return TernaryMaybe
 		}
 		if target.flags&TypeFlagsConditional != 0 {
+			if r.rulesOutMore(source, target) {
+				return TernaryTrue
+			}
 			// The constituent types of an uninstantiated distributive conditional type reference the distributed
 			// form of the check type parameter. Normalize both sides to their non-distributed form such that the
 			// comparison doesn't depend on whether either side has been instantiated.

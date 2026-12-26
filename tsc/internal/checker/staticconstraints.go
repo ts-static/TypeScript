@@ -25,6 +25,13 @@ import (
 //     `undefined`, or a record where the constraint has a dictionary.
 func (c *Checker) satisfiesWithoutConversion(source *Type, constraint *Type) bool {
 	constraint = c.withoutData(constraint)
+	if c.static && source.flags&TypeFlagsSubstitution != 0 && c.isEmptyConstraint(source.AsSubstitutionType().constraint) {
+		// The condition of a type such as `T extends {} ? Box<T> : 0` goes by assignability, so `T` can still be a text.
+		source = source.AsSubstitutionType().baseType
+		if !c.isTypeAssignableTo(source, constraint) {
+			return false
+		}
+	}
 	if !c.static || source == constraint || !c.isTypeAssignableTo(source, constraint) {
 		return true
 	}
@@ -96,28 +103,4 @@ func (c *Checker) explainEmptyConstraint(diagnostic *ast.Diagnostic, node *ast.N
 			diagnostic.AddMessageChain(createDiagnosticForNode(node, diagnostics.The_constraint_accepts_only_records_and_dictionaries_Leave_it_out_as_in_T_to_accept_every_value_or_list_the_types_as_in_T_extends_string_double))
 		}
 	}
-}
-
-// isAnyPresentType reports whether a type is the `{}` that a comparison such as `v !== undefined` adds to the type of `v`, or the
-// constraint of `T & {}`. It is another type than a written `{}`, and stands for every value except `null` and `undefined`.
-func (c *Checker) isAnyPresentType(t *Type) bool {
-	return t == c.emptyObjectType || t == c.unknownEmptyObjectType
-}
-
-// keepsBesideRecord reports whether a union keeps a type such as `T & {}`, a `T` without `null` and `undefined`, next to a record.
-// TypeScript takes it for a subtype of `{}` and would leave it out, but it can stand for a text.
-func (c *Checker) keepsBesideRecord(t *Type, record *Type) bool {
-	return c.static && record.flags&TypeFlagsObject != 0 && t.flags&TypeFlagsIntersection != 0 &&
-		core.Some(t.Types(), func(t *Type) bool { return t.flags&TypeFlagsInstantiable != 0 }) &&
-		core.Some(t.Types(), func(t *Type) bool { return t == c.emptyTypeLiteralType || c.isAnyPresentType(t) })
-}
-
-// getPresentConstraint returns the constraint of an intersection, given the constraints of its parts. In `T & {}`, the `{}` only says
-// that the value isn't `null` or `undefined`, unless `{}` is also the constraint of `T`.
-func (c *Checker) getPresentConstraint(types []*Type, constraints []*Type, constraint *Type) *Type {
-	isEmpty := func(t *Type) bool { return t == c.emptyTypeLiteralType }
-	if c.static && isEmpty(constraint) && core.CountWhere(constraints, isEmpty) <= core.CountWhere(types, isEmpty) {
-		return c.unknownEmptyObjectType
-	}
-	return constraint
 }

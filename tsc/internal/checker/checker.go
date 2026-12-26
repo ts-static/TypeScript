@@ -27456,6 +27456,11 @@ func (c *Checker) getIntersectionTypeEx(types []*Type, flags IntersectionFlags, 
 		includes&TypeFlagsVoidLike != 0 && includes&(TypeFlagsDisjointDomains&^TypeFlagsVoidLike) != 0 {
 		return c.neverType
 	}
+	if c.static && includes&TypeFlagsIncludesEmptyObject != 0 && flags&IntersectionFlagsNoSupertypeReduction == 0 {
+		if result := c.getIntersectionWithEmptyRecord(typeSet); result != nil {
+			return result
+		}
+	}
 	if includes&(TypeFlagsTemplateLiteral|TypeFlagsStringMapping) != 0 && includes&TypeFlagsStringLiteral != 0 {
 		var isEmptySet bool
 		typeSet, isEmptySet = c.extractRedundantTemplateLiterals(typeSet)
@@ -27508,7 +27513,7 @@ func (c *Checker) getIntersectionTypeEx(types []*Type, flags IntersectionFlags, 
 		typeVariable := typeSet[typeVarIndex]
 		primitiveType := typeSet[1-typeVarIndex]
 		if typeVariable.flags&TypeFlagsTypeVariable != 0 && (primitiveType.flags&(TypeFlagsPrimitive|TypeFlagsNonPrimitive) != 0 && !c.isGenericStringLikeType(primitiveType) ||
-			includes&TypeFlagsIncludesEmptyObject != 0) {
+			!c.static && includes&TypeFlagsIncludesEmptyObject != 0) {
 			// We have an intersection T & P or P & T, where T is a type variable and P is a primitive type, the object type, or {}.
 			constraint := c.getBaseConstraintOfType(typeVariable)
 			// Check that T's constraint is similarly composed of primitive types, the object type, or {}.
@@ -29020,7 +29025,7 @@ func (c *Checker) computeBaseConstraint(t *Type, stack []baseConstraintFrame) *T
 		case t.flags&TypeFlagsUnion != 0 && len(constraints) == len(types):
 			return c.getUnionType(constraints)
 		case t.flags&TypeFlagsIntersection != 0 && len(constraints) != 0:
-			return c.getPresentConstraint(types, constraints, c.getIntersectionType(constraints))
+			return c.getIntersectionType(constraints)
 		}
 		return nil
 	case t.flags&TypeFlagsIndex != 0:
@@ -32594,6 +32599,11 @@ func (c *Checker) hasTypeFacts(t *Type, mask TypeFacts) bool {
 }
 
 func (c *Checker) getTypeFactsWorker(t *Type, callerOnlyNeeds TypeFacts) TypeFacts {
+	if c.static && t.flags&TypeFlagsInstantiable != 0 {
+		if ruledOut := c.getFactsOfRuledOut(t); ruledOut != 0 {
+			return c.getTypeFactsWorker(core.OrElse(c.getBaseConstraintOfType(t), c.unknownType), callerOnlyNeeds) &^ ruledOut
+		}
+	}
 	if t.flags&(TypeFlagsIntersection|TypeFlagsInstantiable) != 0 {
 		t = c.getBaseConstraintOfType(t)
 		if t == nil {
@@ -32772,6 +32782,9 @@ func (c *Checker) getTypeWithFacts(t *Type, include TypeFacts) *Type {
 // instantiable types with {}, {} | null, or {} | undefined in order to remove null and/or undefined.
 func (c *Checker) getAdjustedTypeWithFacts(t *Type, facts TypeFacts) *Type {
 	reduced := c.recombineUnknownType(c.getTypeWithFacts(core.IfElse(c.strictNullChecks && t.flags&TypeFlagsUnknown != 0, c.unknownUnionType, t), facts))
+	if c.static {
+		return c.removeRuledOut(t, reduced, facts)
+	}
 	if c.strictNullChecks {
 		switch facts {
 		case TypeFactsNEUndefined:

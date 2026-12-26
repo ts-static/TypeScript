@@ -1,0 +1,109 @@
+//// [tests/cases/static/staticPresentDeclaration.ts] ////
+
+=== staticPresentDeclaration.ts ===
+// The types of values after a comparison with `undefined` or `null` in declaration files
+
+
+export const list = <T>(v: T | undefined) => v !== undefined ? [v] : [];
+>list : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+><T>(v: T | undefined) => v !== undefined ? [v] : [] : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+>v : T | undefined
+>v !== undefined ? [v] : [] : Unmatched<T, undefined>[]
+>v !== undefined : boolean
+>v : T | undefined
+>undefined : undefined
+>[v] : Unmatched<T, undefined>[]
+>v : Unmatched<T, undefined>
+>[] : []
+
+export const orElse = <T, U>(v: T | null, other: U) => v ?? other;
+>orElse : <T, U>(v: T | null, other: U) => Unmatched<T, null | undefined> | U
+><T, U>(v: T | null, other: U) => v ?? other : <T, U>(v: T | null, other: U) => Unmatched<T, null | undefined> | U
+>v : T | null
+>other : U
+>v ?? other : Unmatched<T, null | undefined> | U
+>v : T | null
+>other : U
+
+export const both = <T>(v: T) => v !== undefined && v !== null ? { v } : null;
+>both : <T>(v: T) => { v: Unmatched<T, null | undefined>; } | null
+><T>(v: T) => v !== undefined && v !== null ? { v } : null : <T>(v: T) => { v: Unmatched<T, null | undefined>; } | null
+>v : T
+>v !== undefined && v !== null ? { v } : null : { v: Unmatched<T, null | undefined>; } | null
+>v !== undefined && v !== null : boolean
+>v !== undefined : boolean
+>v : T
+>undefined : undefined
+>v !== null : boolean
+>v : Unmatched<T, undefined>
+>{ v } : { v: Unmatched<T, null | undefined>; }
+>v : Unmatched<T, null | undefined>
+
+export const matched = <T>(v: T) => match(v, (n: null) => null, (u: undefined) => null, rest => ({ v: rest }));
+>matched : <T>(v: T) => { v: Unmatched<T, null | undefined>; } | null
+><T>(v: T) => match(v, (n: null) => null, (u: undefined) => null, rest => ({ v: rest })) : <T>(v: T) => { v: Unmatched<T, null | undefined>; } | null
+>v : T
+>match(v, (n: null) => null, (u: undefined) => null, rest => ({ v: rest })) : { v: Unmatched<T, null | undefined>; } | null
+>match : <T_1, R>(value: T_1, ...handlers: readonly ((value: never) => R)[]) => R
+>v : T
+>(n: null) => null : (n: null) => null
+>n : null
+>(u: undefined) => null : (u: undefined) => null
+>u : undefined
+>rest => ({ v: rest }) : (rest: Unmatched<T, null | undefined>) => { v: Unmatched<T, null | undefined>; }
+>rest : Unmatched<T, null | undefined>
+>({ v: rest }) : { v: Unmatched<T, null | undefined>; }
+>{ v: rest } : { v: Unmatched<T, null | undefined>; }
+>v : Unmatched<T, null | undefined>
+>rest : Unmatched<T, null | undefined>
+
+export const property = <T extends { a?: string }>(v: T, a: T["a"]) => a !== undefined ? a : v.a ?? "none";
+>property : <T extends { a?: string; }>(v: T, a: T["a"]) => string
+><T extends { a?: string }>(v: T, a: T["a"]) => a !== undefined ? a : v.a ?? "none" : <T extends { a?: string; }>(v: T, a: T["a"]) => string
+>a : string | undefined
+>v : T
+>a : T["a"]
+>a !== undefined ? a : v.a ?? "none" : string
+>a !== undefined : boolean
+>a : T["a"]
+>undefined : undefined
+>a : Unmatched<T["a"], undefined>
+>v.a ?? "none" : string
+>v.a : string | undefined
+>v : T
+>a : string | undefined
+>"none" : "none"
+
+export const byKey = <T, K extends keyof T>(v: T | undefined, k: K) => v?.[k];
+>byKey : <T, K extends keyof T>(v: T | undefined, k: K) => Unmatched<T, null | undefined>[K] | undefined
+><T, K extends keyof T>(v: T | undefined, k: K) => v?.[k] : <T, K extends keyof T>(v: T | undefined, k: K) => Unmatched<T, null | undefined>[K] | undefined
+>v : T | undefined
+>k : K
+>v?.[k] : Unmatched<T, null | undefined>[K] | undefined
+>v : T | undefined
+>k : K
+
+export const fixed = (v: string | undefined) => v ?? "none";
+>fixed : (v: string | undefined) => string
+>(v: string | undefined) => v ?? "none" : (v: string | undefined) => string
+>v : string | undefined
+>v ?? "none" : string
+>v : string | undefined
+>"none" : "none"
+
+export const called = list("a");
+>called : string[]
+>list("a") : string[]
+>list : <T>(v: T | undefined) => Unmatched<T, undefined>[]
+>"a" : "a"
+
+export const records = <T>(v: T & {}) => ({ ...v, y: 2.0 });
+>records : <T>(v: T & {}) => Omit<T, "y"> & { y: double; }
+><T>(v: T & {}) => ({ ...v, y: 2.0 }) : <T>(v: T & {}) => Omit<T, "y"> & { y: double; }
+>v : T & {}
+>({ ...v, y: 2.0 }) : Omit<T, "y"> & { y: double; }
+>{ ...v, y: 2.0 } : Omit<T, "y"> & { y: double; }
+>v : T & {}
+>y : double
+>2.0 : 2.0
+

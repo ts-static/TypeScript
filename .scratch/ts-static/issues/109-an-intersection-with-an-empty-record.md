@@ -1,6 +1,6 @@
 # `T & {}` accepts only records and dictionaries
 
-Status: ready-for-agent
+Status: done
 Priority: normal
 Milestone: 1b
 Blocked by: 91, which moves code in the same files
@@ -41,8 +41,23 @@ The first one is an error today, because `v ?? other` has the type `(T & {}) | U
 
 ## Done when
 
-- [ ] `present<string>` is an error with `T & {}`, and compiles with `Unmatched<T, undefined>`
-- [ ] A test with `!==`, `??` and a `match` give the same type
-- [ ] No type of the compiler contains a `{}` that accepts a text, also not in errors and in `.d.ts` files
-- [ ] `{ ...v, y: 2.0 }` compiles for a `v: T & {}`
-- [ ] The type theory and the spec describe it
+- [x] `present<string>` is an error with `T & {}`, and compiles with `Unmatched<T, undefined>`
+- [x] A test with `!==`, `??` and a `match` give the same type
+- [x] No type of the compiler contains a `{}` that accepts a text, also not in errors and in `.d.ts` files
+- [x] `{ ...v, y: 2.0 }` compiles for a `v: T & {}`
+- [x] The type theory and the spec describe it
+
+## Comments
+
+Done on 2026-12-26, see `checker/staticpresent.go`. Covered by `staticPresent`, `staticPresentErrors` and `staticPresentDeclaration`. Follows from the decision:
+
+- `Unmatched<T, undefined>` and `Unmatched<T, null>` join: after two tests or handlers, in either order, the type is `Unmatched<T, undefined | null>`. That changes the type of `rest` after `(u: undefined) => …, (n: null) => …`, which was `Unmatched<Unmatched<T, undefined>, null>`. A handler for another type between them keeps them apart.
+- The compiler prints it as `Unmatched<T, null | undefined>`, because it prints `null` and `undefined` last and in this order in every union. Both spellings are the same type.
+- What `T` can't be is left out: `Unmatched<T, undefined>` after `v ?? other` with `T extends string | undefined`
+- `Unmatched<T, undefined | null>` converts to `Unmatched<T, undefined>`, because it rules out more. `present` needs that, as `??` also tests for `null`.
+- `T & {}` is `never` for a text, a number, an array, a function and a class, and the union of the members that are records for a union. So the error for `present<string>(undefined, "none")` names the type `never`. A written `string & {}` stays an error of its own, 18210.
+- `v ?? other` doesn't convert to `T & {}` any more, unless `T` is always a record. `(v: T): T & {} => v` is an error for a `T extends string | {}`.
+- `v?.[key]` has the type `Unmatched<T, undefined | null>[K] | undefined`, which converts to `T[K] | undefined`
+- In `T extends {} ? Box<T> : 0`, `T` still doesn't satisfy `Box<T extends {}>`, because the condition goes by assignability until ticket 136
+
+The error `'a' is possibly 'null'` next to "Operator '-' cannot be applied" is gone for `a !== undefined && -a`. It was a second error for the same place.

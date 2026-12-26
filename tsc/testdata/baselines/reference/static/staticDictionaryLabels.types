@@ -1098,11 +1098,11 @@ const k1 = <T>(d: D<T>, o: T): T => { if (d.a === undefined) return o; const e =
 >a : T | undefined
 >undefined : undefined
 >o : T
->e : { [key: string]: T; a: T & ({} | null); }
->d : { [key: string]: T; a: T & ({} | null); }
->e.a : T & ({} | null)
->e : { [key: string]: T; a: T & ({} | null); }
->a : T & ({} | null)
+>e : { [key: string]: T; a: Unmatched<T, undefined>; }
+>d : { [key: string]: T; a: Unmatched<T, undefined>; }
+>e.a : Unmatched<T, undefined>
+>e : { [key: string]: T; a: Unmatched<T, undefined>; }
+>a : Unmatched<T, undefined>
 
 console.log(show3(k1<S | B>({ a: b }, s)), show3(k1<B>({ a: b }, b)), k1({}, 1));
 >console.log(show3(k1<S | B>({ a: b }, s)), show3(k1<B>({ a: b }, b)), k1({}, 1)) : void
@@ -1131,12 +1131,12 @@ console.log(show3(k1<S | B>({ a: b }, s)), show3(k1<B>({ a: b }, b)), k1({}, 1))
 >1 : 1
 
 const k2 = <T>(v: { d: D<T>; n: T }) => v.d.a !== undefined ? v : null;
->k2 : <T>(v: { d: D<T>; n: T; }) => { d: { [key: string]: T; a: T & ({} | null); }; n: T; } | null
-><T>(v: { d: D<T>; n: T }) => v.d.a !== undefined ? v : null : <T>(v: { d: D<T>; n: T; }) => { d: { [key: string]: T; a: T & ({} | null); }; n: T; } | null
+>k2 : <T>(v: { d: D<T>; n: T; }) => { d: { [key: string]: T; a: Unmatched<T, undefined>; }; n: T; } | null
+><T>(v: { d: D<T>; n: T }) => v.d.a !== undefined ? v : null : <T>(v: { d: D<T>; n: T; }) => { d: { [key: string]: T; a: Unmatched<T, undefined>; }; n: T; } | null
 >v : { d: D<T>; n: T; }
 >d : D<T>
 >n : T
->v.d.a !== undefined ? v : null : { d: { [key: string]: T; a: T & ({} | null); }; n: T; } | null
+>v.d.a !== undefined ? v : null : { d: { [key: string]: T; a: Unmatched<T, undefined>; }; n: T; } | null
 >v.d.a !== undefined : boolean
 >v.d.a : T | undefined
 >v.d : D<T>
@@ -1144,12 +1144,12 @@ const k2 = <T>(v: { d: D<T>; n: T }) => v.d.a !== undefined ? v : null;
 >d : D<T>
 >a : T | undefined
 >undefined : undefined
->v : { d: { [key: string]: T; a: T & ({} | null); }; n: T; }
+>v : { d: { [key: string]: T; a: Unmatched<T, undefined>; }; n: T; }
 
 const K2 = k2<B>({ d: { a: b, c: b }, n: b });
 >K2 : { d: { [key: string]: B; a: B; }; n: B; } | null
 >k2<B>({ d: { a: b, c: b }, n: b }) : { d: { [key: string]: B; a: B; }; n: B; } | null
->k2 : <T>(v: { d: D<T>; n: T; }) => { d: { [key: string]: T; a: T & ({} | null); }; n: T; } | null
+>k2 : <T>(v: { d: D<T>; n: T; }) => { d: { [key: string]: T; a: Unmatched<T, undefined>; }; n: T; } | null
 >{ d: { a: b, c: b }, n: b } : { d: { a: B; c: B; }; n: B; }
 >d : { a: B; c: B; }
 >{ a: b, c: b } : { a: B; c: B; }
@@ -1186,18 +1186,18 @@ console.log(show3(K2?.d.a), show3(K2?.d["c"]), show3(K2?.n));
 >n : B | undefined
 
 const k3 = <T>(d: D<T>, w: S) => d.a !== undefined ? { ...d, w } : null;
->k3 : <T>(d: D<T>, w: S) => { [x: string]: T | (T & ({} | null)) | S; w: S; a: T & ({} | null); } | null
-><T>(d: D<T>, w: S) => d.a !== undefined ? { ...d, w } : null : <T>(d: D<T>, w: S) => { [x: string]: T | (T & ({} | null)) | S; w: S; a: T & ({} | null); } | null
+>k3 : <T>(d: D<T>, w: S) => { [x: string]: T | Unmatched<T, undefined> | S; w: S; a: Unmatched<T, undefined>; } | null
+><T>(d: D<T>, w: S) => d.a !== undefined ? { ...d, w } : null : <T>(d: D<T>, w: S) => { [x: string]: T | Unmatched<T, undefined> | S; w: S; a: Unmatched<T, undefined>; } | null
 >d : D<T>
 >w : S
->d.a !== undefined ? { ...d, w } : null : { [x: string]: T | (T & ({} | null)) | S; w: S; a: T & ({} | null); } | null
+>d.a !== undefined ? { ...d, w } : null : { [x: string]: T | Unmatched<T, undefined> | S; w: S; a: Unmatched<T, undefined>; } | null
 >d.a !== undefined : boolean
 >d.a : T | undefined
 >d : D<T>
 >a : T | undefined
 >undefined : undefined
->{ ...d, w } : { [x: string]: T | (T & ({} | null)) | S; w: S; a: T & ({} | null); }
->d : { [key: string]: T; a: T & ({} | null); }
+>{ ...d, w } : { [x: string]: T | Unmatched<T, undefined> | S; w: S; a: Unmatched<T, undefined>; }
+>d : { [key: string]: T; a: Unmatched<T, undefined>; }
 >w : S
 
 console.log(show3(k3<B>({ a: b, x: b }, s)?.a), show3(k3<B>({ a: b, x: b }, s)?.w), show3(k3<B>({ a: b, x: b }, s)?.["x"]));
@@ -1209,7 +1209,7 @@ console.log(show3(k3<B>({ a: b, x: b }, s)?.a), show3(k3<B>({ a: b, x: b }, s)?.
 >show3 : (v: S | B | C | undefined) => string
 >k3<B>({ a: b, x: b }, s)?.a : B | undefined
 >k3<B>({ a: b, x: b }, s) : { [x: string]: B | S; w: S; a: B; } | null
->k3 : <T>(d: D<T>, w: S) => { [x: string]: T | (T & ({} | null)) | S; w: S; a: T & ({} | null); } | null
+>k3 : <T>(d: D<T>, w: S) => { [x: string]: T | Unmatched<T, undefined> | S; w: S; a: Unmatched<T, undefined>; } | null
 >{ a: b, x: b } : { a: B; x: B; }
 >a : B
 >b : B
@@ -1221,7 +1221,7 @@ console.log(show3(k3<B>({ a: b, x: b }, s)?.a), show3(k3<B>({ a: b, x: b }, s)?.
 >show3 : (v: S | B | C | undefined) => string
 >k3<B>({ a: b, x: b }, s)?.w : S | undefined
 >k3<B>({ a: b, x: b }, s) : { [x: string]: B | S; w: S; a: B; } | null
->k3 : <T>(d: D<T>, w: S) => { [x: string]: T | (T & ({} | null)) | S; w: S; a: T & ({} | null); } | null
+>k3 : <T>(d: D<T>, w: S) => { [x: string]: T | Unmatched<T, undefined> | S; w: S; a: Unmatched<T, undefined>; } | null
 >{ a: b, x: b } : { a: B; x: B; }
 >a : B
 >b : B
@@ -1233,7 +1233,7 @@ console.log(show3(k3<B>({ a: b, x: b }, s)?.a), show3(k3<B>({ a: b, x: b }, s)?.
 >show3 : (v: S | B | C | undefined) => string
 >k3<B>({ a: b, x: b }, s)?.["x"] : B | S | undefined
 >k3<B>({ a: b, x: b }, s) : { [x: string]: B | S; w: S; a: B; } | null
->k3 : <T>(d: D<T>, w: S) => { [x: string]: T | (T & ({} | null)) | S; w: S; a: T & ({} | null); } | null
+>k3 : <T>(d: D<T>, w: S) => { [x: string]: T | Unmatched<T, undefined> | S; w: S; a: Unmatched<T, undefined>; } | null
 >{ a: b, x: b } : { a: B; x: B; }
 >a : B
 >b : B

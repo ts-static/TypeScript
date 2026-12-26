@@ -168,13 +168,13 @@ const k2 = (v) => v.d.a !== undefined ? v : null;
 const K2 = k2({ d: { a: b, c: b }, n: b });
 __console.log(show3(__convert_60(K2?.d.a)), show3(__convert_60(K2?.d["c"])), show3(__convert_60(K2?.n)));
 const k3 = (d, w) => __convert_63(d.a !== undefined ? __convert_62({ ...__convert_61(d), w }) : null);
-const k3_1 = (d, w) => d.a !== undefined ? { ...__convert_66(__convert_65(d)), w } : null;
-__console.log(show3(__convert_60(k3_1({ a: b, x: b }, s)?.a)), show3(__convert_67(k3_1({ a: b, x: b }, s)?.w)), show3(__convert_68(k3_1({ a: b, x: b }, s)?.["x"])));
+const k3_1 = (d, w) => d.a !== undefined ? { ...__convert_65(d), w } : null;
+__console.log(show3(__convert_60(k3_1({ a: b, x: b }, s)?.a)), show3(__convert_66(k3_1({ a: b, x: b }, s)?.w)), show3(__convert_67(k3_1({ a: b, x: b }, s)?.["x"])));
 // Properties without functions, and records with functions and numbers
 const w1 = { [key("a")]: __label_1(b, 0), [key("b")]: __label_1(s, 1), n: 1n };
-const w2 = { n: __convert_69({ f: b, x: 1n }), [key("a")]: __convert_70({ f: s, x: 2n }), m: { f: b, x: 3n } };
-const w3 = __convert_71({ n: 1n, [key("a")]: __label_1(b, 0), [key("b")]: __label_1(s, 1) });
-console.log(w1.n, show(__convert_2(w2.n.f)), show(__convert_73(w2["a"]?.f)), show(__label_1(w2.m.f, 1)), w2.m.x, w3.n === 1.0); // 1n B 3 S s B 3 3n true
+const w2 = { n: __convert_68({ f: b, x: 1n }), [key("a")]: __convert_69({ f: s, x: 2n }), m: { f: b, x: 3n } };
+const w3 = __convert_70({ n: 1n, [key("a")]: __label_1(b, 0), [key("b")]: __label_1(s, 1) });
+console.log(w1.n, show(__convert_2(w2.n.f)), show(__convert_72(w2["a"]?.f)), show(__label_1(w2.m.f, 1)), w2.m.x, w3.n === 1.0); // 1n B 3 S s B 3 3n true
 // Methods
 const m1 = { m() { return "m"; }, [key("z")]: s, n: { p: 1n } };
 __console.log((v_2 => typeof v_2 === "function" ? ((f) => f())(v_2) : (rest => "rest")(v_2))(m1.m), (v_3 => typeof v_3 === "function" ? ((f) => f())(v_3) : (rest => "rest")(v_3))(m1["z"])); // m s
@@ -384,27 +384,24 @@ function __convert_65(v) {
     return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "a" ? e : __label_1(e, 0)]));
 }
 function __convert_66(v) {
-    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, k === "a" ? e : __label_1(e, 0)]));
-}
-function __convert_67(v) {
     return typeof v === "function" ? __label_1(v, 0) : v;
 }
-function __convert_68(v) {
+function __convert_67(v) {
     return v === void 0 ? v : v.label === 0 ? __label_1(v, 1) : __label_1(v, 0);
 }
-function __convert_69(v) {
+function __convert_68(v) {
     return { f: __label_1(v.f, 0), x: v.x };
 }
-function __convert_70(v) {
+function __convert_69(v) {
     return { f: __label_1(v.f, 1), x: v.x };
 }
-function __convert_71(v) {
-    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, __convert_72(e)]));
+function __convert_70(v) {
+    return Object.fromEntries(Object.entries(v).map(([k, e]) => [k, __convert_71(e)]));
 }
-function __convert_72(v) {
+function __convert_71(v) {
     return typeof v === "bigint" ? Number(v) : v.label === 0 ? __label_1(v, 1) : __label_1(v, 0);
 }
-function __convert_73(v) {
+function __convert_72(v) {
     return v === void 0 ? v : v.label === 0 ? __label_1(v, 1) : __label_1(v, 0);
 }
 //// [ts-static-runtime.mjs]

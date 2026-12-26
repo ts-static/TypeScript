@@ -99,7 +99,7 @@ const c1 = <T extends {}>(v: T): string => match(v, (s: string) => "text", rest 
 const c2 = <T extends {} | string>(v: T) => ({ ...v });
 const c3 = <T>(v: T | undefined) => v !== undefined ? { ...v } : {};
 
-// `T & {}` can still be a text.
+// After `??`, a `T` can still be a text.
 const orEmpty = <T>(v: T | undefined) => v ?? {};
 const d1: {} = orEmpty("x");
 const d2 = <T>(v: T | undefined): {} => v ?? {};

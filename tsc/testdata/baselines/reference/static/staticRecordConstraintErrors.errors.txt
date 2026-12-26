@@ -77,8 +77,6 @@ staticRecordConstraintErrors.ts(76,51): error TS18196: Type 'string' cannot be c
 staticRecordConstraintErrors.ts(77,62): error TS18196: Type 'string' cannot be converted to type '{}' because they are different kinds of values.
   The constraint '{}' accepts only records and dictionaries. Leave it out, as in '<T>', to accept every value, or list the types, as in '<T extends {} | string | double>'.
 staticRecordConstraintErrors.ts(78,36): error TS2345: Argument of type 'T' is not assignable to parameter of type '{}'.
-staticRecordConstraintErrors.ts(79,41): error TS2344: Type 'T & {}' does not satisfy the constraint '{}'.
-  The constraint '{}' accepts only records and dictionaries. Leave it out, as in '<T>', to accept every value, or list the types, as in '<T extends {} | string | double>'.
 staticRecordConstraintErrors.ts(80,38): error TS18196: Type 'T[]' cannot be converted to type '{}' because they are different kinds of values.
   The constraint '{}' accepts only records and dictionaries. Leave it out, as in '<T>', to accept every value, or list the types, as in '<T extends {} | string | double>'.
 staticRecordConstraintErrors.ts(81,58): error TS2344: Type 'T["a"]' does not satisfy the constraint '{}'.
@@ -104,13 +102,15 @@ staticRecordConstraintErrors.ts(95,35): error TS2344: Type 'string' does not sat
 staticRecordConstraintErrors.ts(98,57): error TS18230: This handler can never be reached, because the value has type 'T' here, which never fits type 'string'.
 staticRecordConstraintErrors.ts(99,48): error TS2698: Spread types may only be created from object types.
 staticRecordConstraintErrors.ts(99,48): error TS18238: A value of type 'T' cannot be copied into an object when option 'static' is enabled, because it can be a string or an array, unless a constraint such as '{ x: string }' rules them out.
-staticRecordConstraintErrors.ts(100,57): error TS18238: A value of type 'T & null' cannot be copied into an object when option 'static' is enabled, because it can be a string or an array, unless a constraint such as '{ x: string }' rules them out.
+staticRecordConstraintErrors.ts(100,57): error TS18238: A value of type 'Unmatched<T, undefined>' cannot be copied into an object when option 'static' is enabled, because it can be a string or an array, unless a constraint such as '{ x: string }' rules them out.
 staticRecordConstraintErrors.ts(104,16): error TS18196: Type '"x"' cannot be converted to type '{}' because they are different kinds of values.
-staticRecordConstraintErrors.ts(106,1): error TS18196: Type 'string' cannot be converted to type '{}' because they are different kinds of values.
+staticRecordConstraintErrors.ts(105,41): error TS2322: Type 'Unmatched<T, null | undefined> | {}' is not assignable to type '{}'.
+  Type 'Unmatched<T, null | undefined>' is not assignable to type '{}'.
+    Type 'T' is not assignable to type '{}'.
 staticRecordConstraintErrors.ts(108,16): error TS18196: Type '"x"' cannot be converted to type '{}' because they are different kinds of values.
 
 
-==== staticRecordConstraintErrors.ts (66 errors) ====
+==== staticRecordConstraintErrors.ts (65 errors) ====
     // A type argument satisfies a constraint only if it converts to it. `{}` accepts only records and dictionaries.
     
     const forget = <T extends {}>(v: T): {} => v;
@@ -317,9 +317,6 @@ staticRecordConstraintErrors.ts(108,16): error TS18196: Type '"x"' cannot be con
 !!! error TS2345: Argument of type 'T' is not assignable to parameter of type '{}'.
 !!! related TS2208 staticRecordConstraintErrors.ts:78:13: This type parameter might need an `extends {}` constraint.
     const a4 = <T>(v: T & {}): {} => forget<T & {}>(v);
-                                            ~~~~~~
-!!! error TS2344: Type 'T & {}' does not satisfy the constraint '{}'.
-!!! error TS2344:   The constraint '{}' accepts only records and dictionaries. Leave it out, as in '<T>', to accept every value, or list the types, as in '<T extends {} | string | double>'.
     const a5 = <T>(v: T[]): {} => forget(v);
                                          ~
 !!! error TS18196: Type 'T[]' cannot be converted to type '{}' because they are different kinds of values.
@@ -383,17 +380,20 @@ staticRecordConstraintErrors.ts(108,16): error TS18196: Type '"x"' cannot be con
 !!! error TS18238: A value of type 'T' cannot be copied into an object when option 'static' is enabled, because it can be a string or an array, unless a constraint such as '{ x: string }' rules them out.
     const c3 = <T>(v: T | undefined) => v !== undefined ? { ...v } : {};
                                                             ~~~~
-!!! error TS18238: A value of type 'T & null' cannot be copied into an object when option 'static' is enabled, because it can be a string or an array, unless a constraint such as '{ x: string }' rules them out.
+!!! error TS18238: A value of type 'Unmatched<T, undefined>' cannot be copied into an object when option 'static' is enabled, because it can be a string or an array, unless a constraint such as '{ x: string }' rules them out.
     
-    // `T & {}` can still be a text.
+    // After `??`, a `T` can still be a text.
     const orEmpty = <T>(v: T | undefined) => v ?? {};
     const d1: {} = orEmpty("x");
                    ~~~~~~~~~~~~
 !!! error TS18196: Type '"x"' cannot be converted to type '{}' because they are different kinds of values.
     const d2 = <T>(v: T | undefined): {} => v ?? {};
+                                            ~~~~~~~
+!!! error TS2322: Type 'Unmatched<T, null | undefined> | {}' is not assignable to type '{}'.
+!!! error TS2322:   Type 'Unmatched<T, null | undefined>' is not assignable to type '{}'.
+!!! error TS2322:     Type 'T' is not assignable to type '{}'.
+!!! related TS2208 staticRecordConstraintErrors.ts:105:13: This type parameter might need an `extends {}` constraint.
     d2("x");
-    ~~
-!!! error TS18196: Type 'string' cannot be converted to type '{}' because they are different kinds of values.
     const d3 = <T extends string | undefined>(v: T) => v ?? {};
     const d4: {} = d3("x");
                    ~~~~~~~

@@ -101,7 +101,7 @@ func (c *Checker) isAlwaysRecord(t *Type) bool {
 		return true
 	}
 	return everyType(p.constraintOf(t), func(t *Type) bool {
-		return !c.isAnyPresentType(t) && c.isRecord(t)
+		return c.isRecord(t)
 	})
 }
 
