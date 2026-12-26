@@ -70,7 +70,7 @@ Reverses:
 Known disadvantages:
 
 - An editor can show a type that can't be written as a parameter or a declared type
-- For `one: 1` and `count: bigint`, `b ? one : count` is a `1 | bigint`. Converted to `double | bigint`, a `count` of 1 becomes `1.0`, because its contents count as the literal (ticket 134), and a `count` of 2 stays a `bigint`. With `if` and `return`, both stay.
+- For `one: 1` and `count: bigint`, `b ? one : count` is a `1 | bigint`. Converted to `double | bigint`, a `count` of 1 becomes `1.0`, because its contents count as the literal (tickets 134 and 166), and a `count` of 2 stays a `bigint`. With `if` and `return`, both stay.
 
 Found with model 17 (ticket 51) on 2026-12-26, in functions that aren't generic too.
 
