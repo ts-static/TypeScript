@@ -44,7 +44,7 @@ Whether a function can need copies follows from the function itself, so the file
 ### Considered Options
 
 - **A pass over the whole program**, which tells each file which versions the others need: emits every version only once, but a new call in one file changes the output of another, and types would have to pass between checkers
-- **Pass the tests and conversions as arguments**: keeps the body in one place, but needs a second way to emit every conversion, and each test becomes a call
+- **Pass the tests and conversions as arguments**: keeps the body in one place, but needs a second way to emit every conversion, and each test becomes a call. Conversions between types that grow are an exception, because no number of versions is enough for them, see "Types that grow" in `docs/ts-static/type-theory.md`.
 - **Emit every version where the function is defined**: impossible, because there can be endlessly many, as for a `match` against `T`
 
 ### Consequences

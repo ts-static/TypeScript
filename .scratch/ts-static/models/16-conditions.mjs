@@ -2,8 +2,9 @@
 // larger versions of themselves, it computes from the declarations
 // 1. the condition under which one type converts to another, and compares the answer with the types written out. "Yes" and "no"
 //    must both be right, and if one of the types doesn't grow, there must always be an answer.
-// 2. the different levels of a conversion, and compares a conversion with one function for each of them with one that goes by the
-//    types of each level.
+// 2. the code of a conversion: one function for each pair of declarations, which receives the conversions that depend on the type
+//    arguments (`Passing`). It is compared with a conversion that goes by the types of each level. To show how often arguments are
+//    needed, it also counts the different levels, and shares one function for each of them (`Levels`).
 // Records aren't split by literals or missing properties. SHOW=undecided, endless or several prints these pairs.
 // Usage: node 16-conditions.mjs [number of pairs] [seed] [guess], where `guess` takes the condition of the first round and has to fail
 const [pairs = "20000", seed = "1", mode] = process.argv.slice(2);
@@ -359,6 +360,53 @@ class Levels {
         return v;
     }
 }
+
+/**
+ * Converts with one function for each pair of declarations, which receives the conversions that depend on the type arguments, and
+ * passes larger ones to itself. A conversion is a function, or undefined if it changes nothing.
+ */
+class Passing extends Levels {
+    functions = new Map();
+    /** The conversion from one type to another. `received` has those of the types that mention a parameter. */
+    build(s, t, received) {
+        if (print(s) === print(t) && isClosed(s)) return undefined;
+        const open = `${print(s)} to ${print(t)}`;
+        if (received.has(open)) return received.get(open);
+        if (s.kind === "parameter" || t.kind === "parameter") throw new Error(`${open} wasn't passed`);
+        if (s.kind === "union") {
+            const parts = s.members.map(member => this.build(member, t, received));
+            const isNull = s.members.map(member => member.kind === "base" && member.name === "null");
+            return parts.some(part => part) ? v => (parts[isNull.indexOf(v === null)] ?? (v => v))(v) : undefined;
+        }
+        if (t.kind === "union") {
+            const member = this.choose(s, t);
+            if (!member) throw new Error(`${open} wasn't passed`);
+            return this.build(s, member, received);
+        }
+        if (s.kind === "reference" && t.kind === "reference") return this.call(s, t, received);
+        if (s.kind === "reference") return this.build(fill(declarations[s.name], p => s.args[p.i]), t, received);
+        if (t.kind === "reference") return this.build(s, fill(declarations[t.name], p => t.args[p.i]), received);
+        if (s.kind === "array") {
+            const element = this.build(s.element, t.element, received);
+            return element && (v => v.map(element));
+        }
+        if (s.kind === "record") {
+            const names = Object.keys(t.properties).filter(name => s.properties[name]);
+            const parts = names.map(name => this.build(s.properties[name].type, t.properties[name].type, received));
+            if (names.length === Object.keys(s.properties).length && !parts.some(part => part)) return undefined;
+            return v => Object.fromEntries(names.flatMap((name, i) => name in v ? [[name, parts[i] ? parts[i](v[name]) : v[name]]] : []));
+        }
+        return undefined;
+    }
+    /** Only what the function needs is passed, and only when a value is converted, because it can be larger on each level. */
+    call(s, t, received) {
+        const pair = this.conditions.getPair(s, t);
+        const needed = this.relevant.get(pair.key);
+        let convert = this.functions.get(pair.key);
+        if (!convert) this.functions.set(pair.key, convert = (v, ...args) => (this.build(pair.source, pair.target, new Map([...needed.keys()].map((key, i) => [key, args[i]]))) ?? (v => v))(v));
+        return v => convert(v, ...[...needed.values()].map(parts => this.build(...parts.map(part => this.conditions.fillUse(part, s, t)), received)));
+    }
+}
 function value(t, levels) {
     switch (t.kind) {
         case "base":
@@ -417,7 +465,7 @@ function generate(isFlat) {
     return [reference("A", args), reference("B", args.map(wider))];
 }
 
-const count = { strict: 0, yes: 0, no: 0, undecided: 0, grows: 0, unknown: 0, rounds: 0, flat: 0, conversions: 0, nothing: 0, steady: 0, several: 0, endless: 0, values: 0 };
+const count = { failed: 0, passed: 0, functions: 0, arguments: 0, strict: 0, yes: 0, no: 0, undecided: 0, grows: 0, unknown: 0, rounds: 0, flat: 0, conversions: 0, nothing: 0, steady: 0, several: 0, endless: 0, values: 0 };
 const show = (source, target) => `${Object.entries(declarations).map(([name, body]) => `type ${name}<S, T> = ${print(body)};`).join("\n")}\n${print(source)} to ${print(target)}`;
 function fail(message, source, target) {
     console.log(`${show(source, target)}\n    ${message}`);
@@ -458,9 +506,25 @@ for (let i = 0; i < Number(pairs); i++) {
     else if (expected !== result.answer) fail(`the condition says ${result.answer}, but the types ${expected ? "don't differ" : "differ"}`, source, target);
     if (!result.answer || hasFunctions || mode) continue;
     count.conversions++;
-    const levels = new Levels(conditions);
+    const levels = new Passing(conditions);
     try {
         levels.collect(source, target);
+    }
+    catch (e) {
+        if (!(e instanceof Undecided)) throw e;
+        count.failed++;
+        if (process.env.SHOW === "failed") console.log(show(source, target));
+        continue;
+    }
+    for (let j = 0; j < 5; j++) {
+        const v = value(source, 6);
+        const byType = JSON.stringify(levels.convert(v, source, target, false)), passed = JSON.stringify((levels.build(source, target, new Map()) ?? (v => v))(v));
+        if (byType !== passed) fail(`${JSON.stringify(v)} becomes ${byType} by its types, but ${passed} with conversions as arguments`, source, target);
+        count.passed++;
+    }
+    count.functions = Math.max(count.functions, levels.functions.size);
+    count.arguments = Math.max(count.arguments, ...[...levels.relevant.values()].map(parts => parts.size));
+    try {
         levels.level(source, target);
     }
     catch (e) {
@@ -483,3 +547,4 @@ for (let i = 0; i < Number(pairs); i++) {
 console.log(`${pairs} pairs, ${count.grows} with a type that grows: ${count.yes} convert, ${count.no} don't, ${count.undecided} undecided (${count.strict} convert only by a stricter condition), at most ${count.rounds} rounds, ${count.unknown} too large to write out`);
 console.log(`${count.flat} with a target that doesn't grow: all decided`);
 console.log(`${count.conversions} conversions: ${count.steady} with one function for each pair of declarations, ${count.several} with several, ${count.endless} endless; ${count.values} values`);
+console.log(`With conversions as arguments: ${count.failed} conversions fail, ${count.passed} values, at most ${count.functions} functions with ${count.arguments} arguments`);

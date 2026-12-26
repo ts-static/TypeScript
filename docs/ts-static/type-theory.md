@@ -553,32 +553,25 @@ A new question belongs in this table before it is built.
 
 ### The code of a conversion
 
-A condition says that a conversion is allowed, but not what it does. Each level could need other code, and there are endlessly many levels. What the code of a level depends on is again finite: the conversions of the type arguments at the places where the body, or a level below, uses them, and the members that are chosen. If they are the same for two levels, so is the code, and so are all levels below them. We say that the two levels are of the same **kind**.
+A condition says that a conversion is allowed, but not what it does. Each level can need other code, and there are endlessly many levels. In `N<{ p: 1; q: 2 }>` to `N<{ p: 1 }>`, the first one drops `q` from a record, the second one from each record of a list, the next one from each record of a list of lists.
 
-One rule makes this useful: **a conversion that changes nothing disappears in everything that is built from it.** If `S` to `T` changes nothing, neither does `S[]` to `T[]`. If it drops a property, `S[]` to `T[]` drops it from each element, `S[][]` to `T[][]` from each element of each element, and the code grows with the type.
+The levels differ only in the conversions of the type arguments. So there is one function for each pair of declarations, which **receives these conversions as arguments**, and passes larger ones to itself:
 
-| Conversion | Kinds of levels | Emitted |
-| --- | --- | --- |
-| `N<"a">` to `N<string>` | one, which changes nothing | no code |
-| `O<"a">` to `N<string>` | one, which drops `w` | a function that calls itself. The conversion is **steady**. |
-| `Row<{ p: 1; q: 2 }, 3>` to `Line<{ p: 1 }, 3>`, for `type Row<S, T> = { v: S; n?: Row<T, T[]> }` and a `Line` with the same body | two: the first level drops `q`, all others change nothing | a function for each kind, here one for the first level |
-| `N<{ p: 1; q: 2 }>` to `N<{ p: 1 }>` | endlessly many: `q` is dropped from a record, from each record of a list, of a list of lists … | error 18200 |
+```js
+const convertN = (v, convertT) => ({ v: convertT(v.v), ...(Object.hasOwn(v, "n") && { n: convertN(v.n, list => list.map(convertT)) }) });
+convertN(value, v => ({ p: v.p }));
+```
 
-To find the kinds, the compiler goes through the levels from the top and stops at one whose kind it has seen. That works for these reasons:
+- **What is passed:** a conversion for each part of the two bodies, or of a level below, whose code depends on the type arguments. These parts are found in the same way as the requirements of a condition. If a part is a union and the type arguments decide which member takes the value, the conversion to the whole union is passed. So the choice is made where the types are known, and the function doesn't need a version for each member.
+- **A test which member a value belongs to** is passed in the same way if it depends on the type arguments
+- **Why it is right:** by induction on the size of the value. The function does the same as the conversion of the bodies with the type arguments filled in, and what it passes on is the conversion of the larger type arguments.
+- **When it is possible:** whenever the parts that have to be passed are finitely many. In the model, this was so for every conversion that is allowed.
 
-- **The members that are chosen don't make the number endless on their own.** A choice depends on conditions, and if these settled, there are finitely many combinations.
-- **Only a conversion that changes something can grow**, and only if it moves along a circle with a long arrow. So the number of kinds is endless exactly if this happens, and the limit on kinds is no guess about anything else.
-- **Two levels of the same kind can share a function**, by induction on the size of the value: they do the same at the top, and call functions of the same kind below.
-
-A choice between members has to be made only if two of them are possible. If the conversion is allowed and all members but one are ruled out for every type argument, the last one takes the value. If several stay possible, and none of them would change the value, the choice doesn't matter.
-
-For the last row of the table, finitely many functions would also be enough, if each of them received the conversion of `T` as an argument. We decided against such functions for now.
-
-**A test which member a value belongs to** follows the same rules. A test of a `T[]` is built from one of `T`, so it grows, unless a property such as `kind` or the kind of the value already decides.
+Nothing is passed where it isn't needed. **A conversion that changes nothing disappears in everything that is built from it**: if `S` to `T` changes nothing, neither does `S[]` to `T[]`. That a whole conversion changes nothing is a question like those above, which starts with "yes". Then no code is emitted. And if an argument would be the same on every level, it is written into the function. Such a conversion is **steady**, as `O<"a">` to `N<string>`, where each level only drops `w`.
 
 ### Functions that call themselves with larger types
 
-A generic function that calls itself with a larger type, as `nest` does under "Generic code", is a declaration that grows. What it asks about its type arguments are its tests and conversions, and a version is a kind of level: two type arguments share one if all questions have the same answers. So the same holds as above:
+A generic function that calls itself with a larger type, as `nest` does under "Generic code", is a declaration that grows. What it asks about its type arguments are its tests and conversions, and two type arguments share a version if all questions have the same answers. So a condition is again enough where the number of answers is finite:
 
 > If a function, and every function that it calls, only compares its type parameters with types that don't mention one, finitely many versions are enough.
 
@@ -589,7 +582,7 @@ const size = <T>(v: T, n: bigint): string =>
     n === 0 ? match(v, (names: (() => string)[]) => "functions", rest => "other") : size([v], n - 1);
 ```
 
-`count`, in "Generic code", isn't covered. It tests a value for `T` itself, so its code contains a test of `T`, which grows. The same goes for a function that converts to or from `T` in a way that changes a value. A label can be covered: what matters about `T` are the members that it adds to the union.
+`count`, in "Generic code", isn't covered. It tests a value for `T` itself, so its code contains a test of `T`, which grows. The same goes for a function that converts to or from `T` in a way that changes a value. As for conversions, one function that receives the test as an argument would be enough: `count` would pass the test for `{ inner: T }` to itself, which is built from the one for `T`. This is **proposed**, and only for functions whose versions never end. The others keep their versions, which are faster and can be read more easily. What an argument can't replace is a decision of the compiler, such as whether a function gets a label.
 
 ### Types that are computed
 
@@ -604,7 +597,7 @@ All of this relies on one property: filling in a type argument puts it into its 
 The compiler has parts of this. All of its answers are right, but it doesn't always find one:
 
 - **Conversions and constraints:** it looks for a stricter condition, which consists of requirements that all have to hold, with one member chosen for each union (`staticproofs.go`). Instead of writing out the parameters that don't grow, it repeats the proof with the type arguments of the source, and then of the target, kept as they are. "No" comes from a separate search for a difference, on up to 40 levels.
-- **Emitted conversions:** those that are steady compile (`staticgrowing.go`), and those whose levels are soon the same type on both sides. Other conversions with several kinds of levels, such as `Row` to `Line` above, are error 18200.
+- **Emitted conversions:** those that are steady compile (`staticgrowing.go`), and those whose levels are soon the same type on both sides. Others, whose levels need different code, are error 18200.
 - **Functions, labels and `===`:** one search through the declarations finds the function types, unions, classes and open types that occur, and each question uses what it needs (`surveyTypes`). It doesn't look at which type argument has a function, or whether `kind` tells the members of a union apart. For `===`, the fields of each class have to be data too, but not its methods, and a type parameter of the code around the types has to be data by its constraint. Two different types, such as `N<double>` and `N<3>`, are error 18265, because each level compares its numbers in another way.
 - **Versions:** it leaves the type argument open on each deeper level, and stops after 50 versions. This finds the versions of `nest`, but not those of `size`.
 - **Computed types:** a condition or another computed type in a declaration makes every question undecided

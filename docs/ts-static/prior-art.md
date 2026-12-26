@@ -150,7 +150,7 @@ In parametric subtyping, the rules *define* the relation. With `t<A> = [A, 1]` a
 
 So one function for each pair of types isn't enough. We compile the case where it is: a conversion is **steady** if every level needs the same code, which becomes one function that calls itself. This is saturation once more, with conversions in the place of premises: a parameter gets the conversion of the first level, and each nested pair has to need the same one. See "The code of a conversion" in [type-theory.md](type-theory.md). Among random pairs of growing types that convert, about 95 % are steady, although `O<{ p: string; q: string }>` to `N<{ p: string }>` isn't.
 
-For the others, a conversion between growing types is itself a generic function that calls itself with larger types. So the versions of section 2 apply: finitely many functions are enough unless a conversion that changes something is wrapped again on each level. In a random model, this happens in about 5 % of the conversions, and nearly all others are steady. With conversions as arguments, finitely many functions would do for these as well. For now, they are errors.
+For the others, a function receives the conversions of the type arguments, and passes larger ones to itself. This is the parametric rule read as code, after all. What makes it work with ordered unions is that a parameter isn't always a pair of type arguments: for `{ p: string } | T`, the conversion to the whole union is passed, and the member was chosen where it was built. Among 10,500 conversions of a random model, 5 % need this, because each level drops something from a larger type, and all others are steady except for 25. The compiler doesn't do it yet.
 
 ### One method for all questions
 
