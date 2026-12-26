@@ -148,14 +148,24 @@ In parametric subtyping, the rules *define* the relation. With `t<A> = [A, 1]` a
 | `{ p: "a"; q: bigint }` to `M<{ p: string; q: bigint }>` | the first member, so `q` is dropped |
 | `{ p: { p: "a"; q: bigint }; q: bigint }` to `M<{ p: { p: string; q: bigint }; q: bigint }>` | the second member, so `q` is kept |
 
-So one function for each pair of types isn't enough. We compile the case where it is: a conversion is **steady** if every level needs the same code, which becomes one function that calls itself. This is saturation once more, with conversions in the place of premises: a parameter gets the conversion of the first level, and each nested pair has to need the same one. See "What the compiler has to do" in [type-theory.md](type-theory.md). Among random pairs of growing types that convert, about 95 % are steady, although `O<{ p: string; q: string }>` to `N<{ p: string }>` isn't.
+So one function for each pair of types isn't enough. We compile the case where it is: a conversion is **steady** if every level needs the same code, which becomes one function that calls itself. This is saturation once more, with conversions in the place of premises: a parameter gets the conversion of the first level, and each nested pair has to need the same one. See "The code of a conversion" in [type-theory.md](type-theory.md). Among random pairs of growing types that convert, about 95 % are steady, although `O<{ p: string; q: string }>` to `N<{ p: string }>` isn't.
 
-For the others, a conversion between growing types is itself a generic function that calls itself with larger types. So the versions of section 2 could apply: one for each combination of choices, which receives the conversions of the type arguments. We haven't worked out when finitely many are enough, and these conversions are errors.
+For the others, a conversion between growing types is itself a generic function that calls itself with larger types. So the versions of section 2 apply: finitely many functions are enough unless a conversion that changes something is wrapped again on each level. In a random model, this happens in about 5 % of the conversions, and nearly all others are steady. With conversions as arguments, finitely many functions would do for these as well. For now, they are errors.
+
+### One method for all questions
+
+"Types that grow" in [type-theory.md](type-theory.md) describes proofs, differences, searches for functions and versions as one method: compute from the declarations what an answer requires of the type arguments, in rounds, until a round changes nothing. Each part of it has a precedent:
+
+- **Which types grow:** Kennedy and Pierce study class declarations from whose supertypes endlessly many types can be reached. The .NET standard† forbids them, with the same test: a graph of type parameters, and a circle with an edge that puts a parameter inside of another type. We use the test to find out which parameters can be written out, and forbid nothing.
+- **Questions about one type:** a declaration is a function from types to types, and the parts of a growing type are a tree that such functions generate, a recursion scheme. Aehlig shows that a finite automaton which only has to avoid failure can be decided on such trees, by computing with finitely many meanings instead of the trees. "Does it convert to this type, which doesn't grow?" is such an automaton. So a comparison with a type that doesn't grow can always be decided, and DeYoung et al. need two types that grow for their proof.
+- **Whether two growing types are the same** can be decided as well (Das et al.), but the known procedure takes doubly exponential time. They use an incomplete one, too.
+- **Rounds that start with "yes"** are the usual way to compute a largest relation. What the rounds compute here isn't a yes or no, but a condition on the type arguments, as in saturation. Saturation starts with no premises and only adds some. With "or" for unions, a condition that settles is exact, so it also proves "no".
+
+We haven't seen the combination, but each step is standard. In 75,000 random pairs, of which 48,000 have a type that grows, 56 stayed undecided, and none in which one of the types doesn't grow.
 
 ## Open problems
 
-- **Sharing versions:** prove that it keeps the behaviour, and find out whether finiteness can be decided. See section 2. Parametric subtyping suggests a fragment. If a function tests only for types without type parameters that have finitely many parts, every test of a type built from `T` should reduce to finitely many questions about `T`. We expect that finitely many versions are then enough, unless a function needs a label. `nest` is in this fragment, and `count` isn't, because it tests for `T`. This isn't proved.
-- **Conversions between growing types:** find out when finitely many versions of a conversion are enough if the levels need different code. See section 4.
+- **Sharing versions:** prove that it keeps the behaviour, and find out whether finiteness can be decided. See section 2. There is a fragment: if a function tests only for types without type parameters that don't grow, every test of a type built from `T` reduces to finitely many questions about `T`, so finitely many versions are enough. `nest` is in this fragment, and `count` isn't, because it tests for `T`. See "Functions that call themselves with larger types" in [type-theory.md](type-theory.md). The compiler doesn't use this yet, and no model tests it.
 - **Conversions in constant space:** each conversion of a function that can change a value adds a wrapper. Converting one function 32,768 times between `() => { x: double }` and `() => { x: double; y?: string }` overflowed the stack when the result was called. Gradual typing solves this by composing conversions (Herman, Tomb and Flanagan†; Siek, Thiemann and Wadler). Ours can't fail, which makes it easier. But the composed conversion must remember its steps, because going through `{ x }` drops `y`. It becomes urgent when tail calls compile to loops.
 - **Mechanisation:** none of the proofs in `type-theory.md` is checked by a machine.
 
@@ -207,6 +217,7 @@ Sources marked † are cited from memory. The others were opened and checked, so
 
 **Papers**
 
+- Aehlig: [A Finite Semantics of Simply-Typed Lambda Terms for Infinite Runs of Automata](https://lmcs.episciences.org/1232), LMCS 2007 (abstract only)
 - Alpuim, Oliveira, Shi: [Disjoint Polymorphism](https://i.cs.hku.hk/~bruno/papers/ESOP2017.pdf), ESOP 2017 (abstract only)
 - Amadio, Cardelli: [Subtyping Recursive Types](https://microsoft.com/en-us/research/wp-content/uploads/2016/02/srt.a4.pdf), TOPLAS 1993 (abstract only)
 - Baker: Equal Rights for Functional Objects, OOPS Messenger 1993 (abstract only)
@@ -217,6 +228,7 @@ Sources marked † are cited from memory. The others were opened and checked, so
 - Castagna, Duboc, Valim: [The Design Principles of the Elixir Type System](https://arxiv.org/pdf/2306.06391), 2023
 - Castagna, Lanvin, Laurent, Nguyen: [Revisiting Occurrence Typing](https://arxiv.org/pdf/1907.05590), Science of Computer Programming 2022
 - Crary†: [Typed Compilation of Inclusive Subtyping](https://doi.org/10.1145/351240.351247), ICFP 2000
+- Das, DeYoung, Mordido, Pfenning: [Nested Session Types](https://arxiv.org/abs/2010.06482), ESOP 2021 (abstract and excerpts only)
 - DeYoung, Mordido, Pfenning, Das: [Parametric Subtyping for Structural Parametric Polymorphism](https://arxiv.org/pdf/2307.13661), POPL 2024 (without the appendix). Section 2.3 has the proof of undecidability, sections 3 and 5 the fragment and its algorithm.
 - Ellis, Zhu, Yoshida, Song: [Generic Go to Go](https://arxiv.org/pdf/2208.06810), 2022
 - Frisch, Castagna, Benzaken†: Semantic Subtyping, JACM 2008
@@ -226,6 +238,7 @@ Sources marked † are cited from memory. The others were opened and checked, so
 - Hosoya, Pierce: [XDuce](https://www.cis.upenn.edu/~bcpierce/papers/xduce-toit.pdf), TOIT 2003 (excerpts only)
 - Huang, Oliveira: [A Type-Directed Operational Semantics for a Calculus with a Merge Operator](https://i.cs.hku.hk/~bruno/papers/merge_ecoop2020.pdf), ECOOP 2020. This is λi.
 - Kennedy, Syme: [Design and Implementation of Generics for the .NET CLR](https://web.eecs.umich.edu/~bchandra/courses/papers/Kennedy_Generics.pdf), PLDI 2001
+- Kennedy, Pierce: [On Decidability of Nominal Subtyping with Variance](https://repository.upenn.edu/cis_papers/671/), FOOL/WOOD 2007 (abstract only)
 - Lutze, Schuster, Brachthäuser: [The Simple Essence of Monomorphization](https://se.cs.uni-tuebingen.de/publications/lutze25simple/), OOPSLA 2025 (excerpts only)
 - Malayeri, Aldrich: [Integrating Nominal and Structural Subtyping](https://doi.org/10.1007/978-3-540-70592-5_12), ECOOP 2008 (abstract only)
 - Rehman, Huang, Xie, Oliveira: [Union Types with Disjoint Switches](https://doi.org/10.4230/LIPIcs.ECOOP.2022.25), ECOOP 2022. This is λu, and also describes Ceylon.

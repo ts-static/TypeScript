@@ -440,28 +440,7 @@ A type without values, such as `type Loop = { next: Loop }`, does no harm either
 
 If a type has finitely many different parts, there are finitely many pairs. The compiler assumes the pair it is checking, follows the rules, and drops the assumption if a condition fails. What remains is a consistent set.
 
-A generic type can have endlessly many parts, as `type N<T> = { v: T; n?: N<T[]> }`. The theorems still hold, but the search for a set may not end. Then the compiler must report an error (18200, or 18265 for `===`). It must never accept a pair because it is tired of looking: the set wouldn't be consistent, and a value could have a false type at the depth where the search stopped.
-
-Two such types can still be compared by their declarations. With `type O<T> = { v: T; w: string; n?: O<T[]> }`, the bodies show that `O<S> ≤ N<T>` requires `S ≤ T`. The nested pair `O<S[]>`, `N<T[]>` requires `S[] ≤ T[]`, which follows. So all pairs `O<S>`, `N<T>` with `S ≤ T` form a consistent set. In general, the requirements of a nested pair are added to those of the pair around it, until nothing changes. The compiler does this to compare types, for example a type argument with its constraint.
-
-If only one of the types grows, it is easier to keep the other one as it is. With `type A<S> = { v: S; w: string; n?: A<S> }`, the type `A<[]>` is the same on every level. It converts to `N<T>` if `[]` converts to `T`, and then `[]` also converts to `T[]`. So all pairs `A<[]>`, `N<T>` with `[] ≤ T` form a consistent set, although `S ≤ T` for all `S` wouldn't be enough.
-
-A failed proof doesn't show that two types don't convert. That takes a difference: the compiler compares the first levels, and takes everything below to convert. If that still fails, no consistent set contains the pair. If neither is found, the comparison is **undecided**. The answer "no" must not be guessed any more than "yes", because the first member of a union that takes a value is defined by the members before it that don't. So it is an error where the answer matters: for constraints (18267), for the order of a union (18285), and for the first member and `match` (18200).
-
-A proof that `O<S> ≤ N<T>` doesn't say what the conversion does. Each level could need other code, as from `N<{ p: string; q: string }>` to `N<{ p: string }>`: the first level drops `q` from a record, the second one from every record in an array. The compiler emits a conversion if it is **steady**, which means that every level needs the same code:
-
-- It plans the conversion of the two bodies once, with a new type parameter for each type argument. As in a proof, one side can also be kept as it is.
-- Where the plan needs the conversion of a type parameter, it takes the one of the first level, such as `[]` to `string[]` for `S` to `T`
-- Wherever the two declared types occur again, the conversions of the type arguments there have to be the same as those of the first level. In `n`, this is `[]` to `T[]`, which also changes nothing.
-- Nothing else may depend on what a type parameter stands for, such as the label of a function. If the member of a union that takes a value does, no member may change it.
-
-Then the plan is right for every level, by induction on the size of the value. It becomes one function that calls itself, or no code at all if nothing changes. Otherwise, the compiler plans level by level, in case the types end, and reports error 18200 if they don't. Model 15 compares the emitted conversions with the types that are written out.
-
-For `===` on two values of the same type, no literal widens, so the only question is whether the type contains a function. The endlessly many parts come from finitely many declarations, and each one can be decided once. Assume that its type parameters are data, and that every declaration it uses is data if the type arguments are. If its body then has no function, and all type arguments in it are data, the assumption holds for all versions: filling in data for a parameter puts data in the place of data. So `N<double>` is data, and so is `N<T>` with `T extends Data`.
-
-The same search through the declarations also finds out whether a value can have a label, and which types a growing conversion meets. It gives the function types, unions, classes and open types that occur, and each question uses what it needs. For `===`, the fields of each class have to be data too, but not its methods, and a type parameter of the code around the types has to be data by its constraint.
-
-This needs a body that keeps its shape when a type argument is filled in. A conditional type, a part `T["x"]` and a mapped type over the keys of `T` don't, so error 18265 remains for them. As a type argument, they are fine if they are data. It also remains for two different types, such as `N<double>` and `N<3>`, because each level compares its numbers in another way.
+A generic type can have endlessly many parts, as `type N<T> = { v: T; n?: N<T[]> }`. The theorems still hold, but the search for a set may not end. The compiler must never accept a pair because it is tired of looking: the set wouldn't be consistent, and a value could have a false type at the depth where the search stopped. It must not refuse one for this reason either, because the first member of a union that takes a value is defined by the members before it that don't. "Types that grow" says what it does instead.
 
 ### What this doesn't show
 
@@ -470,6 +449,154 @@ This needs a body that keeps its shape when a type argument is filled in. A cond
 - Running out of memory or stack is a panic. It can happen in a conversion of very deep data.
 
 Model 10 tests both theorems and fit on random recursive types with functions. It found no false type in 3.6 million conversions, 1.1 million calls and 8 million matched values. With pairs accepted after one level, it fails at once.
+
+## Types that grow
+
+A generic type can contain ever larger versions of itself, as `type N<T> = { v: T; n?: N<T[]> }` contains `N<T[]>`, `N<T[][]>` and so on. The theorems above hold for such types too, but a search through their parts never ends. This section says what the compiler can still find out, and how.
+
+There is one idea behind all of it. A program has finitely many declarations, and what is asked about a growing type depends only on its type arguments. So the compiler doesn't search the parts. It computes, once for each declaration, **what the answer requires of the type arguments**. Nothing may depend on how many levels were looked at, so no limit ever stands for an answer.
+
+The model `16-conditions.mjs` tests conditions and kinds of levels as described here. "What the compiler does today" lists where the compiler does less.
+
+### Which types grow
+
+Draw an arrow from a type parameter `T` to a type parameter `U` wherever `T` occurs in a type argument for `U`. The arrow is **long** if `T` is inside of a record, list, function or generic type there, and short if it is the type argument itself or a member of a union. A type parameter **grows** if it can be reached from a circle of arrows with a long one.
+
+| Declaration | Arrows in a circle | Grows |
+| --- | --- | --- |
+| `type P<T> = { v: T; n?: P<T> }` | `T` to `T`, short | no |
+| `type Swap<A, B> = { v: A; n?: Swap<B, A> }` | `A` to `B` to `A`, short | no |
+| `type M<T> = { v: T; n?: M<T \| null> }` | `T` to `T`, short | no, `null` is only added once |
+| `type N<T> = { v: T; n?: N<T[]> }` | `T` to `T`, long | yes |
+| `type L<T> = { v: T; n?: L<string[]> }` | none | no, although a type is put into a list |
+
+A parameter that doesn't grow takes finitely many values, which can be listed: they are unions of finitely many members, without repetition. The compiler writes them out, as if there were a declaration for each. So the rest of this section is only about parameters that grow, and a type **grows** if it uses one.
+
+### Conditions
+
+The **condition** of a pair of declarations says for which type arguments one converts to the other. It is built from **requirements**, which compare a type parameter with a type, by "and" and "or". For `type O<T> = { v: T; w: string; n?: O<T[]> }`, the condition of `O<S> ≤ N<T>` is `S ≤ T`.
+
+The compiler finds the conditions of all pairs that it meets in rounds. It starts with "yes" for each pair. In each round, it compares the two bodies by the rules under "Conversion":
+
+- A comparison with a type parameter becomes a requirement
+- Every other one is taken apart, until only requirements, "yes" and "no" are left. A source that is a union gives an "and", a target that is one an "or".
+- A nested use of two declarations gets the condition of that pair from the round before, with the type arguments filled in. What this gives is taken apart as well, so `S[] ≤ T[]` becomes `S ≤ T`.
+
+It ends when a round changes nothing. For example:
+
+```ts
+type From<A, B> = { v: A; w: string; n?: From<B, A[]> };
+type To<C, D> = { v: C; n?: To<D, C[]> };
+```
+
+| Round | `v` requires | `n` requires | Condition of `From<A, B> ≤ To<C, D>` |
+| --- | --- | --- | --- |
+| 1 | `A ≤ C` | nothing yet | `A ≤ C` |
+| 2 | `A ≤ C` | `B ≤ D` | `A ≤ C` and `B ≤ D` |
+| 3 | `A ≤ C` | `B ≤ D` and `A[] ≤ C[]`, which is `A ≤ C` | the same, so this is the result |
+
+Each round looks one level deeper: after `k` rounds, the condition says whether there is a difference within `k` levels. Three facts follow.
+
+1. **A condition that a round doesn't change is exact.** The next round would start from the same conditions, so it changes nothing either, and neither does any later one. So the condition holds exactly if there is no difference on any level, and that is what `≤` means: a type has finitely many members to choose from, so a choice that works down to every level also works for all of them. The condition decides both "yes" and "no".
+2. **"No" is final in every round.** A difference stays a difference, whatever is below. So a pair can be refused although its condition still changes.
+3. **A stricter condition can prove "yes".** Take any conditions, for each pair one. If each of them implies what a round makes of them, then all pairs of types that meet them form a consistent set. So these types convert. The other direction doesn't hold: types that don't meet a stricter condition can still convert.
+
+The third fact helps where the exact condition never settles. For `type V<T> = { v: T | { i: T }; n?: V<T | { i: T }> }` as the source and the target, `S ≤ T | { i: T }` leads to ever larger requirements, but the stricter `S ≤ T` supports itself. To find such a condition, the compiler requires that one member of a union takes the source for all type arguments, and tries the most similar one.
+
+A record that has to be split needs one more step, because its parts can go to different members. With `Kⱼ` and `Xⱼ` for the types in member `j`, `{ kind: K; x: X }` converts to a union of such records if for every set `J` of members, `K` converts to the union of the `Kⱼ` in `J`, or `X` to some `Xⱼ` outside of `J`. This is a condition like any other. A missing optional property counts as one more literal.
+
+### When there is always an answer
+
+> If one of the two types doesn't grow, the rounds end.
+
+Each requirement then compares a type parameter with a part of the type that doesn't grow, or with a union of such parts. There are finitely many, so there are finitely many requirements, and finitely many conditions that can be built from them. Each round only makes a condition stricter, so at some point it stays the same.
+
+Questions about a single type are answered in the same way, with requirements about one parameter:
+
+| Question | Starts with | Requirement |
+| --- | --- | --- |
+| Does it convert to a type `R` that doesn't grow, or `R` to it? | yes | `T ≤ R′` or `R′ ≤ T`, for the parts `R′` of `R` |
+| Does a value fit `R`, or do all of them? | yes | the same for `T` |
+| Does it only contain data, as `===` requires? | yes | `T` only contains data |
+| Can it contain a function? | no | `T` can contain one |
+| Is there a union in which a function needs a label? | no | what `T` adds to the unions in which it is a member |
+| Does it satisfy a constraint, without a literal that becomes a number, or a record for a dictionary? | yes | the same for `T` |
+
+"Starts with" follows from the question. If one difference on some level is enough for "no", it starts with "yes", and the other way round. Two questions that differ in one rule are two questions: whether a type argument satisfies a constraint can't be read from how its values are converted, because a record that becomes a dictionary changes no value.
+
+**If both types grow, there needn't be an answer.** DeYoung et al. prove that no algorithm decides this for all types, so requirements can become ever larger. The compiler stops after a fixed number of requirements or rounds, tries a stricter condition, and otherwise calls the comparison **undecided**. In the model, this happens in about one of 1,300 random pairs, and in none if one type doesn't grow.
+
+### What "undecided" means
+
+"Undecided" is neither "yes" nor "no". Which of the two would do harm depends on the question, so each place that asks has to say what it needs:
+
+| Question | Needs | If undecided |
+| --- | --- | --- |
+| Is this conversion allowed? Does this type argument satisfy its constraint? | yes | error 18200 or 18267 |
+| Which member takes the value? Is a member of this union lost? Which handler is chosen? | "yes" for this member and "no" for those before it | error 18200 or 18285 |
+| Can `===` compare these values? | that there is no function | error 18265 |
+| Is one version right for all type arguments? | that no label changes | another version, or error 18242 or 18266 |
+| Is this handler never reached? | yes, for an error | no error. The program is right, only less helpful. |
+
+A new question belongs in this table before it is built.
+
+### The code of a conversion
+
+A condition says that a conversion is allowed, but not what it does. Each level could need other code, and there are endlessly many levels. What the code of a level depends on is again finite: the conversions of the type arguments at the places where the body, or a level below, uses them, and the members that are chosen. If they are the same for two levels, so is the code, and so are all levels below them. We say that the two levels are of the same **kind**.
+
+One rule makes this useful: **a conversion that changes nothing disappears in everything that is built from it.** If `S` to `T` changes nothing, neither does `S[]` to `T[]`. If it drops a property, `S[]` to `T[]` drops it from each element, `S[][]` to `T[][]` from each element of each element, and the code grows with the type.
+
+| Conversion | Kinds of levels | Emitted |
+| --- | --- | --- |
+| `N<"a">` to `N<string>` | one, which changes nothing | no code |
+| `O<"a">` to `N<string>` | one, which drops `w` | a function that calls itself. The conversion is **steady**. |
+| `Row<{ p: 1; q: 2 }, 3>` to `Line<{ p: 1 }, 3>`, for `type Row<S, T> = { v: S; n?: Row<T, T[]> }` and a `Line` with the same body | two: the first level drops `q`, all others change nothing | a function for each kind, here one for the first level |
+| `N<{ p: 1; q: 2 }>` to `N<{ p: 1 }>` | endlessly many: `q` is dropped from a record, from each record of a list, of a list of lists … | error 18200 |
+
+To find the kinds, the compiler goes through the levels from the top and stops at one whose kind it has seen. That works for these reasons:
+
+- **The members that are chosen don't make the number endless on their own.** A choice depends on conditions, and if these settled, there are finitely many combinations.
+- **Only a conversion that changes something can grow**, and only if it moves along a circle with a long arrow. So the number of kinds is endless exactly if this happens, and the limit on kinds is no guess about anything else.
+- **Two levels of the same kind can share a function**, by induction on the size of the value: they do the same at the top, and call functions of the same kind below.
+
+A choice between members has to be made only if two of them are possible. If the conversion is allowed and all members but one are ruled out for every type argument, the last one takes the value. If several stay possible, and none of them would change the value, the choice doesn't matter.
+
+For the last row of the table, finitely many functions would also be enough, if each of them received the conversion of `T` as an argument. We decided against such functions for now.
+
+**A test which member a value belongs to** follows the same rules. A test of a `T[]` is built from one of `T`, so it grows, unless a property such as `kind` or the kind of the value already decides.
+
+### Functions that call themselves with larger types
+
+A generic function that calls itself with a larger type, as `nest` does under "Generic code", is a declaration that grows. What it asks about its type arguments are its tests and conversions, and a version is a kind of level: two type arguments share one if all questions have the same answers. So the same holds as above:
+
+> If a function, and every function that it calls, only compares its type parameters with types that don't mention one, finitely many versions are enough.
+
+The answers for a larger type follow from those for the type argument, and there are finitely many combinations. `size` below asks whether `T` fits `(() => string)[]`, and for `[v]`, whether an element, which is a `T`, fits `() => string`. For `[[v]]`, no element can. So it needs a version for the first level, one for the second, and one for all others:
+
+```ts
+const size = <T>(v: T, n: bigint): string =>
+    n === 0 ? match(v, (names: (() => string)[]) => "functions", rest => "other") : size([v], n - 1);
+```
+
+`count`, in "Generic code", isn't covered. It tests a value for `T` itself, so its code contains a test of `T`, which grows. The same goes for a function that converts to or from `T` in a way that changes a value. A label can be covered: what matters about `T` are the members that it adds to the union.
+
+### Types that are computed
+
+All of this relies on one property: filling in a type argument puts it into its places, and changes nothing around it. Conditional types, `T["x"]` and mapped types look *into* the type argument. They can take away what another level has added, and choose by what they find. With both, the declarations of types can compute anything, so not even a question about a single type can always be answered. So what is computed from a type parameter that grows is only covered where the look inside is a question from the table above:
+
+- **A condition `T extends R ? X : Y`, where `R` has no type parameter, no `infer` and doesn't grow:** it asks whether the values of `T` fit `R`, like a handler of `match`. For each member of `T`, all of them fit, none do, or it depends on the value, so this is one more question with finitely many answers. It is answered first, and the declaration counts as one for each answer. In `type Never<T> = { v: T extends { never: "ever" } ? bigint : string; n?: Never<T[]> }`, the answer is "no" for every list, so `Never<string>` converts to `{ v: string; … }` on all levels.
+- **A computed type that is only a type argument from outside**, as in `N<T["x"]>` for a `T` of the function around it, is the same on every level. It counts as one more type without known parts.
+- Everything else is undecided
+
+### What the compiler does today
+
+The compiler has parts of this. All of its answers are right, but it doesn't always find one:
+
+- **Conversions and constraints:** it looks for a stricter condition, which consists of requirements that all have to hold, with one member chosen for each union (`staticproofs.go`). Instead of writing out the parameters that don't grow, it repeats the proof with the type arguments of the source, and then of the target, kept as they are. "No" comes from a separate search for a difference, on up to 40 levels.
+- **Emitted conversions:** those that are steady compile (`staticgrowing.go`), and those whose levels are soon the same type on both sides. Other conversions with several kinds of levels, such as `Row` to `Line` above, are error 18200.
+- **Functions, labels and `===`:** one search through the declarations finds the function types, unions, classes and open types that occur, and each question uses what it needs (`surveyTypes`). It doesn't look at which type argument has a function, or whether `kind` tells the members of a union apart. For `===`, the fields of each class have to be data too, but not its methods, and a type parameter of the code around the types has to be data by its constraint. Two different types, such as `N<double>` and `N<3>`, are error 18265, because each level compares its numbers in another way.
+- **Versions:** it leaves the type argument open on each deeper level, and stops after 50 versions. This finds the versions of `nest`, but not those of `size`.
+- **Computed types:** a condition or another computed type in a declaration makes every question undecided
 
 ## Consequences for the compiler
 

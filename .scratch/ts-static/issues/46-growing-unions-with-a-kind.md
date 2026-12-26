@@ -1,6 +1,7 @@
 # Unions with a `kind` in types whose parts grow
 
 Status: needs-triage
+Part of: 142, which covers all types that grow
 Priority: very low, not part of a current milestone
 Blocked by: none
 

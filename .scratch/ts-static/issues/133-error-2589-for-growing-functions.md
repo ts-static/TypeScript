@@ -1,6 +1,7 @@
 # Error 2589 for types that grow in two places with functions
 
 Status: needs-triage
+Part of: 142, which covers all types that grow
 Priority: low
 Blocked by: none
 
@@ -23,6 +24,8 @@ Model 14 found this with ticket 73 on 2026-12-26, in about one of 200,000 pairs.
 ## Cause
 
 Not examined yet. It needs both a function in each type argument and an empty list that converts to `string[]`.
+
+The theory decides this program: in model 16, with a base type for `[]`, the exact condition settles after 3 rounds over 4 pairs of declarations. So the types aren't the problem, only the way in which the compiler searches. See ticket 142.
 
 ## Done when
 
