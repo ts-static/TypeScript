@@ -18,7 +18,14 @@ const generic = <T extends string>(v: T, b: boolean) => b ? v : {}; // error 181
 const afterTest = <T extends string | undefined>(v: T) => v ?? {}; // fine: Unmatched<T, undefined> | {}
 ```
 
-The compiler infers `{}` instead of `string | {}`, because TypeScript finds a `string` assignable to `{}` and removes it from the union as a subtype. The conversion of the text to `{}` is then an error, although nobody wrote that type. It is the same for arrays, functions and classes, and probably for a record with only optional properties.
+The written type argument makes the difference in these two, which model 17 (ticket 51) found:
+
+```ts
+const known = <T>(b: boolean, options: T) => b ? options : "none"; // fine
+const written = (b: boolean, options: {}) => b ? options : "none"; // error 18196, although it is `known` for `T = {}`
+```
+
+The compiler infers `{}` instead of `string | {}`, because TypeScript finds a `string` assignable to `{}` and removes it from the union as a subtype. The conversion of the text to `{}` is then an error, although nobody wrote that type. It is the same for arrays, functions and classes, but not for a record with only optional properties, such as `{ size?: double }`, or for `null`. A number next to a variable of type `{}` in a list is an error too.
 
 No type is false, because the conversion is checked.
 

@@ -103,13 +103,13 @@ const signature = ({ parameter, result }, name) => `<${name}>(v: ${parameter}): 
 const write = (dir, c, i) => {
     const { argument, parameter, result, body, values } = c;
     const filled = fill(result, argument);
-    // `probe` finds out whether a function has the right label.
-    const show = `const show = (r: ${filled}): void => console.log(r);\n`
+    // `probe` finds out whether a function has the right label. The results are exports, because `console.log` accepts no functions.
+    const show = `function show(r: ${filled}): ${filled} { return r; }\n`
         + (c.hasProbe ? `const probe = (r: ${filled}): string => match(r, (f: F) => "F" + f(), rest => "other");\n` : "");
-    const calls = name => values.map(v => `show(${name}(${v}));${c.hasProbe ? ` console.log(probe(${name}(${v})));` : ""}\n`).join("");
+    const calls = (name, part) => values.map((v, j) => `export const ${part}${j} = show(${name}(${v}));${c.hasProbe ? ` export const ${part}${j}_probe = probe(${name}(${v}));` : ""}\n`).join("");
     const inner = `const inner = ${signature(c, "T")} => ${body};\nexport function fn${signature(c, "T")} { return inner<T>(v); }\n`;
     const outer = fn => `export const outer = ${signature(c, "U")} => ${fn}<U>(v);\n`;
-    const genericCalls = show + calls(`fn<${argument}>`) + calls(`outer<${argument}>`);
+    const genericCalls = show + calls(`fn<${argument}>`, "a") + calls(`outer<${argument}>`, "b");
     if (c.isLocal) {
         writeFileSync(`${dir}g${i}.ts`, constants("") + inner + outer("fn") + genericCalls);
     }
@@ -119,7 +119,7 @@ const write = (dir, c, i) => {
         // The copies must not use the `tag` of this file.
         writeFileSync(`${dir}g${i}.ts`, `import { fn } from "./h${i}.js";\nimport { outer } from "./i${i}.js";\n${constants("wrong ")}${genericCalls}`);
     }
-    writeFileSync(`${dir}s${i}.ts`, `${constants("")}${show}function fn(v: ${fill(parameter, argument)}): ${filled} { return ${fill(body, argument)}; }\n${calls("fn")}${calls("fn")}`);
+    writeFileSync(`${dir}s${i}.ts`, `${constants("")}${show}function fn(v: ${fill(parameter, argument)}): ${filled} { return ${fill(body, argument)}; }\n${calls("fn", "a")}${calls("fn", "b")}`);
 };
 
 const dir = mkdtempSync(join(tmpdir(), "versions-")) + "/";
@@ -134,11 +134,11 @@ if (stderr) throw new Error(stderr.slice(0, 2000));
 const errors = { generic: {}, specialised: {} };
 for (const line of stdout.split("\n").filter(line => /^\S.*error TS/.test(line))) {
     const m = /([ghis])(\d+)\.ts\(\d+,\d+\): error (TS\d+: .*)/.exec(line);
-    if (!m) throw new Error(line);
+    // After a syntax error, the compiler reports no other errors.
+    if (!m || /error TS1\d{3}:/.test(line)) throw new Error(line);
     errors[m[1] === "s" ? "specialised" : "generic"][m[2]] ??= m[3];
 }
 
-const log = console.log;
 const text = v =>
     typeof v === "function" ? `() => ${text(v())}`
         : Array.isArray(v) ? `[${v.map(text).join(", ")}]`
@@ -146,18 +146,13 @@ const text = v =>
         : typeof v === "bigint" ? `${v}n`
         : JSON.stringify(v) ?? "undefined";
 const run = async name => {
-    const lines = [];
-    console.log = v => lines.push(text(v));
     try {
-        await import(pathToFileURL(`${dir}out/${name}.js`).href);
+        const module = await import(pathToFileURL(`${dir}out/${name}.js`).href);
+        return Object.keys(module).filter(key => /^[ab]\d/.test(key)).map(key => `${key}: ${text(module[key])}`).join("; ");
     }
     catch (e) {
-        lines.push("threw " + e.message);
+        return "threw " + e.message;
     }
-    finally {
-        console.log = log;
-    }
-    return lines.join("; ");
 };
 let compared = 0, wrong = 0;
 const rejected = {};
