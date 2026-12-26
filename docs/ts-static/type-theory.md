@@ -569,6 +569,7 @@ Questions about a single type are answered in the same way, with requirements ab
 | --- | --- | --- |
 | Is this conversion allowed? Does this type argument satisfy its constraint? | yes | error 18200 or 18267 |
 | Which member takes the value? Is a member of this union lost? Which handler is chosen? | "yes" for this member and "no" for those before it | error 18200 or 18285 |
+| Which result does a conditional type have? | yes or no | an error where the type is used, unless both results are the same type |
 | Can `===` compare these values? | that there is no function | error 18265 |
 | Is one version right for all type arguments? | that no label changes | another version, or error 18242 or 18266 |
 | Is this handler never reached? | yes, for an error | no error. The program is right, only less helpful. |
@@ -625,6 +626,7 @@ The compiler has parts of this. All of its answers are right, but it doesn't alw
 - **Functions, labels and `===`:** one search through the declarations finds the function types, unions, classes and open types that occur, and each question uses what it needs (`surveyTypes`). It doesn't look at which type argument has a function, or whether `kind` tells the members of a union apart. For `===`, the fields of each class have to be data too, but not its methods, and a type parameter of the code around the types has to be data by its constraint. Two different types, such as `N<double>` and `N<3>`, are error 18265, because each level compares its numbers in another way.
 - **Versions:** it leaves the type argument open on each deeper level, and stops after 50 versions. This finds the versions of `nest`, but not those of `size`.
 - **Computed types:** a condition or another computed type in a declaration makes every question undecided
+- **Conditional types:** an undecided condition still counts as "no" (ticket 142)
 
 ## Consequences for the compiler
 

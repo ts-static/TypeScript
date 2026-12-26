@@ -54,12 +54,16 @@ By the user on 2026-12-26:
 - All steps are built, not only the conditions, so that the topic is covered once
 - The method is the one in the type theory, "Types that grow"
 - Step 3 passes conversions as arguments, which reverses a decision of ticket 71. There is one function for each pair of declarations, instead of one for each kind of level.
+- **What can't be decided after these steps is an error, never a silent "no".** So a conditional type whose condition is undecided is an error where the type is used, which names the two types. If the condition only appears when a call fills in `T`, the error is at the call.
+  - The same holds for `[T] extends [Q]`, `infer`, `Exclude` and `Extract`, and for conditions inside of other types
+  - No error if both results are the same type, and none while `T` is unknown in a generic function: the condition stays open there
+  - Rejected: both results, because `"texts" | "other"` would also mean that the answer depends on the value (ticket 134), and because it accepts wrong values where the type is a parameter. Leaving the type open, because the error would appear far from the cause.
 
 ## Steps
 
 | Step | What | Files | Programs |
 | --- | --- | --- | --- |
-| 1 | Find out which type parameters grow by the circles of type parameters. Conditions with "and" and "or", computed in rounds. A stricter condition and the search for a difference only help where the rounds don't settle. Whether a type argument satisfies a constraint is a question of its own. | `staticproofs.go` | tickets 122 and 133 |
+| 1 | Find out which type parameters grow by the circles of type parameters. Conditions with "and" and "or", computed in rounds. A stricter condition and the search for a difference only help where the rounds don't settle, see "The third step". Whether a type argument satisfies a constraint is a question of its own. | `staticproofs.go` | tickets 122 and 133 |
 | 2 | All other searches use the same list of growing parameters and the same table of what "undecided" means, instead of a type nested 5 times (`maxNestedInstantiations`). `kind` tells members of a union apart. A computed type that is only a type argument from outside is a type without known parts. | `labels.go`, `equality.go`, `fits.go` | tickets 46 and 131 |
 | 3 | Conversions between types that grow receive the conversions of the type arguments. No code if nothing changes, and no arguments if they are the same on every level. | `staticgrowing.go`, `transformers/tstransforms/conversions.go` | programs 1 and 2, `N<{ p: 1; q: 2 }>` to `N<{ p: 1 }>` |
 | 4 | Conditions `T extends R` with a fixed `R` in a type that grows. Every other computed type gives an error with a place. | `staticproofs.go`, `labels.go`, `versions.go` | program 3, ticket 95 |
@@ -71,7 +75,18 @@ Each step can be committed on its own. The tickets in the table keep their progr
 
 - **Step 6: functions that test for a `T` that grows receive the test**, and the conversion that belongs to it, as in `count`. Only if the versions never end. It is the same mechanism as step 3.
 - **Step 7: `===` between two growing types that compare their numbers differently**, such as `N<double>` and `N<3>`, receives the comparison of the type arguments. It is error 18265 today. Rare, but the same mechanism again.
-- **An undecided condition of a conditional type is an error**, by the table under "What \"undecided\" means". Today it counts as false, so the program is about another type.
+
+## The third step
+
+```ts
+type History<S> = { value: S; previous?: History<S | { changed: S }> };
+```
+
+Almost all pairs that model 16 leaves undecided grow through such a union. The rule "`S` converts to `S'`" proves them, because it also holds one level down. The model's search for a stricter condition misses it in some pairs: a parameter that doesn't grow was already replaced by its type argument, so no rule can mention it.
+
+Tried on 2026-12-26 in a copy of model 16. If the first two steps fail, all type parameters stay open, and each pair of declarations gets a set of rules "one parameter of the source converts to one of the target", in either direction. There are finitely many sets, and smaller ones are tried first. If each set implies what the bodies need, and the type arguments meet the first one, the answer is a proven "yes". Of 24,000 random pairs, 1 was undecided instead of 22. Four of the 21 new answers could be checked by writing the types out, and the others were too large.
+
+Step 1 adds this to the compiler and to model 16, and corrects the numbers in the type theory.
 
 ## Where else arguments could replace versions
 
@@ -90,7 +105,7 @@ Explored on 2026-12-26. The rule that follows: use an argument where the number 
 
 ## Stays an error
 
-- Two growing types whose comparison stays undecided. No algorithm can decide all of them. In model 16, it is one random pair in 1,300.
+- Two growing types whose comparison stays undecided. No algorithm can decide all of them. In model 16, it is one random pair in 1,300, and about one in 24,000 with the third step.
 - `T["x"]`, `infer` and mapped types over the keys of a parameter that grows, inside of a declaration
 - A function that tests a value for a growing type parameter itself, such as `count`, unless step 6 is built
 
@@ -99,6 +114,7 @@ Explored on 2026-12-26. The rule that follows: use an argument where the number 
 - [ ] The four programs compile, with printed output, and so does `N<{ p: 1; q: 2 }>` to `N<{ p: 1 }>`
 - [ ] The "Done when" lists of tickets 46, 95, 122, 131 and 133 are met
 - [ ] Every limit in the searches ends in the answer that the table of the type theory gives, and a comment says so
+- [ ] No undecided question is answered silently. Each row of that table has a test, also for conditional types.
 - [ ] Error 2589 never appears for a type that grows, also not without a place
 - [ ] Models 14 and 15 find no difference, and model 14 leaves no pair undecided in which one type doesn't grow
 - [ ] A model covers versions of functions that call themselves with larger types, and conditional types

@@ -31,7 +31,7 @@ Every upstream place that decides a condition needs the same answer. Changes the
 - Members that `match` reduces, such as `{ kind: "a" | "b" }` after `{ kind: "a" }`
 - `Exclude`, `Extract` and `NonNullable`, which are conditional types of the library
 - Handlers for functions and for `T` itself, which need versions
-- A condition that finds no end counts as false since ticket 62. For a `match`, that could give a false type, so it has to be both results or an error.
+- A condition that finds no end counts as false since ticket 62. For a `match`, that could give a false type. **Decided** by the user on 2026-12-26: it is an error where the type is used, see ticket 142.
 - Nested matches, and a `match` whose handlers call the function itself
 - Long chains: TypeScript reports 2589 from 100 nested conditional types on, see ticket 30
 - `infer` in types, which stays as it is until ticket 137
