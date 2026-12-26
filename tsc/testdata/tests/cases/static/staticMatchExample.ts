@@ -1,4 +1,4 @@
-// The playground's tour shows this program in its chapter about `match`.
+// A small program about `match`.
 
 type Shape =
     | { kind: "circle"; radius: double }

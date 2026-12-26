@@ -171,11 +171,11 @@ Pitfalls:
 
 Every change to ts-static also updates the playground's examples, in `../ts-static-playground/packages/playground-v2`. In a batch of tickets, that happens once at its end, see "Subagents". `docs/ts-static/playground.md` describes the setup.
 
-The playground copies the compiler and the test programs `staticIntro*`, `staticTour*` and `staticProgram*`. Its suggested changes find text in these programs, so a syntax change, such as banning `interface`, silently breaks them.
+The playground copies the compiler and the test programs `staticIntro*`, `staticTourConfig` and some of `staticProgram*`. Its suggested changes find text in these programs, so a syntax change, such as banning `interface`, silently breaks them.
 
 After a change to the language, its errors or these programs:
 
-1. Update the text, suggested changes and expected errors in `src/introduction/article.ts`, `src/tour/chapters.ts` and `src/tour/programs.ts`. Consider whether a new feature or error deserves an example.
+1. Update the text, suggested changes and expected errors in `src/introduction/article.ts` and `src/tour/chapters.ts`. Consider whether a new feature or error deserves a place in the introduction. The examples in `src/tour` are only whole programs.
 2. In `packages/playground-v2`, run `node scripts/local-compiler.mjs`, which builds and copies the compiler and the programs, then `node scripts/test-tour.mjs`.
 3. Tell the user to restart a server that is running on port 4173. Don't stop it yourself.
 4. Commit in both repositories.

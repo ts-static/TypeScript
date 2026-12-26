@@ -1,7 +1,7 @@
-//// [tests/cases/static/staticTourMatch.ts] ////
+//// [tests/cases/static/staticMatchExample.ts] ////
 
-//// [staticTourMatch.ts]
-// The playground's tour shows this program in its chapter about `match`.
+//// [staticMatchExample.ts]
+// A small program about `match`.
 
 type Shape =
     | { kind: "circle"; radius: double }
@@ -28,8 +28,8 @@ console.log(describe([1.5, 2.5, 3.5]));
 console.log(describe(0.5));
 
 
-//// [staticTourMatch.js]
-// The playground's tour shows this program in its chapter about `match`.
+//// [staticMatchExample.js]
+// A small program about `match`.
 const area = (shape) => shape.kind === "circle" ? (({ radius }) => 3.14 * radius * radius)(shape) : (({ side }) => side * side)(shape);
 console.log(area({ kind: "circle", radius: 2.0 }));
 console.log(area({ kind: "square", side: 3.0 }));

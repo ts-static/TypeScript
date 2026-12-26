@@ -1,8 +1,8 @@
 //// [tests/cases/static/staticTourConfig.ts] ////
 
 //// [staticTourConfig.ts]
-// The playground's tour shows this program. It is the one of `staticConfigProgram` in a single file. A browser has no files, so
-// the configs are in the program.
+// The playground has this program as an example. It is the one of `staticConfigProgram` in a single file. A browser has no files,
+// so the configs are in the program.
 
 /** Continues with a success, and passes on a failure. */
 const andThen = <T, R>(v: T | Error, next: (v: T) => R): R | Error => match(v, (e: Error) => e, rest => next(rest));
@@ -71,8 +71,8 @@ for (const config of configs) {
 
 
 //// [staticTourConfig.js]
-// The playground's tour shows this program. It is the one of `staticConfigProgram` in a single file. A browser has no files, so
-// the configs are in the program.
+// The playground has this program as an example. It is the one of `staticConfigProgram` in a single file. A browser has no files,
+// so the configs are in the program.
 import { Class as __Class, Error as __Error, JSON as __JSON, decimal as __decimal, toBigint as __toBigint, toDecimal as __toDecimal, toDouble as __toDouble } from "./ts-static-runtime.mjs";
 /** Continues with a success, and passes on a failure. */
 const andThen = (v, next) => v instanceof __Error ? ((e) => e)(v) : (rest => next(rest))(v);

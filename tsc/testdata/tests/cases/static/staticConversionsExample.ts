@@ -1,4 +1,4 @@
-// The playground's tour shows this program in its chapter about conversions.
+// A small program about conversions.
 
 type User = { name: string };
 

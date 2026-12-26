@@ -1,7 +1,7 @@
-//// [tests/cases/static/staticTourDictionaries.ts] ////
+//// [tests/cases/static/staticDictionariesExample.ts] ////
 
-//// [staticTourDictionaries.ts]
-// The playground's tour shows this program in its chapter about dictionaries.
+//// [staticDictionariesExample.ts]
+// A small program about dictionaries.
 
 type Settings = { [key: string]: string };
 
@@ -22,8 +22,8 @@ const user: string | undefined = get<Settings, string>({ port: "8080" }, "user")
 console.log(host, user);
 
 
-//// [staticTourDictionaries.js]
-// The playground's tour shows this program in its chapter about dictionaries.
+//// [staticDictionariesExample.js]
+// A small program about dictionaries.
 import { console as __console } from "./ts-static-runtime.mjs";
 const connect = (server) => `connected to ${server.host}`;
 const start = (settings) => settings.host !== undefined ? connect(__convert_1(settings)) : "no host";

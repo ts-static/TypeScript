@@ -1,7 +1,7 @@
-//// [tests/cases/static/staticTourConversions.ts] ////
+//// [tests/cases/static/staticConversionsExample.ts] ////
 
-//// [staticTourConversions.ts]
-// The playground's tour shows this program in its chapter about conversions.
+//// [staticConversionsExample.ts]
+// A small program about conversions.
 
 type User = { name: string };
 
@@ -18,8 +18,8 @@ const register: (name: string) => User = create;
 console.log(register("Cleo"));
 
 
-//// [staticTourConversions.js]
-// The playground's tour shows this program in its chapter about conversions.
+//// [staticConversionsExample.js]
+// A small program about conversions.
 const account = { name: "Ada", password: "secret" };
 const user = __convert_1(account);
 console.log(user);

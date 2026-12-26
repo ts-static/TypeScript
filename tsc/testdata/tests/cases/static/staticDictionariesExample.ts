@@ -1,4 +1,4 @@
-// The playground's tour shows this program in its chapter about dictionaries.
+// A small program about dictionaries.
 
 type Settings = { [key: string]: string };
 
