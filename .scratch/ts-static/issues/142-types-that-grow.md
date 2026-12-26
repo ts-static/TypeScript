@@ -1,8 +1,8 @@
 # Types that grow
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: normal. Step 1 is high, because a rule isn't checked.
-Blocked by: 134 (conditional types and `match`) for step 4 only
+Blocked by: 136 (conditional types that ask about fit) for step 4 only
 
 Spec: `.scratch/ts-static/spec.md`
 Read: type theory "Types that grow", prior art section 4, tickets 71, 74 and 94, and the tickets in the table below
@@ -59,6 +59,11 @@ By the user on 2026-12-26:
   - No error if both results are the same type, and none while `T` is unknown in a generic function: the condition stays open there
   - Rejected: both results, because `"texts" | "other"` would also mean that the answer depends on the value (ticket 134), and because it accepts wrong values where the type is a parameter. Leaving the type open, because the error would appear far from the cause.
 
+- **Where versions would never end, a function receives the test as a hidden argument** (steps 6 and 7), and the conversion that belongs to it, and passes a larger one to itself. Everywhere else, versions stay.
+  - Such a function can't be stored while it is generic, as today (error 18241). An argument doesn't help, because the caller only sees the type, which doesn't say what the function asks about `T`. Descriptions of types at runtime could, see ticket 39.
+  - A label can't be replaced by an argument, so a function that needs another one on each level stays an error
+  - Rejected: hidden arguments for all generic functions, which are slower, and leaving the error. A program can still pass a test of its own.
+
 ## Steps
 
 | Step | What | Files | Programs |
@@ -68,13 +73,10 @@ By the user on 2026-12-26:
 | 3 | Conversions between types that grow receive the conversions of the type arguments. No code if nothing changes, and no arguments if they are the same on every level. | `staticgrowing.go`, `transformers/tstransforms/conversions.go` | programs 1 and 2, `N<{ p: 1; q: 2 }>` to `N<{ p: 1 }>` |
 | 4 | Conditions `T extends R` with a fixed `R` in a type that grows. Every other computed type gives an error with a place. | `staticproofs.go`, `labels.go`, `versions.go` | program 3, ticket 95 |
 | 5 | Versions by answers | `versions.go` | program 4 |
+| 6 | A function that tests a value for a `T` that grows receives the test and its conversion. After step 3. | `versions.go`, `match.go`, `transformers/tstransforms/conversions.go` | `count` in the type theory |
+| 7 | `===` between growing types that compare their numbers differently, and between ever larger `T` and `U`, receives the comparison of the type arguments. After step 3. | `equality.go`, `versions.go` | program 5, `History<double>` with `History<3>` (error 18265) |
 
 Each step can be committed on its own. The tickets in the table keep their programs, causes and "Done when" lists, and are closed with their step.
-
-## Proposed
-
-- **Step 6: functions that test for a `T` that grows receive the test**, and the conversion that belongs to it, as in `count`. Only if the versions never end. It is the same mechanism as step 3.
-- **Step 7: `===` between two growing types that compare their numbers differently**, such as `N<double>` and `N<3>`, receives the comparison of the type arguments. It is error 18265 today. Rare, but the same mechanism again.
 
 ## The third step
 
@@ -107,11 +109,11 @@ Explored on 2026-12-26. The rule that follows: use an argument where the number 
 
 - Two growing types whose comparison stays undecided. No algorithm can decide all of them. In model 16, it is one random pair in 1,300, and about one in 24,000 with the third step.
 - `T["x"]`, `infer` and mapped types over the keys of a parameter that grows, inside of a declaration
-- A function that tests a value for a growing type parameter itself, such as `count`, unless step 6 is built
+- A function that needs another label on each level
 
 ## Done when
 
-- [ ] The four programs compile, with printed output, and so does `N<{ p: 1; q: 2 }>` to `N<{ p: 1 }>`
+- [ ] The five programs and `count` compile, with printed output, and so does `N<{ p: 1; q: 2 }>` to `N<{ p: 1 }>`
 - [ ] The "Done when" lists of tickets 46, 95, 122, 131 and 133 are met
 - [ ] Every limit in the searches ends in the answer that the table of the type theory gives, and a comment says so
 - [ ] No undecided question is answered silently. Each row of that table has a test, also for conditional types.

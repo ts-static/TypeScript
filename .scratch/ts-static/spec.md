@@ -175,6 +175,19 @@ const text = match(value,
    **1b, in progress:** `<` for `decimal`, `?.` for `Error`, overloads, traits for classes, the rest of the first library, literals in type arguments. Until then, overloads are errors. Template strings (ticket 43), classes (ticket 27), structural `===` (ticket 08), `boolean` conditions (ticket 45), and names of JavaScript's globals and unary and bitwise operators (ticket 35) are done.
 
    Known false types and wrong results come before new features: tickets 122 and 143. Tickets 38, 50, 74, 96, 97 and 121 are done. Tickets 55 to 68 are done, which come from the review of TypeScript's rules (`docs/ts-static/unsound-rules.md`). Tickets 70, 49 and 64, which separate dictionaries from records, and tickets 59 and 60 about generic keys are done, and so are tickets 48 and 57 about `T["a"]` and `keyof T`. Then the tests that should find the others: tickets 51 and 52.
+
+   **Order of the next tickets**, from 2026-12-26. Later ones rely on decisions or code of earlier ones:
+
+   1. Ticket 152: an inferred union drops nothing. It changes the types of `?:`, `??`, lists, `match` and spreads, so check afterwards what is left of tickets 146, 147, 167, 183, 191 and 192.
+   2. What "fits" means: 138, 161, then 160
+   3. Values that lose something through a constraint: 153 with 156, 164, 163, then 166
+   4. Labels and `===`: 154 with 168, 149, then 150 and 148
+   5. The other false types, lost values and crashes: 155 with 159, 151, and tickets 176 to 196
+   6. Ticket 142, steps 1 and 2, with tickets 122, 133, 46 and 131
+   7. Conditional types: 157 and 158, then 136, then 145
+   8. Ticket 142, steps 4 and 5, with ticket 95
+   9. 93, then overloads (17)
+   10. 137, ticket 142 steps 3, 6 and 7, 22, 23, then 24
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A condition on a type parameter asks whether the value fits, as a handler does. A `match` on a `T`, or a comparison of it, gets such a type by itself, and a handler can have type parameters, which correspond to `infer` (tickets 134, 136 and 137). Library functions such as `mapValues` build mapped types, which still need a design session.

@@ -64,6 +64,8 @@ Route A needs little beyond milestone 4, and gives the messages above. Its cost 
 - Whether one failure is reported or all of them
 - Whether failures are an `Error` with a text, or have a typed `cause` with the path (see specific errors in ticket 24)
 
+Also to settle here, by the user on 2026-12-26: whether every generic function can be stored. Error 18241 is needed today, because a caller that only sees `<T>(v: T) => string` doesn't know which versions the function has. A call through such a type could pass a description of `T`, from which a general form of the function works out its tests. Calls by name would keep their versions, so ordinary code would pay nothing. But the rules for conversions, fit, labels and `===` would be needed at runtime too. Point 5 above needs the same description.
+
 ## Done when
 
 - [ ] The user has chosen a route
