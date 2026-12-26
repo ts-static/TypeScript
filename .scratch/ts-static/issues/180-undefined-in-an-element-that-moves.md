@@ -1,7 +1,8 @@
 # An element that can be `undefined` gets a place that doesn't allow it
 
 Status: ready-for-agent
-Priority: high, a false type and an exception
+Part of: 205, "`undefined` is confused with a missing value"
+Effect: a false type and an exception
 Milestone: 1b
 Blocked by: none
 

@@ -1,7 +1,8 @@
 # A `T` in a list converts to a dictionary with entries of another type
 
 Status: ready-for-agent
-Priority: high, a false type
+Part of: 203, "Conversions of a `T` next to other types"
+Effect: a false type
 Milestone: 1b
 Blocked by: none
 

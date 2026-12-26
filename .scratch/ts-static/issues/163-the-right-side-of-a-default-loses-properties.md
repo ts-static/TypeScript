@@ -1,7 +1,8 @@
 # `v ?? w` loses properties of a `T` whose constraint is a union
 
 Status: ready-for-agent
-Priority: high, data gets lost without an error
+Part of: 202, "A `T` is treated as its constraint"
+Effect: data gets lost without an error
 Milestone: 1b
 Blocked by: none
 

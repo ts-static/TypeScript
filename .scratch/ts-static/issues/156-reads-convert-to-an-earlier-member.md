@@ -1,7 +1,8 @@
 # A read from a `T` converts the value to an earlier member of the constraint
 
 Status: ready-for-agent
-Priority: high, data gets lost and numbers change without an error
+Part of: 202, "A `T` is treated as its constraint"
+Effect: data gets lost and numbers change without an error
 Milestone: 1b
 Blocked by: none
 

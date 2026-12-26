@@ -1,7 +1,8 @@
 # `===` with a property of a `T` whose type argument has a literal
 
 Status: ready-for-agent
-Priority: low, documentation and a test
+Part of: 149, "`===` gives another result if a type is written twice"
+Effect: documentation and a test
 Milestone: 1b
 Blocked by: none
 

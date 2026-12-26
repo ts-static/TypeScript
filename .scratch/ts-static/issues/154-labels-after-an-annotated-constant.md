@@ -1,7 +1,8 @@
 # A function gets a wrong label from a constant with a wider type
 
 Status: ready-for-agent
-Priority: high, a function is called with the wrong type
+Part of: 204, "The type and the emitted code choose different members of a union"
+Effect: a function is called with the wrong type
 Milestone: 1b
 Blocked by: none
 

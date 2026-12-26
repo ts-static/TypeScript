@@ -1,7 +1,8 @@
 # `match` misjudges a spread of a `T`
 
 Status: ready-for-agent
-Priority: high, right programs are errors, and a type can be false
+Part of: 206, "`match` and tests misjudge which values a `T` can have"
+Effect: right programs are errors, and a type can be false
 Milestone: 1b
 Blocked by: none
 

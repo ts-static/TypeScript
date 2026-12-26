@@ -1,7 +1,8 @@
 # A constant that is compared with `true` or `false` narrows its source to `never`
 
 Status: ready-for-agent
-Priority: high, a false type, also outside of generic code
+Part of: 201, "Small independent bugs"
+Effect: a false type, also outside of generic code
 Milestone: 1b
 Blocked by: none
 

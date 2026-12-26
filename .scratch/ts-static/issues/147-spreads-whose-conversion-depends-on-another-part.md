@@ -1,7 +1,8 @@
 # Spreads that would have to be converted by the value of another part, or have a method
 
 Status: needs-triage
-Priority: low, an error for a right program
+Part of: 152, "`?:`, `??` and `match` drop properties although all types are the same"
+Effect: an error for a right program
 Blocked by: 152, after which a spread no longer converts the property, so the first error should go away
 
 Spec: `.scratch/ts-static/spec.md`

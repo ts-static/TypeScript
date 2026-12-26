@@ -1,7 +1,8 @@
 # Handlers for all functions of a constraint don't cover a `T`
 
 Status: ready-for-agent
-Priority: normal, right programs are errors
+Part of: 206, "`match` and tests misjudge which values a `T` can have"
+Effect: right programs are errors
 Milestone: 1b
 Blocked by: none
 

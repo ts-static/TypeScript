@@ -1,7 +1,8 @@
 # A `.d.ts` file says `1` for a type that was written as `1.0`
 
 Status: ready-for-agent
-Priority: normal, the type in the `.d.ts` file is false, but not the one in the program
+Part of: 201, "Small independent bugs"
+Effect: the type in the `.d.ts` file is false, but not the one in the program
 Milestone: 1b
 Blocked by: none
 

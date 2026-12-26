@@ -1,7 +1,8 @@
 # The spread of an optional `T` keeps undeclared properties
 
 Status: ready-for-agent
-Priority: high, a false type
+Part of: 202, "A `T` is treated as its constraint"
+Effect: a false type
 Milestone: 1b
 Blocked by: none
 

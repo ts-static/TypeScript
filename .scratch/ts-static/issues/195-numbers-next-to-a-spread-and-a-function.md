@@ -1,7 +1,8 @@
 # A number after a spread becomes a `double` if the literal has a function
 
 Status: ready-for-agent
-Priority: high, a false type
+Part of: 204, "The type and the emitted code choose different members of a union"
+Effect: a false type
 Milestone: 1b
 Blocked by: 152, check again after it
 

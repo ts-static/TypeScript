@@ -1,7 +1,8 @@
 # The type of a constant forgets a record next to an empty one
 
 Status: ready-for-agent
-Priority: normal, a false type for `{}` that was written as a value
+Part of: 152, "`?:`, `??` and `match` drop properties although all types are the same"
+Effect: a false type for `{}` that was written as a value
 Milestone: 1b
 Blocked by: 152, check again after it
 

@@ -1,7 +1,8 @@
 # A pattern with a default gives an optional `T` the type of its constraint
 
 Status: ready-for-agent
-Priority: high, a false type
+Part of: 202, "A `T` is treated as its constraint"
+Effect: a false type
 Milestone: 1b
 Blocked by: none
 

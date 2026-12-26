@@ -1,7 +1,8 @@
 # `{ note: undefined }` satisfies `T extends { note?: undefined }`
 
 Status: ready-for-agent
-Priority: high, a false type and an unreachable handler that isn't one
+Part of: 205, "`undefined` is confused with a missing value"
+Effect: a false type and an unreachable handler that isn't one
 Milestone: 1b
 Blocked by: none
 

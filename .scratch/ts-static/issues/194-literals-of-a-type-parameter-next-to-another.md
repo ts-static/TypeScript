@@ -1,7 +1,8 @@
 # A literal in a `T` doesn't become a `double` if the target mentions another type parameter
 
 Status: ready-for-agent
-Priority: high, a false type
+Part of: 203, "Conversions of a `T` next to other types"
+Effect: a false type
 Milestone: 1b
 Blocked by: none
 

@@ -1,7 +1,8 @@
 # A literal in a named union becomes a `double` if `bigint` is added
 
 Status: ready-for-agent
-Priority: normal, a number changes its type without an error, also outside of generic code
+Part of: 152, "`?:`, `??` and `match` drop properties although all types are the same"
+Effect: a number changes its type without an error, also outside of generic code
 Milestone: 1b
 Blocked by: 152, which keeps literals next to their base type and probably fixes this
 

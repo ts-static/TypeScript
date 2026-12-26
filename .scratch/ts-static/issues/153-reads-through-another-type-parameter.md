@@ -1,7 +1,8 @@
 # A value keeps undeclared properties and wrong labels if its type mentions another type parameter
 
 Status: ready-for-agent
-Priority: high, false types and wrong results
+Part of: 202, "A `T` is treated as its constraint"
+Effect: false types and wrong results
 Milestone: 1b
 Blocked by: none
 

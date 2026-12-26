@@ -1,7 +1,8 @@
 # A known key has a type that the value under a computed key lost
 
 Status: ready-for-agent
-Priority: high, a false type
+Part of: 204, "The type and the emitted code choose different members of a union"
+Effect: a false type
 Milestone: 1b
 Blocked by: 152, check again after it
 

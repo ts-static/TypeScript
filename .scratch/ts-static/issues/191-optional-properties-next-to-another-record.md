@@ -1,7 +1,8 @@
 # The error for an optional property of a `T` is missing next to another record
 
 Status: ready-for-agent
-Priority: high, a false type and an exception
+Part of: 203, "Conversions of a `T` next to other types"
+Effect: a false type and an exception
 Milestone: 1b
 Blocked by: 152, check again after it
 

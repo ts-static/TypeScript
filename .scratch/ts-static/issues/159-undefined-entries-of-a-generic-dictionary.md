@@ -1,7 +1,8 @@
 # An entry that is `undefined` gets lost in a dictionary of `T`
 
 Status: ready-for-agent
-Priority: high, a key disappears, and a known key has a false type
+Part of: 205, "`undefined` is confused with a missing value"
+Effect: a key disappears, and a known key has a false type
 Milestone: 1b
 Blocked by: none
 

@@ -1,7 +1,8 @@
 # The compiler crashes for an unnamed generic function in an exported one
 
 Status: ready-for-agent
-Priority: normal, a crash instead of error 18241
+Part of: 201, "Small independent bugs"
+Effect: a crash instead of error 18241
 Milestone: 1b
 Blocked by: none
 

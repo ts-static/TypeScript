@@ -1,7 +1,8 @@
 # The spread of an optional record keeps a property that is `undefined`
 
 Status: ready-for-agent
-Priority: high, a false type
+Part of: 205, "`undefined` is confused with a missing value"
+Effect: a false type
 Milestone: 1b
 Blocked by: none
 

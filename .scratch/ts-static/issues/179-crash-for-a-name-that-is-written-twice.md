@@ -1,7 +1,8 @@
 # The compiler crashes if an object literal has a name twice, next to a computed key
 
 Status: ready-for-agent
-Priority: low, a crash instead of error 1117
+Part of: 201, "Small independent bugs"
+Effect: a crash instead of error 1117
 Milestone: 1b
 Blocked by: none
 

@@ -1,7 +1,8 @@
 # A generic key of a union of dictionaries can find nothing
 
 Status: ready-for-agent
-Priority: high, a false type
+Part of: 205, "`undefined` is confused with a missing value"
+Effect: a false type
 Milestone: 1b
 Blocked by: none
 

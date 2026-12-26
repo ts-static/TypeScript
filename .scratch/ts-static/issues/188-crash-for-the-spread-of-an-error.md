@@ -1,7 +1,8 @@
 # The compiler crashes for the spread of a value with an error into a tuple
 
 Status: ready-for-agent
-Priority: normal, a crash while a program is written
+Part of: 201, "Small independent bugs"
+Effect: a crash while a program is written
 Milestone: 1b
 Blocked by: none
 

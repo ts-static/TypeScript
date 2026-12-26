@@ -178,16 +178,21 @@ const text = match(value,
 
    **Order of the next tickets**, from 2026-12-26. Later ones rely on decisions or code of earlier ones:
 
-   1. Ticket 152: an inferred union drops nothing. It changes the types of `?:`, `??`, lists, `match` and spreads, so check afterwards what is left of tickets 146, 147, 167, 183, 191 and 192.
-   2. What "fits" means: 138, 161, then 160
-   3. Values that lose something through a constraint: 153 with 156, 164, 163, then 166
-   4. Labels and `===`: 154 with 168, 149, then 150 and 148
-   5. The other false types, lost values and crashes: 155 with 159, 151, tickets 176 to 196, and 200, which has to come before 93
-   6. Ticket 142, steps 1 and 2, with tickets 122, 133, 46 and 131
-   7. Conditional types: 157 and 158, then 136, then 145
-   8. Ticket 142, steps 4 and 5, with ticket 95
-   9. 93, if the user decides for it after its experiment, then overloads (17)
-   10. 137, ticket 142 steps 3, 6 and 7, 22, 23, then 24
+   1. Ticket 152: an inferred union drops nothing. It changes the types of `?:`, `??`, lists, `match` and spreads, so check afterwards what is left of its parts, and of tickets 185, 191, 192 and 195.
+   2. Ticket 201: small independent bugs, first ticket 200, which has to come before 93
+   3. What "fits" means: 138, then 161
+   4. Ticket 202: a `T` is treated as its constraint
+   5. Ticket 203: conversions of a `T` next to other types
+   6. Ticket 204: the type and the emitted code choose different members of a union
+   7. Ticket 205: `undefined` is confused with a missing value
+   8. Ticket 149: `===` and types that are the same
+   9. Ticket 142, steps 1 and 2, with tickets 122, 133, 46 and 131
+   10. Ticket 206: `match` and tests on a `T`, with 136 before its part 145
+   11. Ticket 142, steps 4 and 5, with ticket 95
+   12. 93, if the user decides for it after its experiment, then overloads (17)
+   13. 137, ticket 142 steps 3, 6 and 7, 22, 23, then 24
+
+   Bugs that are part of one of these tickets have a `Part of:` line. New ones are in `findings.md` until they are sorted.
 2. **Range proofs**
 3. **Tail calls**
 4. **Generic functions that return conditional and mapped types.** A condition on a type parameter asks whether the value fits, as a handler does. A `match` on a `T`, or a comparison of it, gets such a type by itself, and a handler can have type parameters, which correspond to `infer` (tickets 134, 136 and 137). Library functions such as `mapValues` build mapped types, which still need a design session.

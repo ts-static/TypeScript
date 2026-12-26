@@ -1,7 +1,8 @@
 # A read from a `T` keeps an undeclared property that another member declares
 
 Status: ready-for-agent
-Priority: high, a false type
+Part of: 202, "A `T` is treated as its constraint"
+Effect: a false type
 Milestone: 1b
 Blocked by: 152, check again after it
 

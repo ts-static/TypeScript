@@ -1,7 +1,8 @@
 # `v ?? w` has the type `{}` for a text
 
 Status: ready-for-agent
-Priority: high, a false type, also outside of generic code
+Part of: 152, "`?:`, `??` and `match` drop properties although all types are the same"
+Effect: a false type, also outside of generic code
 Milestone: 1b
 Blocked by: 152, check again after it
 

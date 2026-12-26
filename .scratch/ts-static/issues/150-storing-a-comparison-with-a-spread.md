@@ -1,7 +1,8 @@
 # Storing a function that compares a `T` with its own spread is an error
 
 Status: needs-triage
-Priority: normal, a right program is an error
+Part of: 149, "`===` gives another result if a type is written twice"
+Effect: a right program is an error
 Milestone: 1b
 Blocked by: 149
 

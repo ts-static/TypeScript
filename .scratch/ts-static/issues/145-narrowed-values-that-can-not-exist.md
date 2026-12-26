@@ -1,7 +1,8 @@
 # A call is an error if a test leaves no value for its type argument
 
 Status: needs-triage
-Priority: low, a right program is an error
+Part of: 206, "`match` and tests misjudge which values a `T` can have"
+Effect: a right program is an error
 Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`

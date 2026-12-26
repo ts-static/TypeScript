@@ -1,7 +1,8 @@
 # A conversion of a `T` that isn't supported has no error inside of a record or list
 
 Status: ready-for-agent
-Priority: high, a false type
+Part of: 203, "Conversions of a `T` next to other types"
+Effect: a false type
 Milestone: 1b
 Blocked by: none
 

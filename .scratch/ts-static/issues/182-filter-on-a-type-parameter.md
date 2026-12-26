@@ -1,7 +1,8 @@
 # `filter` on a `T` keeps undeclared properties if the elements have a function
 
 Status: ready-for-agent
-Priority: high, a false type
+Part of: 202, "A `T` is treated as its constraint"
+Effect: a false type
 Milestone: 1b
 Blocked by: none
 

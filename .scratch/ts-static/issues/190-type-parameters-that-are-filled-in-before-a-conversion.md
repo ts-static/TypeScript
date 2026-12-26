@@ -1,7 +1,8 @@
 # In a version of a generic function, a `T` loses its properties to another member
 
 Status: ready-for-agent
-Priority: high, a false type and an exception
+Part of: 204, "The type and the emitted code choose different members of a union"
+Effect: a false type and an exception
 Milestone: 1b
 Blocked by: none
 

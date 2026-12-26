@@ -1,7 +1,8 @@
 # `rest` loses properties if another member has only optional ones left
 
 Status: ready-for-agent
-Priority: high, data gets lost without an error
+Part of: 161, "`match` converts to a type that has nothing in common"
+Effect: data gets lost without an error
 Milestone: 1b
 Blocked by: none
 

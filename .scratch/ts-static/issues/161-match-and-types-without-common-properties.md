@@ -1,7 +1,7 @@
 # `match` converts to a type that has nothing in common
 
 Status: ready-for-agent
-Priority: high, data gets lost without an error, also outside of generic code
+Effect: data gets lost without an error, also outside of generic code
 Milestone: 1b
 Blocked by: none
 
@@ -45,8 +45,17 @@ By the user on 2026-12-26:
 
 Found with model 17 (ticket 51) on 2026-12-26, with the compiler at a617b3311f.
 
+## Parts
+
+These bugs have the same cause, or probably the same, see "Bugs" in `docs/agents/ts-static.md`. They are done together with this ticket.
+
+| Ticket | Problem | Cause |
+| --- | --- | --- |
+| 160 | `rest` loses properties if another member has only optional ones left | suspected |
+
 ## Done when
 
+- [ ] Every ticket under "Parts" is resolved, or moved if it has another cause
 - [ ] The type theory says how error 2559 and fit differ
 - [ ] Each point under "Decided" has a test
 - [ ] No value loses a property in the programs above, with tests for `match`, unions and generic functions

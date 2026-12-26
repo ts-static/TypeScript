@@ -1,7 +1,8 @@
 # A constant with a union type is narrowed to another member than the value has
 
 Status: ready-for-agent
-Priority: high, a false type and an exception, also outside of generic code
+Part of: 204, "The type and the emitted code choose different members of a union"
+Effect: a false type and an exception, also outside of generic code
 Milestone: 1b
 Blocked by: none
 

@@ -1,7 +1,8 @@
 # A recursive union in a dictionary isn't converted
 
 Status: ready-for-agent
-Priority: high, a false type without an error
+Part of: 201, "Small independent bugs"
+Effect: a false type without an error
 Milestone: 1b
 Blocked by: none
 

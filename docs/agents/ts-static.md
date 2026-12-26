@@ -23,7 +23,7 @@ A feature ticket also lists the existing features that it can meet, such as gene
 
 ## Bugs
 
-A bug is first a **finding**, a short entry in `.scratch/ts-static/findings.md`. A **ticket** is a unit of work that the user decides on, with one cause or one rule. Many findings can belong to one ticket.
+A bug is first a **finding**, a short entry in `.scratch/ts-static/findings.md`. A **ticket** is a unit of work that the user decides on, with one cause or one rule. Many findings can belong to one ticket. Small bugs with causes of their own share one ticket, such as 201.
 
 **When you find a bug:**
 

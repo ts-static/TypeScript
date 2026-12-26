@@ -1,7 +1,7 @@
 # `?:`, `??` and `match` drop properties although all types are the same
 
 Status: ready-for-agent
-Priority: high, data gets lost without an error, also outside of generic code
+Effect: data gets lost without an error, also outside of generic code
 Milestone: 1b
 Blocked by: none
 
@@ -74,8 +74,21 @@ Known disadvantages:
 
 Found with model 17 (ticket 51) on 2026-12-26, in functions that aren't generic too.
 
+## Parts
+
+These bugs have the same cause, or probably the same, see "Bugs" in `docs/agents/ts-static.md`. They are done together with this ticket.
+
+| Ticket | Problem | Cause |
+| --- | --- | --- |
+| 146 | A text next to `{}` is an error if the type is inferred | from its text |
+| 147 | Spreads that would have to be converted by the value of another part, or have a method | from its text |
+| 167 | A literal in a named union becomes a `double` if `bigint` is added | from its text |
+| 177 | The type of a constant forgets a record next to an empty one | from its text |
+| 183 | `v ?? w` has the type `{}` for a text | from its text |
+
 ## Done when
 
+- [ ] Every ticket under "Parts" is resolved, or moved if it has another cause
 - [ ] The type theory, ADR 0004 and the spec say what was decided
 - [ ] No program above loses a property, with tests for `?:`, `??`, lists, several `return`s, `match`, spreads and `rest => rest`, and with functions and literals
 - [ ] A written return type can be such a union, and a parameter, a handler and a declared type can't

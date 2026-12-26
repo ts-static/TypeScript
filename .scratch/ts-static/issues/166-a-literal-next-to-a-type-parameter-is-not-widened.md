@@ -1,7 +1,8 @@
 # A literal next to a `T` with numbers in its constraint keeps its type
 
 Status: ready-for-agent
-Priority: normal, a number has another type than in the written function
+Part of: 203, "Conversions of a `T` next to other types"
+Effect: a number has another type than in the written function
 Milestone: 1b
 Blocked by: 152, which keeps literals next to their base type
 

@@ -1,7 +1,8 @@
 # A `.d.ts` file says that an inferred dictionary inside of a record is a record
 
 Status: ready-for-agent
-Priority: normal, the type in the `.d.ts` file is false, but not the one in the program
+Part of: 201, "Small independent bugs"
+Effect: the type in the `.d.ts` file is false, but not the one in the program
 Milestone: 1b
 Blocked by: none
 

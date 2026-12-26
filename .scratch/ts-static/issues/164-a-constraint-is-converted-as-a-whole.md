@@ -1,7 +1,8 @@
 # A type parameter in the target changes how a `T` is converted
 
 Status: ready-for-agent
-Priority: high, data gets lost without an error
+Part of: 203, "Conversions of a `T` next to other types"
+Effect: data gets lost without an error
 Milestone: 1b
 Blocked by: none
 

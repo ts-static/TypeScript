@@ -1,7 +1,8 @@
 # A function gets no label in generic code if a number next to it is converted
 
 Status: ready-for-agent
-Priority: high, `match` chooses the wrong handler
+Part of: 204, "The type and the emitted code choose different members of a union"
+Effect: `match` chooses the wrong handler
 Milestone: 1b
 Blocked by: none
 

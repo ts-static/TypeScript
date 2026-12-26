@@ -1,7 +1,8 @@
 # A text next to `{}` is an error if the type is inferred
 
 Status: needs-triage
-Priority: low, a right program is an error
+Part of: 152, "`?:`, `??` and `match` drop properties although all types are the same"
+Effect: a right program is an error
 Blocked by: 152, which decided that an inferred union drops nothing, so `string | {}` stays
 
 Spec: `.scratch/ts-static/spec.md`
