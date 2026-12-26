@@ -1,9 +1,9 @@
 # `===` with a property of a `T` whose type argument has a literal
 
-Status: needs-triage
-Priority: normal
+Status: ready-for-agent
+Priority: low, documentation and a test
 Milestone: 1b
-Blocked by: 156, which may change what a read from a `T` gives
+Blocked by: none
 
 Spec: `.scratch/ts-static/spec.md`
 Read: type theory "Which numbers widen", tickets 135 and 156
@@ -25,13 +25,16 @@ For `T extends { row: bigint }` and a `double`, the comparison is error 2367, so
 
 Found with ticket 135 on 2026-12-26.
 
-## Proposed
+## Decided
 
-Two possible rules:
+By the user on 2026-12-26: **it stays as it is.** Reading from a `T` goes through the constraint, as decided in ticket 48, so `item.row` is a `bigint | string`, and its literal is forgotten. A function whose parameter has the type `{ row: bigint | string }` gives `false` too.
 
-- The value counts as a `bigint`, as today, because this is the type that the editor shows for `item.row`. The type theory then says that a read from a `T` forgets literals.
-- The comparison looks at the type that the value has for the type argument, and gets versions. This covers `item.row === row`, but not `const { row } = item` or `items.map(item => item.row)`, whose types don't mention `T` either.
+- The same holds for patterns and for a constant with the value of `item.row`
+- To keep the literal, name the type of the property: `<R extends bigint | string>(item: { row: R }, …) => item.row === row` gives `true`
+- Accepted: `item === { row }` is `true`, because a `T` keeps its literals, and `item.row === row` is `false`
+- Rejected: looking at the type argument in `===`, because moving `item.row` into a constant would change the result. Giving every read the type `T["row"]`, which reverses ticket 48 and needs more versions. An error in `isAt`, which also hits calls where it makes no difference.
 
 ## Done when
 
-- [ ] The user has decided the rule, and the type theory describes it
+- [ ] The type theory says under "Which numbers widen" that a read from a `T` forgets literals, and why
+- [ ] A test covers a read, a pattern, a named type and the whole value
