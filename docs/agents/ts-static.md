@@ -7,7 +7,7 @@ For every ticket that changes the language, show the user a proposal before writ
 - Settle one question per message. Tickets share a message only if one rule answers them all. Small independent fixes can share one table, with a line each.
 - Start with the problem: a small realistic program, what it does today, and why that is wrong.
 - Then give the proposed rule in one or two sentences without compiler terms, and the reason for it.
-- Show the same programs side by side in a table: today, with the proposal, and with at least one simpler alternative. Use names with a meaning, such as `counts` and `key` instead of `m` and `k`, and include a program that gets worse. Leave out the emitted JavaScript, unless the user asks for it.
+- Show the same programs side by side in a table: today, with the proposal, and with every alternative that is worth considering. Don't stop at the first one: look for solutions of another kind, such as an error, an annotation, another type, or leaving it as it is. Say in a line why an obvious one is missing. Use names with a meaning, such as `counts` and `key` instead of `m` and `k`, and include programs that get worse. Leave out the emitted JavaScript, unless the user asks for it.
 - Ask only about what changes the programs people write. List the rest under "Follows from this" or "Stays as it is", so that the user can object.
 - Say at the top if the proposal changes an earlier decision.
 - Say what a ticket is about when you mention its number.
