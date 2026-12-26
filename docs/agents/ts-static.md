@@ -60,6 +60,8 @@ In `tsc/internal/checker`:
 | Template strings: whether a text fits; its parts | `statictemplates.go`, `templateparts.go` |
 | Comparing types that contain themselves; conditional and mapped types in generic code | `staticproofs.go` |
 | Conversions between types that contain ever larger versions of themselves | `staticgrowing.go` |
+| Unions in their written order: how they are created and narrowed, and the assertion about it | `staticunions.go`; `staticunions_test.go` lists code that relies on upstream's order |
+| Comparing tuples, and records with an optional discriminant | `staticrelations.go` |
 | Changes to TypeScript's own rules | `grep -n 'c\.static\b' checker.go relater.go flow.go inference.go` |
 
 Elsewhere in `tsc/internal`:
@@ -99,8 +101,10 @@ Only when the user asks for it: don't schedule or automate it, and don't start i
 - **Merge upstream's `main` into `ts-static`, never rebase `ts-static` onto it.** Tickets, documents and models refer to commits of the branch by their id, and a rebase would also make us resolve the same conflict several times. Rebasing a topic branch onto `ts-static`, see "Parallel sessions", is fine.
 - Generate the generated files again instead of resolving their conflicts.
 - Afterwards, run the full check and all models, and look through upstream's changes to the checker for new places where types are compared.
+- **Keep the list of `TestUsesOfUnionOrder` up to date** as part of the merge, if you are the agent that does it. The test fails if upstream adds code that sorts or searches with `CompareTypes`, or removes subtypes from a union. Its message says what to check. Fix the new code for ts-static if necessary, then add it to `usesOfUnionOrder` in `staticunions_test.go` with a reason. Ask the user only if a new place changes how ts-static behaves.
+- If `assertUnionOrder` fails, new code creates a union in an order that ts-static doesn't allow. It can't tell whether members with a written order are swapped, so it doesn't replace the list.
 
-Ticket 91 has the measurements, and proposes safeguards against changes that break ts-static without a conflict.
+Ticket 91 has the measurements.
 
 ## Tests
 

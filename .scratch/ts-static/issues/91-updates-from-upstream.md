@@ -1,6 +1,6 @@
 # Updates from upstream
 
-Status: ready-for-agent
+Status: resolved
 Priority: normal
 Milestone: 1b
 Blocked by: 92, which changes the same code
@@ -66,6 +66,17 @@ Start with 2, which is small and covers what is hardest to notice.
 ## Done when
 
 - [x] It is decided whether to merge or to rebase, and `docs/agents/ts-static.md` says so
-- [ ] The assertion and the test exist. The test fails if a use of `UnionReductionSubtype` or a search or sort with `CompareTypes` is added, and its message says what to do.
-- [ ] `docs/agents/ts-static.md`, "Updating from upstream", says that the merging agent keeps the list up to date
-- [ ] The listed functions are in files of ts-static, no baseline changes, and the map in `docs/agents/ts-static.md` names new files
+- [x] The assertion and the test exist. The test fails if a use of `UnionReductionSubtype` or a search or sort with `CompareTypes` is added, and its message says what to do.
+- [x] `docs/agents/ts-static.md`, "Updating from upstream", says that the merging agent keeps the list up to date
+- [x] The listed functions are in files of ts-static, no baseline changes, and the map in `docs/agents/ts-static.md` names new files
+
+## Comments
+
+Done on 2026-12-26, without an update from upstream.
+
+- **Assertion:** `assertUnionOrder` in `checker/staticunions.go`, called where `getUnionTypeFromSortedList` creates a union. It runs in every build with the option `static`, because it costs nothing measurable: medians of 0.258 s with it and 0.257 s without for 1,500 functions with unions, and 0.748 s and 0.750 s for 20 unions of 5,000 literals. It found no wrong order in the existing tests. It can't see that two members with a written order are swapped, because only the program says which order is right.
+- **Test:** `TestUsesOfUnionOrder` in `checker/staticunions_test.go`, with the list `usesOfUnionOrder`. It also counts the uses in each function, so that another one in a listed function is noticed, and includes the functions that call `CompareTypes` to compare two types, such as `compareTypesAndDepth`. It covers only `tsc/internal/checker`.
+- Checking the listed uses found a bug, ticket 144: a spread with an optional property gives the property a false type.
+- **Moved:** the union functions to `checker/staticunions.go`, `missingDiscriminantsRelatedTo` and `tuplesIdenticalTo` to `checker/staticrelations.go`
+- **Restored:** the template literals in `computeBaseConstraint` are upstream's code again, with one more case before it for ts-static.
+- **Not restored:** `nonDiscriminantsRelatedTo` and `checkSpreadArgument`. ts-static also needs what they do in other places, so upstream's code would have to be copied for it. The copy would miss upstream's fixes without a conflict, whereas an extracted function causes one.

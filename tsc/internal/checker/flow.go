@@ -1351,19 +1351,6 @@ func (c *Checker) getUnionOrEvolvingArrayType(f *FlowState, types []*Type, subty
 	return c.keepDeclaredOrder(result, f.declaredType)
 }
 
-// keepDeclaredOrder returns a narrowed union with its members in the order of the declared type. In ts-static they
-// can be in another order where branches meet.
-func (c *Checker) keepDeclaredOrder(t *Type, declaredType *Type) *Type {
-	if !c.static || t == declaredType || t.flags&declaredType.flags&TypeFlagsUnion == 0 || !c.isTypeSubsetOf(t, declaredType) {
-		return t
-	}
-	ordered := c.filterType(declaredType, func(member *Type) bool { return containsType(t.Types(), member) })
-	if slices.Equal(ordered.Types(), t.Types()) {
-		return t
-	}
-	return ordered
-}
-
 func (c *Checker) getTypeAtFlowLoopLabel(f *FlowState, flow *ast.FlowNode) FlowType {
 	if f.refKey.IsZero() {
 		f.refKey = c.getFlowReferenceKey(f)

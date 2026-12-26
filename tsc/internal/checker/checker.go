@@ -27092,38 +27092,6 @@ func (c *Checker) getUnionTypeWorker(types []*Type, unionReduction UnionReductio
 	return c.getUnionTypeFromSortedList(typeSet, objectFlags, alias, origin)
 }
 
-// getOrderedOrigin creates the denormalized origin of a union in ts-static, or returns nil if the named unions
-// overlap or their members aren't next to each other in the written order.
-func (c *Checker) getOrderedOrigin(types []*Type, namedUnions []*Type) *Type {
-	var ordered, keywords []*Type
-	for _, t := range types {
-		part := t
-		if index := slices.IndexFunc(namedUnions, func(u *Type) bool { return slices.Contains(u.Types(), t) }); index >= 0 {
-			part = namedUnions[index]
-		}
-		if hasWrittenOrder(part) {
-			// The position of a named union is that of its first member with a written order.
-			if hasWrittenOrder(t) || !core.Some(part.Types(), hasWrittenOrder) {
-				ordered = core.AppendIfUnique(ordered, part)
-			}
-		} else {
-			keywords = append(keywords, part)
-		}
-	}
-	parts := append(keywords, ordered...)
-	count := 0
-	for _, t := range parts {
-		count += len(t.Distributed())
-	}
-	if count != len(types) {
-		return nil
-	}
-	if flattened, _ := c.addTypesToUnion(parts, nil); !slices.Equal(flattened, types) {
-		return nil
-	}
-	return c.newUnionType(ObjectFlagsNone, parts)
-}
-
 // This function assumes the constituent type list is sorted and deduplicated.
 func (c *Checker) getUnionTypeFromSortedList(types []*Type, precomputedObjectFlags ObjectFlags, alias *TypeAlias, origin *Type) *Type {
 	if len(types) == 0 {
@@ -27135,6 +27103,7 @@ func (c *Checker) getUnionTypeFromSortedList(types []*Type, precomputedObjectFla
 	key := getUnionKey(types, origin, alias)
 	t := c.unionTypes[key]
 	if t == nil {
+		c.assertUnionOrder(types)
 		t = c.newUnionType(precomputedObjectFlags|c.getPropagatingFlagsOfTypes(types, TypeFlagsNullable), types)
 		t.AsUnionType().origin = origin
 		t.alias = alias
@@ -28087,26 +28056,6 @@ func (c *Checker) removeType(t *Type, targetType *Type) *Type {
 		return c.getUnionTypeFromSortedList(filtered, t.AsUnionType().objectFlags&(ObjectFlagsPrimitiveUnion|ObjectFlagsContainsIntersections), nil /*alias*/, nil /*origin*/)
 	}
 	return t
-}
-
-// hasWrittenOrder reports whether a member keeps its written position in a union of ts-static. The others, such as
-// `undefined` and `boolean`, come first and are sorted. Their position can't change the result of a conversion. That of
-// `double` and `bigint` can, because `3` becomes the first of them.
-func hasWrittenOrder(t *Type) bool {
-	return t.flags&(TypeFlagsStringLiteral|TypeFlagsNumber|TypeFlagsNumberLiteral|TypeFlagsBigInt|TypeFlagsBigIntLiteral|TypeFlagsStructuredOrInstantiable) != 0
-}
-
-// compareUnionMembers orders the members of a union in ts-static. Members in their written order are equal.
-func compareUnionMembers(t1, t2 *Type) int {
-	switch o1, o2 := hasWrittenOrder(t1), hasWrittenOrder(t2); {
-	case o1 && o2:
-		return 0
-	case o1:
-		return 1
-	case o2:
-		return -1
-	}
-	return CompareTypes(t1, t2)
 }
 
 // findType returns the position of a member in a union, or the position at which it would be inserted.
@@ -29082,8 +29031,21 @@ func (c *Checker) computeBaseConstraint(t *Type, stack []baseConstraintFrame) *T
 			}
 		}
 		return c.stringNumberSymbolType
-	case t.flags&TypeFlagsTemplateLiteral != 0:
+	case c.static && t.flags&TypeFlagsTemplateLiteral != 0:
 		return core.OrElse(c.mapPlaceholders(t, func(t *Type) *Type { return c.getNextBaseConstraint(t, stack) }), c.stringType)
+	case t.flags&TypeFlagsTemplateLiteral != 0:
+		types := t.Types()
+		constraints := make([]*Type, 0, len(types))
+		for _, s := range types {
+			constraint := c.getNextBaseConstraint(s, stack)
+			if constraint != nil {
+				constraints = append(constraints, constraint)
+			}
+		}
+		if len(constraints) == len(types) {
+			return c.getTemplateLiteralType(t.AsTemplateLiteralType().texts, constraints)
+		}
+		return c.stringType
 	case t.flags&TypeFlagsStringMapping != 0:
 		constraint := c.getNextBaseConstraint(t.Target(), stack)
 		if constraint != nil && constraint != t.Target() {
