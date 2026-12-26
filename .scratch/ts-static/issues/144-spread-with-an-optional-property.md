@@ -1,8 +1,8 @@
 # A spread with an optional property gives the property a false type
 
-Status: needs-triage
+Status: ready-for-agent
 Priority: high
-Blocked by: none
+Blocked by: 109, which may change the same files
 
 Spec: `.scratch/ts-static/spec.md`
 Read: `docs/adr/0004-union-values-belong-to-one-member.md`, ticket 7 "Conversions drop undeclared properties"
@@ -25,14 +25,33 @@ The other way round, with a `Point` on the left and an optional `Named` on the r
 
 **Cause:** `getSpreadType` in `checker/checker.go` calls `getUnionTypeEx` with `UnionReductionSubtype`, but `conversionwalker.go` doesn't convert the properties of a spread. Ticket 91 checked all other uses of this reduction, see `usesOfUnionOrder` in `checker/staticunions_test.go`.
 
-## To decide
+## Decided
 
-In an experiment, `getForgetfulUnionReduction()` in this place made both programs errors, because `y` can be a `string`. That is the smallest fix. But then the other way round gives `Point | Named`, an order that a written union must not have, because a `Named` would become a `Point`. It has to be decided whether such a type is fine for a value that already exists, or whether the value is converted.
+By the user on 2026-12-26:
+
+- **A spread converts the value to the type that the property gets.** `changed.value` keeps the type `Point`, and `y` is dropped, as `?:`, `??` and lists do already:
+
+```ts
+type Address = { street: string };
+type Full = { street: string; note: string };
+type Order = { address: Full; total: double };
+const update = (order: Order, change: { address?: Address }) => ({ ...order, ...change });
+const updated = update({ address: { street: "Main St", note: "ring twice" }, total: 5 }, {}); // no `note`, as with `change.address ?? order.address`
+const label = { note: 1.5, ...updated.address }; // note is 1.5, today "ring twice"
+```
+
+- This holds for both sides, the remaining value and the one that replaces it
+- If both have the same type, or neither converts to the other, nothing changes and nothing is emitted
+- Rejected: `getForgetfulUnionReduction()` in this place, so that the type is `Full | Address`. `updated.address` would keep its `note`, unlike with `??`, and the other way round the union has an order that can't be written.
+
+The type theory says that spreads need no emitted code; that changes for this case.
 
 ## Done when
 
-- [ ] Both programs are errors or print 5
-- [ ] Tests cover both directions, a spread of a union, several spreads in one literal, and a value that is a function
+- [ ] Both programs print 5, and `update` gives no `note`
+- [ ] Tests cover both directions, a spread of a union, several spreads in one literal, a value that is a function, numbers that widen, nested and generic types, and dictionaries
+- [ ] Each part is evaluated once and in the written order
+- [ ] The type theory and the spec describe it
 - [ ] The entry for `Checker.getSpreadType` in `usesOfUnionOrder` is removed, or has a reason why it is right
 
 ## Comments
