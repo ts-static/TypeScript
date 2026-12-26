@@ -3,7 +3,7 @@
 Status: ready-for-agent
 Priority: normal, before ticket 17
 Milestone: 1b
-Blocked by: 51, 74, 92
+Blocked by: 152, 138, 161 and 200, and the other steps before it in the order of the spec's "Milestones"
 
 Spec: `.scratch/ts-static/spec.md`
 Read: type theory "Conversion", "Using a union value" and "Matching", ADR 0004, 0005 and 0007, `docs/agents/ts-static.md` "Staying close to upstream"
@@ -52,9 +52,38 @@ These differences are part of the design and stay:
 - **Numbers:** `3` converts to `double`, but doesn't fit it
 - **Functions:** a function belongs to the member with its current type, but fits every type that its current type converts to. So `testFit` can't be used for functions without a change.
 
-**Proposed**, not decided: start with an experiment, in which `getMemberTest` asks `testFit` for data without functions, and only falls back to its own tests otherwise. Report how many baselines change, and whether the emitted tests get longer, before the old code is removed.
+**What is shared**, as it follows from the rules (discussed with the user on 2026-12-26):
+
+| Question | Asked by | Decided by | Shared? |
+| --- | --- | --- | --- |
+| Does this value fit `Draft`? | a handler of `match` | the contents, undeclared properties don't count | yes, one generator of tests |
+| Which member of the source does this value belong to? | a conversion | the contents, and nothing undeclared may be left over | yes, the same generator with a stricter setting |
+| Which member of the target does it become? | a conversion | the type of the source's member, never the contents | no, `match` has no such question |
+
+```ts
+type Draft = { status: "new" | "open"; note?: string };
+type Order = { status: "open" | "paid"; total: double };
+const hideNote = (v: Draft | Order): { status: "new" | "open" } | Order => v;
+```
+
+The order `{ status: "open", total: 5.0 }` fits `Draft`, but doesn't belong to it. With "fits", it would lose its `total`.
 
 Only files of ts-static change. `missingDiscriminantsRelatedTo` in `relater.go` answers a similar question inside of upstream's comparison, and isn't part of this ticket.
+
+## Result of the experiment
+
+On 2026-12-26, on the branch `ts-static-one-test` (34cb79a4ea to cdac1a0f05, from f5479906e8). It isn't merged, and serves as a template.
+
+- **It works for data.** `f` and a difference 8 levels deep compile, and models 6 to 9, 13, 15 and 17 found no wrong result in 78 runs. 8 baselines changed, only in their JavaScript, which gets about 1 % shorter. It is as fast or faster at runtime, and compiles in the same time.
+- `testFit` needs three additions: the stricter setting "belongs" (no undeclared property, and no `undefined` that would be left out), the most useful property first, and only the kind if every value of it fits. Without the first one, properties get lost.
+- **Functions:** the prototype gave no wrong result, but 3 of 75 runs had one more error (18199, 18232), which isn't explained. A function belongs only to its current type, the label is read from the union, and the choice of labels probably has to move together with the tests.
+- **`mayFit` stays:** it asks whether a type can convert, and not whether some value fits. Check that again after ticket 138, because about 100 of the 233 disagreements with `relateOpenFit` are literals next to `double` or `decimal`.
+- `canUseFor` relies on tests that only look at kinds, and has to be changed
+- **Ticket 200 first:** far more recursive unions compile, and they hit that bug
+- About 300 lines of `conversions.go` can go for about 230 new ones, but only if functions move too. Replacing only the tests for data adds code and removes almost none.
+- Raising the limit of 5 levels to 20 instead solves the deep unions, but not the recursive ones such as `f`
+
+**Proposed**, not decided: replace the tests completely, first for data and then for functions, and remove the old ones at the end. If functions don't work out, leave everything as it is. Tickets 152 and 138 change the same rules, so measure again after them.
 
 ## Related tickets
 
