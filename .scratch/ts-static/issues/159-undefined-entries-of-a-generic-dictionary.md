@@ -1,7 +1,7 @@
 # An entry that is `undefined` gets lost in a dictionary of `T`
 
 Status: ready-for-agent
-Priority: normal, a key disappears
+Priority: high, a key disappears, and a known key has a false type
 Milestone: 1b
 Blocked by: none
 
@@ -24,8 +24,17 @@ The three generic functions give `{}`, and the written one `{ x: undefined }`. T
 
 Found with model 17 (ticket 51) on 2026-12-26, with the compiler at a617b3311f.
 
+If the lost entry is a known key, the type is false, because a known key is always present (model 18, ticket 52, at f5479906e8):
+
+```ts
+const add = <T extends string | undefined>(name: T, key: string, more: { x: T }) => ({ name, [key]: more });
+console.log(add<undefined>(undefined, "a", { x: undefined })); // { a: { x: undefined } }, without `name`
+```
+
 ## Done when
 
+- [ ] `add` keeps the `name`
+- [ ] Model 18 finds no false type without its exclusion for 159, `isLeftOut("159")`, which is then removed
 - [ ] All four give `{ x: undefined }`
 - [ ] `T = string` still gives the same code for a function that isn't affected
 - [ ] Tests cover known keys, nested dictionaries and calls across files

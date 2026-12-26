@@ -2,7 +2,7 @@
 
 Status: needs-triage
 Priority: low, a right program is an error
-Blocked by: none
+Blocked by: 152, which decided that an inferred union drops nothing, so `string | {}` stays
 
 Spec: `.scratch/ts-static/spec.md`
 Read: ticket 106, `keepsBesideRecord` in `checker/staticpresent.go`
@@ -29,7 +29,7 @@ const written = (b: boolean, options: {}) => b ? options : "none"; // error 1819
 
 The compiler infers `{}` instead of `string | {}`, because TypeScript finds a `string` assignable to `{}` and removes it from the union as a subtype. The conversion of the text to `{}` is then an error, although nobody wrote that type. It is the same for arrays, functions and classes, but not for a record with only optional properties, such as `{ size?: double }`, or for `null`. A number next to a variable of type `{}` in a list is an error too.
 
-No type is false, because the conversion is checked.
+No type is false, because the conversion is checked. The exception is `v ?? w` with a `w` of the type `{}`, see ticket 183.
 
 Since ticket 106, `removeSubtypes` keeps a type such as `Unmatched<T, undefined>` next to a record. The same could hold for every member that is of another kind than the record.
 

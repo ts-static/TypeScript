@@ -58,8 +58,17 @@ Without the other type parameter, the values are converted.
 
 Found with model 17 (ticket 51) on 2026-12-26, and already there in the compilers from before 0520e88a40 and 15673808b3.
 
+Model 18 (ticket 52) found two more places on 2026-12-26, at f5479906e8. A read from the spread of a `T` can also have another number than its type says, and a pattern on a `T | [T, "x"]` keeps undeclared properties:
+
+```ts
+const sizeOf = <T extends { size: 2 | double }>(v: T): (double | T)[] => [{ ...v, id: 1 }.size];
+const head = <T extends Name[]>(v: T | [T, "x"]) => (([first]) => first)(v);
+```
+
 ## Done when
 
+- [ ] `sizeOf<{ size: 2 }>({ size: 2 })` gives the `double` 2, as with `[v.size]`, and `head<Secret[]>([secret])` has no password
+- [ ] Model 18 finds no false type without its exclusion for 153, `isLeftOut("153")`, which is then removed
 - [ ] All lines of the first program print no password, and the second prints `texts`
 - [ ] Tests cover reads by name, text, key, pattern and `?.`, elements, whole values, spreads, functions, and calls across files
 - [ ] Model 17 finds no difference without its exclusion for 153, `isLeftOut("153")`, which is then removed

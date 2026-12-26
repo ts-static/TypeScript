@@ -33,6 +33,7 @@ Found with model 17 (ticket 51) on 2026-12-26, and reproduced with the compiler 
 
 ## Done when
 
+- [ ] Model 18 finds no false type without its exclusion for 154, `isLeftOut("154")`, which is then removed
 - [ ] The program prints `count`, and so do its variants with every order of `Text`, `Count` and `T`, and with `null` or `string` in the union
 - [ ] Tests cover constants, properties, elements of a list and the results of `match`, passed on, returned and called
 - [ ] Model 17 finds no difference without its exclusion for 154, `isLeftOut("154")`, which is then removed

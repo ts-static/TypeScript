@@ -1,0 +1,37 @@
+# The type of a constant forgets a record next to an empty one
+
+Status: ready-for-agent
+Priority: normal, a false type for `{}` that was written as a value
+Milestone: 1b
+Blocked by: 152, check again after it
+
+Spec: `.scratch/ts-static/spec.md`
+Read: type theory "Literals with keys that aren't known", ticket 144
+
+## Problem
+
+```ts
+type Note = { text: string };
+const key: string = ["first"].join("");
+const note: Note = { text: "call back" };
+const start = { first: {} };
+const notes = { ...start, [key]: note };
+console.log(notes, notes.first === {}); // { first: { text: 'call back' } } false
+```
+
+`notes.first` has the type `{}`, but the value has a `text`. The entries have the type `Note | {}`, which is right. With `const start: { first: {} }`, the known key has that type too. With `{ first: {}, [key]: note }`, the value is converted, so its type is true.
+
+## Cause
+
+`getWidenedTypeWithContext` in `checker/checker.go` removes subtypes from a union with a `{}` that comes from a literal. `usesOfUnionOrder` in `checker/staticunions_test.go` allows this because "the initializer of a declaration is converted to its widened type". Here, it isn't.
+
+Ticket 152 decides that an inferred union drops nothing, which probably fixes this too.
+
+Found with model 18 (ticket 52) on 2026-12-26, at f5479906e8.
+
+## Done when
+
+- [ ] `notes.first` has a true type, or the value is converted
+- [ ] Tests cover spreads, computed keys, nested records and results of functions
+- [ ] The reason in `usesOfUnionOrder` is right
+- [ ] Model 18 finds no false type without its exclusion for 177, `isLeftOut("177")`, which is then removed

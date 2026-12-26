@@ -1,0 +1,32 @@
+# A read from a `T` keeps an undeclared property that another member declares
+
+Status: ready-for-agent
+Priority: high, a false type
+Milestone: 1b
+Blocked by: 152, check again after it
+
+Spec: `.scratch/ts-static/spec.md`
+Read: type theory "Generic code", tickets 48 and 156, error 18220
+
+## Problem
+
+```ts
+type Post = { kind: "image"; info: { width?: double } } | { kind: "text"; info: {} };
+type Draft = { kind: "text"; info: { width: string } };
+const infoOf = <T extends Post>(post: T) => post.info; // { width?: double } | {}
+const draft: Draft = { kind: "text", info: { width: "wide" } };
+const info: { width?: double } = infoOf<Draft>(draft);
+console.log(info, (info.width ?? 0.0) * 2.0); // { width: 'wide' } NaN
+```
+
+`post.info` converts the value to the union of what the members of the constraint declare. The emitted code copies `width` without looking at its type, although it is a `string` here and belongs to the `{}`. In the function without a type parameter, the call converts the value to `Post`, which removes `width`.
+
+The two members of the union convert to each other. Written by hand, `{ width?: double } | {}` is error 18220, but nothing reports it for the type of a read. It is the same for `{ size?: double; note?: string }` next to `{ note?: string }`. Ticket 156 is about the same place, but loses data there, and no type is false.
+
+Found with model 18 (ticket 52) on 2026-12-26, at f5479906e8.
+
+## Done when
+
+- [ ] `infoOf<Draft>(draft)` has no `width` that is a `string`
+- [ ] Tests cover reads by name, text, key and pattern, and optional properties with functions and classes
+- [ ] Model 18 finds no false type without its exclusion for 192, `isLeftOut("192")`, which is then removed

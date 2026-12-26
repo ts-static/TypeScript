@@ -85,12 +85,14 @@ The review found 14 new rules that can fail: tickets 55 to 68. All of these are 
 | --- | --- | --- |
 | An array spread into an object has a `length` | bans | `staticSpreadErrors` |
 | A property that a later spread may leave out has the type of only one side, but keeps the value of the other | fixes, the value is converted | `staticSpreadConversions`, `staticSpreadConversionsErrors` |
+| The spread of an optional record makes its properties optional, but copies the ones that are `undefined` | **open** | ticket 178 |
 | `{ ...t, ...u }` has type `T & U` | bans | `staticSpreadGenericErrors` |
 | A computed key or a dictionary overwrites an earlier property | fixes, the type has both | `staticDictionaries`, `staticDictionariesErrors` |
 | A later part of the literal hides that the entries of a dictionary are still there | fixes, the literal is a dictionary | `staticDictionaries`, `staticDictionariesErrors` |
 | A rest pattern after a computed key claims that all possible keys are gone | fixes for dictionaries, whose rest forgets these keys and converts their values. Bans for records, unless the key is a single literal. | `staticDictionaryRest`, `staticDictionaryRestErrors`, `staticRestKeysErrors`, `staticRestKeys` |
 | A hole in an array is skipped by `map` and `filter` | fixes, it is filled with `undefined` | `staticArrayHoles`, `staticArrayHolesErrors` |
 | Elements move when an optional one before them is missing | fixes, a type is added to all places that its element can move to | `staticSpreadMoves`, `staticSpreadMovesErrors`, `Rules` |
+| The same if the element that moves is an optional property without a value, which stays as `undefined` | **open** | ticket 180 |
 | The same for arguments after a spread in a call | bans, unless the argument fits every parameter that it can reach | `staticArgumentMoves`, `staticArgumentMovesErrors` |
 
 ## Generic code
@@ -113,6 +115,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. All of these are 
 | Type arguments of an alias are compared by a variance that was worked out before | fixes, by comparing the types | `RulesErrors` |
 | A type parameter that can't be inferred is `unknown` | bans | `staticInferredAny` |
 | A narrowed `T` keeps its constraint only | fixes, with `Unmatched` | `staticMatchGeneric`, `staticPresent`, model 7 |
+| The spread of an optional `T` has the type of the constraint, but copies all properties | **open** | ticket 184 |
 
 ## Operators
 
@@ -120,6 +123,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. All of these are 
 | --- | --- | --- |
 | `d && v` has type `0.0` for a false `d`, but `NaN` is false too | bans, conditions are `boolean` | `staticConditionsErrors` |
 | `t && v` leaves out that a `T extends boolean` can be `false` | fixes | `staticConditions`, `staticConditionsErrors` |
+| `v ?? w` leaves out the primitive types of `v` if `w` has the type `{}` | **open** | ticket 183 |
 | Operators on a `T` that can be a `bigint` give a `double` | bans, or fixes the type | `staticOperatorsGeneric`, `staticOperatorsGenericErrors` |
 | `-s`, `+s` and `~s` for a string give a `double`, which is usually `NaN` | bans | `staticUnaryErrors`, `staticBitwiseErrors` |
 | `-v` for a `string \| bigint` gives a `bigint`, but `NaN` for a string | bans | `staticUnaryErrors` |
@@ -138,6 +142,7 @@ The review found 14 new rules that can fail: tickets 55 to 68. All of these are 
 | `in`, `instanceof` and `typeof` | bans | `staticRemovedExpressions` |
 | Predicates that the compiler infers | switched off until ticket 17 | `RulesErrors` |
 | One destructured variable narrows another, also with a default value | fixes and bans | `staticDestructuring`, `RulesErrors` |
+| A constant with a union type is narrowed by its value, to another member than the one that the value converts to | **open** | tickets 187 and 154 |
 | `===` narrows to the type of the other side, also where the values have different types | fixes | `staticEqualityWidening`, `Rules`, model 13 |
 
 ## Classes and modules

@@ -32,6 +32,13 @@ Here, the handler for `Result` is error 18230, "never fits".
 
 A type argument has to satisfy the constraint without a conversion. `{ note: string | undefined }` is rejected for `{ note?: string }` for this reason, but `{ note: undefined }` is accepted for `{ note?: undefined }`, and also for `{ note?: undefined | null }`.
 
+The constraint doesn't have to allow `undefined`. This gives `{ name: undefined }` for the type `{ name?: string }`, also if the type argument is inferred (model 18, ticket 52, at f5479906e8):
+
+```ts
+const nameOf = <T extends { owner: { name?: string } }>(v: T) => v.owner;
+console.log(nameOf({ owner: { name: undefined } }));
+```
+
 ## Cause
 
 `fillRecord` in `conversions.go` skips a property if nothing remains of its type without `undefined`, and only records that the plan drops something. `omitsAnyUndefined` doesn't see that, so `satisfiesWithoutConversion` accepts the type argument.
@@ -40,6 +47,8 @@ Found with model 17 (ticket 51) on 2026-12-26, with the compiler at a617b3311f.
 
 ## Done when
 
+- [ ] `nameOf` can't be called with this value, or gives `{}`
+- [ ] Model 18 finds no false type without its exclusion for 155, `isLeftOut("155")`, which is then removed
 - [ ] `any`, `through` and `many` can't be called with `Done`, or give the same as the written function where they can
 - [ ] The type arguments are error 2344, like `{ note: string | undefined }`
 - [ ] Tests cover nested properties, lists and several members in the constraint

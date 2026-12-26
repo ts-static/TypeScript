@@ -1,7 +1,7 @@
 # `match` misjudges a spread of a `T`
 
 Status: ready-for-agent
-Priority: normal, right programs are errors
+Priority: high, right programs are errors, and a type can be false
 Milestone: 1b
 Blocked by: none
 
@@ -39,12 +39,22 @@ const keep = <T extends Shape>(v: T): string => {
 
 Found with model 17 (ticket 51) on 2026-12-26, with the compiler at a617b3311f.
 
+If the wrong member isn't tested, the type is false (model 18, ticket 52, at f5479906e8). This prints `{ size: 1n, text: 'x' }`, although the type of the result is `{ text: string; title?: bigint }`:
+
+```ts
+type Item = { title: string; size: bigint } | { price: bigint };
+type Label = { text: string; title?: bigint } | { size: bigint; text: string | bigint };
+const label = <T extends Item>(item: T, text: string) => { const s = { ...item, text }; const v: Label = s; return v; };
+console.log(label<{ title: string; size: bigint }>({ title: "a", size: 1 }, "x"));
+```
+
 ## Cause
 
 Not examined. The value has the type `Omit<T, "x"> & { x: bigint }`, and the constraint of that type isn't split into the members of the constraint of `T`.
 
 ## Done when
 
+- [ ] The type of the result of `label` is true. Model 18 finds no false type without its exclusion for 157, `isLeftOut("157")`, which is then removed.
 - [ ] All three functions compile, and give the same results
 - [ ] Tests cover discriminated and other members, optional properties, and an overwritten property
 - [ ] Model 17 finds no difference without its exclusion for 157, `isLeftOut("157")`, which is then removed
